@@ -8,7 +8,8 @@ defmodule PrismaticWeb.Academy.IntegrationLive do
 
   use PrismaticWeb, :live_view
 
-  alias PrismaticAcademy.{DdIntegration, UnifiedProgressTracker}
+  alias PrismaticAcademy.DdIntegration
+  alias PrismaticAcademy.UnifiedProgressTracker
   alias PrismaticDd.AcademyIntegration
 
   @impl true
@@ -34,7 +35,7 @@ defmodule PrismaticWeb.Academy.IntegrationLive do
 
   @impl true
   def handle_params(params, _url, socket) do
-    view_mode = Map.get(params, "view", "overview") |> String.to_atom()
+    view_mode = params |> Map.get("view", "overview") |> String.to_atom()
 
     socket =
       socket
@@ -189,19 +190,16 @@ defmodule PrismaticWeb.Academy.IntegrationLive do
           </div>
         </div>
       </div>
-
-      <!-- Main Content based on view mode -->
+      
+    <!-- Main Content based on view mode -->
       <div class="px-6 pb-6">
         <%= case @view_mode do %>
           <% :overview -> %>
             <.render_overview assigns={assigns} />
-
           <% :correlations -> %>
             <.render_correlations assigns={assigns} />
-
           <% :sessions -> %>
             <.render_sessions assigns={assigns} />
-
           <% _ -> %>
             <div class="text-center text-gray-500 py-12">
               <p>Invalid view mode</p>
@@ -233,30 +231,31 @@ defmodule PrismaticWeb.Academy.IntegrationLive do
               <div class="flex items-center justify-between">
                 <span class="text-blue-900 font-medium">Integration Score</span>
                 <span class="text-2xl font-bold text-blue-600">
-                  <%= Float.round(@unified_progress.integration_score * 100, 1) %>%
+                  {Float.round(@unified_progress.integration_score * 100, 1)}%
                 </span>
               </div>
               <div class="mt-2 bg-blue-200 rounded-full h-2">
-                <div class="bg-blue-600 h-2 rounded-full" style={"width: #{@unified_progress.integration_score * 100}%"}></div>
+                <div class="bg-blue-600 h-2 rounded-full" style={"width: #{@unified_progress.integration_score * 100}%"}>
+                </div>
               </div>
             </div>
-
-            <!-- Academy + DD Progress -->
+            
+    <!-- Academy + DD Progress -->
             <div class="grid grid-cols-2 gap-4">
               <div class="bg-green-50 p-4 rounded-lg">
                 <h3 class="text-green-900 font-medium mb-2">Academy Progress</h3>
                 <div class="space-y-1 text-sm">
                   <div class="flex justify-between">
                     <span>Completed Topics:</span>
-                    <span class="font-semibold"><%= @unified_progress.academy_progress.completed_topics %></span>
+                    <span class="font-semibold">{@unified_progress.academy_progress.completed_topics}</span>
                   </div>
                   <div class="flex justify-between">
                     <span>In Progress:</span>
-                    <span class="font-semibold"><%= @unified_progress.academy_progress.in_progress_topics %></span>
+                    <span class="font-semibold">{@unified_progress.academy_progress.in_progress_topics}</span>
                   </div>
                   <div class="flex justify-between">
                     <span>Total Evidence:</span>
-                    <span class="font-semibold"><%= @unified_progress.academy_progress.total_evidence %></span>
+                    <span class="font-semibold">{@unified_progress.academy_progress.total_evidence}</span>
                   </div>
                 </div>
               </div>
@@ -266,31 +265,31 @@ defmodule PrismaticWeb.Academy.IntegrationLive do
                 <div class="space-y-1 text-sm">
                   <div class="flex justify-between">
                     <span>Total Cases:</span>
-                    <span class="font-semibold"><%= @unified_progress.dd_progress.total_cases %></span>
+                    <span class="font-semibold">{@unified_progress.dd_progress.total_cases}</span>
                   </div>
                   <div class="flex justify-between">
                     <span>Completed:</span>
-                    <span class="font-semibold"><%= @unified_progress.dd_progress.completed_cases %></span>
+                    <span class="font-semibold">{@unified_progress.dd_progress.completed_cases}</span>
                   </div>
                   <div class="flex justify-between">
                     <span>Active:</span>
-                    <span class="font-semibold"><%= @unified_progress.dd_progress.active_investigations %></span>
+                    <span class="font-semibold">{@unified_progress.dd_progress.active_investigations}</span>
                   </div>
                 </div>
               </div>
             </div>
-
-            <!-- Performance Metrics -->
+            
+    <!-- Performance Metrics -->
             <div class="bg-gray-50 p-4 rounded-lg">
               <h3 class="text-gray-900 font-medium mb-2">Performance Metrics</h3>
               <div class="grid grid-cols-2 gap-4 text-sm">
                 <div class="flex justify-between">
                   <span>Learning Velocity:</span>
-                  <span class="font-semibold"><%= Float.round(@unified_progress.learning_velocity, 2) %> topics/hour</span>
+                  <span class="font-semibold">{Float.round(@unified_progress.learning_velocity, 2)} topics/hour</span>
                 </div>
                 <div class="flex justify-between">
                   <span>Investigation Efficiency:</span>
-                  <span class="font-semibold"><%= Float.round(@unified_progress.investigation_efficiency, 2) %></span>
+                  <span class="font-semibold">{Float.round(@unified_progress.investigation_efficiency, 2)}</span>
                 </div>
               </div>
             </div>
@@ -301,12 +300,12 @@ defmodule PrismaticWeb.Academy.IntegrationLive do
           </div>
         <% end %>
       </div>
-
-      <!-- Topic-Case Mapping -->
+      
+    <!-- Topic-Case Mapping -->
       <div class="bg-white rounded-lg shadow-md p-6">
         <h2 class="text-lg font-semibold text-gray-900 mb-4">Topic-Case Mapping</h2>
-
-        <!-- Academy Topics -->
+        
+    <!-- Academy Topics -->
         <div class="mb-6">
           <h3 class="text-sm font-medium text-gray-700 mb-2">Academy Topics</h3>
           <%= if Map.get(assigns, :academy_topics) do %>
@@ -317,9 +316,9 @@ defmodule PrismaticWeb.Academy.IntegrationLive do
                   phx-click="select_topic"
                   phx-value-topic_slug={topic.slug}
                 >
-                  <div class="text-sm font-medium text-blue-900"><%= topic.title %></div>
+                  <div class="text-sm font-medium text-blue-900">{topic.title}</div>
                   <div class="text-xs text-blue-700">
-                    <%= topic.category %> | <%= topic.difficulty %> | <%= topic.estimated_duration %>min
+                    {topic.category} | {topic.difficulty} | {topic.estimated_duration}min
                   </div>
                 </div>
               <% end %>
@@ -328,8 +327,8 @@ defmodule PrismaticWeb.Academy.IntegrationLive do
             <p class="text-gray-500 text-sm">Loading topics...</p>
           <% end %>
         </div>
-
-        <!-- Related DD Cases -->
+        
+    <!-- Related DD Cases -->
         <%= if Map.get(assigns, :topic_cases) do %>
           <div>
             <h3 class="text-sm font-medium text-gray-700 mb-2">Related DD Cases</h3>
@@ -340,10 +339,10 @@ defmodule PrismaticWeb.Academy.IntegrationLive do
                   phx-click="select_case"
                   phx-value-case_id={case_data.id}
                 >
-                  <div class="text-sm font-medium text-purple-900"><%= case_data.title %></div>
+                  <div class="text-sm font-medium text-purple-900">{case_data.title}</div>
                   <div class="text-xs text-purple-700">
-                    Relevance: <%= Float.round(case_data.relevance_score * 100, 1) %>% |
-                    Learning Value: <%= Float.round(case_data.learning_value * 100, 1) %>%
+                    Relevance: {Float.round(case_data.relevance_score * 100, 1)}% |
+                    Learning Value: {Float.round(case_data.learning_value * 100, 1)}%
                   </div>
                 </div>
               <% end %>
@@ -367,7 +366,7 @@ defmodule PrismaticWeb.Academy.IntegrationLive do
           <%= for rec <- @adaptive_recommendations do %>
             <div class="border rounded-lg p-4 hover:border-blue-500 transition-colors">
               <div class="flex items-start justify-between mb-2">
-                <h3 class="font-medium text-gray-900"><%= rec.title %></h3>
+                <h3 class="font-medium text-gray-900">{rec.title}</h3>
                 <span class={[
                   "px-2 py-1 text-xs rounded",
                   case rec.priority do
@@ -376,24 +375,24 @@ defmodule PrismaticWeb.Academy.IntegrationLive do
                     :low -> "bg-green-100 text-green-800"
                   end
                 ]}>
-                  <%= rec.priority %>
+                  {rec.priority}
                 </span>
               </div>
 
-              <p class="text-sm text-gray-600 mb-3"><%= rec.description %></p>
+              <p class="text-sm text-gray-600 mb-3">{rec.description}</p>
 
               <div class="text-xs text-gray-500 space-y-1">
                 <div class="flex justify-between">
                   <span>Benefit:</span>
-                  <span><%= Float.round(rec.estimated_benefit * 100, 1) %>%</span>
+                  <span>{Float.round(rec.estimated_benefit * 100, 1)}%</span>
                 </div>
                 <div class="flex justify-between">
                   <span>Time:</span>
-                  <span><%= rec.time_investment %>min</span>
+                  <span>{rec.time_investment}min</span>
                 </div>
                 <div class="flex justify-between">
                   <span>Success Probability:</span>
-                  <span><%= Float.round(rec.success_probability * 100, 1) %>%</span>
+                  <span>{Float.round(rec.success_probability * 100, 1)}%</span>
                 </div>
               </div>
             </div>
@@ -411,24 +410,24 @@ defmodule PrismaticWeb.Academy.IntegrationLive do
           <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
             <div>
               <span class="text-blue-700">Session ID:</span>
-              <div class="font-mono text-xs"><%= @active_session.integration_session_id %></div>
+              <div class="font-mono text-xs">{@active_session.integration_session_id}</div>
             </div>
             <div>
               <span class="text-blue-700">Type:</span>
-              <div class="font-semibold"><%= @active_session.session_type %></div>
+              <div class="font-semibold">{@active_session.session_type}</div>
             </div>
             <div>
               <span class="text-blue-700">Status:</span>
-              <div class="font-semibold text-green-600"><%= @active_session.status %></div>
+              <div class="font-semibold text-green-600">{@active_session.status}</div>
             </div>
             <div>
               <span class="text-blue-700">Started:</span>
-              <div class="text-xs"><%= Calendar.strftime(@active_session.started_at, "%H:%M:%S") %></div>
+              <div class="text-xs">{Calendar.strftime(@active_session.started_at, "%H:%M:%S")}</div>
             </div>
           </div>
         </div>
-
-        <!-- Quick Evidence Recording -->
+        
+    <!-- Quick Evidence Recording -->
         <div class="border-t pt-4">
           <h3 class="font-medium text-gray-900 mb-3">Record Cross-System Evidence</h3>
           <form phx-submit="record_cross_evidence" class="space-y-3">

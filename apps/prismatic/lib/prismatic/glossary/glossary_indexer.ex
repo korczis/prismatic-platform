@@ -848,7 +848,8 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
       Map.get(checks, :data_integrity) == {:error, :no_data} ->
         :degraded
 
-      is_tuple(Map.get(checks, :data_integrity)) and elem(Map.get(checks, :data_integrity), 0) == :error ->
+      is_tuple(Map.get(checks, :data_integrity)) and
+          elem(Map.get(checks, :data_integrity), 0) == :error ->
         :degraded
 
       true ->

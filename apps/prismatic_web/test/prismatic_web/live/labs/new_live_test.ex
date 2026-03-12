@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Labs.NewLiveTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Labs.NewLive
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Labs.NewLive.
 
@@ -14,51 +10,51 @@ defmodule PrismaticWeb.Labs.NewLiveTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Labs.NewLive
+
   describe "PrismaticWeb.Labs.NewLive" do
     test "mount function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Labs.NewLive, :mount, 0) or
-         function_exported?(PrismaticWeb.Labs.NewLive, :mount, 1) or
-         function_exported?(PrismaticWeb.Labs.NewLive, :mount, 2) or
-         function_exported?(PrismaticWeb.Labs.NewLive, :mount, 3)
+      # Test basic function existence
+      assert function_exported?(NewLive, :mount, 0) or
+               function_exported?(NewLive, :mount, 1) or
+               function_exported?(NewLive, :mount, 2) or
+               function_exported?(NewLive, :mount, 3)
 
-  # TODO: Add specific test cases for mount
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for mount
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_event function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Labs.NewLive, :handle_event, 0) or
-         function_exported?(PrismaticWeb.Labs.NewLive, :handle_event, 1) or
-         function_exported?(PrismaticWeb.Labs.NewLive, :handle_event, 2) or
-         function_exported?(PrismaticWeb.Labs.NewLive, :handle_event, 3)
+      # Test basic function existence
+      assert function_exported?(NewLive, :handle_event, 0) or
+               function_exported?(NewLive, :handle_event, 1) or
+               function_exported?(NewLive, :handle_event, 2) or
+               function_exported?(NewLive, :handle_event, 3)
 
-  # TODO: Add specific test cases for handle_event
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_event
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "render function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Labs.NewLive, :render, 0) or
-         function_exported?(PrismaticWeb.Labs.NewLive, :render, 1) or
-         function_exported?(PrismaticWeb.Labs.NewLive, :render, 2) or
-         function_exported?(PrismaticWeb.Labs.NewLive, :render, 3)
+      # Test basic function existence
+      assert function_exported?(NewLive, :render, 0) or
+               function_exported?(NewLive, :render, 1) or
+               function_exported?(NewLive, :render, 2) or
+               function_exported?(NewLive, :render, 3)
 
-  # TODO: Add specific test cases for render
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for render
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Labs.NewLive, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(NewLive, :__info__, 1)
+    end
   end
-end
-
 end

@@ -16,10 +16,10 @@ defmodule PrismaticWeb.Regression.AcademyWebSocketTest do
       conn = get(conn, ~p"/api/v1/academy/get_interconnections")
 
       assert %{
-        "total_count" => total_count,
-        "recommendations" => recommendations,
-        "_demo" => demo_flag
-      } = json_response(conn, 200)
+               "total_count" => total_count,
+               "recommendations" => recommendations,
+               "_demo" => demo_flag
+             } = json_response(conn, 200)
 
       assert is_integer(total_count)
       assert is_list(recommendations)
@@ -32,9 +32,9 @@ defmodule PrismaticWeb.Regression.AcademyWebSocketTest do
       conn = get(conn, ~p"/api/v1/academy/get_recommendations?user_id=current")
 
       assert %{
-        "recommendations" => recommendations,
-        "user_id" => "current"
-      } = json_response(conn, 200)
+               "recommendations" => recommendations,
+               "user_id" => "current"
+             } = json_response(conn, 200)
 
       assert is_list(recommendations)
 
@@ -51,10 +51,10 @@ defmodule PrismaticWeb.Regression.AcademyWebSocketTest do
       response = json_response(conn, 200)
 
       assert %{
-        "connections" => connections,
-        "total_connections" => total_count,
-        "center_topic" => center_topic
-      } = response
+               "connections" => connections,
+               "total_connections" => total_count,
+               "center_topic" => center_topic
+             } = response
 
       assert is_list(connections)
       assert is_integer(total_count)

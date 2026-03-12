@@ -1,10 +1,6 @@
 defmodule Mix.Tasks.Prismatic.Osint.StatusTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias Mix.Tasks.Prismatic.Osint.Status
-
   @moduledoc """
   Comprehensive test suite for Mix.Tasks.Prismatic.Osint.Status.
 
@@ -14,25 +10,27 @@ defmodule Mix.Tasks.Prismatic.Osint.StatusTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias Mix.Tasks.Prismatic.Osint.Status
+
   describe "Mix.Tasks.Prismatic.Osint.Status" do
     test "run function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(Mix.Tasks.Prismatic.Osint.Status, :run, 0) or
-         function_exported?(Mix.Tasks.Prismatic.Osint.Status, :run, 1) or
-         function_exported?(Mix.Tasks.Prismatic.Osint.Status, :run, 2) or
-         function_exported?(Mix.Tasks.Prismatic.Osint.Status, :run, 3)
+      # Test basic function existence
+      assert function_exported?(Status, :run, 0) or
+               function_exported?(Status, :run, 1) or
+               function_exported?(Status, :run, 2) or
+               function_exported?(Status, :run, 3)
 
-  # TODO: Add specific test cases for run
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for run
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(Mix.Tasks.Prismatic.Osint.Status, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(Status, :__info__, 1)
+    end
   end
-end
-
 end

@@ -84,96 +84,105 @@ defmodule Prismatic.MetaEvolution.DependencyOptimizer do
 
   # Type definitions
   @type dependency_analysis :: %{
-    total_dependencies: non_neg_integer(),
-    outdated_count: non_neg_integer(),
-    security_vulnerabilities: [vulnerability()],
-    unused_dependencies: [String.t()],
-    conflicting_dependencies: [dependency_conflict()],
-    health_score: float(),
-    recommendations: [recommendation()]
-  }
+          total_dependencies: non_neg_integer(),
+          outdated_count: non_neg_integer(),
+          security_vulnerabilities: [vulnerability()],
+          unused_dependencies: [String.t()],
+          conflicting_dependencies: [dependency_conflict()],
+          health_score: float(),
+          recommendations: [recommendation()]
+        }
 
   @type vulnerability :: %{
-    package: String.t(),
-    version: String.t(),
-    cve_id: String.t(),
-    severity: :critical | :high | :medium | :low,
-    description: String.t(),
-    affected_versions: String.t(),
-    fixed_version: String.t() | nil
-  }
+          package: String.t(),
+          version: String.t(),
+          cve_id: String.t(),
+          severity: :critical | :high | :medium | :low,
+          description: String.t(),
+          affected_versions: String.t(),
+          fixed_version: String.t() | nil
+        }
 
   @type dependency_conflict :: %{
-    package: String.t(),
-    required_versions: [String.t()],
-    current_version: String.t(),
-    conflicting_dependencies: [String.t()],
-    resolution: String.t()
-  }
+          package: String.t(),
+          required_versions: [String.t()],
+          current_version: String.t(),
+          conflicting_dependencies: [String.t()],
+          resolution: String.t()
+        }
 
   @type recommendation :: %{
-    type: recommendation_type(),
-    package: String.t(),
-    current_version: String.t(),
-    recommended_version: String.t(),
-    priority: :critical | :high | :medium | :low,
-    reason: String.t(),
-    estimated_effort: :low | :medium | :high
-  }
+          type: recommendation_type(),
+          package: String.t(),
+          current_version: String.t(),
+          recommended_version: String.t(),
+          priority: :critical | :high | :medium | :low,
+          reason: String.t(),
+          estimated_effort: :low | :medium | :high
+        }
 
-  @type recommendation_type :: :security_update | :minor_update | :major_update |
-                              :remove_unused | :replace_deprecated | :resolve_conflict
+  @type recommendation_type ::
+          :security_update
+          | :minor_update
+          | :major_update
+          | :remove_unused
+          | :replace_deprecated
+          | :resolve_conflict
 
   @type update_strategy :: %{
-    auto_minor: boolean(),
-    auto_security: boolean(),
-    auto_major: boolean(),
-    require_tests_passing: boolean(),
-    require_all_checks_passing: boolean()
-  }
+          auto_minor: boolean(),
+          auto_security: boolean(),
+          auto_major: boolean(),
+          require_tests_passing: boolean(),
+          require_all_checks_passing: boolean()
+        }
 
   @type dependency_graph :: %{
-    nodes: [dependency_node()],
-    edges: [dependency_edge()],
-    cycles: [dependency_cycle()],
-    depth: non_neg_integer()
-  }
+          nodes: [dependency_node()],
+          edges: [dependency_edge()],
+          cycles: [dependency_cycle()],
+          depth: non_neg_integer()
+        }
 
   @type dependency_node :: %{
-    name: String.t(),
-    version: String.t(),
-    type: :direct | :transitive,
-    license: String.t() | nil,
-    last_updated: Date.t() | nil
-  }
+          name: String.t(),
+          version: String.t(),
+          type: :direct | :transitive,
+          license: String.t() | nil,
+          last_updated: Date.t() | nil
+        }
 
   @type dependency_edge :: %{
-    from: String.t(),
-    to: String.t(),
-    version_constraint: String.t()
-  }
+          from: String.t(),
+          to: String.t(),
+          version_constraint: String.t()
+        }
 
   @type dependency_cycle :: [String.t()]
 
   @type execution_result :: %{
-    quality_delta: float(),
-    performance_delta: float(),
-    debt_reduction: float(),
-    updates_executed: non_neg_integer(),
-    updates_failed: non_neg_integer(),
-    vulnerabilities_fixed: non_neg_integer(),
-    dependencies_removed: non_neg_integer(),
-    duration_ms: non_neg_integer()
-  }
+          quality_delta: float(),
+          performance_delta: float(),
+          debt_reduction: float(),
+          updates_executed: non_neg_integer(),
+          updates_failed: non_neg_integer(),
+          vulnerabilities_fixed: non_neg_integer(),
+          dependencies_removed: non_neg_integer(),
+          duration_ms: non_neg_integer()
+        }
 
   # Module attributes - Configuration and thresholds
   @analysis_types [:outdated, :vulnerabilities, :conflicts, :unused, :transitive, :licenses]
 
   @security_advisory_sources [
-    :advisory_db,      # Default Elixir security database
-    :npm_audit,        # If using NPM dependencies
-    :github,           # GitHub security advisories
-    :nvd               # National Vulnerability Database
+    # Default Elixir security database
+    :advisory_db,
+    # If using NPM dependencies
+    :npm_audit,
+    # GitHub security advisories
+    :github,
+    # National Vulnerability Database
+    :nvd
   ]
 
   @allowed_licenses ["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "MPL-2.0"]
@@ -269,7 +278,8 @@ defmodule Prismatic.MetaEvolution.DependencyOptimizer do
       {:ok, plans} = DependencyOptimizer.plan_dependency_updates(analysis)
       # => [%{type: :security_update, package: "vulnerable_pkg", ...}, ...]
   """
-  @spec plan_dependency_updates(dependency_analysis()) :: {:ok, [recommendation()]} | {:error, term()}
+  @spec plan_dependency_updates(dependency_analysis()) ::
+          {:ok, [recommendation()]} | {:error, term()}
   def plan_dependency_updates(analysis) when is_map(analysis) do
     GenServer.call(__MODULE__, {:plan_dependency_updates, analysis}, :timer.minutes(3))
   end
@@ -300,7 +310,8 @@ defmodule Prismatic.MetaEvolution.DependencyOptimizer do
       #   duration_ms: 45_000
       # }
   """
-  @spec execute_dependency_updates([recommendation()]) :: {:ok, execution_result()} | {:error, term()}
+  @spec execute_dependency_updates([recommendation()]) ::
+          {:ok, execution_result()} | {:error, term()}
   def execute_dependency_updates(improvements) when is_list(improvements) do
     GenServer.call(__MODULE__, {:execute_dependency_updates, improvements}, :timer.minutes(10))
   end
@@ -511,12 +522,13 @@ defmodule Prismatic.MetaEvolution.DependencyOptimizer do
     }
 
     # Start continuous optimization if enabled
-    state = if enable_continuous do
-      timer_ref = Process.send_after(self(), :perform_optimization_cycle, optimization_interval)
-      %{state | optimization_timer: timer_ref}
-    else
-      state
-    end
+    state =
+      if enable_continuous do
+        timer_ref = Process.send_after(self(), :perform_optimization_cycle, optimization_interval)
+        %{state | optimization_timer: timer_ref}
+      else
+        state
+      end
 
     Logger.info("DependencyOptimizer started with continuous optimization: #{enable_continuous}")
     {:ok, state}
@@ -535,18 +547,21 @@ defmodule Prismatic.MetaEvolution.DependencyOptimizer do
 
       # Update state with analysis results
       updated_state = %{
-        state |
-        current_analysis: analysis,
-        dependency_metrics: extract_dependency_metrics(analysis),
-        vulnerabilities: analysis.security_vulnerabilities,
-        recommendations: analysis.recommendations,
-        metrics: %{
-          state.metrics |
-          analyses_performed: state.metrics.analyses_performed + 1
-        }
+        state
+        | current_analysis: analysis,
+          dependency_metrics: extract_dependency_metrics(analysis),
+          vulnerabilities: analysis.security_vulnerabilities,
+          recommendations: analysis.recommendations,
+          metrics: %{
+            state.metrics
+            | analyses_performed: state.metrics.analyses_performed + 1
+          }
       }
 
-      Logger.info("Dependency analysis completed in #{duration_ms}ms, health score: #{analysis.health_score}")
+      Logger.info(
+        "Dependency analysis completed in #{duration_ms}ms, health score: #{analysis.health_score}"
+      )
+
       {:reply, {:ok, analysis}, updated_state}
     rescue
       error ->
@@ -561,10 +576,11 @@ defmodule Prismatic.MetaEvolution.DependencyOptimizer do
 
     try do
       # Get debt context for impact assessment
-      debt_context = case TechnicalDebtEliminator.analyze_platform_debt() do
-        {:ok, debt_analysis} -> debt_analysis
-        _ -> %{}
-      end
+      debt_context =
+        case TechnicalDebtEliminator.analyze_platform_debt() do
+          {:ok, debt_analysis} -> debt_analysis
+          _ -> %{}
+        end
 
       update_plans = generate_dependency_update_plans(analysis, debt_context, state.config)
 
@@ -590,22 +606,25 @@ defmodule Prismatic.MetaEvolution.DependencyOptimizer do
 
       # Update state with execution results
       updated_state = %{
-        state |
-        completed_updates: execution_results.successful ++ state.completed_updates,
-        failed_updates: execution_results.failed ++ state.failed_updates,
-        metrics: %{
-          state.metrics |
-          updates_executed: state.metrics.updates_executed + execution_results.executed_count,
-          updates_failed: state.metrics.updates_failed + execution_results.failed_count,
-          vulnerabilities_fixed: state.metrics.vulnerabilities_fixed + execution_results.vulnerabilities_fixed,
-          dependencies_removed: state.metrics.dependencies_removed + execution_results.dependencies_removed,
-          average_update_time_ms: calculate_average_update_time(
-            state.metrics.average_update_time_ms,
-            state.metrics.updates_executed,
-            duration_ms,
-            execution_results.executed_count
-          )
-        }
+        state
+        | completed_updates: execution_results.successful ++ state.completed_updates,
+          failed_updates: execution_results.failed ++ state.failed_updates,
+          metrics: %{
+            state.metrics
+            | updates_executed: state.metrics.updates_executed + execution_results.executed_count,
+              updates_failed: state.metrics.updates_failed + execution_results.failed_count,
+              vulnerabilities_fixed:
+                state.metrics.vulnerabilities_fixed + execution_results.vulnerabilities_fixed,
+              dependencies_removed:
+                state.metrics.dependencies_removed + execution_results.dependencies_removed,
+              average_update_time_ms:
+                calculate_average_update_time(
+                  state.metrics.average_update_time_ms,
+                  state.metrics.updates_executed,
+                  duration_ms,
+                  execution_results.executed_count
+                )
+          }
       }
 
       result = %{
@@ -619,7 +638,10 @@ defmodule Prismatic.MetaEvolution.DependencyOptimizer do
         duration_ms: duration_ms
       }
 
-      Logger.info("Dependency updates completed: #{execution_results.executed_count} executed, #{execution_results.failed_count} failed, #{execution_results.vulnerabilities_fixed} vulnerabilities fixed")
+      Logger.info(
+        "Dependency updates completed: #{execution_results.executed_count} executed, #{execution_results.failed_count} failed, #{execution_results.vulnerabilities_fixed} vulnerabilities fixed"
+      )
+
       {:reply, {:ok, result}, updated_state}
     rescue
       error ->
@@ -630,7 +652,9 @@ defmodule Prismatic.MetaEvolution.DependencyOptimizer do
 
   @impl true
   def handle_call({:execute_update, improvement}, _from, state) do
-    Logger.info("Executing single dependency update: #{improvement.type} for #{improvement.package}")
+    Logger.info(
+      "Executing single dependency update: #{improvement.type} for #{improvement.package}"
+    )
 
     start_time = System.monotonic_time(:millisecond)
 
@@ -641,18 +665,21 @@ defmodule Prismatic.MetaEvolution.DependencyOptimizer do
 
       # Update state
       {:ok, _update_result} = result
+
       updated_state = %{
-        state |
-        completed_updates: [improvement | state.completed_updates],
-        metrics: %{
-          state.metrics |
-          updates_executed: state.metrics.updates_executed + 1,
-          vulnerabilities_fixed: state.metrics.vulnerabilities_fixed +
-            (if improvement.type == :security_update, do: 1, else: 0)
-        }
+        state
+        | completed_updates: [improvement | state.completed_updates],
+          metrics: %{
+            state.metrics
+            | updates_executed: state.metrics.updates_executed + 1,
+              vulnerabilities_fixed:
+                state.metrics.vulnerabilities_fixed +
+                  if(improvement.type == :security_update, do: 1, else: 0)
+          }
       }
 
       {:ok, update_result} = result
+
       execution_result = %{
         quality_delta: update_result.quality_delta,
         performance_delta: update_result.performance_delta,
@@ -677,7 +704,9 @@ defmodule Prismatic.MetaEvolution.DependencyOptimizer do
     Logger.info("Scanning for security vulnerabilities")
 
     try do
-      vulnerabilities = scan_security_vulnerabilities(state.config.security_advisory_sources, state.config)
+      vulnerabilities =
+        scan_security_vulnerabilities(state.config.security_advisory_sources, state.config)
+
       {:reply, {:ok, vulnerabilities}, state}
     rescue
       error ->
@@ -775,19 +804,19 @@ defmodule Prismatic.MetaEvolution.DependencyOptimizer do
     timer_ref = Process.send_after(self(), :perform_optimization_cycle, interval)
 
     updated_state = %{
-      state |
-      continuous_optimization: true,
-      optimization_interval: interval,
-      optimization_timer: timer_ref,
-      config: %{
-        state.config |
-        update_strategy: %{
-          state.config.update_strategy |
-          auto_minor: auto_minor,
-          auto_security: auto_security,
-          auto_major: auto_major
+      state
+      | continuous_optimization: true,
+        optimization_interval: interval,
+        optimization_timer: timer_ref,
+        config: %{
+          state.config
+          | update_strategy: %{
+              state.config.update_strategy
+              | auto_minor: auto_minor,
+                auto_security: auto_security,
+                auto_major: auto_major
+            }
         }
-      }
     }
 
     Logger.info("Continuous dependency optimization enabled with interval: #{interval}ms")
@@ -802,9 +831,9 @@ defmodule Prismatic.MetaEvolution.DependencyOptimizer do
     end
 
     updated_state = %{
-      state |
-      continuous_optimization: false,
-      optimization_timer: nil
+      state
+      | continuous_optimization: false,
+        optimization_timer: nil
     }
 
     Logger.info("Continuous dependency optimization disabled")
@@ -820,28 +849,34 @@ defmodule Prismatic.MetaEvolution.DependencyOptimizer do
       case analyze_dependencies() do
         {:ok, analysis} ->
           # Auto-apply updates based on configuration
-          if state.config.update_strategy.auto_security and analysis.security_vulnerabilities != [] do
-            security_updates = Enum.filter(analysis.recommendations, & &1.type == :security_update)
+          if state.config.update_strategy.auto_security and
+               analysis.security_vulnerabilities != [] do
+            security_updates =
+              Enum.filter(analysis.recommendations, &(&1.type == :security_update))
+
             if security_updates != [] do
               execute_dependency_updates(security_updates)
             end
           end
 
           if state.config.update_strategy.auto_minor do
-            minor_updates = Enum.filter(analysis.recommendations, & &1.type == :minor_update)
+            minor_updates = Enum.filter(analysis.recommendations, &(&1.type == :minor_update))
+
             if minor_updates != [] do
               execute_dependency_updates(minor_updates)
             end
           end
 
           Logger.info("Scheduled dependency optimization completed")
+
         {:error, reason} ->
           Logger.error("Scheduled dependency optimization failed: #{inspect(reason)}")
       end
     end)
 
     # Schedule next optimization cycle
-    timer_ref = Process.send_after(self(), :perform_optimization_cycle, state.optimization_interval)
+    timer_ref =
+      Process.send_after(self(), :perform_optimization_cycle, state.optimization_interval)
 
     {:noreply, %{state | optimization_timer: timer_ref}}
   end
@@ -859,19 +894,36 @@ defmodule Prismatic.MetaEvolution.DependencyOptimizer do
     total_deps = count_total_dependencies()
 
     # Perform analysis for each type in @analysis_types
-    analysis_results = @analysis_types
-    |> Enum.reduce(%{}, fn type, acc ->
-      result = case type do
-        :outdated -> analyze_outdated_dependencies(config.hex_api)
-        :vulnerabilities -> scan_security_vulnerabilities(config.security_advisory_sources, config)
-        :unused -> analyze_unused_dependencies()
-        :conflicts -> analyze_conflicts(config)
-        :licenses -> analyze_license_compliance(config.allowed_licenses)
-        :transitive -> []  # Placeholder for future implementation
-        _ -> []
-      end
-      Map.put(acc, type, result)
-    end)
+    analysis_results =
+      @analysis_types
+      |> Enum.reduce(%{}, fn type, acc ->
+        result =
+          case type do
+            :outdated ->
+              analyze_outdated_dependencies(config.hex_api)
+
+            :vulnerabilities ->
+              scan_security_vulnerabilities(config.security_advisory_sources, config)
+
+            :unused ->
+              analyze_unused_dependencies()
+
+            :conflicts ->
+              analyze_conflicts(config)
+
+            :licenses ->
+              analyze_license_compliance(config.allowed_licenses)
+
+            # Placeholder for future implementation
+            :transitive ->
+              []
+
+            _ ->
+              []
+          end
+
+        Map.put(acc, type, result)
+      end)
 
     outdated_deps = analysis_results[:outdated] || []
     vulnerabilities = analysis_results[:vulnerabilities] || []
@@ -879,22 +931,27 @@ defmodule Prismatic.MetaEvolution.DependencyOptimizer do
     conflicts = analysis_results[:conflicts] || []
 
     # Calculate health score
-    health_score = calculate_dependency_health_score(
-      total_deps,
-      length(outdated_deps),
-      length(vulnerabilities),
-      length(unused_deps),
-      length(conflicts)
-    )
+    health_score =
+      calculate_dependency_health_score(
+        total_deps,
+        length(outdated_deps),
+        length(vulnerabilities),
+        length(unused_deps),
+        length(conflicts)
+      )
 
     # Generate recommendations
-    recommendations = generate_update_recommendations(%{
-      total_dependencies: total_deps,
-      outdated_count: length(outdated_deps),
-      security_vulnerabilities: vulnerabilities,
-      unused_dependencies: unused_deps,
-      conflicting_dependencies: conflicts
-    }, config)
+    recommendations =
+      generate_update_recommendations(
+        %{
+          total_dependencies: total_deps,
+          outdated_count: length(outdated_deps),
+          security_vulnerabilities: vulnerabilities,
+          unused_dependencies: unused_deps,
+          conflicting_dependencies: conflicts
+        },
+        config
+      )
 
     %{
       total_dependencies: total_deps,
@@ -923,11 +980,13 @@ defmodule Prismatic.MetaEvolution.DependencyOptimizer do
     # Sort by priority (security first)
     all_plans
     |> Enum.map(fn plan ->
-      boosted_priority = case plan.priority do
-        :critical -> :critical
-        :high -> :critical
-        priority -> priority
-      end
+      boosted_priority =
+        case plan.priority do
+          :critical -> :critical
+          :high -> :critical
+          priority -> priority
+        end
+
       %{plan | priority: boosted_priority}
     end)
     |> Enum.sort_by(fn plan ->
@@ -943,22 +1002,34 @@ defmodule Prismatic.MetaEvolution.DependencyOptimizer do
   defp execute_updates_batch(improvements, config) do
     # Execute dependency updates
     improvements
-    |> Enum.reduce(%{successful: [], failed: [], executed_count: 0, failed_count: 0,
-                     quality_delta: 0.0, performance_delta: 0.0, debt_reduction: 0.0,
-                     vulnerabilities_fixed: 0, dependencies_removed: 0}, fn improvement, acc ->
-
-      {:ok, update_result} = execute_single_update(improvement, config)
+    |> Enum.reduce(
       %{
-        acc |
-        successful: [improvement | acc.successful],
-        executed_count: acc.executed_count + 1,
-        quality_delta: acc.quality_delta + update_result.quality_delta,
-        performance_delta: acc.performance_delta + update_result.performance_delta,
-        debt_reduction: acc.debt_reduction + update_result.debt_reduction,
-        vulnerabilities_fixed: acc.vulnerabilities_fixed + update_result.vulnerabilities_fixed,
-        dependencies_removed: acc.dependencies_removed + update_result.dependencies_removed
-      }
-    end)
+        successful: [],
+        failed: [],
+        executed_count: 0,
+        failed_count: 0,
+        quality_delta: 0.0,
+        performance_delta: 0.0,
+        debt_reduction: 0.0,
+        vulnerabilities_fixed: 0,
+        dependencies_removed: 0
+      },
+      fn improvement, acc ->
+        {:ok, update_result} = execute_single_update(improvement, config)
+
+        %{
+          acc
+          | successful: [improvement | acc.successful],
+            executed_count: acc.executed_count + 1,
+            quality_delta: acc.quality_delta + update_result.quality_delta,
+            performance_delta: acc.performance_delta + update_result.performance_delta,
+            debt_reduction: acc.debt_reduction + update_result.debt_reduction,
+            vulnerabilities_fixed:
+              acc.vulnerabilities_fixed + update_result.vulnerabilities_fixed,
+            dependencies_removed: acc.dependencies_removed + update_result.dependencies_removed
+        }
+      end
+    )
   end
 
   defp execute_single_update(improvement, _config) do
@@ -976,7 +1047,8 @@ defmodule Prismatic.MetaEvolution.DependencyOptimizer do
   # Stub implementations for dependency analysis functions
   defp count_total_dependencies do
     # Simulate counting dependencies from mix.lock
-    35 + :rand.uniform(20)  # 35 to 55 dependencies
+    # 35 to 55 dependencies
+    35 + :rand.uniform(20)
   end
 
   defp analyze_outdated_dependencies(_hex_api_config) do
@@ -1029,7 +1101,7 @@ defmodule Prismatic.MetaEvolution.DependencyOptimizer do
     # Calculate health score based on dependency issues
     base_score = 1.0
 
-    outdated_penalty = (outdated / total) * 0.3
+    outdated_penalty = outdated / total * 0.3
     vuln_penalty = vulnerabilities * 0.15
     unused_penalty = unused * 0.05
     conflict_penalty = conflicts * 0.2
@@ -1075,15 +1147,17 @@ defmodule Prismatic.MetaEvolution.DependencyOptimizer do
 
   defp generate_outdated_update_plans(outdated_count, _config) do
     if outdated_count > 5 do
-      [%{
-        type: :minor_update,
-        package: "example_outdated",
-        current_version: "1.0.0",
-        recommended_version: "1.2.0",
-        priority: :medium,
-        reason: "Update to latest stable version",
-        estimated_effort: :medium
-      }]
+      [
+        %{
+          type: :minor_update,
+          package: "example_outdated",
+          current_version: "1.0.0",
+          recommended_version: "1.2.0",
+          priority: :medium,
+          reason: "Update to latest stable version",
+          estimated_effort: :medium
+        }
+      ]
     else
       []
     end
@@ -1120,73 +1194,83 @@ defmodule Prismatic.MetaEvolution.DependencyOptimizer do
   end
 
   defp generate_update_recommendations(analysis, config) do
-    security_recs = generate_security_update_plans(analysis[:security_vulnerabilities] || [], config)
+    security_recs =
+      generate_security_update_plans(analysis[:security_vulnerabilities] || [], config)
+
     outdated_recs = generate_outdated_update_plans(analysis[:outdated_count] || 0, config)
     cleanup_recs = generate_cleanup_plans(analysis[:unused_dependencies] || [], config)
-    conflict_recs = generate_conflict_resolution_plans(analysis[:conflicting_dependencies] || [], config)
+
+    conflict_recs =
+      generate_conflict_resolution_plans(analysis[:conflicting_dependencies] || [], config)
 
     security_recs ++ outdated_recs ++ cleanup_recs ++ conflict_recs
   end
 
   # Stub implementations for update execution
   defp execute_security_update(_improvement) do
-    {:ok, %{
-      quality_delta: 0.15,
-      performance_delta: 0.0,
-      debt_reduction: 0.25,
-      vulnerabilities_fixed: 1,
-      dependencies_removed: 0
-    }}
+    {:ok,
+     %{
+       quality_delta: 0.15,
+       performance_delta: 0.0,
+       debt_reduction: 0.25,
+       vulnerabilities_fixed: 1,
+       dependencies_removed: 0
+     }}
   end
 
   defp execute_minor_update(_improvement) do
-    {:ok, %{
-      quality_delta: 0.05,
-      performance_delta: 0.02,
-      debt_reduction: 0.08,
-      vulnerabilities_fixed: 0,
-      dependencies_removed: 0
-    }}
+    {:ok,
+     %{
+       quality_delta: 0.05,
+       performance_delta: 0.02,
+       debt_reduction: 0.08,
+       vulnerabilities_fixed: 0,
+       dependencies_removed: 0
+     }}
   end
 
   defp execute_major_update(_improvement) do
-    {:ok, %{
-      quality_delta: 0.10,
-      performance_delta: 0.08,
-      debt_reduction: 0.12,
-      vulnerabilities_fixed: 0,
-      dependencies_removed: 0
-    }}
+    {:ok,
+     %{
+       quality_delta: 0.10,
+       performance_delta: 0.08,
+       debt_reduction: 0.12,
+       vulnerabilities_fixed: 0,
+       dependencies_removed: 0
+     }}
   end
 
   defp execute_remove_unused(_improvement) do
-    {:ok, %{
-      quality_delta: 0.03,
-      performance_delta: 0.01,
-      debt_reduction: 0.05,
-      vulnerabilities_fixed: 0,
-      dependencies_removed: 1
-    }}
+    {:ok,
+     %{
+       quality_delta: 0.03,
+       performance_delta: 0.01,
+       debt_reduction: 0.05,
+       vulnerabilities_fixed: 0,
+       dependencies_removed: 1
+     }}
   end
 
   defp execute_replace_deprecated(_improvement) do
-    {:ok, %{
-      quality_delta: 0.08,
-      performance_delta: 0.05,
-      debt_reduction: 0.10,
-      vulnerabilities_fixed: 0,
-      dependencies_removed: 1
-    }}
+    {:ok,
+     %{
+       quality_delta: 0.08,
+       performance_delta: 0.05,
+       debt_reduction: 0.10,
+       vulnerabilities_fixed: 0,
+       dependencies_removed: 1
+     }}
   end
 
   defp execute_resolve_conflict(_improvement) do
-    {:ok, %{
-      quality_delta: 0.12,
-      performance_delta: 0.03,
-      debt_reduction: 0.15,
-      vulnerabilities_fixed: 0,
-      dependencies_removed: 0
-    }}
+    {:ok,
+     %{
+       quality_delta: 0.12,
+       performance_delta: 0.03,
+       debt_reduction: 0.15,
+       vulnerabilities_fixed: 0,
+       dependencies_removed: 0
+     }}
   end
 
   # Helper functions
@@ -1205,13 +1289,14 @@ defmodule Prismatic.MetaEvolution.DependencyOptimizer do
     if current_count == 0 do
       new_duration / new_count
     else
-      total_time = (current_avg * current_count) + new_duration
+      total_time = current_avg * current_count + new_duration
       total_count = current_count + new_count
       total_time / total_count
     end
   end
 
   defp get_last_analysis_timestamp(nil), do: nil
+
   defp get_last_analysis_timestamp(analysis) do
     Map.get(analysis, :timestamp, DateTime.utc_now() |> DateTime.truncate(:second))
   end

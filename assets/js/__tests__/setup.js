@@ -337,18 +337,14 @@ afterEach(() => {
 });
 
 // Console suppression for cleaner test output
-const originalError = console.error;
-const originalWarn = console.warn;
 
 beforeAll(() => {
-  console.error = (...args) => {
     if (args[0]?.includes?.('Warning: ReactDOM.render is deprecated')) {
       return;
     }
     originalError.call(console, ...args);
   };
 
-  console.warn = (...args) => {
     if (args[0]?.includes?.('deprecated')) {
       return;
     }
@@ -357,6 +353,4 @@ beforeAll(() => {
 });
 
 afterAll(() => {
-  console.error = originalError;
-  console.warn = originalWarn;
 });

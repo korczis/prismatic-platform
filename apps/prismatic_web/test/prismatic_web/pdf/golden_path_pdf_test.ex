@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.PDF.GoldenPathPDFTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.PDF.GoldenPathPDF
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.PDF.GoldenPathPDF.
 
@@ -14,25 +10,27 @@ defmodule PrismaticWeb.PDF.GoldenPathPDFTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.PDF.GoldenPathPDF
+
   describe "PrismaticWeb.PDF.GoldenPathPDF" do
     test "generate function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.PDF.GoldenPathPDF, :generate, 0) or
-         function_exported?(PrismaticWeb.PDF.GoldenPathPDF, :generate, 1) or
-         function_exported?(PrismaticWeb.PDF.GoldenPathPDF, :generate, 2) or
-         function_exported?(PrismaticWeb.PDF.GoldenPathPDF, :generate, 3)
+      # Test basic function existence
+      assert function_exported?(GoldenPathPDF, :generate, 0) or
+               function_exported?(GoldenPathPDF, :generate, 1) or
+               function_exported?(GoldenPathPDF, :generate, 2) or
+               function_exported?(GoldenPathPDF, :generate, 3)
 
-  # TODO: Add specific test cases for generate
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for generate
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.PDF.GoldenPathPDF, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(GoldenPathPDF, :__info__, 1)
+    end
   end
-end
-
 end

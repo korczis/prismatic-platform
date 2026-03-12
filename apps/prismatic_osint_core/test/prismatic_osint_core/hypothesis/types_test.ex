@@ -16,36 +16,33 @@ defmodule PrismaticOsintCore.Hypothesis.TypesTest do
 
   describe "PrismaticOsintCore.Hypothesis.Types" do
     test "terminal? function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticOsintCore.Hypothesis.Types, :terminal?, 0) or
-         function_exported?(PrismaticOsintCore.Hypothesis.Types, :terminal?, 1) or
-         function_exported?(PrismaticOsintCore.Hypothesis.Types, :terminal?, 2) or
-         function_exported?(PrismaticOsintCore.Hypothesis.Types, :terminal?, 3)
+      # Test basic function existence
+      assert function_exported?(PrismaticOsintCore.Hypothesis.Types, :terminal?, 0) or
+               function_exported?(PrismaticOsintCore.Hypothesis.Types, :terminal?, 1) or
+               function_exported?(PrismaticOsintCore.Hypothesis.Types, :terminal?, 2) or
+               function_exported?(PrismaticOsintCore.Hypothesis.Types, :terminal?, 3)
 
-  # TODO: Add specific test cases for terminal?
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for terminal?
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "valid_transition? function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticOsintCore.Hypothesis.Types, :valid_transition?, 0) or
-         function_exported?(PrismaticOsintCore.Hypothesis.Types, :valid_transition?, 1) or
-         function_exported?(PrismaticOsintCore.Hypothesis.Types, :valid_transition?, 2) or
-         function_exported?(PrismaticOsintCore.Hypothesis.Types, :valid_transition?, 3)
+      # Test basic function existence
+      assert function_exported?(PrismaticOsintCore.Hypothesis.Types, :valid_transition?, 0) or
+               function_exported?(PrismaticOsintCore.Hypothesis.Types, :valid_transition?, 1) or
+               function_exported?(PrismaticOsintCore.Hypothesis.Types, :valid_transition?, 2) or
+               function_exported?(PrismaticOsintCore.Hypothesis.Types, :valid_transition?, 3)
 
-  # TODO: Add specific test cases for valid_transition?
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for valid_transition?
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticOsintCore.Hypothesis.Types, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(PrismaticOsintCore.Hypothesis.Types, :__info__, 1)
+    end
   end
-end
-
 end

@@ -409,7 +409,9 @@ defmodule Prismatic.Glossary.TermRegistry do
           rescue
             ArgumentError -> {key, value}
           end
-        {key, value} -> {key, value}
+
+        {key, value} ->
+          {key, value}
       end)
       |> Enum.into(%{})
 
@@ -436,12 +438,17 @@ defmodule Prismatic.Glossary.TermRegistry do
   defp normalize_category(category) when is_binary(category) do
     String.downcase(String.trim(category))
   end
+
   defp normalize_category(_), do: "general"
 
   defp normalize_complexity(complexity) when is_binary(complexity) do
     normalized = String.downcase(String.trim(complexity))
-    if normalized in ~w[beginner intermediate advanced expert], do: normalized, else: "intermediate"
+
+    if normalized in ~w[beginner intermediate advanced expert],
+      do: normalized,
+      else: "intermediate"
   end
+
   defp normalize_complexity(_), do: "intermediate"
 
   defp normalize_tags(tags) when is_list(tags) do
@@ -451,6 +458,7 @@ defmodule Prismatic.Glossary.TermRegistry do
     |> Enum.reject(&(&1 == ""))
     |> Enum.uniq()
   end
+
   defp normalize_tags(_), do: []
 
   defp normalize_related_terms(terms) when is_list(terms) do
@@ -460,6 +468,7 @@ defmodule Prismatic.Glossary.TermRegistry do
     |> Enum.reject(&(&1 == ""))
     |> Enum.uniq()
   end
+
   defp normalize_related_terms(_), do: []
 
   defp normalize_boolean(true), do: true
@@ -471,7 +480,9 @@ defmodule Prismatic.Glossary.TermRegistry do
   defp normalize_date(date) when is_binary(date) and date != "" do
     # Validate ISO8601 date format
     case Date.from_iso8601(date) do
-      {:ok, _} -> date
+      {:ok, _} ->
+        date
+
       {:error, _} ->
         # Try to parse as datetime and extract date
         case DateTime.from_iso8601(date) do
@@ -480,24 +491,30 @@ defmodule Prismatic.Glossary.TermRegistry do
         end
     end
   end
+
   defp normalize_date(_), do: ""
 
   defp normalize_integer(value) when is_integer(value) and value >= 0, do: value
+
   defp normalize_integer(value) when is_binary(value) do
     case Integer.parse(value) do
       {int, ""} when int >= 0 -> int
       _ -> 0
     end
   end
+
   defp normalize_integer(_), do: 0
 
-  defp normalize_weight(weight) when is_integer(weight) and weight >= 0 and weight <= 100, do: weight
+  defp normalize_weight(weight) when is_integer(weight) and weight >= 0 and weight <= 100,
+    do: weight
+
   defp normalize_weight(weight) when is_binary(weight) do
     case Integer.parse(weight) do
       {int, ""} when int >= 0 and int <= 100 -> int
       _ -> 50
     end
   end
+
   defp normalize_weight(_), do: 50
 
   defp get_slug(config) do

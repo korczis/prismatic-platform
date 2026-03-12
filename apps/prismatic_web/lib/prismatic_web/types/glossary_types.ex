@@ -45,121 +45,193 @@ defmodule PrismaticWeb.Types.GlossaryTypes do
   # ---------------------------------------------------------------------------
 
   defmodule TermSlug do
+    @moduledoc false
     @enforce_keys [:value, :normalized]
     defstruct [:value, :normalized]
   end
 
   defmodule TermContent do
+    @moduledoc false
     @enforce_keys [:raw, :html, :length, :last_rendered]
     defstruct [:raw, :html, :length, :last_rendered]
   end
 
   defmodule TermMetadata do
-    @enforce_keys [:domain, :complexity, :category, :tags, :stability, :weight, :beam_related, :security_relevant, :date_created, :date_updated]
-    defstruct [:domain, :complexity, :category, :tags, :stability, :weight, :beam_related, :security_relevant, :date_created, :date_updated]
+    @moduledoc false
+    @enforce_keys [
+      :domain,
+      :complexity,
+      :category,
+      :tags,
+      :stability,
+      :weight,
+      :beam_related,
+      :security_relevant,
+      :date_created,
+      :date_updated
+    ]
+    defstruct [
+      :domain,
+      :complexity,
+      :category,
+      :tags,
+      :stability,
+      :weight,
+      :beam_related,
+      :security_relevant,
+      :date_created,
+      :date_updated
+    ]
   end
 
   defmodule TermRelationships do
+    @moduledoc false
     @enforce_keys [:related_terms, :synonyms, :antonyms, :broader_terms, :narrower_terms]
     defstruct [:related_terms, :synonyms, :antonyms, :broader_terms, :narrower_terms]
   end
 
   defmodule GlossaryTerm do
+    @moduledoc false
     @enforce_keys [:slug, :title, :description, :content, :metadata, :relationships, :indexed_at]
     defstruct [:slug, :title, :description, :content, :metadata, :relationships, :indexed_at]
   end
 
   defmodule SearchQuery do
+    @moduledoc false
     @enforce_keys [:text, :filters, :sort, :pagination, :context]
     defstruct [:text, :filters, :sort, :pagination, :context]
   end
 
   defmodule TextQuery do
+    @moduledoc false
     @enforce_keys [:value, :operator, :boost]
     defstruct [:value, :operator, :boost]
   end
 
   defmodule FilterQuery do
+    @moduledoc false
     @enforce_keys [:domain, :complexity, :category, :tags, :date_range, :beam_related, :security_relevant]
     defstruct [:domain, :complexity, :category, :tags, :date_range, :beam_related, :security_relevant]
   end
 
   defmodule SortQuery do
+    @moduledoc false
     @enforce_keys [:field, :direction, :secondary_field]
     defstruct [:field, :direction, :secondary_field]
   end
 
   defmodule PaginationQuery do
+    @moduledoc false
     @enforce_keys [:page, :per_page, :total_count]
     defstruct [:page, :per_page, :total_count]
   end
 
   defmodule ChartData do
+    @moduledoc false
     @enforce_keys [:type, :datasets, :labels, :options, :metadata]
     defstruct [:type, :datasets, :labels, :options, :metadata]
   end
 
   defmodule ChartDataset do
+    @moduledoc false
     @enforce_keys [:label, :data, :background_color, :border_color, :border_width, :fill, :tension]
     defstruct [:label, :data, :background_color, :border_color, :border_width, :fill, :tension]
   end
 
   defmodule ChartOptions do
+    @moduledoc false
     @enforce_keys [:responsive, :maintain_aspect_ratio, :animation, :plugins, :scales, :interaction]
     defstruct [:responsive, :maintain_aspect_ratio, :animation, :plugins, :scales, :interaction]
   end
 
   defmodule ChartMetadata do
+    @moduledoc false
     @enforce_keys [:created_at, :data_points, :estimated_render_time]
     defstruct [:created_at, :data_points, :estimated_render_time]
   end
 
   defmodule P5SketchConfig do
-    @enforce_keys [:canvas_width, :canvas_height, :frame_rate, :background_color, :data, :interaction_enabled, :auto_resize]
+    @moduledoc false
+    @enforce_keys [
+      :canvas_width,
+      :canvas_height,
+      :frame_rate,
+      :background_color,
+      :data,
+      :interaction_enabled,
+      :auto_resize
+    ]
     defstruct [:canvas_width, :canvas_height, :frame_rate, :background_color, :data, :interaction_enabled, :auto_resize]
   end
 
   defmodule P5Data do
+    @moduledoc false
     @enforce_keys [:nodes, :edges, :animation_params, :style_config]
     defstruct [:nodes, :edges, :animation_params, :style_config]
   end
 
   defmodule P5Node do
+    @moduledoc false
     @enforce_keys [:id, :label, :x, :y, :size, :color, :metadata]
     defstruct [:id, :label, :x, :y, :size, :color, :metadata]
   end
 
   defmodule P5Edge do
+    @moduledoc false
     @enforce_keys [:source, :target, :weight, :color, :style]
     defstruct [:source, :target, :weight, :color, :style]
   end
 
   defmodule TableConfig do
+    @moduledoc false
     @enforce_keys [:columns, :data_source, :pagination, :sorting, :filtering, :export_options]
     defstruct [:columns, :data_source, :pagination, :sorting, :filtering, :export_options]
   end
 
   defmodule ColumnDefinition do
+    @moduledoc false
     @enforce_keys [:key, :label, :type, :sortable, :filterable, :width, :alignment, :formatter, :hidden]
     defstruct [:key, :label, :type, :sortable, :filterable, :width, :alignment, :formatter, :hidden]
   end
 
   defmodule ExportOptions do
+    @moduledoc false
     @enforce_keys [:formats, :filename_template, :include_metadata, :max_rows]
     defstruct [:formats, :filename_template, :include_metadata, :max_rows]
   end
 
   defmodule GlossarySocketState do
-    @enforce_keys [:terms, :current_term, :expanded_term_id, :search_state, :view_state, :pagination_state, :loading_state, :error_state]
-    defstruct [:terms, :current_term, :expanded_term_id, :search_state, :view_state, :pagination_state, :loading_state, :error_state]
+    @moduledoc false
+    @enforce_keys [
+      :terms,
+      :current_term,
+      :expanded_term_id,
+      :search_state,
+      :view_state,
+      :pagination_state,
+      :loading_state,
+      :error_state
+    ]
+    defstruct [
+      :terms,
+      :current_term,
+      :expanded_term_id,
+      :search_state,
+      :view_state,
+      :pagination_state,
+      :loading_state,
+      :error_state
+    ]
   end
 
   defmodule SearchState do
+    @moduledoc false
     @enforce_keys [:query, :results, :total_count, :last_search_time, :debounce_timer]
     defstruct [:query, :results, :total_count, :last_search_time, :debounce_timer]
   end
 
   defmodule ViewState do
+    @moduledoc false
     @enforce_keys [:mode, :sort_field, :sort_direction, :active_filters, :show_sidebar, :compact_mode]
     defstruct [:mode, :sort_field, :sort_direction, :active_filters, :show_sidebar, :compact_mode]
   end
@@ -518,7 +590,8 @@ defmodule PrismaticWeb.Types.GlossaryTypes do
   @type chart_type :: :line | :bar | :pie | :doughnut | :scatter | :bubble | :radar
   @type export_format :: :csv | :json | :xlsx | :pdf
 
-  @type css_color :: String.t()  # CSS color value (hex, rgb, rgba, named, hsl)
+  # CSS color value (hex, rgb, rgba, named, hsl)
+  @type css_color :: String.t()
   @type chart_metadata :: %__MODULE__.ChartMetadata{}
 
   # ---------------------------------------------------------------------------
@@ -591,13 +664,14 @@ defmodule PrismaticWeb.Types.GlossaryTypes do
   """
   @spec new_term_slug(String.t()) :: {:ok, term_slug()} | {:error, String.t()}
   def new_term_slug(value) when is_binary(value) do
-    normalized = String.downcase(value) |> String.trim()
+    normalized = value |> String.downcase() |> String.trim()
 
     if valid_term_slug?(normalized) do
-      {:ok, %__MODULE__.TermSlug{
-        value: value,
-        normalized: normalized
-      }}
+      {:ok,
+       %__MODULE__.TermSlug{
+         value: value,
+         normalized: normalized
+       }}
     else
       {:error, "Invalid term slug: must be 1-100 lowercase alphanumeric characters with hyphens"}
     end
@@ -616,13 +690,14 @@ defmodule PrismaticWeb.Types.GlossaryTypes do
          {:ok, filter_query} <- build_filter_query(params),
          {:ok, sort_query} <- build_sort_query(params),
          {:ok, pagination_query} <- build_pagination_query(params) do
-      {:ok, %__MODULE__.SearchQuery{
-        text: text_query,
-        filters: filter_query,
-        sort: sort_query,
-        pagination: pagination_query,
-        context: Map.get(params, "context", %{})
-      }}
+      {:ok,
+       %__MODULE__.SearchQuery{
+         text: text_query,
+         filters: filter_query,
+         sort: sort_query,
+         pagination: pagination_query,
+         context: Map.get(params, "context", %{})
+       }}
     end
   end
 
@@ -639,17 +714,18 @@ defmodule PrismaticWeb.Types.GlossaryTypes do
          {:ok, datasets} <- validate_chart_datasets(config),
          {:ok, labels} <- validate_chart_labels(config),
          {:ok, options} <- validate_chart_options(config) do
-      {:ok, %__MODULE__.ChartData{
-        type: chart_type,
-        datasets: datasets,
-        labels: labels,
-        options: options,
-        metadata: %__MODULE__.ChartMetadata{
-          created_at: DateTime.utc_now(),
-          data_points: calculate_data_points(datasets),
-          estimated_render_time: estimate_render_time(chart_type, datasets)
-        }
-      }}
+      {:ok,
+       %__MODULE__.ChartData{
+         type: chart_type,
+         datasets: datasets,
+         labels: labels,
+         options: options,
+         metadata: %__MODULE__.ChartMetadata{
+           created_at: DateTime.utc_now(),
+           data_points: calculate_data_points(datasets),
+           estimated_render_time: estimate_render_time(chart_type, datasets)
+         }
+       }}
     end
   end
 
@@ -662,12 +738,15 @@ defmodule PrismaticWeb.Types.GlossaryTypes do
   # Text query validation
   defp build_text_query(%{"text" => text}) when is_binary(text) and text != "" do
     trimmed = String.trim(text)
+
     if String.length(trimmed) > 0 do
-      {:ok, %__MODULE__.TextQuery{
-        value: trimmed,
-        operator: :phrase,  # Default to phrase search
-        boost: 1.0
-      }}
+      {:ok,
+       %__MODULE__.TextQuery{
+         value: trimmed,
+         # Default to phrase search
+         operator: :phrase,
+         boost: 1.0
+       }}
     else
       {:ok, nil}
     end
@@ -680,15 +759,16 @@ defmodule PrismaticWeb.Types.GlossaryTypes do
     domain = validate_domain_filter(params["domain"])
     complexity = validate_complexity_filter(params["complexity"])
 
-    {:ok, %__MODULE__.FilterQuery{
-      domain: domain,
-      complexity: complexity,
-      category: params["category"],
-      tags: validate_tags(params["tags"]),
-      date_range: validate_date_range(params["date_range"]),
-      beam_related: validate_boolean(params["beam_related"]),
-      security_relevant: validate_boolean(params["security_relevant"])
-    }}
+    {:ok,
+     %__MODULE__.FilterQuery{
+       domain: domain,
+       complexity: complexity,
+       category: params["category"],
+       tags: validate_tags(params["tags"]),
+       date_range: validate_date_range(params["date_range"]),
+       beam_related: validate_boolean(params["beam_related"]),
+       security_relevant: validate_boolean(params["security_relevant"])
+     }}
   end
 
   # Sort query validation
@@ -697,11 +777,13 @@ defmodule PrismaticWeb.Types.GlossaryTypes do
     field = AtomValidator.validate_atom(params["sort_field"], valid_fields, :title)
     direction = AtomValidator.validate_atom(params["sort_direction"], [:asc, :desc], :asc)
 
-    {:ok, %__MODULE__.SortQuery{
-      field: field,
-      direction: direction,
-      secondary_field: nil  # Could be extended
-    }}
+    {:ok,
+     %__MODULE__.SortQuery{
+       field: field,
+       direction: direction,
+       # Could be extended
+       secondary_field: nil
+     }}
   end
 
   # Pagination validation
@@ -709,15 +791,18 @@ defmodule PrismaticWeb.Types.GlossaryTypes do
     page = max(1, String.to_integer(params["page"] || "1"))
     per_page = validate_per_page(params["per_page"])
 
-    {:ok, %__MODULE__.PaginationQuery{
-      page: page,
-      per_page: per_page,
-      total_count: nil  # Filled in during execution
-    }}
+    {:ok,
+     %__MODULE__.PaginationQuery{
+       page: page,
+       per_page: per_page,
+       # Filled in during execution
+       total_count: nil
+     }}
   end
 
   # Domain filter validation
   defp validate_domain_filter(nil), do: nil
+
   defp validate_domain_filter(domain) do
     valid_domains = [:security, :osint, :architecture, :ai, :general, :development]
 
@@ -729,6 +814,7 @@ defmodule PrismaticWeb.Types.GlossaryTypes do
 
   # Complexity filter validation
   defp validate_complexity_filter(nil), do: nil
+
   defp validate_complexity_filter(complexity) do
     valid_levels = [:beginner, :intermediate, :advanced, :expert]
 
@@ -740,16 +826,20 @@ defmodule PrismaticWeb.Types.GlossaryTypes do
 
   # Tags validation
   defp validate_tags(nil), do: []
+
   defp validate_tags(tags) when is_list(tags) do
     tags
     |> Enum.map(&String.trim/1)
     |> Enum.reject(&(&1 == ""))
-    |> Enum.take(10)  # Limit to 10 tags
+    # Limit to 10 tags
+    |> Enum.take(10)
   end
+
   defp validate_tags(_), do: []
 
   # Date range validation
   defp validate_date_range(nil), do: nil
+
   defp validate_date_range(%{"from" => from_str, "to" => to_str}) do
     with {:ok, from_date} <- Date.from_iso8601(from_str),
          {:ok, to_date} <- Date.from_iso8601(to_str),
@@ -759,6 +849,7 @@ defmodule PrismaticWeb.Types.GlossaryTypes do
       _ -> nil
     end
   end
+
   defp validate_date_range(_), do: nil
 
   # Boolean validation
@@ -770,12 +861,14 @@ defmodule PrismaticWeb.Types.GlossaryTypes do
   # Per page validation
   defp validate_per_page(nil), do: 20
   defp validate_per_page(value) when value in [10, 20, 50, 100], do: value
+
   defp validate_per_page(value) when is_binary(value) do
     case Integer.parse(value) do
       {int, ""} when int in [10, 20, 50, 100] -> int
       _ -> 20
     end
   end
+
   defp validate_per_page(_), do: 20
 
   # Chart validation helpers
@@ -806,15 +899,17 @@ defmodule PrismaticWeb.Types.GlossaryTypes do
 
   defp validate_single_dataset(%{"label" => label, "data" => data}) when is_list(data) do
     if Enum.all?(data, &is_number/1) do
-      {:ok, %__MODULE__.ChartDataset{
-        label: to_string(label),
-        data: data,
-        background_color: "rgba(59, 130, 246, 0.2)",  # Default blue
-        border_color: "rgba(59, 130, 246, 1)",
-        border_width: 1,
-        fill: false,
-        tension: 0.0
-      }}
+      {:ok,
+       %__MODULE__.ChartDataset{
+         label: to_string(label),
+         data: data,
+         # Default blue
+         background_color: "rgba(59, 130, 246, 0.2)",
+         border_color: "rgba(59, 130, 246, 1)",
+         border_width: 1,
+         fill: false,
+         tension: 0.0
+       }}
     else
       {:error, "Dataset data must be numbers"}
     end
@@ -831,19 +926,20 @@ defmodule PrismaticWeb.Types.GlossaryTypes do
 
   defp validate_chart_options(_config) do
     # Provide safe defaults for Chart.js options
-    {:ok, %__MODULE__.ChartOptions{
-      responsive: true,
-      maintain_aspect_ratio: false,
-      animation: %{duration: 750},
-      plugins: %{
-        legend: %{display: true, position: "top"}
-      },
-      scales: %{
-        x: %{display: true, grid: %{display: true}},
-        y: %{display: true, begin_at_zero: true, grid: %{display: true}}
-      },
-      interaction: %{intersect: false, mode: "index"}
-    }}
+    {:ok,
+     %__MODULE__.ChartOptions{
+       responsive: true,
+       maintain_aspect_ratio: false,
+       animation: %{duration: 750},
+       plugins: %{
+         legend: %{display: true, position: "top"}
+       },
+       scales: %{
+         x: %{display: true, grid: %{display: true}},
+         y: %{display: true, begin_at_zero: true, grid: %{display: true}}
+       },
+       interaction: %{intersect: false, mode: "index"}
+     }}
   end
 
   # Chart metadata helpers

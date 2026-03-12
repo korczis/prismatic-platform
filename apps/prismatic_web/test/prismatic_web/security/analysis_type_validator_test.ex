@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Security.AnalysisTypeValidatorTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Security.AnalysisTypeValidator
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Security.AnalysisTypeValidator.
 
@@ -14,38 +10,39 @@ defmodule PrismaticWeb.Security.AnalysisTypeValidatorTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Security.AnalysisTypeValidator
+
   describe "PrismaticWeb.Security.AnalysisTypeValidator" do
     test "validate function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Security.AnalysisTypeValidator, :validate, 0) or
-         function_exported?(PrismaticWeb.Security.AnalysisTypeValidator, :validate, 1) or
-         function_exported?(PrismaticWeb.Security.AnalysisTypeValidator, :validate, 2) or
-         function_exported?(PrismaticWeb.Security.AnalysisTypeValidator, :validate, 3)
+      # Test basic function existence
+      assert function_exported?(AnalysisTypeValidator, :validate, 0) or
+               function_exported?(AnalysisTypeValidator, :validate, 1) or
+               function_exported?(AnalysisTypeValidator, :validate, 2) or
+               function_exported?(AnalysisTypeValidator, :validate, 3)
 
-  # TODO: Add specific test cases for validate
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for validate
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "validate_with_fallback function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Security.AnalysisTypeValidator, :validate_with_fallback, 0) or
-         function_exported?(PrismaticWeb.Security.AnalysisTypeValidator, :validate_with_fallback, 1) or
-         function_exported?(PrismaticWeb.Security.AnalysisTypeValidator, :validate_with_fallback, 2) or
-         function_exported?(PrismaticWeb.Security.AnalysisTypeValidator, :validate_with_fallback, 3)
+      # Test basic function existence
+      assert function_exported?(AnalysisTypeValidator, :validate_with_fallback, 0) or
+               function_exported?(AnalysisTypeValidator, :validate_with_fallback, 1) or
+               function_exported?(AnalysisTypeValidator, :validate_with_fallback, 2) or
+               function_exported?(AnalysisTypeValidator, :validate_with_fallback, 3)
 
-  # TODO: Add specific test cases for validate_with_fallback
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for validate_with_fallback
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Security.AnalysisTypeValidator, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(AnalysisTypeValidator, :__info__, 1)
+    end
   end
-end
-
 end

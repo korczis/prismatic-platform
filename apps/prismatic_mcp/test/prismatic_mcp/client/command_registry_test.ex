@@ -16,36 +16,33 @@ defmodule PrismaticMcp.Client.CommandRegistryTest do
 
   describe "PrismaticMcp.Client.CommandRegistry" do
     test "register function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticMcp.Client.CommandRegistry, :register, 0) or
-         function_exported?(PrismaticMcp.Client.CommandRegistry, :register, 1) or
-         function_exported?(PrismaticMcp.Client.CommandRegistry, :register, 2) or
-         function_exported?(PrismaticMcp.Client.CommandRegistry, :register, 3)
+      # Test basic function existence
+      assert function_exported?(PrismaticMcp.Client.CommandRegistry, :register, 0) or
+               function_exported?(PrismaticMcp.Client.CommandRegistry, :register, 1) or
+               function_exported?(PrismaticMcp.Client.CommandRegistry, :register, 2) or
+               function_exported?(PrismaticMcp.Client.CommandRegistry, :register, 3)
 
-  # TODO: Add specific test cases for register
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for register
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "list function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticMcp.Client.CommandRegistry, :list, 0) or
-         function_exported?(PrismaticMcp.Client.CommandRegistry, :list, 1) or
-         function_exported?(PrismaticMcp.Client.CommandRegistry, :list, 2) or
-         function_exported?(PrismaticMcp.Client.CommandRegistry, :list, 3)
+      # Test basic function existence
+      assert function_exported?(PrismaticMcp.Client.CommandRegistry, :list, 0) or
+               function_exported?(PrismaticMcp.Client.CommandRegistry, :list, 1) or
+               function_exported?(PrismaticMcp.Client.CommandRegistry, :list, 2) or
+               function_exported?(PrismaticMcp.Client.CommandRegistry, :list, 3)
 
-  # TODO: Add specific test cases for list
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for list
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticMcp.Client.CommandRegistry, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(PrismaticMcp.Client.CommandRegistry, :__info__, 1)
+    end
   end
-end
-
 end

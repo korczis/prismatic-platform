@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Perimeter.EasmDashboardLiveTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Perimeter.EasmDashboardLive
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Perimeter.EasmDashboardLive.
 
@@ -14,77 +10,75 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLiveTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Perimeter.EasmDashboardLive
+
   describe "PrismaticWeb.Perimeter.EasmDashboardLive" do
     test "mount function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Perimeter.EasmDashboardLive, :mount, 0) or
-         function_exported?(PrismaticWeb.Perimeter.EasmDashboardLive, :mount, 1) or
-         function_exported?(PrismaticWeb.Perimeter.EasmDashboardLive, :mount, 2) or
-         function_exported?(PrismaticWeb.Perimeter.EasmDashboardLive, :mount, 3)
+      # Test basic function existence
+      assert function_exported?(EasmDashboardLive, :mount, 0) or
+               function_exported?(EasmDashboardLive, :mount, 1) or
+               function_exported?(EasmDashboardLive, :mount, 2) or
+               function_exported?(EasmDashboardLive, :mount, 3)
 
-  # TODO: Add specific test cases for mount
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for mount
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_params function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Perimeter.EasmDashboardLive, :handle_params, 0) or
-         function_exported?(PrismaticWeb.Perimeter.EasmDashboardLive, :handle_params, 1) or
-         function_exported?(PrismaticWeb.Perimeter.EasmDashboardLive, :handle_params, 2) or
-         function_exported?(PrismaticWeb.Perimeter.EasmDashboardLive, :handle_params, 3)
+      # Test basic function existence
+      assert function_exported?(EasmDashboardLive, :handle_params, 0) or
+               function_exported?(EasmDashboardLive, :handle_params, 1) or
+               function_exported?(EasmDashboardLive, :handle_params, 2) or
+               function_exported?(EasmDashboardLive, :handle_params, 3)
 
-  # TODO: Add specific test cases for handle_params
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_params
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_event function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Perimeter.EasmDashboardLive, :handle_event, 0) or
-         function_exported?(PrismaticWeb.Perimeter.EasmDashboardLive, :handle_event, 1) or
-         function_exported?(PrismaticWeb.Perimeter.EasmDashboardLive, :handle_event, 2) or
-         function_exported?(PrismaticWeb.Perimeter.EasmDashboardLive, :handle_event, 3)
+      # Test basic function existence
+      assert function_exported?(EasmDashboardLive, :handle_event, 0) or
+               function_exported?(EasmDashboardLive, :handle_event, 1) or
+               function_exported?(EasmDashboardLive, :handle_event, 2) or
+               function_exported?(EasmDashboardLive, :handle_event, 3)
 
-  # TODO: Add specific test cases for handle_event
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_event
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_info function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Perimeter.EasmDashboardLive, :handle_info, 0) or
-         function_exported?(PrismaticWeb.Perimeter.EasmDashboardLive, :handle_info, 1) or
-         function_exported?(PrismaticWeb.Perimeter.EasmDashboardLive, :handle_info, 2) or
-         function_exported?(PrismaticWeb.Perimeter.EasmDashboardLive, :handle_info, 3)
+      # Test basic function existence
+      assert function_exported?(EasmDashboardLive, :handle_info, 0) or
+               function_exported?(EasmDashboardLive, :handle_info, 1) or
+               function_exported?(EasmDashboardLive, :handle_info, 2) or
+               function_exported?(EasmDashboardLive, :handle_info, 3)
 
-  # TODO: Add specific test cases for handle_info
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_info
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "render function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Perimeter.EasmDashboardLive, :render, 0) or
-         function_exported?(PrismaticWeb.Perimeter.EasmDashboardLive, :render, 1) or
-         function_exported?(PrismaticWeb.Perimeter.EasmDashboardLive, :render, 2) or
-         function_exported?(PrismaticWeb.Perimeter.EasmDashboardLive, :render, 3)
+      # Test basic function existence
+      assert function_exported?(EasmDashboardLive, :render, 0) or
+               function_exported?(EasmDashboardLive, :render, 1) or
+               function_exported?(EasmDashboardLive, :render, 2) or
+               function_exported?(EasmDashboardLive, :render, 3)
 
-  # TODO: Add specific test cases for render
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for render
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Perimeter.EasmDashboardLive, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(EasmDashboardLive, :__info__, 1)
+    end
   end
-end
-
 end

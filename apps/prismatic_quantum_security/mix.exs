@@ -30,10 +30,10 @@ defmodule PrismaticQuantumSecurity.MixProject do
     # Conditionally add Rustler compilation based on mode
     case @quantum_mode do
       "source" ->
-        Keyword.merge(base_config, [
+        Keyword.merge(base_config,
           compilers: [:rustler] ++ Mix.compilers(),
           rustler_crates: rustler_crates()
-        ])
+        )
 
       _ ->
         base_config
@@ -76,15 +76,17 @@ defmodule PrismaticQuantumSecurity.MixProject do
     # Conditionally add Rustler dependency
     case @quantum_mode do
       "source" ->
-        base_deps ++ [
-          {:rustler, "~> 0.34 or ~> 0.35 or ~> 0.36 or ~> 0.37"},
-          {:rustler_precompiled, "~> 0.8"}
-        ]
+        base_deps ++
+          [
+            {:rustler, "~> 0.34 or ~> 0.35 or ~> 0.36 or ~> 0.37"},
+            {:rustler_precompiled, "~> 0.8"}
+          ]
 
       _ ->
-        base_deps ++ [
-          {:rustler_precompiled, "~> 0.8"}
-        ]
+        base_deps ++
+          [
+            {:rustler_precompiled, "~> 0.8"}
+          ]
     end
   end
 

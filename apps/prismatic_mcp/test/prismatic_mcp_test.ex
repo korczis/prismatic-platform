@@ -16,15 +16,13 @@ defmodule PrismaticMcpTest do
 
   describe "PrismaticMcp" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticMcp)
-end
-
+      assert Code.ensure_loaded?(PrismaticMcp)
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticMcp, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(PrismaticMcp, :__info__, 1)
+    end
   end
-end
-
 end

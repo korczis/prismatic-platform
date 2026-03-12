@@ -180,25 +180,25 @@ defmodule PrismaticAcademy.DdIntegration do
   def get_unified_progress(user_id) when is_binary(user_id) do
     with {:ok, academy_progress} <- PrismaticAcademy.get_user_progress(user_id),
          {:ok, dd_cases} <- get_user_dd_cases(user_id) do
-
       # Calculate integration metrics
       integration_score = calculate_integration_score(academy_progress, dd_cases)
       learning_velocity = calculate_learning_velocity(academy_progress)
       investigation_efficiency = calculate_investigation_efficiency(dd_cases)
 
       # Generate suggested actions
-      suggested_actions = generate_integration_suggestions(
-        academy_progress,
-        dd_cases,
-        integration_score
-      )
+      suggested_actions =
+        generate_integration_suggestions(
+          academy_progress,
+          dd_cases,
+          integration_score
+        )
 
       unified_progress = %{
         user_id: user_id,
         academy_progress: %{
           completed_topics: length(Enum.filter(academy_progress, &(&1.status == :completed))),
           in_progress_topics: length(Enum.filter(academy_progress, &(&1.status == :in_progress))),
-          total_evidence: Enum.sum(Enum.map(academy_progress, &(&1.evidence_count))),
+          total_evidence: Enum.sum(Enum.map(academy_progress, & &1.evidence_count)),
           avg_completion: calculate_average_completion(academy_progress)
         },
         dd_progress: %{
@@ -249,16 +249,16 @@ defmodule PrismaticAcademy.DdIntegration do
 
     # Start Academy session
     with {:ok, academy_session} <- PrismaticAcademy.start_case_session(user_id, topic_slug) do
-
       # Start DD session if case_id provided
-      dd_session_id = if case_id do
-        case start_dd_session(user_id, case_id, opts) do
-          {:ok, dd_session} -> dd_session.session_id
-          {:error, _reason} -> nil
+      dd_session_id =
+        if case_id do
+          case start_dd_session(user_id, case_id, opts) do
+            {:ok, dd_session} -> dd_session.session_id
+            {:error, _reason} -> nil
+          end
+        else
+          nil
         end
-      else
-        nil
-      end
 
       # Create integrated session metadata
       integrated_session = %{
@@ -304,13 +304,14 @@ defmodule PrismaticAcademy.DdIntegration do
       :ok
   """
   @spec record_cross_system_evidence(String.t(), map(), atom()) :: {:ok, map()} | {:error, atom()}
-  def record_cross_system_evidence(integration_session_id, evidence, source) when source in [:academy, :dd] do
+  def record_cross_system_evidence(integration_session_id, evidence, source)
+      when source in [:academy, :dd] do
     with {:ok, session} <- get_integration_session(integration_session_id) do
-
       # Record evidence in source system
       case source do
         :academy ->
           PrismaticAcademy.record_evidence(session.academy_session.session_id, evidence)
+
         :dd ->
           if session.dd_session_id do
             record_dd_evidence(session.dd_session_id, evidence)
@@ -325,16 +326,17 @@ defmodule PrismaticAcademy.DdIntegration do
       # Update integration session with cross-system evidence
       updated_session = %{
         session
-        | cross_system_evidence: Map.put(
-            session.cross_system_evidence,
-            generate_evidence_id(),
-            %{
-              evidence: evidence,
-              source: source,
-              insights: cross_system_insights,
-              recorded_at: DateTime.utc_now()
-            }
-          )
+        | cross_system_evidence:
+            Map.put(
+              session.cross_system_evidence,
+              generate_evidence_id(),
+              %{
+                evidence: evidence,
+                source: source,
+                insights: cross_system_insights,
+                recorded_at: DateTime.utc_now()
+              }
+            )
       }
 
       :ok = store_integration_session(updated_session)
@@ -464,7 +466,8 @@ defmodule PrismaticAcademy.DdIntegration do
       total_time = Enum.sum(Enum.map(academy_progress, &get_time_spent/1))
 
       if total_time > 0 do
-        Float.round(completed_count / (total_time / 3600), 2) # topics per hour
+        # topics per hour
+        Float.round(completed_count / (total_time / 3600), 2)
       else
         0.0
       end
@@ -476,11 +479,15 @@ defmodule PrismaticAcademy.DdIntegration do
       0.0
     else
       completed_cases = Enum.filter(dd_cases, &(&1.status == :completed))
+
       if Enum.empty?(completed_cases) do
         0.0
       else
-        avg_entities_per_case = Enum.sum(Enum.map(completed_cases, &get_entity_count/1)) / length(completed_cases)
-        Float.round(avg_entities_per_case / 10, 2) # normalized efficiency score
+        avg_entities_per_case =
+          Enum.sum(Enum.map(completed_cases, &get_entity_count/1)) / length(completed_cases)
+
+        # normalized efficiency score
+        Float.round(avg_entities_per_case / 10, 2)
       end
     end
   end
@@ -495,11 +502,12 @@ defmodule PrismaticAcademy.DdIntegration do
     suggestions = suggestions ++ suggest_investigations_for_learning(academy_progress)
 
     # Suggest integration improvements if score is low
-    suggestions = if integration_score < 0.5 do
-      suggestions ++ suggest_integration_improvements(academy_progress, dd_cases)
-    else
-      suggestions
-    end
+    suggestions =
+      if integration_score < 0.5 do
+        suggestions ++ suggest_integration_improvements(academy_progress, dd_cases)
+      else
+        suggestions
+      end
 
     suggestions
     |> Enum.uniq_by(& &1.type)
@@ -528,8 +536,15 @@ defmodule PrismaticAcademy.DdIntegration do
   defp ensure_sessions_table do
     case :ets.whereis(:academy_dd_integration_sessions) do
       :undefined ->
-        :ets.new(:academy_dd_integration_sessions, [:set, :public, :named_table, read_concurrency: true])
-      ref -> ref
+        :ets.new(:academy_dd_integration_sessions, [
+          :set,
+          :public,
+          :named_table,
+          read_concurrency: true
+        ])
+
+      ref ->
+        ref
     end
   end
 
@@ -541,6 +556,7 @@ defmodule PrismaticAcademy.DdIntegration do
 
   defp get_integration_session(session_id) do
     ensure_sessions_table()
+
     case :ets.lookup(:academy_dd_integration_sessions, session_id) do
       [{^session_id, session}] -> {:ok, session}
       [] -> {:error, :not_found}
@@ -548,8 +564,16 @@ defmodule PrismaticAcademy.DdIntegration do
   end
 
   defp record_dd_evidence(dd_session_id, evidence) do
-    Logger.debug("Recording DD evidence for session #{dd_session_id}: #{inspect(Map.keys(evidence))}")
-    {:ok, %{recorded: true, session_id: dd_session_id, evidence_type: Map.get(evidence, :type, :unknown)}}
+    Logger.debug(
+      "Recording DD evidence for session #{dd_session_id}: #{inspect(Map.keys(evidence))}"
+    )
+
+    {:ok,
+     %{
+       recorded: true,
+       session_id: dd_session_id,
+       evidence_type: Map.get(evidence, :type, :unknown)
+     }}
   end
 
   defp analyze_evidence_cross_relevance(evidence, context) do
@@ -567,6 +591,7 @@ defmodule PrismaticAcademy.DdIntegration do
   defp assess_learning_value(_case_data, _topic_config), do: 0.7
   defp calculate_case_relevance(_topic, _case_analysis), do: 0.8
   defp assess_skill_gap_coverage(_topic, _case_analysis), do: 0.6
+
   defp determine_investigation_type(entity_types, _case_data) do
     cond do
       :person in entity_types -> :person_investigation
@@ -574,12 +599,15 @@ defmodule PrismaticAcademy.DdIntegration do
       true -> :general_investigation
     end
   end
+
   defp determine_required_skills(_investigation_type, _entities), do: [:osint, :analysis]
   defp assess_case_complexity(entities), do: min(3, div(length(entities), 5) + 1)
+
   defp get_osint_topic_progress(academy_progress) do
-    osint_topics = Enum.filter(academy_progress, fn progress ->
-      String.contains?(progress.case_slug || "", "osint")
-    end)
+    osint_topics =
+      Enum.filter(academy_progress, fn progress ->
+        String.contains?(progress.case_slug || "", "osint")
+      end)
 
     if Enum.empty?(osint_topics) do
       0.0
@@ -587,6 +615,7 @@ defmodule PrismaticAcademy.DdIntegration do
       Enum.sum(Enum.map(osint_topics, & &1.completion_percentage)) / length(osint_topics)
     end
   end
+
   defp calculate_dd_success_rate(dd_cases) do
     if Enum.empty?(dd_cases) do
       0.0
@@ -595,9 +624,11 @@ defmodule PrismaticAcademy.DdIntegration do
       completed_count / length(dd_cases)
     end
   end
+
   defp calculate_evidence_correlation_bonus(_academy_progress, _dd_cases), do: 0.1
   defp get_time_spent(progress), do: Map.get(progress, :time_spent, 0)
   defp get_entity_count(_case), do: 5
+
   defp calculate_average_completion(academy_progress) do
     if Enum.empty?(academy_progress) do
       0.0
@@ -605,32 +636,63 @@ defmodule PrismaticAcademy.DdIntegration do
       Enum.sum(Enum.map(academy_progress, & &1.completion_percentage)) / length(academy_progress)
     end
   end
+
   defp calculate_total_entities(dd_cases), do: Enum.sum(Enum.map(dd_cases, &get_entity_count/1))
+
   defp get_user_dd_cases(user_id) do
     # Get DD cases associated with user
     all_cases = PrismaticDd.list_cases()
-    user_cases = Enum.filter(all_cases, fn case_data ->
-      Map.get(case_data, :assignee_id) == user_id
-    end)
+
+    user_cases =
+      Enum.filter(all_cases, fn case_data ->
+        Map.get(case_data, :assignee_id) == user_id
+      end)
+
     {:ok, user_cases}
   end
+
   defp suggest_learning_for_cases(dd_cases) do
     dd_cases
     |> Enum.map(fn case_data ->
       case_type = Map.get(case_data, :investigation_type, :general)
 
       case case_type do
-        :compliance -> [
-          %{topic: "compliance-automation-framework", reason: "automate regulatory analysis", priority: :high},
-          %{topic: "api-security-analysis", reason: "assess compliance endpoints", priority: :medium}
-        ]
-        :financial -> [
-          %{topic: "advanced-data-analysis", reason: "analyze financial patterns", priority: :high},
-          %{topic: "uncertainty-quantification", reason: "assess evidence confidence", priority: :medium}
-        ]
-        _ -> [
-          %{topic: "osint-signal-synthesis", reason: "improve evidence correlation", priority: :medium}
-        ]
+        :compliance ->
+          [
+            %{
+              topic: "compliance-automation-framework",
+              reason: "automate regulatory analysis",
+              priority: :high
+            },
+            %{
+              topic: "api-security-analysis",
+              reason: "assess compliance endpoints",
+              priority: :medium
+            }
+          ]
+
+        :financial ->
+          [
+            %{
+              topic: "advanced-data-analysis",
+              reason: "analyze financial patterns",
+              priority: :high
+            },
+            %{
+              topic: "uncertainty-quantification",
+              reason: "assess evidence confidence",
+              priority: :medium
+            }
+          ]
+
+        _ ->
+          [
+            %{
+              topic: "osint-signal-synthesis",
+              reason: "improve evidence correlation",
+              priority: :medium
+            }
+          ]
       end
     end)
     |> List.flatten()
@@ -645,10 +707,13 @@ defmodule PrismaticAcademy.DdIntegration do
       case topic do
         "osint-signal-synthesis" ->
           %{investigation_type: :osint, entity_types: [:person, :company], complexity: :medium}
+
         "api-security-analysis" ->
           %{investigation_type: :technical, entity_types: [:system], complexity: :high}
+
         "advanced-data-analysis" ->
           %{investigation_type: :analytical, entity_types: [:data_pattern], complexity: :high}
+
         _ ->
           %{investigation_type: :general, entity_types: [:person], complexity: :low}
       end
@@ -661,23 +726,36 @@ defmodule PrismaticAcademy.DdIntegration do
     suggestions = []
 
     # Suggest cross-system workflows based on progress gaps
-    suggestions = if Enum.member?(progress_gaps, :evidence_validation) do
-      suggestions ++ [
-        %{type: :workflow, suggestion: "integrate Academy evidence validation with DD case workflows", priority: :high}
-      ]
-    else
-      suggestions
-    end
+    suggestions =
+      if Enum.member?(progress_gaps, :evidence_validation) do
+        suggestions ++
+          [
+            %{
+              type: :workflow,
+              suggestion: "integrate Academy evidence validation with DD case workflows",
+              priority: :high
+            }
+          ]
+      else
+        suggestions
+      end
 
     # Suggest skills development based on case complexity
     avg_complexity = calculate_avg_case_complexity(dd_cases)
-    suggestions = if avg_complexity > 0.7 do
-      suggestions ++ [
-        %{type: :skill_development, suggestion: "focus on advanced analytical topics for complex DD cases", priority: :medium}
-      ]
-    else
-      suggestions
-    end
+
+    suggestions =
+      if avg_complexity > 0.7 do
+        suggestions ++
+          [
+            %{
+              type: :skill_development,
+              suggestion: "focus on advanced analytical topics for complex DD cases",
+              priority: :medium
+            }
+          ]
+      else
+        suggestions
+      end
 
     suggestions
   end
@@ -686,12 +764,13 @@ defmodule PrismaticAcademy.DdIntegration do
     base_relevance = 0.5
 
     # Boost relevance based on evidence type
-    type_boost = case Map.get(evidence, :type) do
-      "signal_analysis" -> 0.3
-      "data_correlation" -> 0.25
-      "threat_assessment" -> 0.2
-      _ -> 0.1
-    end
+    type_boost =
+      case Map.get(evidence, :type) do
+        "signal_analysis" -> 0.3
+        "data_correlation" -> 0.25
+        "threat_assessment" -> 0.2
+        _ -> 0.1
+      end
 
     # Context boost for learning situations
     context_boost = if Map.get(context, :in_learning_session, false), do: 0.15, else: 0.0
@@ -703,12 +782,13 @@ defmodule PrismaticAcademy.DdIntegration do
     base_relevance = 0.6
 
     # Boost relevance based on investigation context
-    investigation_boost = case Map.get(context, :investigation_type) do
-      :person -> 0.25
-      :company -> 0.2
-      :compliance -> 0.15
-      _ -> 0.1
-    end
+    investigation_boost =
+      case Map.get(context, :investigation_type) do
+        :person -> 0.25
+        :company -> 0.2
+        :compliance -> 0.15
+        _ -> 0.1
+      end
 
     # Evidence quality boost
     confidence = Map.get(evidence, :confidence, 0.5)
@@ -732,8 +812,11 @@ defmodule PrismaticAcademy.DdIntegration do
 
     gaps = []
     gaps = if completion_rate < 0.7, do: gaps ++ [:foundational_skills], else: gaps
-    gaps = unless Map.has_key?(academy_progress, :evidence_validation_skills),
-           do: gaps ++ [:evidence_validation], else: gaps
+
+    gaps =
+      unless Map.has_key?(academy_progress, :evidence_validation_skills),
+        do: gaps ++ [:evidence_validation],
+        else: gaps
 
     gaps
   end
@@ -742,7 +825,7 @@ defmodule PrismaticAcademy.DdIntegration do
     if Enum.empty?(dd_cases) do
       0.3
     else
-      complexities = Enum.map(dd_cases, &(Map.get(&1, :complexity, 0.5)))
+      complexities = Enum.map(dd_cases, &Map.get(&1, :complexity, 0.5))
       Enum.sum(complexities) / length(complexities)
     end
   end
@@ -785,23 +868,27 @@ defmodule PrismaticAcademy.DdIntegration do
     areas = []
 
     # Low confidence suggests need for better analysis methods
-    areas = if Map.get(evidence, :confidence, 1.0) < 0.6 do
-      areas ++ ["confidence_building", "evidence_validation"]
-    else
-      areas
-    end
+    areas =
+      if Map.get(evidence, :confidence, 1.0) < 0.6 do
+        areas ++ ["confidence_building", "evidence_validation"]
+      else
+        areas
+      end
 
     # High complexity contexts suggest advanced skill needs
-    areas = if Map.get(context, :complexity, 0.0) > 0.8 do
-      areas ++ ["advanced_analysis", "complex_synthesis"]
-    else
-      areas
-    end
+    areas =
+      if Map.get(context, :complexity, 0.0) > 0.8 do
+        areas ++ ["advanced_analysis", "complex_synthesis"]
+      else
+        areas
+      end
 
     # If no specific areas identified, suggest general improvement
     if Enum.empty?(areas), do: ["general_skill_development"], else: areas
   end
-  defp generate_evidence_id, do: "evidence_" <> (:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower))
+
+  defp generate_evidence_id,
+    do: "evidence_" <> (:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower))
 
   # Compatibility functions for future personalization
   defp personalize_case_recommendations(cases, _user_id, _topic_config), do: cases

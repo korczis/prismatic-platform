@@ -23,7 +23,9 @@ defmodule PrismaticWeb.GlossaryHover100PercentNMNDTest do
 
   import Mock
 
+  alias Prismatic.Glossary.GlossaryIndexer
   alias PrismaticWeb.Contexts.GlossaryContext
+  alias PrismaticWeb.SEO.ContentCache
 
   @valid_card_data %{
     title: "Test Term",
@@ -35,7 +37,7 @@ defmodule PrismaticWeb.GlossaryHover100PercentNMNDTest do
 
   describe "show/2 - success path" do
     test "returns hover card data with default format", %{conn: conn} do
-      with_mock GlossaryContext, [get_hover_card_data: fn("test-term") -> {:ok, @valid_card_data} end] do
+      with_mock GlossaryContext, get_hover_card_data: fn "test-term" -> {:ok, @valid_card_data} end do
         conn = get(conn, "/api/glossary/hover/test-term")
 
         assert conn.status == 200
@@ -52,7 +54,7 @@ defmodule PrismaticWeb.GlossaryHover100PercentNMNDTest do
     end
 
     test "returns minimal format when requested", %{conn: conn} do
-      with_mock GlossaryContext, [get_hover_card_data: fn("test-term") -> {:ok, @valid_card_data} end] do
+      with_mock GlossaryContext, get_hover_card_data: fn "test-term" -> {:ok, @valid_card_data} end do
         conn = get(conn, "/api/glossary/hover/test-term?format=minimal")
 
         assert conn.status == 200
@@ -66,7 +68,7 @@ defmodule PrismaticWeb.GlossaryHover100PercentNMNDTest do
     end
 
     test "returns full format when format=json", %{conn: conn} do
-      with_mock GlossaryContext, [get_hover_card_data: fn("test-term") -> {:ok, @valid_card_data} end] do
+      with_mock GlossaryContext, get_hover_card_data: fn "test-term" -> {:ok, @valid_card_data} end do
         conn = get(conn, "/api/glossary/hover/test-term?format=json")
 
         assert conn.status == 200
@@ -79,7 +81,7 @@ defmodule PrismaticWeb.GlossaryHover100PercentNMNDTest do
 
   describe "show/2 - not_found path" do
     test "returns 404 when term does not exist", %{conn: conn} do
-      with_mock GlossaryContext, [get_hover_card_data: fn("missing") -> {:error, :not_found} end] do
+      with_mock GlossaryContext, get_hover_card_data: fn "missing" -> {:error, :not_found} end do
         conn = get(conn, "/api/glossary/hover/missing")
 
         assert conn.status == 404
@@ -93,7 +95,7 @@ defmodule PrismaticWeb.GlossaryHover100PercentNMNDTest do
 
   describe "show/2 - error path" do
     test "returns 500 when context returns an unexpected error", %{conn: conn} do
-      with_mock GlossaryContext, [get_hover_card_data: fn("broken") -> {:error, :database_error} end] do
+      with_mock GlossaryContext, get_hover_card_data: fn "broken" -> {:error, :database_error} end do
         conn = get(conn, "/api/glossary/hover/broken")
 
         assert conn.status == 500
@@ -105,7 +107,7 @@ defmodule PrismaticWeb.GlossaryHover100PercentNMNDTest do
     end
 
     test "does not leak internal error details in response", %{conn: conn} do
-      with_mock GlossaryContext, [get_hover_card_data: fn(_) -> {:error, :postgrex_timeout} end] do
+      with_mock GlossaryContext, get_hover_card_data: fn _ -> {:error, :postgrex_timeout} end do
         conn = get(conn, "/api/glossary/hover/error-term")
 
         assert conn.status == 500
@@ -125,7 +127,7 @@ defmodule PrismaticWeb.GlossaryHover100PercentNMNDTest do
         {"term-c", {:error, :timeout}}
       ]
 
-      with_mock GlossaryContext, [get_bulk_hover_card_data: fn(_) -> bulk_results end] do
+      with_mock GlossaryContext, get_bulk_hover_card_data: fn _ -> bulk_results end do
         conn = post(conn, "/api/glossary/hover/bulk", %{"slugs" => ["term-a", "term-b", "term-c"]})
 
         assert conn.status == 200
@@ -146,7 +148,7 @@ defmodule PrismaticWeb.GlossaryHover100PercentNMNDTest do
     test "returns results with minimal format", %{conn: conn} do
       bulk_results = [{"term-a", {:ok, @valid_card_data}}]
 
-      with_mock GlossaryContext, [get_bulk_hover_card_data: fn(_) -> bulk_results end] do
+      with_mock GlossaryContext, get_bulk_hover_card_data: fn _ -> bulk_results end do
         conn = post(conn, "/api/glossary/hover/bulk", %{"slugs" => ["term-a"], "format" => "minimal"})
 
         assert conn.status == 200
@@ -202,8 +204,8 @@ defmodule PrismaticWeb.GlossaryHover100PercentNMNDTest do
       cache_stats = %{total_entries: 500, active_entries: 480, memory_mb: 12.5}
 
       with_mocks [
-        {PrismaticWeb.SEO.ContentCache, [], [stats: fn -> cache_stats end]},
-        {Prismatic.Glossary.GlossaryIndexer, [], [health_check: fn -> :ok end]}
+        {ContentCache, [], [stats: fn -> cache_stats end]},
+        {GlossaryIndexer, [], [health_check: fn -> :ok end]}
       ] do
         conn =
           build_conn()
@@ -227,8 +229,8 @@ defmodule PrismaticWeb.GlossaryHover100PercentNMNDTest do
       cache_stats = %{total_entries: 0, active_entries: 0, memory_mb: 0}
 
       with_mocks [
-        {PrismaticWeb.SEO.ContentCache, [], [stats: fn -> cache_stats end]},
-        {Prismatic.Glossary.GlossaryIndexer, [], [health_check: fn -> {:error, :not_running} end]}
+        {ContentCache, [], [stats: fn -> cache_stats end]},
+        {GlossaryIndexer, [], [health_check: fn -> {:error, :not_running} end]}
       ] do
         conn =
           build_conn()
@@ -253,9 +255,9 @@ defmodule PrismaticWeb.GlossaryHover100PercentNMNDTest do
       ]
 
       for slug <- unicode_slugs do
-        with_mock GlossaryContext, [get_hover_card_data: fn(_) -> {:error, :not_found} end] do
+        with_mock GlossaryContext, get_hover_card_data: fn _ -> {:error, :not_found} end do
           encoded = URI.encode(slug, &URI.char_unreserved?/1)
-          conn = build_conn() |> get("/api/glossary/hover/#{encoded}")
+          conn = get(build_conn(), "/api/glossary/hover/#{encoded}")
 
           assert conn.status == 404
           response = json_response(conn, 404)
@@ -276,7 +278,7 @@ defmodule PrismaticWeb.GlossaryHover100PercentNMNDTest do
     test "accepts slugs at the 100-character boundary", %{conn: conn} do
       slug_at_limit = String.duplicate("a", 100)
 
-      with_mock GlossaryContext, [get_hover_card_data: fn(_) -> {:error, :not_found} end] do
+      with_mock GlossaryContext, get_hover_card_data: fn _ -> {:error, :not_found} end do
         conn = get(conn, "/api/glossary/hover/#{slug_at_limit}")
 
         assert conn.status == 404
@@ -288,7 +290,7 @@ defmodule PrismaticWeb.GlossaryHover100PercentNMNDTest do
 
   describe "bulk boundary values" do
     test "handles empty slug list", %{conn: conn} do
-      with_mock GlossaryContext, [get_bulk_hover_card_data: fn([]) -> [] end] do
+      with_mock GlossaryContext, get_bulk_hover_card_data: fn [] -> [] end do
         conn = post(conn, "/api/glossary/hover/bulk", %{"slugs" => []})
 
         assert conn.status == 200
@@ -302,7 +304,7 @@ defmodule PrismaticWeb.GlossaryHover100PercentNMNDTest do
       slugs = for i <- 1..50, do: "term-#{i}"
       bulk_results = Enum.map(slugs, fn slug -> {slug, {:error, :not_found}} end)
 
-      with_mock GlossaryContext, [get_bulk_hover_card_data: fn(_) -> bulk_results end] do
+      with_mock GlossaryContext, get_bulk_hover_card_data: fn _ -> bulk_results end do
         conn = post(conn, "/api/glossary/hover/bulk", %{"slugs" => slugs})
 
         assert conn.status == 200
@@ -314,7 +316,7 @@ defmodule PrismaticWeb.GlossaryHover100PercentNMNDTest do
     test "handles single slug in bulk", %{conn: conn} do
       bulk_results = [{"single", {:ok, @valid_card_data}}]
 
-      with_mock GlossaryContext, [get_bulk_hover_card_data: fn(_) -> bulk_results end] do
+      with_mock GlossaryContext, get_bulk_hover_card_data: fn _ -> bulk_results end do
         conn = post(conn, "/api/glossary/hover/bulk", %{"slugs" => ["single"]})
 
         assert conn.status == 200
@@ -327,7 +329,7 @@ defmodule PrismaticWeb.GlossaryHover100PercentNMNDTest do
 
   describe "response headers" do
     test "show sets correct content-type", %{conn: conn} do
-      with_mock GlossaryContext, [get_hover_card_data: fn(_) -> {:ok, @valid_card_data} end] do
+      with_mock GlossaryContext, get_hover_card_data: fn _ -> {:ok, @valid_card_data} end do
         conn = get(conn, "/api/glossary/hover/test-term")
 
         assert get_resp_header(conn, "content-type") == ["application/json; charset=utf-8"]
@@ -337,7 +339,7 @@ defmodule PrismaticWeb.GlossaryHover100PercentNMNDTest do
     test "bulk sets correct cache-control header", %{conn: conn} do
       bulk_results = [{"term", {:ok, @valid_card_data}}]
 
-      with_mock GlossaryContext, [get_bulk_hover_card_data: fn(_) -> bulk_results end] do
+      with_mock GlossaryContext, get_bulk_hover_card_data: fn _ -> bulk_results end do
         conn = post(conn, "/api/glossary/hover/bulk", %{"slugs" => ["term"]})
 
         assert get_resp_header(conn, "cache-control") == ["public, max-age=1800"]
@@ -353,10 +355,11 @@ defmodule PrismaticWeb.GlossaryHover100PercentNMNDTest do
         {"error-term", {:error, :timeout}}
       ]
 
-      with_mock GlossaryContext, [get_bulk_hover_card_data: fn(_) -> bulk_results end] do
-        conn = post(conn, "/api/glossary/hover/bulk", %{
-          "slugs" => ["found-term", "missing-term", "error-term"]
-        })
+      with_mock GlossaryContext, get_bulk_hover_card_data: fn _ -> bulk_results end do
+        conn =
+          post(conn, "/api/glossary/hover/bulk", %{
+            "slugs" => ["found-term", "missing-term", "error-term"]
+          })
 
         assert conn.status == 200
         response = json_response(conn, 200)

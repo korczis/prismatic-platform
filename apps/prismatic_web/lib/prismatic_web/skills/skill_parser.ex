@@ -95,7 +95,8 @@ defmodule PrismaticWeb.Skills.SkillParser do
     # Look for bash/shell code blocks
     bash_blocks = Regex.scan(~r/```(?:bash|shell)\n(.*?)```/s, content)
 
-    Enum.flat_map(bash_blocks, fn [_, block] ->
+    bash_blocks
+    |> Enum.flat_map(fn [_, block] ->
       block
       |> String.split("\n")
       |> Enum.map(&String.trim/1)
@@ -107,7 +108,8 @@ defmodule PrismaticWeb.Skills.SkillParser do
         }
       end)
     end)
-    |> Enum.take(10) # Limit to first 10 commands
+    # Limit to first 10 commands
+    |> Enum.take(10)
   end
 
   @doc """
@@ -117,7 +119,8 @@ defmodule PrismaticWeb.Skills.SkillParser do
     # Look for various code blocks and patterns
     code_blocks = Regex.scan(~r/```(\w+)?\n(.*?)```/s, content)
 
-    Enum.map(code_blocks, fn
+    code_blocks
+    |> Enum.map(fn
       [_, lang, code] when lang != "" ->
         %{
           language: lang,
@@ -132,7 +135,8 @@ defmodule PrismaticWeb.Skills.SkillParser do
           description: extract_pattern_description(code, content)
         }
     end)
-    |> Enum.take(5) # Limit to first 5 patterns
+    # Limit to first 5 patterns
+    |> Enum.take(5)
   end
 
   @doc """
@@ -148,7 +152,9 @@ defmodule PrismaticWeb.Skills.SkillParser do
         |> Enum.map(fn line ->
           # Extract skill names from markdown links or plain text
           case Regex.run(~r/\[([^\]]+)\.md\]/, line) do
-            [_, skill_name] -> skill_name
+            [_, skill_name] ->
+              skill_name
+
             nil ->
               case Regex.run(~r/`([^`]+)\.md`/, line) do
                 [_, skill_name] -> skill_name
@@ -167,17 +173,21 @@ defmodule PrismaticWeb.Skills.SkillParser do
 
   defp infer_category(slug, content) do
     cond do
-      slug in ["archer-supreme-operations", "platform-evolution-operations",
-               "intelligence-infrastructure", "session-context-management",
-               "advanced-quality-enforcement", "plat-project-management",
-               "master-operations-index"] ->
+      slug in [
+        "archer-supreme-operations",
+        "platform-evolution-operations",
+        "intelligence-infrastructure",
+        "session-context-management",
+        "advanced-quality-enforcement",
+        "plat-project-management",
+        "master-operations-index"
+      ] ->
         :core
 
       String.contains?(content, ["COSMIC CLEARANCE", "transcendence", "emergency"]) ->
         :specialized
 
-      slug in ["platform-navigation", "quality-gates", "elixir-umbrella-patterns",
-               "git-workflow"] ->
+      slug in ["platform-navigation", "quality-gates", "elixir-umbrella-patterns", "git-workflow"] ->
         :foundation
 
       String.contains?(slug, ["operations", "deployment", "gitlab", "cer-", "performance"]) ->
@@ -209,7 +219,8 @@ defmodule PrismaticWeb.Skills.SkillParser do
     case slug do
       "archer-supreme-operations" -> 0.591
       "platform-evolution-operations" -> 0.058
-      "session-context-management" -> 0.02 # Used universally but lower direct frequency
+      # Used universally but lower direct frequency
+      "session-context-management" -> 0.02
       "intelligence-infrastructure" -> 0.012
       "advanced-quality-enforcement" -> 0.008
       "gitlab-operations" -> 0.009
@@ -218,16 +229,21 @@ defmodule PrismaticWeb.Skills.SkillParser do
       "transcendence-operations" -> 0.004
       "emergency-operations" -> 0.003
       "cer-compliance-operations" -> 0.019
-      "plat-project-management" -> 0.08 # Project-based usage
-      slug when slug in ["platform-navigation", "quality-gates"] -> 0.15 # Foundation tools
-      _ -> 0.05 # Default for foundation skills
+      # Project-based usage
+      "plat-project-management" -> 0.08
+      # Foundation tools
+      slug when slug in ["platform-navigation", "quality-gates"] -> 0.15
+      # Default for foundation skills
+      _ -> 0.05
     end
   end
 
   defp extract_command_description(command, content) do
     # Try to find comments before or after the command
     case Regex.run(~r/#\s*(.+)\n.*#{Regex.escape(command)}/s, content) do
-      [_, description] -> String.trim(description)
+      [_, description] ->
+        String.trim(description)
+
       nil ->
         case Regex.run(~r/#{Regex.escape(command)}\s*#\s*(.+)/, content) do
           [_, description] -> String.trim(description)
@@ -248,7 +264,8 @@ defmodule PrismaticWeb.Skills.SkillParser do
         |> String.trim()
         |> String.replace(~r/^[#*-]\s*/, "")
 
-      nil -> "Code pattern"
+      nil ->
+        "Code pattern"
     end
   end
 

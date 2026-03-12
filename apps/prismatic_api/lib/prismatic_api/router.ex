@@ -117,12 +117,21 @@ defmodule PrismaticApi.Router do
     get "/dd/search_entities", PrismaticApi.Controllers.DdController, :search_entities
 
     # Telemetry performance endpoints for real-time metrics
-    get "/telemetry/performance_live", PrismaticApi.Controllers.TelemetryController, :performance_live
+    get "/telemetry/performance_live",
+        PrismaticApi.Controllers.TelemetryController,
+        :performance_live
+
     get "/telemetry/health_metrics", PrismaticApi.Controllers.TelemetryController, :health_metrics
-    get "/telemetry/liveview_metrics", PrismaticApi.Controllers.TelemetryController, :liveview_metrics
+
+    get "/telemetry/liveview_metrics",
+        PrismaticApi.Controllers.TelemetryController,
+        :liveview_metrics
 
     # Evolution SEADF fitness endpoints for evolution tracking
-    get "/evolution/fitness_current", PrismaticApi.Controllers.EvolutionController, :fitness_current
+    get "/evolution/fitness_current",
+        PrismaticApi.Controllers.EvolutionController,
+        :fitness_current
+
     get "/evolution/system_status", PrismaticApi.Controllers.EvolutionController, :system_status
     get "/evolution/components", PrismaticApi.Controllers.EvolutionController, :components
   end

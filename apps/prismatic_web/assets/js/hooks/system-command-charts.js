@@ -78,7 +78,6 @@ const DARK_THEME = {
  */
 export const SystemResourcesChart = {
   mounted() {
-    console.debug('SystemResourcesChart: Mounting');
 
     const initialData = JSON.parse(this.el.dataset.resources || '{}');
 
@@ -158,7 +157,6 @@ export const SystemResourcesChart = {
       this.updateChart([cpu, memory, storage], timestamp);
     });
 
-    console.debug('SystemResourcesChart: Successfully mounted');
   },
 
   updateChart(dataPoints, timestamp) {
@@ -214,7 +212,6 @@ export const SystemResourcesChart = {
  */
 export const PerformanceTrendsChart = {
   mounted() {
-    console.debug('PerformanceTrendsChart: Mounting');
 
     const initialData = JSON.parse(this.el.dataset.performance || '{}');
 
@@ -292,7 +289,6 @@ export const PerformanceTrendsChart = {
       this.updateChart([ops, latency], timestamp);
     });
 
-    console.debug('PerformanceTrendsChart: Successfully mounted');
   },
 
   updateChart(dataPoints, timestamp) {
@@ -346,7 +342,6 @@ export const PerformanceTrendsChart = {
  */
 export const MiniTrendChart = {
   mounted() {
-    console.debug('MiniTrendChart: Mounting for dataset:', this.el.dataset.dataset);
 
     try {
       // Generate sample trend data
@@ -397,9 +392,7 @@ export const MiniTrendChart = {
         }
       });
 
-      console.debug('MiniTrendChart: Successfully mounted');
     } catch (error) {
-      console.error('MiniTrendChart: Mount error:', error);
     }
   },
 
@@ -462,7 +455,6 @@ export const MiniTrendChart = {
  */
 export const CommandTerminal = {
   mounted() {
-    console.debug('CommandTerminal: Mounting');
 
     // Set up command output handling
     this.handleEvent('command_output', ({command_id, output, timestamp}) => {
@@ -476,7 +468,6 @@ export const CommandTerminal = {
     // Set up terminal scrolling
     this.setupAutoScroll();
 
-    console.debug('CommandTerminal: Successfully mounted');
   },
 
   appendOutput(command_id, output, timestamp) {
@@ -557,7 +548,6 @@ export const CommandTerminal = {
  */
 export const HealthGauges = {
   mounted() {
-    console.debug('HealthGauges: Mounting');
 
     this.handleEvent('update_health_gauges', (healthData) => {
       this.updateGauges(healthData);
@@ -566,7 +556,6 @@ export const HealthGauges = {
     // Initialize gauges with current data
     this.initializeGauges();
 
-    console.debug('HealthGauges: Successfully mounted');
   },
 
   updateGauges(healthData) {
@@ -641,7 +630,6 @@ export const HealthGauges = {
  */
 export const AlertNotifications = {
   mounted() {
-    console.debug('AlertNotifications: Mounting');
 
     // Request notification permission
     this.requestNotificationPermission();
@@ -654,7 +642,6 @@ export const AlertNotifications = {
       this.showBrowserNotification(title, body, icon);
     });
 
-    console.debug('AlertNotifications: Successfully mounted');
   },
 
   async requestNotificationPermission() {

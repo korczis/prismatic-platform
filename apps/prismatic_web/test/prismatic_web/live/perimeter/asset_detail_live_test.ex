@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Perimeter.AssetDetailLiveTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Perimeter.AssetDetailLive
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Perimeter.AssetDetailLive.
 
@@ -14,51 +10,51 @@ defmodule PrismaticWeb.Perimeter.AssetDetailLiveTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Perimeter.AssetDetailLive
+
   describe "PrismaticWeb.Perimeter.AssetDetailLive" do
     test "mount function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Perimeter.AssetDetailLive, :mount, 0) or
-         function_exported?(PrismaticWeb.Perimeter.AssetDetailLive, :mount, 1) or
-         function_exported?(PrismaticWeb.Perimeter.AssetDetailLive, :mount, 2) or
-         function_exported?(PrismaticWeb.Perimeter.AssetDetailLive, :mount, 3)
+      # Test basic function existence
+      assert function_exported?(AssetDetailLive, :mount, 0) or
+               function_exported?(AssetDetailLive, :mount, 1) or
+               function_exported?(AssetDetailLive, :mount, 2) or
+               function_exported?(AssetDetailLive, :mount, 3)
 
-  # TODO: Add specific test cases for mount
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for mount
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_event function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Perimeter.AssetDetailLive, :handle_event, 0) or
-         function_exported?(PrismaticWeb.Perimeter.AssetDetailLive, :handle_event, 1) or
-         function_exported?(PrismaticWeb.Perimeter.AssetDetailLive, :handle_event, 2) or
-         function_exported?(PrismaticWeb.Perimeter.AssetDetailLive, :handle_event, 3)
+      # Test basic function existence
+      assert function_exported?(AssetDetailLive, :handle_event, 0) or
+               function_exported?(AssetDetailLive, :handle_event, 1) or
+               function_exported?(AssetDetailLive, :handle_event, 2) or
+               function_exported?(AssetDetailLive, :handle_event, 3)
 
-  # TODO: Add specific test cases for handle_event
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_event
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "render function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Perimeter.AssetDetailLive, :render, 0) or
-         function_exported?(PrismaticWeb.Perimeter.AssetDetailLive, :render, 1) or
-         function_exported?(PrismaticWeb.Perimeter.AssetDetailLive, :render, 2) or
-         function_exported?(PrismaticWeb.Perimeter.AssetDetailLive, :render, 3)
+      # Test basic function existence
+      assert function_exported?(AssetDetailLive, :render, 0) or
+               function_exported?(AssetDetailLive, :render, 1) or
+               function_exported?(AssetDetailLive, :render, 2) or
+               function_exported?(AssetDetailLive, :render, 3)
 
-  # TODO: Add specific test cases for render
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for render
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Perimeter.AssetDetailLive, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(AssetDetailLive, :__info__, 1)
+    end
   end
-end
-
 end

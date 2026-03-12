@@ -82,7 +82,10 @@ defmodule Prismatic.Session.GitLabEnforcer do
             {:ok, :comment_added}
 
           {:error, reason} ->
-            Logger.error("[GitLabEnforcer] Failed to add progress comment: #{classify_gitlab_error(reason)}")
+            Logger.error(
+              "[GitLabEnforcer] Failed to add progress comment: #{classify_gitlab_error(reason)}"
+            )
+
             {:error, reason}
         end
 

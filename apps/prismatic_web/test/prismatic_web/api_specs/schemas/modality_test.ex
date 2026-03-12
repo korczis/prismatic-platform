@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.ApiSpecs.Schemas.ModalityTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.ApiSpecs.Schemas.Modality
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.ApiSpecs.Schemas.Modality.
 
@@ -14,18 +10,20 @@ defmodule PrismaticWeb.ApiSpecs.Schemas.ModalityTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.ApiSpecs.Schemas.Modality
+
   describe "PrismaticWeb.ApiSpecs.Schemas.Modality" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticWeb.ApiSpecs.Schemas.Modality)
-end
-
+      assert Code.ensure_loaded?(Modality)
+    end
   end
 
-describe "behaviour compliance" do
-  test "implements required callbacks" do
-    # Verify behaviour implementation
-    assert function_exported?(PrismaticWeb.ApiSpecs.Schemas.Modality, :__info__, 1)
+  describe "behaviour compliance" do
+    test "implements required callbacks" do
+      # Verify behaviour implementation
+      assert function_exported?(Modality, :__info__, 1)
+    end
   end
-end
-
 end

@@ -276,8 +276,6 @@ global.academyTelemetry = {
 };
 
 // Console warnings for NO MERCY compliance
-const originalConsoleWarn = console.warn;
-console.warn = (...args) => {
   const message = args.join(' ');
 
   // Fail tests on mock/stub warnings (NO MERCY enforcement)
@@ -332,7 +330,6 @@ global.academyTestUtils = {
 
 // Error handling for async tests
 process.on('unhandledRejection', (reason, promise) => {
-  console.error('Unhandled Rejection at:', promise, 'reason:', reason);
   process.exit(1);
 });
 

@@ -21,11 +21,11 @@ export const FitnessEvolutionChart = {
     this.chart = new Chart(ctx, {
       type: 'line',
       data: {
-        labels: initialData?.generations || [],
+        labels: (initialData && initialData.generations) || [],
         datasets: [
           {
             label: 'Best Fitness',
-            data: initialData?.best_fitness || [],
+            data: (initialData && initialData.best_fitness) || [],
             borderColor: 'rgb(34, 197, 94)',
             backgroundColor: 'rgba(34, 197, 94, 0.1)',
             fill: true,
@@ -33,7 +33,7 @@ export const FitnessEvolutionChart = {
           },
           {
             label: 'Average Fitness',
-            data: initialData?.avg_fitness || [],
+            data: (initialData && initialData.avg_fitness) || [],
             borderColor: 'rgb(59, 130, 246)',
             backgroundColor: 'rgba(59, 130, 246, 0.1)',
             fill: false,
@@ -41,7 +41,7 @@ export const FitnessEvolutionChart = {
           },
           {
             label: 'Confidence Interval',
-            data: initialData?.confidence_interval || [],
+            data: (initialData && initialData.confidence_interval) || [],
             borderColor: 'rgba(156, 163, 175, 0.5)',
             backgroundColor: 'rgba(156, 163, 175, 0.1)',
             fill: '+1',
@@ -136,11 +136,11 @@ export const PopulationDiversityChart = {
     this.chart = new Chart(ctx, {
       type: 'line',
       data: {
-        labels: initialData?.generations || [],
+        labels: (initialData && initialData.generations) || [],
         datasets: [
           {
             label: 'Genetic Diversity',
-            data: initialData?.genetic_diversity || [],
+            data: (initialData && initialData.genetic_diversity) || [],
             borderColor: 'rgb(168, 85, 247)',
             backgroundColor: 'rgba(168, 85, 247, 0.1)',
             fill: true,
@@ -148,7 +148,7 @@ export const PopulationDiversityChart = {
           },
           {
             label: 'Phenotypic Diversity',
-            data: initialData?.phenotypic_diversity || [],
+            data: (initialData && initialData.phenotypic_diversity) || [],
             borderColor: 'rgb(245, 158, 11)',
             backgroundColor: 'rgba(245, 158, 11, 0.1)',
             fill: false,
@@ -228,7 +228,7 @@ export const PopulationScatterChart = {
         datasets: [
           {
             label: 'Current Population',
-            data: initialData?.population || [],
+            data: (initialData && initialData.population) || [],
             backgroundColor: 'rgba(59, 130, 246, 0.6)',
             borderColor: 'rgb(59, 130, 246)',
             pointRadius: 6,
@@ -236,7 +236,7 @@ export const PopulationScatterChart = {
           },
           {
             label: 'Elite Solutions',
-            data: initialData?.elite || [],
+            data: (initialData && initialData.elite) || [],
             backgroundColor: 'rgba(34, 197, 94, 0.8)',
             borderColor: 'rgb(34, 197, 94)',
             pointRadius: 8,
@@ -245,7 +245,7 @@ export const PopulationScatterChart = {
           },
           {
             label: 'Pareto Front',
-            data: initialData?.pareto_front || [],
+            data: (initialData && initialData.pareto_front) || [],
             backgroundColor: 'rgba(239, 68, 68, 0.8)',
             borderColor: 'rgb(239, 68, 68)',
             pointRadius: 7,
@@ -337,14 +337,14 @@ export const ParetoFrontierChart = {
         datasets: [
           {
             label: 'All Solutions',
-            data: initialData?.all_solutions || [],
+            data: (initialData && initialData.all_solutions) || [],
             backgroundColor: 'rgba(156, 163, 175, 0.4)',
             borderColor: 'rgb(156, 163, 175)',
             pointRadius: 4
           },
           {
             label: 'Pareto Optimal',
-            data: initialData?.pareto_optimal || [],
+            data: (initialData && initialData.pareto_optimal) || [],
             backgroundColor: 'rgba(239, 68, 68, 0.8)',
             borderColor: 'rgb(239, 68, 68)',
             pointRadius: 8,
@@ -352,7 +352,7 @@ export const ParetoFrontierChart = {
           },
           {
             label: 'Pareto Front',
-            data: initialData?.pareto_front_line || [],
+            data: (initialData && initialData.pareto_front_line) || [],
             type: 'line',
             borderColor: 'rgb(239, 68, 68)',
             backgroundColor: 'rgba(239, 68, 68, 0.1)',
@@ -442,25 +442,25 @@ export const ConvergenceDiagnosticsChart = {
     this.chart = new Chart(ctx, {
       type: 'line',
       data: {
-        labels: initialData?.generations || [],
+        labels: (initialData && initialData.generations) || [],
         datasets: [
           {
             label: 'Geweke Z-Score',
-            data: initialData?.geweke_scores || [],
+            data: (initialData && initialData.geweke_scores) || [],
             borderColor: 'rgb(59, 130, 246)',
             backgroundColor: 'rgba(59, 130, 246, 0.1)',
             yAxisID: 'y'
           },
           {
             label: 'Gelman-Rubin R̂',
-            data: initialData?.gelman_rubin_scores || [],
+            data: (initialData && initialData.gelman_rubin_scores) || [],
             borderColor: 'rgb(168, 85, 247)',
             backgroundColor: 'rgba(168, 85, 247, 0.1)',
             yAxisID: 'y1'
           },
           {
             label: 'Effective Sample Size',
-            data: initialData?.effective_sample_sizes || [],
+            data: (initialData && initialData.effective_sample_sizes) || [],
             borderColor: 'rgb(34, 197, 94)',
             backgroundColor: 'rgba(34, 197, 94, 0.1)',
             yAxisID: 'y2'
@@ -559,18 +559,18 @@ export const AIADPerformanceChart = {
     this.chart = new Chart(ctx, {
       type: 'bar',
       data: {
-        labels: initialData?.agent_names || ['Population Reviewer', 'Crossover Suggester', 'Stagnation Diagnostician', 'Parameter Recommender', 'Strategy Selector'],
+        labels: (initialData && initialData.agent_names) || ['Population Reviewer', 'Crossover Suggester', 'Stagnation Diagnostician', 'Parameter Recommender', 'Strategy Selector'],
         datasets: [
           {
             label: 'Success Rate',
-            data: initialData?.success_rates || [0.85, 0.92, 0.78, 0.88, 0.91],
+            data: (initialData && initialData.success_rates) || [0.85, 0.92, 0.78, 0.88, 0.91],
             backgroundColor: 'rgba(34, 197, 94, 0.7)',
             borderColor: 'rgb(34, 197, 94)',
             borderWidth: 1
           },
           {
             label: 'Recommendation Count',
-            data: initialData?.recommendation_counts || [120, 89, 45, 67, 103],
+            data: (initialData && initialData.recommendation_counts) || [120, 89, 45, 67, 103],
             backgroundColor: 'rgba(59, 130, 246, 0.7)',
             borderColor: 'rgb(59, 130, 246)',
             borderWidth: 1,

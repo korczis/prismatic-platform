@@ -84,7 +84,8 @@ defmodule PrismaticApi.Security.ApiKeyTest do
     test "changeset validates key_hash minimum length" do
       attrs = %{
         id: Ecto.UUID.generate(),
-        key_hash: "short",  # Too short
+        # Too short
+        key_hash: "short",
         user_id: "user123",
         created_at: DateTime.utc_now()
       }
@@ -97,7 +98,8 @@ defmodule PrismaticApi.Security.ApiKeyTest do
     test "changeset validates key_hash maximum length" do
       attrs = %{
         id: Ecto.UUID.generate(),
-        key_hash: String.duplicate("a", 101),  # Too long
+        # Too long
+        key_hash: String.duplicate("a", 101),
         user_id: "user123",
         created_at: DateTime.utc_now()
       }
@@ -111,7 +113,8 @@ defmodule PrismaticApi.Security.ApiKeyTest do
       attrs = %{
         id: Ecto.UUID.generate(),
         key_hash: :crypto.hash(:sha256, "test_key") |> Base.encode64(),
-        user_id: "",  # Empty user_id
+        # Empty user_id
+        user_id: "",
         created_at: DateTime.utc_now()
       }
 
@@ -124,7 +127,8 @@ defmodule PrismaticApi.Security.ApiKeyTest do
         id: Ecto.UUID.generate(),
         key_hash: :crypto.hash(:sha256, "test_key") |> Base.encode64(),
         user_id: "user123",
-        description: String.duplicate("a", 501),  # Too long
+        # Too long
+        description: String.duplicate("a", 501),
         created_at: DateTime.utc_now()
       }
 
@@ -144,7 +148,10 @@ defmodule PrismaticApi.Security.ApiKeyTest do
 
       changeset = ApiKey.changeset(%ApiKey{}, attrs)
       refute changeset.valid?
-      assert {"contains invalid scopes. Valid: [\"read\", \"write\", \"admin\"]", _} in errors_on(changeset)[:scopes]
+
+      assert {"contains invalid scopes. Valid: [\"read\", \"write\", \"admin\"]", _} in errors_on(
+               changeset
+             )[:scopes]
     end
 
     test "changeset validates tier is valid value" do
@@ -158,7 +165,10 @@ defmodule PrismaticApi.Security.ApiKeyTest do
 
       changeset = ApiKey.changeset(%ApiKey{}, attrs)
       refute changeset.valid?
-      assert {"must be one of: [\"free\", \"pro\", \"enterprise\"]", _} in errors_on(changeset)[:tier]
+
+      assert {"must be one of: [\"free\", \"pro\", \"enterprise\"]", _} in errors_on(changeset)[
+               :tier
+             ]
     end
 
     test "changeset validates rate_limits structure" do
@@ -166,13 +176,17 @@ defmodule PrismaticApi.Security.ApiKeyTest do
         id: Ecto.UUID.generate(),
         key_hash: :crypto.hash(:sha256, "test_key") |> Base.encode64(),
         user_id: "user123",
-        rate_limits: %{"invalid" => "structure"},  # Missing required keys
+        # Missing required keys
+        rate_limits: %{"invalid" => "structure"},
         created_at: DateTime.utc_now()
       }
 
       changeset = ApiKey.changeset(%ApiKey{}, attrs)
       refute changeset.valid?
-      assert {"must contain requests_per_minute and requests_per_hour", _} in errors_on(changeset)[:rate_limits]
+
+      assert {"must contain requests_per_minute and requests_per_hour", _} in errors_on(changeset)[
+               :rate_limits
+             ]
     end
 
     test "changeset validates expires_at is in the future" do
@@ -195,6 +209,7 @@ defmodule PrismaticApi.Security.ApiKeyTest do
   describe "usage_changeset" do
     test "usage_changeset with valid data succeeds" do
       api_key = %ApiKey{usage_count: 5}
+
       attrs = %{
         last_used_at: DateTime.utc_now(),
         usage_count: 6
@@ -210,7 +225,10 @@ defmodule PrismaticApi.Security.ApiKeyTest do
 
       changeset = ApiKey.usage_changeset(api_key, attrs)
       refute changeset.valid?
-      assert {"must be greater than or equal to %{number}", _} in errors_on(changeset)[:usage_count]
+
+      assert {"must be greater than or equal to %{number}", _} in errors_on(changeset)[
+               :usage_count
+             ]
     end
 
     test "usage_changeset allows zero usage_count" do
@@ -266,10 +284,9 @@ defmodule PrismaticApi.Security.ApiKeyTest do
     end)
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticApi.Security.ApiKey, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(PrismaticApi.Security.ApiKey, :__info__, 1)
+    end
   end
-end
-
 end

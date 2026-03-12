@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.GlossaryHoverFallbackTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.GlossaryHoverFallback
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.GlossaryHoverFallback.
 
@@ -14,25 +10,27 @@ defmodule PrismaticWeb.GlossaryHoverFallbackTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.GlossaryHoverFallback
+
   describe "PrismaticWeb.GlossaryHoverFallback" do
     test "render function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.GlossaryHoverFallback, :render, 0) or
-         function_exported?(PrismaticWeb.GlossaryHoverFallback, :render, 1) or
-         function_exported?(PrismaticWeb.GlossaryHoverFallback, :render, 2) or
-         function_exported?(PrismaticWeb.GlossaryHoverFallback, :render, 3)
+      # Test basic function existence
+      assert function_exported?(GlossaryHoverFallback, :render, 0) or
+               function_exported?(GlossaryHoverFallback, :render, 1) or
+               function_exported?(GlossaryHoverFallback, :render, 2) or
+               function_exported?(GlossaryHoverFallback, :render, 3)
 
-  # TODO: Add specific test cases for render
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for render
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.GlossaryHoverFallback, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(GlossaryHoverFallback, :__info__, 1)
+    end
   end
-end
-
 end

@@ -93,10 +93,16 @@ defmodule Sparkline.Billing.StartupValidator do
       :ok
     else
       if @production do
-        Logger.error("❌ Missing required environment variables in production: #{inspect(missing_vars)}")
+        Logger.error(
+          "❌ Missing required environment variables in production: #{inspect(missing_vars)}"
+        )
+
         {:error, {:missing_env_vars, missing_vars}}
       else
-        Logger.warning("⚠️  Missing optional billing environment variables (not required in #{Mix.env()}): #{inspect(missing_vars)}")
+        Logger.warning(
+          "⚠️  Missing optional billing environment variables (not required in #{Mix.env()}): #{inspect(missing_vars)}"
+        )
+
         :ok
       end
     end

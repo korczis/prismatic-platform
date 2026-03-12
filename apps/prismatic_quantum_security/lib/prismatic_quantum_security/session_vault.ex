@@ -45,8 +45,10 @@ defmodule PrismaticQuantumSecurity.SessionVault do
   require Logger
 
   @table_name :quantum_session_vault
-  @cleanup_interval_ms 60_000  # 1 minute
-  @default_ttl_seconds 3600    # 1 hour
+  # 1 minute
+  @cleanup_interval_ms 60_000
+  # 1 hour
+  @default_ttl_seconds 3600
 
   defstruct [:table, :cleanup_timer, :started_at]
 
@@ -271,6 +273,7 @@ defmodule PrismaticQuantumSecurity.SessionVault do
       {:ok, {_old_id, _old_pub, _old_priv, expires_at, _created_at, metadata}} ->
         # Generate new key ID but preserve expiration and metadata
         new_key_id = generate_key_id()
+
         new_key_record = {
           new_key_id,
           new_public_key,

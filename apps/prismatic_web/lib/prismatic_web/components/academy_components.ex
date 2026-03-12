@@ -390,8 +390,8 @@ defmodule PrismaticWeb.AcademyComponents do
         <div x-show="loading" class="flex items-center justify-center h-24">
           <div class="inline-block animate-spin rounded-full h-6 w-6 border-b-2 border-blue-500"></div>
         </div>
-
-        <!-- Error State -->
+        
+    <!-- Error State -->
         <div x-show="error && !loading" class="text-center p-4">
           <p class="text-xs text-red-400">Failed to load connections</p>
           <button
@@ -401,8 +401,8 @@ defmodule PrismaticWeb.AcademyComponents do
             Retry
           </button>
         </div>
-
-        <!-- SVG Mini-Graph -->
+        
+    <!-- SVG Mini-Graph -->
         <div x-show="!loading && !error" class="flex flex-col items-center">
           <svg
             width="240"

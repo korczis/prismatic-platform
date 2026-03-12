@@ -132,7 +132,8 @@ defmodule PrismaticWeb.Contexts.GlossaryContext do
 
         # 1. Related terms interconnections
         related_interconnections =
-          get_related_terms(slug)
+          slug
+          |> get_related_terms()
           |> Enum.map(fn related_term ->
             %{
               target_id: related_term.id,
@@ -146,9 +147,11 @@ defmodule PrismaticWeb.Contexts.GlossaryContext do
         # 2. Domain-based interconnections (same domain terms)
         domain_interconnections =
           if term.domain do
-            get_terms_by_domain(term.domain)
+            term.domain
+            |> get_terms_by_domain()
             |> Enum.reject(fn t -> t.id == slug end)
-            |> Enum.take(5) # Limit to prevent overcrowding
+            # Limit to prevent overcrowding
+            |> Enum.take(5)
             |> Enum.map(fn domain_term ->
               %{
                 target_id: domain_term.id,
@@ -164,7 +167,8 @@ defmodule PrismaticWeb.Contexts.GlossaryContext do
 
         # 3. Academy topic interconnections
         academy_interconnections =
-          find_related_academy_topics(slug)
+          slug
+          |> find_related_academy_topics()
           |> Enum.map(fn topic ->
             %{
               target_id: "academy:#{topic.slug}",
@@ -178,7 +182,8 @@ defmodule PrismaticWeb.Contexts.GlossaryContext do
         # Combine all interconnections and remove duplicates
         (interconnections ++ related_interconnections ++ domain_interconnections ++ academy_interconnections)
         |> Enum.uniq_by(& &1.target_id)
-        |> Enum.take(20) # Limit total interconnections for performance
+        # Limit total interconnections for performance
+        |> Enum.take(20)
 
       {:error, :not_found} ->
         []

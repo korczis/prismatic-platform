@@ -293,7 +293,7 @@ defmodule PrismaticWeb.Cache.HierarchicalCache do
       l1_cache: %{
         table: state.ets_table,
         size: Map.get(ets_info, :size, 0),
-        memory_bytes: (Map.get(ets_info, :memory, 0)) * :erlang.system_info(:wordsize),
+        memory_bytes: Map.get(ets_info, :memory, 0) * :erlang.system_info(:wordsize),
         limit: state.ets_limit
       },
       l2_cache: content_cache_stats,

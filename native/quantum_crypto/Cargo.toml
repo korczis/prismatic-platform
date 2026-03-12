@@ -1,0 +1,20 @@
+[package]
+name = "quantum_crypto"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+rustler = "0.30"
+pqcrypto-kyber = "0.7"
+pqcrypto-dilithium = "0.5"
+pqcrypto-falcon = "0.3"
+pqcrypto-sphincsplus = "0.6"
+lazy_static = "1.4"
+
+[lib]
+name = "quantum_crypto"
+crate-type = ["cdylib"]
+
+[[example]]
+name = "benchmark"
+path = "examples/benchmark.rs"

@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Core.EvolutionControlLiveTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Core.EvolutionControlLive
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Core.EvolutionControlLive.
 
@@ -14,64 +10,63 @@ defmodule PrismaticWeb.Core.EvolutionControlLiveTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Core.EvolutionControlLive
+
   describe "PrismaticWeb.Core.EvolutionControlLive" do
     test "mount function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Core.EvolutionControlLive, :mount, 0) or
-         function_exported?(PrismaticWeb.Core.EvolutionControlLive, :mount, 1) or
-         function_exported?(PrismaticWeb.Core.EvolutionControlLive, :mount, 2) or
-         function_exported?(PrismaticWeb.Core.EvolutionControlLive, :mount, 3)
+      # Test basic function existence
+      assert function_exported?(EvolutionControlLive, :mount, 0) or
+               function_exported?(EvolutionControlLive, :mount, 1) or
+               function_exported?(EvolutionControlLive, :mount, 2) or
+               function_exported?(EvolutionControlLive, :mount, 3)
 
-  # TODO: Add specific test cases for mount
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for mount
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "render function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Core.EvolutionControlLive, :render, 0) or
-         function_exported?(PrismaticWeb.Core.EvolutionControlLive, :render, 1) or
-         function_exported?(PrismaticWeb.Core.EvolutionControlLive, :render, 2) or
-         function_exported?(PrismaticWeb.Core.EvolutionControlLive, :render, 3)
+      # Test basic function existence
+      assert function_exported?(EvolutionControlLive, :render, 0) or
+               function_exported?(EvolutionControlLive, :render, 1) or
+               function_exported?(EvolutionControlLive, :render, 2) or
+               function_exported?(EvolutionControlLive, :render, 3)
 
-  # TODO: Add specific test cases for render
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for render
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_event function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Core.EvolutionControlLive, :handle_event, 0) or
-         function_exported?(PrismaticWeb.Core.EvolutionControlLive, :handle_event, 1) or
-         function_exported?(PrismaticWeb.Core.EvolutionControlLive, :handle_event, 2) or
-         function_exported?(PrismaticWeb.Core.EvolutionControlLive, :handle_event, 3)
+      # Test basic function existence
+      assert function_exported?(EvolutionControlLive, :handle_event, 0) or
+               function_exported?(EvolutionControlLive, :handle_event, 1) or
+               function_exported?(EvolutionControlLive, :handle_event, 2) or
+               function_exported?(EvolutionControlLive, :handle_event, 3)
 
-  # TODO: Add specific test cases for handle_event
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_event
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_info function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Core.EvolutionControlLive, :handle_info, 0) or
-         function_exported?(PrismaticWeb.Core.EvolutionControlLive, :handle_info, 1) or
-         function_exported?(PrismaticWeb.Core.EvolutionControlLive, :handle_info, 2) or
-         function_exported?(PrismaticWeb.Core.EvolutionControlLive, :handle_info, 3)
+      # Test basic function existence
+      assert function_exported?(EvolutionControlLive, :handle_info, 0) or
+               function_exported?(EvolutionControlLive, :handle_info, 1) or
+               function_exported?(EvolutionControlLive, :handle_info, 2) or
+               function_exported?(EvolutionControlLive, :handle_info, 3)
 
-  # TODO: Add specific test cases for handle_info
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_info
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Core.EvolutionControlLive, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(EvolutionControlLive, :__info__, 1)
+    end
   end
-end
-
 end

@@ -11,13 +11,31 @@ defmodule PrismaticWebWeb.JavascriptCompatibilityTest do
 
   use ExUnit.Case
 
-  @javascript_files [
-    "apps/prismatic_web/assets/js/hooks.js",
-    "apps/prismatic_web/assets/js/app.js"
+  # Scan all JavaScript files in the project
+  @javascript_base_paths [
+    "apps/prismatic_web/assets/js",
+    "apps/prismatic_web/assets/ts"
   ]
 
+  def get_all_javascript_files do
+    Enum.flat_map(@javascript_base_paths, fn path ->
+      if File.exists?(path) do
+        "#{path}/**/*.{js,ts}"
+        |> Path.wildcard()
+        |> Enum.reject(&String.contains?(&1, "node_modules"))
+        |> Enum.reject(&String.contains?(&1, ".min."))
+        |> Enum.reject(&String.contains?(&1, ".test."))
+        |> Enum.reject(&String.contains?(&1, ".spec."))
+      else
+        []
+      end
+    end)
+  end
+
   test "JavaScript files must not contain optional chaining operators" do
-    for js_file <- @javascript_files do
+    javascript_files = get_all_javascript_files()
+
+    for js_file <- javascript_files do
       if File.exists?(js_file) do
         content = File.read!(js_file)
 

@@ -193,58 +193,58 @@ defmodule Sparkline.Billing.ProductMappingSeeder do
       Logger.info("🚀 Starting upsert of #{mapping_count} product mappings...")
 
       case ProviderProductMapping.upsert_mappings(mappings) do
-      {:ok, created} ->
-        # Get the actual total count from database after upsert
-        total_count =
-          try do
-            import Ecto.Query
+        {:ok, created} ->
+          # Get the actual total count from database after upsert
+          total_count =
+            try do
+              import Ecto.Query
 
-            query = from m in ProviderProductMapping, select: count(m.id)
-            Sparkline.Repo.one(query) || Enum.count(created)
-          rescue
-            _ -> Enum.count(created)
-          end
+              query = from m in ProviderProductMapping, select: count(m.id)
+              Sparkline.Repo.one(query) || Enum.count(created)
+            rescue
+              _ -> Enum.count(created)
+            end
 
-        created_count = Enum.count(created)
+          created_count = Enum.count(created)
 
-        # ARCHER SUPREME FIX: Safe access to first element with proper guards
-        {sample_provider, sample_environment} =
-          case created do
-            [] -> {"unknown", "unknown"}
-            [first_mapping | _] -> {first_mapping.provider, first_mapping.environment}
-          end
-
-        Logger.info(
-          "✅ Successfully seeded #{created_count} product mapping(s) - Total in DB: #{total_count}",
-          provider: sample_provider,
-          environment: sample_environment,
-          seeded_count: created_count,
-          total_mappings: total_count
-        )
-
-        Enum.each(created, fn mapping ->
-          env_str = if mapping.environment, do: "(#{mapping.environment})", else: "(global)"
+          # ARCHER SUPREME FIX: Safe access to first element with proper guards
+          {sample_provider, sample_environment} =
+            case created do
+              [] -> {"unknown", "unknown"}
+              [first_mapping | _] -> {first_mapping.provider, first_mapping.environment}
+            end
 
           Logger.info(
-            "  📦 #{env_str} #{mapping.internal_package_id} => #{mapping.external_product_id} (#{mapping.credits} credits, $#{mapping.price_cents / 100})",
-            package_id: mapping.internal_package_id,
-            product_id: mapping.external_product_id,
-            environment: mapping.environment,
-            credits: mapping.credits,
-            price_cents: mapping.price_cents,
-            enabled: mapping.enabled
+            "✅ Successfully seeded #{created_count} product mapping(s) - Total in DB: #{total_count}",
+            provider: sample_provider,
+            environment: sample_environment,
+            seeded_count: created_count,
+            total_mappings: total_count
           )
-        end)
 
-        :ok
+          Enum.each(created, fn mapping ->
+            env_str = if mapping.environment, do: "(#{mapping.environment})", else: "(global)"
 
-      {:error, errors} ->
-        Logger.error("❌ Failed to seed product mappings",
-          error_count: Enum.count(errors),
-          errors: inspect(errors, limit: :infinity)
-        )
+            Logger.info(
+              "  📦 #{env_str} #{mapping.internal_package_id} => #{mapping.external_product_id} (#{mapping.credits} credits, $#{mapping.price_cents / 100})",
+              package_id: mapping.internal_package_id,
+              product_id: mapping.external_product_id,
+              environment: mapping.environment,
+              credits: mapping.credits,
+              price_cents: mapping.price_cents,
+              enabled: mapping.enabled
+            )
+          end)
 
-        {:error, errors}
+          :ok
+
+        {:error, errors} ->
+          Logger.error("❌ Failed to seed product mappings",
+            error_count: Enum.count(errors),
+            errors: inspect(errors, limit: :infinity)
+          )
+
+          {:error, errors}
       end
     end
   end

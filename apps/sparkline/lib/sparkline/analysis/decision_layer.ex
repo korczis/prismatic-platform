@@ -241,7 +241,8 @@ defmodule Sparkline.Analysis.DecisionLayer do
       passes_baseline: Map.get(decision_gates, :passes_baseline_gate, false),
       passes_platform: Map.get(decision_gates, :passes_platform_gate, false),
       platform_fit_score:
-        get_in(platform_intel, [:platform_scores, Map.get(platform_intel, :primary_platform)]) || 0.5,
+        get_in(platform_intel, [:platform_scores, Map.get(platform_intel, :primary_platform)]) ||
+          0.5,
       optimal_platform: Map.get(platform_intel, :optimal_platform),
       current_platform: platform_intel[:primary_platform] || "x"
     }

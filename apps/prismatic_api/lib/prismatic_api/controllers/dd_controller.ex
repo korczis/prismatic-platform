@@ -36,7 +36,8 @@ defmodule PrismaticApi.Controllers.DdController do
       emit_telemetry(:entities_graph_live, duration, :success)
 
       conn
-      |> put_resp_header("cache-control", "max-age=60") # Cache for 1 minute
+      # Cache for 1 minute
+      |> put_resp_header("cache-control", "max-age=60")
       |> put_status(:ok)
       |> json(%{
         ok: true,
@@ -90,7 +91,8 @@ defmodule PrismaticApi.Controllers.DdController do
       emit_telemetry(:pipeline_status, duration, :success)
 
       conn
-      |> put_resp_header("cache-control", "max-age=30") # Cache for 30 seconds
+      # Cache for 30 seconds
+      |> put_resp_header("cache-control", "max-age=30")
       |> put_status(:ok)
       |> json(%{
         ok: true,
@@ -153,7 +155,8 @@ defmodule PrismaticApi.Controllers.DdController do
         emit_telemetry(:search_entities, duration, :success)
 
         conn
-        |> put_resp_header("cache-control", "max-age=120") # Cache for 2 minutes
+        # Cache for 2 minutes
+        |> put_resp_header("cache-control", "max-age=120")
         |> put_status(:ok)
         |> json(%{
           ok: true,
@@ -263,12 +266,13 @@ defmodule PrismaticApi.Controllers.DdController do
 
   defp query_kuzu_entities(limit, entity_types) do
     # Construct Cypher-like query for KuzuDB
-    type_filter = if entity_types && length(entity_types) > 0 do
-      type_list = Enum.join(entity_types, "', '")
-      "WHERE n.type IN ['#{type_list}']"
-    else
-      ""
-    end
+    type_filter =
+      if entity_types && length(entity_types) > 0 do
+        type_list = Enum.join(entity_types, "', '")
+        "WHERE n.type IN ['#{type_list}']"
+      else
+        ""
+      end
 
     query = "MATCH (n) #{type_filter} RETURN n LIMIT #{limit}"
 
@@ -309,6 +313,7 @@ defmodule PrismaticApi.Controllers.DdController do
     1..limit
     |> Enum.map(fn i ->
       entity_type = Enum.random(available_types)
+
       %{
         id: generate_uuid(),
         name: generate_entity_name(entity_type, i),
@@ -320,7 +325,9 @@ defmodule PrismaticApi.Controllers.DdController do
     end)
   end
 
-  defp generate_entity_name("person", i), do: "Person #{i} (#{Enum.random(["Prague", "Brno", "Ostrava"])})"
+  defp generate_entity_name("person", i),
+    do: "Person #{i} (#{Enum.random(["Prague", "Brno", "Ostrava"])})"
+
   defp generate_entity_name("company", i), do: "Company #{i} s.r.o."
   defp generate_entity_name("organization", i), do: "Organization #{i}"
   defp generate_entity_name("government", i), do: "Gov Entity #{i}"
@@ -339,7 +346,7 @@ defmodule PrismaticApi.Controllers.DdController do
       founded_year: 1990 + :rand.uniform(30),
       industry: Enum.random(["technology", "finance", "manufacturing", "services"]),
       employees: :rand.uniform(1000),
-      revenue_czk: :rand.uniform(10000000)
+      revenue_czk: :rand.uniform(10_000_000)
     }
   end
 
@@ -443,6 +450,7 @@ defmodule PrismaticApi.Controllers.DdController do
 
   defp calculate_node_size(entity) do
     base_size = 20
+
     case entity.type do
       "company" -> base_size + 15
       "government" -> base_size + 10
@@ -452,18 +460,29 @@ defmodule PrismaticApi.Controllers.DdController do
     end
   end
 
-  defp get_node_color("person"), do: "#3B82F6"      # Blue
-  defp get_node_color("company"), do: "#10B981"     # Green
-  defp get_node_color("organization"), do: "#F59E0B" # Yellow
-  defp get_node_color("government"), do: "#EF4444"  # Red
-  defp get_node_color(_), do: "#6B7280"             # Gray
+  # Blue
+  defp get_node_color("person"), do: "#3B82F6"
+  # Green
+  defp get_node_color("company"), do: "#10B981"
+  # Yellow
+  defp get_node_color("organization"), do: "#F59E0B"
+  # Red
+  defp get_node_color("government"), do: "#EF4444"
+  # Gray
+  defp get_node_color(_), do: "#6B7280"
 
-  defp get_edge_color("owns"), do: "#DC2626"         # Strong red
-  defp get_edge_color("controls"), do: "#B91C1C"    # Dark red
-  defp get_edge_color("manages"), do: "#F59E0B"     # Orange
-  defp get_edge_color("works_for"), do: "#3B82F6"   # Blue
-  defp get_edge_color("partner_of"), do: "#10B981"  # Green
-  defp get_edge_color(_), do: "#9CA3AF"             # Light gray
+  # Strong red
+  defp get_edge_color("owns"), do: "#DC2626"
+  # Dark red
+  defp get_edge_color("controls"), do: "#B91C1C"
+  # Orange
+  defp get_edge_color("manages"), do: "#F59E0B"
+  # Blue
+  defp get_edge_color("works_for"), do: "#3B82F6"
+  # Green
+  defp get_edge_color("partner_of"), do: "#10B981"
+  # Light gray
+  defp get_edge_color(_), do: "#9CA3AF"
 
   defp count_entity_types(entities) when is_list(entities) do
     entities
@@ -513,9 +532,11 @@ defmodule PrismaticApi.Controllers.DdController do
   defp get_scheduler_status do
     %{
       active: true,
-      next_run: DateTime.add(DateTime.utc_now(), 1800, :second), # Next run in 30 minutes
+      # Next run in 30 minutes
+      next_run: DateTime.add(DateTime.utc_now(), 1800, :second),
       interval_minutes: 60,
-      last_run: DateTime.add(DateTime.utc_now(), -1800, :second), # Last run 30 minutes ago
+      # Last run 30 minutes ago
+      last_run: DateTime.add(DateTime.utc_now(), -1800, :second),
       status: "running"
     }
   end
@@ -573,20 +594,22 @@ defmodule PrismaticApi.Controllers.DdController do
 
   defp generate_search_results(query, limit) do
     # Generate realistic search results based on query
-    results = 1..limit
-    |> Enum.map(fn i ->
-      entity_type = Enum.random(["person", "company", "organization"])
-      %{
-        id: generate_uuid(),
-        name: "#{String.capitalize(query)} #{entity_type} #{i}",
-        type: entity_type,
-        source: Enum.random(["forbes_cz", "parliament", "senate", "local_gov"]),
-        relevance: :rand.uniform(),
-        snippet: generate_search_snippet(query, entity_type),
-        relationships_count: :rand.uniform(20)
-      }
-    end)
-    |> Enum.sort_by(& &1.relevance, :desc)
+    results =
+      1..limit
+      |> Enum.map(fn i ->
+        entity_type = Enum.random(["person", "company", "organization"])
+
+        %{
+          id: generate_uuid(),
+          name: "#{String.capitalize(query)} #{entity_type} #{i}",
+          type: entity_type,
+          source: Enum.random(["forbes_cz", "parliament", "senate", "local_gov"]),
+          relevance: :rand.uniform(),
+          snippet: generate_search_snippet(query, entity_type),
+          relationships_count: :rand.uniform(20)
+        }
+      end)
+      |> Enum.sort_by(& &1.relevance, :desc)
 
     %{
       results: results,
@@ -598,8 +621,10 @@ defmodule PrismaticApi.Controllers.DdController do
 
   defp generate_search_snippet(query, entity_type) do
     base_snippets = %{
-      "person" => "Czech #{entity_type} involved in politics and business. Known for #{query}-related activities.",
-      "company" => "Technology #{entity_type} based in Prague. Specializes in #{query} and related services.",
+      "person" =>
+        "Czech #{entity_type} involved in politics and business. Known for #{query}-related activities.",
+      "company" =>
+        "Technology #{entity_type} based in Prague. Specializes in #{query} and related services.",
       "organization" => "Non-profit #{entity_type} focused on #{query} and community development."
     }
 
@@ -627,10 +652,28 @@ defmodule PrismaticApi.Controllers.DdController do
   defp generate_fallback_pipeline_status do
     %{
       sources: [
-        %{slug: "forbes_cz", name: "Forbes Czech", active: true, entity_count: 1234, status: "healthy"},
-        %{slug: "parliament", name: "Parliament", active: true, entity_count: 567, status: "healthy"},
+        %{
+          slug: "forbes_cz",
+          name: "Forbes Czech",
+          active: true,
+          entity_count: 1234,
+          status: "healthy"
+        },
+        %{
+          slug: "parliament",
+          name: "Parliament",
+          active: true,
+          entity_count: 567,
+          status: "healthy"
+        },
         %{slug: "senate", name: "Senate", active: true, entity_count: 89, status: "warning"},
-        %{slug: "local_gov", name: "Local Gov", active: false, entity_count: 2345, status: "error"}
+        %{
+          slug: "local_gov",
+          name: "Local Gov",
+          active: false,
+          entity_count: 2345,
+          status: "error"
+        }
       ],
       scheduler: get_scheduler_status(),
       entity_counts: get_entity_counts(),
@@ -646,22 +689,28 @@ defmodule PrismaticApi.Controllers.DdController do
   # Utility functions
 
   defp parse_limit(nil, default), do: default
+
   defp parse_limit(limit_str, default) when is_binary(limit_str) do
     case Integer.parse(limit_str) do
       {limit, ""} when limit > 0 and limit <= 1000 -> limit
       _ -> default
     end
   end
-  defp parse_limit(limit, _default) when is_integer(limit) and limit > 0 and limit <= 1000, do: limit
+
+  defp parse_limit(limit, _default) when is_integer(limit) and limit > 0 and limit <= 1000,
+    do: limit
+
   defp parse_limit(_, default), do: default
 
   defp parse_entity_types(nil), do: nil
+
   defp parse_entity_types(types_str) when is_binary(types_str) do
     types_str
     |> String.split(",")
     |> Enum.map(&String.trim/1)
     |> Enum.reject(&(&1 == ""))
   end
+
   defp parse_entity_types(types) when is_list(types), do: types
   defp parse_entity_types(_), do: nil
 

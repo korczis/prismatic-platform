@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Security.TabValidatorTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Security.TabValidator
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Security.TabValidator.
 
@@ -14,51 +10,51 @@ defmodule PrismaticWeb.Security.TabValidatorTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Security.TabValidator
+
   describe "PrismaticWeb.Security.TabValidator" do
     test "validate function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Security.TabValidator, :validate, 0) or
-         function_exported?(PrismaticWeb.Security.TabValidator, :validate, 1) or
-         function_exported?(PrismaticWeb.Security.TabValidator, :validate, 2) or
-         function_exported?(PrismaticWeb.Security.TabValidator, :validate, 3)
+      # Test basic function existence
+      assert function_exported?(TabValidator, :validate, 0) or
+               function_exported?(TabValidator, :validate, 1) or
+               function_exported?(TabValidator, :validate, 2) or
+               function_exported?(TabValidator, :validate, 3)
 
-  # TODO: Add specific test cases for validate
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for validate
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "validate_with_fallback function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Security.TabValidator, :validate_with_fallback, 0) or
-         function_exported?(PrismaticWeb.Security.TabValidator, :validate_with_fallback, 1) or
-         function_exported?(PrismaticWeb.Security.TabValidator, :validate_with_fallback, 2) or
-         function_exported?(PrismaticWeb.Security.TabValidator, :validate_with_fallback, 3)
+      # Test basic function existence
+      assert function_exported?(TabValidator, :validate_with_fallback, 0) or
+               function_exported?(TabValidator, :validate_with_fallback, 1) or
+               function_exported?(TabValidator, :validate_with_fallback, 2) or
+               function_exported?(TabValidator, :validate_with_fallback, 3)
 
-  # TODO: Add specific test cases for validate_with_fallback
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for validate_with_fallback
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "validate_multiple function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Security.TabValidator, :validate_multiple, 0) or
-         function_exported?(PrismaticWeb.Security.TabValidator, :validate_multiple, 1) or
-         function_exported?(PrismaticWeb.Security.TabValidator, :validate_multiple, 2) or
-         function_exported?(PrismaticWeb.Security.TabValidator, :validate_multiple, 3)
+      # Test basic function existence
+      assert function_exported?(TabValidator, :validate_multiple, 0) or
+               function_exported?(TabValidator, :validate_multiple, 1) or
+               function_exported?(TabValidator, :validate_multiple, 2) or
+               function_exported?(TabValidator, :validate_multiple, 3)
 
-  # TODO: Add specific test cases for validate_multiple
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for validate_multiple
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Security.TabValidator, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(TabValidator, :__info__, 1)
+    end
   end
-end
-
 end

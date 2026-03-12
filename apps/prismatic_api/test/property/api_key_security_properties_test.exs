@@ -32,6 +32,7 @@ defmodule PrismaticApi.Property.ApiKeySecurityPropertiesTest do
       {:ok, pid} ->
         on_exit(fn -> GenServer.stop(pid, :shutdown) end)
         {:ok, manager_pid: pid}
+
       {:error, {:already_started, pid}} ->
         {:ok, manager_pid: pid}
     end
@@ -45,46 +46,56 @@ defmodule PrismaticApi.Property.ApiKeySecurityPropertiesTest do
 
   describe "property: key validation is deterministic" do
     property "validate_key returns consistent results for same input" do
-      check all key <- api_key_generator(),
-                domain <- optional(domain_generator()),
-                ip <- optional(ip_generator()) do
-
+      check all(
+              key <- api_key_generator(),
+              domain <- optional(domain_generator()),
+              ip <- optional(ip_generator())
+            ) do
         # Test the same key multiple times
         results = for _i <- 1..3, do: ApiKeyManager.validate_key(key, domain: domain, ip: ip)
 
         # All results should be identical
         [first_result | rest_results] = results
+
         assert Enum.all?(rest_results, &(&1 == first_result)),
-          "validate_key returned inconsistent results for key: #{key}, domain: #{domain}, ip: #{ip}"
+               "validate_key returned inconsistent results for key: #{key}, domain: #{domain}, ip: #{ip}"
 
         # Result should be either {:ok, info} or {:error, reason}
         assert match?({:ok, _} | {:error, _}, first_result),
-          "validate_key returned invalid result format: #{inspect(first_result)}"
+               "validate_key returned invalid result format: #{inspect(first_result)}"
       end
     end
 
     property "invalid keys always return error" do
-      check all invalid_key <- invalid_key_generator() do
+      check all(invalid_key <- invalid_key_generator()) do
         result = ApiKeyManager.validate_key(invalid_key)
 
         assert match?({:error, _}, result),
-          "Invalid key '#{invalid_key}' should return error but got: #{inspect(result)}"
+               "Invalid key '#{invalid_key}' should return error but got: #{inspect(result)}"
 
         # Error should be one of the expected types
         {:error, error_type} = result
-        assert error_type in [:invalid_key, :key_expired, :key_revoked, :domain_required, :domain_not_allowed],
-          "Unexpected error type for invalid key: #{error_type}"
+
+        assert error_type in [
+                 :invalid_key,
+                 :key_expired,
+                 :key_revoked,
+                 :domain_required,
+                 :domain_not_allowed
+               ],
+               "Unexpected error type for invalid key: #{error_type}"
       end
     end
   end
 
   describe "property: domain restrictions are enforced" do
     property "keys with domain restrictions reject unauthorized domains" do
-      check all user_id <- user_id_generator(),
-                valid_domains <- list_of(domain_generator(), min_length: 1, max_length: 5),
-                unauthorized_domain <- domain_generator(),
-                unauthorized_domain not in valid_domains do
-
+      check all(
+              user_id <- user_id_generator(),
+              valid_domains <- list_of(domain_generator(), min_length: 1, max_length: 5),
+              unauthorized_domain <- domain_generator(),
+              unauthorized_domain not in valid_domains
+            ) do
         # Generate key with domain restrictions
         key_params = %{
           user_id: user_id,
@@ -100,17 +111,18 @@ defmodule PrismaticApi.Property.ApiKeySecurityPropertiesTest do
             result = ApiKeyManager.validate_key(test_key, domain: unauthorized_domain)
 
             assert {:error, :domain_not_allowed} = result,
-              "Key should reject unauthorized domain '#{unauthorized_domain}' but got: #{inspect(result)}"
+                   "Key should reject unauthorized domain '#{unauthorized_domain}' but got: #{inspect(result)}"
 
             # Test with valid domains
             for valid_domain <- valid_domains do
               valid_result = ApiKeyManager.validate_key(test_key, domain: valid_domain)
+
               assert match?({:ok, _}, valid_result),
-                "Key should accept valid domain '#{valid_domain}' but got: #{inspect(valid_result)}"
+                     "Key should accept valid domain '#{valid_domain}' but got: #{inspect(valid_result)}"
             end
 
             # Cleanup
-            Repo.delete_all(from k in ApiKey, where: k.user_id == ^user_id)
+            Repo.delete_all(from(k in ApiKey, where: k.user_id == ^user_id))
 
           {:error, _} ->
             # Key generation failed, skip this test case
@@ -120,11 +132,13 @@ defmodule PrismaticApi.Property.ApiKeySecurityPropertiesTest do
     end
 
     property "domain bypass attempts always fail" do
-      check all base_domain <- domain_generator(),
-                bypass_attempt <- domain_bypass_generator(base_domain) do
-
+      check all(
+              base_domain <- domain_generator(),
+              bypass_attempt <- domain_bypass_generator(base_domain)
+            ) do
         # Create key restricted to base_domain
         user_id = "property_bypass_#{:rand.uniform(1_000_000)}"
+
         key_params = %{
           user_id: user_id,
           scopes: [:read],
@@ -138,10 +152,10 @@ defmodule PrismaticApi.Property.ApiKeySecurityPropertiesTest do
             result = ApiKeyManager.validate_key(test_key, domain: bypass_attempt)
 
             assert {:error, :domain_not_allowed} = result,
-              "Domain bypass attempt '#{bypass_attempt}' for domain '#{base_domain}' should fail but got: #{inspect(result)}"
+                   "Domain bypass attempt '#{bypass_attempt}' for domain '#{base_domain}' should fail but got: #{inspect(result)}"
 
             # Cleanup
-            Repo.delete_all(from k in ApiKey, where: k.user_id == ^user_id)
+            Repo.delete_all(from(k in ApiKey, where: k.user_id == ^user_id))
 
           {:error, _} ->
             # Key generation failed, skip
@@ -153,8 +167,7 @@ defmodule PrismaticApi.Property.ApiKeySecurityPropertiesTest do
 
   describe "property: key generation produces unique keys" do
     property "generated keys are always unique" do
-      check all user_ids <- list_of(user_id_generator(), min_length: 2, max_length: 10) do
-
+      check all(user_ids <- list_of(user_id_generator(), min_length: 2, max_length: 10)) do
         # Generate multiple keys
         generated_keys =
           for user_id <- user_ids do
@@ -175,22 +188,23 @@ defmodule PrismaticApi.Property.ApiKeySecurityPropertiesTest do
         if length(generated_keys) > 1 do
           # All keys should be unique
           unique_keys = Enum.uniq(generated_keys)
+
           assert length(unique_keys) == length(generated_keys),
-            "Key collision detected: #{length(generated_keys)} generated, #{length(unique_keys)} unique"
+                 "Key collision detected: #{length(generated_keys)} generated, #{length(unique_keys)} unique"
 
           # All keys should have proper format
           for key <- generated_keys do
             assert String.starts_with?(key, "pak_"),
-              "Generated key '#{key}' doesn't have proper prefix"
+                   "Generated key '#{key}' doesn't have proper prefix"
 
             assert String.length(key) > 10,
-              "Generated key '#{key}' is too short"
+                   "Generated key '#{key}' is too short"
           end
         end
 
         # Cleanup
         for user_id <- user_ids do
-          Repo.delete_all(from k in ApiKey, where: k.user_id == ^user_id)
+          Repo.delete_all(from(k in ApiKey, where: k.user_id == ^user_id))
         end
       end
     end
@@ -198,11 +212,12 @@ defmodule PrismaticApi.Property.ApiKeySecurityPropertiesTest do
 
   describe "property: key rotation preserves security" do
     property "rotated keys maintain permissions and security properties" do
-      check all user_id <- user_id_generator(),
-                scopes <- scope_list_generator(),
-                tier <- tier_generator(),
-                domains <- list_of(domain_generator(), max_length: 3) do
-
+      check all(
+              user_id <- user_id_generator(),
+              scopes <- scope_list_generator(),
+              tier <- tier_generator(),
+              domains <- list_of(domain_generator(), max_length: 3)
+            ) do
         # Generate original key
         original_params = %{
           user_id: user_id,
@@ -225,21 +240,21 @@ defmodule PrismaticApi.Property.ApiKeySecurityPropertiesTest do
 
                 # Assert security properties are preserved
                 assert new_info.scopes == original_info.scopes,
-                  "Scopes changed during rotation"
+                       "Scopes changed during rotation"
 
                 assert new_info.tier == original_info.tier,
-                  "Tier changed during rotation"
+                       "Tier changed during rotation"
 
                 assert new_info.domain_restrictions == original_info.domain_restrictions,
-                  "Domain restrictions changed during rotation"
+                       "Domain restrictions changed during rotation"
 
                 # Keys should be different
                 assert original_key != new_key,
-                  "Rotation produced identical key"
+                       "Rotation produced identical key"
 
                 # Original key should still work (grace period)
                 assert match?({:ok, _}, ApiKeyManager.validate_key(original_key)),
-                  "Original key not valid during grace period"
+                       "Original key not valid during grace period"
 
               {:error, reason} ->
                 # Rotation can fail for various reasons, that's acceptable
@@ -252,17 +267,18 @@ defmodule PrismaticApi.Property.ApiKeySecurityPropertiesTest do
         end
 
         # Cleanup
-        Repo.delete_all(from k in ApiKey, where: k.user_id == ^user_id)
+        Repo.delete_all(from(k in ApiKey, where: k.user_id == ^user_id))
       end
     end
   end
 
   describe "property: error handling is secure" do
     property "malicious input never causes crashes or leaks information" do
-      check all malicious_key <- malicious_input_generator(),
-                malicious_domain <- optional(malicious_input_generator()),
-                malicious_ip <- optional(malicious_input_generator()) do
-
+      check all(
+              malicious_key <- malicious_input_generator(),
+              malicious_domain <- optional(malicious_input_generator()),
+              malicious_ip <- optional(malicious_input_generator())
+            ) do
         # These should never crash or leak sensitive information
         result =
           try do
@@ -279,8 +295,14 @@ defmodule PrismaticApi.Property.ApiKeySecurityPropertiesTest do
 
           {:error, error_type} ->
             # Error should be one of the expected types
-            assert error_type in [:invalid_key, :key_expired, :key_revoked, :domain_required, :domain_not_allowed],
-              "Unexpected error type for malicious input: #{error_type}"
+            assert error_type in [
+                     :invalid_key,
+                     :key_expired,
+                     :key_revoked,
+                     :domain_required,
+                     :domain_not_allowed
+                   ],
+                   "Unexpected error type for malicious input: #{error_type}"
 
           {:caught_exception, :gracefully_handled} ->
             # Exception was caught, that's acceptable defensive programming
@@ -293,8 +315,10 @@ defmodule PrismaticApi.Property.ApiKeySecurityPropertiesTest do
     end
 
     property "concurrent malicious requests don't destabilize system" do
-      check all malicious_inputs <- list_of(malicious_input_generator(), min_length: 5, max_length: 20) do
-
+      check all(
+              malicious_inputs <-
+                list_of(malicious_input_generator(), min_length: 5, max_length: 20)
+            ) do
         parent = self()
 
         # Spawn concurrent malicious requests
@@ -323,12 +347,13 @@ defmodule PrismaticApi.Property.ApiKeySecurityPropertiesTest do
 
         # All requests should complete (no hangs)
         assert :timeout not in results,
-          "Some malicious requests timed out, possible DoS vulnerability"
+               "Some malicious requests timed out, possible DoS vulnerability"
 
         # System should still be responsive
         health_check = ApiKeyManager.validate_key("pak_pro_health_check")
+
         assert match?({:error, :invalid_key}, health_check),
-          "System unresponsive after malicious requests"
+               "System unresponsive after malicious requests"
       end
     end
   end
@@ -338,8 +363,10 @@ defmodule PrismaticApi.Property.ApiKeySecurityPropertiesTest do
   defp api_key_generator do
     one_of([
       # Valid format keys (will be invalid due to non-existence in DB)
-      gen all prefix <- member_of(["pak_free", "pak_pro", "pak_ent"]),
-              suffix <- string(:alphanumeric, min_length: 20, max_length: 50) do
+      gen all(
+            prefix <- member_of(["pak_free", "pak_pro", "pak_ent"]),
+            suffix <- string(:alphanumeric, min_length: 20, max_length: 50)
+          ) do
         "#{prefix}_#{suffix}"
       end,
 
@@ -355,7 +382,7 @@ defmodule PrismaticApi.Property.ApiKeySecurityPropertiesTest do
       string(:printable, min_length: 1, max_length: 100),
       constant("invalid_prefix_key"),
       constant("pak_"),
-      constant("pak_invalid"),
+      constant("pak_invalid")
     ])
   end
 
@@ -389,8 +416,10 @@ defmodule PrismaticApi.Property.ApiKeySecurityPropertiesTest do
       constant("test\x00malicious"),
 
       # Unicode attacks
-      constant("аdmin"), # Cyrillic 'a'
-      constant("tеst"),  # Cyrillic 'e'
+      # Cyrillic 'a'
+      constant("аdmin"),
+      # Cyrillic 'e'
+      constant("tеst"),
 
       # Control characters
       binary(min_length: 1, max_length: 100),
@@ -406,8 +435,10 @@ defmodule PrismaticApi.Property.ApiKeySecurityPropertiesTest do
   end
 
   defp domain_generator do
-    gen all subdomain <- string(:alphanumeric, min_length: 1, max_length: 20),
-            domain <- member_of(["example.com", "test.org", "api.com", "secure.net"]) do
+    gen all(
+          subdomain <- string(:alphanumeric, min_length: 1, max_length: 20),
+          domain <- member_of(["example.com", "test.org", "api.com", "secure.net"])
+        ) do
       "#{subdomain}.#{domain}"
     end
   end
@@ -436,13 +467,15 @@ defmodule PrismaticApi.Property.ApiKeySecurityPropertiesTest do
       constant("#{base_domain}:8080"),
 
       # Unicode homograph attacks
-      gen all _ <- constant(nil) do
-        String.replace(base_domain, "a", "а") # Replace 'a' with Cyrillic 'а'
+      gen all(_ <- constant(nil)) do
+        # Replace 'a' with Cyrillic 'а'
+        String.replace(base_domain, "a", "а")
       end,
 
       # Similar domains
-      gen all _ <- constant(nil) do
-        String.replace(base_domain, "o", "0") # Replace 'o' with '0'
+      gen all(_ <- constant(nil)) do
+        # Replace 'o' with '0'
+        String.replace(base_domain, "o", "0")
       end
     ])
   end
@@ -461,10 +494,12 @@ defmodule PrismaticApi.Property.ApiKeySecurityPropertiesTest do
 
   defp ip_generator do
     # Generate simple IPv4 addresses
-    gen all a <- integer(1..255),
-            b <- integer(0..255),
-            c <- integer(0..255),
-            d <- integer(1..255) do
+    gen all(
+          a <- integer(1..255),
+          b <- integer(0..255),
+          c <- integer(0..255),
+          d <- integer(1..255)
+        ) do
       "#{a}.#{b}.#{c}.#{d}"
     end
   end

@@ -65,7 +65,8 @@ defmodule Mix.Tasks.Deps.Health do
 
     # Determine which checks to run
     any_specific =
-      Map.get(opts, :security) == true || Map.get(opts, :outdated) == true || Map.get(opts, :licenses) == true ||
+      Map.get(opts, :security) == true || Map.get(opts, :outdated) == true ||
+        Map.get(opts, :licenses) == true ||
         Map.get(opts, :unused) == true
 
     run_all = not any_specific

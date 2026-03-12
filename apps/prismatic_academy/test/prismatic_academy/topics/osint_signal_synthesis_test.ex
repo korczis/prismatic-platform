@@ -16,15 +16,13 @@ defmodule PrismaticAcademy.Topics.OSINTSignalSynthesisTest do
 
   describe "PrismaticAcademy.Topics.OSINTSignalSynthesis" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticAcademy.Topics.OSINTSignalSynthesis)
-end
-
+      assert Code.ensure_loaded?(PrismaticAcademy.Topics.OSINTSignalSynthesis)
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticAcademy.Topics.OSINTSignalSynthesis, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(PrismaticAcademy.Topics.OSINTSignalSynthesis, :__info__, 1)
+    end
   end
-end
-
 end

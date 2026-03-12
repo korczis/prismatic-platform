@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Plugs.CerRateLimiterTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Plugs.CerRateLimiter
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Plugs.CerRateLimiter.
 
@@ -14,39 +10,40 @@ defmodule PrismaticWeb.Plugs.CerRateLimiterTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Plugs.CerRateLimiter
+
   describe "PrismaticWeb.Plugs.CerRateLimiter" do
     test "init function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Plugs.CerRateLimiter, :init, 0) or
-         function_exported?(PrismaticWeb.Plugs.CerRateLimiter, :init, 1) or
-         function_exported?(PrismaticWeb.Plugs.CerRateLimiter, :init, 2) or
-         function_exported?(PrismaticWeb.Plugs.CerRateLimiter, :init, 3)
+      # Test basic function existence
+      assert function_exported?(CerRateLimiter, :init, 0) or
+               function_exported?(CerRateLimiter, :init, 1) or
+               function_exported?(CerRateLimiter, :init, 2) or
+               function_exported?(CerRateLimiter, :init, 3)
 
-  # TODO: Add specific test cases for init
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for init
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "call function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Plugs.CerRateLimiter, :call, 0) or
-         function_exported?(PrismaticWeb.Plugs.CerRateLimiter, :call, 1) or
-         function_exported?(PrismaticWeb.Plugs.CerRateLimiter, :call, 2) or
-         function_exported?(PrismaticWeb.Plugs.CerRateLimiter, :call, 3)
+      # Test basic function existence
+      assert function_exported?(CerRateLimiter, :call, 0) or
+               function_exported?(CerRateLimiter, :call, 1) or
+               function_exported?(CerRateLimiter, :call, 2) or
+               function_exported?(CerRateLimiter, :call, 3)
 
-  # TODO: Add specific test cases for call
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for call
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "behaviour compliance" do
-  test "implements required callbacks" do
-    # Verify behaviour implementation
-    assert function_exported?(PrismaticWeb.Plugs.CerRateLimiter, :__info__, 1)
+  describe "behaviour compliance" do
+    test "implements required callbacks" do
+      # Verify behaviour implementation
+      assert function_exported?(CerRateLimiter, :__info__, 1)
+    end
   end
-end
-
 end

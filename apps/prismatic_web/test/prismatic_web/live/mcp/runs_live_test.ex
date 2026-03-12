@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Mcp.RunsLiveTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Mcp.RunsLive
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Mcp.RunsLive.
 
@@ -14,77 +10,75 @@ defmodule PrismaticWeb.Mcp.RunsLiveTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Mcp.RunsLive
+
   describe "PrismaticWeb.Mcp.RunsLive" do
     test "mount function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Mcp.RunsLive, :mount, 0) or
-         function_exported?(PrismaticWeb.Mcp.RunsLive, :mount, 1) or
-         function_exported?(PrismaticWeb.Mcp.RunsLive, :mount, 2) or
-         function_exported?(PrismaticWeb.Mcp.RunsLive, :mount, 3)
+      # Test basic function existence
+      assert function_exported?(RunsLive, :mount, 0) or
+               function_exported?(RunsLive, :mount, 1) or
+               function_exported?(RunsLive, :mount, 2) or
+               function_exported?(RunsLive, :mount, 3)
 
-  # TODO: Add specific test cases for mount
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for mount
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_params function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Mcp.RunsLive, :handle_params, 0) or
-         function_exported?(PrismaticWeb.Mcp.RunsLive, :handle_params, 1) or
-         function_exported?(PrismaticWeb.Mcp.RunsLive, :handle_params, 2) or
-         function_exported?(PrismaticWeb.Mcp.RunsLive, :handle_params, 3)
+      # Test basic function existence
+      assert function_exported?(RunsLive, :handle_params, 0) or
+               function_exported?(RunsLive, :handle_params, 1) or
+               function_exported?(RunsLive, :handle_params, 2) or
+               function_exported?(RunsLive, :handle_params, 3)
 
-  # TODO: Add specific test cases for handle_params
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_params
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_event function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Mcp.RunsLive, :handle_event, 0) or
-         function_exported?(PrismaticWeb.Mcp.RunsLive, :handle_event, 1) or
-         function_exported?(PrismaticWeb.Mcp.RunsLive, :handle_event, 2) or
-         function_exported?(PrismaticWeb.Mcp.RunsLive, :handle_event, 3)
+      # Test basic function existence
+      assert function_exported?(RunsLive, :handle_event, 0) or
+               function_exported?(RunsLive, :handle_event, 1) or
+               function_exported?(RunsLive, :handle_event, 2) or
+               function_exported?(RunsLive, :handle_event, 3)
 
-  # TODO: Add specific test cases for handle_event
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_event
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_info function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Mcp.RunsLive, :handle_info, 0) or
-         function_exported?(PrismaticWeb.Mcp.RunsLive, :handle_info, 1) or
-         function_exported?(PrismaticWeb.Mcp.RunsLive, :handle_info, 2) or
-         function_exported?(PrismaticWeb.Mcp.RunsLive, :handle_info, 3)
+      # Test basic function existence
+      assert function_exported?(RunsLive, :handle_info, 0) or
+               function_exported?(RunsLive, :handle_info, 1) or
+               function_exported?(RunsLive, :handle_info, 2) or
+               function_exported?(RunsLive, :handle_info, 3)
 
-  # TODO: Add specific test cases for handle_info
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_info
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "render function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Mcp.RunsLive, :render, 0) or
-         function_exported?(PrismaticWeb.Mcp.RunsLive, :render, 1) or
-         function_exported?(PrismaticWeb.Mcp.RunsLive, :render, 2) or
-         function_exported?(PrismaticWeb.Mcp.RunsLive, :render, 3)
+      # Test basic function existence
+      assert function_exported?(RunsLive, :render, 0) or
+               function_exported?(RunsLive, :render, 1) or
+               function_exported?(RunsLive, :render, 2) or
+               function_exported?(RunsLive, :render, 3)
 
-  # TODO: Add specific test cases for render
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for render
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Mcp.RunsLive, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(RunsLive, :__info__, 1)
+    end
   end
-end
-
 end

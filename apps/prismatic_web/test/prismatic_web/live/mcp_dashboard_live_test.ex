@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.MCPDashboardLiveTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.MCPDashboardLive
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.MCPDashboardLive.
 
@@ -14,37 +10,35 @@ defmodule PrismaticWeb.MCPDashboardLiveTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.MCPDashboardLive
+
   describe "PrismaticWeb.MCPDashboardLive" do
     test "mount action exists" do
-  assert function_exported?(PrismaticWeb.MCPDashboardLive, :mount, 2)
-end
-
+      assert function_exported?(MCPDashboardLive, :mount, 2)
+    end
 
     test "handle_params action exists" do
-  assert function_exported?(PrismaticWeb.MCPDashboardLive, :handle_params, 2)
-end
-
+      assert function_exported?(MCPDashboardLive, :handle_params, 2)
+    end
 
     test "handle_event action exists" do
-  assert function_exported?(PrismaticWeb.MCPDashboardLive, :handle_event, 2)
-end
-
+      assert function_exported?(MCPDashboardLive, :handle_event, 2)
+    end
 
     test "handle_info action exists" do
-  assert function_exported?(PrismaticWeb.MCPDashboardLive, :handle_info, 2)
-end
-
+      assert function_exported?(MCPDashboardLive, :handle_info, 2)
+    end
 
     test "render action exists" do
-  assert function_exported?(PrismaticWeb.MCPDashboardLive, :render, 2)
-end
-
+      assert function_exported?(MCPDashboardLive, :render, 2)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticWeb.MCPDashboardLive, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(MCPDashboardLive, :__info__, 1)
+    end
   end
-end
-
 end

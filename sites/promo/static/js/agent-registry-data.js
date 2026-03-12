@@ -30,7 +30,7 @@ function generateAgentData(baseUrl) {
         {name:"typespec-coverage-agent",domain:"Quality Assurance",level:"L2",description:"@spec documentation coverage enforcement and gap analysis",commands:["/quality-gates"],detailUrl:qa},
         {name:"timing-pattern-enforcer",domain:"Quality Assurance",level:"L2",description:"Process.sleep elimination and proper timer pattern enforcement",commands:["/quality-gates"],detailUrl:qa},
         {name:"quality-gate-enforcer",domain:"Quality Assurance",level:"L3",description:"Phase progression blocking on quality gate failures",commands:["/quality-gates"],detailUrl:qa},
-        {name:"todo-management-agent",domain:"Quality Assurance",level:"L2",description:"TODO/FIXME tracking, prioritization, and elimination management",commands:["/quality-enforce"],detailUrl:qa},
+        {name:"implementation-completeness-agent",domain:"Quality Assurance",level:"L2",description:"Code completeness enforcement and permanent solution validation",commands:["/quality-enforce"],detailUrl:qa},
         {name:"quality-dna-tracker",domain:"Quality Assurance",level:"L2",description:"Cross-session quality continuity and DNA state tracking",commands:["/quality-gates"],detailUrl:qa},
         {name:"quality-enforcement-commander",domain:"Quality Assurance",level:"L3",description:"Progressive quality debt elimination with adaptive scaling",commands:["/quality-enforce"],detailUrl:qa},
         {name:"predictive-precommit",domain:"Quality Assurance",level:"L2",description:"Predictive pre-commit regression prevention using pattern analysis",commands:["/quality-gates"],detailUrl:qa},

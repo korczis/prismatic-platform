@@ -16,23 +16,21 @@ defmodule PrismaticMcp.Client.DiscoveryTest do
 
   describe "PrismaticMcp.Client.Discovery" do
     test "discover_endpoints function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticMcp.Client.Discovery, :discover_endpoints, 0) or
-         function_exported?(PrismaticMcp.Client.Discovery, :discover_endpoints, 1) or
-         function_exported?(PrismaticMcp.Client.Discovery, :discover_endpoints, 2) or
-         function_exported?(PrismaticMcp.Client.Discovery, :discover_endpoints, 3)
+      # Test basic function existence
+      assert function_exported?(PrismaticMcp.Client.Discovery, :discover_endpoints, 0) or
+               function_exported?(PrismaticMcp.Client.Discovery, :discover_endpoints, 1) or
+               function_exported?(PrismaticMcp.Client.Discovery, :discover_endpoints, 2) or
+               function_exported?(PrismaticMcp.Client.Discovery, :discover_endpoints, 3)
 
-  # TODO: Add specific test cases for discover_endpoints
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for discover_endpoints
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticMcp.Client.Discovery, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(PrismaticMcp.Client.Discovery, :__info__, 1)
+    end
   end
-end
-
 end

@@ -58,8 +58,6 @@ if (!global.performance.now) {
 global.fetch = jest.fn();
 
 // Setup console methods to avoid test noise
-const originalError = console.error;
-console.error = (...args) => {
   // Suppress specific Chart.js warnings in tests
   if (args[0] && args[0].includes && args[0].includes('Chart.js')) {
     return;

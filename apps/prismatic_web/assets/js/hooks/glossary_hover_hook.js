@@ -51,7 +51,6 @@ const GlossaryHover = {
     // Keyboard support
     document.addEventListener('keydown', this.handleKeyDown);
 
-    console.debug('[GlossaryHover] Hook mounted');
   },
 
   destroyed() {
@@ -60,7 +59,6 @@ const GlossaryHover = {
     this.clearTimeouts();
     this.stopMouseTracking();
 
-    console.debug('[GlossaryHover] Hook destroyed');
   },
 
   /**
@@ -134,7 +132,6 @@ const GlossaryHover = {
   showHoverCard(event, slug) {
     const position = this.calculatePosition(event);
 
-    console.debug('[GlossaryHover] Showing card', { slug, position });
 
     // Update state
     this.state.currentSlug = slug;
@@ -158,7 +155,6 @@ const GlossaryHover = {
   hideHoverCard() {
     if (!this.state.isVisible) return;
 
-    console.debug('[GlossaryHover] Hiding card');
 
     // Update state
     this.state.currentSlug = null;

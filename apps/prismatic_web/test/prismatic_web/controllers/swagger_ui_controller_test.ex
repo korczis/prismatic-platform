@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.SwaggerUIControllerTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.SwaggerUIController
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.SwaggerUIController.
 
@@ -14,17 +10,19 @@ defmodule PrismaticWeb.SwaggerUIControllerTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.SwaggerUIController
+
   describe "PrismaticWeb.SwaggerUIController" do
     test "index action exists" do
-  assert function_exported?(PrismaticWeb.SwaggerUIController, :index, 2)
-end
-
+      assert function_exported?(SwaggerUIController, :index, 2)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticWeb.SwaggerUIController, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(SwaggerUIController, :__info__, 1)
+    end
   end
-end
-
 end

@@ -1,10 +1,6 @@
 defmodule PrismaticWebTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.
 
@@ -14,17 +10,17 @@ defmodule PrismaticWebTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
   describe "PrismaticWeb" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticWeb)
-end
-
+      assert Code.ensure_loaded?(PrismaticWeb)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticWeb, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(PrismaticWeb, :__info__, 1)
+    end
   end
-end
-
 end

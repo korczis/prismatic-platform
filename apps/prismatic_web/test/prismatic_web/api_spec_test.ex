@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.ApiSpecTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.ApiSpec
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.ApiSpec.
 
@@ -14,17 +10,19 @@ defmodule PrismaticWeb.ApiSpecTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.ApiSpec
+
   describe "PrismaticWeb.ApiSpec" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticWeb.ApiSpec)
-end
-
+      assert Code.ensure_loaded?(ApiSpec)
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.ApiSpec, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(ApiSpec, :__info__, 1)
+    end
   end
-end
-
 end

@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Billing.AnalyticsLiveTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Billing.AnalyticsLive
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Billing.AnalyticsLive.
 
@@ -14,51 +10,51 @@ defmodule PrismaticWeb.Billing.AnalyticsLiveTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Billing.AnalyticsLive
+
   describe "PrismaticWeb.Billing.AnalyticsLive" do
     test "mount function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Billing.AnalyticsLive, :mount, 0) or
-         function_exported?(PrismaticWeb.Billing.AnalyticsLive, :mount, 1) or
-         function_exported?(PrismaticWeb.Billing.AnalyticsLive, :mount, 2) or
-         function_exported?(PrismaticWeb.Billing.AnalyticsLive, :mount, 3)
+      # Test basic function existence
+      assert function_exported?(AnalyticsLive, :mount, 0) or
+               function_exported?(AnalyticsLive, :mount, 1) or
+               function_exported?(AnalyticsLive, :mount, 2) or
+               function_exported?(AnalyticsLive, :mount, 3)
 
-  # TODO: Add specific test cases for mount
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for mount
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_event function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Billing.AnalyticsLive, :handle_event, 0) or
-         function_exported?(PrismaticWeb.Billing.AnalyticsLive, :handle_event, 1) or
-         function_exported?(PrismaticWeb.Billing.AnalyticsLive, :handle_event, 2) or
-         function_exported?(PrismaticWeb.Billing.AnalyticsLive, :handle_event, 3)
+      # Test basic function existence
+      assert function_exported?(AnalyticsLive, :handle_event, 0) or
+               function_exported?(AnalyticsLive, :handle_event, 1) or
+               function_exported?(AnalyticsLive, :handle_event, 2) or
+               function_exported?(AnalyticsLive, :handle_event, 3)
 
-  # TODO: Add specific test cases for handle_event
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_event
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_info function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Billing.AnalyticsLive, :handle_info, 0) or
-         function_exported?(PrismaticWeb.Billing.AnalyticsLive, :handle_info, 1) or
-         function_exported?(PrismaticWeb.Billing.AnalyticsLive, :handle_info, 2) or
-         function_exported?(PrismaticWeb.Billing.AnalyticsLive, :handle_info, 3)
+      # Test basic function existence
+      assert function_exported?(AnalyticsLive, :handle_info, 0) or
+               function_exported?(AnalyticsLive, :handle_info, 1) or
+               function_exported?(AnalyticsLive, :handle_info, 2) or
+               function_exported?(AnalyticsLive, :handle_info, 3)
 
-  # TODO: Add specific test cases for handle_info
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_info
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Billing.AnalyticsLive, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(AnalyticsLive, :__info__, 1)
+    end
   end
-end
-
 end

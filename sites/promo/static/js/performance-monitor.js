@@ -16,34 +16,28 @@
                     // DOM Content Loaded
                     const domContentLoaded = entry.domContentLoadedEventEnd - entry.domContentLoadedEventStart;
                     if (domContentLoaded > 0) {
-                        console.log('DOM Content Loaded:', domContentLoaded + 'ms');
                     }
 
                     // Full page load
                     const pageLoad = entry.loadEventEnd - entry.loadEventStart;
                     if (pageLoad > 0) {
-                        console.log('Page Load Time:', pageLoad + 'ms');
                     }
                 }
 
                 // First Contentful Paint
                 if (entry.name === 'first-contentful-paint') {
-                    console.log('First Contentful Paint:', entry.startTime + 'ms');
                 }
 
                 // Largest Contentful Paint
                 if (entry.entryType === 'largest-contentful-paint') {
-                    console.log('Largest Contentful Paint:', entry.startTime + 'ms');
                 }
 
                 // First Input Delay
                 if (entry.entryType === 'first-input') {
-                    console.log('First Input Delay:', entry.processingStart - entry.startTime + 'ms');
                 }
 
                 // Cumulative Layout Shift
                 if (entry.entryType === 'layout-shift' && !entry.hadRecentInput) {
-                    console.log('Layout Shift Score:', entry.value);
                 }
             });
         });
@@ -53,7 +47,6 @@
             observer.observe({ entryTypes: ['navigation', 'paint', 'largest-contentful-paint', 'first-input', 'layout-shift'] });
         } catch (e) {
             // Fallback for older browsers
-            console.log('Performance Observer not fully supported');
         }
     }
 
@@ -68,13 +61,11 @@
         });
 
         // Track filter rendering time
-        const originalConsoleLog = console.log;
         window.trackFilterTime = function(operation, startTime) {
             const endTime = performance.now();
             const duration = endTime - startTime;
 
             if (duration > 50) { // Log slow operations
-                console.log(`Slow ${operation}:`, duration.toFixed(2) + 'ms');
             }
         };
 
@@ -93,7 +84,6 @@
             setInterval(() => {
                 const used = Math.round(performance.memory.usedJSHeapSize / 1048576); // MB
                 if (used > 50) { // Warning for high memory usage
-                    console.log('High memory usage:', used + 'MB');
                 }
             }, 30000); // Check every 30 seconds
         }
@@ -151,10 +141,8 @@
         window.addEventListener('load', () => {
             navigator.serviceWorker.register('/service-worker.js')
                 .then(registration => {
-                    console.log('Service Worker registered:', registration.scope);
                 })
                 .catch(error => {
-                    console.log('Service Worker registration failed:', error);
                 });
         });
     }

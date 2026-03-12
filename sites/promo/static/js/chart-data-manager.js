@@ -91,7 +91,6 @@
                 this.cache.set(cacheKey, data);
                 return data.data;
             } catch (error) {
-                console.warn('MCP chart data fetch failed, using fallback:', error);
                 return this.getFallbackData(endpoint);
             }
         }
@@ -201,7 +200,6 @@
                 }));
 
             } catch (error) {
-                console.error('Chart creation failed:', error);
                 this.renderError(element, error);
             }
         }
@@ -216,7 +214,6 @@
                         : customOptions;
                     Object.assign(options, parsed);
                 } catch (e) {
-                    console.warn('Invalid chart options:', customOptions);
                 }
             }
 
@@ -239,7 +236,6 @@
                 }));
 
             } catch (error) {
-                console.error('Chart refresh failed:', chartId, error);
             }
         }
 
@@ -360,7 +356,6 @@
 
             // Trigger ready event
             document.dispatchEvent(new CustomEvent('charts:ready'));
-            console.log('🔢 Prismatic Chart Manager initialized');
         } else {
             setTimeout(initializeChartManager, 100);
         }

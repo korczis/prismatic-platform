@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Schemas.CerSchemasTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Schemas.CerSchemas
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Schemas.CerSchemas.
 
@@ -14,17 +10,19 @@ defmodule PrismaticWeb.Schemas.CerSchemasTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Schemas.CerSchemas
+
   describe "PrismaticWeb.Schemas.CerSchemas" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticWeb.Schemas.CerSchemas)
-end
-
+      assert Code.ensure_loaded?(CerSchemas)
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Schemas.CerSchemas, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(CerSchemas, :__info__, 1)
+    end
   end
-end
-
 end

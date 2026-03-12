@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Schemas.AutoevolveSchemasTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Schemas.AutoevolveSchemas
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Schemas.AutoevolveSchemas.
 
@@ -14,17 +10,19 @@ defmodule PrismaticWeb.Schemas.AutoevolveSchemasTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Schemas.AutoevolveSchemas
+
   describe "PrismaticWeb.Schemas.AutoevolveSchemas" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticWeb.Schemas.AutoevolveSchemas)
-end
-
+      assert Code.ensure_loaded?(AutoevolveSchemas)
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Schemas.AutoevolveSchemas, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(AutoevolveSchemas, :__info__, 1)
+    end
   end
-end
-
 end

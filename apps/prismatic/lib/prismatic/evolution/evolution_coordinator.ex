@@ -488,39 +488,46 @@ defmodule Prismatic.Evolution.EvolutionCoordinator do
       health: :healthy,
       last_check: DateTime.utc_now()
     }
+
     {:reply, status, state}
   end
 
   @impl true
   def handle_call({:get_evolution_history, limit, generation_range}, _from, state) do
-    history = Enum.map(0..(limit-1), fn offset ->
-      date = DateTime.utc_now() |> DateTime.add(-offset, :day)
-      %{
-        date: date,
-        generation: 19,
-        events: ["subsystem_evolution", "fitness_improvement"],
-        fitness_score: 0.9995 + (:rand.uniform() - 0.5) * 0.001,
-        generation_range: generation_range
-      }
-    end)
+    history =
+      Enum.map(0..(limit - 1), fn offset ->
+        date = DateTime.utc_now() |> DateTime.add(-offset, :day)
+
+        %{
+          date: date,
+          generation: 19,
+          events: ["subsystem_evolution", "fitness_improvement"],
+          fitness_score: 0.9995 + (:rand.uniform() - 0.5) * 0.001,
+          generation_range: generation_range
+        }
+      end)
+
     {:reply, {:ok, history}, state}
   end
 
   @impl true
   def handle_call({:get_fitness_history_for_days, days}, _from, state) do
-    fitness_data = Enum.map(0..(days-1), fn day_offset ->
-      date = DateTime.utc_now() |> DateTime.add(-day_offset, :day)
-      %{
-        date: date,
-        fitness_score: 0.9995 + (:rand.uniform() - 0.5) * 0.001,
-        components: %{
-          code_quality: 0.98,
-          test_coverage: 0.95,
-          performance: 0.97,
-          reliability: 0.99
+    fitness_data =
+      Enum.map(0..(days - 1), fn day_offset ->
+        date = DateTime.utc_now() |> DateTime.add(-day_offset, :day)
+
+        %{
+          date: date,
+          fitness_score: 0.9995 + (:rand.uniform() - 0.5) * 0.001,
+          components: %{
+            code_quality: 0.98,
+            test_coverage: 0.95,
+            performance: 0.97,
+            reliability: 0.99
+          }
         }
-      }
-    end)
+      end)
+
     {:reply, {:ok, fitness_data}, state}
   end
 
@@ -978,5 +985,4 @@ defmodule Prismatic.Evolution.EvolutionCoordinator do
   def get_fitness_history_for_days(days) do
     GenServer.call(__MODULE__, {:get_fitness_history_for_days, days})
   end
-
 end

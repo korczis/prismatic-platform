@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.GoldenPathExportControllerTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.GoldenPathExportController
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.GoldenPathExportController.
 
@@ -14,17 +10,19 @@ defmodule PrismaticWeb.GoldenPathExportControllerTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.GoldenPathExportController
+
   describe "PrismaticWeb.GoldenPathExportController" do
     test "export_pdf action exists" do
-  assert function_exported?(PrismaticWeb.GoldenPathExportController, :export_pdf, 2)
-end
-
+      assert function_exported?(GoldenPathExportController, :export_pdf, 2)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticWeb.GoldenPathExportController, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(GoldenPathExportController, :__info__, 1)
+    end
   end
-end
-
 end

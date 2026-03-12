@@ -21,22 +21,18 @@ class IntegrationTester {
     switch(type) {
       case 'error':
         this.errors.push(logEntry);
-        console.error(`❌ ${test}: ${message}`);
         break;
       case 'warning':
         this.warnings.push(logEntry);
-        console.warn(`⚠️  ${test}: ${message}`);
         break;
       case 'success':
         this.successes.push(logEntry);
-        console.log(`✅ ${test}: ${message}`);
         break;
     }
   }
 
   // 1. Navigation Integration Testing
   testNavigationIntegration() {
-    console.log('\n🧭 Testing Navigation Integration...');
 
     // Check if base.html has the 4-group dropdown structure
     try {
@@ -79,7 +75,6 @@ class IntegrationTester {
 
   // 2. Content Cross-References Testing
   testContentCrossReferences() {
-    console.log('\n🔗 Testing Content Cross-References...');
 
     try {
       // Check glossary hover system
@@ -116,7 +111,6 @@ class IntegrationTester {
 
   // 3. Search Integration Testing
   testSearchIntegration() {
-    console.log('\n🔍 Testing Search Integration...');
 
     try {
       const baseTemplate = fs.readFileSync('templates/base.html', 'utf8');
@@ -143,7 +137,6 @@ class IntegrationTester {
 
   // 4. User Session Continuity Testing
   testSessionContinuity() {
-    console.log('\n👤 Testing User Session Continuity...');
 
     try {
       const baseTemplate = fs.readFileSync('templates/base.html', 'utf8');
@@ -169,7 +162,6 @@ class IntegrationTester {
 
   // 5. Developer Resources Integration Testing
   testDeveloperResourcesIntegration() {
-    console.log('\n🛠️ Testing Developer Resources Integration...');
 
     try {
       const baseTemplate = fs.readFileSync('templates/base.html', 'utf8');
@@ -204,7 +196,6 @@ class IntegrationTester {
 
   // 6. Performance Integration Testing
   testPerformanceIntegration() {
-    console.log('\n⚡ Testing Performance Integration...');
 
     try {
       const baseTemplate = fs.readFileSync('templates/base.html', 'utf8');
@@ -250,7 +241,6 @@ class IntegrationTester {
 
   // 7. Data Consistency Testing
   testDataConsistency() {
-    console.log('\n📊 Testing Data Consistency...');
 
     try {
       // Check config consistency
@@ -294,7 +284,6 @@ class IntegrationTester {
 
   // File Structure Validation
   testFileStructure() {
-    console.log('\n📁 Testing File Structure...');
 
     const criticalFiles = [
       'templates/base.html',
@@ -315,7 +304,6 @@ class IntegrationTester {
 
   // Content Directory Analysis
   testContentStructure() {
-    console.log('\n📚 Testing Content Structure...');
 
     try {
       const contentDir = 'content';
@@ -347,8 +335,6 @@ class IntegrationTester {
 
   // Run all tests
   async runAllTests() {
-    console.log('🔬 CROSS-PLATFORM INTEGRATION TESTING');
-    console.log('=====================================\n');
 
     this.testFileStructure();
     this.testNavigationIntegration();
@@ -361,28 +347,18 @@ class IntegrationTester {
     this.testContentStructure();
 
     // Summary Report
-    console.log('\n📋 INTEGRATION TEST SUMMARY');
-    console.log('============================');
-    console.log(`✅ Successes: ${this.successes.length}`);
-    console.log(`⚠️  Warnings: ${this.warnings.length}`);
-    console.log(`❌ Errors: ${this.errors.length}`);
 
     if (this.errors.length > 0) {
-      console.log('\n❌ CRITICAL ISSUES:');
       this.errors.forEach(error => {
-        console.log(`   • ${error.test}: ${error.message}`);
       });
     }
 
     if (this.warnings.length > 0) {
-      console.log('\n⚠️  WARNINGS:');
       this.warnings.forEach(warning => {
-        console.log(`   • ${warning.test}: ${warning.message}`);
       });
     }
 
     const overallSuccess = this.errors.length === 0;
-    console.log(`\n🎯 Overall Status: ${overallSuccess ? '✅ PASSED' : '❌ FAILED'}`);
 
     return {
       success: overallSuccess,

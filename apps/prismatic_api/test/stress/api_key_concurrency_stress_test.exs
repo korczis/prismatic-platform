@@ -22,7 +22,8 @@ defmodule PrismaticApi.Stress.ApiKeyConcurrencyStressTest do
   require Logger
 
   @moduletag :stress
-  @moduletag timeout: 60_000  # 60 second timeout for stress tests
+  # 60 second timeout for stress tests
+  @moduletag timeout: 60_000
 
   setup_all do
     # Start clean for stress tests
@@ -33,6 +34,7 @@ defmodule PrismaticApi.Stress.ApiKeyConcurrencyStressTest do
       {:ok, pid} ->
         on_exit(fn -> GenServer.stop(pid, :shutdown) end)
         {:ok, manager_pid: pid}
+
       {:error, {:already_started, pid}} ->
         {:ok, manager_pid: pid}
     end
@@ -48,7 +50,7 @@ defmodule PrismaticApi.Stress.ApiKeyConcurrencyStressTest do
     on_exit(fn ->
       # Clean up all test keys
       for {_key, user_id} <- test_keys do
-        Repo.delete_all(from k in ApiKey, where: k.user_id == ^user_id)
+        Repo.delete_all(from(k in ApiKey, where: k.user_id == ^user_id))
       end
     end)
 
@@ -102,28 +104,47 @@ defmodule PrismaticApi.Stress.ApiKeyConcurrencyStressTest do
         Logger.info("Completed #{num_processes} validations in #{total_time}ms")
 
         # Analyze results
-        successful_results = Enum.filter(results, fn {_id, result, _time} -> match?({:ok, _}, result) end)
-        failed_results = Enum.filter(results, fn {_id, result, _time} -> match?({:error, _}, result) end)
+        successful_results =
+          Enum.filter(results, fn {_id, result, _time} -> match?({:ok, _}, result) end)
+
+        failed_results =
+          Enum.filter(results, fn {_id, result, _time} -> match?({:error, _}, result) end)
+
         timeouts = Enum.count(results, fn {id, _, _} -> id == :timeout end)
 
         # Performance analysis
-        validation_times = results |> Enum.map(fn {_id, _result, time} -> time end) |> Enum.filter(&(&1 > 0))
-        avg_validation_time = if length(validation_times) > 0, do: Enum.sum(validation_times) / length(validation_times), else: 0
-        max_validation_time = if length(validation_times) > 0, do: Enum.max(validation_times), else: 0
+        validation_times =
+          results |> Enum.map(fn {_id, _result, time} -> time end) |> Enum.filter(&(&1 > 0))
 
-        Logger.info("Performance stats: avg=#{trunc(avg_validation_time)}μs, max=#{max_validation_time}μs")
+        avg_validation_time =
+          if length(validation_times) > 0,
+            do: Enum.sum(validation_times) / length(validation_times),
+            else: 0
+
+        max_validation_time =
+          if length(validation_times) > 0, do: Enum.max(validation_times), else: 0
+
+        Logger.info(
+          "Performance stats: avg=#{trunc(avg_validation_time)}μs, max=#{max_validation_time}μs"
+        )
 
         # Assert system remained stable
         assert timeouts == 0, "#{timeouts} validation requests timed out"
         assert length(successful_results) > 0, "No successful validations under stress"
 
         # Performance assertions (adjust based on system capabilities)
-        assert avg_validation_time < 50_000, "Average validation time too high: #{avg_validation_time}μs"  # 50ms
-        assert max_validation_time < 200_000, "Max validation time too high: #{max_validation_time}μs"    # 200ms
+        # 50ms
+        assert avg_validation_time < 50_000,
+               "Average validation time too high: #{avg_validation_time}μs"
+
+        # 200ms
+        assert max_validation_time < 200_000,
+               "Max validation time too high: #{max_validation_time}μs"
 
         # Consistency check - all successful results should be identical
         if length(successful_results) > 1 do
           first_success = successful_results |> hd() |> elem(1)
+
           for {_id, result, _time} <- successful_results do
             assert result == first_success, "Inconsistent validation results under stress"
           end
@@ -134,7 +155,8 @@ defmodule PrismaticApi.Stress.ApiKeyConcurrencyStressTest do
     @tag timeout: 30_000
     test "concurrent cache invalidation doesn't corrupt state", %{test_keys: test_keys} do
       if length(test_keys) < 5 do
-        assert true  # Skip if insufficient keys
+        # Skip if insufficient keys
+        assert true
       else
         keys_to_test = Enum.take(test_keys, 5)
         parent = self()
@@ -173,7 +195,11 @@ defmodule PrismaticApi.Stress.ApiKeyConcurrencyStressTest do
                 # Insert corrupted cache entry (system should handle gracefully)
                 random_key = "fake_key_#{:rand.uniform(1000)}"
                 corrupted_data = {:corrupted, :data, :structure}
-                :ets.insert(:api_key_cache, {random_key, corrupted_data, System.monotonic_time(:millisecond)})
+
+                :ets.insert(
+                  :api_key_cache,
+                  {random_key, corrupted_data, System.monotonic_time(:millisecond)}
+                )
             end
 
             send(parent, {:stress_invalidation, i, :completed})
@@ -212,7 +238,10 @@ defmodule PrismaticApi.Stress.ApiKeyConcurrencyStressTest do
         # All cached entries should have valid structure
         for {cached_key, cached_info, cached_at} <- final_cache_state do
           assert is_binary(cached_key), "Invalid cached key type: #{inspect(cached_key)}"
-          assert is_map(cached_info) or cached_info == {:corrupted, :data, :structure}, "Invalid cached info structure"
+
+          assert is_map(cached_info) or cached_info == {:corrupted, :data, :structure},
+                 "Invalid cached info structure"
+
           assert is_integer(cached_at), "Invalid cache timestamp: #{inspect(cached_at)}"
         end
 
@@ -292,8 +321,9 @@ defmodule PrismaticApi.Stress.ApiKeyConcurrencyStressTest do
 
       # Verify uniqueness
       unique_keys = Enum.uniq(successful_keys)
+
       assert length(unique_keys) == length(successful_keys),
-        "Key collision detected: #{length(successful_keys)} generated, #{length(unique_keys)} unique"
+             "Key collision detected: #{length(successful_keys)} generated, #{length(unique_keys)} unique"
 
       # Performance analysis
       if length(generation_times) > 0 do
@@ -301,21 +331,26 @@ defmodule PrismaticApi.Stress.ApiKeyConcurrencyStressTest do
         max_gen_time = Enum.max(generation_times)
         min_gen_time = Enum.min(generation_times)
 
-        Logger.info("Generation performance: avg=#{trunc(avg_gen_time)}μs, max=#{max_gen_time}μs, min=#{min_gen_time}μs")
+        Logger.info(
+          "Generation performance: avg=#{trunc(avg_gen_time)}μs, max=#{max_gen_time}μs, min=#{min_gen_time}μs"
+        )
 
         # Performance assertions
-        assert avg_gen_time < 100_000, "Average generation time too high: #{avg_gen_time}μs"  # 100ms
-        assert max_gen_time < 500_000, "Max generation time too high: #{max_gen_time}μs"      # 500ms
+        # 100ms
+        assert avg_gen_time < 100_000, "Average generation time too high: #{avg_gen_time}μs"
+        # 500ms
+        assert max_gen_time < 500_000, "Max generation time too high: #{max_gen_time}μs"
       end
 
       # Clean up generated keys
       for user_id <- 1..num_users do
-        Repo.delete_all(from k in ApiKey, where: k.user_id == "stress_user_#{user_id}")
+        Repo.delete_all(from(k in ApiKey, where: k.user_id == "stress_user_#{user_id}"))
       end
 
       Logger.info("Generated #{length(successful_keys)} unique keys successfully")
+
       assert length(successful_keys) >= num_users * keys_per_user * 0.9,
-        "Too many key generation failures: #{length(successful_keys)}/#{num_users * keys_per_user}"
+             "Too many key generation failures: #{length(successful_keys)}/#{num_users * keys_per_user}"
     end
   end
 
@@ -359,7 +394,8 @@ defmodule PrismaticApi.Stress.ApiKeyConcurrencyStressTest do
       :ets.foldl(
         fn {key, key_info, _cached_at}, _acc ->
           # Set very old timestamp to trigger expiration
-          old_timestamp = System.monotonic_time(:millisecond) - 400_000  # 400 seconds ago
+          # 400 seconds ago
+          old_timestamp = System.monotonic_time(:millisecond) - 400_000
           :ets.insert(:api_key_cache, {key, key_info, old_timestamp})
           nil
         end,
@@ -369,7 +405,8 @@ defmodule PrismaticApi.Stress.ApiKeyConcurrencyStressTest do
 
       # Trigger cleanup process (simulate the periodic cleanup)
       send(:"#{ApiKeyManager}_stress_test", :cleanup_cache)
-      :timer.sleep(1000)  # Allow cleanup to complete
+      # Allow cleanup to complete
+      :timer.sleep(1000)
 
       cleaned_cache_size = :ets.info(:api_key_cache, :size)
       Logger.info("Cache size after cleanup: #{cleaned_cache_size}")
@@ -396,7 +433,7 @@ defmodule PrismaticApi.Stress.ApiKeyConcurrencyStressTest do
 
       # Cleanup
       for {_key, user_id} <- cache_test_keys do
-        Repo.delete_all(from k in ApiKey, where: k.user_id == ^user_id)
+        Repo.delete_all(from(k in ApiKey, where: k.user_id == ^user_id))
       end
     end
   end
@@ -429,11 +466,13 @@ defmodule PrismaticApi.Stress.ApiKeyConcurrencyStressTest do
             case operation do
               :generate_key ->
                 key_params = %{
-                  user_id: "db_stress_user_#{:rand.uniform(50)}",  # Reuse some user IDs
+                  # Reuse some user IDs
+                  user_id: "db_stress_user_#{:rand.uniform(50)}",
                   scopes: [:read],
                   tier: :free,
                   description: "DB stress test key"
                 }
+
                 ApiKeyManager.generate_key(key_params)
 
               :validate_key ->
@@ -480,30 +519,39 @@ defmodule PrismaticApi.Stress.ApiKeyConcurrencyStressTest do
 
       # Analyze results
       timeouts = Enum.count(operation_results, fn {id, _, _, _} -> id == :timeout end)
-      successful_ops = Enum.filter(operation_results, fn {id, _op, result, _time} ->
-        id != :timeout and (match?({:ok, _}, result) or match?(_, result))
-      end)
+
+      successful_ops =
+        Enum.filter(operation_results, fn {id, _op, result, _time} ->
+          id != :timeout and (match?({:ok, _}, result) or match?(_, result))
+        end)
 
       # Performance analysis by operation type
       for operation <- operations do
-        op_results = Enum.filter(operation_results, fn {_id, op, _result, _time} -> op == operation end)
-        op_times = Enum.map(op_results, fn {_id, _op, _result, time} -> time end) |> Enum.filter(&(&1 > 0))
+        op_results =
+          Enum.filter(operation_results, fn {_id, op, _result, _time} -> op == operation end)
+
+        op_times =
+          Enum.map(op_results, fn {_id, _op, _result, time} -> time end) |> Enum.filter(&(&1 > 0))
 
         if length(op_times) > 0 do
           avg_time = Enum.sum(op_times) / length(op_times)
           max_time = Enum.max(op_times)
-          Logger.info("#{operation}: avg=#{trunc(avg_time)}μs, max=#{max_time}μs, count=#{length(op_times)}")
+
+          Logger.info(
+            "#{operation}: avg=#{trunc(avg_time)}μs, max=#{max_time}μs, count=#{length(op_times)}"
+          )
         end
       end
 
       # Assertions
       assert timeouts == 0, "#{timeouts} database operations timed out"
+
       assert length(successful_ops) >= num_operations * 0.9,
-        "Too many database operation failures: #{length(successful_ops)}/#{num_operations}"
+             "Too many database operation failures: #{length(successful_ops)}/#{num_operations}"
 
       # Clean up any generated keys
       for i <- 1..50 do
-        Repo.delete_all(from k in ApiKey, where: k.user_id == "db_stress_user_#{i}")
+        Repo.delete_all(from(k in ApiKey, where: k.user_id == "db_stress_user_#{i}"))
       end
 
       Logger.info("Database stress test: #{length(successful_ops)} successful operations")
@@ -514,6 +562,7 @@ defmodule PrismaticApi.Stress.ApiKeyConcurrencyStressTest do
   defp create_test_key_pool(count) do
     for i <- 1..count do
       user_id = "stress_test_user_#{i}_#{:rand.uniform(100_000)}"
+
       key_params = %{
         user_id: user_id,
         scopes: [:read, :write],

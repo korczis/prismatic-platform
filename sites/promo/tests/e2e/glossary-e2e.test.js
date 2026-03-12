@@ -21,13 +21,11 @@ test.describe('Glossary Hover System E2E', () => {
     // Enable console logging for debugging
     page.on('console', msg => {
       if (msg.type() === 'error') {
-        console.log(`Browser Error: ${msg.text()}`);
       }
     });
 
     // Listen for uncaught exceptions
     page.on('pageerror', error => {
-      console.log(`Page Error: ${error.message}`);
     });
   });
 

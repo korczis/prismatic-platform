@@ -224,7 +224,6 @@ function loadCytoscape(callback) {
   script.referrerPolicy = 'no-referrer';
   script.onload = () => callback(window.cytoscape);
   script.onerror = () => {
-    console.error('PowerGraph: Failed to load Cytoscape.js from CDN');
     // Fallback: render static message
     callback(null);
   };

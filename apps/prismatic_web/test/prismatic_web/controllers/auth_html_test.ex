@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.AuthHTMLTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.AuthHTML
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.AuthHTML.
 
@@ -14,17 +10,19 @@ defmodule PrismaticWeb.AuthHTMLTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.AuthHTML
+
   describe "PrismaticWeb.AuthHTML" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticWeb.AuthHTML)
-end
-
+      assert Code.ensure_loaded?(AuthHTML)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticWeb.AuthHTML, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(AuthHTML, :__info__, 1)
+    end
   end
-end
-
 end

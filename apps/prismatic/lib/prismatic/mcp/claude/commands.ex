@@ -314,7 +314,10 @@ defmodule Prismatic.MCP.Claude.Commands do
         |> Enum.reject(&is_nil/1)
 
       {:error, :enoent} ->
-        Logger.warning("Commands directory #{@commands_path} not found, creating empty command list")
+        Logger.warning(
+          "Commands directory #{@commands_path} not found, creating empty command list"
+        )
+
         []
 
       {:error, reason} ->
@@ -334,13 +337,15 @@ defmodule Prismatic.MCP.Claude.Commands do
               |> Enum.map(&Path.join(path, &1))
               |> scan_directories_recursive()
 
-            _ -> []
+            _ ->
+              []
           end
 
         {:ok, %{type: :regular}} ->
           if String.ends_with?(path, ".md"), do: [path], else: []
 
-        _ -> []
+        _ ->
+          []
       end
     end)
   end

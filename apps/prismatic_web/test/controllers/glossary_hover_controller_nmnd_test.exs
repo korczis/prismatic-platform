@@ -16,8 +16,8 @@ defmodule PrismaticWeb.GlossaryHoverControllerNMNDTest do
   use PrismaticWeb.ConnCase
   use PropCheck
 
-  alias PrismaticWeb.GlossaryHoverController
   alias PrismaticWeb.Contexts.GlossaryContext
+  alias PrismaticWeb.GlossaryHoverController
 
   require Logger
 
@@ -94,7 +94,7 @@ defmodule PrismaticWeb.GlossaryHoverControllerNMNDTest do
       for slug <- invalid_slugs do
         # URL encode the slug to test proper handling
         encoded_slug = URI.encode(slug)
-        conn = build_conn() |> get("/api/glossary/hover/#{encoded_slug}")
+        conn = get(build_conn(), "/api/glossary/hover/#{encoded_slug}")
 
         # Should either return 404 or handle gracefully, never 500
         assert conn.status in [404, 400],
@@ -108,7 +108,7 @@ defmodule PrismaticWeb.GlossaryHoverControllerNMNDTest do
         slug = String.slice(slug, 0, 100)
         encoded_slug = URI.encode(slug)
 
-        conn = build_conn() |> get("/api/glossary/hover/#{encoded_slug}")
+        conn = get(build_conn(), "/api/glossary/hover/#{encoded_slug}")
 
         # Should never crash (500 error)
         conn.status != 500
@@ -207,7 +207,7 @@ defmodule PrismaticWeb.GlossaryHoverControllerNMNDTest do
       assert response["error"] == "missing_slugs"
 
       # Test invalid slugs type
-      conn = build_conn() |> post("/api/glossary/hover/bulk", %{"slugs" => "not-an-array"})
+      conn = post(build_conn(), "/api/glossary/hover/bulk", %{"slugs" => "not-an-array"})
       assert conn.status == 400
       response = json_response(conn, 400)
       assert response["error"] == "invalid_slugs"
@@ -223,6 +223,7 @@ defmodule PrismaticWeb.GlossaryHoverControllerNMNDTest do
       end_time = System.monotonic_time(:millisecond)
 
       response_time = end_time - start_time
+
       assert response_time < 500,
              "Bulk hover API response time #{response_time}ms exceeds 500ms requirement"
     end
@@ -230,10 +231,10 @@ defmodule PrismaticWeb.GlossaryHoverControllerNMNDTest do
     property "bulk request handles arbitrary slug lists", %{conn: conn} do
       forall slugs <- list(binary()) do
         # Limit to reasonable size and length
-        slugs = Enum.take(slugs, 10) |> Enum.map(&String.slice(&1, 0, 50))
+        slugs = slugs |> Enum.take(10) |> Enum.map(&String.slice(&1, 0, 50))
 
         request_body = %{"slugs" => slugs}
-        conn = build_conn() |> post("/api/glossary/hover/bulk", request_body)
+        conn = post(build_conn(), "/api/glossary/hover/bulk", request_body)
 
         # Should never crash
         conn.status != 500
@@ -275,6 +276,7 @@ defmodule PrismaticWeb.GlossaryHoverControllerNMNDTest do
       end_time = System.monotonic_time(:millisecond)
 
       response_time = end_time - start_time
+
       assert response_time < 50,
              "Health check response time #{response_time}ms exceeds 50ms requirement"
     end
@@ -284,16 +286,16 @@ defmodule PrismaticWeb.GlossaryHoverControllerNMNDTest do
     test "handles malformed JSON in bulk requests", %{conn: conn} do
       malformed_json = "{invalid json}"
 
-      conn = build_conn()
-      |> put_req_header("content-type", "application/json")
-      |> post("/api/glossary/hover/bulk", malformed_json)
+      conn =
+        build_conn()
+        |> put_req_header("content-type", "application/json")
+        |> post("/api/glossary/hover/bulk", malformed_json)
 
       assert conn.status == 400
     end
 
     test "handles missing content-type header", %{conn: conn} do
-      conn = build_conn()
-      |> post("/api/glossary/hover/bulk", %{"slugs" => ["test"]})
+      conn = post(build_conn(), "/api/glossary/hover/bulk", %{"slugs" => ["test"]})
 
       # Should handle gracefully, not crash
       assert conn.status in [200, 400, 415]
@@ -301,12 +303,13 @@ defmodule PrismaticWeb.GlossaryHoverControllerNMNDTest do
 
     test "handles concurrent requests without race conditions" do
       # NMND: Test concurrent access to shared resources
-      tasks = for i <- 1..10 do
-        Task.async(fn ->
-          conn = build_conn() |> get("/api/glossary/hover/agent-#{i}")
-          conn.status
-        end)
-      end
+      tasks =
+        for i <- 1..10 do
+          Task.async(fn ->
+            conn = get(build_conn(), "/api/glossary/hover/agent-#{i}")
+            conn.status
+          end)
+        end
 
       results = Enum.map(tasks, &Task.await/1)
 

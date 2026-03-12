@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.GlossaryHoverControllerTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.GlossaryHoverController
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.GlossaryHoverController.
 
@@ -14,27 +10,27 @@ defmodule PrismaticWeb.GlossaryHoverControllerTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.GlossaryHoverController
+
   describe "PrismaticWeb.GlossaryHoverController" do
     test "show action exists" do
-  assert function_exported?(PrismaticWeb.GlossaryHoverController, :show, 2)
-end
-
+      assert function_exported?(GlossaryHoverController, :show, 2)
+    end
 
     test "bulk action exists" do
-  assert function_exported?(PrismaticWeb.GlossaryHoverController, :bulk, 2)
-end
-
+      assert function_exported?(GlossaryHoverController, :bulk, 2)
+    end
 
     test "health action exists" do
-  assert function_exported?(PrismaticWeb.GlossaryHoverController, :health, 2)
-end
-
+      assert function_exported?(GlossaryHoverController, :health, 2)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticWeb.GlossaryHoverController, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(GlossaryHoverController, :__info__, 1)
+    end
   end
-end
-
 end

@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Conversation.FallacyDetectorTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Conversation.FallacyDetector
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Conversation.FallacyDetector.
 
@@ -14,51 +10,51 @@ defmodule PrismaticWeb.Conversation.FallacyDetectorTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Conversation.FallacyDetector
+
   describe "PrismaticWeb.Conversation.FallacyDetector" do
     test "detect function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Conversation.FallacyDetector, :detect, 0) or
-         function_exported?(PrismaticWeb.Conversation.FallacyDetector, :detect, 1) or
-         function_exported?(PrismaticWeb.Conversation.FallacyDetector, :detect, 2) or
-         function_exported?(PrismaticWeb.Conversation.FallacyDetector, :detect, 3)
+      # Test basic function existence
+      assert function_exported?(FallacyDetector, :detect, 0) or
+               function_exported?(FallacyDetector, :detect, 1) or
+               function_exported?(FallacyDetector, :detect, 2) or
+               function_exported?(FallacyDetector, :detect, 3)
 
-  # TODO: Add specific test cases for detect
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for detect
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "describe function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Conversation.FallacyDetector, :describe, 0) or
-         function_exported?(PrismaticWeb.Conversation.FallacyDetector, :describe, 1) or
-         function_exported?(PrismaticWeb.Conversation.FallacyDetector, :describe, 2) or
-         function_exported?(PrismaticWeb.Conversation.FallacyDetector, :describe, 3)
+      # Test basic function existence
+      assert function_exported?(FallacyDetector, :describe, 0) or
+               function_exported?(FallacyDetector, :describe, 1) or
+               function_exported?(FallacyDetector, :describe, 2) or
+               function_exported?(FallacyDetector, :describe, 3)
 
-  # TODO: Add specific test cases for describe
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for describe
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "analyze_trend function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Conversation.FallacyDetector, :analyze_trend, 0) or
-         function_exported?(PrismaticWeb.Conversation.FallacyDetector, :analyze_trend, 1) or
-         function_exported?(PrismaticWeb.Conversation.FallacyDetector, :analyze_trend, 2) or
-         function_exported?(PrismaticWeb.Conversation.FallacyDetector, :analyze_trend, 3)
+      # Test basic function existence
+      assert function_exported?(FallacyDetector, :analyze_trend, 0) or
+               function_exported?(FallacyDetector, :analyze_trend, 1) or
+               function_exported?(FallacyDetector, :analyze_trend, 2) or
+               function_exported?(FallacyDetector, :analyze_trend, 3)
 
-  # TODO: Add specific test cases for analyze_trend
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for analyze_trend
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Conversation.FallacyDetector, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(FallacyDetector, :__info__, 1)
+    end
   end
-end
-
 end

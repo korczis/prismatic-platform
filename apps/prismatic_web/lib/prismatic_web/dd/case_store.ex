@@ -609,10 +609,9 @@ defmodule PrismaticWeb.DD.CaseStore do
     sources_table =
       sources
       |> Enum.with_index(1)
-      |> Enum.map(fn {{name, cat, status}, idx} ->
+      |> Enum.map_join("\n", fn {{name, cat, status}, idx} ->
         "| #{idx} | #{name} | #{cat} | #{status} |"
       end)
-      |> Enum.join("\n")
 
     """
     # Initial Investigation Report

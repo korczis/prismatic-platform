@@ -8,6 +8,7 @@ defmodule PrismaticWeb.Academy.P5DemoLive do
   """
 
   use PrismaticWeb, :live_view
+
   import PrismaticAcademy.Templates.P5VisualizationExamples
 
   @impl true
@@ -49,11 +50,11 @@ defmodule PrismaticWeb.Academy.P5DemoLive do
           with existing Chart.js and Alpine.js components.
         </p>
       </div>
-
-      <!-- P5.js Visualization Manager -->
+      
+    <!-- P5.js Visualization Manager -->
       <.p5_visualization_manager class="space-y-8">
-
-        <!-- Signal Synthesis Visualization -->
+        
+    <!-- Signal Synthesis Visualization -->
         <div class="bg-gray-800/50 rounded-lg p-6">
           <div class="mb-4">
             <h2 class="text-xl font-semibold text-white mb-2">Signal Synthesis Visualization</h2>
@@ -67,26 +68,33 @@ defmodule PrismaticWeb.Academy.P5DemoLive do
             topic_slug={@topic_slug}
             signals={@signals}
             conflicts={@conflicts}
-            class="bg-gray-900/50" />
-
-          <!-- Demo Controls -->
+            class="bg-gray-900/50"
+          />
+          
+    <!-- Demo Controls -->
           <div class="mt-4 flex gap-2">
-            <button class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm transition-colors"
-                    phx-click="add_signal">
+            <button
+              class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm transition-colors"
+              phx-click="add_signal"
+            >
               ➕ Add Signal
             </button>
-            <button class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm transition-colors"
-                    phx-click="add_conflict">
+            <button
+              class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm transition-colors"
+              phx-click="add_conflict"
+            >
               ⚡ Add Conflict
             </button>
-            <button class="px-4 py-2 bg-yellow-600 hover:bg-yellow-700 text-white rounded-lg text-sm transition-colors"
-                    phx-click="record_evidence">
+            <button
+              class="px-4 py-2 bg-yellow-600 hover:bg-yellow-700 text-white rounded-lg text-sm transition-colors"
+              phx-click="record_evidence"
+            >
               📊 Record Evidence
             </button>
           </div>
         </div>
-
-        <!-- Network Analysis Visualization -->
+        
+    <!-- Network Analysis Visualization -->
         <div class="bg-gray-800/50 rounded-lg p-6">
           <div class="mb-4">
             <h2 class="text-xl font-semibold text-white mb-2">Network Analysis Visualization</h2>
@@ -101,26 +109,33 @@ defmodule PrismaticWeb.Academy.P5DemoLive do
             nodes={@network_nodes}
             edges={@network_edges}
             threats={[]}
-            class="bg-gray-900/50" />
-
-          <!-- Demo Controls -->
+            class="bg-gray-900/50"
+          />
+          
+    <!-- Demo Controls -->
           <div class="mt-4 flex gap-2">
-            <button class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm transition-colors"
-                    phx-click="add_node">
+            <button
+              class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm transition-colors"
+              phx-click="add_node"
+            >
               🔘 Add Node
             </button>
-            <button class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm transition-colors"
-                    phx-click="add_edge">
+            <button
+              class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm transition-colors"
+              phx-click="add_edge"
+            >
               🔗 Add Edge
             </button>
-            <button class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm transition-colors"
-                    phx-click="add_threat">
+            <button
+              class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm transition-colors"
+              phx-click="add_threat"
+            >
               🚨 Add Threat
             </button>
           </div>
         </div>
-
-        <!-- Data Flow Visualization -->
+        
+    <!-- Data Flow Visualization -->
         <div class="bg-gray-800/50 rounded-lg p-6">
           <div class="mb-4">
             <h2 class="text-xl font-semibold text-white mb-2">Data Flow Visualization</h2>
@@ -135,10 +150,11 @@ defmodule PrismaticWeb.Academy.P5DemoLive do
             stages={@pipeline_stages}
             flow_active={@flow_active}
             metrics={%{throughput: 42, latency: 150}}
-            class="bg-gray-900/50" />
+            class="bg-gray-900/50"
+          />
         </div>
-
-        <!-- Learning Progress Visualization -->
+        
+    <!-- Learning Progress Visualization -->
         <div class="bg-gray-800/50 rounded-lg p-6">
           <div class="mb-4">
             <h2 class="text-xl font-semibold text-white mb-2">Learning Progress Visualization</h2>
@@ -153,51 +169,57 @@ defmodule PrismaticWeb.Academy.P5DemoLive do
             progress_percentage={@progress_percentage}
             knowledge_points={@knowledge_points}
             milestones={@milestones}
-            class="bg-gray-900/50" />
-
-          <!-- Demo Controls -->
+            class="bg-gray-900/50"
+          />
+          
+    <!-- Demo Controls -->
           <div class="mt-4 flex gap-2">
-            <button class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-sm transition-colors"
-                    phx-click="add_knowledge">
+            <button
+              class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-sm transition-colors"
+              phx-click="add_knowledge"
+            >
               ✨ Add Knowledge
             </button>
-            <button class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm transition-colors"
-                    phx-click="trigger_milestone">
+            <button
+              class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm transition-colors"
+              phx-click="trigger_milestone"
+            >
               🏆 Milestone
             </button>
-            <button class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm transition-colors"
-                    phx-click="update_progress">
+            <button
+              class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm transition-colors"
+              phx-click="update_progress"
+            >
               📈 Update Progress
             </button>
           </div>
         </div>
-
       </.p5_visualization_manager>
-
-      <!-- Demo Statistics -->
+      
+    <!-- Demo Statistics -->
       <div class="mt-8 bg-gray-800/50 rounded-lg p-6">
         <h2 class="text-xl font-semibold text-white mb-4">Demo Statistics</h2>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
           <div class="bg-gray-900/50 rounded-lg p-4">
-            <div class="text-2xl font-bold text-blue-400"><%= length(@signals) %></div>
+            <div class="text-2xl font-bold text-blue-400">{length(@signals)}</div>
             <div class="text-sm text-gray-400">Active Signals</div>
           </div>
           <div class="bg-gray-900/50 rounded-lg p-4">
-            <div class="text-2xl font-bold text-green-400"><%= length(@network_nodes) %></div>
+            <div class="text-2xl font-bold text-green-400">{length(@network_nodes)}</div>
             <div class="text-sm text-gray-400">Network Nodes</div>
           </div>
           <div class="bg-gray-900/50 rounded-lg p-4">
-            <div class="text-2xl font-bold text-purple-400"><%= @progress_percentage %>%</div>
+            <div class="text-2xl font-bold text-purple-400">{@progress_percentage}%</div>
             <div class="text-sm text-gray-400">Learning Progress</div>
           </div>
           <div class="bg-gray-900/50 rounded-lg p-4">
-            <div class="text-2xl font-bold text-yellow-400"><%= length(@knowledge_points) %></div>
+            <div class="text-2xl font-bold text-yellow-400">{length(@knowledge_points)}</div>
             <div class="text-sm text-gray-400">Knowledge Points</div>
           </div>
         </div>
       </div>
-
-      <!-- Integration Info -->
+      
+    <!-- Integration Info -->
       <div class="mt-8 bg-blue-900/20 border border-blue-600/30 rounded-lg p-6">
         <h2 class="text-lg font-semibold text-blue-200 mb-3">🚀 Integration Features</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
@@ -232,7 +254,8 @@ defmodule PrismaticWeb.Academy.P5DemoLive do
     new_signal = %{
       id: "signal_#{System.unique_integer()}",
       name: Enum.random(["DNS", "Certificate", "Geolocation", "Behavioral"]),
-      confidence: :rand.uniform() * 0.4 + 0.5,  # 0.5-0.9
+      # 0.5-0.9
+      confidence: :rand.uniform() * 0.4 + 0.5,
       risk: Enum.random(["low", "medium", "high"])
     }
 
@@ -260,10 +283,11 @@ defmodule PrismaticWeb.Academy.P5DemoLive do
       socket = assign(socket, :conflicts, conflicts)
 
       # Push update to P5.js
-      socket = push_event(socket, "signals_updated", %{
-        signals: socket.assigns.signals,
-        conflicts: conflicts
-      })
+      socket =
+        push_event(socket, "signals_updated", %{
+          signals: socket.assigns.signals,
+          conflicts: conflicts
+        })
 
       {:noreply, socket}
     else
@@ -273,9 +297,11 @@ defmodule PrismaticWeb.Academy.P5DemoLive do
 
   def handle_event("record_evidence", _params, socket) do
     evidence = %{
-      confidence: :rand.uniform() * 0.5 + 0.3,  # 0.3-0.8
-      signal_id: if(socket.assigns.signals != [], do: Enum.random(socket.assigns.signals).id, else: "unknown"),
-      engagement_score: :rand.uniform() * 30 + 60,  # 60-90
+      # 0.3-0.8
+      confidence: :rand.uniform() * 0.5 + 0.3,
+      signal_id: if(socket.assigns.signals == [], do: "unknown", else: Enum.random(socket.assigns.signals).id),
+      # 60-90
+      engagement_score: :rand.uniform() * 30 + 60,
       submission_number: System.unique_integer([:positive])
     }
 
@@ -298,10 +324,11 @@ defmodule PrismaticWeb.Academy.P5DemoLive do
     socket = assign(socket, :network_nodes, nodes)
 
     # Push update to P5.js
-    socket = push_event(socket, "network_updated", %{
-      nodes: nodes,
-      edges: socket.assigns.network_edges
-    })
+    socket =
+      push_event(socket, "network_updated", %{
+        nodes: nodes,
+        edges: socket.assigns.network_edges
+      })
 
     {:noreply, socket}
   end
@@ -322,10 +349,11 @@ defmodule PrismaticWeb.Academy.P5DemoLive do
       socket = assign(socket, :network_edges, edges)
 
       # Push update to P5.js
-      socket = push_event(socket, "network_updated", %{
-        nodes: socket.assigns.network_nodes,
-        edges: edges
-      })
+      socket =
+        push_event(socket, "network_updated", %{
+          nodes: socket.assigns.network_nodes,
+          edges: edges
+        })
 
       {:noreply, socket}
     else
@@ -383,10 +411,11 @@ defmodule PrismaticWeb.Academy.P5DemoLive do
     socket = assign(socket, :milestones, milestones)
 
     # Push milestone to P5.js
-    socket = push_event(socket, "progress_updated", %{
-      percentage: socket.assigns.progress_percentage,
-      milestone_reached: true
-    })
+    socket =
+      push_event(socket, "progress_updated", %{
+        percentage: socket.assigns.progress_percentage,
+        milestone_reached: true
+      })
 
     {:noreply, socket}
   end
@@ -396,9 +425,10 @@ defmodule PrismaticWeb.Academy.P5DemoLive do
     socket = assign(socket, :progress_percentage, trunc(new_progress))
 
     # Push progress to P5.js
-    socket = push_event(socket, "progress_updated", %{
-      percentage: socket.assigns.progress_percentage
-    })
+    socket =
+      push_event(socket, "progress_updated", %{
+        percentage: socket.assigns.progress_percentage
+      })
 
     {:noreply, socket}
   end
@@ -444,7 +474,7 @@ defmodule PrismaticWeb.Academy.P5DemoLive do
   def handle_info({:auto_evidence}, socket) do
     evidence = %{
       confidence: :rand.uniform() * 0.5 + 0.4,
-      signal_id: if(socket.assigns.signals != [], do: Enum.random(socket.assigns.signals).id, else: "unknown"),
+      signal_id: if(socket.assigns.signals == [], do: "unknown", else: Enum.random(socket.assigns.signals).id),
       engagement_score: :rand.uniform() * 20 + 70,
       submission_number: System.unique_integer([:positive])
     }
@@ -457,9 +487,10 @@ defmodule PrismaticWeb.Academy.P5DemoLive do
     new_progress = min(socket.assigns.progress_percentage + :rand.uniform() * 3, 100)
     socket = assign(socket, :progress_percentage, trunc(new_progress))
 
-    socket = push_event(socket, "progress_updated", %{
-      percentage: socket.assigns.progress_percentage
-    })
+    socket =
+      push_event(socket, "progress_updated", %{
+        percentage: socket.assigns.progress_percentage
+      })
 
     {:noreply, socket}
   end
@@ -469,7 +500,8 @@ defmodule PrismaticWeb.Academy.P5DemoLive do
       type: "ambient",
       confidence: :rand.uniform() * 0.3 + 0.4,
       x: :rand.uniform() * 600 + 100,
-      y: 450  # Off-screen, will float up
+      # Off-screen, will float up
+      y: 450
     }
 
     socket = push_event(socket, "knowledge_gained", knowledge)
@@ -533,8 +565,8 @@ defmodule PrismaticWeb.Academy.P5DemoLive do
 
   defp demo_milestones do
     [
-      %{level: 1, name: "OSINT Basics", achieved_at: DateTime.utc_now() |> DateTime.add(-3600)},
-      %{level: 2, name: "Signal Correlation", achieved_at: DateTime.utc_now() |> DateTime.add(-1800)}
+      %{level: 1, name: "OSINT Basics", achieved_at: DateTime.add(DateTime.utc_now(), -3600)},
+      %{level: 2, name: "Signal Correlation", achieved_at: DateTime.add(DateTime.utc_now(), -1800)}
     ]
   end
 end

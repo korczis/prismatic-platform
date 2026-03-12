@@ -120,7 +120,6 @@ export const DDEntityGraph = {
         const data = JSON.parse(initialData);
         // Check if data is empty or invalid
         if (!data || !data.nodes || data.nodes.length === 0) {
-          console.warn("DDEntityGraph: No graph data provided on mount");
           // Optionally show a message in the container
           const container = this.el.querySelector("[data-graph-container]");
           if (container) {
@@ -130,7 +129,6 @@ export const DDEntityGraph = {
         }
         this.renderGraph(data);
       } catch (e) {
-        console.error('[DDEntityGraph] Failed to parse initial data:', e);
       }
     }
 
@@ -162,7 +160,6 @@ export const DDEntityGraph = {
           }
         }
       } catch (e) {
-        console.error('[DDEntityGraph] Failed to parse updated data:', e);
       }
     }
   },

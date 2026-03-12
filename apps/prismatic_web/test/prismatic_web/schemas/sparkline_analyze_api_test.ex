@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Schemas.SparklineAnalyzeApiTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Schemas.SparklineAnalyzeApi
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Schemas.SparklineAnalyzeApi.
 
@@ -14,17 +10,19 @@ defmodule PrismaticWeb.Schemas.SparklineAnalyzeApiTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Schemas.SparklineAnalyzeApi
+
   describe "PrismaticWeb.Schemas.SparklineAnalyzeApi" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticWeb.Schemas.SparklineAnalyzeApi)
-end
-
+      assert Code.ensure_loaded?(SparklineAnalyzeApi)
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Schemas.SparklineAnalyzeApi, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(SparklineAnalyzeApi, :__info__, 1)
+    end
   end
-end
-
 end

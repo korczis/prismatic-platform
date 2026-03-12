@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.EndpointTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Endpoint
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Endpoint.
 
@@ -14,17 +10,19 @@ defmodule PrismaticWeb.EndpointTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Endpoint
+
   describe "PrismaticWeb.Endpoint" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticWeb.Endpoint)
-end
-
+      assert Code.ensure_loaded?(Endpoint)
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Endpoint, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(Endpoint, :__info__, 1)
+    end
   end
-end
-
 end

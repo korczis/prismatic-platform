@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.HawkeyeLandingHTMLTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.HawkeyeLandingHTML
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.HawkeyeLandingHTML.
 
@@ -14,17 +10,19 @@ defmodule PrismaticWeb.HawkeyeLandingHTMLTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.HawkeyeLandingHTML
+
   describe "PrismaticWeb.HawkeyeLandingHTML" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticWeb.HawkeyeLandingHTML)
-end
-
+      assert Code.ensure_loaded?(HawkeyeLandingHTML)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticWeb.HawkeyeLandingHTML, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(HawkeyeLandingHTML, :__info__, 1)
+    end
   end
-end
-
 end

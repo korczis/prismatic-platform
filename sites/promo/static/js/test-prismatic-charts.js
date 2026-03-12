@@ -28,14 +28,12 @@ class PrismaticChartTestSuite {
             }
         };
 
-        console.log('🧪 Prismatic Chart Test Suite v2.0.0 initialized');
     }
 
     /**
      * Run all tests with comprehensive coverage
      */
     async runAllTests() {
-        console.log('🚀 Starting comprehensive test suite...');
 
         // Setup mocks
         this.setupMocks();
@@ -65,7 +63,6 @@ class PrismaticChartTestSuite {
      * Run specific test suite
      */
     async runTestSuite(suiteName) {
-        console.log(`📋 Running ${suiteName} tests...`);
 
         switch (suiteName) {
             case 'Core Functionality':
@@ -376,7 +373,6 @@ class PrismaticChartTestSuite {
             };
 
             const ws = chartManager.connectWebSocket('test', (data) => {
-                console.log('Received:', data);
             });
 
             await new Promise(resolve => setTimeout(resolve, 50));
@@ -865,7 +861,6 @@ class PrismaticChartTestSuite {
                 result: result || 'Success'
             });
 
-            console.log(`✅ ${name} - ${result} (${Math.round(duration)}ms)`);
         } catch (error) {
             const duration = performance.now() - startTime;
 
@@ -876,7 +871,6 @@ class PrismaticChartTestSuite {
                 error: error.message
             });
 
-            console.error(`❌ ${name} - ${error.message} (${Math.round(duration)}ms)`);
         }
     }
 
@@ -915,22 +909,10 @@ class PrismaticChartTestSuite {
      * Log formatted test report
      */
     logReport(report) {
-        console.log('\n📊 PRISMATIC CHART MANAGER TEST REPORT');
-        console.log('==========================================');
-        console.log(`Total Tests: ${report.summary.total}`);
-        console.log(`Passed: ${report.summary.passed} ✅`);
-        console.log(`Failed: ${report.summary.failed} ❌`);
-        console.log(`Success Rate: ${report.summary.successRate}`);
-        console.log(`Total Duration: ${report.summary.totalDuration}`);
-        console.log(`Average Duration: ${report.summary.avgDuration}`);
-        console.log(`NMND Compliance: ${report.compliance.nmnd}`);
-        console.log('==========================================\n');
 
         if (report.summary.failed > 0) {
-            console.log('❌ FAILED TESTS:');
             report.tests
                 .filter(t => t.status === 'FAIL')
-                .forEach(t => console.log(`   ${t.name}: ${t.error}`));
         }
     }
 }
@@ -946,4 +928,3 @@ if (window.location.search.includes('test=true')) {
     });
 }
 
-console.log('🧪 Prismatic Chart Test Suite v2.0.0 loaded');

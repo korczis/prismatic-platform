@@ -725,7 +725,7 @@ defmodule CrisisTraining.CoachingSystem do
           markers = Map.get(analysis, :language_markers, %{})
 
           # Higher assertiveness and confidence indicate authority
-          (Map.get(markers, :assertiveness, 0.5)) * 0.7 + (Map.get(markers, :confidence, 0.5)) * 0.3
+          Map.get(markers, :assertiveness, 0.5) * 0.7 + Map.get(markers, :confidence, 0.5) * 0.3
         end)
 
       Enum.sum(authority_scores) / length(authority_scores)

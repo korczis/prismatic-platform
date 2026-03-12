@@ -186,7 +186,8 @@ defmodule PrismaticOsintCore.Telemetry do
          metadata,
          _config
        ) do
-    duration_ms = System.convert_time_unit(Map.get(measurements, :duration), :native, :millisecond)
+    duration_ms =
+      System.convert_time_unit(Map.get(measurements, :duration), :native, :millisecond)
 
     Logger.debug("OSINT source request completed",
       source: Map.get(metadata, :source_id),
@@ -211,7 +212,8 @@ defmodule PrismaticOsintCore.Telemetry do
          metadata,
          _config
        ) do
-    duration_ms = System.convert_time_unit(Map.get(measurements, :duration), :native, :millisecond)
+    duration_ms =
+      System.convert_time_unit(Map.get(measurements, :duration), :native, :millisecond)
 
     Logger.error("OSINT source request failed",
       source: Map.get(metadata, :source_id),
@@ -242,7 +244,8 @@ defmodule PrismaticOsintCore.Telemetry do
          metadata,
          _config
        ) do
-    duration_ms = System.convert_time_unit(Map.get(measurements, :duration), :native, :millisecond)
+    duration_ms =
+      System.convert_time_unit(Map.get(measurements, :duration), :native, :millisecond)
 
     Logger.info("OSINT investigation run completed",
       run_id: Map.get(metadata, :run_id),
@@ -272,7 +275,8 @@ defmodule PrismaticOsintCore.Telemetry do
          metadata,
          _config
        ) do
-    duration_ms = System.convert_time_unit(Map.get(measurements, :duration), :native, :millisecond)
+    duration_ms =
+      System.convert_time_unit(Map.get(measurements, :duration), :native, :millisecond)
 
     Logger.debug("OSINT agent execution completed",
       run_id: Map.get(metadata, :run_id),

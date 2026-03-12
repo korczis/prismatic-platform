@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.MCPProtocolControllerTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.MCPProtocolController
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.MCPProtocolController.
 
@@ -14,47 +10,43 @@ defmodule PrismaticWeb.MCPProtocolControllerTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.MCPProtocolController
+
   describe "PrismaticWeb.MCPProtocolController" do
     test "describe action exists" do
-  assert function_exported?(PrismaticWeb.MCPProtocolController, :describe, 2)
-end
-
+      assert function_exported?(MCPProtocolController, :describe, 2)
+    end
 
     test "state action exists" do
-  assert function_exported?(PrismaticWeb.MCPProtocolController, :state, 2)
-end
-
+      assert function_exported?(MCPProtocolController, :state, 2)
+    end
 
     test "tools action exists" do
-  assert function_exported?(PrismaticWeb.MCPProtocolController, :tools, 2)
-end
-
+      assert function_exported?(MCPProtocolController, :tools, 2)
+    end
 
     test "exec action exists" do
-  assert function_exported?(PrismaticWeb.MCPProtocolController, :exec, 2)
-end
-
+      assert function_exported?(MCPProtocolController, :exec, 2)
+    end
 
     test "events action exists" do
-  assert function_exported?(PrismaticWeb.MCPProtocolController, :events, 2)
-end
-
+      assert function_exported?(MCPProtocolController, :events, 2)
+    end
 
     test "stream action exists" do
-  assert function_exported?(PrismaticWeb.MCPProtocolController, :stream, 2)
-end
-
+      assert function_exported?(MCPProtocolController, :stream, 2)
+    end
 
     test "jsonrpc action exists" do
-  assert function_exported?(PrismaticWeb.MCPProtocolController, :jsonrpc, 2)
-end
-
+      assert function_exported?(MCPProtocolController, :jsonrpc, 2)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticWeb.MCPProtocolController, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(MCPProtocolController, :__info__, 1)
+    end
   end
-end
-
 end

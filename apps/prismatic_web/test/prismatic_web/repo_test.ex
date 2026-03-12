@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.RepoTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Repo
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Repo.
 
@@ -14,25 +10,27 @@ defmodule PrismaticWeb.RepoTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Repo
+
   describe "PrismaticWeb.Repo" do
     test "put_dynamic_repo function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Repo, :put_dynamic_repo, 0) or
-         function_exported?(PrismaticWeb.Repo, :put_dynamic_repo, 1) or
-         function_exported?(PrismaticWeb.Repo, :put_dynamic_repo, 2) or
-         function_exported?(PrismaticWeb.Repo, :put_dynamic_repo, 3)
+      # Test basic function existence
+      assert function_exported?(Repo, :put_dynamic_repo, 0) or
+               function_exported?(Repo, :put_dynamic_repo, 1) or
+               function_exported?(Repo, :put_dynamic_repo, 2) or
+               function_exported?(Repo, :put_dynamic_repo, 3)
 
-  # TODO: Add specific test cases for put_dynamic_repo
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for put_dynamic_repo
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Repo, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(Repo, :__info__, 1)
+    end
   end
-end
-
 end

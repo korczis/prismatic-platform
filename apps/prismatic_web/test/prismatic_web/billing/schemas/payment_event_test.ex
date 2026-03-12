@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Billing.PaymentEventTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Billing.PaymentEvent
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Billing.PaymentEvent.
 
@@ -14,25 +10,27 @@ defmodule PrismaticWeb.Billing.PaymentEventTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Billing.PaymentEvent
+
   describe "PrismaticWeb.Billing.PaymentEvent" do
     test "changeset function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Billing.PaymentEvent, :changeset, 0) or
-         function_exported?(PrismaticWeb.Billing.PaymentEvent, :changeset, 1) or
-         function_exported?(PrismaticWeb.Billing.PaymentEvent, :changeset, 2) or
-         function_exported?(PrismaticWeb.Billing.PaymentEvent, :changeset, 3)
+      # Test basic function existence
+      assert function_exported?(PaymentEvent, :changeset, 0) or
+               function_exported?(PaymentEvent, :changeset, 1) or
+               function_exported?(PaymentEvent, :changeset, 2) or
+               function_exported?(PaymentEvent, :changeset, 3)
 
-  # TODO: Add specific test cases for changeset
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for changeset
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Billing.PaymentEvent, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(PaymentEvent, :__info__, 1)
+    end
   end
-end
-
 end

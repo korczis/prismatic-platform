@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.HealthControllerTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.HealthController
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.HealthController.
 
@@ -14,42 +10,39 @@ defmodule PrismaticWeb.HealthControllerTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.HealthController
+
   describe "PrismaticWeb.HealthController" do
     test "health action exists" do
-  assert function_exported?(PrismaticWeb.HealthController, :health, 2)
-end
-
+      assert function_exported?(HealthController, :health, 2)
+    end
 
     test "index action exists" do
-  assert function_exported?(PrismaticWeb.HealthController, :index, 2)
-end
-
+      assert function_exported?(HealthController, :index, 2)
+    end
 
     test "live action exists" do
-  assert function_exported?(PrismaticWeb.HealthController, :live, 2)
-end
-
+      assert function_exported?(HealthController, :live, 2)
+    end
 
     test "ready action exists" do
-  assert function_exported?(PrismaticWeb.HealthController, :ready, 2)
-end
-
+      assert function_exported?(HealthController, :ready, 2)
+    end
 
     test "version action exists" do
-  assert function_exported?(PrismaticWeb.HealthController, :version, 2)
-end
-
+      assert function_exported?(HealthController, :version, 2)
+    end
 
     test "changelog action exists" do
-  assert function_exported?(PrismaticWeb.HealthController, :changelog, 2)
-end
-
+      assert function_exported?(HealthController, :changelog, 2)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticWeb.HealthController, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(HealthController, :__info__, 1)
+    end
   end
-end
-
 end

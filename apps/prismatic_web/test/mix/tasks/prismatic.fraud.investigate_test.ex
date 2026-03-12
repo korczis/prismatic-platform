@@ -1,10 +1,6 @@
 defmodule Mix.Tasks.Prismatic.Fraud.InvestigateTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias Mix.Tasks.Prismatic.Fraud.Investigate
-
   @moduledoc """
   Comprehensive test suite for Mix.Tasks.Prismatic.Fraud.Investigate.
 
@@ -14,25 +10,27 @@ defmodule Mix.Tasks.Prismatic.Fraud.InvestigateTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias Mix.Tasks.Prismatic.Fraud.Investigate
+
   describe "Mix.Tasks.Prismatic.Fraud.Investigate" do
     test "run function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(Mix.Tasks.Prismatic.Fraud.Investigate, :run, 0) or
-         function_exported?(Mix.Tasks.Prismatic.Fraud.Investigate, :run, 1) or
-         function_exported?(Mix.Tasks.Prismatic.Fraud.Investigate, :run, 2) or
-         function_exported?(Mix.Tasks.Prismatic.Fraud.Investigate, :run, 3)
+      # Test basic function existence
+      assert function_exported?(Investigate, :run, 0) or
+               function_exported?(Investigate, :run, 1) or
+               function_exported?(Investigate, :run, 2) or
+               function_exported?(Investigate, :run, 3)
 
-  # TODO: Add specific test cases for run
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for run
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(Mix.Tasks.Prismatic.Fraud.Investigate, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(Investigate, :__info__, 1)
+    end
   end
-end
-
 end

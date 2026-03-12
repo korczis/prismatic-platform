@@ -16,15 +16,13 @@ defmodule PrismaticAcademy.Topics.DistributionDriftDetectionTest do
 
   describe "PrismaticAcademy.Topics.DistributionDriftDetection" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticAcademy.Topics.DistributionDriftDetection)
-end
-
+      assert Code.ensure_loaded?(PrismaticAcademy.Topics.DistributionDriftDetection)
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticAcademy.Topics.DistributionDriftDetection, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(PrismaticAcademy.Topics.DistributionDriftDetection, :__info__, 1)
+    end
   end
-end
-
 end

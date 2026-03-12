@@ -1,10 +1,6 @@
 defmodule Mix.Tasks.Quality.EnhancedTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias Mix.Tasks.Quality.Enhanced
-
   @moduledoc """
   Comprehensive test suite for Mix.Tasks.Quality.Enhanced.
 
@@ -14,25 +10,27 @@ defmodule Mix.Tasks.Quality.EnhancedTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias Mix.Tasks.Quality.Enhanced
+
   describe "Mix.Tasks.Quality.Enhanced" do
     test "run function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(Mix.Tasks.Quality.Enhanced, :run, 0) or
-         function_exported?(Mix.Tasks.Quality.Enhanced, :run, 1) or
-         function_exported?(Mix.Tasks.Quality.Enhanced, :run, 2) or
-         function_exported?(Mix.Tasks.Quality.Enhanced, :run, 3)
+      # Test basic function existence
+      assert function_exported?(Enhanced, :run, 0) or
+               function_exported?(Enhanced, :run, 1) or
+               function_exported?(Enhanced, :run, 2) or
+               function_exported?(Enhanced, :run, 3)
 
-  # TODO: Add specific test cases for run
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for run
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(Mix.Tasks.Quality.Enhanced, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(Enhanced, :__info__, 1)
+    end
   end
-end
-
 end

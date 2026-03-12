@@ -16,36 +16,33 @@ defmodule PrismaticApi.Plugs.SerializerTest do
 
   describe "PrismaticApi.Plugs.Serializer" do
     test "serialize function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticApi.Plugs.Serializer, :serialize, 0) or
-         function_exported?(PrismaticApi.Plugs.Serializer, :serialize, 1) or
-         function_exported?(PrismaticApi.Plugs.Serializer, :serialize, 2) or
-         function_exported?(PrismaticApi.Plugs.Serializer, :serialize, 3)
+      # Test basic function existence
+      assert function_exported?(PrismaticApi.Plugs.Serializer, :serialize, 0) or
+               function_exported?(PrismaticApi.Plugs.Serializer, :serialize, 1) or
+               function_exported?(PrismaticApi.Plugs.Serializer, :serialize, 2) or
+               function_exported?(PrismaticApi.Plugs.Serializer, :serialize, 3)
 
-  # TODO: Add specific test cases for serialize
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for serialize
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "serialize_result function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticApi.Plugs.Serializer, :serialize_result, 0) or
-         function_exported?(PrismaticApi.Plugs.Serializer, :serialize_result, 1) or
-         function_exported?(PrismaticApi.Plugs.Serializer, :serialize_result, 2) or
-         function_exported?(PrismaticApi.Plugs.Serializer, :serialize_result, 3)
+      # Test basic function existence
+      assert function_exported?(PrismaticApi.Plugs.Serializer, :serialize_result, 0) or
+               function_exported?(PrismaticApi.Plugs.Serializer, :serialize_result, 1) or
+               function_exported?(PrismaticApi.Plugs.Serializer, :serialize_result, 2) or
+               function_exported?(PrismaticApi.Plugs.Serializer, :serialize_result, 3)
 
-  # TODO: Add specific test cases for serialize_result
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for serialize_result
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticApi.Plugs.Serializer, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(PrismaticApi.Plugs.Serializer, :__info__, 1)
+    end
   end
-end
-
 end

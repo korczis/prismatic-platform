@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.BillingHealthControllerTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.BillingHealthController
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.BillingHealthController.
 
@@ -14,22 +10,23 @@ defmodule PrismaticWeb.BillingHealthControllerTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.BillingHealthController
+
   describe "PrismaticWeb.BillingHealthController" do
     test "health action exists" do
-  assert function_exported?(PrismaticWeb.BillingHealthController, :health, 2)
-end
-
+      assert function_exported?(BillingHealthController, :health, 2)
+    end
 
     test "supervisor_status action exists" do
-  assert function_exported?(PrismaticWeb.BillingHealthController, :supervisor_status, 2)
-end
-
+      assert function_exported?(BillingHealthController, :supervisor_status, 2)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticWeb.BillingHealthController, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(BillingHealthController, :__info__, 1)
+    end
   end
-end
-
 end

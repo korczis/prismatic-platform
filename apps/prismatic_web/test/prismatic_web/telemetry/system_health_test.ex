@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Telemetry.SystemHealthTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Telemetry.SystemHealth
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Telemetry.SystemHealth.
 
@@ -14,17 +10,19 @@ defmodule PrismaticWeb.Telemetry.SystemHealthTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Telemetry.SystemHealth
+
   describe "PrismaticWeb.Telemetry.SystemHealth" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticWeb.Telemetry.SystemHealth)
-end
-
+      assert Code.ensure_loaded?(SystemHealth)
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Telemetry.SystemHealth, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(SystemHealth, :__info__, 1)
+    end
   end
-end
-
 end

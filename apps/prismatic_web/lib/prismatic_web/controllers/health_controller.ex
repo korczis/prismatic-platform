@@ -242,10 +242,12 @@ defmodule PrismaticWeb.HealthController do
 
   # Helper function to format uptime in human readable format
   defp format_uptime(seconds) when seconds < 60, do: "#{seconds}s"
+
   defp format_uptime(seconds) when seconds < 3600 do
     minutes = div(seconds, 60)
     "#{minutes}m#{rem(seconds, 60)}s"
   end
+
   defp format_uptime(seconds) do
     hours = div(seconds, 3600)
     minutes = div(rem(seconds, 3600), 60)

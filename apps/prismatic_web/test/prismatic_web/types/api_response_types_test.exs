@@ -26,6 +26,7 @@ defmodule PrismaticWeb.Types.ApiResponseTypesTest do
 
     test "creates response with custom metadata options" do
       data = %{id: 1, name: "test"}
+
       opts = [
         request_id: "custom-id-123",
         execution_time: 45,
@@ -43,7 +44,8 @@ defmodule PrismaticWeb.Types.ApiResponseTypesTest do
       response = ApiResponseTypes.success("data")
 
       assert is_binary(response.metadata.request_id)
-      assert String.length(response.metadata.request_id) == 36  # UUID format
+      # UUID format
+      assert String.length(response.metadata.request_id) == 36
       assert String.contains?(response.metadata.request_id, "-")
     end
 
@@ -97,9 +99,11 @@ defmodule PrismaticWeb.Types.ApiResponseTypesTest do
     end
 
     property "success/2 always creates valid response structure" do
-      check all data <- term(),
-                execution_time <- integer(0..10000),
-                cache_status <- member_of([:hit, :miss, :bypass]) do
+      check all(
+              data <- term(),
+              execution_time <- integer(0..10_000),
+              cache_status <- member_of([:hit, :miss, :bypass])
+            ) do
         opts = [execution_time: execution_time, cache_status: cache_status]
         response = ApiResponseTypes.success(data, opts)
 
@@ -129,7 +133,8 @@ defmodule PrismaticWeb.Types.ApiResponseTypesTest do
       assert pagination.page == 1
       assert pagination.per_page == 20
       assert pagination.total_count == 150
-      assert pagination.total_pages == 8  # ceil(150/20)
+      # ceil(150/20)
+      assert pagination.total_pages == 8
       assert pagination.has_next == true
       assert pagination.has_prev == false
       assert pagination.next_page == 2
@@ -140,12 +145,18 @@ defmodule PrismaticWeb.Types.ApiResponseTypesTest do
       # Test various pagination scenarios
       test_cases = [
         # {total, per_page, page, expected_total_pages, expected_has_next, expected_has_prev}
-        {100, 20, 1, 5, true, false},   # First page
-        {100, 20, 3, 5, true, true},    # Middle page
-        {100, 20, 5, 5, false, true},   # Last page
-        {99, 20, 5, 5, false, true},    # Last page with partial
-        {20, 20, 1, 1, false, false},   # Single page
-        {0, 20, 1, 1, false, false},    # Empty results
+        # First page
+        {100, 20, 1, 5, true, false},
+        # Middle page
+        {100, 20, 3, 5, true, true},
+        # Last page
+        {100, 20, 5, 5, false, true},
+        # Last page with partial
+        {99, 20, 5, 5, false, true},
+        # Single page
+        {20, 20, 1, 1, false, false},
+        # Empty results
+        {0, 20, 1, 1, false, false}
       ]
 
       Enum.each(test_cases, fn {total, per_page, page, expected_pages, has_next, has_prev} ->
@@ -202,9 +213,11 @@ defmodule PrismaticWeb.Types.ApiResponseTypesTest do
     end
 
     property "paginated_success/2 pagination math is correct" do
-      check all total <- integer(0..1000),
-                per_page <- member_of([10, 20, 50, 100]),
-                page <- integer(1..20) do
+      check all(
+              total <- integer(0..1000),
+              per_page <- member_of([10, 20, 50, 100]),
+              page <- integer(1..20)
+            ) do
         opts = [pagination: %{page: page, per_page: per_page, total: total}]
         response = ApiResponseTypes.paginated_success([], opts)
 
@@ -212,8 +225,8 @@ defmodule PrismaticWeb.Types.ApiResponseTypesTest do
         expected_pages = max(1, ceil(total / per_page))
 
         assert pagination.total_pages == expected_pages
-        assert pagination.has_next == (page < expected_pages)
-        assert pagination.has_prev == (page > 1)
+        assert pagination.has_next == page < expected_pages
+        assert pagination.has_prev == page > 1
 
         if page < expected_pages do
           assert pagination.next_page == page + 1
@@ -262,7 +275,8 @@ defmodule PrismaticWeb.Types.ApiResponseTypesTest do
 
         assert response.status == :error
         assert is_binary(response.error.code)
-        assert response.error.code =~ ~r/[A-Z_]+/  # Should be uppercase with underscores
+        # Should be uppercase with underscores
+        assert response.error.code =~ ~r/[A-Z_]+/
       end)
     end
 
@@ -297,12 +311,22 @@ defmodule PrismaticWeb.Types.ApiResponseTypesTest do
     end
 
     property "error/3 creates consistent error structure" do
-      check all error_type <- member_of([
-                  :validation_error, :not_found, :unauthorized, :forbidden,
-                  :rate_limited, :internal_error, :service_unavailable,
-                  :bad_request, :conflict, :unprocessable_entity
+      check all(
+              error_type <-
+                member_of([
+                  :validation_error,
+                  :not_found,
+                  :unauthorized,
+                  :forbidden,
+                  :rate_limited,
+                  :internal_error,
+                  :service_unavailable,
+                  :bad_request,
+                  :conflict,
+                  :unprocessable_entity
                 ]),
-                message <- string(:printable, min_length: 1) do
+              message <- string(:printable, min_length: 1)
+            ) do
         response = ApiResponseTypes.error(error_type, message)
 
         assert response.status == :error
@@ -328,7 +352,8 @@ defmodule PrismaticWeb.Types.ApiResponseTypesTest do
       assert response.status == :error
       assert response.error.code == "VALIDATION_ERROR"
       assert response.error.message == "Validation failed"
-      assert response.error.field == "email"  # First field
+      # First field
+      assert response.error.field == "email"
       assert response.error.details.violations == validation_errors
       assert response.error.details.error_count == 2
     end
@@ -391,7 +416,8 @@ defmodule PrismaticWeb.Types.ApiResponseTypesTest do
 
       rate_limit = response.metadata.rate_limit
       assert rate_limit.remaining == 0
-      assert rate_limit.limit == 100  # default
+      # default
+      assert rate_limit.limit == 100
       assert rate_limit.retry_after == 60
       assert %DateTime{} = rate_limit.reset_at
     end
@@ -411,19 +437,21 @@ defmodule PrismaticWeb.Types.ApiResponseTypesTest do
       after_time = DateTime.add(before, retry_after + 5, :second)
 
       reset_at = response.metadata.rate_limit.reset_at
-      assert DateTime.compare(reset_at, before) == :gt
-      assert DateTime.compare(reset_at, after_time) == :lt
+      assert DateTime.after?(reset_at, before)
+      assert DateTime.before?(reset_at, after_time)
     end
 
     property "rate_limited/2 calculates reset time correctly" do
-      check all retry_after <- integer(1..3600) do  # 1 second to 1 hour
+      # 1 second to 1 hour
+      check all(retry_after <- integer(1..3600)) do
         before = DateTime.utc_now()
         response = ApiResponseTypes.rate_limited(retry_after)
         expected_reset = DateTime.add(before, retry_after, :second)
 
         reset_at = response.metadata.rate_limit.reset_at
         diff = DateTime.diff(reset_at, expected_reset, :second)
-        assert abs(diff) <= 1  # Allow 1 second tolerance for test execution time
+        # Allow 1 second tolerance for test execution time
+        assert abs(diff) <= 1
       end
     end
   end
@@ -473,7 +501,8 @@ defmodule PrismaticWeb.Types.ApiResponseTypesTest do
       assert hover_card.domain == "security"
       assert hover_card.complexity == "intermediate"
       assert hover_card.slug == "api-security"
-      assert hover_card.preview_available == true  # has content
+      # has content
+      assert hover_card.preview_available == true
       assert hover_card.related_count == 3
     end
 
@@ -504,6 +533,7 @@ defmodule PrismaticWeb.Types.ApiResponseTypesTest do
 
     test "bulk_operation_response/2 creates bulk operation response" do
       operation_id = "bulk_123"
+
       opts = [
         status: :completed,
         processed_count: 100,
@@ -537,7 +567,7 @@ defmodule PrismaticWeb.Types.ApiResponseTypesTest do
         status: :ready,
         download_url: "https://example.com/exports/export_456.csv",
         expires_at: DateTime.add(DateTime.utc_now(), 24 * 60 * 60, :second),
-        file_size: 1024000,
+        file_size: 1_024_000,
         record_count: 5000
       ]
 
@@ -550,7 +580,7 @@ defmodule PrismaticWeb.Types.ApiResponseTypesTest do
       assert export_response.export_id == "export_456"
       assert export_response.format == :csv
       assert export_response.status == :ready
-      assert export_response.file_size == 1024000
+      assert export_response.file_size == 1_024_000
       assert export_response.record_count == 5000
     end
   end
@@ -649,12 +679,22 @@ defmodule PrismaticWeb.Types.ApiResponseTypesTest do
     end
 
     property "http_status_code/1 returns valid HTTP status codes" do
-      check all error_type <- member_of([
-                  :validation_error, :not_found, :unauthorized, :forbidden,
-                  :rate_limited, :internal_error, :service_unavailable,
-                  :bad_request, :conflict, :unprocessable_entity
+      check all(
+              error_type <-
+                member_of([
+                  :validation_error,
+                  :not_found,
+                  :unauthorized,
+                  :forbidden,
+                  :rate_limited,
+                  :internal_error,
+                  :service_unavailable,
+                  :bad_request,
+                  :conflict,
+                  :unprocessable_entity
                 ]),
-                message <- string(:printable, min_length: 1) do
+              message <- string(:printable, min_length: 1)
+            ) do
         response = ApiResponseTypes.error(error_type, message)
         status_code = ApiResponseTypes.http_status_code(response)
 
@@ -672,7 +712,8 @@ defmodule PrismaticWeb.Types.ApiResponseTypesTest do
       response = ApiResponseTypes.paginated_success([], opts)
 
       pagination = response.data.pagination
-      assert pagination.total_pages == 1  # Should be at least 1
+      # Should be at least 1
+      assert pagination.total_pages == 1
       assert pagination.has_next == false
       assert pagination.has_prev == false
     end
@@ -697,15 +738,18 @@ defmodule PrismaticWeb.Types.ApiResponseTypesTest do
       chart_data = %{
         type: "line",
         datasets: [
-          %{data: Enum.to_list(1..50)},   # 50 data points
-          %{data: Enum.to_list(1..100)}   # 100 data points
+          # 50 data points
+          %{data: Enum.to_list(1..50)},
+          # 100 data points
+          %{data: Enum.to_list(1..100)}
         ]
       }
 
       response = ApiResponseTypes.chart_data_response(chart_data)
       metrics = response.data.performance_metrics
 
-      assert metrics.data_points == 150  # 50 + 100
+      # 50 + 100
+      assert metrics.data_points == 150
       assert metrics.render_complexity in [:low, :medium, :high]
       assert is_integer(metrics.estimated_render_time_ms)
       assert is_integer(metrics.memory_usage_estimate)
@@ -724,7 +768,8 @@ defmodule PrismaticWeb.Types.ApiResponseTypesTest do
       response = ApiResponseTypes.paginated_success([], opts)
 
       pagination = response.data.pagination
-      assert pagination.total_pages == 50_000  # 1,000,000 / 20
+      # 1,000,000 / 20
+      assert pagination.total_pages == 50_000
       assert pagination.has_next == true
     end
 
@@ -736,7 +781,8 @@ defmodule PrismaticWeb.Types.ApiResponseTypesTest do
     end
 
     test "handles malformed hover card data" do
-      card_data = %{}  # Empty card data
+      # Empty card data
+      card_data = %{}
       response = ApiResponseTypes.hover_card_response(card_data)
 
       hover_card = response.data
@@ -783,9 +829,10 @@ defmodule PrismaticWeb.Types.ApiResponseTypesTest do
     test "success response creation is fast" do
       data = Enum.map(1..1000, &"item_#{&1}")
 
-      {time, _responses} = :timer.tc(fn ->
-        Enum.map(1..1000, fn _ -> ApiResponseTypes.success(data) end)
-      end)
+      {time, _responses} =
+        :timer.tc(fn ->
+          Enum.map(1..1000, fn _ -> ApiResponseTypes.success(data) end)
+        end)
 
       # Should complete 1000 response creations in under 50ms
       assert time < 50_000
@@ -793,11 +840,12 @@ defmodule PrismaticWeb.Types.ApiResponseTypesTest do
 
     @tag :performance
     test "error response creation is fast" do
-      {time, _responses} = :timer.tc(fn ->
-        Enum.map(1..1000, fn i ->
-          ApiResponseTypes.error(:validation_error, "Error #{i}")
+      {time, _responses} =
+        :timer.tc(fn ->
+          Enum.map(1..1000, fn i ->
+            ApiResponseTypes.error(:validation_error, "Error #{i}")
+          end)
         end)
-      end)
 
       # Should complete 1000 error creations in under 30ms
       assert time < 30_000
@@ -805,10 +853,11 @@ defmodule PrismaticWeb.Types.ApiResponseTypesTest do
 
     @tag :performance
     test "pagination calculation is efficient for large datasets" do
-      {time, _response} = :timer.tc(fn ->
-        opts = [pagination: %{page: 500, per_page: 100, total: 1_000_000}]
-        ApiResponseTypes.paginated_success([], opts)
-      end)
+      {time, _response} =
+        :timer.tc(fn ->
+          opts = [pagination: %{page: 500, per_page: 100, total: 1_000_000}]
+          ApiResponseTypes.paginated_success([], opts)
+        end)
 
       # Should complete pagination calculation in under 1ms
       assert time < 1_000

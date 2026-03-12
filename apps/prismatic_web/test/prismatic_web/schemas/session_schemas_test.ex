@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Schemas.SessionSchemasTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Schemas.SessionSchemas
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Schemas.SessionSchemas.
 
@@ -14,17 +10,19 @@ defmodule PrismaticWeb.Schemas.SessionSchemasTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Schemas.SessionSchemas
+
   describe "PrismaticWeb.Schemas.SessionSchemas" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticWeb.Schemas.SessionSchemas)
-end
-
+      assert Code.ensure_loaded?(SessionSchemas)
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Schemas.SessionSchemas, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(SessionSchemas, :__info__, 1)
+    end
   end
-end
-
 end

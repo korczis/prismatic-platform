@@ -74,54 +74,74 @@ defmodule Prismatic.MetaEvolution.TechnicalDebtEliminator do
   require Logger
 
   # Type definitions
-  @type debt_category :: :code_smells | :dead_code | :cyclomatic_complexity |
-                        :test_gaps | :performance_debt | :security_debt |
-                        :documentation_debt | :architectural_debt
+  @type debt_category ::
+          :code_smells
+          | :dead_code
+          | :cyclomatic_complexity
+          | :test_gaps
+          | :performance_debt
+          | :security_debt
+          | :documentation_debt
+          | :architectural_debt
 
   @type debt_analysis :: %{
-    total_debt_score: float(),
-    debt_by_category: %{debt_category() => float()},
-    debt_hotspots: list(),
-    priority_fixes: list(),
-    estimated_fix_time_hours: float(),
-    trend: :improving | :degrading | :stable
-  }
+          total_debt_score: float(),
+          debt_by_category: %{debt_category() => float()},
+          debt_hotspots: list(),
+          priority_fixes: list(),
+          estimated_fix_time_hours: float(),
+          trend: :improving | :degrading | :stable
+        }
 
   @type improvement_plan :: %{
-    type: improvement_type(),
-    priority: :critical | :high | :medium | :low,
-    category: debt_category(),
-    target: String.t(),
-    description: String.t(),
-    estimated_time_hours: float(),
-    expected_debt_reduction: float(),
-    safety_risk: :low | :medium | :high
-  }
+          type: improvement_type(),
+          priority: :critical | :high | :medium | :low,
+          category: debt_category(),
+          target: String.t(),
+          description: String.t(),
+          estimated_time_hours: float(),
+          expected_debt_reduction: float(),
+          safety_risk: :low | :medium | :high
+        }
 
-  @type improvement_type :: :code_smell_fix | :dead_code_removal | :complexity_reduction |
-                           :test_coverage_improvement | :performance_optimization |
-                           :security_fix | :documentation_update | :architecture_improvement
+  @type improvement_type ::
+          :code_smell_fix
+          | :dead_code_removal
+          | :complexity_reduction
+          | :test_coverage_improvement
+          | :performance_optimization
+          | :security_fix
+          | :documentation_update
+          | :architecture_improvement
 
   @type debt_metrics :: %{
-    total_debt: float(),
-    debt_by_category: %{debt_category() => float()},
-    trend: :improving | :degrading | :stable,
-    improvements_completed_today: non_neg_integer(),
-    debt_fixed_percentage: float()
-  }
+          total_debt: float(),
+          debt_by_category: %{debt_category() => float()},
+          trend: :improving | :degrading | :stable,
+          improvements_completed_today: non_neg_integer(),
+          debt_fixed_percentage: float()
+        }
 
   @type execution_result :: %{
-    quality_delta: float(),
-    performance_delta: float(),
-    debt_reduction: float(),
-    improvements_executed: non_neg_integer(),
-    improvements_failed: non_neg_integer(),
-    duration_ms: non_neg_integer()
-  }
+          quality_delta: float(),
+          performance_delta: float(),
+          debt_reduction: float(),
+          improvements_executed: non_neg_integer(),
+          improvements_failed: non_neg_integer(),
+          duration_ms: non_neg_integer()
+        }
 
   # Module attributes - Debt thresholds and configurations
-  @debt_categories [:code_smells, :dead_code, :cyclomatic_complexity, :test_gaps,
-                    :performance_debt, :security_debt, :documentation_debt, :architectural_debt]
+  @debt_categories [
+    :code_smells,
+    :dead_code,
+    :cyclomatic_complexity,
+    :test_gaps,
+    :performance_debt,
+    :security_debt,
+    :documentation_debt,
+    :architectural_debt
+  ]
 
   @debt_thresholds %{
     code_smell_threshold: 0.15,
@@ -401,12 +421,13 @@ defmodule Prismatic.MetaEvolution.TechnicalDebtEliminator do
     }
 
     # Start continuous analysis if enabled
-    state = if enable_continuous do
-      timer_ref = Process.send_after(self(), :perform_analysis, analysis_interval)
-      %{state | analysis_timer: timer_ref}
-    else
-      state
-    end
+    state =
+      if enable_continuous do
+        timer_ref = Process.send_after(self(), :perform_analysis, analysis_interval)
+        %{state | analysis_timer: timer_ref}
+      else
+        state
+      end
 
     Logger.info("TechnicalDebtEliminator started with configuration: #{inspect(opts)}")
     {:ok, state}
@@ -426,17 +447,20 @@ defmodule Prismatic.MetaEvolution.TechnicalDebtEliminator do
 
       # Update state with analysis results
       updated_state = %{
-        state |
-        current_analysis: debt_analysis,
-        debt_history: [debt_analysis | Enum.take(state.debt_history, 99)],
-        debt_metrics: calculate_debt_metrics(debt_analysis, state.debt_history),
-        metrics: %{
-          state.metrics |
-          analyses_performed: state.metrics.analyses_performed + 1
-        }
+        state
+        | current_analysis: debt_analysis,
+          debt_history: [debt_analysis | Enum.take(state.debt_history, 99)],
+          debt_metrics: calculate_debt_metrics(debt_analysis, state.debt_history),
+          metrics: %{
+            state.metrics
+            | analyses_performed: state.metrics.analyses_performed + 1
+          }
       }
 
-      Logger.info("Platform debt analysis completed in #{duration_ms}ms, total debt score: #{debt_analysis.total_debt_score}")
+      Logger.info(
+        "Platform debt analysis completed in #{duration_ms}ms, total debt score: #{debt_analysis.total_debt_score}"
+      )
+
       {:reply, {:ok, debt_analysis}, updated_state}
     rescue
       error ->
@@ -474,20 +498,22 @@ defmodule Prismatic.MetaEvolution.TechnicalDebtEliminator do
 
       # Update state with execution results
       updated_state = %{
-        state |
-        completed_improvements: execution_results.successful ++ state.completed_improvements,
-        failed_improvements: execution_results.failed ++ state.failed_improvements,
-        metrics: %{
-          state.metrics |
-          improvements_executed: state.metrics.improvements_executed + execution_results.executed_count,
-          debt_fixed: state.metrics.debt_fixed + execution_results.debt_reduction,
-          average_fix_time_ms: calculate_average_fix_time(
-            state.metrics.average_fix_time_ms,
-            state.metrics.improvements_executed,
-            duration_ms,
-            execution_results.executed_count
-          )
-        }
+        state
+        | completed_improvements: execution_results.successful ++ state.completed_improvements,
+          failed_improvements: execution_results.failed ++ state.failed_improvements,
+          metrics: %{
+            state.metrics
+            | improvements_executed:
+                state.metrics.improvements_executed + execution_results.executed_count,
+              debt_fixed: state.metrics.debt_fixed + execution_results.debt_reduction,
+              average_fix_time_ms:
+                calculate_average_fix_time(
+                  state.metrics.average_fix_time_ms,
+                  state.metrics.improvements_executed,
+                  duration_ms,
+                  execution_results.executed_count
+                )
+          }
       }
 
       result = %{
@@ -499,7 +525,10 @@ defmodule Prismatic.MetaEvolution.TechnicalDebtEliminator do
         duration_ms: duration_ms
       }
 
-      Logger.info("Debt fixes completed: #{execution_results.executed_count} executed, #{execution_results.failed_count} failed, debt reduction: #{execution_results.debt_reduction}")
+      Logger.info(
+        "Debt fixes completed: #{execution_results.executed_count} executed, #{execution_results.failed_count} failed, debt reduction: #{execution_results.debt_reduction}"
+      )
+
       {:reply, {:ok, result}, updated_state}
     rescue
       error ->
@@ -520,44 +549,48 @@ defmodule Prismatic.MetaEvolution.TechnicalDebtEliminator do
       duration_ms = System.monotonic_time(:millisecond) - start_time
 
       # Update state
-      updated_state = case result do
-        {:ok, fix_result} ->
-          %{
-            state |
-            completed_improvements: [improvement | state.completed_improvements],
-            metrics: %{
-              state.metrics |
-              improvements_executed: state.metrics.improvements_executed + 1,
-              debt_fixed: state.metrics.debt_fixed + fix_result.debt_reduction
+      updated_state =
+        case result do
+          {:ok, fix_result} ->
+            %{
+              state
+              | completed_improvements: [improvement | state.completed_improvements],
+                metrics: %{
+                  state.metrics
+                  | improvements_executed: state.metrics.improvements_executed + 1,
+                    debt_fixed: state.metrics.debt_fixed + fix_result.debt_reduction
+                }
             }
-          }
-        {:error, _reason} ->
-          %{
-            state |
-            failed_improvements: [improvement | state.failed_improvements]
-          }
-      end
 
-      execution_result = case result do
-        {:ok, fix_result} ->
-          %{
-            quality_delta: fix_result.quality_delta,
-            performance_delta: fix_result.performance_delta,
-            debt_reduction: fix_result.debt_reduction,
-            improvements_executed: 1,
-            improvements_failed: 0,
-            duration_ms: duration_ms
-          }
-        {:error, _reason} ->
-          %{
-            quality_delta: 0.0,
-            performance_delta: 0.0,
-            debt_reduction: 0.0,
-            improvements_executed: 0,
-            improvements_failed: 1,
-            duration_ms: duration_ms
-          }
-      end
+          {:error, _reason} ->
+            %{
+              state
+              | failed_improvements: [improvement | state.failed_improvements]
+            }
+        end
+
+      execution_result =
+        case result do
+          {:ok, fix_result} ->
+            %{
+              quality_delta: fix_result.quality_delta,
+              performance_delta: fix_result.performance_delta,
+              debt_reduction: fix_result.debt_reduction,
+              improvements_executed: 1,
+              improvements_failed: 0,
+              duration_ms: duration_ms
+            }
+
+          {:error, _reason} ->
+            %{
+              quality_delta: 0.0,
+              performance_delta: 0.0,
+              debt_reduction: 0.0,
+              improvements_executed: 0,
+              improvements_failed: 1,
+              duration_ms: duration_ms
+            }
+        end
 
       {:reply, {:ok, execution_result}, updated_state}
     rescue
@@ -574,7 +607,14 @@ defmodule Prismatic.MetaEvolution.TechnicalDebtEliminator do
     limit = Keyword.get(opts, :limit, 20)
 
     try do
-      hotspots = identify_hotspots_from_analysis(state.current_analysis, category_filter, severity_filter, limit)
+      hotspots =
+        identify_hotspots_from_analysis(
+          state.current_analysis,
+          category_filter,
+          severity_filter,
+          limit
+        )
+
       {:reply, {:ok, hotspots}, state}
     rescue
       error ->
@@ -590,7 +630,8 @@ defmodule Prismatic.MetaEvolution.TechnicalDebtEliminator do
       debt_by_category: state.debt_metrics.debt_by_category,
       trend: state.debt_metrics.trend,
       improvements_completed_today: count_improvements_today(state.completed_improvements),
-      debt_fixed_percentage: calculate_debt_fixed_percentage(state.debt_history, state.metrics.debt_fixed)
+      debt_fixed_percentage:
+        calculate_debt_fixed_percentage(state.debt_history, state.metrics.debt_fixed)
     }
 
     {:reply, current_metrics, state}
@@ -626,10 +667,10 @@ defmodule Prismatic.MetaEvolution.TechnicalDebtEliminator do
     timer_ref = Process.send_after(self(), :perform_analysis, interval)
 
     updated_state = %{
-      state |
-      continuous_analysis: true,
-      analysis_interval: interval,
-      analysis_timer: timer_ref
+      state
+      | continuous_analysis: true,
+        analysis_interval: interval,
+        analysis_timer: timer_ref
     }
 
     Logger.info("Continuous debt analysis enabled with interval: #{interval}ms")
@@ -644,9 +685,9 @@ defmodule Prismatic.MetaEvolution.TechnicalDebtEliminator do
     end
 
     updated_state = %{
-      state |
-      continuous_analysis: false,
-      analysis_timer: nil
+      state
+      | continuous_analysis: false,
+        analysis_timer: nil
     }
 
     Logger.info("Continuous debt analysis disabled")
@@ -662,6 +703,7 @@ defmodule Prismatic.MetaEvolution.TechnicalDebtEliminator do
       case analyze_platform_debt() do
         {:ok, analysis} ->
           GenServer.cast(__MODULE__, {:analysis_completed, analysis})
+
         {:error, reason} ->
           Logger.error("Scheduled debt analysis failed: #{inspect(reason)}")
       end
@@ -684,10 +726,10 @@ defmodule Prismatic.MetaEvolution.TechnicalDebtEliminator do
     Logger.info("Scheduled debt analysis completed, debt score: #{analysis.total_debt_score}")
 
     updated_state = %{
-      state |
-      current_analysis: analysis,
-      debt_history: [analysis | Enum.take(state.debt_history, 99)],
-      debt_metrics: calculate_debt_metrics(analysis, state.debt_history)
+      state
+      | current_analysis: analysis,
+        debt_history: [analysis | Enum.take(state.debt_history, 99)],
+        debt_metrics: calculate_debt_metrics(analysis, state.debt_history)
     }
 
     # Auto-fix if enabled and debt exceeds thresholds
@@ -695,10 +737,12 @@ defmodule Prismatic.MetaEvolution.TechnicalDebtEliminator do
       Task.start(fn ->
         case plan_debt_reduction(analysis) do
           {:ok, improvements} ->
-            critical_improvements = Enum.filter(improvements, & &1.priority == :critical)
+            critical_improvements = Enum.filter(improvements, &(&1.priority == :critical))
+
             if critical_improvements != [] do
               execute_debt_fixes(critical_improvements)
             end
+
           {:error, reason} ->
             Logger.error("Auto-fix planning failed: #{inspect(reason)}")
         end
@@ -734,7 +778,8 @@ defmodule Prismatic.MetaEvolution.TechnicalDebtEliminator do
       debt_hotspots: debt_hotspots,
       priority_fixes: priority_fixes,
       estimated_fix_time_hours: estimated_time,
-      trend: :stable  # Will be calculated from history in real implementation
+      # Will be calculated from history in real implementation
+      trend: :stable
     }
   end
 
@@ -743,28 +788,35 @@ defmodule Prismatic.MetaEvolution.TechnicalDebtEliminator do
     all_improvements = []
 
     # Security debt (critical priority)
-    security_improvements = generate_security_improvements(analysis.debt_by_category.security_debt, config)
+    security_improvements =
+      generate_security_improvements(analysis.debt_by_category.security_debt, config)
 
     # Performance debt (high priority)
-    performance_improvements = generate_performance_improvements(analysis.debt_by_category.performance_debt, config)
+    performance_improvements =
+      generate_performance_improvements(analysis.debt_by_category.performance_debt, config)
 
     # Test gaps (high priority)
     test_improvements = generate_test_improvements(analysis.debt_by_category.test_gaps, config)
 
     # Architectural debt (high priority)
-    architectural_improvements = generate_architectural_improvements(analysis.debt_by_category.architectural_debt, config)
+    architectural_improvements =
+      generate_architectural_improvements(analysis.debt_by_category.architectural_debt, config)
 
     # Code smells (medium priority)
-    code_smell_improvements = generate_code_smell_improvements(analysis.debt_by_category.code_smells, config)
+    code_smell_improvements =
+      generate_code_smell_improvements(analysis.debt_by_category.code_smells, config)
 
     # Complexity (medium priority)
-    complexity_improvements = generate_complexity_improvements(analysis.debt_by_category.cyclomatic_complexity, config)
+    complexity_improvements =
+      generate_complexity_improvements(analysis.debt_by_category.cyclomatic_complexity, config)
 
     # Documentation (low priority)
-    documentation_improvements = generate_documentation_improvements(analysis.debt_by_category.documentation_debt, config)
+    documentation_improvements =
+      generate_documentation_improvements(analysis.debt_by_category.documentation_debt, config)
 
     # Dead code (low priority)
-    dead_code_improvements = generate_dead_code_improvements(analysis.debt_by_category.dead_code, config)
+    dead_code_improvements =
+      generate_dead_code_improvements(analysis.debt_by_category.dead_code, config)
 
     all_improvements
     |> Kernel.++(security_improvements)
@@ -775,7 +827,7 @@ defmodule Prismatic.MetaEvolution.TechnicalDebtEliminator do
     |> Kernel.++(complexity_improvements)
     |> Kernel.++(documentation_improvements)
     |> Kernel.++(dead_code_improvements)
-    |> Enum.sort_by(& {priority_order(&1.priority), &1.estimated_time_hours})
+    |> Enum.sort_by(&{priority_order(&1.priority), &1.estimated_time_hours})
   end
 
   defp execute_improvements_batch(improvements, config) do
@@ -784,50 +836,77 @@ defmodule Prismatic.MetaEvolution.TechnicalDebtEliminator do
     # Execute improvements in parallel batches
     improvements
     |> Enum.chunk_every(max_parallel)
-    |> Enum.reduce(%{successful: [], failed: [], executed_count: 0, failed_count: 0,
-                     quality_delta: 0.0, performance_delta: 0.0, debt_reduction: 0.0}, fn batch, acc ->
+    |> Enum.reduce(
+      %{
+        successful: [],
+        failed: [],
+        executed_count: 0,
+        failed_count: 0,
+        quality_delta: 0.0,
+        performance_delta: 0.0,
+        debt_reduction: 0.0
+      },
+      fn batch, acc ->
+        batch_results =
+          batch
+          |> Enum.map(fn improvement ->
+            Task.async(fn -> execute_single_improvement(improvement, config) end)
+          end)
+          |> Task.await_many(:timer.minutes(5))
 
-      batch_results = batch
-      |> Enum.map(fn improvement ->
-        Task.async(fn -> execute_single_improvement(improvement, config) end)
-      end)
-      |> Task.await_many(:timer.minutes(5))
+        # Aggregate results
+        Enum.zip(batch, batch_results)
+        |> Enum.reduce(acc, fn {improvement, result}, batch_acc ->
+          case result do
+            {:ok, fix_result} ->
+              %{
+                batch_acc
+                | successful: [improvement | batch_acc.successful],
+                  executed_count: batch_acc.executed_count + 1,
+                  quality_delta: batch_acc.quality_delta + fix_result.quality_delta,
+                  performance_delta: batch_acc.performance_delta + fix_result.performance_delta,
+                  debt_reduction: batch_acc.debt_reduction + fix_result.debt_reduction
+              }
 
-      # Aggregate results
-      Enum.zip(batch, batch_results)
-      |> Enum.reduce(acc, fn {improvement, result}, batch_acc ->
-        case result do
-          {:ok, fix_result} ->
-            %{
-              batch_acc |
-              successful: [improvement | batch_acc.successful],
-              executed_count: batch_acc.executed_count + 1,
-              quality_delta: batch_acc.quality_delta + fix_result.quality_delta,
-              performance_delta: batch_acc.performance_delta + fix_result.performance_delta,
-              debt_reduction: batch_acc.debt_reduction + fix_result.debt_reduction
-            }
-          {:error, _reason} ->
-            %{
-              batch_acc |
-              failed: [improvement | batch_acc.failed],
-              failed_count: batch_acc.failed_count + 1
-            }
-        end
-      end)
-    end)
+            {:error, _reason} ->
+              %{
+                batch_acc
+                | failed: [improvement | batch_acc.failed],
+                  failed_count: batch_acc.failed_count + 1
+              }
+          end
+        end)
+      end
+    )
   end
 
   defp execute_single_improvement(improvement, _config) do
     # Execute individual improvement based on type
     case improvement.type do
-      :code_smell_fix -> execute_code_smell_fix(improvement)
-      :dead_code_removal -> execute_dead_code_removal(improvement)
-      :complexity_reduction -> execute_complexity_reduction(improvement)
-      :test_coverage_improvement -> execute_test_improvement(improvement)
-      :performance_optimization -> execute_performance_optimization(improvement)
-      :security_fix -> execute_security_fix(improvement)
-      :documentation_update -> execute_documentation_update(improvement)
-      :architecture_improvement -> execute_architecture_improvement(improvement)
+      :code_smell_fix ->
+        execute_code_smell_fix(improvement)
+
+      :dead_code_removal ->
+        execute_dead_code_removal(improvement)
+
+      :complexity_reduction ->
+        execute_complexity_reduction(improvement)
+
+      :test_coverage_improvement ->
+        execute_test_improvement(improvement)
+
+      :performance_optimization ->
+        execute_performance_optimization(improvement)
+
+      :security_fix ->
+        execute_security_fix(improvement)
+
+      :documentation_update ->
+        execute_documentation_update(improvement)
+
+      :architecture_improvement ->
+        execute_architecture_improvement(improvement)
+
       unknown_type ->
         {:error, {:unknown_improvement_type, unknown_type}}
     end
@@ -858,19 +937,22 @@ defmodule Prismatic.MetaEvolution.TechnicalDebtEliminator do
 
     debt_scores
     |> Enum.reduce(0.0, fn {category, score}, acc ->
-      acc + (score * Map.get(weights, category, 0.1))
+      acc + score * Map.get(weights, category, 0.1)
     end)
   end
 
   defp identify_debt_hotspots_internal(_debt_scores) do
     # Analyze hotspots for all debt categories
     @debt_categories
-    |> Enum.take(2) # Sample first 2 categories for example
+    # Sample first 2 categories for example
+    |> Enum.take(2)
     |> Enum.map(fn category ->
-      %{module: "Module#{category |> Atom.to_string() |> String.capitalize()}",
+      %{
+        module: "Module#{category |> Atom.to_string() |> String.capitalize()}",
         category: category,
         score: 0.4 + :rand.uniform() * 0.2,
-        priority: Map.get(@improvement_priorities, category, :medium)}
+        priority: Map.get(@improvement_priorities, category, :medium)
+      }
     end)
   end
 
@@ -888,14 +970,29 @@ defmodule Prismatic.MetaEvolution.TechnicalDebtEliminator do
   defp generate_dead_code_improvements(_score, _config), do: []
 
   # Stub implementations for improvement execution
-  defp execute_code_smell_fix(_improvement), do: {:ok, %{quality_delta: 0.05, performance_delta: 0.02, debt_reduction: 0.08}}
-  defp execute_dead_code_removal(_improvement), do: {:ok, %{quality_delta: 0.03, performance_delta: 0.01, debt_reduction: 0.05}}
-  defp execute_complexity_reduction(_improvement), do: {:ok, %{quality_delta: 0.08, performance_delta: 0.03, debt_reduction: 0.12}}
-  defp execute_test_improvement(_improvement), do: {:ok, %{quality_delta: 0.12, performance_delta: 0.0, debt_reduction: 0.10}}
-  defp execute_performance_optimization(_improvement), do: {:ok, %{quality_delta: 0.02, performance_delta: 0.15, debt_reduction: 0.06}}
-  defp execute_security_fix(_improvement), do: {:ok, %{quality_delta: 0.10, performance_delta: 0.0, debt_reduction: 0.25}}
-  defp execute_documentation_update(_improvement), do: {:ok, %{quality_delta: 0.04, performance_delta: 0.0, debt_reduction: 0.03}}
-  defp execute_architecture_improvement(_improvement), do: {:ok, %{quality_delta: 0.15, performance_delta: 0.05, debt_reduction: 0.18}}
+  defp execute_code_smell_fix(_improvement),
+    do: {:ok, %{quality_delta: 0.05, performance_delta: 0.02, debt_reduction: 0.08}}
+
+  defp execute_dead_code_removal(_improvement),
+    do: {:ok, %{quality_delta: 0.03, performance_delta: 0.01, debt_reduction: 0.05}}
+
+  defp execute_complexity_reduction(_improvement),
+    do: {:ok, %{quality_delta: 0.08, performance_delta: 0.03, debt_reduction: 0.12}}
+
+  defp execute_test_improvement(_improvement),
+    do: {:ok, %{quality_delta: 0.12, performance_delta: 0.0, debt_reduction: 0.10}}
+
+  defp execute_performance_optimization(_improvement),
+    do: {:ok, %{quality_delta: 0.02, performance_delta: 0.15, debt_reduction: 0.06}}
+
+  defp execute_security_fix(_improvement),
+    do: {:ok, %{quality_delta: 0.10, performance_delta: 0.0, debt_reduction: 0.25}}
+
+  defp execute_documentation_update(_improvement),
+    do: {:ok, %{quality_delta: 0.04, performance_delta: 0.0, debt_reduction: 0.03}}
+
+  defp execute_architecture_improvement(_improvement),
+    do: {:ok, %{quality_delta: 0.15, performance_delta: 0.05, debt_reduction: 0.18}}
 
   # Helper functions
   defp priority_order(:critical), do: 1
@@ -904,12 +1001,13 @@ defmodule Prismatic.MetaEvolution.TechnicalDebtEliminator do
   defp priority_order(:low), do: 4
 
   defp calculate_debt_metrics(current_analysis, debt_history) do
-    trend = if length(debt_history) >= 2 do
-      [latest, previous | _] = debt_history
-      if latest.total_debt_score < previous.total_debt_score, do: :improving, else: :degrading
-    else
-      :stable
-    end
+    trend =
+      if length(debt_history) >= 2 do
+        [latest, previous | _] = debt_history
+        if latest.total_debt_score < previous.total_debt_score, do: :improving, else: :degrading
+      else
+        :stable
+      end
 
     %{
       total_debt: current_analysis.total_debt_score,
@@ -922,7 +1020,7 @@ defmodule Prismatic.MetaEvolution.TechnicalDebtEliminator do
     if current_count == 0 do
       new_duration / new_count
     else
-      total_time = (current_avg * current_count) + new_duration
+      total_time = current_avg * current_count + new_duration
       total_count = current_count + new_count
       total_time / total_count
     end
@@ -930,10 +1028,11 @@ defmodule Prismatic.MetaEvolution.TechnicalDebtEliminator do
 
   defp requires_auto_fixing?(analysis, thresholds) do
     analysis.debt_by_category.security_debt > thresholds.security_threshold or
-    analysis.debt_by_category.performance_debt > thresholds.performance_threshold
+      analysis.debt_by_category.performance_debt > thresholds.performance_threshold
   end
 
   defp identify_hotspots_from_analysis(nil, _category, _severity, _limit), do: []
+
   defp identify_hotspots_from_analysis(analysis, category, severity, limit) do
     analysis.debt_hotspots
     |> Enum.filter(fn hotspot ->
@@ -956,7 +1055,9 @@ defmodule Prismatic.MetaEvolution.TechnicalDebtEliminator do
       case improvement do
         %{completed_at: completed_at} when not is_nil(completed_at) ->
           Date.compare(Date.utc_today(), today) == :eq
-        _ -> false
+
+        _ ->
+          false
       end
     end)
   end
@@ -965,15 +1066,18 @@ defmodule Prismatic.MetaEvolution.TechnicalDebtEliminator do
     case debt_history do
       [current | _] ->
         if current.total_debt_score > 0 do
-          (debt_fixed / current.total_debt_score) * 100
+          debt_fixed / current.total_debt_score * 100
         else
           0.0
         end
-      _ -> 0.0
+
+      _ ->
+        0.0
     end
   end
 
   defp get_last_analysis_timestamp([]), do: nil
+
   defp get_last_analysis_timestamp([latest | _]) do
     Map.get(latest, :timestamp, DateTime.utc_now() |> DateTime.truncate(:second))
   end

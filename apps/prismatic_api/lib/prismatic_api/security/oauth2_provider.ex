@@ -506,7 +506,8 @@ defmodule PrismaticApi.Security.OAuth2Provider do
       redirect_uris: attrs[:redirect_uris] || [],
       allowed_grant_types: attrs[:allowed_grant_types] || [:authorization_code, :refresh_token],
       allowed_scopes: attrs[:allowed_scopes] || ["read"],
-      token_endpoint_auth_method: Map.get(attrs, :token_endpoint_auth_method, :client_secret_basic),
+      token_endpoint_auth_method:
+        Map.get(attrs, :token_endpoint_auth_method, :client_secret_basic),
       public: Map.get(attrs, :public, false)
     }
   end

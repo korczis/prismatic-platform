@@ -1,10 +1,6 @@
 defmodule Mix.Tasks.Navigation.ValidateTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias Mix.Tasks.Navigation.Validate
-
   @moduledoc """
   Comprehensive test suite for Mix.Tasks.Navigation.Validate.
 
@@ -14,25 +10,27 @@ defmodule Mix.Tasks.Navigation.ValidateTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias Mix.Tasks.Navigation.Validate
+
   describe "Mix.Tasks.Navigation.Validate" do
     test "run function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(Mix.Tasks.Navigation.Validate, :run, 0) or
-         function_exported?(Mix.Tasks.Navigation.Validate, :run, 1) or
-         function_exported?(Mix.Tasks.Navigation.Validate, :run, 2) or
-         function_exported?(Mix.Tasks.Navigation.Validate, :run, 3)
+      # Test basic function existence
+      assert function_exported?(Validate, :run, 0) or
+               function_exported?(Validate, :run, 1) or
+               function_exported?(Validate, :run, 2) or
+               function_exported?(Validate, :run, 3)
 
-  # TODO: Add specific test cases for run
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for run
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(Mix.Tasks.Navigation.Validate, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(Validate, :__info__, 1)
+    end
   end
-end
-
 end

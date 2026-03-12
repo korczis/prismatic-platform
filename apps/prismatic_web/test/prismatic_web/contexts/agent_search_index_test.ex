@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Contexts.AgentSearchIndexTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Contexts.AgentSearchIndex
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Contexts.AgentSearchIndex.
 
@@ -14,69 +10,66 @@ defmodule PrismaticWeb.Contexts.AgentSearchIndexTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Contexts.AgentSearchIndex
+
   describe "PrismaticWeb.Contexts.AgentSearchIndex" do
     test "start_link/1 starts GenServer successfully" do
-  assert {:ok, pid} = PrismaticWeb.Contexts.AgentSearchIndex.start_link([])
-  assert Process.alive?(pid)
-  GenServer.stop(pid)
-end
-
+      assert {:ok, pid} = AgentSearchIndex.start_link([])
+      assert Process.alive?(pid)
+      GenServer.stop(pid)
+    end
 
     test "search function exists and has proper arity" do
-  assert function_exported?(PrismaticWeb.Contexts.AgentSearchIndex, :search, 1) or
-         function_exported?(PrismaticWeb.Contexts.AgentSearchIndex, :search, 2) or
-         function_exported?(PrismaticWeb.Contexts.AgentSearchIndex, :search, 3)
-end
-
+      assert function_exported?(AgentSearchIndex, :search, 1) or
+               function_exported?(AgentSearchIndex, :search, 2) or
+               function_exported?(AgentSearchIndex, :search, 3)
+    end
 
     test "init function exists and has proper arity" do
-  assert function_exported?(PrismaticWeb.Contexts.AgentSearchIndex, :init, 1) or
-         function_exported?(PrismaticWeb.Contexts.AgentSearchIndex, :init, 2) or
-         function_exported?(PrismaticWeb.Contexts.AgentSearchIndex, :init, 3)
-end
-
+      assert function_exported?(AgentSearchIndex, :init, 1) or
+               function_exported?(AgentSearchIndex, :init, 2) or
+               function_exported?(AgentSearchIndex, :init, 3)
+    end
 
     test "handle_call function exists and has proper arity" do
-  assert function_exported?(PrismaticWeb.Contexts.AgentSearchIndex, :handle_call, 1) or
-         function_exported?(PrismaticWeb.Contexts.AgentSearchIndex, :handle_call, 2) or
-         function_exported?(PrismaticWeb.Contexts.AgentSearchIndex, :handle_call, 3)
-end
-
+      assert function_exported?(AgentSearchIndex, :handle_call, 1) or
+               function_exported?(AgentSearchIndex, :handle_call, 2) or
+               function_exported?(AgentSearchIndex, :handle_call, 3)
+    end
 
     test "handle_cast function exists and has proper arity" do
-  assert function_exported?(PrismaticWeb.Contexts.AgentSearchIndex, :handle_cast, 1) or
-         function_exported?(PrismaticWeb.Contexts.AgentSearchIndex, :handle_cast, 2) or
-         function_exported?(PrismaticWeb.Contexts.AgentSearchIndex, :handle_cast, 3)
-end
-
+      assert function_exported?(AgentSearchIndex, :handle_cast, 1) or
+               function_exported?(AgentSearchIndex, :handle_cast, 2) or
+               function_exported?(AgentSearchIndex, :handle_cast, 3)
+    end
 
     test "handle_info function exists and has proper arity" do
-  assert function_exported?(PrismaticWeb.Contexts.AgentSearchIndex, :handle_info, 1) or
-         function_exported?(PrismaticWeb.Contexts.AgentSearchIndex, :handle_info, 2) or
-         function_exported?(PrismaticWeb.Contexts.AgentSearchIndex, :handle_info, 3)
-end
-
+      assert function_exported?(AgentSearchIndex, :handle_info, 1) or
+               function_exported?(AgentSearchIndex, :handle_info, 2) or
+               function_exported?(AgentSearchIndex, :handle_info, 3)
+    end
   end
 
-describe "GenServer lifecycle" do
-  test "starts and stops properly" do
-    {:ok, pid} = PrismaticWeb.Contexts.AgentSearchIndex.start_link([])
-    assert Process.alive?(pid)
+  describe "GenServer lifecycle" do
+    test "starts and stops properly" do
+      {:ok, pid} = AgentSearchIndex.start_link([])
+      assert Process.alive?(pid)
 
-    :ok = GenServer.stop(pid)
-    refute Process.alive?(pid)
+      :ok = GenServer.stop(pid)
+      refute Process.alive?(pid)
+    end
+
+    test "handles unknown messages gracefully" do
+      {:ok, pid} = AgentSearchIndex.start_link([])
+
+      # Send unknown message - should not crash
+      send(pid, :unknown_message)
+      Process.sleep(10)
+      assert Process.alive?(pid)
+
+      GenServer.stop(pid)
+    end
   end
-
-  test "handles unknown messages gracefully" do
-    {:ok, pid} = PrismaticWeb.Contexts.AgentSearchIndex.start_link([])
-
-    # Send unknown message - should not crash
-    send(pid, :unknown_message)
-    Process.sleep(10)
-    assert Process.alive?(pid)
-
-    GenServer.stop(pid)
-  end
-end
-
 end

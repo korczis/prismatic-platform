@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Osint.PublicDemoLiveTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Osint.PublicDemoLive
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Osint.PublicDemoLive.
 
@@ -14,38 +10,39 @@ defmodule PrismaticWeb.Osint.PublicDemoLiveTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Osint.PublicDemoLive
+
   describe "PrismaticWeb.Osint.PublicDemoLive" do
     test "mount function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Osint.PublicDemoLive, :mount, 0) or
-         function_exported?(PrismaticWeb.Osint.PublicDemoLive, :mount, 1) or
-         function_exported?(PrismaticWeb.Osint.PublicDemoLive, :mount, 2) or
-         function_exported?(PrismaticWeb.Osint.PublicDemoLive, :mount, 3)
+      # Test basic function existence
+      assert function_exported?(PublicDemoLive, :mount, 0) or
+               function_exported?(PublicDemoLive, :mount, 1) or
+               function_exported?(PublicDemoLive, :mount, 2) or
+               function_exported?(PublicDemoLive, :mount, 3)
 
-  # TODO: Add specific test cases for mount
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for mount
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "render function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Osint.PublicDemoLive, :render, 0) or
-         function_exported?(PrismaticWeb.Osint.PublicDemoLive, :render, 1) or
-         function_exported?(PrismaticWeb.Osint.PublicDemoLive, :render, 2) or
-         function_exported?(PrismaticWeb.Osint.PublicDemoLive, :render, 3)
+      # Test basic function existence
+      assert function_exported?(PublicDemoLive, :render, 0) or
+               function_exported?(PublicDemoLive, :render, 1) or
+               function_exported?(PublicDemoLive, :render, 2) or
+               function_exported?(PublicDemoLive, :render, 3)
 
-  # TODO: Add specific test cases for render
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for render
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Osint.PublicDemoLive, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(PublicDemoLive, :__info__, 1)
+    end
   end
-end
-
 end

@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.InvestigationExportControllerTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.InvestigationExportController
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.InvestigationExportController.
 
@@ -14,22 +10,23 @@ defmodule PrismaticWeb.InvestigationExportControllerTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.InvestigationExportController
+
   describe "PrismaticWeb.InvestigationExportController" do
     test "export_case action exists" do
-  assert function_exported?(PrismaticWeb.InvestigationExportController, :export_case, 2)
-end
-
+      assert function_exported?(InvestigationExportController, :export_case, 2)
+    end
 
     test "export_report action exists" do
-  assert function_exported?(PrismaticWeb.InvestigationExportController, :export_report, 2)
-end
-
+      assert function_exported?(InvestigationExportController, :export_report, 2)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticWeb.InvestigationExportController, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(InvestigationExportController, :__info__, 1)
+    end
   end
-end
-
 end

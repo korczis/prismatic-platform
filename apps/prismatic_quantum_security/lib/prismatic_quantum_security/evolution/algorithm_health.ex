@@ -62,8 +62,10 @@ defmodule PrismaticQuantumSecurity.Evolution.AlgorithmHealth do
 
   alias PrismaticQuantumSecurity.AlgorithmRegistry
 
-  @benchmark_interval_ms 300_000  # 5 minutes in production
-  @test_benchmark_interval_ms 5_000  # 5 seconds in test
+  # 5 minutes in production
+  @benchmark_interval_ms 300_000
+  # 5 seconds in test
+  @test_benchmark_interval_ms 5_000
   @benchmark_sample_size 100
 
   @baseline_performance %{
@@ -115,9 +117,12 @@ defmodule PrismaticQuantumSecurity.Evolution.AlgorithmHealth do
 
     # Compact signature algorithms
     falcon_512: %{
-      keypair_gen_ms: 200,    # FALCON key generation is slower
-      sign_ms: 400,           # Variable timing due to rejection sampling
-      verify_ms: 50,          # Very fast verification
+      # FALCON key generation is slower
+      keypair_gen_ms: 200,
+      # Variable timing due to rejection sampling
+      sign_ms: 400,
+      # Very fast verification
+      verify_ms: 50,
       ops_per_second: 2_500,
       memory_kb_per_op: 4
     },
@@ -131,15 +136,20 @@ defmodule PrismaticQuantumSecurity.Evolution.AlgorithmHealth do
 
     # Hash-based signatures (long-term security)
     sphincs_sha2_128s: %{
-      keypair_gen_ms: 50,      # Fast key generation
-      sign_ms: 15_000,         # Very slow signing (15 seconds)
-      verify_ms: 500,          # Moderate verification
-      ops_per_second: 60,      # Very low throughput
+      # Fast key generation
+      keypair_gen_ms: 50,
+      # Very slow signing (15 seconds)
+      sign_ms: 15_000,
+      # Moderate verification
+      verify_ms: 500,
+      # Very low throughput
+      ops_per_second: 60,
       memory_kb_per_op: 32
     },
     sphincs_sha2_256s: %{
       keypair_gen_ms: 100,
-      sign_ms: 30_000,         # Extremely slow signing (30 seconds)
+      # Extremely slow signing (30 seconds)
+      sign_ms: 30_000,
       verify_ms: 1_000,
       ops_per_second: 30,
       memory_kb_per_op: 64
@@ -181,7 +191,8 @@ defmodule PrismaticQuantumSecurity.Evolution.AlgorithmHealth do
   """
   @spec run_benchmarks() :: {:ok, map()} | {:error, term()}
   def run_benchmarks do
-    GenServer.call(__MODULE__, :run_benchmarks, 60_000)  # 60 second timeout
+    # 60 second timeout
+    GenServer.call(__MODULE__, :run_benchmarks, 60_000)
   end
 
   @doc """
@@ -255,7 +266,8 @@ defmodule PrismaticQuantumSecurity.Evolution.AlgorithmHealth do
     # Schedule initial benchmark
     benchmark_timer =
       if enable_monitoring do
-        Process.send_after(self(), :run_benchmarks, 5_000)  # Initial delay: 5 seconds
+        # Initial delay: 5 seconds
+        Process.send_after(self(), :run_benchmarks, 5_000)
       else
         nil
       end
@@ -304,7 +316,9 @@ defmodule PrismaticQuantumSecurity.Evolution.AlgorithmHealth do
 
         duration_ms = System.monotonic_time(:millisecond) - start_time
 
-        Logger.info("[AlgorithmHealth] Benchmark run completed: #{map_size(new_metrics)} algorithms, #{duration_ms}ms")
+        Logger.info(
+          "[AlgorithmHealth] Benchmark run completed: #{map_size(new_metrics)} algorithms, #{duration_ms}ms"
+        )
 
         :telemetry.execute(
           [:prismatic_quantum_security, :health, :benchmark_complete],
@@ -459,8 +473,11 @@ defmodule PrismaticQuantumSecurity.Evolution.AlgorithmHealth do
       Logger.debug("[AlgorithmHealth] Benchmarking #{slug}")
 
       # Run multiple operations and measure performance
-      {keypair_latencies, keypair_errors} = benchmark_keypair_generation(module, @benchmark_sample_size)
-      {operation_latencies, operation_errors} = benchmark_crypto_operations(module, config, @benchmark_sample_size)
+      {keypair_latencies, keypair_errors} =
+        benchmark_keypair_generation(module, @benchmark_sample_size)
+
+      {operation_latencies, operation_errors} =
+        benchmark_crypto_operations(module, config, @benchmark_sample_size)
 
       # Calculate metrics
       metrics = %{
@@ -491,7 +508,8 @@ defmodule PrismaticQuantumSecurity.Evolution.AlgorithmHealth do
         case module.keypair() do
           {:ok, _keypair} ->
             duration_us = System.monotonic_time(:microsecond) - start_time
-            {duration_us / 1000, 0}  # Convert to milliseconds
+            # Convert to milliseconds
+            {duration_us / 1000, 0}
 
           {:error, _reason} ->
             duration_us = System.monotonic_time(:microsecond) - start_time
@@ -541,7 +559,8 @@ defmodule PrismaticQuantumSecurity.Evolution.AlgorithmHealth do
                 case module.decapsulate(ciphertext, private_key) do
                   {:ok, _decap_shared_secret} ->
                     decap_duration = System.monotonic_time(:microsecond) - decap_start
-                    total_duration = (encap_duration + decap_duration) / 1000  # Convert to milliseconds
+                    # Convert to milliseconds
+                    total_duration = (encap_duration + decap_duration) / 1000
                     {total_duration, 0}
 
                   {:error, _reason} ->
@@ -585,7 +604,8 @@ defmodule PrismaticQuantumSecurity.Evolution.AlgorithmHealth do
                 case module.verify(message, signature, public_key) do
                   :ok ->
                     verify_duration = System.monotonic_time(:microsecond) - verify_start
-                    total_duration = (sign_duration + verify_duration) / 1000  # Convert to milliseconds
+                    # Convert to milliseconds
+                    total_duration = (sign_duration + verify_duration) / 1000
                     {total_duration, 0}
 
                   {:error, _reason} ->
@@ -619,7 +639,8 @@ defmodule PrismaticQuantumSecurity.Evolution.AlgorithmHealth do
 
   defp calculate_throughput(latencies) do
     average_latency_ms = Enum.sum(latencies) / length(latencies)
-    1000 / average_latency_ms  # Operations per second
+    # Operations per second
+    1000 / average_latency_ms
   end
 
   defp calculate_variance([]), do: 0
@@ -637,7 +658,7 @@ defmodule PrismaticQuantumSecurity.Evolution.AlgorithmHealth do
     total_key_bytes = public_key_bytes + secret_key_bytes
 
     # Higher efficiency for smaller total key size
-    max(0, 100 - (total_key_bytes / 100))
+    max(0, 100 - total_key_bytes / 100)
   end
 
   defp process_benchmark_results(benchmark_results, baselines) do
@@ -655,7 +676,7 @@ defmodule PrismaticQuantumSecurity.Evolution.AlgorithmHealth do
     baseline_degradation =
       case Map.get(baseline, :ops_per_second) do
         nil -> 0
-        baseline_ops -> max(0, 1 - (Map.get(metrics, :throughput_ops_sec, 0) / baseline_ops))
+        baseline_ops -> max(0, 1 - Map.get(metrics, :throughput_ops_sec, 0) / baseline_ops)
       end
 
     Map.put(metrics, :baseline_degradation, baseline_degradation)
@@ -673,11 +694,16 @@ defmodule PrismaticQuantumSecurity.Evolution.AlgorithmHealth do
     baseline = Map.get(baselines, algorithm, %{})
 
     # Health score components (weighted)
-    latency_score = calculate_latency_score(metrics, baseline)          # 30%
-    throughput_score = calculate_throughput_score(metrics, baseline)     # 25%
-    stability_score = calculate_stability_score(metrics)                # 20%
-    error_score = calculate_error_score(metrics)                        # 15%
-    memory_score = calculate_memory_score(metrics)                      # 10%
+    # 30%
+    latency_score = calculate_latency_score(metrics, baseline)
+    # 25%
+    throughput_score = calculate_throughput_score(metrics, baseline)
+    # 20%
+    stability_score = calculate_stability_score(metrics)
+    # 15%
+    error_score = calculate_error_score(metrics)
+    # 10%
+    memory_score = calculate_memory_score(metrics)
 
     weighted_score =
       latency_score * 0.3 +
@@ -695,9 +721,10 @@ defmodule PrismaticQuantumSecurity.Evolution.AlgorithmHealth do
 
     if expected_p95 > 0 do
       degradation = (current_p95 - expected_p95) / expected_p95
-      max(0, 100 - (degradation * 100))
+      max(0, 100 - degradation * 100)
     else
-      100  # No baseline to compare against
+      # No baseline to compare against
+      100
     end
   end
 
@@ -725,7 +752,7 @@ defmodule PrismaticQuantumSecurity.Evolution.AlgorithmHealth do
     error_rate = Map.get(metrics, :error_rate, 0)
 
     # 0% error rate = 100 score, 1% error rate = 0 score
-    max(0, 100 - (error_rate * 10000))
+    max(0, 100 - error_rate * 10000)
   end
 
   defp calculate_memory_score(metrics) do

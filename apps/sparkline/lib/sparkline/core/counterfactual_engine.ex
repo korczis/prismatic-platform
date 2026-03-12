@@ -1054,11 +1054,20 @@ defmodule Sparkline.Core.CounterfactualEngine do
 
   defp detect_content_format(content_features) do
     cond do
-      Map.get(content_features, :has_video) -> "video"
-      Map.get(content_features, :has_images) && Map.get(content_features, :image_count) > 1 -> "carousel"
-      Map.get(content_features, :has_images) -> "image"
-      Map.get(content_features, :word_count) > 280 -> "long_form"
-      true -> "text"
+      Map.get(content_features, :has_video) ->
+        "video"
+
+      Map.get(content_features, :has_images) && Map.get(content_features, :image_count) > 1 ->
+        "carousel"
+
+      Map.get(content_features, :has_images) ->
+        "image"
+
+      Map.get(content_features, :word_count) > 280 ->
+        "long_form"
+
+      true ->
+        "text"
     end
   end
 

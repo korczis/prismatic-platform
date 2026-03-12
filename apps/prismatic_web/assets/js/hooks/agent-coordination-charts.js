@@ -24,7 +24,6 @@ const DARK_THEME = {
  */
 export const AgentNetworkVisualization = {
   mounted() {
-    console.debug('AgentNetworkVisualization: Initializing...');
 
     this.initializeVisualization();
     this.setupEventHandlers();
@@ -48,7 +47,6 @@ export const AgentNetworkVisualization = {
   },
 
   destroyed() {
-    console.debug('AgentNetworkVisualization: Cleaning up...');
     if (this.simulation) {
       this.simulation.stop();
     }
@@ -109,7 +107,6 @@ export const AgentNetworkVisualization = {
     // Setup force simulation
     this.setupForceSimulation();
 
-    console.debug('AgentNetworkVisualization: Visualization initialized');
   },
 
   setupForceSimulation() {
@@ -159,7 +156,6 @@ export const AgentNetworkVisualization = {
   },
 
   handleNetworkInitialization({ nodes, edges, metrics }) {
-    console.debug('AgentNetworkVisualization: Initializing network with', nodes.length, 'nodes and', edges.length, 'edges');
 
     this.nodes = nodes.map(node => ({ ...node }));
     this.edges = edges.map(edge => ({ ...edge }));
@@ -192,7 +188,6 @@ export const AgentNetworkVisualization = {
   },
 
   handleTopologyUpdate({ nodes, edges }) {
-    console.debug('AgentNetworkVisualization: Updating topology');
 
     // Update existing nodes and add new ones
     const nodeMap = new Map(this.nodes.map(n => [n.id, n]));
@@ -225,7 +220,6 @@ export const AgentNetworkVisualization = {
   },
 
   handleCoordinationEvent(event) {
-    console.debug('AgentNetworkVisualization: Coordination event:', event.type);
 
     // Find related nodes and highlight them briefly
     const relatedNode = this.nodes.find(n => n.id === event.agent_id);
@@ -258,7 +252,6 @@ export const AgentNetworkVisualization = {
   },
 
   handleNetworkTopologyChange(changes) {
-    console.debug('AgentNetworkVisualization: Network topology changes:', changes.length);
 
     changes.forEach(change => {
       this.applyTopologyChange(change);
@@ -268,7 +261,6 @@ export const AgentNetworkVisualization = {
   },
 
   handleNetworkFilter({ filter, visible_agents }) {
-    console.debug('AgentNetworkVisualization: Applying filter:', filter);
 
     this.currentFilter = filter;
     this.visibleAgentIds = new Set(visible_agents);
@@ -283,7 +275,6 @@ export const AgentNetworkVisualization = {
   },
 
   handleLayoutChange({ layout }) {
-    console.debug('AgentNetworkVisualization: Changing layout to:', layout);
 
     this.currentLayout = layout;
     this.applyLayout(layout);

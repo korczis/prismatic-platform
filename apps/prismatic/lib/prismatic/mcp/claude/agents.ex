@@ -376,13 +376,15 @@ defmodule Prismatic.MCP.Claude.Agents do
               |> Enum.map(&Path.join(path, &1))
               |> scan_directories_recursive()
 
-            _ -> []
+            _ ->
+              []
           end
 
         {:ok, %{type: :regular}} ->
           if String.ends_with?(path, ".md"), do: [path], else: []
 
-        _ -> []
+        _ ->
+          []
       end
     end)
   end

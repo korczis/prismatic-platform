@@ -448,7 +448,10 @@ defmodule Mix.Tasks.Test.Supreme.UnitRunner do
     []
     |> maybe_append("--only", Map.get(options, :only))
     |> maybe_append("--exclude", Map.get(options, :exclude))
-    |> maybe_append("--seed", Map.get(options, :seed) && Integer.to_string(Map.get(options, :seed)))
+    |> maybe_append(
+      "--seed",
+      Map.get(options, :seed) && Integer.to_string(Map.get(options, :seed))
+    )
     |> maybe_append_flag("--trace", Map.get(options, :trace))
   end
 

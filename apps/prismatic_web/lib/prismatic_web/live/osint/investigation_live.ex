@@ -60,7 +60,11 @@ defmodule PrismaticWeb.Osint.InvestigationLive do
     # Provide user feedback if tool catalog failed to load
     socket =
       if Enum.empty?(categories) and Enum.empty?(Map.keys(tools_by_category)) do
-        put_flash(socket, :warning, "OSINT tools catalog is temporarily unavailable. Some features may not work properly.")
+        put_flash(
+          socket,
+          :warning,
+          "OSINT tools catalog is temporarily unavailable. Some features may not work properly."
+        )
       else
         socket
       end
@@ -327,7 +331,13 @@ defmodule PrismaticWeb.Osint.InvestigationLive do
 
       {:error, reason} ->
         Logger.error("JSON export failed: #{inspect(reason)}")
-        {:noreply, put_flash(socket, :error, "Export failed: Unable to serialize investigation data. Please try again or contact support.")}
+
+        {:noreply,
+         put_flash(
+           socket,
+           :error,
+           "Export failed: Unable to serialize investigation data. Please try again or contact support."
+         )}
     end
   end
 
@@ -447,7 +457,9 @@ defmodule PrismaticWeb.Osint.InvestigationLive do
         tools_by_category =
           Enum.reduce(categories, %{}, fn cat, acc ->
             case ToolRegistry.list_tools(%{category: cat}) do
-              {:ok, tools} -> Map.put(acc, cat, tools)
+              {:ok, tools} ->
+                Map.put(acc, cat, tools)
+
               {:error, reason} ->
                 Logger.error("Failed to load tools for category #{cat}: #{inspect(reason)}")
                 acc
@@ -470,6 +482,7 @@ defmodule PrismaticWeb.Osint.InvestigationLive do
     case ToolRegistry.list_tools() do
       {:ok, tools} ->
         Enum.map(tools, fn {_mod, config} -> config.slug end)
+
       {:error, reason} ->
         Logger.error("Failed to get tool slugs from registry: #{inspect(reason)}")
         []
@@ -484,6 +497,7 @@ defmodule PrismaticWeb.Osint.InvestigationLive do
     case InvestigationOrchestrator.list_recent(limit: 10) do
       {:ok, cases} ->
         cases
+
       {:error, reason} ->
         Logger.error("Failed to load investigation history: #{inspect(reason)}")
         []

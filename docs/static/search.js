@@ -53,7 +53,6 @@ class DocumentationSearch {
             // For now, we'll create a simple in-memory index
             this.searchIndex = this.createSimpleIndex();
         } catch (error) {
-            console.warn('Search index could not be loaded:', error);
         }
     }
 

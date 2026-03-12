@@ -45,12 +45,12 @@ defmodule PrismaticQuantumSecurity.Native do
       true = PrismaticQuantumSecurity.Native.verify("dilithium3", public_key, message, signature)
   """
 
-
   @on_load :load_nif
 
   @doc false
   def load_nif do
-    nif_file = ~c"#{:code.priv_dir(:prismatic_quantum_security)}/native/libprismatic_quantum_native"
+    nif_file =
+      ~c"#{:code.priv_dir(:prismatic_quantum_security)}/native/libprismatic_quantum_native"
 
     case :erlang.load_nif(nif_file, 0) do
       :ok -> :ok
@@ -212,7 +212,8 @@ defmodule PrismaticQuantumSecurity.Native do
       true
   """
   @spec verify(String.t(), binary(), binary(), binary()) :: boolean() | {:error, atom()}
-  def verify(_algorithm, _public_key, _message, _signature), do: :erlang.nif_error(:nif_not_loaded)
+  def verify(_algorithm, _public_key, _message, _signature),
+    do: :erlang.nif_error(:nif_not_loaded)
 
   @doc """
   Benchmark algorithm performance.
@@ -256,5 +257,4 @@ defmodule PrismaticQuantumSecurity.Native do
   """
   @spec entropy_stats() :: map() | {:error, atom()}
   def entropy_stats, do: :erlang.nif_error(:nif_not_loaded)
-
 end

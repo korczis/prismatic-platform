@@ -12,7 +12,8 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
   Following NMND doctrine: NO MERCY, NO DOUBTS - 100% coverage of security-critical paths.
   """
 
-  use ExUnit.Case, async: false  # Security tests need deterministic ordering
+  # Security tests need deterministic ordering
+  use ExUnit.Case, async: false
   import Ecto.Query
   alias PrismaticApi.Security.ApiKeyManager
   alias PrismaticApi.Security.ApiKey
@@ -29,6 +30,7 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
       {:ok, pid} ->
         on_exit(fn -> GenServer.stop(pid, :shutdown) end)
         {:ok, manager_pid: pid}
+
       {:error, {:already_started, pid}} ->
         {:ok, manager_pid: pid}
     end
@@ -51,7 +53,7 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
 
     on_exit(fn ->
       # Clean up test keys
-      Repo.delete_all(from k in ApiKey, where: k.user_id == ^valid_key_params.user_id)
+      Repo.delete_all(from(k in ApiKey, where: k.user_id == ^valid_key_params.user_id))
     end)
 
     {:ok, test_key: test_key, test_key_id: test_key_id, valid_key_params: valid_key_params}
@@ -64,7 +66,8 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
         "pak_pro_invalid_key_1",
         "pak_pro_invalid_key_2",
         "pak_pro_totally_different_length",
-        String.replace(valid_key, "pro", "xxx"),  # Similar structure
+        # Similar structure
+        String.replace(valid_key, "pro", "xxx"),
         "completely_malformed_key"
       ]
 
@@ -78,6 +81,7 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
               end_time = System.monotonic_time(:microsecond)
               end_time - start_time
             end
+
           {invalid_key, measurements}
         end
 
@@ -100,14 +104,17 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
       max_allowed_variance = average_timing * 0.20
 
       if max_variance > max_allowed_variance do
-        Logger.warning("SECURITY WARNING: Timing variance detected in key validation - possible timing attack vector")
+        Logger.warning(
+          "SECURITY WARNING: Timing variance detected in key validation - possible timing attack vector"
+        )
+
         Logger.warning("Max variance: #{max_variance}μs, Average timing: #{average_timing}μs")
         Logger.warning("Timing stats: #{inspect(timing_stats)}")
       end
 
       # CRITICAL: Assert timing attack resistance
       assert max_variance <= max_allowed_variance,
-        "Timing attack vulnerability: validation times vary by #{max_variance}μs (max allowed: #{max_allowed_variance}μs)"
+             "Timing attack vulnerability: validation times vary by #{max_variance}μs (max allowed: #{max_allowed_variance}μs)"
     end
 
     test "cache hits vs misses show minimal timing difference", %{test_key: valid_key} do
@@ -143,7 +150,7 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
 
       # Assert reasonable but consistent timing difference
       assert timing_ratio >= 1.1 and timing_ratio <= 50.0,
-        "Unexpected cache timing behavior: hit=#{avg_hit_time}μs, miss=#{avg_miss_time}μs, ratio=#{timing_ratio}"
+             "Unexpected cache timing behavior: hit=#{avg_hit_time}μs, miss=#{avg_miss_time}μs, ratio=#{timing_ratio}"
     end
 
     test "hash computation shows constant time for different key lengths" do
@@ -162,6 +169,7 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
               end_time = System.monotonic_time(:nanosecond)
               end_time - start_time
             end
+
           avg_time = Enum.sum(measurements) / length(measurements)
           {String.length(key), avg_time}
         end
@@ -191,16 +199,17 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
         description: "Concurrent access test key"
       }
 
-      changeset = ApiKey.changeset(%ApiKey{}, %{
-        id: Ecto.UUID.generate(),
-        key_hash: :crypto.hash(:sha256, test_key) |> Base.encode64(),
-        user_id: key_params.user_id,
-        scopes: key_params.scopes,
-        tier: Atom.to_string(key_params.tier),
-        description: key_params.description,
-        created_at: DateTime.utc_now(),
-        usage_count: 0
-      })
+      changeset =
+        ApiKey.changeset(%ApiKey{}, %{
+          id: Ecto.UUID.generate(),
+          key_hash: :crypto.hash(:sha256, test_key) |> Base.encode64(),
+          user_id: key_params.user_id,
+          scopes: key_params.scopes,
+          tier: Atom.to_string(key_params.tier),
+          description: key_params.description,
+          created_at: DateTime.utc_now(),
+          usage_count: 0
+        })
 
       {:ok, _record} = Repo.insert(changeset)
 
@@ -229,7 +238,7 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
       success_results = Enum.filter(results, fn {_id, result} -> match?({:ok, _}, result) end)
 
       assert length(success_results) == num_processes,
-        "Concurrent validation inconsistency: #{length(success_results)}/#{num_processes} succeeded"
+             "Concurrent validation inconsistency: #{length(success_results)}/#{num_processes} succeeded"
 
       # Verify all successful results are identical
       first_success = success_results |> hd() |> elem(1)
@@ -239,7 +248,7 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
       end
 
       # Cleanup
-      Repo.delete_all(from k in ApiKey, where: k.user_id == "concurrent_user")
+      Repo.delete_all(from(k in ApiKey, where: k.user_id == "concurrent_user"))
     end
 
     test "concurrent key generation maintains uniqueness" do
@@ -279,27 +288,29 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
 
       # Assert all keys are unique (no collisions)
       unique_keys = generated_keys |> Enum.uniq()
+
       assert length(unique_keys) == length(generated_keys),
-        "Key collision detected: #{length(generated_keys)} generated, #{length(unique_keys)} unique"
+             "Key collision detected: #{length(generated_keys)} generated, #{length(unique_keys)} unique"
 
       # Cleanup
-      Repo.delete_all(from k in ApiKey, where: k.user_id == ^user_id)
+      Repo.delete_all(from(k in ApiKey, where: k.user_id == ^user_id))
     end
 
     test "concurrent cache operations maintain consistency" do
       test_key = "pak_pro_cache_test_#{:rand.uniform(1_000_000)}"
 
       # Create test key in database
-      changeset = ApiKey.changeset(%ApiKey{}, %{
-        id: Ecto.UUID.generate(),
-        key_hash: :crypto.hash(:sha256, test_key) |> Base.encode64(),
-        user_id: "cache_test_user",
-        scopes: [:read],
-        tier: "pro",
-        description: "Cache consistency test",
-        created_at: DateTime.utc_now(),
-        usage_count: 0
-      })
+      changeset =
+        ApiKey.changeset(%ApiKey{}, %{
+          id: Ecto.UUID.generate(),
+          key_hash: :crypto.hash(:sha256, test_key) |> Base.encode64(),
+          user_id: "cache_test_user",
+          scopes: [:read],
+          tier: "pro",
+          description: "Cache consistency test",
+          created_at: DateTime.utc_now(),
+          usage_count: 0
+        })
 
       {:ok, _record} = Repo.insert(changeset)
 
@@ -343,11 +354,11 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
       # All cache reads should either succeed or gracefully handle cache misses
       for {_type, _id, result} <- cache_reads do
         assert match?({:ok, _}, result) or match?({:error, _}, result),
-          "Cache read returned unexpected result: #{inspect(result)}"
+               "Cache read returned unexpected result: #{inspect(result)}"
       end
 
       # Cleanup
-      Repo.delete_all(from k in ApiKey, where: k.user_id == "cache_test_user")
+      Repo.delete_all(from(k in ApiKey, where: k.user_id == "cache_test_user"))
     end
   end
 
@@ -356,16 +367,17 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
       test_key = "pak_pro_race_test_#{:rand.uniform(1_000_000)}"
 
       # Create test key
-      changeset = ApiKey.changeset(%ApiKey{}, %{
-        id: Ecto.UUID.generate(),
-        key_hash: :crypto.hash(:sha256, test_key) |> Base.encode64(),
-        user_id: "race_test_user",
-        scopes: [:read],
-        tier: "pro",
-        description: "Race condition test",
-        created_at: DateTime.utc_now(),
-        usage_count: 0
-      })
+      changeset =
+        ApiKey.changeset(%ApiKey{}, %{
+          id: Ecto.UUID.generate(),
+          key_hash: :crypto.hash(:sha256, test_key) |> Base.encode64(),
+          user_id: "race_test_user",
+          scopes: [:read],
+          tier: "pro",
+          description: "Race condition test",
+          created_at: DateTime.utc_now(),
+          usage_count: 0
+        })
 
       {:ok, _record} = Repo.insert(changeset)
 
@@ -375,12 +387,13 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
       parent = self()
 
       # Start validation process
-      validator_pid = spawn_link(fn ->
-        # Add small delay to ensure invalidation happens mid-validation
-        :timer.sleep(5)
-        result = ApiKeyManager.validate_key(test_key)
-        send(parent, {:validation_result, result})
-      end)
+      validator_pid =
+        spawn_link(fn ->
+          # Add small delay to ensure invalidation happens mid-validation
+          :timer.sleep(5)
+          result = ApiKeyManager.validate_key(test_key)
+          send(parent, {:validation_result, result})
+        end)
 
       # Start cache invalidation process
       spawn_link(fn ->
@@ -406,29 +419,30 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
 
       # Assert validation still succeeded despite cache invalidation
       assert match?({:ok, _}, validation_result),
-        "Validation failed due to cache invalidation race: #{inspect(validation_result)}"
+             "Validation failed due to cache invalidation race: #{inspect(validation_result)}"
 
       assert invalidation_result == :ok, "Cache invalidation failed"
 
       # Cleanup
       Process.unlink(validator_pid)
-      Repo.delete_all(from k in ApiKey, where: k.user_id == "race_test_user")
+      Repo.delete_all(from(k in ApiKey, where: k.user_id == "race_test_user"))
     end
 
     test "usage recording during cache cleanup maintains data integrity" do
       test_key = "pak_pro_cleanup_test_#{:rand.uniform(1_000_000)}"
 
       # Create test key
-      changeset = ApiKey.changeset(%ApiKey{}, %{
-        id: Ecto.UUID.generate(),
-        key_hash: :crypto.hash(:sha256, test_key) |> Base.encode64(),
-        user_id: "cleanup_test_user",
-        scopes: [:read],
-        tier: "pro",
-        description: "Cleanup race test",
-        created_at: DateTime.utc_now(),
-        usage_count: 5
-      })
+      changeset =
+        ApiKey.changeset(%ApiKey{}, %{
+          id: Ecto.UUID.generate(),
+          key_hash: :crypto.hash(:sha256, test_key) |> Base.encode64(),
+          user_id: "cleanup_test_user",
+          scopes: [:read],
+          tier: "pro",
+          description: "Cleanup race test",
+          created_at: DateTime.utc_now(),
+          usage_count: 5
+        })
 
       {:ok, record} = Repo.insert(changeset)
 
@@ -446,22 +460,27 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
             if key == test_key do
               :ets.delete(:api_key_cache, key)
             end
+
             nil
           end,
           nil,
           :api_key_cache
         )
+
         send(parent, {:cleanup_done, :ok})
       end)
 
       # Record usage during cleanup
       spawn_link(fn ->
-        :timer.sleep(2) # Small delay to overlap with cleanup
+        # Small delay to overlap with cleanup
+        :timer.sleep(2)
+
         ApiKeyManager.record_usage(test_key, %{
           endpoint: "/api/test",
           status_code: 200,
           response_time: 150
         })
+
         send(parent, {:usage_recorded, :ok})
       end)
 
@@ -485,7 +504,9 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
 
       # Verify usage was properly recorded despite cache manipulation
       updated_record = Repo.get(ApiKey, record.id)
-      assert updated_record.usage_count == 6, "Usage count not incremented during cache cleanup race"
+
+      assert updated_record.usage_count == 6,
+             "Usage count not incremented during cache cleanup race"
 
       # Cleanup
       Repo.delete(updated_record)
@@ -495,16 +516,17 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
       test_key = "pak_pro_rotation_test_#{:rand.uniform(1_000_000)}"
 
       # Create test key
-      changeset = ApiKey.changeset(%ApiKey{}, %{
-        id: Ecto.UUID.generate(),
-        key_hash: :crypto.hash(:sha256, test_key) |> Base.encode64(),
-        user_id: "rotation_test_user",
-        scopes: [:read, :write],
-        tier: "pro",
-        description: "Key rotation race test",
-        created_at: DateTime.utc_now(),
-        usage_count: 0
-      })
+      changeset =
+        ApiKey.changeset(%ApiKey{}, %{
+          id: Ecto.UUID.generate(),
+          key_hash: :crypto.hash(:sha256, test_key) |> Base.encode64(),
+          user_id: "rotation_test_user",
+          scopes: [:read, :write],
+          tier: "pro",
+          description: "Key rotation race test",
+          created_at: DateTime.utc_now(),
+          usage_count: 0
+        })
 
       {:ok, _record} = Repo.insert(changeset)
 
@@ -515,13 +537,15 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
 
       # Start key rotation
       spawn_link(fn ->
-        result = ApiKeyManager.rotate_key(test_key, 300) # 5 min grace period
+        # 5 min grace period
+        result = ApiKeyManager.rotate_key(test_key, 300)
         send(parent, {:rotation_result, result})
       end)
 
       # Attempt to validate old key during rotation
       spawn_link(fn ->
-        :timer.sleep(10) # Small delay to overlap with rotation
+        # Small delay to overlap with rotation
+        :timer.sleep(10)
         result = ApiKeyManager.validate_key(test_key)
         send(parent, {:validation_during_rotation, result})
       end)
@@ -543,14 +567,14 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
 
       # Assert rotation succeeded
       assert match?({:ok, %{key: _new_key}}, rotation_result),
-        "Key rotation failed: #{inspect(rotation_result)}"
+             "Key rotation failed: #{inspect(rotation_result)}"
 
       # Old key should still be valid during grace period
       assert match?({:ok, _}, validation_result),
-        "Old key became invalid immediately during rotation: #{inspect(validation_result)}"
+             "Old key became invalid immediately during rotation: #{inspect(validation_result)}"
 
       # Cleanup
-      Repo.delete_all(from k in ApiKey, where: k.user_id == "rotation_test_user")
+      Repo.delete_all(from(k in ApiKey, where: k.user_id == "rotation_test_user"))
     end
   end
 
@@ -560,41 +584,51 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
       result = ApiKeyManager.validate_key(test_key, domain: nil)
 
       assert {:error, :domain_required} = result,
-        "Key with domain restrictions accepted without domain"
+             "Key with domain restrictions accepted without domain"
     end
 
     test "rejects keys when domain not in allowed list", %{test_key: test_key} do
       unauthorized_domains = [
         "evil.com",
-        "api.test.co",  # Similar but not exact match
-        "subapi.test.com",  # Subdomain attempt
-        "api.test.com.evil.com",  # Domain suffix attack
-        "https://api.test.com"  # Protocol injection
+        # Similar but not exact match
+        "api.test.co",
+        # Subdomain attempt
+        "subapi.test.com",
+        # Domain suffix attack
+        "api.test.com.evil.com",
+        # Protocol injection
+        "https://api.test.com"
       ]
 
       for domain <- unauthorized_domains do
         result = ApiKeyManager.validate_key(test_key, domain: domain)
 
         assert {:error, :domain_not_allowed} = result,
-          "Domain bypass succeeded for domain: #{domain}"
+               "Domain bypass succeeded for domain: #{domain}"
       end
     end
 
     test "prevents subdomain attacks on domain restrictions", %{test_key: test_key} do
       subdomain_attacks = [
-        "evil.api.test.com",  # Subdomain prefix
-        "api.test.com.evil",  # Suffix attack
-        "xapi.test.com",     # Character substitution
-        "api.test.com/evil", # Path injection
-        "api.test.com:8080", # Port specification
-        "api.test.com#evil"  # Fragment injection
+        # Subdomain prefix
+        "evil.api.test.com",
+        # Suffix attack
+        "api.test.com.evil",
+        # Character substitution
+        "xapi.test.com",
+        # Path injection
+        "api.test.com/evil",
+        # Port specification
+        "api.test.com:8080",
+        # Fragment injection
+        "api.test.com#evil"
       ]
 
       for attack_domain <- subdomain_attacks do
         result = ApiKeyManager.validate_key(test_key, domain: attack_domain)
 
         assert {:error, :domain_not_allowed} = result,
-          "Subdomain attack succeeded for: #{attack_domain}"
+               "Subdomain attack succeeded for: #{attack_domain}"
       end
     end
 
@@ -612,16 +646,20 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
         # Domain matching should be case-insensitive OR consistently case-sensitive
         # Document the expected behavior - currently expects exact match
         assert match?({:error, :domain_not_allowed}, result),
-          "Unexpected domain case handling for: #{variant}"
+               "Unexpected domain case handling for: #{variant}"
       end
     end
 
     test "unicode and internationalized domain bypass attempts", %{test_key: test_key} do
       unicode_attacks = [
-        "аpi.test.com",  # Cyrillic 'а' instead of 'a'
-        "api.tеst.com",  # Cyrillic 'е' instead of 'e'
-        "api.test.сom",  # Cyrillic 'с' instead of 'c'
-        "ãpi.test.com",  # Accented characters
+        # Cyrillic 'а' instead of 'a'
+        "аpi.test.com",
+        # Cyrillic 'е' instead of 'e'
+        "api.tеst.com",
+        # Cyrillic 'с' instead of 'c'
+        "api.test.сom",
+        # Accented characters
+        "ãpi.test.com",
         "api.tëst.com"
       ]
 
@@ -629,7 +667,7 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
         result = ApiKeyManager.validate_key(test_key, domain: attack_domain)
 
         assert {:error, :domain_not_allowed} = result,
-          "Unicode domain attack succeeded for: #{attack_domain}"
+               "Unicode domain attack succeeded for: #{attack_domain}"
       end
     end
 
@@ -663,17 +701,18 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
         # This test documents current behavior - wildcards may not be implemented
         # Adjust assertion based on actual implementation
         assert match?({:error, :domain_not_allowed} or {:ok, _}, result),
-          "Wildcard domain behavior unclear for: #{domain}"
+               "Wildcard domain behavior unclear for: #{domain}"
       end
 
       for domain <- invalid_wildcard_domains do
         result = ApiKeyManager.validate_key(wildcard_key, domain: domain)
+
         assert match?({:error, :domain_not_allowed}, result),
-          "Wildcard bypass attack succeeded for: #{domain}"
+               "Wildcard bypass attack succeeded for: #{domain}"
       end
 
       # Cleanup
-      Repo.delete_all(from k in ApiKey, where: k.user_id == "wildcard_user")
+      Repo.delete_all(from(k in ApiKey, where: k.user_id == "wildcard_user"))
     end
   end
 
@@ -682,16 +721,17 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
       test_key = "pak_pro_immediate_rotation_#{:rand.uniform(1_000_000)}"
 
       # Create test key
-      changeset = ApiKey.changeset(%ApiKey{}, %{
-        id: Ecto.UUID.generate(),
-        key_hash: :crypto.hash(:sha256, test_key) |> Base.encode64(),
-        user_id: "immediate_rotation_user",
-        scopes: [:read],
-        tier: "pro",
-        description: "Immediate rotation test",
-        created_at: DateTime.utc_now(),
-        usage_count: 0
-      })
+      changeset =
+        ApiKey.changeset(%ApiKey{}, %{
+          id: Ecto.UUID.generate(),
+          key_hash: :crypto.hash(:sha256, test_key) |> Base.encode64(),
+          user_id: "immediate_rotation_user",
+          scopes: [:read],
+          tier: "pro",
+          description: "Immediate rotation test",
+          created_at: DateTime.utc_now(),
+          usage_count: 0
+        })
 
       {:ok, _record} = Repo.insert(changeset)
 
@@ -708,23 +748,24 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
       assert {:ok, _} = ApiKeyManager.validate_key(new_key)
 
       # Cleanup
-      Repo.delete_all(from k in ApiKey, where: k.user_id == "immediate_rotation_user")
+      Repo.delete_all(from(k in ApiKey, where: k.user_id == "immediate_rotation_user"))
     end
 
     test "concurrent validations during key rotation maintain consistency" do
       test_key = "pak_pro_concurrent_rotation_#{:rand.uniform(1_000_000)}"
 
       # Create test key
-      changeset = ApiKey.changeset(%ApiKey{}, %{
-        id: Ecto.UUID.generate(),
-        key_hash: :crypto.hash(:sha256, test_key) |> Base.encode64(),
-        user_id: "concurrent_rotation_user",
-        scopes: [:read, :write],
-        tier: "pro",
-        description: "Concurrent rotation test",
-        created_at: DateTime.utc_now(),
-        usage_count: 0
-      })
+      changeset =
+        ApiKey.changeset(%ApiKey{}, %{
+          id: Ecto.UUID.generate(),
+          key_hash: :crypto.hash(:sha256, test_key) |> Base.encode64(),
+          user_id: "concurrent_rotation_user",
+          scopes: [:read, :write],
+          tier: "pro",
+          description: "Concurrent rotation test",
+          created_at: DateTime.utc_now(),
+          usage_count: 0
+        })
 
       {:ok, _record} = Repo.insert(changeset)
 
@@ -741,11 +782,14 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
       end
 
       # Start rotation process
-      rotation_pid = spawn_link(fn ->
-        :timer.sleep(25) # Start rotation in middle of validation window
-        result = ApiKeyManager.rotate_key(test_key, 100) # 100ms grace period
-        send(parent, {:rotation_result, result})
-      end)
+      rotation_pid =
+        spawn_link(fn ->
+          # Start rotation in middle of validation window
+          :timer.sleep(25)
+          # 100ms grace period
+          result = ApiKeyManager.rotate_key(test_key, 100)
+          send(parent, {:rotation_result, result})
+        end)
 
       # Collect all results
       validation_results =
@@ -766,18 +810,18 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
 
       # Rotation should succeed
       assert match?({:ok, %{key: _}}, rotation_result),
-        "Key rotation failed during concurrent validation: #{inspect(rotation_result)}"
+             "Key rotation failed during concurrent validation: #{inspect(rotation_result)}"
 
       # Some validations may succeed (before rotation) or fail (after expiration)
       # But none should crash or return inconsistent data
       for {id, result} <- validation_results do
         assert match?({:ok, _} or {:error, :key_expired} or {:error, :invalid_key}, result),
-          "Validation #{id} returned unexpected result during rotation: #{inspect(result)}"
+               "Validation #{id} returned unexpected result during rotation: #{inspect(result)}"
       end
 
       # Cleanup
       Process.unlink(rotation_pid)
-      Repo.delete_all(from k in ApiKey, where: k.user_id == "concurrent_rotation_user")
+      Repo.delete_all(from(k in ApiKey, where: k.user_id == "concurrent_rotation_user"))
     end
 
     test "key rotation preserves all permissions and metadata" do
@@ -806,22 +850,22 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
 
       # Assert all critical metadata is preserved
       assert rotated_info.scopes == original_info.scopes,
-        "Scopes not preserved: #{inspect(original_info.scopes)} -> #{inspect(rotated_info.scopes)}"
+             "Scopes not preserved: #{inspect(original_info.scopes)} -> #{inspect(rotated_info.scopes)}"
 
       assert rotated_info.tier == original_info.tier,
-        "Tier not preserved: #{original_info.tier} -> #{rotated_info.tier}"
+             "Tier not preserved: #{original_info.tier} -> #{rotated_info.tier}"
 
       assert rotated_info.domain_restrictions == original_info.domain_restrictions,
-        "Domain restrictions not preserved"
+             "Domain restrictions not preserved"
 
       assert rotated_info.rate_limits == original_info.rate_limits,
-        "Rate limits not preserved"
+             "Rate limits not preserved"
 
       # IDs should be different (new key)
       assert rotated_id != original_id, "Rotated key has same ID as original"
 
       # Cleanup
-      Repo.delete_all(from k in ApiKey, where: k.user_id == "metadata_test_user")
+      Repo.delete_all(from(k in ApiKey, where: k.user_id == "metadata_test_user"))
     end
 
     test "key rotation with invalid original key fails gracefully" do
@@ -838,7 +882,7 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
           result = ApiKeyManager.rotate_key(invalid_key, 3600)
 
           assert match?({:error, _}, result),
-            "Rotation of invalid key '#{invalid_key}' should fail but returned: #{inspect(result)}"
+                 "Rotation of invalid key '#{invalid_key}' should fail but returned: #{inspect(result)}"
         end
       end
     end
@@ -847,17 +891,19 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
       test_key = "pak_pro_revoked_rotation_#{:rand.uniform(1_000_000)}"
 
       # Create and then revoke key
-      changeset = ApiKey.changeset(%ApiKey{}, %{
-        id: Ecto.UUID.generate(),
-        key_hash: :crypto.hash(:sha256, test_key) |> Base.encode64(),
-        user_id: "revoked_rotation_user",
-        scopes: [:read],
-        tier: "pro",
-        description: "Revoked rotation test",
-        created_at: DateTime.utc_now(),
-        revoked_at: DateTime.utc_now(), # Already revoked
-        usage_count: 0
-      })
+      changeset =
+        ApiKey.changeset(%ApiKey{}, %{
+          id: Ecto.UUID.generate(),
+          key_hash: :crypto.hash(:sha256, test_key) |> Base.encode64(),
+          user_id: "revoked_rotation_user",
+          scopes: [:read],
+          tier: "pro",
+          description: "Revoked rotation test",
+          created_at: DateTime.utc_now(),
+          # Already revoked
+          revoked_at: DateTime.utc_now(),
+          usage_count: 0
+        })
 
       {:ok, _record} = Repo.insert(changeset)
 
@@ -865,10 +911,10 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
       result = ApiKeyManager.rotate_key(test_key, 3600)
 
       assert match?({:error, _}, result),
-        "Revoked key rotation should fail but returned: #{inspect(result)}"
+             "Revoked key rotation should fail but returned: #{inspect(result)}"
 
       # Cleanup
-      Repo.delete_all(from k in ApiKey, where: k.user_id == "revoked_rotation_user")
+      Repo.delete_all(from(k in ApiKey, where: k.user_id == "revoked_rotation_user"))
     end
   end
 
@@ -889,25 +935,26 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
       ]
 
       for {malicious_key, attack_type} <- sensitive_test_cases do
-        if malicious_key do # Skip nil test
+        # Skip nil test
+        if malicious_key do
           result = ApiKeyManager.validate_key(malicious_key)
 
           # Should return generic error without revealing internals
           assert match?({:error, _}, result),
-            "Attack type #{attack_type} should return error"
+                 "Attack type #{attack_type} should return error"
 
           {:error, error} = result
           error_string = to_string(error)
 
           # Error message should not contain sensitive information
           assert not String.contains?(error_string, "database"),
-            "Error leaked database info for #{attack_type}: #{error_string}"
+                 "Error leaked database info for #{attack_type}: #{error_string}"
 
           assert not String.contains?(error_string, "hash"),
-            "Error leaked hash info for #{attack_type}: #{error_string}"
+                 "Error leaked hash info for #{attack_type}: #{error_string}"
 
           assert not String.contains?(error_string, "internal"),
-            "Error leaked internal info for #{attack_type}: #{error_string}"
+                 "Error leaked internal info for #{attack_type}: #{error_string}"
         end
       end
     end
@@ -925,8 +972,7 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
 
         # Should get clean error, not exception
         assert match?({:error, _}, result),
-          "Exception should be handled gracefully"
-
+               "Exception should be handled gracefully"
       after
         # Restore table
         :ets.delete_all_objects(:api_key_cache)
@@ -940,17 +986,18 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
       test_key = "pak_free_rate_limit_test_#{:rand.uniform(1_000_000)}"
 
       # Create free tier key (lower rate limits)
-      changeset = ApiKey.changeset(%ApiKey{}, %{
-        id: Ecto.UUID.generate(),
-        key_hash: :crypto.hash(:sha256, test_key) |> Base.encode64(),
-        user_id: "rate_limit_user",
-        scopes: [:read],
-        tier: "free",
-        description: "Rate limit test",
-        created_at: DateTime.utc_now(),
-        rate_limits: %{"requests_per_minute" => 2, "requests_per_hour" => 10},
-        usage_count: 0
-      })
+      changeset =
+        ApiKey.changeset(%ApiKey{}, %{
+          id: Ecto.UUID.generate(),
+          key_hash: :crypto.hash(:sha256, test_key) |> Base.encode64(),
+          user_id: "rate_limit_user",
+          scopes: [:read],
+          tier: "free",
+          description: "Rate limit test",
+          created_at: DateTime.utc_now(),
+          rate_limits: %{"requests_per_minute" => 2, "requests_per_hour" => 10},
+          usage_count: 0
+        })
 
       {:ok, _record} = Repo.insert(changeset)
 
@@ -964,27 +1011,28 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
         # Current implementation always returns :ok for rate limiting
         # When implemented, should respect rate limits
         assert match?({:ok, _}, result),
-          "Request #{i} failed rate limit check: #{inspect(result)}"
+               "Request #{i} failed rate limit check: #{inspect(result)}"
       end
 
       # Cleanup
-      Repo.delete_all(from k in ApiKey, where: k.user_id == "rate_limit_user")
+      Repo.delete_all(from(k in ApiKey, where: k.user_id == "rate_limit_user"))
     end
 
     test "rate limiting per IP address isolation" do
       test_key = "pak_pro_ip_isolation_#{:rand.uniform(1_000_000)}"
 
       # Create test key
-      changeset = ApiKey.changeset(%ApiKey{}, %{
-        id: Ecto.UUID.generate(),
-        key_hash: :crypto.hash(:sha256, test_key) |> Base.encode64(),
-        user_id: "ip_isolation_user",
-        scopes: [:read],
-        tier: "pro",
-        description: "IP isolation test",
-        created_at: DateTime.utc_now(),
-        usage_count: 0
-      })
+      changeset =
+        ApiKey.changeset(%ApiKey{}, %{
+          id: Ecto.UUID.generate(),
+          key_hash: :crypto.hash(:sha256, test_key) |> Base.encode64(),
+          user_id: "ip_isolation_user",
+          scopes: [:read],
+          tier: "pro",
+          description: "IP isolation test",
+          created_at: DateTime.utc_now(),
+          usage_count: 0
+        })
 
       {:ok, _record} = Repo.insert(changeset)
 
@@ -1000,11 +1048,11 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
         result = ApiKeyManager.validate_key(test_key, ip: ip)
 
         assert match?({:ok, _}, result),
-          "IP #{ip} validation failed: #{inspect(result)}"
+               "IP #{ip} validation failed: #{inspect(result)}"
       end
 
       # Cleanup
-      Repo.delete_all(from k in ApiKey, where: k.user_id == "ip_isolation_user")
+      Repo.delete_all(from(k in ApiKey, where: k.user_id == "ip_isolation_user"))
     end
   end
 end

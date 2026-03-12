@@ -76,56 +76,85 @@ defmodule PrismaticWeb.Types.ApiResponseTypes do
   # ---------------------------------------------------------------------------
 
   defmodule ApiResponse do
+    @moduledoc false
     @enforce_keys [:status, :metadata, :version]
     defstruct [:status, :data, :error, :metadata, :version]
   end
 
   defmodule ApiError do
+    @moduledoc false
     @enforce_keys [:code, :message, :timestamp]
     defstruct [:code, :message, :details, :field, :documentation_url, :request_id, :timestamp]
   end
 
   defmodule ApiMetadata do
+    @moduledoc false
     @enforce_keys [:request_id, :timestamp, :api_version]
-    defstruct [:request_id, :timestamp, :execution_time_ms, :cache_status, :rate_limit, :api_version, :deprecation_warning, :debug_info]
+    defstruct [
+      :request_id,
+      :timestamp,
+      :execution_time_ms,
+      :cache_status,
+      :rate_limit,
+      :api_version,
+      :deprecation_warning,
+      :debug_info
+    ]
   end
 
   defmodule RateLimitInfo do
+    @moduledoc false
     @enforce_keys [:remaining, :limit, :reset_at]
     defstruct [:remaining, :limit, :reset_at, :retry_after]
   end
 
   defmodule PaginationMeta do
+    @moduledoc false
     @enforce_keys [:page, :per_page, :total_count, :total_pages, :has_next, :has_prev]
     defstruct [:page, :per_page, :total_count, :total_pages, :has_next, :has_prev, :next_page, :prev_page]
   end
 
   defmodule GlossarySearchResponse do
+    @moduledoc false
     @enforce_keys [:terms, :pagination]
     defstruct [:terms, :pagination, :search_metadata, :aggregations]
   end
 
   defmodule GlossaryTermResponse do
+    @moduledoc false
     @enforce_keys [:term]
     defstruct [:term, :related_terms, :interconnections, :usage_statistics]
   end
 
   defmodule HoverCardResponse do
+    @moduledoc false
     @enforce_keys [:title, :slug]
     defstruct [:title, :description, :domain, :complexity, :slug, :preview_available, :related_count]
   end
 
   defmodule ChartDataResponse do
+    @moduledoc false
     @enforce_keys [:chart_data, :data_source, :last_updated]
     defstruct [:chart_data, :data_source, :last_updated, :cache_duration, :performance_metrics]
   end
 
   defmodule BulkOperationResponse do
+    @moduledoc false
     @enforce_keys [:operation_id, :status, :processed_count, :success_count, :error_count]
-    defstruct [:operation_id, :status, :processed_count, :success_count, :error_count, :errors, :results, :estimated_completion]
+    defstruct [
+      :operation_id,
+      :status,
+      :processed_count,
+      :success_count,
+      :error_count,
+      :errors,
+      :results,
+      :estimated_completion
+    ]
   end
 
   defmodule ExportResponse do
+    @moduledoc false
     @enforce_keys [:export_id, :format, :status]
     defstruct [:export_id, :format, :status, :download_url, :expires_at, :file_size, :record_count]
   end
@@ -477,14 +506,16 @@ defmodule PrismaticWeb.Types.ApiResponseTypes do
     }
 
     # Use the first field for the main error field
-    field = case validation_errors do
-      [%{field: first_field} | _] -> first_field
-      _ -> nil
-    end
+    field =
+      case validation_errors do
+        [%{field: first_field} | _] -> first_field
+        _ -> nil
+      end
 
-    error_opts = opts
-    |> Keyword.put(:details, details)
-    |> Keyword.put(:field, field)
+    error_opts =
+      opts
+      |> Keyword.put(:details, details)
+      |> Keyword.put(:field, field)
 
     error(:validation_error, "Validation failed", error_opts)
   end
@@ -552,7 +583,8 @@ defmodule PrismaticWeb.Types.ApiResponseTypes do
       chart_data: chart_data,
       data_source: Keyword.get(opts, :data_source, "glossary"),
       last_updated: Keyword.get(opts, :last_updated, DateTime.utc_now()),
-      cache_duration: Keyword.get(opts, :cache_duration, 300),  # 5 minutes default
+      # 5 minutes default
+      cache_duration: Keyword.get(opts, :cache_duration, 300),
       performance_metrics: build_chart_performance_metrics(chart_data)
     }
 
@@ -631,9 +663,10 @@ defmodule PrismaticWeb.Types.ApiResponseTypes do
   def http_status_code(%{status: :success}), do: 200
 
   def http_status_code(%{status: :error, error: %{code: code}}) do
-    error_type = Enum.find(@error_codes, fn {_type, error_code} ->
-      error_code == code
-    end)
+    error_type =
+      Enum.find(@error_codes, fn {_type, error_code} ->
+        error_code == code
+      end)
 
     case error_type do
       {type, _} -> Map.get(@status_codes, type, 500)
@@ -654,7 +687,7 @@ defmodule PrismaticWeb.Types.ApiResponseTypes do
       rate_limit: Keyword.get(opts, :rate_limit),
       api_version: @api_version,
       deprecation_warning: Keyword.get(opts, :deprecation_warning),
-      debug_info: (if @dev_or_test_env, do: Keyword.get(opts, :debug_info), else: nil)
+      debug_info: if(@dev_or_test_env, do: Keyword.get(opts, :debug_info))
     }
   end
 
@@ -671,8 +704,8 @@ defmodule PrismaticWeb.Types.ApiResponseTypes do
       total_pages: total_pages,
       has_next: page < total_pages,
       has_prev: page > 1,
-      next_page: if(page < total_pages, do: page + 1, else: nil),
-      prev_page: if(page > 1, do: page - 1, else: nil)
+      next_page: if(page < total_pages, do: page + 1),
+      prev_page: if(page > 1, do: page - 1)
     }
   end
 
@@ -701,25 +734,29 @@ defmodule PrismaticWeb.Types.ApiResponseTypes do
   end
 
   defp build_chart_performance_metrics(%{datasets: datasets, type: chart_type}) do
-    data_points = Enum.reduce(datasets, 0, fn %{data: data}, acc ->
-      acc + length(data)
-    end)
+    data_points =
+      Enum.reduce(datasets, 0, fn %{data: data}, acc ->
+        acc + length(data)
+      end)
 
-    complexity = case {chart_type, data_points} do
-      {:line, count} when count > 1000 -> :high
-      {:bar, count} when count > 500 -> :high
-      {:pie, count} when count > 100 -> :medium
-      {_, count} when count > 100 -> :medium
-      _ -> :low
-    end
+    complexity =
+      case {chart_type, data_points} do
+        {:line, count} when count > 1000 -> :high
+        {:bar, count} when count > 500 -> :high
+        {:pie, count} when count > 100 -> :medium
+        {_, count} when count > 100 -> :medium
+        _ -> :low
+      end
 
-    estimated_time = case complexity do
-      :high -> 500
-      :medium -> 150
-      :low -> 50
-    end
+    estimated_time =
+      case complexity do
+        :high -> 500
+        :medium -> 150
+        :low -> 50
+      end
 
-    memory_estimate = data_points * 64  # Rough estimate in bytes
+    # Rough estimate in bytes
+    memory_estimate = data_points * 64
 
     %{
       data_points: data_points,

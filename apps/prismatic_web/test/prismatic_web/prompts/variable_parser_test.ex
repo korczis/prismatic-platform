@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Prompts.VariableParserTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Prompts.VariableParser
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Prompts.VariableParser.
 
@@ -14,64 +10,63 @@ defmodule PrismaticWeb.Prompts.VariableParserTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Prompts.VariableParser
+
   describe "PrismaticWeb.Prompts.VariableParser" do
     test "parse function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Prompts.VariableParser, :parse, 0) or
-         function_exported?(PrismaticWeb.Prompts.VariableParser, :parse, 1) or
-         function_exported?(PrismaticWeb.Prompts.VariableParser, :parse, 2) or
-         function_exported?(PrismaticWeb.Prompts.VariableParser, :parse, 3)
+      # Test basic function existence
+      assert function_exported?(VariableParser, :parse, 0) or
+               function_exported?(VariableParser, :parse, 1) or
+               function_exported?(VariableParser, :parse, 2) or
+               function_exported?(VariableParser, :parse, 3)
 
-  # TODO: Add specific test cases for parse
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for parse
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "validate function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Prompts.VariableParser, :validate, 0) or
-         function_exported?(PrismaticWeb.Prompts.VariableParser, :validate, 1) or
-         function_exported?(PrismaticWeb.Prompts.VariableParser, :validate, 2) or
-         function_exported?(PrismaticWeb.Prompts.VariableParser, :validate, 3)
+      # Test basic function existence
+      assert function_exported?(VariableParser, :validate, 0) or
+               function_exported?(VariableParser, :validate, 1) or
+               function_exported?(VariableParser, :validate, 2) or
+               function_exported?(VariableParser, :validate, 3)
 
-  # TODO: Add specific test cases for validate
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for validate
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "extract_names function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Prompts.VariableParser, :extract_names, 0) or
-         function_exported?(PrismaticWeb.Prompts.VariableParser, :extract_names, 1) or
-         function_exported?(PrismaticWeb.Prompts.VariableParser, :extract_names, 2) or
-         function_exported?(PrismaticWeb.Prompts.VariableParser, :extract_names, 3)
+      # Test basic function existence
+      assert function_exported?(VariableParser, :extract_names, 0) or
+               function_exported?(VariableParser, :extract_names, 1) or
+               function_exported?(VariableParser, :extract_names, 2) or
+               function_exported?(VariableParser, :extract_names, 3)
 
-  # TODO: Add specific test cases for extract_names
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for extract_names
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "has_variables? function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Prompts.VariableParser, :has_variables?, 0) or
-         function_exported?(PrismaticWeb.Prompts.VariableParser, :has_variables?, 1) or
-         function_exported?(PrismaticWeb.Prompts.VariableParser, :has_variables?, 2) or
-         function_exported?(PrismaticWeb.Prompts.VariableParser, :has_variables?, 3)
+      # Test basic function existence
+      assert function_exported?(VariableParser, :has_variables?, 0) or
+               function_exported?(VariableParser, :has_variables?, 1) or
+               function_exported?(VariableParser, :has_variables?, 2) or
+               function_exported?(VariableParser, :has_variables?, 3)
 
-  # TODO: Add specific test cases for has_variables?
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for has_variables?
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Prompts.VariableParser, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(VariableParser, :__info__, 1)
+    end
   end
-end
-
 end

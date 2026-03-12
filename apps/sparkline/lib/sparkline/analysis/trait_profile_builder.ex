@@ -114,7 +114,7 @@ defmodule Sparkline.Analysis.TraitProfileBuilder do
       end
 
     # Multiple sentences suggest organization
-    sentence_bonus = if (Map.get(features, :sentences, 0)) > 3, do: 0.1, else: 0
+    sentence_bonus = if Map.get(features, :sentences, 0) > 3, do: 0.1, else: 0
 
     clamp(base + structure_bonus + length_bonus + sentence_bonus)
   end
@@ -227,7 +227,9 @@ defmodule Sparkline.Analysis.TraitProfileBuilder do
 
     # Direct, imperative language (simplified check)
     imperative_bonus =
-      if (Map.get(features, :word_count, 0)) < 50 and (Map.get(features, :sentences, 0)) == 1, do: 0.15, else: 0
+      if Map.get(features, :word_count, 0) < 50 and Map.get(features, :sentences, 0) == 1,
+        do: 0.15,
+        else: 0
 
     # Strong opening hook
     hook_signals =
@@ -327,7 +329,7 @@ defmodule Sparkline.Analysis.TraitProfileBuilder do
       end
 
     # Multiple sentences suggest analytical breakdown
-    sentence_bonus = min((Map.get(features, :sentences, 0)) * 0.02, 0.2)
+    sentence_bonus = min(Map.get(features, :sentences, 0) * 0.02, 0.2)
 
     clamp(base + structure_bonus + detail_bonus + sentence_bonus)
   end
@@ -433,7 +435,9 @@ defmodule Sparkline.Analysis.TraitProfileBuilder do
 
     # Assertive language
     assertive_bonus =
-      if (Map.get(features, :sentences, 0)) > 2 and (Map.get(features, :word_count, 0)) > 50, do: 0.15, else: 0
+      if Map.get(features, :sentences, 0) > 2 and Map.get(features, :word_count, 0) > 50,
+        do: 0.15,
+        else: 0
 
     clamp(base + cta_bonus + thread_bonus + assertive_bonus)
   end

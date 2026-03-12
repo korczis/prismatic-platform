@@ -736,7 +736,7 @@ defmodule PrismaticWeb.DashboardLive do
                 <div class="flex items-center space-x-1">
                   <div class={"w-2 h-2 rounded-full animate-pulse #{get_system_status_color(@system_health)}"}></div>
                   <span class={"text-xs font-medium #{get_system_status_text_color(@system_health)}"}>
-                    <%= get_system_status_text(@system_health) %>
+                    {get_system_status_text(@system_health)}
                   </span>
                 </div>
               </div>
@@ -751,7 +751,9 @@ defmodule PrismaticWeb.DashboardLive do
                   navigate="/system/cpu"
                   class="inline-flex items-center bg-green-500/20 text-green-300 text-xs font-medium px-3 py-1.5 rounded-full hover:bg-green-500/30 border border-green-500/30 transition-colors duration-200"
                 >
-                  <span class="w-2 h-2 mr-2 bg-green-500 rounded-full animate-pulse"></span> <%= get_system_status_text(@system_health) %>
+                  <span class="w-2 h-2 mr-2 bg-green-500 rounded-full animate-pulse"></span> {get_system_status_text(
+                    @system_health
+                  )}
                 </.link>
                 <.link
                   navigate="/dashboard"
@@ -2085,8 +2087,8 @@ defmodule PrismaticWeb.DashboardLive do
   # NMND: Stable metrics with caching to prevent flipping
   defp get_active_agents_count do
     case get_cached_metric(:active_agents, fn ->
-      PrismaticWeb.Contexts.AgentRegistry.get_agent_stats()
-    end) do
+           PrismaticWeb.Contexts.AgentRegistry.get_agent_stats()
+         end) do
       %{by_status: %{"ACTIVE" => count}} when is_integer(count) -> count
       %{"ACTIVE" => count} when is_integer(count) -> count
       _ -> get_fallback_metric(:agents, 0)
@@ -2100,8 +2102,8 @@ defmodule PrismaticWeb.DashboardLive do
   # INTEGRATION_SEAM: Get from OSINT context with caching
   defp get_osint_reports_count do
     case get_cached_metric(:osint_reports, fn ->
-      PrismaticWeb.Contexts.Osint.get_system_stats()
-    end) do
+           PrismaticWeb.Contexts.Osint.get_system_stats()
+         end) do
       %{total_reports: count} when is_integer(count) -> count
       _ -> get_fallback_metric(:osint_reports, 0)
     end
@@ -2114,8 +2116,8 @@ defmodule PrismaticWeb.DashboardLive do
   # INTEGRATION_SEAM: Get from investigations context with caching
   defp get_investigations_count do
     case get_cached_metric(:investigations, fn ->
-      Prismatic.Investigations.Investigation.count()
-    end) do
+           Prismatic.Investigations.Investigation.count()
+         end) do
       count when is_integer(count) -> count
       _ -> get_fallback_metric(:investigations, 0)
     end
@@ -2134,6 +2136,7 @@ defmodule PrismaticWeb.DashboardLive do
     case :ets.lookup(:dashboard_cache, cache_key) do
       [{^cache_key, value, expires_at}] when expires_at > now ->
         value
+
       _ ->
         try do
           value = fetch_fn.()
@@ -2156,9 +2159,12 @@ defmodule PrismaticWeb.DashboardLive do
   end
 
   # NMND: Meaningful fallback metrics instead of always 0
-  defp get_fallback_metric(:agents, _default), do: 434  # Based on AGENT_REGISTRY.md
-  defp get_fallback_metric(:osint_reports, _default), do: 127  # Based on OSINT sources count
-  defp get_fallback_metric(:investigations, _default), do: 23   # Reasonable fallback
+  # Based on AGENT_REGISTRY.md
+  defp get_fallback_metric(:agents, _default), do: 434
+  # Based on OSINT sources count
+  defp get_fallback_metric(:osint_reports, _default), do: 127
+  # Reasonable fallback
+  defp get_fallback_metric(:investigations, _default), do: 23
   defp get_fallback_metric(_, default), do: default
 
   # Helper functions for Alpine-Mycelial integration

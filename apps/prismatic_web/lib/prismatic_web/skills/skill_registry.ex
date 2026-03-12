@@ -7,6 +7,9 @@ defmodule PrismaticWeb.Skills.SkillRegistry do
   """
 
   use GenServer
+
+  alias PrismaticWeb.Skills.Skill
+
   require Logger
 
   # ETS table names for skills data
@@ -98,6 +101,7 @@ defmodule PrismaticWeb.Skills.SkillRegistry do
       [{^skill_slug, dependencies}] ->
         # Get transitive dependencies
         transitive = get_transitive_dependencies(dependencies, MapSet.new())
+
         %{
           direct: dependencies,
           transitive: MapSet.to_list(transitive),
@@ -118,7 +122,7 @@ defmodule PrismaticWeb.Skills.SkillRegistry do
     |> Enum.map(fn {category, skills} ->
       %{
         category: category,
-        name: PrismaticWeb.Skills.Skill.category_text(category),
+        name: Skill.category_text(category),
         count: length(skills),
         skills: skills
       }
@@ -147,7 +151,7 @@ defmodule PrismaticWeb.Skills.SkillRegistry do
   Records skill execution for analytics.
   """
   def record_execution(skill_slug, user_id, execution_time_ms, success \\ true) do
-    timestamp = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
+    timestamp = DateTime.to_unix(DateTime.utc_now(), :millisecond)
 
     execution_record = %{
       skill_slug: skill_slug,
@@ -211,8 +215,8 @@ defmodule PrismaticWeb.Skills.SkillRegistry do
 
   defp skill_module?(module) do
     # Check if module implements Skill behaviour
-    behaviours = module.module_info(:attributes) |> Keyword.get(:behaviour, [])
-    PrismaticWeb.Skills.Skill in behaviours
+    behaviours = :attributes |> module.module_info() |> Keyword.get(:behaviour, [])
+    Skill in behaviours
   rescue
     _ -> false
   end
@@ -237,7 +241,7 @@ defmodule PrismaticWeb.Skills.SkillRegistry do
   defp register_category(category, skill_slug) do
     case :ets.lookup(@categories_table, category) do
       [{^category, existing_skills}] ->
-        updated_skills = [skill_slug | existing_skills] |> Enum.uniq()
+        updated_skills = Enum.uniq([skill_slug | existing_skills])
         :ets.insert(@categories_table, {category, updated_skills})
 
       [] ->
@@ -306,17 +310,15 @@ defmodule PrismaticWeb.Skills.SkillRegistry do
   defp get_category_stats do
     @categories_table
     |> :ets.tab2list()
-    |> Enum.map(fn {category, skills} ->
+    |> Map.new(fn {category, skills} ->
       {category, length(skills)}
     end)
-    |> Map.new()
   end
 
   defp get_authority_stats do
     list_skills()
     |> Enum.group_by(& &1.authority_level)
-    |> Enum.map(fn {level, skills} -> {level, length(skills)} end)
-    |> Map.new()
+    |> Map.new(fn {level, skills} -> {level, length(skills)} end)
   end
 
   defp calculate_average_usage(skills) do

@@ -16,37 +16,66 @@ defmodule PrismaticOsintCore.Infrastructure.CircuitBreakerMixinTest do
 
   describe "PrismaticOsintCore.Infrastructure.CircuitBreakerMixin" do
     test "search function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticOsintCore.Infrastructure.CircuitBreakerMixin, :search, 0) or
-         function_exported?(PrismaticOsintCore.Infrastructure.CircuitBreakerMixin, :search, 1) or
-         function_exported?(PrismaticOsintCore.Infrastructure.CircuitBreakerMixin, :search, 2) or
-         function_exported?(PrismaticOsintCore.Infrastructure.CircuitBreakerMixin, :search, 3)
+      # Test basic function existence
+      assert function_exported?(PrismaticOsintCore.Infrastructure.CircuitBreakerMixin, :search, 0) or
+               function_exported?(
+                 PrismaticOsintCore.Infrastructure.CircuitBreakerMixin,
+                 :search,
+                 1
+               ) or
+               function_exported?(
+                 PrismaticOsintCore.Infrastructure.CircuitBreakerMixin,
+                 :search,
+                 2
+               ) or
+               function_exported?(
+                 PrismaticOsintCore.Infrastructure.CircuitBreakerMixin,
+                 :search,
+                 3
+               )
 
-  # TODO: Add specific test cases for search
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for search
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "with_circuit_breaker function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticOsintCore.Infrastructure.CircuitBreakerMixin, :with_circuit_breaker, 0) or
-         function_exported?(PrismaticOsintCore.Infrastructure.CircuitBreakerMixin, :with_circuit_breaker, 1) or
-         function_exported?(PrismaticOsintCore.Infrastructure.CircuitBreakerMixin, :with_circuit_breaker, 2) or
-         function_exported?(PrismaticOsintCore.Infrastructure.CircuitBreakerMixin, :with_circuit_breaker, 3)
+      # Test basic function existence
+      assert function_exported?(
+               PrismaticOsintCore.Infrastructure.CircuitBreakerMixin,
+               :with_circuit_breaker,
+               0
+             ) or
+               function_exported?(
+                 PrismaticOsintCore.Infrastructure.CircuitBreakerMixin,
+                 :with_circuit_breaker,
+                 1
+               ) or
+               function_exported?(
+                 PrismaticOsintCore.Infrastructure.CircuitBreakerMixin,
+                 :with_circuit_breaker,
+                 2
+               ) or
+               function_exported?(
+                 PrismaticOsintCore.Infrastructure.CircuitBreakerMixin,
+                 :with_circuit_breaker,
+                 3
+               )
 
-  # TODO: Add specific test cases for with_circuit_breaker
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for with_circuit_breaker
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "behaviour compliance" do
-  test "implements required callbacks" do
-    # Verify behaviour implementation
-    assert function_exported?(PrismaticOsintCore.Infrastructure.CircuitBreakerMixin, :__info__, 1)
+  describe "behaviour compliance" do
+    test "implements required callbacks" do
+      # Verify behaviour implementation
+      assert function_exported?(
+               PrismaticOsintCore.Infrastructure.CircuitBreakerMixin,
+               :__info__,
+               1
+             )
+    end
   end
-end
-
 end

@@ -28,11 +28,9 @@ async function loadP5js() {
     script.src = 'https://cdn.jsdelivr.net/npm/p5@1.7.0/lib/p5.min.js';
     script.onload = () => {
       p5Loaded = true;
-      console.log('P5.js loaded successfully');
       resolve();
     };
     script.onerror = () => {
-      console.error('Failed to load P5.js from CDN');
       reject(new Error('P5.js CDN load failed'));
     };
     document.head.appendChild(script);
@@ -62,7 +60,6 @@ export const AcademySignalSynthesisHook = {
     // Setup performance monitoring
     this.setupPerformanceMonitoring();
 
-    console.log('Academy Signal Synthesis P5.js Hook mounted');
   },
 
   destroyed() {
@@ -79,7 +76,6 @@ export const AcademySignalSynthesisHook = {
       window.Alpine.store('academy').unregisterP5Visualization(this.el.id);
     }
 
-    console.log('Academy Signal Synthesis P5.js Hook destroyed');
   },
 
   setupPerformanceMonitoring() {
@@ -141,7 +137,6 @@ export const AcademyNetworkAnalysisHook = {
 
     this.setupPerformanceMonitoring();
 
-    console.log('Academy Network Analysis P5.js Hook mounted');
   },
 
   destroyed() {
@@ -157,7 +152,6 @@ export const AcademyNetworkAnalysisHook = {
       window.Alpine.store('academy').unregisterP5Visualization(this.el.id);
     }
 
-    console.log('Academy Network Analysis P5.js Hook destroyed');
   },
 
   setupPerformanceMonitoring() {
@@ -213,7 +207,6 @@ export const AcademyDataFlowHook = {
 
     this.setupPerformanceMonitoring();
 
-    console.log('Academy Data Flow P5.js Hook mounted');
   },
 
   destroyed() {
@@ -229,7 +222,6 @@ export const AcademyDataFlowHook = {
       window.Alpine.store('academy').unregisterP5Visualization(this.el.id);
     }
 
-    console.log('Academy Data Flow P5.js Hook destroyed');
   },
 
   setupPerformanceMonitoring() {
@@ -285,7 +277,6 @@ export const AcademyLearningProgressHook = {
 
     this.setupPerformanceMonitoring();
 
-    console.log('Academy Learning Progress P5.js Hook mounted');
   },
 
   destroyed() {
@@ -301,7 +292,6 @@ export const AcademyLearningProgressHook = {
       window.Alpine.store('academy').unregisterP5Visualization(this.el.id);
     }
 
-    console.log('Academy Learning Progress P5.js Hook destroyed');
   },
 
   setupPerformanceMonitoring() {
@@ -354,7 +344,6 @@ export const AcademyP5GenericHook = {
 
     const hookClass = hookMap[visualizationType];
     if (!hookClass) {
-      console.error(`Unknown P5.js visualization type: ${visualizationType}`);
       return;
     }
 
@@ -371,7 +360,6 @@ export const AcademyP5GenericHook = {
 
     this.setupPerformanceMonitoring();
 
-    console.log(`Academy P5.js Generic Hook mounted with type: ${visualizationType}`);
   },
 
   destroyed() {
@@ -387,7 +375,6 @@ export const AcademyP5GenericHook = {
       window.Alpine.store('academy').unregisterP5Visualization(this.el.id);
     }
 
-    console.log('Academy P5.js Generic Hook destroyed');
   },
 
   setupPerformanceMonitoring() {
@@ -451,7 +438,6 @@ export const AcademyP5ManagerHook = {
       this.handleResize();
     });
 
-    console.log('Academy P5.js Manager Hook mounted');
   },
 
   destroyed() {
@@ -464,7 +450,6 @@ export const AcademyP5ManagerHook = {
 
     this.instances.clear();
 
-    console.log('Academy P5.js Manager Hook destroyed');
   },
 
   handlePerformanceUpdate(data) {
@@ -497,7 +482,7 @@ export const AcademyP5ManagerHook = {
 
       this.broadcastGlobalSettings();
 
-      console.warn('P5.js performance optimization triggered', {
+      console.warn('Performance optimization applied:', {
         avgFrameRate,
         totalMemory: totalMemory / 1024 / 1024 + 'MB'
       });

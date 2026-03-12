@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.SocietiesApiControllerTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.SocietiesApiController
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.SocietiesApiController.
 
@@ -14,87 +10,75 @@ defmodule PrismaticWeb.SocietiesApiControllerTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.SocietiesApiController
+
   describe "PrismaticWeb.SocietiesApiController" do
     test "index action exists" do
-  assert function_exported?(PrismaticWeb.SocietiesApiController, :index, 2)
-end
-
+      assert function_exported?(SocietiesApiController, :index, 2)
+    end
 
     test "create action exists" do
-  assert function_exported?(PrismaticWeb.SocietiesApiController, :create, 2)
-end
-
+      assert function_exported?(SocietiesApiController, :create, 2)
+    end
 
     test "show action exists" do
-  assert function_exported?(PrismaticWeb.SocietiesApiController, :show, 2)
-end
-
+      assert function_exported?(SocietiesApiController, :show, 2)
+    end
 
     test "update action exists" do
-  assert function_exported?(PrismaticWeb.SocietiesApiController, :update, 2)
-end
-
+      assert function_exported?(SocietiesApiController, :update, 2)
+    end
 
     test "delete action exists" do
-  assert function_exported?(PrismaticWeb.SocietiesApiController, :delete, 2)
-end
-
+      assert function_exported?(SocietiesApiController, :delete, 2)
+    end
 
     test "list_members action exists" do
-  assert function_exported?(PrismaticWeb.SocietiesApiController, :list_members, 2)
-end
-
+      assert function_exported?(SocietiesApiController, :list_members, 2)
+    end
 
     test "add_member action exists" do
-  assert function_exported?(PrismaticWeb.SocietiesApiController, :add_member, 2)
-end
-
+      assert function_exported?(SocietiesApiController, :add_member, 2)
+    end
 
     test "remove_member action exists" do
-  assert function_exported?(PrismaticWeb.SocietiesApiController, :remove_member, 2)
-end
-
+      assert function_exported?(SocietiesApiController, :remove_member, 2)
+    end
 
     test "list_tasks action exists" do
-  assert function_exported?(PrismaticWeb.SocietiesApiController, :list_tasks, 2)
-end
-
+      assert function_exported?(SocietiesApiController, :list_tasks, 2)
+    end
 
     test "start_investigation action exists" do
-  assert function_exported?(PrismaticWeb.SocietiesApiController, :start_investigation, 2)
-end
-
+      assert function_exported?(SocietiesApiController, :start_investigation, 2)
+    end
 
     test "get_investigation action exists" do
-  assert function_exported?(PrismaticWeb.SocietiesApiController, :get_investigation, 2)
-end
-
+      assert function_exported?(SocietiesApiController, :get_investigation, 2)
+    end
 
     test "start_runtime action exists" do
-  assert function_exported?(PrismaticWeb.SocietiesApiController, :start_runtime, 2)
-end
-
+      assert function_exported?(SocietiesApiController, :start_runtime, 2)
+    end
 
     test "stop_runtime action exists" do
-  assert function_exported?(PrismaticWeb.SocietiesApiController, :stop_runtime, 2)
-end
-
+      assert function_exported?(SocietiesApiController, :stop_runtime, 2)
+    end
 
     test "runtime_status action exists" do
-  assert function_exported?(PrismaticWeb.SocietiesApiController, :runtime_status, 2)
-end
-
+      assert function_exported?(SocietiesApiController, :runtime_status, 2)
+    end
 
     test "render action exists" do
-  assert function_exported?(PrismaticWeb.SocietiesApiController, :render, 2)
-end
-
+      assert function_exported?(SocietiesApiController, :render, 2)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticWeb.SocietiesApiController, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(SocietiesApiController, :__info__, 1)
+    end
   end
-end
-
 end

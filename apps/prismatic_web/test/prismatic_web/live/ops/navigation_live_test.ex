@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Ops.NavigationLiveTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Ops.NavigationLive
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Ops.NavigationLive.
 
@@ -14,64 +10,63 @@ defmodule PrismaticWeb.Ops.NavigationLiveTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Ops.NavigationLive
+
   describe "PrismaticWeb.Ops.NavigationLive" do
     test "mount function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Ops.NavigationLive, :mount, 0) or
-         function_exported?(PrismaticWeb.Ops.NavigationLive, :mount, 1) or
-         function_exported?(PrismaticWeb.Ops.NavigationLive, :mount, 2) or
-         function_exported?(PrismaticWeb.Ops.NavigationLive, :mount, 3)
+      # Test basic function existence
+      assert function_exported?(NavigationLive, :mount, 0) or
+               function_exported?(NavigationLive, :mount, 1) or
+               function_exported?(NavigationLive, :mount, 2) or
+               function_exported?(NavigationLive, :mount, 3)
 
-  # TODO: Add specific test cases for mount
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for mount
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_params function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Ops.NavigationLive, :handle_params, 0) or
-         function_exported?(PrismaticWeb.Ops.NavigationLive, :handle_params, 1) or
-         function_exported?(PrismaticWeb.Ops.NavigationLive, :handle_params, 2) or
-         function_exported?(PrismaticWeb.Ops.NavigationLive, :handle_params, 3)
+      # Test basic function existence
+      assert function_exported?(NavigationLive, :handle_params, 0) or
+               function_exported?(NavigationLive, :handle_params, 1) or
+               function_exported?(NavigationLive, :handle_params, 2) or
+               function_exported?(NavigationLive, :handle_params, 3)
 
-  # TODO: Add specific test cases for handle_params
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_params
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_event function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Ops.NavigationLive, :handle_event, 0) or
-         function_exported?(PrismaticWeb.Ops.NavigationLive, :handle_event, 1) or
-         function_exported?(PrismaticWeb.Ops.NavigationLive, :handle_event, 2) or
-         function_exported?(PrismaticWeb.Ops.NavigationLive, :handle_event, 3)
+      # Test basic function existence
+      assert function_exported?(NavigationLive, :handle_event, 0) or
+               function_exported?(NavigationLive, :handle_event, 1) or
+               function_exported?(NavigationLive, :handle_event, 2) or
+               function_exported?(NavigationLive, :handle_event, 3)
 
-  # TODO: Add specific test cases for handle_event
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_event
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "render function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Ops.NavigationLive, :render, 0) or
-         function_exported?(PrismaticWeb.Ops.NavigationLive, :render, 1) or
-         function_exported?(PrismaticWeb.Ops.NavigationLive, :render, 2) or
-         function_exported?(PrismaticWeb.Ops.NavigationLive, :render, 3)
+      # Test basic function existence
+      assert function_exported?(NavigationLive, :render, 0) or
+               function_exported?(NavigationLive, :render, 1) or
+               function_exported?(NavigationLive, :render, 2) or
+               function_exported?(NavigationLive, :render, 3)
 
-  # TODO: Add specific test cases for render
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for render
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Ops.NavigationLive, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(NavigationLive, :__info__, 1)
+    end
   end
-end
-
 end

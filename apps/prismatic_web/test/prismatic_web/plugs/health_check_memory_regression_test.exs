@@ -44,7 +44,6 @@ defmodule PrismaticWeb.Plugs.HealthCheckMemoryRegressionTest do
           assert memory_info["system_total_mb"] == 4096
           assert memory_info["detection_method"] == "MEMORY_LIMIT_MB"
         end
-
       after
         # Restore original environment
         if original_memory_limit do
@@ -81,12 +80,12 @@ defmodule PrismaticWeb.Plugs.HealthCheckMemoryRegressionTest do
         # Memory check should exist
         memory_info = get_in(response, ["checks", "memory"])
         assert is_boolean(memory_info) || is_map(memory_info)
-
       after
         # Restore original environment
         if original_memory_limit do
           System.put_env("MEMORY_LIMIT_MB", original_memory_limit)
         end
+
         if original_max_memory do
           System.put_env("MAX_MEMORY_MB", original_max_memory)
         end
@@ -127,7 +126,8 @@ defmodule PrismaticWeb.Plugs.HealthCheckMemoryRegressionTest do
           }
 
           result_conn = HealthCheck.call(conn, [])
-          assert result_conn.status in [200, 503]  # Should return valid status
+          # Should return valid status
+          assert result_conn.status in [200, 503]
           assert is_binary(result_conn.resp_body)
 
           # Should be valid JSON
@@ -135,12 +135,12 @@ defmodule PrismaticWeb.Plugs.HealthCheckMemoryRegressionTest do
           assert is_map(response)
           assert Map.has_key?(response, "healthy")
         end
-
       after
         # Restore original environment
         if original_memory_limit do
           System.put_env("MEMORY_LIMIT_MB", original_memory_limit)
         end
+
         if original_max_memory do
           System.put_env("MAX_MEMORY_MB", original_max_memory)
         end

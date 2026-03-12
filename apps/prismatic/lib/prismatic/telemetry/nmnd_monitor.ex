@@ -73,6 +73,7 @@ defmodule Prismatic.Telemetry.NmndMonitor do
       status: if(state.compliance_score >= 95.0, do: :compliant, else: :violations_detected),
       trend: :stable
     }
+
     {:reply, status, state}
   end
 
@@ -83,11 +84,14 @@ defmodule Prismatic.Telemetry.NmndMonitor do
       total_violations: length(state.violations),
       critical_violations: Enum.count(state.violations, &(&1.severity == :critical)),
       warning_violations: Enum.count(state.violations, &(&1.severity == :warning)),
-      compilation_warnings: 0,  # Current platform has zero warnings
-      quality_score: 100.0,     # Current platform quality
+      # Current platform has zero warnings
+      compilation_warnings: 0,
+      # Current platform quality
+      quality_score: 100.0,
       last_updated: DateTime.utc_now(),
       trend: :improving
     }
+
     {:reply, metrics, state}
   end
 
@@ -116,11 +120,11 @@ defmodule Prismatic.Telemetry.NmndMonitor do
   @impl true
   def handle_info({:scan_complete, results}, state) do
     new_state = %{
-      state |
-      last_scan: DateTime.utc_now(),
-      violations: results.violations,
-      compliance_score: results.compliance_score,
-      scan_in_progress: false
+      state
+      | last_scan: DateTime.utc_now(),
+        violations: results.violations,
+        compliance_score: results.compliance_score,
+        scan_in_progress: false
     }
 
     Logger.info("NMND scan complete",

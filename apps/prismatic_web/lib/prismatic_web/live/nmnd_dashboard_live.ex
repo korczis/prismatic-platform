@@ -25,8 +25,9 @@ defmodule PrismaticWeb.NmndDashboardLive do
   """
 
   use PrismaticWeb, :live_view
-  alias Prismatic.Telemetry.NmndMonitor
+
   alias Phoenix.PubSub
+  alias Prismatic.Telemetry.NmndMonitor
 
   @pubsub Prismatic.PubSub
 
@@ -133,9 +134,7 @@ defmodule PrismaticWeb.NmndDashboardLive do
       {:ok, %{violations_fixed: 0, already_compliant: true}}
     end)
 
-    socket =
-      socket
-      |> put_flash(:info, "NMND auto-fix process started")
+    socket = put_flash(socket, :info, "NMND auto-fix process started")
 
     {:noreply, socket}
   end
@@ -163,7 +162,7 @@ defmodule PrismaticWeb.NmndDashboardLive do
   @impl true
   def handle_info({:nmnd_alert_triggered, severity, message}, socket) do
     alert = %{
-      id: :crypto.strong_rand_bytes(8) |> Base.encode16(),
+      id: 8 |> :crypto.strong_rand_bytes() |> Base.encode16(),
       severity: severity,
       message: message,
       timestamp: DateTime.utc_now()
@@ -251,13 +250,13 @@ defmodule PrismaticWeb.NmndDashboardLive do
               class="bg-white text-purple-600 px-4 py-2 rounded-lg font-semibold hover:bg-purple-50 transition-colors"
               disabled={@loading}
             >
-              <%= if @loading, do: "Scanning...", else: "Trigger Scan" %>
+              {if @loading, do: "Scanning...", else: "Trigger Scan"}
             </button>
           </div>
         </div>
       </div>
-
-      <!-- Tab Navigation -->
+      
+    <!-- Tab Navigation -->
       <div class="border-b border-gray-200 mb-6">
         <nav class="-mb-px flex space-x-8">
           <.tab_link active={@active_tab == "dashboard"} tab="dashboard" label="Dashboard" icon="chart-bar" />
@@ -266,8 +265,8 @@ defmodule PrismaticWeb.NmndDashboardLive do
           <.tab_link active={@active_tab == "alerts"} tab="alerts" label="Alerts" icon="bell" />
         </nav>
       </div>
-
-      <!-- Loading State -->
+      
+    <!-- Loading State -->
       <%= if @loading do %>
         <.loading_state />
       <% else %>
@@ -283,8 +282,8 @@ defmodule PrismaticWeb.NmndDashboardLive do
             <.alerts_tab alerts={@alerts} />
         <% end %>
       <% end %>
-
-      <!-- Violation Details Modal -->
+      
+    <!-- Violation Details Modal -->
       <%= if @show_details_modal && @violation_details do %>
         <.violation_details_modal violation_details={@violation_details} />
       <% end %>
@@ -303,11 +302,14 @@ defmodule PrismaticWeb.NmndDashboardLive do
       phx-value-tab={@tab}
       class={[
         "py-2 px-1 border-b-2 font-medium text-sm transition-colors",
-        if(@active, do: "border-purple-500 text-purple-600", else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300")
+        if(@active,
+          do: "border-purple-500 text-purple-600",
+          else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
+        )
       ]}
     >
       <.icon name={@icon} class="w-5 h-5 inline mr-2" />
-      <%= @label %>
+      {@label}
     </button>
     """
   end
@@ -330,8 +332,8 @@ defmodule PrismaticWeb.NmndDashboardLive do
         <.violation_breakdown nmnd_status={@nmnd_status} />
         <.recent_scans metrics={@metrics} />
       </div>
-
-      <!-- Sidebar -->
+      
+    <!-- Sidebar -->
       <div class="space-y-6">
         <.quick_actions />
         <.compliance_score nmnd_status={@nmnd_status} />
@@ -390,7 +392,7 @@ defmodule PrismaticWeb.NmndDashboardLive do
     ]}>
       <div class="flex items-center justify-between">
         <div>
-          <p class="text-sm font-medium text-gray-600"><%= @title %></p>
+          <p class="text-sm font-medium text-gray-600">{@title}</p>
           <p class={[
             "text-2xl font-bold",
             case @color do
@@ -401,20 +403,24 @@ defmodule PrismaticWeb.NmndDashboardLive do
               _ -> "text-gray-600"
             end
           ]}>
-            <%= @value %>
+            {@value}
           </p>
         </div>
-        <.icon name={@icon} class={
-          ["w-8 h-8"] ++ [
-            case @color do
-              "red" -> "text-red-500"
-              "orange" -> "text-orange-500"
-              "yellow" -> "text-yellow-500"
-              "green" -> "text-green-500"
-              _ -> "text-gray-500"
-            end
-          ]
-        } />
+        <.icon
+          name={@icon}
+          class={
+            ["w-8 h-8"] ++
+              [
+                case @color do
+                  "red" -> "text-red-500"
+                  "orange" -> "text-orange-500"
+                  "yellow" -> "text-yellow-500"
+                  "green" -> "text-green-500"
+                  _ -> "text-gray-500"
+                end
+              ]
+          }
+        />
       </div>
     </div>
     """
@@ -426,21 +432,24 @@ defmodule PrismaticWeb.NmndDashboardLive do
       <div class="flex items-center justify-between mb-4">
         <h2 class="text-xl font-semibold text-gray-900">Violation Breakdown</h2>
         <span class="text-sm text-gray-500">
-          Last scan: <%= format_datetime(@nmnd_status.timestamp) %>
+          Last scan: {format_datetime(@nmnd_status.timestamp)}
         </span>
       </div>
 
       <%= if map_size(@nmnd_status.violations_by_file || %{}) > 0 do %>
         <div class="space-y-3">
           <%= for {file_path, violations} <- Enum.take(@nmnd_status.violations_by_file, 10) do %>
-            <div class="flex items-center justify-between p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer"
-                 phx-click="show_violation_details" phx-value-file={file_path}>
+            <div
+              class="flex items-center justify-between p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer"
+              phx-click="show_violation_details"
+              phx-value-file={file_path}
+            >
               <div class="flex-1 min-w-0">
                 <p class="text-sm font-medium text-gray-900 truncate">
-                  <%= Path.relative_to_cwd(file_path) %>
+                  {Path.relative_to_cwd(file_path)}
                 </p>
                 <p class="text-sm text-gray-500">
-                  <%= length(violations) %> violations
+                  {length(violations)} violations
                 </p>
               </div>
               <div class="flex items-center space-x-2">
@@ -454,7 +463,7 @@ defmodule PrismaticWeb.NmndDashboardLive do
                       _ -> "bg-gray-100 text-gray-800"
                     end
                   ]}>
-                    <%= count %> <%= severity %>
+                    {count} {severity}
                   </span>
                 <% end %>
               </div>
@@ -552,7 +561,7 @@ defmodule PrismaticWeb.NmndDashboardLive do
           </svg>
           <div class="absolute inset-0 flex items-center justify-center">
             <span class="text-2xl font-bold text-gray-900">
-              <%= @nmnd_status.compliance_score %>%
+              {@nmnd_status.compliance_score}%
             </span>
           </div>
         </div>
@@ -567,11 +576,11 @@ defmodule PrismaticWeb.NmndDashboardLive do
               _ -> "text-gray-600"
             end
           ]}>
-            <%= case @nmnd_status.trend do
+            {case @nmnd_status.trend do
               :improving -> "📈 Improving"
               :degrading -> "📉 Degrading"
               _ -> "➡️ Stable"
-            end %>
+            end}
           </span>
         </p>
       </div>
@@ -602,14 +611,14 @@ defmodule PrismaticWeb.NmndDashboardLive do
         <div class="flex justify-between items-center">
           <span class="text-sm text-gray-600">Uptime</span>
           <span class="text-sm font-semibold text-gray-900">
-            <%= format_duration(@metrics.monitoring.uptime_seconds) %>
+            {format_duration(@metrics.monitoring.uptime_seconds)}
           </span>
         </div>
 
         <div class="flex justify-between items-center">
           <span class="text-sm text-gray-600">Total Scans</span>
           <span class="text-sm font-semibold text-gray-900">
-            <%= @metrics.monitoring.total_scans %>
+            {@metrics.monitoring.total_scans}
           </span>
         </div>
 
@@ -619,7 +628,7 @@ defmodule PrismaticWeb.NmndDashboardLive do
             "text-sm font-semibold",
             if(@metrics.alerts.active_alerts > 0, do: "text-red-600", else: "text-green-600")
           ]}>
-            <%= @metrics.alerts.active_alerts %>
+            {@metrics.alerts.active_alerts}
           </span>
         </div>
       </div>
@@ -682,12 +691,12 @@ defmodule PrismaticWeb.NmndDashboardLive do
                       _ -> "text-gray-800"
                     end
                   ]}>
-                    <%= String.upcase(to_string(alert.severity)) %> ALERT
+                    {String.upcase(to_string(alert.severity))} ALERT
                   </p>
-                  <p class="text-gray-700 mt-1"><%= alert.message %></p>
+                  <p class="text-gray-700 mt-1">{alert.message}</p>
                 </div>
                 <span class="text-xs text-gray-500">
-                  <%= format_datetime(alert.timestamp) %>
+                  {format_datetime(alert.timestamp)}
                 </span>
               </div>
             </div>
@@ -710,10 +719,12 @@ defmodule PrismaticWeb.NmndDashboardLive do
       <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
         <!-- Background overlay -->
         <div class="fixed inset-0 bg-black bg-opacity-50 transition-opacity"></div>
-
-        <!-- Modal content -->
-        <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full"
-             phx-click-away="close_details_modal">
+        
+    <!-- Modal content -->
+        <div
+          class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full"
+          phx-click-away="close_details_modal"
+        >
           <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
             <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">
               Violation Details
@@ -721,10 +732,10 @@ defmodule PrismaticWeb.NmndDashboardLive do
 
             <div class="mb-4">
               <p class="text-sm text-gray-600 break-all">
-                <%= @violation_details.file_path %>
+                {@violation_details.file_path}
               </p>
               <p class="text-sm text-gray-500">
-                Total violations: <%= @violation_details.total_count %>
+                Total violations: {@violation_details.total_count}
               </p>
             </div>
 
@@ -741,13 +752,13 @@ defmodule PrismaticWeb.NmndDashboardLive do
                         _ -> "bg-gray-100 text-gray-800"
                       end
                     ]}>
-                      <%= violation.severity %>
+                      {violation.severity}
                     </span>
-                    <span class="text-xs text-gray-500">Line <%= violation.line %></span>
+                    <span class="text-xs text-gray-500">Line {violation.line}</span>
                   </div>
-                  <p class="text-sm text-gray-700"><%= violation.description %></p>
+                  <p class="text-sm text-gray-700">{violation.description}</p>
                   <code class="text-xs bg-gray-100 p-1 rounded block mt-2 overflow-x-auto">
-                    <%= violation.content %>
+                    {violation.content}
                   </code>
                 </div>
               <% end %>
@@ -783,8 +794,8 @@ defmodule PrismaticWeb.NmndDashboardLive do
     cond do
       seconds < 60 -> "#{seconds}s"
       seconds < 3600 -> "#{div(seconds, 60)}m"
-      seconds < 86400 -> "#{div(seconds, 3600)}h"
-      true -> "#{div(seconds, 86400)}d"
+      seconds < 86_400 -> "#{div(seconds, 3600)}h"
+      true -> "#{div(seconds, 86_400)}d"
     end
   end
 end

@@ -214,60 +214,41 @@ async function runExamples() {
 
   try {
     // Example 1: Text-only analysis
-    console.log('\n=== Example 1: Text-Only Analysis ===');
     const textResult = await client.analyzeText(
       'Just launched our new AI-powered analytics platform! 🚀 After months of development, we are ready to revolutionize how businesses understand their data.',
       'linkedin'
     );
-    console.log('Score:', textResult.analysis.score);
-    console.log('Decision:', textResult.analysis.decision_label);
-    console.log('Input type:', textResult.meta.input_type);
 
     // Example 2: Image-only analysis
-    console.log('\n=== Example 2: Image-Only Analysis ===');
     const imageResult = await client.analyzeImage(
       'https://example.com/product-screenshot.png',
       'x'
     );
-    console.log('Score:', imageResult.analysis.score);
-    console.log('Vision status:', imageResult.meta.vision.status);
-    console.log('Vision confidence:', imageResult.meta.vision.confidence);
 
     // Example 3: Combined text + image
-    console.log('\n=== Example 3: Combined Analysis ===');
     const combinedResult = await client.analyzeWithImage(
       'Check out this stunning sunset from my morning hike! 🌅 #nature #hiking',
       'https://example.com/sunset.jpg',
       'instagram'
     );
-    console.log('Score:', combinedResult.analysis.score);
-    console.log('Input type:', combinedResult.meta.input_type);
-    console.log('Vision analyzed:', combinedResult.meta.vision_analyzed);
 
     // Example 4: Local image file
-    console.log('\n=== Example 4: Local Image File ===');
     const localImageResult = await client.analyze({
       content: 'Our new product design is here!',
       imagePath: './product-mockup.png',
       platform: 'linkedin'
     });
-    console.log('Analysis complete:', SparklineClient.shouldPost(localImageResult));
 
     // Example 5: Error handling
-    console.log('\n=== Example 5: Error Handling ===');
     try {
       await client.analyze({
         imageUrl: 'https://example.com/animated.gif', // GIF not supported
         platform: 'x'
       });
     } catch (error) {
-      console.log('Error code:', error.code);
-      console.log('Error message:', error.message);
-      console.log('Error details:', error.details);
     }
 
     // Example 6: Batch processing
-    console.log('\n=== Example 6: Batch Processing ===');
     const batchItems = [
       { content: 'First post', platform: 'x' },
       { content: 'Second post', imageUrl: 'https://example.com/image.png', platform: 'instagram' },
@@ -276,30 +257,23 @@ async function runExamples() {
 
     const batchResults = await client.analyzeBatch(batchItems);
     batchResults.forEach((item, index) => {
-      console.log(`Item ${index + 1}:`, item.status);
       if (item.result) {
-        console.log('  Score:', item.result.analysis.score);
-        console.log('  Decision:', item.result.analysis.decision);
       }
     });
 
     // Example 7: Vision fallback handling
-    console.log('\n=== Example 7: Vision Fallback ===');
     const fallbackResult = await client.analyze({
       content: 'Amazing product launch!',
       imageUrl: 'https://internal-server.local/image.png', // Will fail SSRF check
       platform: 'linkedin'
     }).catch(async (error) => {
       if (error.code === 'security_violation') {
-        console.log('Security violation detected, falling back to text-only');
         return client.analyzeText('Amazing product launch!', 'linkedin');
       }
       throw error;
     });
-    console.log('Fallback result score:', fallbackResult.analysis.score);
 
     // Example 8: Advanced trait analysis
-    console.log('\n=== Example 8: Trait Analysis ===');
     const traitResult = await client.analyze({
       content: 'Excited to share our breakthrough in quantum computing! This changes everything.',
       imageUrl: 'https://example.com/quantum-chip.jpg',
@@ -307,14 +281,10 @@ async function runExamples() {
     });
 
     const traits = SparklineClient.getDominantTraits(traitResult);
-    console.log('Dominant traits:');
     traits.forEach(trait => {
-      console.log(`  - ${trait.trait}: ${trait.score} (${trait.category})`);
     });
-    console.log('Virality score:', traitResult.analysis_traits?.virality_score);
 
   } catch (error) {
-    console.error('Example failed:', error.message);
   }
 }
 
@@ -393,7 +363,6 @@ function sparklineValidation(apiKey) {
 
       next();
     } catch (error) {
-      console.error('Sparkline validation error:', error);
       // Continue without validation on error (optional)
       next();
     }
@@ -410,5 +379,4 @@ module.exports = {
 
 // Run examples if executed directly
 if (require.main === module) {
-  runExamples().catch(console.error);
 }

@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.LLM.BlackboardBridgeTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.LLM.BlackboardBridge
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.LLM.BlackboardBridge.
 
@@ -14,17 +10,19 @@ defmodule PrismaticWeb.LLM.BlackboardBridgeTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.LLM.BlackboardBridge
+
   describe "PrismaticWeb.LLM.BlackboardBridge" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticWeb.LLM.BlackboardBridge)
-end
-
+      assert Code.ensure_loaded?(BlackboardBridge)
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.LLM.BlackboardBridge, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(BlackboardBridge, :__info__, 1)
+    end
   end
-end
-
 end

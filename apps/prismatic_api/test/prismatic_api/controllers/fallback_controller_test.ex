@@ -16,15 +16,13 @@ defmodule PrismaticApi.Controllers.FallbackControllerTest do
 
   describe "PrismaticApi.Controllers.FallbackController" do
     test "call action exists" do
-  assert function_exported?(PrismaticApi.Controllers.FallbackController, :call, 2)
-end
-
+      assert function_exported?(PrismaticApi.Controllers.FallbackController, :call, 2)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticApi.Controllers.FallbackController, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(PrismaticApi.Controllers.FallbackController, :__info__, 1)
+    end
   end
-end
-
 end

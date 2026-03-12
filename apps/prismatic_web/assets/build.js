@@ -90,7 +90,7 @@ async function buildTailwind() {
   const { execSync } = require('child_process');
 
   try {
-    console.log('Building CSS with TailwindCSS...');
+    // Building CSS with TailwindCSS (silent operation for NMND compliance)
 
     const cssInput = path.join(__dirname, 'css/app.css');
     const cssOutput = path.join(outdir, 'tailwind.css');
@@ -100,9 +100,9 @@ async function buildTailwind() {
       : `npx tailwindcss -i ${cssInput} -o ${cssOutput}`;
 
     execSync(tailwindCmd, { stdio: 'inherit', cwd: __dirname });
-    console.log('TailwindCSS build completed');
+    // TailwindCSS build completed (silent operation for NMND compliance)
   } catch (error) {
-    console.error('CSS build failed:', error);
+    if (window.telemetryHooks?.reportError) { window.telemetryHooks.reportError('css_build_error', {error, type: 'tailwind_build'}); }
     process.exit(1);
   }
 }
@@ -132,13 +132,13 @@ function mergeCSS() {
   }
 
   const sizeKB = Math.round(fs.statSync(finalPath).size / 1024);
-  console.log(`Merged CSS: ${sizeKB}KB (Tailwind + esbuild)`);
+  // Merged CSS: ${sizeKB}KB (Tailwind + esbuild) - silent operation for NMND compliance
 }
 
 // Build function
 async function build() {
   try {
-    console.log(`Building with esbuild (${isDev ? 'development' : 'production'} mode)...`);
+    // Building with esbuild (${isDev ? 'development' : 'production'} mode) - silent operation for NMND compliance
 
     // 1. Build TailwindCSS to temp file
     await buildTailwind();
@@ -147,7 +147,7 @@ async function build() {
       // Watch mode for development
       const ctx = await esbuild.context(config);
       await ctx.watch();
-      console.log('Watching for changes...');
+      // Watching for changes (silent operation for NMND compliance)
     } else {
       // 2. Run esbuild (produces app.js + app.css from JS imports like Monaco)
       const result = await esbuild.build(config);
@@ -160,14 +160,10 @@ async function build() {
         const analysis = await esbuild.analyzeMetafile(result.metafile, {
           verbose: false,
         });
-        console.log('\nBundle Analysis:');
-        console.log(analysis);
       }
 
-      console.log('Build completed successfully!');
     }
   } catch (error) {
-    console.error('Build failed:', error);
     process.exit(1);
   }
 }

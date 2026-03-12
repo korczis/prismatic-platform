@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Schemas.LlmPromptAnalyticsTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Schemas.LlmPromptAnalytics
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Schemas.LlmPromptAnalytics.
 
@@ -14,38 +10,39 @@ defmodule PrismaticWeb.Schemas.LlmPromptAnalyticsTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Schemas.LlmPromptAnalytics
+
   describe "PrismaticWeb.Schemas.LlmPromptAnalytics" do
     test "changeset function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Schemas.LlmPromptAnalytics, :changeset, 0) or
-         function_exported?(PrismaticWeb.Schemas.LlmPromptAnalytics, :changeset, 1) or
-         function_exported?(PrismaticWeb.Schemas.LlmPromptAnalytics, :changeset, 2) or
-         function_exported?(PrismaticWeb.Schemas.LlmPromptAnalytics, :changeset, 3)
+      # Test basic function existence
+      assert function_exported?(LlmPromptAnalytics, :changeset, 0) or
+               function_exported?(LlmPromptAnalytics, :changeset, 1) or
+               function_exported?(LlmPromptAnalytics, :changeset, 2) or
+               function_exported?(LlmPromptAnalytics, :changeset, 3)
 
-  # TODO: Add specific test cases for changeset
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for changeset
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "increment_changeset function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Schemas.LlmPromptAnalytics, :increment_changeset, 0) or
-         function_exported?(PrismaticWeb.Schemas.LlmPromptAnalytics, :increment_changeset, 1) or
-         function_exported?(PrismaticWeb.Schemas.LlmPromptAnalytics, :increment_changeset, 2) or
-         function_exported?(PrismaticWeb.Schemas.LlmPromptAnalytics, :increment_changeset, 3)
+      # Test basic function existence
+      assert function_exported?(LlmPromptAnalytics, :increment_changeset, 0) or
+               function_exported?(LlmPromptAnalytics, :increment_changeset, 1) or
+               function_exported?(LlmPromptAnalytics, :increment_changeset, 2) or
+               function_exported?(LlmPromptAnalytics, :increment_changeset, 3)
 
-  # TODO: Add specific test cases for increment_changeset
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for increment_changeset
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Schemas.LlmPromptAnalytics, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(LlmPromptAnalytics, :__info__, 1)
+    end
   end
-end
-
 end

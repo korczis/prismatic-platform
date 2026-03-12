@@ -32,7 +32,11 @@ defmodule Prismatic.Repo.Migrations.CreateMetaEvolutionTables do
     # Create evolution_runs table
     create table(:evolution_runs, primary_key: false) do
       add :id, :uuid, primary_key: true, default: fragment("uuid_generate_v4()")
-      add :type, :string, null: false, comment: "Type of evolution (autonomous, targeted, continuous)"
+
+      add :type, :string,
+        null: false,
+        comment: "Type of evolution (autonomous, targeted, continuous)"
+
       add :target, :string, comment: "Target for targeted evolution (quality, performance, etc.)"
       add :status, :string, null: false, default: "pending", comment: "Evolution status"
       add :generation, :integer, null: false, default: 20
@@ -73,10 +77,15 @@ defmodule Prismatic.Repo.Migrations.CreateMetaEvolutionTables do
     # Create evolution_improvements table
     create table(:evolution_improvements, primary_key: false) do
       add :id, :uuid, primary_key: true, default: fragment("uuid_generate_v4()")
-      add :evolution_run_id, references(:evolution_runs, type: :uuid, on_delete: :delete_all), null: false
+
+      add :evolution_run_id, references(:evolution_runs, type: :uuid, on_delete: :delete_all),
+        null: false
 
       # Improvement details
-      add :improvement_type, :string, null: false, comment: "Type of improvement (code_refactor, dependency_update, etc.)"
+      add :improvement_type, :string,
+        null: false,
+        comment: "Type of improvement (code_refactor, dependency_update, etc.)"
+
       add :target_component, :string, comment: "Component or area improved"
       add :description, :text, null: false
 
@@ -156,7 +165,10 @@ defmodule Prismatic.Repo.Migrations.CreateMetaEvolutionTables do
       add :evolution_run_id, references(:evolution_runs, type: :uuid, on_delete: :delete_all)
 
       # Validation details
-      add :validation_type, :string, null: false, comment: "Type of validation (evolution, change, pre_validation)"
+      add :validation_type, :string,
+        null: false,
+        comment: "Type of validation (evolution, change, pre_validation)"
+
       add :overall_status, :string, null: false, comment: "Overall validation status"
       add :safety_score, :float, null: false
       add :confidence_level, :float
@@ -203,7 +215,11 @@ defmodule Prismatic.Repo.Migrations.CreateMetaEvolutionTables do
 
       # Prediction details
       add :prediction_model, :string, null: false, comment: "AI model used for prediction"
-      add :prediction_type, :string, null: false, comment: "Type of prediction (quality, performance, etc.)"
+
+      add :prediction_type, :string,
+        null: false,
+        comment: "Type of prediction (quality, performance, etc.)"
+
       add :confidence, :float, null: false
       add :risk_level, :string, null: false
       add :prediction_horizon_days, :integer, default: 30
@@ -258,9 +274,16 @@ defmodule Prismatic.Repo.Migrations.CreateMetaEvolutionTables do
       add :safety_event_id, references(:safety_events, type: :uuid, on_delete: :nilify_all)
 
       # Rollback details
-      add :rollback_type, :string, null: false, comment: "Type of rollback (emergency, planned, validation_failure)"
+      add :rollback_type, :string,
+        null: false,
+        comment: "Type of rollback (emergency, planned, validation_failure)"
+
       add :trigger_reason, :text, null: false
-      add :rollback_scope, :string, null: false, comment: "Scope of rollback (full, partial, targeted)"
+
+      add :rollback_scope, :string,
+        null: false,
+        comment: "Scope of rollback (full, partial, targeted)"
+
       add :rollback_strategy, :string, comment: "Strategy used for rollback"
 
       # Execution tracking
@@ -317,8 +340,9 @@ defmodule Prismatic.Repo.Migrations.CreateMetaEvolutionTables do
 
     # Partial index for active runs
     create index(:evolution_runs, [:id, :status],
-      where: "status IN ('pending', 'analyzing', 'evolving', 'validating')",
-      name: :evolution_runs_active_idx)
+             where: "status IN ('pending', 'analyzing', 'evolving', 'validating')",
+             name: :evolution_runs_active_idx
+           )
 
     # GIN indexes for JSONB columns
     create index(:evolution_runs, [:platform_analysis], using: :gin)
@@ -341,8 +365,9 @@ defmodule Prismatic.Repo.Migrations.CreateMetaEvolutionTables do
 
     # Partial index for unresolved events
     create index(:safety_events, [:id, :severity],
-      where: "resolved_at IS NULL",
-      name: :safety_events_unresolved_idx)
+             where: "resolved_at IS NULL",
+             name: :safety_events_unresolved_idx
+           )
 
     # GIN indexes for JSONB columns
     create index(:safety_events, [:violation_details], using: :gin)
@@ -369,8 +394,9 @@ defmodule Prismatic.Repo.Migrations.CreateMetaEvolutionTables do
 
     # Partial index for unvalidated predictions
     create index(:quality_predictions, [:id, :prediction_type],
-      where: "validated_at IS NULL",
-      name: :quality_predictions_unvalidated_idx)
+             where: "validated_at IS NULL",
+             name: :quality_predictions_unvalidated_idx
+           )
 
     # GIN indexes for JSONB columns
     create index(:quality_predictions, [:risk_factors], using: :gin)
@@ -476,7 +502,10 @@ defmodule Prismatic.Repo.Migrations.CreateMetaEvolutionTables do
     # Drop partial and composite indexes
     drop_if_exists index(:evolution_runs, [:id, :status], name: :evolution_runs_active_idx)
     drop_if_exists index(:safety_events, [:id, :severity], name: :safety_events_unresolved_idx)
-    drop_if_exists index(:quality_predictions, [:id, :prediction_type], name: :quality_predictions_unvalidated_idx)
+
+    drop_if_exists index(:quality_predictions, [:id, :prediction_type],
+                     name: :quality_predictions_unvalidated_idx
+                   )
 
     drop_if_exists index(:evolution_runs, [:type, :status, :started_at])
     drop_if_exists index(:safety_events, [:severity, :event_type, :inserted_at])

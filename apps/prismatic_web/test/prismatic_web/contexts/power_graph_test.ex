@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Contexts.PowerGraphTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Contexts.PowerGraph
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Contexts.PowerGraph.
 
@@ -14,17 +10,19 @@ defmodule PrismaticWeb.Contexts.PowerGraphTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Contexts.PowerGraph
+
   describe "PrismaticWeb.Contexts.PowerGraph" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticWeb.Contexts.PowerGraph)
-end
-
+      assert Code.ensure_loaded?(PowerGraph)
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Contexts.PowerGraph, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(PowerGraph, :__info__, 1)
+    end
   end
-end
-
 end

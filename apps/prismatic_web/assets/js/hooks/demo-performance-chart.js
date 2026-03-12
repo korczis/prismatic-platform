@@ -27,7 +27,6 @@ export const DemoPerformanceChart = {
         const data = JSON.parse(initialData);
         this.updateChart(data);
       } catch (error) {
-        console.warn('Failed to parse initial heatmap data:', error);
       }
     }
 
@@ -215,7 +214,6 @@ export const DemoPerformanceChart = {
       this.chart.update('active');
 
     } catch (error) {
-      console.error('Failed to update demo performance chart:', error);
     }
   }
 };

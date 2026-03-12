@@ -484,7 +484,7 @@ defmodule Mix.Tasks.Epistemic.EnforceContracts do
   defp output_junit_format(results, config, analysis) do
     total = analysis[:total] || length(results)
     failures = Map.get(analysis, :failed, 0)
-    duration_seconds = (Map.get(analysis, :duration_ms, 0)) / 1000
+    duration_seconds = Map.get(analysis, :duration_ms, 0) / 1000
 
     junit_xml = """
     <?xml version="1.0" encoding="UTF-8"?>

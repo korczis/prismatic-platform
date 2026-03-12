@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Schemas.VisitorIntelligenceSchemasTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Schemas.VisitorIntelligenceSchemas
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Schemas.VisitorIntelligenceSchemas.
 
@@ -14,17 +10,19 @@ defmodule PrismaticWeb.Schemas.VisitorIntelligenceSchemasTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Schemas.VisitorIntelligenceSchemas
+
   describe "PrismaticWeb.Schemas.VisitorIntelligenceSchemas" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticWeb.Schemas.VisitorIntelligenceSchemas)
-end
-
+      assert Code.ensure_loaded?(VisitorIntelligenceSchemas)
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Schemas.VisitorIntelligenceSchemas, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(VisitorIntelligenceSchemas, :__info__, 1)
+    end
   end
-end
-
 end

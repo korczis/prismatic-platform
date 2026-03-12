@@ -274,7 +274,9 @@ defmodule Prismatic.Investigations.MCPClient do
         end
 
       {:ok, %HTTPoison.Response{status_code: code, body: body}} ->
-        Logger.error("MCP HTTP error: code=#{code}, body_bytes=#{if is_binary(body), do: byte_size(body), else: 0}")
+        Logger.error(
+          "MCP HTTP error: code=#{code}, body_bytes=#{if is_binary(body), do: byte_size(body), else: 0}"
+        )
 
         error = {:http_error, code}
 

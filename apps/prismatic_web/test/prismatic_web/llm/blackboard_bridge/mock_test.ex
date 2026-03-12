@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.LLM.BlackboardBridge.MockTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.LLM.BlackboardBridge.Mock
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.LLM.BlackboardBridge.Mock.
 
@@ -14,117 +10,112 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.MockTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.LLM.BlackboardBridge.Mock
+
   describe "PrismaticWeb.LLM.BlackboardBridge.Mock" do
     test "put_fact function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.LLM.BlackboardBridge.Mock, :put_fact, 0) or
-         function_exported?(PrismaticWeb.LLM.BlackboardBridge.Mock, :put_fact, 1) or
-         function_exported?(PrismaticWeb.LLM.BlackboardBridge.Mock, :put_fact, 2) or
-         function_exported?(PrismaticWeb.LLM.BlackboardBridge.Mock, :put_fact, 3)
+      # Test basic function existence
+      assert function_exported?(Mock, :put_fact, 0) or
+               function_exported?(Mock, :put_fact, 1) or
+               function_exported?(Mock, :put_fact, 2) or
+               function_exported?(Mock, :put_fact, 3)
 
-  # TODO: Add specific test cases for put_fact
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for put_fact
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "list_facts function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.LLM.BlackboardBridge.Mock, :list_facts, 0) or
-         function_exported?(PrismaticWeb.LLM.BlackboardBridge.Mock, :list_facts, 1) or
-         function_exported?(PrismaticWeb.LLM.BlackboardBridge.Mock, :list_facts, 2) or
-         function_exported?(PrismaticWeb.LLM.BlackboardBridge.Mock, :list_facts, 3)
+      # Test basic function existence
+      assert function_exported?(Mock, :list_facts, 0) or
+               function_exported?(Mock, :list_facts, 1) or
+               function_exported?(Mock, :list_facts, 2) or
+               function_exported?(Mock, :list_facts, 3)
 
-  # TODO: Add specific test cases for list_facts
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for list_facts
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "summarize_thread function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.LLM.BlackboardBridge.Mock, :summarize_thread, 0) or
-         function_exported?(PrismaticWeb.LLM.BlackboardBridge.Mock, :summarize_thread, 1) or
-         function_exported?(PrismaticWeb.LLM.BlackboardBridge.Mock, :summarize_thread, 2) or
-         function_exported?(PrismaticWeb.LLM.BlackboardBridge.Mock, :summarize_thread, 3)
+      # Test basic function existence
+      assert function_exported?(Mock, :summarize_thread, 0) or
+               function_exported?(Mock, :summarize_thread, 1) or
+               function_exported?(Mock, :summarize_thread, 2) or
+               function_exported?(Mock, :summarize_thread, 3)
 
-  # TODO: Add specific test cases for summarize_thread
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for summarize_thread
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "clear_facts function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.LLM.BlackboardBridge.Mock, :clear_facts, 0) or
-         function_exported?(PrismaticWeb.LLM.BlackboardBridge.Mock, :clear_facts, 1) or
-         function_exported?(PrismaticWeb.LLM.BlackboardBridge.Mock, :clear_facts, 2) or
-         function_exported?(PrismaticWeb.LLM.BlackboardBridge.Mock, :clear_facts, 3)
+      # Test basic function existence
+      assert function_exported?(Mock, :clear_facts, 0) or
+               function_exported?(Mock, :clear_facts, 1) or
+               function_exported?(Mock, :clear_facts, 2) or
+               function_exported?(Mock, :clear_facts, 3)
 
-  # TODO: Add specific test cases for clear_facts
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for clear_facts
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "clear_short_term_memory function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.LLM.BlackboardBridge.Mock, :clear_short_term_memory, 0) or
-         function_exported?(PrismaticWeb.LLM.BlackboardBridge.Mock, :clear_short_term_memory, 1) or
-         function_exported?(PrismaticWeb.LLM.BlackboardBridge.Mock, :clear_short_term_memory, 2) or
-         function_exported?(PrismaticWeb.LLM.BlackboardBridge.Mock, :clear_short_term_memory, 3)
+      # Test basic function existence
+      assert function_exported?(Mock, :clear_short_term_memory, 0) or
+               function_exported?(Mock, :clear_short_term_memory, 1) or
+               function_exported?(Mock, :clear_short_term_memory, 2) or
+               function_exported?(Mock, :clear_short_term_memory, 3)
 
-  # TODO: Add specific test cases for clear_short_term_memory
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for clear_short_term_memory
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "consolidate_memory function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.LLM.BlackboardBridge.Mock, :consolidate_memory, 0) or
-         function_exported?(PrismaticWeb.LLM.BlackboardBridge.Mock, :consolidate_memory, 1) or
-         function_exported?(PrismaticWeb.LLM.BlackboardBridge.Mock, :consolidate_memory, 2) or
-         function_exported?(PrismaticWeb.LLM.BlackboardBridge.Mock, :consolidate_memory, 3)
+      # Test basic function existence
+      assert function_exported?(Mock, :consolidate_memory, 0) or
+               function_exported?(Mock, :consolidate_memory, 1) or
+               function_exported?(Mock, :consolidate_memory, 2) or
+               function_exported?(Mock, :consolidate_memory, 3)
 
-  # TODO: Add specific test cases for consolidate_memory
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for consolidate_memory
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "get_agent_memory_timeline function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.LLM.BlackboardBridge.Mock, :get_agent_memory_timeline, 0) or
-         function_exported?(PrismaticWeb.LLM.BlackboardBridge.Mock, :get_agent_memory_timeline, 1) or
-         function_exported?(PrismaticWeb.LLM.BlackboardBridge.Mock, :get_agent_memory_timeline, 2) or
-         function_exported?(PrismaticWeb.LLM.BlackboardBridge.Mock, :get_agent_memory_timeline, 3)
+      # Test basic function existence
+      assert function_exported?(Mock, :get_agent_memory_timeline, 0) or
+               function_exported?(Mock, :get_agent_memory_timeline, 1) or
+               function_exported?(Mock, :get_agent_memory_timeline, 2) or
+               function_exported?(Mock, :get_agent_memory_timeline, 3)
 
-  # TODO: Add specific test cases for get_agent_memory_timeline
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for get_agent_memory_timeline
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "search_facts function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.LLM.BlackboardBridge.Mock, :search_facts, 0) or
-         function_exported?(PrismaticWeb.LLM.BlackboardBridge.Mock, :search_facts, 1) or
-         function_exported?(PrismaticWeb.LLM.BlackboardBridge.Mock, :search_facts, 2) or
-         function_exported?(PrismaticWeb.LLM.BlackboardBridge.Mock, :search_facts, 3)
+      # Test basic function existence
+      assert function_exported?(Mock, :search_facts, 0) or
+               function_exported?(Mock, :search_facts, 1) or
+               function_exported?(Mock, :search_facts, 2) or
+               function_exported?(Mock, :search_facts, 3)
 
-  # TODO: Add specific test cases for search_facts
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for search_facts
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "behaviour compliance" do
-  test "implements required callbacks" do
-    # Verify behaviour implementation
-    assert function_exported?(PrismaticWeb.LLM.BlackboardBridge.Mock, :__info__, 1)
+  describe "behaviour compliance" do
+    test "implements required callbacks" do
+      # Verify behaviour implementation
+      assert function_exported?(Mock, :__info__, 1)
+    end
   end
-end
-
 end

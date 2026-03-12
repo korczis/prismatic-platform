@@ -16,36 +16,45 @@ defmodule PrismaticApi.ImplementationStatusTest do
 
   describe "PrismaticApi.ImplementationStatus" do
     test "check_endpoint function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticApi.ImplementationStatus, :check_endpoint, 0) or
-         function_exported?(PrismaticApi.ImplementationStatus, :check_endpoint, 1) or
-         function_exported?(PrismaticApi.ImplementationStatus, :check_endpoint, 2) or
-         function_exported?(PrismaticApi.ImplementationStatus, :check_endpoint, 3)
+      # Test basic function existence
+      assert function_exported?(PrismaticApi.ImplementationStatus, :check_endpoint, 0) or
+               function_exported?(PrismaticApi.ImplementationStatus, :check_endpoint, 1) or
+               function_exported?(PrismaticApi.ImplementationStatus, :check_endpoint, 2) or
+               function_exported?(PrismaticApi.ImplementationStatus, :check_endpoint, 3)
 
-  # TODO: Add specific test cases for check_endpoint
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for check_endpoint
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "get_implementation_details function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticApi.ImplementationStatus, :get_implementation_details, 0) or
-         function_exported?(PrismaticApi.ImplementationStatus, :get_implementation_details, 1) or
-         function_exported?(PrismaticApi.ImplementationStatus, :get_implementation_details, 2) or
-         function_exported?(PrismaticApi.ImplementationStatus, :get_implementation_details, 3)
+      # Test basic function existence
+      assert function_exported?(PrismaticApi.ImplementationStatus, :get_implementation_details, 0) or
+               function_exported?(
+                 PrismaticApi.ImplementationStatus,
+                 :get_implementation_details,
+                 1
+               ) or
+               function_exported?(
+                 PrismaticApi.ImplementationStatus,
+                 :get_implementation_details,
+                 2
+               ) or
+               function_exported?(
+                 PrismaticApi.ImplementationStatus,
+                 :get_implementation_details,
+                 3
+               )
 
-  # TODO: Add specific test cases for get_implementation_details
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for get_implementation_details
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticApi.ImplementationStatus, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(PrismaticApi.ImplementationStatus, :__info__, 1)
+    end
   end
-end
-
 end

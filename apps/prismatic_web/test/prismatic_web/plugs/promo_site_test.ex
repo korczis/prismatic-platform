@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Plugs.PromoSiteTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Plugs.PromoSite
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Plugs.PromoSite.
 
@@ -14,39 +10,40 @@ defmodule PrismaticWeb.Plugs.PromoSiteTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Plugs.PromoSite
+
   describe "PrismaticWeb.Plugs.PromoSite" do
     test "init function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Plugs.PromoSite, :init, 0) or
-         function_exported?(PrismaticWeb.Plugs.PromoSite, :init, 1) or
-         function_exported?(PrismaticWeb.Plugs.PromoSite, :init, 2) or
-         function_exported?(PrismaticWeb.Plugs.PromoSite, :init, 3)
+      # Test basic function existence
+      assert function_exported?(PromoSite, :init, 0) or
+               function_exported?(PromoSite, :init, 1) or
+               function_exported?(PromoSite, :init, 2) or
+               function_exported?(PromoSite, :init, 3)
 
-  # TODO: Add specific test cases for init
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for init
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "call function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Plugs.PromoSite, :call, 0) or
-         function_exported?(PrismaticWeb.Plugs.PromoSite, :call, 1) or
-         function_exported?(PrismaticWeb.Plugs.PromoSite, :call, 2) or
-         function_exported?(PrismaticWeb.Plugs.PromoSite, :call, 3)
+      # Test basic function existence
+      assert function_exported?(PromoSite, :call, 0) or
+               function_exported?(PromoSite, :call, 1) or
+               function_exported?(PromoSite, :call, 2) or
+               function_exported?(PromoSite, :call, 3)
 
-  # TODO: Add specific test cases for call
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for call
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "behaviour compliance" do
-  test "implements required callbacks" do
-    # Verify behaviour implementation
-    assert function_exported?(PrismaticWeb.Plugs.PromoSite, :__info__, 1)
+  describe "behaviour compliance" do
+    test "implements required callbacks" do
+      # Verify behaviour implementation
+      assert function_exported?(PromoSite, :__info__, 1)
+    end
   end
-end
-
 end

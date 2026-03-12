@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Api.V1.CreditWebhookControllerTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Api.V1.CreditWebhookController
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Api.V1.CreditWebhookController.
 
@@ -14,22 +10,23 @@ defmodule PrismaticWeb.Api.V1.CreditWebhookControllerTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Api.V1.CreditWebhookController
+
   describe "PrismaticWeb.Api.V1.CreditWebhookController" do
     test "credits action exists" do
-  assert function_exported?(PrismaticWeb.Api.V1.CreditWebhookController, :credits, 2)
-end
-
+      assert function_exported?(CreditWebhookController, :credits, 2)
+    end
 
     test "simplified action exists" do
-  assert function_exported?(PrismaticWeb.Api.V1.CreditWebhookController, :simplified, 2)
-end
-
+      assert function_exported?(CreditWebhookController, :simplified, 2)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticWeb.Api.V1.CreditWebhookController, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(CreditWebhookController, :__info__, 1)
+    end
   end
-end
-
 end

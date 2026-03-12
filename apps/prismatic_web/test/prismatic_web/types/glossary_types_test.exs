@@ -25,7 +25,8 @@ defmodule PrismaticWeb.Types.GlossaryTypesTest do
 
     test "valid_term_slug?/1 rejects invalid slugs" do
       refute GlossaryTypes.valid_term_slug?("")
-      refute GlossaryTypes.valid_term_slug?("a")  # regex requires min 2 chars
+      # regex requires min 2 chars
+      refute GlossaryTypes.valid_term_slug?("a")
       refute GlossaryTypes.valid_term_slug?("-start")
       refute GlossaryTypes.valid_term_slug?("end-")
       refute GlossaryTypes.valid_term_slug?("UPPERCASE")
@@ -85,19 +86,19 @@ defmodule PrismaticWeb.Types.GlossaryTypesTest do
 
     test "returns error for invalid slugs" do
       assert {:error, "Invalid term slug: must be 1-100 lowercase alphanumeric characters with hyphens"} =
-        GlossaryTypes.new_term_slug("")
+               GlossaryTypes.new_term_slug("")
 
       assert {:error, "Invalid term slug: must be 1-100 lowercase alphanumeric characters with hyphens"} =
-        GlossaryTypes.new_term_slug("-invalid")
+               GlossaryTypes.new_term_slug("-invalid")
 
       assert {:error, "Invalid term slug: must be 1-100 lowercase alphanumeric characters with hyphens"} =
-        GlossaryTypes.new_term_slug("invalid-")
+               GlossaryTypes.new_term_slug("invalid-")
 
       assert {:error, "Invalid term slug: must be 1-100 lowercase alphanumeric characters with hyphens"} =
-        GlossaryTypes.new_term_slug("invalid@slug")
+               GlossaryTypes.new_term_slug("invalid@slug")
 
       assert {:error, "Invalid term slug: must be 1-100 lowercase alphanumeric characters with hyphens"} =
-        GlossaryTypes.new_term_slug(String.duplicate("a", 101))
+               GlossaryTypes.new_term_slug(String.duplicate("a", 101))
     end
 
     test "returns error for non-string input" do
@@ -108,15 +109,18 @@ defmodule PrismaticWeb.Types.GlossaryTypesTest do
     end
 
     property "new_term_slug/1 is consistent with valid_term_slug?/1" do
-      check all slug_string <- string(:alphanumeric, min_length: 2, max_length: 50),
-                valid_slug = Regex.replace(~r/[^a-z0-9-]/, String.downcase(slug_string), ""),
-                String.length(valid_slug) >= 2,
-                not String.starts_with?(valid_slug, "-"),
-                not String.ends_with?(valid_slug, "-") do
+      check all(
+              slug_string <- string(:alphanumeric, min_length: 2, max_length: 50),
+              valid_slug = Regex.replace(~r/[^a-z0-9-]/, String.downcase(slug_string), ""),
+              String.length(valid_slug) >= 2,
+              not String.starts_with?(valid_slug, "-"),
+              not String.ends_with?(valid_slug, "-")
+            ) do
         case GlossaryTypes.new_term_slug(valid_slug) do
           {:ok, result} ->
             assert result.normalized == valid_slug
             assert GlossaryTypes.valid_term_slug?(result.normalized)
+
           {:error, _} ->
             refute GlossaryTypes.valid_term_slug?(valid_slug)
         end
@@ -230,17 +234,21 @@ defmodule PrismaticWeb.Types.GlossaryTypesTest do
     end
 
     test "validates sort parameters" do
-      {:ok, query} = GlossaryTypes.new_search_query(%{
-        "sort_field" => "complexity",
-        "sort_direction" => "desc"
-      })
+      {:ok, query} =
+        GlossaryTypes.new_search_query(%{
+          "sort_field" => "complexity",
+          "sort_direction" => "desc"
+        })
+
       assert query.sort.field == :complexity
       assert query.sort.direction == :desc
 
-      {:ok, query} = GlossaryTypes.new_search_query(%{
-        "sort_field" => "invalid",
-        "sort_direction" => "invalid"
-      })
+      {:ok, query} =
+        GlossaryTypes.new_search_query(%{
+          "sort_field" => "invalid",
+          "sort_direction" => "invalid"
+        })
+
       assert query.sort.field == :title
       assert query.sort.direction == :asc
     end
@@ -253,19 +261,21 @@ defmodule PrismaticWeb.Types.GlossaryTypesTest do
 
     test "returns error for non-map input" do
       assert {:error, "Search query parameters must be a map"} =
-        GlossaryTypes.new_search_query("invalid")
+               GlossaryTypes.new_search_query("invalid")
 
       assert {:error, "Search query parameters must be a map"} =
-        GlossaryTypes.new_search_query(nil)
+               GlossaryTypes.new_search_query(nil)
 
       assert {:error, "Search query parameters must be a map"} =
-        GlossaryTypes.new_search_query(123)
+               GlossaryTypes.new_search_query(123)
     end
 
     property "new_search_query/1 always succeeds for map input" do
-      check all text <- one_of([string(:printable), constant(nil)]),
-                page <- positive_integer(),
-                per_page <- member_of([10, 20, 50, 100]) do
+      check all(
+              text <- one_of([string(:printable), constant(nil)]),
+              page <- positive_integer(),
+              per_page <- member_of([10, 20, 50, 100])
+            ) do
         params = %{
           "text" => text,
           "page" => to_string(page),
@@ -277,6 +287,7 @@ defmodule PrismaticWeb.Types.GlossaryTypesTest do
             assert %GlossaryTypes.SearchQuery{} = query
             assert query.pagination.page >= 1
             assert query.pagination.per_page in [10, 20, 50, 100]
+
           {:error, reason} ->
             flunk("Unexpected error: #{reason}")
         end
@@ -288,10 +299,12 @@ defmodule PrismaticWeb.Types.GlossaryTypesTest do
     test "creates valid chart data with minimal configuration" do
       config = %{
         "type" => "line",
-        "datasets" => [%{
-          "label" => "Test Data",
-          "data" => [1, 2, 3, 4, 5]
-        }],
+        "datasets" => [
+          %{
+            "label" => "Test Data",
+            "data" => [1, 2, 3, 4, 5]
+          }
+        ],
         "labels" => ["A", "B", "C", "D", "E"]
       }
 
@@ -325,7 +338,7 @@ defmodule PrismaticWeb.Types.GlossaryTypesTest do
       }
 
       assert {:error, "Invalid chart type: invalid"} =
-        GlossaryTypes.new_chart_data(config)
+               GlossaryTypes.new_chart_data(config)
     end
 
     test "validates datasets" do
@@ -356,7 +369,7 @@ defmodule PrismaticWeb.Types.GlossaryTypesTest do
       }
 
       assert {:error, "Datasets must be a list"} =
-        GlossaryTypes.new_chart_data(config)
+               GlossaryTypes.new_chart_data(config)
     end
 
     test "returns error for dataset with non-numeric data" do
@@ -427,19 +440,21 @@ defmodule PrismaticWeb.Types.GlossaryTypesTest do
 
     test "returns error for non-map input" do
       assert {:error, "Chart data must be a map"} =
-        GlossaryTypes.new_chart_data("invalid")
+               GlossaryTypes.new_chart_data("invalid")
 
       assert {:error, "Chart data must be a map"} =
-        GlossaryTypes.new_chart_data(nil)
+               GlossaryTypes.new_chart_data(nil)
 
       assert {:error, "Chart data must be a map"} =
-        GlossaryTypes.new_chart_data(123)
+               GlossaryTypes.new_chart_data(123)
     end
 
     property "new_chart_data/1 handles various data sizes" do
-      check all chart_type <- member_of([:line, :bar, :pie, :doughnut, :scatter, :bubble, :radar]),
-                data_size <- integer(1..100),
-                label_count <- integer(1..20) do
+      check all(
+              chart_type <- member_of([:line, :bar, :pie, :doughnut, :scatter, :bubble, :radar]),
+              data_size <- integer(1..100),
+              label_count <- integer(1..20)
+            ) do
         data = Enum.to_list(1..data_size)
         labels = Enum.map(1..label_count, &"Label #{&1}")
 
@@ -454,6 +469,7 @@ defmodule PrismaticWeb.Types.GlossaryTypesTest do
             assert chart.type == chart_type
             assert chart.metadata.data_points == data_size
             assert length(chart.labels) == label_count
+
           {:error, reason} ->
             flunk("Unexpected error: #{reason}")
         end
@@ -547,9 +563,10 @@ defmodule PrismaticWeb.Types.GlossaryTypesTest do
     test "term slug validation is fast" do
       slugs = Enum.map(1..1000, &"test-slug-#{&1}")
 
-      {time, _results} = :timer.tc(fn ->
-        Enum.map(slugs, &GlossaryTypes.valid_term_slug?/1)
-      end)
+      {time, _results} =
+        :timer.tc(fn ->
+          Enum.map(slugs, &GlossaryTypes.valid_term_slug?/1)
+        end)
 
       # Should complete 1000 validations in under 10ms
       assert time < 10_000
@@ -565,9 +582,10 @@ defmodule PrismaticWeb.Types.GlossaryTypesTest do
         "per_page" => "20"
       }
 
-      {time, _results} = :timer.tc(fn ->
-        Enum.map(1..1000, fn _ -> GlossaryTypes.new_search_query(params) end)
-      end)
+      {time, _results} =
+        :timer.tc(fn ->
+          Enum.map(1..1000, fn _ -> GlossaryTypes.new_search_query(params) end)
+        end)
 
       # Should complete 1000 query creations in under 50ms
       assert time < 50_000

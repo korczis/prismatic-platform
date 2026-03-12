@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Ops.BlackOps.Operations.PsychologicalWarfareTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Ops.BlackOps.Operations.PsychologicalWarfare
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Ops.BlackOps.Operations.PsychologicalWarfare.
 
@@ -14,38 +10,39 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.PsychologicalWarfareTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Ops.BlackOps.Operations.PsychologicalWarfare
+
   describe "PrismaticWeb.Ops.BlackOps.Operations.PsychologicalWarfare" do
     test "get_operation function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Ops.BlackOps.Operations.PsychologicalWarfare, :get_operation, 0) or
-         function_exported?(PrismaticWeb.Ops.BlackOps.Operations.PsychologicalWarfare, :get_operation, 1) or
-         function_exported?(PrismaticWeb.Ops.BlackOps.Operations.PsychologicalWarfare, :get_operation, 2) or
-         function_exported?(PrismaticWeb.Ops.BlackOps.Operations.PsychologicalWarfare, :get_operation, 3)
+      # Test basic function existence
+      assert function_exported?(PsychologicalWarfare, :get_operation, 0) or
+               function_exported?(PsychologicalWarfare, :get_operation, 1) or
+               function_exported?(PsychologicalWarfare, :get_operation, 2) or
+               function_exported?(PsychologicalWarfare, :get_operation, 3)
 
-  # TODO: Add specific test cases for get_operation
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for get_operation
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "execute_operation function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Ops.BlackOps.Operations.PsychologicalWarfare, :execute_operation, 0) or
-         function_exported?(PrismaticWeb.Ops.BlackOps.Operations.PsychologicalWarfare, :execute_operation, 1) or
-         function_exported?(PrismaticWeb.Ops.BlackOps.Operations.PsychologicalWarfare, :execute_operation, 2) or
-         function_exported?(PrismaticWeb.Ops.BlackOps.Operations.PsychologicalWarfare, :execute_operation, 3)
+      # Test basic function existence
+      assert function_exported?(PsychologicalWarfare, :execute_operation, 0) or
+               function_exported?(PsychologicalWarfare, :execute_operation, 1) or
+               function_exported?(PsychologicalWarfare, :execute_operation, 2) or
+               function_exported?(PsychologicalWarfare, :execute_operation, 3)
 
-  # TODO: Add specific test cases for execute_operation
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for execute_operation
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Ops.BlackOps.Operations.PsychologicalWarfare, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(PsychologicalWarfare, :__info__, 1)
+    end
   end
-end
-
 end

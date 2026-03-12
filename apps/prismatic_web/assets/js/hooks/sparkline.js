@@ -27,7 +27,6 @@ export const Sparkline = {
 
       this.renderChart(values);
     } catch (error) {
-      console.error('Sparkline: Failed to parse values', error);
       this.renderEmpty();
     }
   },

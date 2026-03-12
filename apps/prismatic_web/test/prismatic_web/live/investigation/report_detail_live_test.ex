@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Investigation.ReportDetailLiveTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Investigation.ReportDetailLive
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Investigation.ReportDetailLive.
 
@@ -14,51 +10,51 @@ defmodule PrismaticWeb.Investigation.ReportDetailLiveTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Investigation.ReportDetailLive
+
   describe "PrismaticWeb.Investigation.ReportDetailLive" do
     test "mount function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Investigation.ReportDetailLive, :mount, 0) or
-         function_exported?(PrismaticWeb.Investigation.ReportDetailLive, :mount, 1) or
-         function_exported?(PrismaticWeb.Investigation.ReportDetailLive, :mount, 2) or
-         function_exported?(PrismaticWeb.Investigation.ReportDetailLive, :mount, 3)
+      # Test basic function existence
+      assert function_exported?(ReportDetailLive, :mount, 0) or
+               function_exported?(ReportDetailLive, :mount, 1) or
+               function_exported?(ReportDetailLive, :mount, 2) or
+               function_exported?(ReportDetailLive, :mount, 3)
 
-  # TODO: Add specific test cases for mount
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for mount
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_event function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Investigation.ReportDetailLive, :handle_event, 0) or
-         function_exported?(PrismaticWeb.Investigation.ReportDetailLive, :handle_event, 1) or
-         function_exported?(PrismaticWeb.Investigation.ReportDetailLive, :handle_event, 2) or
-         function_exported?(PrismaticWeb.Investigation.ReportDetailLive, :handle_event, 3)
+      # Test basic function existence
+      assert function_exported?(ReportDetailLive, :handle_event, 0) or
+               function_exported?(ReportDetailLive, :handle_event, 1) or
+               function_exported?(ReportDetailLive, :handle_event, 2) or
+               function_exported?(ReportDetailLive, :handle_event, 3)
 
-  # TODO: Add specific test cases for handle_event
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_event
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "render function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Investigation.ReportDetailLive, :render, 0) or
-         function_exported?(PrismaticWeb.Investigation.ReportDetailLive, :render, 1) or
-         function_exported?(PrismaticWeb.Investigation.ReportDetailLive, :render, 2) or
-         function_exported?(PrismaticWeb.Investigation.ReportDetailLive, :render, 3)
+      # Test basic function existence
+      assert function_exported?(ReportDetailLive, :render, 0) or
+               function_exported?(ReportDetailLive, :render, 1) or
+               function_exported?(ReportDetailLive, :render, 2) or
+               function_exported?(ReportDetailLive, :render, 3)
 
-  # TODO: Add specific test cases for render
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for render
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Investigation.ReportDetailLive, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(ReportDetailLive, :__info__, 1)
+    end
   end
-end
-
 end

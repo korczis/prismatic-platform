@@ -79,11 +79,15 @@ defmodule Prismatic.Quality.QualityDNA do
   def get_recent_fitness_scores(limit \\ 10) do
     case get_evolution_history() do
       {:ok, history} ->
-        scores = history
-                |> Enum.take(-limit)
-                |> Enum.map(& &1.fitness_score)
+        scores =
+          history
+          |> Enum.take(-limit)
+          |> Enum.map(& &1.fitness_score)
+
         {:ok, scores}
-      error -> error
+
+      error ->
+        error
     end
   end
 
@@ -95,7 +99,9 @@ defmodule Prismatic.Quality.QualityDNA do
       {:ok, history} ->
         current = List.last(history)
         {:ok, Map.get(current, :fitness_score, 0.0)}
-      error -> error
+
+      error ->
+        error
     end
   end
 
@@ -105,12 +111,13 @@ defmodule Prismatic.Quality.QualityDNA do
   def update_quality_dna(generation, fitness_score, components) do
     # This would persist to actual Quality DNA storage
     # For now, simulate successful update
-    {:ok, %{
-      generation: generation,
-      fitness_score: fitness_score,
-      components: components,
-      timestamp: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       generation: generation,
+       fitness_score: fitness_score,
+       components: components,
+       timestamp: DateTime.utc_now()
+     }}
   end
 
   @doc """
@@ -130,6 +137,7 @@ defmodule Prismatic.Quality.QualityDNA do
           documentation: Map.get(components, :documentation, 90.0),
           security_compliance: Map.get(components, :security_compliance, 95.0)
         }
+
       _error ->
         %{
           total_score: 0.95,

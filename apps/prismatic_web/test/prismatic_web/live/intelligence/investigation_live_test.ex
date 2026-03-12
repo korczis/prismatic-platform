@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Intelligence.InvestigationLiveTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Intelligence.InvestigationLive
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Intelligence.InvestigationLive.
 
@@ -14,64 +10,63 @@ defmodule PrismaticWeb.Intelligence.InvestigationLiveTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Intelligence.InvestigationLive
+
   describe "PrismaticWeb.Intelligence.InvestigationLive" do
     test "mount function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Intelligence.InvestigationLive, :mount, 0) or
-         function_exported?(PrismaticWeb.Intelligence.InvestigationLive, :mount, 1) or
-         function_exported?(PrismaticWeb.Intelligence.InvestigationLive, :mount, 2) or
-         function_exported?(PrismaticWeb.Intelligence.InvestigationLive, :mount, 3)
+      # Test basic function existence
+      assert function_exported?(InvestigationLive, :mount, 0) or
+               function_exported?(InvestigationLive, :mount, 1) or
+               function_exported?(InvestigationLive, :mount, 2) or
+               function_exported?(InvestigationLive, :mount, 3)
 
-  # TODO: Add specific test cases for mount
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for mount
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_params function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Intelligence.InvestigationLive, :handle_params, 0) or
-         function_exported?(PrismaticWeb.Intelligence.InvestigationLive, :handle_params, 1) or
-         function_exported?(PrismaticWeb.Intelligence.InvestigationLive, :handle_params, 2) or
-         function_exported?(PrismaticWeb.Intelligence.InvestigationLive, :handle_params, 3)
+      # Test basic function existence
+      assert function_exported?(InvestigationLive, :handle_params, 0) or
+               function_exported?(InvestigationLive, :handle_params, 1) or
+               function_exported?(InvestigationLive, :handle_params, 2) or
+               function_exported?(InvestigationLive, :handle_params, 3)
 
-  # TODO: Add specific test cases for handle_params
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_params
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_event function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Intelligence.InvestigationLive, :handle_event, 0) or
-         function_exported?(PrismaticWeb.Intelligence.InvestigationLive, :handle_event, 1) or
-         function_exported?(PrismaticWeb.Intelligence.InvestigationLive, :handle_event, 2) or
-         function_exported?(PrismaticWeb.Intelligence.InvestigationLive, :handle_event, 3)
+      # Test basic function existence
+      assert function_exported?(InvestigationLive, :handle_event, 0) or
+               function_exported?(InvestigationLive, :handle_event, 1) or
+               function_exported?(InvestigationLive, :handle_event, 2) or
+               function_exported?(InvestigationLive, :handle_event, 3)
 
-  # TODO: Add specific test cases for handle_event
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_event
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_info function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Intelligence.InvestigationLive, :handle_info, 0) or
-         function_exported?(PrismaticWeb.Intelligence.InvestigationLive, :handle_info, 1) or
-         function_exported?(PrismaticWeb.Intelligence.InvestigationLive, :handle_info, 2) or
-         function_exported?(PrismaticWeb.Intelligence.InvestigationLive, :handle_info, 3)
+      # Test basic function existence
+      assert function_exported?(InvestigationLive, :handle_info, 0) or
+               function_exported?(InvestigationLive, :handle_info, 1) or
+               function_exported?(InvestigationLive, :handle_info, 2) or
+               function_exported?(InvestigationLive, :handle_info, 3)
 
-  # TODO: Add specific test cases for handle_info
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_info
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Intelligence.InvestigationLive, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(InvestigationLive, :__info__, 1)
+    end
   end
-end
-
 end

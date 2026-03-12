@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Schemas.SocietiesSchemasTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Schemas.SocietiesSchemas
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Schemas.SocietiesSchemas.
 
@@ -14,17 +10,19 @@ defmodule PrismaticWeb.Schemas.SocietiesSchemasTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Schemas.SocietiesSchemas
+
   describe "PrismaticWeb.Schemas.SocietiesSchemas" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticWeb.Schemas.SocietiesSchemas)
-end
-
+      assert Code.ensure_loaded?(SocietiesSchemas)
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Schemas.SocietiesSchemas, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(SocietiesSchemas, :__info__, 1)
+    end
   end
-end
-
 end

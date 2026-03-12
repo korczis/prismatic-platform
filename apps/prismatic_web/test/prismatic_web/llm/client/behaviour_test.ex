@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.LLM.Client.BehaviourTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.LLM.Client.Behaviour
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.LLM.Client.Behaviour.
 
@@ -14,17 +10,19 @@ defmodule PrismaticWeb.LLM.Client.BehaviourTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.LLM.Client.Behaviour
+
   describe "PrismaticWeb.LLM.Client.Behaviour" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticWeb.LLM.Client.Behaviour)
-end
-
+      assert Code.ensure_loaded?(Behaviour)
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.LLM.Client.Behaviour, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(Behaviour, :__info__, 1)
+    end
   end
-end
-
 end

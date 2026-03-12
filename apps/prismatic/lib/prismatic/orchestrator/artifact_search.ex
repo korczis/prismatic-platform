@@ -104,7 +104,11 @@ defmodule Prismatic.Orchestrator.ArtifactSearch do
       end
     rescue
       error ->
-        Logger.error("Indexing exception", artifact_id: artifact.id, error: classify_search_error(error))
+        Logger.error("Indexing exception",
+          artifact_id: artifact.id,
+          error: classify_search_error(error)
+        )
+
         {:error, {:indexing_failed, error}}
     end
   end
@@ -349,7 +353,11 @@ defmodule Prismatic.Orchestrator.ArtifactSearch do
       end
     rescue
       error ->
-        Logger.error("Delete exception", artifact_id: artifact_id, error: classify_search_error(error))
+        Logger.error("Delete exception",
+          artifact_id: artifact_id,
+          error: classify_search_error(error)
+        )
+
         {:error, {:delete_failed, error}}
     end
   end
@@ -466,8 +474,12 @@ defmodule Prismatic.Orchestrator.ArtifactSearch do
   end
 
   @spec classify_search_error(term()) :: String.t()
-  defp classify_search_error(%{__struct__: struct, message: message}) when is_atom(struct), do: "#{struct}:#{message}"
-  defp classify_search_error(%{__exception__: true} = e), do: e.__struct__ |> Module.split() |> List.last()
+  defp classify_search_error(%{__struct__: struct, message: message}) when is_atom(struct),
+    do: "#{struct}:#{message}"
+
+  defp classify_search_error(%{__exception__: true} = e),
+    do: e.__struct__ |> Module.split() |> List.last()
+
   defp classify_search_error(reason) when is_atom(reason), do: Atom.to_string(reason)
   defp classify_search_error(reason) when is_binary(reason), do: reason
   defp classify_search_error(_reason), do: "unknown_search_error"

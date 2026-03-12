@@ -118,22 +118,26 @@ defmodule PrismaticWeb.API.EvolutionView do
   defp get_classification_achievements("apex") do
     ["Perfect Quality Score", "Zero Quality Debt", "Apex Fitness Achieved", "Evolution Leader"]
   end
+
   defp get_classification_achievements("healthy") do
     ["Quality Standards Met", "Stable Evolution", "Performance Optimized"]
   end
+
   defp get_classification_achievements("warning") do
     ["Basic Quality Maintained", "Evolution in Progress"]
   end
+
   defp get_classification_achievements("critical"), do: []
 
   defp enhance_fitness_components(components) do
     Map.new(components, fn {component_name, component_data} ->
-      {component_name, Map.merge(component_data, %{
-        performance_grade: grade_component_performance(component_data.score),
-        improvement_potential: calculate_improvement_potential(component_data),
-        priority_level: determine_component_priority(component_data),
-        health_indicator: assess_component_health_indicator(component_data)
-      })}
+      {component_name,
+       Map.merge(component_data, %{
+         performance_grade: grade_component_performance(component_data.score),
+         improvement_potential: calculate_improvement_potential(component_data),
+         priority_level: determine_component_priority(component_data),
+         health_indicator: assess_component_health_indicator(component_data)
+       })}
     end)
   end
 
@@ -206,7 +210,8 @@ defmodule PrismaticWeb.API.EvolutionView do
     improvements = Map.get(generation, :improvements, [])
     duration = Map.get(generation, :duration_seconds, 0)
 
-    impact_score = length(improvements) / max(1, duration / 3600) # Improvements per hour
+    # Improvements per hour
+    impact_score = length(improvements) / max(1, duration / 3600)
 
     cond do
       impact_score > 10 -> "transformational"
@@ -241,12 +246,13 @@ defmodule PrismaticWeb.API.EvolutionView do
 
   defp enhance_component_breakdown(components) do
     Map.new(components, fn {component_name, component_data} ->
-      enhanced_data = Map.merge(component_data, %{
-        contribution_percentage: calculate_component_contribution(component_data, components),
-        optimization_score: assess_optimization_score(component_data),
-        dependency_health: assess_dependency_health(component_name),
-        improvement_roadmap: generate_improvement_roadmap(component_data)
-      })
+      enhanced_data =
+        Map.merge(component_data, %{
+          contribution_percentage: calculate_component_contribution(component_data, components),
+          optimization_score: assess_optimization_score(component_data),
+          dependency_health: assess_dependency_health(component_name),
+          improvement_roadmap: generate_improvement_roadmap(component_data)
+        })
 
       {component_name, enhanced_data}
     end)
@@ -256,12 +262,15 @@ defmodule PrismaticWeb.API.EvolutionView do
     weight = Map.get(component_data, :weight, 1.0)
     score = Map.get(component_data, :score, 0.0)
 
-    total_weighted_score = Enum.sum(Enum.map(all_components, fn {_name, data} ->
-      Map.get(data, :weight, 1.0) * Map.get(data, :score, 0.0)
-    end))
+    total_weighted_score =
+      Enum.sum(
+        Enum.map(all_components, fn {_name, data} ->
+          Map.get(data, :weight, 1.0) * Map.get(data, :score, 0.0)
+        end)
+      )
 
     if total_weighted_score > 0 do
-      Float.round((weight * score) / total_weighted_score * 100, 2)
+      Float.round(weight * score / total_weighted_score * 100, 2)
     else
       0.0
     end
@@ -271,13 +280,16 @@ defmodule PrismaticWeb.API.EvolutionView do
     score = Map.get(component_data, :score, 0.0)
     trend = Map.get(component_data, :trend, "stable")
 
-    base_optimization = (100 - score) / 100 # Room for improvement
-    trend_multiplier = case trend do
-      "improving" -> 0.8
-      "stable" -> 1.0
-      "declining" -> 1.5
-      _ -> 1.0
-    end
+    # Room for improvement
+    base_optimization = (100 - score) / 100
+
+    trend_multiplier =
+      case trend do
+        "improving" -> 0.8
+        "stable" -> 1.0
+        "declining" -> 1.5
+        _ -> 1.0
+      end
 
     Float.round(base_optimization * trend_multiplier, 3)
   end
@@ -310,12 +322,13 @@ defmodule PrismaticWeb.API.EvolutionView do
 
   defp enhance_seadf_subsystems(subsystems) do
     Map.new(subsystems, fn {subsystem_name, subsystem_data} ->
-      enhanced_data = Map.merge(subsystem_data, %{
-        performance_grade: grade_subsystem_performance(subsystem_data),
-        efficiency_rating: calculate_efficiency_rating(subsystem_data),
-        stability_indicator: assess_stability_indicator(subsystem_data),
-        evolution_readiness: assess_subsystem_evolution_readiness(subsystem_data)
-      })
+      enhanced_data =
+        Map.merge(subsystem_data, %{
+          performance_grade: grade_subsystem_performance(subsystem_data),
+          efficiency_rating: calculate_efficiency_rating(subsystem_data),
+          stability_indicator: assess_stability_indicator(subsystem_data),
+          evolution_readiness: assess_subsystem_evolution_readiness(subsystem_data)
+        })
 
       {subsystem_name, enhanced_data}
     end)
@@ -426,16 +439,20 @@ defmodule PrismaticWeb.API.EvolutionView do
 
     base_interventions = []
 
-    interventions = case direction do
-      "declining" ->
-        ["Implement immediate quality recovery measures", "Identify root causes of decline"] ++ base_interventions
-      "consistently_improving" when volatility > 0.5 ->
-        ["Stabilize improvement processes", "Reduce process variability"] ++ base_interventions
-      "stable" ->
-        ["Maintain current performance", "Identify optimization opportunities"] ++ base_interventions
-      _ ->
-        ["Continue monitoring trends", "Adjust strategies as needed"] ++ base_interventions
-    end
+    interventions =
+      case direction do
+        "declining" ->
+          ["Implement immediate quality recovery measures", "Identify root causes of decline"] ++ base_interventions
+
+        "consistently_improving" when volatility > 0.5 ->
+          ["Stabilize improvement processes", "Reduce process variability"] ++ base_interventions
+
+        "stable" ->
+          ["Maintain current performance", "Identify optimization opportunities"] ++ base_interventions
+
+        _ ->
+          ["Continue monitoring trends", "Adjust strategies as needed"] ++ base_interventions
+      end
 
     interventions
   end
@@ -494,29 +511,33 @@ defmodule PrismaticWeb.API.EvolutionView do
     risks = []
 
     # Check for declining trend
-    risks = if data.trend == "declining" do
-      ["Declining fitness trend detected - requires immediate attention"] ++ risks
-    else
-      risks
-    end
+    risks =
+      if data.trend == "declining" do
+        ["Declining fitness trend detected - requires immediate attention"] ++ risks
+      else
+        risks
+      end
 
     # Check quality gates
-    risks = if data.quality_gates_status == "failing" do
-      ["Quality gates failing - blocking evolution progress"] ++ risks
-    else
-      risks
-    end
+    risks =
+      if data.quality_gates_status == "failing" do
+        ["Quality gates failing - blocking evolution progress"] ++ risks
+      else
+        risks
+      end
 
     # Check for low component scores
-    low_scores = Enum.count(data.components, fn {_name, comp_data} ->
-      Map.get(comp_data, :score, 100) < 90
-    end)
+    low_scores =
+      Enum.count(data.components, fn {_name, comp_data} ->
+        Map.get(comp_data, :score, 100) < 90
+      end)
 
-    risks = if low_scores > 2 do
-      ["Multiple components below 90% threshold"] ++ risks
-    else
-      risks
-    end
+    risks =
+      if low_scores > 2 do
+        ["Multiple components below 90% threshold"] ++ risks
+      else
+        risks
+      end
 
     if length(risks) == 0, do: ["No significant risks identified"], else: risks
   end
@@ -525,21 +546,23 @@ defmodule PrismaticWeb.API.EvolutionView do
     recommendations = []
 
     # Based on classification
-    recommendations = case data.classification do
-      "apex" -> ["Maintain excellence through continuous monitoring"] ++ recommendations
-      "healthy" -> ["Focus on achieving apex status", "Optimize lowest-performing components"] ++ recommendations
-      "warning" -> ["Immediate attention to quality gates", "Implement recovery plan"] ++ recommendations
-      "critical" -> ["Emergency intervention required", "Halt non-essential evolution"] ++ recommendations
-      _ -> recommendations
-    end
+    recommendations =
+      case data.classification do
+        "apex" -> ["Maintain excellence through continuous monitoring"] ++ recommendations
+        "healthy" -> ["Focus on achieving apex status", "Optimize lowest-performing components"] ++ recommendations
+        "warning" -> ["Immediate attention to quality gates", "Implement recovery plan"] ++ recommendations
+        "critical" -> ["Emergency intervention required", "Halt non-essential evolution"] ++ recommendations
+        _ -> recommendations
+      end
 
     # Based on trend
-    recommendations = case data.trend do
-      "declining" -> ["Investigate root causes of decline", "Implement corrective measures"] ++ recommendations
-      "stable" -> ["Identify improvement opportunities", "Plan next evolution cycle"] ++ recommendations
-      "improving" -> ["Continue current optimization strategies"] ++ recommendations
-      _ -> recommendations
-    end
+    recommendations =
+      case data.trend do
+        "declining" -> ["Investigate root causes of decline", "Implement corrective measures"] ++ recommendations
+        "stable" -> ["Identify improvement opportunities", "Plan next evolution cycle"] ++ recommendations
+        "improving" -> ["Continue current optimization strategies"] ++ recommendations
+        _ -> recommendations
+      end
 
     Enum.take(recommendations, 3)
   end
@@ -593,12 +616,13 @@ defmodule PrismaticWeb.API.EvolutionView do
     score = Map.get(component_data, :score, 0)
     trend = Map.get(component_data, :trend, "stable")
 
-    base_effort = case score do
-      s when s >= 90 -> "low"
-      s when s >= 85 -> "medium"
-      s when s >= 80 -> "high"
-      _ -> "very_high"
-    end
+    base_effort =
+      case score do
+        s when s >= 90 -> "low"
+        s when s >= 85 -> "medium"
+        s when s >= 80 -> "high"
+        _ -> "very_high"
+      end
 
     case {base_effort, trend} do
       {"low", "improving"} -> "minimal"
@@ -617,14 +641,17 @@ defmodule PrismaticWeb.API.EvolutionView do
     subsystems = Map.get(data, :subsystems, %{})
 
     if map_size(subsystems) > 0 do
-      health_scores = Enum.map(subsystems, fn {_name, sys_data} ->
-        Map.get(sys_data, :health_score, 0.0)
-      end)
+      health_scores =
+        Enum.map(subsystems, fn {_name, sys_data} ->
+          Map.get(sys_data, :health_score, 0.0)
+        end)
 
       avg_health = Enum.sum(health_scores) / length(health_scores)
-      active_subsystems = Enum.count(subsystems, fn {_name, sys_data} ->
-        Map.get(sys_data, :status) == "active"
-      end)
+
+      active_subsystems =
+        Enum.count(subsystems, fn {_name, sys_data} ->
+          Map.get(sys_data, :status) == "active"
+        end)
 
       %{
         average_health: Float.round(avg_health, 2),
@@ -637,18 +664,20 @@ defmodule PrismaticWeb.API.EvolutionView do
   end
 
   defp assess_evolution_readiness(data) do
-    subsystem_readiness = data.subsystems
-                         |> Enum.map(fn {_name, sys_data} -> assess_subsystem_evolution_readiness(sys_data) end)
-                         |> Enum.frequencies()
+    subsystem_readiness =
+      data.subsystems
+      |> Enum.map(fn {_name, sys_data} -> assess_subsystem_evolution_readiness(sys_data) end)
+      |> Enum.frequencies()
 
     ready_count = Map.get(subsystem_readiness, "ready", 0)
     total_count = map_size(data.subsystems)
 
-    readiness_percentage = if total_count > 0 do
-      Float.round(ready_count / total_count * 100, 1)
-    else
-      0.0
-    end
+    readiness_percentage =
+      if total_count > 0 do
+        Float.round(ready_count / total_count * 100, 1)
+      else
+        0.0
+      end
 
     %{
       readiness_percentage: readiness_percentage,
@@ -704,13 +733,14 @@ defmodule PrismaticWeb.API.EvolutionView do
     timeframe = Map.get(data, :timeframe, "30d")
 
     # Extract days from timeframe
-    days = case timeframe do
-      "7d" -> 7
-      "30d" -> 30
-      "90d" -> 90
-      "1y" -> 365
-      _ -> 30
-    end
+    days =
+      case timeframe do
+        "7d" -> 7
+        "30d" -> 30
+        "90d" -> 90
+        "1y" -> 365
+        _ -> 30
+      end
 
     %{
       data_density: Float.round(data_points / days, 2),
@@ -720,7 +750,8 @@ defmodule PrismaticWeb.API.EvolutionView do
   end
 
   defp calculate_evolution_frequency(data_points, days) when data_points > 0 do
-    Float.round(days / data_points, 2) # Days per evolution event
+    # Days per evolution event
+    Float.round(days / data_points, 2)
   end
 
   defp calculate_evolution_frequency(_, _), do: 0.0
@@ -787,8 +818,11 @@ defmodule PrismaticWeb.API.EvolutionView do
   defp analyze_evolutionary_patterns(_), do: %{insufficient_data: true}
 
   defp calculate_improvement_consistency(scores) when length(scores) >= 2 do
-    improvements = Enum.zip(Enum.drop(scores, 1), scores)
-                  |> Enum.map(fn {curr, prev} -> curr - prev end)
+    improvements =
+      scores
+      |> Enum.drop(1)
+      |> Enum.zip(scores)
+      |> Enum.map(fn {curr, prev} -> curr - prev end)
 
     positive_improvements = Enum.count(improvements, &(&1 > 0))
     consistency = positive_improvements / length(improvements)
@@ -822,8 +856,11 @@ defmodule PrismaticWeb.API.EvolutionView do
     # Identify periods of minimal change
     plateaus = []
     # Simplified implementation - look for consecutive small changes
-    changes = Enum.zip(Enum.drop(scores, 1), scores)
-             |> Enum.map(fn {curr, prev} -> abs(curr - prev) end)
+    changes =
+      scores
+      |> Enum.drop(1)
+      |> Enum.zip(scores)
+      |> Enum.map(fn {curr, prev} -> abs(curr - prev) end)
 
     small_changes = Enum.count(changes, &(&1 < 0.001))
 
@@ -841,10 +878,15 @@ defmodule PrismaticWeb.API.EvolutionView do
     _breakthroughs = []
 
     scores = Enum.map(generations, &Map.get(&1, :fitness_score, 0.0))
-    improvements = Enum.zip(Enum.drop(scores, 1), scores)
-                  |> Enum.map(fn {curr, prev} -> curr - prev end)
 
-    significant_improvements = Enum.filter(improvements, &(&1 > 0.005)) # > 0.5% improvement
+    improvements =
+      scores
+      |> Enum.drop(1)
+      |> Enum.zip(scores)
+      |> Enum.map(fn {curr, prev} -> curr - prev end)
+
+    # > 0.5% improvement
+    significant_improvements = Enum.filter(improvements, &(&1 > 0.005))
 
     Enum.map(significant_improvements, fn improvement ->
       %{
@@ -865,23 +907,26 @@ defmodule PrismaticWeb.API.EvolutionView do
     milestones = []
 
     # Check for apex achievement
-    milestones = if Enum.any?(generations, fn gen -> Map.get(gen, :fitness_score, 0.0) >= 0.99 end) do
-      [%{type: "apex_achievement", description: "Reached apex fitness level"}] ++ milestones
-    else
-      milestones
-    end
+    milestones =
+      if Enum.any?(generations, fn gen -> Map.get(gen, :fitness_score, 0.0) >= 0.99 end) do
+        [%{type: "apex_achievement", description: "Reached apex fitness level"}] ++ milestones
+      else
+        milestones
+      end
 
     # Check for generation milestones
-    max_generation = case generations do
-      [] -> 0
-      _ -> Enum.max(Enum.map(generations, &Map.get(&1, :generation, 0)))
-    end
+    max_generation =
+      case generations do
+        [] -> 0
+        _ -> Enum.max(Enum.map(generations, &Map.get(&1, :generation, 0)))
+      end
 
-    milestones = cond do
-      max_generation >= 20 -> [%{type: "generation_milestone", description: "20+ generations achieved"}] ++ milestones
-      max_generation >= 10 -> [%{type: "generation_milestone", description: "10+ generations achieved"}] ++ milestones
-      true -> milestones
-    end
+    milestones =
+      cond do
+        max_generation >= 20 -> [%{type: "generation_milestone", description: "20+ generations achieved"}] ++ milestones
+        max_generation >= 10 -> [%{type: "generation_milestone", description: "10+ generations achieved"}] ++ milestones
+        true -> milestones
+      end
 
     milestones
   end

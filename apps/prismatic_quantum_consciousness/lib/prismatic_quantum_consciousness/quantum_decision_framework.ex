@@ -214,18 +214,28 @@ defmodule PrismaticQuantumConsciousness.QuantumDecisionFramework do
   def init(_opts) do
     Logger.info("Initializing Quantum Decision Framework - Generation 22+")
 
-    # Create ETS tables for quantum state management
-    ets_decision_cache = :ets.new(:quantum_decision_cache, [
-      :set, :protected, :named_table,
-      read_concurrency: true,
-      write_concurrency: true
-    ])
+    # Create ETS tables for quantum state management (idempotent)
+    ets_decision_cache =
+      case :ets.whereis(:quantum_decision_cache) do
+        :undefined ->
+          :ets.new(:quantum_decision_cache, [
+            :set, :protected, :named_table,
+            read_concurrency: true,
+            write_concurrency: true
+          ])
+        ref -> ref
+      end
 
-    ets_superposition_states = :ets.new(:quantum_superposition_states, [
-      :set, :protected, :named_table,
-      read_concurrency: true,
-      write_concurrency: true
-    ])
+    ets_superposition_states =
+      case :ets.whereis(:quantum_superposition_states) do
+        :undefined ->
+          :ets.new(:quantum_superposition_states, [
+            :set, :protected, :named_table,
+            read_concurrency: true,
+            write_concurrency: true
+          ])
+        ref -> ref
+      end
 
     # Initialize quantum processor state
     quantum_processor_state = %{

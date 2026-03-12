@@ -199,7 +199,8 @@ defmodule Sparkline.Analysis.InterpretationLayer do
     end
 
     Enum.each(Map.get(input, :failure_reasons), fn reason ->
-      unless is_map(reason) and is_atom(Map.get(reason, :code)) and is_float(Map.get(reason, :confidence)) do
+      unless is_map(reason) and is_atom(Map.get(reason, :code)) and
+               is_float(Map.get(reason, :confidence)) do
         raise ArgumentError, "Each failure reason must have :code (atom) and :confidence (float)"
       end
 

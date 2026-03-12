@@ -58,7 +58,6 @@
                 this.cache.set(cacheKey, data);
                 return data.data;
             } catch (error) {
-                console.warn('MCP creative data fetch failed, using fallback:', error);
                 return this.getFallbackData(endpoint);
             }
         }
@@ -399,7 +398,6 @@
                 }));
 
             } catch (error) {
-                console.error('p5 sketch creation failed:', error);
                 this.renderError(element, error);
             }
         }
@@ -1060,7 +1058,6 @@
             try {
                 return typeof options === 'string' ? JSON.parse(options) : options;
             } catch (e) {
-                console.warn('Invalid p5 options:', options);
                 return {};
             }
         }
@@ -1083,7 +1080,6 @@
                 }));
 
             } catch (error) {
-                console.error('p5 sketch refresh failed:', sketchId, error);
             }
         }
 
@@ -1159,7 +1155,6 @@
 
             // Trigger ready event
             document.dispatchEvent(new CustomEvent('creative:ready'));
-            console.log('🎨 Prismatic Creative Manager initialized');
         } else {
             setTimeout(initializeCreativeManager, 100);
         }

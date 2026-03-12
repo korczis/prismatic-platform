@@ -16,12 +16,16 @@ defmodule Prismatic.DD.EntityGraph do
       case analyze_query_pattern(cypher_query) do
         :sample_graph ->
           {:ok, generate_sample_graph_data()}
+
         :centered_graph ->
           {:ok, generate_centered_graph_data()}
+
         :ownership_chains ->
           {:ok, generate_ownership_chain_data()}
+
         :entity_stats ->
           {:ok, generate_entity_statistics()}
+
         _ ->
           {:ok, []}
       end
@@ -36,6 +40,7 @@ defmodule Prismatic.DD.EntityGraph do
   """
   def get_entity(entity_id) do
     cypher_query = "MATCH (n) WHERE n.id = '#{entity_id}' RETURN n"
+
     case execute_cypher(cypher_query) do
       {:ok, [result | _]} -> {:ok, result}
       {:ok, []} -> {:error, :not_found}
@@ -52,6 +57,7 @@ defmodule Prismatic.DD.EntityGraph do
     WHERE center.id = '#{entity_id}'
     RETURN path
     """
+
     execute_cypher(cypher_query)
   end
 
@@ -61,12 +67,16 @@ defmodule Prismatic.DD.EntityGraph do
     cond do
       String.contains?(query, "LIMIT") and String.contains?(query, "MATCH (n)-[r]->(m)") ->
         :sample_graph
+
       String.contains?(query, "center") and String.contains?(query, "*1..") ->
         :centered_graph
+
       String.contains?(query, ":OWNS*") ->
         :ownership_chains
+
       String.contains?(query, "count(") ->
         :entity_stats
+
       true ->
         :unknown
     end

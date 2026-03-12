@@ -27,7 +27,6 @@ import Chart from 'chart.js/auto';
  */
 export const QueueActivityChart = {
   mounted() {
-    console.debug('🚀 QueueActivityChart: Initializing...');
 
     const ctx = this.el;
     const isDarkMode = document.documentElement.classList.contains('dark');
@@ -136,7 +135,6 @@ export const QueueActivityChart = {
       this.updateChart(payload);
     });
 
-    console.debug('✅ QueueActivityChart: Initialized successfully');
   },
 
   /**
@@ -183,7 +181,6 @@ export const QueueActivityChart = {
     if (this.chart) {
       this.chart.destroy();
     }
-    console.debug('🧹 QueueActivityChart: Destroyed');
   }
 };
 
@@ -198,7 +195,6 @@ export const QueueActivityChart = {
  */
 export const ScoreTrendingChart = {
   mounted() {
-    console.debug('📊 ScoreTrendingChart: Initializing...');
 
     const ctx = this.el;
     const isDarkMode = document.documentElement.classList.contains('dark');
@@ -288,7 +284,6 @@ export const ScoreTrendingChart = {
       this.updateChart(payload);
     });
 
-    console.debug('✅ ScoreTrendingChart: Initialized successfully');
   },
 
   updateChart({ scores, timestamp }) {
@@ -327,6 +322,5 @@ export const ScoreTrendingChart = {
     if (this.chart) {
       this.chart.destroy();
     }
-    console.debug('🧹 ScoreTrendingChart: Destroyed');
   }
 };

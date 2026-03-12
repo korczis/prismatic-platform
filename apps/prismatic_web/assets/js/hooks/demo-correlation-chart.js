@@ -26,7 +26,6 @@ export const DemoCorrelationChart = {
         const data = JSON.parse(initialData);
         this.updateCorrelationData(data);
       } catch (error) {
-        console.warn('Failed to parse initial correlation data:', error);
       }
     }
 
@@ -295,7 +294,6 @@ export const DemoCorrelationChart = {
       this.chart.update('active');
 
     } catch (error) {
-      console.error('Failed to update correlation chart:', error);
     }
   },
 

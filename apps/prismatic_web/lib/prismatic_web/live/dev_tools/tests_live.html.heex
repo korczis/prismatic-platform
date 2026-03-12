@@ -1,0 +1,125 @@
+<.header>
+  Test Suite Results
+  <:subtitle>
+    Platform test execution status and results
+  </:subtitle>
+</.header>
+
+<div class="mt-8">
+  <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="bg-white overflow-hidden shadow rounded-lg">
+      <div class="p-5">
+        <div class="flex items-center">
+          <div class="flex-shrink-0">
+            <.icon name="hero-check-circle" class="h-8 w-8 text-green-400" />
+          </div>
+          <div class="ml-5 w-0 flex-1">
+            <dl>
+              <dt class="text-sm font-medium text-gray-500 truncate">Passed</dt>
+              <dd class="text-lg font-medium text-gray-900">{@test_results.passed}</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white overflow-hidden shadow rounded-lg">
+      <div class="p-5">
+        <div class="flex items-center">
+          <div class="flex-shrink-0">
+            <.icon name="hero-x-circle" class="h-8 w-8 text-red-400" />
+          </div>
+          <div class="ml-5 w-0 flex-1">
+            <dl>
+              <dt class="text-sm font-medium text-gray-500 truncate">Failed</dt>
+              <dd class="text-lg font-medium text-gray-900">{@test_results.failed}</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white overflow-hidden shadow rounded-lg">
+      <div class="p-5">
+        <div class="flex items-center">
+          <div class="flex-shrink-0">
+            <.icon name="hero-minus-circle" class="h-8 w-8 text-yellow-400" />
+          </div>
+          <div class="ml-5 w-0 flex-1">
+            <dl>
+              <dt class="text-sm font-medium text-gray-500 truncate">Skipped</dt>
+              <dd class="text-lg font-medium text-gray-900">{@test_results.skipped}</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white overflow-hidden shadow rounded-lg">
+      <div class="p-5">
+        <div class="flex items-center">
+          <div class="flex-shrink-0">
+            <.icon name="hero-clock" class="h-8 w-8 text-indigo-400" />
+          </div>
+          <div class="ml-5 w-0 flex-1">
+            <dl>
+              <dt class="text-sm font-medium text-gray-500 truncate">Runtime</dt>
+              <dd class="text-lg font-medium text-gray-900">{@test_results.runtime}</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-8">
+    <div class="bg-white shadow overflow-hidden sm:rounded-lg">
+      <div class="px-4 py-5 sm:px-6">
+        <h3 class="text-lg leading-6 font-medium text-gray-900">Test Summary</h3>
+        <p class="mt-1 max-w-2xl text-sm text-gray-500">
+          Latest test run results and status
+        </p>
+      </div>
+      <div class="border-t border-gray-200 px-4 py-5 sm:px-6">
+        <dl class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
+          <div class="sm:col-span-1">
+            <dt class="text-sm font-medium text-gray-500">Total Tests</dt>
+            <dd class="mt-1 text-sm text-gray-900">{@test_results.total_tests}</dd>
+          </div>
+          <div class="sm:col-span-1">
+            <dt class="text-sm font-medium text-gray-500">Success Rate</dt>
+            <dd class="mt-1 text-sm text-gray-900">
+              {Float.round(@test_results.passed / @test_results.total_tests * 100, 1)}%
+            </dd>
+          </div>
+          <div class="sm:col-span-1">
+            <dt class="text-sm font-medium text-gray-500">Last Run</dt>
+            <dd class="mt-1 text-sm text-gray-900">
+              {Calendar.strftime(@test_results.last_run, "%Y-%m-%d %H:%M UTC")}
+            </dd>
+          </div>
+          <div class="sm:col-span-1">
+            <dt class="text-sm font-medium text-gray-500">Status</dt>
+            <dd class="mt-1 text-sm text-gray-900">
+              <span class={[
+                "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
+                if(@test_results.failed == 0, do: "bg-green-100 text-green-800", else: "bg-red-100 text-red-800")
+              ]}>
+                {if @test_results.failed == 0, do: "All Passing", else: "#{@test_results.failed} Failed"}
+              </span>
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-6">
+    <.link
+      navigate="/dev"
+      class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50"
+    >
+      ← Back to Dev Tools
+    </.link>
+  </div>
+</div>

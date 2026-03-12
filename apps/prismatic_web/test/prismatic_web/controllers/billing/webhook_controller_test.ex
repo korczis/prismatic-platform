@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Billing.WebhookControllerTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Billing.WebhookController
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Billing.WebhookController.
 
@@ -14,17 +10,19 @@ defmodule PrismaticWeb.Billing.WebhookControllerTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Billing.WebhookController
+
   describe "PrismaticWeb.Billing.WebhookController" do
     test "handle_event action exists" do
-  assert function_exported?(PrismaticWeb.Billing.WebhookController, :handle_event, 2)
-end
-
+      assert function_exported?(WebhookController, :handle_event, 2)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticWeb.Billing.WebhookController, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(WebhookController, :__info__, 1)
+    end
   end
-end
-
 end

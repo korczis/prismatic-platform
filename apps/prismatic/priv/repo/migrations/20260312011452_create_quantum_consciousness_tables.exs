@@ -42,7 +42,10 @@ defmodule Prismatic.Repo.Migrations.CreateQuantumConsciousnessTables do
     create table(:quantum_decision_processes, primary_key: false) do
       add :id, :uuid, primary_key: true, null: false, default: fragment("uuid_generate_v4()")
       add :decision_id, :string, null: false
-      add :consciousness_state_id, references(:quantum_consciousness_states, type: :uuid, on_delete: :restrict)
+
+      add :consciousness_state_id,
+          references(:quantum_consciousness_states, type: :uuid, on_delete: :restrict)
+
       add :superposition_states, {:array, :map}, null: false
       add :probability_amplitudes, :map, null: false
       add :entanglement_correlations, :map
@@ -102,7 +105,10 @@ defmodule Prismatic.Repo.Migrations.CreateQuantumConsciousnessTables do
     create table(:consciousness_quantum_bridge, primary_key: false) do
       add :id, :uuid, primary_key: true, null: false, default: fragment("uuid_generate_v4()")
       add :bridge_id, :string, null: false
-      add :consciousness_state_id, references(:quantum_consciousness_states, type: :uuid, on_delete: :restrict)
+
+      add :consciousness_state_id,
+          references(:quantum_consciousness_states, type: :uuid, on_delete: :restrict)
+
       add :quantum_operation_type, :string, null: false
       add :bridge_direction, :string, null: false
       add :translation_function, :map
@@ -199,10 +205,25 @@ defmodule Prismatic.Repo.Migrations.CreateQuantumConsciousnessTables do
     create index(:consciousness_quantum_bridge, [:consciousness_integrity])
 
     # Performance optimization: Partial indexes for active states
-    create index(:quantum_consciousness_states, [:created_at], where: "expires_at IS NULL", name: :quantum_consciousness_states_active_idx)
-    create index(:quantum_decision_processes, [:started_at], where: "measured_at IS NULL", name: :quantum_decision_processes_pending_idx)
-    create index(:quantum_entanglement_network, [:entanglement_strength, :last_interaction_at], where: "entanglement_strength > 0.5", name: :quantum_entanglement_network_active_idx)
-    create index(:quantum_reality_simulations, [:started_at], where: "completed_at IS NULL", name: :quantum_reality_simulations_running_idx)
+    create index(:quantum_consciousness_states, [:created_at],
+             where: "expires_at IS NULL",
+             name: :quantum_consciousness_states_active_idx
+           )
+
+    create index(:quantum_decision_processes, [:started_at],
+             where: "measured_at IS NULL",
+             name: :quantum_decision_processes_pending_idx
+           )
+
+    create index(:quantum_entanglement_network, [:entanglement_strength, :last_interaction_at],
+             where: "entanglement_strength > 0.5",
+             name: :quantum_entanglement_network_active_idx
+           )
+
+    create index(:quantum_reality_simulations, [:started_at],
+             where: "completed_at IS NULL",
+             name: :quantum_reality_simulations_running_idx
+           )
 
     # Bridge direction check constraint
     execute("""

@@ -16,40 +16,33 @@ defmodule PrismaticApi.Controllers.DispatchControllerTest do
 
   describe "PrismaticApi.Controllers.DispatchController" do
     test "health action exists" do
-  assert function_exported?(PrismaticApi.Controllers.DispatchController, :health, 2)
-end
-
+      assert function_exported?(PrismaticApi.Controllers.DispatchController, :health, 2)
+    end
 
     test "list_endpoints action exists" do
-  assert function_exported?(PrismaticApi.Controllers.DispatchController, :list_endpoints, 2)
-end
-
+      assert function_exported?(PrismaticApi.Controllers.DispatchController, :list_endpoints, 2)
+    end
 
     test "dispatch action exists" do
-  assert function_exported?(PrismaticApi.Controllers.DispatchController, :dispatch, 2)
-end
-
+      assert function_exported?(PrismaticApi.Controllers.DispatchController, :dispatch, 2)
+    end
 
     test "build_args action exists" do
-  assert function_exported?(PrismaticApi.Controllers.DispatchController, :build_args, 2)
-end
-
+      assert function_exported?(PrismaticApi.Controllers.DispatchController, :build_args, 2)
+    end
 
     test "safe_apply action exists" do
-  assert function_exported?(PrismaticApi.Controllers.DispatchController, :safe_apply, 2)
-end
-
+      assert function_exported?(PrismaticApi.Controllers.DispatchController, :safe_apply, 2)
+    end
 
     test "serialize_result action exists" do
-  assert function_exported?(PrismaticApi.Controllers.DispatchController, :serialize_result, 2)
-end
-
+      assert function_exported?(PrismaticApi.Controllers.DispatchController, :serialize_result, 2)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticApi.Controllers.DispatchController, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(PrismaticApi.Controllers.DispatchController, :__info__, 1)
+    end
   end
-end
-
 end

@@ -52,13 +52,13 @@ defmodule Prismatic.Repo.Migrations.CreateAiDriftSchema do
     create_if_not_exists index(:ai_drift_policies, [:created_by])
 
     create_if_not_exists unique_index(:ai_drift_policies, [:name, :version],
-             name: :ai_drift_policies_name_version_idx
-           )
+                           name: :ai_drift_policies_name_version_idx
+                         )
 
     create_if_not_exists unique_index(:ai_drift_policies, [:environment, :is_active],
-             where: "is_active = true",
-             name: :ai_drift_policies_single_active_idx
-           )
+                           where: "is_active = true",
+                           name: :ai_drift_policies_single_active_idx
+                         )
 
     # ai_drift_policy_versions - Version history tracking
     create_if_not_exists table(:ai_drift_policy_versions, primary_key: false) do
@@ -89,8 +89,8 @@ defmodule Prismatic.Repo.Migrations.CreateAiDriftSchema do
     create_if_not_exists index(:ai_drift_policy_versions, [:parent_version_id])
 
     create_if_not_exists unique_index(:ai_drift_policy_versions, [:policy_id, :version],
-             name: :ai_drift_policy_versions_policy_version_idx
-           )
+                           name: :ai_drift_policy_versions_policy_version_idx
+                         )
 
     # ai_drift_deployments - Deployment tracking with rollout strategies
     create_if_not_exists table(:ai_drift_deployments, primary_key: false) do
@@ -243,9 +243,9 @@ defmodule Prismatic.Repo.Migrations.CreateAiDriftSchema do
     create_if_not_exists index(:ai_drift_calibrations, [:expires_at])
 
     create_if_not_exists unique_index(:ai_drift_calibrations, [:policy_id, :is_active],
-             where: "is_active = true",
-             name: :ai_drift_calibrations_single_active_idx
-           )
+                           where: "is_active = true",
+                           name: :ai_drift_calibrations_single_active_idx
+                         )
 
     # ai_drift_golden_cases - Golden dataset for regression testing
     create_if_not_exists table(:ai_drift_golden_cases, primary_key: false) do
@@ -278,8 +278,8 @@ defmodule Prismatic.Repo.Migrations.CreateAiDriftSchema do
     create_if_not_exists index(:ai_drift_golden_cases, [:last_tested_at])
 
     create_if_not_exists unique_index(:ai_drift_golden_cases, [:case_id],
-             name: :ai_drift_golden_cases_case_id_idx
-           )
+                           name: :ai_drift_golden_cases_case_id_idx
+                         )
 
     # ai_drift_monitoring - System monitoring and health metrics
     create_if_not_exists table(:ai_drift_monitoring, primary_key: false) do
@@ -335,14 +335,14 @@ defmodule Prismatic.Repo.Migrations.CreateAiDriftSchema do
 
     # Performance optimizations with partial indexes
     create_if_not_exists index(:ai_drift_decisions, [:inserted_at],
-             where: "detected = true",
-             name: :ai_drift_decisions_drift_detected_time_idx
-           )
+                           where: "detected = true",
+                           name: :ai_drift_decisions_drift_detected_time_idx
+                         )
 
     create_if_not_exists index(:ai_drift_monitoring, [:inserted_at],
-             where: "status != 'normal'",
-             name: :ai_drift_monitoring_alerts_time_idx
-           )
+                           where: "status != 'normal'",
+                           name: :ai_drift_monitoring_alerts_time_idx
+                         )
 
     # Trigger for automatic audit logging
     execute """
@@ -379,125 +379,140 @@ defmodule Prismatic.Repo.Migrations.CreateAiDriftSchema do
 
     # Add constraints for data integrity (idempotent via DO $$ blocks)
     execute """
-    DO $$
-    BEGIN
-      -- ai_drift_policies constraints
-      ALTER TABLE ai_drift_policies ADD CONSTRAINT cost_fp_positive CHECK (cost_fp > 0);
-    EXCEPTION WHEN duplicate_object THEN NULL;
-    END $$;
-    """, ""
+            DO $$
+            BEGIN
+              -- ai_drift_policies constraints
+              ALTER TABLE ai_drift_policies ADD CONSTRAINT cost_fp_positive CHECK (cost_fp > 0);
+            EXCEPTION WHEN duplicate_object THEN NULL;
+            END $$;
+            """,
+            ""
 
     execute """
-    DO $$
-    BEGIN
-      ALTER TABLE ai_drift_policies ADD CONSTRAINT cost_fn_positive CHECK (cost_fn > 0);
-    EXCEPTION WHEN duplicate_object THEN NULL;
-    END $$;
-    """, ""
+            DO $$
+            BEGIN
+              ALTER TABLE ai_drift_policies ADD CONSTRAINT cost_fn_positive CHECK (cost_fn > 0);
+            EXCEPTION WHEN duplicate_object THEN NULL;
+            END $$;
+            """,
+            ""
 
     execute """
-    DO $$
-    BEGIN
-      ALTER TABLE ai_drift_policies ADD CONSTRAINT derived_threshold_range CHECK (derived_threshold >= 0 AND derived_threshold <= 1);
-    EXCEPTION WHEN duplicate_object THEN NULL;
-    END $$;
-    """, ""
+            DO $$
+            BEGIN
+              ALTER TABLE ai_drift_policies ADD CONSTRAINT derived_threshold_range CHECK (derived_threshold >= 0 AND derived_threshold <= 1);
+            EXCEPTION WHEN duplicate_object THEN NULL;
+            END $$;
+            """,
+            ""
 
     execute """
-    DO $$
-    BEGIN
-      ALTER TABLE ai_drift_policies ADD CONSTRAINT valid_profile CHECK (profile IN ('conservative', 'balanced', 'aggressive'));
-    EXCEPTION WHEN duplicate_object THEN NULL;
-    END $$;
-    """, ""
+            DO $$
+            BEGIN
+              ALTER TABLE ai_drift_policies ADD CONSTRAINT valid_profile CHECK (profile IN ('conservative', 'balanced', 'aggressive'));
+            EXCEPTION WHEN duplicate_object THEN NULL;
+            END $$;
+            """,
+            ""
 
     execute """
-    DO $$
-    BEGIN
-      ALTER TABLE ai_drift_policies ADD CONSTRAINT valid_calibration_method CHECK (calibration_method IN ('platt', 'isotonic'));
-    EXCEPTION WHEN duplicate_object THEN NULL;
-    END $$;
-    """, ""
+            DO $$
+            BEGIN
+              ALTER TABLE ai_drift_policies ADD CONSTRAINT valid_calibration_method CHECK (calibration_method IN ('platt', 'isotonic'));
+            EXCEPTION WHEN duplicate_object THEN NULL;
+            END $$;
+            """,
+            ""
 
     execute """
-    DO $$
-    BEGIN
-      ALTER TABLE ai_drift_deployments ADD CONSTRAINT progress_range CHECK (progress >= 0 AND progress <= 100);
-    EXCEPTION WHEN duplicate_object THEN NULL;
-    END $$;
-    """, ""
+            DO $$
+            BEGIN
+              ALTER TABLE ai_drift_deployments ADD CONSTRAINT progress_range CHECK (progress >= 0 AND progress <= 100);
+            EXCEPTION WHEN duplicate_object THEN NULL;
+            END $$;
+            """,
+            ""
 
     execute """
-    DO $$
-    BEGIN
-      ALTER TABLE ai_drift_deployments ADD CONSTRAINT canary_percentage_range CHECK (canary_percentage IS NULL OR (canary_percentage > 0 AND canary_percentage <= 50));
-    EXCEPTION WHEN duplicate_object THEN NULL;
-    END $$;
-    """, ""
+            DO $$
+            BEGIN
+              ALTER TABLE ai_drift_deployments ADD CONSTRAINT canary_percentage_range CHECK (canary_percentage IS NULL OR (canary_percentage > 0 AND canary_percentage <= 50));
+            EXCEPTION WHEN duplicate_object THEN NULL;
+            END $$;
+            """,
+            ""
 
     execute """
-    DO $$
-    BEGIN
-      ALTER TABLE ai_drift_deployments ADD CONSTRAINT valid_environment CHECK (environment IN ('development', 'staging', 'production'));
-    EXCEPTION WHEN duplicate_object THEN NULL;
-    END $$;
-    """, ""
+            DO $$
+            BEGIN
+              ALTER TABLE ai_drift_deployments ADD CONSTRAINT valid_environment CHECK (environment IN ('development', 'staging', 'production'));
+            EXCEPTION WHEN duplicate_object THEN NULL;
+            END $$;
+            """,
+            ""
 
     execute """
-    DO $$
-    BEGIN
-      ALTER TABLE ai_drift_deployments ADD CONSTRAINT valid_rollout_strategy CHECK (rollout_strategy IN ('immediate', 'canary', 'blue_green'));
-    EXCEPTION WHEN duplicate_object THEN NULL;
-    END $$;
-    """, ""
+            DO $$
+            BEGIN
+              ALTER TABLE ai_drift_deployments ADD CONSTRAINT valid_rollout_strategy CHECK (rollout_strategy IN ('immediate', 'canary', 'blue_green'));
+            EXCEPTION WHEN duplicate_object THEN NULL;
+            END $$;
+            """,
+            ""
 
     execute """
-    DO $$
-    BEGIN
-      ALTER TABLE ai_drift_deployments ADD CONSTRAINT valid_status CHECK (status IN ('pending', 'in_progress', 'completed', 'failed', 'rolled_back'));
-    EXCEPTION WHEN duplicate_object THEN NULL;
-    END $$;
-    """, ""
+            DO $$
+            BEGIN
+              ALTER TABLE ai_drift_deployments ADD CONSTRAINT valid_status CHECK (status IN ('pending', 'in_progress', 'completed', 'failed', 'rolled_back'));
+            EXCEPTION WHEN duplicate_object THEN NULL;
+            END $$;
+            """,
+            ""
 
     execute """
-    DO $$
-    BEGIN
-      ALTER TABLE ai_drift_decisions ADD CONSTRAINT probability_range CHECK (probability >= 0 AND probability <= 1);
-    EXCEPTION WHEN duplicate_object THEN NULL;
-    END $$;
-    """, ""
+            DO $$
+            BEGIN
+              ALTER TABLE ai_drift_decisions ADD CONSTRAINT probability_range CHECK (probability >= 0 AND probability <= 1);
+            EXCEPTION WHEN duplicate_object THEN NULL;
+            END $$;
+            """,
+            ""
 
     execute """
-    DO $$
-    BEGIN
-      ALTER TABLE ai_drift_decisions ADD CONSTRAINT threshold_range CHECK (threshold >= 0 AND threshold <= 1);
-    EXCEPTION WHEN duplicate_object THEN NULL;
-    END $$;
-    """, ""
+            DO $$
+            BEGIN
+              ALTER TABLE ai_drift_decisions ADD CONSTRAINT threshold_range CHECK (threshold >= 0 AND threshold <= 1);
+            EXCEPTION WHEN duplicate_object THEN NULL;
+            END $$;
+            """,
+            ""
 
     execute """
-    DO $$
-    BEGIN
-      ALTER TABLE ai_drift_decisions ADD CONSTRAINT sample_sizes_positive CHECK (reference_sample_size > 0 AND observed_sample_size > 0);
-    EXCEPTION WHEN duplicate_object THEN NULL;
-    END $$;
-    """, ""
+            DO $$
+            BEGIN
+              ALTER TABLE ai_drift_decisions ADD CONSTRAINT sample_sizes_positive CHECK (reference_sample_size > 0 AND observed_sample_size > 0);
+            EXCEPTION WHEN duplicate_object THEN NULL;
+            END $$;
+            """,
+            ""
 
     execute """
-    DO $$
-    BEGIN
-      ALTER TABLE ai_drift_golden_cases ADD CONSTRAINT valid_category CHECK (category IN ('no_drift', 'shift_drift', 'scale_drift', 'complex_drift'));
-    EXCEPTION WHEN duplicate_object THEN NULL;
-    END $$;
-    """, ""
+            DO $$
+            BEGIN
+              ALTER TABLE ai_drift_golden_cases ADD CONSTRAINT valid_category CHECK (category IN ('no_drift', 'shift_drift', 'scale_drift', 'complex_drift'));
+            EXCEPTION WHEN duplicate_object THEN NULL;
+            END $$;
+            """,
+            ""
 
     execute """
-    DO $$
-    BEGIN
-      ALTER TABLE ai_drift_golden_cases ADD CONSTRAINT valid_difficulty CHECK (difficulty_level IN ('easy', 'medium', 'hard', 'expert'));
-    EXCEPTION WHEN duplicate_object THEN NULL;
-    END $$;
-    """, ""
+            DO $$
+            BEGIN
+              ALTER TABLE ai_drift_golden_cases ADD CONSTRAINT valid_difficulty CHECK (difficulty_level IN ('easy', 'medium', 'hard', 'expert'));
+            EXCEPTION WHEN duplicate_object THEN NULL;
+            END $$;
+            """,
+            ""
 
     # Comments for documentation
     execute "COMMENT ON TABLE ai_drift_policies IS 'Core AI drift detection policies with cost models and risk profiles'",

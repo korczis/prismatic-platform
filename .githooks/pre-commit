@@ -37,5 +37,18 @@ if [ -n "$ELIXIR_FILES" ]; then
   done
 fi
 
+# Run additional validation scripts
+if [ -d ".githooks/pre-commit.d" ]; then
+  for script in .githooks/pre-commit.d/*; do
+    if [ -x "$script" ]; then
+      echo "🔍 Running $(basename $script)..."
+      "$script"
+      if [ $? -ne 0 ]; then
+        exit 1
+      fi
+    fi
+  done
+fi
+
 echo "✅ NMND validation passed"
 exit 0

@@ -16,30 +16,25 @@ defmodule PrismaticApi.GraphQL.RouterTest do
 
   describe "PrismaticApi.GraphQL.Router" do
     test "execute action exists" do
-  assert function_exported?(PrismaticApi.GraphQL.Router, :execute, 2)
-end
-
+      assert function_exported?(PrismaticApi.GraphQL.Router, :execute, 2)
+    end
 
     test "schema action exists" do
-  assert function_exported?(PrismaticApi.GraphQL.Router, :schema, 2)
-end
-
+      assert function_exported?(PrismaticApi.GraphQL.Router, :schema, 2)
+    end
 
     test "playground action exists" do
-  assert function_exported?(PrismaticApi.GraphQL.Router, :playground, 2)
-end
-
+      assert function_exported?(PrismaticApi.GraphQL.Router, :playground, 2)
+    end
 
     test "introspection action exists" do
-  assert function_exported?(PrismaticApi.GraphQL.Router, :introspection, 2)
-end
-
+      assert function_exported?(PrismaticApi.GraphQL.Router, :introspection, 2)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticApi.GraphQL.Router, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(PrismaticApi.GraphQL.Router, :__info__, 1)
+    end
   end
-end
-
 end

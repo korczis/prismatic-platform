@@ -265,7 +265,6 @@ if (require.main === module) {
   if (command === 'update-version') {
     const [filePath, version, fileType = 'elixir-app'] = args;
     if (!filePath || !version) {
-      console.error('Usage: semantic-release-elixir.js update-version <file> <version> [type]');
       process.exit(1);
     }
 
@@ -273,14 +272,9 @@ if (require.main === module) {
       const content = fs.readFileSync(filePath, 'utf8');
       const updated = updateMixVersion(content, version, fileType);
       fs.writeFileSync(filePath, updated, 'utf8');
-      console.log(`✅ Updated ${filePath} to version ${version}`);
     } catch (error) {
-      console.error(`❌ Failed to update ${filePath}:`, error.message);
       process.exit(1);
     }
   } else {
-    console.log('Elixir Semantic Release Plugin');
-    console.log('Available commands:');
-    console.log('  update-version <file> <version> [type] - Update version in mix.exs file');
   }
 }

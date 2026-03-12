@@ -85,24 +85,26 @@ defmodule Sparkline.PlatformIntelligence.Builder do
         # Shape: %{platforms: %{...}, summary: %{...}, metadata: %{...}}
         Map.has_key?(platform_decision_gates, :platforms) &&
             Map.has_key?(platform_decision_gates, :summary) ->
-          {Map.get(platform_decision_gates, :platforms), Map.get(platform_decision_gates, :summary), true,
-           "decision_gates"}
+          {Map.get(platform_decision_gates, :platforms),
+           Map.get(platform_decision_gates, :summary), true, "decision_gates"}
 
         # Priority 2: Check for gates/gates_summary shape (alternative naming)
         # Shape: %{gates: %{...}, gates_summary: %{...}}
         Map.has_key?(platform_decision_gates, :gates) &&
             Map.has_key?(platform_decision_gates, :gates_summary) ->
-          {Map.get(platform_decision_gates, :gates), Map.get(platform_decision_gates, :gates_summary), true,
-           "decision_gates"}
+          {Map.get(platform_decision_gates, :gates),
+           Map.get(platform_decision_gates, :gates_summary), true, "decision_gates"}
 
         # Priority 3: Check for real gates in platform_gates (backward compatibility)
         # Shape: %{platforms: %{...}, summary: %{...}, metadata: %{...}}
         Map.has_key?(platform_gates, :platforms) && Map.has_key?(platform_gates, :summary) ->
-          {Map.get(platform_gates, :platforms), Map.get(platform_gates, :summary), true, "decision_gates"}
+          {Map.get(platform_gates, :platforms), Map.get(platform_gates, :summary), true,
+           "decision_gates"}
 
         # Priority 4: Check for gates/gates_summary in platform_gates
         Map.has_key?(platform_gates, :gates) && Map.has_key?(platform_gates, :gates_summary) ->
-          {Map.get(platform_gates, :gates), Map.get(platform_gates, :gates_summary), true, "decision_gates"}
+          {Map.get(platform_gates, :gates), Map.get(platform_gates, :gates_summary), true,
+           "decision_gates"}
 
         # Priority 5: Legacy gates in platform_gates
         # Shape: %{platform_scores: %{...}, cross_posting_strategy: %{...}}

@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLiveTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Ops.BlackOpsAuthorizationLive
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Ops.BlackOpsAuthorizationLive.
 
@@ -14,64 +10,63 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLiveTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Ops.BlackOpsAuthorizationLive
+
   describe "PrismaticWeb.Ops.BlackOpsAuthorizationLive" do
     test "mount function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Ops.BlackOpsAuthorizationLive, :mount, 0) or
-         function_exported?(PrismaticWeb.Ops.BlackOpsAuthorizationLive, :mount, 1) or
-         function_exported?(PrismaticWeb.Ops.BlackOpsAuthorizationLive, :mount, 2) or
-         function_exported?(PrismaticWeb.Ops.BlackOpsAuthorizationLive, :mount, 3)
+      # Test basic function existence
+      assert function_exported?(BlackOpsAuthorizationLive, :mount, 0) or
+               function_exported?(BlackOpsAuthorizationLive, :mount, 1) or
+               function_exported?(BlackOpsAuthorizationLive, :mount, 2) or
+               function_exported?(BlackOpsAuthorizationLive, :mount, 3)
 
-  # TODO: Add specific test cases for mount
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for mount
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_info function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Ops.BlackOpsAuthorizationLive, :handle_info, 0) or
-         function_exported?(PrismaticWeb.Ops.BlackOpsAuthorizationLive, :handle_info, 1) or
-         function_exported?(PrismaticWeb.Ops.BlackOpsAuthorizationLive, :handle_info, 2) or
-         function_exported?(PrismaticWeb.Ops.BlackOpsAuthorizationLive, :handle_info, 3)
+      # Test basic function existence
+      assert function_exported?(BlackOpsAuthorizationLive, :handle_info, 0) or
+               function_exported?(BlackOpsAuthorizationLive, :handle_info, 1) or
+               function_exported?(BlackOpsAuthorizationLive, :handle_info, 2) or
+               function_exported?(BlackOpsAuthorizationLive, :handle_info, 3)
 
-  # TODO: Add specific test cases for handle_info
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_info
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_event function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Ops.BlackOpsAuthorizationLive, :handle_event, 0) or
-         function_exported?(PrismaticWeb.Ops.BlackOpsAuthorizationLive, :handle_event, 1) or
-         function_exported?(PrismaticWeb.Ops.BlackOpsAuthorizationLive, :handle_event, 2) or
-         function_exported?(PrismaticWeb.Ops.BlackOpsAuthorizationLive, :handle_event, 3)
+      # Test basic function existence
+      assert function_exported?(BlackOpsAuthorizationLive, :handle_event, 0) or
+               function_exported?(BlackOpsAuthorizationLive, :handle_event, 1) or
+               function_exported?(BlackOpsAuthorizationLive, :handle_event, 2) or
+               function_exported?(BlackOpsAuthorizationLive, :handle_event, 3)
 
-  # TODO: Add specific test cases for handle_event
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_event
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "render function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Ops.BlackOpsAuthorizationLive, :render, 0) or
-         function_exported?(PrismaticWeb.Ops.BlackOpsAuthorizationLive, :render, 1) or
-         function_exported?(PrismaticWeb.Ops.BlackOpsAuthorizationLive, :render, 2) or
-         function_exported?(PrismaticWeb.Ops.BlackOpsAuthorizationLive, :render, 3)
+      # Test basic function existence
+      assert function_exported?(BlackOpsAuthorizationLive, :render, 0) or
+               function_exported?(BlackOpsAuthorizationLive, :render, 1) or
+               function_exported?(BlackOpsAuthorizationLive, :render, 2) or
+               function_exported?(BlackOpsAuthorizationLive, :render, 3)
 
-  # TODO: Add specific test cases for render
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for render
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Ops.BlackOpsAuthorizationLive, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(BlackOpsAuthorizationLive, :__info__, 1)
+    end
   end
-end
-
 end

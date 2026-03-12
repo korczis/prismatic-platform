@@ -16,15 +16,17 @@ defmodule PrismaticAcademy.Topics.ComplianceAutomationFrameworkTest do
 
   describe "PrismaticAcademy.Topics.ComplianceAutomationFramework" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticAcademy.Topics.ComplianceAutomationFramework)
-end
-
+      assert Code.ensure_loaded?(PrismaticAcademy.Topics.ComplianceAutomationFramework)
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticAcademy.Topics.ComplianceAutomationFramework, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(
+               PrismaticAcademy.Topics.ComplianceAutomationFramework,
+               :__info__,
+               1
+             )
+    end
   end
-end
-
 end

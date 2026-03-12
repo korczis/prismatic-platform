@@ -80,9 +80,11 @@ defmodule Prismatic.MetaEvolution.EvolutionEngine do
 
   @vsn "1.0.0"
 
-  @type evolution_status :: :idle | :analyzing | :evolving | :validating | :completed | :emergency_stopped
+  @type evolution_status ::
+          :idle | :analyzing | :evolving | :validating | :completed | :emergency_stopped
   @type safety_level :: :critical | :high | :normal | :low
-  @type evolution_target :: :quality | :performance | :security | :architecture | :dependencies | :comprehensive
+  @type evolution_target ::
+          :quality | :performance | :security | :architecture | :dependencies | :comprehensive
 
   @type evolution_result :: %{
           status: evolution_status(),
@@ -175,7 +177,8 @@ defmodule Prismatic.MetaEvolution.EvolutionEngine do
   - `:dependencies` - Update and optimize dependencies
   - `:comprehensive` - Full-spectrum evolution
   """
-  @spec evolve_targeted(evolution_target(), keyword()) :: {:ok, evolution_result()} | {:error, term()}
+  @spec evolve_targeted(evolution_target(), keyword()) ::
+          {:ok, evolution_result()} | {:error, term()}
   def evolve_targeted(target, opts \\ []) do
     GenServer.call(__MODULE__, {:evolve_targeted, target, opts}, :timer.hours(2))
   end
@@ -284,7 +287,6 @@ defmodule Prismatic.MetaEvolution.EvolutionEngine do
         enable_autonomous_refactor: true,
         enable_dependency_optimization: true
       },
-
       started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
@@ -327,11 +329,15 @@ defmodule Prismatic.MetaEvolution.EvolutionEngine do
       Logger.info("Meta-Evolution: Starting autonomous evolution cycle")
 
       # Update state to evolving
-      new_state = %{state | status: :evolving, current_evolution: %{
-        type: :autonomous,
-        started_at: DateTime.utc_now() |> DateTime.truncate(:second),
-        opts: opts
-      }}
+      new_state = %{
+        state
+        | status: :evolving,
+          current_evolution: %{
+            type: :autonomous,
+            started_at: DateTime.utc_now() |> DateTime.truncate(:second),
+            opts: opts
+          }
+      }
 
       case execute_autonomous_evolution(opts, new_state) do
         {:ok, result} ->
@@ -354,12 +360,16 @@ defmodule Prismatic.MetaEvolution.EvolutionEngine do
       Logger.info("Meta-Evolution: Starting targeted evolution - #{target}")
 
       # Update state to evolving
-      new_state = %{state | status: :evolving, current_evolution: %{
-        type: :targeted,
-        target: target,
-        started_at: DateTime.utc_now() |> DateTime.truncate(:second),
-        opts: opts
-      }}
+      new_state = %{
+        state
+        | status: :evolving,
+          current_evolution: %{
+            type: :targeted,
+            target: target,
+            started_at: DateTime.utc_now() |> DateTime.truncate(:second),
+            opts: opts
+          }
+      }
 
       case execute_targeted_evolution(target, opts, new_state) do
         {:ok, result} ->
@@ -525,7 +535,6 @@ defmodule Prismatic.MetaEvolution.EvolutionEngine do
 
       Logger.info("Meta-Evolution: Autonomous evolution completed successfully")
       {:ok, result}
-
     rescue
       error ->
         Logger.error("Meta-Evolution: Autonomous evolution failed - #{inspect(error)}")
@@ -567,7 +576,6 @@ defmodule Prismatic.MetaEvolution.EvolutionEngine do
 
       Logger.info("Meta-Evolution: Targeted evolution (#{target}) completed successfully")
       {:ok, result}
-
     rescue
       error ->
         Logger.error("Meta-Evolution: Targeted evolution failed - #{inspect(error)}")
@@ -595,12 +603,12 @@ defmodule Prismatic.MetaEvolution.EvolutionEngine do
         security_posture: security_analysis.security_score,
         performance_baseline: performance_analysis.baseline_score,
         evolution_potential: calculate_evolution_potential(quality_analysis, technical_debt),
-        recommendations: generate_recommendations(quality_analysis, technical_debt, dependency_health),
+        recommendations:
+          generate_recommendations(quality_analysis, technical_debt, dependency_health),
         risk_assessment: assess_evolution_risks(technical_debt, architecture_analysis)
       }
 
       {:ok, analysis}
-
     rescue
       error ->
         {:error, {:analysis_failed, error}}
@@ -647,7 +655,8 @@ defmodule Prismatic.MetaEvolution.EvolutionEngine do
     rescue
       _ ->
         %{
-          debt_score: 0.15,  # Low debt is good
+          # Low debt is good
+          debt_score: 0.15,
           debt_areas: [],
           priority_items: [],
           estimated_reduction_time: :timer.hours(2)
@@ -714,36 +723,40 @@ defmodule Prismatic.MetaEvolution.EvolutionEngine do
     improvements = []
 
     # Quality improvements
-    improvements = if analysis.current_quality < 0.98 do
-      quality_improvements = AutonomousRefactor.plan_quality_improvements(analysis)
-      improvements ++ quality_improvements
-    else
-      improvements
-    end
+    improvements =
+      if analysis.current_quality < 0.98 do
+        quality_improvements = AutonomousRefactor.plan_quality_improvements(analysis)
+        improvements ++ quality_improvements
+      else
+        improvements
+      end
 
     # Technical debt reduction
-    improvements = if analysis.technical_debt_score > 0.10 do
-      debt_improvements = TechnicalDebtEliminator.plan_debt_reduction(analysis)
-      improvements ++ debt_improvements
-    else
-      improvements
-    end
+    improvements =
+      if analysis.technical_debt_score > 0.10 do
+        debt_improvements = TechnicalDebtEliminator.plan_debt_reduction(analysis)
+        improvements ++ debt_improvements
+      else
+        improvements
+      end
 
     # Dependency optimization
-    improvements = if analysis.dependency_health < 0.95 do
-      dependency_improvements = DependencyOptimizer.plan_dependency_updates(analysis)
-      improvements ++ dependency_improvements
-    else
-      improvements
-    end
+    improvements =
+      if analysis.dependency_health < 0.95 do
+        dependency_improvements = DependencyOptimizer.plan_dependency_updates(analysis)
+        improvements ++ dependency_improvements
+      else
+        improvements
+      end
 
     # Performance optimizations
-    improvements = if analysis.performance_baseline < 0.95 do
-      performance_improvements = plan_performance_optimizations(analysis)
-      improvements ++ performance_improvements
-    else
-      improvements
-    end
+    improvements =
+      if analysis.performance_baseline < 0.95 do
+        performance_improvements = plan_performance_optimizations(analysis)
+        improvements ++ performance_improvements
+      else
+        improvements
+      end
 
     plan = %{
       improvements: improvements,
@@ -757,25 +770,26 @@ defmodule Prismatic.MetaEvolution.EvolutionEngine do
   end
 
   defp generate_targeted_plan(target, analysis, opts) do
-    improvements = case target do
-      :quality ->
-        AutonomousRefactor.plan_quality_improvements(analysis)
+    improvements =
+      case target do
+        :quality ->
+          AutonomousRefactor.plan_quality_improvements(analysis)
 
-      :performance ->
-        plan_performance_optimizations(analysis)
+        :performance ->
+          plan_performance_optimizations(analysis)
 
-      :security ->
-        plan_security_improvements(analysis)
+        :security ->
+          plan_security_improvements(analysis)
 
-      :architecture ->
-        plan_architecture_improvements(analysis)
+        :architecture ->
+          plan_architecture_improvements(analysis)
 
-      :dependencies ->
-        DependencyOptimizer.plan_dependency_updates(analysis)
+        :dependencies ->
+          DependencyOptimizer.plan_dependency_updates(analysis)
 
-      :comprehensive ->
-        generate_evolution_plan(analysis, opts) |> elem(1) |> Map.get(:improvements)
-    end
+        :comprehensive ->
+          generate_evolution_plan(analysis, opts) |> elem(1) |> Map.get(:improvements)
+      end
 
     plan = %{
       improvements: improvements,
@@ -792,7 +806,8 @@ defmodule Prismatic.MetaEvolution.EvolutionEngine do
   # === Private Functions - Safety & Validation ===
 
   defp validate_safety_constraints(plan, state) do
-    safety_score = SafetyArchitecture.validate_evolution_safety(plan, state.config.safety_constraints)
+    safety_score =
+      SafetyArchitecture.validate_evolution_safety(plan, state.config.safety_constraints)
 
     validation = %{
       safety_score: safety_score,
@@ -841,22 +856,23 @@ defmodule Prismatic.MetaEvolution.EvolutionEngine do
       total_debt_reduction: 0.0
     }
 
-    final_acc = plan.improvements
-    |> Enum.reduce(initial_acc, fn improvement, acc ->
-      case execute_single_improvement(improvement) do
-        {:ok, result} ->
-          %{
-            improvements_executed: [result | acc.improvements_executed],
-            total_quality_delta: acc.total_quality_delta + result.quality_delta,
-            total_performance_delta: acc.total_performance_delta + result.performance_delta,
-            total_debt_reduction: acc.total_debt_reduction + result.debt_reduction
-          }
+    final_acc =
+      plan.improvements
+      |> Enum.reduce(initial_acc, fn improvement, acc ->
+        case execute_single_improvement(improvement) do
+          {:ok, result} ->
+            %{
+              improvements_executed: [result | acc.improvements_executed],
+              total_quality_delta: acc.total_quality_delta + result.quality_delta,
+              total_performance_delta: acc.total_performance_delta + result.performance_delta,
+              total_debt_reduction: acc.total_debt_reduction + result.debt_reduction
+            }
 
-        {:error, reason} ->
-          Logger.warning("Improvement failed: #{inspect(reason)}")
-          acc
-      end
-    end)
+          {:error, reason} ->
+            Logger.warning("Improvement failed: #{inspect(reason)}")
+            acc
+        end
+      end)
 
     result = %{
       improvements: Enum.reverse(final_acc.improvements_executed),
@@ -937,8 +953,10 @@ defmodule Prismatic.MetaEvolution.EvolutionEngine do
         case module.start_link() do
           {:ok, _pid} ->
             Logger.debug("Started subsystem: #{module}")
+
           {:error, {:already_started, _}} ->
             Logger.debug("Subsystem already running: #{module}")
+
           {:error, reason} ->
             Logger.warning("Failed to start subsystem #{module}: #{inspect(reason)}")
         end
@@ -1004,9 +1022,12 @@ defmodule Prismatic.MetaEvolution.EvolutionEngine do
       state.metrics
       | total_evolutions: state.metrics.total_evolutions + 1,
         successful_evolutions: state.metrics.successful_evolutions + 1,
-        quality_improvements_total: state.metrics.quality_improvements_total + result.quality_delta,
-        performance_improvements_total: state.metrics.performance_improvements_total + result.performance_delta,
-        technical_debt_reduced: state.metrics.technical_debt_reduced + result.technical_debt_reduction
+        quality_improvements_total:
+          state.metrics.quality_improvements_total + result.quality_delta,
+        performance_improvements_total:
+          state.metrics.performance_improvements_total + result.performance_delta,
+        technical_debt_reduced:
+          state.metrics.technical_debt_reduced + result.technical_debt_reduction
     }
 
     # Add to evolution history
@@ -1044,16 +1065,18 @@ defmodule Prismatic.MetaEvolution.EvolutionEngine do
 
     Map.merge(base_metrics, %{
       uptime_seconds: DateTime.diff(DateTime.utc_now(), state.started_at, :second),
-      success_rate: if base_metrics.total_evolutions > 0 do
-        base_metrics.successful_evolutions / base_metrics.total_evolutions
-      else
-        0.0
-      end,
-      average_quality_improvement: if base_metrics.successful_evolutions > 0 do
-        base_metrics.quality_improvements_total / base_metrics.successful_evolutions
-      else
-        0.0
-      end
+      success_rate:
+        if base_metrics.total_evolutions > 0 do
+          base_metrics.successful_evolutions / base_metrics.total_evolutions
+        else
+          0.0
+        end,
+      average_quality_improvement:
+        if base_metrics.successful_evolutions > 0 do
+          base_metrics.quality_improvements_total / base_metrics.successful_evolutions
+        else
+          0.0
+        end
     })
   end
 
@@ -1069,7 +1092,8 @@ defmodule Prismatic.MetaEvolution.EvolutionEngine do
     ]
 
     Enum.into(subsystems, %{}, fn subsystem ->
-      {subsystem, :available}  # Simplified for now
+      # Simplified for now
+      {subsystem, :available}
     end)
   end
 
@@ -1091,8 +1115,12 @@ defmodule Prismatic.MetaEvolution.EvolutionEngine do
   defp plan_architecture_improvements(_analysis), do: []
   defp calculate_estimated_impact(_plan, _prediction), do: %{overall: :positive}
   defp validate_evolution_success(_result), do: {:ok, %{validated: true}}
-  defp execute_performance_improvements(_improvements), do: {:ok, %{quality_delta: 0.0, performance_delta: 0.05, debt_reduction: 0.0}}
-  defp execute_performance_optimization(_improvement), do: {:ok, %{quality_delta: 0.0, performance_delta: 0.01, debt_reduction: 0.0}}
+
+  defp execute_performance_improvements(_improvements),
+    do: {:ok, %{quality_delta: 0.0, performance_delta: 0.05, debt_reduction: 0.0}}
+
+  defp execute_performance_optimization(_improvement),
+    do: {:ok, %{quality_delta: 0.0, performance_delta: 0.01, debt_reduction: 0.0}}
 
   # === Hot Code Upgrade Support ===
 

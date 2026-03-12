@@ -177,7 +177,10 @@ defmodule Mix.Tasks.NoMercy do
   defp check_coverage_percentage(options) do
     try do
       # Generate coverage JSON report
-      case Mix.Task.run("coveralls.json", if(Map.get(options, :verbose), do: [], else: ["--quiet"])) do
+      case Mix.Task.run(
+             "coveralls.json",
+             if(Map.get(options, :verbose), do: [], else: ["--quiet"])
+           ) do
         :ok ->
           # Read coverage from JSON file
           case File.read("cover/excoveralls.json") do

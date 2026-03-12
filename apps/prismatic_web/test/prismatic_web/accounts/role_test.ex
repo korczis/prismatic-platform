@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Accounts.RoleTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Accounts.Role
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Accounts.Role.
 
@@ -14,25 +10,27 @@ defmodule PrismaticWeb.Accounts.RoleTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Accounts.Role
+
   describe "PrismaticWeb.Accounts.Role" do
     test "changeset function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Accounts.Role, :changeset, 0) or
-         function_exported?(PrismaticWeb.Accounts.Role, :changeset, 1) or
-         function_exported?(PrismaticWeb.Accounts.Role, :changeset, 2) or
-         function_exported?(PrismaticWeb.Accounts.Role, :changeset, 3)
+      # Test basic function existence
+      assert function_exported?(Role, :changeset, 0) or
+               function_exported?(Role, :changeset, 1) or
+               function_exported?(Role, :changeset, 2) or
+               function_exported?(Role, :changeset, 3)
 
-  # TODO: Add specific test cases for changeset
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for changeset
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Accounts.Role, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(Role, :__info__, 1)
+    end
   end
-end
-
 end

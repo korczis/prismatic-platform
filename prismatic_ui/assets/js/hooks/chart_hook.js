@@ -32,7 +32,6 @@ const ChartHook = {
       this.setupEventHandlers();
       this.setupResizeObserver();
     } catch (error) {
-      console.error('Failed to initialize chart:', error);
       this.showErrorState();
     }
   },
@@ -49,7 +48,6 @@ const ChartHook = {
         this.updateChartConfig(newConfig);
       }
     } catch (error) {
-      console.error('Failed to update chart:', error);
     }
   },
 
@@ -207,7 +205,6 @@ const ChartHook = {
         // Small delay to ensure smooth animations
         await new Promise(resolve => setTimeout(resolve, 50));
       } catch (error) {
-        console.error('Chart update failed:', error);
       }
     }
 
@@ -239,7 +236,6 @@ const ChartHook = {
       this.chart.update(animationMode);
 
     } catch (error) {
-      console.error('Failed to update chart data:', error);
     }
   },
 
@@ -251,7 +247,6 @@ const ChartHook = {
       const newConfig = this.getChartConfig();
       this.updateChartConfig(newConfig);
     } catch (error) {
-      console.error('Failed to refresh chart:', error);
     }
   },
 
@@ -264,7 +259,6 @@ const ChartHook = {
       this.chart.destroy();
       this.initChart();
     } catch (error) {
-      console.error('Failed to update chart config:', error);
     }
   },
 
@@ -294,7 +288,6 @@ const ChartHook = {
       document.body.removeChild(link);
 
     } catch (error) {
-      console.error('Failed to export chart:', error);
     }
   },
 
@@ -307,7 +300,6 @@ const ChartHook = {
       meta.hidden = !meta.hidden;
       this.chart.update();
     } catch (error) {
-      console.error('Failed to toggle dataset visibility:', error);
     }
   },
 

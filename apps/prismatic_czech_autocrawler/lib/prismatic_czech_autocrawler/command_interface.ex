@@ -677,9 +677,9 @@ defmodule PrismaticCzechAutocrawler.CommandInterface do
       },
       fn result, acc ->
         %{
-          total_processed: acc.total_processed + (Map.get(result, :total_processed, 0)),
-          total_indexed: acc.total_indexed + (Map.get(result, :total_indexed, 0)),
-          total_duration: acc.total_duration + (Map.get(result, :duration_ms, 0))
+          total_processed: acc.total_processed + Map.get(result, :total_processed, 0),
+          total_indexed: acc.total_indexed + Map.get(result, :total_indexed, 0),
+          total_duration: acc.total_duration + Map.get(result, :duration_ms, 0)
         }
       end
     )
@@ -773,8 +773,9 @@ defmodule PrismaticCzechAutocrawler.CommandInterface do
           | total_crawls: stats.total_crawls + 1,
             successful_crawls: stats.successful_crawls + 1,
             total_entities_processed:
-              stats.total_entities_processed + (Map.get(result, :total_processed, 0)),
-            total_entities_indexed: stats.total_entities_indexed + (Map.get(result, :total_indexed, 0))
+              stats.total_entities_processed + Map.get(result, :total_processed, 0),
+            total_entities_indexed:
+              stats.total_entities_indexed + Map.get(result, :total_indexed, 0)
         }
 
       :failure ->

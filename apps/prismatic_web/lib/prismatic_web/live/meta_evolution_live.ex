@@ -35,12 +35,12 @@ defmodule PrismaticWeb.MetaEvolutionLive do
 
   use PrismaticWeb, :live_view
 
-  require Logger
-
   alias Prismatic.MetaEvolution.EvolutionEngine
-  alias Prismatic.MetaEvolution.TrinityGateEvolution
   alias Prismatic.MetaEvolution.PredictiveQuality
   alias Prismatic.MetaEvolution.SafetyArchitecture
+  alias Prismatic.MetaEvolution.TrinityGateEvolution
+
+  require Logger
 
   # SECURITY: Memory safety whitelist for evolution targets
   @known_evolution_targets %{
@@ -75,7 +75,7 @@ defmodule PrismaticWeb.MetaEvolutionLive do
       |> load_prediction_status()
       |> load_metrics()
       |> assign(:emergency_stop_confirm, false)
-      |> assign(:continuous_evolution_form, %{enabled: false, interval: 21600})
+      |> assign(:continuous_evolution_form, %{enabled: false, interval: 21_600})
 
     {:ok, socket}
   end
@@ -322,19 +322,22 @@ defmodule PrismaticWeb.MetaEvolutionLive do
 
   @impl true
   def handle_info({:safety_level_changed, new_level, violations, _timestamp}, socket) do
-    flash_type = case new_level do
-      :emergency -> :error
-      :critical -> :error
-      :caution -> :warning
-      _ -> :info
-    end
+    flash_type =
+      case new_level do
+        :emergency -> :error
+        :critical -> :error
+        :caution -> :warning
+        _ -> :info
+      end
 
     message = "Safety level changed to: #{String.upcase(to_string(new_level))}"
-    message = if length(violations) > 0 do
-      "#{message} (#{length(violations)} violations detected)"
-    else
-      message
-    end
+
+    message =
+      if length(violations) > 0 do
+        "#{message} (#{length(violations)} violations detected)"
+      else
+        message
+      end
 
     socket =
       socket
@@ -384,82 +387,72 @@ defmodule PrismaticWeb.MetaEvolutionLive do
   # === Private Functions - Data Loading ===
 
   defp load_evolution_status(socket) do
-    try do
-      status = EvolutionEngine.get_evolution_status()
-      assign(socket, :evolution_status, status)
-    rescue
-      _error ->
-        assign(socket, :evolution_status, %{
-          status: :unavailable,
-          generation: 20,
-          continuous_mode: false,
-          emergency_stop_active: false,
-          uptime_seconds: 0
-        })
-    end
+    status = EvolutionEngine.get_evolution_status()
+    assign(socket, :evolution_status, status)
+  rescue
+    _error ->
+      assign(socket, :evolution_status, %{
+        status: :unavailable,
+        generation: 20,
+        continuous_mode: false,
+        emergency_stop_active: false,
+        uptime_seconds: 0
+      })
   end
 
   defp load_trinity_status(socket) do
-    try do
-      status = TrinityGateEvolution.get_gate_status()
-      assign(socket, :trinity_status, status)
-    rescue
-      _error ->
-        assign(socket, :trinity_status, %{
-          structural: %{status: :unavailable},
-          logical: %{status: :unavailable},
-          formal: %{status: :unavailable},
-          evolution: %{status: :unavailable},
-          continuous_validation: false
-        })
-    end
+    status = TrinityGateEvolution.get_gate_status()
+    assign(socket, :trinity_status, status)
+  rescue
+    _error ->
+      assign(socket, :trinity_status, %{
+        structural: %{status: :unavailable},
+        logical: %{status: :unavailable},
+        formal: %{status: :unavailable},
+        evolution: %{status: :unavailable},
+        continuous_validation: false
+      })
   end
 
   defp load_safety_status(socket) do
-    try do
-      status = SafetyArchitecture.get_safety_status()
-      assign(socket, :safety_status, status)
-    rescue
-      _error ->
-        assign(socket, :safety_status, %{
-          level: :unavailable,
-          containment_level: 1,
-          violations: [],
-          monitoring_active: false,
-          emergency_protocols_active: false,
-          rollback_ready: false
-        })
-    end
+    status = SafetyArchitecture.get_safety_status()
+    assign(socket, :safety_status, status)
+  rescue
+    _error ->
+      assign(socket, :safety_status, %{
+        level: :unavailable,
+        containment_level: 1,
+        violations: [],
+        monitoring_active: false,
+        emergency_protocols_active: false,
+        rollback_ready: false
+      })
   end
 
   defp load_prediction_status(socket) do
-    try do
-      status = PredictiveQuality.get_system_status()
-      assign(socket, :prediction_status, status)
-    rescue
-      _error ->
-        assign(socket, :prediction_status, %{
-          continuous_monitoring: false,
-          active_predictions: 0,
-          alerts_count: 0,
-          models: %{}
-        })
-    end
+    status = PredictiveQuality.get_system_status()
+    assign(socket, :prediction_status, status)
+  rescue
+    _error ->
+      assign(socket, :prediction_status, %{
+        continuous_monitoring: false,
+        active_predictions: 0,
+        alerts_count: 0,
+        models: %{}
+      })
   end
 
   defp load_metrics(socket) do
-    try do
-      metrics = EvolutionEngine.get_metrics()
-      assign(socket, :evolution_metrics, metrics)
-    rescue
-      _error ->
-        assign(socket, :evolution_metrics, %{
-          total_evolutions: 0,
-          successful_evolutions: 0,
-          success_rate: 0.0,
-          emergency_stops: 0
-        })
-    end
+    metrics = EvolutionEngine.get_metrics()
+    assign(socket, :evolution_metrics, metrics)
+  rescue
+    _error ->
+      assign(socket, :evolution_metrics, %{
+        total_evolutions: 0,
+        successful_evolutions: 0,
+        success_rate: 0.0,
+        emergency_stops: 0
+      })
   end
 
   # === Template Helpers ===
@@ -525,6 +518,7 @@ defmodule PrismaticWeb.MetaEvolutionLive do
     case timestamp do
       %DateTime{} ->
         Calendar.strftime(timestamp, "%H:%M:%S")
+
       _ ->
         "N/A"
     end

@@ -26,35 +26,39 @@ defmodule PrismaticWeb.HealthMonitor do
   """
 
   use GenServer
+
   require Logger
 
   @type health_level :: :healthy | :degraded | :critical | :unknown
   @type component_status :: :ok | :warning | :error | :timeout | :unknown
 
   @type component_check :: %{
-    name: String.t(),
-    status: component_status(),
-    latency_ms: non_neg_integer() | nil,
-    message: String.t(),
-    error: String.t() | nil,
-    last_check: DateTime.t()
-  }
+          name: String.t(),
+          status: component_status(),
+          latency_ms: non_neg_integer() | nil,
+          message: String.t(),
+          error: String.t() | nil,
+          last_check: DateTime.t()
+        }
 
   @type health_report :: %{
-    overall_status: health_level(),
-    timestamp: DateTime.t(),
-    uptime_ms: non_neg_integer(),
-    critical_components: [component_check()],
-    essential_components: [component_check()],
-    optional_components: [component_check()],
-    summary: String.t(),
-    recommendations: [String.t()]
-  }
+          overall_status: health_level(),
+          timestamp: DateTime.t(),
+          uptime_ms: non_neg_integer(),
+          critical_components: [component_check()],
+          essential_components: [component_check()],
+          optional_components: [component_check()],
+          summary: String.t(),
+          recommendations: [String.t()]
+        }
 
   # Health check timeouts (NO MERCY - hard limits)
-  @critical_timeout 2_000    # 2 seconds max for critical checks
-  @essential_timeout 3_000   # 3 seconds max for essential checks
-  @optional_timeout 5_000    # 5 seconds max for optional checks
+  # 2 seconds max for critical checks
+  @critical_timeout 2_000
+  # 3 seconds max for essential checks
+  @essential_timeout 3_000
+  # 5 seconds max for optional checks
+  @optional_timeout 5_000
 
   # Component classifications
   @critical_components [:database, :pubsub, :phoenix_endpoint]
@@ -83,11 +87,9 @@ defmodule PrismaticWeb.HealthMonitor do
   """
   @spec check_liveness() :: :ok | :error
   def check_liveness do
-    try do
-      GenServer.call(__MODULE__, :ping, 1_000)
-    catch
-      :exit, _ -> :error
-    end
+    GenServer.call(__MODULE__, :ping, 1_000)
+  catch
+    :exit, _ -> :error
   end
 
   @doc """
@@ -97,15 +99,13 @@ defmodule PrismaticWeb.HealthMonitor do
   """
   @spec check_readiness() :: :ready | :not_ready | :error
   def check_readiness do
-    try do
-      case GenServer.call(__MODULE__, :check_readiness, 5_000) do
-        {:ok, :ready} -> :ready
-        {:ok, :not_ready} -> :not_ready
-        {:error, _} -> :error
-      end
-    catch
-      :exit, _ -> :error
+    case GenServer.call(__MODULE__, :check_readiness, 5_000) do
+      {:ok, :ready} -> :ready
+      {:ok, :not_ready} -> :not_ready
+      {:error, _} -> :error
     end
+  catch
+    :exit, _ -> :error
   end
 
   ## GenServer Callbacks
@@ -135,12 +135,15 @@ defmodule PrismaticWeb.HealthMonitor do
     health_report = perform_comprehensive_health_check(state)
 
     duration = System.monotonic_time(:millisecond) - start_time
-    Logger.info("[HealthMonitor] Health check completed in #{duration}ms",
-      status: health_report.overall_status)
 
-    updated_state = %{state |
-      last_health_check: health_report,
-      health_history: add_to_history(state.health_history, health_report)
+    Logger.info("[HealthMonitor] Health check completed in #{duration}ms",
+      status: health_report.overall_status
+    )
+
+    updated_state = %{
+      state
+      | last_health_check: health_report,
+        health_history: add_to_history(state.health_history, health_report)
     }
 
     {:reply, health_report, updated_state}
@@ -151,11 +154,12 @@ defmodule PrismaticWeb.HealthMonitor do
     # Check only critical components for readiness
     critical_results = check_component_group(@critical_components, @critical_timeout)
 
-    result = if all_components_healthy?(critical_results) do
-      {:ok, :ready}
-    else
-      {:ok, :not_ready}
-    end
+    result =
+      if all_components_healthy?(critical_results) do
+        {:ok, :ready}
+      else
+        {:ok, :not_ready}
+      end
 
     {:reply, result, state}
   end
@@ -167,32 +171,35 @@ defmodule PrismaticWeb.HealthMonitor do
 
     # Run component checks in parallel
     {critical_results, essential_results, optional_results} =
-      Task.async_stream([
+      [
         {&check_component_group/2, [@critical_components, @critical_timeout]},
         {&check_component_group/2, [@essential_components, @essential_timeout]},
         {&check_component_group/2, [@optional_components, @optional_timeout]}
-      ], fn {func, args} -> apply(func, args) end,
-      timeout: 10_000, on_timeout: :kill_task)
+      ]
+      |> Task.async_stream(fn {func, args} -> apply(func, args) end, timeout: 10_000, on_timeout: :kill_task)
       |> Enum.map(fn
         {:ok, result} -> result
-        {:exit, _} -> []  # Timeout results in empty list
+        # Timeout results in empty list
+        {:exit, _} -> []
       end)
       |> List.to_tuple()
 
     # Determine overall status using NO MERCY principles
-    overall_status = determine_overall_status(
-      critical_results,
-      essential_results,
-      optional_results
-    )
+    overall_status =
+      determine_overall_status(
+        critical_results,
+        essential_results,
+        optional_results
+      )
 
     # Generate summary and recommendations
-    {summary, recommendations} = generate_health_summary(
-      overall_status,
-      critical_results,
-      essential_results,
-      optional_results
-    )
+    {summary, recommendations} =
+      generate_health_summary(
+        overall_status,
+        critical_results,
+        essential_results,
+        optional_results
+      )
 
     %{
       overall_status: overall_status,
@@ -208,8 +215,7 @@ defmodule PrismaticWeb.HealthMonitor do
 
   defp check_component_group(components, timeout) do
     components
-    |> Task.async_stream(&check_component(&1, timeout),
-       timeout: timeout + 500, on_timeout: :kill_task)
+    |> Task.async_stream(&check_component(&1, timeout), timeout: timeout + 500, on_timeout: :kill_task)
     |> Enum.map(fn
       {:ok, result} -> result
       {:exit, _} -> timeout_result()
@@ -220,25 +226,27 @@ defmodule PrismaticWeb.HealthMonitor do
     start_time = System.monotonic_time(:millisecond)
 
     try do
-      result = case component do
-        :database -> check_database(timeout)
-        :pubsub -> check_pubsub(timeout)
-        :phoenix_endpoint -> check_phoenix_endpoint(timeout)
-        :ets_storage -> check_ets_storage(timeout)
-        :file_storage -> check_file_storage(timeout)
-        :meilisearch -> check_meilisearch(timeout)
-        :redis_cache -> check_redis_cache(timeout)
-        :external_apis -> check_external_apis(timeout)
-        :telemetry -> check_telemetry(timeout)
-        :monitoring -> check_monitoring(timeout)
-        _ -> {:error, "Unknown component"}
-      end
+      result =
+        case component do
+          :database -> check_database(timeout)
+          :pubsub -> check_pubsub(timeout)
+          :phoenix_endpoint -> check_phoenix_endpoint(timeout)
+          :ets_storage -> check_ets_storage(timeout)
+          :file_storage -> check_file_storage(timeout)
+          :meilisearch -> check_meilisearch(timeout)
+          :redis_cache -> check_redis_cache(timeout)
+          :external_apis -> check_external_apis(timeout)
+          :telemetry -> check_telemetry(timeout)
+          :monitoring -> check_monitoring(timeout)
+          _ -> {:error, "Unknown component"}
+        end
 
       latency = System.monotonic_time(:millisecond) - start_time
       format_component_result(component, result, latency)
     rescue
       e ->
         latency = System.monotonic_time(:millisecond) - start_time
+
         %{
           name: to_string(component),
           status: :error,
@@ -278,7 +286,8 @@ defmodule PrismaticWeb.HealthMonitor do
             timeout -> {:error, :pubsub_timeout}
           end
 
-        {:error, reason} -> {:error, reason}
+        {:error, reason} ->
+          {:error, reason}
       end
     after
       # Cleanup
@@ -296,57 +305,58 @@ defmodule PrismaticWeb.HealthMonitor do
   # Essential component checks
 
   defp check_ets_storage(_timeout) do
-    try do
-      table = :ets.new(:health_check_temp, [:set, :private])
-      key = "health_#{System.unique_integer()}"
-      value = DateTime.utc_now()
+    table = :ets.new(:health_check_temp, [:set, :private])
+    key = "health_#{System.unique_integer()}"
+    value = DateTime.utc_now()
 
-      :ets.insert(table, {key, value})
+    :ets.insert(table, {key, value})
 
-      case :ets.lookup(table, key) do
-        [{^key, ^value}] ->
-          :ets.delete(table)
-          :ok
-        _ ->
-          :ets.delete(table)
-          {:error, "ETS read/write failed"}
-      end
-    rescue
-      e -> {:error, "ETS exception: #{Exception.message(e)}"}
+    case :ets.lookup(table, key) do
+      [{^key, ^value}] ->
+        :ets.delete(table)
+        :ok
+
+      _ ->
+        :ets.delete(table)
+        {:error, "ETS read/write failed"}
     end
+  rescue
+    e -> {:error, "ETS exception: #{Exception.message(e)}"}
   end
 
   defp check_file_storage(_timeout) do
-    try do
-      temp_dir = System.tmp_dir()
-      test_file = Path.join(temp_dir, "health_check_#{System.unique_integer()}.tmp")
-      test_data = "health_check_#{DateTime.utc_now()}"
+    temp_dir = System.tmp_dir()
+    test_file = Path.join(temp_dir, "health_check_#{System.unique_integer()}.tmp")
+    test_data = "health_check_#{DateTime.utc_now()}"
 
-      case File.write(test_file, test_data) do
-        :ok ->
-          case File.read(test_file) do
-            {:ok, ^test_data} ->
-              File.rm(test_file)
-              :ok
-            {:ok, _} ->
-              File.rm(test_file)
-              {:error, "File content mismatch"}
-            {:error, reason} ->
-              File.rm(test_file)
-              {:error, "File read failed: #{reason}"}
-          end
-        {:error, reason} ->
-          {:error, "File write failed: #{reason}"}
-      end
-    rescue
-      e -> {:error, "File system exception: #{Exception.message(e)}"}
+    case File.write(test_file, test_data) do
+      :ok ->
+        case File.read(test_file) do
+          {:ok, ^test_data} ->
+            File.rm(test_file)
+            :ok
+
+          {:ok, _} ->
+            File.rm(test_file)
+            {:error, "File content mismatch"}
+
+          {:error, reason} ->
+            File.rm(test_file)
+            {:error, "File read failed: #{reason}"}
+        end
+
+      {:error, reason} ->
+        {:error, "File write failed: #{reason}"}
     end
+  rescue
+    e -> {:error, "File system exception: #{Exception.message(e)}"}
   end
 
   defp check_meilisearch(timeout) do
     if Code.ensure_loaded?(Meilisearch) do
       try do
-        case Finch.build(:get, "http://localhost:7700/health")
+        case :get
+             |> Finch.build("http://localhost:7700/health")
              |> Finch.request(Prismatic.Finch, receive_timeout: timeout) do
           {:ok, %{status: 200}} -> :ok
           {:ok, %{status: status}} -> {:error, "Meilisearch HTTP #{status}"}
@@ -365,7 +375,9 @@ defmodule PrismaticWeb.HealthMonitor do
       try do
         # Try to find Redis connection
         case Process.whereis(:redix) do
-          nil -> {:warning, "Redis not connected"}
+          nil ->
+            {:warning, "Redis not connected"}
+
           pid ->
             case Redix.command(pid, ["PING"], timeout: timeout) do
               {:ok, "PONG"} -> :ok
@@ -388,14 +400,12 @@ defmodule PrismaticWeb.HealthMonitor do
     :ok
   end
 
+  # Check if telemetry is working
   defp check_telemetry(_timeout) do
-    # Check if telemetry is working
-    try do
-      :telemetry.execute([:health_check, :test], %{value: 1}, %{component: :health_monitor})
-      :ok
-    rescue
-      e -> {:error, "Telemetry failed: #{Exception.message(e)}"}
-    end
+    :telemetry.execute([:health_check, :test], %{value: 1}, %{component: :health_monitor})
+    :ok
+  rescue
+    e -> {:error, "Telemetry failed: #{Exception.message(e)}"}
   end
 
   defp check_monitoring(_timeout) do
@@ -475,16 +485,20 @@ defmodule PrismaticWeb.HealthMonitor do
     essential_ok = count_status(essential, :ok)
     _optional_ok = count_status(optional, :ok)
 
-    summary = case status do
-      :healthy ->
-        "System healthy: All #{critical_count} critical and #{essential_count} essential components operational"
-      :degraded ->
-        "System degraded: Critical OK (#{critical_ok}/#{critical_count}), Essential issues (#{essential_ok}/#{essential_count})"
-      :critical ->
-        "System critical: Critical component failures (#{critical_ok}/#{critical_count})"
-      :unknown ->
-        "System status unknown: Health check incomplete"
-    end
+    summary =
+      case status do
+        :healthy ->
+          "System healthy: All #{critical_count} critical and #{essential_count} essential components operational"
+
+        :degraded ->
+          "System degraded: Critical OK (#{critical_ok}/#{critical_count}), Essential issues (#{essential_ok}/#{essential_count})"
+
+        :critical ->
+          "System critical: Critical component failures (#{critical_ok}/#{critical_count})"
+
+        :unknown ->
+          "System status unknown: Health check incomplete"
+      end
 
     recommendations = generate_recommendations(status, critical, essential, optional)
 
@@ -502,16 +516,18 @@ defmodule PrismaticWeb.HealthMonitor do
 
       :degraded ->
         failed_essential = Enum.filter(essential, &(&1.status != :ok))
+
         Enum.map(failed_essential, fn comp ->
           "Fix #{comp.name}: #{comp.error || comp.message}"
         end)
 
       :critical ->
         failed_critical = Enum.filter(critical, &(&1.status != :ok))
+
         ["IMMEDIATE ACTION REQUIRED"] ++
-        Enum.map(failed_critical, fn comp ->
-          "CRITICAL: Fix #{comp.name}: #{comp.error || comp.message}"
-        end)
+          Enum.map(failed_critical, fn comp ->
+            "CRITICAL: Fix #{comp.name}: #{comp.error || comp.message}"
+          end)
 
       :unknown ->
         ["Investigate health check system failure", "Check monitoring infrastructure"]

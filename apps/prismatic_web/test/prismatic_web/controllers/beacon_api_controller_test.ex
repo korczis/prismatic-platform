@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.BeaconApiControllerTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.BeaconApiController
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.BeaconApiController.
 
@@ -14,37 +10,35 @@ defmodule PrismaticWeb.BeaconApiControllerTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.BeaconApiController
+
   describe "PrismaticWeb.BeaconApiController" do
     test "beacon action exists" do
-  assert function_exported?(PrismaticWeb.BeaconApiController, :beacon, 2)
-end
-
+      assert function_exported?(BeaconApiController, :beacon, 2)
+    end
 
     test "batch action exists" do
-  assert function_exported?(PrismaticWeb.BeaconApiController, :batch, 2)
-end
-
+      assert function_exported?(BeaconApiController, :batch, 2)
+    end
 
     test "pixel action exists" do
-  assert function_exported?(PrismaticWeb.BeaconApiController, :pixel, 2)
-end
-
+      assert function_exported?(BeaconApiController, :pixel, 2)
+    end
 
     test "identify action exists" do
-  assert function_exported?(PrismaticWeb.BeaconApiController, :identify, 2)
-end
-
+      assert function_exported?(BeaconApiController, :identify, 2)
+    end
 
     test "enrich action exists" do
-  assert function_exported?(PrismaticWeb.BeaconApiController, :enrich, 2)
-end
-
+      assert function_exported?(BeaconApiController, :enrich, 2)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticWeb.BeaconApiController, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(BeaconApiController, :__info__, 1)
+    end
   end
-end
-
 end

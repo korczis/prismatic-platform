@@ -379,7 +379,9 @@ defmodule Hawkeye.Billing.DodoClient do
   defp body_size(body) when is_binary(body), do: "#{byte_size(body)} bytes"
   defp body_size(_), do: "unknown"
 
-  defp classify_billing_error(%{__exception__: true} = e), do: e.__struct__ |> Module.split() |> List.last()
+  defp classify_billing_error(%{__exception__: true} = e),
+    do: e.__struct__ |> Module.split() |> List.last()
+
   defp classify_billing_error({:api_error, code, _msg}), do: "api_error:#{code}"
   defp classify_billing_error(reason) when is_atom(reason), do: Atom.to_string(reason)
   defp classify_billing_error(_reason), do: "unknown_billing_error"

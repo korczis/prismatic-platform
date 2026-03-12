@@ -1,0 +1,166 @@
+<.header>
+  Development Tools
+  <:subtitle>
+    Platform development utilities and diagnostics
+  </:subtitle>
+</.header>
+
+<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+  <!-- Coverage Tools -->
+  <div class="overflow-hidden bg-white rounded-lg shadow">
+    <div class="p-6">
+      <div class="flex items-center">
+        <div class="flex-shrink-0">
+          <.icon name="hero-shield-check" class="w-8 h-8 text-green-600" />
+        </div>
+        <div class="ml-5 w-0 flex-1">
+          <dl>
+            <dt class="text-sm font-medium text-gray-500 truncate">Test Coverage</dt>
+            <dd>
+              <div class="text-lg font-medium text-gray-900">
+                <.link navigate="/dev/coverage" class="text-indigo-600 hover:text-indigo-500">
+                  View Coverage Reports
+                </.link>
+              </div>
+            </dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+<!-- Documentation -->
+  <div class="overflow-hidden bg-white rounded-lg shadow">
+    <div class="p-6">
+      <div class="flex items-center">
+        <div class="flex-shrink-0">
+          <.icon name="hero-book-open" class="w-8 h-8 text-blue-600" />
+        </div>
+        <div class="ml-5 w-0 flex-1">
+          <dl>
+            <dt class="text-sm font-medium text-gray-500 truncate">Documentation</dt>
+            <dd>
+              <div class="text-lg font-medium text-gray-900">
+                <.link navigate="/dev/docs" class="text-indigo-600 hover:text-indigo-500">
+                  View Docs
+                </.link>
+              </div>
+            </dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+<!-- Test Suite -->
+  <div class="overflow-hidden bg-white rounded-lg shadow">
+    <div class="p-6">
+      <div class="flex items-center">
+        <div class="flex-shrink-0">
+          <.icon name="hero-beaker" class="w-8 h-8 text-purple-600" />
+        </div>
+        <div class="ml-5 w-0 flex-1">
+          <dl>
+            <dt class="text-sm font-medium text-gray-500 truncate">Test Suite</dt>
+            <dd>
+              <div class="text-lg font-medium text-gray-900">
+                <.link navigate="/dev/tests" class="text-indigo-600 hover:text-indigo-500">
+                  Run Tests
+                </.link>
+              </div>
+            </dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+<!-- Benchmarks -->
+  <div class="overflow-hidden bg-white rounded-lg shadow">
+    <div class="p-6">
+      <div class="flex items-center">
+        <div class="flex-shrink-0">
+          <.icon name="hero-chart-bar" class="w-8 h-8 text-yellow-600" />
+        </div>
+        <div class="ml-5 w-0 flex-1">
+          <dl>
+            <dt class="text-sm font-medium text-gray-500 truncate">Benchmarks</dt>
+            <dd>
+              <div class="text-lg font-medium text-gray-900">
+                <.link navigate="/dev/benchmarks" class="text-indigo-600 hover:text-indigo-500">
+                  View Benchmarks
+                </.link>
+              </div>
+            </dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+<!-- Code Quality -->
+  <div class="overflow-hidden bg-white rounded-lg shadow">
+    <div class="p-6">
+      <div class="flex items-center">
+        <div class="flex-shrink-0">
+          <.icon name="hero-squares-2x2" class="w-8 h-8 text-red-600" />
+        </div>
+        <div class="ml-5 w-0 flex-1">
+          <dl>
+            <dt class="text-sm font-medium text-gray-500 truncate">Code Analysis</dt>
+            <dd>
+              <div class="text-lg font-medium text-gray-900">
+                <.link navigate="/dev/code" class="text-indigo-600 hover:text-indigo-500">
+                  Code Generator
+                </.link>
+              </div>
+            </dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+<!-- Mirror Testing -->
+  <div class="overflow-hidden bg-white rounded-lg shadow">
+    <div class="p-6">
+      <div class="flex items-center">
+        <div class="flex-shrink-0">
+          <.icon name="hero-arrow-path" class="w-8 h-8 text-gray-600" />
+        </div>
+        <div class="ml-5 w-0 flex-1">
+          <dl>
+            <dt class="text-sm font-medium text-gray-500 truncate">Mirror Testing</dt>
+            <dd>
+              <div class="text-lg font-medium text-gray-900">
+                <.link navigate="/dev/mirror" class="text-indigo-600 hover:text-indigo-500">
+                  Test Endpoints
+                </.link>
+              </div>
+            </dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="mt-8">
+  <h3 class="text-lg font-medium text-gray-900 mb-4">Quick Actions</h3>
+
+  <div class="space-y-2">
+    <.link
+      navigate="/dev/dashboard"
+      class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-indigo-600 border border-transparent rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+    >
+      <.icon name="hero-chart-pie" class="w-4 h-4 mr-2" /> LiveDashboard
+    </.link>
+
+    <.link
+      href="/dev/mailbox"
+      class="inline-flex items-center px-4 py-2 ml-3 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+    >
+      <.icon name="hero-envelope" class="w-4 h-4 mr-2" /> Mail Preview
+    </.link>
+  </div>
+</div>

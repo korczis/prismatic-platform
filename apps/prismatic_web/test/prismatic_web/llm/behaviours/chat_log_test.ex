@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.LLM.Behaviours.ChatLogTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.LLM.Behaviours.ChatLog
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.LLM.Behaviours.ChatLog.
 
@@ -14,17 +10,19 @@ defmodule PrismaticWeb.LLM.Behaviours.ChatLogTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.LLM.Behaviours.ChatLog
+
   describe "PrismaticWeb.LLM.Behaviours.ChatLog" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticWeb.LLM.Behaviours.ChatLog)
-end
-
+      assert Code.ensure_loaded?(ChatLog)
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.LLM.Behaviours.ChatLog, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(ChatLog, :__info__, 1)
+    end
   end
-end
-
 end

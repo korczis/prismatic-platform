@@ -9,7 +9,7 @@ Mix.install([
 
 # Simulate the type system performance for analysis
 IO.puts("🚀 Type System Performance Analysis - Quick Run")
-IO.puts("=" |> String.duplicate(60))
+"=" |> String.duplicate(60) |> IO.puts()
 
 # Sample data for testing
 valid_slugs = [
@@ -50,7 +50,7 @@ measure_performance = fn name, func ->
   IO.puts("#{name}:")
   IO.puts("  Duration: #{duration_us}μs (#{duration_us / 1000}ms)")
   IO.puts("  Memory: #{memory_used} bytes")
-  IO.puts("  Result: #{inspect(result) |> String.slice(0, 100)}...")
+  IO.puts("  Result: #{result |> inspect() |> String.slice(0, 100)}...")
   IO.puts("")
 
   %{duration_us: duration_us, memory_used: memory_used, result: result}
@@ -58,79 +58,82 @@ end
 
 # Test individual type constructors
 IO.puts("📊 Individual Type Constructor Performance:")
-IO.puts("-" |> String.duplicate(40))
+"-" |> String.duplicate(40) |> IO.puts()
 
 # This is a simplified version without loading the actual modules
 # since we're running standalone
 
 # Simulated performance tests
 results = %{
-  term_slug: measure_performance.("Term Slug Creation", fn ->
-    # Simulate slug validation and creation
-    Enum.map(valid_slugs, fn slug ->
-      if String.match?(slug, ~r/^[a-z0-9][a-z0-9-]*[a-z0-9]$/) and
-         String.length(slug) <= 100 do
-        {:ok, %{value: slug, normalized: slug}}
-      else
-        {:error, "Invalid slug"}
-      end
-    end)
-  end),
-
-  search_query: measure_performance.("Search Query Creation", fn ->
-    Enum.map(search_params, fn params ->
-      # Simulate search query building
-      {:ok, %{
-        text: Map.get(params, "text"),
-        filters: %{
-          domain: Map.get(params, "domain"),
-          beam_related: Map.get(params, "beam_related")
-        },
-        sort: %{field: Map.get(params, "sort_field", "relevance"), direction: :asc},
-        pagination: %{page: 1, per_page: 20}
-      }}
-    end)
-  end),
-
-  chart_data: measure_performance.("Chart Data Creation", fn ->
-    Enum.map(chart_configs, fn config ->
-      # Simulate chart data processing
-      {:ok, %{
-        type: config["type"],
-        datasets: config["datasets"],
-        labels: config["labels"],
-        metadata: %{
-          created_at: DateTime.utc_now(),
-          data_points: length(config["datasets"]),
-          estimated_render_time: :fast
+  term_slug:
+    measure_performance.("Term Slug Creation", fn ->
+      # Simulate slug validation and creation
+      Enum.map(valid_slugs, fn slug ->
+        if String.match?(slug, ~r/^[a-z0-9][a-z0-9-]*[a-z0-9]$/) and
+             String.length(slug) <= 100 do
+          {:ok, %{value: slug, normalized: slug}}
+        else
+          {:error, "Invalid slug"}
+        end
+      end)
+    end),
+  search_query:
+    measure_performance.("Search Query Creation", fn ->
+      Enum.map(search_params, fn params ->
+        # Simulate search query building
+        {:ok,
+         %{
+           text: Map.get(params, "text"),
+           filters: %{
+             domain: Map.get(params, "domain"),
+             beam_related: Map.get(params, "beam_related")
+           },
+           sort: %{field: Map.get(params, "sort_field", "relevance"), direction: :asc},
+           pagination: %{page: 1, per_page: 20}
+         }}
+      end)
+    end),
+  chart_data:
+    measure_performance.("Chart Data Creation", fn ->
+      Enum.map(chart_configs, fn config ->
+        # Simulate chart data processing
+        {:ok,
+         %{
+           type: config["type"],
+           datasets: config["datasets"],
+           labels: config["labels"],
+           metadata: %{
+             created_at: DateTime.utc_now(),
+             data_points: length(config["datasets"]),
+             estimated_render_time: :fast
+           }
+         }}
+      end)
+    end),
+  api_response:
+    measure_performance.("API Response Creation", fn ->
+      Enum.map(1..5, fn i ->
+        # Simulate API response building
+        %{
+          status: :success,
+          data: %{id: i, name: "Test #{i}"},
+          error: nil,
+          metadata: %{
+            request_id: "req-#{i}",
+            timestamp: DateTime.utc_now(),
+            execution_time_ms: i * 10,
+            cache_status: :miss,
+            api_version: "1.2.0"
+          },
+          version: "1.0.0"
         }
-      }}
+      end)
     end)
-  end),
-
-  api_response: measure_performance.("API Response Creation", fn ->
-    Enum.map(1..5, fn i ->
-      # Simulate API response building
-      %{
-        status: :success,
-        data: %{id: i, name: "Test #{i}"},
-        error: nil,
-        metadata: %{
-          request_id: "req-#{i}",
-          timestamp: DateTime.utc_now(),
-          execution_time_ms: i * 10,
-          cache_status: :miss,
-          api_version: "1.2.0"
-        },
-        version: "1.0.0"
-      }
-    end)
-  end)
 }
 
 # Analyze performance
 IO.puts("📈 Performance Analysis Summary:")
-IO.puts("-" |> String.duplicate(40))
+"-" |> String.duplicate(40) |> IO.puts()
 
 total_time = Enum.sum(Enum.map(results, fn {_, %{duration_us: time}} -> time end))
 total_memory = Enum.sum(Enum.map(results, fn {_, %{memory_used: mem}} -> mem end))
@@ -140,7 +143,8 @@ IO.puts("Total memory used: #{total_memory} bytes")
 IO.puts("")
 
 # Performance targets analysis
-target_time_us = 500  # 0.5ms target
+# 0.5ms target
+target_time_us = 500
 
 Enum.each(results, fn {operation, %{duration_us: time, memory_used: memory}} ->
   status = if time <= target_time_us, do: "✅ EXCELLENT", else: "⚠️  NEEDS OPTIMIZATION"

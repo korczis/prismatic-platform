@@ -186,7 +186,8 @@ defmodule PrismaticQuantumSecurity.AlgorithmRegistry do
   Called by AlgorithmHealth GenServer after running benchmarks.
   """
   @spec update_benchmark(String.t(), map()) :: :ok
-  def update_benchmark(slug, benchmark_results) when is_binary(slug) and is_map(benchmark_results) do
+  def update_benchmark(slug, benchmark_results)
+      when is_binary(slug) and is_map(benchmark_results) do
     GenServer.call(__MODULE__, {:update_benchmark, slug, benchmark_results})
   end
 
@@ -229,7 +230,9 @@ defmodule PrismaticQuantumSecurity.AlgorithmRegistry do
     # Discover and register existing algorithms
     discover_algorithms()
 
-    Logger.info("[AlgorithmRegistry] Algorithm registry initialized with #{algorithm_count()} algorithms")
+    Logger.info(
+      "[AlgorithmRegistry] Algorithm registry initialized with #{algorithm_count()} algorithms"
+    )
 
     {:ok, %{started_at: DateTime.utc_now()}}
   end
@@ -251,7 +254,10 @@ defmodule PrismaticQuantumSecurity.AlgorithmRegistry do
         {:reply, :ok, state}
 
       {:error, reason} = error ->
-        Logger.warning("[AlgorithmRegistry] Failed to register algorithm #{module}: #{inspect(reason)}")
+        Logger.warning(
+          "[AlgorithmRegistry] Failed to register algorithm #{module}: #{inspect(reason)}"
+        )
+
         {:reply, error, state}
     end
   end
@@ -263,7 +269,9 @@ defmodule PrismaticQuantumSecurity.AlgorithmRegistry do
         updated_config = Map.put(config, :benchmark_results, benchmark_results)
         :ets.insert(@table_name, {slug, module, updated_config})
 
-        Logger.debug("[AlgorithmRegistry] Updated benchmark for #{slug}: #{inspect(benchmark_results)}")
+        Logger.debug(
+          "[AlgorithmRegistry] Updated benchmark for #{slug}: #{inspect(benchmark_results)}"
+        )
 
         {:reply, :ok, state}
 
@@ -288,7 +296,9 @@ defmodule PrismaticQuantumSecurity.AlgorithmRegistry do
           modules
           |> Enum.filter(&implements_algorithm_behaviour?/1)
 
-        Logger.debug("[AlgorithmRegistry] Discovered #{length(algorithm_modules)} algorithm modules")
+        Logger.debug(
+          "[AlgorithmRegistry] Discovered #{length(algorithm_modules)} algorithm modules"
+        )
 
         Enum.each(algorithm_modules, &register_discovered_algorithm/1)
 
@@ -315,7 +325,9 @@ defmodule PrismaticQuantumSecurity.AlgorithmRegistry do
       end
     rescue
       error ->
-        Logger.warning("[AlgorithmRegistry] Failed to register discovered algorithm #{module}: #{inspect(error)}")
+        Logger.warning(
+          "[AlgorithmRegistry] Failed to register discovered algorithm #{module}: #{inspect(error)}"
+        )
     end
   end
 
@@ -368,7 +380,8 @@ defmodule PrismaticQuantumSecurity.AlgorithmRegistry do
   defp get_recommendations_for_use_case(:authentication) do
     list_by_family(:signature)
     |> Enum.filter(fn %{config: config} ->
-      Map.get(config, :standard) == :crystals_dilithium and Map.get(config, :security_level) == :level3
+      Map.get(config, :standard) == :crystals_dilithium and
+        Map.get(config, :security_level) == :level3
     end)
     |> Enum.map(fn %{slug: slug} -> slug end)
   end

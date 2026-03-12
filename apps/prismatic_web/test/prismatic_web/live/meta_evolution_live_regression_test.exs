@@ -10,28 +10,29 @@ defmodule PrismaticWeb.MetaEvolutionLiveRegressionTest do
   use ExUnit.Case, async: true
 
   @heex_path Path.join([
-    __DIR__,
-    "..",
-    "..",
-    "..",
-    "lib",
-    "prismatic_web",
-    "live",
-    "meta_evolution_live.html.heex"
-  ])
+               __DIR__,
+               "..",
+               "..",
+               "..",
+               "lib",
+               "prismatic_web",
+               "live",
+               "meta_evolution_live.html.heex"
+             ])
 
   describe "meta_evolution_live.html.heex regression" do
     test "does not contain invalid <.function_component> pseudo-tags" do
       content = File.read!(@heex_path)
+
       refute content =~ ~r/<\.function_component/,
-        "HEEx template must not use <.function_component> (not valid HEEx syntax)"
+             "HEEx template must not use <.function_component> (not valid HEEx syntax)"
     end
 
     test "does not contain bare case -> syntax in separate <% %> tags" do
       content = File.read!(@heex_path)
       # Pattern: <% :atom -> "value" %> on its own line is invalid HEEx
       refute content =~ ~r/<% +:\w+ -> /,
-        "HEEx template must not use bare `case ->` syntax in separate <% %> tags"
+             "HEEx template must not use bare `case ->` syntax in separate <% %> tags"
     end
 
     test "module compiles without errors" do

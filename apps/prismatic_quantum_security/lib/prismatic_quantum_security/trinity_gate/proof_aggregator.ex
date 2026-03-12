@@ -38,13 +38,13 @@ defmodule PrismaticQuantumSecurity.TrinityGate.ProofAggregator do
   require Logger
 
   @type proof_bundle :: %{
-    lean4_theorems: [String.t()],
-    prolog_predicates_satisfied: [atom()],
-    kuzu_constraints_passed: [String.t()],
-    aggregated_verdict: :proven | :unproven | :partial,
-    confidence_score: float(),
-    timestamp: DateTime.t()
-  }
+          lean4_theorems: [String.t()],
+          prolog_predicates_satisfied: [atom()],
+          kuzu_constraints_passed: [String.t()],
+          aggregated_verdict: :proven | :unproven | :partial,
+          confidence_score: float(),
+          timestamp: DateTime.t()
+        }
 
   # Expected bridge component evidence
   @expected_lean4_theorems [
@@ -97,14 +97,15 @@ defmodule PrismaticQuantumSecurity.TrinityGate.ProofAggregator do
   """
   @spec aggregate(map()) :: {:ok, proof_bundle()} | {:error, term()}
   def aggregate(validation_results) when is_map(validation_results) do
-    Logger.debug("[TrinityGate.ProofAggregator] Collecting proof evidence from Trinity Bridge components")
+    Logger.debug(
+      "[TrinityGate.ProofAggregator] Collecting proof evidence from Trinity Bridge components"
+    )
 
     timestamp = DateTime.utc_now()
 
     with {:ok, lean4_theorems} <- check_lean4_theorems(),
          {:ok, prolog_predicates} <- check_prolog_predicates(),
          {:ok, kuzu_constraints} <- check_kuzu_constraints() do
-
       confidence_score = calculate_confidence(lean4_theorems, prolog_predicates, kuzu_constraints)
       verdict = determine_verdict(confidence_score)
 
@@ -117,12 +118,16 @@ defmodule PrismaticQuantumSecurity.TrinityGate.ProofAggregator do
         timestamp: timestamp
       }
 
-      Logger.info("[TrinityGate.ProofAggregator] Proof aggregation complete: #{verdict} (#{Float.round(confidence_score * 100, 1)}% confidence)")
+      Logger.info(
+        "[TrinityGate.ProofAggregator] Proof aggregation complete: #{verdict} (#{Float.round(confidence_score * 100, 1)}% confidence)"
+      )
 
       {:ok, proof_bundle}
     else
       {:error, reason} ->
-        Logger.warning("[TrinityGate.ProofAggregator] Failed to aggregate proof evidence: #{inspect(reason)}")
+        Logger.warning(
+          "[TrinityGate.ProofAggregator] Failed to aggregate proof evidence: #{inspect(reason)}"
+        )
 
         # Return minimal proof bundle with error state
         error_bundle = %{
@@ -156,24 +161,36 @@ defmodule PrismaticQuantumSecurity.TrinityGate.ProofAggregator do
   """
   @spec check_lean4_theorems() :: {:ok, [String.t()]} | {:error, term()}
   def check_lean4_theorems do
-    lean4_bridge_path = Path.join([
-      Application.app_dir(:prismatic_lean4, "priv"),
-      "trinity_bridge",
-      "quantum-layer14.lean"
-    ])
+    lean4_bridge_path =
+      Path.join([
+        Application.app_dir(:prismatic_lean4, "priv"),
+        "trinity_bridge",
+        "quantum-layer14.lean"
+      ])
 
     case File.read(lean4_bridge_path) do
       {:ok, content} ->
         satisfied_theorems = extract_proven_theorems(content)
-        Logger.debug("[TrinityGate.ProofAggregator] Lean4 theorems satisfied: #{length(satisfied_theorems)}/#{length(@expected_lean4_theorems)}")
+
+        Logger.debug(
+          "[TrinityGate.ProofAggregator] Lean4 theorems satisfied: #{length(satisfied_theorems)}/#{length(@expected_lean4_theorems)}"
+        )
+
         {:ok, satisfied_theorems}
 
       {:error, :enoent} ->
-        Logger.warning("[TrinityGate.ProofAggregator] Lean4 bridge file not found: #{lean4_bridge_path}")
-        {:ok, []}  # Bridge file may not exist yet - not an error
+        Logger.warning(
+          "[TrinityGate.ProofAggregator] Lean4 bridge file not found: #{lean4_bridge_path}"
+        )
+
+        # Bridge file may not exist yet - not an error
+        {:ok, []}
 
       {:error, reason} ->
-        Logger.error("[TrinityGate.ProofAggregator] Failed to read Lean4 bridge file: #{inspect(reason)}")
+        Logger.error(
+          "[TrinityGate.ProofAggregator] Failed to read Lean4 bridge file: #{inspect(reason)}"
+        )
+
         {:error, {:lean4_read_failed, reason}}
     end
   end
@@ -190,24 +207,35 @@ defmodule PrismaticQuantumSecurity.TrinityGate.ProofAggregator do
   """
   @spec check_prolog_predicates() :: {:ok, [atom()]} | {:error, term()}
   def check_prolog_predicates do
-    prolog_bridge_path = Path.join([
-      Application.app_dir(:prismatic_logic_prolog, "priv"),
-      "trinity_bridge",
-      "quantum-layer14.pl"
-    ])
+    prolog_bridge_path =
+      Path.join([
+        Application.app_dir(:prismatic_logic_prolog, "priv"),
+        "trinity_bridge",
+        "quantum-layer14.pl"
+      ])
 
     case File.read(prolog_bridge_path) do
       {:ok, content} ->
         satisfied_predicates = extract_satisfied_predicates(content)
-        Logger.debug("[TrinityGate.ProofAggregator] Prolog predicates satisfied: #{length(satisfied_predicates)}/#{length(@expected_prolog_predicates)}")
+
+        Logger.debug(
+          "[TrinityGate.ProofAggregator] Prolog predicates satisfied: #{length(satisfied_predicates)}/#{length(@expected_prolog_predicates)}"
+        )
+
         {:ok, satisfied_predicates}
 
       {:error, :enoent} ->
-        Logger.warning("[TrinityGate.ProofAggregator] Prolog bridge file not found: #{prolog_bridge_path}")
+        Logger.warning(
+          "[TrinityGate.ProofAggregator] Prolog bridge file not found: #{prolog_bridge_path}"
+        )
+
         {:ok, []}
 
       {:error, reason} ->
-        Logger.error("[TrinityGate.ProofAggregator] Failed to read Prolog bridge file: #{inspect(reason)}")
+        Logger.error(
+          "[TrinityGate.ProofAggregator] Failed to read Prolog bridge file: #{inspect(reason)}"
+        )
+
         {:error, {:prolog_read_failed, reason}}
     end
   end
@@ -224,24 +252,35 @@ defmodule PrismaticQuantumSecurity.TrinityGate.ProofAggregator do
   """
   @spec check_kuzu_constraints() :: {:ok, [String.t()]} | {:error, term()}
   def check_kuzu_constraints do
-    kuzu_bridge_path = Path.join([
-      Application.app_dir(:prismatic_storage_kuzudb, "priv"),
-      "trinity_bridge",
-      "quantum-layer14.kz"
-    ])
+    kuzu_bridge_path =
+      Path.join([
+        Application.app_dir(:prismatic_storage_kuzudb, "priv"),
+        "trinity_bridge",
+        "quantum-layer14.kz"
+      ])
 
     case File.read(kuzu_bridge_path) do
       {:ok, content} ->
         satisfied_constraints = extract_satisfied_constraints(content)
-        Logger.debug("[TrinityGate.ProofAggregator] KuzuDB constraints satisfied: #{length(satisfied_constraints)}/#{length(@expected_kuzu_constraints)}")
+
+        Logger.debug(
+          "[TrinityGate.ProofAggregator] KuzuDB constraints satisfied: #{length(satisfied_constraints)}/#{length(@expected_kuzu_constraints)}"
+        )
+
         {:ok, satisfied_constraints}
 
       {:error, :enoent} ->
-        Logger.warning("[TrinityGate.ProofAggregator] KuzuDB bridge file not found: #{kuzu_bridge_path}")
+        Logger.warning(
+          "[TrinityGate.ProofAggregator] KuzuDB bridge file not found: #{kuzu_bridge_path}"
+        )
+
         {:ok, []}
 
       {:error, reason} ->
-        Logger.error("[TrinityGate.ProofAggregator] Failed to read KuzuDB bridge file: #{inspect(reason)}")
+        Logger.error(
+          "[TrinityGate.ProofAggregator] Failed to read KuzuDB bridge file: #{inspect(reason)}"
+        )
+
         {:error, {:kuzu_read_failed, reason}}
     end
   end
@@ -276,9 +315,9 @@ defmodule PrismaticQuantumSecurity.TrinityGate.ProofAggregator do
     kuzu_score = length(kuzu_constraints) / length(@expected_kuzu_constraints)
 
     weighted_score =
-      (lean4_score * @lean4_weight) +
-      (prolog_score * @prolog_weight) +
-      (kuzu_score * @kuzu_weight)
+      lean4_score * @lean4_weight +
+        prolog_score * @prolog_weight +
+        kuzu_score * @kuzu_weight
 
     # Clamp to [0.0, 1.0] range
     max(0.0, min(1.0, weighted_score))
@@ -333,8 +372,9 @@ defmodule PrismaticQuantumSecurity.TrinityGate.ProofAggregator do
     @expected_prolog_predicates
     |> Enum.filter(fn predicate ->
       predicate_str = to_string(predicate)
+
       String.contains?(prolog_content, "#{predicate_str}(") or
-      String.contains?(prolog_content, "#{predicate_str} :-")
+        String.contains?(prolog_content, "#{predicate_str} :-")
     end)
   end
 

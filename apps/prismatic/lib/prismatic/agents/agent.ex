@@ -82,14 +82,15 @@ defmodule Prismatic.Agents.Agent do
   @spec handle_task(term(), term()) :: term()
   def handle_task(task, state) do
     # NMND DOCTRINE: Provide functional response instead of :not_implemented
-    {:ok, %{
-      status: :base_agent_fallback,
-      message: "Base agent executed - no specialized task handling available",
-      task: task,
-      timestamp: DateTime.utc_now(),
-      fallback_executed: true,
-      recommendation: "Override handle_task/2 in your agent implementation for custom behavior"
-    }, state}
+    {:ok,
+     %{
+       status: :base_agent_fallback,
+       message: "Base agent executed - no specialized task handling available",
+       task: task,
+       timestamp: DateTime.utc_now(),
+       fallback_executed: true,
+       recommendation: "Override handle_task/2 in your agent implementation for custom behavior"
+     }, state}
   end
 
   @impl Prismatic.Agents.Behaviour

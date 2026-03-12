@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.PromptManagerLiveTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.PromptManagerLive
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.PromptManagerLive.
 
@@ -14,77 +10,75 @@ defmodule PrismaticWeb.PromptManagerLiveTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.PromptManagerLive
+
   describe "PrismaticWeb.PromptManagerLive" do
     test "mount function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.PromptManagerLive, :mount, 0) or
-         function_exported?(PrismaticWeb.PromptManagerLive, :mount, 1) or
-         function_exported?(PrismaticWeb.PromptManagerLive, :mount, 2) or
-         function_exported?(PrismaticWeb.PromptManagerLive, :mount, 3)
+      # Test basic function existence
+      assert function_exported?(PromptManagerLive, :mount, 0) or
+               function_exported?(PromptManagerLive, :mount, 1) or
+               function_exported?(PromptManagerLive, :mount, 2) or
+               function_exported?(PromptManagerLive, :mount, 3)
 
-  # TODO: Add specific test cases for mount
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for mount
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_params function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.PromptManagerLive, :handle_params, 0) or
-         function_exported?(PrismaticWeb.PromptManagerLive, :handle_params, 1) or
-         function_exported?(PrismaticWeb.PromptManagerLive, :handle_params, 2) or
-         function_exported?(PrismaticWeb.PromptManagerLive, :handle_params, 3)
+      # Test basic function existence
+      assert function_exported?(PromptManagerLive, :handle_params, 0) or
+               function_exported?(PromptManagerLive, :handle_params, 1) or
+               function_exported?(PromptManagerLive, :handle_params, 2) or
+               function_exported?(PromptManagerLive, :handle_params, 3)
 
-  # TODO: Add specific test cases for handle_params
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_params
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_event function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.PromptManagerLive, :handle_event, 0) or
-         function_exported?(PrismaticWeb.PromptManagerLive, :handle_event, 1) or
-         function_exported?(PrismaticWeb.PromptManagerLive, :handle_event, 2) or
-         function_exported?(PrismaticWeb.PromptManagerLive, :handle_event, 3)
+      # Test basic function existence
+      assert function_exported?(PromptManagerLive, :handle_event, 0) or
+               function_exported?(PromptManagerLive, :handle_event, 1) or
+               function_exported?(PromptManagerLive, :handle_event, 2) or
+               function_exported?(PromptManagerLive, :handle_event, 3)
 
-  # TODO: Add specific test cases for handle_event
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_event
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_info function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.PromptManagerLive, :handle_info, 0) or
-         function_exported?(PrismaticWeb.PromptManagerLive, :handle_info, 1) or
-         function_exported?(PrismaticWeb.PromptManagerLive, :handle_info, 2) or
-         function_exported?(PrismaticWeb.PromptManagerLive, :handle_info, 3)
+      # Test basic function existence
+      assert function_exported?(PromptManagerLive, :handle_info, 0) or
+               function_exported?(PromptManagerLive, :handle_info, 1) or
+               function_exported?(PromptManagerLive, :handle_info, 2) or
+               function_exported?(PromptManagerLive, :handle_info, 3)
 
-  # TODO: Add specific test cases for handle_info
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_info
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "render function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.PromptManagerLive, :render, 0) or
-         function_exported?(PrismaticWeb.PromptManagerLive, :render, 1) or
-         function_exported?(PrismaticWeb.PromptManagerLive, :render, 2) or
-         function_exported?(PrismaticWeb.PromptManagerLive, :render, 3)
+      # Test basic function existence
+      assert function_exported?(PromptManagerLive, :render, 0) or
+               function_exported?(PromptManagerLive, :render, 1) or
+               function_exported?(PromptManagerLive, :render, 2) or
+               function_exported?(PromptManagerLive, :render, 3)
 
-  # TODO: Add specific test cases for render
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for render
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.PromptManagerLive, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(PromptManagerLive, :__info__, 1)
+    end
   end
-end
-
 end

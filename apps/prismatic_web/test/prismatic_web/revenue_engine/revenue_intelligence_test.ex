@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.RevenueEngine.RevenueIntelligenceTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.RevenueEngine.RevenueIntelligence
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.RevenueEngine.RevenueIntelligence.
 
@@ -14,17 +10,19 @@ defmodule PrismaticWeb.RevenueEngine.RevenueIntelligenceTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.RevenueEngine.RevenueIntelligence
+
   describe "PrismaticWeb.RevenueEngine.RevenueIntelligence" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticWeb.RevenueEngine.RevenueIntelligence)
-end
-
+      assert Code.ensure_loaded?(RevenueIntelligence)
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.RevenueEngine.RevenueIntelligence, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(RevenueIntelligence, :__info__, 1)
+    end
   end
-end
-
 end

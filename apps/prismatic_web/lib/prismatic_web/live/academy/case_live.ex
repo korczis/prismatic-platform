@@ -157,6 +157,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
       else
         {:error, reason} ->
           require Logger
+
           Logger.warning("Failed to generate AI content for #{case_data.slug}: #{inspect(reason)}")
 
           socket
@@ -175,7 +176,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
         confidence: evidence_data.confidence,
         engagement_score: evidence_data.engagement_score || 75,
         submission_number: evidence_data.submission_number,
-        timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+        timestamp: DateTime.to_iso8601(DateTime.utc_now())
       })
 
     {:noreply, socket}
@@ -188,7 +189,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
       push_event(socket, "case_completed", %{
         final_confidence: completion_data.final_confidence,
         total_evidence: completion_data.total_evidence,
-        completion_time: DateTime.utc_now() |> DateTime.to_iso8601()
+        completion_time: DateTime.to_iso8601(DateTime.utc_now())
       })
 
     {:noreply, socket}
@@ -918,12 +919,17 @@ defmodule PrismaticWeb.Academy.CaseLive do
             </div>
           <% end %>
         </div>
-
+        
     <!-- Learning Progress Chart -->
         <div class="bg-white/[0.03] rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
             <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+              />
             </svg>
             Learning Progress
           </h2>
@@ -933,7 +939,8 @@ defmodule PrismaticWeb.Academy.CaseLive do
               phx-hook="AcademyConfidenceChart"
               data-confidence-history={if @session, do: Jason.encode!(%{labels: [], datasets: []}), else: nil}
               class="w-full h-full"
-            ></canvas>
+            >
+            </canvas>
           </div>
           <p class="text-xs text-gray-400 mt-2">
             Real-time visualization of evidence confidence evolution and engagement during case execution.
@@ -945,7 +952,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
                 class="w-full px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm font-medium flex items-center justify-center gap-2"
               >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                 </svg>
                 Add Test Evidence
               </button>
@@ -955,7 +962,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
             </div>
           <% end %>
         </div>
-
+        
     <!-- Evidence Collection Info -->
         <div class="bg-white/[0.03] rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold text-white mb-4">

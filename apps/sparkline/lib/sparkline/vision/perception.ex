@@ -255,7 +255,12 @@ defmodule Sparkline.Vision.Perception do
              %{
                state
                | vision_result: vision_result,
-                 costs: Map.put(state.costs, :vision, ensure_decimal(Map.get(vision_result, :cost), "0.0"))
+                 costs:
+                   Map.put(
+                     state.costs,
+                     :vision,
+                     ensure_decimal(Map.get(vision_result, :cost), "0.0")
+                   )
              }}
 
           {:error, :missing_api_key} ->

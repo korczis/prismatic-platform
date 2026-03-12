@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Admin.TraitsLiveTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Admin.TraitsLive
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Admin.TraitsLive.
 
@@ -14,77 +10,75 @@ defmodule PrismaticWeb.Admin.TraitsLiveTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Admin.TraitsLive
+
   describe "PrismaticWeb.Admin.TraitsLive" do
     test "mount function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Admin.TraitsLive, :mount, 0) or
-         function_exported?(PrismaticWeb.Admin.TraitsLive, :mount, 1) or
-         function_exported?(PrismaticWeb.Admin.TraitsLive, :mount, 2) or
-         function_exported?(PrismaticWeb.Admin.TraitsLive, :mount, 3)
+      # Test basic function existence
+      assert function_exported?(TraitsLive, :mount, 0) or
+               function_exported?(TraitsLive, :mount, 1) or
+               function_exported?(TraitsLive, :mount, 2) or
+               function_exported?(TraitsLive, :mount, 3)
 
-  # TODO: Add specific test cases for mount
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for mount
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_params function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Admin.TraitsLive, :handle_params, 0) or
-         function_exported?(PrismaticWeb.Admin.TraitsLive, :handle_params, 1) or
-         function_exported?(PrismaticWeb.Admin.TraitsLive, :handle_params, 2) or
-         function_exported?(PrismaticWeb.Admin.TraitsLive, :handle_params, 3)
+      # Test basic function existence
+      assert function_exported?(TraitsLive, :handle_params, 0) or
+               function_exported?(TraitsLive, :handle_params, 1) or
+               function_exported?(TraitsLive, :handle_params, 2) or
+               function_exported?(TraitsLive, :handle_params, 3)
 
-  # TODO: Add specific test cases for handle_params
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_params
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_event function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Admin.TraitsLive, :handle_event, 0) or
-         function_exported?(PrismaticWeb.Admin.TraitsLive, :handle_event, 1) or
-         function_exported?(PrismaticWeb.Admin.TraitsLive, :handle_event, 2) or
-         function_exported?(PrismaticWeb.Admin.TraitsLive, :handle_event, 3)
+      # Test basic function existence
+      assert function_exported?(TraitsLive, :handle_event, 0) or
+               function_exported?(TraitsLive, :handle_event, 1) or
+               function_exported?(TraitsLive, :handle_event, 2) or
+               function_exported?(TraitsLive, :handle_event, 3)
 
-  # TODO: Add specific test cases for handle_event
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_event
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_info function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Admin.TraitsLive, :handle_info, 0) or
-         function_exported?(PrismaticWeb.Admin.TraitsLive, :handle_info, 1) or
-         function_exported?(PrismaticWeb.Admin.TraitsLive, :handle_info, 2) or
-         function_exported?(PrismaticWeb.Admin.TraitsLive, :handle_info, 3)
+      # Test basic function existence
+      assert function_exported?(TraitsLive, :handle_info, 0) or
+               function_exported?(TraitsLive, :handle_info, 1) or
+               function_exported?(TraitsLive, :handle_info, 2) or
+               function_exported?(TraitsLive, :handle_info, 3)
 
-  # TODO: Add specific test cases for handle_info
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_info
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "render function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Admin.TraitsLive, :render, 0) or
-         function_exported?(PrismaticWeb.Admin.TraitsLive, :render, 1) or
-         function_exported?(PrismaticWeb.Admin.TraitsLive, :render, 2) or
-         function_exported?(PrismaticWeb.Admin.TraitsLive, :render, 3)
+      # Test basic function existence
+      assert function_exported?(TraitsLive, :render, 0) or
+               function_exported?(TraitsLive, :render, 1) or
+               function_exported?(TraitsLive, :render, 2) or
+               function_exported?(TraitsLive, :render, 3)
 
-  # TODO: Add specific test cases for render
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for render
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Admin.TraitsLive, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(TraitsLive, :__info__, 1)
+    end
   end
-end
-
 end

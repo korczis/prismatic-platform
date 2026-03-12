@@ -16,23 +16,21 @@ defmodule PrismaticOsintCore.ApplicationTest do
 
   describe "PrismaticOsintCore.Application" do
     test "start function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticOsintCore.Application, :start, 0) or
-         function_exported?(PrismaticOsintCore.Application, :start, 1) or
-         function_exported?(PrismaticOsintCore.Application, :start, 2) or
-         function_exported?(PrismaticOsintCore.Application, :start, 3)
+      # Test basic function existence
+      assert function_exported?(PrismaticOsintCore.Application, :start, 0) or
+               function_exported?(PrismaticOsintCore.Application, :start, 1) or
+               function_exported?(PrismaticOsintCore.Application, :start, 2) or
+               function_exported?(PrismaticOsintCore.Application, :start, 3)
 
-  # TODO: Add specific test cases for start
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for start
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticOsintCore.Application, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(PrismaticOsintCore.Application, :__info__, 1)
+    end
   end
-end
-
 end

@@ -22,10 +22,10 @@ defmodule PrismaticWeb.API.AcademyControllerTest do
 
       # Response should have the expected structure
       assert %{
-        "connections" => connections,
-        "total_connections" => total_count,
-        "center_topic" => %{"slug" => ^slug}
-      } = response
+               "connections" => connections,
+               "total_connections" => total_count,
+               "center_topic" => %{"slug" => ^slug}
+             } = response
 
       assert is_list(connections)
       assert is_integer(total_count)
@@ -50,10 +50,10 @@ defmodule PrismaticWeb.API.AcademyControllerTest do
       response = json_response(conn, 200)
 
       assert %{
-        "connections" => connections,
-        "total_connections" => total_count,
-        "center_topic" => %{"slug" => ^slug}
-      } = response
+               "connections" => connections,
+               "total_connections" => total_count,
+               "center_topic" => %{"slug" => ^slug}
+             } = response
 
       assert is_list(connections)
       assert is_integer(total_count)
@@ -67,10 +67,10 @@ defmodule PrismaticWeb.API.AcademyControllerTest do
       response = json_response(conn, 200)
 
       assert %{
-        "connections" => connections,
-        "total_connections" => total_count,
-        "center_topic" => %{"slug" => ^slug}
-      } = response
+               "connections" => connections,
+               "total_connections" => total_count,
+               "center_topic" => %{"slug" => ^slug}
+             } = response
 
       assert is_list(connections)
       assert total_count == length(connections)
@@ -84,10 +84,10 @@ defmodule PrismaticWeb.API.AcademyControllerTest do
       conn = get(conn, ~p"/api/v1/academy/get_interconnections")
 
       assert %{
-        "total_count" => total_count,
-        "recommendations" => recommendations,
-        "_demo" => demo_flag
-      } = json_response(conn, 200)
+               "total_count" => total_count,
+               "recommendations" => recommendations,
+               "_demo" => demo_flag
+             } = json_response(conn, 200)
 
       assert is_integer(total_count)
       assert is_list(recommendations)
@@ -110,10 +110,10 @@ defmodule PrismaticWeb.API.AcademyControllerTest do
       conn = get(conn, ~p"/api/v1/academy/get_interconnections?topic_slug=#{topic_slug}")
 
       assert %{
-        "total_count" => total_count,
-        "recommendations" => recommendations,
-        "_demo" => demo_flag
-      } = json_response(conn, 200)
+               "total_count" => total_count,
+               "recommendations" => recommendations,
+               "_demo" => demo_flag
+             } = json_response(conn, 200)
 
       assert is_integer(total_count)
       assert is_list(recommendations)
@@ -128,10 +128,10 @@ defmodule PrismaticWeb.API.AcademyControllerTest do
 
       # Should always return 200 even if modules not loaded
       assert %{
-        "total_count" => total_count,
-        "recommendations" => recommendations,
-        "_demo" => _demo_flag
-      } = response
+               "total_count" => total_count,
+               "recommendations" => recommendations,
+               "_demo" => _demo_flag
+             } = response
 
       assert total_count >= 0
       assert is_list(recommendations)
@@ -157,10 +157,10 @@ defmodule PrismaticWeb.API.AcademyControllerTest do
 
       # Should return 200 with fallback data, not an error
       assert %{
-        "total_count" => _total_count,
-        "recommendations" => _recommendations,
-        "_demo" => _demo_flag
-      } = json_response(conn, 200)
+               "total_count" => _total_count,
+               "recommendations" => _recommendations,
+               "_demo" => _demo_flag
+             } = json_response(conn, 200)
     end
   end
 
@@ -169,9 +169,9 @@ defmodule PrismaticWeb.API.AcademyControllerTest do
       conn = get(conn, ~p"/api/v1/academy/get_recommendations")
 
       assert %{
-        "recommendations" => recommendations,
-        "user_id" => "current"
-      } = json_response(conn, 200)
+               "recommendations" => recommendations,
+               "user_id" => "current"
+             } = json_response(conn, 200)
 
       assert is_list(recommendations)
 
@@ -196,9 +196,9 @@ defmodule PrismaticWeb.API.AcademyControllerTest do
       conn = get(conn, ~p"/api/v1/academy/get_recommendations?user_id=#{user_id}")
 
       assert %{
-        "recommendations" => recommendations,
-        "user_id" => ^user_id
-      } = json_response(conn, 200)
+               "recommendations" => recommendations,
+               "user_id" => ^user_id
+             } = json_response(conn, 200)
 
       assert is_list(recommendations)
     end
@@ -210,9 +210,9 @@ defmodule PrismaticWeb.API.AcademyControllerTest do
 
       # Should always return 200 with fallback recommendations
       assert %{
-        "recommendations" => recommendations,
-        "user_id" => "current"
-      } = response
+               "recommendations" => recommendations,
+               "user_id" => "current"
+             } = response
 
       # Fallback should provide meaningful sample data
       assert is_list(recommendations)
@@ -231,9 +231,9 @@ defmodule PrismaticWeb.API.AcademyControllerTest do
       conn = get(conn, ~p"/api/v1/academy/get_recommendations?user_id=")
 
       assert %{
-        "recommendations" => _recommendations,
-        "user_id" => ""
-      } = json_response(conn, 200)
+               "recommendations" => _recommendations,
+               "user_id" => ""
+             } = json_response(conn, 200)
     end
 
     test "handles special characters in user_id", %{conn: conn} do
@@ -243,9 +243,9 @@ defmodule PrismaticWeb.API.AcademyControllerTest do
       conn = get(conn, ~p"/api/v1/academy/get_recommendations?user_id=#{encoded_user_id}")
 
       assert %{
-        "recommendations" => _recommendations,
-        "user_id" => decoded_user_id
-      } = json_response(conn, 200)
+               "recommendations" => _recommendations,
+               "user_id" => decoded_user_id
+             } = json_response(conn, 200)
 
       assert is_binary(decoded_user_id)
     end
@@ -347,8 +347,8 @@ defmodule PrismaticWeb.API.AcademyControllerTest do
     test "repeated requests are consistent", %{conn: conn} do
       path = ~p"/api/v1/academy/get_recommendations"
 
-      response1 = get(conn, path) |> json_response(200)
-      response2 = get(conn, path) |> json_response(200)
+      response1 = conn |> get(path) |> json_response(200)
+      response2 = conn |> get(path) |> json_response(200)
 
       # Fallback data should be deterministic
       assert response1["user_id"] == response2["user_id"]

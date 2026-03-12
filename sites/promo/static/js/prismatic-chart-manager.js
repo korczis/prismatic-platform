@@ -49,7 +49,6 @@ class PrismaticChartManager {
             avgResponseTime: 0
         };
 
-        console.log('🚀 Prismatic Chart Manager v2.0.0 initialized', {
             apiBaseUrl: this.apiBaseUrl,
             mcpEnabled: this.mcpEnabled,
             features: ['Real-time updates', 'MCP integration', 'Performance optimization']
@@ -109,9 +108,7 @@ class PrismaticChartManager {
                 }
             };
 
-            console.log('✅ MCP Client initialized successfully');
         } catch (error) {
-            console.error('❌ Failed to initialize MCP client:', error);
         }
     }
 
@@ -146,7 +143,6 @@ class PrismaticChartManager {
             const ws = new WebSocket(wsUrl);
 
             ws.onopen = () => {
-                console.log(`📡 WebSocket connected: ${endpoint}`);
                 this.reconnectAttempts.set(endpoint, 0);
             };
 
@@ -163,17 +159,14 @@ class PrismaticChartManager {
                     // Handle regular data updates
                     onMessage(data);
                 } catch (error) {
-                    console.error(`Failed to parse WebSocket message from ${endpoint}:`, error);
                 }
             };
 
             ws.onerror = (error) => {
-                console.error(`WebSocket error on ${endpoint}:`, error);
                 if (onError) onError(error);
             };
 
             ws.onclose = () => {
-                console.log(`🔌 WebSocket disconnected: ${endpoint}`);
                 this.websockets.delete(endpoint);
                 this.attemptReconnect(endpoint, onMessage, onError);
             };
@@ -181,7 +174,6 @@ class PrismaticChartManager {
             this.websockets.set(endpoint, ws);
             return ws;
         } catch (error) {
-            console.error(`Failed to create WebSocket connection to ${endpoint}:`, error);
             if (onError) onError(error);
         }
     }
@@ -193,7 +185,6 @@ class PrismaticChartManager {
         const attempts = this.reconnectAttempts.get(endpoint) || 0;
 
         if (attempts >= 5) {
-            console.warn(`Max reconnection attempts reached for ${endpoint}`);
             return;
         }
 
@@ -201,7 +192,6 @@ class PrismaticChartManager {
         this.reconnectAttempts.set(endpoint, attempts + 1);
 
         setTimeout(() => {
-            console.log(`🔄 Attempting reconnection ${attempts + 1}/5 for ${endpoint}`);
             this.connectWebSocket(endpoint, onMessage, onError);
         }, delay);
     }
@@ -218,20 +208,16 @@ class PrismaticChartManager {
                     const data = JSON.parse(event.data);
                     onMessage(data);
                 } catch (error) {
-                    console.error(`Failed to parse SSE message from ${endpoint}:`, error);
                 }
             };
 
             eventSource.onerror = (error) => {
-                console.error(`SSE error on ${endpoint}:`, error);
                 if (onError) onError(error);
             };
 
             this.eventSources.set(endpoint, eventSource);
-            console.log(`📡 SSE connected: ${endpoint}`);
             return eventSource;
         } catch (error) {
-            console.error(`Failed to create SSE connection to ${endpoint}:`, error);
             if (onError) onError(error);
         }
     }
@@ -287,7 +273,6 @@ class PrismaticChartManager {
 
                 return data;
             } catch (error) {
-                console.warn(`API call attempt ${attempt}/${this.retryAttempts} failed:`, error);
 
                 if (attempt === this.retryAttempts) {
                     this.performanceMetrics.failedRequests++;
@@ -310,7 +295,6 @@ class PrismaticChartManager {
                 throw new Error(`Canvas element '${canvasId}' not found`);
             }
 
-            console.log('📊 Creating mutation score chart with live data...');
 
             // Fetch real mutation score data
             const mutationData = await this.apiCall('quality/mutations_real');
@@ -363,10 +347,8 @@ class PrismaticChartManager {
                 });
             }
 
-            console.log('✅ Mutation score chart created successfully');
             return chart;
         } catch (error) {
-            console.error('❌ Failed to create mutation score chart:', error);
             this.createFallbackChart(canvasId, 'Mutation Score Data Unavailable');
             throw error;
         }
@@ -382,7 +364,6 @@ class PrismaticChartManager {
                 throw new Error(`Canvas element '${canvasId}' not found`);
             }
 
-            console.log('🕸️ Creating entity graph with live KuzuDB data...');
 
             // Fetch real entity graph data
             const graphData = await this.apiCall('dd/entities_graph_live');
@@ -476,10 +457,8 @@ class PrismaticChartManager {
                 });
             }
 
-            console.log('✅ Entity graph created successfully');
             return chart;
         } catch (error) {
-            console.error('❌ Failed to create entity graph:', error);
             this.createFallbackChart(canvasId, 'Entity Graph Data Unavailable');
             throw error;
         }
@@ -495,7 +474,6 @@ class PrismaticChartManager {
                 throw new Error(`Canvas element '${canvasId}' not found`);
             }
 
-            console.log('⚡ Creating performance chart with live telemetry...');
 
             // Fetch real performance data
             const perfData = await this.apiCall('telemetry/performance_live');
@@ -585,10 +563,8 @@ class PrismaticChartManager {
                 });
             }
 
-            console.log('✅ Performance chart created successfully');
             return chart;
         } catch (error) {
-            console.error('❌ Failed to create performance chart:', error);
             this.createFallbackChart(canvasId, 'Performance Data Unavailable');
             throw error;
         }
@@ -604,7 +580,6 @@ class PrismaticChartManager {
                 throw new Error(`Canvas element '${canvasId}' not found`);
             }
 
-            console.log('🏆 Creating fitness score chart with evolution data...');
 
             // Fetch real fitness data
             const fitnessData = await this.apiCall('evolution/fitness_current');
@@ -630,10 +605,8 @@ class PrismaticChartManager {
                 });
             }
 
-            console.log('✅ Fitness chart created successfully');
             return chart;
         } catch (error) {
-            console.error('❌ Failed to create fitness chart:', error);
             this.createFallbackChart(canvasId, 'Fitness Data Unavailable');
             throw error;
         }
@@ -712,7 +685,6 @@ class PrismaticChartManager {
             try {
                 updateCallback(data);
             } catch (error) {
-                console.error(`Failed to update chart ${chartId}:`, error);
             }
         };
 
@@ -926,7 +898,6 @@ class PrismaticChartManager {
      * Refresh all charts manually
      */
     async refreshAllCharts() {
-        console.log('🔄 Refreshing all charts...');
 
         for (const [chartId, updateCallback] of this.updateCallbacks) {
             try {
@@ -937,7 +908,6 @@ class PrismaticChartManager {
                 // Fetch fresh data and update
                 await updateCallback();
             } catch (error) {
-                console.error(`Failed to refresh chart ${chartId}:`, error);
             }
         }
     }
@@ -960,7 +930,6 @@ class PrismaticChartManager {
      * Cleanup resources
      */
     destroy() {
-        console.log('🧹 Cleaning up Prismatic Chart Manager...');
 
         // Close WebSockets
         this.websockets.forEach(ws => ws.close());
@@ -979,7 +948,6 @@ class PrismaticChartManager {
         this.updateCallbacks.clear();
         this.reconnectAttempts.clear();
 
-        console.log('✅ Cleanup completed');
     }
 }
 
@@ -995,4 +963,3 @@ if (document.readyState === 'loading') {
     window.prismaticCharts = new PrismaticChartManager();
 }
 
-console.log('📊 Prismatic Chart Manager v2.0.0 loaded successfully');

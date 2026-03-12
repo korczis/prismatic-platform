@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.LLM.Providers.OpenRouterBenchmarksTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.LLM.Providers.OpenRouterBenchmarks
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.LLM.Providers.OpenRouterBenchmarks.
 
@@ -14,17 +10,19 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterBenchmarksTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.LLM.Providers.OpenRouterBenchmarks
+
   describe "PrismaticWeb.LLM.Providers.OpenRouterBenchmarks" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticWeb.LLM.Providers.OpenRouterBenchmarks)
-end
-
+      assert Code.ensure_loaded?(OpenRouterBenchmarks)
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.LLM.Providers.OpenRouterBenchmarks, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(OpenRouterBenchmarks, :__info__, 1)
+    end
   end
-end
-
 end

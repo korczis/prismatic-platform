@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.TraitModalityBrowserControllerTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.TraitModalityBrowserController
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.TraitModalityBrowserController.
 
@@ -14,27 +10,27 @@ defmodule PrismaticWeb.TraitModalityBrowserControllerTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.TraitModalityBrowserController
+
   describe "PrismaticWeb.TraitModalityBrowserController" do
     test "index_traits action exists" do
-  assert function_exported?(PrismaticWeb.TraitModalityBrowserController, :index_traits, 2)
-end
-
+      assert function_exported?(TraitModalityBrowserController, :index_traits, 2)
+    end
 
     test "index_modalities action exists" do
-  assert function_exported?(PrismaticWeb.TraitModalityBrowserController, :index_modalities, 2)
-end
-
+      assert function_exported?(TraitModalityBrowserController, :index_modalities, 2)
+    end
 
     test "index_categories action exists" do
-  assert function_exported?(PrismaticWeb.TraitModalityBrowserController, :index_categories, 2)
-end
-
+      assert function_exported?(TraitModalityBrowserController, :index_categories, 2)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticWeb.TraitModalityBrowserController, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(TraitModalityBrowserController, :__info__, 1)
+    end
   end
-end
-
 end

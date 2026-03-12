@@ -171,6 +171,15 @@ if is_prod do
   # This is the standard Phoenix way for releases
   server = System.get_env("PHX_SERVER") in ["true", "1"]
 
+  # ============================================================================
+  # SECURITY: PRODUCTION SECRETS - MUST BE SET VIA ENVIRONMENT VARIABLES
+  # ============================================================================
+  # These secrets MUST be configured via environment variables in production.
+  # No fallbacks are provided - the application will fail to start if missing.
+
+  # JWT Secret - REQUIRED in production, no fallbacks provided
+  jwt_secret = System.get_env("JWT_SECRET")
+
   config :prismatic, Prismatic.Embeddings.Providers.Ollama,
     base_url: System.get_env("OLLAMA_BASE_URL", "http://localhost:11434"),
     model: System.get_env("OLLAMA_EMBEDDINGS_MODEL", "nomic-embed-text"),
@@ -189,6 +198,34 @@ if is_prod do
     timeout: String.to_integer(System.get_env("OLLAMA_TIMEOUT", "120000"))
 
   config :prismatic, Prismatic.Repo, db_config
+
+  # Admin tier: migrations, maintenance, and operational queries
+  config :prismatic, :db_pool_admin,
+    pool_size: String.to_integer(System.get_env("DB_ADMIN_POOL_SIZE") || "5"),
+    queue_target: 1000,
+    queue_interval: 10_000,
+    # Admin ops may run longer (migrations, VACUUM)
+    timeout: 600_000,
+    parameters: [
+      application_name: "prismatic_admin",
+      # No statement timeout for admin ops (migrations must complete)
+      statement_timeout: "0",
+      maintenance_work_mem: "256MB"
+    ]
+
+  # Analytics tier: reporting and aggregation queries
+  config :prismatic, :db_pool_analytics,
+    pool_size: String.to_integer(System.get_env("DB_ANALYTICS_POOL_SIZE") || "10"),
+    queue_target: 500,
+    queue_interval: 5000,
+    # Analytics queries may run longer - 5 minute timeout
+    timeout: 300_000,
+    parameters: [
+      application_name: "prismatic_analytics",
+      statement_timeout: "300000",
+      # Analytics reads can afford higher work_mem for complex aggregations
+      work_mem: "64MB"
+    ]
 
   # ============================================================================
   # TIERED CONNECTION POOL ARCHITECTURE (2026-03-11)
@@ -232,34 +269,6 @@ if is_prod do
       synchronous_commit: "off"
     ]
 
-  # Analytics tier: reporting and aggregation queries
-  config :prismatic, :db_pool_analytics,
-    pool_size: String.to_integer(System.get_env("DB_ANALYTICS_POOL_SIZE") || "10"),
-    queue_target: 500,
-    queue_interval: 5000,
-    # Analytics queries may run longer - 5 minute timeout
-    timeout: 300_000,
-    parameters: [
-      application_name: "prismatic_analytics",
-      statement_timeout: "300000",
-      # Analytics reads can afford higher work_mem for complex aggregations
-      work_mem: "64MB"
-    ]
-
-  # Admin tier: migrations, maintenance, and operational queries
-  config :prismatic, :db_pool_admin,
-    pool_size: String.to_integer(System.get_env("DB_ADMIN_POOL_SIZE") || "5"),
-    queue_target: 1000,
-    queue_interval: 10_000,
-    # Admin ops may run longer (migrations, VACUUM)
-    timeout: 600_000,
-    parameters: [
-      application_name: "prismatic_admin",
-      # No statement timeout for admin ops (migrations must complete)
-      statement_timeout: "0",
-      maintenance_work_mem: "256MB"
-    ]
-
   # MCP Token - Optional for staging, required for production
   config :prismatic, :mcp,
     enabled: true,
@@ -282,14 +291,6 @@ if is_prod do
     lmstudio_base_url: System.get_env("LMSTUDIO_BASE_URL", "http://localhost:1234"),
     anthropic_api_key: System.get_env("ANTHROPIC_API_KEY")
 
-  # ============================================================================
-  # SECURITY: PRODUCTION SECRETS - MUST BE SET VIA ENVIRONMENT VARIABLES
-  # ============================================================================
-  # These secrets MUST be configured via environment variables in production.
-  # No fallbacks are provided - the application will fail to start if missing.
-
-  # JWT Secret - REQUIRED in production, no fallbacks provided
-  jwt_secret = System.get_env("JWT_SECRET")
   if is_nil(jwt_secret) do
     raise """
     JWT_SECRET environment variable is required in production.
@@ -298,14 +299,15 @@ if is_prod do
     """
   end
 
+  # SECRET_KEY_BASE - REQUIRED in production, no fallbacks provided
+  secret_key_base = System.get_env("SECRET_KEY_BASE")
+
   config :prismatic_core, :jwt,
     algorithm: :hs256,
     secret_key: jwt_secret,
     expiration_hours: 24,
     refresh_hours: 168
 
-  # SECRET_KEY_BASE - REQUIRED in production, no fallbacks provided
-  secret_key_base = System.get_env("SECRET_KEY_BASE")
   if is_nil(secret_key_base) do
     raise """
     SECRET_KEY_BASE environment variable is required in production.
@@ -334,11 +336,14 @@ if is_prod do
 
     fly_patterns =
       case System.get_env("FLY_APP_NAME") do
-        nil -> []
-        app -> [
-          "https://#{app}.fly.dev",
-          "wss://#{app}.fly.dev"
-        ]
+        nil ->
+          []
+
+        app ->
+          [
+            "https://#{app}.fly.dev",
+            "wss://#{app}.fly.dev"
+          ]
       end
 
     base_patterns ++ fly_patterns
@@ -349,6 +354,7 @@ if is_prod do
     IO.puts("DEBUG: PHX_HOST=#{host}")
     IO.puts("DEBUG: LiveView signing salt configured: #{String.length(live_view_signing_salt)} chars")
     IO.puts("DEBUG: Check origin patterns:")
+
     for pattern <- build_check_origin_patterns.(host) do
       IO.puts("   - #{pattern}")
     end

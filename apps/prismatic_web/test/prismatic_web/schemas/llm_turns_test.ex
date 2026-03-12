@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Schemas.LlmTurnsTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Schemas.LlmTurns
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Schemas.LlmTurns.
 
@@ -14,25 +10,27 @@ defmodule PrismaticWeb.Schemas.LlmTurnsTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Schemas.LlmTurns
+
   describe "PrismaticWeb.Schemas.LlmTurns" do
     test "changeset function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Schemas.LlmTurns, :changeset, 0) or
-         function_exported?(PrismaticWeb.Schemas.LlmTurns, :changeset, 1) or
-         function_exported?(PrismaticWeb.Schemas.LlmTurns, :changeset, 2) or
-         function_exported?(PrismaticWeb.Schemas.LlmTurns, :changeset, 3)
+      # Test basic function existence
+      assert function_exported?(LlmTurns, :changeset, 0) or
+               function_exported?(LlmTurns, :changeset, 1) or
+               function_exported?(LlmTurns, :changeset, 2) or
+               function_exported?(LlmTurns, :changeset, 3)
 
-  # TODO: Add specific test cases for changeset
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for changeset
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Schemas.LlmTurns, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(LlmTurns, :__info__, 1)
+    end
   end
-end
-
 end

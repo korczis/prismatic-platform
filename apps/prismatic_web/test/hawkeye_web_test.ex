@@ -1,10 +1,6 @@
 defmodule HawkeyeWebTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias HawkeyeWeb
-
   @moduledoc """
   Comprehensive test suite for HawkeyeWeb.
 
@@ -14,17 +10,17 @@ defmodule HawkeyeWebTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
   describe "HawkeyeWeb" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(HawkeyeWeb)
-end
-
+      assert Code.ensure_loaded?(HawkeyeWeb)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(HawkeyeWeb, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(HawkeyeWeb, :__info__, 1)
+    end
   end
-end
-
 end

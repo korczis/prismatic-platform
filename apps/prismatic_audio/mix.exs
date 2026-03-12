@@ -21,14 +21,14 @@ defmodule PrismaticAudio.MixProject do
       description: description(),
       deps: deps(),
       # NMND: NO MERCY test coverage enforcement
-test_coverage: [
-  tool: ExCoveralls,
-  minimum_coverage: 100,
-  output: "cover",
-  html_output: "cover",
-  export: "none",
-  fail_on_minimum: true
-],
+      test_coverage: [
+        tool: ExCoveralls,
+        minimum_coverage: 100,
+        output: "cover",
+        html_output: "cover",
+        export: "none",
+        fail_on_minimum: true
+      ]
     ]
 
     # Only include rustler_crates when NIF compilation is enabled

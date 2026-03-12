@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.LandingDemoSeedTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.LandingDemoSeed
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.LandingDemoSeed.
 
@@ -14,17 +10,19 @@ defmodule PrismaticWeb.LandingDemoSeedTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.LandingDemoSeed
+
   describe "PrismaticWeb.LandingDemoSeed" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticWeb.LandingDemoSeed)
-end
-
+      assert Code.ensure_loaded?(LandingDemoSeed)
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.LandingDemoSeed, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(LandingDemoSeed, :__info__, 1)
+    end
   end
-end
-
 end

@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.PromptIde.EditorComponentTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.PromptIde.EditorComponent
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.PromptIde.EditorComponent.
 
@@ -14,38 +10,39 @@ defmodule PrismaticWeb.PromptIde.EditorComponentTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.PromptIde.EditorComponent
+
   describe "PrismaticWeb.PromptIde.EditorComponent" do
     test "update function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.PromptIde.EditorComponent, :update, 0) or
-         function_exported?(PrismaticWeb.PromptIde.EditorComponent, :update, 1) or
-         function_exported?(PrismaticWeb.PromptIde.EditorComponent, :update, 2) or
-         function_exported?(PrismaticWeb.PromptIde.EditorComponent, :update, 3)
+      # Test basic function existence
+      assert function_exported?(EditorComponent, :update, 0) or
+               function_exported?(EditorComponent, :update, 1) or
+               function_exported?(EditorComponent, :update, 2) or
+               function_exported?(EditorComponent, :update, 3)
 
-  # TODO: Add specific test cases for update
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for update
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "render function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.PromptIde.EditorComponent, :render, 0) or
-         function_exported?(PrismaticWeb.PromptIde.EditorComponent, :render, 1) or
-         function_exported?(PrismaticWeb.PromptIde.EditorComponent, :render, 2) or
-         function_exported?(PrismaticWeb.PromptIde.EditorComponent, :render, 3)
+      # Test basic function existence
+      assert function_exported?(EditorComponent, :render, 0) or
+               function_exported?(EditorComponent, :render, 1) or
+               function_exported?(EditorComponent, :render, 2) or
+               function_exported?(EditorComponent, :render, 3)
 
-  # TODO: Add specific test cases for render
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for render
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.PromptIde.EditorComponent, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(EditorComponent, :__info__, 1)
+    end
   end
-end
-
 end

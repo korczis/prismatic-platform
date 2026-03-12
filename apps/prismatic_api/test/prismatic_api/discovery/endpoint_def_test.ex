@@ -16,15 +16,13 @@ defmodule PrismaticApi.Discovery.EndpointDefTest do
 
   describe "PrismaticApi.Discovery.EndpointDef" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticApi.Discovery.EndpointDef)
-end
-
+      assert Code.ensure_loaded?(PrismaticApi.Discovery.EndpointDef)
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticApi.Discovery.EndpointDef, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(PrismaticApi.Discovery.EndpointDef, :__info__, 1)
+    end
   end
-end
-
 end

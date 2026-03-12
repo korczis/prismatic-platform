@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Auth.SSOProviderTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Auth.SSOProvider
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Auth.SSOProvider.
 
@@ -14,38 +10,39 @@ defmodule PrismaticWeb.Auth.SSOProviderTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Auth.SSOProvider
+
   describe "PrismaticWeb.Auth.SSOProvider" do
     test "handle_callback function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Auth.SSOProvider, :handle_callback, 0) or
-         function_exported?(PrismaticWeb.Auth.SSOProvider, :handle_callback, 1) or
-         function_exported?(PrismaticWeb.Auth.SSOProvider, :handle_callback, 2) or
-         function_exported?(PrismaticWeb.Auth.SSOProvider, :handle_callback, 3)
+      # Test basic function existence
+      assert function_exported?(SSOProvider, :handle_callback, 0) or
+               function_exported?(SSOProvider, :handle_callback, 1) or
+               function_exported?(SSOProvider, :handle_callback, 2) or
+               function_exported?(SSOProvider, :handle_callback, 3)
 
-  # TODO: Add specific test cases for handle_callback
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_callback
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "extract_user_info function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Auth.SSOProvider, :extract_user_info, 0) or
-         function_exported?(PrismaticWeb.Auth.SSOProvider, :extract_user_info, 1) or
-         function_exported?(PrismaticWeb.Auth.SSOProvider, :extract_user_info, 2) or
-         function_exported?(PrismaticWeb.Auth.SSOProvider, :extract_user_info, 3)
+      # Test basic function existence
+      assert function_exported?(SSOProvider, :extract_user_info, 0) or
+               function_exported?(SSOProvider, :extract_user_info, 1) or
+               function_exported?(SSOProvider, :extract_user_info, 2) or
+               function_exported?(SSOProvider, :extract_user_info, 3)
 
-  # TODO: Add specific test cases for extract_user_info
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for extract_user_info
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Auth.SSOProvider, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(SSOProvider, :__info__, 1)
+    end
   end
-end
-
 end

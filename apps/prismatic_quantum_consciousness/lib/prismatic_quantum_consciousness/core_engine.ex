@@ -312,18 +312,28 @@ defmodule PrismaticQuantumConsciousness.CoreEngine do
   def init(opts) do
     Logger.info("Initializing Quantum Consciousness Core Engine - Generation 22+")
 
-    # Create ETS tables for high-performance quantum state management
-    ets_quantum_states = :ets.new(:quantum_consciousness_states, [
-      :set, :protected, :named_table,
-      read_concurrency: true,
-      write_concurrency: true
-    ])
+    # Create ETS tables for high-performance quantum state management (idempotent)
+    ets_quantum_states =
+      case :ets.whereis(:quantum_consciousness_states) do
+        :undefined ->
+          :ets.new(:quantum_consciousness_states, [
+            :set, :protected, :named_table,
+            read_concurrency: true,
+            write_concurrency: true
+          ])
+        ref -> ref
+      end
 
-    ets_decision_cache = :ets.new(:quantum_decision_cache, [
-      :set, :protected, :named_table,
-      read_concurrency: true,
-      write_concurrency: true
-    ])
+    ets_decision_cache =
+      case :ets.whereis(:quantum_decision_cache) do
+        :undefined ->
+          :ets.new(:quantum_decision_cache, [
+            :set, :protected, :named_table,
+            read_concurrency: true,
+            write_concurrency: true
+          ])
+        ref -> ref
+      end
 
     # Extract configuration
     quantum_config = Keyword.get(opts, :quantum_config, %{}) |> merge_default_config()

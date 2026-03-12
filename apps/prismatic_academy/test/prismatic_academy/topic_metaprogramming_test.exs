@@ -6,7 +6,8 @@ defmodule PrismaticAcademy.TopicMetaprogrammingTest do
   and the complete self-registration flow following NMND doctrine.
   """
 
-  use ExUnit.Case, async: false  # ETS operations need synchronization
+  # ETS operations need synchronization
+  use ExUnit.Case, async: false
 
   alias PrismaticAcademy.Topic
   alias PrismaticAcademy.TopicRegistry
@@ -131,7 +132,8 @@ defmodule PrismaticAcademy.TopicMetaprogrammingTest do
       :ets.delete_all_objects(:academy_interconnections)
       :ets.delete_all_objects(:academy_search_index)
     rescue
-      ArgumentError -> :ok  # Tables might not exist yet
+      # Tables might not exist yet
+      ArgumentError -> :ok
     end
 
     :ok
@@ -230,6 +232,7 @@ defmodule PrismaticAcademy.TopicMetaprogrammingTest do
           assert slug == "test-topic-valid"
           assert module == TestTopicValid
           assert stored_config == config
+
         [] ->
           flunk("Topic not found in ETS")
       end
@@ -279,11 +282,13 @@ defmodule PrismaticAcademy.TopicMetaprogrammingTest do
     end
 
     test "invalid configurations are rejected" do
-      invalid_config = %{title: "Invalid"}  # Missing required fields
+      # Missing required fields
+      invalid_config = %{title: "Invalid"}
 
       # This should not crash but should handle the error gracefully
       result = TopicRegistry.register_topic(TestTopicInvalid, invalid_config)
-      assert result == :ok  # Registry should handle invalid configs gracefully
+      # Registry should handle invalid configs gracefully
+      assert result == :ok
 
       # Topic should not be registered
       assert {:error, :not_found} = TopicRegistry.get_topic("invalid-topic")
@@ -316,7 +321,8 @@ defmodule PrismaticAcademy.TopicMetaprogrammingTest do
       # Sort by difficulty
       topics_diff = TopicRegistry.list_topics(sort_by: :difficulty, sort_order: :asc)
       difficulties = Enum.map(topics_diff, fn {_, config} -> config.difficulty end)
-      assert difficulties == [:beginner, :intermediate]  # beginner < intermediate
+      # beginner < intermediate
+      assert difficulties == [:beginner, :intermediate]
     end
 
     test "get_topic retrieves specific topic" do
@@ -360,52 +366,57 @@ defmodule PrismaticAcademy.TopicMetaprogrammingTest do
       TopicRegistry.register_topic(TestTopicMinimal, TestTopicMinimal.get_config())
 
       # Filter by category
-      security_topics = TopicRegistry.filter_topics([category: :security])
+      security_topics = TopicRegistry.filter_topics(category: :security)
       assert length(security_topics.items) == 1
       assert hd(security_topics.items).config.category == :security
 
-      ai_topics = TopicRegistry.filter_topics([category: :ai])
+      ai_topics = TopicRegistry.filter_topics(category: :ai)
       assert length(ai_topics.items) == 1
       assert hd(ai_topics.items).config.category == :ai
 
       # Filter by difficulty
-      beginner_topics = TopicRegistry.filter_topics([difficulty: :beginner])
+      beginner_topics = TopicRegistry.filter_topics(difficulty: :beginner)
       assert length(beginner_topics.items) == 1
       assert hd(beginner_topics.items).config.difficulty == :beginner
 
       # Multiple filters
-      security_intermediate = TopicRegistry.filter_topics([
-        category: :security,
-        difficulty: :intermediate
-      ])
+      security_intermediate =
+        TopicRegistry.filter_topics(
+          category: :security,
+          difficulty: :intermediate
+        )
+
       assert length(security_intermediate.items) == 1
 
       # No matches
-      nonexistent = TopicRegistry.filter_topics([
-        category: :security,
-        difficulty: :expert
-      ])
+      nonexistent =
+        TopicRegistry.filter_topics(
+          category: :security,
+          difficulty: :expert
+        )
+
       assert length(nonexistent.items) == 0
     end
 
     test "filter_topics with pagination" do
       # Register multiple topics to test pagination
-      configs = Enum.map(1..5, fn i ->
-        %{
-          slug: "test-topic-#{i}",
-          title: "Topic #{i}",
-          description: "Description #{i}",
-          category: :general,
-          difficulty: :beginner,
-          estimated_duration: 30,
-          lab_type: "jupyter",
-          interconnections: %{labs: [], glossary: [], related_topics: [], prerequisites: []},
-          content_sections: ["section1"],
-          learning_objectives: ["objective1"],
-          evidence_types: ["evidence1"],
-          success_criteria: %{}
-        }
-      end)
+      configs =
+        Enum.map(1..5, fn i ->
+          %{
+            slug: "test-topic-#{i}",
+            title: "Topic #{i}",
+            description: "Description #{i}",
+            category: :general,
+            difficulty: :beginner,
+            estimated_duration: 30,
+            lab_type: "jupyter",
+            interconnections: %{labs: [], glossary: [], related_topics: [], prerequisites: []},
+            content_sections: ["section1"],
+            learning_objectives: ["objective1"],
+            evidence_types: ["evidence1"],
+            success_criteria: %{}
+          }
+        end)
 
       Enum.each(configs, fn config ->
         TopicRegistry.register_topic(String.to_atom("TestModule#{config.slug}"), config)
@@ -446,16 +457,20 @@ defmodule PrismaticAcademy.TopicMetaprogrammingTest do
     test "get_related_topics finds related content" do
       # Register topics with overlapping interconnections
       config1 = Map.put(TestTopicValid.get_config(), :slug, "topic-1")
+
       config2 = %{
         slug: "topic-2",
         title: "Related Topic",
         description: "A related topic",
-        category: :security,  # Same category
-        difficulty: :intermediate,  # Same difficulty
+        # Same category
+        category: :security,
+        # Same difficulty
+        difficulty: :intermediate,
         estimated_duration: 45,
         lab_type: "playbook",
         interconnections: %{
-          labs: ["test-lab-1"],  # Same lab
+          # Same lab
+          labs: ["test-lab-1"],
           glossary: ["test-term-2"],
           related_topics: ["topic-1"],
           prerequisites: []
@@ -472,7 +487,7 @@ defmodule PrismaticAcademy.TopicMetaprogrammingTest do
       related = TopicRegistry.get_related_topics("topic-1", limit: 5)
       assert length(related) >= 1
 
-      related_slugs = Enum.map(related, &(&1.config.slug))
+      related_slugs = Enum.map(related, & &1.config.slug)
       assert "topic-2" in related_slugs
     end
 
@@ -541,50 +556,54 @@ defmodule PrismaticAcademy.TopicMetaprogrammingTest do
       config = TestTopicValid.get_config()
 
       # Category filters
-      assert Topic.matches_filters?(config, [category: :all])
-      assert Topic.matches_filters?(config, [category: :security])
-      refute Topic.matches_filters?(config, [category: :ai])
+      assert Topic.matches_filters?(config, category: :all)
+      assert Topic.matches_filters?(config, category: :security)
+      refute Topic.matches_filters?(config, category: :ai)
 
       # Difficulty filters
-      assert Topic.matches_filters?(config, [difficulty: :all])
-      assert Topic.matches_filters?(config, [difficulty: :intermediate])
-      refute Topic.matches_filters?(config, [difficulty: :beginner])
+      assert Topic.matches_filters?(config, difficulty: :all)
+      assert Topic.matches_filters?(config, difficulty: :intermediate)
+      refute Topic.matches_filters?(config, difficulty: :beginner)
 
       # Duration filters
-      assert Topic.matches_filters?(config, [duration_range: :all])
-      assert Topic.matches_filters?(config, [duration_range: :medium])  # 60 minutes
-      refute Topic.matches_filters?(config, [duration_range: :short])
-      refute Topic.matches_filters?(config, [duration_range: :long])
+      assert Topic.matches_filters?(config, duration_range: :all)
+      # 60 minutes
+      assert Topic.matches_filters?(config, duration_range: :medium)
+      refute Topic.matches_filters?(config, duration_range: :short)
+      refute Topic.matches_filters?(config, duration_range: :long)
 
       # Multiple filters (AND logic)
-      assert Topic.matches_filters?(config, [
-        category: :security,
-        difficulty: :intermediate,
-        duration_range: :medium
-      ])
+      assert Topic.matches_filters?(config,
+               category: :security,
+               difficulty: :intermediate,
+               duration_range: :medium
+             )
 
-      refute Topic.matches_filters?(config, [
-        category: :security,
-        difficulty: :beginner  # Wrong difficulty
-      ])
+      refute Topic.matches_filters?(config,
+               category: :security,
+               # Wrong difficulty
+               difficulty: :beginner
+             )
     end
 
     test "sort_topics handles all sort criteria" do
-      config1 = Map.merge(TestTopicValid.get_config(), %{
-        slug: "topic-a",
-        title: "Alpha Topic",
-        difficulty: :beginner,
-        estimated_duration: 30,
-        category: :security
-      })
+      config1 =
+        Map.merge(TestTopicValid.get_config(), %{
+          slug: "topic-a",
+          title: "Alpha Topic",
+          difficulty: :beginner,
+          estimated_duration: 30,
+          category: :security
+        })
 
-      config2 = Map.merge(TestTopicMinimal.get_config(), %{
-        slug: "topic-b",
-        title: "Beta Topic",
-        difficulty: :advanced,
-        estimated_duration: 90,
-        category: :ai
-      })
+      config2 =
+        Map.merge(TestTopicMinimal.get_config(), %{
+          slug: "topic-b",
+          title: "Beta Topic",
+          difficulty: :advanced,
+          estimated_duration: 90,
+          category: :ai
+        })
 
       topics = [{:ModuleA, config1}, {:ModuleB, config2}]
 
@@ -606,13 +625,15 @@ defmodule PrismaticAcademy.TopicMetaprogrammingTest do
       # Sort by category
       sorted_cat = Topic.sort_topics(topics, :category, :asc)
       categories = Enum.map(sorted_cat, fn {_, config} -> config.category end)
-      assert categories == [:ai, :security]  # Alphabetical order
+      # Alphabetical order
+      assert categories == [:ai, :security]
     end
 
     test "sort_topics handles unknown sort fields" do
       topics = [{:ModuleA, TestTopicValid.get_config()}]
       result = Topic.sort_topics(topics, :unknown_field, :asc)
-      assert result == topics  # Should return original order
+      # Should return original order
+      assert result == topics
     end
   end
 
@@ -657,7 +678,8 @@ defmodule PrismaticAcademy.TopicMetaprogrammingTest do
 
       # Should handle unicode search terms
       results = TopicRegistry.search_topics("Tëst")
-      assert length(results) >= 0  # Depending on implementation
+      # Depending on implementation
+      assert length(results) >= 0
 
       results = TopicRegistry.search_topics("Spéciål")
       assert length(results) >= 0
@@ -694,12 +716,13 @@ defmodule PrismaticAcademy.TopicMetaprogrammingTest do
     test "topic registration is fast" do
       config = TestTopicValid.get_config()
 
-      {time, _result} = :timer.tc(fn ->
-        Enum.each(1..100, fn i ->
-          test_config = Map.put(config, :slug, "perf-test-#{i}")
-          TopicRegistry.register_topic(String.to_atom("PerfTest#{i}"), test_config)
+      {time, _result} =
+        :timer.tc(fn ->
+          Enum.each(1..100, fn i ->
+            test_config = Map.put(config, :slug, "perf-test-#{i}")
+            TopicRegistry.register_topic(String.to_atom("PerfTest#{i}"), test_config)
+          end)
         end)
-      end)
 
       # Should register 100 topics in under 100ms
       assert time < 100_000
@@ -723,15 +746,17 @@ defmodule PrismaticAcademy.TopicMetaprogrammingTest do
           evidence_types: ["evidence"],
           success_criteria: %{}
         }
+
         TopicRegistry.register_topic(String.to_atom("LookupTest#{i}"), config)
       end)
 
-      {time, _results} = :timer.tc(fn ->
-        Enum.each(1..100, fn i ->
-          slug = "lookup-test-#{rem(i, 50) + 1}"
-          TopicRegistry.get_topic(slug)
+      {time, _results} =
+        :timer.tc(fn ->
+          Enum.each(1..100, fn i ->
+            slug = "lookup-test-#{rem(i, 50) + 1}"
+            TopicRegistry.get_topic(slug)
+          end)
         end)
-      end)
 
       # Should complete 100 lookups in under 10ms (ETS performance)
       assert time < 10_000
@@ -755,15 +780,17 @@ defmodule PrismaticAcademy.TopicMetaprogrammingTest do
           evidence_types: ["evidence"],
           success_criteria: %{}
         }
+
         TopicRegistry.register_topic(String.to_atom("SearchTest#{i}"), config)
       end)
 
-      {time, _results} = :timer.tc(fn ->
-        Enum.each(1..50, fn _ ->
-          TopicRegistry.search_topics("Search Test")
-          TopicRegistry.filter_topics([category: :security])
+      {time, _results} =
+        :timer.tc(fn ->
+          Enum.each(1..50, fn _ ->
+            TopicRegistry.search_topics("Search Test")
+            TopicRegistry.filter_topics(category: :security)
+          end)
         end)
-      end)
 
       # Should complete 100 search operations in under 50ms
       assert time < 50_000
@@ -773,34 +800,35 @@ defmodule PrismaticAcademy.TopicMetaprogrammingTest do
       # This test verifies that concurrent access doesn't cause issues
       parent = self()
 
-      tasks = Enum.map(1..10, fn i ->
-        Task.async(fn ->
-          config = %{
-            slug: "concurrent-test-#{i}",
-            title: "Concurrent Test #{i}",
-            description: "Concurrent access test",
-            category: :general,
-            difficulty: :beginner,
-            estimated_duration: 30,
-            lab_type: "jupyter",
-            interconnections: %{labs: [], glossary: [], related_topics: [], prerequisites: []},
-            content_sections: ["section"],
-            learning_objectives: ["objective"],
-            evidence_types: ["evidence"],
-            success_criteria: %{}
-          }
+      tasks =
+        Enum.map(1..10, fn i ->
+          Task.async(fn ->
+            config = %{
+              slug: "concurrent-test-#{i}",
+              title: "Concurrent Test #{i}",
+              description: "Concurrent access test",
+              category: :general,
+              difficulty: :beginner,
+              estimated_duration: 30,
+              lab_type: "jupyter",
+              interconnections: %{labs: [], glossary: [], related_topics: [], prerequisites: []},
+              content_sections: ["section"],
+              learning_objectives: ["objective"],
+              evidence_types: ["evidence"],
+              success_criteria: %{}
+            }
 
-          # Register topic
-          TopicRegistry.register_topic(String.to_atom("ConcurrentTest#{i}"), config)
+            # Register topic
+            TopicRegistry.register_topic(String.to_atom("ConcurrentTest#{i}"), config)
 
-          # Perform various operations
-          TopicRegistry.get_topic("concurrent-test-#{i}")
-          TopicRegistry.search_topics("Concurrent")
-          TopicRegistry.filter_topics([category: :general])
+            # Perform various operations
+            TopicRegistry.get_topic("concurrent-test-#{i}")
+            TopicRegistry.search_topics("Concurrent")
+            TopicRegistry.filter_topics(category: :general)
 
-          send(parent, {:task_completed, i})
+            send(parent, {:task_completed, i})
+          end)
         end)
-      end)
 
       # Wait for all tasks to complete
       Enum.each(1..10, fn i ->
@@ -812,9 +840,12 @@ defmodule PrismaticAcademy.TopicMetaprogrammingTest do
 
       # Verify all topics were registered
       topics = TopicRegistry.list_topics()
-      concurrent_topics = Enum.filter(topics, fn {_, config} ->
-        String.contains?(config.title, "Concurrent Test")
-      end)
+
+      concurrent_topics =
+        Enum.filter(topics, fn {_, config} ->
+          String.contains?(config.title, "Concurrent Test")
+        end)
+
       assert length(concurrent_topics) == 10
     end
   end

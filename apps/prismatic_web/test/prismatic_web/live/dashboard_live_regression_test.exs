@@ -10,6 +10,7 @@ defmodule PrismaticWeb.DashboardLiveRegressionTest do
   """
 
   use PrismaticWeb.ConnCase
+
   import Phoenix.LiveViewTest
 
   describe "dashboard UI regression tests" do

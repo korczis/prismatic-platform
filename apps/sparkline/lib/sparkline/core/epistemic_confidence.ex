@@ -263,7 +263,9 @@ defmodule Sparkline.Core.EpistemicConfidence do
 
     # Emotional resonance
     emotion_score =
-      if Map.get(features, :emotion_words) && Map.get(features, :emotion_words) > 0, do: 0.9, else: 0.4
+      if Map.get(features, :emotion_words) && Map.get(features, :emotion_words) > 0,
+        do: 0.9,
+        else: 0.4
 
     scores = [emotion_score | scores]
 

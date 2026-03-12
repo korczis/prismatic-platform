@@ -124,7 +124,8 @@ defmodule PrismaticWeb.Labs.DataAnalysisLive do
   end
 
   @impl true
-  def handle_params(%{"preset" => preset}, _uri, socket) when preset in ["osint_results", "investigation_logs", "entity_relationships"] do
+  def handle_params(%{"preset" => preset}, _uri, socket)
+      when preset in ["osint_results", "investigation_logs", "entity_relationships"] do
     columns = @column_presets[preset]
 
     socket =
@@ -160,7 +161,8 @@ defmodule PrismaticWeb.Labs.DataAnalysisLive do
     {:noreply, socket}
   end
 
-  def handle_event("change_preset", %{"preset" => preset}, socket) when preset in ["osint_results", "investigation_logs", "entity_relationships"] do
+  def handle_event("change_preset", %{"preset" => preset}, socket)
+      when preset in ["osint_results", "investigation_logs", "entity_relationships"] do
     columns = @column_presets[preset]
 
     socket =
@@ -173,7 +175,8 @@ defmodule PrismaticWeb.Labs.DataAnalysisLive do
     {:noreply, socket}
   end
 
-  def handle_event("change_visualization", %{"type" => viz_type}, socket) when viz_type in ["table", "chart", "grid", "timeline"] do
+  def handle_event("change_visualization", %{"type" => viz_type}, socket)
+      when viz_type in ["table", "chart", "grid", "timeline"] do
     socket =
       socket
       |> assign(:visualization_type, viz_type)
@@ -284,7 +287,8 @@ defmodule PrismaticWeb.Labs.DataAnalysisLive do
     {:noreply, socket}
   end
 
-  def handle_event("bulk_operation", %{"operation" => op, "row_indices" => indices}, socket) when op in ["delete", "duplicate", "export"] do
+  def handle_event("bulk_operation", %{"operation" => op, "row_indices" => indices}, socket)
+      when op in ["delete", "duplicate", "export"] do
     socket =
       case op do
         "delete" ->
@@ -398,17 +402,18 @@ defmodule PrismaticWeb.Labs.DataAnalysisLive do
 
   def handle_info(%{event: "osint_result", data: data}, socket) do
     # Real-time OSINT results integration
-    updated_socket = if socket.assigns.current_preset == "osint_results" do
-      new_row = convert_osint_result_to_row(data)
-      updated_data = [new_row | socket.assigns.table_data]
+    updated_socket =
+      if socket.assigns.current_preset == "osint_results" do
+        new_row = convert_osint_result_to_row(data)
+        updated_data = [new_row | socket.assigns.table_data]
 
-      socket
-      |> assign(:table_data, updated_data)
-      |> assign(:filtered_data, updated_data)
-      |> push_event("new_data_row", %{row: new_row})
-    else
-      socket
-    end
+        socket
+        |> assign(:table_data, updated_data)
+        |> assign(:filtered_data, updated_data)
+        |> push_event("new_data_row", %{row: new_row})
+      else
+        socket
+      end
 
     {:noreply, updated_socket}
   end
@@ -467,7 +472,7 @@ defmodule PrismaticWeb.Labs.DataAnalysisLive do
     stats = %{
       generation_time: generation_time,
       row_count: length(data),
-      memory_mb: :erlang.memory(:total) / (1024 * 1024) |> Float.round(2)
+      memory_mb: Float.round(:erlang.memory(:total) / (1024 * 1024), 2)
     }
 
     {data, stats}
@@ -477,10 +482,9 @@ defmodule PrismaticWeb.Labs.DataAnalysisLive do
     sources = ["ares-cz", "justice-cz", "shodan", "virustotal", "censys", "hunter-io"]
     entity_types = ["domain", "ip", "email", "hash", "company", "person"]
 
-    1..count
-    |> Enum.map(fn _i ->
+    Enum.map(1..count, fn _i ->
       %{
-        "timestamp" => DateTime.utc_now() |> DateTime.add(-:rand.uniform(86400 * 30), :second),
+        "timestamp" => DateTime.add(DateTime.utc_now(), -:rand.uniform(86_400 * 30), :second),
         "source" => Enum.random(sources),
         "entity_type" => Enum.random(entity_types),
         "entity_value" => generate_entity_value(),
@@ -495,11 +499,10 @@ defmodule PrismaticWeb.Labs.DataAnalysisLive do
     levels = ["DEBUG", "INFO", "WARN", "ERROR"]
     components = ["osint_engine", "investigation_manager", "data_processor", "api_gateway"]
 
-    1..count
-    |> Enum.map(fn i ->
+    Enum.map(1..count, fn i ->
       %{
         "log_id" => "log_#{i}_#{System.unique_integer([:positive])}",
-        "timestamp" => DateTime.utc_now() |> DateTime.add(-:rand.uniform(3600), :second),
+        "timestamp" => DateTime.add(DateTime.utc_now(), -:rand.uniform(3600), :second),
         "level" => Enum.random(levels),
         "component" => Enum.random(components),
         "message" => generate_log_message(),
@@ -512,8 +515,7 @@ defmodule PrismaticWeb.Labs.DataAnalysisLive do
     relationship_types = ["owns", "controls", "employs", "partners_with", "subsidiary_of", "supplies"]
     entities = generate_entity_list(50)
 
-    1..count
-    |> Enum.map(fn _i ->
+    Enum.map(1..count, fn _i ->
       from_entity = Enum.random(entities)
       to_entity = Enum.random(entities -- [from_entity])
 
@@ -523,8 +525,8 @@ defmodule PrismaticWeb.Labs.DataAnalysisLive do
         "to_entity" => to_entity,
         "strength" => :rand.uniform(10) / 10,
         "evidence_count" => :rand.uniform(20),
-        "first_seen" => Date.utc_today() |> Date.add(-:rand.uniform(365)),
-        "last_seen" => Date.utc_today() |> Date.add(-:rand.uniform(30))
+        "first_seen" => Date.add(Date.utc_today(), -:rand.uniform(365)),
+        "last_seen" => Date.add(Date.utc_today(), -:rand.uniform(30))
       }
     end)
   end
@@ -534,19 +536,19 @@ defmodule PrismaticWeb.Labs.DataAnalysisLive do
       1 -> "example#{:rand.uniform(1000)}.com"
       2 -> "192.168.#{:rand.uniform(255)}.#{:rand.uniform(255)}"
       3 -> "user#{:rand.uniform(1000)}@example.com"
-      4 -> "md5_#{:crypto.hash(:md5, "random#{:rand.uniform(10000)}") |> Base.encode16(case: :lower)}"
+      4 -> "md5_#{:md5 |> :crypto.hash("random#{:rand.uniform(10_000)}") |> Base.encode16(case: :lower)}"
       5 -> "Company #{:rand.uniform(1000)} Ltd"
       6 -> "John Doe #{:rand.uniform(1000)}"
     end
   end
 
   defp generate_metadata do
-    %{
+    Jason.encode!(%{
       "country" => Enum.random(["CZ", "US", "DE", "UK", "FR"]),
-      "tags" => Enum.take_random(["suspicious", "verified", "whitelisted", "blacklisted", "monitoring"], :rand.uniform(3)),
+      "tags" =>
+        Enum.take_random(["suspicious", "verified", "whitelisted", "blacklisted", "monitoring"], :rand.uniform(3)),
       "last_updated" => DateTime.utc_now()
-    }
-    |> Jason.encode!()
+    })
   end
 
   defp generate_log_message do
@@ -567,8 +569,7 @@ defmodule PrismaticWeb.Labs.DataAnalysisLive do
   end
 
   defp generate_entity_list(count) do
-    1..count
-    |> Enum.map(fn i -> "Entity_#{i}" end)
+    Enum.map(1..count, fn i -> "Entity_#{i}" end)
   end
 
   defp filter_table_data(data, query, _columns) when query == "" or is_nil(query) do
@@ -604,6 +605,7 @@ defmodule PrismaticWeb.Labs.DataAnalysisLive do
   end
 
   defp compare_values(a, b) when is_number(a) and is_number(b), do: a - b
+
   defp compare_values(a, b) do
     case {to_string(a), to_string(b)} do
       {str_a, str_b} when str_a == str_b -> 0
@@ -647,8 +649,9 @@ defmodule PrismaticWeb.Labs.DataAnalysisLive do
 
   defp update_performance_stats(socket) do
     stats = %{
-      render_time: :rand.uniform(50),  # Simulated
-      memory_mb: :erlang.memory(:total) / (1024 * 1024) |> Float.round(2),
+      # Simulated
+      render_time: :rand.uniform(50),
+      memory_mb: Float.round(:erlang.memory(:total) / (1024 * 1024), 2),
       rows_rendered: length(socket.assigns.filtered_data)
     }
 
@@ -688,19 +691,16 @@ defmodule PrismaticWeb.Labs.DataAnalysisLive do
   end
 
   defp list_osint_tools do
-    try do
-      PrismaticOsintCore.ToolRegistry.list_tools()
-      |> Enum.map(fn tool ->
-        %{
-          slug: tool.slug,
-          name: tool.name,
-          category: tool.category,
-          description: tool.description
-        }
-      end)
-    rescue
-      _ -> []
-    end
+    Enum.map(PrismaticOsintCore.ToolRegistry.list_tools(), fn tool ->
+      %{
+        slug: tool.slug,
+        name: tool.name,
+        category: tool.category,
+        description: tool.description
+      }
+    end)
+  rescue
+    _ -> []
   end
 
   defp load_dataset(socket, dataset_id) do
@@ -762,8 +762,7 @@ defmodule PrismaticWeb.Labs.DataAnalysisLive do
 
   defp reapply_data_processing(socket) do
     # Reapply filtering and sorting after column changes
-    socket
-    |> assign(:filtered_data, socket.assigns.table_data)
+    assign(socket, :filtered_data, socket.assigns.table_data)
   end
 
   defp delete_rows(data, indices) do
@@ -783,8 +782,8 @@ defmodule PrismaticWeb.Labs.DataAnalysisLive do
       |> Enum.with_index()
       |> Enum.split_with(fn {_row, index} -> MapSet.member?(indices_set, index) end)
 
-    duplicated = to_duplicate |> Enum.map(fn {row, _index} -> row end)
-    original = rest |> Enum.map(fn {row, _index} -> row end)
+    duplicated = Enum.map(to_duplicate, fn {row, _index} -> row end)
+    original = Enum.map(rest, fn {row, _index} -> row end)
 
     original ++ duplicated
   end
@@ -806,37 +805,55 @@ defmodule PrismaticWeb.Labs.DataAnalysisLive do
   # View helper functions
   def format_cell_value(value, type) do
     case {value, type} do
-      {nil, _} -> raw(~s(<span class="text-gray-500">—</span>))
-      {val, "number"} when is_number(val) -> Number.Delimit.number_to_delimited(val)
+      {nil, _} ->
+        raw(~s(<span class="text-gray-500">—</span>))
+
+      {val, "number"} when is_number(val) ->
+        Number.Delimit.number_to_delimited(val)
+
       {val, "date"} ->
         case Date.from_iso8601(to_string(val)) do
           {:ok, date} -> Date.to_string(date)
           _ -> to_string(val)
         end
+
       {val, "datetime"} ->
         case DateTime.from_iso8601(to_string(val)) do
           {:ok, datetime, _} -> Calendar.strftime(datetime, "%Y-%m-%d %H:%M:%S")
           _ -> to_string(val)
         end
+
       {val, "boolean"} when is_boolean(val) ->
         if val do
-          raw(~s(<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-900 text-green-200">✓</span>))
+          raw(
+            ~s(<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-900 text-green-200">✓</span>)
+          )
         else
-          raw(~s(<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-900 text-red-200">✗</span>))
+          raw(
+            ~s(<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-900 text-red-200">✗</span>)
+          )
         end
+
       {val, "json"} ->
         try do
           case Jason.decode(to_string(val)) do
             {:ok, parsed} ->
               formatted = Jason.encode!(parsed, pretty: true)
-              raw(~s(<pre class="text-xs text-gray-400 max-w-xs overflow-hidden">#{String.slice(formatted, 0, 100)}#{if String.length(formatted) > 100, do: "...", else: ""}</pre>))
-            _ -> String.slice(to_string(val), 0, 50)
+
+              raw(
+                ~s(<pre class="text-xs text-gray-400 max-w-xs overflow-hidden">#{String.slice(formatted, 0, 100)}#{if String.length(formatted) > 100, do: "...", else: ""}</pre>)
+              )
+
+            _ ->
+              String.slice(to_string(val), 0, 50)
           end
         rescue
           _ -> String.slice(to_string(val), 0, 50)
         end
+
       {val, _} ->
         str_val = to_string(val)
+
         if String.length(str_val) > 50 do
           "#{String.slice(str_val, 0, 47)}..."
         else

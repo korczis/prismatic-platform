@@ -230,7 +230,10 @@ defmodule Prismatic.Catch.Jobs.IngestEvidenceJob do
             {:error, :no_text_extracted}
 
           {:error, reason} ->
-            Logger.error("Document extraction failed for #{file_key}: #{classify_job_error(reason)}")
+            Logger.error(
+              "Document extraction failed for #{file_key}: #{classify_job_error(reason)}"
+            )
+
             {:error, :extraction_failed}
         end
 
@@ -254,7 +257,10 @@ defmodule Prismatic.Catch.Jobs.IngestEvidenceJob do
         {:ok, updated}
 
       {:error, changeset} ->
-        Logger.error("Failed to save extracted text: changeset_errors=#{length(changeset.errors)}")
+        Logger.error(
+          "Failed to save extracted text: changeset_errors=#{length(changeset.errors)}"
+        )
+
         {:error, :save_failed}
     end
   end
@@ -284,7 +290,9 @@ defmodule Prismatic.Catch.Jobs.IngestEvidenceJob do
     end
   end
 
-  defp classify_job_error(%{__exception__: true} = e), do: e.__struct__ |> Module.split() |> List.last()
+  defp classify_job_error(%{__exception__: true} = e),
+    do: e.__struct__ |> Module.split() |> List.last()
+
   defp classify_job_error(reason) when is_atom(reason), do: Atom.to_string(reason)
   defp classify_job_error(_), do: "job_error"
 end

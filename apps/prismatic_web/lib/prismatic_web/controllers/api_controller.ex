@@ -346,4 +346,30 @@ defmodule PrismaticWeb.ApiController do
 
     json(conn, metrics)
   end
+
+  @doc """
+  Redirects API v1 health requests to the dedicated API application.
+
+  The main API health endpoint is served by the prismatic_api application
+  on port 4004. This method provides a redirect for navigation consistency.
+  """
+  @spec api_v1_health_redirect(Plug.Conn.t(), map()) :: Plug.Conn.t()
+  def api_v1_health_redirect(conn, _params) do
+    api_port = Application.get_env(:prismatic_api, PrismaticApiWeb.Endpoint, [])[:http][:port] || 4004
+    api_host = System.get_env("API_HOST", "localhost")
+
+    # Use environment-appropriate scheme to prevent mixed content issues in production
+    api_scheme =
+      System.get_env("API_SCHEME") ||
+        case conn.scheme do
+          :https -> "https"
+          _ -> "http"
+        end
+
+    api_url = "#{api_scheme}://#{api_host}:#{api_port}/api/v1/health"
+
+    conn
+    |> put_status(:temporary_redirect)
+    |> redirect(external: api_url)
+  end
 end

@@ -121,15 +121,32 @@ defmodule Mix.Tasks.Livebook do
     {opts, _args, _invalid} = OptionParser.parse(argv, switches: @switches, aliases: @aliases)
 
     cond do
-      Map.get(opts, :help) -> show_help()
-      Map.get(opts, :list_templates) -> list_templates()
-      Map.get(opts, :template) -> create_from_template(Map.get(opts, :template), Map.get(opts, :name))
-      Map.get(opts, :import) -> import_notebook(Map.get(opts, :import))
-      Map.get(opts, :validate) -> validate_notebook(Map.get(opts, :validate))
-      Map.get(opts, :export) -> export_notebook(Map.get(opts, :export), opts[:format] || "pdf")
-      Map.get(opts, :remote) -> start_remote_livebook(opts)
-      Map.get(opts, :standalone) -> start_standalone_livebook(opts)
-      true -> start_local_livebook(opts)
+      Map.get(opts, :help) ->
+        show_help()
+
+      Map.get(opts, :list_templates) ->
+        list_templates()
+
+      Map.get(opts, :template) ->
+        create_from_template(Map.get(opts, :template), Map.get(opts, :name))
+
+      Map.get(opts, :import) ->
+        import_notebook(Map.get(opts, :import))
+
+      Map.get(opts, :validate) ->
+        validate_notebook(Map.get(opts, :validate))
+
+      Map.get(opts, :export) ->
+        export_notebook(Map.get(opts, :export), opts[:format] || "pdf")
+
+      Map.get(opts, :remote) ->
+        start_remote_livebook(opts)
+
+      Map.get(opts, :standalone) ->
+        start_standalone_livebook(opts)
+
+      true ->
+        start_local_livebook(opts)
     end
   end
 

@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Plugs.OrchestrationAuthTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Plugs.OrchestrationAuth
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Plugs.OrchestrationAuth.
 
@@ -14,39 +10,40 @@ defmodule PrismaticWeb.Plugs.OrchestrationAuthTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Plugs.OrchestrationAuth
+
   describe "PrismaticWeb.Plugs.OrchestrationAuth" do
     test "init function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Plugs.OrchestrationAuth, :init, 0) or
-         function_exported?(PrismaticWeb.Plugs.OrchestrationAuth, :init, 1) or
-         function_exported?(PrismaticWeb.Plugs.OrchestrationAuth, :init, 2) or
-         function_exported?(PrismaticWeb.Plugs.OrchestrationAuth, :init, 3)
+      # Test basic function existence
+      assert function_exported?(OrchestrationAuth, :init, 0) or
+               function_exported?(OrchestrationAuth, :init, 1) or
+               function_exported?(OrchestrationAuth, :init, 2) or
+               function_exported?(OrchestrationAuth, :init, 3)
 
-  # TODO: Add specific test cases for init
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for init
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "call function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Plugs.OrchestrationAuth, :call, 0) or
-         function_exported?(PrismaticWeb.Plugs.OrchestrationAuth, :call, 1) or
-         function_exported?(PrismaticWeb.Plugs.OrchestrationAuth, :call, 2) or
-         function_exported?(PrismaticWeb.Plugs.OrchestrationAuth, :call, 3)
+      # Test basic function existence
+      assert function_exported?(OrchestrationAuth, :call, 0) or
+               function_exported?(OrchestrationAuth, :call, 1) or
+               function_exported?(OrchestrationAuth, :call, 2) or
+               function_exported?(OrchestrationAuth, :call, 3)
 
-  # TODO: Add specific test cases for call
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for call
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "behaviour compliance" do
-  test "implements required callbacks" do
-    # Verify behaviour implementation
-    assert function_exported?(PrismaticWeb.Plugs.OrchestrationAuth, :__info__, 1)
+  describe "behaviour compliance" do
+    test "implements required callbacks" do
+      # Verify behaviour implementation
+      assert function_exported?(OrchestrationAuth, :__info__, 1)
+    end
   end
-end
-
 end

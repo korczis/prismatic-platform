@@ -300,40 +300,43 @@ defmodule Prismatic.MetaEvolution.TrinityGateEvolution do
       {:ok, logical_result} = validate_logical_consistency(plan)
 
       # Phase 3: Formal Validation (if enabled)
-      formal_result = if state.config.enable_formal_proofs do
-        Logger.debug("Trinity Gate: Phase 3 - Formal Validation")
-        case validate_formal_properties(plan) do
-          {:ok, result} -> result
-          {:error, _} -> %{status: :warning, formal_proofs: [], confidence: 0.5}
+      formal_result =
+        if state.config.enable_formal_proofs do
+          Logger.debug("Trinity Gate: Phase 3 - Formal Validation")
+
+          case validate_formal_properties(plan) do
+            {:ok, result} -> result
+            {:error, _} -> %{status: :warning, formal_proofs: [], confidence: 0.5}
+          end
+        else
+          %{status: :skipped, formal_proofs: [], confidence: 1.0}
         end
-      else
-        %{status: :skipped, formal_proofs: [], confidence: 1.0}
-      end
 
       # Phase 4: Evolution-Specific Validation
       Logger.debug("Trinity Gate: Phase 4 - Evolution Validation")
       {:ok, evolution_result} = validate_evolution_safety(plan)
 
       # Phase 5: Performance Validation (if enabled)
-      performance_result = if state.config.enable_performance_validation do
-        Logger.debug("Trinity Gate: Phase 5 - Performance Validation")
-        validate_performance_impact(plan)
-      else
-        %{status: :skipped, performance_score: 1.0}
-      end
+      performance_result =
+        if state.config.enable_performance_validation do
+          Logger.debug("Trinity Gate: Phase 5 - Performance Validation")
+          validate_performance_impact(plan)
+        else
+          %{status: :skipped, performance_score: 1.0}
+        end
 
       # Calculate overall validation result
-      validation = compile_validation_results(
-        structural_result,
-        logical_result,
-        formal_result,
-        evolution_result,
-        performance_result,
-        state
-      )
+      validation =
+        compile_validation_results(
+          structural_result,
+          logical_result,
+          formal_result,
+          evolution_result,
+          performance_result,
+          state
+        )
 
       {:ok, validation}
-
     rescue
       error ->
         {:error, {:validation_error, error}}
@@ -353,18 +356,18 @@ defmodule Prismatic.MetaEvolution.TrinityGateEvolution do
       structural_score = calculate_structural_score(structural_checks)
 
       result = %{
-        status: if structural_score >= @evolution_thresholds.structural_minimum do
-          :passed
-        else
-          :failed
-        end,
+        status:
+          if structural_score >= @evolution_thresholds.structural_minimum do
+            :passed
+          else
+            :failed
+          end,
         score: structural_score,
         checks: structural_checks,
         violations: extract_violations(structural_checks)
       }
 
       {:ok, result}
-
     rescue
       error ->
         {:error, {:structural_validation_failed, error}}
@@ -384,18 +387,18 @@ defmodule Prismatic.MetaEvolution.TrinityGateEvolution do
       logical_score = calculate_logical_score(logical_checks)
 
       result = %{
-        status: if logical_score >= @evolution_thresholds.logical_minimum do
-          :passed
-        else
-          :failed
-        end,
+        status:
+          if logical_score >= @evolution_thresholds.logical_minimum do
+            :passed
+          else
+            :failed
+          end,
         score: logical_score,
         checks: logical_checks,
         violations: extract_violations(logical_checks)
       }
 
       {:ok, result}
-
     rescue
       error ->
         {:error, {:logical_validation_failed, error}}
@@ -415,11 +418,13 @@ defmodule Prismatic.MetaEvolution.TrinityGateEvolution do
       formal_score = calculate_formal_score(formal_checks)
 
       result = %{
-        status: if formal_score >= @evolution_thresholds.formal_minimum do
-          :passed
-        else
-          :warning  # Formal validation failures are warnings, not hard failures
-        end,
+        status:
+          if formal_score >= @evolution_thresholds.formal_minimum do
+            :passed
+          else
+            # Formal validation failures are warnings, not hard failures
+            :warning
+          end,
         score: formal_score,
         checks: formal_checks,
         formal_proofs: extract_proofs(formal_checks),
@@ -427,7 +432,6 @@ defmodule Prismatic.MetaEvolution.TrinityGateEvolution do
       }
 
       {:ok, result}
-
     rescue
       error ->
         {:error, {:formal_validation_failed, error}}
@@ -447,11 +451,12 @@ defmodule Prismatic.MetaEvolution.TrinityGateEvolution do
       evolution_score = calculate_evolution_score(evolution_checks)
 
       result = %{
-        status: if evolution_score >= @evolution_thresholds.evolution_minimum do
-          :passed
-        else
-          :failed
-        end,
+        status:
+          if evolution_score >= @evolution_thresholds.evolution_minimum do
+            :passed
+          else
+            :failed
+          end,
         score: evolution_score,
         checks: evolution_checks,
         rollback_plan: generate_rollback_plan(plan, evolution_checks),
@@ -459,7 +464,6 @@ defmodule Prismatic.MetaEvolution.TrinityGateEvolution do
       }
 
       {:ok, result}
-
     rescue
       error ->
         {:error, {:evolution_validation_failed, error}}
@@ -479,16 +483,16 @@ defmodule Prismatic.MetaEvolution.TrinityGateEvolution do
       performance_score = calculate_performance_score(performance_checks)
 
       %{
-        status: if performance_score >= 0.90 do
-          :passed
-        else
-          :warning
-        end,
+        status:
+          if performance_score >= 0.90 do
+            :passed
+          else
+            :warning
+          end,
         performance_score: performance_score,
         checks: performance_checks,
         impact_assessment: extract_performance_impact(performance_checks)
       }
-
     rescue
       _error ->
         %{
@@ -504,7 +508,8 @@ defmodule Prismatic.MetaEvolution.TrinityGateEvolution do
 
   defp compile_validation_results(structural, logical, formal, evolution, performance, state) do
     # Calculate overall safety score
-    safety_score = calculate_overall_safety_score(structural, logical, formal, evolution, performance)
+    safety_score =
+      calculate_overall_safety_score(structural, logical, formal, evolution, performance)
 
     # Determine overall status
     overall_status = determine_overall_status(structural, logical, formal, evolution, state)
@@ -543,10 +548,10 @@ defmodule Prismatic.MetaEvolution.TrinityGateEvolution do
 
     total_score =
       weights.structural * structural.score +
-      weights.logical * logical.score +
-      weights.formal * formal.score +
-      weights.evolution * evolution.score +
-      weights.performance * performance.performance_score
+        weights.logical * logical.score +
+        weights.formal * formal.score +
+        weights.evolution * evolution.score +
+        weights.performance * performance.performance_score
 
     Float.round(total_score, 4)
   end
@@ -762,27 +767,27 @@ defmodule Prismatic.MetaEvolution.TrinityGateEvolution do
   # === Private Functions - Helper Methods ===
 
   defp calculate_structural_score(checks) do
-    scores = Enum.map(checks, &(&1.score))
+    scores = Enum.map(checks, & &1.score)
     Enum.sum(scores) / length(scores)
   end
 
   defp calculate_logical_score(checks) do
-    scores = Enum.map(checks, &(&1.score))
+    scores = Enum.map(checks, & &1.score)
     Enum.sum(scores) / length(scores)
   end
 
   defp calculate_formal_score(checks) do
-    scores = Enum.map(checks, &(&1.score))
+    scores = Enum.map(checks, & &1.score)
     Enum.sum(scores) / length(scores)
   end
 
   defp calculate_evolution_score(checks) do
-    scores = Enum.map(checks, &(&1.score))
+    scores = Enum.map(checks, & &1.score)
     Enum.sum(scores) / length(scores)
   end
 
   defp calculate_performance_score(checks) do
-    scores = Enum.map(checks, &(&1.score))
+    scores = Enum.map(checks, & &1.score)
     Enum.sum(scores) / length(scores)
   end
 
@@ -793,13 +798,13 @@ defmodule Prismatic.MetaEvolution.TrinityGateEvolution do
   defp extract_proofs(checks) do
     checks
     |> Enum.filter(&Map.has_key?(&1, :proofs))
-    |> Enum.flat_map(&(&1.proofs))
+    |> Enum.flat_map(& &1.proofs)
   end
 
   defp extract_safety_guarantees(checks) do
     checks
     |> Enum.filter(&(&1.status == :passed))
-    |> Enum.map(&(&1.check))
+    |> Enum.map(& &1.check)
   end
 
   defp extract_performance_impact(checks) do
@@ -821,7 +826,7 @@ defmodule Prismatic.MetaEvolution.TrinityGateEvolution do
     checks
     |> Enum.filter(&Map.has_key?(&1, :details))
     |> Enum.filter(&Map.has_key?(&1.details, :rollback_points))
-    |> Enum.map(&(&1.details.rollback_points))
+    |> Enum.map(& &1.details.rollback_points)
     |> List.flatten()
   end
 
@@ -833,23 +838,25 @@ defmodule Prismatic.MetaEvolution.TrinityGateEvolution do
   defp extract_critical_issues(structural, logical, evolution) do
     [structural, logical, evolution]
     |> Enum.filter(&(&1.status == :failed))
-    |> Enum.flat_map(&(&1.violations))
+    |> Enum.flat_map(& &1.violations)
   end
 
   defp extract_warnings(formal, performance) do
     warnings = []
 
-    warnings = if formal.status == :warning do
-      [%{type: :formal_validation, message: "Formal proofs incomplete"} | warnings]
-    else
-      warnings
-    end
+    warnings =
+      if formal.status == :warning do
+        [%{type: :formal_validation, message: "Formal proofs incomplete"} | warnings]
+      else
+        warnings
+      end
 
-    warnings = if performance.status == :warning do
-      [%{type: :performance, message: "Performance impact detected"} | warnings]
-    else
-      warnings
-    end
+    warnings =
+      if performance.status == :warning do
+        [%{type: :performance, message: "Performance impact detected"} | warnings]
+      else
+        warnings
+      end
 
     warnings
   end
@@ -858,29 +865,33 @@ defmodule Prismatic.MetaEvolution.TrinityGateEvolution do
     recommendations = []
 
     # Add recommendations based on validation results
-    recommendations = if structural.score < 0.98 do
-      [%{area: :structural, suggestion: "Improve module organization"} | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if structural.score < 0.98 do
+        [%{area: :structural, suggestion: "Improve module organization"} | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if logical.score < 0.98 do
-      [%{area: :logical, suggestion: "Strengthen interface contracts"} | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if logical.score < 0.98 do
+        [%{area: :logical, suggestion: "Strengthen interface contracts"} | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if formal.score < 0.95 do
-      [%{area: :formal, suggestion: "Add formal verification proofs"} | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if formal.score < 0.95 do
+        [%{area: :formal, suggestion: "Add formal verification proofs"} | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if evolution.score < 0.97 do
-      [%{area: :evolution, suggestion: "Enhance rollback safety"} | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if evolution.score < 0.97 do
+        [%{area: :evolution, suggestion: "Enhance rollback safety"} | recommendations]
+      else
+        recommendations
+      end
 
     recommendations
   end
@@ -896,9 +907,14 @@ defmodule Prismatic.MetaEvolution.TrinityGateEvolution do
     Enum.each(gates, fn gate ->
       try do
         case gate.start_link() do
-          {:ok, _pid} -> Logger.debug("Started Trinity Gate: #{gate}")
-          {:error, {:already_started, _}} -> Logger.debug("Trinity Gate already running: #{gate}")
-          {:error, reason} -> Logger.warning("Failed to start Trinity Gate #{gate}: #{inspect(reason)}")
+          {:ok, _pid} ->
+            Logger.debug("Started Trinity Gate: #{gate}")
+
+          {:error, {:already_started, _}} ->
+            Logger.debug("Trinity Gate already running: #{gate}")
+
+          {:error, reason} ->
+            Logger.warning("Failed to start Trinity Gate #{gate}: #{inspect(reason)}")
         end
       rescue
         _error -> Logger.debug("Trinity Gate #{gate} not available")
@@ -933,7 +949,6 @@ defmodule Prismatic.MetaEvolution.TrinityGateEvolution do
       }
 
       {:ok, validation}
-
     rescue
       error ->
         {:error, {:pre_validation_failed, error}}
@@ -955,7 +970,6 @@ defmodule Prismatic.MetaEvolution.TrinityGateEvolution do
       }
 
       {:ok, validation}
-
     rescue
       error ->
         {:error, {:change_validation_failed, error}}
@@ -971,9 +985,14 @@ defmodule Prismatic.MetaEvolution.TrinityGateEvolution do
     new_metrics = %{
       state.metrics
       | total_validations: state.metrics.total_validations + 1,
-        successful_validations: state.metrics.successful_validations + (if validation.overall_status == :passed, do: 1, else: 0),
-        failed_validations: state.metrics.failed_validations + (if validation.overall_status == :failed, do: 1, else: 0),
-        rollbacks_triggered: state.metrics.rollbacks_triggered + (if validation.rollback_required, do: 1, else: 0),
+        successful_validations:
+          state.metrics.successful_validations +
+            if(validation.overall_status == :passed, do: 1, else: 0),
+        failed_validations:
+          state.metrics.failed_validations +
+            if(validation.overall_status == :failed, do: 1, else: 0),
+        rollbacks_triggered:
+          state.metrics.rollbacks_triggered + if(validation.rollback_required, do: 1, else: 0),
         average_validation_time_ms: calculate_average_time(state.metrics, duration_ms)
     }
 

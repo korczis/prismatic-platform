@@ -889,10 +889,12 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
     case PromptLibraryContext.list_prompts(opts) do
       prompts when is_list(prompts) and length(prompts) > 0 ->
         prompts
+
       [] ->
         # NMND: Use demo data when Meilisearch index is empty
         Logger.info("Prompt library index empty, using demo data")
         load_demo_prompts()
+
       _ ->
         load_demo_prompts()
     end
@@ -907,6 +909,7 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
     case PromptLibraryContext.search_prompts(query) do
       prompts when is_list(prompts) ->
         prompts
+
       _ ->
         # NMND: Fallback to filtering demo data
         filter_demo_prompts_by_query(query)
@@ -972,7 +975,8 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
         prompt_type: "workflow",
         complexity: "beginner",
         provider: "claude",
-        content: "Following RESPECT principles (Responsibility, Ethics, Safety, Privacy, Efficiency, Consistency, Transparency)...",
+        content:
+          "Following RESPECT principles (Responsibility, Ethics, Safety, Privacy, Efficiency, Consistency, Transparency)...",
         content_length: 1834,
         token_estimate: 1150,
         variables: ["platform", "target_profile", "collection_scope"],
@@ -1006,7 +1010,8 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
         prompt_type: "scenario",
         complexity: "expert",
         provider: "claude",
-        content: "Initiate advanced threat hunting using the HUNTER framework (Hypothesize, Understand, Navigate, Track, Evaluate, Report)...",
+        content:
+          "Initiate advanced threat hunting using the HUNTER framework (Hypothesize, Understand, Navigate, Track, Evaluate, Report)...",
         content_length: 2890,
         token_estimate: 1890,
         variables: ["environment", "threat_indicators", "hunting_scope"],
@@ -1022,11 +1027,10 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
   defp filter_demo_prompts_by_query(query) when is_binary(query) and query != "" do
     query_lower = String.downcase(query)
 
-    load_demo_prompts()
-    |> Enum.filter(fn prompt ->
+    Enum.filter(load_demo_prompts(), fn prompt ->
       String.contains?(String.downcase(prompt.title), query_lower) or
-      String.contains?(String.downcase(prompt.description), query_lower) or
-      Enum.any?(prompt.tags, &String.contains?(String.downcase(&1), query_lower))
+        String.contains?(String.downcase(prompt.description), query_lower) or
+        Enum.any?(prompt.tags, &String.contains?(String.downcase(&1), query_lower))
     end)
   end
 
@@ -1034,8 +1038,7 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
 
   @spec find_demo_prompt_by_id(String.t()) :: map() | nil
   defp find_demo_prompt_by_id(id) when is_binary(id) do
-    load_demo_prompts()
-    |> Enum.find(&(&1.id == id))
+    Enum.find(load_demo_prompts(), &(&1.id == id))
   end
 
   defp find_demo_prompt_by_id(_), do: nil

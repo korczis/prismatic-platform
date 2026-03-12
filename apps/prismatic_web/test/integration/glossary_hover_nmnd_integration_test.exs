@@ -46,17 +46,17 @@ defmodule PrismaticWeb.GlossaryHoverNMNDIntegrationTest do
       # and new fixed endpoint does work
 
       # Test 1: Old broken endpoint should NOT exist
-      conn = build_conn() |> get("/api/v1/glossary/hover/test-term")
+      conn = get(build_conn(), "/api/v1/glossary/hover/test-term")
       assert conn.status == 404, "Old /api/v1/glossary/hover endpoint should not exist"
 
       # Test 2: New correct endpoint should exist and be routable
-      conn = build_conn() |> get("/api/glossary/hover/test-term")
+      conn = get(build_conn(), "/api/glossary/hover/test-term")
       # Should be 200 (if term exists) or 404 (if term doesn't exist), but NOT routing error
       assert conn.status in [200, 404],
              "New /api/glossary/hover endpoint should be routable, got #{conn.status}"
 
       # Test 3: Health endpoint should work
-      conn = build_conn() |> get("/api/glossary/hover-health")
+      conn = get(build_conn(), "/api/glossary/hover-health")
       assert conn.status == 200, "Health endpoint should be accessible"
 
       # Test 4: Bulk endpoint should work
@@ -68,7 +68,7 @@ defmodule PrismaticWeb.GlossaryHoverNMNDIntegrationTest do
       # NMND: Verify correct HTTP methods are supported
 
       # GET should work for individual terms
-      conn = build_conn() |> get("/api/glossary/hover/test")
+      conn = get(build_conn(), "/api/glossary/hover/test")
       assert conn.status in [200, 404]
 
       # POST should work for bulk
@@ -76,10 +76,10 @@ defmodule PrismaticWeb.GlossaryHoverNMNDIntegrationTest do
       assert conn.status in [200, 400]
 
       # Other methods should not be allowed
-      conn = build_conn() |> put("/api/glossary/hover/test", %{})
+      conn = put(build_conn(), "/api/glossary/hover/test", %{})
       assert conn.status in [404, 405]
 
-      conn = build_conn() |> delete("/api/glossary/hover/test")
+      conn = delete(build_conn(), "/api/glossary/hover/test")
       assert conn.status in [404, 405]
     end
   end
@@ -90,12 +90,12 @@ defmodule PrismaticWeb.GlossaryHoverNMNDIntegrationTest do
 
       # First request - should hit backend
       start_time = System.monotonic_time(:millisecond)
-      conn1 = build_conn() |> get("/api/glossary/hover/#{slug}")
+      conn1 = get(build_conn(), "/api/glossary/hover/#{slug}")
       first_request_time = System.monotonic_time(:millisecond) - start_time
 
       # Second request - should hit cache (faster)
       start_time = System.monotonic_time(:millisecond)
-      conn2 = build_conn() |> get("/api/glossary/hover/#{slug}")
+      conn2 = get(build_conn(), "/api/glossary/hover/#{slug}")
       second_request_time = System.monotonic_time(:millisecond) - start_time
 
       # Cache headers should be present
@@ -137,7 +137,7 @@ defmodule PrismaticWeb.GlossaryHoverNMNDIntegrationTest do
       ]
 
       for {path, description} <- edge_cases do
-        conn = build_conn() |> get(path)
+        conn = get(build_conn(), path)
 
         # Should return proper error, not crash
         assert conn.status in [400, 404],
@@ -147,15 +147,16 @@ defmodule PrismaticWeb.GlossaryHoverNMNDIntegrationTest do
 
     test "concurrent request handling" do
       # NMND: System should handle concurrent requests without issues
-      tasks = for i <- 1..20 do
-        Task.async(fn ->
-          slug = "concurrent-test-#{i}"
-          start_time = System.monotonic_time(:millisecond)
-          conn = build_conn() |> get("/api/glossary/hover/#{slug}")
-          end_time = System.monotonic_time(:millisecond)
-          {i, conn.status, end_time - start_time}
-        end)
-      end
+      tasks =
+        for i <- 1..20 do
+          Task.async(fn ->
+            slug = "concurrent-test-#{i}"
+            start_time = System.monotonic_time(:millisecond)
+            conn = get(build_conn(), "/api/glossary/hover/#{slug}")
+            end_time = System.monotonic_time(:millisecond)
+            {i, conn.status, end_time - start_time}
+          end)
+        end
 
       results = Enum.map(tasks, &Task.await(&1, 5000))
 
@@ -178,12 +179,13 @@ defmodule PrismaticWeb.GlossaryHoverNMNDIntegrationTest do
       slug = "test-consistency"
 
       # Get full format
-      conn = build_conn() |> get("/api/glossary/hover/#{slug}")
+      conn = get(build_conn(), "/api/glossary/hover/#{slug}")
+
       if conn.status == 200 do
         full_response = json_response(conn, 200)
 
         # Get minimal format
-        conn = build_conn() |> get("/api/glossary/hover/#{slug}?format=minimal")
+        conn = get(build_conn(), "/api/glossary/hover/#{slug}?format=minimal")
         minimal_response = json_response(conn, 200)
 
         # Common fields should have identical values
@@ -239,7 +241,7 @@ defmodule PrismaticWeb.GlossaryHoverNMNDIntegrationTest do
 
       for payload <- xss_payloads do
         encoded_payload = URI.encode(payload)
-        conn = build_conn() |> get("/api/glossary/hover/#{encoded_payload}")
+        conn = get(build_conn(), "/api/glossary/hover/#{encoded_payload}")
 
         # Should handle safely, not execute or crash
         assert conn.status in [400, 404]
@@ -258,12 +260,13 @@ defmodule PrismaticWeb.GlossaryHoverNMNDIntegrationTest do
       # NMND: System should handle rapid requests gracefully
       # This is a basic test - full rate limiting would require Redis/ETS setup
 
-      requests = for _i <- 1..50 do
-        Task.async(fn ->
-          conn = build_conn() |> get("/api/glossary/hover/rate-limit-test")
-          conn.status
-        end)
-      end
+      requests =
+        for _i <- 1..50 do
+          Task.async(fn ->
+            conn = get(build_conn(), "/api/glossary/hover/rate-limit-test")
+            conn.status
+          end)
+        end
 
       statuses = Enum.map(requests, &Task.await/1)
 
@@ -275,7 +278,7 @@ defmodule PrismaticWeb.GlossaryHoverNMNDIntegrationTest do
 
     test "content security validation" do
       # Test that API responses don't contain executable content
-      conn = build_conn() |> get("/api/glossary/hover/test-security")
+      conn = get(build_conn(), "/api/glossary/hover/test-security")
 
       case conn.status do
         200 ->
@@ -310,7 +313,7 @@ defmodule PrismaticWeb.GlossaryHoverNMNDIntegrationTest do
 
       # Individual hover card: < 100ms
       start_time = System.monotonic_time(:millisecond)
-      conn = build_conn() |> get("/api/glossary/hover/performance-test")
+      conn = get(build_conn(), "/api/glossary/hover/performance-test")
       response_time = System.monotonic_time(:millisecond) - start_time
 
       assert response_time < 100,
@@ -318,7 +321,7 @@ defmodule PrismaticWeb.GlossaryHoverNMNDIntegrationTest do
 
       # Health check: < 50ms
       start_time = System.monotonic_time(:millisecond)
-      conn = build_conn() |> get("/api/glossary/hover-health")
+      conn = get(build_conn(), "/api/glossary/hover-health")
       health_time = System.monotonic_time(:millisecond) - start_time
 
       assert health_time < 50,
@@ -342,7 +345,7 @@ defmodule PrismaticWeb.GlossaryHoverNMNDIntegrationTest do
 
       # Perform series of operations
       for i <- 1..100 do
-        conn = build_conn() |> get("/api/glossary/hover/memory-test-#{i}")
+        conn = get(build_conn(), "/api/glossary/hover/memory-test-#{i}")
         # Don't store responses to avoid test memory buildup
       end
 
@@ -355,7 +358,9 @@ defmodule PrismaticWeb.GlossaryHoverNMNDIntegrationTest do
       memory_growth = final_memory - initial_memory
 
       # Memory growth should be minimal (< 10MB)
-      max_growth = 10 * 1024 * 1024  # 10MB in bytes
+      # 10MB in bytes
+      max_growth = 10 * 1024 * 1024
+
       assert memory_growth < max_growth,
              "Memory growth #{div(memory_growth, 1024)}KB exceeds limit #{div(max_growth, 1024)}KB"
     end

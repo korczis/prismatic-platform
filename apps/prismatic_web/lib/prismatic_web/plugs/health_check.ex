@@ -381,8 +381,6 @@ defmodule PrismaticWeb.Plugs.HealthCheck do
         _ ->
           nil
       end
-    else
-      nil
     end
   rescue
     _ -> nil

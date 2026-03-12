@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Investigation.Components.CaseFormTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Investigation.Components.CaseForm
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Investigation.Components.CaseForm.
 
@@ -14,64 +10,63 @@ defmodule PrismaticWeb.Investigation.Components.CaseFormTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Investigation.Components.CaseForm
+
   describe "PrismaticWeb.Investigation.Components.CaseForm" do
     test "mount function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Investigation.Components.CaseForm, :mount, 0) or
-         function_exported?(PrismaticWeb.Investigation.Components.CaseForm, :mount, 1) or
-         function_exported?(PrismaticWeb.Investigation.Components.CaseForm, :mount, 2) or
-         function_exported?(PrismaticWeb.Investigation.Components.CaseForm, :mount, 3)
+      # Test basic function existence
+      assert function_exported?(CaseForm, :mount, 0) or
+               function_exported?(CaseForm, :mount, 1) or
+               function_exported?(CaseForm, :mount, 2) or
+               function_exported?(CaseForm, :mount, 3)
 
-  # TODO: Add specific test cases for mount
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for mount
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "update function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Investigation.Components.CaseForm, :update, 0) or
-         function_exported?(PrismaticWeb.Investigation.Components.CaseForm, :update, 1) or
-         function_exported?(PrismaticWeb.Investigation.Components.CaseForm, :update, 2) or
-         function_exported?(PrismaticWeb.Investigation.Components.CaseForm, :update, 3)
+      # Test basic function existence
+      assert function_exported?(CaseForm, :update, 0) or
+               function_exported?(CaseForm, :update, 1) or
+               function_exported?(CaseForm, :update, 2) or
+               function_exported?(CaseForm, :update, 3)
 
-  # TODO: Add specific test cases for update
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for update
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_event function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Investigation.Components.CaseForm, :handle_event, 0) or
-         function_exported?(PrismaticWeb.Investigation.Components.CaseForm, :handle_event, 1) or
-         function_exported?(PrismaticWeb.Investigation.Components.CaseForm, :handle_event, 2) or
-         function_exported?(PrismaticWeb.Investigation.Components.CaseForm, :handle_event, 3)
+      # Test basic function existence
+      assert function_exported?(CaseForm, :handle_event, 0) or
+               function_exported?(CaseForm, :handle_event, 1) or
+               function_exported?(CaseForm, :handle_event, 2) or
+               function_exported?(CaseForm, :handle_event, 3)
 
-  # TODO: Add specific test cases for handle_event
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_event
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "render function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Investigation.Components.CaseForm, :render, 0) or
-         function_exported?(PrismaticWeb.Investigation.Components.CaseForm, :render, 1) or
-         function_exported?(PrismaticWeb.Investigation.Components.CaseForm, :render, 2) or
-         function_exported?(PrismaticWeb.Investigation.Components.CaseForm, :render, 3)
+      # Test basic function existence
+      assert function_exported?(CaseForm, :render, 0) or
+               function_exported?(CaseForm, :render, 1) or
+               function_exported?(CaseForm, :render, 2) or
+               function_exported?(CaseForm, :render, 3)
 
-  # TODO: Add specific test cases for render
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for render
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Investigation.Components.CaseForm, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(CaseForm, :__info__, 1)
+    end
   end
-end
-
 end

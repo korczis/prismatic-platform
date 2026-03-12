@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.DevTools.DocBrowserToolTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.DevTools.DocBrowserTool
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.DevTools.DocBrowserTool.
 
@@ -14,64 +10,63 @@ defmodule PrismaticWeb.DevTools.DocBrowserToolTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.DevTools.DocBrowserTool
+
   describe "PrismaticWeb.DevTools.DocBrowserTool" do
     test "get_realtime_data function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.DevTools.DocBrowserTool, :get_realtime_data, 0) or
-         function_exported?(PrismaticWeb.DevTools.DocBrowserTool, :get_realtime_data, 1) or
-         function_exported?(PrismaticWeb.DevTools.DocBrowserTool, :get_realtime_data, 2) or
-         function_exported?(PrismaticWeb.DevTools.DocBrowserTool, :get_realtime_data, 3)
+      # Test basic function existence
+      assert function_exported?(DocBrowserTool, :get_realtime_data, 0) or
+               function_exported?(DocBrowserTool, :get_realtime_data, 1) or
+               function_exported?(DocBrowserTool, :get_realtime_data, 2) or
+               function_exported?(DocBrowserTool, :get_realtime_data, 3)
 
-  # TODO: Add specific test cases for get_realtime_data
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for get_realtime_data
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_shortcut function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.DevTools.DocBrowserTool, :handle_shortcut, 0) or
-         function_exported?(PrismaticWeb.DevTools.DocBrowserTool, :handle_shortcut, 1) or
-         function_exported?(PrismaticWeb.DevTools.DocBrowserTool, :handle_shortcut, 2) or
-         function_exported?(PrismaticWeb.DevTools.DocBrowserTool, :handle_shortcut, 3)
+      # Test basic function existence
+      assert function_exported?(DocBrowserTool, :handle_shortcut, 0) or
+               function_exported?(DocBrowserTool, :handle_shortcut, 1) or
+               function_exported?(DocBrowserTool, :handle_shortcut, 2) or
+               function_exported?(DocBrowserTool, :handle_shortcut, 3)
 
-  # TODO: Add specific test cases for handle_shortcut
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_shortcut
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "get_widget_data function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.DevTools.DocBrowserTool, :get_widget_data, 0) or
-         function_exported?(PrismaticWeb.DevTools.DocBrowserTool, :get_widget_data, 1) or
-         function_exported?(PrismaticWeb.DevTools.DocBrowserTool, :get_widget_data, 2) or
-         function_exported?(PrismaticWeb.DevTools.DocBrowserTool, :get_widget_data, 3)
+      # Test basic function existence
+      assert function_exported?(DocBrowserTool, :get_widget_data, 0) or
+               function_exported?(DocBrowserTool, :get_widget_data, 1) or
+               function_exported?(DocBrowserTool, :get_widget_data, 2) or
+               function_exported?(DocBrowserTool, :get_widget_data, 3)
 
-  # TODO: Add specific test cases for get_widget_data
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for get_widget_data
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "search function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.DevTools.DocBrowserTool, :search, 0) or
-         function_exported?(PrismaticWeb.DevTools.DocBrowserTool, :search, 1) or
-         function_exported?(PrismaticWeb.DevTools.DocBrowserTool, :search, 2) or
-         function_exported?(PrismaticWeb.DevTools.DocBrowserTool, :search, 3)
+      # Test basic function existence
+      assert function_exported?(DocBrowserTool, :search, 0) or
+               function_exported?(DocBrowserTool, :search, 1) or
+               function_exported?(DocBrowserTool, :search, 2) or
+               function_exported?(DocBrowserTool, :search, 3)
 
-  # TODO: Add specific test cases for search
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for search
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.DevTools.DocBrowserTool, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(DocBrowserTool, :__info__, 1)
+    end
   end
-end
-
 end

@@ -15,13 +15,13 @@ defmodule PrismaticStorageCore.MixProject do
       deps: deps(),
       # NMND: NO MERCY test coverage enforcement
       test_coverage: [
-  tool: ExCoveralls,
-  minimum_coverage: 100,
-  output: "cover",
-  html_output: "cover",
-  export: "none",
-  fail_on_minimum: true
-],
+        tool: ExCoveralls,
+        minimum_coverage: 100,
+        output: "cover",
+        html_output: "cover",
+        export: "none",
+        fail_on_minimum: true
+      ]
     ]
   end
 

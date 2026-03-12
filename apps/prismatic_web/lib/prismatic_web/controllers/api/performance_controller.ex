@@ -28,11 +28,12 @@ defmodule PrismaticWeb.API.PerformanceController do
   server response times, and health check latencies.
   """
   def performance_live(conn, _params) do
-    with {:ok, performance_data} <- get_real_performance_metrics() do
-      conn
-      |> put_status(:ok)
-      |> render("performance.json", data: performance_data)
-    else
+    case get_real_performance_metrics() do
+      {:ok, performance_data} ->
+        conn
+        |> put_status(:ok)
+        |> render("performance.json", data: performance_data)
+
       {:error, reason} ->
         conn
         |> put_status(:internal_server_error)
@@ -53,11 +54,12 @@ defmodule PrismaticWeb.API.PerformanceController do
   - Health checks < 10ms
   """
   def threshold_compliance(conn, _params) do
-    with {:ok, compliance_data} <- get_threshold_compliance() do
-      conn
-      |> put_status(:ok)
-      |> render("compliance.json", data: compliance_data)
-    else
+    case get_threshold_compliance() do
+      {:ok, compliance_data} ->
+        conn
+        |> put_status(:ok)
+        |> render("compliance.json", data: compliance_data)
+
       {:error, reason} ->
         conn
         |> put_status(:internal_server_error)
@@ -74,11 +76,12 @@ defmodule PrismaticWeb.API.PerformanceController do
   Returns current CPU, memory, and I/O utilization across the platform.
   """
   def resource_utilization(conn, _params) do
-    with {:ok, resource_data} <- get_system_resources() do
-      conn
-      |> put_status(:ok)
-      |> render("resources.json", data: resource_data)
-    else
+    case get_system_resources() do
+      {:ok, resource_data} ->
+        conn
+        |> put_status(:ok)
+        |> render("resources.json", data: resource_data)
+
       {:error, reason} ->
         conn
         |> put_status(:internal_server_error)
@@ -99,11 +102,12 @@ defmodule PrismaticWeb.API.PerformanceController do
     timeframe = params["timeframe"] || "24h"
     metric_type = params["metric_type"] || "all"
 
-    with {:ok, trends_data} <- get_performance_trends(timeframe, metric_type) do
-      conn
-      |> put_status(:ok)
-      |> render("trends.json", data: trends_data)
-    else
+    case get_performance_trends(timeframe, metric_type) do
+      {:ok, trends_data} ->
+        conn
+        |> put_status(:ok)
+        |> render("trends.json", data: trends_data)
+
       {:error, reason} ->
         conn
         |> put_status(:internal_server_error)
@@ -131,21 +135,19 @@ defmodule PrismaticWeb.API.PerformanceController do
   ## Private Implementation
 
   defp get_real_performance_metrics do
-    try do
-      current_metrics = %{
-        page_load_times: get_page_load_metrics(),
-        server_response_times: get_server_response_metrics(),
-        liveview_metrics: get_liveview_metrics(),
-        health_check_times: get_health_check_metrics(),
-        database_metrics: get_database_metrics(),
-        timestamp: DateTime.utc_now()
-      }
+    current_metrics = %{
+      page_load_times: get_page_load_metrics(),
+      server_response_times: get_server_response_metrics(),
+      liveview_metrics: get_liveview_metrics(),
+      health_check_times: get_health_check_metrics(),
+      database_metrics: get_database_metrics(),
+      timestamp: DateTime.utc_now()
+    }
 
-      {:ok, current_metrics}
-    rescue
-      error ->
-        {:error, "Failed to collect performance metrics: #{inspect(error)}"}
-    end
+    {:ok, current_metrics}
+  rescue
+    error ->
+      {:error, "Failed to collect performance metrics: #{inspect(error)}"}
   end
 
   defp get_page_load_metrics do
@@ -162,6 +164,7 @@ defmodule PrismaticWeb.API.PerformanceController do
           samples: length(metrics),
           threshold_violations: count_threshold_violations(metrics, 250)
         }
+
       {:error, _} ->
         get_simulated_page_load_metrics()
     end
@@ -181,6 +184,7 @@ defmodule PrismaticWeb.API.PerformanceController do
           samples: length(metrics),
           threshold_violations: count_threshold_violations(metrics, 100)
         }
+
       {:error, _} ->
         get_simulated_server_response_metrics()
     end
@@ -198,6 +202,7 @@ defmodule PrismaticWeb.API.PerformanceController do
           event_handling: get_liveview_event_metrics(),
           patch_time: get_liveview_patch_metrics()
         }
+
       {:error, _} ->
         get_simulated_liveview_metrics()
     end
@@ -211,6 +216,7 @@ defmodule PrismaticWeb.API.PerformanceController do
           p95: calculate_percentile(metrics, 95),
           threshold_violations: count_threshold_violations(metrics, 50)
         }
+
       {:error, _} ->
         %{average: 28.4, p95: 42.1, threshold_violations: 0}
     end
@@ -223,6 +229,7 @@ defmodule PrismaticWeb.API.PerformanceController do
           average: calculate_average(metrics),
           p95: calculate_percentile(metrics, 95)
         }
+
       {:error, _} ->
         %{average: 15.2, p95: 23.8}
     end
@@ -238,6 +245,7 @@ defmodule PrismaticWeb.API.PerformanceController do
           threshold_violations: count_threshold_violations(metrics, 10),
           endpoints: get_health_check_breakdown()
         }
+
       {:error, _} ->
         get_simulated_health_check_metrics()
     end
@@ -245,16 +253,16 @@ defmodule PrismaticWeb.API.PerformanceController do
 
   defp get_health_check_breakdown do
     endpoints = ["/api/health", "/health", "/metrics"]
+
     Enum.map(endpoints, fn endpoint ->
-      case MetricsCollector.get_endpoint_metrics(endpoint, 20) do
-        {:ok, metrics} ->
-          %{
-            endpoint: endpoint,
-            average: calculate_average(metrics),
-            p95: calculate_percentile(metrics, 95),
-            status: if(calculate_average(metrics) < 10, do: "healthy", else: "warning")
-          }
-      end
+      {:ok, metrics} = MetricsCollector.get_endpoint_metrics(endpoint, 20)
+
+      %{
+        endpoint: endpoint,
+        average: calculate_average(metrics),
+        p95: calculate_percentile(metrics, 95),
+        status: if(calculate_average(metrics) < 10, do: "healthy", else: "warning")
+      }
     end)
   end
 
@@ -269,6 +277,7 @@ defmodule PrismaticWeb.API.PerformanceController do
           connection_pool: get_connection_pool_metrics(),
           slow_queries: count_slow_queries(metrics)
         }
+
       {:error, _} ->
         %{
           query_time: %{
@@ -287,13 +296,16 @@ defmodule PrismaticWeb.API.PerformanceController do
 
   defp get_connection_pool_metrics do
     # Get real connection pool stats from Ecto
-    repo_stats = try do
-      stats = Ecto.Adapters.SQL.query!(Prismatic.Repo, "SELECT count(*) FROM pg_stat_activity WHERE state = 'active'", [])
-      %{rows: [[active_count]]} = stats
-      %{active: active_count, idle: 20 - active_count, max: 20}
-    rescue
-      _ -> %{active: 8, idle: 12, max: 20}
-    end
+    repo_stats =
+      try do
+        stats =
+          Ecto.Adapters.SQL.query!(Prismatic.Repo, "SELECT count(*) FROM pg_stat_activity WHERE state = 'active'", [])
+
+        %{rows: [[active_count]]} = stats
+        %{active: active_count, idle: 20 - active_count, max: 20}
+      rescue
+        _ -> %{active: 8, idle: 12, max: 20}
+      end
 
     repo_stats
   end
@@ -311,52 +323,55 @@ defmodule PrismaticWeb.API.PerformanceController do
       health_check: 10
     }
 
-    compliance_results = Enum.map(thresholds, fn {metric_type, threshold} ->
-      metric_name = "#{metric_type}_time"
-      case MetricsCollector.get_recent_metrics(metric_name, 100) do
-        {:ok, metrics} ->
-          violations = count_threshold_violations(metrics, threshold)
-          total = length(metrics)
-          compliance_rate = if total > 0, do: (total - violations) / total * 100, else: 100.0
+    compliance_results =
+      Enum.map(thresholds, fn {metric_type, threshold} ->
+        metric_name = "#{metric_type}_time"
 
-          %{
-            metric: metric_type,
-            threshold: threshold,
-            compliance_rate: Float.round(compliance_rate, 2),
-            violations: violations,
-            total_samples: total,
-            status: get_compliance_status(compliance_rate)
-          }
-        {:error, _} ->
-          get_simulated_compliance(metric_type, threshold)
-      end
-    end)
+        case MetricsCollector.get_recent_metrics(metric_name, 100) do
+          {:ok, metrics} ->
+            violations = count_threshold_violations(metrics, threshold)
+            total = length(metrics)
+            compliance_rate = if total > 0, do: (total - violations) / total * 100, else: 100.0
+
+            %{
+              metric: metric_type,
+              threshold: threshold,
+              compliance_rate: Float.round(compliance_rate, 2),
+              violations: violations,
+              total_samples: total,
+              status: get_compliance_status(compliance_rate)
+            }
+
+          {:error, _} ->
+            get_simulated_compliance(metric_type, threshold)
+        end
+      end)
 
     overall_compliance = calculate_overall_compliance(compliance_results)
 
-    {:ok, %{
-      overall_compliance: overall_compliance,
-      metrics: compliance_results,
-      enforcement_status: get_enforcement_status(overall_compliance),
-      timestamp: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       overall_compliance: overall_compliance,
+       metrics: compliance_results,
+       enforcement_status: get_enforcement_status(overall_compliance),
+       timestamp: DateTime.utc_now()
+     }}
   end
 
   defp get_system_resources do
-    try do
-      # Get real system metrics
-      {:ok, %{
-        cpu: get_cpu_metrics(),
-        memory: get_memory_metrics(),
-        disk: get_disk_metrics(),
-        network: get_network_metrics(),
-        beam: get_beam_metrics(),
-        timestamp: DateTime.utc_now()
-      }}
-    rescue
-      error ->
-        {:error, "Failed to collect system resources: #{inspect(error)}"}
-    end
+    # Get real system metrics
+    {:ok,
+     %{
+       cpu: get_cpu_metrics(),
+       memory: get_memory_metrics(),
+       disk: get_disk_metrics(),
+       network: get_network_metrics(),
+       beam: get_beam_metrics(),
+       timestamp: DateTime.utc_now()
+     }}
+  rescue
+    error ->
+      {:error, "Failed to collect system resources: #{inspect(error)}"}
   end
 
   defp get_cpu_metrics do
@@ -368,6 +383,7 @@ defmodule PrismaticWeb.API.PerformanceController do
           cores: System.schedulers_online(),
           status: get_cpu_status(utilization)
         }
+
       _ ->
         %{
           utilization_percent: :rand.uniform(30) + 10,
@@ -382,11 +398,13 @@ defmodule PrismaticWeb.API.PerformanceController do
     case File.read("/proc/loadavg") do
       {:ok, content} ->
         [avg1, avg5, avg15 | _] = String.split(String.trim(content), " ")
+
         [
           String.to_float(avg1),
           String.to_float(avg5),
           String.to_float(avg15)
         ]
+
       _ ->
         [0.5, 0.7, 0.8]
     end
@@ -420,6 +438,7 @@ defmodule PrismaticWeb.API.PerformanceController do
           available_gb: Float.round(available / (1024 * 1024), 2),
           usage_percent: Float.round(used / total * 100, 2)
         }
+
       _ ->
         %{
           total_gb: 16.0,
@@ -432,7 +451,9 @@ defmodule PrismaticWeb.API.PerformanceController do
 
   defp extract_memory_value(lines, prefix) do
     case Enum.find(lines, &String.starts_with?(&1, prefix)) do
-      nil -> 0
+      nil ->
+        0
+
       line ->
         line
         |> String.replace(prefix, "")
@@ -456,6 +477,7 @@ defmodule PrismaticWeb.API.PerformanceController do
       {:ok, _} ->
         # Simulate disk usage for now
         :rand.uniform(30) + 20
+
       _ ->
         45.2
     end
@@ -504,14 +526,12 @@ defmodule PrismaticWeb.API.PerformanceController do
   end
 
   defp get_reductions_per_second do
-    try do
-      case :recon.proc_window(:reductions, 1, 1000) do
-        [] -> 0
-        results -> Enum.sum(Enum.map(results, fn {_pid, red, _} -> red end))
-      end
-    rescue
-      _ -> 50000
+    case :recon.proc_window(:reductions, 1, 1000) do
+      [] -> 0
+      results -> Enum.sum(Enum.map(results, fn {_pid, red, _} -> red end))
     end
+  rescue
+    _ -> 50_000
   end
 
   defp get_cpu_status(utilization) when utilization < 70, do: "healthy"
@@ -529,14 +549,16 @@ defmodule PrismaticWeb.API.PerformanceController do
   defp get_performance_trends(timeframe, metric_type) do
     case parse_timeframe(timeframe) do
       {:ok, hours} ->
-        {:ok, %{
-          timeframe: timeframe,
-          metric_type: metric_type,
-          trends: get_trend_data(hours, metric_type),
-          regression_analysis: analyze_regressions(hours, metric_type),
-          forecast: forecast_performance(hours, metric_type),
-          timestamp: DateTime.utc_now()
-        }}
+        {:ok,
+         %{
+           timeframe: timeframe,
+           metric_type: metric_type,
+           trends: get_trend_data(hours, metric_type),
+           regression_analysis: analyze_regressions(hours, metric_type),
+           forecast: forecast_performance(hours, metric_type),
+           timestamp: DateTime.utc_now()
+         }}
+
       {:error, reason} ->
         {:error, reason}
     end
@@ -586,6 +608,7 @@ defmodule PrismaticWeb.API.PerformanceController do
           recent_average: Float.round(recent_avg, 2),
           baseline_average: Float.round(baseline_avg, 2)
         }
+
       _ ->
         %{detected: false, change_percent: 0.0, severity: "none"}
     end
@@ -609,6 +632,7 @@ defmodule PrismaticWeb.API.PerformanceController do
           next_24_hours: Float.round(current_avg + trend_slope * 24, 2),
           confidence: min(0.95, 0.5 + length(data) / 100)
         }
+
       _ ->
         %{
           next_hour: get_base_value_for_metric(metric_type),
@@ -625,7 +649,7 @@ defmodule PrismaticWeb.API.PerformanceController do
 
     sum_x = Enum.sum(indices)
     sum_y = Enum.sum(values)
-    sum_xy = Enum.zip(indices, values) |> Enum.map(fn {x, y} -> x * y end) |> Enum.sum()
+    sum_xy = indices |> Enum.zip(values) |> Enum.map(fn {x, y} -> x * y end) |> Enum.sum()
     sum_x2 = Enum.sum(Enum.map(indices, &(&1 * &1)))
 
     slope = (n * sum_xy - sum_x * sum_y) / (n * sum_x2 - sum_x * sum_x)
@@ -636,41 +660,52 @@ defmodule PrismaticWeb.API.PerformanceController do
 
   defp get_base_value_for_metric(metric_type) do
     case metric_type do
-      :cpu -> 15.0      # 15% CPU usage as baseline
-      :memory -> 35.0   # 35% memory usage as baseline
-      :disk -> 25.0     # 25% disk usage as baseline
-      :latency -> 50.0  # 50ms latency as baseline
-      :operations -> 100.0  # 100 ops/sec as baseline
-      _ -> 0.0          # Default baseline
+      # 15% CPU usage as baseline
+      :cpu -> 15.0
+      # 35% memory usage as baseline
+      :memory -> 35.0
+      # 25% disk usage as baseline
+      :disk -> 25.0
+      # 50ms latency as baseline
+      :latency -> 50.0
+      # 100 ops/sec as baseline
+      :operations -> 100.0
+      # Default baseline
+      _ -> 0.0
     end
   end
 
   # Utility functions for metric calculations
 
   defp calculate_average([]), do: 0.0
+
   defp calculate_average(metrics) do
     values = Enum.map(metrics, &get_metric_value/1)
     Enum.sum(values) / length(values)
   end
 
   defp calculate_percentile([], _), do: 0.0
+
   defp calculate_percentile(metrics, percentile) do
-    values = Enum.map(metrics, &get_metric_value/1) |> Enum.sort()
-    index = round((percentile / 100) * (length(values) - 1))
+    values = metrics |> Enum.map(&get_metric_value/1) |> Enum.sort()
+    index = round(percentile / 100 * (length(values) - 1))
     Enum.at(values, index, 0.0)
   end
 
   defp calculate_max([]), do: 0.0
+
   defp calculate_max(metrics) do
     metrics |> Enum.map(&get_metric_value/1) |> Enum.max()
   end
 
   defp calculate_min([]), do: 0.0
+
   defp calculate_min(metrics) do
     metrics |> Enum.map(&get_metric_value/1) |> Enum.min()
   end
 
   defp count_threshold_violations([], _), do: 0
+
   defp count_threshold_violations(metrics, threshold) do
     Enum.count(metrics, fn metric ->
       get_metric_value(metric) > threshold
@@ -688,6 +723,7 @@ defmodule PrismaticWeb.API.PerformanceController do
 
   defp calculate_overall_compliance(results) do
     rates = Enum.map(results, &Map.get(&1, :compliance_rate))
+
     if length(rates) > 0 do
       Enum.sum(rates) / length(rates)
     else
@@ -764,21 +800,23 @@ defmodule PrismaticWeb.API.PerformanceController do
   end
 
   defp get_simulated_compliance(metric_type, threshold) do
-    base_compliance = case metric_type do
-      :page_load -> 96.8
-      :server_response -> 98.5
-      :liveview_mount -> 94.2
-      :liveview_event -> 99.1
-      :health_check -> 100.0
-      _ -> 95.0
-    end
+    base_compliance =
+      case metric_type do
+        :page_load -> 96.8
+        :server_response -> 98.5
+        :liveview_mount -> 94.2
+        :liveview_event -> 99.1
+        :health_check -> 100.0
+        _ -> 95.0
+      end
 
-    violations = case base_compliance do
-      rate when rate >= 99 -> 0
-      rate when rate >= 95 -> :rand.uniform(3)
-      rate when rate >= 90 -> :rand.uniform(8) + 2
-      _ -> :rand.uniform(15) + 5
-    end
+    violations =
+      case base_compliance do
+        rate when rate >= 99 -> 0
+        rate when rate >= 95 -> :rand.uniform(3)
+        rate when rate >= 90 -> :rand.uniform(8) + 2
+        _ -> :rand.uniform(15) + 5
+      end
 
     %{
       metric: metric_type,
@@ -795,25 +833,29 @@ defmodule PrismaticWeb.API.PerformanceController do
     Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "performance:metrics")
 
     spawn(fn ->
-      Stream.iterate(0, &(&1 + 1))
-      |> Stream.each(fn _count ->
+      0
+      |> Stream.iterate(&(&1 + 1))
+      |> Enum.each(fn _count ->
         # Get current metrics and send as SSE
         case get_real_performance_metrics() do
           {:ok, metrics} ->
-            event_data = Jason.encode!(%{
-              type: "performance_update",
-              data: metrics,
-              timestamp: DateTime.utc_now()
-            })
+            event_data =
+              Jason.encode!(%{
+                type: "performance_update",
+                data: metrics,
+                timestamp: DateTime.utc_now()
+              })
+
             chunk(conn, "data: #{event_data}\n\n")
+
           _ ->
             # Send heartbeat on error
             chunk(conn, "data: #{Jason.encode!(%{type: "heartbeat", timestamp: DateTime.utc_now()})}\n\n")
         end
 
-        :timer.sleep(2000) # Update every 2 seconds
+        # Update every 2 seconds
+        :timer.sleep(2000)
       end)
-      |> Stream.run()
     end)
 
     conn

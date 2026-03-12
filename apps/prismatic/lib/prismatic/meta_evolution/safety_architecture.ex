@@ -142,7 +142,8 @@ defmodule Prismatic.MetaEvolution.SafetyArchitecture do
 
   Performs comprehensive safety validation for evolution operations.
   """
-  @spec validate_evolution_safety(map(), map()) :: {:ok, evolution_safety_result()} | {:error, term()}
+  @spec validate_evolution_safety(map(), map()) ::
+          {:ok, evolution_safety_result()} | {:error, term()}
   def validate_evolution_safety(plan, constraints) do
     GenServer.call(__MODULE__, {:validate_evolution_safety, plan, constraints}, 60_000)
   end
@@ -279,7 +280,6 @@ defmodule Prismatic.MetaEvolution.SafetyArchitecture do
         containments_activated: 0,
         average_safety_score: 0.95
       },
-
       started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
@@ -374,7 +374,9 @@ defmodule Prismatic.MetaEvolution.SafetyArchitecture do
 
   @impl true
   def handle_cast({:trigger_rollback, change, validation}, state) do
-    Logger.warning("Safety Architecture: Triggering targeted rollback for change: #{inspect(change.id)}")
+    Logger.warning(
+      "Safety Architecture: Triggering targeted rollback for change: #{inspect(change.id)}"
+    )
 
     # Execute targeted rollback
     execute_targeted_rollback(change, validation, state)
@@ -399,7 +401,10 @@ defmodule Prismatic.MetaEvolution.SafetyArchitecture do
       | containment_active: true,
         containment_level: level,
         safety_level: determine_safety_level_for_containment(level),
-        metrics: %{state.metrics | containments_activated: state.metrics.containments_activated + 1}
+        metrics: %{
+          state.metrics
+          | containments_activated: state.metrics.containments_activated + 1
+        }
     }
 
     # Broadcast containment activation
@@ -440,7 +445,9 @@ defmodule Prismatic.MetaEvolution.SafetyArchitecture do
 
     timer = schedule_safety_monitoring(interval)
 
-    Logger.info("Safety Architecture: Continuous monitoring started (interval: #{interval}ms, sensitivity: #{sensitivity})")
+    Logger.info(
+      "Safety Architecture: Continuous monitoring started (interval: #{interval}ms, sensitivity: #{sensitivity})"
+    )
 
     new_state = %{
       state
@@ -512,11 +519,12 @@ defmodule Prismatic.MetaEvolution.SafetyArchitecture do
       containment_required = requires_containment(safety_level, violations)
 
       # Generate rollback plan
-      rollback_plan = if containment_required do
-        generate_emergency_rollback_plan(plan)
-      else
-        generate_standard_rollback_plan(plan)
-      end
+      rollback_plan =
+        if containment_required do
+          generate_emergency_rollback_plan(plan)
+        else
+          generate_standard_rollback_plan(plan)
+        end
 
       result = %{
         safety_score: safety_score,
@@ -529,7 +537,6 @@ defmodule Prismatic.MetaEvolution.SafetyArchitecture do
       }
 
       {:ok, result}
-
     rescue
       error ->
         {:error, {:safety_validation_failed, error}}
@@ -545,7 +552,8 @@ defmodule Prismatic.MetaEvolution.SafetyArchitecture do
         security_risks: assess_security_risks(plan),
         data_integrity_risks: assess_data_integrity_risks(plan),
         rollback_risks: assess_rollback_risks(plan),
-        overall_risk_level: :low  # Will be calculated
+        # Will be calculated
+        overall_risk_level: :low
       }
 
       # Calculate overall risk level
@@ -558,14 +566,14 @@ defmodule Prismatic.MetaEvolution.SafetyArchitecture do
       # Generate safety recommendations
       safety_recommendations = generate_safety_recommendations(risk_assessment, state)
 
-      final_assessment = Map.merge(risk_assessment, %{
-        mitigation_strategies: mitigation_strategies,
-        safety_recommendations: safety_recommendations,
-        assessment_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-      })
+      final_assessment =
+        Map.merge(risk_assessment, %{
+          mitigation_strategies: mitigation_strategies,
+          safety_recommendations: safety_recommendations,
+          assessment_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+        })
 
       {:ok, final_assessment}
-
     rescue
       error ->
         {:error, {:risk_assessment_failed, error}}
@@ -591,12 +599,10 @@ defmodule Prismatic.MetaEvolution.SafetyArchitecture do
         safety_checkpoints: generate_safety_checkpoints(plan),
         failure_recovery: generate_failure_recovery_plan(plan),
         data_preservation: generate_data_preservation_plan(plan),
-
         timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       {:ok, rollback_plan}
-
     rescue
       error ->
         {:error, {:rollback_plan_generation_failed, error}}
@@ -620,11 +626,14 @@ defmodule Prismatic.MetaEvolution.SafetyArchitecture do
       new_safety_level = determine_safety_level(current_safety_score)
 
       # Check if automatic containment is needed
-      if state.config.auto_containment and requires_auto_containment(new_safety_level, new_violations) do
+      if state.config.auto_containment and
+           requires_auto_containment(new_safety_level, new_violations) do
         containment_level = determine_containment_level(new_safety_level, new_violations)
         execute_containment_protocols(containment_level)
 
-        Logger.warning("Safety Architecture: Auto-containment activated - Level #{containment_level}")
+        Logger.warning(
+          "Safety Architecture: Auto-containment activated - Level #{containment_level}"
+        )
       end
 
       # Update state with monitoring results
@@ -632,7 +641,8 @@ defmodule Prismatic.MetaEvolution.SafetyArchitecture do
         state
         | safety_level: new_safety_level,
           violations: Enum.take(new_violations ++ state.violations, 50),
-          violation_history: Enum.take([{DateTime.utc_now(), new_violations} | state.violation_history], 100),
+          violation_history:
+            Enum.take([{DateTime.utc_now(), new_violations} | state.violation_history], 100),
           safety_scores: Enum.take([current_safety_score | state.safety_scores], 100),
           metrics: update_monitoring_metrics(state.metrics, safety_indicators, new_violations)
       }
@@ -647,7 +657,6 @@ defmodule Prismatic.MetaEvolution.SafetyArchitecture do
       end
 
       updated_state
-
     rescue
       error ->
         Logger.error("Safety monitoring cycle failed: #{inspect(error)}")
@@ -809,7 +818,7 @@ defmodule Prismatic.MetaEvolution.SafetyArchitecture do
   end
 
   defp calculate_safety_score(safety_checks) do
-    scores = Enum.map(safety_checks, &(&1.score))
+    scores = Enum.map(safety_checks, & &1.score)
     total_score = Enum.sum(scores) / length(scores)
     Float.round(total_score, 4)
   end
@@ -846,7 +855,7 @@ defmodule Prismatic.MetaEvolution.SafetyArchitecture do
       :critical -> true
       :emergency -> true
       :caution -> length(violations) > 3
-      _ -> Enum.any?(violations, &(&1.containment_required))
+      _ -> Enum.any?(violations, & &1.containment_required)
     end
   end
 
@@ -879,13 +888,14 @@ defmodule Prismatic.MetaEvolution.SafetyArchitecture do
   end
 
   defp determine_containment_level(safety_level, violations) do
-    base_level = case safety_level do
-      :emergency -> 5
-      :critical -> 4
-      :caution -> 3
-      :warning -> 2
-      :safe -> 1
-    end
+    base_level =
+      case safety_level do
+        :emergency -> 5
+        :critical -> 4
+        :caution -> 3
+        :warning -> 2
+        :safe -> 1
+      end
 
     # Adjust based on violation severity
     critical_violations = Enum.count(violations, &(&1.severity == :critical))
@@ -910,18 +920,20 @@ defmodule Prismatic.MetaEvolution.SafetyArchitecture do
   end
 
   defp update_safety_metrics(operation, result, state) do
-    new_metrics = case operation do
-      :validation ->
-        %{
-          state.metrics
-          | safety_checks_performed: state.metrics.safety_checks_performed + 1,
-            violations_detected: state.metrics.violations_detected + length(result.violations),
-            average_safety_score: update_average_safety_score(state.metrics, result.safety_score)
-        }
+    new_metrics =
+      case operation do
+        :validation ->
+          %{
+            state.metrics
+            | safety_checks_performed: state.metrics.safety_checks_performed + 1,
+              violations_detected: state.metrics.violations_detected + length(result.violations),
+              average_safety_score:
+                update_average_safety_score(state.metrics, result.safety_score)
+          }
 
-      _ ->
-        state.metrics
-    end
+        _ ->
+          state.metrics
+      end
 
     %{state | metrics: new_metrics}
   end
@@ -996,11 +1008,21 @@ defmodule Prismatic.MetaEvolution.SafetyArchitecture do
   defp generate_change_rollback_steps(_change, _validation), do: []
   defp execute_rollback_step(_step), do: :ok
   defp validate_targeted_rollback(_change, _validation), do: :ok
-  defp execute_containment_action(:emergency_stop), do: Logger.critical("EMERGENCY STOP ACTIVATED")
-  defp execute_containment_action(action), do: Logger.info("Executing containment action: #{action}")
-  defp apply_containment_restrictions(restrictions), do: Logger.info("Applying restrictions: #{inspect(restrictions)}")
-  defp remove_containment_restrictions(restrictions), do: Logger.info("Removing restrictions: #{inspect(restrictions)}")
-  defp disable_containment_action(action), do: Logger.info("Disabling containment action: #{action}")
+
+  defp execute_containment_action(:emergency_stop),
+    do: Logger.critical("EMERGENCY STOP ACTIVATED")
+
+  defp execute_containment_action(action),
+    do: Logger.info("Executing containment action: #{action}")
+
+  defp apply_containment_restrictions(restrictions),
+    do: Logger.info("Applying restrictions: #{inspect(restrictions)}")
+
+  defp remove_containment_restrictions(restrictions),
+    do: Logger.info("Removing restrictions: #{inspect(restrictions)}")
+
+  defp disable_containment_action(action),
+    do: Logger.info("Disabling containment action: #{action}")
 
   # === Hot Code Upgrade Support ===
 

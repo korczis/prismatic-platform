@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Billing.UsageMeteringWorkerTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Billing.UsageMeteringWorker
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Billing.UsageMeteringWorker.
 
@@ -14,76 +10,72 @@ defmodule PrismaticWeb.Billing.UsageMeteringWorkerTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Billing.UsageMeteringWorker
+
   describe "PrismaticWeb.Billing.UsageMeteringWorker" do
     test "start_link/1 starts GenServer successfully" do
-  assert {:ok, pid} = PrismaticWeb.Billing.UsageMeteringWorker.start_link([])
-  assert Process.alive?(pid)
-  GenServer.stop(pid)
-end
-
+      assert {:ok, pid} = UsageMeteringWorker.start_link([])
+      assert Process.alive?(pid)
+      GenServer.stop(pid)
+    end
 
     test "record_usage function exists and has proper arity" do
-  assert function_exported?(PrismaticWeb.Billing.UsageMeteringWorker, :record_usage, 1) or
-         function_exported?(PrismaticWeb.Billing.UsageMeteringWorker, :record_usage, 2) or
-         function_exported?(PrismaticWeb.Billing.UsageMeteringWorker, :record_usage, 3)
-end
-
+      assert function_exported?(UsageMeteringWorker, :record_usage, 1) or
+               function_exported?(UsageMeteringWorker, :record_usage, 2) or
+               function_exported?(UsageMeteringWorker, :record_usage, 3)
+    end
 
     test "get_usage function exists and has proper arity" do
-  assert function_exported?(PrismaticWeb.Billing.UsageMeteringWorker, :get_usage, 1) or
-         function_exported?(PrismaticWeb.Billing.UsageMeteringWorker, :get_usage, 2) or
-         function_exported?(PrismaticWeb.Billing.UsageMeteringWorker, :get_usage, 3)
-end
-
+      assert function_exported?(UsageMeteringWorker, :get_usage, 1) or
+               function_exported?(UsageMeteringWorker, :get_usage, 2) or
+               function_exported?(UsageMeteringWorker, :get_usage, 3)
+    end
 
     test "init function exists and has proper arity" do
-  assert function_exported?(PrismaticWeb.Billing.UsageMeteringWorker, :init, 1) or
-         function_exported?(PrismaticWeb.Billing.UsageMeteringWorker, :init, 2) or
-         function_exported?(PrismaticWeb.Billing.UsageMeteringWorker, :init, 3)
-end
-
+      assert function_exported?(UsageMeteringWorker, :init, 1) or
+               function_exported?(UsageMeteringWorker, :init, 2) or
+               function_exported?(UsageMeteringWorker, :init, 3)
+    end
 
     test "handle_info function exists and has proper arity" do
-  assert function_exported?(PrismaticWeb.Billing.UsageMeteringWorker, :handle_info, 1) or
-         function_exported?(PrismaticWeb.Billing.UsageMeteringWorker, :handle_info, 2) or
-         function_exported?(PrismaticWeb.Billing.UsageMeteringWorker, :handle_info, 3)
-end
-
+      assert function_exported?(UsageMeteringWorker, :handle_info, 1) or
+               function_exported?(UsageMeteringWorker, :handle_info, 2) or
+               function_exported?(UsageMeteringWorker, :handle_info, 3)
+    end
 
     test "handle_cast function exists and has proper arity" do
-  assert function_exported?(PrismaticWeb.Billing.UsageMeteringWorker, :handle_cast, 1) or
-         function_exported?(PrismaticWeb.Billing.UsageMeteringWorker, :handle_cast, 2) or
-         function_exported?(PrismaticWeb.Billing.UsageMeteringWorker, :handle_cast, 3)
-end
-
+      assert function_exported?(UsageMeteringWorker, :handle_cast, 1) or
+               function_exported?(UsageMeteringWorker, :handle_cast, 2) or
+               function_exported?(UsageMeteringWorker, :handle_cast, 3)
+    end
 
     test "handle_call function exists and has proper arity" do
-  assert function_exported?(PrismaticWeb.Billing.UsageMeteringWorker, :handle_call, 1) or
-         function_exported?(PrismaticWeb.Billing.UsageMeteringWorker, :handle_call, 2) or
-         function_exported?(PrismaticWeb.Billing.UsageMeteringWorker, :handle_call, 3)
-end
-
+      assert function_exported?(UsageMeteringWorker, :handle_call, 1) or
+               function_exported?(UsageMeteringWorker, :handle_call, 2) or
+               function_exported?(UsageMeteringWorker, :handle_call, 3)
+    end
   end
 
-describe "GenServer lifecycle" do
-  test "starts and stops properly" do
-    {:ok, pid} = PrismaticWeb.Billing.UsageMeteringWorker.start_link([])
-    assert Process.alive?(pid)
+  describe "GenServer lifecycle" do
+    test "starts and stops properly" do
+      {:ok, pid} = UsageMeteringWorker.start_link([])
+      assert Process.alive?(pid)
 
-    :ok = GenServer.stop(pid)
-    refute Process.alive?(pid)
+      :ok = GenServer.stop(pid)
+      refute Process.alive?(pid)
+    end
+
+    test "handles unknown messages gracefully" do
+      {:ok, pid} = UsageMeteringWorker.start_link([])
+
+      # Send unknown message - should not crash
+      send(pid, :unknown_message)
+      Process.sleep(10)
+      assert Process.alive?(pid)
+
+      GenServer.stop(pid)
+    end
   end
-
-  test "handles unknown messages gracefully" do
-    {:ok, pid} = PrismaticWeb.Billing.UsageMeteringWorker.start_link([])
-
-    # Send unknown message - should not crash
-    send(pid, :unknown_message)
-    Process.sleep(10)
-    assert Process.alive?(pid)
-
-    GenServer.stop(pid)
-  end
-end
-
 end

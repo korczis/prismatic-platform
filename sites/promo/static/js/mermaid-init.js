@@ -241,7 +241,6 @@
                         svg.style.height = 'auto';
                     }
                 }).catch(function (error) {
-                    console.warn('Mermaid render error:', error.message);
                     // Show source view instead on error
                     var wrapper = diagram.closest('.diagram-toggle-wrapper');
                     if (wrapper) {
@@ -259,7 +258,6 @@
                     diagram.innerHTML = '<div class="text-xs text-gray-500 p-4 text-center">Diagram rendering unavailable. Showing source view.</div>';
                 });
             } catch (error) {
-                console.warn('Mermaid processing error:', error.message);
             }
         });
     }
@@ -279,7 +277,6 @@
             if (callback) callback();
         };
         script.onerror = function () {
-            console.warn('Failed to load Mermaid library from CDN');
             // Fallback: show source view for all diagram wrappers
             var wrappers = document.querySelectorAll('.diagram-toggle-wrapper');
             wrappers.forEach(function (wrapper) {

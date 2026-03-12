@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Labs.ExperimentLiveTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Labs.ExperimentLive
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Labs.ExperimentLive.
 
@@ -14,51 +10,51 @@ defmodule PrismaticWeb.Labs.ExperimentLiveTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Labs.ExperimentLive
+
   describe "PrismaticWeb.Labs.ExperimentLive" do
     test "mount function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Labs.ExperimentLive, :mount, 0) or
-         function_exported?(PrismaticWeb.Labs.ExperimentLive, :mount, 1) or
-         function_exported?(PrismaticWeb.Labs.ExperimentLive, :mount, 2) or
-         function_exported?(PrismaticWeb.Labs.ExperimentLive, :mount, 3)
+      # Test basic function existence
+      assert function_exported?(ExperimentLive, :mount, 0) or
+               function_exported?(ExperimentLive, :mount, 1) or
+               function_exported?(ExperimentLive, :mount, 2) or
+               function_exported?(ExperimentLive, :mount, 3)
 
-  # TODO: Add specific test cases for mount
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for mount
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_event function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Labs.ExperimentLive, :handle_event, 0) or
-         function_exported?(PrismaticWeb.Labs.ExperimentLive, :handle_event, 1) or
-         function_exported?(PrismaticWeb.Labs.ExperimentLive, :handle_event, 2) or
-         function_exported?(PrismaticWeb.Labs.ExperimentLive, :handle_event, 3)
+      # Test basic function existence
+      assert function_exported?(ExperimentLive, :handle_event, 0) or
+               function_exported?(ExperimentLive, :handle_event, 1) or
+               function_exported?(ExperimentLive, :handle_event, 2) or
+               function_exported?(ExperimentLive, :handle_event, 3)
 
-  # TODO: Add specific test cases for handle_event
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_event
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_info function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Labs.ExperimentLive, :handle_info, 0) or
-         function_exported?(PrismaticWeb.Labs.ExperimentLive, :handle_info, 1) or
-         function_exported?(PrismaticWeb.Labs.ExperimentLive, :handle_info, 2) or
-         function_exported?(PrismaticWeb.Labs.ExperimentLive, :handle_info, 3)
+      # Test basic function existence
+      assert function_exported?(ExperimentLive, :handle_info, 0) or
+               function_exported?(ExperimentLive, :handle_info, 1) or
+               function_exported?(ExperimentLive, :handle_info, 2) or
+               function_exported?(ExperimentLive, :handle_info, 3)
 
-  # TODO: Add specific test cases for handle_info
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_info
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Labs.ExperimentLive, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(ExperimentLive, :__info__, 1)
+    end
   end
-end
-
 end

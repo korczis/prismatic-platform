@@ -16,20 +16,17 @@ defmodule PrismaticApi.Controllers.AssetDiscoveryControllerTest do
 
   describe "PrismaticApi.Controllers.AssetDiscoveryController" do
     test "create action exists" do
-  assert function_exported?(PrismaticApi.Controllers.AssetDiscoveryController, :create, 2)
-end
-
+      assert function_exported?(PrismaticApi.Controllers.AssetDiscoveryController, :create, 2)
+    end
 
     test "show action exists" do
-  assert function_exported?(PrismaticApi.Controllers.AssetDiscoveryController, :show, 2)
-end
-
+      assert function_exported?(PrismaticApi.Controllers.AssetDiscoveryController, :show, 2)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticApi.Controllers.AssetDiscoveryController, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(PrismaticApi.Controllers.AssetDiscoveryController, :__info__, 1)
+    end
   end
-end
-
 end

@@ -426,7 +426,8 @@ defmodule PrismaticApi.Controllers.DispatchController do
       params
       |> Enum.reject(fn {k, _} -> k in ["page", "page_size"] end)
       |> Enum.map(fn {k, v} -> {to_atom_safe(k), coerce_value_auto(v)} end)
-      |> Enum.reject(fn {k, _} -> is_binary(k) end)  # Remove string keys to keep valid keyword list
+      # Remove string keys to keep valid keyword list
+      |> Enum.reject(fn {k, _} -> is_binary(k) end)
 
     all_opts = base_opts ++ param_opts
 

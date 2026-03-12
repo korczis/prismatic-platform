@@ -124,8 +124,6 @@ class TestRunner {
 
   async run() {
     try {
-      console.log('🧪 Starting Comprehensive Glossary Test Suite');
-      console.log('===============================================\n');
 
       await this.setupEnvironment();
       await this.runAllTestSuites();
@@ -136,14 +134,11 @@ class TestRunner {
       process.exit(this.results.summary.failed > 0 ? 1 : 0);
 
     } catch (error) {
-      console.error('❌ Test runner failed:', error.message);
-      console.error(error.stack);
       process.exit(1);
     }
   }
 
   async setupEnvironment() {
-    console.log('🔧 Setting up test environment...');
 
     // Create artifacts directory
     try {
@@ -165,7 +160,6 @@ class TestRunner {
     process.env.NODE_ENV = 'test';
     process.env.TZ = 'UTC';
 
-    console.log('✅ Environment setup complete\n');
   }
 
   isVersionSupported(version) {
@@ -188,15 +182,12 @@ class TestRunner {
     for (const pkg of optionalPackages) {
       try {
         require.resolve(pkg);
-        console.log(`✅ Optional package '${pkg}' available`);
       } catch (error) {
-        console.log(`⚠️  Optional package '${pkg}' not available - some tests may be skipped`);
       }
     }
   }
 
   async runAllTestSuites() {
-    console.log('🏃 Running test suites...\n');
 
     for (const suite of TEST_CONFIG.testSuites) {
       const suiteResult = await this.runTestSuite(suite);
@@ -211,7 +202,6 @@ class TestRunner {
       // Stop on required suite failure
       if (suite.required && suiteResult.tests.failed > 0) {
         if (!this.shouldContinueOnFailure()) {
-          console.log(`❌ Required suite '${suite.name}' failed. Stopping execution.`);
           break;
         }
       }
@@ -246,20 +236,14 @@ class TestRunner {
     };
 
     try {
-      console.log(`📋 Running: ${suite.name}`);
-      console.log(`   Pattern: ${suite.pattern}`);
-      console.log(`   Parallel: ${suite.parallel}`);
-      console.log(`   Required: ${suite.required}`);
 
       // Check if test files exist
       const testFiles = await this.findTestFiles(suite.pattern);
       if (testFiles.length === 0) {
-        console.log(`   ⚠️  No test files found for pattern: ${suite.pattern}`);
         result.status = 'skipped';
         return result;
       }
 
-      console.log(`   Files: ${testFiles.length} found`);
 
       // Run the tests
       const testOutput = await this.executeTests(suite, testFiles);
@@ -278,7 +262,6 @@ class TestRunner {
         result.performance = await this.collectPerformanceMetrics(testOutput);
       }
 
-      console.log(`   ✅ ${result.tests.passed} passed, ❌ ${result.tests.failed} failed, ⏭️  ${result.tests.skipped} skipped`);
 
     } catch (error) {
       result.status = 'error';
@@ -288,10 +271,8 @@ class TestRunner {
         timestamp: Date.now()
       });
 
-      console.log(`   💥 Suite execution failed: ${error.message}`);
 
       if (!suite.required) {
-        console.log(`   ℹ️  Continuing (suite not required)`);
       }
     } finally {
       result.endTime = Date.now();
@@ -300,7 +281,6 @@ class TestRunner {
       // Save suite artifacts
       await this.saveSuiteArtifacts(result);
 
-      console.log(`   ⏱️  Duration: ${this.formatDuration(result.duration)}\n`);
     }
 
     return result;
@@ -317,7 +297,6 @@ class TestRunner {
       const files = await this.walkDirectory(baseDir, filePattern);
       return files.sort();
     } catch (error) {
-      console.log(`Warning: Could not find test files for pattern ${pattern}`);
       return [];
     }
   }
@@ -365,7 +344,6 @@ class TestRunner {
       try {
         return await this.runPlaywrightTests(testFiles);
       } catch (error) {
-        console.log(`   ⚠️  Playwright not available, skipping E2E tests: ${error.message}`);
         throw new Error('E2E tests require Playwright');
       }
     } else {
@@ -506,7 +484,6 @@ class TestRunner {
         lines: totalLines > 0 ? (coveredLines / totalLines) * 100 : 0
       };
     } catch (error) {
-      console.log(`Warning: Could not collect coverage data: ${error.message}`);
       return null;
     }
   }
@@ -549,7 +526,6 @@ class TestRunner {
   }
 
   async generateReports() {
-    console.log('📊 Generating reports...');
 
     // Generate HTML report
     await this.generateHTMLReport();
@@ -564,7 +540,6 @@ class TestRunner {
       await this.generatePerformanceReport();
     }
 
-    console.log('✅ Reports generated\n');
   }
 
   async generateHTMLReport() {
@@ -572,7 +547,6 @@ class TestRunner {
     const reportPath = path.join(this.artifactsDir, 'test-report.html');
     await fs.writeFile(reportPath, reportHtml);
 
-    console.log(`📄 HTML Report: ${reportPath}`);
   }
 
   createHTMLReport() {
@@ -741,7 +715,6 @@ class TestRunner {
     const junitPath = path.join(this.artifactsDir, 'junit.xml');
     await fs.writeFile(junitPath, junitXml);
 
-    console.log(`📄 JUnit Report: ${junitPath}`);
   }
 
   createJUnitXML() {
@@ -794,7 +767,6 @@ ${testsuites}
     const reportPath = path.join(this.artifactsDir, 'performance-report.json');
     await fs.writeFile(reportPath, JSON.stringify(report, null, 2));
 
-    console.log(`📄 Performance Report: ${reportPath}`);
   }
 
   async cleanup() {
@@ -814,36 +786,18 @@ ${testsuites}
   printSummary() {
     const { summary } = this.results;
 
-    console.log('📊 TEST SUMMARY');
-    console.log('================');
-    console.log(`Total Tests: ${summary.total}`);
-    console.log(`✅ Passed: ${summary.passed}`);
-    console.log(`❌ Failed: ${summary.failed}`);
-    console.log(`⏭️  Skipped: ${summary.skipped}`);
-    console.log(`⏱️  Duration: ${this.formatDuration(summary.duration)}`);
 
     if (summary.coverage) {
-      console.log('\n📈 COVERAGE');
-      console.log('============');
-      console.log(`Statements: ${summary.coverage.statements.toFixed(1)}%`);
-      console.log(`Branches: ${summary.coverage.branches.toFixed(1)}%`);
-      console.log(`Functions: ${summary.coverage.functions.toFixed(1)}%`);
-      console.log(`Lines: ${summary.coverage.lines.toFixed(1)}%`);
     }
 
-    console.log('\n🎯 SUITE BREAKDOWN');
-    console.log('==================');
     this.results.suites.forEach(suite => {
       const status = suite.status === 'passed' ? '✅' :
                     suite.status === 'failed' ? '❌' :
                     suite.status === 'skipped' ? '⏭️' : '💥';
 
-      console.log(`${status} ${suite.name}: ${suite.tests.passed}/${suite.tests.total} (${this.formatDuration(suite.duration)})`);
     });
 
     const overallStatus = summary.failed === 0 ? '🎉 ALL TESTS PASSED!' : '💥 SOME TESTS FAILED';
-    console.log(`\n${overallStatus}`);
-    console.log(`\n📁 Reports saved to: ${this.artifactsDir}`);
   }
 
   formatDuration(ms) {
@@ -883,7 +837,6 @@ function parseArgs() {
 }
 
 function printUsage() {
-  console.log(`
 Usage: node run-all-tests.js [options]
 
 Options:
@@ -924,7 +877,6 @@ if (cliOptions.artifactsDir) process.env.ARTIFACTS_DIR = cliOptions.artifactsDir
 if (require.main === module) {
   const runner = new TestRunner();
   runner.run().catch(error => {
-    console.error('Fatal error:', error);
     process.exit(1);
   });
 }

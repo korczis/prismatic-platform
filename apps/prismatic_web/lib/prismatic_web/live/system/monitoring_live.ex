@@ -29,6 +29,8 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
   alias PrismaticSystem.PersistentStore
   alias PrismaticSystem.StreamBroadcaster
 
+  require Logger
+
   # Memory Safety: Whitelists for user-input to atom conversion
   @known_levels %{
     "all" => :all,
@@ -75,8 +77,6 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
     "retry" => :retry,
     "skip" => :skip
   }
-
-  require Logger
 
   @impl Phoenix.LiveView
   def mount(_params, _session, socket) do

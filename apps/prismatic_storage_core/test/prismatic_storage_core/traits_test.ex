@@ -16,16 +16,14 @@ defmodule PrismaticStorageCore.TraitsTest do
 
   describe "PrismaticStorageCore.Traits" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticStorageCore.Traits)
-end
-
+      assert Code.ensure_loaded?(PrismaticStorageCore.Traits)
+    end
   end
 
-describe "behaviour compliance" do
-  test "implements required callbacks" do
-    # Verify behaviour implementation
-    assert function_exported?(PrismaticStorageCore.Traits, :__info__, 1)
+  describe "behaviour compliance" do
+    test "implements required callbacks" do
+      # Verify behaviour implementation
+      assert function_exported?(PrismaticStorageCore.Traits, :__info__, 1)
+    end
   end
-end
-
 end

@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Perimeter.Components.ComplianceStatusComponentTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Perimeter.Components.ComplianceStatusComponent
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Perimeter.Components.ComplianceStatusComponent.
 
@@ -14,25 +10,27 @@ defmodule PrismaticWeb.Perimeter.Components.ComplianceStatusComponentTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Perimeter.Components.ComplianceStatusComponent
+
   describe "PrismaticWeb.Perimeter.Components.ComplianceStatusComponent" do
     test "render function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Perimeter.Components.ComplianceStatusComponent, :render, 0) or
-         function_exported?(PrismaticWeb.Perimeter.Components.ComplianceStatusComponent, :render, 1) or
-         function_exported?(PrismaticWeb.Perimeter.Components.ComplianceStatusComponent, :render, 2) or
-         function_exported?(PrismaticWeb.Perimeter.Components.ComplianceStatusComponent, :render, 3)
+      # Test basic function existence
+      assert function_exported?(ComplianceStatusComponent, :render, 0) or
+               function_exported?(ComplianceStatusComponent, :render, 1) or
+               function_exported?(ComplianceStatusComponent, :render, 2) or
+               function_exported?(ComplianceStatusComponent, :render, 3)
 
-  # TODO: Add specific test cases for render
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for render
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Perimeter.Components.ComplianceStatusComponent, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(ComplianceStatusComponent, :__info__, 1)
+    end
   end
-end
-
 end

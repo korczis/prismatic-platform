@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.API.AuthControllerTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.API.AuthController
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.API.AuthController.
 
@@ -14,27 +10,27 @@ defmodule PrismaticWeb.API.AuthControllerTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.API.AuthController
+
   describe "PrismaticWeb.API.AuthController" do
     test "login action exists" do
-  assert function_exported?(PrismaticWeb.API.AuthController, :login, 2)
-end
-
+      assert function_exported?(AuthController, :login, 2)
+    end
 
     test "refresh action exists" do
-  assert function_exported?(PrismaticWeb.API.AuthController, :refresh, 2)
-end
-
+      assert function_exported?(AuthController, :refresh, 2)
+    end
 
     test "logout action exists" do
-  assert function_exported?(PrismaticWeb.API.AuthController, :logout, 2)
-end
-
+      assert function_exported?(AuthController, :logout, 2)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticWeb.API.AuthController, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(AuthController, :__info__, 1)
+    end
   end
-end
-
 end

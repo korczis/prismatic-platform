@@ -54,7 +54,6 @@ document.addEventListener('DOMContentLoaded', function() {
                         copyButton.innerHTML = originalHTML;
                     }, 2000);
                 } catch (fallbackErr) {
-                    console.warn('Copy to clipboard not supported');
                 }
                 document.body.removeChild(textArea);
             }

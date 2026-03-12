@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Schemas.ErrorTrackerErrorTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Schemas.ErrorTrackerError
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Schemas.ErrorTrackerError.
 
@@ -14,25 +10,27 @@ defmodule PrismaticWeb.Schemas.ErrorTrackerErrorTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Schemas.ErrorTrackerError
+
   describe "PrismaticWeb.Schemas.ErrorTrackerError" do
     test "changeset function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Schemas.ErrorTrackerError, :changeset, 0) or
-         function_exported?(PrismaticWeb.Schemas.ErrorTrackerError, :changeset, 1) or
-         function_exported?(PrismaticWeb.Schemas.ErrorTrackerError, :changeset, 2) or
-         function_exported?(PrismaticWeb.Schemas.ErrorTrackerError, :changeset, 3)
+      # Test basic function existence
+      assert function_exported?(ErrorTrackerError, :changeset, 0) or
+               function_exported?(ErrorTrackerError, :changeset, 1) or
+               function_exported?(ErrorTrackerError, :changeset, 2) or
+               function_exported?(ErrorTrackerError, :changeset, 3)
 
-  # TODO: Add specific test cases for changeset
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for changeset
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Schemas.ErrorTrackerError, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(ErrorTrackerError, :__info__, 1)
+    end
   end
-end
-
 end

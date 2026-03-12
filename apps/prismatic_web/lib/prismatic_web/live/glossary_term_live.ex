@@ -78,8 +78,8 @@ defmodule PrismaticWeb.GlossaryTermLive do
       <.live_title suffix=" - Prismatic Platform">
         {@term.title}
       </.live_title>
-
-      <!-- Structured Data for SEO -->
+      
+    <!-- Structured Data for SEO -->
       <script type="application/ld+json">
         <%= Jason.encode!(%{
           "@context" => "https://schema.org",
@@ -99,20 +99,24 @@ defmodule PrismaticWeb.GlossaryTermLive do
           }
         }) %>
       </script>
-
-      <!-- Flowbite LLM Best Practices - Main Container -->
+      
+    <!-- Flowbite LLM Best Practices - Main Container -->
       <div class="min-h-screen bg-gray-950 text-white antialiased" id="glossary-term-page" phx-hook="SocialSharing">
-
-        <!-- Breadcrumb Navigation - Flowbite Compliant -->
+        
+    <!-- Breadcrumb Navigation - Flowbite Compliant -->
         <nav class="bg-gray-900 border-b border-gray-800">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex" aria-label="Breadcrumb">
               <ol class="flex items-center space-x-4 py-4">
                 <li>
                   <div class="flex items-center">
-                    <a href="/glossary" class="text-gray-400 hover:text-gray-300 text-sm font-medium transition-colors duration-200">
+                    <a
+                      href="/glossary"
+                      class="text-gray-400 hover:text-gray-300 text-sm font-medium transition-colors duration-200"
+                    >
                       <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                        <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"></path>
+                        <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z">
+                        </path>
                       </svg>
                       Glossary
                     </a>
@@ -121,7 +125,12 @@ defmodule PrismaticWeb.GlossaryTermLive do
                 <li>
                   <div class="flex items-center">
                     <svg class="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
-                      <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
+                      <path
+                        fill-rule="evenodd"
+                        d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                        clip-rule="evenodd"
+                      >
+                      </path>
                     </svg>
                     <span class="ml-4 text-sm font-medium text-gray-300">{@term.title}</span>
                   </div>
@@ -130,20 +139,25 @@ defmodule PrismaticWeb.GlossaryTermLive do
             </div>
           </div>
         </nav>
-
-        <!-- Hero Section - Flowbite Gradient -->
+        
+    <!-- Hero Section - Flowbite Gradient -->
         <section class="bg-gradient-to-br from-gray-950 via-gray-900 to-indigo-950 relative">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
             <div class="text-center space-y-8">
               <h1 class="text-5xl md:text-6xl lg:text-7xl font-bold text-white leading-tight">
                 {@term.title}
               </h1>
-
-              <!-- Badge Container - Responsive -->
+              
+    <!-- Badge Container - Responsive -->
               <div class="flex flex-wrap justify-center gap-3">
                 <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold bg-indigo-600 text-white shadow-lg">
                   <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M17.707 9.293a1 1 0 010 1.414l-7 7a1 1 0 01-1.414 0l-7-7A.997.997 0 012 10V5a3 3 0 013-3h5c.256 0 .512.098.707.293l7 7zM5 6a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"></path>
+                    <path
+                      fill-rule="evenodd"
+                      d="M17.707 9.293a1 1 0 010 1.414l-7 7a1 1 0 01-1.414 0l-7-7A.997.997 0 012 10V5a3 3 0 013-3h5c.256 0 .512.098.707.293l7 7zM5 6a1 1 0 100-2 1 1 0 000 2z"
+                      clip-rule="evenodd"
+                    >
+                    </path>
                   </svg>
                   {@term.domain}
                 </span>
@@ -153,20 +167,26 @@ defmodule PrismaticWeb.GlossaryTermLive do
                   complexity_badge_classes(@term.complexity)
                 ]}>
                   <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                    <path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838L7.667 9.088l1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3zM3.31 9.397L5 10.12v4.102a8.969 8.969 0 00-1.05-.174 1 1 0 01-.89-.89 11.115 11.115 0 01.25-3.762zM9.3 16.573A9.026 9.026 0 007 14.935v-3.957l1.818.78a3 3 0 002.364 0l5.508-2.361a11.026 11.026 0 01.25 3.762 1 1 0 01-.89.89 8.968 8.968 0 00-5.35 2.524 1 1 0 01-1.4 0zM6 18a1 1 0 001-1v-2.065a8.935 8.935 0 00-2-.712V17a1 1 0 001 1z"></path>
+                    <path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838L7.667 9.088l1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3zM3.31 9.397L5 10.12v4.102a8.969 8.969 0 00-1.05-.174 1 1 0 01-.89-.89 11.115 11.115 0 01.25-3.762zM9.3 16.573A9.026 9.026 0 007 14.935v-3.957l1.818.78a3 3 0 002.364 0l5.508-2.361a11.026 11.026 0 01.25 3.762 1 1 0 01-.89.89 8.968 8.968 0 00-5.35 2.524 1 1 0 01-1.4 0zM6 18a1 1 0 001-1v-2.065a8.935 8.935 0 00-2-.712V17a1 1 0 001 1z">
+                    </path>
                   </svg>
                   {String.capitalize(@term.complexity)}
                 </span>
 
                 <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold bg-gray-700 text-gray-300 shadow-lg">
                   <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"></path>
+                    <path
+                      fill-rule="evenodd"
+                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z"
+                      clip-rule="evenodd"
+                    >
+                    </path>
                   </svg>
                   Updated {format_date(@term.date_updated)}
                 </span>
               </div>
-
-              <!-- Action Buttons - Flowbite Style -->
+              
+    <!-- Action Buttons - Flowbite Style -->
               <div class="flex flex-wrap justify-center gap-4">
                 <button
                   class="inline-flex items-center px-6 py-3 text-base font-medium text-white bg-indigo-600 border border-transparent rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-300 transition-all duration-200 shadow-lg hover:shadow-xl"
@@ -177,7 +197,8 @@ defmodule PrismaticWeb.GlossaryTermLive do
                   }
                 >
                   <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                    <path d="M15 8a3 3 0 10-2.977-2.63l-4.94 2.47a3 3 0 100 4.319l4.94 2.47a3 3 0 10.895-1.789l-4.94-2.47a3.027 3.027 0 000-.74l4.94-2.47C13.456 7.68 14.19 8 15 8z"></path>
+                    <path d="M15 8a3 3 0 10-2.977-2.63l-4.94 2.47a3 3 0 100 4.319l4.94 2.47a3 3 0 10.895-1.789l-4.94-2.47a3.027 3.027 0 000-.74l4.94-2.47C13.456 7.68 14.19 8 15 8z">
+                    </path>
                   </svg>
                   Share
                 </button>
@@ -187,7 +208,12 @@ defmodule PrismaticWeb.GlossaryTermLive do
                   onclick="window.print()"
                 >
                   <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M5 4v3H4a2 2 0 00-2 2v3a2 2 0 002 2h1v2a2 2 0 002 2h6a2 2 0 002-2v-2h1a2 2 0 002-2V9a2 2 0 00-2-2h-1V4a2 2 0 00-2-2H7a2 2 0 00-2 2zm8 0H7v3h6V4zm0 8H7v4h6v-4z" clip-rule="evenodd"></path>
+                    <path
+                      fill-rule="evenodd"
+                      d="M5 4v3H4a2 2 0 00-2 2v3a2 2 0 002 2h1v2a2 2 0 002 2h6a2 2 0 002-2v-2h1a2 2 0 002-2V9a2 2 0 00-2-2h-1V4a2 2 0 00-2-2H7a2 2 0 00-2 2zm8 0H7v3h6V4zm0 8H7v4h6v-4z"
+                      clip-rule="evenodd"
+                    >
+                    </path>
                   </svg>
                   Print
                 </button>
@@ -197,30 +223,40 @@ defmodule PrismaticWeb.GlossaryTermLive do
                   class="inline-flex items-center px-6 py-3 text-base font-medium text-gray-400 bg-gray-800 border border-gray-600 rounded-lg hover:bg-gray-700 hover:text-gray-300 focus:outline-none focus:ring-4 focus:ring-gray-600 transition-all duration-200 shadow-lg hover:shadow-xl"
                 >
                   <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd"></path>
+                    <path
+                      fill-rule="evenodd"
+                      d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z"
+                      clip-rule="evenodd"
+                    >
+                    </path>
                   </svg>
                   Back to Glossary
                 </a>
               </div>
             </div>
           </div>
-
-          <!-- Decorative gradient overlay -->
+          
+    <!-- Decorative gradient overlay -->
           <div class="absolute inset-0 bg-gradient-to-r from-indigo-600/10 to-purple-600/10 pointer-events-none"></div>
         </section>
-
-        <!-- Main Content - Flowbite Grid Layout -->
+        
+    <!-- Main Content - Flowbite Grid Layout -->
         <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div class="lg:grid lg:grid-cols-4 lg:gap-8">
-
-            <!-- Main Content - 3 Columns -->
+            
+    <!-- Main Content - 3 Columns -->
             <div class="lg:col-span-3 space-y-12">
-
-              <!-- Definition Section - Flowbite Card -->
+              
+    <!-- Definition Section - Flowbite Card -->
               <div class="bg-gray-900 border border-gray-800 rounded-xl p-8 shadow-lg">
                 <h2 class="text-3xl font-bold text-white mb-6 flex items-center">
                   <svg class="w-8 h-8 mr-3 text-indigo-400" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd"></path>
+                    <path
+                      fill-rule="evenodd"
+                      d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z"
+                      clip-rule="evenodd"
+                    >
+                    </path>
                   </svg>
                   Definition
                 </h2>
@@ -232,20 +268,21 @@ defmodule PrismaticWeb.GlossaryTermLive do
                   <% end %>
                 </div>
               </div>
-
-              <!-- Analytics Visualization - Enhanced Chart.js Integration -->
+              
+    <!-- Analytics Visualization - Enhanced Chart.js Integration -->
               <div class="bg-gray-900 border border-gray-800 rounded-xl p-8 shadow-lg">
                 <h2 class="text-3xl font-bold text-white mb-8 flex items-center">
                   <svg class="w-8 h-8 mr-3 text-indigo-400" fill="currentColor" viewBox="0 0 20 20">
-                    <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"></path>
+                    <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z">
+                    </path>
                   </svg>
                   Term Analytics
                 </h2>
-
-                <!-- Chart Grid - Mobile Responsive -->
+                
+    <!-- Chart Grid - Mobile Responsive -->
                 <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
-
-                  <!-- Usage Trends Chart -->
+                  
+    <!-- Usage Trends Chart -->
                   <div class="bg-gray-800 border border-gray-700 rounded-lg p-6">
                     <h3 class="text-xl font-semibold text-white mb-6 flex items-center">
                       <svg class="w-5 h-5 mr-2 text-blue-400" fill="currentColor" viewBox="0 0 20 20">
@@ -266,12 +303,17 @@ defmodule PrismaticWeb.GlossaryTermLive do
                       </canvas>
                     </div>
                   </div>
-
-                  <!-- Complexity Distribution Chart -->
+                  
+    <!-- Complexity Distribution Chart -->
                   <div class="bg-gray-800 border border-gray-700 rounded-lg p-6">
                     <h3 class="text-xl font-semibold text-white mb-6 flex items-center">
                       <svg class="w-5 h-5 mr-2 text-green-400" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                        <path
+                          fill-rule="evenodd"
+                          d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                          clip-rule="evenodd"
+                        >
+                        </path>
                       </svg>
                       Complexity Distribution
                     </h3>
@@ -289,12 +331,13 @@ defmodule PrismaticWeb.GlossaryTermLive do
                   </div>
                 </div>
               </div>
-
-              <!-- Interconnections Network - Enhanced D3.js Integration -->
+              
+    <!-- Interconnections Network - Enhanced D3.js Integration -->
               <div class="bg-gray-900 border border-gray-800 rounded-xl p-8 shadow-lg">
                 <h2 class="text-3xl font-bold text-white mb-8 flex items-center">
                   <svg class="w-8 h-8 mr-3 text-indigo-400" fill="currentColor" viewBox="0 0 20 20">
-                    <path d="M15 8a3 3 0 10-2.977-2.63l-4.94 2.47a3 3 0 100 4.319l4.94 2.47a3 3 0 10.895-1.789l-4.94-2.47a3.027 3.027 0 000-.74l4.94-2.47C13.456 7.68 14.19 8 15 8z"></path>
+                    <path d="M15 8a3 3 0 10-2.977-2.63l-4.94 2.47a3 3 0 100 4.319l4.94 2.47a3 3 0 10.895-1.789l-4.94-2.47a3.027 3.027 0 000-.74l4.94-2.47C13.456 7.68 14.19 8 15 8z">
+                    </path>
                   </svg>
                   Interconnections Network
                 </h2>
@@ -313,24 +356,30 @@ defmodule PrismaticWeb.GlossaryTermLive do
                   </p>
                 </div>
               </div>
-
-              <!-- Platform Integration Section -->
+              
+    <!-- Platform Integration Section -->
               <div class="bg-gray-900 border border-gray-800 rounded-xl p-8 shadow-lg">
                 <h2 class="text-3xl font-bold text-white mb-8 flex items-center">
                   <svg class="w-8 h-8 mr-3 text-indigo-400" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M12.395 2.553a1 1 0 00-1.45-.385c-.345.23-.614.558-.822.88-.214.33-.403.713-.57 1.116-.334.804-.614 1.768-.84 2.734a31.365 31.365 0 00-.613 3.58 2.64 2.64 0 01-.945-1.067c-.328-.68-.398-1.534-.398-2.654A1 1 0 005.05 6.05 6.981 6.981 0 003 11a7 7 0 1011.95-4.95c-.592-.591-.98-.985-1.348-1.467-.363-.476-.724-1.063-1.207-2.03zM12.12 15.12A3 3 0 017 13s.879.5 2.5.5c0-1 .5-4 1.25-4.5.5 1 .786 1.293 1.371 1.879A2.99 2.99 0 0113 13a2.99 2.99 0 01-.879 2.121z" clip-rule="evenodd"></path>
+                    <path
+                      fill-rule="evenodd"
+                      d="M12.395 2.553a1 1 0 00-1.45-.385c-.345.23-.614.558-.822.88-.214.33-.403.713-.57 1.116-.334.804-.614 1.768-.84 2.734a31.365 31.365 0 00-.613 3.58 2.64 2.64 0 01-.945-1.067c-.328-.68-.398-1.534-.398-2.654A1 1 0 005.05 6.05 6.981 6.981 0 003 11a7 7 0 1011.95-4.95c-.592-.591-.98-.985-1.348-1.467-.363-.476-.724-1.063-1.207-2.03zM12.12 15.12A3 3 0 017 13s.879.5 2.5.5c0-1 .5-4 1.25-4.5.5 1 .786 1.293 1.371 1.879A2.99 2.99 0 0113 13a2.99 2.99 0 01-.879 2.121z"
+                      clip-rule="evenodd"
+                    >
+                    </path>
                   </svg>
                   Platform Integration
                 </h2>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-
-                  <!-- Academy Integration -->
+                  
+    <!-- Academy Integration -->
                   <%= if length(@academy_courses) > 0 do %>
                     <div class="bg-emerald-950 border border-emerald-800 rounded-lg p-6 hover:border-emerald-600 transition-colors duration-200">
                       <h3 class="text-lg font-semibold text-emerald-300 mb-4 flex items-center">
                         <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                          <path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838L7.667 9.088l1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3zM3.31 9.397L5 10.12v4.102a8.969 8.969 0 00-1.05-.174 1 1 0 01-.89-.89 11.115 11.115 0 01.25-3.762zM9.3 16.573A9.026 9.026 0 007 14.935v-3.957l1.818.78a3 3 0 002.364 0l5.508-2.361a11.026 11.026 0 01.25 3.762 1 1 0 01-.89.89 8.968 8.968 0 00-5.35 2.524 1 1 0 01-1.4 0zM6 18a1 1 0 001-1v-2.065a8.935 8.935 0 00-2-.712V17a1 1 0 001 1z"></path>
+                          <path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838L7.667 9.088l1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3zM3.31 9.397L5 10.12v4.102a8.969 8.969 0 00-1.05-.174 1 1 0 01-.89-.89 11.115 11.115 0 01.25-3.762zM9.3 16.573A9.026 9.026 0 007 14.935v-3.957l1.818.78a3 3 0 002.364 0l5.508-2.361a11.026 11.026 0 01.25 3.762 1 1 0 01-.89.89 8.968 8.968 0 00-5.35 2.524 1 1 0 01-1.4 0zM6 18a1 1 0 001-1v-2.065a8.935 8.935 0 00-2-.712V17a1 1 0 001 1z">
+                          </path>
                         </svg>
                         Academy Courses
                       </h3>
@@ -347,20 +396,28 @@ defmodule PrismaticWeb.GlossaryTermLive do
                           </a>
                         <% end %>
                         <%= if length(@academy_courses) > 3 do %>
-                          <a href={"/academy?search=#{@term.title}"} class="text-emerald-400 hover:text-emerald-300 text-sm font-medium">
+                          <a
+                            href={"/academy?search=#{@term.title}"}
+                            class="text-emerald-400 hover:text-emerald-300 text-sm font-medium"
+                          >
                             View all {length(@academy_courses)} related courses →
                           </a>
                         <% end %>
                       </div>
                     </div>
                   <% end %>
-
-                  <!-- Labs Integration -->
+                  
+    <!-- Labs Integration -->
                   <%= if length(@labs_exercises) > 0 do %>
                     <div class="bg-cyan-950 border border-cyan-800 rounded-lg p-6 hover:border-cyan-600 transition-colors duration-200">
                       <h3 class="text-lg font-semibold text-cyan-300 mb-4 flex items-center">
                         <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                          <path fill-rule="evenodd" d="M7 2a1 1 0 00-.707 1.707L7 4.414v3.758a1 1 0 01-.293.707l-4 4C.817 14.769 2.156 18 4.828 18h10.343c2.673 0 4.012-3.231 2.122-5.121l-4-4A1 1 0 0113 8.172V4.414l.707-.707A1 1 0 0013 2H7zm2 6.172V4h2v4.172a3 3 0 00.879 2.12l1.027 1.028a4 4 0 00-2.171.102l-.47.156a4 4 0 01-2.53 0l-.563-.187a1.993 1.993 0 00-.114-.035l1.063-1.063A3 3 0 009 8.172z" clip-rule="evenodd"></path>
+                          <path
+                            fill-rule="evenodd"
+                            d="M7 2a1 1 0 00-.707 1.707L7 4.414v3.758a1 1 0 01-.293.707l-4 4C.817 14.769 2.156 18 4.828 18h10.343c2.673 0 4.012-3.231 2.122-5.121l-4-4A1 1 0 0113 8.172V4.414l.707-.707A1 1 0 0013 2H7zm2 6.172V4h2v4.172a3 3 0 00.879 2.12l1.027 1.028a4 4 0 00-2.171.102l-.47.156a4 4 0 01-2.53 0l-.563-.187a1.993 1.993 0 00-.114-.035l1.063-1.063A3 3 0 009 8.172z"
+                            clip-rule="evenodd"
+                          >
+                          </path>
                         </svg>
                         Labs Exercises
                       </h3>
@@ -375,19 +432,27 @@ defmodule PrismaticWeb.GlossaryTermLive do
                           </a>
                         <% end %>
                         <%= if length(@labs_exercises) > 3 do %>
-                          <a href={"/labs?search=#{@term.title}"} class="text-cyan-400 hover:text-cyan-300 text-sm font-medium">
+                          <a
+                            href={"/labs?search=#{@term.title}"}
+                            class="text-cyan-400 hover:text-cyan-300 text-sm font-medium"
+                          >
                             View all {length(@labs_exercises)} exercises →
                           </a>
                         <% end %>
                       </div>
                     </div>
                   <% end %>
-
-                  <!-- API Reference -->
+                  
+    <!-- API Reference -->
                   <div class="bg-amber-950 border border-amber-800 rounded-lg p-6 hover:border-amber-600 transition-colors duration-200">
                     <h3 class="text-lg font-semibold text-amber-300 mb-4 flex items-center">
                       <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M12.316 3.051a1 1 0 01.633 1.265l-4 12a1 1 0 11-1.898-.632l4-12a1 1 0 011.265-.633zM5.707 6.293a1 1 0 010 1.414L3.414 10l2.293 2.293a1 1 0 11-1.414 1.414l-3-3a1 1 0 010-1.414l3-3a1 1 0 011.414 0zm8.586 0a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-3 3a1 1 0 11-1.414-1.414L16.586 10l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+                        <path
+                          fill-rule="evenodd"
+                          d="M12.316 3.051a1 1 0 01.633 1.265l-4 12a1 1 0 11-1.898-.632l4-12a1 1 0 011.265-.633zM5.707 6.293a1 1 0 010 1.414L3.414 10l2.293 2.293a1 1 0 11-1.414 1.414l-3-3a1 1 0 010-1.414l3-3a1 1 0 011.414 0zm8.586 0a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-3 3a1 1 0 11-1.414-1.414L16.586 10l-2.293-2.293a1 1 0 010-1.414z"
+                          clip-rule="evenodd"
+                        >
+                        </path>
                       </svg>
                       API Reference
                     </h3>
@@ -414,13 +479,14 @@ defmodule PrismaticWeb.GlossaryTermLive do
                   </div>
                 </div>
               </div>
-
-              <!-- References Section -->
+              
+    <!-- References Section -->
               <%= if length(@references) > 0 do %>
                 <div class="bg-gray-900 border border-gray-800 rounded-xl p-8 shadow-lg">
                   <h2 class="text-3xl font-bold text-white mb-8 flex items-center">
                     <svg class="w-8 h-8 mr-3 text-indigo-400" fill="currentColor" viewBox="0 0 20 20">
-                      <path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"></path>
+                      <path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z">
+                      </path>
                     </svg>
                     References & Citations
                   </h2>
@@ -452,16 +518,17 @@ defmodule PrismaticWeb.GlossaryTermLive do
                 </div>
               <% end %>
             </div>
-
-            <!-- Sidebar - Flowbite Compliant -->
+            
+    <!-- Sidebar - Flowbite Compliant -->
             <div class="lg:col-span-1 mt-12 lg:mt-0">
               <div class="lg:sticky lg:top-8 space-y-6">
-
-                <!-- Quick Stats -->
+                
+    <!-- Quick Stats -->
                 <div class="bg-gray-900 border border-gray-800 rounded-xl p-6 shadow-lg">
                   <h3 class="text-xl font-semibold text-white mb-4 flex items-center">
                     <svg class="w-5 h-5 mr-2 text-indigo-400" fill="currentColor" viewBox="0 0 20 20">
-                      <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"></path>
+                      <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z">
+                      </path>
                     </svg>
                     Quick Stats
                   </h3>
@@ -486,13 +553,14 @@ defmodule PrismaticWeb.GlossaryTermLive do
                     <% end %>
                   </div>
                 </div>
-
-                <!-- Related Terms -->
+                
+    <!-- Related Terms -->
                 <%= if length(@related_terms) > 0 do %>
                   <div class="bg-gray-900 border border-gray-800 rounded-xl p-6 shadow-lg">
                     <h3 class="text-xl font-semibold text-white mb-4 flex items-center">
                       <svg class="w-5 h-5 mr-2 text-indigo-400" fill="currentColor" viewBox="0 0 20 20">
-                        <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3z"></path>
+                        <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3z">
+                        </path>
                       </svg>
                       Related Terms
                     </h3>
@@ -507,23 +575,36 @@ defmodule PrismaticWeb.GlossaryTermLive do
                         </a>
                       <% end %>
                       <%= if length(@related_terms) > 8 do %>
-                        <a href={"/glossary?domain=#{@term.domain}"} class="text-indigo-400 hover:text-indigo-300 text-sm font-medium flex items-center mt-4">
+                        <a
+                          href={"/glossary?domain=#{@term.domain}"}
+                          class="text-indigo-400 hover:text-indigo-300 text-sm font-medium flex items-center mt-4"
+                        >
                           View all related terms
                           <svg class="w-4 h-4 ml-1" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+                            <path
+                              fill-rule="evenodd"
+                              d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z"
+                              clip-rule="evenodd"
+                            >
+                            </path>
                           </svg>
                         </a>
                       <% end %>
                     </div>
                   </div>
                 <% end %>
-
-                <!-- Tags -->
+                
+    <!-- Tags -->
                 <%= if is_list(@term.tags) and length(@term.tags) > 0 do %>
                   <div class="bg-gray-900 border border-gray-800 rounded-xl p-6 shadow-lg">
                     <h3 class="text-xl font-semibold text-white mb-4 flex items-center">
                       <svg class="w-5 h-5 mr-2 text-indigo-400" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M17.707 9.293a1 1 0 010 1.414l-7 7a1 1 0 01-1.414 0l-7-7A.997.997 0 012 10V5a3 3 0 013-3h5c.256 0 .512.098.707.293l7 7zM5 6a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"></path>
+                        <path
+                          fill-rule="evenodd"
+                          d="M17.707 9.293a1 1 0 010 1.414l-7 7a1 1 0 01-1.414 0l-7-7A.997.997 0 012 10V5a3 3 0 013-3h5c.256 0 .512.098.707.293l7 7zM5 6a1 1 0 100-2 1 1 0 000 2z"
+                          clip-rule="evenodd"
+                        >
+                        </path>
                       </svg>
                       Tags
                     </h3>
@@ -539,12 +620,13 @@ defmodule PrismaticWeb.GlossaryTermLive do
                     </div>
                   </div>
                 <% end %>
-
-                <!-- Social Sharing -->
+                
+    <!-- Social Sharing -->
                 <div class="bg-gray-900 border border-gray-800 rounded-xl p-6 shadow-lg">
                   <h3 class="text-xl font-semibold text-white mb-4 flex items-center">
                     <svg class="w-5 h-5 mr-2 text-indigo-400" fill="currentColor" viewBox="0 0 20 20">
-                      <path d="M15 8a3 3 0 10-2.977-2.63l-4.94 2.47a3 3 0 100 4.319l4.94 2.47a3 3 0 10.895-1.789l-4.94-2.47a3.027 3.027 0 000-.74l4.94-2.47C13.456 7.68 14.19 8 15 8z"></path>
+                      <path d="M15 8a3 3 0 10-2.977-2.63l-4.94 2.47a3 3 0 100 4.319l4.94 2.47a3 3 0 10.895-1.789l-4.94-2.47a3.027 3.027 0 000-.74l4.94-2.47C13.456 7.68 14.19 8 15 8z">
+                      </path>
                     </svg>
                     Share This Term
                   </h3>
@@ -561,7 +643,8 @@ defmodule PrismaticWeb.GlossaryTermLive do
                       }
                     >
                       <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                        <path d="M15 8a3 3 0 10-2.977-2.63l-4.94 2.47a3 3 0 100 4.319l4.94 2.47a3 3 0 10.895-1.789l-4.94-2.47a3.027 3.027 0 000-.74l4.94-2.47C13.456 7.68 14.19 8 15 8z"></path>
+                        <path d="M15 8a3 3 0 10-2.977-2.63l-4.94 2.47a3 3 0 100 4.319l4.94 2.47a3 3 0 10.895-1.789l-4.94-2.47a3.027 3.027 0 000-.74l4.94-2.47C13.456 7.68 14.19 8 15 8z">
+                        </path>
                       </svg>
                       Share on Twitter
                     </button>
@@ -577,7 +660,12 @@ defmodule PrismaticWeb.GlossaryTermLive do
                       }
                     >
                       <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M12.586 4.586a2 2 0 112.828 2.828l-3 3a2 2 0 01-2.828 0 1 1 0 00-1.414 1.414 4 4 0 005.656 0l3-3a4 4 0 00-5.656-5.656l-1.5 1.5a1 1 0 101.414 1.414l1.5-1.5zm-5 5a2 2 0 012.828 0 1 1 0 101.414-1.414 4 4 0 00-5.656 0l-3 3a4 4 0 105.656 5.656l1.5-1.5a1 1 0 10-1.414-1.414l-1.5 1.5a2 2 0 11-2.828-2.828l3-3z" clip-rule="evenodd"></path>
+                        <path
+                          fill-rule="evenodd"
+                          d="M12.586 4.586a2 2 0 112.828 2.828l-3 3a2 2 0 01-2.828 0 1 1 0 00-1.414 1.414 4 4 0 005.656 0l3-3a4 4 0 00-5.656-5.656l-1.5 1.5a1 1 0 101.414 1.414l1.5-1.5zm-5 5a2 2 0 012.828 0 1 1 0 101.414-1.414 4 4 0 00-5.656 0l-3 3a4 4 0 105.656 5.656l1.5-1.5a1 1 0 10-1.414-1.414l-1.5 1.5a2 2 0 11-2.828-2.828l3-3z"
+                          clip-rule="evenodd"
+                        >
+                        </path>
                       </svg>
                       Copy Link
                     </button>
@@ -650,7 +738,12 @@ defmodule PrismaticWeb.GlossaryTermLive do
 
     # Create time-series labels (last 6 months)
     months = [
-      "July", "August", "September", "October", "November", "December"
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December"
     ]
 
     # Simulate usage growth over time based on actual term count
@@ -661,7 +754,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
       |> Enum.with_index()
       |> Enum.map(fn {_, index} ->
         # Simulate realistic growth trend with some variance
-        base_value = base_usage + (index * 5)
+        base_value = base_usage + index * 5
         variance = :rand.uniform(10) - 5
         max(base_value + variance, 1)
       end)
@@ -693,10 +786,9 @@ defmodule PrismaticWeb.GlossaryTermLive do
     complexity_counts =
       all_terms
       |> Enum.group_by(& &1.complexity)
-      |> Enum.map(fn {complexity, terms} ->
+      |> Map.new(fn {complexity, terms} ->
         {complexity || "beginner", length(terms)}
       end)
-      |> Enum.into(%{})
 
     # Ensure all complexity levels are represented with realistic defaults
     default_complexities = %{
@@ -723,10 +815,14 @@ defmodule PrismaticWeb.GlossaryTermLive do
           label: "Terms by Complexity",
           data: data,
           backgroundColor: [
-            "rgba(34, 197, 94, 0.9)",   # Green for beginner
-            "rgba(59, 130, 246, 0.9)",  # Blue for intermediate
-            "rgba(245, 158, 11, 0.9)",  # Amber for advanced
-            "rgba(239, 68, 68, 0.9)"    # Red for expert
+            # Green for beginner
+            "rgba(34, 197, 94, 0.9)",
+            # Blue for intermediate
+            "rgba(59, 130, 246, 0.9)",
+            # Amber for advanced
+            "rgba(245, 158, 11, 0.9)",
+            # Red for expert
+            "rgba(239, 68, 68, 0.9)"
           ],
           borderColor: [
             "rgb(34, 197, 94)",

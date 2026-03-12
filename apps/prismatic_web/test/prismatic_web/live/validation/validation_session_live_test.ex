@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.ValidationSessionLiveTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.ValidationSessionLive
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.ValidationSessionLive.
 
@@ -14,51 +10,51 @@ defmodule PrismaticWeb.ValidationSessionLiveTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.ValidationSessionLive
+
   describe "PrismaticWeb.ValidationSessionLive" do
     test "mount function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.ValidationSessionLive, :mount, 0) or
-         function_exported?(PrismaticWeb.ValidationSessionLive, :mount, 1) or
-         function_exported?(PrismaticWeb.ValidationSessionLive, :mount, 2) or
-         function_exported?(PrismaticWeb.ValidationSessionLive, :mount, 3)
+      # Test basic function existence
+      assert function_exported?(ValidationSessionLive, :mount, 0) or
+               function_exported?(ValidationSessionLive, :mount, 1) or
+               function_exported?(ValidationSessionLive, :mount, 2) or
+               function_exported?(ValidationSessionLive, :mount, 3)
 
-  # TODO: Add specific test cases for mount
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for mount
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_info function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.ValidationSessionLive, :handle_info, 0) or
-         function_exported?(PrismaticWeb.ValidationSessionLive, :handle_info, 1) or
-         function_exported?(PrismaticWeb.ValidationSessionLive, :handle_info, 2) or
-         function_exported?(PrismaticWeb.ValidationSessionLive, :handle_info, 3)
+      # Test basic function existence
+      assert function_exported?(ValidationSessionLive, :handle_info, 0) or
+               function_exported?(ValidationSessionLive, :handle_info, 1) or
+               function_exported?(ValidationSessionLive, :handle_info, 2) or
+               function_exported?(ValidationSessionLive, :handle_info, 3)
 
-  # TODO: Add specific test cases for handle_info
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_info
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "render function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.ValidationSessionLive, :render, 0) or
-         function_exported?(PrismaticWeb.ValidationSessionLive, :render, 1) or
-         function_exported?(PrismaticWeb.ValidationSessionLive, :render, 2) or
-         function_exported?(PrismaticWeb.ValidationSessionLive, :render, 3)
+      # Test basic function existence
+      assert function_exported?(ValidationSessionLive, :render, 0) or
+               function_exported?(ValidationSessionLive, :render, 1) or
+               function_exported?(ValidationSessionLive, :render, 2) or
+               function_exported?(ValidationSessionLive, :render, 3)
 
-  # TODO: Add specific test cases for render
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for render
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.ValidationSessionLive, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(ValidationSessionLive, :__info__, 1)
+    end
   end
-end
-
 end

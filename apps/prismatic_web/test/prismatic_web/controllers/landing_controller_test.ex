@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.LandingControllerTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.LandingController
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.LandingController.
 
@@ -14,17 +10,19 @@ defmodule PrismaticWeb.LandingControllerTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.LandingController
+
   describe "PrismaticWeb.LandingController" do
     test "index action exists" do
-  assert function_exported?(PrismaticWeb.LandingController, :index, 2)
-end
-
+      assert function_exported?(LandingController, :index, 2)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticWeb.LandingController, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(LandingController, :__info__, 1)
+    end
   end
-end
-
 end

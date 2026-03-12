@@ -51,7 +51,9 @@ defmodule PrismaticWeb.Plugs.InputValidator do
     |> sanitize_inputs()
   rescue
     error ->
-      Logger.error("Input validation error: #{if is_exception(error), do: Exception.message(error), else: "validation_failed"}")
+      Logger.error(
+        "Input validation error: #{if is_exception(error), do: Exception.message(error), else: "validation_failed"}"
+      )
 
       conn
       |> put_status(:bad_request)

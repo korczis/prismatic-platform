@@ -11,7 +11,6 @@ class UIComponentsTest {
   }
 
   initialize() {
-    console.log('🧪 Starting UI Components Integration Tests...');
     this.runAllTests();
   }
 
@@ -221,7 +220,6 @@ class UIComponentsTest {
     // Check if our custom CSS is loaded
     const prismaticCSS = document.querySelector('link[href*="prismatic-ui-components.css"]');
     if (!prismaticCSS) {
-      console.warn('Custom Prismatic UI CSS not found, but Tailwind is working');
     }
 
     return 'CSS styling working correctly';
@@ -242,7 +240,6 @@ class UIComponentsTest {
     const icon = passed ? '✅' : '❌';
     const color = passed ? 'color: green' : 'color: red';
 
-    console.log(`%c${icon} ${testName}: ${details}`, color);
   }
 
   displayTestSummary() {
@@ -250,17 +247,9 @@ class UIComponentsTest {
     const passedTests = this.testResults.filter(r => r.passed).length;
     const failedTests = totalTests - passedTests;
 
-    console.log('\n🧪 TEST SUMMARY');
-    console.log('================');
-    console.log(`Total Tests: ${totalTests}`);
-    console.log(`✅ Passed: ${passedTests}`);
-    console.log(`❌ Failed: ${failedTests}`);
-    console.log(`Success Rate: ${Math.round((passedTests / totalTests) * 100)}%`);
 
     if (failedTests === 0) {
-      console.log('%c🎉 All tests passed! UI components are working correctly.', 'color: green; font-weight: bold');
     } else {
-      console.log('%c⚠️ Some tests failed. Check the details above.', 'color: orange; font-weight: bold');
     }
 
     // Create visual test results

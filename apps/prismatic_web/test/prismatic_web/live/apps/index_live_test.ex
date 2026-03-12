@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Apps.IndexLiveTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Apps.IndexLive
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Apps.IndexLive.
 
@@ -14,38 +10,39 @@ defmodule PrismaticWeb.Apps.IndexLiveTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Apps.IndexLive
+
   describe "PrismaticWeb.Apps.IndexLive" do
     test "mount function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Apps.IndexLive, :mount, 0) or
-         function_exported?(PrismaticWeb.Apps.IndexLive, :mount, 1) or
-         function_exported?(PrismaticWeb.Apps.IndexLive, :mount, 2) or
-         function_exported?(PrismaticWeb.Apps.IndexLive, :mount, 3)
+      # Test basic function existence
+      assert function_exported?(IndexLive, :mount, 0) or
+               function_exported?(IndexLive, :mount, 1) or
+               function_exported?(IndexLive, :mount, 2) or
+               function_exported?(IndexLive, :mount, 3)
 
-  # TODO: Add specific test cases for mount
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for mount
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "render function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Apps.IndexLive, :render, 0) or
-         function_exported?(PrismaticWeb.Apps.IndexLive, :render, 1) or
-         function_exported?(PrismaticWeb.Apps.IndexLive, :render, 2) or
-         function_exported?(PrismaticWeb.Apps.IndexLive, :render, 3)
+      # Test basic function existence
+      assert function_exported?(IndexLive, :render, 0) or
+               function_exported?(IndexLive, :render, 1) or
+               function_exported?(IndexLive, :render, 2) or
+               function_exported?(IndexLive, :render, 3)
 
-  # TODO: Add specific test cases for render
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for render
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Apps.IndexLive, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(IndexLive, :__info__, 1)
+    end
   end
-end
-
 end

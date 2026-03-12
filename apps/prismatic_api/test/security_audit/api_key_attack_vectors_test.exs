@@ -41,6 +41,7 @@ defmodule PrismaticApi.SecurityAudit.ApiKeyAttackVectorsTest do
       {:ok, pid} ->
         on_exit(fn -> GenServer.stop(pid, :shutdown) end)
         {:ok, manager_pid: pid}
+
       {:error, {:already_started, pid}} ->
         {:ok, manager_pid: pid}
     end
@@ -87,20 +88,20 @@ defmodule PrismaticApi.SecurityAudit.ApiKeyAttackVectorsTest do
         result = ApiKeyManager.validate_key(payload)
 
         assert match?({:error, _}, result),
-          "SQL injection payload should be rejected: #{inspect(payload)}"
+               "SQL injection payload should be rejected: #{inspect(payload)}"
 
         # Verify error message doesn't leak database information
         {:error, error} = result
         error_string = to_string(error)
 
         refute String.contains?(String.downcase(error_string), "sql"),
-          "Error message leaks SQL info for payload: #{payload}"
+               "Error message leaks SQL info for payload: #{payload}"
 
         refute String.contains?(String.downcase(error_string), "database"),
-          "Error message leaks database info for payload: #{payload}"
+               "Error message leaks database info for payload: #{payload}"
 
         refute String.contains?(String.downcase(error_string), "table"),
-          "Error message leaks table info for payload: #{payload}"
+               "Error message leaks table info for payload: #{payload}"
       end
     end
 
@@ -125,13 +126,13 @@ defmodule PrismaticApi.SecurityAudit.ApiKeyAttackVectorsTest do
         result = ApiKeyManager.validate_key("pak_pro_test", domain: inspect(payload))
 
         assert match?({:error, _}, result),
-          "NoSQL injection in domain should be rejected: #{inspect(payload)}"
+               "NoSQL injection in domain should be rejected: #{inspect(payload)}"
 
         # Test in IP parameter
         result = ApiKeyManager.validate_key("pak_pro_test", ip: inspect(payload))
 
         assert match?({:error, _}, result),
-          "NoSQL injection in IP should be rejected: #{inspect(payload)}"
+               "NoSQL injection in IP should be rejected: #{inspect(payload)}"
       end
     end
 
@@ -162,7 +163,7 @@ defmodule PrismaticApi.SecurityAudit.ApiKeyAttackVectorsTest do
         result = ApiKeyManager.validate_key(payload)
 
         assert match?({:error, _}, result),
-          "Command injection should be rejected: #{payload}"
+               "Command injection should be rejected: #{payload}"
 
         # Test in user_id during key generation
         key_params = %{
@@ -178,14 +179,16 @@ defmodule PrismaticApi.SecurityAudit.ApiKeyAttackVectorsTest do
         case result do
           {:ok, %{key: key}} ->
             # If accepted, clean up and verify no command execution occurred
-            user_keys = Repo.all(from k in ApiKey, where: k.user_id == ^payload)
+            user_keys = Repo.all(from(k in ApiKey, where: k.user_id == ^payload))
+
             for key_record <- user_keys do
               Repo.delete(key_record)
             end
 
             # Verify the payload was stored as-is, not executed
-            assert String.contains?(payload, ";") or String.contains?(payload, "|") or String.contains?(payload, "&"),
-              "Command injection payload should be stored literally"
+            assert String.contains?(payload, ";") or String.contains?(payload, "|") or
+                     String.contains?(payload, "&"),
+                   "Command injection payload should be stored literally"
 
           {:error, _} ->
             # Rejection is also acceptable
@@ -214,7 +217,7 @@ defmodule PrismaticApi.SecurityAudit.ApiKeyAttackVectorsTest do
         result = ApiKeyManager.validate_key(payload)
 
         assert match?({:error, _}, result),
-          "LDAP injection should be rejected: #{payload}"
+               "LDAP injection should be rejected: #{payload}"
       end
     end
 
@@ -234,7 +237,7 @@ defmodule PrismaticApi.SecurityAudit.ApiKeyAttackVectorsTest do
         result = ApiKeyManager.validate_key(payload)
 
         assert match?({:error, _}, result),
-          "XPath injection should be rejected: #{payload}"
+               "XPath injection should be rejected: #{payload}"
       end
     end
   end
@@ -266,23 +269,25 @@ defmodule PrismaticApi.SecurityAudit.ApiKeyAttackVectorsTest do
         for {key1, key2} <- combinations(generated_keys, 2) do
           # Calculate Hamming distance for randomness
           hamming_distance = calculate_hamming_distance(key1, key2)
-          min_expected_distance = trunc(String.length(key1) * 0.4)  # At least 40% different
+          # At least 40% different
+          min_expected_distance = trunc(String.length(key1) * 0.4)
 
           assert hamming_distance >= min_expected_distance,
-            "Generated keys too similar (possible predictability): #{key1} vs #{key2}"
+                 "Generated keys too similar (possible predictability): #{key1} vs #{key2}"
         end
 
         # Verify key entropy
         for key <- generated_keys do
           entropy = calculate_shannon_entropy(key)
-          assert entropy >= 4.0,  # Minimum entropy threshold
-            "Generated key has low entropy (#{entropy}): #{key}"
+          # Minimum entropy threshold
+          assert entropy >= 4.0,
+                 "Generated key has low entropy (#{entropy}): #{key}"
         end
       end
 
       # Cleanup
       for i <- 1..10 do
-        Repo.delete_all(from k in ApiKey, where: k.user_id == "predictability_test_#{i}")
+        Repo.delete_all(from(k in ApiKey, where: k.user_id == "predictability_test_#{i}"))
       end
     end
 
@@ -305,7 +310,7 @@ defmodule PrismaticApi.SecurityAudit.ApiKeyAttackVectorsTest do
         result = ApiKeyManager.validate_key(pattern)
 
         assert {:error, :invalid_key} = result,
-          "Common pattern '#{pattern}' should not be valid"
+               "Common pattern '#{pattern}' should not be valid"
       end
 
       # Test rapid successive attempts (should not reveal timing differences)
@@ -320,13 +325,15 @@ defmodule PrismaticApi.SecurityAudit.ApiKeyAttackVectorsTest do
       total_attack_time = attack_end - attack_start
 
       # System should remain responsive
-      assert total_attack_time < 10_000_000,  # 10 seconds for 100 attempts
-        "System too slow during credential stuffing attack: #{total_attack_time}μs"
+      # 10 seconds for 100 attempts
+      assert total_attack_time < 10_000_000,
+             "System too slow during credential stuffing attack: #{total_attack_time}μs"
     end
 
     test "brute force resistance" do
       # Test systematic brute force attempt
       user_id = "brute_force_test_user"
+
       key_params = %{
         user_id: user_id,
         scopes: [:read],
@@ -368,15 +375,16 @@ defmodule PrismaticApi.SecurityAudit.ApiKeyAttackVectorsTest do
 
       # Should not be able to guess the key
       assert successful_guesses == 0,
-        "Brute force attack succeeded #{successful_guesses} times"
+             "Brute force attack succeeded #{successful_guesses} times"
 
       # Cleanup
-      Repo.delete_all(from k in ApiKey, where: k.user_id == ^user_id)
+      Repo.delete_all(from(k in ApiKey, where: k.user_id == ^user_id))
     end
 
     test "session fixation resistance" do
       # Test that key rotation properly invalidates old sessions
       user_id = "session_fixation_test"
+
       key_params = %{
         user_id: user_id,
         scopes: [:read, :write],
@@ -394,7 +402,8 @@ defmodule PrismaticApi.SecurityAudit.ApiKeyAttackVectorsTest do
       # System should allow key rotation to invalidate compromised session
 
       # Rotate the key
-      {:ok, %{key: new_key}} = ApiKeyManager.rotate_key(original_key, 0)  # No grace period
+      # No grace period
+      {:ok, %{key: new_key}} = ApiKeyManager.rotate_key(original_key, 0)
 
       # Original key should be immediately invalid
       assert {:error, :key_expired} = ApiKeyManager.validate_key(original_key)
@@ -403,13 +412,14 @@ defmodule PrismaticApi.SecurityAudit.ApiKeyAttackVectorsTest do
       assert {:ok, _} = ApiKeyManager.validate_key(new_key)
 
       # Cleanup
-      Repo.delete_all(from k in ApiKey, where: k.user_id == ^user_id)
+      Repo.delete_all(from(k in ApiKey, where: k.user_id == ^user_id))
     end
   end
 
   describe "OWASP A03: Sensitive Data Exposure" do
     test "key hashes are properly protected" do
       user_id = "hash_protection_test"
+
       key_params = %{
         user_id: user_id,
         scopes: [:read],
@@ -423,16 +433,17 @@ defmodule PrismaticApi.SecurityAudit.ApiKeyAttackVectorsTest do
       api_key_record = Repo.get(ApiKey, key_id)
 
       refute String.contains?(api_key_record.key_hash, api_key),
-        "Original API key found in stored hash"
+             "Original API key found in stored hash"
 
       # Verify hash is not reversible (one-way function)
       computed_hash = :crypto.hash(:sha256, api_key) |> Base.encode64()
+
       assert api_key_record.key_hash == computed_hash,
-        "Hash doesn't match expected SHA-256"
+             "Hash doesn't match expected SHA-256"
 
       # Verify hash length indicates strong hashing
       assert String.length(api_key_record.key_hash) >= 40,
-        "Hash too short, possibly weak algorithm"
+             "Hash too short, possibly weak algorithm"
 
       # Cleanup
       Repo.delete(api_key_record)
@@ -460,19 +471,26 @@ defmodule PrismaticApi.SecurityAudit.ApiKeyAttackVectorsTest do
         result = ApiKeyManager.validate_key(to_string(malicious_input))
 
         assert match?({:error, _}, result),
-          "Malicious input for #{attack_type} should return error"
+               "Malicious input for #{attack_type} should return error"
 
         {:error, error} = result
         error_message = to_string(error)
 
         # Error message should be generic
-        assert error in [:invalid_key, :key_expired, :key_revoked, :domain_required, :domain_not_allowed],
-          "Error message too specific for #{attack_type}: #{error_message}"
+        assert error in [
+                 :invalid_key,
+                 :key_expired,
+                 :key_revoked,
+                 :domain_required,
+                 :domain_not_allowed
+               ],
+               "Error message too specific for #{attack_type}: #{error_message}"
       end
     end
 
     test "cache doesn't expose sensitive data" do
       user_id = "cache_exposure_test"
+
       key_params = %{
         user_id: user_id,
         scopes: [:admin],
@@ -495,7 +513,7 @@ defmodule PrismaticApi.SecurityAudit.ApiKeyAttackVectorsTest do
           cached_data_string = inspect(cached_info)
 
           refute String.contains?(cached_data_string, api_key),
-            "Original API key exposed in cache"
+                 "Original API key exposed in cache"
 
           # Verify sensitive configuration not over-exposed
           if Map.has_key?(cached_info, :domain_restrictions) do
@@ -504,17 +522,17 @@ defmodule PrismaticApi.SecurityAudit.ApiKeyAttackVectorsTest do
 
             for domain <- domains do
               refute String.contains?(domain, "password"),
-                "Sensitive data in domain restrictions"
+                     "Sensitive data in domain restrictions"
 
               refute String.contains?(domain, "secret"),
-                "Sensitive data in domain restrictions"
+                     "Sensitive data in domain restrictions"
             end
           end
         end
       end
 
       # Cleanup
-      Repo.delete_all(from k in ApiKey, where: k.user_id == ^user_id)
+      Repo.delete_all(from(k in ApiKey, where: k.user_id == ^user_id))
     end
   end
 
@@ -556,8 +574,8 @@ defmodule PrismaticApi.SecurityAudit.ApiKeyAttackVectorsTest do
       refute user1_key_info.id == user2_key_info.id
 
       # Cleanup
-      Repo.delete_all(from k in ApiKey, where: k.user_id == "user1_access_test")
-      Repo.delete_all(from k in ApiKey, where: k.user_id == "user2_access_test")
+      Repo.delete_all(from(k in ApiKey, where: k.user_id == "user1_access_test"))
+      Repo.delete_all(from(k in ApiKey, where: k.user_id == "user2_access_test"))
     end
 
     test "vertical privilege escalation prevention" do
@@ -592,17 +610,19 @@ defmodule PrismaticApi.SecurityAudit.ApiKeyAttackVectorsTest do
       assert ApiKeyManager.has_scope?(low_info, :read)
       refute ApiKeyManager.has_scope?(low_info, :admin)
 
-      assert ApiKeyManager.has_scope?(high_info, :read)   # Admin includes read
+      # Admin includes read
+      assert ApiKeyManager.has_scope?(high_info, :read)
       assert ApiKeyManager.has_scope?(high_info, :admin)
 
       # Cleanup
-      Repo.delete_all(from k in ApiKey, where: k.user_id == "low_priv_user")
-      Repo.delete_all(from k in ApiKey, where: k.user_id == "high_priv_user")
+      Repo.delete_all(from(k in ApiKey, where: k.user_id == "low_priv_user"))
+      Repo.delete_all(from(k in ApiKey, where: k.user_id == "high_priv_user"))
     end
 
     test "insecure direct object reference prevention" do
       # Test that internal IDs cannot be used to access unauthorized resources
       user_id = "idor_test_user"
+
       key_params = %{
         user_id: user_id,
         scopes: [:read],
@@ -617,16 +637,18 @@ defmodule PrismaticApi.SecurityAudit.ApiKeyAttackVectorsTest do
 
       # The key ID should not be usable as an API key
       result = ApiKeyManager.validate_key(key_id)
+
       assert {:error, :invalid_key} = result,
-        "Internal key ID should not be valid as API key"
+             "Internal key ID should not be valid as API key"
 
       # The key ID should not be exposed in list operations to unauthorized users
       other_user_keys = ApiKeyManager.list_keys("different_user")
+
       assert length(other_user_keys) == 0,
-        "Unauthorized user should not see any keys"
+             "Unauthorized user should not see any keys"
 
       # Cleanup
-      Repo.delete_all(from k in ApiKey, where: k.user_id == ^user_id)
+      Repo.delete_all(from(k in ApiKey, where: k.user_id == ^user_id))
     end
   end
 
@@ -644,8 +666,9 @@ defmodule PrismaticApi.SecurityAudit.ApiKeyAttackVectorsTest do
 
       for pattern <- default_patterns do
         result = ApiKeyManager.validate_key(pattern)
+
         assert {:error, :invalid_key} = result,
-          "Default pattern '#{pattern}' should not exist"
+               "Default pattern '#{pattern}' should not exist"
       end
     end
 
@@ -672,13 +695,13 @@ defmodule PrismaticApi.SecurityAudit.ApiKeyAttackVectorsTest do
         result = ApiKeyManager.validate_key(test_key)
 
         assert match?({:error, _}, result),
-          "Error case #{error_type} should return error"
+               "Error case #{error_type} should return error"
 
         {:error, error} = result
 
         # Error should be generic, not revealing system details
         assert error in [:invalid_key, :key_expired, :key_revoked],
-          "Error too specific for #{error_type}: #{error}"
+               "Error too specific for #{error_type}: #{error}"
       end
     end
   end
@@ -689,6 +712,7 @@ defmodule PrismaticApi.SecurityAudit.ApiKeyAttackVectorsTest do
       Logger.configure(level: :info)
 
       user_id = "logging_test_user"
+
       key_params = %{
         user_id: user_id,
         scopes: [:admin],
@@ -713,7 +737,7 @@ defmodule PrismaticApi.SecurityAudit.ApiKeyAttackVectorsTest do
       # or telemetry events for security monitoring
 
       # Cleanup
-      Repo.delete_all(from k in ApiKey, where: k.user_id == ^user_id)
+      Repo.delete_all(from(k in ApiKey, where: k.user_id == ^user_id))
     end
 
     test "telemetry events are emitted for security monitoring" do
@@ -760,7 +784,7 @@ defmodule PrismaticApi.SecurityAudit.ApiKeyAttackVectorsTest do
 
       # Cleanup
       :telemetry.detach("security_test_handler")
-      Repo.delete_all(from k in ApiKey, where: k.user_id == ^user_id)
+      Repo.delete_all(from(k in ApiKey, where: k.user_id == ^user_id))
     end
   end
 
@@ -768,8 +792,9 @@ defmodule PrismaticApi.SecurityAudit.ApiKeyAttackVectorsTest do
 
   defp combinations(list, n) when n <= 0, do: [[]]
   defp combinations([], _), do: []
+
   defp combinations([h | t], n) do
-    (for(l <- combinations(t, n - 1), do: [h | l])) ++ combinations(t, n)
+    for(l <- combinations(t, n - 1), do: [h | l]) ++ combinations(t, n)
   end
 
   defp calculate_hamming_distance(str1, str2) do
@@ -793,7 +818,7 @@ defmodule PrismaticApi.SecurityAudit.ApiKeyAttackVectorsTest do
     |> Map.values()
     |> Enum.reduce(0, fn freq, acc ->
       probability = freq / total_chars
-      acc - (probability * :math.log2(probability))
+      acc - probability * :math.log2(probability)
     end)
   end
 end

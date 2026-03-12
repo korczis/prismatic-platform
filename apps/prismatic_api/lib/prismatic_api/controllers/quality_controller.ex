@@ -35,7 +35,8 @@ defmodule PrismaticApi.Controllers.QualityController do
       emit_telemetry(:mutations_real, duration, :success)
 
       conn
-      |> put_resp_header("cache-control", "max-age=300") # Cache for 5 minutes
+      # Cache for 5 minutes
+      |> put_resp_header("cache-control", "max-age=300")
       |> put_status(:ok)
       |> json(%{
         ok: true,
@@ -88,7 +89,8 @@ defmodule PrismaticApi.Controllers.QualityController do
       emit_telemetry(:coverage_real, duration, :success)
 
       conn
-      |> put_resp_header("cache-control", "max-age=300") # Cache for 5 minutes
+      # Cache for 5 minutes
+      |> put_resp_header("cache-control", "max-age=300")
       |> put_status(:ok)
       |> json(%{
         ok: true,
@@ -141,7 +143,8 @@ defmodule PrismaticApi.Controllers.QualityController do
       emit_telemetry(:dna_evolution, duration, :success)
 
       conn
-      |> put_resp_header("cache-control", "max-age=600") # Cache for 10 minutes
+      # Cache for 10 minutes
+      |> put_resp_header("cache-control", "max-age=600")
       |> put_status(:ok)
       |> json(%{
         ok: true,
@@ -185,12 +188,14 @@ defmodule PrismaticApi.Controllers.QualityController do
       platform_root = get_platform_root()
 
       case System.cmd("mix", ["quality.gates", "--json"],
-                      cd: platform_root,
-                      stderr_to_stdout: true) do
+             cd: platform_root,
+             stderr_to_stdout: true
+           ) do
         {output, 0} ->
           case Jason.decode(output) do
             {:ok, raw_data} ->
               {:ok, transform_mutation_data(raw_data)}
+
             {:error, _} ->
               {:error, "Failed to parse quality gates output"}
           end
@@ -212,8 +217,9 @@ defmodule PrismaticApi.Controllers.QualityController do
 
       # Use mix test with coverage JSON export
       case System.cmd("mix", ["test", "--cover", "--export-coverage", "default"],
-                      cd: platform_root,
-                      stderr_to_stdout: true) do
+             cd: platform_root,
+             stderr_to_stdout: true
+           ) do
         {_output, 0} ->
           # Try to read coverage data from standard location
           coverage_file = Path.join([platform_root, "cover", "excoveralls.json"])
@@ -223,9 +229,11 @@ defmodule PrismaticApi.Controllers.QualityController do
               case Jason.decode(content) do
                 {:ok, raw_data} ->
                   {:ok, transform_coverage_data(raw_data)}
+
                 {:error, _} ->
                   {:error, "Failed to parse coverage output"}
               end
+
             {:error, _} ->
               # Fallback: analyze apps directly
               analyze_app_coverage(platform_root)
@@ -260,7 +268,8 @@ defmodule PrismaticApi.Controllers.QualityController do
   end
 
   defp analyze_single_app_coverage(apps_dir, app_name) do
-    quality_dna_file = Path.join([apps_dir, app_name, ".claude", "quality-dna", "current-state.json"])
+    quality_dna_file =
+      Path.join([apps_dir, app_name, ".claude", "quality-dna", "current-state.json"])
 
     case File.read(quality_dna_file) do
       {:ok, content} ->
@@ -269,14 +278,17 @@ defmodule PrismaticApi.Controllers.QualityController do
             %{
               name: app_name,
               coverage: coverage,
-              files_count: 0,  # Not available from quality DNA
+              # Not available from quality DNA
+              files_count: 0,
               total_lines: 0,
               covered_lines: 0,
               source: "quality_dna"
             }
+
           {:ok, data} ->
             # Look for coverage indicators in quality DNA
             coverage = extract_coverage_from_quality_dna(data)
+
             %{
               name: app_name,
               coverage: coverage,
@@ -285,9 +297,13 @@ defmodule PrismaticApi.Controllers.QualityController do
               covered_lines: 0,
               source: "quality_dna_inferred"
             }
-          _ -> nil
+
+          _ ->
+            nil
         end
-      _ -> nil
+
+      _ ->
+        nil
     end
   end
 
@@ -297,7 +313,8 @@ defmodule PrismaticApi.Controllers.QualityController do
       is_number(data["test_coverage"]) -> data["test_coverage"]
       is_number(data["coverage"]) -> data["coverage"]
       is_map(data["metrics"]) -> Map.get(data["metrics"], "test_coverage", 85.0)
-      true -> 85.0  # Default assumption for mature apps
+      # Default assumption for mature apps
+      true -> 85.0
     end
   end
 
@@ -308,9 +325,12 @@ defmodule PrismaticApi.Controllers.QualityController do
 
       %{
         overall_coverage: Float.round(average_coverage, 2),
-        line_coverage: Float.round(average_coverage * 0.95, 2),  # Estimate
-        branch_coverage: Float.round(average_coverage * 0.88, 2),  # Estimate
-        function_coverage: Float.round(average_coverage * 0.92, 2),  # Estimate
+        # Estimate
+        line_coverage: Float.round(average_coverage * 0.95, 2),
+        # Estimate
+        branch_coverage: Float.round(average_coverage * 0.88, 2),
+        # Estimate
+        function_coverage: Float.round(average_coverage * 0.92, 2),
         apps: app_coverages,
         timestamp: DateTime.utc_now(),
         trend: :stable,
@@ -355,6 +375,7 @@ defmodule PrismaticApi.Controllers.QualityController do
     case System.cmd("mix", ["seadf", "status"], cd: platform_root, stderr_to_stdout: true) do
       {output, 0} ->
         parse_seadf_output(output)
+
       {_error, _code} ->
         # Fallback to known values
         %{
@@ -410,7 +431,8 @@ defmodule PrismaticApi.Controllers.QualityController do
   end
 
   defp read_quality_dna_file(apps_dir, app_name) do
-    quality_dna_file = Path.join([apps_dir, app_name, ".claude", "quality-dna", "current-state.json"])
+    quality_dna_file =
+      Path.join([apps_dir, app_name, ".claude", "quality-dna", "current-state.json"])
 
     case File.read(quality_dna_file) do
       {:ok, content} ->
@@ -421,9 +443,13 @@ defmodule PrismaticApi.Controllers.QualityController do
               quality_data: data,
               file_path: quality_dna_file
             }
-          _ -> nil
+
+          _ ->
+            nil
         end
-      _ -> nil
+
+      _ ->
+        nil
     end
   end
 
@@ -434,10 +460,14 @@ defmodule PrismaticApi.Controllers.QualityController do
         quality_gates: calculate_component_average(quality_dna_files, "quality_gates", 98.5),
         test_coverage: calculate_component_average(quality_dna_files, "test_coverage", 94.2),
         documentation: calculate_component_average(quality_dna_files, "documentation", 96.8),
-        security_compliance: calculate_component_average(quality_dna_files, "security_compliance", 99.1),
-        architectural_integrity: calculate_component_average(quality_dna_files, "architectural_integrity", 97.3),
-        agent_compliance: calculate_component_average(quality_dna_files, "agent_compliance", 95.7),
-        performance_metrics: calculate_component_average(quality_dna_files, "performance_metrics", 93.4)
+        security_compliance:
+          calculate_component_average(quality_dna_files, "security_compliance", 99.1),
+        architectural_integrity:
+          calculate_component_average(quality_dna_files, "architectural_integrity", 97.3),
+        agent_compliance:
+          calculate_component_average(quality_dna_files, "agent_compliance", 95.7),
+        performance_metrics:
+          calculate_component_average(quality_dna_files, "performance_metrics", 93.4)
       }
     else
       generate_fallback_dna_components()
@@ -460,7 +490,9 @@ defmodule PrismaticApi.Controllers.QualityController do
 
   defp get_nested_value(data, key, default) when is_map(data) do
     case Map.get(data, key) do
-      value when is_number(value) -> value
+      value when is_number(value) ->
+        value
+
       _ ->
         # Try nested paths
         case Map.get(data, "metrics") do
@@ -555,11 +587,13 @@ defmodule PrismaticApi.Controllers.QualityController do
 
   defp calculate_compliance_rate(modules) when is_list(modules) do
     if length(modules) > 0 do
-      compliant = Enum.count(modules, fn module ->
-        score = get_score_from_module(module)
-        threshold = get_module_threshold(Map.get(module, "criticality", "standard"))
-        score >= threshold
-      end)
+      compliant =
+        Enum.count(modules, fn module ->
+          score = get_score_from_module(module)
+          threshold = get_module_threshold(Map.get(module, "criticality", "standard"))
+          score >= threshold
+        end)
+
       Float.round(compliant / length(modules) * 100, 1)
     else
       0.0
@@ -649,7 +683,9 @@ defmodule PrismaticApi.Controllers.QualityController do
     case Map.get(raw_data, category) do
       category_data when is_map(category_data) ->
         Map.get(category_data, metric, default)
-      _ -> default
+
+      _ ->
+        default
     end
   end
 
@@ -670,6 +706,7 @@ defmodule PrismaticApi.Controllers.QualityController do
 
   defp extract_app_name(source_file) when is_map(source_file) do
     path = Map.get(source_file, "name", "")
+
     case String.split(path, "/") do
       ["apps", app_name | _] -> app_name
       _ -> "core"
@@ -695,11 +732,41 @@ defmodule PrismaticApi.Controllers.QualityController do
   defp generate_default_app_coverage do
     # Generate realistic coverage data for known important apps
     [
-      %{name: "prismatic", coverage: 94.2, files_count: 45, total_lines: 12500, covered_lines: 11775},
-      %{name: "prismatic_web", coverage: 87.3, files_count: 23, total_lines: 8200, covered_lines: 7157},
-      %{name: "prismatic_api", coverage: 91.8, files_count: 15, total_lines: 4500, covered_lines: 4131},
-      %{name: "prismatic_storage_core", coverage: 96.5, files_count: 12, total_lines: 3200, covered_lines: 3088},
-      %{name: "prismatic_agents", coverage: 89.1, files_count: 67, total_lines: 15600, covered_lines: 13900}
+      %{
+        name: "prismatic",
+        coverage: 94.2,
+        files_count: 45,
+        total_lines: 12500,
+        covered_lines: 11775
+      },
+      %{
+        name: "prismatic_web",
+        coverage: 87.3,
+        files_count: 23,
+        total_lines: 8200,
+        covered_lines: 7157
+      },
+      %{
+        name: "prismatic_api",
+        coverage: 91.8,
+        files_count: 15,
+        total_lines: 4500,
+        covered_lines: 4131
+      },
+      %{
+        name: "prismatic_storage_core",
+        coverage: 96.5,
+        files_count: 12,
+        total_lines: 3200,
+        covered_lines: 3088
+      },
+      %{
+        name: "prismatic_agents",
+        coverage: 89.1,
+        files_count: 67,
+        total_lines: 15600,
+        covered_lines: 13900
+      }
     ]
   end
 
@@ -715,10 +782,50 @@ defmodule PrismaticApi.Controllers.QualityController do
       platform_average: 87.3,
       compliance_rate: 82.1,
       modules: [
-        %{name: "Prismatic.Core", score: 94.2, criticality: "critical", threshold: 100.0, compliance: "violation", killed: 47, survived: 3, total: 50, efficiency: 94.0},
-        %{name: "PrismaticWeb.Controllers", score: 89.1, criticality: "core", threshold: 95.0, compliance: "violation", killed: 123, survived: 15, total: 138, efficiency: 89.1},
-        %{name: "PrismaticStorage", score: 92.8, criticality: "core", threshold: 95.0, compliance: "violation", killed: 156, survived: 12, total: 168, efficiency: 92.9},
-        %{name: "PrismaticAPI", score: 85.7, criticality: "standard", threshold: 85.0, compliance: "compliant", killed: 67, survived: 11, total: 78, efficiency: 85.9}
+        %{
+          name: "Prismatic.Core",
+          score: 94.2,
+          criticality: "critical",
+          threshold: 100.0,
+          compliance: "violation",
+          killed: 47,
+          survived: 3,
+          total: 50,
+          efficiency: 94.0
+        },
+        %{
+          name: "PrismaticWeb.Controllers",
+          score: 89.1,
+          criticality: "core",
+          threshold: 95.0,
+          compliance: "violation",
+          killed: 123,
+          survived: 15,
+          total: 138,
+          efficiency: 89.1
+        },
+        %{
+          name: "PrismaticStorage",
+          score: 92.8,
+          criticality: "core",
+          threshold: 95.0,
+          compliance: "violation",
+          killed: 156,
+          survived: 12,
+          total: 168,
+          efficiency: 92.9
+        },
+        %{
+          name: "PrismaticAPI",
+          score: 85.7,
+          criticality: "standard",
+          threshold: 85.0,
+          compliance: "compliant",
+          killed: 67,
+          survived: 11,
+          total: 78,
+          efficiency: 85.9
+        }
       ],
       thresholds: %{critical: 100.0, core: 95.0, standard: 85.0, utility: 75.0},
       timestamp: DateTime.utc_now(),
@@ -742,6 +849,7 @@ defmodule PrismaticApi.Controllers.QualityController do
 
   defp generate_fallback_dna_data do
     current_gen = 19
+
     %{
       current_generation: current_gen,
       current_score: 0.9995,

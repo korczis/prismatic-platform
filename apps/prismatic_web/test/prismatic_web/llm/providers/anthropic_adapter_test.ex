@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.LLM.Providers.AnthropicAdapterTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.LLM.Providers.AnthropicAdapter
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.LLM.Providers.AnthropicAdapter.
 
@@ -14,65 +10,64 @@ defmodule PrismaticWeb.LLM.Providers.AnthropicAdapterTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.LLM.Providers.AnthropicAdapter
+
   describe "PrismaticWeb.LLM.Providers.AnthropicAdapter" do
     test "chat function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.LLM.Providers.AnthropicAdapter, :chat, 0) or
-         function_exported?(PrismaticWeb.LLM.Providers.AnthropicAdapter, :chat, 1) or
-         function_exported?(PrismaticWeb.LLM.Providers.AnthropicAdapter, :chat, 2) or
-         function_exported?(PrismaticWeb.LLM.Providers.AnthropicAdapter, :chat, 3)
+      # Test basic function existence
+      assert function_exported?(AnthropicAdapter, :chat, 0) or
+               function_exported?(AnthropicAdapter, :chat, 1) or
+               function_exported?(AnthropicAdapter, :chat, 2) or
+               function_exported?(AnthropicAdapter, :chat, 3)
 
-  # TODO: Add specific test cases for chat
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for chat
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "token_estimate function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.LLM.Providers.AnthropicAdapter, :token_estimate, 0) or
-         function_exported?(PrismaticWeb.LLM.Providers.AnthropicAdapter, :token_estimate, 1) or
-         function_exported?(PrismaticWeb.LLM.Providers.AnthropicAdapter, :token_estimate, 2) or
-         function_exported?(PrismaticWeb.LLM.Providers.AnthropicAdapter, :token_estimate, 3)
+      # Test basic function existence
+      assert function_exported?(AnthropicAdapter, :token_estimate, 0) or
+               function_exported?(AnthropicAdapter, :token_estimate, 1) or
+               function_exported?(AnthropicAdapter, :token_estimate, 2) or
+               function_exported?(AnthropicAdapter, :token_estimate, 3)
 
-  # TODO: Add specific test cases for token_estimate
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for token_estimate
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "cancel_request function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.LLM.Providers.AnthropicAdapter, :cancel_request, 0) or
-         function_exported?(PrismaticWeb.LLM.Providers.AnthropicAdapter, :cancel_request, 1) or
-         function_exported?(PrismaticWeb.LLM.Providers.AnthropicAdapter, :cancel_request, 2) or
-         function_exported?(PrismaticWeb.LLM.Providers.AnthropicAdapter, :cancel_request, 3)
+      # Test basic function existence
+      assert function_exported?(AnthropicAdapter, :cancel_request, 0) or
+               function_exported?(AnthropicAdapter, :cancel_request, 1) or
+               function_exported?(AnthropicAdapter, :cancel_request, 2) or
+               function_exported?(AnthropicAdapter, :cancel_request, 3)
 
-  # TODO: Add specific test cases for cancel_request
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for cancel_request
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "chat_stream function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.LLM.Providers.AnthropicAdapter, :chat_stream, 0) or
-         function_exported?(PrismaticWeb.LLM.Providers.AnthropicAdapter, :chat_stream, 1) or
-         function_exported?(PrismaticWeb.LLM.Providers.AnthropicAdapter, :chat_stream, 2) or
-         function_exported?(PrismaticWeb.LLM.Providers.AnthropicAdapter, :chat_stream, 3)
+      # Test basic function existence
+      assert function_exported?(AnthropicAdapter, :chat_stream, 0) or
+               function_exported?(AnthropicAdapter, :chat_stream, 1) or
+               function_exported?(AnthropicAdapter, :chat_stream, 2) or
+               function_exported?(AnthropicAdapter, :chat_stream, 3)
 
-  # TODO: Add specific test cases for chat_stream
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for chat_stream
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "behaviour compliance" do
-  test "implements required callbacks" do
-    # Verify behaviour implementation
-    assert function_exported?(PrismaticWeb.LLM.Providers.AnthropicAdapter, :__info__, 1)
+  describe "behaviour compliance" do
+    test "implements required callbacks" do
+      # Verify behaviour implementation
+      assert function_exported?(AnthropicAdapter, :__info__, 1)
+    end
   end
-end
-
 end

@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.SessionCollaborationLiveTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.SessionCollaborationLive
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.SessionCollaborationLive.
 
@@ -14,77 +10,75 @@ defmodule PrismaticWeb.SessionCollaborationLiveTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.SessionCollaborationLive
+
   describe "PrismaticWeb.SessionCollaborationLive" do
     test "mount function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.SessionCollaborationLive, :mount, 0) or
-         function_exported?(PrismaticWeb.SessionCollaborationLive, :mount, 1) or
-         function_exported?(PrismaticWeb.SessionCollaborationLive, :mount, 2) or
-         function_exported?(PrismaticWeb.SessionCollaborationLive, :mount, 3)
+      # Test basic function existence
+      assert function_exported?(SessionCollaborationLive, :mount, 0) or
+               function_exported?(SessionCollaborationLive, :mount, 1) or
+               function_exported?(SessionCollaborationLive, :mount, 2) or
+               function_exported?(SessionCollaborationLive, :mount, 3)
 
-  # TODO: Add specific test cases for mount
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for mount
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_params function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.SessionCollaborationLive, :handle_params, 0) or
-         function_exported?(PrismaticWeb.SessionCollaborationLive, :handle_params, 1) or
-         function_exported?(PrismaticWeb.SessionCollaborationLive, :handle_params, 2) or
-         function_exported?(PrismaticWeb.SessionCollaborationLive, :handle_params, 3)
+      # Test basic function existence
+      assert function_exported?(SessionCollaborationLive, :handle_params, 0) or
+               function_exported?(SessionCollaborationLive, :handle_params, 1) or
+               function_exported?(SessionCollaborationLive, :handle_params, 2) or
+               function_exported?(SessionCollaborationLive, :handle_params, 3)
 
-  # TODO: Add specific test cases for handle_params
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_params
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "render function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.SessionCollaborationLive, :render, 0) or
-         function_exported?(PrismaticWeb.SessionCollaborationLive, :render, 1) or
-         function_exported?(PrismaticWeb.SessionCollaborationLive, :render, 2) or
-         function_exported?(PrismaticWeb.SessionCollaborationLive, :render, 3)
+      # Test basic function existence
+      assert function_exported?(SessionCollaborationLive, :render, 0) or
+               function_exported?(SessionCollaborationLive, :render, 1) or
+               function_exported?(SessionCollaborationLive, :render, 2) or
+               function_exported?(SessionCollaborationLive, :render, 3)
 
-  # TODO: Add specific test cases for render
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for render
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_event function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.SessionCollaborationLive, :handle_event, 0) or
-         function_exported?(PrismaticWeb.SessionCollaborationLive, :handle_event, 1) or
-         function_exported?(PrismaticWeb.SessionCollaborationLive, :handle_event, 2) or
-         function_exported?(PrismaticWeb.SessionCollaborationLive, :handle_event, 3)
+      # Test basic function existence
+      assert function_exported?(SessionCollaborationLive, :handle_event, 0) or
+               function_exported?(SessionCollaborationLive, :handle_event, 1) or
+               function_exported?(SessionCollaborationLive, :handle_event, 2) or
+               function_exported?(SessionCollaborationLive, :handle_event, 3)
 
-  # TODO: Add specific test cases for handle_event
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_event
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_info function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.SessionCollaborationLive, :handle_info, 0) or
-         function_exported?(PrismaticWeb.SessionCollaborationLive, :handle_info, 1) or
-         function_exported?(PrismaticWeb.SessionCollaborationLive, :handle_info, 2) or
-         function_exported?(PrismaticWeb.SessionCollaborationLive, :handle_info, 3)
+      # Test basic function existence
+      assert function_exported?(SessionCollaborationLive, :handle_info, 0) or
+               function_exported?(SessionCollaborationLive, :handle_info, 1) or
+               function_exported?(SessionCollaborationLive, :handle_info, 2) or
+               function_exported?(SessionCollaborationLive, :handle_info, 3)
 
-  # TODO: Add specific test cases for handle_info
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_info
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.SessionCollaborationLive, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(SessionCollaborationLive, :__info__, 1)
+    end
   end
-end
-
 end

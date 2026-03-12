@@ -443,4 +443,3 @@ ${relatedLines.join('\n')}` : ''}
   fileCount++;
 });
 
-console.log(`Generated ${fileCount} command pages in ${outDir}`);

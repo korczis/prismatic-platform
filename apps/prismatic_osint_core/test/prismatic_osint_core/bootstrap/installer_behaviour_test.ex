@@ -16,15 +16,13 @@ defmodule PrismaticOsintCore.Bootstrap.InstallerBehaviourTest do
 
   describe "PrismaticOsintCore.Bootstrap.InstallerBehaviour" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticOsintCore.Bootstrap.InstallerBehaviour)
-end
-
+      assert Code.ensure_loaded?(PrismaticOsintCore.Bootstrap.InstallerBehaviour)
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticOsintCore.Bootstrap.InstallerBehaviour, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(PrismaticOsintCore.Bootstrap.InstallerBehaviour, :__info__, 1)
+    end
   end
-end
-
 end

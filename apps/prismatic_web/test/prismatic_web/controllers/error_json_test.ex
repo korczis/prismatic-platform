@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.ErrorJSONTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.ErrorJSON
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.ErrorJSON.
 
@@ -14,17 +10,19 @@ defmodule PrismaticWeb.ErrorJSONTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.ErrorJSON
+
   describe "PrismaticWeb.ErrorJSON" do
     test "render action exists" do
-  assert function_exported?(PrismaticWeb.ErrorJSON, :render, 2)
-end
-
+      assert function_exported?(ErrorJSON, :render, 2)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticWeb.ErrorJSON, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(ErrorJSON, :__info__, 1)
+    end
   end
-end
-
 end

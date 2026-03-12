@@ -31,7 +31,7 @@ const PrismaticVisitorTracker = (function() {
   const getAuthKey = function() {
     return window.HAWKEYE_KEY ||
            window.hawkeyeKey ||
-           document.querySelector('meta[name="hawkeye-key"]')?.content ||
+           (document.querySelector('meta[name="hawkeye-key"]') && document.querySelector('meta[name="hawkeye-key"]').content) ||
            null;
   };
 
@@ -178,7 +178,7 @@ const PrismaticVisitorTracker = (function() {
           const store = transaction.objectStore('visitors');
           const getRequest = store.get('visitor_id');
 
-          getRequest.onsuccess = () => resolve(getRequest.result?.value || null);
+          getRequest.onsuccess = () => resolve((getRequest.result && getRequest.result.value) || null);
           getRequest.onerror = () => resolve(null);
         };
       });
@@ -263,7 +263,7 @@ const PrismaticVisitorTracker = (function() {
         pixelRatio: window.devicePixelRatio || 1,
         availWidth: screen.availWidth,
         availHeight: screen.availHeight,
-        orientation: screen.orientation?.type || 'unknown'
+        orientation: (screen.orientation && screen.orientation.type) || 'unknown'
       };
 
       // 4. Timezone
@@ -403,7 +403,7 @@ const PrismaticVisitorTracker = (function() {
           shadingLanguageVersion: gl.getParameter(gl.SHADING_LANGUAGE_VERSION),
           maxTextureSize: gl.getParameter(gl.MAX_TEXTURE_SIZE),
           maxVertexAttribs: gl.getParameter(gl.MAX_VERTEX_ATTRIBS),
-          extensions: gl.getSupportedExtensions()?.slice(0, 20) || []
+          extensions: (gl.getSupportedExtensions() && gl.getSupportedExtensions().slice(0, 20)) || []
         };
       } catch (e) {
         return { supported: false, error: e.message };
@@ -604,7 +604,7 @@ const PrismaticVisitorTracker = (function() {
      */
     getMediaDevices: async function() {
       try {
-        if (!navigator.mediaDevices?.enumerateDevices) {
+        if (!(navigator.mediaDevices && navigator.mediaDevices.enumerateDevices)) {
           return { supported: false };
         }
 
@@ -636,7 +636,7 @@ const PrismaticVisitorTracker = (function() {
       if (document.__selenium_unwrapped) indicators.push('selenium');
       if (document.__webdriver_script_fn) indicators.push('webdriver_script');
       if (window.domAutomation) indicators.push('domAutomation');
-      if (window.chrome?.runtime?.id === undefined && /Chrome/.test(navigator.userAgent)) {
+      if (window.chrome && window.chrome.runtime && window.chrome.runtime.id === undefined && /Chrome/.test(navigator.userAgent)) {
         indicators.push('headless_chrome');
       }
 
@@ -667,10 +667,10 @@ const PrismaticVisitorTracker = (function() {
       if (components.screen) bits += 8;
       if (components.timezone) bits += 4;
       if (components.canvas !== 'unavailable') bits += 15;
-      if (components.webgl?.supported) bits += 12;
-      if (components.audio?.supported) bits += 5;
-      if (components.fonts?.length > 0) bits += Math.min(components.fonts.length, 10);
-      if (components.plugins?.length > 0) bits += Math.min(components.plugins.length * 2, 8);
+      if (components.webgl && components.webgl.supported) bits += 12;
+      if (components.audio && components.audio.supported) bits += 5;
+      if (components.fonts && components.fonts.length > 0) bits += Math.min(components.fonts.length, 10);
+      if (components.plugins && components.plugins.length > 0) bits += Math.min(components.plugins.length * 2, 8);
 
       return bits;
     }
@@ -709,7 +709,7 @@ const PrismaticVisitorTracker = (function() {
           tagName: element.tagName,
           id: element.id || null,
           className: element.className || null,
-          text: element.textContent?.substring(0, 100) || null,
+          text: (element.textContent && element.textContent.substring(0, 100)) || null,
           href: element.href || null,
           x: event.clientX,
           y: event.clientY,
@@ -807,7 +807,7 @@ const PrismaticVisitorTracker = (function() {
       const payload = JSON.stringify({
         visitorId: visitorId,
         sessionId: sessionId,
-        fingerprintHash: fingerprint?.hash,
+        fingerprintHash: (fingerprint && fingerprint.hash),
         ...data,
         timestamp: new Date().toISOString()
       });
@@ -860,7 +860,7 @@ const PrismaticVisitorTracker = (function() {
      * Connect to Phoenix WebSocket with visitor channel
      */
     connect: function() {
-      if (!window.Phoenix?.Socket) {
+      if (!(window.Phoenix && window.Phoenix.Socket)) {
         return;
       }
 
@@ -870,7 +870,7 @@ const PrismaticVisitorTracker = (function() {
           params: {
             visitor_id: visitorId,
             session_id: sessionId,
-            fingerprint_hash: fingerprint?.hash
+            fingerprint_hash: (fingerprint && fingerprint.hash)
           }
         });
 
@@ -878,7 +878,7 @@ const PrismaticVisitorTracker = (function() {
 
         // Join the visitor channel
         channel = socket.channel(`visitor:${visitorId}`, {
-          fingerprint_hash: fingerprint?.hash
+          fingerprint_hash: (fingerprint && fingerprint.hash)
         });
 
         channel.join()
@@ -1059,7 +1059,7 @@ const PrismaticVisitorTracker = (function() {
      * Send event via WebSocket
      */
     sendEvent: function(event) {
-      if (channel && socket?.isConnected()) {
+      if (channel && (socket && socket.isConnected())) {
         channel.push('event', {
           visitor_id: visitorId,
           session_id: sessionId,
@@ -1075,7 +1075,7 @@ const PrismaticVisitorTracker = (function() {
      * Send pageview event
      */
     sendPageview: function(data) {
-      if (channel && socket?.isConnected()) {
+      if (channel && (socket && socket.isConnected())) {
         channel.push('pageview', data);
         return true;
       }
@@ -1124,7 +1124,7 @@ const PrismaticVisitorTracker = (function() {
   function queueEvent(event) {
     event.visitorId = visitorId;
     event.sessionId = sessionId;
-    event.fingerprintHash = fingerprint?.hash;
+    event.fingerprintHash = (fingerprint && fingerprint.hash);
 
     eventQueue.push(event);
 
@@ -1164,7 +1164,7 @@ const PrismaticVisitorTracker = (function() {
         body: JSON.stringify({
           visitor_id: visitorId,
           session_id: sessionId,
-          fingerprint_hash: fingerprint?.hash,
+          fingerprint_hash: (fingerprint && fingerprint.hash),
           events: eventsToSend
         })
       });
@@ -1385,7 +1385,7 @@ const PrismaticVisitorTracker = (function() {
         sessionId,
         fingerprint,
         eventQueueLength: eventQueue.length,
-        wsConnected: socket?.isConnected() || false,
+        wsConnected: (socket && socket.isConnected()) || false,
         initialized
       };
     }
@@ -1393,7 +1393,7 @@ const PrismaticVisitorTracker = (function() {
 })();
 
 // Auto-initialize if script has data-auto-init attribute
-if (document.currentScript?.hasAttribute('data-auto-init')) {
+if (document.currentScript && document.currentScript.hasAttribute('data-auto-init')) {
   PrismaticVisitorTracker.init();
 }
 

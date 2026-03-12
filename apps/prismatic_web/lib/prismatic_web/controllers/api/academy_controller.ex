@@ -109,7 +109,7 @@ defmodule PrismaticWeb.API.AcademyController do
         slug: Map.get(connection, :target_slug, Map.get(connection, :slug, "unknown")),
         title: Map.get(connection, :title, format_topic_title(Map.get(connection, :target_slug, "Unknown"))),
         strength: Map.get(connection, :strength, 0.5),
-        type: Map.get(connection, :type, :related) |> to_string()
+        type: connection |> Map.get(:type, :related) |> to_string()
       }
     end)
   end
@@ -150,6 +150,7 @@ defmodule PrismaticWeb.API.AcademyController do
   """
   def get_interconnections(conn, params) do
     require Logger
+
     topic_slug = Map.get(params, "topic_slug")
 
     case get_all_interconnections(topic_slug) do
@@ -207,6 +208,7 @@ defmodule PrismaticWeb.API.AcademyController do
   """
   def get_recommendations(conn, params) do
     require Logger
+
     user_id = Map.get(params, "user_id", "current")
 
     case get_user_recommendations(user_id) do
@@ -274,21 +276,20 @@ defmodule PrismaticWeb.API.AcademyController do
   end
 
   defp get_user_recommendations(user_id) do
-    try do
-      cond do
-        Code.ensure_loaded?(PrismaticAcademy) ->
-          case PrismaticAcademy.get_recommendations(user_id) do
-            {:ok, recommendations} -> {:ok, recommendations}
-            recommendations when is_list(recommendations) -> {:ok, recommendations}
-            _ -> {:error, :no_recommendations}
-          end
+    cond do
+      Code.ensure_loaded?(PrismaticAcademy) ->
+        case PrismaticAcademy.get_recommendations(user_id) do
+          {:ok, recommendations} -> {:ok, recommendations}
+          recommendations when is_list(recommendations) -> {:ok, recommendations}
+          _ -> {:error, :no_recommendations}
+        end
 
-        Code.ensure_loaded?(PrismaticAcademy.InterconnectionEngine) ->
-          case PrismaticAcademy.InterconnectionEngine.get_recommendations(user_id, %{}) do
-            {:ok, recommendations} when is_list(recommendations) -> {:ok, recommendations}
-            recommendations when is_list(recommendations) -> {:ok, recommendations}
-            _ -> {:error, :no_recommendations}
-          end
+      Code.ensure_loaded?(PrismaticAcademy.InterconnectionEngine) ->
+        case PrismaticAcademy.InterconnectionEngine.get_recommendations(user_id, %{}) do
+          {:ok, recommendations} when is_list(recommendations) -> {:ok, recommendations}
+          recommendations when is_list(recommendations) -> {:ok, recommendations}
+          _ -> {:error, :no_recommendations}
+        end
 
       true ->
         {:error, :module_not_loaded}
@@ -298,14 +299,13 @@ defmodule PrismaticWeb.API.AcademyController do
   catch
     :exit, _reason -> {:error, :module_not_loaded}
   end
-  end
 
   defp format_interconnections(interconnections) do
     Enum.map(interconnections, fn interconnection ->
       %{
         slug: Map.get(interconnection, :slug, Map.get(interconnection, :target_slug, "unknown")),
         title: Map.get(interconnection, :title, format_topic_title(Map.get(interconnection, :slug, "Unknown"))),
-        type: Map.get(interconnection, :type, "topic") |> to_string(),
+        type: interconnection |> Map.get(:type, "topic") |> to_string(),
         strength: Map.get(interconnection, :strength, 0.5)
       }
     end)
@@ -316,7 +316,7 @@ defmodule PrismaticWeb.API.AcademyController do
       %{
         title: Map.get(rec, :title, format_topic_title(Map.get(rec, :slug, "Unknown"))),
         slug: Map.get(rec, :slug, "unknown"),
-        type: Map.get(rec, :type, "topic") |> to_string()
+        type: rec |> Map.get(:type, "topic") |> to_string()
       }
     end)
   end

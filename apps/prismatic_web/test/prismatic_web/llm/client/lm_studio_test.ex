@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.LLM.Client.LMStudioTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.LLM.Client.LMStudio
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.LLM.Client.LMStudio.
 
@@ -14,78 +10,76 @@ defmodule PrismaticWeb.LLM.Client.LMStudioTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.LLM.Client.LMStudio
+
   describe "PrismaticWeb.LLM.Client.LMStudio" do
     test "init function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.LLM.Client.LMStudio, :init, 0) or
-         function_exported?(PrismaticWeb.LLM.Client.LMStudio, :init, 1) or
-         function_exported?(PrismaticWeb.LLM.Client.LMStudio, :init, 2) or
-         function_exported?(PrismaticWeb.LLM.Client.LMStudio, :init, 3)
+      # Test basic function existence
+      assert function_exported?(LMStudio, :init, 0) or
+               function_exported?(LMStudio, :init, 1) or
+               function_exported?(LMStudio, :init, 2) or
+               function_exported?(LMStudio, :init, 3)
 
-  # TODO: Add specific test cases for init
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for init
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "models function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.LLM.Client.LMStudio, :models, 0) or
-         function_exported?(PrismaticWeb.LLM.Client.LMStudio, :models, 1) or
-         function_exported?(PrismaticWeb.LLM.Client.LMStudio, :models, 2) or
-         function_exported?(PrismaticWeb.LLM.Client.LMStudio, :models, 3)
+      # Test basic function existence
+      assert function_exported?(LMStudio, :models, 0) or
+               function_exported?(LMStudio, :models, 1) or
+               function_exported?(LMStudio, :models, 2) or
+               function_exported?(LMStudio, :models, 3)
 
-  # TODO: Add specific test cases for models
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for models
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "health function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.LLM.Client.LMStudio, :health, 0) or
-         function_exported?(PrismaticWeb.LLM.Client.LMStudio, :health, 1) or
-         function_exported?(PrismaticWeb.LLM.Client.LMStudio, :health, 2) or
-         function_exported?(PrismaticWeb.LLM.Client.LMStudio, :health, 3)
+      # Test basic function existence
+      assert function_exported?(LMStudio, :health, 0) or
+               function_exported?(LMStudio, :health, 1) or
+               function_exported?(LMStudio, :health, 2) or
+               function_exported?(LMStudio, :health, 3)
 
-  # TODO: Add specific test cases for health
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for health
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "stream function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.LLM.Client.LMStudio, :stream, 0) or
-         function_exported?(PrismaticWeb.LLM.Client.LMStudio, :stream, 1) or
-         function_exported?(PrismaticWeb.LLM.Client.LMStudio, :stream, 2) or
-         function_exported?(PrismaticWeb.LLM.Client.LMStudio, :stream, 3)
+      # Test basic function existence
+      assert function_exported?(LMStudio, :stream, 0) or
+               function_exported?(LMStudio, :stream, 1) or
+               function_exported?(LMStudio, :stream, 2) or
+               function_exported?(LMStudio, :stream, 3)
 
-  # TODO: Add specific test cases for stream
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for stream
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "complete function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.LLM.Client.LMStudio, :complete, 0) or
-         function_exported?(PrismaticWeb.LLM.Client.LMStudio, :complete, 1) or
-         function_exported?(PrismaticWeb.LLM.Client.LMStudio, :complete, 2) or
-         function_exported?(PrismaticWeb.LLM.Client.LMStudio, :complete, 3)
+      # Test basic function existence
+      assert function_exported?(LMStudio, :complete, 0) or
+               function_exported?(LMStudio, :complete, 1) or
+               function_exported?(LMStudio, :complete, 2) or
+               function_exported?(LMStudio, :complete, 3)
 
-  # TODO: Add specific test cases for complete
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for complete
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "behaviour compliance" do
-  test "implements required callbacks" do
-    # Verify behaviour implementation
-    assert function_exported?(PrismaticWeb.LLM.Client.LMStudio, :__info__, 1)
+  describe "behaviour compliance" do
+    test "implements required callbacks" do
+      # Verify behaviour implementation
+      assert function_exported?(LMStudio, :__info__, 1)
+    end
   end
-end
-
 end

@@ -16,15 +16,13 @@ defmodule PrismaticOsintCore.Bootstrap.TypesTest do
 
   describe "PrismaticOsintCore.Bootstrap.Types" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticOsintCore.Bootstrap.Types)
-end
-
+      assert Code.ensure_loaded?(PrismaticOsintCore.Bootstrap.Types)
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticOsintCore.Bootstrap.Types, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(PrismaticOsintCore.Bootstrap.Types, :__info__, 1)
+    end
   end
-end
-
 end

@@ -44,16 +44,26 @@ defmodule PrismaticQuantumSecurity.KeyManager do
 
   @default_rotation_policies %{
     # Algorithm rotation intervals in seconds
-    :kyber_512 => 6 * 3600,      # 6 hours
-    :kyber_768 => 6 * 3600,      # 6 hours
-    :kyber_1024 => 6 * 3600,     # 6 hours
-    :dilithium_2 => 24 * 3600,   # 24 hours
-    :dilithium_3 => 24 * 3600,   # 24 hours
-    :dilithium_5 => 24 * 3600,   # 24 hours
-    :falcon_512 => 12 * 3600,    # 12 hours
-    :falcon_1024 => 12 * 3600,   # 12 hours
-    :sphincs_sha2_128s => 30 * 24 * 3600,  # 30 days
-    :sphincs_sha2_256s => 30 * 24 * 3600   # 30 days
+    # 6 hours
+    :kyber_512 => 6 * 3600,
+    # 6 hours
+    :kyber_768 => 6 * 3600,
+    # 6 hours
+    :kyber_1024 => 6 * 3600,
+    # 24 hours
+    :dilithium_2 => 24 * 3600,
+    # 24 hours
+    :dilithium_3 => 24 * 3600,
+    # 24 hours
+    :dilithium_5 => 24 * 3600,
+    # 12 hours
+    :falcon_512 => 12 * 3600,
+    # 12 hours
+    :falcon_1024 => 12 * 3600,
+    # 30 days
+    :sphincs_sha2_128s => 30 * 24 * 3600,
+    # 30 days
+    :sphincs_sha2_256s => 30 * 24 * 3600
   }
 
   @use_case_preferences %{
@@ -242,7 +252,8 @@ defmodule PrismaticQuantumSecurity.KeyManager do
 
     policies = Keyword.get(opts, :rotation_policies, @default_rotation_policies)
     auto_rotation = Keyword.get(opts, :auto_rotation, true)
-    check_interval = Keyword.get(opts, :rotation_check_interval, 300_000)  # 5 minutes
+    # 5 minutes
+    check_interval = Keyword.get(opts, :rotation_check_interval, 300_000)
 
     # Schedule automatic rotation checking
     rotation_timer =
@@ -259,7 +270,9 @@ defmodule PrismaticQuantumSecurity.KeyManager do
       started_at: DateTime.utc_now()
     }
 
-    Logger.info("[KeyManager] Quantum key manager initialized with #{map_size(policies)} rotation policies")
+    Logger.info(
+      "[KeyManager] Quantum key manager initialized with #{map_size(policies)} rotation policies"
+    )
 
     {:ok, state}
   end
@@ -305,9 +318,10 @@ defmodule PrismaticQuantumSecurity.KeyManager do
     case Map.get(state.active_keys, key_id) do
       %{algorithm: algorithm} ->
         with {:ok, algorithm_module} <- AlgorithmRegistry.get_algorithm(Atom.to_string(algorithm)),
-             {:ok, result} <- SessionVault.with_private_key(key_id, fn private_key ->
-               algorithm_module.sign(message, private_key)
-             end) do
+             {:ok, result} <-
+               SessionVault.with_private_key(key_id, fn private_key ->
+                 algorithm_module.sign(message, private_key)
+               end) do
           case result do
             {:ok, signature} ->
               :telemetry.execute(
@@ -367,7 +381,10 @@ defmodule PrismaticQuantumSecurity.KeyManager do
               {:ok, {shared_secret, ciphertext}} ->
                 :telemetry.execute(
                   [:prismatic_quantum_security, :key_manager, :encapsulate],
-                  %{public_key_size: byte_size(public_key), ciphertext_size: byte_size(ciphertext)},
+                  %{
+                    public_key_size: byte_size(public_key),
+                    ciphertext_size: byte_size(ciphertext)
+                  },
                   %{algorithm: algorithm}
                 )
 
@@ -391,9 +408,10 @@ defmodule PrismaticQuantumSecurity.KeyManager do
     case Map.get(state.active_keys, key_id) do
       %{algorithm: algorithm} ->
         with {:ok, algorithm_module} <- AlgorithmRegistry.get_algorithm(Atom.to_string(algorithm)),
-             {:ok, result} <- SessionVault.with_private_key(key_id, fn private_key ->
-               algorithm_module.decapsulate(ciphertext, private_key)
-             end) do
+             {:ok, result} <-
+               SessionVault.with_private_key(key_id, fn private_key ->
+                 algorithm_module.decapsulate(ciphertext, private_key)
+               end) do
           case result do
             {:ok, shared_secret} ->
               :telemetry.execute(
@@ -477,7 +495,8 @@ defmodule PrismaticQuantumSecurity.KeyManager do
     active_keys =
       state.active_keys
       |> Enum.map(fn {key_id, key_info} ->
-        expires_at = calculate_expiration(key_info.last_rotated, key_info.algorithm, state.policies)
+        expires_at =
+          calculate_expiration(key_info.last_rotated, key_info.algorithm, state.policies)
 
         %{
           key_id: key_id,
@@ -556,7 +575,8 @@ defmodule PrismaticQuantumSecurity.KeyManager do
     end
 
     # Schedule next check
-    rotation_timer = Process.send_after(self(), :check_rotations, 300_000)  # 5 minutes
+    # 5 minutes
+    rotation_timer = Process.send_after(self(), :check_rotations, 300_000)
 
     {:noreply, %{state | rotation_timer: rotation_timer}}
   end
@@ -630,20 +650,28 @@ defmodule PrismaticQuantumSecurity.KeyManager do
     # This is a heuristic based on known key sizes
     # In production, we'd want algorithm metadata embedded with keys
     case key_size do
-      1312 -> {:ok, :dilithium_2}    # Dilithium2 public key
-      1952 -> {:ok, :dilithium_3}    # Dilithium3 public key
-      2592 -> {:ok, :dilithium_5}    # Dilithium5 public key
-      897 -> {:ok, :falcon_512}      # FALCON-512 public key
-      1793 -> {:ok, :falcon_1024}    # FALCON-1024 public key
+      # Dilithium2 public key
+      1312 -> {:ok, :dilithium_2}
+      # Dilithium3 public key
+      1952 -> {:ok, :dilithium_3}
+      # Dilithium5 public key
+      2592 -> {:ok, :dilithium_5}
+      # FALCON-512 public key
+      897 -> {:ok, :falcon_512}
+      # FALCON-1024 public key
+      1793 -> {:ok, :falcon_1024}
       _ -> {:error, {:unknown_algorithm_for_key_size, key_size}}
     end
   end
 
   defp detect_kem_algorithm_from_key_size(key_size) do
     case key_size do
-      800 -> {:ok, :kyber_512}       # Kyber-512 public key
-      1184 -> {:ok, :kyber_768}      # Kyber-768 public key
-      1568 -> {:ok, :kyber_1024}     # Kyber-1024 public key
+      # Kyber-512 public key
+      800 -> {:ok, :kyber_512}
+      # Kyber-768 public key
+      1184 -> {:ok, :kyber_768}
+      # Kyber-1024 public key
+      1568 -> {:ok, :kyber_1024}
       _ -> {:error, {:unknown_kem_algorithm_for_key_size, key_size}}
     end
   end
@@ -659,7 +687,9 @@ defmodule PrismaticQuantumSecurity.KeyManager do
     rotations_count =
       state.active_keys
       |> Enum.filter(fn {_key_id, key_info} ->
-        expires_at = calculate_expiration(key_info.last_rotated, key_info.algorithm, state.policies)
+        expires_at =
+          calculate_expiration(key_info.last_rotated, key_info.algorithm, state.policies)
+
         DateTime.compare(now, expires_at) != :lt
       end)
       |> length()

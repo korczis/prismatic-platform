@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Accounts.PolicyTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Accounts.Policy
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Accounts.Policy.
 
@@ -14,25 +10,27 @@ defmodule PrismaticWeb.Accounts.PolicyTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Accounts.Policy
+
   describe "PrismaticWeb.Accounts.Policy" do
     test "can? function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Accounts.Policy, :can?, 0) or
-         function_exported?(PrismaticWeb.Accounts.Policy, :can?, 1) or
-         function_exported?(PrismaticWeb.Accounts.Policy, :can?, 2) or
-         function_exported?(PrismaticWeb.Accounts.Policy, :can?, 3)
+      # Test basic function existence
+      assert function_exported?(Policy, :can?, 0) or
+               function_exported?(Policy, :can?, 1) or
+               function_exported?(Policy, :can?, 2) or
+               function_exported?(Policy, :can?, 3)
 
-  # TODO: Add specific test cases for can?
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for can?
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Accounts.Policy, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(Policy, :__info__, 1)
+    end
   end
-end
-
 end

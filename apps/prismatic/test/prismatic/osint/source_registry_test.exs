@@ -373,24 +373,28 @@ defmodule Prismatic.OSINT.SourceRegistryTest do
       :sys.replace_state(SourceRegistry, fn _ -> updated_state end)
 
       # Register sources beyond the test limit
-      sources = for i <- 1..(test_limit + 5) do
-        source = %{
-          id: "memory_test_#{i}",
-          source_name: "Memory Test Source #{i}",
-          official_url: "https://memory-test-#{i}.example.com",
-          category: :test
-        }
-        SourceRegistry.register_source(source)
-        source
-      end
+      sources =
+        for i <- 1..(test_limit + 5) do
+          source = %{
+            id: "memory_test_#{i}",
+            source_name: "Memory Test Source #{i}",
+            official_url: "https://memory-test-#{i}.example.com",
+            category: :test
+          }
+
+          SourceRegistry.register_source(source)
+          source
+        end
 
       # Trigger memory check manually
       send(SourceRegistry, :check_memory_usage)
-      Process.sleep(100)  # Allow processing
+      # Allow processing
+      Process.sleep(100)
 
       # Verify that eviction occurred (some sources should be removed)
       {:ok, stats} = SourceRegistry.get_stats()
-      assert stats.source_count <= test_limit * 1.1  # Within eviction threshold
+      # Within eviction threshold
+      assert stats.source_count <= test_limit * 1.1
 
       # Restore original state
       :sys.replace_state(SourceRegistry, fn _ -> original_state end)
@@ -413,10 +417,9 @@ defmodule Prismatic.OSINT.SourceRegistryTest do
       send(SourceRegistry, :check_memory_usage)
 
       # Wait for telemetry event
-      assert_receive {:telemetry,
-        [:prismatic, :osint, :source_registry, :memory_usage],
-        measurements,
-        _metadata}, 1000
+      assert_receive {:telemetry, [:prismatic, :osint, :source_registry, :memory_usage],
+                      measurements, _metadata},
+                     1000
 
       # Verify telemetry measurements
       assert is_integer(measurements.registry_size)
@@ -437,28 +440,32 @@ defmodule Prismatic.OSINT.SourceRegistryTest do
       :sys.replace_state(SourceRegistry, fn _ -> updated_state end)
 
       # Register sources with controlled access times
-      old_sources = for i <- 1..3 do
-        source = %{
-          id: "old_source_#{i}",
-          source_name: "Old Source #{i}",
-          official_url: "https://old-#{i}.example.com"
-        }
-        SourceRegistry.register_source(source)
-        source
-      end
+      old_sources =
+        for i <- 1..3 do
+          source = %{
+            id: "old_source_#{i}",
+            source_name: "Old Source #{i}",
+            official_url: "https://old-#{i}.example.com"
+          }
+
+          SourceRegistry.register_source(source)
+          source
+        end
 
       # Wait to create time gap
       Process.sleep(50)
 
-      new_sources = for i <- 1..5 do
-        source = %{
-          id: "new_source_#{i}",
-          source_name: "New Source #{i}",
-          official_url: "https://new-#{i}.example.com"
-        }
-        SourceRegistry.register_source(source)
-        source
-      end
+      new_sources =
+        for i <- 1..5 do
+          source = %{
+            id: "new_source_#{i}",
+            source_name: "New Source #{i}",
+            official_url: "https://new-#{i}.example.com"
+          }
+
+          SourceRegistry.register_source(source)
+          source
+        end
 
       # Trigger memory check
       send(SourceRegistry, :check_memory_usage)
@@ -466,17 +473,20 @@ defmodule Prismatic.OSINT.SourceRegistryTest do
 
       # Check that old sources were evicted but new ones remain
       for %{id: id} <- old_sources do
-        assert {:error, :not_found} = SourceRegistry.get_best_source("old-#{String.last(id)}.example.com", :business)
+        assert {:error, :not_found} =
+                 SourceRegistry.get_best_source("old-#{String.last(id)}.example.com", :business)
       end
 
       # At least some new sources should remain
-      remaining_new = Enum.count(new_sources, fn %{id: id} ->
-        domain = "new-#{String.last(id)}.example.com"
-        case SourceRegistry.get_best_source(domain, :business) do
-          {:ok, _} -> true
-          _ -> false
-        end
-      end)
+      remaining_new =
+        Enum.count(new_sources, fn %{id: id} ->
+          domain = "new-#{String.last(id)}.example.com"
+
+          case SourceRegistry.get_best_source(domain, :business) do
+            {:ok, _} -> true
+            _ -> false
+          end
+        end)
 
       assert remaining_new > 0
 
@@ -510,6 +520,7 @@ defmodule Prismatic.OSINT.SourceRegistryTest do
           source_name: "Eviction Test #{i}",
           official_url: "https://eviction-#{i}.example.com"
         }
+
         SourceRegistry.register_source(source)
       end
 
@@ -517,10 +528,9 @@ defmodule Prismatic.OSINT.SourceRegistryTest do
       send(SourceRegistry, :check_memory_usage)
 
       # Wait for eviction telemetry
-      assert_receive {:eviction_telemetry,
-        [:prismatic, :osint, :source_registry, :lru_eviction],
-        measurements,
-        metadata}, 1000
+      assert_receive {:eviction_telemetry, [:prismatic, :osint, :source_registry, :lru_eviction],
+                      measurements, metadata},
+                     1000
 
       # Verify telemetry
       assert measurements.table == :registry
@@ -560,6 +570,7 @@ defmodule Prismatic.OSINT.SourceRegistryTest do
           source_name: "Threshold Test #{i}",
           official_url: "https://threshold-#{i}.example.com"
         }
+
         SourceRegistry.register_source(source)
       end
 
@@ -568,7 +579,8 @@ defmodule Prismatic.OSINT.SourceRegistryTest do
       Process.sleep(50)
 
       {:ok, stats} = SourceRegistry.get_stats()
-      assert stats.source_count == 11  # No eviction at exactly 110%
+      # No eviction at exactly 110%
+      assert stats.source_count == 11
 
       # Add one more to exceed threshold
       source_12 = %{
@@ -576,6 +588,7 @@ defmodule Prismatic.OSINT.SourceRegistryTest do
         source_name: "Threshold Test 12",
         official_url: "https://threshold-12.example.com"
       }
+
       SourceRegistry.register_source(source_12)
 
       # Now eviction should trigger
@@ -583,7 +596,8 @@ defmodule Prismatic.OSINT.SourceRegistryTest do
       Process.sleep(100)
 
       {:ok, stats_after} = SourceRegistry.get_stats()
-      assert stats_after.source_count <= test_limit  # Should be back to limit
+      # Should be back to limit
+      assert stats_after.source_count <= test_limit
 
       # Restore original state
       :sys.replace_state(SourceRegistry, fn _ -> original_state end)

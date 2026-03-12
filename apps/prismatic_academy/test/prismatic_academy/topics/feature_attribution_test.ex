@@ -16,15 +16,13 @@ defmodule PrismaticAcademy.Topics.FeatureAttributionTest do
 
   describe "PrismaticAcademy.Topics.FeatureAttribution" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticAcademy.Topics.FeatureAttribution)
-end
-
+      assert Code.ensure_loaded?(PrismaticAcademy.Topics.FeatureAttribution)
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticAcademy.Topics.FeatureAttribution, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(PrismaticAcademy.Topics.FeatureAttribution, :__info__, 1)
+    end
   end
-end
-
 end

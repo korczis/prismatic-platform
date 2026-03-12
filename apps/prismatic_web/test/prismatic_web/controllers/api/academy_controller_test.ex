@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.API.AcademyControllerTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.API.AcademyController
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.API.AcademyController.
 
@@ -14,17 +10,19 @@ defmodule PrismaticWeb.API.AcademyControllerTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.API.AcademyController
+
   describe "PrismaticWeb.API.AcademyController" do
     test "topic_connections action exists" do
-  assert function_exported?(PrismaticWeb.API.AcademyController, :topic_connections, 2)
-end
-
+      assert function_exported?(AcademyController, :topic_connections, 2)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticWeb.API.AcademyController, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(AcademyController, :__info__, 1)
+    end
   end
-end
-
 end

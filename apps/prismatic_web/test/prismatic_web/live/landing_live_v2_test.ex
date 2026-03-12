@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.LandingLiveV2Test do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.LandingLiveV2
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.LandingLiveV2.
 
@@ -14,51 +10,51 @@ defmodule PrismaticWeb.LandingLiveV2Test do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.LandingLiveV2
+
   describe "PrismaticWeb.LandingLiveV2" do
     test "mount function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.LandingLiveV2, :mount, 0) or
-         function_exported?(PrismaticWeb.LandingLiveV2, :mount, 1) or
-         function_exported?(PrismaticWeb.LandingLiveV2, :mount, 2) or
-         function_exported?(PrismaticWeb.LandingLiveV2, :mount, 3)
+      # Test basic function existence
+      assert function_exported?(LandingLiveV2, :mount, 0) or
+               function_exported?(LandingLiveV2, :mount, 1) or
+               function_exported?(LandingLiveV2, :mount, 2) or
+               function_exported?(LandingLiveV2, :mount, 3)
 
-  # TODO: Add specific test cases for mount
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for mount
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_event function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.LandingLiveV2, :handle_event, 0) or
-         function_exported?(PrismaticWeb.LandingLiveV2, :handle_event, 1) or
-         function_exported?(PrismaticWeb.LandingLiveV2, :handle_event, 2) or
-         function_exported?(PrismaticWeb.LandingLiveV2, :handle_event, 3)
+      # Test basic function existence
+      assert function_exported?(LandingLiveV2, :handle_event, 0) or
+               function_exported?(LandingLiveV2, :handle_event, 1) or
+               function_exported?(LandingLiveV2, :handle_event, 2) or
+               function_exported?(LandingLiveV2, :handle_event, 3)
 
-  # TODO: Add specific test cases for handle_event
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_event
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "render function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.LandingLiveV2, :render, 0) or
-         function_exported?(PrismaticWeb.LandingLiveV2, :render, 1) or
-         function_exported?(PrismaticWeb.LandingLiveV2, :render, 2) or
-         function_exported?(PrismaticWeb.LandingLiveV2, :render, 3)
+      # Test basic function existence
+      assert function_exported?(LandingLiveV2, :render, 0) or
+               function_exported?(LandingLiveV2, :render, 1) or
+               function_exported?(LandingLiveV2, :render, 2) or
+               function_exported?(LandingLiveV2, :render, 3)
 
-  # TODO: Add specific test cases for render
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for render
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.LandingLiveV2, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(LandingLiveV2, :__info__, 1)
+    end
   end
-end
-
 end

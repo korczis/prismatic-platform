@@ -11,8 +11,8 @@ defmodule PrismaticWeb.Plugs.HealthCheckTest do
 
   import Mock
 
+  alias Ecto.Adapters.SQL
   alias PrismaticWeb.Plugs.HealthCheck
-
 
   describe "Memory detection system" do
     test "detects MEMORY_LIMIT_MB environment variable (Fly.io style)" do
@@ -77,10 +77,11 @@ defmodule PrismaticWeb.Plugs.HealthCheckTest do
       """
 
       with_mocks [
-        {File, [:passthrough], [
-          exists?: fn("/proc/meminfo") -> true end,
-          read: fn("/proc/meminfo") -> {:ok, meminfo_content} end
-        ]}
+        {File, [:passthrough],
+         [
+           exists?: fn "/proc/meminfo" -> true end,
+           read: fn "/proc/meminfo" -> {:ok, meminfo_content} end
+         ]}
       ] do
         conn = build_conn(:get, "/health")
         conn = HealthCheck.call(conn, [])
@@ -88,7 +89,8 @@ defmodule PrismaticWeb.Plugs.HealthCheckTest do
         response = Jason.decode!(conn.resp_body)
         memory_check = response["checks"]["memory"]
 
-        assert memory_check["system_total_mb"] == 32768  # 33554432 KB = 32768 MB
+        # 33554432 KB = 32768 MB
+        assert memory_check["system_total_mb"] == 32_768
         assert memory_check["detection_method"] == "proc_meminfo"
       end
     end
@@ -99,14 +101,15 @@ defmodule PrismaticWeb.Plugs.HealthCheckTest do
       System.delete_env("MAX_MEMORY_MB")
 
       # Mock /proc/meminfo not existing (like on macOS)
-      with_mock File, [:passthrough], [exists?: fn("/proc/meminfo") -> false end] do
+      with_mock File, [:passthrough], exists?: fn "/proc/meminfo" -> false end do
         conn = build_conn(:get, "/health")
         conn = HealthCheck.call(conn, [])
 
         response = Jason.decode!(conn.resp_body)
         memory_check = response["checks"]["memory"]
 
-        assert memory_check["system_total_mb"] == 8192  # 8GB fallback
+        # 8GB fallback
+        assert memory_check["system_total_mb"] == 8192
         assert memory_check["detection_method"] == "fallback_8gb"
       end
     end
@@ -119,10 +122,11 @@ defmodule PrismaticWeb.Plugs.HealthCheckTest do
       corrupted_content = "This is not valid meminfo\ngarbage data\n"
 
       with_mocks [
-        {File, [:passthrough], [
-          exists?: fn("/proc/meminfo") -> true end,
-          read: fn("/proc/meminfo") -> {:ok, corrupted_content} end
-        ]}
+        {File, [:passthrough],
+         [
+           exists?: fn "/proc/meminfo" -> true end,
+           read: fn "/proc/meminfo" -> {:ok, corrupted_content} end
+         ]}
       ] do
         conn = build_conn(:get, "/health")
         conn = HealthCheck.call(conn, [])
@@ -141,10 +145,11 @@ defmodule PrismaticWeb.Plugs.HealthCheckTest do
       System.delete_env("MAX_MEMORY_MB")
 
       with_mocks [
-        {File, [:passthrough], [
-          exists?: fn("/proc/meminfo") -> true end,
-          read: fn("/proc/meminfo") -> {:error, :eacces} end
-        ]}
+        {File, [:passthrough],
+         [
+           exists?: fn "/proc/meminfo" -> true end,
+           read: fn "/proc/meminfo" -> {:error, :eacces} end
+         ]}
       ] do
         conn = build_conn(:get, "/health")
         conn = HealthCheck.call(conn, [])
@@ -179,7 +184,8 @@ defmodule PrismaticWeb.Plugs.HealthCheckTest do
 
   describe "Memory usage percentage calculation" do
     test "calculates percentage correctly with environment variable" do
-      System.put_env("MEMORY_LIMIT_MB", "4096")  # 4GB
+      # 4GB
+      System.put_env("MEMORY_LIMIT_MB", "4096")
 
       try do
         conn = build_conn(:get, "/health")
@@ -193,7 +199,7 @@ defmodule PrismaticWeb.Plugs.HealthCheckTest do
         system_total_mb = memory_check["system_total_mb"]
         usage_percent = memory_check["usage_percent"]
 
-        expected_percent = (total_mb * 1024 * 1024) / (system_total_mb * 1024 * 1024) * 100
+        expected_percent = total_mb * 1024 * 1024 / (system_total_mb * 1024 * 1024) * 100
         assert_in_delta usage_percent, expected_percent, 0.1
 
         # Health status should depend on percentage
@@ -211,7 +217,8 @@ defmodule PrismaticWeb.Plugs.HealthCheckTest do
 
     test "memory health status changes based on usage threshold" do
       # Test with very low memory limit to trigger high usage warning
-      System.put_env("MEMORY_LIMIT_MB", "256")  # 256MB - likely to trigger warning
+      # 256MB - likely to trigger warning
+      System.put_env("MEMORY_LIMIT_MB", "256")
 
       try do
         conn = build_conn(:get, "/health")
@@ -288,7 +295,7 @@ defmodule PrismaticWeb.Plugs.HealthCheckTest do
 
       # Only database and memory checks for readiness
       checks = response["checks"]
-      assert Map.keys(checks) |> Enum.sort() == ["database", "memory"]
+      assert checks |> Map.keys() |> Enum.sort() == ["database", "memory"]
       assert is_boolean(checks["database"])
       assert is_boolean(checks["memory"])
     end
@@ -330,7 +337,7 @@ defmodule PrismaticWeb.Plugs.HealthCheckTest do
       # Validate all checks are present in deep mode
       checks = response["checks"]
       expected_checks = ["database", "memory", "disk", "performance", "external_services", "telemetry"]
-      actual_checks = Map.keys(checks) |> Enum.sort()
+      actual_checks = checks |> Map.keys() |> Enum.sort()
       assert MapSet.new(actual_checks) == MapSet.new(expected_checks)
 
       # Each check should have a healthy flag
@@ -369,7 +376,7 @@ defmodule PrismaticWeb.Plugs.HealthCheckTest do
     end
 
     test "reports unhealthy when database query fails" do
-      with_mock Ecto.Adapters.SQL, [query: fn(_, _, _) -> {:error, :connection_error} end] do
+      with_mock SQL, query: fn _, _, _ -> {:error, :connection_error} end do
         conn = build_conn(:get, "/health")
         conn = HealthCheck.call(conn, [])
 
@@ -386,7 +393,7 @@ defmodule PrismaticWeb.Plugs.HealthCheckTest do
     end
 
     test "reports unhealthy when database query raises exception" do
-      with_mock Ecto.Adapters.SQL, [query: fn(_, _, _) -> raise "database error" end] do
+      with_mock SQL, query: fn _, _, _ -> raise "database error" end do
         conn = build_conn(:get, "/health")
         conn = HealthCheck.call(conn, [])
 
@@ -402,7 +409,7 @@ defmodule PrismaticWeb.Plugs.HealthCheckTest do
 
   describe "Readiness vs liveness behavior" do
     test "readiness fails when database is down but liveness succeeds" do
-      with_mock Ecto.Adapters.SQL, [query: fn(_, _, _) -> {:error, :timeout} end] do
+      with_mock SQL, query: fn _, _, _ -> {:error, :timeout} end do
         # Readiness should fail
         ready_conn = build_conn(:get, "/health/ready")
         ready_conn = HealthCheck.call(ready_conn, [])
@@ -424,7 +431,8 @@ defmodule PrismaticWeb.Plugs.HealthCheckTest do
     end
 
     test "readiness fails when memory usage is too high" do
-      System.put_env("MEMORY_LIMIT_MB", "128")  # Very low limit
+      # Very low limit
+      System.put_env("MEMORY_LIMIT_MB", "128")
 
       try do
         ready_conn = build_conn(:get, "/health/ready")
@@ -459,13 +467,14 @@ defmodule PrismaticWeb.Plugs.HealthCheckTest do
     end
 
     test "concurrent health checks work correctly" do
-      tasks = for _ <- 1..20 do
-        Task.async(fn ->
-          conn = build_conn(:get, "/health/ready")
-          result_conn = HealthCheck.call(conn, [])
-          {result_conn.status, Jason.decode!(result_conn.resp_body)}
-        end)
-      end
+      tasks =
+        for _ <- 1..20 do
+          Task.async(fn ->
+            conn = build_conn(:get, "/health/ready")
+            result_conn = HealthCheck.call(conn, [])
+            {result_conn.status, Jason.decode!(result_conn.resp_body)}
+          end)
+        end
 
       results = Task.await_many(tasks, 5000)
 
@@ -485,7 +494,8 @@ defmodule PrismaticWeb.Plugs.HealthCheckTest do
 
       assert is_number(response["check_duration_ms"])
       assert response["check_duration_ms"] > 0
-      assert response["check_duration_ms"] < 5000  # Should complete in under 5s
+      # Should complete in under 5s
+      assert response["check_duration_ms"] < 5000
     end
   end
 
@@ -517,7 +527,7 @@ defmodule PrismaticWeb.Plugs.HealthCheckTest do
 
     test "handles disk space check failure gracefully" do
       # Mock system command failure
-      with_mock System, [:passthrough], [cmd: fn("df", _) -> raise "command not found" end] do
+      with_mock System, [:passthrough], cmd: fn "df", _ -> raise "command not found" end do
         conn = build_conn(:get, "/health")
         conn = HealthCheck.call(conn, [])
 
@@ -546,6 +556,7 @@ defmodule PrismaticWeb.Plugs.HealthCheckTest do
 
       # Response should be a map with string keys
       assert is_map(response)
+
       for key <- Map.keys(response) do
         assert is_binary(key)
       end
@@ -556,7 +567,7 @@ defmodule PrismaticWeb.Plugs.HealthCheckTest do
     test "works on different operating systems" do
       # Test with different OS types
       for os_type <- [{:unix, :linux}, {:unix, :darwin}, {:win32, :nt}] do
-        with_mock :os, [type: fn -> os_type end] do
+        with_mock :os, type: fn -> os_type end do
           conn = build_conn(:get, "/health/ready")
           conn = HealthCheck.call(conn, [])
 
@@ -571,7 +582,8 @@ defmodule PrismaticWeb.Plugs.HealthCheckTest do
 
   # Helper function to build test connection
   defp build_conn(method, path) do
-    conn(method, path)
+    method
+    |> conn(path)
     |> put_req_header("content-type", "application/json")
   end
 end

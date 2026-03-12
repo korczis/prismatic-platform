@@ -216,9 +216,14 @@ defmodule Sparkline.Perimeter.Monitoring.ChangeDetector do
       resolved: resolved_vulns,
       persistent: persistent_vulns,
       severity_changes: %{
-        critical: severity_delta(Map.get(prev_by_severity, :critical), Map.get(curr_by_severity, :critical)),
+        critical:
+          severity_delta(
+            Map.get(prev_by_severity, :critical),
+            Map.get(curr_by_severity, :critical)
+          ),
         high: severity_delta(Map.get(prev_by_severity, :high), Map.get(curr_by_severity, :high)),
-        medium: severity_delta(Map.get(prev_by_severity, :medium), Map.get(curr_by_severity, :medium)),
+        medium:
+          severity_delta(Map.get(prev_by_severity, :medium), Map.get(curr_by_severity, :medium)),
         low: severity_delta(Map.get(prev_by_severity, :low), Map.get(curr_by_severity, :low))
       },
       stats: %{

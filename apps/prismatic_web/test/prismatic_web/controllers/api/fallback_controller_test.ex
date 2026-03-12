@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.API.FallbackControllerTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.API.FallbackController
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.API.FallbackController.
 
@@ -14,17 +10,19 @@ defmodule PrismaticWeb.API.FallbackControllerTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.API.FallbackController
+
   describe "PrismaticWeb.API.FallbackController" do
     test "call action exists" do
-  assert function_exported?(PrismaticWeb.API.FallbackController, :call, 2)
-end
-
+      assert function_exported?(FallbackController, :call, 2)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticWeb.API.FallbackController, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(FallbackController, :__info__, 1)
+    end
   end
-end
-
 end

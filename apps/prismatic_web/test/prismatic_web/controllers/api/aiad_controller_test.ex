@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.API.AiadControllerTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.API.AiadController
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.API.AiadController.
 
@@ -14,32 +10,31 @@ defmodule PrismaticWeb.API.AiadControllerTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.API.AiadController
+
   describe "PrismaticWeb.API.AiadController" do
     test "plan_from_conversation action exists" do
-  assert function_exported?(PrismaticWeb.API.AiadController, :plan_from_conversation, 2)
-end
-
+      assert function_exported?(AiadController, :plan_from_conversation, 2)
+    end
 
     test "validate_plan action exists" do
-  assert function_exported?(PrismaticWeb.API.AiadController, :validate_plan, 2)
-end
-
+      assert function_exported?(AiadController, :validate_plan, 2)
+    end
 
     test "get_plan action exists" do
-  assert function_exported?(PrismaticWeb.API.AiadController, :get_plan, 2)
-end
-
+      assert function_exported?(AiadController, :get_plan, 2)
+    end
 
     test "health action exists" do
-  assert function_exported?(PrismaticWeb.API.AiadController, :health, 2)
-end
-
+      assert function_exported?(AiadController, :health, 2)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticWeb.API.AiadController, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(AiadController, :__info__, 1)
+    end
   end
-end
-
 end

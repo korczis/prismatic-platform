@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Perimeter.ComplianceLiveTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Perimeter.ComplianceLive
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Perimeter.ComplianceLive.
 
@@ -14,51 +10,51 @@ defmodule PrismaticWeb.Perimeter.ComplianceLiveTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Perimeter.ComplianceLive
+
   describe "PrismaticWeb.Perimeter.ComplianceLive" do
     test "mount function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Perimeter.ComplianceLive, :mount, 0) or
-         function_exported?(PrismaticWeb.Perimeter.ComplianceLive, :mount, 1) or
-         function_exported?(PrismaticWeb.Perimeter.ComplianceLive, :mount, 2) or
-         function_exported?(PrismaticWeb.Perimeter.ComplianceLive, :mount, 3)
+      # Test basic function existence
+      assert function_exported?(ComplianceLive, :mount, 0) or
+               function_exported?(ComplianceLive, :mount, 1) or
+               function_exported?(ComplianceLive, :mount, 2) or
+               function_exported?(ComplianceLive, :mount, 3)
 
-  # TODO: Add specific test cases for mount
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for mount
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_event function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Perimeter.ComplianceLive, :handle_event, 0) or
-         function_exported?(PrismaticWeb.Perimeter.ComplianceLive, :handle_event, 1) or
-         function_exported?(PrismaticWeb.Perimeter.ComplianceLive, :handle_event, 2) or
-         function_exported?(PrismaticWeb.Perimeter.ComplianceLive, :handle_event, 3)
+      # Test basic function existence
+      assert function_exported?(ComplianceLive, :handle_event, 0) or
+               function_exported?(ComplianceLive, :handle_event, 1) or
+               function_exported?(ComplianceLive, :handle_event, 2) or
+               function_exported?(ComplianceLive, :handle_event, 3)
 
-  # TODO: Add specific test cases for handle_event
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_event
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "render function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Perimeter.ComplianceLive, :render, 0) or
-         function_exported?(PrismaticWeb.Perimeter.ComplianceLive, :render, 1) or
-         function_exported?(PrismaticWeb.Perimeter.ComplianceLive, :render, 2) or
-         function_exported?(PrismaticWeb.Perimeter.ComplianceLive, :render, 3)
+      # Test basic function existence
+      assert function_exported?(ComplianceLive, :render, 0) or
+               function_exported?(ComplianceLive, :render, 1) or
+               function_exported?(ComplianceLive, :render, 2) or
+               function_exported?(ComplianceLive, :render, 3)
 
-  # TODO: Add specific test cases for render
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for render
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Perimeter.ComplianceLive, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(ComplianceLive, :__info__, 1)
+    end
   end
-end
-
 end

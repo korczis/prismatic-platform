@@ -16,15 +16,13 @@ defmodule PrismaticApi.ErrorJSONTest do
 
   describe "PrismaticApi.ErrorJSON" do
     test "render action exists" do
-  assert function_exported?(PrismaticApi.ErrorJSON, :render, 2)
-end
-
+      assert function_exported?(PrismaticApi.ErrorJSON, :render, 2)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticApi.ErrorJSON, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(PrismaticApi.ErrorJSON, :__info__, 1)
+    end
   end
-end
-
 end

@@ -447,7 +447,8 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
               %{
                 type: s["type"] || Map.get(s, :type),
                 confidence: s["confidence"] || Map.get(s, :confidence),
-                description: s["description"] || s[:description] || s["reason"] || Map.get(s, :reason)
+                description:
+                  s["description"] || s[:description] || s["reason"] || Map.get(s, :reason)
               }
 
             reason when is_binary(reason) ->
@@ -636,8 +637,10 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
     %{
       content_confidence:
         epistemic_split["content_confidence"] || Map.get(epistemic_split, :content_confidence),
-      model_confidence: epistemic_split["model_confidence"] || Map.get(epistemic_split, :model_confidence),
-      total_confidence: epistemic_split["total_confidence"] || Map.get(epistemic_split, :total_confidence),
+      model_confidence:
+        epistemic_split["model_confidence"] || Map.get(epistemic_split, :model_confidence),
+      total_confidence:
+        epistemic_split["total_confidence"] || Map.get(epistemic_split, :total_confidence),
       epistemic_warnings:
         epistemic_split["epistemic_warnings"] || epistemic_split[:epistemic_warnings] || [],
       confidence_factors: %{
@@ -682,7 +685,8 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
         density: emoji_signal["density"] || Map.get(emoji_signal, :density),
         emojis: emoji_signal["emojis"] || emoji_signal[:emojis] || [],
         effect_summary: emoji_signal["effect_summary"] || Map.get(emoji_signal, :effect_summary),
-        platform_impact: emoji_signal["platform_impact"] || Map.get(emoji_signal, :platform_impact)
+        platform_impact:
+          emoji_signal["platform_impact"] || Map.get(emoji_signal, :platform_impact)
       }
     else
       nil
@@ -889,11 +893,13 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
         best_platform:
           normalize_platform_value(summary["best_platform"] || Map.get(summary, :best_platform)),
         best_platform_probability:
-          summary["best_platform_probability"] || Map.get(summary, :best_platform_probability, 0.0),
+          summary["best_platform_probability"] ||
+            Map.get(summary, :best_platform_probability, 0.0),
         average_gate_probability:
           summary["average_gate_probability"] || Map.get(summary, :average_gate_probability),
         viral_potential_detected:
-          summary["viral_potential_detected"] || Map.get(summary, :viral_potential_detected, false),
+          summary["viral_potential_detected"] ||
+            Map.get(summary, :viral_potential_detected, false),
         recommended_platforms:
           normalize_platform_list(
             summary["recommended_platforms"] || summary[:recommended_platforms] || []
@@ -1044,11 +1050,13 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
 
   defp render_analysis_traits(result) when is_map(result) do
     # Extract trait data from various possible locations in the result
-    trait_data = result["trait_analysis"] || result["trait_profile"] || Map.get(result, :trait_analysis)
+    trait_data =
+      result["trait_analysis"] || result["trait_profile"] || Map.get(result, :trait_analysis)
 
     if trait_data && is_map(trait_data) do
       # Extract virality scores properly from the virality_scores nested structure
-      virality_scores = trait_data["virality_scores"] || Map.get(trait_data, :virality_scores, %{})
+      virality_scores =
+        trait_data["virality_scores"] || Map.get(trait_data, :virality_scores, %{})
 
       # Try to extract viral_potential from multiple possible locations
       # First check virality_scores.viral_potential (the correct location)
@@ -1263,17 +1271,28 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
         normalize_trait_score(
           virality_scores["viral_potential"] || Map.get(virality_scores, :viral_potential)
         ),
-      subscores: normalize_subscores(virality_scores["subscores"] || Map.get(virality_scores, :subscores)),
+      subscores:
+        normalize_subscores(virality_scores["subscores"] || Map.get(virality_scores, :subscores)),
       reach_score:
-        normalize_trait_score(virality_scores["reach_score"] || Map.get(virality_scores, :reach_score)),
+        normalize_trait_score(
+          virality_scores["reach_score"] || Map.get(virality_scores, :reach_score)
+        ),
       share_score:
-        normalize_trait_score(virality_scores["share_score"] || Map.get(virality_scores, :share_score)),
+        normalize_trait_score(
+          virality_scores["share_score"] || Map.get(virality_scores, :share_score)
+        ),
       comment_score:
-        normalize_trait_score(virality_scores["comment_score"] || Map.get(virality_scores, :comment_score)),
+        normalize_trait_score(
+          virality_scores["comment_score"] || Map.get(virality_scores, :comment_score)
+        ),
       risk_score:
-        normalize_trait_score(virality_scores["risk_score"] || Map.get(virality_scores, :risk_score)),
+        normalize_trait_score(
+          virality_scores["risk_score"] || Map.get(virality_scores, :risk_score)
+        ),
       confidence:
-        normalize_trait_score(virality_scores["confidence"] || Map.get(virality_scores, :confidence)),
+        normalize_trait_score(
+          virality_scores["confidence"] || Map.get(virality_scores, :confidence)
+        ),
       dominant_category:
         virality_scores["dominant_category"] || Map.get(virality_scores, :dominant_category),
       # CANONICAL: Include modality_scores with full breakdown
@@ -1297,7 +1316,9 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
   defp normalize_subscores(subscores) when is_map(subscores) do
     %{
       emotional_contagion:
-        normalize_trait_score(subscores["emotional_contagion"] || Map.get(subscores, :emotional_contagion)),
+        normalize_trait_score(
+          subscores["emotional_contagion"] || Map.get(subscores, :emotional_contagion)
+        ),
       social_amplification:
         normalize_trait_score(
           subscores["social_amplification"] || Map.get(subscores, :social_amplification)
@@ -1307,7 +1328,9 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
           subscores["content_shareability"] || Map.get(subscores, :content_shareability)
         ),
       engagement_triggers:
-        normalize_trait_score(subscores["engagement_triggers"] || Map.get(subscores, :engagement_triggers))
+        normalize_trait_score(
+          subscores["engagement_triggers"] || Map.get(subscores, :engagement_triggers)
+        )
     }
     |> Enum.reject(fn {_k, v} -> is_nil(v) end)
     |> Map.new()

@@ -40,29 +40,32 @@ defmodule PrismaticQuantumSecurity.TrinityGate.ValidationProtocol do
 
   @type algorithm_config :: map()
   @type validation_result :: %{
-    algorithm: String.t(),
-    phases: %{
-      structural: :passed | {:failed, term()},
-      cryptographic: :passed | {:failed, term()},
-      quantum_resistance: :passed | {:failed, term()}
-    },
-    overall_verdict: :passed | :failed,
-    duration_ms: non_neg_integer()
-  }
+          algorithm: String.t(),
+          phases: %{
+            structural: :passed | {:failed, term()},
+            cryptographic: :passed | {:failed, term()},
+            quantum_resistance: :passed | {:failed, term()}
+          },
+          overall_verdict: :passed | :failed,
+          duration_ms: non_neg_integer()
+        }
 
   @type validation_results :: %{
-    algorithms_validated: non_neg_integer(),
-    passed_count: non_neg_integer(),
-    failed_count: non_neg_integer(),
-    results: [validation_result()],
-    total_duration_ms: non_neg_integer()
-  }
+          algorithms_validated: non_neg_integer(),
+          passed_count: non_neg_integer(),
+          failed_count: non_neg_integer(),
+          results: [validation_result()],
+          total_duration_ms: non_neg_integer()
+        }
 
   # NIST Post-Quantum Cryptography Security Level Thresholds (NWB - non-configurable)
   @nist_quantum_bit_thresholds %{
-    level1: 128,  # AES-128 equivalent
-    level3: 192,  # AES-192 equivalent
-    level5: 256   # AES-256 equivalent
+    # AES-128 equivalent
+    level1: 128,
+    # AES-192 equivalent
+    level3: 192,
+    # AES-256 equivalent
+    level5: 256
   }
 
   @required_structural_fields [
@@ -76,7 +79,10 @@ defmodule PrismaticQuantumSecurity.TrinityGate.ValidationProtocol do
   ]
 
   @valid_algorithm_families [
-    "kyber", "dilithium", "falcon", "sphincs"
+    "kyber",
+    "dilithium",
+    "falcon",
+    "sphincs"
   ]
 
   @valid_security_levels [:level1, :level3, :level5]
@@ -100,7 +106,8 @@ defmodule PrismaticQuantumSecurity.TrinityGate.ValidationProtocol do
       iex> ValidationProtocol.run_full_validation(algorithms)
       {:ok, %{algorithms_validated: 1, passed_count: 1, failed_count: 0, ...}}
   """
-  @spec run_full_validation([algorithm_config()]) :: {:ok, validation_results()} | {:error, {:phase_failed, atom(), term()}}
+  @spec run_full_validation([algorithm_config()]) ::
+          {:ok, validation_results()} | {:error, {:phase_failed, atom(), term()}}
   def run_full_validation([]) do
     Logger.warning("[TrinityGate.Layer14] No algorithms provided for validation")
     {:error, :no_algorithms_registered}
@@ -109,7 +116,9 @@ defmodule PrismaticQuantumSecurity.TrinityGate.ValidationProtocol do
   def run_full_validation(algorithms) when is_list(algorithms) do
     start_time = System.monotonic_time(:millisecond)
 
-    Logger.debug("[TrinityGate.Layer14] Starting full validation of #{length(algorithms)} algorithms")
+    Logger.debug(
+      "[TrinityGate.Layer14] Starting full validation of #{length(algorithms)} algorithms"
+    )
 
     results =
       algorithms
@@ -122,7 +131,7 @@ defmodule PrismaticQuantumSecurity.TrinityGate.ValidationProtocol do
     end_time = System.monotonic_time(:millisecond)
     total_duration = end_time - start_time
 
-    passed_count = Enum.count(results, & &1.overall_verdict == :passed)
+    passed_count = Enum.count(results, &(&1.overall_verdict == :passed))
     failed_count = length(results) - passed_count
 
     validation_results = %{
@@ -133,7 +142,9 @@ defmodule PrismaticQuantumSecurity.TrinityGate.ValidationProtocol do
       total_duration_ms: total_duration
     }
 
-    Logger.info("[TrinityGate.Layer14] Validation complete: #{passed_count}/#{length(algorithms)} passed in #{total_duration}ms")
+    Logger.info(
+      "[TrinityGate.Layer14] Validation complete: #{passed_count}/#{length(algorithms)} passed in #{total_duration}ms"
+    )
 
     {:ok, validation_results}
   end
@@ -189,7 +200,9 @@ defmodule PrismaticQuantumSecurity.TrinityGate.ValidationProtocol do
       duration_ms: duration
     }
 
-    Logger.debug("[TrinityGate.Layer14] Algorithm #{algorithm_name} validation: #{overall_verdict} (#{duration}ms)")
+    Logger.debug(
+      "[TrinityGate.Layer14] Algorithm #{algorithm_name} validation: #{overall_verdict} (#{duration}ms)"
+    )
 
     {:ok, result}
   end
@@ -359,7 +372,8 @@ defmodule PrismaticQuantumSecurity.TrinityGate.ValidationProtocol do
       "dilithium" -> validate_dilithium_fields(config)
       "falcon" -> validate_falcon_fields(config)
       "sphincs" -> validate_sphincs_fields(config)
-      _ -> :ok  # Unknown families pass this phase (caught in structural)
+      # Unknown families pass this phase (caught in structural)
+      _ -> :ok
     end
   end
 

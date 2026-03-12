@@ -1,0 +1,112 @@
+#!/bin/bash
+
+# JavaScript Production Quality Validation
+# Part of NMND (No Mercy, No Doubts) + NWB (No Way Back) quality enforcement
+#
+# This hook prevents:
+# 1. Console statements in production code (except console.error)
+# 2. Optional chaining operators (?.) for compatibility
+# 3. Hardcoded localhost/development URLs in production
+# 4. Common JavaScript production anti-patterns
+
+set -euo pipefail
+
+echo "🔍 JavaScript Production Quality Check..."
+
+# Get staged JavaScript files
+JS_FILES=$(git diff --cached --name-only | grep -E "\.(js|ts)$" | grep -v "node_modules\|\.min\.|\.test\.|\.spec\.|/test/\|/tests/" || true)
+
+if [[ -z "$JS_FILES" ]]; then
+    echo "✅ No JavaScript files to validate"
+    exit 0
+fi
+
+VIOLATIONS=0
+VIOLATION_DETAILS=""
+
+# Function to add violation
+add_violation() {
+    local file="$1"
+    local line="$2"
+    local issue="$3"
+    local content="$4"
+
+    VIOLATIONS=$((VIOLATIONS + 1))
+    VIOLATION_DETAILS+="❌ $file:$line - $issue\n"
+    VIOLATION_DETAILS+="   $content\n\n"
+}
+
+for FILE in $JS_FILES; do
+    if [[ ! -f "$FILE" ]]; then
+        continue
+    fi
+
+    echo "🔍 Checking $FILE..."
+
+    # Check 1: Console statements (except console.error and dev files)
+    if [[ ! "$FILE" =~ \.dev\.(js|ts)$ ]] && [[ ! "$FILE" =~ /dev/ ]]; then
+        while IFS= read -r line_info; do
+            if [[ -n "$line_info" ]]; then
+                line_number=$(echo "$line_info" | cut -d: -f1)
+                line_content=$(echo "$line_info" | cut -d: -f2-)
+
+                # Skip if it's a comment or in development block
+                if [[ ! "$line_content" =~ ^\s*// ]] && [[ ! "$line_content" =~ /\*.*dev.*\*/ ]] && [[ ! "$line_content" =~ //.*dev ]]; then
+                    # Allow console.error, block others
+                    if [[ "$line_content" =~ console\.(log|warn|debug|info) ]]; then
+                        add_violation "$FILE" "$line_number" "Console statement not allowed in production" "$line_content"
+                    fi
+                fi
+            fi
+        done < <(grep -n "console\." "$FILE" | grep -v "console\.error" || true)
+    fi
+
+    # Check 2: Optional chaining operators
+    while IFS= read -r line_info; do
+        if [[ -n "$line_info" ]]; then
+            line_number=$(echo "$line_info" | cut -d: -f1)
+            line_content=$(echo "$line_info" | cut -d: -f2-)
+            add_violation "$FILE" "$line_number" "Optional chaining (?.) not allowed for compatibility" "$line_content"
+        fi
+    done < <(grep -n "\?\." "$FILE" | grep -v "^\s*//" | grep -v "/\*.*\*/" || true)
+
+    # Check 3: Hardcoded localhost URLs (except in comments)
+    while IFS= read -r line_info; do
+        if [[ -n "$line_info" ]]; then
+            line_number=$(echo "$line_info" | cut -d: -f1)
+            line_content=$(echo "$line_info" | cut -d: -f2-)
+            # Skip if it's a comment
+            if [[ ! "$line_content" =~ ^\s*// ]] && [[ ! "$line_content" =~ /\*.*\*/ ]]; then
+                add_violation "$FILE" "$line_number" "Hardcoded localhost URL not allowed in production" "$line_content"
+            fi
+        fi
+    done < <(grep -n "http://localhost\|http://127\.\|https://localhost" "$FILE" || true)
+
+    # Check 4: Dangerous patterns
+    while IFS= read -r line_info; do
+        if [[ -n "$line_info" ]]; then
+            line_number=$(echo "$line_info" | cut -d: -f1)
+            line_content=$(echo "$line_info" | cut -d: -f2-)
+            add_violation "$FILE" "$line_number" "Eval usage not allowed for security" "$line_content"
+        fi
+    done < <(grep -n "\beval\s*(" "$FILE" || true)
+done
+
+if [[ $VIOLATIONS -gt 0 ]]; then
+    echo ""
+    echo "❌ JavaScript Production Quality Check FAILED"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo -e "$VIOLATION_DETAILS"
+    echo "FIXES:"
+    echo "• Console statements: Use window.telemetryHooks?.reportError() or mark file as .dev.js"
+    echo "• Optional chaining: Replace obj?.prop with (obj && obj.prop)"
+    echo "• Localhost URLs: Use environment variables or relative URLs"
+    echo "• Eval usage: Use safer alternatives like JSON.parse()"
+    echo ""
+    echo "DOCTRINE: NO MERCY, NO DOUBTS - Production code must be clean"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    exit 1
+fi
+
+echo "✅ All JavaScript files pass production quality validation"
+echo "📊 Validated $(($(echo "$JS_FILES" | wc -w))) files with 0 violations"

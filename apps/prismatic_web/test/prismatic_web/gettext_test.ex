@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.GettextTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Gettext
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Gettext.
 
@@ -14,17 +10,19 @@ defmodule PrismaticWeb.GettextTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Gettext
+
   describe "PrismaticWeb.Gettext" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticWeb.Gettext)
-end
-
+      assert Code.ensure_loaded?(Gettext)
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Gettext, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(Gettext, :__info__, 1)
+    end
   end
-end
-
 end

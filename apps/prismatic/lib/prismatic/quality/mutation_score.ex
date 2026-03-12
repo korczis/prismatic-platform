@@ -7,15 +7,15 @@ defmodule Prismatic.Quality.MutationScore do
   """
 
   @type score_result :: %{
-    module: String.t(),
-    score: float(),
-    killed: non_neg_integer(),
-    survived: non_neg_integer(),
-    equivalent: non_neg_integer(),
-    total: non_neg_integer(),
-    compliance: :compliant | :warning | :violation,
-    threshold: float()
-  }
+          module: String.t(),
+          score: float(),
+          killed: non_neg_integer(),
+          survived: non_neg_integer(),
+          equivalent: non_neg_integer(),
+          total: non_neg_integer(),
+          compliance: :compliant | :warning | :violation,
+          threshold: float()
+        }
 
   @criticality_thresholds %{
     critical: 100.0,
@@ -38,7 +38,7 @@ defmodule Prismatic.Quality.MutationScore do
     decisive = killed + timed_out + survived
 
     if decisive > 0 do
-      (killed + timed_out) / decisive * 100
+      ((killed + timed_out) / decisive * 100)
       |> Float.round(2)
     else
       100.0
@@ -76,11 +76,11 @@ defmodule Prismatic.Quality.MutationScore do
   Calculate mutation score trend from historical data
   """
   @spec trend([{DateTime.t(), float()}]) :: %{
-    direction: :improving | :stable | :declining,
-    change_rate: float(),
-    current: float(),
-    average: float()
-  }
+          direction: :improving | :stable | :declining,
+          change_rate: float(),
+          current: float(),
+          average: float()
+        }
   def trend(historical_scores) when length(historical_scores) >= 2 do
     scores = Enum.map(historical_scores, &elem(&1, 1))
     recent = Enum.take(scores, -5)
@@ -113,35 +113,36 @@ defmodule Prismatic.Quality.MutationScore do
   def get_platform_scores do
     # This would integrate with actual mutation testing framework
     # For now, return representative data
-    {:ok, %{
-      modules: [
-        %{
-          module: "Prismatic.Perimeter.Scoring",
-          score: 100.0,
-          criticality: :critical,
-          killed: 245,
-          survived: 0,
-          total: 245
-        },
-        %{
-          module: "Prismatic.DD.Loader",
-          score: 94.2,
-          criticality: :core,
-          killed: 189,
-          survived: 12,
-          total: 201
-        },
-        %{
-          module: "Prismatic.OSINT.ToolRegistry",
-          score: 92.8,
-          criticality: :core,
-          killed: 167,
-          survived: 13,
-          total: 180
-        }
-      ],
-      platform_average: 94.2,
-      compliance_rate: 97.8
-    }}
+    {:ok,
+     %{
+       modules: [
+         %{
+           module: "Prismatic.Perimeter.Scoring",
+           score: 100.0,
+           criticality: :critical,
+           killed: 245,
+           survived: 0,
+           total: 245
+         },
+         %{
+           module: "Prismatic.DD.Loader",
+           score: 94.2,
+           criticality: :core,
+           killed: 189,
+           survived: 12,
+           total: 201
+         },
+         %{
+           module: "Prismatic.OSINT.ToolRegistry",
+           score: 92.8,
+           criticality: :core,
+           killed: 167,
+           survived: 13,
+           total: 180
+         }
+       ],
+       platform_average: 94.2,
+       compliance_rate: 97.8
+     }}
   end
 end

@@ -16,23 +16,21 @@ defmodule PrismaticOsintCore.Bootstrap.EngineTest do
 
   describe "PrismaticOsintCore.Bootstrap.Engine" do
     test "bootstrap function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticOsintCore.Bootstrap.Engine, :bootstrap, 0) or
-         function_exported?(PrismaticOsintCore.Bootstrap.Engine, :bootstrap, 1) or
-         function_exported?(PrismaticOsintCore.Bootstrap.Engine, :bootstrap, 2) or
-         function_exported?(PrismaticOsintCore.Bootstrap.Engine, :bootstrap, 3)
+      # Test basic function existence
+      assert function_exported?(PrismaticOsintCore.Bootstrap.Engine, :bootstrap, 0) or
+               function_exported?(PrismaticOsintCore.Bootstrap.Engine, :bootstrap, 1) or
+               function_exported?(PrismaticOsintCore.Bootstrap.Engine, :bootstrap, 2) or
+               function_exported?(PrismaticOsintCore.Bootstrap.Engine, :bootstrap, 3)
 
-  # TODO: Add specific test cases for bootstrap
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for bootstrap
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticOsintCore.Bootstrap.Engine, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(PrismaticOsintCore.Bootstrap.Engine, :__info__, 1)
+    end
   end
-end
-
 end

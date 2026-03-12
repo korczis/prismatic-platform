@@ -885,7 +885,9 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
               <div class="p-2 bg-yellow-500/10 rounded-lg">
                 <.icon name="hero-clipboard-document-list" class="w-6 h-6 text-yellow-400" />
               </div>
-              <h2 class="text-xl font-semibold text-white"># NMND_IMPLEMENTATION_REQUIRED: /# NMND_IMPLEMENTATION_REQUIRED: Tracking</h2>
+              <h2 class="text-xl font-semibold text-white">
+                # NMND_IMPLEMENTATION_REQUIRED: /# NMND_IMPLEMENTATION_REQUIRED: Tracking
+              </h2>
             </div>
             <div class={[
               "px-3 py-1 text-sm font-medium rounded-full",

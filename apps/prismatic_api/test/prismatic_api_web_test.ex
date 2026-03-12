@@ -16,15 +16,13 @@ defmodule PrismaticApiWebTest do
 
   describe "PrismaticApiWeb" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticApiWeb)
-end
-
+      assert Code.ensure_loaded?(PrismaticApiWeb)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticApiWeb, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(PrismaticApiWeb, :__info__, 1)
+    end
   end
-end
-
 end

@@ -1,10 +1,6 @@
 defmodule Mix.Tasks.Prismatic.Tokens.IssueTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias Mix.Tasks.Prismatic.Tokens.Issue
-
   @moduledoc """
   Comprehensive test suite for Mix.Tasks.Prismatic.Tokens.Issue.
 
@@ -14,25 +10,27 @@ defmodule Mix.Tasks.Prismatic.Tokens.IssueTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias Mix.Tasks.Prismatic.Tokens.Issue
+
   describe "Mix.Tasks.Prismatic.Tokens.Issue" do
     test "run function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(Mix.Tasks.Prismatic.Tokens.Issue, :run, 0) or
-         function_exported?(Mix.Tasks.Prismatic.Tokens.Issue, :run, 1) or
-         function_exported?(Mix.Tasks.Prismatic.Tokens.Issue, :run, 2) or
-         function_exported?(Mix.Tasks.Prismatic.Tokens.Issue, :run, 3)
+      # Test basic function existence
+      assert function_exported?(Issue, :run, 0) or
+               function_exported?(Issue, :run, 1) or
+               function_exported?(Issue, :run, 2) or
+               function_exported?(Issue, :run, 3)
 
-  # TODO: Add specific test cases for run
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for run
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(Mix.Tasks.Prismatic.Tokens.Issue, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(Issue, :__info__, 1)
+    end
   end
-end
-
 end

@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.MailerTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Mailer
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Mailer.
 
@@ -14,25 +10,27 @@ defmodule PrismaticWeb.MailerTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Mailer
+
   describe "PrismaticWeb.Mailer" do
     test "deliver function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Mailer, :deliver, 0) or
-         function_exported?(PrismaticWeb.Mailer, :deliver, 1) or
-         function_exported?(PrismaticWeb.Mailer, :deliver, 2) or
-         function_exported?(PrismaticWeb.Mailer, :deliver, 3)
+      # Test basic function existence
+      assert function_exported?(Mailer, :deliver, 0) or
+               function_exported?(Mailer, :deliver, 1) or
+               function_exported?(Mailer, :deliver, 2) or
+               function_exported?(Mailer, :deliver, 3)
 
-  # TODO: Add specific test cases for deliver
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for deliver
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Mailer, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(Mailer, :__info__, 1)
+    end
   end
-end
-
 end

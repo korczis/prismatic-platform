@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.SitemapControllerTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.SitemapController
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.SitemapController.
 
@@ -14,27 +10,27 @@ defmodule PrismaticWeb.SitemapControllerTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.SitemapController
+
   describe "PrismaticWeb.SitemapController" do
     test "index action exists" do
-  assert function_exported?(PrismaticWeb.SitemapController, :index, 2)
-end
-
+      assert function_exported?(SitemapController, :index, 2)
+    end
 
     test "osint action exists" do
-  assert function_exported?(PrismaticWeb.SitemapController, :osint, 2)
-end
-
+      assert function_exported?(SitemapController, :osint, 2)
+    end
 
     test "category action exists" do
-  assert function_exported?(PrismaticWeb.SitemapController, :category, 2)
-end
-
+      assert function_exported?(SitemapController, :category, 2)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticWeb.SitemapController, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(SitemapController, :__info__, 1)
+    end
   end
-end
-
 end

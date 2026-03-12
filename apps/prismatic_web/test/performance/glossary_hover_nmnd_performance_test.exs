@@ -20,7 +20,7 @@ defmodule PrismaticWeb.GlossaryHoverNMNDPerformanceTest do
     test "single hover card response time < 100ms" do
       # Warmup
       for _i <- 1..5 do
-        build_conn() |> get("/api/glossary/hover/warmup")
+        get(build_conn(), "/api/glossary/hover/warmup")
       end
 
       # Benchmark various scenarios
@@ -33,11 +33,12 @@ defmodule PrismaticWeb.GlossaryHoverNMNDPerformanceTest do
       ]
 
       for {description, path} <- test_cases do
-        response_times = for _i <- 1..10 do
-          start_time = System.monotonic_time(:millisecond)
-          build_conn() |> get("/api/glossary/hover/#{path}")
-          System.monotonic_time(:millisecond) - start_time
-        end
+        response_times =
+          for _i <- 1..10 do
+            start_time = System.monotonic_time(:millisecond)
+            get(build_conn(), "/api/glossary/hover/#{path}")
+            System.monotonic_time(:millisecond) - start_time
+          end
 
         avg_time = Enum.sum(response_times) / length(response_times)
         max_time = Enum.max(response_times)
@@ -61,11 +62,12 @@ defmodule PrismaticWeb.GlossaryHoverNMNDPerformanceTest do
       for length <- slug_lengths do
         slug = String.duplicate("a", length)
 
-        response_times = for _i <- 1..5 do
-          start_time = System.monotonic_time(:microsecond)
-          build_conn() |> get("/api/glossary/hover/#{slug}")
-          System.monotonic_time(:microsecond) - start_time
-        end
+        response_times =
+          for _i <- 1..5 do
+            start_time = System.monotonic_time(:microsecond)
+            get(build_conn(), "/api/glossary/hover/#{slug}")
+            System.monotonic_time(:microsecond) - start_time
+          end
 
         avg_time_ms = Enum.sum(response_times) / length(response_times) / 1000
 
@@ -86,23 +88,25 @@ defmodule PrismaticWeb.GlossaryHoverNMNDPerformanceTest do
         slugs = for i <- 1..size, do: "bulk-perf-test-#{i}"
         request_body = %{"slugs" => slugs}
 
-        response_times = for _i <- 1..3 do
-          start_time = System.monotonic_time(:millisecond)
-          post(build_conn(), "/api/glossary/hover/bulk", request_body)
-          System.monotonic_time(:millisecond) - start_time
-        end
+        response_times =
+          for _i <- 1..3 do
+            start_time = System.monotonic_time(:millisecond)
+            post(build_conn(), "/api/glossary/hover/bulk", request_body)
+            System.monotonic_time(:millisecond) - start_time
+          end
 
         avg_time = Enum.sum(response_times) / length(response_times)
         time_per_term = avg_time / size
 
         # NMND: Time should scale linearly, not exponentially
-        expected_max_time = case size do
-          1 -> 50
-          5 -> 100
-          10 -> 200
-          25 -> 400
-          50 -> 500
-        end
+        expected_max_time =
+          case size do
+            1 -> 50
+            5 -> 100
+            10 -> 200
+            25 -> 400
+            50 -> 500
+          end
 
         assert avg_time < expected_max_time,
                "Bulk size #{size}: Time #{avg_time}ms exceeds limit #{expected_max_time}ms"
@@ -117,28 +121,34 @@ defmodule PrismaticWeb.GlossaryHoverNMNDPerformanceTest do
     test "bulk request with mixed existing/nonexistent terms" do
       # Mix of existing and non-existing terms
       mixed_slugs = [
-        "agent", "definitely-does-not-exist-1",
-        "trinity-gate", "definitely-does-not-exist-2",
-        "otp", "definitely-does-not-exist-3",
-        "genserver", "definitely-does-not-exist-4",
-        "supervisor", "definitely-does-not-exist-5"
+        "agent",
+        "definitely-does-not-exist-1",
+        "trinity-gate",
+        "definitely-does-not-exist-2",
+        "otp",
+        "definitely-does-not-exist-3",
+        "genserver",
+        "definitely-does-not-exist-4",
+        "supervisor",
+        "definitely-does-not-exist-5"
       ]
 
       request_body = %{"slugs" => mixed_slugs}
 
-      response_times = for _i <- 1..5 do
-        start_time = System.monotonic_time(:millisecond)
-        conn = post(build_conn(), "/api/glossary/hover/bulk", request_body)
-        end_time = System.monotonic_time(:millisecond)
+      response_times =
+        for _i <- 1..5 do
+          start_time = System.monotonic_time(:millisecond)
+          conn = post(build_conn(), "/api/glossary/hover/bulk", request_body)
+          end_time = System.monotonic_time(:millisecond)
 
-        # Verify response structure
-        assert conn.status == 200
-        response = json_response(conn, 200)
-        assert Map.has_key?(response, "results")
-        assert length(response["results"]) == length(mixed_slugs)
+          # Verify response structure
+          assert conn.status == 200
+          response = json_response(conn, 200)
+          assert Map.has_key?(response, "results")
+          assert length(response["results"]) == length(mixed_slugs)
 
-        end_time - start_time
-      end
+          end_time - start_time
+        end
 
       avg_time = Enum.sum(response_times) / length(response_times)
 
@@ -152,18 +162,20 @@ defmodule PrismaticWeb.GlossaryHoverNMNDPerformanceTest do
   @tag :performance
   describe "Health check performance (NMND)" do
     test "health check ultra-fast response < 50ms" do
-      response_times = for _i <- 1..20 do
-        start_time = System.monotonic_time(:microsecond)
-        conn = build_conn() |> get("/api/glossary/hover-health")
-        end_time = System.monotonic_time(:microsecond)
+      response_times =
+        for _i <- 1..20 do
+          start_time = System.monotonic_time(:microsecond)
+          conn = get(build_conn(), "/api/glossary/hover-health")
+          end_time = System.monotonic_time(:microsecond)
 
-        # Verify successful response
-        assert conn.status == 200
-        response = json_response(conn, 200)
-        assert response["status"] == "ok"
+          # Verify successful response
+          assert conn.status == 200
+          response = json_response(conn, 200)
+          assert response["status"] == "ok"
 
-        (end_time - start_time) / 1000  # Convert to milliseconds
-      end
+          # Convert to milliseconds
+          (end_time - start_time) / 1000
+        end
 
       avg_time = Enum.sum(response_times) / length(response_times)
       max_time = Enum.max(response_times)
@@ -182,14 +194,15 @@ defmodule PrismaticWeb.GlossaryHoverNMNDPerformanceTest do
       concurrency_levels = [5, 10, 20, 50]
 
       for concurrency <- concurrency_levels do
-        tasks = for i <- 1..concurrency do
-          Task.async(fn ->
-            start_time = System.monotonic_time(:millisecond)
-            conn = build_conn() |> get("/api/glossary/hover/concurrent-test-#{i}")
-            end_time = System.monotonic_time(:millisecond)
-            {conn.status, end_time - start_time}
-          end)
-        end
+        tasks =
+          for i <- 1..concurrency do
+            Task.async(fn ->
+              start_time = System.monotonic_time(:millisecond)
+              conn = get(build_conn(), "/api/glossary/hover/concurrent-test-#{i}")
+              end_time = System.monotonic_time(:millisecond)
+              {conn.status, end_time - start_time}
+            end)
+          end
 
         results = Enum.map(tasks, &Task.await(&1, 5000))
         response_times = for {_status, time} <- results, do: time
@@ -221,29 +234,31 @@ defmodule PrismaticWeb.GlossaryHoverNMNDPerformanceTest do
       request_count = :atomics.new(1, [])
 
       # Spawn workers
-      workers = for i <- 1..10 do
-        Task.async(fn ->
-          worker_times = []
+      workers =
+        for i <- 1..10 do
+          Task.async(fn ->
+            worker_times = []
 
-          while System.monotonic_time(:millisecond) - start_time < duration_ms do
-            req_start = System.monotonic_time(:millisecond)
-            build_conn() |> get("/api/glossary/hover/sustained-test-#{rem(i, 5)}")
-            req_end = System.monotonic_time(:millisecond)
+            while System.monotonic_time(:millisecond) - start_time < duration_ms do
+              req_start = System.monotonic_time(:millisecond)
+              get(build_conn(), "/api/glossary/hover/sustained-test-#{rem(i, 5)}")
+              req_end = System.monotonic_time(:millisecond)
 
-            worker_times = [req_end - req_start | worker_times]
-            :atomics.add(request_count, 1, 1)
+              worker_times = [req_end - req_start | worker_times]
+              :atomics.add(request_count, 1, 1)
 
-            # Small delay to prevent overwhelming
-            Process.sleep(10)
-          end
+              # Small delay to prevent overwhelming
+              Process.sleep(10)
+            end
 
-          worker_times
-        end)
-      end
+            worker_times
+          end)
+        end
 
-      all_times = workers
-                 |> Enum.map(&Task.await(&1, 40_000))
-                 |> List.flatten()
+      all_times =
+        workers
+        |> Enum.map(&Task.await(&1, 40_000))
+        |> List.flatten()
 
       total_requests = :atomics.get(request_count, 1)
       avg_time = Enum.sum(all_times) / length(all_times)
@@ -278,7 +293,7 @@ defmodule PrismaticWeb.GlossaryHoverNMNDPerformanceTest do
 
           _ ->
             # Individual request
-            build_conn() |> get("/api/glossary/hover/memory-test-#{rem(i, 20)}")
+            get(build_conn(), "/api/glossary/hover/memory-test-#{rem(i, 20)}")
         end
 
         # Check memory periodically
@@ -288,7 +303,9 @@ defmodule PrismaticWeb.GlossaryHoverNMNDPerformanceTest do
           growth = current_memory - initial_memory
 
           # Memory growth should be bounded
-          max_growth = 50 * 1024 * 1024  # 50MB
+          # 50MB
+          max_growth = 50 * 1024 * 1024
+
           assert growth < max_growth,
                  "Memory growth #{div(growth, 1024)}KB at operation #{i} exceeds limit"
         end
@@ -301,7 +318,9 @@ defmodule PrismaticWeb.GlossaryHoverNMNDPerformanceTest do
       total_growth = final_memory - initial_memory
 
       # NMND: Memory usage must remain stable
-      max_total_growth = 100 * 1024 * 1024  # 100MB total growth limit
+      # 100MB total growth limit
+      max_total_growth = 100 * 1024 * 1024
+
       assert total_growth < max_total_growth,
              "Total memory growth #{div(total_growth, 1024)}KB exceeds limit"
 
@@ -316,7 +335,7 @@ defmodule PrismaticWeb.GlossaryHoverNMNDPerformanceTest do
       # First, warm up the cache
       for term <- popular_terms do
         for _i <- 1..3 do
-          build_conn() |> get("/api/glossary/hover/#{term}")
+          get(build_conn(), "/api/glossary/hover/#{term}")
         end
       end
 
@@ -324,11 +343,12 @@ defmodule PrismaticWeb.GlossaryHoverNMNDPerformanceTest do
       cache_test_times = []
 
       for _round <- 1..10 do
-        round_times = for term <- popular_terms do
-          start_time = System.monotonic_time(:microsecond)
-          build_conn() |> get("/api/glossary/hover/#{term}")
-          System.monotonic_time(:microsecond) - start_time
-        end
+        round_times =
+          for term <- popular_terms do
+            start_time = System.monotonic_time(:microsecond)
+            get(build_conn(), "/api/glossary/hover/#{term}")
+            System.monotonic_time(:microsecond) - start_time
+          end
 
         cache_test_times = cache_test_times ++ round_times
       end
@@ -354,11 +374,12 @@ defmodule PrismaticWeb.GlossaryHoverNMNDPerformanceTest do
       ]
 
       for {path, description} <- error_cases do
-        response_times = for _i <- 1..10 do
-          start_time = System.monotonic_time(:millisecond)
-          build_conn() |> get(path)
-          System.monotonic_time(:millisecond) - start_time
-        end
+        response_times =
+          for _i <- 1..10 do
+            start_time = System.monotonic_time(:millisecond)
+            get(build_conn(), path)
+            System.monotonic_time(:millisecond) - start_time
+          end
 
         avg_time = Enum.sum(response_times) / length(response_times)
 

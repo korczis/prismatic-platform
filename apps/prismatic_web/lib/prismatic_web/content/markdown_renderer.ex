@@ -384,7 +384,7 @@ defmodule PrismaticWeb.Content.MarkdownRenderer do
       html,
       fn _full, class, code ->
         language = extract_language(class)
-        encoded_code = code |> HTML.html_escape() |> Phoenix.HTML.safe_to_string()
+        encoded_code = code |> HTML.html_escape() |> HTML.safe_to_string()
 
         """
         <div class="code-block-wrapper relative group">

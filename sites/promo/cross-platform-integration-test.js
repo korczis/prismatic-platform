@@ -33,18 +33,14 @@ class CrossPlatformTester {
 
     if (condition) {
       this.results[category].passed++;
-      console.log(`✅ ${category} > ${name}${details ? ` (${details})` : ''}`);
     } else {
       this.results[category].failed++;
-      console.log(`❌ ${category} > ${name}${details ? ` (${details})` : ''}`);
     }
 
     return condition;
   }
 
   async runNavigationIntegrationTests() {
-    console.log('\n🧭 NAVIGATION INTEGRATION TESTING');
-    console.log('====================================');
 
     const baseTemplate = fs.readFileSync('templates/base.html', 'utf8');
 
@@ -96,8 +92,6 @@ class CrossPlatformTester {
   }
 
   async runContentCrossReferencesTests() {
-    console.log('\n🔗 CONTENT CROSS-REFERENCES TESTING');
-    console.log('======================================');
 
     // Test 1: Glossary hover system integration
     const glossaryHoverExists = fs.existsSync('static/js/glossary-hover-system.js');
@@ -161,8 +155,6 @@ class CrossPlatformTester {
   }
 
   async runSearchIntegrationTests() {
-    console.log('\n🔍 SEARCH INTEGRATION TESTING');
-    console.log('================================');
 
     const baseTemplate = fs.readFileSync('templates/base.html', 'utf8');
     const config = fs.readFileSync('config.toml', 'utf8');
@@ -189,8 +181,6 @@ class CrossPlatformTester {
   }
 
   async runSessionContinuityTests() {
-    console.log('\n👤 SESSION CONTINUITY TESTING');
-    console.log('================================');
 
     const baseTemplate = fs.readFileSync('templates/base.html', 'utf8');
 
@@ -223,8 +213,6 @@ class CrossPlatformTester {
   }
 
   async runDeveloperResourcesTests() {
-    console.log('\n🛠️ DEVELOPER RESOURCES INTEGRATION');
-    console.log('=====================================');
 
     const baseTemplate = fs.readFileSync('templates/base.html', 'utf8');
 
@@ -277,8 +265,6 @@ class CrossPlatformTester {
   }
 
   async runPerformanceIntegrationTests() {
-    console.log('\n⚡ PERFORMANCE INTEGRATION TESTING');
-    console.log('====================================');
 
     const baseTemplate = fs.readFileSync('templates/base.html', 'utf8');
 
@@ -317,8 +303,6 @@ class CrossPlatformTester {
   }
 
   async runDataConsistencyTests() {
-    console.log('\n📊 DATA CONSISTENCY TESTING');
-    console.log('==============================');
 
     const config = fs.readFileSync('config.toml', 'utf8');
     const baseTemplate = fs.readFileSync('templates/base.html', 'utf8');
@@ -367,8 +351,6 @@ class CrossPlatformTester {
   }
 
   generateReport() {
-    console.log('\n📋 CROSS-PLATFORM INTEGRATION TEST REPORT');
-    console.log('===========================================\n');
 
     let totalPassed = 0;
     let totalFailed = 0;
@@ -377,10 +359,6 @@ class CrossPlatformTester {
       const categoryTotal = results.passed + results.failed;
       const successRate = categoryTotal > 0 ? (results.passed / categoryTotal * 100).toFixed(1) : 0;
 
-      console.log(`${category.toUpperCase()}:`);
-      console.log(`  ✅ Passed: ${results.passed}`);
-      console.log(`  ❌ Failed: ${results.failed}`);
-      console.log(`  📊 Success Rate: ${successRate}%\n`);
 
       totalPassed += results.passed;
       totalFailed += results.failed;
@@ -389,20 +367,10 @@ class CrossPlatformTester {
     const overallTotal = totalPassed + totalFailed;
     const overallSuccessRate = overallTotal > 0 ? (totalPassed / overallTotal * 100).toFixed(1) : 0;
 
-    console.log('OVERALL SUMMARY:');
-    console.log(`✅ Total Passed: ${totalPassed}`);
-    console.log(`❌ Total Failed: ${totalFailed}`);
-    console.log(`📊 Overall Success Rate: ${overallSuccessRate}%`);
 
     // Critical integration points status
-    console.log('\nCRITICAL INTEGRATION POINTS:');
-    console.log(`🧭 Navigation: ${this.results.navigationIntegration.failed === 0 ? '✅ GOOD' : '❌ ISSUES'}`);
-    console.log(`🔗 Cross-References: ${this.results.contentCrossReferences.failed === 0 ? '✅ GOOD' : '❌ ISSUES'}`);
-    console.log(`🔍 Search: ${this.results.searchIntegration.failed === 0 ? '✅ GOOD' : '❌ ISSUES'}`);
-    console.log(`⚡ Performance: ${this.results.performanceIntegration.failed === 0 ? '✅ GOOD' : '❌ ISSUES'}`);
 
     const criticalIssues = Object.values(this.results).some(r => r.failed > 0);
-    console.log(`\n🎯 Integration Status: ${criticalIssues ? '⚠️ ATTENTION NEEDED' : '✅ EXCELLENT'}`);
 
     return {
       success: !criticalIssues,
@@ -414,9 +382,6 @@ class CrossPlatformTester {
   }
 
   async run() {
-    console.log('🔬 CROSS-PLATFORM INTEGRATION TESTING FOR PRISMATIC-REALITY.COM');
-    console.log('==================================================================');
-    console.log('Testing integration between Glossary, Academy, and other sections\n');
 
     await this.runNavigationIntegrationTests();
     await this.runContentCrossReferencesTests();
@@ -436,7 +401,6 @@ if (require.main === module) {
   tester.run().then(report => {
     process.exit(report.success ? 0 : 1);
   }).catch(error => {
-    console.error('❌ Test execution failed:', error.message);
     process.exit(1);
   });
 }

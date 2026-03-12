@@ -16,23 +16,21 @@ defmodule PrismaticApi.AssetDiscovery.Analyzers.TlsAnalyzerTest do
 
   describe "PrismaticApi.AssetDiscovery.Analyzers.TlsAnalyzer" do
     test "analyze function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticApi.AssetDiscovery.Analyzers.TlsAnalyzer, :analyze, 0) or
-         function_exported?(PrismaticApi.AssetDiscovery.Analyzers.TlsAnalyzer, :analyze, 1) or
-         function_exported?(PrismaticApi.AssetDiscovery.Analyzers.TlsAnalyzer, :analyze, 2) or
-         function_exported?(PrismaticApi.AssetDiscovery.Analyzers.TlsAnalyzer, :analyze, 3)
+      # Test basic function existence
+      assert function_exported?(PrismaticApi.AssetDiscovery.Analyzers.TlsAnalyzer, :analyze, 0) or
+               function_exported?(PrismaticApi.AssetDiscovery.Analyzers.TlsAnalyzer, :analyze, 1) or
+               function_exported?(PrismaticApi.AssetDiscovery.Analyzers.TlsAnalyzer, :analyze, 2) or
+               function_exported?(PrismaticApi.AssetDiscovery.Analyzers.TlsAnalyzer, :analyze, 3)
 
-  # TODO: Add specific test cases for analyze
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for analyze
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticApi.AssetDiscovery.Analyzers.TlsAnalyzer, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(PrismaticApi.AssetDiscovery.Analyzers.TlsAnalyzer, :__info__, 1)
+    end
   end
-end
-
 end

@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Components.LearnButtonTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Components.LearnButton
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Components.LearnButton.
 
@@ -14,25 +10,27 @@ defmodule PrismaticWeb.Components.LearnButtonTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Components.LearnButton
+
   describe "PrismaticWeb.Components.LearnButton" do
     test "learn_button function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Components.LearnButton, :learn_button, 0) or
-         function_exported?(PrismaticWeb.Components.LearnButton, :learn_button, 1) or
-         function_exported?(PrismaticWeb.Components.LearnButton, :learn_button, 2) or
-         function_exported?(PrismaticWeb.Components.LearnButton, :learn_button, 3)
+      # Test basic function existence
+      assert function_exported?(LearnButton, :learn_button, 0) or
+               function_exported?(LearnButton, :learn_button, 1) or
+               function_exported?(LearnButton, :learn_button, 2) or
+               function_exported?(LearnButton, :learn_button, 3)
 
-  # TODO: Add specific test cases for learn_button
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for learn_button
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Components.LearnButton, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(LearnButton, :__info__, 1)
+    end
   end
-end
-
 end

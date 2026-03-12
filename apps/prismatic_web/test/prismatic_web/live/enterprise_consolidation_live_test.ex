@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.EnterpriseConsolidationLiveTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.EnterpriseConsolidationLive
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.EnterpriseConsolidationLive.
 
@@ -14,77 +10,75 @@ defmodule PrismaticWeb.EnterpriseConsolidationLiveTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.EnterpriseConsolidationLive
+
   describe "PrismaticWeb.EnterpriseConsolidationLive" do
     test "mount function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.EnterpriseConsolidationLive, :mount, 0) or
-         function_exported?(PrismaticWeb.EnterpriseConsolidationLive, :mount, 1) or
-         function_exported?(PrismaticWeb.EnterpriseConsolidationLive, :mount, 2) or
-         function_exported?(PrismaticWeb.EnterpriseConsolidationLive, :mount, 3)
+      # Test basic function existence
+      assert function_exported?(EnterpriseConsolidationLive, :mount, 0) or
+               function_exported?(EnterpriseConsolidationLive, :mount, 1) or
+               function_exported?(EnterpriseConsolidationLive, :mount, 2) or
+               function_exported?(EnterpriseConsolidationLive, :mount, 3)
 
-  # TODO: Add specific test cases for mount
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for mount
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_params function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.EnterpriseConsolidationLive, :handle_params, 0) or
-         function_exported?(PrismaticWeb.EnterpriseConsolidationLive, :handle_params, 1) or
-         function_exported?(PrismaticWeb.EnterpriseConsolidationLive, :handle_params, 2) or
-         function_exported?(PrismaticWeb.EnterpriseConsolidationLive, :handle_params, 3)
+      # Test basic function existence
+      assert function_exported?(EnterpriseConsolidationLive, :handle_params, 0) or
+               function_exported?(EnterpriseConsolidationLive, :handle_params, 1) or
+               function_exported?(EnterpriseConsolidationLive, :handle_params, 2) or
+               function_exported?(EnterpriseConsolidationLive, :handle_params, 3)
 
-  # TODO: Add specific test cases for handle_params
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_params
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_event function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.EnterpriseConsolidationLive, :handle_event, 0) or
-         function_exported?(PrismaticWeb.EnterpriseConsolidationLive, :handle_event, 1) or
-         function_exported?(PrismaticWeb.EnterpriseConsolidationLive, :handle_event, 2) or
-         function_exported?(PrismaticWeb.EnterpriseConsolidationLive, :handle_event, 3)
+      # Test basic function existence
+      assert function_exported?(EnterpriseConsolidationLive, :handle_event, 0) or
+               function_exported?(EnterpriseConsolidationLive, :handle_event, 1) or
+               function_exported?(EnterpriseConsolidationLive, :handle_event, 2) or
+               function_exported?(EnterpriseConsolidationLive, :handle_event, 3)
 
-  # TODO: Add specific test cases for handle_event
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_event
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_info function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.EnterpriseConsolidationLive, :handle_info, 0) or
-         function_exported?(PrismaticWeb.EnterpriseConsolidationLive, :handle_info, 1) or
-         function_exported?(PrismaticWeb.EnterpriseConsolidationLive, :handle_info, 2) or
-         function_exported?(PrismaticWeb.EnterpriseConsolidationLive, :handle_info, 3)
+      # Test basic function existence
+      assert function_exported?(EnterpriseConsolidationLive, :handle_info, 0) or
+               function_exported?(EnterpriseConsolidationLive, :handle_info, 1) or
+               function_exported?(EnterpriseConsolidationLive, :handle_info, 2) or
+               function_exported?(EnterpriseConsolidationLive, :handle_info, 3)
 
-  # TODO: Add specific test cases for handle_info
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_info
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "render function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.EnterpriseConsolidationLive, :render, 0) or
-         function_exported?(PrismaticWeb.EnterpriseConsolidationLive, :render, 1) or
-         function_exported?(PrismaticWeb.EnterpriseConsolidationLive, :render, 2) or
-         function_exported?(PrismaticWeb.EnterpriseConsolidationLive, :render, 3)
+      # Test basic function existence
+      assert function_exported?(EnterpriseConsolidationLive, :render, 0) or
+               function_exported?(EnterpriseConsolidationLive, :render, 1) or
+               function_exported?(EnterpriseConsolidationLive, :render, 2) or
+               function_exported?(EnterpriseConsolidationLive, :render, 3)
 
-  # TODO: Add specific test cases for render
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for render
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.EnterpriseConsolidationLive, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(EnterpriseConsolidationLive, :__info__, 1)
+    end
   end
-end
-
 end

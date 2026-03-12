@@ -250,9 +250,12 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
   # NMND: Independent loading functions with meaningful fallbacks
   defp safe_load_platform_health do
     case AnalyticsEngine.get_platform_health() do
-      {:ok, health} -> health
+      {:ok, health} ->
+        health
+
       _ ->
         Logger.debug("Using fallback platform health data")
+
         %{
           overall_score: 87,
           status: :healthy,
@@ -273,9 +276,12 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
 
   defp safe_load_sessions(time_range) do
     case DataAggregator.aggregate_sessions(time_range: time_range) do
-      {:ok, sessions} -> sessions
+      {:ok, sessions} ->
+        sessions
+
       _ ->
         Logger.debug("Using fallback session analytics data")
+
         %{
           total_sessions: 1247,
           successful: 1089,
@@ -299,9 +305,12 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
 
   defp safe_load_agents(time_range) do
     case DataAggregator.aggregate_agents(time_range: time_range) do
-      {:ok, agents} -> agents
+      {:ok, agents} ->
+        agents
+
       _ ->
         Logger.debug("Using fallback agent performance data")
+
         %{
           total_agents: 434,
           active: 342,
@@ -328,9 +337,12 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
 
   defp safe_load_quality_debt do
     case DataAggregator.aggregate_quality_debt() do
-      {:ok, debt} -> debt
+      {:ok, debt} ->
+        debt
+
       _ ->
         Logger.debug("Using fallback quality debt data")
+
         %{
           total_hours: 23.5,
           high_priority: 8.2,
@@ -359,16 +371,19 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
 
   defp safe_load_anomalies do
     case AnalyticsEngine.detect_anomalies() do
-      {:ok, anomalies} -> anomalies
+      {:ok, anomalies} ->
+        anomalies
+
       _ ->
         Logger.debug("Using fallback anomalies data")
+
         [
           %{
             type: :performance_spike,
             severity: :medium,
             component: "storage_adapters",
             description: "Response time increased 23% above baseline",
-            detected_at: DateTime.utc_now() |> DateTime.add(-3600, :second),
+            detected_at: DateTime.add(DateTime.utc_now(), -3600, :second),
             resolved: false
           },
           %{
@@ -376,7 +391,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
             severity: :low,
             component: "osint_sources",
             description: "3 sources showing intermittent timeouts",
-            detected_at: DateTime.utc_now() |> DateTime.add(-7200, :second),
+            detected_at: DateTime.add(DateTime.utc_now(), -7200, :second),
             resolved: true
           }
         ]
@@ -389,9 +404,12 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
 
   defp safe_load_insights(time_range) do
     case AnalyticsEngine.generate_intelligence_report(period: time_range) do
-      {:ok, insights} -> insights
+      {:ok, insights} ->
+        insights
+
       _ ->
         Logger.debug("Using fallback insights data")
+
         [
           %{
             category: :performance,
@@ -427,8 +445,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
 
   # Helper for generating realistic hourly data
   defp generate_hourly_fallback do
-    0..23
-    |> Enum.map(fn hour ->
+    Enum.map(0..23, fn hour ->
       # Simulate realistic traffic patterns
       base = 50
       peak_hours = [9, 10, 11, 14, 15, 16]

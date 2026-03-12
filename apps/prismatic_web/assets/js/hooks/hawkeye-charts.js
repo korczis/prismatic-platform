@@ -16,7 +16,6 @@
  */
 export const LineChart = {
   mounted() {
-    console.debug('[HAWKEYE] Mounting LineChart:', this.el.id);
     this.initChart();
 
     // Listen for data updates from LiveView
@@ -32,7 +31,6 @@ export const LineChart = {
         const data = JSON.parse(chartData);
         this.updateChart(data);
       } catch (e) {
-        console.error('[HAWKEYE] Failed to parse chart data:', e);
       }
     }
   },
@@ -47,7 +45,6 @@ export const LineChart = {
   initChart() {
     const canvas = this.el.querySelector('canvas') || this.el;
     if (!canvas.getContext) {
-      console.error('[HAWKEYE] No canvas element found');
       return;
     }
 
@@ -59,7 +56,6 @@ export const LineChart = {
       try {
         data = JSON.parse(chartData);
       } catch (e) {
-        console.error('[HAWKEYE] Failed to parse initial chart data:', e);
       }
     }
 
@@ -147,7 +143,6 @@ export const LineChart = {
  */
 export const PieChart = {
   mounted() {
-    console.debug('[HAWKEYE] Mounting PieChart:', this.el.id);
     this.initChart();
 
     this.handleEvent('update_pie_chart', (data) => {
@@ -162,7 +157,6 @@ export const PieChart = {
         const data = JSON.parse(chartData);
         this.updateChart(data);
       } catch (e) {
-        console.error('[HAWKEYE] Failed to parse pie chart data:', e);
       }
     }
   },
@@ -186,7 +180,6 @@ export const PieChart = {
       try {
         data = JSON.parse(chartData);
       } catch (e) {
-        console.error('[HAWKEYE] Failed to parse initial pie chart data:', e);
       }
     }
 
@@ -256,7 +249,6 @@ export const PieChart = {
  */
 export const DoughnutChart = {
   mounted() {
-    console.debug('[HAWKEYE] Mounting DoughnutChart:', this.el.id);
     this.initChart();
 
     this.handleEvent('update_doughnut_chart', (data) => {
@@ -271,7 +263,6 @@ export const DoughnutChart = {
         const data = JSON.parse(chartData);
         this.updateChart(data);
       } catch (e) {
-        console.error('[HAWKEYE] Failed to parse doughnut chart data:', e);
       }
     }
   },
@@ -295,7 +286,6 @@ export const DoughnutChart = {
       try {
         data = JSON.parse(chartData);
       } catch (e) {
-        console.error('[HAWKEYE] Failed to parse initial doughnut chart data:', e);
       }
     }
 
@@ -378,7 +368,6 @@ export const DoughnutChart = {
  */
 export const IntentGauge = {
   mounted() {
-    console.debug('[HAWKEYE] Mounting IntentGauge:', this.el.id);
     this.initChart();
 
     this.handleEvent('update_intent_gauge', (data) => {
@@ -475,7 +464,6 @@ export const IntentGauge = {
  */
 export const SessionTimelineChart = {
   mounted() {
-    console.debug('[HAWKEYE] Mounting SessionTimelineChart:', this.el.id);
     this.initChart();
 
     this.handleEvent('update_session_timeline', (data) => {
@@ -490,7 +478,6 @@ export const SessionTimelineChart = {
         const data = JSON.parse(timelineData);
         this.updateChart(data);
       } catch (e) {
-        console.error('[HAWKEYE] Failed to parse timeline data:', e);
       }
     }
   },
@@ -514,7 +501,6 @@ export const SessionTimelineChart = {
       try {
         data = JSON.parse(timelineData);
       } catch (e) {
-        console.error('[HAWKEYE] Failed to parse initial timeline data:', e);
       }
     }
 

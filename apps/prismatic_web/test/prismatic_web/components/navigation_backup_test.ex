@@ -1,10 +1,6 @@
 defmodule UnknownModuleTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias UnknownModule
-
   @moduledoc """
   Comprehensive test suite for UnknownModule.
 
@@ -14,17 +10,17 @@ defmodule UnknownModuleTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
   describe "UnknownModule" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(UnknownModule)
-end
-
+      assert Code.ensure_loaded?(UnknownModule)
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(UnknownModule, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(UnknownModule, :__info__, 1)
+    end
   end
-end
-
 end

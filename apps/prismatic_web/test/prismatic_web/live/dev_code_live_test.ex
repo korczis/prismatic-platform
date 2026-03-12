@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.DevCodeLiveTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.DevCodeLive
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.DevCodeLive.
 
@@ -14,77 +10,75 @@ defmodule PrismaticWeb.DevCodeLiveTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.DevCodeLive
+
   describe "PrismaticWeb.DevCodeLive" do
     test "mount function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.DevCodeLive, :mount, 0) or
-         function_exported?(PrismaticWeb.DevCodeLive, :mount, 1) or
-         function_exported?(PrismaticWeb.DevCodeLive, :mount, 2) or
-         function_exported?(PrismaticWeb.DevCodeLive, :mount, 3)
+      # Test basic function existence
+      assert function_exported?(DevCodeLive, :mount, 0) or
+               function_exported?(DevCodeLive, :mount, 1) or
+               function_exported?(DevCodeLive, :mount, 2) or
+               function_exported?(DevCodeLive, :mount, 3)
 
-  # TODO: Add specific test cases for mount
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for mount
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_params function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.DevCodeLive, :handle_params, 0) or
-         function_exported?(PrismaticWeb.DevCodeLive, :handle_params, 1) or
-         function_exported?(PrismaticWeb.DevCodeLive, :handle_params, 2) or
-         function_exported?(PrismaticWeb.DevCodeLive, :handle_params, 3)
+      # Test basic function existence
+      assert function_exported?(DevCodeLive, :handle_params, 0) or
+               function_exported?(DevCodeLive, :handle_params, 1) or
+               function_exported?(DevCodeLive, :handle_params, 2) or
+               function_exported?(DevCodeLive, :handle_params, 3)
 
-  # TODO: Add specific test cases for handle_params
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_params
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "render function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.DevCodeLive, :render, 0) or
-         function_exported?(PrismaticWeb.DevCodeLive, :render, 1) or
-         function_exported?(PrismaticWeb.DevCodeLive, :render, 2) or
-         function_exported?(PrismaticWeb.DevCodeLive, :render, 3)
+      # Test basic function existence
+      assert function_exported?(DevCodeLive, :render, 0) or
+               function_exported?(DevCodeLive, :render, 1) or
+               function_exported?(DevCodeLive, :render, 2) or
+               function_exported?(DevCodeLive, :render, 3)
 
-  # TODO: Add specific test cases for render
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for render
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_event function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.DevCodeLive, :handle_event, 0) or
-         function_exported?(PrismaticWeb.DevCodeLive, :handle_event, 1) or
-         function_exported?(PrismaticWeb.DevCodeLive, :handle_event, 2) or
-         function_exported?(PrismaticWeb.DevCodeLive, :handle_event, 3)
+      # Test basic function existence
+      assert function_exported?(DevCodeLive, :handle_event, 0) or
+               function_exported?(DevCodeLive, :handle_event, 1) or
+               function_exported?(DevCodeLive, :handle_event, 2) or
+               function_exported?(DevCodeLive, :handle_event, 3)
 
-  # TODO: Add specific test cases for handle_event
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_event
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_info function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.DevCodeLive, :handle_info, 0) or
-         function_exported?(PrismaticWeb.DevCodeLive, :handle_info, 1) or
-         function_exported?(PrismaticWeb.DevCodeLive, :handle_info, 2) or
-         function_exported?(PrismaticWeb.DevCodeLive, :handle_info, 3)
+      # Test basic function existence
+      assert function_exported?(DevCodeLive, :handle_info, 0) or
+               function_exported?(DevCodeLive, :handle_info, 1) or
+               function_exported?(DevCodeLive, :handle_info, 2) or
+               function_exported?(DevCodeLive, :handle_info, 3)
 
-  # TODO: Add specific test cases for handle_info
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_info
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.DevCodeLive, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(DevCodeLive, :__info__, 1)
+    end
   end
-end
-
 end

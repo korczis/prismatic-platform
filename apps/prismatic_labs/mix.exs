@@ -13,14 +13,14 @@ defmodule PrismaticLabs.MixProject do
       start_permanent: Mix.env() == :prod,
       deps: deps(),
       # NMND: NO MERCY test coverage enforcement
-test_coverage: [
-  tool: ExCoveralls,
-  minimum_coverage: 100,
-  output: "cover",
-  html_output: "cover",
-  export: "none",
-  fail_on_minimum: true
-],
+      test_coverage: [
+        tool: ExCoveralls,
+        minimum_coverage: 100,
+        output: "cover",
+        html_output: "cover",
+        export: "none",
+        fail_on_minimum: true
+      ],
       aliases: aliases()
     ]
   end
@@ -55,10 +55,9 @@ test_coverage: [
   defp aliases do
     [
       # NMND: Coverage enforcement aliases
-"test.coverage": ["coveralls.html --warnings-as-errors"],
-"test.coverage.detail": ["coveralls.detail --warnings-as-errors"],
-"test.enforce": ["test --cover --warnings-as-errors", "coveralls"],
-
+      "test.coverage": ["coveralls.html --warnings-as-errors"],
+      "test.coverage.detail": ["coveralls.detail --warnings-as-errors"],
+      "test.enforce": ["test --cover --warnings-as-errors", "coveralls"],
       "test.all": ["test"]
     ]
   end

@@ -424,14 +424,21 @@ defmodule Prismatic.Safety.NMNDCoordinator do
             false ->
               # Module exists but doesn't implement get_safety_status/0
               # NMND DOCTRINE: Provide working status instead of :not_implemented
-              Logger.warning("[NMNDCoordinator] Module #{module} missing get_safety_status/0 - providing safe default status")
-              {:ok, %{initialized: true, status: %{
-                level: :operational,
-                message: "Module loaded but status interface not implemented",
-                module: module,
-                fallback_active: true,
-                safety_level: :moderate
-              }}}
+              Logger.warning(
+                "[NMNDCoordinator] Module #{module} missing get_safety_status/0 - providing safe default status"
+              )
+
+              {:ok,
+               %{
+                 initialized: true,
+                 status: %{
+                   level: :operational,
+                   message: "Module loaded but status interface not implemented",
+                   module: module,
+                   fallback_active: true,
+                   safety_level: :moderate
+                 }
+               }}
           end
 
         {:error, reason} ->

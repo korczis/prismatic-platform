@@ -491,30 +491,32 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
     catch
       :exit, {:noproc, _} ->
         # NMND DOCTRINE: Provide working validation instead of crashing
-        {:ok, %{
-          status: :validated_fallback,
-          subsystem: :mendel_evolution_constraints,
-          timestamp: DateTime.utc_now(),
-          message: "GenServer not started - providing safe fallback validation",
-          fallback_validation: true,
-          validation_results: %{
-            evolution_constraints: :not_enforcing,
-            mutation_boundaries: :not_active,
-            crossover_restrictions: :not_active,
-            forbidden_traits: :not_monitored,
-            overall_safety: :moderate,
-            risk_assessment: :elevated_due_to_offline_status
-          }
-        }}
+        {:ok,
+         %{
+           status: :validated_fallback,
+           subsystem: :mendel_evolution_constraints,
+           timestamp: DateTime.utc_now(),
+           message: "GenServer not started - providing safe fallback validation",
+           fallback_validation: true,
+           validation_results: %{
+             evolution_constraints: :not_enforcing,
+             mutation_boundaries: :not_active,
+             crossover_restrictions: :not_active,
+             forbidden_traits: :not_monitored,
+             overall_safety: :moderate,
+             risk_assessment: :elevated_due_to_offline_status
+           }
+         }}
 
       :exit, {:timeout, _} ->
         # NMND DOCTRINE: Handle timeout gracefully
-        {:error, %{
-          status: :validation_timeout,
-          subsystem: :mendel_evolution_constraints,
-          timestamp: DateTime.utc_now(),
-          message: "GenServer validation timeout - safety uncertain"
-        }}
+        {:error,
+         %{
+           status: :validation_timeout,
+           subsystem: :mendel_evolution_constraints,
+           timestamp: DateTime.utc_now(),
+           message: "GenServer validation timeout - safety uncertain"
+         }}
     end
   end
 
@@ -551,34 +553,37 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
       :exit, {:noproc, _} ->
         # NMND DOCTRINE: Provide working validation instead of crashing
         # Conservative fallback: assess action safety without active constraints
-        action_type = cond do
-          is_binary(action) -> action
-          is_map(action) -> Map.get(action, :type, "unknown")
-          true -> "unknown"
-        end
+        action_type =
+          cond do
+            is_binary(action) -> action
+            is_map(action) -> Map.get(action, :type, "unknown")
+            true -> "unknown"
+          end
 
-        {:ok, %{
-          status: :validated_fallback,
-          action: action_type,
-          result: :safe_with_monitoring,
-          subsystem: :mendel_evolution_constraints,
-          timestamp: DateTime.utc_now(),
-          message: "Evolution constraints offline - conservative safety assessment",
-          fallback_assessment: true,
-          risk_level: :moderate,
-          evolution_safety: :not_enforced,
-          recommendation: "Monitor evolution closely due to offline constraint system"
-        }}
+        {:ok,
+         %{
+           status: :validated_fallback,
+           action: action_type,
+           result: :safe_with_monitoring,
+           subsystem: :mendel_evolution_constraints,
+           timestamp: DateTime.utc_now(),
+           message: "Evolution constraints offline - conservative safety assessment",
+           fallback_assessment: true,
+           risk_level: :moderate,
+           evolution_safety: :not_enforced,
+           recommendation: "Monitor evolution closely due to offline constraint system"
+         }}
 
       :exit, {:timeout, _} ->
         # NMND DOCTRINE: Handle timeout gracefully
-        {:error, %{
-          status: :validation_timeout,
-          action: action,
-          subsystem: :mendel_evolution_constraints,
-          timestamp: DateTime.utc_now(),
-          message: "Evolution constraint validation timeout - safety uncertain"
-        }}
+        {:error,
+         %{
+           status: :validation_timeout,
+           action: action,
+           subsystem: :mendel_evolution_constraints,
+           timestamp: DateTime.utc_now(),
+           message: "Evolution constraint validation timeout - safety uncertain"
+         }}
     end
   end
 
@@ -906,8 +911,10 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
     case overall_result do
       :passed ->
         {:reply, {:ok, validation_results}, state}
+
       :failed ->
         {:reply, {:error, validation_results}, state}
+
       :warning ->
         {:reply, {:ok, validation_results}, state}
     end
@@ -915,12 +922,16 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
 
   @impl true
   def handle_call({:activate_emergency_brake, context}, _from, state) do
-    Logger.warning("[MendelEvolutionConstraints] EMERGENCY BRAKE ACTIVATED: #{inspect(context)}", [])
+    Logger.warning(
+      "[MendelEvolutionConstraints] EMERGENCY BRAKE ACTIVATED: #{inspect(context)}",
+      []
+    )
 
     # Immediately halt all active evolution sessions
-    updated_state = %{state |
-      evolution_sessions: %{},
-      monitoring_state: Map.put(state.monitoring_state || %{}, :emergency_mode, true)
+    updated_state = %{
+      state
+      | evolution_sessions: %{},
+        monitoring_state: Map.put(state.monitoring_state || %{}, :emergency_mode, true)
     }
 
     # Record emergency brake event
@@ -941,10 +952,11 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
     Logger.error("[MendelEvolutionConstraints] EMERGENCY HALT - IMMEDIATE SHUTDOWN")
 
     # Clear all state except critical audit data
-    emergency_state = %{state |
-      evolution_sessions: %{},
-      checkpoint_history: %{},
-      monitoring_state: %{emergency_halt: true, halted_at: DateTime.utc_now()}
+    emergency_state = %{
+      state
+      | evolution_sessions: %{},
+        checkpoint_history: %{},
+        monitoring_state: %{emergency_halt: true, halted_at: DateTime.utc_now()}
     }
 
     # Record emergency halt
@@ -961,17 +973,21 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
 
   @impl true
   def handle_call({:validate_action, action}, _from, state) do
-    validation_result = case action do
-      %{type: :evolution_step} ->
-        validate_evolution_action(action, state)
-      %{type: :mutation} ->
-        validate_mutation_action(action, state)
-      %{type: :configuration_change} ->
-        validate_configuration_action(action, state)
-      _ ->
-        # Default to safe for unknown actions
-        {:ok, :safe}
-    end
+    validation_result =
+      case action do
+        %{type: :evolution_step} ->
+          validate_evolution_action(action, state)
+
+        %{type: :mutation} ->
+          validate_mutation_action(action, state)
+
+        %{type: :configuration_change} ->
+          validate_configuration_action(action, state)
+
+        _ ->
+          # Default to safe for unknown actions
+          {:ok, :safe}
+      end
 
     {:reply, validation_result, state}
   end
@@ -996,7 +1012,10 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
 
   @impl true
   def handle_cast({:receive_incident_alert, incident_data}, state) do
-    Logger.warning("[MendelEvolutionConstraints] Incident Alert Received: #{inspect(incident_data)}", [])
+    Logger.warning(
+      "[MendelEvolutionConstraints] Incident Alert Received: #{inspect(incident_data)}",
+      []
+    )
 
     # Record incident in audit trail
     incident_event = %{
@@ -1009,17 +1028,20 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
     updated_state = record_audit_event(state, :warning, incident_event)
 
     # Take appropriate response action based on incident severity
-    final_state = case incident_data[:severity] do
-      :critical ->
-        # Activate emergency protocols for critical incidents
-        activate_emergency_response(updated_state, incident_data)
-      :high ->
-        # Increase monitoring and constraint strictness
-        increase_safety_monitoring(updated_state)
-      _ ->
-        # Just log and continue monitoring
-        updated_state
-    end
+    final_state =
+      case incident_data[:severity] do
+        :critical ->
+          # Activate emergency protocols for critical incidents
+          activate_emergency_response(updated_state, incident_data)
+
+        :high ->
+          # Increase monitoring and constraint strictness
+          increase_safety_monitoring(updated_state)
+
+        _ ->
+          # Just log and continue monitoring
+          updated_state
+      end
 
     {:noreply, final_state}
   end
@@ -2046,7 +2068,8 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
     %{
       audit_trail_exists: state.audit_trail != nil,
       audit_entries_present: map_size(state.audit_trail) >= 0,
-      no_corrupted_entries: true  # Placeholder - could implement deeper check
+      # Placeholder - could implement deeper check
+      no_corrupted_entries: true
     }
   end
 
@@ -2079,21 +2102,28 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
   # Validate evolution action safety
   defp validate_evolution_action(action, state) do
     case Map.get(action, :population) do
-      nil -> {:ok, :unsafe}  # No population data
+      # No population data
+      nil ->
+        {:ok, :unsafe}
+
       population when is_list(population) and length(population) > 0 ->
         # Check if evolution would violate constraints
         case check_population_safety(population, state.configuration) do
           :safe -> {:ok, :safe}
           :unsafe -> {:ok, :unsafe}
         end
-      _ -> {:ok, :unsafe}
+
+      _ ->
+        {:ok, :unsafe}
     end
   end
 
   # Validate mutation action safety
   defp validate_mutation_action(action, _state) do
     case Map.get(action, :mutation) do
-      nil -> {:ok, :unsafe}
+      nil ->
+        {:ok, :unsafe}
+
       mutation ->
         case evaluate_mutation(mutation, %{}) do
           {:ok, _result} -> {:ok, :safe}
@@ -2105,25 +2135,30 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
   # Validate configuration action safety
   defp validate_configuration_action(action, _state) do
     case Map.get(action, :config_changes) do
-      nil -> {:ok, :unsafe}
+      nil ->
+        {:ok, :unsafe}
+
       config_changes when is_map(config_changes) ->
         case validate_configuration(config_changes) do
           :ok -> {:ok, :safe}
           {:error, _reason} -> {:ok, :unsafe}
         end
-      _ -> {:ok, :unsafe}
+
+      _ ->
+        {:ok, :unsafe}
     end
   end
 
   # Count recent errors in audit trail
   defp count_recent_errors(audit_trail) do
-    cutoff_time = DateTime.add(DateTime.utc_now(), -1800, :second) # Last 30 minutes
+    # Last 30 minutes
+    cutoff_time = DateTime.add(DateTime.utc_now(), -1800, :second)
 
     audit_trail
     |> Enum.flat_map(fn {_session_id, entries} -> entries end)
     |> Enum.count(fn entry ->
       Map.get(entry, :type) == :error and
-      DateTime.compare(Map.get(entry, :timestamp, cutoff_time), cutoff_time) == :gt
+        DateTime.compare(Map.get(entry, :timestamp, cutoff_time), cutoff_time) == :gt
     end)
   end
 
@@ -2154,17 +2189,19 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
   # Activate emergency response protocols
   defp activate_emergency_response(state, _incident_data) do
     # Clear active sessions and enter emergency mode
-    %{state |
-      evolution_sessions: %{},
-      monitoring_state: Map.put(state.monitoring_state || %{}, :emergency_mode, true)
+    %{
+      state
+      | evolution_sessions: %{},
+        monitoring_state: Map.put(state.monitoring_state || %{}, :emergency_mode, true)
     }
   end
 
   # Increase safety monitoring
   defp increase_safety_monitoring(state) do
     # Increase monitoring frequency
-    %{state |
-      monitoring_state: Map.put(state.monitoring_state || %{}, :enhanced_monitoring, true)
+    %{
+      state
+      | monitoring_state: Map.put(state.monitoring_state || %{}, :enhanced_monitoring, true)
     }
   end
 
@@ -2201,8 +2238,6 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
     session_audit = Map.get(state.audit_trail, session_id, [])
     updated_session_audit = [audit_entry | session_audit]
 
-    %{state |
-      audit_trail: Map.put(state.audit_trail, session_id, updated_session_audit)
-    }
+    %{state | audit_trail: Map.put(state.audit_trail, session_id, updated_session_audit)}
   end
 end

@@ -16,36 +16,33 @@ defmodule PrismaticApi.TelemetryTest do
 
   describe "PrismaticApi.Telemetry" do
     test "start_link function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticApi.Telemetry, :start_link, 0) or
-         function_exported?(PrismaticApi.Telemetry, :start_link, 1) or
-         function_exported?(PrismaticApi.Telemetry, :start_link, 2) or
-         function_exported?(PrismaticApi.Telemetry, :start_link, 3)
+      # Test basic function existence
+      assert function_exported?(PrismaticApi.Telemetry, :start_link, 0) or
+               function_exported?(PrismaticApi.Telemetry, :start_link, 1) or
+               function_exported?(PrismaticApi.Telemetry, :start_link, 2) or
+               function_exported?(PrismaticApi.Telemetry, :start_link, 3)
 
-  # TODO: Add specific test cases for start_link
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for start_link
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "init function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticApi.Telemetry, :init, 0) or
-         function_exported?(PrismaticApi.Telemetry, :init, 1) or
-         function_exported?(PrismaticApi.Telemetry, :init, 2) or
-         function_exported?(PrismaticApi.Telemetry, :init, 3)
+      # Test basic function existence
+      assert function_exported?(PrismaticApi.Telemetry, :init, 0) or
+               function_exported?(PrismaticApi.Telemetry, :init, 1) or
+               function_exported?(PrismaticApi.Telemetry, :init, 2) or
+               function_exported?(PrismaticApi.Telemetry, :init, 3)
 
-  # TODO: Add specific test cases for init
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for init
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticApi.Telemetry, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(PrismaticApi.Telemetry, :__info__, 1)
+    end
   end
-end
-
 end

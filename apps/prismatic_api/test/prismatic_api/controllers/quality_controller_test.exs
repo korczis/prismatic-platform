@@ -8,19 +8,19 @@ defmodule PrismaticApi.Controllers.QualityControllerTest do
   describe "mutations_real/2" do
     test "returns real mutation score data when command succeeds", %{conn: conn} do
       # Mock successful mix quality.gates command
-      with_mock(System, [:passthrough], [
+      with_mock(System, [:passthrough],
         cmd: fn
           "mix", ["quality.gates", "--json"], _opts ->
             {mock_quality_gates_output(), 0}
         end
-      ]) do
+      ) do
         conn = get(conn, "/api/v1/quality/mutations_real")
 
         assert json_response(conn, 200) = %{
-          "ok" => true,
-          "data" => data,
-          "metadata" => metadata
-        }
+                 "ok" => true,
+                 "data" => data,
+                 "metadata" => metadata
+               }
 
         # Verify data structure
         assert is_number(data["platform_average"])
@@ -47,21 +47,21 @@ defmodule PrismaticApi.Controllers.QualityControllerTest do
 
     test "returns fallback data when command fails", %{conn: conn} do
       # Mock failed mix quality.gates command
-      with_mock(System, [:passthrough], [
+      with_mock(System, [:passthrough],
         cmd: fn
           "mix", ["quality.gates", "--json"], _opts ->
             {"Command failed: No such file or directory", 127}
         end
-      ]) do
+      ) do
         conn = get(conn, "/api/v1/quality/mutations_real")
 
         assert json_response(conn, 500) = %{
-          "ok" => false,
-          "error" => _error,
-          "code" => "QUALITY_DATA_ERROR",
-          "fallback_data" => fallback_data,
-          "metadata" => metadata
-        }
+                 "ok" => false,
+                 "error" => _error,
+                 "code" => "QUALITY_DATA_ERROR",
+                 "fallback_data" => fallback_data,
+                 "metadata" => metadata
+               }
 
         # Verify fallback data structure
         assert is_number(fallback_data["platform_average"])
@@ -72,18 +72,18 @@ defmodule PrismaticApi.Controllers.QualityControllerTest do
 
     test "handles JSON parsing errors gracefully", %{conn: conn} do
       # Mock command with invalid JSON output
-      with_mock(System, [:passthrough], [
+      with_mock(System, [:passthrough],
         cmd: fn
           "mix", ["quality.gates", "--json"], _opts ->
             {"invalid json output {", 0}
         end
-      ]) do
+      ) do
         conn = get(conn, "/api/v1/quality/mutations_real")
 
         assert json_response(conn, 500) = %{
-          "ok" => false,
-          "code" => "QUALITY_DATA_ERROR"
-        }
+                 "ok" => false,
+                 "code" => "QUALITY_DATA_ERROR"
+               }
       end
     end
 
@@ -108,13 +108,13 @@ defmodule PrismaticApi.Controllers.QualityControllerTest do
   describe "coverage_real/2" do
     test "returns coverage data when available", %{conn: conn} do
       # Mock successful coverage command
-      with_mock(System, [:passthrough], [
+      with_mock(System, [:passthrough],
         cmd: fn
           "mix", ["test", "--cover", "--export-coverage", "default"], _opts ->
             {"Coverage analysis complete", 0}
         end
-      ]) do
-        with_mock(File, [:passthrough], [
+      ) do
+        with_mock(File, [:passthrough],
           read: fn path ->
             if String.contains?(path, "excoveralls.json") do
               {:ok, mock_coverage_output()}
@@ -122,14 +122,14 @@ defmodule PrismaticApi.Controllers.QualityControllerTest do
               {:error, :enoent}
             end
           end
-        ]) do
+        ) do
           conn = get(conn, "/api/v1/quality/coverage_real")
 
           assert json_response(conn, 200) = %{
-            "ok" => true,
-            "data" => data,
-            "metadata" => metadata
-          }
+                   "ok" => true,
+                   "data" => data,
+                   "metadata" => metadata
+                 }
 
           # Verify coverage data structure
           assert is_number(data["overall_coverage"])
@@ -142,13 +142,13 @@ defmodule PrismaticApi.Controllers.QualityControllerTest do
 
     test "falls back to quality DNA analysis when coveralls fails", %{conn: conn} do
       # Mock failed coverage command
-      with_mock(System, [:passthrough], [
+      with_mock(System, [:passthrough],
         cmd: fn
           "mix", ["test", "--cover", "--export-coverage", "default"], _opts ->
             {"Coverage command failed", 1}
         end
-      ]) do
-        with_mock(File, [:passthrough], [
+      ) do
+        with_mock(File, [:passthrough],
           exists?: fn path ->
             String.contains?(path, "apps")
           end,
@@ -162,13 +162,13 @@ defmodule PrismaticApi.Controllers.QualityControllerTest do
               {:error, :enoent}
             end
           end
-        ]) do
+        ) do
           conn = get(conn, "/api/v1/quality/coverage_real")
 
           assert json_response(conn, 200) = %{
-            "ok" => true,
-            "data" => data
-          }
+                   "ok" => true,
+                   "data" => data
+                 }
 
           # Should have calculated coverage from quality DNA
           assert is_number(data["overall_coverage"])
@@ -181,19 +181,19 @@ defmodule PrismaticApi.Controllers.QualityControllerTest do
   describe "dna_evolution/2" do
     test "returns DNA evolution data", %{conn: conn} do
       # Mock SEADF status command
-      with_mock(System, [:passthrough], [
+      with_mock(System, [:passthrough],
         cmd: fn
           "mix", ["seadf", "status"], _opts ->
             {"Generation: 19\nFitness: 0.9995\nTrend: improving", 0}
         end
-      ]) do
+      ) do
         conn = get(conn, "/api/v1/quality/dna_evolution")
 
         assert json_response(conn, 200) = %{
-          "ok" => true,
-          "data" => data,
-          "metadata" => metadata
-        }
+                 "ok" => true,
+                 "data" => data,
+                 "metadata" => metadata
+               }
 
         # Verify DNA evolution structure
         assert data["current_generation"] == 19
@@ -209,19 +209,19 @@ defmodule PrismaticApi.Controllers.QualityControllerTest do
 
     test "handles SEADF command failure gracefully", %{conn: conn} do
       # Mock failed SEADF command
-      with_mock(System, [:passthrough], [
+      with_mock(System, [:passthrough],
         cmd: fn
           "mix", ["seadf", "status"], _opts ->
             {"Command not found", 127}
         end
-      ]) do
+      ) do
         conn = get(conn, "/api/v1/quality/dna_evolution")
 
         # Should still return 200 with fallback data
         assert json_response(conn, 200) = %{
-          "ok" => true,
-          "data" => data
-        }
+                 "ok" => true,
+                 "data" => data
+               }
 
         # Verify fallback values
         assert data["current_generation"] == 19
@@ -269,18 +269,18 @@ defmodule PrismaticApi.Controllers.QualityControllerTest do
   describe "error handling" do
     test "handles system command exceptions", %{conn: conn} do
       # Mock System.cmd to raise an exception
-      with_mock(System, [:passthrough], [
+      with_mock(System, [:passthrough],
         cmd: fn _, _, _ ->
           raise "System command failed"
         end
-      ]) do
+      ) do
         conn = get(conn, "/api/v1/quality/mutations_real")
 
         assert json_response(conn, 500) = %{
-          "ok" => false,
-          "code" => "QUALITY_DATA_ERROR",
-          "fallback_data" => _fallback
-        }
+                 "ok" => false,
+                 "code" => "QUALITY_DATA_ERROR",
+                 "fallback_data" => _fallback
+               }
       end
     end
   end
@@ -321,7 +321,14 @@ defmodule PrismaticApi.Controllers.QualityControllerTest do
 
   defp verify_mutation_data_structure(data) do
     # Verify required fields exist
-    required_fields = ["platform_average", "compliance_rate", "modules", "thresholds", "timestamp", "total_modules"]
+    required_fields = [
+      "platform_average",
+      "compliance_rate",
+      "modules",
+      "thresholds",
+      "timestamp",
+      "total_modules"
+    ]
 
     for field <- required_fields do
       assert Map.has_key?(data, field), "Missing required field: #{field}"

@@ -127,7 +127,8 @@ defmodule PrismaticAcademy.UnifiedProgressTracker do
       iex> effectiveness.correlation_score >= 0.0
       true
   """
-  @spec analyze_learning_effectiveness(String.t(), keyword()) :: {:ok, learning_effectiveness()} | {:error, atom()}
+  @spec analyze_learning_effectiveness(String.t(), keyword()) ::
+          {:ok, learning_effectiveness()} | {:error, atom()}
   def analyze_learning_effectiveness(user_id, opts \\ []) do
     GenServer.call(__MODULE__, {:analyze_effectiveness, user_id, opts})
   end
@@ -176,7 +177,8 @@ defmodule PrismaticAcademy.UnifiedProgressTracker do
       iex> Enum.all?(recommendations, &(&1.priority in [:high, :medium, :low]))
       true
   """
-  @spec get_adaptive_recommendations(String.t(), keyword()) :: {:ok, [adaptive_recommendation()]} | {:error, atom()}
+  @spec get_adaptive_recommendations(String.t(), keyword()) ::
+          {:ok, [adaptive_recommendation()]} | {:error, atom()}
   def get_adaptive_recommendations(user_id, opts \\ []) do
     GenServer.call(__MODULE__, {:get_adaptive_recommendations, user_id, opts})
   end
@@ -203,7 +205,8 @@ defmodule PrismaticAcademy.UnifiedProgressTracker do
       iex> session.session_type
       :integrated
   """
-  @spec create_unified_session(String.t(), keyword()) :: {:ok, unified_session()} | {:error, atom()}
+  @spec create_unified_session(String.t(), keyword()) ::
+          {:ok, unified_session()} | {:error, atom()}
   def create_unified_session(user_id, options) do
     GenServer.call(__MODULE__, {:create_unified_session, user_id, options})
   end
@@ -317,7 +320,6 @@ defmodule PrismaticAcademy.UnifiedProgressTracker do
     with {:ok, academy_progress} <- DdIntegration.get_unified_progress(user_id),
          {:ok, dd_performance} <- get_dd_performance(user_id, time_window),
          {:ok, correlation_analysis} <- get_correlation_analysis(user_id, time_window) do
-
       unified_progress = %{
         user_id: user_id,
         timestamp: DateTime.utc_now(),
@@ -346,7 +348,11 @@ defmodule PrismaticAcademy.UnifiedProgressTracker do
 
       final_with_predictions =
         if include_predictions do
-          Map.put(final_progress, :predictions, generate_performance_predictions(correlation_analysis))
+          Map.put(
+            final_progress,
+            :predictions,
+            generate_performance_predictions(correlation_analysis)
+          )
         else
           final_progress
         end
@@ -360,7 +366,6 @@ defmodule PrismaticAcademy.UnifiedProgressTracker do
   defp analyze_user_effectiveness(user_id, _opts) do
     with {:ok, academy_data} <- get_academy_effectiveness_data(user_id),
          {:ok, dd_data} <- get_dd_effectiveness_data(user_id) do
-
       correlation_score = calculate_learning_investigation_correlation(academy_data, dd_data)
       learning_velocity = calculate_learning_velocity(academy_data)
       success_rate = calculate_investigation_success_rate(dd_data)
@@ -388,12 +393,13 @@ defmodule PrismaticAcademy.UnifiedProgressTracker do
       [{^session_id, session}] ->
         evidence_id = generate_evidence_id()
 
-        cross_evidence = Map.put(session.cross_system_evidence, evidence_id, %{
-          evidence: evidence,
-          source: source,
-          recorded_at: DateTime.utc_now(),
-          cross_relevance: analyze_cross_relevance(evidence, session)
-        })
+        cross_evidence =
+          Map.put(session.cross_system_evidence, evidence_id, %{
+            evidence: evidence,
+            source: source,
+            recorded_at: DateTime.utc_now(),
+            cross_relevance: analyze_cross_relevance(evidence, session)
+          })
 
         updated_session = %{session | cross_system_evidence: cross_evidence}
         :ets.insert(@sessions_table, {session_id, updated_session})
@@ -421,7 +427,6 @@ defmodule PrismaticAcademy.UnifiedProgressTracker do
     with {:ok, user_analysis} <- analyze_user_current_state(user_id),
          {:ok, gap_analysis} <- perform_skill_gap_analysis(user_id),
          {:ok, performance_analysis} <- analyze_performance_trends(user_id) do
-
       # Generate recommendations based on analysis
       academy_recommendations = generate_academy_recommendations(user_analysis, gap_analysis)
       dd_recommendations = generate_dd_recommendations(user_analysis, performance_analysis)
@@ -533,7 +538,8 @@ defmodule PrismaticAcademy.UnifiedProgressTracker do
       platform_metrics: %{
         total_sessions: length(all_sessions),
         active_sessions: length(active_sessions),
-        integration_sessions: length(Enum.filter(all_sessions, fn {_, s} -> s.session_type == :integrated end))
+        integration_sessions:
+          length(Enum.filter(all_sessions, fn {_, s} -> s.session_type == :integrated end))
       },
       correlation_trends: calculate_platform_correlation_trends(),
       user_engagement: calculate_user_engagement_metrics(),
@@ -550,7 +556,9 @@ defmodule PrismaticAcademy.UnifiedProgressTracker do
   end
 
   # Helper functions for calculations and analysis
-  defp get_dd_performance(_user_id, _time_window), do: {:ok, %{success_rate: 0.75, avg_duration: 180}}
+  defp get_dd_performance(_user_id, _time_window),
+    do: {:ok, %{success_rate: 0.75, avg_duration: 180}}
+
   defp get_correlation_analysis(_user_id, _time_window), do: {:ok, %{correlation_score: 0.6}}
   defp calculate_skill_transfer_rate(_academy_data, _dd_data), do: 0.7
   defp build_performance_trends(_user_id, _time_window), do: %{trend: :improving}
@@ -568,7 +576,10 @@ defmodule PrismaticAcademy.UnifiedProgressTracker do
   defp identify_effectiveness_bottlenecks(_academy, _dd), do: []
   defp identify_effectiveness_strengths(_academy, _dd), do: []
   defp analyze_cross_relevance(_evidence, _session), do: 0.8
-  defp generate_evidence_id, do: "evidence_" <> (:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower))
+
+  defp generate_evidence_id,
+    do: "evidence_" <> (:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower))
+
   defp analyze_user_current_state(_user_id), do: {:ok, %{level: :intermediate}}
   defp perform_skill_gap_analysis(_user_id), do: {:ok, %{gaps: []}}
   defp analyze_performance_trends(_user_id), do: {:ok, %{trend: :stable}}
@@ -580,7 +591,10 @@ defmodule PrismaticAcademy.UnifiedProgressTracker do
   defp filter_by_difficulty(recs, nil), do: recs
   defp filter_by_difficulty(recs, _difficulty), do: recs
   defp sort_by_priority_and_benefit(recs), do: recs
-  defp generate_session_id, do: "unified_" <> (:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower))
+
+  defp generate_session_id,
+    do: "unified_" <> (:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower))
+
   defp get_academy_session_metrics(nil), do: %{}
   defp get_academy_session_metrics(_session_id), do: %{evidence_count: 3}
   defp get_dd_session_metrics(nil), do: %{}

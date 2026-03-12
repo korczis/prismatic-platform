@@ -21,10 +21,10 @@ defmodule PrismaticAcademy.Templates.P5VisualizationExamples do
   * `conflicts` - List of signal conflicts
   * `class` - Additional CSS classes
   """
-  attr :topic_slug, :string, required: true
-  attr :signals, :list, default: []
-  attr :conflicts, :list, default: []
-  attr :class, :string, default: ""
+  attr(:topic_slug, :string, required: true)
+  attr(:signals, :list, default: [])
+  attr(:conflicts, :list, default: [])
+  attr(:class, :string, default: "")
 
   def signal_synthesis_visualization(assigns) do
     ~H"""
@@ -215,11 +215,11 @@ defmodule PrismaticAcademy.Templates.P5VisualizationExamples do
   Interactive network topology visualization for threat hunting.
   Shows entities, relationships, and threat indicators in a force-directed graph.
   """
-  attr :topic_slug, :string, required: true
-  attr :nodes, :list, default: []
-  attr :edges, :list, default: []
-  attr :threats, :list, default: []
-  attr :class, :string, default: ""
+  attr(:topic_slug, :string, required: true)
+  attr(:nodes, :list, default: [])
+  attr(:edges, :list, default: [])
+  attr(:threats, :list, default: [])
+  attr(:class, :string, default: "")
 
   def network_analysis_visualization(assigns) do
     ~H"""
@@ -305,11 +305,11 @@ defmodule PrismaticAcademy.Templates.P5VisualizationExamples do
   Particle system showing learning progress and knowledge acquisition.
   Beautiful floating particles represent knowledge gained over time.
   """
-  attr :topic_slug, :string, required: true
-  attr :progress_percentage, :integer, default: 0
-  attr :knowledge_points, :list, default: []
-  attr :milestones, :list, default: []
-  attr :class, :string, default: ""
+  attr(:topic_slug, :string, required: true)
+  attr(:progress_percentage, :integer, default: 0)
+  attr(:knowledge_points, :list, default: [])
+  attr(:milestones, :list, default: [])
+  attr(:class, :string, default: "")
 
   def learning_progress_visualization(assigns) do
     ~H"""
@@ -415,11 +415,11 @@ defmodule PrismaticAcademy.Templates.P5VisualizationExamples do
   Interactive pipeline visualization showing data flowing through
   Academy learning processes with particle effects.
   """
-  attr :topic_slug, :string, required: true
-  attr :stages, :list, default: []
-  attr :flow_active, :boolean, default: false
-  attr :metrics, :map, default: %{}
-  attr :class, :string, default: ""
+  attr(:topic_slug, :string, required: true)
+  attr(:stages, :list, default: [])
+  attr(:flow_active, :boolean, default: false)
+  attr(:metrics, :map, default: %{})
+  attr(:class, :string, default: "")
 
   def data_flow_visualization(assigns) do
     ~H"""
@@ -539,8 +539,8 @@ defmodule PrismaticAcademy.Templates.P5VisualizationExamples do
   Global manager for all P5.js visualizations on a page.
   Handles performance optimization and cross-visualization coordination.
   """
-  attr :class, :string, default: ""
-  slot :inner_block, required: true
+  attr(:class, :string, default: "")
+  slot(:inner_block, required: true)
 
   def p5_visualization_manager(assigns) do
     ~H"""

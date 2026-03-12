@@ -160,9 +160,15 @@ defmodule PrismaticWeb.Perimeter.AssetsLive do
     organizations
     |> Enum.map(fn organization ->
       case organization do
-        %{domain: domain} when is_binary(domain) -> domain
-        %{"domain" => domain} when is_binary(domain) -> domain
-        domain when is_binary(domain) -> domain
+        %{domain: domain} when is_binary(domain) ->
+          domain
+
+        %{"domain" => domain} when is_binary(domain) ->
+          domain
+
+        domain when is_binary(domain) ->
+          domain
+
         other ->
           Logger.debug("Unexpected organization format: #{inspect(other)}")
           nil

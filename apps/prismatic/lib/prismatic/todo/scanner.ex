@@ -92,7 +92,11 @@ defmodule Prismatic.Todo.Scanner do
   defp scan_via_files(path, extensions, true) do
     path
     |> collect_files(extensions: extensions)
-    |> Task.async_stream(&scan_file/1, max_concurrency: @max_concurrency, timeout: 30_000, on_timeout: :kill_task)
+    |> Task.async_stream(&scan_file/1,
+      max_concurrency: @max_concurrency,
+      timeout: 30_000,
+      on_timeout: :kill_task
+    )
     |> Enum.flat_map(fn
       {:ok, todos} -> todos
       {:exit, _} -> []
@@ -126,21 +130,50 @@ defmodule Prismatic.Todo.Scanner do
 
   defp excluded?(%{file: file, content: content}) do
     cond do
-      String.contains?(file, "todo_without_ticket_test.exs") -> true
-      String.contains?(file, "debug_todo.exs") -> true
-      String.contains?(file, "_test.exs") and String.contains?(content, "# TODO:") -> true
-      String.contains?(content, "\"# TODO") -> true
-      String.contains?(content, "'# TODO") -> true
-      String.contains?(content, "~r/# TODO") -> true
-      String.contains?(content, "[\"# TODO") -> true
-      String.contains?(content, "-n\", \"# TODO") -> true
-      String.contains?(content, "-c\", \"# TODO") -> true
-      String.match?(content, ~r/##?\s*TODO\s+(Section|Analysis|Implementation|Placeholders)/i) -> true
-      String.match?(content, ~r/# TODOs?:/i) -> true
-      String.match?(content, ~r/##\s*TODO\s/i) -> true
-      String.contains?(content, "example of") -> true
-      String.contains?(content, "Look for") and String.contains?(content, "TODO") -> true
-      true -> false
+      String.contains?(file, "todo_without_ticket_test.exs") ->
+        true
+
+      String.contains?(file, "debug_todo.exs") ->
+        true
+
+      String.contains?(file, "_test.exs") and String.contains?(content, "# TODO:") ->
+        true
+
+      String.contains?(content, "\"# TODO") ->
+        true
+
+      String.contains?(content, "'# TODO") ->
+        true
+
+      String.contains?(content, "~r/# TODO") ->
+        true
+
+      String.contains?(content, "[\"# TODO") ->
+        true
+
+      String.contains?(content, "-n\", \"# TODO") ->
+        true
+
+      String.contains?(content, "-c\", \"# TODO") ->
+        true
+
+      String.match?(content, ~r/##?\s*TODO\s+(Section|Analysis|Implementation|Placeholders)/i) ->
+        true
+
+      String.match?(content, ~r/# TODOs?:/i) ->
+        true
+
+      String.match?(content, ~r/##\s*TODO\s/i) ->
+        true
+
+      String.contains?(content, "example of") ->
+        true
+
+      String.contains?(content, "Look for") and String.contains?(content, "TODO") ->
+        true
+
+      true ->
+        false
     end
   end
 end

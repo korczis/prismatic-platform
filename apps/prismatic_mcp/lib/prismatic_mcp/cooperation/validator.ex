@@ -276,9 +276,8 @@ defmodule PrismaticMcp.Cooperation.Validator do
   @spec validate_handoff_sequence(term()) :: :ok | {:error, term()}
   def validate_handoff_sequence(history) when length(history) < 3 do
     # NMND_IMPLEMENTATION_REQUIRED: Implement proper function logic
-  :ok
+    :ok
   end
-
 
   @spec validate_handoff_sequence(term()) :: :ok | {:error, term()}
   def validate_handoff_sequence(history) do

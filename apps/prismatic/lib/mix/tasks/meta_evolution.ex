@@ -139,7 +139,9 @@ defmodule Mix.Tasks.MetaEvolution do
     Mix.shell().info("🚨 ARCHER SUPREME - EMERGENCY STOP")
     Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
 
-    if Mix.shell().yes?("⚠️  Are you sure you want to trigger EMERGENCY STOP? This will halt ALL evolution activities.") do
+    if Mix.shell().yes?(
+         "⚠️  Are you sure you want to trigger EMERGENCY STOP? This will halt ALL evolution activities."
+       ) do
       :ok = EvolutionEngine.emergency_stop()
       Mix.shell().info("🛑 EMERGENCY STOP activated successfully")
     else
@@ -308,7 +310,8 @@ defmodule Mix.Tasks.MetaEvolution do
   end
 
   defp enable_continuous_evolution(opts) do
-    interval = opts[:interval] || 21600  # 6 hours default
+    # 6 hours default
+    interval = opts[:interval] || 21600
 
     Mix.shell().info("🔄 ARCHER SUPREME - Enable Continuous Evolution")
     Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
@@ -356,7 +359,11 @@ defmodule Mix.Tasks.MetaEvolution do
     Mix.shell().info("  • Quality Score: #{format_score(analysis.current_quality)}")
     Mix.shell().info("  • Technical Debt: #{format_score(analysis.technical_debt_score)}")
     Mix.shell().info("  • Dependency Health: #{format_score(analysis.dependency_health)}")
-    Mix.shell().info("  • Architecture Integrity: #{format_score(analysis.architecture_integrity)}")
+
+    Mix.shell().info(
+      "  • Architecture Integrity: #{format_score(analysis.architecture_integrity)}"
+    )
+
     Mix.shell().info("  • Security Posture: #{format_score(analysis.security_posture)}")
     Mix.shell().info("  • Performance Baseline: #{format_score(analysis.performance_baseline)}")
 
@@ -365,18 +372,22 @@ defmodule Mix.Tasks.MetaEvolution do
     # Evolution Potential
     Mix.shell().info("🚀 Evolution Potential:")
     Mix.shell().info("  • Potential Score: #{format_score(analysis.evolution_potential)}")
-    potential_level = cond do
-      analysis.evolution_potential > 0.20 -> "🟢 HIGH"
-      analysis.evolution_potential > 0.10 -> "🟡 MEDIUM"
-      analysis.evolution_potential > 0.05 -> "🟠 LOW"
-      true -> "🔴 MINIMAL"
-    end
+
+    potential_level =
+      cond do
+        analysis.evolution_potential > 0.20 -> "🟢 HIGH"
+        analysis.evolution_potential > 0.10 -> "🟡 MEDIUM"
+        analysis.evolution_potential > 0.05 -> "🟠 LOW"
+        true -> "🔴 MINIMAL"
+      end
+
     Mix.shell().info("  • Potential Level: #{potential_level}")
 
     # Recommendations
     if length(analysis.recommendations) > 0 do
       Mix.shell().info("")
       Mix.shell().info("💡 Recommendations:")
+
       Enum.each(analysis.recommendations, fn rec ->
         Mix.shell().info("  • #{rec}")
       end)
@@ -401,12 +412,14 @@ defmodule Mix.Tasks.MetaEvolution do
     Mix.shell().info("")
 
     # Status
-    status_indicator = case result.status do
-      :completed -> "✅ COMPLETED"
-      :partial -> "⚠️  PARTIAL"
-      :failed -> "❌ FAILED"
-      _ -> "🔄 #{String.upcase(to_string(result.status))}"
-    end
+    status_indicator =
+      case result.status do
+        :completed -> "✅ COMPLETED"
+        :partial -> "⚠️  PARTIAL"
+        :failed -> "❌ FAILED"
+        _ -> "🔄 #{String.upcase(to_string(result.status))}"
+      end
+
     Mix.shell().info("📊 Status: #{status_indicator}")
 
     # Improvements
@@ -415,18 +428,23 @@ defmodule Mix.Tasks.MetaEvolution do
     # Metrics
     Mix.shell().info("📈 Quality Delta: #{format_delta(result.quality_delta)}")
     Mix.shell().info("⚡ Performance Delta: #{format_delta(result.performance_delta)}")
-    Mix.shell().info("🧹 Technical Debt Reduction: #{format_delta(result.technical_debt_reduction)}")
+
+    Mix.shell().info(
+      "🧹 Technical Debt Reduction: #{format_delta(result.technical_debt_reduction)}"
+    )
 
     # Safety
     Mix.shell().info("🛡️  Safety Score: #{format_score(result.safety_score)}")
 
     # Trinity Validation
     if Map.has_key?(result, :trinity_validation) do
-      trinity_status = case result.trinity_validation.overall_status do
-        :passed -> "✅ PASSED"
-        :failed -> "❌ FAILED"
-        :warning -> "⚠️  WARNING"
-      end
+      trinity_status =
+        case result.trinity_validation.overall_status do
+          :passed -> "✅ PASSED"
+          :failed -> "❌ FAILED"
+          :warning -> "⚠️  WARNING"
+        end
+
       Mix.shell().info("🔺 Trinity Gate: #{trinity_status}")
     end
 
@@ -444,29 +462,38 @@ defmodule Mix.Tasks.MetaEvolution do
     end
 
     # Current Status
-    status_indicator = case status.status do
-      :idle -> "💤 IDLE"
-      :analyzing -> "🔍 ANALYZING"
-      :evolving -> "🚀 EVOLVING"
-      :validating -> "🔍 VALIDATING"
-      :completed -> "✅ COMPLETED"
-      :emergency_stopped -> "🚨 EMERGENCY STOPPED"
-      _ -> "❓ #{String.upcase(to_string(status.status))}"
-    end
+    status_indicator =
+      case status.status do
+        :idle -> "💤 IDLE"
+        :analyzing -> "🔍 ANALYZING"
+        :evolving -> "🚀 EVOLVING"
+        :validating -> "🔍 VALIDATING"
+        :completed -> "✅ COMPLETED"
+        :emergency_stopped -> "🚨 EMERGENCY STOPPED"
+        _ -> "❓ #{String.upcase(to_string(status.status))}"
+      end
 
     Mix.shell().info("🏛️  Engine Status: #{status_indicator}")
     Mix.shell().info("🧬 Generation: #{status.generation}")
-    Mix.shell().info("🔄 Continuous Mode: #{if status.continuous_mode, do: "✅ ENABLED", else: "❌ DISABLED"}")
-    Mix.shell().info("🚨 Emergency Stop: #{if status.emergency_stop_active, do: "🟡 ACTIVE", else: "✅ INACTIVE"}")
+
+    Mix.shell().info(
+      "🔄 Continuous Mode: #{if status.continuous_mode, do: "✅ ENABLED", else: "❌ DISABLED"}"
+    )
+
+    Mix.shell().info(
+      "🚨 Emergency Stop: #{if status.emergency_stop_active, do: "🟡 ACTIVE", else: "✅ INACTIVE"}"
+    )
 
     # Current Evolution
     if status.current_evolution do
       Mix.shell().info("")
       Mix.shell().info("🔄 Current Evolution:")
       Mix.shell().info("  • Type: #{status.current_evolution.type}")
+
       if Map.has_key?(status.current_evolution, :target) do
         Mix.shell().info("  • Target: #{status.current_evolution.target}")
       end
+
       Mix.shell().info("  • Started: #{format_timestamp(status.current_evolution.started_at)}")
     end
 
@@ -485,12 +512,15 @@ defmodule Mix.Tasks.MetaEvolution do
     if Map.has_key?(status, :subsystem_status) do
       Mix.shell().info("")
       Mix.shell().info("🔧 Subsystem Status:")
+
       Enum.each(status.subsystem_status, fn {subsystem, status} ->
-        status_icon = case status do
-          :available -> "✅"
-          :unavailable -> "❌"
-          _ -> "❓"
-        end
+        status_icon =
+          case status do
+            :available -> "✅"
+            :unavailable -> "❌"
+            _ -> "❓"
+          end
+
         Mix.shell().info("  • #{subsystem}: #{status_icon}")
       end)
     end
@@ -532,11 +562,14 @@ defmodule Mix.Tasks.MetaEvolution do
     # Trinity Validation
     if Map.has_key?(validation, :trinity_validation) do
       trinity = validation.trinity_validation
-      trinity_icon = case trinity.overall_status do
-        :passed -> "✅ PASSED"
-        :failed -> "❌ FAILED"
-        :warning -> "⚠️  WARNING"
-      end
+
+      trinity_icon =
+        case trinity.overall_status do
+          :passed -> "✅ PASSED"
+          :failed -> "❌ FAILED"
+          :warning -> "⚠️  WARNING"
+        end
+
       Mix.shell().info("🔺 Trinity Gate: #{trinity_icon}")
     end
 
@@ -551,12 +584,15 @@ defmodule Mix.Tasks.MetaEvolution do
     # Estimated Impact
     if Map.has_key?(validation, :estimated_impact) do
       impact = validation.estimated_impact
-      impact_icon = case impact.overall do
-        :positive -> "✅ POSITIVE"
-        :negative -> "❌ NEGATIVE"
-        :neutral -> "🟡 NEUTRAL"
-        _ -> "❓ UNKNOWN"
-      end
+
+      impact_icon =
+        case impact.overall do
+          :positive -> "✅ POSITIVE"
+          :negative -> "❌ NEGATIVE"
+          :neutral -> "🟡 NEUTRAL"
+          _ -> "❓ UNKNOWN"
+        end
+
       Mix.shell().info("📊 Estimated Impact: #{impact_icon}")
     end
   end
@@ -568,37 +604,53 @@ defmodule Mix.Tasks.MetaEvolution do
     end
 
     # Safety Level
-    level_indicator = case safety_status.level do
-      :safe -> "✅ SAFE"
-      :warning -> "🟡 WARNING"
-      :caution -> "🟠 CAUTION"
-      :critical -> "🔴 CRITICAL"
-      :emergency -> "🚨 EMERGENCY"
-    end
+    level_indicator =
+      case safety_status.level do
+        :safe -> "✅ SAFE"
+        :warning -> "🟡 WARNING"
+        :caution -> "🟠 CAUTION"
+        :critical -> "🔴 CRITICAL"
+        :emergency -> "🚨 EMERGENCY"
+      end
+
     Mix.shell().info("🛡️  Safety Level: #{level_indicator}")
 
     # Containment
     Mix.shell().info("🏗️  Containment Level: #{safety_status.containment_level}/5")
-    Mix.shell().info("📦 Containment Active: #{if safety_status.containment_active, do: "✅ YES", else: "❌ NO"}")
+
+    Mix.shell().info(
+      "📦 Containment Active: #{if safety_status.containment_active, do: "✅ YES", else: "❌ NO"}"
+    )
 
     # Monitoring
-    Mix.shell().info("👁️  Monitoring: #{if safety_status.monitoring_active, do: "✅ ACTIVE", else: "❌ INACTIVE"}")
-    Mix.shell().info("🚨 Emergency Protocols: #{if safety_status.emergency_protocols_active, do: "🟡 ACTIVE", else: "✅ INACTIVE"}")
+    Mix.shell().info(
+      "👁️  Monitoring: #{if safety_status.monitoring_active, do: "✅ ACTIVE", else: "❌ INACTIVE"}"
+    )
+
+    Mix.shell().info(
+      "🚨 Emergency Protocols: #{if safety_status.emergency_protocols_active, do: "🟡 ACTIVE", else: "✅ INACTIVE"}"
+    )
 
     # Rollback
-    Mix.shell().info("↩️  Rollback Ready: #{if safety_status.rollback_ready, do: "✅ YES", else: "❌ NO"}")
+    Mix.shell().info(
+      "↩️  Rollback Ready: #{if safety_status.rollback_ready, do: "✅ YES", else: "❌ NO"}"
+    )
 
     # Violations
     if length(safety_status.violations) > 0 do
       Mix.shell().info("")
       Mix.shell().info("⚠️  Active Violations: #{length(safety_status.violations)}")
-      Enum.take(safety_status.violations, 3) |> Enum.each(fn violation ->
-        severity_icon = case violation.severity do
-          :critical -> "🔴"
-          :high -> "🟠"
-          :medium -> "🟡"
-          :low -> "🟢"
-        end
+
+      Enum.take(safety_status.violations, 3)
+      |> Enum.each(fn violation ->
+        severity_icon =
+          case violation.severity do
+            :critical -> "🔴"
+            :high -> "🟠"
+            :medium -> "🟡"
+            :low -> "🟢"
+          end
+
         Mix.shell().info("  #{severity_icon} #{violation.description}")
       end)
 
@@ -631,14 +683,18 @@ defmodule Mix.Tasks.MetaEvolution do
     Enum.each(gates, fn gate ->
       if Map.has_key?(gate_status, gate) do
         status = gate_status[gate]
-        status_icon = case status.status do
-          :passed -> "✅"
-          :failed -> "❌"
-          :warning -> "⚠️"
-          :not_tested -> "❓"
-          _ -> "❓"
-        end
+
+        status_icon =
+          case status.status do
+            :passed -> "✅"
+            :failed -> "❌"
+            :warning -> "⚠️"
+            :not_tested -> "❓"
+            _ -> "❓"
+          end
+
         Mix.shell().info("#{status_icon} #{String.capitalize(to_string(gate))} Gate")
+
         if status.last_check do
           Mix.shell().info("    Last Check: #{format_timestamp(status.last_check)}")
         end
@@ -647,7 +703,10 @@ defmodule Mix.Tasks.MetaEvolution do
 
     # Continuous Validation
     Mix.shell().info("")
-    Mix.shell().info("🔄 Continuous Validation: #{if gate_status.continuous_validation, do: "✅ ENABLED", else: "❌ DISABLED"}")
+
+    Mix.shell().info(
+      "🔄 Continuous Validation: #{if gate_status.continuous_validation, do: "✅ ENABLED", else: "❌ DISABLED"}"
+    )
 
     # Metrics
     if Map.has_key?(gate_status, :metrics) do
@@ -673,7 +732,9 @@ defmodule Mix.Tasks.MetaEvolution do
     Mix.shell().info("  • Success Rate: #{format_percentage(metrics.success_rate)}")
 
     if metrics.total_evolutions > 0 do
-      Mix.shell().info("  • Avg Quality Improvement: #{format_delta(metrics.average_quality_improvement)}")
+      Mix.shell().info(
+        "  • Avg Quality Improvement: #{format_delta(metrics.average_quality_improvement)}"
+      )
     end
 
     Mix.shell().info("")
@@ -682,9 +743,18 @@ defmodule Mix.Tasks.MetaEvolution do
 
     Mix.shell().info("")
     Mix.shell().info("📊 Cumulative Impact:")
-    Mix.shell().info("  • Total Quality Improvements: #{format_delta(metrics.quality_improvements_total)}")
-    Mix.shell().info("  • Total Performance Improvements: #{format_delta(metrics.performance_improvements_total)}")
-    Mix.shell().info("  • Technical Debt Reduced: #{format_delta(metrics.technical_debt_reduced)}")
+
+    Mix.shell().info(
+      "  • Total Quality Improvements: #{format_delta(metrics.quality_improvements_total)}"
+    )
+
+    Mix.shell().info(
+      "  • Total Performance Improvements: #{format_delta(metrics.performance_improvements_total)}"
+    )
+
+    Mix.shell().info(
+      "  • Technical Debt Reduced: #{format_delta(metrics.technical_debt_reduced)}"
+    )
 
     # Uptime
     hours = div(metrics.uptime_seconds, 3600)
@@ -701,14 +771,20 @@ defmodule Mix.Tasks.MetaEvolution do
     end
 
     Mix.shell().info("🔮 Prediction System:")
-    Mix.shell().info("  • Continuous Monitoring: #{if system_status.continuous_monitoring, do: "✅ ENABLED", else: "❌ DISABLED"}")
+
+    Mix.shell().info(
+      "  • Continuous Monitoring: #{if system_status.continuous_monitoring, do: "✅ ENABLED", else: "❌ DISABLED"}"
+    )
+
     Mix.shell().info("  • Active Predictions: #{system_status.active_predictions}")
     Mix.shell().info("  • Alerts Count: #{system_status.alerts_count}")
 
     # Model Performance
-    if Map.has_key?(system_status, :model_performance) and map_size(system_status.model_performance) > 0 do
+    if Map.has_key?(system_status, :model_performance) and
+         map_size(system_status.model_performance) > 0 do
       Mix.shell().info("")
       Mix.shell().info("🤖 Model Performance:")
+
       Enum.each(system_status.model_performance, fn {model, accuracy} ->
         Mix.shell().info("  • #{model}: #{format_percentage(accuracy)}")
       end)

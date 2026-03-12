@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.MirrorControllerTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.MirrorController
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.MirrorController.
 
@@ -14,22 +10,23 @@ defmodule PrismaticWeb.MirrorControllerTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.MirrorController
+
   describe "PrismaticWeb.MirrorController" do
     test "echo action exists" do
-  assert function_exported?(PrismaticWeb.MirrorController, :echo, 2)
-end
-
+      assert function_exported?(MirrorController, :echo, 2)
+    end
 
     test "stream action exists" do
-  assert function_exported?(PrismaticWeb.MirrorController, :stream, 2)
-end
-
+      assert function_exported?(MirrorController, :stream, 2)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticWeb.MirrorController, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(MirrorController, :__info__, 1)
+    end
   end
-end
-
 end

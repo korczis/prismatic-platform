@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.ReportExportControllerTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.ReportExportController
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.ReportExportController.
 
@@ -14,17 +10,19 @@ defmodule PrismaticWeb.ReportExportControllerTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.ReportExportController
+
   describe "PrismaticWeb.ReportExportController" do
     test "export action exists" do
-  assert function_exported?(PrismaticWeb.ReportExportController, :export, 2)
-end
-
+      assert function_exported?(ReportExportController, :export, 2)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticWeb.ReportExportController, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(ReportExportController, :__info__, 1)
+    end
   end
-end
-
 end

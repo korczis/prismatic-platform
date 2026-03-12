@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.ApiSpecs.PerimeterSpecTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.ApiSpecs.PerimeterSpec
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.ApiSpecs.PerimeterSpec.
 
@@ -14,18 +10,20 @@ defmodule PrismaticWeb.ApiSpecs.PerimeterSpecTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.ApiSpecs.PerimeterSpec
+
   describe "PrismaticWeb.ApiSpecs.PerimeterSpec" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticWeb.ApiSpecs.PerimeterSpec)
-end
-
+      assert Code.ensure_loaded?(PerimeterSpec)
+    end
   end
 
-describe "behaviour compliance" do
-  test "implements required callbacks" do
-    # Verify behaviour implementation
-    assert function_exported?(PrismaticWeb.ApiSpecs.PerimeterSpec, :__info__, 1)
+  describe "behaviour compliance" do
+    test "implements required callbacks" do
+      # Verify behaviour implementation
+      assert function_exported?(PerimeterSpec, :__info__, 1)
+    end
   end
-end
-
 end

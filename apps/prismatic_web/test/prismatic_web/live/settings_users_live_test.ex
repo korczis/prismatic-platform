@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.SettingsUsersLiveTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.SettingsUsersLive
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.SettingsUsersLive.
 
@@ -14,64 +10,63 @@ defmodule PrismaticWeb.SettingsUsersLiveTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.SettingsUsersLive
+
   describe "PrismaticWeb.SettingsUsersLive" do
     test "mount function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.SettingsUsersLive, :mount, 0) or
-         function_exported?(PrismaticWeb.SettingsUsersLive, :mount, 1) or
-         function_exported?(PrismaticWeb.SettingsUsersLive, :mount, 2) or
-         function_exported?(PrismaticWeb.SettingsUsersLive, :mount, 3)
+      # Test basic function existence
+      assert function_exported?(SettingsUsersLive, :mount, 0) or
+               function_exported?(SettingsUsersLive, :mount, 1) or
+               function_exported?(SettingsUsersLive, :mount, 2) or
+               function_exported?(SettingsUsersLive, :mount, 3)
 
-  # TODO: Add specific test cases for mount
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for mount
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_params function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.SettingsUsersLive, :handle_params, 0) or
-         function_exported?(PrismaticWeb.SettingsUsersLive, :handle_params, 1) or
-         function_exported?(PrismaticWeb.SettingsUsersLive, :handle_params, 2) or
-         function_exported?(PrismaticWeb.SettingsUsersLive, :handle_params, 3)
+      # Test basic function existence
+      assert function_exported?(SettingsUsersLive, :handle_params, 0) or
+               function_exported?(SettingsUsersLive, :handle_params, 1) or
+               function_exported?(SettingsUsersLive, :handle_params, 2) or
+               function_exported?(SettingsUsersLive, :handle_params, 3)
 
-  # TODO: Add specific test cases for handle_params
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_params
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "render function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.SettingsUsersLive, :render, 0) or
-         function_exported?(PrismaticWeb.SettingsUsersLive, :render, 1) or
-         function_exported?(PrismaticWeb.SettingsUsersLive, :render, 2) or
-         function_exported?(PrismaticWeb.SettingsUsersLive, :render, 3)
+      # Test basic function existence
+      assert function_exported?(SettingsUsersLive, :render, 0) or
+               function_exported?(SettingsUsersLive, :render, 1) or
+               function_exported?(SettingsUsersLive, :render, 2) or
+               function_exported?(SettingsUsersLive, :render, 3)
 
-  # TODO: Add specific test cases for render
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for render
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_event function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.SettingsUsersLive, :handle_event, 0) or
-         function_exported?(PrismaticWeb.SettingsUsersLive, :handle_event, 1) or
-         function_exported?(PrismaticWeb.SettingsUsersLive, :handle_event, 2) or
-         function_exported?(PrismaticWeb.SettingsUsersLive, :handle_event, 3)
+      # Test basic function existence
+      assert function_exported?(SettingsUsersLive, :handle_event, 0) or
+               function_exported?(SettingsUsersLive, :handle_event, 1) or
+               function_exported?(SettingsUsersLive, :handle_event, 2) or
+               function_exported?(SettingsUsersLive, :handle_event, 3)
 
-  # TODO: Add specific test cases for handle_event
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_event
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.SettingsUsersLive, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(SettingsUsersLive, :__info__, 1)
+    end
   end
-end
-
 end

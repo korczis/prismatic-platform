@@ -16,15 +16,13 @@ defmodule PrismaticAcademy.Topics.DevOpsSecurityPipelineTest do
 
   describe "PrismaticAcademy.Topics.DevOpsSecurityPipeline" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticAcademy.Topics.DevOpsSecurityPipeline)
-end
-
+      assert Code.ensure_loaded?(PrismaticAcademy.Topics.DevOpsSecurityPipeline)
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticAcademy.Topics.DevOpsSecurityPipeline, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(PrismaticAcademy.Topics.DevOpsSecurityPipeline, :__info__, 1)
+    end
   end
-end
-
 end

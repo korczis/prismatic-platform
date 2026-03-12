@@ -16,23 +16,21 @@ defmodule Mix.Tasks.Mcp.DaemonTest do
 
   describe "Mix.Tasks.Mcp.Daemon" do
     test "run function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(Mix.Tasks.Mcp.Daemon, :run, 0) or
-         function_exported?(Mix.Tasks.Mcp.Daemon, :run, 1) or
-         function_exported?(Mix.Tasks.Mcp.Daemon, :run, 2) or
-         function_exported?(Mix.Tasks.Mcp.Daemon, :run, 3)
+      # Test basic function existence
+      assert function_exported?(Mix.Tasks.Mcp.Daemon, :run, 0) or
+               function_exported?(Mix.Tasks.Mcp.Daemon, :run, 1) or
+               function_exported?(Mix.Tasks.Mcp.Daemon, :run, 2) or
+               function_exported?(Mix.Tasks.Mcp.Daemon, :run, 3)
 
-  # TODO: Add specific test cases for run
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for run
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(Mix.Tasks.Mcp.Daemon, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(Mix.Tasks.Mcp.Daemon, :__info__, 1)
+    end
   end
-end
-
 end

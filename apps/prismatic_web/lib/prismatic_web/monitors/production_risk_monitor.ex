@@ -20,6 +20,7 @@ defmodule PrismaticWeb.Monitors.ProductionRiskMonitor do
   use GenServer
 
   alias Phoenix.PubSub
+  alias Prismatic.Production.Alerting
 
   require Logger
 
@@ -133,18 +134,19 @@ defmodule PrismaticWeb.Monitors.ProductionRiskMonitor do
     updated_incidents = limit_incidents_history([incident | state.phantom_vet_incidents], hours: 1)
 
     # Check if threshold is exceeded
-    state = if length(updated_incidents) >= @risk_thresholds.phantom_vet_incidents do
-      maybe_send_alert(
-        :phantom_vet_threshold_exceeded,
-        %{
-          incidents_count: length(updated_incidents),
-          recent_incidents: Enum.take(updated_incidents, 5)
-        },
+    state =
+      if length(updated_incidents) >= @risk_thresholds.phantom_vet_incidents do
+        maybe_send_alert(
+          :phantom_vet_threshold_exceeded,
+          %{
+            incidents_count: length(updated_incidents),
+            recent_incidents: Enum.take(updated_incidents, 5)
+          },
+          state
+        )
+      else
         state
-      )
-    else
-      state
-    end
+      end
 
     new_state = %{state | phantom_vet_incidents: updated_incidents}
     {:noreply, new_state}
@@ -162,39 +164,41 @@ defmodule PrismaticWeb.Monitors.ProductionRiskMonitor do
     }
 
     # Alert on status changes
-    state = if previous_status != status and previous_status != :unknown do
-      maybe_send_alert(
-        :cr_service_status_change,
-        %{
-          previous: previous_status,
-          current: status,
-          details: details
-        },
-        state
-      )
-    else
-      state
-    end
-
-    # Check for prolonged downtime
-    state = if status in [:unavailable, :degraded] do
-      downtime = calculate_downtime(state.cr_service_status, timestamp)
-
-      if downtime > @risk_thresholds.cr_service_downtime do
+    state =
+      if previous_status != status and previous_status != :unknown do
         maybe_send_alert(
-          :cr_service_prolonged_downtime,
+          :cr_service_status_change,
           %{
-            downtime_seconds: downtime,
-            status: status
+            previous: previous_status,
+            current: status,
+            details: details
           },
           state
         )
       else
         state
       end
-    else
-      state
-    end
+
+    # Check for prolonged downtime
+    state =
+      if status in [:unavailable, :degraded] do
+        downtime = calculate_downtime(state.cr_service_status, timestamp)
+
+        if downtime > @risk_thresholds.cr_service_downtime do
+          maybe_send_alert(
+            :cr_service_prolonged_downtime,
+            %{
+              downtime_seconds: downtime,
+              status: status
+            },
+            state
+          )
+        else
+          state
+        end
+      else
+        state
+      end
 
     new_state = %{state | cr_service_status: updated_status}
     {:noreply, new_state}
@@ -224,18 +228,19 @@ defmodule PrismaticWeb.Monitors.ProductionRiskMonitor do
       end
 
     # Alert on consecutive failures
-    state = if failure_streak >= @risk_thresholds.test_failures do
-      maybe_send_alert(
-        :test_suite_instability,
-        %{
-          failure_streak: failure_streak,
-          recent_run: test_run
-        },
+    state =
+      if failure_streak >= @risk_thresholds.test_failures do
+        maybe_send_alert(
+          :test_suite_instability,
+          %{
+            failure_streak: failure_streak,
+            recent_run: test_run
+          },
+          state
+        )
+      else
         state
-      )
-    else
-      state
-    end
+      end
 
     updated_metrics = %{
       recent_runs: updated_runs,
@@ -259,26 +264,27 @@ defmodule PrismaticWeb.Monitors.ProductionRiskMonitor do
     # Keep last 100 coverage reports
 
     # Check for significant coverage drop
-    state = if not Enum.empty?(state.coverage_history) do
-      previous_coverage = hd(state.coverage_history).coverage_percent
-      drop = previous_coverage - coverage_percent
-
-      if drop > @risk_thresholds.coverage_drop do
-        maybe_send_alert(
-          :coverage_regression,
-          %{
-            previous: previous_coverage,
-            current: coverage_percent,
-            drop: drop
-          },
-          state
-        )
-      else
+    state =
+      if Enum.empty?(state.coverage_history) do
         state
+      else
+        previous_coverage = hd(state.coverage_history).coverage_percent
+        drop = previous_coverage - coverage_percent
+
+        if drop > @risk_thresholds.coverage_drop do
+          maybe_send_alert(
+            :coverage_regression,
+            %{
+              previous: previous_coverage,
+              current: coverage_percent,
+              drop: drop
+            },
+            state
+          )
+        else
+          state
+        end
       end
-    else
-      state
-    end
 
     new_state = %{state | coverage_history: updated_history}
     {:noreply, new_state}
@@ -405,18 +411,19 @@ defmodule PrismaticWeb.Monitors.ProductionRiskMonitor do
     if alert.severity in [:critical, :high] do
       severity = map_to_alerting_severity(alert.severity)
       title = "Production Alert: #{alert.type}"
+
       opts = [
         details: alert.data,
         component: to_string(alert.type)
       ]
 
-      case Process.whereis(Prismatic.Production.Alerting) do
+      case Process.whereis(Alerting) do
         nil ->
           Logger.warning("[ProductionRiskMonitor] Alerting service not available, alert suppressed: #{alert.type}")
 
         _pid ->
           try do
-            case Prismatic.Production.Alerting.send_alert(severity, title, opts) do
+            case Alerting.send_alert(severity, title, opts) do
               :ok ->
                 Logger.info("[ProductionRiskMonitor] External alert dispatched: #{alert.type}")
 

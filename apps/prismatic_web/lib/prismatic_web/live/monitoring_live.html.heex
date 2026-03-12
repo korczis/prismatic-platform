@@ -1,0 +1,245 @@
+<.header>
+  System Monitoring
+  <:subtitle>
+    Real-time platform health and performance monitoring
+  </:subtitle>
+</.header>
+
+<div class="mt-8">
+  <!-- System Uptime -->
+  <div class="mb-8 bg-white overflow-hidden shadow rounded-lg">
+    <div class="p-5">
+      <div class="flex items-center">
+        <div class="flex-shrink-0">
+          <.icon name="hero-clock" class="h-8 w-8 text-green-400" />
+        </div>
+        <div class="ml-5 w-0 flex-1">
+          <dl>
+            <dt class="text-sm font-medium text-gray-500 truncate">System Uptime</dt>
+            <dd class="text-lg font-medium text-gray-900">
+              {@uptime.days}d {@uptime.hours}h {@uptime.minutes}m
+            </dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+<!-- System Metrics Grid -->
+  <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <!-- CPU Usage -->
+    <div class="bg-white overflow-hidden shadow rounded-lg">
+      <div class="p-5">
+        <div class="flex items-center">
+          <div class="flex-shrink-0">
+            <.icon name="hero-cpu-chip" class="h-8 w-8 text-blue-400" />
+          </div>
+          <div class="ml-5 w-0 flex-1">
+            <dl>
+              <dt class="text-sm font-medium text-gray-500 truncate">CPU Usage</dt>
+              <dd class="text-lg font-medium text-gray-900">{@metrics.cpu_usage}%</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+<!-- Memory Usage -->
+    <div class="bg-white overflow-hidden shadow rounded-lg">
+      <div class="p-5">
+        <div class="flex items-center">
+          <div class="flex-shrink-0">
+            <.icon name="hero-square-3-stack-3d" class="h-8 w-8 text-yellow-400" />
+          </div>
+          <div class="ml-5 w-0 flex-1">
+            <dl>
+              <dt class="text-sm font-medium text-gray-500 truncate">Memory Usage</dt>
+              <dd class="text-lg font-medium text-gray-900">{@metrics.memory_usage}%</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+<!-- Disk Usage -->
+    <div class="bg-white overflow-hidden shadow rounded-lg">
+      <div class="p-5">
+        <div class="flex items-center">
+          <div class="flex-shrink-0">
+            <.icon name="hero-circle-stack" class="h-8 w-8 text-purple-400" />
+          </div>
+          <div class="ml-5 w-0 flex-1">
+            <dl>
+              <dt class="text-sm font-medium text-gray-500 truncate">Disk Usage</dt>
+              <dd class="text-lg font-medium text-gray-900">{@metrics.disk_usage}%</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+<!-- Request Rate -->
+    <div class="bg-white overflow-hidden shadow rounded-lg">
+      <div class="p-5">
+        <div class="flex items-center">
+          <div class="flex-shrink-0">
+            <.icon name="hero-arrow-trending-up" class="h-8 w-8 text-green-400" />
+          </div>
+          <div class="ml-5 w-0 flex-1">
+            <dl>
+              <dt class="text-sm font-medium text-gray-500 truncate">Requests/sec</dt>
+              <dd class="text-lg font-medium text-gray-900">{@metrics.requests.per_second}</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+<!-- Response Time -->
+    <div class="bg-white overflow-hidden shadow rounded-lg">
+      <div class="p-5">
+        <div class="flex items-center">
+          <div class="flex-shrink-0">
+            <.icon name="hero-clock" class="h-8 w-8 text-indigo-400" />
+          </div>
+          <div class="ml-5 w-0 flex-1">
+            <dl>
+              <dt class="text-sm font-medium text-gray-500 truncate">Avg Response</dt>
+              <dd class="text-lg font-medium text-gray-900">{@metrics.requests.avg_response_time}ms</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+<!-- Error Rate -->
+    <div class="bg-white overflow-hidden shadow rounded-lg">
+      <div class="p-5">
+        <div class="flex items-center">
+          <div class="flex-shrink-0">
+            <.icon name="hero-exclamation-triangle" class="h-8 w-8 text-red-400" />
+          </div>
+          <div class="ml-5 w-0 flex-1">
+            <dl>
+              <dt class="text-sm font-medium text-gray-500 truncate">Error Rate</dt>
+              <dd class="text-lg font-medium text-gray-900">{@metrics.requests.error_rate}%</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+<!-- Database Metrics -->
+  <div class="mt-8">
+    <h3 class="text-lg font-medium text-gray-900 mb-4">Database Performance</h3>
+    <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
+      <div class="bg-white overflow-hidden shadow rounded-lg">
+        <div class="p-5">
+          <div class="flex items-center">
+            <div class="flex-shrink-0">
+              <.icon name="hero-circle-stack" class="h-6 w-6 text-blue-400" />
+            </div>
+            <div class="ml-3 w-0 flex-1">
+              <dl>
+                <dt class="text-sm font-medium text-gray-500">Connections</dt>
+                <dd class="text-lg font-medium text-gray-900">{@metrics.database.connections}</dd>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white overflow-hidden shadow rounded-lg">
+        <div class="p-5">
+          <div class="flex items-center">
+            <div class="flex-shrink-0">
+              <.icon name="hero-play" class="h-6 w-6 text-green-400" />
+            </div>
+            <div class="ml-3 w-0 flex-1">
+              <dl>
+                <dt class="text-sm font-medium text-gray-500">Active Queries</dt>
+                <dd class="text-lg font-medium text-gray-900">{@metrics.database.active_queries}</dd>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white overflow-hidden shadow rounded-lg">
+        <div class="p-5">
+          <div class="flex items-center">
+            <div class="flex-shrink-0">
+              <.icon name="hero-clock" class="h-6 w-6 text-yellow-400" />
+            </div>
+            <div class="ml-3 w-0 flex-1">
+              <dl>
+                <dt class="text-sm font-medium text-gray-500">Avg Response</dt>
+                <dd class="text-lg font-medium text-gray-900">{@metrics.database.avg_response_time}ms</dd>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+<!-- Active Alerts -->
+  <div class="mt-8">
+    <h3 class="text-lg font-medium text-gray-900 mb-4">Active Alerts</h3>
+    <%= if Enum.any?(@alerts) do %>
+      <div class="bg-white shadow overflow-hidden sm:rounded-md">
+        <ul role="list" class="divide-y divide-gray-200">
+          <%= for alert <- @alerts do %>
+            <li class="px-6 py-4">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                  <div class="flex-shrink-0">
+                    <.icon
+                      name={
+                        case alert.severity do
+                          :error -> "hero-x-circle"
+                          :warning -> "hero-exclamation-triangle"
+                          _ -> "hero-information-circle"
+                        end
+                      }
+                      class={"h-6 w-6 #{case alert.severity do
+                        :error -> "text-red-400"
+                        :warning -> "text-yellow-400"
+                        _ -> "text-blue-400"
+                      end}"}
+                    />
+                  </div>
+                  <div class="ml-4">
+                    <div class="text-sm font-medium text-gray-900">{alert.message}</div>
+                    <div class="text-sm text-gray-500">
+                      {Calendar.strftime(alert.timestamp, "%Y-%m-%d %H:%M UTC")}
+                    </div>
+                  </div>
+                </div>
+                <div class="flex-shrink-0">
+                  <span class={[
+                    "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
+                    case alert.severity do
+                      :error -> "bg-red-100 text-red-800"
+                      :warning -> "bg-yellow-100 text-yellow-800"
+                      _ -> "bg-blue-100 text-blue-800"
+                    end
+                  ]}>
+                    {String.capitalize(to_string(alert.severity))}
+                  </span>
+                </div>
+              </div>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+    <% else %>
+      <div class="text-center py-8">
+        <.icon name="hero-check-circle" class="mx-auto h-12 w-12 text-green-400" />
+        <h3 class="mt-2 text-sm font-medium text-gray-900">No Active Alerts</h3>
+        <p class="mt-1 text-sm text-gray-500">All systems are operating normally.</p>
+      </div>
+    <% end %>
+  </div>
+</div>

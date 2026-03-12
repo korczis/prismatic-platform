@@ -16,15 +16,13 @@ defmodule PrismaticOsintCore.Trinity.LayerBehaviourTest do
 
   describe "PrismaticOsintCore.Trinity.LayerBehaviour" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticOsintCore.Trinity.LayerBehaviour)
-end
-
+      assert Code.ensure_loaded?(PrismaticOsintCore.Trinity.LayerBehaviour)
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticOsintCore.Trinity.LayerBehaviour, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(PrismaticOsintCore.Trinity.LayerBehaviour, :__info__, 1)
+    end
   end
-end
-
 end

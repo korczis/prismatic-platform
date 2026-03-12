@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Academy.CasesLiveTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Academy.CasesLive
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Academy.CasesLive.
 
@@ -14,38 +10,39 @@ defmodule PrismaticWeb.Academy.CasesLiveTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Academy.CasesLive
+
   describe "PrismaticWeb.Academy.CasesLive" do
     test "mount function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Academy.CasesLive, :mount, 0) or
-         function_exported?(PrismaticWeb.Academy.CasesLive, :mount, 1) or
-         function_exported?(PrismaticWeb.Academy.CasesLive, :mount, 2) or
-         function_exported?(PrismaticWeb.Academy.CasesLive, :mount, 3)
+      # Test basic function existence
+      assert function_exported?(CasesLive, :mount, 0) or
+               function_exported?(CasesLive, :mount, 1) or
+               function_exported?(CasesLive, :mount, 2) or
+               function_exported?(CasesLive, :mount, 3)
 
-  # TODO: Add specific test cases for mount
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for mount
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "render function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Academy.CasesLive, :render, 0) or
-         function_exported?(PrismaticWeb.Academy.CasesLive, :render, 1) or
-         function_exported?(PrismaticWeb.Academy.CasesLive, :render, 2) or
-         function_exported?(PrismaticWeb.Academy.CasesLive, :render, 3)
+      # Test basic function existence
+      assert function_exported?(CasesLive, :render, 0) or
+               function_exported?(CasesLive, :render, 1) or
+               function_exported?(CasesLive, :render, 2) or
+               function_exported?(CasesLive, :render, 3)
 
-  # TODO: Add specific test cases for render
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for render
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Academy.CasesLive, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(CasesLive, :__info__, 1)
+    end
   end
-end
-
 end

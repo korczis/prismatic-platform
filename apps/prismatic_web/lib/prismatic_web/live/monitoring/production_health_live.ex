@@ -18,15 +18,19 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
 
   use PrismaticWeb, :live_view
 
-  alias PrismaticTelemetry.EnterpriseMonitoring
   alias Prismatic.Investigations
+  alias PrismaticTelemetry.EnterpriseMonitoring
 
   require Logger
 
-  @refresh_interval 5_000  # 5 seconds for critical monitoring
-  @performance_threshold 250  # Page load time threshold (NO MERCY doctrine)
-  @database_query_threshold 50  # Database query threshold (NO MERCY doctrine)
-  @p5_render_threshold 150  # p5.js rendering threshold
+  # 5 seconds for critical monitoring
+  @refresh_interval 5_000
+  # Page load time threshold (NO MERCY doctrine)
+  @performance_threshold 250
+  # Database query threshold (NO MERCY doctrine)
+  @database_query_threshold 50
+  # p5.js rendering threshold
+  @p5_render_threshold 150
 
   ## LiveView Callbacks
 
@@ -93,10 +97,13 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
     case component do
       "osint" ->
         send(self(), :check_osint_health)
+
       "academy" ->
         send(self(), :check_academy_health)
+
       "platform" ->
         send(self(), :check_platform_health)
+
       "database" ->
         send(self(), :check_database_health)
     end
@@ -200,13 +207,14 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
               <div class={[
                 "w-3 h-3 rounded-full",
                 if(@monitoring_active, do: "bg-green-500 animate-pulse", else: "bg-gray-500")
-              ]}></div>
+              ]}>
+              </div>
               <span class="text-sm text-gray-300">
                 {if @monitoring_active, do: "Active", else: "Paused"}
               </span>
             </div>
-
-            <!-- Controls -->
+            
+    <!-- Controls -->
             <button
               phx-click="toggle_monitoring"
               class={[
@@ -228,14 +236,14 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
             </button>
           </div>
         </div>
-
-        <!-- Last Updated -->
+        
+    <!-- Last Updated -->
         <div class="mt-4 text-sm text-gray-400">
           Last updated: {Calendar.strftime(@last_updated, "%Y-%m-%d %H:%M:%S UTC")}
         </div>
       </header>
-
-      <!-- Alert Level Selector -->
+      
+    <!-- Alert Level Selector -->
       <div class="mb-6">
         <label class="block text-sm font-medium text-gray-300 mb-2">Alert Threshold</label>
         <div class="flex space-x-2">
@@ -256,13 +264,12 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
           <% end %>
         </div>
       </div>
-
-      <!-- Critical Alerts -->
+      
+    <!-- Critical Alerts -->
       <%= if length(@alerts || []) > 0 do %>
         <div class="mb-6 bg-red-900/20 border border-red-600/30 rounded-lg p-4">
           <h2 class="text-lg font-semibold text-red-200 mb-3 flex items-center">
-            <.icon name="hero-exclamation-triangle" class="w-5 h-5 mr-2 text-red-400" />
-            Active Alerts ({length(@alerts)})
+            <.icon name="hero-exclamation-triangle" class="w-5 h-5 mr-2 text-red-400" /> Active Alerts ({length(@alerts)})
           </h2>
           <div class="space-y-2">
             <%= for alert <- Enum.take(@alerts, 5) do %>
@@ -282,11 +289,11 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
           </div>
         </div>
       <% end %>
-
-      <!-- Main Monitoring Grid -->
+      
+    <!-- Main Monitoring Grid -->
       <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-
-        <!-- OSINT Investigations Health -->
+        
+    <!-- OSINT Investigations Health -->
         <div class="bg-gray-900/50 rounded-lg p-6">
           <div class="flex items-center justify-between mb-4">
             <h2 class="text-xl font-semibold text-white">OSINT Investigations</h2>
@@ -327,8 +334,8 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
                 </div>
               </div>
             </div>
-
-            <!-- Page Load Performance -->
+            
+    <!-- Page Load Performance -->
             <div class="bg-gray-800/50 rounded-lg p-4">
               <div class="flex items-center justify-between mb-2">
                 <span class="text-sm text-gray-300">Page Load Times</span>
@@ -350,8 +357,8 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
                 </div>
               </div>
             </div>
-
-            <!-- Error Rates -->
+            
+    <!-- Error Rates -->
             <div class="bg-gray-800/50 rounded-lg p-4">
               <div class="flex items-center justify-between mb-2">
                 <span class="text-sm text-gray-300">Error Rates (24h)</span>
@@ -363,13 +370,13 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
                 </span>
               </div>
               <div class="text-sm text-gray-400">
-                {(@osint_metrics.total_errors || 0)} errors / {(@osint_metrics.total_requests || 0)} requests
+                {@osint_metrics.total_errors || 0} errors / {@osint_metrics.total_requests || 0} requests
               </div>
             </div>
           </div>
         </div>
-
-        <!-- Academy P5.js Performance -->
+        
+    <!-- Academy P5.js Performance -->
         <div class="bg-gray-900/50 rounded-lg p-6">
           <div class="flex items-center justify-between mb-4">
             <h2 class="text-xl font-semibold text-white">Academy P5.js</h2>
@@ -414,8 +421,8 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
                 </div>
               </div>
             </div>
-
-            <!-- JavaScript Errors -->
+            
+    <!-- JavaScript Errors -->
             <div class="bg-gray-800/50 rounded-lg p-4">
               <div class="flex items-center justify-between mb-2">
                 <span class="text-sm text-gray-300">JavaScript Errors</span>
@@ -423,7 +430,7 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
                   "text-xs font-medium px-2 py-1 rounded",
                   if(@academy_metrics.js_errors < 5, do: "bg-green-600 text-white", else: "bg-red-600 text-white")
                 ]}>
-                  {(@academy_metrics.js_errors || 0)} errors
+                  {@academy_metrics.js_errors || 0} errors
                 </span>
               </div>
               <div class="space-y-1">
@@ -437,8 +444,8 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
                 </div>
               </div>
             </div>
-
-            <!-- Data Loading Performance -->
+            
+    <!-- Data Loading Performance -->
             <div class="bg-gray-800/50 rounded-lg p-4">
               <div class="flex items-center justify-between mb-2">
                 <span class="text-sm text-gray-300">Data Loading</span>
@@ -447,13 +454,13 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
                 </span>
               </div>
               <div class="text-sm text-gray-400">
-                {(@academy_metrics.data_loads || 0)} loads, {(@academy_metrics.cache_hits || 0)} cached
+                {@academy_metrics.data_loads || 0} loads, {@academy_metrics.cache_hits || 0} cached
               </div>
             </div>
           </div>
         </div>
-
-        <!-- Platform Metrics -->
+        
+    <!-- Platform Metrics -->
         <div class="bg-gray-900/50 rounded-lg p-6">
           <div class="flex items-center justify-between mb-4">
             <h2 class="text-xl font-semibold text-white">Platform Health</h2>
@@ -490,8 +497,8 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
                 </div>
               </div>
             </div>
-
-            <!-- Database Connection Health -->
+            
+    <!-- Database Connection Health -->
             <div class="bg-gray-800/50 rounded-lg p-4">
               <div class="flex items-center justify-between mb-2">
                 <span class="text-sm text-gray-300">Database Health</span>
@@ -513,8 +520,8 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
                 </div>
               </div>
             </div>
-
-            <!-- Memory & CPU -->
+            
+    <!-- Memory & CPU -->
             <div class="bg-gray-800/50 rounded-lg p-4">
               <div class="flex items-center justify-between mb-2">
                 <span class="text-sm text-gray-300">Resource Usage</span>
@@ -536,8 +543,8 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
           </div>
         </div>
       </div>
-
-      <!-- Database Performance Details -->
+      
+    <!-- Database Performance Details -->
       <div class="mt-6 bg-gray-900/50 rounded-lg p-6">
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-xl font-semibold text-white">Database Performance Details</h2>
@@ -558,30 +565,30 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
             <div class="text-2xl font-bold text-white">{@database_metrics.slow_queries || 0}</div>
             <div class="text-xs text-gray-400">Last 1 hour</div>
           </div>
-
-          <!-- Index Usage -->
+          
+    <!-- Index Usage -->
           <div class="bg-gray-800/50 rounded-lg p-4">
             <div class="text-sm text-gray-300 mb-2">Index Effectiveness</div>
             <div class="text-2xl font-bold text-green-400">{@database_metrics.index_hit_ratio || "99.2%"}</div>
             <div class="text-xs text-gray-400">Cache hit ratio</div>
           </div>
-
-          <!-- Connection Pool -->
+          
+    <!-- Connection Pool -->
           <div class="bg-gray-800/50 rounded-lg p-4">
             <div class="text-sm text-gray-300 mb-2">Connection Pool</div>
             <div class="text-2xl font-bold text-blue-400">{@database_metrics.pool_usage || "15/50"}</div>
             <div class="text-xs text-gray-400">Available connections</div>
           </div>
-
-          <!-- Deadlocks -->
+          
+    <!-- Deadlocks -->
           <div class="bg-gray-800/50 rounded-lg p-4">
             <div class="text-sm text-gray-300 mb-2">Deadlocks</div>
             <div class="text-2xl font-bold text-red-400">{@database_metrics.deadlocks || 0}</div>
             <div class="text-xs text-gray-400">Last 24 hours</div>
           </div>
         </div>
-
-        <!-- Recent Problematic Queries -->
+        
+    <!-- Recent Problematic Queries -->
         <%= if @database_metrics.problem_queries && length(@database_metrics.problem_queries) > 0 do %>
           <div class="mt-4">
             <h3 class="text-lg font-medium text-white mb-3">Recent Problematic Queries</h3>
@@ -601,13 +608,13 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
           </div>
         <% end %>
       </div>
-
-      <!-- Performance Trends -->
+      
+    <!-- Performance Trends -->
       <div class="mt-6 bg-gray-900/50 rounded-lg p-6">
         <h2 class="text-xl font-semibold text-white mb-4">Performance Trends (Last 24h)</h2>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-
-          <!-- OSINT Performance Trend -->
+          
+    <!-- OSINT Performance Trend -->
           <div class="bg-gray-800/50 rounded-lg p-4">
             <h3 class="text-lg font-medium text-white mb-3">OSINT Performance</h3>
             <div class="space-y-2">
@@ -625,8 +632,8 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
               </div>
             </div>
           </div>
-
-          <!-- Academy Performance Trend -->
+          
+    <!-- Academy Performance Trend -->
           <div class="bg-gray-800/50 rounded-lg p-4">
             <h3 class="text-lg font-medium text-white mb-3">Academy P5.js</h3>
             <div class="space-y-2">
@@ -644,8 +651,8 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
               </div>
             </div>
           </div>
-
-          <!-- Platform Trend -->
+          
+    <!-- Platform Trend -->
           <div class="bg-gray-800/50 rounded-lg p-4">
             <h3 class="text-lg font-medium text-white mb-3">Platform Health</h3>
             <div class="space-y-2">
@@ -770,23 +777,27 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
 
   defp check_performance_regressions(socket) do
     # Check for performance regressions against NO MERCY thresholds
-    regressions = [
-      # Check OSINT performance
-      if socket.assigns.osint_metrics.avg_page_load > @performance_threshold do
-        create_performance_alert("osint", "page_load", socket.assigns.osint_metrics.avg_page_load)
-      end,
+    regressions =
+      Enum.filter(
+        [
+          if socket.assigns.osint_metrics.avg_page_load > @performance_threshold do
+            create_performance_alert("osint", "page_load", socket.assigns.osint_metrics.avg_page_load)
+          end,
+          if socket.assigns.academy_metrics.avg_render_time > @p5_render_threshold do
+            create_performance_alert("academy", "render_time", socket.assigns.academy_metrics.avg_render_time)
+          end,
+          if socket.assigns.osint_metrics.avg_query_time > @database_query_threshold do
+            create_performance_alert("database", "query_time", socket.assigns.osint_metrics.avg_query_time)
+          end
+        ],
+        &(&1 != nil)
+      )
 
-      # Check Academy P5.js performance
-      if socket.assigns.academy_metrics.avg_render_time > @p5_render_threshold do
-        create_performance_alert("academy", "render_time", socket.assigns.academy_metrics.avg_render_time)
-      end,
+    # Check OSINT performance
 
-      # Check database performance
-      if socket.assigns.osint_metrics.avg_query_time > @database_query_threshold do
-        create_performance_alert("database", "query_time", socket.assigns.osint_metrics.avg_query_time)
-      end
-    ]
-    |> Enum.filter(&(&1 != nil))
+    # Check Academy P5.js performance
+
+    # Check database performance
 
     # Send alerts for any regressions found
     Enum.each(regressions, fn regression ->
@@ -905,7 +916,8 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
 
   defp add_alert(socket, alert) do
     current_alerts = socket.assigns[:alerts] || []
-    new_alerts = [alert | current_alerts] |> Enum.take(20)  # Keep last 20 alerts
+    # Keep last 20 alerts
+    new_alerts = Enum.take([alert | current_alerts], 20)
     assign(socket, :alerts, new_alerts)
   end
 
@@ -949,7 +961,7 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
   defp get_index_usage_stats(_table), do: "95.2%"
   defp get_error_rate(_component), do: :rand.uniform() * 0.5
   defp get_total_errors(_component), do: :rand.uniform(10)
-  defp get_total_requests(_component), do: :rand.uniform(5000) + 10000
+  defp get_total_requests(_component), do: :rand.uniform(5000) + 10_000
   defp get_p5_render_time, do: :rand.uniform() * 50 + 75
   defp get_component_render_time(_component), do: "#{:rand.uniform(50) + 75}ms"
   defp get_javascript_error_count, do: :rand.uniform(5)
@@ -971,7 +983,8 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
   defp get_index_hit_ratio, do: "99.#{:rand.uniform(9)}%"
   defp get_connection_pool_usage, do: "#{:rand.uniform(15) + 10}/50"
   defp get_deadlock_count, do: :rand.uniform(2)
-  defp get_recent_problem_queries, do: []  # Mock empty for demo
+  # Mock empty for demo
+  defp get_recent_problem_queries, do: []
   defp get_peak_metric(_component, _metric), do: "#{:rand.uniform(100) + 200}ms"
   defp get_average_metric(_component, _metric), do: "#{:rand.uniform(50) + 150}ms"
   defp get_improvement_metric(_component, _metric), do: "#{:rand.uniform(20) + 5}%"
@@ -999,8 +1012,10 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
     cond do
       query_performance.avg_time > @database_query_threshold ->
         %{status: :warning, message: "OSINT queries exceeding threshold", severity: :medium}
+
       deleted_at_performance.efficiency < 95 ->
         %{status: :warning, message: "Deleted_at index efficiency low", severity: :medium}
+
       true ->
         %{status: :healthy, message: "OSINT investigations performing normally", severity: :low}
     end
@@ -1010,10 +1025,13 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
     cond do
       length(js_errors) > 5 ->
         %{status: :critical, message: "High JavaScript error rate in Academy P5.js", severity: :high}
+
       render_performance.avg_render > @p5_render_threshold ->
         %{status: :warning, message: "P5.js rendering performance degraded", severity: :medium}
+
       data_performance.avg_load > 100 ->
         %{status: :warning, message: "Academy data loading slow", severity: :medium}
+
       true ->
         %{status: :healthy, message: "Academy P5.js performing normally", severity: :low}
     end
@@ -1023,10 +1041,13 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
     cond do
       response_times.p95 > @performance_threshold ->
         %{status: :critical, message: "Platform response times exceeding NO MERCY threshold", severity: :high}
+
       resource_usage.memory > 85 ->
         %{status: :warning, message: "High memory usage detected", severity: :medium}
+
       error_rates.rate > 1.0 ->
         %{status: :warning, message: "Error rate above acceptable threshold", severity: :medium}
+
       true ->
         %{status: :healthy, message: "Platform performing normally", severity: :low}
     end
@@ -1036,10 +1057,13 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
     cond do
       slow_queries.count > 10 ->
         %{status: :critical, message: "High number of slow database queries", severity: :high}
+
       connection_health.usage > 80 ->
         %{status: :warning, message: "Database connection pool under stress", severity: :medium}
+
       index_efficiency.ratio < 95 ->
         %{status: :warning, message: "Database index efficiency degraded", severity: :medium}
+
       true ->
         %{status: :healthy, message: "Database performing normally", severity: :low}
     end

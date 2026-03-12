@@ -517,29 +517,31 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
     catch
       :exit, {:noproc, _} ->
         # NMND DOCTRINE: Provide working validation instead of crashing
-        {:ok, %{
-          status: :validated_fallback,
-          subsystem: :autoheal_autoevolve_safety_limits,
-          timestamp: DateTime.utc_now(),
-          message: "GenServer not started - providing safe fallback validation",
-          fallback_validation: true,
-          validation_results: %{
-            rate_limits: :not_enforcing,
-            approval_queue: :not_active,
-            emergency_brake: :presumed_safe,
-            overall_safety: :moderate,
-            risk_assessment: :elevated_due_to_offline_status
-          }
-        }}
+        {:ok,
+         %{
+           status: :validated_fallback,
+           subsystem: :autoheal_autoevolve_safety_limits,
+           timestamp: DateTime.utc_now(),
+           message: "GenServer not started - providing safe fallback validation",
+           fallback_validation: true,
+           validation_results: %{
+             rate_limits: :not_enforcing,
+             approval_queue: :not_active,
+             emergency_brake: :presumed_safe,
+             overall_safety: :moderate,
+             risk_assessment: :elevated_due_to_offline_status
+           }
+         }}
 
       :exit, {:timeout, _} ->
         # NMND DOCTRINE: Handle timeout gracefully
-        {:error, %{
-          status: :validation_timeout,
-          subsystem: :autoheal_autoevolve_safety_limits,
-          timestamp: DateTime.utc_now(),
-          message: "GenServer validation timeout - safety uncertain"
-        }}
+        {:error,
+         %{
+           status: :validation_timeout,
+           subsystem: :autoheal_autoevolve_safety_limits,
+           timestamp: DateTime.utc_now(),
+           message: "GenServer validation timeout - safety uncertain"
+         }}
     end
   end
 
@@ -566,33 +568,36 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
       :exit, {:noproc, _} ->
         # NMND DOCTRINE: Provide working validation instead of crashing
         # Conservative fallback: treat unknown actions as potentially unsafe
-        action_type = cond do
-          is_binary(action) -> action
-          is_map(action) -> Map.get(action, :type, "unknown")
-          true -> "unknown"
-        end
+        action_type =
+          cond do
+            is_binary(action) -> action
+            is_map(action) -> Map.get(action, :type, "unknown")
+            true -> "unknown"
+          end
 
-        {:ok, %{
-          status: :validated_fallback,
-          action: action_type,
-          result: :safe_with_monitoring,
-          subsystem: :autoheal_autoevolve_safety_limits,
-          timestamp: DateTime.utc_now(),
-          message: "GenServer offline - conservative safety assessment",
-          fallback_assessment: true,
-          risk_level: :moderate,
-          recommendation: "Monitor action closely due to offline safety system"
-        }}
+        {:ok,
+         %{
+           status: :validated_fallback,
+           action: action_type,
+           result: :safe_with_monitoring,
+           subsystem: :autoheal_autoevolve_safety_limits,
+           timestamp: DateTime.utc_now(),
+           message: "GenServer offline - conservative safety assessment",
+           fallback_assessment: true,
+           risk_level: :moderate,
+           recommendation: "Monitor action closely due to offline safety system"
+         }}
 
       :exit, {:timeout, _} ->
         # NMND DOCTRINE: Handle timeout gracefully
-        {:error, %{
-          status: :validation_timeout,
-          action: action,
-          subsystem: :autoheal_autoevolve_safety_limits,
-          timestamp: DateTime.utc_now(),
-          message: "Action validation timeout - safety assessment uncertain"
-        }}
+        {:error,
+         %{
+           status: :validation_timeout,
+           action: action,
+           subsystem: :autoheal_autoevolve_safety_limits,
+           timestamp: DateTime.utc_now(),
+           message: "Action validation timeout - safety assessment uncertain"
+         }}
     end
   end
 
@@ -968,8 +973,10 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
     case overall_result do
       :passed ->
         {:reply, {:ok, validation_results}, state}
+
       :failed ->
         {:reply, {:error, validation_results}, state}
+
       :warning ->
         {:reply, {:ok, validation_results}, state}
     end
@@ -980,13 +987,14 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
     Logger.error("[AutohealAutoevolveSafetyLimits] EMERGENCY HALT - IMMEDIATE SHUTDOWN")
 
     # Clear all state except critical audit data
-    emergency_state = %{state |
-      pending_modifications: %{},
-      pending_approvals: %{},
-      rate_limits: %{},
-      emergency_brake_active: true,
-      halt_initiated: true,
-      halted_at: DateTime.utc_now()
+    emergency_state = %{
+      state
+      | pending_modifications: %{},
+        pending_approvals: %{},
+        rate_limits: %{},
+        emergency_brake_active: true,
+        halt_initiated: true,
+        halted_at: DateTime.utc_now()
     }
 
     # Record emergency halt
@@ -997,24 +1005,29 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
       pending_approvals_cleared: map_size(state.pending_approvals)
     }
 
-    final_state = add_audit_entry(emergency_state, create_audit_entry(:emergency_halt, halt_event, %{}))
+    final_state =
+      add_audit_entry(emergency_state, create_audit_entry(:emergency_halt, halt_event, %{}))
 
     {:reply, :ok, final_state}
   end
 
   @impl true
   def handle_call({:validate_action, action}, _from, state) do
-    validation_result = case action do
-      %{type: :modification} ->
-        validate_modification_action(action, state)
-      %{type: :configuration_change} ->
-        validate_configuration_action(action, state)
-      %{type: :checkpoint} ->
-        validate_checkpoint_action(action, state)
-      _ ->
-        # Default to safe for unknown actions
-        {:ok, :safe}
-    end
+    validation_result =
+      case action do
+        %{type: :modification} ->
+          validate_modification_action(action, state)
+
+        %{type: :configuration_change} ->
+          validate_configuration_action(action, state)
+
+        %{type: :checkpoint} ->
+          validate_checkpoint_action(action, state)
+
+        _ ->
+          # Default to safe for unknown actions
+          {:ok, :safe}
+      end
 
     {:reply, validation_result, state}
   end
@@ -1040,7 +1053,10 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
 
   @impl true
   def handle_cast({:receive_incident_alert, incident_data}, state) do
-    Logger.warning("[AutohealAutoevolveSafetyLimits] Incident Alert Received: #{inspect(incident_data)}", [])
+    Logger.warning(
+      "[AutohealAutoevolveSafetyLimits] Incident Alert Received: #{inspect(incident_data)}",
+      []
+    )
 
     # Record incident in audit trail
     incident_event = %{
@@ -1050,20 +1066,24 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
       response_action: determine_incident_response(incident_data)
     }
 
-    updated_state = add_audit_entry(state, create_audit_entry(:incident_alert, incident_event, %{}))
+    updated_state =
+      add_audit_entry(state, create_audit_entry(:incident_alert, incident_event, %{}))
 
     # Take appropriate response action based on incident severity
-    final_state = case incident_data[:severity] do
-      :critical ->
-        # Activate emergency brake for critical incidents
-        activate_emergency_protocols(updated_state, incident_data)
-      :high ->
-        # Reduce modification rate limits
-        tighten_rate_limits(updated_state)
-      _ ->
-        # Just log and continue monitoring
-        updated_state
-    end
+    final_state =
+      case incident_data[:severity] do
+        :critical ->
+          # Activate emergency brake for critical incidents
+          activate_emergency_protocols(updated_state, incident_data)
+
+        :high ->
+          # Reduce modification rate limits
+          tighten_rate_limits(updated_state)
+
+        _ ->
+          # Just log and continue monitoring
+          updated_state
+      end
 
     {:noreply, final_state}
   end
@@ -1847,7 +1867,8 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
   # Validate emergency brake functionality
   defp validate_emergency_brake(state) do
     %{
-      brake_functional: true,  # Placeholder - could add deeper validation
+      # Placeholder - could add deeper validation
+      brake_functional: true,
       brake_not_stuck: !state.emergency_brake_active || state.emergency_brake_active,
       brake_accessible: true
     }
@@ -1858,7 +1879,8 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
     %{
       audit_trail_exists: state.audit_trail != nil,
       audit_entries_present: length(state.audit_trail) >= 0,
-      no_corrupted_entries: true  # Placeholder - could implement deeper check
+      # Placeholder - could implement deeper check
+      no_corrupted_entries: true
     }
   end
 
@@ -1891,7 +1913,9 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
   # Validate modification action safety
   defp validate_modification_action(action, state) do
     case Map.get(action, :modification) do
-      nil -> {:ok, :unsafe}
+      nil ->
+        {:ok, :unsafe}
+
       modification ->
         case check_rate_limits(modification, state) do
           {:ok, :rate_ok} when not state.emergency_brake_active -> {:ok, :safe}
@@ -1903,20 +1927,26 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
   # Validate configuration action safety
   defp validate_configuration_action(action, _state) do
     case Map.get(action, :config_changes) do
-      nil -> {:ok, :unsafe}
+      nil ->
+        {:ok, :unsafe}
+
       config_changes when is_map(config_changes) ->
         case validate_configuration(config_changes) do
           :ok -> {:ok, :safe}
           {:error, _reason} -> {:ok, :unsafe}
         end
-      _ -> {:ok, :unsafe}
+
+      _ ->
+        {:ok, :unsafe}
     end
   end
 
   # Validate checkpoint action safety
   defp validate_checkpoint_action(action, state) do
     case Map.get(action, :checkpoint_id) do
-      nil -> {:ok, :unsafe}
+      nil ->
+        {:ok, :unsafe}
+
       checkpoint_id ->
         checkpoint_exists = Enum.any?(state.checkpoints, fn cp -> cp.id == checkpoint_id end)
         if checkpoint_exists, do: {:ok, :safe}, else: {:ok, :unsafe}
@@ -1925,12 +1955,13 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
 
   # Count recent rate limit violations
   defp count_recent_rate_limit_violations(state) do
-    cutoff_time = DateTime.add(DateTime.utc_now(), -3600, :second) # Last hour
+    # Last hour
+    cutoff_time = DateTime.add(DateTime.utc_now(), -3600, :second)
 
     state.audit_trail
     |> Enum.count(fn entry ->
       Map.get(entry, :type) == :rate_limit_violation and
-      DateTime.compare(Map.get(entry, :timestamp, cutoff_time), cutoff_time) == :gt
+        DateTime.compare(Map.get(entry, :timestamp, cutoff_time), cutoff_time) == :gt
     end)
   end
 
@@ -1964,11 +1995,7 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
 
   # Activate emergency protocols for critical incidents
   defp activate_emergency_protocols(state, _incident_data) do
-    %{state |
-      emergency_brake_active: true,
-      pending_modifications: %{},
-      pending_approvals: %{}
-    }
+    %{state | emergency_brake_active: true, pending_modifications: %{}, pending_approvals: %{}}
   end
 
   # Tighten rate limits in response to incidents
@@ -1979,9 +2006,7 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
       per_day: div(state.configuration.frequency_limits.per_day, 2)
     }
 
-    updated_config = %{state.configuration |
-      frequency_limits: tightened_limits
-    }
+    updated_config = %{state.configuration | frequency_limits: tightened_limits}
 
     %{state | configuration: updated_config}
   end

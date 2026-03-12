@@ -99,32 +99,32 @@ defmodule PrismaticQuantumSecurity.Algorithm do
   @type algorithm_standard :: :crystals_kyber | :crystals_dilithium | :falcon | :sphincs_plus
 
   @type algorithm_config :: %{
-    # Required fields
-    slug: String.t(),
-    name: String.t(),
-    family: algorithm_family(),
-    standard: algorithm_standard(),
-    security_level: security_level(),
-    nist_round: pos_integer(),
-    public_key_bytes: pos_integer(),
-    secret_key_bytes: pos_integer(),
-    quantum_bits_security: pos_integer(),
-    classical_bits_security: pos_integer(),
-    suitable_for: [atom()],
+          # Required fields
+          slug: String.t(),
+          name: String.t(),
+          family: algorithm_family(),
+          standard: algorithm_standard(),
+          security_level: security_level(),
+          nist_round: pos_integer(),
+          public_key_bytes: pos_integer(),
+          secret_key_bytes: pos_integer(),
+          quantum_bits_security: pos_integer(),
+          classical_bits_security: pos_integer(),
+          suitable_for: [atom()],
 
-    # Algorithm-specific fields
-    ciphertext_bytes: pos_integer() | nil,
-    signature_bytes: pos_integer() | nil,
+          # Algorithm-specific fields
+          ciphertext_bytes: pos_integer() | nil,
+          signature_bytes: pos_integer() | nil,
 
-    # Performance fields
-    operations_per_second: pos_integer(),
+          # Performance fields
+          operations_per_second: pos_integer(),
 
-    # Optional fields
-    fips_number: pos_integer() | nil,
-    timing_variable: boolean(),
-    memory_requirements: pos_integer(),
-    implementation_notes: String.t()
-  }
+          # Optional fields
+          fips_number: pos_integer() | nil,
+          timing_variable: boolean(),
+          memory_requirements: pos_integer(),
+          implementation_notes: String.t()
+        }
 
   # Core algorithm operations
   @callback get_config() :: algorithm_config()
@@ -179,8 +179,12 @@ defmodule PrismaticQuantumSecurity.Algorithm do
       end
 
       # Allow overriding default implementations
-      defoverridable sign: 2, verify: 3, encapsulate: 1, decapsulate: 2,
-                     health_check: 0, benchmark: 0
+      defoverridable sign: 2,
+                     verify: 3,
+                     encapsulate: 1,
+                     decapsulate: 2,
+                     health_check: 0,
+                     benchmark: 0
     end
   end
 

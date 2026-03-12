@@ -250,7 +250,6 @@ async function processMarkdownContent(el) {
         pre.replaceWith(container);
       }
     } catch (e) {
-      console.warn('Mermaid loading failed:', e);
     }
   }
 
@@ -271,7 +270,6 @@ async function processMarkdownContent(el) {
         });
       }
     } catch (e) {
-      console.warn('Highlight.js loading failed:', e);
     }
   }
 

@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Components.Flowbite.LoadingSkeletonTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Components.Flowbite.LoadingSkeleton
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Components.Flowbite.LoadingSkeleton.
 
@@ -14,103 +10,99 @@ defmodule PrismaticWeb.Components.Flowbite.LoadingSkeletonTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Components.Flowbite.LoadingSkeleton
+
   describe "PrismaticWeb.Components.Flowbite.LoadingSkeleton" do
     test "table_skeleton function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Components.Flowbite.LoadingSkeleton, :table_skeleton, 0) or
-         function_exported?(PrismaticWeb.Components.Flowbite.LoadingSkeleton, :table_skeleton, 1) or
-         function_exported?(PrismaticWeb.Components.Flowbite.LoadingSkeleton, :table_skeleton, 2) or
-         function_exported?(PrismaticWeb.Components.Flowbite.LoadingSkeleton, :table_skeleton, 3)
+      # Test basic function existence
+      assert function_exported?(LoadingSkeleton, :table_skeleton, 0) or
+               function_exported?(LoadingSkeleton, :table_skeleton, 1) or
+               function_exported?(LoadingSkeleton, :table_skeleton, 2) or
+               function_exported?(LoadingSkeleton, :table_skeleton, 3)
 
-  # TODO: Add specific test cases for table_skeleton
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for table_skeleton
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "card_skeleton function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Components.Flowbite.LoadingSkeleton, :card_skeleton, 0) or
-         function_exported?(PrismaticWeb.Components.Flowbite.LoadingSkeleton, :card_skeleton, 1) or
-         function_exported?(PrismaticWeb.Components.Flowbite.LoadingSkeleton, :card_skeleton, 2) or
-         function_exported?(PrismaticWeb.Components.Flowbite.LoadingSkeleton, :card_skeleton, 3)
+      # Test basic function existence
+      assert function_exported?(LoadingSkeleton, :card_skeleton, 0) or
+               function_exported?(LoadingSkeleton, :card_skeleton, 1) or
+               function_exported?(LoadingSkeleton, :card_skeleton, 2) or
+               function_exported?(LoadingSkeleton, :card_skeleton, 3)
 
-  # TODO: Add specific test cases for card_skeleton
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for card_skeleton
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "chart_skeleton function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Components.Flowbite.LoadingSkeleton, :chart_skeleton, 0) or
-         function_exported?(PrismaticWeb.Components.Flowbite.LoadingSkeleton, :chart_skeleton, 1) or
-         function_exported?(PrismaticWeb.Components.Flowbite.LoadingSkeleton, :chart_skeleton, 2) or
-         function_exported?(PrismaticWeb.Components.Flowbite.LoadingSkeleton, :chart_skeleton, 3)
+      # Test basic function existence
+      assert function_exported?(LoadingSkeleton, :chart_skeleton, 0) or
+               function_exported?(LoadingSkeleton, :chart_skeleton, 1) or
+               function_exported?(LoadingSkeleton, :chart_skeleton, 2) or
+               function_exported?(LoadingSkeleton, :chart_skeleton, 3)
 
-  # TODO: Add specific test cases for chart_skeleton
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for chart_skeleton
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "list_skeleton function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Components.Flowbite.LoadingSkeleton, :list_skeleton, 0) or
-         function_exported?(PrismaticWeb.Components.Flowbite.LoadingSkeleton, :list_skeleton, 1) or
-         function_exported?(PrismaticWeb.Components.Flowbite.LoadingSkeleton, :list_skeleton, 2) or
-         function_exported?(PrismaticWeb.Components.Flowbite.LoadingSkeleton, :list_skeleton, 3)
+      # Test basic function existence
+      assert function_exported?(LoadingSkeleton, :list_skeleton, 0) or
+               function_exported?(LoadingSkeleton, :list_skeleton, 1) or
+               function_exported?(LoadingSkeleton, :list_skeleton, 2) or
+               function_exported?(LoadingSkeleton, :list_skeleton, 3)
 
-  # TODO: Add specific test cases for list_skeleton
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for list_skeleton
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "connection_status function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Components.Flowbite.LoadingSkeleton, :connection_status, 0) or
-         function_exported?(PrismaticWeb.Components.Flowbite.LoadingSkeleton, :connection_status, 1) or
-         function_exported?(PrismaticWeb.Components.Flowbite.LoadingSkeleton, :connection_status, 2) or
-         function_exported?(PrismaticWeb.Components.Flowbite.LoadingSkeleton, :connection_status, 3)
+      # Test basic function existence
+      assert function_exported?(LoadingSkeleton, :connection_status, 0) or
+               function_exported?(LoadingSkeleton, :connection_status, 1) or
+               function_exported?(LoadingSkeleton, :connection_status, 2) or
+               function_exported?(LoadingSkeleton, :connection_status, 3)
 
-  # TODO: Add specific test cases for connection_status
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for connection_status
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "spinner function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Components.Flowbite.LoadingSkeleton, :spinner, 0) or
-         function_exported?(PrismaticWeb.Components.Flowbite.LoadingSkeleton, :spinner, 1) or
-         function_exported?(PrismaticWeb.Components.Flowbite.LoadingSkeleton, :spinner, 2) or
-         function_exported?(PrismaticWeb.Components.Flowbite.LoadingSkeleton, :spinner, 3)
+      # Test basic function existence
+      assert function_exported?(LoadingSkeleton, :spinner, 0) or
+               function_exported?(LoadingSkeleton, :spinner, 1) or
+               function_exported?(LoadingSkeleton, :spinner, 2) or
+               function_exported?(LoadingSkeleton, :spinner, 3)
 
-  # TODO: Add specific test cases for spinner
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for spinner
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "shimmer function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Components.Flowbite.LoadingSkeleton, :shimmer, 0) or
-         function_exported?(PrismaticWeb.Components.Flowbite.LoadingSkeleton, :shimmer, 1) or
-         function_exported?(PrismaticWeb.Components.Flowbite.LoadingSkeleton, :shimmer, 2) or
-         function_exported?(PrismaticWeb.Components.Flowbite.LoadingSkeleton, :shimmer, 3)
+      # Test basic function existence
+      assert function_exported?(LoadingSkeleton, :shimmer, 0) or
+               function_exported?(LoadingSkeleton, :shimmer, 1) or
+               function_exported?(LoadingSkeleton, :shimmer, 2) or
+               function_exported?(LoadingSkeleton, :shimmer, 3)
 
-  # TODO: Add specific test cases for shimmer
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for shimmer
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Components.Flowbite.LoadingSkeleton, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(LoadingSkeleton, :__info__, 1)
+    end
   end
-end
-
 end

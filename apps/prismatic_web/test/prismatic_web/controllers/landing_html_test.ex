@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.LandingHTMLTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.LandingHTML
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.LandingHTML.
 
@@ -14,17 +10,19 @@ defmodule PrismaticWeb.LandingHTMLTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.LandingHTML
+
   describe "PrismaticWeb.LandingHTML" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticWeb.LandingHTML)
-end
-
+      assert Code.ensure_loaded?(LandingHTML)
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.LandingHTML, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(LandingHTML, :__info__, 1)
+    end
   end
-end
-
 end

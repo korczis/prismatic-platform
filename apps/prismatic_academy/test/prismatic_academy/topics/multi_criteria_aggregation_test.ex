@@ -16,15 +16,13 @@ defmodule PrismaticAcademy.Topics.MultiCriteriaAggregationTest do
 
   describe "PrismaticAcademy.Topics.MultiCriteriaAggregation" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticAcademy.Topics.MultiCriteriaAggregation)
-end
-
+      assert Code.ensure_loaded?(PrismaticAcademy.Topics.MultiCriteriaAggregation)
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticAcademy.Topics.MultiCriteriaAggregation, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(PrismaticAcademy.Topics.MultiCriteriaAggregation, :__info__, 1)
+    end
   end
-end
-
 end

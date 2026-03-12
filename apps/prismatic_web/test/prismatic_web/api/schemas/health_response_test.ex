@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.API.Schemas.HealthResponseTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.API.Schemas.HealthResponse
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.API.Schemas.HealthResponse.
 
@@ -14,17 +10,19 @@ defmodule PrismaticWeb.API.Schemas.HealthResponseTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.API.Schemas.HealthResponse
+
   describe "PrismaticWeb.API.Schemas.HealthResponse" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticWeb.API.Schemas.HealthResponse)
-end
-
+      assert Code.ensure_loaded?(HealthResponse)
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.API.Schemas.HealthResponse, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(HealthResponse, :__info__, 1)
+    end
   end
-end
-
 end

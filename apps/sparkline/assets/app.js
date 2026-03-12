@@ -1,1 +1,1 @@
-console.log("API-only mode - no assets to build");
+// API-only mode - no assets to build

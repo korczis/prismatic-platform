@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.SessionCollaborationChannelTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.SessionCollaborationChannel
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.SessionCollaborationChannel.
 
@@ -14,64 +10,63 @@ defmodule PrismaticWeb.SessionCollaborationChannelTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.SessionCollaborationChannel
+
   describe "PrismaticWeb.SessionCollaborationChannel" do
     test "join function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.SessionCollaborationChannel, :join, 0) or
-         function_exported?(PrismaticWeb.SessionCollaborationChannel, :join, 1) or
-         function_exported?(PrismaticWeb.SessionCollaborationChannel, :join, 2) or
-         function_exported?(PrismaticWeb.SessionCollaborationChannel, :join, 3)
+      # Test basic function existence
+      assert function_exported?(SessionCollaborationChannel, :join, 0) or
+               function_exported?(SessionCollaborationChannel, :join, 1) or
+               function_exported?(SessionCollaborationChannel, :join, 2) or
+               function_exported?(SessionCollaborationChannel, :join, 3)
 
-  # TODO: Add specific test cases for join
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for join
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_in function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.SessionCollaborationChannel, :handle_in, 0) or
-         function_exported?(PrismaticWeb.SessionCollaborationChannel, :handle_in, 1) or
-         function_exported?(PrismaticWeb.SessionCollaborationChannel, :handle_in, 2) or
-         function_exported?(PrismaticWeb.SessionCollaborationChannel, :handle_in, 3)
+      # Test basic function existence
+      assert function_exported?(SessionCollaborationChannel, :handle_in, 0) or
+               function_exported?(SessionCollaborationChannel, :handle_in, 1) or
+               function_exported?(SessionCollaborationChannel, :handle_in, 2) or
+               function_exported?(SessionCollaborationChannel, :handle_in, 3)
 
-  # TODO: Add specific test cases for handle_in
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_in
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_info function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.SessionCollaborationChannel, :handle_info, 0) or
-         function_exported?(PrismaticWeb.SessionCollaborationChannel, :handle_info, 1) or
-         function_exported?(PrismaticWeb.SessionCollaborationChannel, :handle_info, 2) or
-         function_exported?(PrismaticWeb.SessionCollaborationChannel, :handle_info, 3)
+      # Test basic function existence
+      assert function_exported?(SessionCollaborationChannel, :handle_info, 0) or
+               function_exported?(SessionCollaborationChannel, :handle_info, 1) or
+               function_exported?(SessionCollaborationChannel, :handle_info, 2) or
+               function_exported?(SessionCollaborationChannel, :handle_info, 3)
 
-  # TODO: Add specific test cases for handle_info
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_info
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "terminate function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.SessionCollaborationChannel, :terminate, 0) or
-         function_exported?(PrismaticWeb.SessionCollaborationChannel, :terminate, 1) or
-         function_exported?(PrismaticWeb.SessionCollaborationChannel, :terminate, 2) or
-         function_exported?(PrismaticWeb.SessionCollaborationChannel, :terminate, 3)
+      # Test basic function existence
+      assert function_exported?(SessionCollaborationChannel, :terminate, 0) or
+               function_exported?(SessionCollaborationChannel, :terminate, 1) or
+               function_exported?(SessionCollaborationChannel, :terminate, 2) or
+               function_exported?(SessionCollaborationChannel, :terminate, 3)
 
-  # TODO: Add specific test cases for terminate
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for terminate
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.SessionCollaborationChannel, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(SessionCollaborationChannel, :__info__, 1)
+    end
   end
-end
-
 end

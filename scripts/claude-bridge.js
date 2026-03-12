@@ -36,7 +36,6 @@ const MODEL_MAPPING = {
 let requestCount = 0;
 
 function log(message) {
-  console.log(`[${new Date().toISOString()}] ${message}`);
 }
 
 function convertMessages(anthropicMessages) {

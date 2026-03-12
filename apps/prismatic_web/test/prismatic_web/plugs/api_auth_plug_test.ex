@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Plugs.ApiAuthPlugTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Plugs.ApiAuthPlug
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Plugs.ApiAuthPlug.
 
@@ -14,22 +10,23 @@ defmodule PrismaticWeb.Plugs.ApiAuthPlugTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Plugs.ApiAuthPlug
+
   describe "PrismaticWeb.Plugs.ApiAuthPlug" do
     test "init action exists" do
-  assert function_exported?(PrismaticWeb.Plugs.ApiAuthPlug, :init, 2)
-end
-
+      assert function_exported?(ApiAuthPlug, :init, 2)
+    end
 
     test "call action exists" do
-  assert function_exported?(PrismaticWeb.Plugs.ApiAuthPlug, :call, 2)
-end
-
+      assert function_exported?(ApiAuthPlug, :call, 2)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticWeb.Plugs.ApiAuthPlug, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(ApiAuthPlug, :__info__, 1)
+    end
   end
-end
-
 end

@@ -85,11 +85,14 @@ defmodule PrismaticWeb.Skills.Skill do
       @behaviour PrismaticWeb.Skills.Skill
 
       # Extract configuration from options
-      @skill_config Keyword.merge([
-        category: :foundation,
-        authority_level: :technical,
-        usage_frequency: 0.1
-      ], unquote(opts))
+      @skill_config Keyword.merge(
+                      [
+                        category: :foundation,
+                        authority_level: :technical,
+                        usage_frequency: 0.1
+                      ],
+                      unquote(opts)
+                    )
 
       # Auto-register skill after compilation
       @after_compile {PrismaticWeb.Skills.SkillRegistry, :register_skill}
@@ -104,7 +107,13 @@ defmodule PrismaticWeb.Skills.Skill do
       def slug, do: __MODULE__ |> Module.split() |> List.last() |> Macro.underscore()
 
       # Allow overriding defaults
-      defoverridable [category: 0, authority_level: 0, usage_frequency: 0, dependencies: 0, patterns: 0, commands: 0, slug: 0]
+      defoverridable category: 0,
+                     authority_level: 0,
+                     usage_frequency: 0,
+                     dependencies: 0,
+                     patterns: 0,
+                     commands: 0,
+                     slug: 0
     end
   end
 

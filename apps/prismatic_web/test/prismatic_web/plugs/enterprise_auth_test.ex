@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Plugs.EnterpriseAuthTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Plugs.EnterpriseAuth
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Plugs.EnterpriseAuth.
 
@@ -14,22 +10,23 @@ defmodule PrismaticWeb.Plugs.EnterpriseAuthTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Plugs.EnterpriseAuth
+
   describe "PrismaticWeb.Plugs.EnterpriseAuth" do
     test "init action exists" do
-  assert function_exported?(PrismaticWeb.Plugs.EnterpriseAuth, :init, 2)
-end
-
+      assert function_exported?(EnterpriseAuth, :init, 2)
+    end
 
     test "call action exists" do
-  assert function_exported?(PrismaticWeb.Plugs.EnterpriseAuth, :call, 2)
-end
-
+      assert function_exported?(EnterpriseAuth, :call, 2)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticWeb.Plugs.EnterpriseAuth, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(EnterpriseAuth, :__info__, 1)
+    end
   end
-end
-
 end

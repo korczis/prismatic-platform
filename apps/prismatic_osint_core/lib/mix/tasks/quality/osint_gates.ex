@@ -239,7 +239,8 @@ defmodule Mix.Tasks.Quality.OsintGates do
           {:error, "#{stub_analysis.stub_count} stubbed functions found (NO MERCY: must be 0)"}
 
         todo_analysis.todo_count > 0 ->
-          {:error, "#{todo_analysis.todo_count} # NMND_IMPLEMENTATION_REQUIRED: /# NMND_IMPLEMENTATION_REQUIRED: placeholders (NO MERCY: must be 0)"}
+          {:error,
+           "#{todo_analysis.todo_count} # NMND_IMPLEMENTATION_REQUIRED: /# NMND_IMPLEMENTATION_REQUIRED: placeholders (NO MERCY: must be 0)"}
 
         true ->
           {:ok,
@@ -481,7 +482,14 @@ defmodule Mix.Tasks.Quality.OsintGates do
     todo_count =
       Enum.reduce(osint_files, 0, fn file, acc ->
         content = File.read!(file)
-        todos = Regex.scan(~r/# NMND_IMPLEMENTATION_REQUIRED: |# NMND_IMPLEMENTATION_REQUIRED: |HACK/, content) |> length()
+
+        todos =
+          Regex.scan(
+            ~r/# NMND_IMPLEMENTATION_REQUIRED: |# NMND_IMPLEMENTATION_REQUIRED: |HACK/,
+            content
+          )
+          |> length()
+
         acc + todos
       end)
 

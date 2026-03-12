@@ -36,7 +36,8 @@ defmodule PrismaticApi.Controllers.EvolutionController do
       emit_telemetry(:fitness_current, duration, :success)
 
       conn
-      |> put_resp_header("cache-control", "max-age=300") # Cache for 5 minutes
+      # Cache for 5 minutes
+      |> put_resp_header("cache-control", "max-age=300")
       |> put_status(:ok)
       |> json(%{
         ok: true,
@@ -91,7 +92,8 @@ defmodule PrismaticApi.Controllers.EvolutionController do
       emit_telemetry(:system_status, duration, :success)
 
       conn
-      |> put_resp_header("cache-control", "max-age=60") # Cache for 1 minute
+      # Cache for 1 minute
+      |> put_resp_header("cache-control", "max-age=60")
       |> put_status(:ok)
       |> json(%{
         ok: true,
@@ -145,7 +147,8 @@ defmodule PrismaticApi.Controllers.EvolutionController do
       emit_telemetry(:components, duration, :success)
 
       conn
-      |> put_resp_header("cache-control", "max-age=180") # Cache for 3 minutes
+      # Cache for 3 minutes
+      |> put_resp_header("cache-control", "max-age=180")
       |> put_status(:ok)
       |> json(%{
         ok: true,
@@ -196,7 +199,8 @@ defmodule PrismaticApi.Controllers.EvolutionController do
         fitness_trend: seadf_status.trend,
         apex_achievement: seadf_status.fitness_score > 0.999,
         generation_progress: calculate_generation_progress(seadf_status),
-        components: if(component_detail, do: get_detailed_components(), else: get_basic_components()),
+        components:
+          if(component_detail, do: get_detailed_components(), else: get_basic_components()),
         evolution_metrics: evolution_metrics,
         history: if(include_history, do: get_fitness_history(), else: nil)
       }
@@ -215,6 +219,7 @@ defmodule PrismaticApi.Controllers.EvolutionController do
       case System.cmd("mix", ["seadf", "status"], stderr_to_stdout: true) do
         {output, 0} ->
           parse_seadf_status_output(output)
+
         {error_output, exit_code} ->
           Logger.warning("SEADF status command failed (exit #{exit_code}): #{error_output}")
           get_fallback_seadf_status()
@@ -246,14 +251,18 @@ defmodule PrismaticApi.Controllers.EvolutionController do
       case Regex.run(regex, line) do
         [_, value] ->
           case Float.parse(value) do
-            {float_val, ""} -> float_val
+            {float_val, ""} ->
+              float_val
+
             _ ->
               case Integer.parse(value) do
                 {int_val, ""} -> int_val
                 _ -> default
               end
           end
-        _ -> nil
+
+        _ ->
+          nil
       end
     end)
   end
@@ -283,6 +292,7 @@ defmodule PrismaticApi.Controllers.EvolutionController do
       case System.cmd("mix", ["autoevolve", "status"], stderr_to_stdout: true) do
         {output, 0} ->
           parse_autoevolve_output(output)
+
         {_error, _code} ->
           get_fallback_autoevolve_metrics()
       end
@@ -320,11 +330,13 @@ defmodule PrismaticApi.Controllers.EvolutionController do
     current_fitness = seadf_status.fitness_score
     next_gen_threshold = base_fitness_for_gen + 0.01
 
-    progress = if next_gen_threshold > base_fitness_for_gen do
-      (current_fitness - base_fitness_for_gen) / (next_gen_threshold - base_fitness_for_gen) * 100
-    else
-      100.0
-    end
+    progress =
+      if next_gen_threshold > base_fitness_for_gen do
+        (current_fitness - base_fitness_for_gen) / (next_gen_threshold - base_fitness_for_gen) *
+          100
+      else
+        100.0
+      end
 
     %{
       progress_percent: Float.round(max(0, min(100, progress)), 1),
@@ -413,15 +425,20 @@ defmodule PrismaticApi.Controllers.EvolutionController do
         case Jason.decode(content) do
           {:ok, data} ->
             extract_component_scores_from_quality_dna(data)
-          _ -> %{}
+
+          _ ->
+            %{}
         end
-      _ -> %{}
+
+      _ ->
+        %{}
     end
   end
 
   defp extract_component_scores_from_quality_dna(data) when is_map(data) do
     %{
-      structural: get_nested_score(data, ["structural_quality", "structure", "architecture"], 0.985),
+      structural:
+        get_nested_score(data, ["structural_quality", "structure", "architecture"], 0.985),
       adaptability: get_nested_score(data, ["adaptability", "evolution", "flexibility"], 0.972),
       coordination: get_nested_score(data, ["coordination", "agents", "communication"], 0.996),
       coherence: get_nested_score(data, ["coherence", "distributed", "consistency"], 0.978),
@@ -443,7 +460,8 @@ defmodule PrismaticApi.Controllers.EvolutionController do
   defp merge_component_metrics(app_metrics, acc) when is_map(app_metrics) and is_map(acc) do
     Map.merge(acc, app_metrics, fn _key, acc_val, app_val ->
       if is_number(acc_val) and is_number(app_val) do
-        (acc_val + app_val) / 2  # Average the scores
+        # Average the scores
+        (acc_val + app_val) / 2
       else
         acc_val || app_val
       end
@@ -462,13 +480,14 @@ defmodule PrismaticApi.Controllers.EvolutionController do
       |> Enum.map(fn gen ->
         # Gradual improvement with some variation
         progress = (gen - (current_gen - 9)) / 9
-        fitness = base_fitness + (0.1495 * progress) + (:rand.uniform() * 0.01 - 0.005)
+        fitness = base_fitness + 0.1495 * progress + (:rand.uniform() * 0.01 - 0.005)
 
         %{
           generation: gen,
           fitness_score: Float.round(min(0.9995, fitness), 4),
           timestamp: DateTime.add(DateTime.utc_now(), -(current_gen - gen) * 86400, :second),
-          improvement_rate: if(gen > current_gen - 9, do: Float.round(:rand.uniform() * 0.05, 3), else: 0.0),
+          improvement_rate:
+            if(gen > current_gen - 9, do: Float.round(:rand.uniform() * 0.05, 3), else: 0.0),
           major_improvements: generate_major_improvements_for_generation(gen)
         }
       end)
@@ -549,12 +568,14 @@ defmodule PrismaticApi.Controllers.EvolutionController do
   defp get_coordinator_health do
     %{
       status: "healthy",
-      uptime_hours: 168.5, # ~1 week
+      # ~1 week
+      uptime_hours: 168.5,
       memory_usage_mb: 45.6,
       cpu_utilization_percent: 12.3,
       message_queue_length: 2,
       error_rate_per_hour: 0.1,
-      last_restart: DateTime.add(DateTime.utc_now(), -604800, :second) # 1 week ago
+      # 1 week ago
+      last_restart: DateTime.add(DateTime.utc_now(), -604_800, :second)
     }
   end
 
@@ -603,7 +624,8 @@ defmodule PrismaticApi.Controllers.EvolutionController do
   end
 
   defp get_next_evolution_cycle_info do
-    next_cycle = DateTime.add(DateTime.utc_now(), 2700, :second) # 45 minutes
+    # 45 minutes
+    next_cycle = DateTime.add(DateTime.utc_now(), 2700, :second)
 
     %{
       scheduled_time: next_cycle,
@@ -639,7 +661,14 @@ defmodule PrismaticApi.Controllers.EvolutionController do
 
   defp get_component_performance_trends(time_range) do
     base_time = get_time_range_start(time_range)
-    components = [:structural_quality, :evolutionary_adaptability, :agent_coordination, :distributed_coherence, :formal_verification]
+
+    components = [
+      :structural_quality,
+      :evolutionary_adaptability,
+      :agent_coordination,
+      :distributed_coherence,
+      :formal_verification
+    ]
 
     Enum.map(components, fn component ->
       %{
@@ -658,9 +687,11 @@ defmodule PrismaticApi.Controllers.EvolutionController do
 
     0..data_points
     |> Enum.map(fn i ->
-      timestamp = DateTime.add(base_time, i * 3600, :second) # Hourly data points
+      # Hourly data points
+      timestamp = DateTime.add(base_time, i * 3600, :second)
       # Add some realistic variation
-      variation = (:rand.uniform() - 0.5) * 0.01 # +/- 0.5%
+      # +/- 0.5%
+      variation = (:rand.uniform() - 0.5) * 0.01
       score = Float.round(base_score + variation, 4)
 
       %{
@@ -737,6 +768,7 @@ defmodule PrismaticApi.Controllers.EvolutionController do
 
     # Filter improvements within time range
     now = DateTime.utc_now()
+
     Enum.filter(improvements, fn improvement ->
       DateTime.diff(now, improvement.timestamp) <= get_time_range_seconds(time_range)
     end)
@@ -806,7 +838,8 @@ defmodule PrismaticApi.Controllers.EvolutionController do
         generation_start_fitness: 0.990,
         next_generation_threshold: 1.0
       },
-      components: if(component_detail, do: get_detailed_components(), else: get_basic_components()),
+      components:
+        if(component_detail, do: get_detailed_components(), else: get_basic_components()),
       evolution_metrics: get_fallback_autoevolve_metrics(),
       history: if(include_history, do: get_fitness_history(), else: nil)
     }
@@ -856,7 +889,7 @@ defmodule PrismaticApi.Controllers.EvolutionController do
       "1h" -> 3600
       "6h" -> 21600
       "24h" -> 86400
-      "7d" -> 604800
+      "7d" -> 604_800
       _ -> 86400
     end
   end

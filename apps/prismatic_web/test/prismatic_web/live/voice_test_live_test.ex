@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.VoiceTestLiveTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.VoiceTestLive
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.VoiceTestLive.
 
@@ -14,51 +10,51 @@ defmodule PrismaticWeb.VoiceTestLiveTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.VoiceTestLive
+
   describe "PrismaticWeb.VoiceTestLive" do
     test "mount function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.VoiceTestLive, :mount, 0) or
-         function_exported?(PrismaticWeb.VoiceTestLive, :mount, 1) or
-         function_exported?(PrismaticWeb.VoiceTestLive, :mount, 2) or
-         function_exported?(PrismaticWeb.VoiceTestLive, :mount, 3)
+      # Test basic function existence
+      assert function_exported?(VoiceTestLive, :mount, 0) or
+               function_exported?(VoiceTestLive, :mount, 1) or
+               function_exported?(VoiceTestLive, :mount, 2) or
+               function_exported?(VoiceTestLive, :mount, 3)
 
-  # TODO: Add specific test cases for mount
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for mount
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_event function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.VoiceTestLive, :handle_event, 0) or
-         function_exported?(PrismaticWeb.VoiceTestLive, :handle_event, 1) or
-         function_exported?(PrismaticWeb.VoiceTestLive, :handle_event, 2) or
-         function_exported?(PrismaticWeb.VoiceTestLive, :handle_event, 3)
+      # Test basic function existence
+      assert function_exported?(VoiceTestLive, :handle_event, 0) or
+               function_exported?(VoiceTestLive, :handle_event, 1) or
+               function_exported?(VoiceTestLive, :handle_event, 2) or
+               function_exported?(VoiceTestLive, :handle_event, 3)
 
-  # TODO: Add specific test cases for handle_event
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_event
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "render function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.VoiceTestLive, :render, 0) or
-         function_exported?(PrismaticWeb.VoiceTestLive, :render, 1) or
-         function_exported?(PrismaticWeb.VoiceTestLive, :render, 2) or
-         function_exported?(PrismaticWeb.VoiceTestLive, :render, 3)
+      # Test basic function existence
+      assert function_exported?(VoiceTestLive, :render, 0) or
+               function_exported?(VoiceTestLive, :render, 1) or
+               function_exported?(VoiceTestLive, :render, 2) or
+               function_exported?(VoiceTestLive, :render, 3)
 
-  # TODO: Add specific test cases for render
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for render
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.VoiceTestLive, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(VoiceTestLive, :__info__, 1)
+    end
   end
-end
-
 end

@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.MCP.WebhookControllerTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.MCP.WebhookController
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.MCP.WebhookController.
 
@@ -14,17 +10,19 @@ defmodule PrismaticWeb.MCP.WebhookControllerTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.MCP.WebhookController
+
   describe "PrismaticWeb.MCP.WebhookController" do
     test "handle_webhook action exists" do
-  assert function_exported?(PrismaticWeb.MCP.WebhookController, :handle_webhook, 2)
-end
-
+      assert function_exported?(WebhookController, :handle_webhook, 2)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticWeb.MCP.WebhookController, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(WebhookController, :__info__, 1)
+    end
   end
-end
-
 end

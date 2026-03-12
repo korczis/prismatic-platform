@@ -28,11 +28,12 @@ defmodule PrismaticWeb.API.QualityController do
   with compliance status and historical trends.
   """
   def mutations_real(conn, _params) do
-    with {:ok, mutation_data} <- get_real_mutation_scores() do
-      conn
-      |> put_status(:ok)
-      |> render("mutations.json", data: mutation_data)
-    else
+    case get_real_mutation_scores() do
+      {:ok, mutation_data} ->
+        conn
+        |> put_status(:ok)
+        |> render("mutations.json", data: mutation_data)
+
       {:error, reason} ->
         conn
         |> put_status(:internal_server_error)
@@ -50,11 +51,12 @@ defmodule PrismaticWeb.API.QualityController do
   coverage breakdowns and historical trends.
   """
   def coverage_real(conn, _params) do
-    with {:ok, coverage_data} <- get_real_test_coverage() do
-      conn
-      |> put_status(:ok)
-      |> render("coverage.json", data: coverage_data)
-    else
+    case get_real_test_coverage() do
+      {:ok, coverage_data} ->
+        conn
+        |> put_status(:ok)
+        |> render("coverage.json", data: coverage_data)
+
       {:error, reason} ->
         conn
         |> put_status(:internal_server_error)
@@ -72,11 +74,12 @@ defmodule PrismaticWeb.API.QualityController do
   and evolutionary trend analysis.
   """
   def dna_evolution(conn, _params) do
-    with {:ok, dna_data} <- get_quality_dna_evolution() do
-      conn
-      |> put_status(:ok)
-      |> render("dna_evolution.json", data: dna_data)
-    else
+    case get_quality_dna_evolution() do
+      {:ok, dna_data} ->
+        conn
+        |> put_status(:ok)
+        |> render("dna_evolution.json", data: dna_data)
+
       {:error, reason} ->
         conn
         |> put_status(:internal_server_error)
@@ -104,35 +107,33 @@ defmodule PrismaticWeb.API.QualityController do
   ## Private Implementation
 
   defp get_real_mutation_scores do
-    try do
-      # Execute actual mix quality.gates command for real data
-      {output, 0} = System.cmd("mix", ["quality.gates", "--json"], cd: get_platform_root())
+    # Execute actual mix quality.gates command for real data
+    {output, 0} = System.cmd("mix", ["quality.gates", "--json"], cd: get_platform_root())
 
-      case Jason.decode(output) do
-        {:ok, raw_data} ->
-          {:ok, transform_mutation_data(raw_data)}
-        {:error, _} ->
-          {:error, "Failed to parse quality gates output"}
-      end
-    rescue
-      _ -> {:error, "Failed to execute quality gates command"}
+    case Jason.decode(output) do
+      {:ok, raw_data} ->
+        {:ok, transform_mutation_data(raw_data)}
+
+      {:error, _} ->
+        {:error, "Failed to parse quality gates output"}
     end
+  rescue
+    _ -> {:error, "Failed to execute quality gates command"}
   end
 
   defp get_real_test_coverage do
-    try do
-      # Execute ExCoveralls for real coverage data
-      {output, 0} = System.cmd("mix", ["coveralls.json"], cd: get_platform_root())
+    # Execute ExCoveralls for real coverage data
+    {output, 0} = System.cmd("mix", ["coveralls.json"], cd: get_platform_root())
 
-      case Jason.decode(output) do
-        {:ok, raw_data} ->
-          {:ok, transform_coverage_data(raw_data)}
-        {:error, _} ->
-          {:error, "Failed to parse coverage output"}
-      end
-    rescue
-      _ -> {:error, "Failed to execute coverage command"}
+    case Jason.decode(output) do
+      {:ok, raw_data} ->
+        {:ok, transform_coverage_data(raw_data)}
+
+      {:error, _} ->
+        {:error, "Failed to parse coverage output"}
     end
+  rescue
+    _ -> {:error, "Failed to execute coverage command"}
   end
 
   defp get_quality_dna_evolution do
@@ -181,8 +182,9 @@ defmodule PrismaticWeb.API.QualityController do
 
   defp calculate_platform_average(raw_data) do
     modules = Map.get(raw_data, "modules", [])
+
     if length(modules) > 0 do
-      total = Enum.sum(Enum.map(modules, &(Map.get(&1, "score", 0.0))))
+      total = Enum.sum(Enum.map(modules, &Map.get(&1, "score", 0.0)))
       Float.round(total / length(modules), 2)
     else
       0.0
@@ -191,12 +193,15 @@ defmodule PrismaticWeb.API.QualityController do
 
   defp calculate_compliance_rate(raw_data) do
     modules = Map.get(raw_data, "modules", [])
+
     if length(modules) > 0 do
-      compliant = Enum.count(modules, fn module ->
-        score = Map.get(module, "score", 0.0)
-        threshold = get_module_threshold(Map.get(module, "criticality", "standard"))
-        score >= threshold
-      end)
+      compliant =
+        Enum.count(modules, fn module ->
+          score = Map.get(module, "score", 0.0)
+          threshold = get_module_threshold(Map.get(module, "criticality", "standard"))
+          score >= threshold
+        end)
+
       Float.round(compliant / length(modules) * 100, 1)
     else
       0.0
@@ -204,7 +209,8 @@ defmodule PrismaticWeb.API.QualityController do
   end
 
   defp transform_modules(raw_data) do
-    Map.get(raw_data, "modules", [])
+    raw_data
+    |> Map.get("modules", [])
     |> Enum.map(fn module ->
       %{
         name: Map.get(module, "name", "Unknown"),
@@ -241,7 +247,8 @@ defmodule PrismaticWeb.API.QualityController do
   end
 
   defp transform_app_coverage(raw_data) do
-    Map.get(raw_data, "source_files", [])
+    raw_data
+    |> Map.get("source_files", [])
     |> Enum.group_by(&extract_app_name/1)
     |> Enum.map(fn {app_name, files} ->
       total_lines = Enum.sum(Enum.map(files, &Map.get(&1, "lines", 0)))
@@ -260,6 +267,7 @@ defmodule PrismaticWeb.API.QualityController do
 
   defp extract_app_name(source_file) do
     path = Map.get(source_file, "name", "")
+
     case String.split(path, "/") do
       ["apps", app_name | _] -> app_name
       _ -> "core"
@@ -282,6 +290,7 @@ defmodule PrismaticWeb.API.QualityController do
           change_rate < -1.0 -> :declining
           true -> :stable
         end
+
       _ ->
         :stable
     end
@@ -321,33 +330,36 @@ defmodule PrismaticWeb.API.QualityController do
   defp start_quality_stream(conn) do
     # Start SSE stream for real-time updates
     spawn(fn ->
-      Stream.iterate(0, &(&1 + 1))
-      |> Stream.each(fn _count ->
+      0
+      |> Stream.iterate(&(&1 + 1))
+      |> Enum.each(fn _count ->
         with {:ok, metrics} <- get_current_quality_metrics() do
-          event_data = Jason.encode!(%{
-            type: "quality_update",
-            data: metrics,
-            timestamp: DateTime.utc_now()
-          })
+          event_data =
+            Jason.encode!(%{
+              type: "quality_update",
+              data: metrics,
+              timestamp: DateTime.utc_now()
+            })
 
           chunk(conn, "data: #{event_data}\n\n")
         end
 
-        :timer.sleep(5000) # Update every 5 seconds
+        # Update every 5 seconds
+        :timer.sleep(5000)
       end)
-      |> Stream.run()
     end)
 
     conn
   end
 
   defp get_current_quality_metrics do
-    {:ok, %{
-      mutation_score: get_current_mutation_average(),
-      test_coverage: get_current_coverage(),
-      fitness_score: get_current_fitness_score(),
-      quality_dna: get_current_dna_score()
-    }}
+    {:ok,
+     %{
+       mutation_score: get_current_mutation_average(),
+       test_coverage: get_current_coverage(),
+       fitness_score: get_current_fitness_score(),
+       quality_dna: get_current_dna_score()
+     }}
   end
 
   defp get_current_mutation_average do
@@ -373,7 +385,8 @@ defmodule PrismaticWeb.API.QualityController do
 
   defp get_platform_root do
     # Get the umbrella root directory
-    Path.join([__DIR__, "..", "..", "..", "..", ".."])
+    [__DIR__, "..", "..", "..", "..", ".."]
+    |> Path.join()
     |> Path.expand()
   end
 end

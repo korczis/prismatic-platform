@@ -33,6 +33,7 @@ defmodule PrismaticWeb.Router do
   alias Api.V1.CreditWebhookController
   alias OpenApiSpex.Plug.PutApiSpec
   alias OpenApiSpex.Plug.RenderSpec
+  alias PrismaticWeb.DevTools.IndexLive
   alias PrismaticWeb.Plugs.APIAuth
   alias PrismaticWeb.Plugs.CerApiAuth
   alias PrismaticWeb.Plugs.CerRateLimiter
@@ -2465,13 +2466,12 @@ defmodule PrismaticWeb.Router do
       live "/code", PrismaticWeb.DevCodeLive, :index
 
       # Dev Tools - Development utilities and diagnostics
-      live "/", PrismaticWeb.DevTools.IndexLive, :index
-      live "/tools", PrismaticWeb.DevTools.IndexLive, :index
+      live "/", IndexLive, :index
+      live "/tools", IndexLive, :index
       live "/coverage", PrismaticWeb.DevTools.CoverageLive, :index
       live "/docs", PrismaticWeb.DevTools.DocsLive, :index
       live "/tests", PrismaticWeb.DevTools.TestsLive, :index
       live "/benchmarks", PrismaticWeb.DevTools.BenchmarksLive, :index
-
     end
   end
 

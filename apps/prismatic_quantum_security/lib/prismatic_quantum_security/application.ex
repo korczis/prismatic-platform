@@ -49,7 +49,10 @@ defmodule PrismaticQuantumSecurity.Application do
         {:ok, pid}
 
       {:error, reason} ->
-        Logger.error("[QuantumSecurity] Failed to start Quantum Security Foundation: #{inspect(reason)}")
+        Logger.error(
+          "[QuantumSecurity] Failed to start Quantum Security Foundation: #{inspect(reason)}"
+        )
+
         {:error, reason}
     end
   end

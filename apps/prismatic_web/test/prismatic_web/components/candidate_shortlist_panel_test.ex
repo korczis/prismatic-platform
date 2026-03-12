@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Components.CandidateShortlistPanelTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Components.CandidateShortlistPanel
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Components.CandidateShortlistPanel.
 
@@ -14,25 +10,27 @@ defmodule PrismaticWeb.Components.CandidateShortlistPanelTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Components.CandidateShortlistPanel
+
   describe "PrismaticWeb.Components.CandidateShortlistPanel" do
     test "candidate_shortlist_panel function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Components.CandidateShortlistPanel, :candidate_shortlist_panel, 0) or
-         function_exported?(PrismaticWeb.Components.CandidateShortlistPanel, :candidate_shortlist_panel, 1) or
-         function_exported?(PrismaticWeb.Components.CandidateShortlistPanel, :candidate_shortlist_panel, 2) or
-         function_exported?(PrismaticWeb.Components.CandidateShortlistPanel, :candidate_shortlist_panel, 3)
+      # Test basic function existence
+      assert function_exported?(CandidateShortlistPanel, :candidate_shortlist_panel, 0) or
+               function_exported?(CandidateShortlistPanel, :candidate_shortlist_panel, 1) or
+               function_exported?(CandidateShortlistPanel, :candidate_shortlist_panel, 2) or
+               function_exported?(CandidateShortlistPanel, :candidate_shortlist_panel, 3)
 
-  # TODO: Add specific test cases for candidate_shortlist_panel
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for candidate_shortlist_panel
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Components.CandidateShortlistPanel, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(CandidateShortlistPanel, :__info__, 1)
+    end
   end
-end
-
 end

@@ -372,7 +372,11 @@ defmodule Prismatic.MCP.CollaborationStream do
   @impl true
   def handle_call({:configure_real_time_mode, config}, _from, state) do
     new_latency_target = config[:max_latency_ms] || state.latency_target
-    new_mode = if Map.get(config, :coordination_mode), do: Map.get(config, :coordination_mode), else: state.mode
+
+    new_mode =
+      if Map.get(config, :coordination_mode),
+        do: Map.get(config, :coordination_mode),
+        else: state.mode
 
     new_state = %{state | latency_target: new_latency_target, mode: new_mode}
     {:reply, :ok, new_state}

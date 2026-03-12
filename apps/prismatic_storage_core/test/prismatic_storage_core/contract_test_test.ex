@@ -16,16 +16,14 @@ defmodule PrismaticStorageCore.ContractTestTest do
 
   describe "PrismaticStorageCore.ContractTest" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticStorageCore.ContractTest)
-end
-
+      assert Code.ensure_loaded?(PrismaticStorageCore.ContractTest)
+    end
   end
 
-describe "behaviour compliance" do
-  test "implements required callbacks" do
-    # Verify behaviour implementation
-    assert function_exported?(PrismaticStorageCore.ContractTest, :__info__, 1)
+  describe "behaviour compliance" do
+    test "implements required callbacks" do
+      # Verify behaviour implementation
+      assert function_exported?(PrismaticStorageCore.ContractTest, :__info__, 1)
+    end
   end
-end
-
 end

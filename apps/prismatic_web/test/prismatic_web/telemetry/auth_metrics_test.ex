@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Telemetry.AuthMetricsTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Telemetry.AuthMetrics
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Telemetry.AuthMetrics.
 
@@ -14,62 +10,60 @@ defmodule PrismaticWeb.Telemetry.AuthMetricsTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Telemetry.AuthMetrics
+
   describe "PrismaticWeb.Telemetry.AuthMetrics" do
     test "start_link/1 starts GenServer successfully" do
-  assert {:ok, pid} = PrismaticWeb.Telemetry.AuthMetrics.start_link([])
-  assert Process.alive?(pid)
-  GenServer.stop(pid)
-end
-
+      assert {:ok, pid} = AuthMetrics.start_link([])
+      assert Process.alive?(pid)
+      GenServer.stop(pid)
+    end
 
     test "init function exists and has proper arity" do
-  assert function_exported?(PrismaticWeb.Telemetry.AuthMetrics, :init, 1) or
-         function_exported?(PrismaticWeb.Telemetry.AuthMetrics, :init, 2) or
-         function_exported?(PrismaticWeb.Telemetry.AuthMetrics, :init, 3)
-end
-
+      assert function_exported?(AuthMetrics, :init, 1) or
+               function_exported?(AuthMetrics, :init, 2) or
+               function_exported?(AuthMetrics, :init, 3)
+    end
 
     test "handle_call function exists and has proper arity" do
-  assert function_exported?(PrismaticWeb.Telemetry.AuthMetrics, :handle_call, 1) or
-         function_exported?(PrismaticWeb.Telemetry.AuthMetrics, :handle_call, 2) or
-         function_exported?(PrismaticWeb.Telemetry.AuthMetrics, :handle_call, 3)
-end
-
+      assert function_exported?(AuthMetrics, :handle_call, 1) or
+               function_exported?(AuthMetrics, :handle_call, 2) or
+               function_exported?(AuthMetrics, :handle_call, 3)
+    end
 
     test "handle_info function exists and has proper arity" do
-  assert function_exported?(PrismaticWeb.Telemetry.AuthMetrics, :handle_info, 1) or
-         function_exported?(PrismaticWeb.Telemetry.AuthMetrics, :handle_info, 2) or
-         function_exported?(PrismaticWeb.Telemetry.AuthMetrics, :handle_info, 3)
-end
-
+      assert function_exported?(AuthMetrics, :handle_info, 1) or
+               function_exported?(AuthMetrics, :handle_info, 2) or
+               function_exported?(AuthMetrics, :handle_info, 3)
+    end
 
     test "handle_event function exists and has proper arity" do
-  assert function_exported?(PrismaticWeb.Telemetry.AuthMetrics, :handle_event, 1) or
-         function_exported?(PrismaticWeb.Telemetry.AuthMetrics, :handle_event, 2) or
-         function_exported?(PrismaticWeb.Telemetry.AuthMetrics, :handle_event, 3)
-end
-
+      assert function_exported?(AuthMetrics, :handle_event, 1) or
+               function_exported?(AuthMetrics, :handle_event, 2) or
+               function_exported?(AuthMetrics, :handle_event, 3)
+    end
   end
 
-describe "GenServer lifecycle" do
-  test "starts and stops properly" do
-    {:ok, pid} = PrismaticWeb.Telemetry.AuthMetrics.start_link([])
-    assert Process.alive?(pid)
+  describe "GenServer lifecycle" do
+    test "starts and stops properly" do
+      {:ok, pid} = AuthMetrics.start_link([])
+      assert Process.alive?(pid)
 
-    :ok = GenServer.stop(pid)
-    refute Process.alive?(pid)
+      :ok = GenServer.stop(pid)
+      refute Process.alive?(pid)
+    end
+
+    test "handles unknown messages gracefully" do
+      {:ok, pid} = AuthMetrics.start_link([])
+
+      # Send unknown message - should not crash
+      send(pid, :unknown_message)
+      Process.sleep(10)
+      assert Process.alive?(pid)
+
+      GenServer.stop(pid)
+    end
   end
-
-  test "handles unknown messages gracefully" do
-    {:ok, pid} = PrismaticWeb.Telemetry.AuthMetrics.start_link([])
-
-    # Send unknown message - should not crash
-    send(pid, :unknown_message)
-    Process.sleep(10)
-    assert Process.alive?(pid)
-
-    GenServer.stop(pid)
-  end
-end
-
 end

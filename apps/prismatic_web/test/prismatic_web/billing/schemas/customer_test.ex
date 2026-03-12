@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Billing.CustomerTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Billing.Customer
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Billing.Customer.
 
@@ -14,38 +10,39 @@ defmodule PrismaticWeb.Billing.CustomerTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Billing.Customer
+
   describe "PrismaticWeb.Billing.Customer" do
     test "changeset function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Billing.Customer, :changeset, 0) or
-         function_exported?(PrismaticWeb.Billing.Customer, :changeset, 1) or
-         function_exported?(PrismaticWeb.Billing.Customer, :changeset, 2) or
-         function_exported?(PrismaticWeb.Billing.Customer, :changeset, 3)
+      # Test basic function existence
+      assert function_exported?(Customer, :changeset, 0) or
+               function_exported?(Customer, :changeset, 1) or
+               function_exported?(Customer, :changeset, 2) or
+               function_exported?(Customer, :changeset, 3)
 
-  # TODO: Add specific test cases for changeset
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for changeset
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "update_changeset function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Billing.Customer, :update_changeset, 0) or
-         function_exported?(PrismaticWeb.Billing.Customer, :update_changeset, 1) or
-         function_exported?(PrismaticWeb.Billing.Customer, :update_changeset, 2) or
-         function_exported?(PrismaticWeb.Billing.Customer, :update_changeset, 3)
+      # Test basic function existence
+      assert function_exported?(Customer, :update_changeset, 0) or
+               function_exported?(Customer, :update_changeset, 1) or
+               function_exported?(Customer, :update_changeset, 2) or
+               function_exported?(Customer, :update_changeset, 3)
 
-  # TODO: Add specific test cases for update_changeset
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for update_changeset
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Billing.Customer, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(Customer, :__info__, 1)
+    end
   end
-end
-
 end

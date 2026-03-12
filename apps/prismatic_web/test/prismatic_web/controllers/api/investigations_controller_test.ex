@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Api.InvestigationsControllerTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Api.InvestigationsController
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Api.InvestigationsController.
 
@@ -14,22 +10,23 @@ defmodule PrismaticWeb.Api.InvestigationsControllerTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Api.InvestigationsController
+
   describe "PrismaticWeb.Api.InvestigationsController" do
     test "create action exists" do
-  assert function_exported?(PrismaticWeb.Api.InvestigationsController, :create, 2)
-end
-
+      assert function_exported?(InvestigationsController, :create, 2)
+    end
 
     test "show action exists" do
-  assert function_exported?(PrismaticWeb.Api.InvestigationsController, :show, 2)
-end
-
+      assert function_exported?(InvestigationsController, :show, 2)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticWeb.Api.InvestigationsController, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(InvestigationsController, :__info__, 1)
+    end
   end
-end
-
 end

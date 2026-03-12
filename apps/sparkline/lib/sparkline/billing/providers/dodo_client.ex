@@ -592,7 +592,9 @@ defmodule Sparkline.Billing.Providers.DodoClient do
     Map.new(map, fn {k, v} -> {k, to_string(v)} end)
   end
 
-  defp classify_billing_error(%{__exception__: true} = e), do: e.__struct__ |> Module.split() |> List.last()
+  defp classify_billing_error(%{__exception__: true} = e),
+    do: e.__struct__ |> Module.split() |> List.last()
+
   defp classify_billing_error(reason) when is_atom(reason), do: Atom.to_string(reason)
   defp classify_billing_error(_reason), do: "unknown_billing_error"
 end

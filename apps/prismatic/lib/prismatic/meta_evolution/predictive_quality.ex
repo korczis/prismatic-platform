@@ -128,7 +128,8 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
   - `:architecture` - Architecture debt prediction
   - `:evolution` - Evolution success prediction
   """
-  @spec predict_quality(prediction_model(), map()) :: {:ok, prediction_result()} | {:error, term()}
+  @spec predict_quality(prediction_model(), map()) ::
+          {:ok, prediction_result()} | {:error, term()}
   def predict_quality(model, context \\ %{}) do
     GenServer.call(__MODULE__, {:predict_quality, model, context}, 30_000)
   end
@@ -187,7 +188,8 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
   """
   @spec train_models() :: {:ok, map()} | {:error, term()}
   def train_models do
-    GenServer.call(__MODULE__, :train_models, 300_000)  # 5 minutes timeout
+    # 5 minutes timeout
+    GenServer.call(__MODULE__, :train_models, 300_000)
   end
 
   # === GenServer Callbacks ===
@@ -230,7 +232,6 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
         models_trained: 0,
         alert_accuracy: 0.0
       },
-
       started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
@@ -301,8 +302,13 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
         new_state = %{
           state
           | recommendations_cache: recommendations,
-            metrics: %{state.metrics | recommendations_generated: state.metrics.recommendations_generated + length(recommendations)}
+            metrics: %{
+              state.metrics
+              | recommendations_generated:
+                  state.metrics.recommendations_generated + length(recommendations)
+            }
         }
+
         {:reply, {:ok, recommendations}, new_state}
     end
   end
@@ -412,28 +418,31 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
       architecture_impact = predict_architecture_impact(plan, state)
 
       # Calculate overall expected improvement
-      expected_improvement = calculate_expected_improvement(
-        quality_impact,
-        performance_impact,
-        security_impact,
-        architecture_impact
-      )
+      expected_improvement =
+        calculate_expected_improvement(
+          quality_impact,
+          performance_impact,
+          security_impact,
+          architecture_impact
+        )
 
       # Calculate prediction confidence
-      confidence = calculate_prediction_confidence([
-        quality_impact,
-        performance_impact,
-        security_impact,
-        architecture_impact
-      ])
+      confidence =
+        calculate_prediction_confidence([
+          quality_impact,
+          performance_impact,
+          security_impact,
+          architecture_impact
+        ])
 
       # Identify risk factors
-      risk_factors = identify_risk_factors(plan, [
-        quality_impact,
-        performance_impact,
-        security_impact,
-        architecture_impact
-      ])
+      risk_factors =
+        identify_risk_factors(plan, [
+          quality_impact,
+          performance_impact,
+          security_impact,
+          architecture_impact
+        ])
 
       # Generate mitigation strategies
       mitigation_strategies = generate_mitigation_strategies(risk_factors)
@@ -457,7 +466,6 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
       }
 
       {:ok, impact}
-
     rescue
       error ->
         {:error, {:prediction_failed, error}}
@@ -470,25 +478,26 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
       historical_data = get_historical_data(model, state)
 
       # Execute prediction based on model type
-      prediction_result = case model do
-        :code_quality ->
-          predict_code_quality_degradation(historical_data, context, state)
+      prediction_result =
+        case model do
+          :code_quality ->
+            predict_code_quality_degradation(historical_data, context, state)
 
-        :performance ->
-          predict_performance_regression(historical_data, context, state)
+          :performance ->
+            predict_performance_regression(historical_data, context, state)
 
-        :security ->
-          predict_security_vulnerabilities(historical_data, context, state)
+          :security ->
+            predict_security_vulnerabilities(historical_data, context, state)
 
-        :architecture ->
-          predict_architecture_debt(historical_data, context, state)
+          :architecture ->
+            predict_architecture_debt(historical_data, context, state)
 
-        :evolution ->
-          predict_evolution_success(historical_data, context, state)
+          :evolution ->
+            predict_evolution_success(historical_data, context, state)
 
-        _ ->
-          {:error, {:unsupported_model, model}}
-      end
+          _ ->
+            {:error, {:unsupported_model, model}}
+        end
 
       case prediction_result do
         {:ok, prediction} ->
@@ -513,7 +522,6 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
         error ->
           error
       end
-
     rescue
       error ->
         {:error, {:prediction_execution_failed, error}}
@@ -530,7 +538,8 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
       degradation_factors = identify_degradation_factors(context)
 
       # Simple prediction model (in production, this would use ML algorithms)
-      predicted_quality = current_quality + quality_trend.slope * 30  # 30-day projection
+      # 30-day projection
+      predicted_quality = current_quality + quality_trend.slope * 30
 
       # Adjust for degradation factors
       adjusted_quality = apply_degradation_factors(predicted_quality, degradation_factors)
@@ -545,7 +554,6 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
       }
 
       {:ok, prediction}
-
     rescue
       error ->
         {:error, {:code_quality_prediction_failed, error}}
@@ -560,21 +568,24 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
       regression_factors = identify_regression_factors(context)
 
       # Performance prediction
-      predicted_latency = current_performance.average_latency * (1 + performance_trend.regression_rate)
-      predicted_throughput = current_performance.throughput * (1 - performance_trend.degradation_rate)
+      predicted_latency =
+        current_performance.average_latency * (1 + performance_trend.regression_rate)
+
+      predicted_throughput =
+        current_performance.throughput * (1 - performance_trend.degradation_rate)
 
       prediction = %{
         current_performance: current_performance,
         predicted_latency: predicted_latency,
         predicted_throughput: predicted_throughput,
-        regression_risk: calculate_regression_risk(current_performance, predicted_latency, predicted_throughput),
+        regression_risk:
+          calculate_regression_risk(current_performance, predicted_latency, predicted_throughput),
         confidence: calculate_trend_confidence(performance_trend),
         factors: regression_factors,
         trend: performance_trend
       }
 
       {:ok, prediction}
-
     rescue
       error ->
         {:error, {:performance_prediction_failed, error}}
@@ -589,7 +600,9 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
       risk_factors = identify_security_risk_factors(context)
 
       # Security prediction
-      vulnerability_probability = calculate_vulnerability_probability(vulnerability_trend, risk_factors)
+      vulnerability_probability =
+        calculate_vulnerability_probability(vulnerability_trend, risk_factors)
+
       severity_prediction = predict_vulnerability_severity(risk_factors)
 
       prediction = %{
@@ -602,7 +615,6 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
       }
 
       {:ok, prediction}
-
     rescue
       error ->
         {:error, {:security_prediction_failed, error}}
@@ -630,7 +642,6 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
       }
 
       {:ok, prediction}
-
     rescue
       error ->
         {:error, {:architecture_prediction_failed, error}}
@@ -657,7 +668,6 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
       }
 
       {:ok, prediction}
-
     rescue
       error ->
         {:error, {:evolution_prediction_failed, error}}
@@ -674,10 +684,11 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
       trends = %{}
 
       # Analyze trends for each model
-      trends = Enum.reduce(models, trends, fn model, acc ->
-        {:ok, trend} = analyze_model_trend(model, timeframe, state)
-        Map.put(acc, model, trend)
-      end)
+      trends =
+        Enum.reduce(models, trends, fn model, acc ->
+          {:ok, trend} = analyze_model_trend(model, timeframe, state)
+          Map.put(acc, model, trend)
+        end)
 
       # Calculate overall trend
       overall_trend = calculate_overall_trend(trends)
@@ -694,7 +705,6 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
       }
 
       {:ok, result}
-
     rescue
       error ->
         {:error, {:trend_analysis_failed, error}}
@@ -740,7 +750,8 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
       architecture_alerts = check_architecture_debt(state)
 
       # Combine all alerts
-      new_alerts = degradation_alerts ++ performance_alerts ++ security_alerts ++ architecture_alerts
+      new_alerts =
+        degradation_alerts ++ performance_alerts ++ security_alerts ++ architecture_alerts
 
       # Process alerts and generate recommendations
       processed_alerts = process_alerts(new_alerts, state)
@@ -751,7 +762,6 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
         | alerts: Enum.take(processed_alerts ++ state.alerts, 100),
           recommendations_cache: generate_alert_recommendations(processed_alerts)
       }
-
     rescue
       error ->
         Logger.error("Monitoring cycle failed: #{inspect(error)}")
@@ -764,14 +774,16 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
     current_quality = get_current_quality_score()
 
     if current_quality < state.config.thresholds.quality_degradation_warning do
-      [%{
-        type: :quality_degradation,
-        severity: :warning,
-        current_value: current_quality,
-        threshold: state.config.thresholds.quality_degradation_warning,
-        message: "Code quality approaching degradation threshold",
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-      }]
+      [
+        %{
+          type: :quality_degradation,
+          severity: :warning,
+          current_value: current_quality,
+          threshold: state.config.thresholds.quality_degradation_warning,
+          message: "Code quality approaching degradation threshold",
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+        }
+      ]
     else
       []
     end
@@ -784,46 +796,58 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
     alerts = []
 
     # Check latency
-    alerts = if current_performance.average_latency > 100 do  # ms threshold
-      [%{
-        type: :performance_regression,
-        metric: :latency,
-        severity: :warning,
-        current_value: current_performance.average_latency,
-        threshold: 100,
-        message: "Average latency increasing",
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-      } | alerts]
-    else
-      alerts
-    end
+    # ms threshold
+    alerts =
+      if current_performance.average_latency > 100 do
+        [
+          %{
+            type: :performance_regression,
+            metric: :latency,
+            severity: :warning,
+            current_value: current_performance.average_latency,
+            threshold: 100,
+            message: "Average latency increasing",
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+          }
+          | alerts
+        ]
+      else
+        alerts
+      end
 
     # Check throughput
-    alerts = if current_performance.throughput < 1000 do  # ops/sec threshold
-      [%{
-        type: :performance_regression,
-        metric: :throughput,
-        severity: :warning,
-        current_value: current_performance.throughput,
-        threshold: 1000,
-        message: "Throughput decreasing",
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-      } | alerts]
-    else
-      alerts
-    end
+    # ops/sec threshold
+    alerts =
+      if current_performance.throughput < 1000 do
+        [
+          %{
+            type: :performance_regression,
+            metric: :throughput,
+            severity: :warning,
+            current_value: current_performance.throughput,
+            threshold: 1000,
+            message: "Throughput decreasing",
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+          }
+          | alerts
+        ]
+      else
+        alerts
+      end
 
     alerts
   end
 
   defp check_security_risks(_state) do
     # Check for emerging security risks
-    []  # Placeholder - would integrate with security scanning
+    # Placeholder - would integrate with security scanning
+    []
   end
 
   defp check_architecture_debt(_state) do
     # Check for architecture debt accumulation
-    []  # Placeholder - would analyze architectural metrics
+    # Placeholder - would analyze architectural metrics
+    []
   end
 
   # === Private Functions - Helper Methods ===
@@ -868,12 +892,13 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
 
       models = [:code_quality, :performance, :security, :architecture, :evolution]
 
-      training_results = Enum.reduce(models, training_results, fn model, acc ->
-        case train_single_model(model, state) do
-          {:ok, result} -> Map.put(acc, model, result)
-          {:error, reason} -> Map.put(acc, model, %{status: :failed, reason: reason})
-        end
-      end)
+      training_results =
+        Enum.reduce(models, training_results, fn model, acc ->
+          case train_single_model(model, state) do
+            {:ok, result} -> Map.put(acc, model, result)
+            {:error, reason} -> Map.put(acc, model, %{status: :failed, reason: reason})
+          end
+        end)
 
       overall_result = %{
         models_trained: map_size(training_results),
@@ -884,7 +909,6 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
       }
 
       {:ok, overall_result}
-
     rescue
       error ->
         {:error, {:model_training_failed, error}}
@@ -898,7 +922,8 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
       training_data = get_training_data(model, state)
 
       # Execute training (simplified)
-      accuracy = :rand.uniform() * 0.3 + 0.7  # Simulate 70-100% accuracy
+      # Simulate 70-100% accuracy
+      accuracy = :rand.uniform() * 0.3 + 0.7
 
       result = %{
         status: :success,
@@ -909,7 +934,6 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
       }
 
       {:ok, result}
-
     rescue
       error ->
         {:error, {:single_model_training_failed, model, error}}
@@ -923,18 +947,24 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
     try do
       QualityDNA.get_overall_scores() |> Map.get(:total_score, 0.95)
     rescue
-      _ -> 0.95  # Default fallback
+      # Default fallback
+      _ -> 0.95
     end
   end
 
   defp get_current_performance_metrics do
     # Get current performance metrics
     %{
-      average_latency: 45.0,  # ms
-      p95_latency: 120.0,     # ms
-      p99_latency: 250.0,     # ms
-      throughput: 1250.0,     # ops/sec
-      error_rate: 0.001       # 0.1%
+      # ms
+      average_latency: 45.0,
+      # ms
+      p95_latency: 120.0,
+      # ms
+      p99_latency: 250.0,
+      # ops/sec
+      throughput: 1250.0,
+      # 0.1%
+      error_rate: 0.001
     }
   end
 
@@ -951,7 +981,8 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
   defp get_current_architecture_debt do
     # Get current architecture debt metrics
     %{
-      total_debt: 0.15,  # 15% debt
+      # 15% debt
+      total_debt: 0.15,
       debt_hotspots: [],
       complexity_score: 0.25,
       maintainability_score: 0.85
@@ -960,14 +991,16 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
 
   defp get_evolution_history do
     # Get evolution history for pattern analysis
-    []  # Placeholder
+    # Placeholder
+    []
   end
 
   defp get_historical_data(model, state) do
     # Get historical data for specific model
     state.quality_history
     |> Enum.filter(&Map.has_key?(&1, model))
-    |> Enum.take(-90)  # Last 90 data points
+    # Last 90 data points
+    |> Enum.take(-90)
   end
 
   defp get_training_data(model, state) do
@@ -987,7 +1020,7 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
   end
 
   defp calculate_prediction_confidence(impacts) do
-    confidences = Enum.map(impacts, &(&1.confidence))
+    confidences = Enum.map(impacts, & &1.confidence)
     Enum.sum(confidences) / length(confidences)
   end
 
@@ -1016,7 +1049,12 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
   defp calculate_pattern_confidence(_patterns), do: 0.80
   defp calculate_overall_trend(_trends), do: %{direction: :improving, confidence: 0.85}
   defp generate_trend_projections(_trends, _timeframe), do: %{}
-  defp calculate_trend_metrics(_data, _timeframe), do: {:ok, %{direction: :stable, slope: 0.0, confidence: 0.8, volatility: 0.1, turning_points: []}}
+
+  defp calculate_trend_metrics(_data, _timeframe),
+    do:
+      {:ok,
+       %{direction: :stable, slope: 0.0, confidence: 0.8, volatility: 0.1, turning_points: []}}
+
   defp generate_trend_forecast(_metrics, _timeframe), do: %{projection: :stable}
   defp process_alerts(alerts, _state), do: alerts
   defp generate_alert_recommendations(_alerts), do: []
@@ -1050,25 +1088,28 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
       | models_trained: state.metrics.models_trained + training_results.models_trained
     }
 
-    new_model_performance = Enum.reduce(training_results.results, state.model_performance, fn {model, result}, acc ->
-      if result.status == :success do
-        Map.put(acc, model, result.accuracy)
-      else
-        acc
-      end
-    end)
+    new_model_performance =
+      Enum.reduce(training_results.results, state.model_performance, fn {model, result}, acc ->
+        if result.status == :success do
+          Map.put(acc, model, result.accuracy)
+        else
+          acc
+        end
+      end)
 
     %{
       state
       | metrics: new_metrics,
         model_performance: new_model_performance,
-        model_last_trained: Map.new(training_results.results, fn {model, result} ->
-          {model, if result.status == :success do
-            DateTime.utc_now() |> DateTime.truncate(:second)
-          else
-            Map.get(state.model_last_trained, model)
-          end}
-        end)
+        model_last_trained:
+          Map.new(training_results.results, fn {model, result} ->
+            {model,
+             if result.status == :success do
+               DateTime.utc_now() |> DateTime.truncate(:second)
+             else
+               Map.get(state.model_last_trained, model)
+             end}
+          end)
     }
   end
 
@@ -1093,7 +1134,12 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
     # Migration for enhanced prediction models
     new_state = %{
       state
-      | models: Map.put(state.models, :quantum_quality, %{status: :initialized, last_trained: nil, accuracy: 0.0})
+      | models:
+          Map.put(state.models, :quantum_quality, %{
+            status: :initialized,
+            last_trained: nil,
+            accuracy: 0.0
+          })
     }
 
     Logger.info("Predictive Quality system upgraded to v2.0.0")

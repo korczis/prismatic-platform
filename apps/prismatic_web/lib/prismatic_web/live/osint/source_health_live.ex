@@ -580,7 +580,10 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
                         <div class={["w-3 h-3 rounded-full mr-3", status_color(Map.get(health, :status))]}></div>
                         <h3 class="font-medium text-white">{source.name}</h3>
                       </div>
-                      <span class={["px-2 py-0.5 rounded-full text-xs font-medium", status_badge_class(Map.get(health, :status))]}>
+                      <span class={[
+                        "px-2 py-0.5 rounded-full text-xs font-medium",
+                        status_badge_class(Map.get(health, :status))
+                      ]}>
                         {status_label(Map.get(health, :status))}
                       </span>
                     </div>
@@ -615,8 +618,8 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
                               class={[
                                 "h-2 rounded-full",
                                 cond do
-                                  (Map.get(health, :rate_limit_usage, 0)) > 90 -> "bg-red-500"
-                                  (Map.get(health, :rate_limit_usage, 0)) > 70 -> "bg-yellow-500"
+                                  Map.get(health, :rate_limit_usage, 0) > 90 -> "bg-red-500"
+                                  Map.get(health, :rate_limit_usage, 0) > 70 -> "bg-yellow-500"
                                   true -> "bg-green-500"
                                 end
                               ]}
@@ -689,7 +692,10 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
                           </div>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">
-                          <span class={["px-2 py-0.5 rounded-full text-xs font-medium", status_badge_class(Map.get(health, :status))]}>
+                          <span class={[
+                            "px-2 py-0.5 rounded-full text-xs font-medium",
+                            status_badge_class(Map.get(health, :status))
+                          ]}>
                             {status_label(Map.get(health, :status))}
                           </span>
                         </td>

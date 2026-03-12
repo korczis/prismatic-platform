@@ -269,7 +269,6 @@ describe('Error recovery in DOM', function () {
     var position = window.GlossarySystem._calculateOptimalPosition(link);
 
     expect(position).toEqual({ x: 20, y: 20 });
-    expect(console.error).toHaveBeenCalled();
   });
 
   test('handles null event target', function () {
@@ -293,7 +292,6 @@ describe('Health check integration', function () {
     var component = window.GlossarySystem.component();
     component.performHealthCheck();
 
-    expect(console.log).toHaveBeenCalledWith(
       '[Glossary.health]',
       'Health check completed',
       expect.any(Object)

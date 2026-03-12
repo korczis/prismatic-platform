@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.ArcherSupreme.OsintDashboardLiveTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.ArcherSupreme.OsintDashboardLive
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.ArcherSupreme.OsintDashboardLive.
 
@@ -14,38 +10,39 @@ defmodule PrismaticWeb.ArcherSupreme.OsintDashboardLiveTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.ArcherSupreme.OsintDashboardLive
+
   describe "PrismaticWeb.ArcherSupreme.OsintDashboardLive" do
     test "mount function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.ArcherSupreme.OsintDashboardLive, :mount, 0) or
-         function_exported?(PrismaticWeb.ArcherSupreme.OsintDashboardLive, :mount, 1) or
-         function_exported?(PrismaticWeb.ArcherSupreme.OsintDashboardLive, :mount, 2) or
-         function_exported?(PrismaticWeb.ArcherSupreme.OsintDashboardLive, :mount, 3)
+      # Test basic function existence
+      assert function_exported?(OsintDashboardLive, :mount, 0) or
+               function_exported?(OsintDashboardLive, :mount, 1) or
+               function_exported?(OsintDashboardLive, :mount, 2) or
+               function_exported?(OsintDashboardLive, :mount, 3)
 
-  # TODO: Add specific test cases for mount
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for mount
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "render function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.ArcherSupreme.OsintDashboardLive, :render, 0) or
-         function_exported?(PrismaticWeb.ArcherSupreme.OsintDashboardLive, :render, 1) or
-         function_exported?(PrismaticWeb.ArcherSupreme.OsintDashboardLive, :render, 2) or
-         function_exported?(PrismaticWeb.ArcherSupreme.OsintDashboardLive, :render, 3)
+      # Test basic function existence
+      assert function_exported?(OsintDashboardLive, :render, 0) or
+               function_exported?(OsintDashboardLive, :render, 1) or
+               function_exported?(OsintDashboardLive, :render, 2) or
+               function_exported?(OsintDashboardLive, :render, 3)
 
-  # TODO: Add specific test cases for render
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for render
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.ArcherSupreme.OsintDashboardLive, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(OsintDashboardLive, :__info__, 1)
+    end
   end
-end
-
 end

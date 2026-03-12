@@ -16,15 +16,13 @@ defmodule PrismaticAcademy.Topics.ProbabilityCalibrationTest do
 
   describe "PrismaticAcademy.Topics.ProbabilityCalibration" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticAcademy.Topics.ProbabilityCalibration)
-end
-
+      assert Code.ensure_loaded?(PrismaticAcademy.Topics.ProbabilityCalibration)
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticAcademy.Topics.ProbabilityCalibration, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(PrismaticAcademy.Topics.ProbabilityCalibration, :__info__, 1)
+    end
   end
-end
-
 end

@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.HawkeyeLandingControllerTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.HawkeyeLandingController
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.HawkeyeLandingController.
 
@@ -14,17 +10,19 @@ defmodule PrismaticWeb.HawkeyeLandingControllerTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.HawkeyeLandingController
+
   describe "PrismaticWeb.HawkeyeLandingController" do
     test "index action exists" do
-  assert function_exported?(PrismaticWeb.HawkeyeLandingController, :index, 2)
-end
-
+      assert function_exported?(HawkeyeLandingController, :index, 2)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticWeb.HawkeyeLandingController, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(HawkeyeLandingController, :__info__, 1)
+    end
   end
-end
-
 end

@@ -15,14 +15,14 @@ defmodule PrismaticWeb.MixProject do
       aliases: aliases(),
       deps: deps(),
       # NMND: NO MERCY test coverage enforcement
-test_coverage: [
-  tool: ExCoveralls,
-  minimum_coverage: 100,
-  output: "cover",
-  html_output: "cover",
-  export: "none",
-  fail_on_minimum: true
-],
+      test_coverage: [
+        tool: ExCoveralls,
+        minimum_coverage: 100,
+        output: "cover",
+        html_output: "cover",
+        export: "none",
+        fail_on_minimum: true
+      ],
       compilers: [:phoenix_live_view] ++ Mix.compilers(),
       listeners: [Phoenix.CodeReloader],
       priv_paths: ["priv/llm", "priv/static"]
@@ -162,10 +162,9 @@ test_coverage: [
   defp aliases do
     [
       # NMND: Coverage enforcement aliases
-"test.coverage": ["coveralls.html --warnings-as-errors"],
-"test.coverage.detail": ["coveralls.detail --warnings-as-errors"],
-"test.enforce": ["test --cover --warnings-as-errors", "coveralls"],
-
+      "test.coverage": ["coveralls.html --warnings-as-errors"],
+      "test.coverage.detail": ["coveralls.detail --warnings-as-errors"],
+      "test.enforce": ["test --cover --warnings-as-errors", "coveralls"],
       setup: ["deps.get", "assets.setup", "assets.build"],
       test: ["ecto.create --quiet", "ecto.migrate --quiet", "test"],
       "assets.setup": ["tailwind.install --if-missing", "esbuild.install --if-missing"],

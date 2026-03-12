@@ -16,16 +16,14 @@ defmodule PrismaticApi.Spec.ApiSpecTest do
 
   describe "PrismaticApi.Spec.ApiSpec" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticApi.Spec.ApiSpec)
-end
-
+      assert Code.ensure_loaded?(PrismaticApi.Spec.ApiSpec)
+    end
   end
 
-describe "behaviour compliance" do
-  test "implements required callbacks" do
-    # Verify behaviour implementation
-    assert function_exported?(PrismaticApi.Spec.ApiSpec, :__info__, 1)
+  describe "behaviour compliance" do
+    test "implements required callbacks" do
+      # Verify behaviour implementation
+      assert function_exported?(PrismaticApi.Spec.ApiSpec, :__info__, 1)
+    end
   end
-end
-
 end

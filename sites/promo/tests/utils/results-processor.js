@@ -133,14 +133,6 @@
 [38;2;248;248;242m  fs.writeFileSync(nmndPath, JSON.stringify(nmndReport, null, 2));[0m
 
 [38;2;248;248;242m  // Console output[0m
-[38;2;248;248;242m  console.log('\n=== Chart.js Integration Test Results ===');[0m
-[38;2;248;248;242m  console.log(`Total Tests: ${stats.summary.totalTests}`);[0m
-[38;2;248;248;242m  console.log(`Passed: ${stats.summary.passedTests}`);[0m
-[38;2;248;248;242m  console.log(`Failed: ${stats.summary.failedTests}`);[0m
-[38;2;248;248;242m  console.log(`Pass Rate: ${stats.summary.passRate}%`);[0m
-[38;2;248;248;242m  console.log(`NMND Compliant: ${nmndCompliant.overall ? '✅ YES' : '❌ NO'}`);[0m
-[38;2;248;248;242m  console.log(`Report saved to: ${reportPath}`);[0m
-[38;2;248;248;242m  console.log('==========================================\n');[0m
 
 [38;2;248;248;242m  return results;[0m
 [38;2;248;248;242m};[0m

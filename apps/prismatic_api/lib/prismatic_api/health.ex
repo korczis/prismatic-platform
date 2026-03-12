@@ -373,7 +373,13 @@ defmodule PrismaticApi.Health do
   defp ensure_health_counter_table do
     case :ets.whereis(@health_endpoints_counter_table) do
       :undefined ->
-        :ets.new(@health_endpoints_counter_table, [:named_table, :public, :set, read_concurrency: true])
+        :ets.new(@health_endpoints_counter_table, [
+          :named_table,
+          :public,
+          :set,
+          read_concurrency: true
+        ])
+
       _table ->
         :ok
     end
@@ -382,7 +388,13 @@ defmodule PrismaticApi.Health do
   defp ensure_app_counter_table do
     case :ets.whereis(@app_endpoints_counter_table) do
       :undefined ->
-        :ets.new(@app_endpoints_counter_table, [:named_table, :public, :set, read_concurrency: true])
+        :ets.new(@app_endpoints_counter_table, [
+          :named_table,
+          :public,
+          :set,
+          read_concurrency: true
+        ])
+
       _table ->
         :ok
     end
@@ -398,9 +410,10 @@ defmodule PrismaticApi.Health do
         []
       end
 
-    count = Enum.count(endpoints, fn endpoint ->
-      String.contains?(endpoint.app || "", app_str)
-    end)
+    count =
+      Enum.count(endpoints, fn endpoint ->
+        String.contains?(endpoint.app || "", app_str)
+      end)
 
     # Cache the result for future O(1) lookups
     ensure_app_counter_table()

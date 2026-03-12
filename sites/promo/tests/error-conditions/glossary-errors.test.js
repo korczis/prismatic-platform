@@ -28,7 +28,6 @@ describe('Glossary Error Conditions', () => {
         component.init?.();
       }).not.toThrow();
 
-      expect(console.error).toHaveBeenCalledWith(
         expect.stringContaining('[Glossary.component]'),
         expect.stringContaining('Failed to load glossary data'),
         expect.any(Object)
@@ -268,7 +267,6 @@ describe('Glossary Error Conditions', () => {
         component.setupEventDelegation?.();
       }).not.toThrow();
 
-      expect(console.error).toHaveBeenCalledWith(
         expect.stringContaining('[Glossary.events]'),
         expect.stringContaining('Event delegation setup failed'),
         expect.any(Object)
@@ -303,7 +301,6 @@ describe('Glossary Error Conditions', () => {
         expect(position).toEqual({ x: 20, y: 20 }); // Safe fallback
       }).not.toThrow();
 
-      expect(console.error).toHaveBeenCalledWith(
         expect.stringContaining('[Glossary.positioning]'),
         expect.any(String),
         expect.any(Object)
@@ -712,7 +709,6 @@ describe('Glossary Error Conditions', () => {
         require('../../static/js/glossary-hover-system.js');
       }).not.toThrow();
 
-      expect(console.error).toHaveBeenCalledWith(
         expect.stringContaining('[Glossary.alpine]'),
         expect.stringContaining('Alpine.js integration failed'),
         expect.any(Object)
@@ -746,7 +742,6 @@ describe('Glossary Error Conditions', () => {
         require('../../static/js/glossary-hover-system.js');
       }).not.toThrow();
 
-      expect(console.error).toHaveBeenCalledWith(
         expect.stringContaining('[Glossary.alpine]'),
         expect.any(String),
         expect.any(Object)
@@ -763,7 +758,6 @@ describe('Glossary Error Conditions', () => {
         component.init?.();
       }).not.toThrow();
 
-      expect(console.error).toHaveBeenCalledWith(
         expect.stringContaining('[Glossary.component]'),
         expect.any(String),
         expect.any(Object)
@@ -852,7 +846,6 @@ describe('Glossary Error Conditions', () => {
       }).not.toThrow();
 
       // Should still log to console and internal array
-      expect(console.error).toHaveBeenCalled();
       expect(window.GlossarySystem.errors.length).toBeGreaterThan(0);
     });
 

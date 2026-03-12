@@ -12,9 +12,9 @@ defmodule PrismaticWeb.Academy.DashboardLive do
 
   use PrismaticWeb, :live_view
 
-  require Logger
-
   import PrismaticWeb.AcademyComponents
+
+  require Logger
 
   @impl true
   def mount(_params, _session, socket) do
@@ -24,10 +24,13 @@ defmodule PrismaticWeb.Academy.DashboardLive do
     filter_options =
       try do
         case PrismaticAcademy.get_filter_options() do
-          {:ok, opts} when is_map(opts) -> opts
+          {:ok, opts} when is_map(opts) ->
+            opts
+
           {:error, reason} ->
             Logger.warning("Failed to load filter options: #{inspect(reason)}")
             build_default_filter_options(all_cases)
+
           _ ->
             build_default_filter_options(all_cases)
         end
@@ -780,9 +783,11 @@ defmodule PrismaticWeb.Academy.DashboardLive do
     case PrismaticAcademy.list_cases() do
       {:ok, cases} when is_list(cases) and length(cases) > 0 ->
         cases
+
       {:ok, []} ->
         # NMND: Use demo data when backend returns empty list
         load_demo_cases()
+
       {:error, reason} ->
         Logger.warning("Academy cases loading failed: #{inspect(reason)}")
         load_demo_cases()
@@ -802,6 +807,7 @@ defmodule PrismaticWeb.Academy.DashboardLive do
     case PrismaticAcademy.get_analytics() do
       {:ok, analytics} when is_map(analytics) ->
         analytics
+
       {:error, reason} ->
         Logger.warning("Academy analytics loading failed: #{inspect(reason)}")
         load_demo_analytics()
@@ -821,6 +827,7 @@ defmodule PrismaticWeb.Academy.DashboardLive do
     case PrismaticAcademy.health_check() do
       {:ok, health} when is_map(health) ->
         health
+
       {:error, reason} ->
         Logger.warning("Academy health check failed: #{inspect(reason)}")
         load_demo_health()
@@ -842,7 +849,8 @@ defmodule PrismaticWeb.Academy.DashboardLive do
       %{
         slug: "osint-signal-synthesis",
         title: "OSINT Signal Synthesis",
-        description: "Advanced techniques for synthesizing intelligence from multiple OSINT sources using the GRACE framework.",
+        description:
+          "Advanced techniques for synthesizing intelligence from multiple OSINT sources using the GRACE framework.",
         difficulty: :intermediate,
         estimated_duration: 45,
         lab_type: "practical",
@@ -852,7 +860,8 @@ defmodule PrismaticWeb.Academy.DashboardLive do
       %{
         slug: "social-media-osint",
         title: "Social Media OSINT",
-        description: "Comprehensive social media intelligence gathering using the RESPECT framework for ethical collection.",
+        description:
+          "Comprehensive social media intelligence gathering using the RESPECT framework for ethical collection.",
         difficulty: :beginner,
         estimated_duration: 30,
         lab_type: "guided",

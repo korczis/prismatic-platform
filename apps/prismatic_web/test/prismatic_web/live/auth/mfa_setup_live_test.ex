@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Auth.MfaSetupLiveTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Auth.MfaSetupLive
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Auth.MfaSetupLive.
 
@@ -14,51 +10,51 @@ defmodule PrismaticWeb.Auth.MfaSetupLiveTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Auth.MfaSetupLive
+
   describe "PrismaticWeb.Auth.MfaSetupLive" do
     test "mount function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Auth.MfaSetupLive, :mount, 0) or
-         function_exported?(PrismaticWeb.Auth.MfaSetupLive, :mount, 1) or
-         function_exported?(PrismaticWeb.Auth.MfaSetupLive, :mount, 2) or
-         function_exported?(PrismaticWeb.Auth.MfaSetupLive, :mount, 3)
+      # Test basic function existence
+      assert function_exported?(MfaSetupLive, :mount, 0) or
+               function_exported?(MfaSetupLive, :mount, 1) or
+               function_exported?(MfaSetupLive, :mount, 2) or
+               function_exported?(MfaSetupLive, :mount, 3)
 
-  # TODO: Add specific test cases for mount
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for mount
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_event function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Auth.MfaSetupLive, :handle_event, 0) or
-         function_exported?(PrismaticWeb.Auth.MfaSetupLive, :handle_event, 1) or
-         function_exported?(PrismaticWeb.Auth.MfaSetupLive, :handle_event, 2) or
-         function_exported?(PrismaticWeb.Auth.MfaSetupLive, :handle_event, 3)
+      # Test basic function existence
+      assert function_exported?(MfaSetupLive, :handle_event, 0) or
+               function_exported?(MfaSetupLive, :handle_event, 1) or
+               function_exported?(MfaSetupLive, :handle_event, 2) or
+               function_exported?(MfaSetupLive, :handle_event, 3)
 
-  # TODO: Add specific test cases for handle_event
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_event
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "render function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Auth.MfaSetupLive, :render, 0) or
-         function_exported?(PrismaticWeb.Auth.MfaSetupLive, :render, 1) or
-         function_exported?(PrismaticWeb.Auth.MfaSetupLive, :render, 2) or
-         function_exported?(PrismaticWeb.Auth.MfaSetupLive, :render, 3)
+      # Test basic function existence
+      assert function_exported?(MfaSetupLive, :render, 0) or
+               function_exported?(MfaSetupLive, :render, 1) or
+               function_exported?(MfaSetupLive, :render, 2) or
+               function_exported?(MfaSetupLive, :render, 3)
 
-  # TODO: Add specific test cases for render
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for render
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Auth.MfaSetupLive, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(MfaSetupLive, :__info__, 1)
+    end
   end
-end
-
 end

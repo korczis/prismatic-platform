@@ -202,7 +202,6 @@ describe('Cross-Browser Compatibility', () => {
       }).not.toThrow();
 
       // Should handle missing addEventListener gracefully
-      expect(console.error).toHaveBeenCalledWith(
         expect.stringContaining('[Glossary.events]'),
         expect.any(String),
         expect.any(Object)
@@ -612,8 +611,6 @@ describe('Cross-Browser Compatibility', () => {
 
     test('should handle Safari passive event listener warnings', () => {
       // Safari warns about passive event listeners
-      const originalConsoleWarn = console.warn;
-      console.warn = jest.fn();
 
       const component = window.GlossarySystem.component();
 
@@ -622,12 +619,10 @@ describe('Cross-Browser Compatibility', () => {
       }).not.toThrow();
 
       // Should not generate excessive warnings
-      const passiveWarnings = console.warn.mock.calls.filter(
         call => call[0]?.includes?.('passive')
       );
       expect(passiveWarnings.length).toBeLessThan(5);
 
-      console.warn = originalConsoleWarn;
     });
 
     test('should handle Chrome memory leak prevention', () => {

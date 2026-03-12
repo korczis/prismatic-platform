@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.API.Schemas.SessionsResponseTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.API.Schemas.SessionsResponse
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.API.Schemas.SessionsResponse.
 
@@ -14,17 +10,19 @@ defmodule PrismaticWeb.API.Schemas.SessionsResponseTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.API.Schemas.SessionsResponse
+
   describe "PrismaticWeb.API.Schemas.SessionsResponse" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticWeb.API.Schemas.SessionsResponse)
-end
-
+      assert Code.ensure_loaded?(SessionsResponse)
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.API.Schemas.SessionsResponse, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(SessionsResponse, :__info__, 1)
+    end
   end
-end
-
 end

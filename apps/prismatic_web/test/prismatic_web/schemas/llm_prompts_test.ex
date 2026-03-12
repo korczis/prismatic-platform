@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Schemas.LlmPromptsTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Schemas.LlmPrompts
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Schemas.LlmPrompts.
 
@@ -14,25 +10,27 @@ defmodule PrismaticWeb.Schemas.LlmPromptsTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Schemas.LlmPrompts
+
   describe "PrismaticWeb.Schemas.LlmPrompts" do
     test "changeset function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Schemas.LlmPrompts, :changeset, 0) or
-         function_exported?(PrismaticWeb.Schemas.LlmPrompts, :changeset, 1) or
-         function_exported?(PrismaticWeb.Schemas.LlmPrompts, :changeset, 2) or
-         function_exported?(PrismaticWeb.Schemas.LlmPrompts, :changeset, 3)
+      # Test basic function existence
+      assert function_exported?(LlmPrompts, :changeset, 0) or
+               function_exported?(LlmPrompts, :changeset, 1) or
+               function_exported?(LlmPrompts, :changeset, 2) or
+               function_exported?(LlmPrompts, :changeset, 3)
 
-  # TODO: Add specific test cases for changeset
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for changeset
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Schemas.LlmPrompts, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(LlmPrompts, :__info__, 1)
+    end
   end
-end
-
 end

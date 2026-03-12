@@ -317,7 +317,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
             limit: Map.get(details, :limit, 1000),
             used:
               details[:used] ||
-                (Map.get(details, :limit, 1000)) - (details[:remaining] || details.current_balance),
+                Map.get(details, :limit, 1000) - (details[:remaining] || details.current_balance),
             remaining: details[:remaining] || details.current_balance
           }
         })

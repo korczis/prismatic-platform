@@ -16,15 +16,13 @@ defmodule PrismaticApi.RouterTest do
 
   describe "PrismaticApi.Router" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticApi.Router)
-end
-
+      assert Code.ensure_loaded?(PrismaticApi.Router)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticApi.Router, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(PrismaticApi.Router, :__info__, 1)
+    end
   end
-end
-
 end

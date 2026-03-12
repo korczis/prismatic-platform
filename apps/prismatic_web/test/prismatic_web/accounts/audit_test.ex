@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Accounts.AuditTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Accounts.Audit
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Accounts.Audit.
 
@@ -14,25 +10,27 @@ defmodule PrismaticWeb.Accounts.AuditTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Accounts.Audit
+
   describe "PrismaticWeb.Accounts.Audit" do
     test "log! function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Accounts.Audit, :log!, 0) or
-         function_exported?(PrismaticWeb.Accounts.Audit, :log!, 1) or
-         function_exported?(PrismaticWeb.Accounts.Audit, :log!, 2) or
-         function_exported?(PrismaticWeb.Accounts.Audit, :log!, 3)
+      # Test basic function existence
+      assert function_exported?(Audit, :log!, 0) or
+               function_exported?(Audit, :log!, 1) or
+               function_exported?(Audit, :log!, 2) or
+               function_exported?(Audit, :log!, 3)
 
-  # TODO: Add specific test cases for log!
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for log!
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Accounts.Audit, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(Audit, :__info__, 1)
+    end
   end
-end
-
 end

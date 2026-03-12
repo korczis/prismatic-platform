@@ -584,7 +584,6 @@ describe('Glossary Performance Tests', () => {
 
       // Log performance characteristics for analysis
       results.forEach(result => {
-        console.log(`Size: ${result.size}, Time: ${result.time}ms`);
       });
     });
 

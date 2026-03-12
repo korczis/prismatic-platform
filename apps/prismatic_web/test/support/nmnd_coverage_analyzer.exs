@@ -41,10 +41,7 @@ defmodule NMNDCoverageAnalyzer do
     IO.puts("\nModule: #{inspect(module)}")
     IO.puts(String.duplicate("-", 50))
 
-    unless Code.ensure_loaded?(module) do
-      IO.puts("  WARNING: Module not loaded, skipping")
-      :ok
-    else
+    if Code.ensure_loaded?(module) do
       functions = module.__info__(:functions)
       IO.puts("  Public functions: #{length(functions)}")
 
@@ -54,6 +51,9 @@ defmodule NMNDCoverageAnalyzer do
         IO.puts("    #{name}/#{arity} - #{status}")
       end
 
+      :ok
+    else
+      IO.puts("  WARNING: Module not loaded, skipping")
       :ok
     end
   end

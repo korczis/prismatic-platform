@@ -103,7 +103,9 @@ defmodule PrismaticQuantumSecurity do
     with {:ok, mode} <- check_compilation_mode(),
          :ok <- validate_security_level(security_level),
          :ok <- setup_telemetry(performance_monitoring) do
-      Logger.info("[QuantumSecurity] Initialized in #{mode} mode, security level: #{security_level}")
+      Logger.info(
+        "[QuantumSecurity] Initialized in #{mode} mode, security level: #{security_level}"
+      )
 
       :telemetry.execute(
         [:prismatic_quantum_security, :initialized],
@@ -161,7 +163,9 @@ defmodule PrismaticQuantumSecurity do
       {:ok, passed_count} ->
         duration = System.monotonic_time(:millisecond) - start_time
 
-        Logger.info("[QuantumSecurity] Self-test passed: #{passed_count}/#{length(tests)} tests, #{duration}ms")
+        Logger.info(
+          "[QuantumSecurity] Self-test passed: #{passed_count}/#{length(tests)} tests, #{duration}ms"
+        )
 
         {:ok, %{tests_passed: passed_count, total_tests: length(tests), duration_ms: duration}}
 

@@ -10,6 +10,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLiveRegressionTest do
   """
 
   use PrismaticWeb.ConnCase
+
   import Phoenix.LiveViewTest
 
   describe "analytics dashboard regression tests" do
@@ -34,16 +35,20 @@ defmodule PrismaticWeb.AnalyticsDashboardLiveRegressionTest do
       # REGRESSION: Must show realistic fallback data, not zeros or empty states
 
       # Platform Health - Should show realistic health score
-      assert html =~ ~r/\d{2,3}%?/ # Health score should be 2-3 digits
+      # Health score should be 2-3 digits
+      assert html =~ ~r/\d{2,3}%?/
 
       # Session Analytics - Should show session counts
-      assert html =~ ~r/\d+/ # Should contain numbers for sessions
+      # Should contain numbers for sessions
+      assert html =~ ~r/\d+/
 
       # Agent Performance - Should show agent counts
-      assert html =~ "434" or html =~ ~r/\d{3}/ # Should show 3-digit agent count
+      # Should show 3-digit agent count
+      assert html =~ "434" or html =~ ~r/\d{3}/
 
       # Quality Debt - Should show debt metrics
-      assert html =~ ~r/\d+\.?\d*/ # Should show numerical debt values
+      # Should show numerical debt values
+      assert html =~ ~r/\d+\.?\d*/
     end
 
     test "handles tab navigation without errors", %{conn: conn} do
@@ -99,9 +104,12 @@ defmodule PrismaticWeb.AnalyticsDashboardLiveRegressionTest do
       if html =~ "434", do: assert(true, "Consistent with documented agent count")
 
       # Should not show impossibly large or small numbers
-      refute html =~ ~r/\b[0-9]{6,}\b/ # No 6+ digit numbers (unrealistic)
-      refute html =~ "0 agents" # Should not show zero agents
-      refute html =~ "0 sessions" # Should not show zero sessions (in normal operation)
+      # No 6+ digit numbers (unrealistic)
+      refute html =~ ~r/\b[0-9]{6,}\b/
+      # Should not show zero agents
+      refute html =~ "0 agents"
+      # Should not show zero sessions (in normal operation)
+      refute html =~ "0 sessions"
     end
 
     test "anomaly and insights sections provide value", %{conn: conn} do
@@ -114,7 +122,8 @@ defmodule PrismaticWeb.AnalyticsDashboardLiveRegressionTest do
 
       # Should not be completely empty or generic
       refute html =~ "No insights available"
-      refute html =~ "No anomalies detected" # Should show some example anomalies
+      # Should show some example anomalies
+      refute html =~ "No anomalies detected"
 
       # Should contain realistic platform-specific content
       assert html =~ ~r/(storage|cache|osint|quality|agents)/i
@@ -127,18 +136,21 @@ defmodule PrismaticWeb.AnalyticsDashboardLiveRegressionTest do
 
       # Success rates should be reasonable (70-99%)
       success_rates = Regex.scan(~r/(\d+)\.?(\d*)%/, html)
+
       for [_match, whole, _decimal] <- success_rates do
         rate = String.to_integer(whole)
         assert rate >= 70 and rate <= 100, "Success rate #{rate}% is unrealistic"
       end
 
       # Response times should be reasonable (< 10 seconds for most operations)
-      if html =~ ~r/(\d+\.?\d*)\s*s/, do:
-        assert true # Response times present and formatted correctly
+      if html =~ ~r/(\d+\.?\d*)\s*s/,
+        # Response times present and formatted correctly
+        do: assert(true)
 
       # Uptime should be high (95%+)
       if html =~ ~r/(\d+\.?\d*)%.*uptime/i do
         uptime_match = Regex.run(~r/(\d+)\.?(\d*)%.*uptime/i, html)
+
         if uptime_match do
           [_, whole, _] = uptime_match
           uptime = String.to_integer(whole)

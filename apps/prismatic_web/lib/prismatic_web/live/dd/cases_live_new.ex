@@ -13,10 +13,10 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
 
   use PrismaticWeb, :live_view
 
-  require Logger
-
   alias PrismaticDd.Case
   alias PrismaticDd.Graph.Relationship
+
+  require Logger
 
   @impl true
   def mount(_params, _session, socket) do

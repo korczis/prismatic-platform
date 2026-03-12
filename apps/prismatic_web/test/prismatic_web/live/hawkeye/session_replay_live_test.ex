@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Hawkeye.SessionReplayLiveTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Hawkeye.SessionReplayLive
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Hawkeye.SessionReplayLive.
 
@@ -14,77 +10,75 @@ defmodule PrismaticWeb.Hawkeye.SessionReplayLiveTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Hawkeye.SessionReplayLive
+
   describe "PrismaticWeb.Hawkeye.SessionReplayLive" do
     test "mount function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Hawkeye.SessionReplayLive, :mount, 0) or
-         function_exported?(PrismaticWeb.Hawkeye.SessionReplayLive, :mount, 1) or
-         function_exported?(PrismaticWeb.Hawkeye.SessionReplayLive, :mount, 2) or
-         function_exported?(PrismaticWeb.Hawkeye.SessionReplayLive, :mount, 3)
+      # Test basic function existence
+      assert function_exported?(SessionReplayLive, :mount, 0) or
+               function_exported?(SessionReplayLive, :mount, 1) or
+               function_exported?(SessionReplayLive, :mount, 2) or
+               function_exported?(SessionReplayLive, :mount, 3)
 
-  # TODO: Add specific test cases for mount
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for mount
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_params function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Hawkeye.SessionReplayLive, :handle_params, 0) or
-         function_exported?(PrismaticWeb.Hawkeye.SessionReplayLive, :handle_params, 1) or
-         function_exported?(PrismaticWeb.Hawkeye.SessionReplayLive, :handle_params, 2) or
-         function_exported?(PrismaticWeb.Hawkeye.SessionReplayLive, :handle_params, 3)
+      # Test basic function existence
+      assert function_exported?(SessionReplayLive, :handle_params, 0) or
+               function_exported?(SessionReplayLive, :handle_params, 1) or
+               function_exported?(SessionReplayLive, :handle_params, 2) or
+               function_exported?(SessionReplayLive, :handle_params, 3)
 
-  # TODO: Add specific test cases for handle_params
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_params
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_event function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Hawkeye.SessionReplayLive, :handle_event, 0) or
-         function_exported?(PrismaticWeb.Hawkeye.SessionReplayLive, :handle_event, 1) or
-         function_exported?(PrismaticWeb.Hawkeye.SessionReplayLive, :handle_event, 2) or
-         function_exported?(PrismaticWeb.Hawkeye.SessionReplayLive, :handle_event, 3)
+      # Test basic function existence
+      assert function_exported?(SessionReplayLive, :handle_event, 0) or
+               function_exported?(SessionReplayLive, :handle_event, 1) or
+               function_exported?(SessionReplayLive, :handle_event, 2) or
+               function_exported?(SessionReplayLive, :handle_event, 3)
 
-  # TODO: Add specific test cases for handle_event
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_event
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_info function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Hawkeye.SessionReplayLive, :handle_info, 0) or
-         function_exported?(PrismaticWeb.Hawkeye.SessionReplayLive, :handle_info, 1) or
-         function_exported?(PrismaticWeb.Hawkeye.SessionReplayLive, :handle_info, 2) or
-         function_exported?(PrismaticWeb.Hawkeye.SessionReplayLive, :handle_info, 3)
+      # Test basic function existence
+      assert function_exported?(SessionReplayLive, :handle_info, 0) or
+               function_exported?(SessionReplayLive, :handle_info, 1) or
+               function_exported?(SessionReplayLive, :handle_info, 2) or
+               function_exported?(SessionReplayLive, :handle_info, 3)
 
-  # TODO: Add specific test cases for handle_info
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_info
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "render function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Hawkeye.SessionReplayLive, :render, 0) or
-         function_exported?(PrismaticWeb.Hawkeye.SessionReplayLive, :render, 1) or
-         function_exported?(PrismaticWeb.Hawkeye.SessionReplayLive, :render, 2) or
-         function_exported?(PrismaticWeb.Hawkeye.SessionReplayLive, :render, 3)
+      # Test basic function existence
+      assert function_exported?(SessionReplayLive, :render, 0) or
+               function_exported?(SessionReplayLive, :render, 1) or
+               function_exported?(SessionReplayLive, :render, 2) or
+               function_exported?(SessionReplayLive, :render, 3)
 
-  # TODO: Add specific test cases for render
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for render
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Hawkeye.SessionReplayLive, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(SessionReplayLive, :__info__, 1)
+    end
   end
-end
-
 end

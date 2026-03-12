@@ -18,9 +18,10 @@ export const VoiceIO = {
   // ========== Lifecycle ==========
 
   mounted() {
+    this.config = {
       sessionId: this.el.dataset.sessionId,
       autoSend: this.el.dataset.autoSend
-    });
+    };
 
     this.initializeState();
     this.setupSocket();
@@ -118,6 +119,7 @@ export const VoiceIO = {
 
     // TTS audio chunk (Phase 2+)
     this.channel.on('tts:chunk', (payload) => {
+      console.log('TTS chunk received:', {
         size: payload.audio?.byteLength,
         final: payload.final
       });
@@ -217,6 +219,7 @@ export const VoiceIO = {
       };
 
       this.mediaRecorder.onstop = () => {
+        console.log('Recording stopped:', {
           chunks: this.audioChunks.length,
           totalSize: this.audioChunks.reduce((acc, chunk) => acc + chunk.size, 0)
         });

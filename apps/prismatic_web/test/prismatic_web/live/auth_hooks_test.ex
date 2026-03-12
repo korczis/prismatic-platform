@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.AuthHooksTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.AuthHooks
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.AuthHooks.
 
@@ -14,25 +10,27 @@ defmodule PrismaticWeb.AuthHooksTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.AuthHooks
+
   describe "PrismaticWeb.AuthHooks" do
     test "on_mount function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.AuthHooks, :on_mount, 0) or
-         function_exported?(PrismaticWeb.AuthHooks, :on_mount, 1) or
-         function_exported?(PrismaticWeb.AuthHooks, :on_mount, 2) or
-         function_exported?(PrismaticWeb.AuthHooks, :on_mount, 3)
+      # Test basic function existence
+      assert function_exported?(AuthHooks, :on_mount, 0) or
+               function_exported?(AuthHooks, :on_mount, 1) or
+               function_exported?(AuthHooks, :on_mount, 2) or
+               function_exported?(AuthHooks, :on_mount, 3)
 
-  # TODO: Add specific test cases for on_mount
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for on_mount
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.AuthHooks, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(AuthHooks, :__info__, 1)
+    end
   end
-end
-
 end

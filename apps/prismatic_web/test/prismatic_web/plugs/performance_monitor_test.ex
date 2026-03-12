@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Plugs.PerformanceMonitorTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Plugs.PerformanceMonitor
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Plugs.PerformanceMonitor.
 
@@ -14,39 +10,40 @@ defmodule PrismaticWeb.Plugs.PerformanceMonitorTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Plugs.PerformanceMonitor
+
   describe "PrismaticWeb.Plugs.PerformanceMonitor" do
     test "init function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Plugs.PerformanceMonitor, :init, 0) or
-         function_exported?(PrismaticWeb.Plugs.PerformanceMonitor, :init, 1) or
-         function_exported?(PrismaticWeb.Plugs.PerformanceMonitor, :init, 2) or
-         function_exported?(PrismaticWeb.Plugs.PerformanceMonitor, :init, 3)
+      # Test basic function existence
+      assert function_exported?(PerformanceMonitor, :init, 0) or
+               function_exported?(PerformanceMonitor, :init, 1) or
+               function_exported?(PerformanceMonitor, :init, 2) or
+               function_exported?(PerformanceMonitor, :init, 3)
 
-  # TODO: Add specific test cases for init
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for init
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "call function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Plugs.PerformanceMonitor, :call, 0) or
-         function_exported?(PrismaticWeb.Plugs.PerformanceMonitor, :call, 1) or
-         function_exported?(PrismaticWeb.Plugs.PerformanceMonitor, :call, 2) or
-         function_exported?(PrismaticWeb.Plugs.PerformanceMonitor, :call, 3)
+      # Test basic function existence
+      assert function_exported?(PerformanceMonitor, :call, 0) or
+               function_exported?(PerformanceMonitor, :call, 1) or
+               function_exported?(PerformanceMonitor, :call, 2) or
+               function_exported?(PerformanceMonitor, :call, 3)
 
-  # TODO: Add specific test cases for call
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for call
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "behaviour compliance" do
-  test "implements required callbacks" do
-    # Verify behaviour implementation
-    assert function_exported?(PrismaticWeb.Plugs.PerformanceMonitor, :__info__, 1)
+  describe "behaviour compliance" do
+    test "implements required callbacks" do
+      # Verify behaviour implementation
+      assert function_exported?(PerformanceMonitor, :__info__, 1)
+    end
   end
-end
-
 end

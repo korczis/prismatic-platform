@@ -106,10 +106,8 @@ export const StreamingResponse = {
 
     this.channel.join()
       .receive('ok', () => {
-        console.debug('[StreamingChat] Joined streaming channel:', this.sessionId);
       })
       .receive('error', (err) => {
-        console.error('[StreamingChat] Failed to join channel:', err);
       });
   },
 
@@ -209,7 +207,6 @@ export const StreamingResponse = {
   },
 
   handleError(error) {
-    console.error('[StreamingChat] Stream error:', error);
     this.flushBuffer();
     this.el.classList.remove('streaming');
     this.el.classList.add('streaming-error');
@@ -377,18 +374,15 @@ export const ChatStreamingContainer = {
     // Join channel
     this.channel.join()
       .receive('ok', () => {
-        console.debug('[ChatStreamingContainer] Connected to streaming channel');
         this.pushEvent('channel_connected', {});
       })
       .receive('error', (err) => {
-        console.error('[ChatStreamingContainer] Channel join failed:', err);
         this.pushEvent('channel_error', { error: err });
       });
   },
 
   startStream(params) {
     if (this.isStreaming) {
-      console.warn('[ChatStreamingContainer] Already streaming, ignoring request');
       return;
     }
 
@@ -402,20 +396,17 @@ export const ChatStreamingContainer = {
       max_tokens: max_tokens || 2000
     })
       .receive('error', (err) => {
-        console.error('[ChatStreamingContainer] Start stream failed:', err);
         this.pushEvent('stream_error_received', { error: err.reason || 'Failed to start stream' });
       });
   },
 
   stopStream() {
     if (!this.isStreaming) {
-      console.warn('[ChatStreamingContainer] Not streaming, nothing to stop');
       return;
     }
 
     this.channel.push('stop_stream', {})
       .receive('error', (err) => {
-        console.error('[ChatStreamingContainer] Stop stream failed:', err);
       });
   },
 

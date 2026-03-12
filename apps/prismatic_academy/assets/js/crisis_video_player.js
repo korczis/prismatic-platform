@@ -6,7 +6,6 @@
  */
 export const CrisisVideoPlayer = {
   mounted() {
-    console.log("Crisis Video Player mounted");
 
     this.video = this.el.querySelector('#scenario-video');
     this.userId = this.el.dataset.userId;
@@ -28,13 +27,11 @@ export const CrisisVideoPlayer = {
 
   setupVideoEvents() {
     if (!this.video) {
-      console.error("Video element not found");
       return;
     }
 
     // Video ready event
     this.video.addEventListener('loadedmetadata', () => {
-      console.log("Video metadata loaded");
       this.pushEvent("video_ready", {
         duration: this.video.duration,
         userId: this.userId,
@@ -55,7 +52,6 @@ export const CrisisVideoPlayer = {
 
     // Video ended
     this.video.addEventListener('ended', () => {
-      console.log("Video segment ended");
       this.pushEvent("segment_completed", {
         segmentId: this.currentSegment?.id,
         completionTime: Date.now() - (this.segmentStartTime || Date.now()),
@@ -88,7 +84,6 @@ export const CrisisVideoPlayer = {
 
     // Error handling
     this.video.addEventListener('error', (e) => {
-      console.error("Video error:", e);
       this.pushEvent("video_error", {
         error: e.message,
         code: e.code,
@@ -100,25 +95,21 @@ export const CrisisVideoPlayer = {
   setupPhoenixEvents() {
     // Load next video segment
     this.handleEvent("load_next_segment", (data) => {
-      console.log("Loading next segment:", data);
       this.loadSegment(data.segment_index);
     });
 
     // Show decision overlay
     this.handleEvent("show_decision", (data) => {
-      console.log("Showing decision overlay:", data);
       this.showDecisionOverlay(data);
     });
 
     // Hide decision overlay
     this.handleEvent("hide_decision", () => {
-      console.log("Hiding decision overlay");
       this.hideDecisionOverlay();
     });
 
     // Decision timeout
     this.handleEvent("decision_timeout", (data) => {
-      console.log("Decision timeout:", data);
       this.handleDecisionTimeout(data);
     });
 
@@ -129,7 +120,6 @@ export const CrisisVideoPlayer = {
 
     // Restart scenario
     this.handleEvent("restart_scenario", () => {
-      console.log("Restarting scenario");
       this.restartScenario();
     });
   },
@@ -143,7 +133,6 @@ export const CrisisVideoPlayer = {
       // Mark segment start time
       this.segmentStartTime = Date.now();
 
-      console.log("Video initialized for user:", this.userId);
     }
   },
 
@@ -164,7 +153,6 @@ export const CrisisVideoPlayer = {
     // Resume video playback
     if (this.video.paused) {
       this.video.play().catch(e => {
-        console.warn("Auto-play failed:", e);
       });
     }
 
@@ -202,7 +190,6 @@ export const CrisisVideoPlayer = {
     // Resume video playback
     if (this.video.paused) {
       this.video.play().catch(e => {
-        console.warn("Auto-play failed after decision:", e);
       });
     }
   },
@@ -312,7 +299,6 @@ export const CrisisVideoPlayer = {
   setVideoSource(src) {
     if (!this.video) return;
 
-    console.log("Setting video source:", src);
     this.video.src = src;
     this.video.load();
   },
@@ -329,7 +315,6 @@ export const CrisisVideoPlayer = {
 
   // Cleanup
   destroyed() {
-    console.log("Crisis Video Player destroyed");
 
     // Clear any active timers
     if (this.decisionTimer) {

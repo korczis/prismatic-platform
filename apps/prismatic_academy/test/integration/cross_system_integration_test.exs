@@ -6,7 +6,8 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
   ETS performance, and unified progress tracking following NMND doctrine.
   """
 
-  use ExUnit.Case, async: false  # Cross-system tests need synchronization
+  # Cross-system tests need synchronization
+  use ExUnit.Case, async: false
   use ExUnitProperties
 
   alias PrismaticAcademy.TopicRegistry
@@ -59,9 +60,17 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
           prerequisites: ["basic-security-concepts"]
         },
         content_sections: ["introduction", "methodology", "tools", "exercises", "assessment"],
-        learning_objectives: ["Identify API vulnerabilities", "Apply security testing tools", "Develop remediation strategies"],
+        learning_objectives: [
+          "Identify API vulnerabilities",
+          "Apply security testing tools",
+          "Develop remediation strategies"
+        ],
         evidence_types: ["vulnerability_report", "security_assessment", "remediation_plan"],
-        success_criteria: %{completion_rate: 0.85, confidence_threshold: 0.8, practical_exercises: 3}
+        success_criteria: %{
+          completion_rate: 0.85,
+          confidence_threshold: 0.8,
+          practical_exercises: 3
+        }
       },
       %{
         slug: "web-security-fundamentals",
@@ -78,9 +87,16 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
           prerequisites: []
         },
         content_sections: ["basics", "common-vulnerabilities", "prevention"],
-        learning_objectives: ["Understand common web vulnerabilities", "Implement basic security measures"],
+        learning_objectives: [
+          "Understand common web vulnerabilities",
+          "Implement basic security measures"
+        ],
         evidence_types: ["vulnerability_scan", "security_checklist"],
-        success_criteria: %{completion_rate: 0.8, confidence_threshold: 0.7, practical_exercises: 2}
+        success_criteria: %{
+          completion_rate: 0.8,
+          confidence_threshold: 0.7,
+          practical_exercises: 2
+        }
       },
       %{
         slug: "machine-learning-security",
@@ -99,7 +115,11 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
         content_sections: ["threats", "defenses", "best-practices"],
         learning_objectives: ["Identify ML security threats", "Implement defensive techniques"],
         evidence_types: ["threat_model", "security_analysis", "defense_implementation"],
-        success_criteria: %{completion_rate: 0.9, confidence_threshold: 0.85, practical_exercises: 4}
+        success_criteria: %{
+          completion_rate: 0.9,
+          confidence_threshold: 0.85,
+          practical_exercises: 4
+        }
       },
       %{
         slug: "osint-methodology",
@@ -118,7 +138,11 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
         content_sections: ["methodology", "tools", "ethics", "analysis"],
         learning_objectives: ["Master OSINT collection techniques", "Apply analytical frameworks"],
         evidence_types: ["intelligence_report", "source_assessment", "analytical_product"],
-        success_criteria: %{completion_rate: 0.8, confidence_threshold: 0.75, practical_exercises: 5}
+        success_criteria: %{
+          completion_rate: 0.8,
+          confidence_threshold: 0.75,
+          practical_exercises: 5
+        }
       }
     ]
 
@@ -131,9 +155,24 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
 
     # Add some lab and glossary content for interconnections
     labs = [
-      %{slug: "api-security-lab", title: "API Security Lab", tags: ["security", "api"], category: :security},
-      %{slug: "jwt-analysis-lab", title: "JWT Analysis Lab", tags: ["security", "jwt"], category: :security},
-      %{slug: "xss-detection-lab", title: "XSS Detection Lab", tags: ["security", "xss"], category: :security}
+      %{
+        slug: "api-security-lab",
+        title: "API Security Lab",
+        tags: ["security", "api"],
+        category: :security
+      },
+      %{
+        slug: "jwt-analysis-lab",
+        title: "JWT Analysis Lab",
+        tags: ["security", "jwt"],
+        category: :security
+      },
+      %{
+        slug: "xss-detection-lab",
+        title: "XSS Detection Lab",
+        tags: ["security", "xss"],
+        category: :security
+      }
     ]
 
     glossary_terms = [
@@ -160,11 +199,12 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
       }
 
       # Create unified session spanning Academy and Labs
-      {:ok, unified_session} = LabsIntegration.create_enhanced_session(
-        session_data.user_id,
-        session_data.topic_slug,
-        %{enable_cross_system: true}
-      )
+      {:ok, unified_session} =
+        LabsIntegration.create_enhanced_session(
+          session_data.user_id,
+          session_data.topic_slug,
+          %{enable_cross_system: true}
+        )
 
       assert Map.has_key?(unified_session, :academy_session_id)
       assert Map.has_key?(unified_session, :labs_session_id)
@@ -190,14 +230,18 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
       execution_context = %{
         academy_topic: "api-security-analysis",
         learning_objectives: ["Identify API vulnerabilities", "Apply security testing tools"],
-        current_knowledge_state: %{confidence_level: 0.6, completed_sections: ["introduction", "methodology"]}
+        current_knowledge_state: %{
+          confidence_level: 0.6,
+          completed_sections: ["introduction", "methodology"]
+        }
       }
 
-      {:ok, chain_result} = LabsIntegration.execute_lab_chain(
-        "test_user_123",
-        lab_chain,
-        execution_context
-      )
+      {:ok, chain_result} =
+        LabsIntegration.execute_lab_chain(
+          "test_user_123",
+          lab_chain,
+          execution_context
+        )
 
       assert Map.has_key?(chain_result, :chain_id)
       assert Map.has_key?(chain_result, :execution_results)
@@ -206,7 +250,8 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
 
       # Verify state preservation between labs
       assert length(chain_result.execution_results) == 2
-      assert length(chain_result.state_transitions) >= 1  # At least transition between labs
+      # At least transition between labs
+      assert length(chain_result.state_transitions) >= 1
 
       # Verify evidence aggregation
       evidence = chain_result.aggregated_evidence
@@ -219,11 +264,12 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
       # Test multi-user shared workspace
       users = ["user_1", "user_2", "user_3"]
 
-      {:ok, workspace} = LabsIntegration.manage_shared_workspace(
-        users,
-        "api-security-analysis",
-        %{workspace_type: :collaborative, real_time_sync: true}
-      )
+      {:ok, workspace} =
+        LabsIntegration.manage_shared_workspace(
+          users,
+          "api-security-analysis",
+          %{workspace_type: :collaborative, real_time_sync: true}
+        )
 
       assert Map.has_key?(workspace, :workspace_id)
       assert Map.has_key?(workspace, :participants)
@@ -248,10 +294,11 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
         content: "Found SQL injection vulnerability in login endpoint"
       }
 
-      {:ok, updated_workspace} = LabsIntegration.update_shared_workspace(
-        workspace.workspace_id,
-        state_update
-      )
+      {:ok, updated_workspace} =
+        LabsIntegration.update_shared_workspace(
+          workspace.workspace_id,
+          state_update
+        )
 
       # Verify state was updated and synced
       assert updated_workspace.shared_state != workspace.shared_state
@@ -276,11 +323,12 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
       }
 
       # Start with Academy progress, sync to Labs
-      {:ok, synced_progress} = LabsIntegration.synchronize_progress(
-        "test_user_123",
-        :academy_to_labs,
-        %{academy: initial_academy_progress, labs: initial_labs_progress}
-      )
+      {:ok, synced_progress} =
+        LabsIntegration.synchronize_progress(
+          "test_user_123",
+          :academy_to_labs,
+          %{academy: initial_academy_progress, labs: initial_labs_progress}
+        )
 
       # Verify Labs progress reflects Academy context
       labs_progress = synced_progress.labs
@@ -289,17 +337,20 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
 
       # Simulate lab completion, sync back to Academy
       completed_labs_progress = %{
-        labs_progress |
-        completed_labs: ["api-security-lab"],
-        lab_results: [%{lab: "api-security-lab", score: 0.85, findings: ["SQL injection", "XSS"]}],
-        hands_on_experience: 0.7
+        labs_progress
+        | completed_labs: ["api-security-lab"],
+          lab_results: [
+            %{lab: "api-security-lab", score: 0.85, findings: ["SQL injection", "XSS"]}
+          ],
+          hands_on_experience: 0.7
       }
 
-      {:ok, final_synced} = LabsIntegration.synchronize_progress(
-        "test_user_123",
-        :labs_to_academy,
-        %{academy: initial_academy_progress, labs: completed_labs_progress}
-      )
+      {:ok, final_synced} =
+        LabsIntegration.synchronize_progress(
+          "test_user_123",
+          :labs_to_academy,
+          %{academy: initial_academy_progress, labs: completed_labs_progress}
+        )
 
       # Verify Academy progress reflects Labs achievements
       final_academy = final_synced.academy
@@ -351,13 +402,15 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
         target_lab: "jwt-analysis-lab"
       }
 
-      {:ok, advanced_session} = LabsIntegration.handle_orchestration_event(
-        multi_session.session_id,
-        progression_event
-      )
+      {:ok, advanced_session} =
+        LabsIntegration.handle_orchestration_event(
+          multi_session.session_id,
+          progression_event
+        )
 
       # Verify all participants advanced
       new_states = advanced_session.participant_states
+
       Enum.each(["student_1", "student_2", "student_3"], fn student_id ->
         student_state = new_states[student_id]
         assert student_state.current_lab == "jwt-analysis-lab"
@@ -375,10 +428,11 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
         user_knowledge_level: :intermediate
       }
 
-      {:ok, recommendations} = GlossaryIntegration.generate_contextual_recommendations(
-        topic_content,
-        %{max_recommendations: 10, difficulty_filter: :appropriate}
-      )
+      {:ok, recommendations} =
+        GlossaryIntegration.generate_contextual_recommendations(
+          topic_content,
+          %{max_recommendations: 10, difficulty_filter: :appropriate}
+        )
 
       assert Map.has_key?(recommendations, :primary_terms)
       assert Map.has_key?(recommendations, :secondary_terms)
@@ -390,10 +444,11 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
       assert length(primary_terms) > 0
 
       # Should include security-related terms
-      term_slugs = Enum.map(primary_terms, &(&1.slug))
+      term_slugs = Enum.map(primary_terms, & &1.slug)
+
       assert Enum.any?(term_slugs, &String.contains?(&1, "api")) or
-             Enum.any?(term_slugs, &String.contains?(&1, "security")) or
-             Enum.any?(term_slugs, &String.contains?(&1, "auth"))
+               Enum.any?(term_slugs, &String.contains?(&1, "security")) or
+               Enum.any?(term_slugs, &String.contains?(&1, "auth"))
 
       # Verify difficulty progression
       progression = recommendations.difficulty_progression
@@ -413,11 +468,12 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
         difficulty_preference: :gradual
       }
 
-      {:ok, disclosure_plan} = GlossaryIntegration.create_progressive_disclosure(
-        "api-security-analysis",
-        user_progress,
-        %{disclosure_strategy: :adaptive}
-      )
+      {:ok, disclosure_plan} =
+        GlossaryIntegration.create_progressive_disclosure(
+          "api-security-analysis",
+          user_progress,
+          %{disclosure_strategy: :adaptive}
+        )
 
       assert Map.has_key?(disclosure_plan, :immediate_terms)
       assert Map.has_key?(disclosure_plan, :upcoming_terms)
@@ -446,10 +502,11 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
         confidence_gained: 0.15
       }
 
-      {:ok, updated_disclosure} = GlossaryIntegration.activate_disclosure_trigger(
-        disclosure_plan,
-        trigger_event
-      )
+      {:ok, updated_disclosure} =
+        GlossaryIntegration.activate_disclosure_trigger(
+          disclosure_plan,
+          trigger_event
+        )
 
       # Should unlock new terms
       new_immediate = updated_disclosure.immediate_terms
@@ -472,10 +529,11 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
         existing_references: ["oauth2", "jwt"]
       }
 
-      {:ok, cross_references} = GlossaryIntegration.build_cross_references(
-        content_analysis,
-        %{auto_detect: true, validation_level: :strict}
-      )
+      {:ok, cross_references} =
+        GlossaryIntegration.build_cross_references(
+          content_analysis,
+          %{auto_detect: true, validation_level: :strict}
+        )
 
       assert Map.has_key?(cross_references, :detected_terms)
       assert Map.has_key?(cross_references, :validated_references)
@@ -487,18 +545,23 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
       assert length(detected) > 0
 
       # Should detect security-related terms from content
-      detected_slugs = Enum.map(detected, &(&1.slug))
-      assert Enum.any?(detected_slugs, &(&1 in ["oauth2", "jwt", "rate-limiting", "xss", "sql-injection"]))
+      detected_slugs = Enum.map(detected, & &1.slug)
+
+      assert Enum.any?(
+               detected_slugs,
+               &(&1 in ["oauth2", "jwt", "rate-limiting", "xss", "sql-injection"])
+             )
 
       # Verify validation
       validated = cross_references.validated_references
       assert length(validated) >= length(content_analysis.existing_references)
 
       # Test consistency checking
-      consistency_result = GlossaryIntegration.validate_cross_reference_consistency(
-        "api-security-analysis",
-        cross_references.validated_references
-      )
+      consistency_result =
+        GlossaryIntegration.validate_cross_reference_consistency(
+          "api-security-analysis",
+          cross_references.validated_references
+        )
 
       assert {:ok, consistency_report} = consistency_result
       assert Map.has_key?(consistency_report, :consistent_references)
@@ -515,10 +578,11 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
         depth_level: 2
       }
 
-      {:ok, concept_map} = GlossaryIntegration.generate_interactive_concept_map(
-        concept_scope,
-        %{visualization_type: :force_directed, interactive_features: :enabled}
-      )
+      {:ok, concept_map} =
+        GlossaryIntegration.generate_interactive_concept_map(
+          concept_scope,
+          %{visualization_type: :force_directed, interactive_features: :enabled}
+        )
 
       assert Map.has_key?(concept_map, :nodes)
       assert Map.has_key?(concept_map, :edges)
@@ -540,9 +604,11 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
       assert length(edges) > 0
 
       # Should have topic-term connections
-      topic_term_edges = Enum.filter(edges, fn edge ->
-        edge.source_type == :topic and edge.target_type == :term
-      end)
+      topic_term_edges =
+        Enum.filter(edges, fn edge ->
+          edge.source_type == :topic and edge.target_type == :term
+        end)
+
       assert length(topic_term_edges) > 0
 
       # Verify clustering
@@ -566,10 +632,11 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
         target_audience: :intermediate
       }
 
-      {:ok, domain_glossary} = GlossaryIntegration.create_domain_glossary(
-        domain_config,
-        %{auto_update: true, quality_threshold: 0.8}
-      )
+      {:ok, domain_glossary} =
+        GlossaryIntegration.create_domain_glossary(
+          domain_config,
+          %{auto_update: true, quality_threshold: 0.8}
+        )
 
       assert Map.has_key?(domain_glossary, :domain_terms)
       assert Map.has_key?(domain_glossary, :term_relationships)
@@ -581,11 +648,13 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
       assert length(domain_terms) > 0
 
       # Should be security-focused terms
-      security_terms = Enum.filter(domain_terms, fn term ->
-        String.contains?(term.slug, "security") or
-        String.contains?(term.slug, "auth") or
-        term.domain == :security
-      end)
+      security_terms =
+        Enum.filter(domain_terms, fn term ->
+          String.contains?(term.slug, "security") or
+            String.contains?(term.slug, "auth") or
+            term.domain == :security
+        end)
+
       assert length(security_terms) > 0
 
       # Verify difficulty progression
@@ -612,10 +681,11 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
         preferred_learning_style: :hands_on_with_theory
       }
 
-      {:ok, unified_session} = UnifiedNavigation.create_unified_session(
-        navigation_context,
-        %{enable_cross_system_tracking: true}
-      )
+      {:ok, unified_session} =
+        UnifiedNavigation.create_unified_session(
+          navigation_context,
+          %{enable_cross_system_tracking: true}
+        )
 
       assert Map.has_key?(unified_session, :session_id)
       assert Map.has_key?(unified_session, :navigation_state)
@@ -640,18 +710,20 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
       # Test context-preserving transitions between systems
       navigation_request = %{
         session_id: "unified_session_123",
-        from: {:academy, :topic, "api-security-analysis", %{section: "methodology", progress: 0.6}},
+        from:
+          {:academy, :topic, "api-security-analysis", %{section: "methodology", progress: 0.6}},
         to: {:labs, :lab, "api-security-lab"},
         transition_type: :hands_on_practice,
         preserve_context: true
       }
 
-      {:ok, navigation_result} = UnifiedNavigation.navigate_to(
-        navigation_request.session_id,
-        navigation_request.from,
-        navigation_request.to,
-        %{transition_type: navigation_request.transition_type, preserve_context: true}
-      )
+      {:ok, navigation_result} =
+        UnifiedNavigation.navigate_to(
+          navigation_request.session_id,
+          navigation_request.from,
+          navigation_request.to,
+          %{transition_type: navigation_request.transition_type, preserve_context: true}
+        )
 
       assert Map.has_key?(navigation_result, :transition_id)
       assert Map.has_key?(navigation_result, :preserved_context)
@@ -714,10 +786,11 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
         learning_preferences: [:hands_on, :visual, :collaborative]
       }
 
-      {:ok, recommendations} = UnifiedNavigation.generate_smart_recommendations(
-        user_activity,
-        %{recommendation_types: [:next_steps, :reinforcement, :challenge], max_suggestions: 8}
-      )
+      {:ok, recommendations} =
+        UnifiedNavigation.generate_smart_recommendations(
+          user_activity,
+          %{recommendation_types: [:next_steps, :reinforcement, :challenge], max_suggestions: 8}
+        )
 
       assert Map.has_key?(recommendations, :next_steps)
       assert Map.has_key?(recommendations, :reinforcement)
@@ -749,11 +822,12 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
         completion_result: %{success: true, satisfaction: 0.9, learning_gain: 0.2}
       }
 
-      {:ok, refined_recommendations} = UnifiedNavigation.refine_recommendations(
-        "test_user_123",
-        feedback,
-        %{learning_adjustment: true}
-      )
+      {:ok, refined_recommendations} =
+        UnifiedNavigation.refine_recommendations(
+          "test_user_123",
+          feedback,
+          %{learning_adjustment: true}
+        )
 
       # Refined recommendations should adapt to successful patterns
       assert Map.has_key?(refined_recommendations, :updated_preferences)
@@ -765,8 +839,10 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
       learning_goal = %{
         target_competency: "api_security_expert",
         current_level: :intermediate,
-        available_time: 120,  # minutes per week
-        deadline: Date.add(Date.utc_today(), 30),  # 30 days
+        # minutes per week
+        available_time: 120,
+        # 30 days
+        deadline: Date.add(Date.utc_today(), 30),
         learning_style: :balanced
       }
 
@@ -775,14 +851,16 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
         completed_content: ["web-security-fundamentals"],
         current_strengths: [:theory_understanding, :tool_knowledge],
         identified_gaps: [:hands_on_experience, :advanced_concepts],
-        learning_velocity: 0.8  # relative to average learner
+        # relative to average learner
+        learning_velocity: 0.8
       }
 
-      {:ok, optimized_path} = UnifiedNavigation.optimize_learning_path(
-        learning_goal,
-        user_state,
-        %{optimization_strategy: :adaptive, real_time_adjustment: true}
-      )
+      {:ok, optimized_path} =
+        UnifiedNavigation.optimize_learning_path(
+          learning_goal,
+          user_state,
+          %{optimization_strategy: :adaptive, real_time_adjustment: true}
+        )
 
       assert Map.has_key?(optimized_path, :path_segments)
       assert Map.has_key?(optimized_path, :time_allocation)
@@ -794,32 +872,40 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
       assert length(segments) > 0
 
       # Should address identified gaps
-      practical_segments = Enum.filter(segments, fn segment ->
-        segment.content_type == :lab or segment.focus == :hands_on_experience
-      end)
+      practical_segments =
+        Enum.filter(segments, fn segment ->
+          segment.content_type == :lab or segment.focus == :hands_on_experience
+        end)
+
       assert length(practical_segments) > 0
 
       # Verify time allocation
       time_allocation = optimized_path.time_allocation
-      total_time = Enum.reduce(segments, 0, fn segment, acc ->
-        acc + Map.get(segment, :estimated_duration, 0)
-      end)
-      assert total_time <= learning_goal.available_time * 4  # 4 weeks max
+
+      total_time =
+        Enum.reduce(segments, 0, fn segment, acc ->
+          acc + Map.get(segment, :estimated_duration, 0)
+        end)
+
+      # 4 weeks max
+      assert total_time <= learning_goal.available_time * 4
 
       # Test dynamic path adjustment
       progress_update = %{
         completed_segment: hd(segments).segment_id,
-        actual_duration: 45,  # vs estimated
+        # vs estimated
+        actual_duration: 45,
         comprehension_level: 0.9,
         confidence_level: 0.8,
         engagement_score: 0.85
       }
 
-      {:ok, adjusted_path} = UnifiedNavigation.adjust_path_based_on_progress(
-        optimized_path,
-        progress_update,
-        %{reoptimize: true}
-      )
+      {:ok, adjusted_path} =
+        UnifiedNavigation.adjust_path_based_on_progress(
+          optimized_path,
+          progress_update,
+          %{reoptimize: true}
+        )
 
       # Path should be adjusted based on performance
       new_segments = adjusted_path.path_segments
@@ -833,19 +919,24 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
       # Test comprehensive progress visualization and analytics
       user_activities = [
         {:academy, :topic_started, "api-security-analysis", DateTime.utc_now()},
-        {:academy, :section_completed, "introduction", DateTime.add(DateTime.utc_now(), -3600, :second)},
+        {:academy, :section_completed, "introduction",
+         DateTime.add(DateTime.utc_now(), -3600, :second)},
         {:glossary, :term_viewed, "oauth2", DateTime.add(DateTime.utc_now(), -3300, :second)},
-        {:labs, :lab_started, "api-security-lab", DateTime.add(DateTime.utc_now(), -3000, :second)},
-        {:labs, :lab_completed, "api-security-lab", DateTime.add(DateTime.utc_now(), -1800, :second)},
-        {:academy, :section_completed, "methodology", DateTime.add(DateTime.utc_now(), -1200, :second)},
+        {:labs, :lab_started, "api-security-lab",
+         DateTime.add(DateTime.utc_now(), -3000, :second)},
+        {:labs, :lab_completed, "api-security-lab",
+         DateTime.add(DateTime.utc_now(), -1800, :second)},
+        {:academy, :section_completed, "methodology",
+         DateTime.add(DateTime.utc_now(), -1200, :second)},
         {:glossary, :term_mastered, "jwt", DateTime.add(DateTime.utc_now(), -600, :second)}
       ]
 
-      {:ok, unified_progress} = UnifiedNavigation.track_unified_progress(
-        "test_user_123",
-        user_activities,
-        %{analytics_level: :comprehensive}
-      )
+      {:ok, unified_progress} =
+        UnifiedNavigation.track_unified_progress(
+          "test_user_123",
+          user_activities,
+          %{analytics_level: :comprehensive}
+        )
 
       assert Map.has_key?(unified_progress, :overall_progress)
       assert Map.has_key?(unified_progress, :system_breakdown)
@@ -882,10 +973,11 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
       assert Map.has_key?(analytics, :skill_application)
 
       # Test progress trend analysis
-      {:ok, trend_analysis} = UnifiedNavigation.analyze_progress_trends(
-        "test_user_123",
-        %{time_window: :last_30_days, trend_indicators: :all}
-      )
+      {:ok, trend_analysis} =
+        UnifiedNavigation.analyze_progress_trends(
+          "test_user_123",
+          %{time_window: :last_30_days, trend_indicators: :all}
+        )
 
       assert Map.has_key?(trend_analysis, :velocity_trend)
       assert Map.has_key?(trend_analysis, :engagement_trend)
@@ -901,24 +993,29 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
       num_operations = 1000
 
       # Measure TopicRegistry operations
-      {topic_time, _} = :timer.tc(fn ->
-        Enum.each(1..num_operations, fn i ->
-          TopicRegistry.get_topic("api-security-analysis")
-          TopicRegistry.search_topics("security")
-          TopicRegistry.filter_topics([category: :security], page: 1, per_page: 10)
+      {topic_time, _} =
+        :timer.tc(fn ->
+          Enum.each(1..num_operations, fn i ->
+            TopicRegistry.get_topic("api-security-analysis")
+            TopicRegistry.search_topics("security")
+            TopicRegistry.filter_topics([category: :security], page: 1, per_page: 10)
+          end)
         end)
-      end)
 
       # Should complete 3000 ETS operations in under 100ms
       assert topic_time < 100_000
 
       # Measure InterconnectionEngine graph operations
-      {graph_time, _} = :timer.tc(fn ->
-        Enum.each(1..num_operations, fn i ->
-          InterconnectionEngine.get_connections(:topic, "api-security-analysis")
-          InterconnectionEngine.get_content_based_recommendations(:topic, "api-security-analysis", limit: 5)
+      {graph_time, _} =
+        :timer.tc(fn ->
+          Enum.each(1..num_operations, fn i ->
+            InterconnectionEngine.get_connections(:topic, "api-security-analysis")
+
+            InterconnectionEngine.get_content_based_recommendations(
+              :topic,
+              "api-security-analysis", limit: 5)
+          end)
         end)
-      end)
 
       # Should complete 2000 graph operations in under 200ms
       assert graph_time < 200_000
@@ -929,32 +1026,37 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
       # Test performance with multiple simultaneous cross-system sessions
       num_users = 20
 
-      tasks = Enum.map(1..num_users, fn i ->
-        Task.async(fn ->
-          user_id = "concurrent_user_#{i}"
+      tasks =
+        Enum.map(1..num_users, fn i ->
+          Task.async(fn ->
+            user_id = "concurrent_user_#{i}"
 
-          # Create cross-system session
-          {:ok, session} = LabsIntegration.create_enhanced_session(
-            user_id,
-            "api-security-analysis",
-            %{enable_cross_system: true}
-          )
+            # Create cross-system session
+            {:ok, session} =
+              LabsIntegration.create_enhanced_session(
+                user_id,
+                "api-security-analysis",
+                %{enable_cross_system: true}
+              )
 
-          # Perform various cross-system operations
-          GlossaryIntegration.generate_contextual_recommendations(
-            %{topic_slug: "api-security-analysis", user_knowledge_level: :intermediate},
-            %{max_recommendations: 5}
-          )
+            # Perform various cross-system operations
+            GlossaryIntegration.generate_contextual_recommendations(
+              %{topic_slug: "api-security-analysis", user_knowledge_level: :intermediate},
+              %{max_recommendations: 5}
+            )
 
-          UnifiedNavigation.generate_smart_recommendations(
-            %{user_id: user_id, current_location: {:academy, :topic, "api-security-analysis", %{}}},
-            %{max_suggestions: 3}
-          )
+            UnifiedNavigation.generate_smart_recommendations(
+              %{
+                user_id: user_id,
+                current_location: {:academy, :topic, "api-security-analysis", %{}}
+              },
+              %{max_suggestions: 3}
+            )
 
-          # Return timing information
-          {user_id, :completed}
+            # Return timing information
+            {user_id, :completed}
+          end)
         end)
-      end)
 
       # All tasks should complete within reasonable time
       start_time = System.monotonic_time(:millisecond)
@@ -980,7 +1082,13 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
 
         # Academy operations
         TopicRegistry.get_topic("api-security-analysis")
-        InterconnectionEngine.record_user_interaction(user_id, :topic, "api-security-analysis", :view)
+
+        InterconnectionEngine.record_user_interaction(
+          user_id,
+          :topic,
+          "api-security-analysis",
+          :view
+        )
 
         # Integration operations
         GlossaryIntegration.generate_contextual_recommendations(
@@ -1023,7 +1131,12 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
         difficulty: :intermediate,
         estimated_duration: 60,
         lab_type: "jupyter",
-        interconnections: %{labs: ["test-lab"], glossary: ["test-term"], related_topics: [], prerequisites: []},
+        interconnections: %{
+          labs: ["test-lab"],
+          glossary: ["test-term"],
+          related_topics: [],
+          prerequisites: []
+        },
         content_sections: ["test-section"],
         learning_objectives: ["test-objective"],
         evidence_types: ["test-evidence"],
@@ -1034,33 +1147,34 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
       InterconnectionEngine.add_content_item(:topic, topic_slug, test_topic_config)
 
       # Create multiple tasks that modify cross-system state
-      tasks = Enum.map(1..num_concurrent_operations, fn i ->
-        Task.async(fn ->
-          user_id = "concurrent_user_#{i}"
+      tasks =
+        Enum.map(1..num_concurrent_operations, fn i ->
+          Task.async(fn ->
+            user_id = "concurrent_user_#{i}"
 
-          try do
-            # Concurrent user interaction recording
-            InterconnectionEngine.record_user_interaction(user_id, :topic, topic_slug, :view)
+            try do
+              # Concurrent user interaction recording
+              InterconnectionEngine.record_user_interaction(user_id, :topic, topic_slug, :view)
 
-            # Concurrent recommendation generation
-            GlossaryIntegration.generate_contextual_recommendations(
-              %{topic_slug: topic_slug},
-              %{max_recommendations: 3}
-            )
+              # Concurrent recommendation generation
+              GlossaryIntegration.generate_contextual_recommendations(
+                %{topic_slug: topic_slug},
+                %{max_recommendations: 3}
+              )
 
-            # Concurrent session creation
-            LabsIntegration.create_enhanced_session(
-              user_id,
-              topic_slug,
-              %{enable_cross_system: true}
-            )
+              # Concurrent session creation
+              LabsIntegration.create_enhanced_session(
+                user_id,
+                topic_slug,
+                %{enable_cross_system: true}
+              )
 
-            {:ok, user_id}
-          rescue
-            e -> {:error, user_id, Exception.message(e)}
-          end
+              {:ok, user_id}
+            rescue
+              e -> {:error, user_id, Exception.message(e)}
+            end
+          end)
         end)
-      end)
 
       # Wait for all tasks to complete
       results = Task.await_many(tasks, 10_000)
@@ -1071,7 +1185,8 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
 
       assert successful_operations > 0
       # Allow some failures due to race conditions, but not too many
-      assert failed_operations < num_concurrent_operations * 0.1  # Less than 10% failure rate
+      # Less than 10% failure rate
+      assert failed_operations < num_concurrent_operations * 0.1
 
       # Verify system state consistency after concurrent operations
       final_topic = TopicRegistry.get_topic(topic_slug)
@@ -1096,18 +1211,22 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
       # Test Academy continues working without Labs
       try do
         # Replace function temporarily (in real implementation, this would use proper mocking)
-        result = case mock_labs_failure.("user123", "api-security-analysis", %{}) do
-          {:error, :labs_system_unavailable} ->
-            # Academy should continue working
-            academy_session = %{
-              academy_session_id: "academy_session_123",
-              topic_slug: "api-security-analysis",
-              degraded_mode: true,
-              unavailable_features: [:labs_integration]
-            }
-            {:ok, academy_session}
-          other -> other
-        end
+        result =
+          case mock_labs_failure.("user123", "api-security-analysis", %{}) do
+            {:error, :labs_system_unavailable} ->
+              # Academy should continue working
+              academy_session = %{
+                academy_session_id: "academy_session_123",
+                topic_slug: "api-security-analysis",
+                degraded_mode: true,
+                unavailable_features: [:labs_integration]
+              }
+
+              {:ok, academy_session}
+
+            other ->
+              other
+          end
 
         assert {:ok, session} = result
         assert session.degraded_mode == true
@@ -1129,34 +1248,37 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
 
       Enum.each(failure_scenarios, fn {failure_type, failure_message} ->
         # Simulate failure and recovery
-        recovery_result = try do
-          # Simulate the failure
-          raise failure_message
-        rescue
-          _e ->
-            # Implement recovery strategy
-            case failure_type do
-              :network_timeout ->
-                # Retry with exponential backoff
-                :timer.sleep(100)
-                {:recovered, :retry_successful}
+        recovery_result =
+          try do
+            # Simulate the failure
+            raise failure_message
+          rescue
+            _e ->
+              # Implement recovery strategy
+              case failure_type do
+                :network_timeout ->
+                  # Retry with exponential backoff
+                  :timer.sleep(100)
+                  {:recovered, :retry_successful}
 
-              :service_overload ->
-                # Switch to degraded mode
-                {:degraded, :limited_functionality}
+                :service_overload ->
+                  # Switch to degraded mode
+                  {:degraded, :limited_functionality}
 
-              :protocol_error ->
-                # Fall back to compatible version
-                {:fallback, :compatible_mode}
-            end
-        end
+                :protocol_error ->
+                  # Fall back to compatible version
+                  {:fallback, :compatible_mode}
+              end
+          end
 
         # Verify appropriate recovery strategy
         case failure_type do
           :network_timeout ->
             assert recovery_result == {:recovered, :retry_successful}
+
           :service_overload ->
             assert recovery_result == {:degraded, :limited_functionality}
+
           :protocol_error ->
             assert recovery_result == {:fallback, :compatible_mode}
         end
@@ -1221,39 +1343,50 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
         %{invalid: :structure},
         %{missing: :required_fields},
         %{valid_structure: true, but: %{deeply: %{nested: %{invalid: :data}}}},
-        String.duplicate("x", 1_000_000)  # Oversized message
+        # Oversized message
+        String.duplicate("x", 1_000_000)
       ]
 
       Enum.each(malformed_messages, fn message ->
-        result = try do
-          # Simulate processing malformed cross-system message
-          case message do
-            nil -> {:error, :null_message}
-            "" -> {:error, :empty_message}
-            msg when is_binary(msg) ->
-              if String.length(msg) > 100_000 do
-                {:error, :message_too_large}
-              else
-                {:error, :invalid_format}
-              end
-            msg when is_map(msg) ->
-              required_fields = [:user_id, :action, :data]
-              if Enum.all?(required_fields, &Map.has_key?(msg, &1)) do
-                {:ok, :processed}
-              else
-                {:error, :missing_required_fields}
-              end
-            _ -> {:error, :unknown_format}
+        result =
+          try do
+            # Simulate processing malformed cross-system message
+            case message do
+              nil ->
+                {:error, :null_message}
+
+              "" ->
+                {:error, :empty_message}
+
+              msg when is_binary(msg) ->
+                if String.length(msg) > 100_000 do
+                  {:error, :message_too_large}
+                else
+                  {:error, :invalid_format}
+                end
+
+              msg when is_map(msg) ->
+                required_fields = [:user_id, :action, :data]
+
+                if Enum.all?(required_fields, &Map.has_key?(msg, &1)) do
+                  {:ok, :processed}
+                else
+                  {:error, :missing_required_fields}
+                end
+
+              _ ->
+                {:error, :unknown_format}
+            end
+          rescue
+            e -> {:rescued, Exception.message(e)}
           end
-        rescue
-          e -> {:rescued, Exception.message(e)}
-        end
 
         # All malformed messages should be handled gracefully
         case result do
           {:error, _reason} -> :ok
           {:rescued, _message} -> :ok
-          {:ok, :processed} -> :ok  # Some might be valid
+          # Some might be valid
+          {:ok, :processed} -> :ok
         end
       end)
     end
@@ -1268,11 +1401,12 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
       {:ok, academy_session} = PrismaticAcademy.start_session(user_id, "api-security-analysis")
 
       # Create Labs session through integration
-      {:ok, enhanced_session} = LabsIntegration.create_enhanced_session(
-        user_id,
-        "api-security-analysis",
-        %{sync_with_academy: academy_session.session_id}
-      )
+      {:ok, enhanced_session} =
+        LabsIntegration.create_enhanced_session(
+          user_id,
+          "api-security-analysis",
+          %{sync_with_academy: academy_session.session_id}
+        )
 
       # Verify sessions are properly linked
       assert enhanced_session.academy_session_id == academy_session.session_id
@@ -1284,15 +1418,15 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
         evidence_recorded: %{type: "analysis", confidence: 0.8}
       }
 
-      {:ok, updated_academy} = PrismaticAcademy.update_session_progress(
-        academy_session.session_id,
-        academy_update
-      )
+      {:ok, updated_academy} =
+        PrismaticAcademy.update_session_progress(
+          academy_session.session_id,
+          academy_update
+        )
 
       # Labs session should reflect Academy updates
-      {:ok, synced_labs_session} = LabsIntegration.get_session_with_academy_sync(
-        enhanced_session.labs_session_id
-      )
+      {:ok, synced_labs_session} =
+        LabsIntegration.get_session_with_academy_sync(enhanced_session.labs_session_id)
 
       # Verify synchronization
       assert synced_labs_session.academy_context.completion_progress > 0.4
@@ -1326,10 +1460,11 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
       # Generate recommendations should not infinite loop
       start_time = System.monotonic_time(:millisecond)
 
-      {:ok, recommendations} = GlossaryIntegration.generate_contextual_recommendations(
-        %{topic_slug: "api-security-analysis", related_terms: ["circular-term-a"]},
-        %{max_recommendations: 5, circular_reference_detection: true}
-      )
+      {:ok, recommendations} =
+        GlossaryIntegration.generate_contextual_recommendations(
+          %{topic_slug: "api-security-analysis", related_terms: ["circular-term-a"]},
+          %{max_recommendations: 5, circular_reference_detection: true}
+        )
 
       end_time = System.monotonic_time(:millisecond)
       elapsed = end_time - start_time
@@ -1339,6 +1474,7 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
 
       # Should detect and handle circular references
       assert Map.has_key?(recommendations, :circular_references_detected)
+
       if Map.get(recommendations, :circular_references_detected, false) do
         assert Map.has_key?(recommendations, :circular_reference_handling)
       end
@@ -1349,20 +1485,22 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
       user_id = "memory_leak_test_user"
 
       # Create long-running navigation session
-      {:ok, nav_session} = UnifiedNavigation.create_unified_session(
-        %{user_id: user_id, starting_point: {:topic, "api-security-analysis"}},
-        %{enable_memory_optimization: true}
-      )
+      {:ok, nav_session} =
+        UnifiedNavigation.create_unified_session(
+          %{user_id: user_id, starting_point: {:topic, "api-security-analysis"}},
+          %{enable_memory_optimization: true}
+        )
 
       # Simulate many navigation actions
-      navigation_actions = Enum.map(1..1000, fn i ->
-        %{
-          action: :navigate_to,
-          from: {:academy, :topic, "topic-#{rem(i, 10)}"},
-          to: {:labs, :lab, "lab-#{rem(i, 5)}"},
-          timestamp: DateTime.utc_now()
-        }
-      end)
+      navigation_actions =
+        Enum.map(1..1000, fn i ->
+          %{
+            action: :navigate_to,
+            from: {:academy, :topic, "topic-#{rem(i, 10)}"},
+            to: {:labs, :lab, "lab-#{rem(i, 5)}"},
+            timestamp: DateTime.utc_now()
+          }
+        end)
 
       # Process all navigation actions
       Enum.each(navigation_actions, fn action ->
@@ -1374,11 +1512,13 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
 
       # Navigation history should be bounded
       history = session_state.navigation_state.navigation_history
-      assert length(history) <= 100  # Should limit history size
+      # Should limit history size
+      assert length(history) <= 100
 
       # Memory usage should be reasonable
       session_size = :erlang.external_size(session_state)
-      assert session_size < 1_000_000  # Less than 1MB
+      # Less than 1MB
+      assert session_size < 1_000_000
     end
 
     test "handles the cross-system authentication token expiry" do
@@ -1388,32 +1528,38 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
       valid_token = "valid_token_456"
 
       # Simulate cross-system call with expired token
-      auth_result_expired = try do
-        # This would normally make a cross-system call
-        case expired_token do
-          "expired_token_123" -> {:error, :token_expired}
-          _ -> {:ok, :authenticated}
+      auth_result_expired =
+        try do
+          # This would normally make a cross-system call
+          case expired_token do
+            "expired_token_123" -> {:error, :token_expired}
+            _ -> {:ok, :authenticated}
+          end
+        rescue
+          e -> {:error, :auth_failure, Exception.message(e)}
         end
-      rescue
-        e -> {:error, :auth_failure, Exception.message(e)}
-      end
 
       assert {:error, :token_expired} = auth_result_expired
 
       # System should refresh token and retry
-      refresh_result = case auth_result_expired do
-        {:error, :token_expired} ->
-          # Simulate token refresh
-          new_token = "refreshed_token_789"
+      refresh_result =
+        case auth_result_expired do
+          {:error, :token_expired} ->
+            # Simulate token refresh
+            new_token = "refreshed_token_789"
 
-          # Retry with new token
-          case new_token do
-            token when is_binary(token) and token != "expired_token_123" ->
-              {:ok, :authenticated_with_refresh, new_token}
-            _ -> {:error, :refresh_failed}
-          end
-        other -> other
-      end
+            # Retry with new token
+            case new_token do
+              token when is_binary(token) and token != "expired_token_123" ->
+                {:ok, :authenticated_with_refresh, new_token}
+
+              _ ->
+                {:error, :refresh_failed}
+            end
+
+          other ->
+            other
+        end
 
       assert {:ok, :authenticated_with_refresh, new_token} = refresh_result
       assert is_binary(new_token)

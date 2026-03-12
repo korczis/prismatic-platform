@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Crisis.EmergencyResponseLiveTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Crisis.EmergencyResponseLive
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Crisis.EmergencyResponseLive.
 
@@ -14,64 +10,63 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLiveTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Crisis.EmergencyResponseLive
+
   describe "PrismaticWeb.Crisis.EmergencyResponseLive" do
     test "mount function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Crisis.EmergencyResponseLive, :mount, 0) or
-         function_exported?(PrismaticWeb.Crisis.EmergencyResponseLive, :mount, 1) or
-         function_exported?(PrismaticWeb.Crisis.EmergencyResponseLive, :mount, 2) or
-         function_exported?(PrismaticWeb.Crisis.EmergencyResponseLive, :mount, 3)
+      # Test basic function existence
+      assert function_exported?(EmergencyResponseLive, :mount, 0) or
+               function_exported?(EmergencyResponseLive, :mount, 1) or
+               function_exported?(EmergencyResponseLive, :mount, 2) or
+               function_exported?(EmergencyResponseLive, :mount, 3)
 
-  # TODO: Add specific test cases for mount
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for mount
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_event function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Crisis.EmergencyResponseLive, :handle_event, 0) or
-         function_exported?(PrismaticWeb.Crisis.EmergencyResponseLive, :handle_event, 1) or
-         function_exported?(PrismaticWeb.Crisis.EmergencyResponseLive, :handle_event, 2) or
-         function_exported?(PrismaticWeb.Crisis.EmergencyResponseLive, :handle_event, 3)
+      # Test basic function existence
+      assert function_exported?(EmergencyResponseLive, :handle_event, 0) or
+               function_exported?(EmergencyResponseLive, :handle_event, 1) or
+               function_exported?(EmergencyResponseLive, :handle_event, 2) or
+               function_exported?(EmergencyResponseLive, :handle_event, 3)
 
-  # TODO: Add specific test cases for handle_event
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_event
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_info function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Crisis.EmergencyResponseLive, :handle_info, 0) or
-         function_exported?(PrismaticWeb.Crisis.EmergencyResponseLive, :handle_info, 1) or
-         function_exported?(PrismaticWeb.Crisis.EmergencyResponseLive, :handle_info, 2) or
-         function_exported?(PrismaticWeb.Crisis.EmergencyResponseLive, :handle_info, 3)
+      # Test basic function existence
+      assert function_exported?(EmergencyResponseLive, :handle_info, 0) or
+               function_exported?(EmergencyResponseLive, :handle_info, 1) or
+               function_exported?(EmergencyResponseLive, :handle_info, 2) or
+               function_exported?(EmergencyResponseLive, :handle_info, 3)
 
-  # TODO: Add specific test cases for handle_info
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_info
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "render function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Crisis.EmergencyResponseLive, :render, 0) or
-         function_exported?(PrismaticWeb.Crisis.EmergencyResponseLive, :render, 1) or
-         function_exported?(PrismaticWeb.Crisis.EmergencyResponseLive, :render, 2) or
-         function_exported?(PrismaticWeb.Crisis.EmergencyResponseLive, :render, 3)
+      # Test basic function existence
+      assert function_exported?(EmergencyResponseLive, :render, 0) or
+               function_exported?(EmergencyResponseLive, :render, 1) or
+               function_exported?(EmergencyResponseLive, :render, 2) or
+               function_exported?(EmergencyResponseLive, :render, 3)
 
-  # TODO: Add specific test cases for render
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for render
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Crisis.EmergencyResponseLive, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(EmergencyResponseLive, :__info__, 1)
+    end
   end
-end
-
 end

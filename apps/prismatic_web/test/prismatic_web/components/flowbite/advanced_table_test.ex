@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Components.Flowbite.AdvancedTableTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Components.Flowbite.AdvancedTable
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Components.Flowbite.AdvancedTable.
 
@@ -14,25 +10,27 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTableTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Components.Flowbite.AdvancedTable
+
   describe "PrismaticWeb.Components.Flowbite.AdvancedTable" do
     test "advanced_table function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Components.Flowbite.AdvancedTable, :advanced_table, 0) or
-         function_exported?(PrismaticWeb.Components.Flowbite.AdvancedTable, :advanced_table, 1) or
-         function_exported?(PrismaticWeb.Components.Flowbite.AdvancedTable, :advanced_table, 2) or
-         function_exported?(PrismaticWeb.Components.Flowbite.AdvancedTable, :advanced_table, 3)
+      # Test basic function existence
+      assert function_exported?(AdvancedTable, :advanced_table, 0) or
+               function_exported?(AdvancedTable, :advanced_table, 1) or
+               function_exported?(AdvancedTable, :advanced_table, 2) or
+               function_exported?(AdvancedTable, :advanced_table, 3)
 
-  # TODO: Add specific test cases for advanced_table
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for advanced_table
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Components.Flowbite.AdvancedTable, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(AdvancedTable, :__info__, 1)
+    end
   end
-end
-
 end

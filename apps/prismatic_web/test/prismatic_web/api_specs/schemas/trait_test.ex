@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.ApiSpecs.Schemas.TraitTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.ApiSpecs.Schemas.Trait
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.ApiSpecs.Schemas.Trait.
 
@@ -14,18 +10,20 @@ defmodule PrismaticWeb.ApiSpecs.Schemas.TraitTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.ApiSpecs.Schemas.Trait
+
   describe "PrismaticWeb.ApiSpecs.Schemas.Trait" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticWeb.ApiSpecs.Schemas.Trait)
-end
-
+      assert Code.ensure_loaded?(Trait)
+    end
   end
 
-describe "behaviour compliance" do
-  test "implements required callbacks" do
-    # Verify behaviour implementation
-    assert function_exported?(PrismaticWeb.ApiSpecs.Schemas.Trait, :__info__, 1)
+  describe "behaviour compliance" do
+    test "implements required callbacks" do
+      # Verify behaviour implementation
+      assert function_exported?(Trait, :__info__, 1)
+    end
   end
-end
-
 end

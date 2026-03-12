@@ -73,7 +73,11 @@ defmodule Mix.Tasks.Product.Test do
           test_all_products(Map.get(opts, :validate), Map.get(opts, :verbose))
 
         Map.get(opts, :product) ->
-          test_specific_product(Map.get(opts, :product), Map.get(opts, :validate), Map.get(opts, :verbose))
+          test_specific_product(
+            Map.get(opts, :product),
+            Map.get(opts, :validate),
+            Map.get(opts, :verbose)
+          )
 
         true ->
           test_current_configuration(Map.get(opts, :validate), Map.get(opts, :verbose))

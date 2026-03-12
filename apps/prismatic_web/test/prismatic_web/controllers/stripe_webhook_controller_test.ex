@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.StripeWebhookControllerTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.StripeWebhookController
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.StripeWebhookController.
 
@@ -14,17 +10,19 @@ defmodule PrismaticWeb.StripeWebhookControllerTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.StripeWebhookController
+
   describe "PrismaticWeb.StripeWebhookController" do
     test "handle_webhook action exists" do
-  assert function_exported?(PrismaticWeb.StripeWebhookController, :handle_webhook, 2)
-end
-
+      assert function_exported?(StripeWebhookController, :handle_webhook, 2)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticWeb.StripeWebhookController, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(StripeWebhookController, :__info__, 1)
+    end
   end
-end
-
 end

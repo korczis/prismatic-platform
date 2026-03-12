@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Components.InvestigationsTableTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Components.InvestigationsTable
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Components.InvestigationsTable.
 
@@ -14,25 +10,27 @@ defmodule PrismaticWeb.Components.InvestigationsTableTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Components.InvestigationsTable
+
   describe "PrismaticWeb.Components.InvestigationsTable" do
     test "investigations_table function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Components.InvestigationsTable, :investigations_table, 0) or
-         function_exported?(PrismaticWeb.Components.InvestigationsTable, :investigations_table, 1) or
-         function_exported?(PrismaticWeb.Components.InvestigationsTable, :investigations_table, 2) or
-         function_exported?(PrismaticWeb.Components.InvestigationsTable, :investigations_table, 3)
+      # Test basic function existence
+      assert function_exported?(InvestigationsTable, :investigations_table, 0) or
+               function_exported?(InvestigationsTable, :investigations_table, 1) or
+               function_exported?(InvestigationsTable, :investigations_table, 2) or
+               function_exported?(InvestigationsTable, :investigations_table, 3)
 
-  # TODO: Add specific test cases for investigations_table
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for investigations_table
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Components.InvestigationsTable, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(InvestigationsTable, :__info__, 1)
+    end
   end
-end
-
 end

@@ -16,15 +16,13 @@ defmodule PrismaticApi.Spec.IntelligenceFusionSchemaTest do
 
   describe "PrismaticApi.Spec.IntelligenceFusionSchema" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticApi.Spec.IntelligenceFusionSchema)
-end
-
+      assert Code.ensure_loaded?(PrismaticApi.Spec.IntelligenceFusionSchema)
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticApi.Spec.IntelligenceFusionSchema, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(PrismaticApi.Spec.IntelligenceFusionSchema, :__info__, 1)
+    end
   end
-end
-
 end

@@ -16,20 +16,17 @@ defmodule PrismaticApi.Security.ApiAuthPlugTest do
 
   describe "PrismaticApi.Security.ApiAuthPlug" do
     test "init action exists" do
-  assert function_exported?(PrismaticApi.Security.ApiAuthPlug, :init, 2)
-end
-
+      assert function_exported?(PrismaticApi.Security.ApiAuthPlug, :init, 2)
+    end
 
     test "call action exists" do
-  assert function_exported?(PrismaticApi.Security.ApiAuthPlug, :call, 2)
-end
-
+      assert function_exported?(PrismaticApi.Security.ApiAuthPlug, :call, 2)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticApi.Security.ApiAuthPlug, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(PrismaticApi.Security.ApiAuthPlug, :__info__, 1)
+    end
   end
-end
-
 end

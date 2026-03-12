@@ -80,70 +80,70 @@ defmodule Prismatic.MetaEvolution.QualityPredictor do
   require Logger
 
   # Type definitions
-  @type prediction_metric :: :code_complexity | :test_coverage | :performance |
-                             :security | :documentation
+  @type prediction_metric ::
+          :code_complexity | :test_coverage | :performance | :security | :documentation
 
   @type prediction_model :: %{
-    status: model_status(),
-    accuracy: float(),
-    confidence: float(),
-    last_trained: DateTime.t() | nil,
-    training_data_points: non_neg_integer(),
-    feature_importance: map()
-  }
+          status: model_status(),
+          accuracy: float(),
+          confidence: float(),
+          last_trained: DateTime.t() | nil,
+          training_data_points: non_neg_integer(),
+          feature_importance: map()
+        }
 
   @type model_status :: :initialized | :training | :trained | :predicting | :failed
 
   @type prediction :: %{
-    metric: prediction_metric(),
-    predicted_value: float(),
-    confidence: float(),
-    prediction_horizon_days: non_neg_integer(),
-    contributing_factors: list(),
-    risk_level: :low | :medium | :high | :critical,
-    recommended_actions: list()
-  }
+          metric: prediction_metric(),
+          predicted_value: float(),
+          confidence: float(),
+          prediction_horizon_days: non_neg_integer(),
+          contributing_factors: list(),
+          risk_level: :low | :medium | :high | :critical,
+          recommended_actions: list()
+        }
 
   @type prediction_context :: %{
-    module: String.t(),
-    timeframe: atom(),
-    historical_metrics: map(),
-    recent_changes: list(),
-    external_factors: map()
-  }
+          module: String.t(),
+          timeframe: atom(),
+          historical_metrics: map(),
+          recent_changes: list(),
+          external_factors: map()
+        }
 
   @type quality_trends :: %{
-    overall_trend: :improving | :degrading | :stable,
-    metric_trends: %{prediction_metric() => trend_data()},
-    trend_confidence: float(),
-    anomalies_detected: list(),
-    forecast_30_days: map()
-  }
+          overall_trend: :improving | :degrading | :stable,
+          metric_trends: %{prediction_metric() => trend_data()},
+          trend_confidence: float(),
+          anomalies_detected: list(),
+          forecast_30_days: map()
+        }
 
   @type trend_data :: %{
-    direction: :up | :down | :stable,
-    velocity: float(),
-    acceleration: float(),
-    confidence: float(),
-    anomalies: list()
-  }
+          direction: :up | :down | :stable,
+          velocity: float(),
+          acceleration: float(),
+          confidence: float(),
+          anomalies: list()
+        }
 
   @type training_data :: %{
-    timestamp: DateTime.t(),
-    metrics: map(),
-    context: map(),
-    outcome: map()
-  }
+          timestamp: DateTime.t(),
+          metrics: map(),
+          context: map(),
+          outcome: map()
+        }
 
   @type prediction_accuracy :: %{
-    model: prediction_metric(),
-    accuracy_percentage: float(),
-    precision: float(),
-    recall: float(),
-    f1_score: float(),
-    predictions_made: non_neg_integer(),
-    correct_predictions: non_neg_integer()
-  }
+          model: prediction_metric(),
+          accuracy_percentage: float(),
+          precision: float(),
+          recall: float(),
+          f1_score: float(),
+          predictions_made: non_neg_integer(),
+          correct_predictions: non_neg_integer()
+        }
 
   # Module attributes - ML configuration
   @prediction_metrics [:code_complexity, :test_coverage, :performance, :security, :documentation]
@@ -223,8 +223,10 @@ defmodule Prismatic.MetaEvolution.QualityPredictor do
       #   recommended_actions: ["Reduce cyclomatic complexity", ...]
       # }
   """
-  @spec predict_quality_metric(prediction_metric(), prediction_context()) :: {:ok, prediction()} | {:error, term()}
-  def predict_quality_metric(metric, context) when metric in @prediction_metrics and is_map(context) do
+  @spec predict_quality_metric(prediction_metric(), prediction_context()) ::
+          {:ok, prediction()} | {:error, term()}
+  def predict_quality_metric(metric, context)
+      when metric in @prediction_metrics and is_map(context) do
     GenServer.call(__MODULE__, {:predict_metric, metric, context}, :timer.minutes(2))
   end
 
@@ -251,7 +253,8 @@ defmodule Prismatic.MetaEvolution.QualityPredictor do
       #   performance: %{predicted_value: 0.68, confidence: 0.79, ...}
       # }
   """
-  @spec predict_multiple_metrics([prediction_metric()], prediction_context()) :: {:ok, map()} | {:error, term()}
+  @spec predict_multiple_metrics([prediction_metric()], prediction_context()) ::
+          {:ok, map()} | {:error, term()}
   def predict_multiple_metrics(metrics, context) when is_list(metrics) and is_map(context) do
     GenServer.call(__MODULE__, {:predict_multiple, metrics, context}, :timer.minutes(5))
   end
@@ -360,7 +363,8 @@ defmodule Prismatic.MetaEvolution.QualityPredictor do
       # }
   """
   @spec analyze_quality_trends(atom()) :: {:ok, quality_trends()} | {:error, term()}
-  def analyze_quality_trends(timeframe) when timeframe in [:daily, :weekly, :monthly, :quarterly] do
+  def analyze_quality_trends(timeframe)
+      when timeframe in [:daily, :weekly, :monthly, :quarterly] do
     GenServer.call(__MODULE__, {:analyze_trends, timeframe}, :timer.minutes(3))
   end
 
@@ -477,20 +481,24 @@ defmodule Prismatic.MetaEvolution.QualityPredictor do
     }
 
     # Start continuous prediction if enabled
-    state = if enable_continuous do
-      timer_ref = Process.send_after(self(), :perform_prediction_cycle, prediction_interval)
-      %{state | prediction_timer: timer_ref}
-    else
-      state
-    end
+    state =
+      if enable_continuous do
+        timer_ref = Process.send_after(self(), :perform_prediction_cycle, prediction_interval)
+        %{state | prediction_timer: timer_ref}
+      else
+        state
+      end
 
     # Start training timer if auto-training enabled
-    state = if enable_auto_training do
-      training_timer_ref = Process.send_after(self(), :perform_training_cycle, training_interval)
-      %{state | training_timer: training_timer_ref}
-    else
-      state
-    end
+    state =
+      if enable_auto_training do
+        training_timer_ref =
+          Process.send_after(self(), :perform_training_cycle, training_interval)
+
+        %{state | training_timer: training_timer_ref}
+      else
+        state
+      end
 
     Logger.info("QualityPredictor started with #{length(Map.keys(models))} models initialized")
     {:ok, state}
@@ -498,7 +506,9 @@ defmodule Prismatic.MetaEvolution.QualityPredictor do
 
   @impl true
   def handle_call({:predict_metric, metric, context}, _from, state) do
-    Logger.info("Predicting quality metric: #{metric} for module: #{Map.get(context, :module, "unknown")}")
+    Logger.info(
+      "Predicting quality metric: #{metric} for module: #{Map.get(context, :module, "unknown")}"
+    )
 
     start_time = System.monotonic_time(:millisecond)
 
@@ -512,16 +522,19 @@ defmodule Prismatic.MetaEvolution.QualityPredictor do
 
         # Update state with prediction
         updated_state = %{
-          state |
-          predictions: Map.put(state.predictions, {metric, context.module}, prediction),
-          prediction_history: [prediction | Enum.take(state.prediction_history, 999)],
-          metrics: %{
-            state.metrics |
-            predictions_made: state.metrics.predictions_made + 1
-          }
+          state
+          | predictions: Map.put(state.predictions, {metric, context.module}, prediction),
+            prediction_history: [prediction | Enum.take(state.prediction_history, 999)],
+            metrics: %{
+              state.metrics
+              | predictions_made: state.metrics.predictions_made + 1
+            }
         }
 
-        Logger.info("Quality prediction completed for #{metric} in #{duration_ms}ms, confidence: #{prediction.confidence}")
+        Logger.info(
+          "Quality prediction completed for #{metric} in #{duration_ms}ms, confidence: #{prediction.confidence}"
+        )
+
         {:reply, {:ok, prediction}, updated_state}
       else
         {:reply, {:error, {:model_not_ready, "Model #{metric} status: #{model.status}"}}, state}
@@ -535,30 +548,35 @@ defmodule Prismatic.MetaEvolution.QualityPredictor do
 
   @impl true
   def handle_call({:predict_multiple, metrics, context}, _from, state) do
-    Logger.info("Predicting multiple quality metrics: #{inspect(metrics)} for module: #{Map.get(context, :module, "unknown")}")
+    Logger.info(
+      "Predicting multiple quality metrics: #{inspect(metrics)} for module: #{Map.get(context, :module, "unknown")}"
+    )
 
     start_time = System.monotonic_time(:millisecond)
 
     try do
-      predictions = metrics
-      |> Enum.map(fn metric ->
-        model = Map.get(state.models, metric)
-        if model.status in [:trained, :predicting] do
-          {metric, generate_prediction(metric, context, model, state.quality_baseline)}
-        else
-          {metric, {:error, {:model_not_ready, model.status}}}
-        end
-      end)
-      |> Enum.into(%{})
+      predictions =
+        metrics
+        |> Enum.map(fn metric ->
+          model = Map.get(state.models, metric)
+
+          if model.status in [:trained, :predicting] do
+            {metric, generate_prediction(metric, context, model, state.quality_baseline)}
+          else
+            {metric, {:error, {:model_not_ready, model.status}}}
+          end
+        end)
+        |> Enum.into(%{})
 
       # Separate successful and failed predictions
-      {successful, failed} = predictions
-      |> Enum.split_with(fn {_metric, prediction} ->
-        case prediction do
-          {:error, _} -> false
-          _ -> true
-        end
-      end)
+      {successful, failed} =
+        predictions
+        |> Enum.split_with(fn {_metric, prediction} ->
+          case prediction do
+            {:error, _} -> false
+            _ -> true
+          end
+        end)
 
       duration_ms = System.monotonic_time(:millisecond) - start_time
 
@@ -567,14 +585,17 @@ defmodule Prismatic.MetaEvolution.QualityPredictor do
 
         # Update state
         updated_state = %{
-          state |
-          metrics: %{
-            state.metrics |
-            predictions_made: state.metrics.predictions_made + length(successful)
-          }
+          state
+          | metrics: %{
+              state.metrics
+              | predictions_made: state.metrics.predictions_made + length(successful)
+            }
         }
 
-        Logger.info("Multiple prediction completed: #{length(successful)} successful, #{length(failed)} failed in #{duration_ms}ms")
+        Logger.info(
+          "Multiple prediction completed: #{length(successful)} successful, #{length(failed)} failed in #{duration_ms}ms"
+        )
+
         {:reply, {:ok, successful_predictions}, updated_state}
       else
         {:reply, {:error, {:all_predictions_failed, failed}}, state}
@@ -600,7 +621,8 @@ defmodule Prismatic.MetaEvolution.QualityPredictor do
     start_time = System.monotonic_time(:millisecond)
 
     try do
-      training_results = train_models_with_data(training_data, state.models, state.config.training_config)
+      training_results =
+        train_models_with_data(training_data, state.models, state.config.training_config)
 
       duration_ms = System.monotonic_time(:millisecond) - start_time
 
@@ -608,13 +630,15 @@ defmodule Prismatic.MetaEvolution.QualityPredictor do
       updated_models = Map.merge(state.models, training_results.updated_models)
 
       updated_state = %{
-        state |
-        models: updated_models,
-        metrics: %{
-          state.metrics |
-          models_trained: state.metrics.models_trained + training_results.models_trained_count,
-          accuracy_improvement: state.metrics.accuracy_improvement + training_results.total_accuracy_improvement
-        }
+        state
+        | models: updated_models,
+          metrics: %{
+            state.metrics
+            | models_trained:
+                state.metrics.models_trained + training_results.models_trained_count,
+              accuracy_improvement:
+                state.metrics.accuracy_improvement + training_results.total_accuracy_improvement
+          }
       }
 
       result = %{
@@ -623,7 +647,10 @@ defmodule Prismatic.MetaEvolution.QualityPredictor do
         training_duration_ms: duration_ms
       }
 
-      Logger.info("Model training completed: #{length(training_results.models_trained)} models trained in #{duration_ms}ms")
+      Logger.info(
+        "Model training completed: #{length(training_results.models_trained)} models trained in #{duration_ms}ms"
+      )
+
       {:reply, {:ok, result}, updated_state}
     rescue
       error ->
@@ -657,7 +684,9 @@ defmodule Prismatic.MetaEvolution.QualityPredictor do
     Logger.info("Predicting quality regression for module: #{module}")
 
     try do
-      regression_probability = calculate_regression_probability(module, state.prediction_history, state.models)
+      regression_probability =
+        calculate_regression_probability(module, state.prediction_history, state.models)
+
       {:reply, {:ok, regression_probability}, state}
     rescue
       error ->
@@ -695,10 +724,10 @@ defmodule Prismatic.MetaEvolution.QualityPredictor do
     timer_ref = Process.send_after(self(), :perform_prediction_cycle, interval)
 
     updated_state = %{
-      state |
-      continuous_prediction: true,
-      prediction_interval: interval,
-      prediction_timer: timer_ref
+      state
+      | continuous_prediction: true,
+        prediction_interval: interval,
+        prediction_timer: timer_ref
     }
 
     Logger.info("Continuous prediction enabled with interval: #{interval}ms")
@@ -713,9 +742,9 @@ defmodule Prismatic.MetaEvolution.QualityPredictor do
     end
 
     updated_state = %{
-      state |
-      continuous_prediction: false,
-      prediction_timer: nil
+      state
+      | continuous_prediction: false,
+        prediction_timer: nil
     }
 
     Logger.info("Continuous prediction disabled")
@@ -744,10 +773,15 @@ defmodule Prismatic.MetaEvolution.QualityPredictor do
           case predict_quality_metric(metric, context) do
             {:ok, prediction} ->
               if prediction.risk_level in [:high, :critical] do
-                Logger.warning("High risk prediction for #{module}.#{metric}: #{prediction.risk_level}")
+                Logger.warning(
+                  "High risk prediction for #{module}.#{metric}: #{prediction.risk_level}"
+                )
               end
+
             {:error, reason} ->
-              Logger.error("Scheduled prediction failed for #{module}.#{metric}: #{inspect(reason)}")
+              Logger.error(
+                "Scheduled prediction failed for #{module}.#{metric}: #{inspect(reason)}"
+              )
           end
         end)
       end)
@@ -777,18 +811,24 @@ defmodule Prismatic.MetaEvolution.QualityPredictor do
         if length(training_data) >= state.config.model_thresholds.training_data_minimum do
           case train_models(training_data) do
             {:ok, result} ->
-              Logger.info("Scheduled training completed: #{length(result.models_trained)} models updated")
+              Logger.info(
+                "Scheduled training completed: #{length(result.models_trained)} models updated"
+              )
+
             {:error, reason} ->
               Logger.error("Scheduled training failed: #{inspect(reason)}")
           end
         else
-          Logger.info("Insufficient training data for scheduled training: #{length(training_data)} points")
+          Logger.info(
+            "Insufficient training data for scheduled training: #{length(training_data)} points"
+          )
         end
       end)
     end
 
     # Schedule next training cycle
-    timer_ref = Process.send_after(self(), :perform_training_cycle, state.config.training_interval)
+    timer_ref =
+      Process.send_after(self(), :perform_training_cycle, state.config.training_interval)
 
     {:noreply, %{state | training_timer: timer_ref}}
   end
@@ -798,14 +838,15 @@ defmodule Prismatic.MetaEvolution.QualityPredictor do
   defp initialize_prediction_models do
     @prediction_metrics
     |> Enum.map(fn metric ->
-      {metric, %{
-        status: :initialized,
-        accuracy: 0.0,
-        confidence: 0.0,
-        last_trained: nil,
-        training_data_points: 0,
-        feature_importance: %{}
-      }}
+      {metric,
+       %{
+         status: :initialized,
+         accuracy: 0.0,
+         confidence: 0.0,
+         last_trained: nil,
+         training_data_points: 0,
+         feature_importance: %{}
+       }}
     end)
     |> Enum.into(%{})
   end
@@ -822,13 +863,14 @@ defmodule Prismatic.MetaEvolution.QualityPredictor do
 
   defp generate_prediction(metric, context, model, baseline) do
     # Generate prediction based on metric type
-    {predicted_value, contributing_factors} = case metric do
-      :code_complexity -> predict_complexity(context, model, baseline)
-      :test_coverage -> predict_coverage(context, model, baseline)
-      :performance -> predict_performance(context, model, baseline)
-      :security -> predict_security(context, model, baseline)
-      :documentation -> predict_documentation(context, model, baseline)
-    end
+    {predicted_value, contributing_factors} =
+      case metric do
+        :code_complexity -> predict_complexity(context, model, baseline)
+        :test_coverage -> predict_coverage(context, model, baseline)
+        :performance -> predict_performance(context, model, baseline)
+        :security -> predict_security(context, model, baseline)
+        :documentation -> predict_documentation(context, model, baseline)
+      end
 
     risk_level = assess_risk_level(predicted_value, metric, baseline)
     recommended_actions = generate_recommendations(metric, predicted_value, risk_level)
@@ -846,35 +888,38 @@ defmodule Prismatic.MetaEvolution.QualityPredictor do
 
   defp train_models_with_data(training_data, models, training_config) do
     # Train each model with relevant data
-    updated_models = @prediction_metrics
-    |> Enum.map(fn metric ->
-      model = Map.get(models, metric)
-      metric_training_data = filter_training_data_for_metric(training_data, metric)
+    updated_models =
+      @prediction_metrics
+      |> Enum.map(fn metric ->
+        model = Map.get(models, metric)
+        metric_training_data = filter_training_data_for_metric(training_data, metric)
 
-      if length(metric_training_data) >= training_config.batch_size do
-        trained_model = train_individual_model(model, metric_training_data, training_config)
-        {metric, trained_model}
-      else
-        {metric, model}
-      end
-    end)
-    |> Enum.into(%{})
+        if length(metric_training_data) >= training_config.batch_size do
+          trained_model = train_individual_model(model, metric_training_data, training_config)
+          {metric, trained_model}
+        else
+          {metric, model}
+        end
+      end)
+      |> Enum.into(%{})
 
     # Calculate training results
-    models_trained = updated_models
-    |> Enum.filter(fn {metric, model} ->
-      original_model = Map.get(models, metric)
-      model.last_trained != original_model.last_trained
-    end)
-    |> Enum.map(fn {metric, _model} -> metric end)
+    models_trained =
+      updated_models
+      |> Enum.filter(fn {metric, model} ->
+        original_model = Map.get(models, metric)
+        model.last_trained != original_model.last_trained
+      end)
+      |> Enum.map(fn {metric, _model} -> metric end)
 
-    accuracy_improvements = models_trained
-    |> Enum.map(fn metric ->
-      original_accuracy = models[metric].accuracy
-      new_accuracy = updated_models[metric].accuracy
-      {metric, new_accuracy - original_accuracy}
-    end)
-    |> Enum.into(%{})
+    accuracy_improvements =
+      models_trained
+      |> Enum.map(fn metric ->
+        original_accuracy = models[metric].accuracy
+        new_accuracy = updated_models[metric].accuracy
+        {metric, new_accuracy - original_accuracy}
+      end)
+      |> Enum.into(%{})
 
     %{
       updated_models: updated_models,
@@ -890,13 +935,14 @@ defmodule Prismatic.MetaEvolution.QualityPredictor do
     overall_trend = calculate_overall_trend(prediction_history, timeframe)
 
     # Calculate per-metric trends
-    metric_trends = @prediction_metrics
-    |> Enum.map(fn metric ->
-      metric_predictions = filter_predictions_by_metric(prediction_history, metric, timeframe)
-      trend_data = calculate_metric_trend(metric_predictions)
-      {metric, trend_data}
-    end)
-    |> Enum.into(%{})
+    metric_trends =
+      @prediction_metrics
+      |> Enum.map(fn metric ->
+        metric_predictions = filter_predictions_by_metric(prediction_history, metric, timeframe)
+        trend_data = calculate_metric_trend(metric_predictions)
+        {metric, trend_data}
+      end)
+      |> Enum.into(%{})
 
     # Detect anomalies
     anomalies = detect_trend_anomalies(prediction_history, models)
@@ -915,50 +961,57 @@ defmodule Prismatic.MetaEvolution.QualityPredictor do
 
   # Stub implementations for individual prediction functions
   defp predict_complexity(_context, _model, _baseline) do
-    predicted_value = 0.18 + (:rand.uniform() * 0.1) - 0.05  # 0.13 to 0.23
+    # 0.13 to 0.23
+    predicted_value = 0.18 + :rand.uniform() * 0.1 - 0.05
     contributing_factors = ["Recent function additions", "Nested conditional logic"]
     {predicted_value, contributing_factors}
   end
 
   defp predict_coverage(_context, _model, _baseline) do
-    predicted_value = 0.82 + (:rand.uniform() * 0.1) - 0.05  # 0.77 to 0.87
+    # 0.77 to 0.87
+    predicted_value = 0.82 + :rand.uniform() * 0.1 - 0.05
     contributing_factors = ["New modules without tests", "Legacy code coverage gaps"]
     {predicted_value, contributing_factors}
   end
 
   defp predict_performance(_context, _model, _baseline) do
-    predicted_value = 0.95 + (:rand.uniform() * 0.1) - 0.05  # 0.90 to 1.00
+    # 0.90 to 1.00
+    predicted_value = 0.95 + :rand.uniform() * 0.1 - 0.05
     contributing_factors = ["Database query optimization", "Memory allocation patterns"]
     {predicted_value, contributing_factors}
   end
 
   defp predict_security(_context, _model, _baseline) do
-    predicted_value = 0.92 + (:rand.uniform() * 0.08) - 0.04  # 0.88 to 1.00
+    # 0.88 to 1.00
+    predicted_value = 0.92 + :rand.uniform() * 0.08 - 0.04
     contributing_factors = ["Input validation coverage", "Dependency vulnerabilities"]
     {predicted_value, contributing_factors}
   end
 
   defp predict_documentation(_context, _model, _baseline) do
-    predicted_value = 0.76 + (:rand.uniform() * 0.12) - 0.06  # 0.70 to 0.82
+    # 0.70 to 0.82
+    predicted_value = 0.76 + :rand.uniform() * 0.12 - 0.06
     contributing_factors = ["New API endpoints", "Outdated documentation"]
     {predicted_value, contributing_factors}
   end
 
   defp assess_risk_level(predicted_value, metric, baseline) do
-    baseline_value = case metric do
-      :code_complexity -> baseline.complexity_baseline
-      :test_coverage -> baseline.coverage_baseline
-      :performance -> baseline.performance_baseline
-      :security -> baseline.security_baseline
-      :documentation -> baseline.documentation_baseline
-    end
+    baseline_value =
+      case metric do
+        :code_complexity -> baseline.complexity_baseline
+        :test_coverage -> baseline.coverage_baseline
+        :performance -> baseline.performance_baseline
+        :security -> baseline.security_baseline
+        :documentation -> baseline.documentation_baseline
+      end
 
     # For coverage, performance, security, documentation - higher is better
     # For complexity - lower is better
-    deviation = case metric do
-      :code_complexity -> predicted_value - baseline_value
-      _ -> baseline_value - predicted_value
-    end
+    deviation =
+      case metric do
+        :code_complexity -> predicted_value - baseline_value
+        _ -> baseline_value - predicted_value
+      end
 
     cond do
       deviation >= 0.25 -> :critical
@@ -969,13 +1022,27 @@ defmodule Prismatic.MetaEvolution.QualityPredictor do
   end
 
   defp generate_recommendations(metric, _predicted_value, risk_level) do
-    base_recommendations = case metric do
-      :code_complexity -> ["Refactor complex functions", "Extract utility methods", "Simplify control flow"]
-      :test_coverage -> ["Add unit tests for new code", "Improve integration test coverage", "Add property-based tests"]
-      :performance -> ["Profile performance bottlenecks", "Optimize database queries", "Review memory usage"]
-      :security -> ["Update vulnerable dependencies", "Review input validation", "Conduct security audit"]
-      :documentation -> ["Update API documentation", "Add code examples", "Review docstring coverage"]
-    end
+    base_recommendations =
+      case metric do
+        :code_complexity ->
+          ["Refactor complex functions", "Extract utility methods", "Simplify control flow"]
+
+        :test_coverage ->
+          [
+            "Add unit tests for new code",
+            "Improve integration test coverage",
+            "Add property-based tests"
+          ]
+
+        :performance ->
+          ["Profile performance bottlenecks", "Optimize database queries", "Review memory usage"]
+
+        :security ->
+          ["Update vulnerable dependencies", "Review input validation", "Conduct security audit"]
+
+        :documentation ->
+          ["Update API documentation", "Add code examples", "Review docstring coverage"]
+      end
 
     case risk_level do
       :critical -> ["URGENT: " <> hd(base_recommendations) | tl(base_recommendations)]
@@ -989,22 +1056,25 @@ defmodule Prismatic.MetaEvolution.QualityPredictor do
 
   defp train_individual_model(model, training_data, _config) do
     # Simulate model training
-    new_accuracy = model.accuracy + (0.05 * :rand.uniform())
-    new_confidence = model.confidence + (0.03 * :rand.uniform())
+    new_accuracy = model.accuracy + 0.05 * :rand.uniform()
+    new_confidence = model.confidence + 0.03 * :rand.uniform()
 
     %{
-      model |
-      status: :trained,
-      accuracy: Float.round(new_accuracy, 3),
-      confidence: Float.round(new_confidence, 3),
-      last_trained: DateTime.utc_now() |> DateTime.truncate(:second),
-      training_data_points: model.training_data_points + length(training_data)
+      model
+      | status: :trained,
+        accuracy: Float.round(new_accuracy, 3),
+        confidence: Float.round(new_confidence, 3),
+        last_trained: DateTime.utc_now() |> DateTime.truncate(:second),
+        training_data_points: model.training_data_points + length(training_data)
     }
   end
 
-  defp calculate_regression_probability(_module, _history, _models), do: 0.15 + (:rand.uniform() * 0.3)  # 0.15 to 0.45
+  # 0.15 to 0.45
+  defp calculate_regression_probability(_module, _history, _models),
+    do: 0.15 + :rand.uniform() * 0.3
 
-  defp calculate_overall_trend(_history, _timeframe), do: Enum.random([:improving, :degrading, :stable])
+  defp calculate_overall_trend(_history, _timeframe),
+    do: Enum.random([:improving, :degrading, :stable])
 
   defp filter_predictions_by_metric(history, metric, _timeframe) do
     Enum.filter(history, fn prediction -> prediction.metric == metric end)
@@ -1013,9 +1083,9 @@ defmodule Prismatic.MetaEvolution.QualityPredictor do
   defp calculate_metric_trend(_predictions) do
     %{
       direction: Enum.random([:up, :down, :stable]),
-      velocity: (:rand.uniform() * 0.1) - 0.05,
-      acceleration: (:rand.uniform() * 0.02) - 0.01,
-      confidence: 0.7 + (:rand.uniform() * 0.2),
+      velocity: :rand.uniform() * 0.1 - 0.05,
+      acceleration: :rand.uniform() * 0.02 - 0.01,
+      confidence: 0.7 + :rand.uniform() * 0.2,
       anomalies: []
     }
   end
@@ -1042,7 +1112,9 @@ defmodule Prismatic.MetaEvolution.QualityPredictor do
       case prediction do
         %{timestamp: timestamp} when not is_nil(timestamp) ->
           Date.compare(DateTime.to_date(timestamp), today) == :eq
-        _ -> false
+
+        _ ->
+          false
       end
     end)
   end

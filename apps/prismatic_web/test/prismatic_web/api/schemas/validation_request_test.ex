@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.API.Schemas.ValidationRequestTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.API.Schemas.ValidationRequest
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.API.Schemas.ValidationRequest.
 
@@ -14,17 +10,19 @@ defmodule PrismaticWeb.API.Schemas.ValidationRequestTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.API.Schemas.ValidationRequest
+
   describe "PrismaticWeb.API.Schemas.ValidationRequest" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticWeb.API.Schemas.ValidationRequest)
-end
-
+      assert Code.ensure_loaded?(ValidationRequest)
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.API.Schemas.ValidationRequest, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(ValidationRequest, :__info__, 1)
+    end
   end
-end
-
 end

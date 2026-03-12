@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.LearnRouterLiveTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.LearnRouterLive
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.LearnRouterLive.
 
@@ -14,51 +10,51 @@ defmodule PrismaticWeb.LearnRouterLiveTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.LearnRouterLive
+
   describe "PrismaticWeb.LearnRouterLive" do
     test "mount function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.LearnRouterLive, :mount, 0) or
-         function_exported?(PrismaticWeb.LearnRouterLive, :mount, 1) or
-         function_exported?(PrismaticWeb.LearnRouterLive, :mount, 2) or
-         function_exported?(PrismaticWeb.LearnRouterLive, :mount, 3)
+      # Test basic function existence
+      assert function_exported?(LearnRouterLive, :mount, 0) or
+               function_exported?(LearnRouterLive, :mount, 1) or
+               function_exported?(LearnRouterLive, :mount, 2) or
+               function_exported?(LearnRouterLive, :mount, 3)
 
-  # TODO: Add specific test cases for mount
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for mount
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_event function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.LearnRouterLive, :handle_event, 0) or
-         function_exported?(PrismaticWeb.LearnRouterLive, :handle_event, 1) or
-         function_exported?(PrismaticWeb.LearnRouterLive, :handle_event, 2) or
-         function_exported?(PrismaticWeb.LearnRouterLive, :handle_event, 3)
+      # Test basic function existence
+      assert function_exported?(LearnRouterLive, :handle_event, 0) or
+               function_exported?(LearnRouterLive, :handle_event, 1) or
+               function_exported?(LearnRouterLive, :handle_event, 2) or
+               function_exported?(LearnRouterLive, :handle_event, 3)
 
-  # TODO: Add specific test cases for handle_event
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_event
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "render function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.LearnRouterLive, :render, 0) or
-         function_exported?(PrismaticWeb.LearnRouterLive, :render, 1) or
-         function_exported?(PrismaticWeb.LearnRouterLive, :render, 2) or
-         function_exported?(PrismaticWeb.LearnRouterLive, :render, 3)
+      # Test basic function existence
+      assert function_exported?(LearnRouterLive, :render, 0) or
+               function_exported?(LearnRouterLive, :render, 1) or
+               function_exported?(LearnRouterLive, :render, 2) or
+               function_exported?(LearnRouterLive, :render, 3)
 
-  # TODO: Add specific test cases for render
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for render
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.LearnRouterLive, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(LearnRouterLive, :__info__, 1)
+    end
   end
-end
-
 end

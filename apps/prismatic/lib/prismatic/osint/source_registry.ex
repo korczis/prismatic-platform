@@ -879,7 +879,6 @@ defmodule Prismatic.OSINT.SourceRegistry do
     Process.send_after(self(), :check_rate_limits, 30_000)
   end
 
-
   defp cleanup_old_metrics do
     # Remove metrics for sources that haven't been used in 24 hours
     cutoff = DateTime.utc_now() |> DateTime.add(-24 * 60 * 60, :second)
@@ -981,22 +980,24 @@ defmodule Prismatic.OSINT.SourceRegistry do
 
   defp perform_lru_eviction(:registry, evict_count) do
     # Get all entries sorted by last access time (oldest first)
-    entries = :ets.tab2list(@registry_table)
-    |> Enum.map(fn {source_id, source, quality, metrics, status} ->
-      last_used = get_in(metrics, [:last_used]) || DateTime.add(DateTime.utc_now(), -365, :day)
-      {source_id, source, quality, metrics, status, last_used}
-    end)
-    |> Enum.sort_by(fn {_, _, _, _, _, last_used} -> DateTime.to_unix(last_used) end)
-    |> Enum.take(evict_count)
+    entries =
+      :ets.tab2list(@registry_table)
+      |> Enum.map(fn {source_id, source, quality, metrics, status} ->
+        last_used = get_in(metrics, [:last_used]) || DateTime.add(DateTime.utc_now(), -365, :day)
+        {source_id, source, quality, metrics, status, last_used}
+      end)
+      |> Enum.sort_by(fn {_, _, _, _, _, last_used} -> DateTime.to_unix(last_used) end)
+      |> Enum.take(evict_count)
 
     # Remove oldest entries
-    evicted_count = Enum.reduce(entries, 0, fn {source_id, _, _, _, _, _}, acc ->
-      :ets.delete(@registry_table, source_id)
-      # Also clean up associated domain and metrics entries
-      remove_from_domains_table(source_id)
-      :ets.delete(@metrics_table, source_id)
-      acc + 1
-    end)
+    evicted_count =
+      Enum.reduce(entries, 0, fn {source_id, _, _, _, _, _}, acc ->
+        :ets.delete(@registry_table, source_id)
+        # Also clean up associated domain and metrics entries
+        remove_from_domains_table(source_id)
+        :ets.delete(@metrics_table, source_id)
+        acc + 1
+      end)
 
     Logger.info("[SourceRegistry] LRU evicted #{evicted_count} entries from registry table")
 
@@ -1010,13 +1011,15 @@ defmodule Prismatic.OSINT.SourceRegistry do
   defp perform_lru_eviction(:domains, evict_count) do
     # For domains table, evict least recently used domain keys
     # Note: This is more complex as domains contain lists of source_ids
-    entries = :ets.tab2list(@domains_table)
-    |> Enum.take(evict_count)
+    entries =
+      :ets.tab2list(@domains_table)
+      |> Enum.take(evict_count)
 
-    evicted_count = Enum.reduce(entries, 0, fn {domain_key, _source_ids}, acc ->
-      :ets.delete(@domains_table, domain_key)
-      acc + 1
-    end)
+    evicted_count =
+      Enum.reduce(entries, 0, fn {domain_key, _source_ids}, acc ->
+        :ets.delete(@domains_table, domain_key)
+        acc + 1
+      end)
 
     Logger.info("[SourceRegistry] LRU evicted #{evicted_count} entries from domains table")
 
@@ -1028,18 +1031,20 @@ defmodule Prismatic.OSINT.SourceRegistry do
 
   defp perform_lru_eviction(:metrics, evict_count) do
     # Get metrics sorted by last_used
-    entries = :ets.tab2list(@metrics_table)
-    |> Enum.map(fn {source_id, metrics} ->
-      last_used = Map.get(metrics, :last_used) || DateTime.add(DateTime.utc_now(), -365, :day)
-      {source_id, last_used}
-    end)
-    |> Enum.sort_by(fn {_, last_used} -> DateTime.to_unix(last_used) end)
-    |> Enum.take(evict_count)
+    entries =
+      :ets.tab2list(@metrics_table)
+      |> Enum.map(fn {source_id, metrics} ->
+        last_used = Map.get(metrics, :last_used) || DateTime.add(DateTime.utc_now(), -365, :day)
+        {source_id, last_used}
+      end)
+      |> Enum.sort_by(fn {_, last_used} -> DateTime.to_unix(last_used) end)
+      |> Enum.take(evict_count)
 
-    evicted_count = Enum.reduce(entries, 0, fn {source_id, _}, acc ->
-      :ets.delete(@metrics_table, source_id)
-      acc + 1
-    end)
+    evicted_count =
+      Enum.reduce(entries, 0, fn {source_id, _}, acc ->
+        :ets.delete(@metrics_table, source_id)
+        acc + 1
+      end)
 
     Logger.info("[SourceRegistry] LRU evicted #{evicted_count} entries from metrics table")
 
@@ -1054,6 +1059,7 @@ defmodule Prismatic.OSINT.SourceRegistry do
     :ets.tab2list(@domains_table)
     |> Enum.each(fn {domain_key, source_ids} ->
       updated_ids = List.delete(source_ids, source_id)
+
       if updated_ids != source_ids do
         if updated_ids == [] do
           :ets.delete(@domains_table, domain_key)

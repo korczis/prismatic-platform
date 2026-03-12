@@ -206,7 +206,7 @@ defmodule Sparkline.Analysis.ViralityScorer do
       emotional_contagion: Map.get(trait_profile, :neuroticism, 0.5),
       emotional_authenticity: Map.get(trait_profile, :openness, 0.5),
       joy_expression: Map.get(trait_profile, :enthusiasm, 0.5),
-      surprise_reactions: (Map.get(trait_profile, :openness, 0.5)) * 0.8,
+      surprise_reactions: Map.get(trait_profile, :openness, 0.5) * 0.8,
       energy_display: Map.get(trait_profile, :extraversion, 0.5),
 
       # Social Amplification category
@@ -218,7 +218,7 @@ defmodule Sparkline.Analysis.ViralityScorer do
 
       # Content Shareability category
       storytelling: Map.get(trait_profile, :creativity, 0.5),
-      humor: (Map.get(trait_profile, :openness, 0.5)) * 0.9,
+      humor: Map.get(trait_profile, :openness, 0.5) * 0.9,
       wisdom_expression: Map.get(trait_profile, :analytical_thinking, 0.5),
       teaching_approach: Map.get(trait_profile, :leadership, 0.5),
       metaphor_usage: Map.get(trait_profile, :creativity, 0.5),
@@ -234,10 +234,10 @@ defmodule Sparkline.Analysis.ViralityScorer do
       confidence_expression: Map.get(trait_profile, :social_confidence, 0.5),
       expertise_demonstration: Map.get(trait_profile, :conscientiousness, 0.5),
       # Inverse
-      risk_assessment: 1.0 - (Map.get(trait_profile, :risk_taking, 0.5)),
+      risk_assessment: 1.0 - Map.get(trait_profile, :risk_taking, 0.5),
       stress_expression: Map.get(trait_profile, :neuroticism, 0.5),
       # Inverse
-      resilience_display: 1.0 - (Map.get(trait_profile, :neuroticism, 0.5)),
+      resilience_display: 1.0 - Map.get(trait_profile, :neuroticism, 0.5),
       success_celebration: Map.get(trait_profile, :achievement_orientation, 0.5),
       original_ideas: Map.get(trait_profile, :creativity, 0.5)
     }

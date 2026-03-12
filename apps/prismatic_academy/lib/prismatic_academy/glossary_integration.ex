@@ -1013,7 +1013,7 @@ defmodule PrismaticAcademy.GlossaryIntegration do
     else
       total =
         Enum.reduce(terms, 0, fn {_term, data}, acc ->
-          acc + (Map.get(data, :comprehension_level, 0.0))
+          acc + Map.get(data, :comprehension_level, 0.0)
         end)
 
       total / map_size(terms)

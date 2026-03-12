@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.MCPPubSubControllerTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.MCPPubSubController
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.MCPPubSubController.
 
@@ -14,37 +10,35 @@ defmodule PrismaticWeb.MCPPubSubControllerTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.MCPPubSubController
+
   describe "PrismaticWeb.MCPPubSubController" do
     test "handshake action exists" do
-  assert function_exported?(PrismaticWeb.MCPPubSubController, :handshake, 2)
-end
-
+      assert function_exported?(MCPPubSubController, :handshake, 2)
+    end
 
     test "pub action exists" do
-  assert function_exported?(PrismaticWeb.MCPPubSubController, :pub, 2)
-end
-
+      assert function_exported?(MCPPubSubController, :pub, 2)
+    end
 
     test "sub action exists" do
-  assert function_exported?(PrismaticWeb.MCPPubSubController, :sub, 2)
-end
-
+      assert function_exported?(MCPPubSubController, :sub, 2)
+    end
 
     test "unsub action exists" do
-  assert function_exported?(PrismaticWeb.MCPPubSubController, :unsub, 2)
-end
-
+      assert function_exported?(MCPPubSubController, :unsub, 2)
+    end
 
     test "resources action exists" do
-  assert function_exported?(PrismaticWeb.MCPPubSubController, :resources, 2)
-end
-
+      assert function_exported?(MCPPubSubController, :resources, 2)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticWeb.MCPPubSubController, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(MCPPubSubController, :__info__, 1)
+    end
   end
-end
-
 end

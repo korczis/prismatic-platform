@@ -43,7 +43,6 @@ export const VisibilityOptimization = {
       avgPauseDuration: 0
     };
 
-    console.debug('VisibilityOptimization: Mounted for', this.el.id);
   },
 
   initPageVisibility() {
@@ -62,7 +61,6 @@ export const VisibilityOptimization = {
   initIntersectionObserver() {
     // Only observe if IntersectionObserver is supported
     if (!('IntersectionObserver' in window)) {
-      console.debug('VisibilityOptimization: IntersectionObserver not supported');
       return;
     }
 
@@ -102,7 +100,6 @@ export const VisibilityOptimization = {
         paused_at: new Date().toISOString()
       });
 
-      console.debug(`VisibilityOptimization: Paused updates for ${this.el.id}`);
     } else if (shouldBeActive && this.pausedAt !== null) {
       // Transitioning to active
       const pauseDuration = Date.now() - this.pausedAt;
@@ -117,7 +114,6 @@ export const VisibilityOptimization = {
         request_delta: pauseDuration > 5000 // Request delta sync for long pauses
       });
 
-      console.debug(
         `VisibilityOptimization: Resumed updates for ${this.el.id} ` +
         `(paused for ${pauseDuration}ms)`
       );
@@ -148,7 +144,6 @@ export const VisibilityOptimization = {
       ? this.totalPausedTime / this.pauseCount
       : 0;
 
-    console.debug(`VisibilityOptimization: Destroyed for ${this.el.id}`, {
       totalPausedTime: `${this.totalPausedTime}ms`,
       pauseCount: this.pauseCount,
       avgPauseDuration: `${avgPause.toFixed(0)}ms`,
@@ -194,11 +189,9 @@ export const DeltaChart = {
           this.replaceAll(data);
           break;
         default:
-          console.warn('DeltaChart: Unknown operation', operation);
       }
     });
 
-    console.debug('DeltaChart: Mounted for', this.el.id);
   },
 
   appendData(newData) {
@@ -243,7 +236,6 @@ export const DeltaChart = {
   },
 
   destroyed() {
-    console.debug('DeltaChart: Destroyed for', this.el.id);
   }
 };
 
@@ -275,7 +267,6 @@ export const PerformanceMonitor = {
     // Track mount time
     this.mountTime = Date.now();
 
-    console.debug('PerformanceMonitor: Mounted for', this.el.id);
   },
 
   updated() {
@@ -311,7 +302,6 @@ export const PerformanceMonitor = {
     // Push to server for aggregation
     this.pushEvent('performance_metrics', metrics);
 
-    console.debug('PerformanceMonitor:', metrics);
   },
 
   getMemoryUsage() {
@@ -327,7 +317,6 @@ export const PerformanceMonitor = {
     // Final report
     this.reportMetrics();
 
-    console.debug('PerformanceMonitor: Destroyed for', this.el.id);
   }
 };
 

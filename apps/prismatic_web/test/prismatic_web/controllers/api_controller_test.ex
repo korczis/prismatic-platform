@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.ApiControllerTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.ApiController
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.ApiController.
 
@@ -14,32 +10,31 @@ defmodule PrismaticWeb.ApiControllerTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.ApiController
+
   describe "PrismaticWeb.ApiController" do
     test "health action exists" do
-  assert function_exported?(PrismaticWeb.ApiController, :health, 2)
-end
-
+      assert function_exported?(ApiController, :health, 2)
+    end
 
     test "adapters action exists" do
-  assert function_exported?(PrismaticWeb.ApiController, :adapters, 2)
-end
-
+      assert function_exported?(ApiController, :adapters, 2)
+    end
 
     test "adapter_health action exists" do
-  assert function_exported?(PrismaticWeb.ApiController, :adapter_health, 2)
-end
-
+      assert function_exported?(ApiController, :adapter_health, 2)
+    end
 
     test "metrics action exists" do
-  assert function_exported?(PrismaticWeb.ApiController, :metrics, 2)
-end
-
+      assert function_exported?(ApiController, :metrics, 2)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticWeb.ApiController, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(ApiController, :__info__, 1)
+    end
   end
-end
-
 end

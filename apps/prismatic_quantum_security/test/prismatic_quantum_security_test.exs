@@ -19,12 +19,12 @@ defmodule PrismaticQuantumSecurityTest do
 
     test "initializes with performance monitoring disabled" do
       assert {:ok, :initialized} =
-        PrismaticQuantumSecurity.initialize(performance_monitoring: false)
+               PrismaticQuantumSecurity.initialize(performance_monitoring: false)
     end
 
     test "rejects invalid security level" do
       assert {:error, {:invalid_security_level, :invalid}} =
-        PrismaticQuantumSecurity.initialize(security_level: :invalid)
+               PrismaticQuantumSecurity.initialize(security_level: :invalid)
     end
   end
 
@@ -33,12 +33,12 @@ defmodule PrismaticQuantumSecurityTest do
       status = PrismaticQuantumSecurity.status()
 
       assert %{
-        mode: mode,
-        security_level: level,
-        quantum_enabled: enabled,
-        health: health,
-        version: version
-      } = status
+               mode: mode,
+               security_level: level,
+               quantum_enabled: enabled,
+               health: health,
+               version: version
+             } = status
 
       assert mode in [:source, :precompiled]
       assert level in [:standard, :high, :maximum]
@@ -53,15 +53,16 @@ defmodule PrismaticQuantumSecurityTest do
       assert {:ok, results} = PrismaticQuantumSecurity.self_test()
 
       assert %{
-        tests_passed: passed,
-        total_tests: total,
-        duration_ms: duration
-      } = results
+               tests_passed: passed,
+               total_tests: total,
+               duration_ms: duration
+             } = results
 
       assert is_integer(passed)
       assert is_integer(total)
       assert is_integer(duration)
-      assert passed == total  # All tests should pass
+      # All tests should pass
+      assert passed == total
       assert duration >= 0
     end
 
@@ -93,11 +94,11 @@ defmodule PrismaticQuantumSecurityTest do
       stats = AlgorithmRegistry.stats()
 
       assert %{
-        total_algorithms: total,
-        algorithms_by_family: by_family,
-        algorithms_by_security: by_security,
-        last_updated: updated
-      } = stats
+               total_algorithms: total,
+               algorithms_by_family: by_family,
+               algorithms_by_security: by_security,
+               last_updated: updated
+             } = stats
 
       assert is_integer(total)
       assert is_map(by_family)
@@ -115,14 +116,14 @@ defmodule PrismaticQuantumSecurityTest do
       stats = SessionVault.stats()
 
       assert %{
-        total_keys: total,
-        active_keys: active,
-        expired_keys: expired,
-        memory_usage_kb: memory,
-        oldest_key_age_seconds: age,
-        started_at: started,
-        cleanup_interval_ms: interval
-      } = stats
+               total_keys: total,
+               active_keys: active,
+               expired_keys: expired,
+               memory_usage_kb: memory,
+               oldest_key_age_seconds: age,
+               started_at: started,
+               cleanup_interval_ms: interval
+             } = stats
 
       assert is_integer(total)
       assert is_integer(active)
@@ -151,13 +152,13 @@ defmodule PrismaticQuantumSecurityTest do
       stats = KeyManager.stats()
 
       assert %{
-        total_keys: total,
-        keys_by_algorithm: by_algorithm,
-        keys_by_use_case: by_use_case,
-        total_rotations: rotations,
-        average_key_age_hours: age,
-        started_at: started
-      } = stats
+               total_keys: total,
+               keys_by_algorithm: by_algorithm,
+               keys_by_use_case: by_use_case,
+               total_rotations: rotations,
+               average_key_age_hours: age,
+               started_at: started
+             } = stats
 
       assert is_integer(total)
       assert is_map(by_algorithm)
@@ -185,10 +186,11 @@ defmodule PrismaticQuantumSecurityTest do
       assert mode in [:source, :precompiled]
 
       # Should match environment variable or default
-      expected_mode = case System.get_env("PRISMATIC_QUANTUM_MODE", "precompiled") do
-        "source" -> :source
-        _ -> :precompiled
-      end
+      expected_mode =
+        case System.get_env("PRISMATIC_QUANTUM_MODE", "precompiled") do
+          "source" -> :source
+          _ -> :precompiled
+        end
 
       assert mode == expected_mode
     end
@@ -229,9 +231,10 @@ defmodule PrismaticQuantumSecurityTest do
       children = Supervisor.which_children(PrismaticQuantumSecurity.Supervisor)
 
       # Verify expected children are present and running
-      child_specs = Enum.map(children, fn {id, pid, type, modules} ->
-        %{id: id, pid: pid, type: type, modules: modules, status: process_status(pid)}
-      end)
+      child_specs =
+        Enum.map(children, fn {id, pid, type, modules} ->
+          %{id: id, pid: pid, type: type, modules: modules, status: process_status(pid)}
+        end)
 
       # All children should be running
       assert Enum.all?(child_specs, fn %{status: status} -> status == :running end)

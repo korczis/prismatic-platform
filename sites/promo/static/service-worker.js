@@ -24,7 +24,6 @@ self.addEventListener('install', event => {
     event.waitUntil(
         caches.open(CACHE_NAME)
             .then(cache => {
-                console.log('Caching static resources');
                 return cache.addAll(STATIC_CACHE_URLS);
             })
             .then(() => self.skipWaiting())
@@ -90,7 +89,6 @@ async function cacheFirst(request) {
         }
         return networkResponse;
     } catch (error) {
-        console.log('Cache first failed:', error);
         return new Response('Offline', { status: 503 });
     }
 }
@@ -139,7 +137,6 @@ self.addEventListener('sync', event => {
 
 async function doBackgroundSync() {
     // Implement background sync logic if needed
-    console.log('Background sync triggered');
 }
 
 // Push notifications (if needed for glossary updates)

@@ -14,17 +14,19 @@ defmodule Prismatic.Safety.NMNDCoordinatorTest do
 
   setup do
     # Start coordinator for testing, handle if already started
-    pid = case NMNDCoordinator.start_link() do
-      {:ok, pid} ->
-        on_exit(fn ->
-          if Process.alive?(pid), do: GenServer.stop(pid)
-        end)
-        pid
+    pid =
+      case NMNDCoordinator.start_link() do
+        {:ok, pid} ->
+          on_exit(fn ->
+            if Process.alive?(pid), do: GenServer.stop(pid)
+          end)
 
-      {:error, {:already_started, pid}} ->
-        # Use existing coordinator
-        pid
-    end
+          pid
+
+        {:error, {:already_started, pid}} ->
+          # Use existing coordinator
+          pid
+      end
 
     {:ok, coordinator: pid}
   end
@@ -208,7 +210,9 @@ defmodule Prismatic.Safety.NMNDCoordinatorTest do
   defp deep_check_for_not_implemented(data) when is_map(data) do
     Enum.each(data, fn {key, value} ->
       refute key == :not_implemented, "Found :not_implemented key in map"
-      refute match?(:not_implemented, value), "Found :not_implemented value for key #{inspect(key)}"
+
+      refute match?(:not_implemented, value),
+             "Found :not_implemented value for key #{inspect(key)}"
 
       if is_map(value) or is_list(value) do
         deep_check_for_not_implemented(value)

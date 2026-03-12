@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.DD.GraphLiveTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.DD.GraphLive
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.DD.GraphLive.
 
@@ -14,64 +10,63 @@ defmodule PrismaticWeb.DD.GraphLiveTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.DD.GraphLive
+
   describe "PrismaticWeb.DD.GraphLive" do
     test "mount function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.DD.GraphLive, :mount, 0) or
-         function_exported?(PrismaticWeb.DD.GraphLive, :mount, 1) or
-         function_exported?(PrismaticWeb.DD.GraphLive, :mount, 2) or
-         function_exported?(PrismaticWeb.DD.GraphLive, :mount, 3)
+      # Test basic function existence
+      assert function_exported?(GraphLive, :mount, 0) or
+               function_exported?(GraphLive, :mount, 1) or
+               function_exported?(GraphLive, :mount, 2) or
+               function_exported?(GraphLive, :mount, 3)
 
-  # TODO: Add specific test cases for mount
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for mount
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_params function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.DD.GraphLive, :handle_params, 0) or
-         function_exported?(PrismaticWeb.DD.GraphLive, :handle_params, 1) or
-         function_exported?(PrismaticWeb.DD.GraphLive, :handle_params, 2) or
-         function_exported?(PrismaticWeb.DD.GraphLive, :handle_params, 3)
+      # Test basic function existence
+      assert function_exported?(GraphLive, :handle_params, 0) or
+               function_exported?(GraphLive, :handle_params, 1) or
+               function_exported?(GraphLive, :handle_params, 2) or
+               function_exported?(GraphLive, :handle_params, 3)
 
-  # TODO: Add specific test cases for handle_params
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_params
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_event function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.DD.GraphLive, :handle_event, 0) or
-         function_exported?(PrismaticWeb.DD.GraphLive, :handle_event, 1) or
-         function_exported?(PrismaticWeb.DD.GraphLive, :handle_event, 2) or
-         function_exported?(PrismaticWeb.DD.GraphLive, :handle_event, 3)
+      # Test basic function existence
+      assert function_exported?(GraphLive, :handle_event, 0) or
+               function_exported?(GraphLive, :handle_event, 1) or
+               function_exported?(GraphLive, :handle_event, 2) or
+               function_exported?(GraphLive, :handle_event, 3)
 
-  # TODO: Add specific test cases for handle_event
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_event
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "render function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.DD.GraphLive, :render, 0) or
-         function_exported?(PrismaticWeb.DD.GraphLive, :render, 1) or
-         function_exported?(PrismaticWeb.DD.GraphLive, :render, 2) or
-         function_exported?(PrismaticWeb.DD.GraphLive, :render, 3)
+      # Test basic function existence
+      assert function_exported?(GraphLive, :render, 0) or
+               function_exported?(GraphLive, :render, 1) or
+               function_exported?(GraphLive, :render, 2) or
+               function_exported?(GraphLive, :render, 3)
 
-  # TODO: Add specific test cases for render
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for render
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.DD.GraphLive, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(GraphLive, :__info__, 1)
+    end
   end
-end
-
 end

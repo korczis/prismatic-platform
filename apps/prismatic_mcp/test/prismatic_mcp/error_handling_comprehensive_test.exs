@@ -37,13 +37,15 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
 
       try do
         File.mkdir_p!(test_repo)
-        File.chmod!(test_repo, 0o000)  # No permissions
+        # No permissions
+        File.chmod!(test_repo, 0o000)
 
         result = GitTrees.analyze_repository(test_repo)
 
         case result do
           {:error, reason} ->
             assert reason =~ "permission" or reason =~ "access" or reason == :eacces
+
           {:ok, _} ->
             # Some systems may still allow access, that's okay
             :ok
@@ -73,6 +75,7 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
         case result do
           {:error, reason} ->
             assert is_binary(reason) or is_atom(reason)
+
           {:ok, analysis} ->
             # If it returns ok, should have sensible defaults
             assert is_map(analysis)
@@ -102,6 +105,7 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
         case result do
           {:error, reason} ->
             assert is_binary(reason) or is_atom(reason)
+
           {:ok, analysis} ->
             # If successful, should contain reasonable data
             assert is_map(analysis)
@@ -116,13 +120,16 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
       # This is a mock test since we can't easily create huge repos in tests
 
       # Test with a timeout that should trigger
-      result = catch_exit(fn ->
-        Task.async(fn ->
-          :timer.sleep(5000)  # Simulate long operation
-          {:ok, %{}}
+      result =
+        catch_exit(fn ->
+          Task.async(fn ->
+            # Simulate long operation
+            :timer.sleep(5000)
+            {:ok, %{}}
+          end)
+          # Very short timeout
+          |> Task.await(100)
         end)
-        |> Task.await(100)  # Very short timeout
-      end)
 
       # Should either timeout or complete quickly
       assert result == :timeout or match?({:ok, _}, result)
@@ -149,7 +156,9 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
 
         # Should handle binary and encoding issues without crashing
         case result do
-          {:error, _reason} -> :ok
+          {:error, _reason} ->
+            :ok
+
           {:ok, analysis} ->
             assert is_map(analysis)
         end
@@ -159,35 +168,43 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
     end
 
     property "GitTrees.analyze_repository handles arbitrary path input safely" do
-      check all path_input <- one_of([
+      check all(
+              path_input <-
+                one_of([
                   string(:printable),
                   binary(),
                   constant(nil),
                   constant(""),
                   constant("/dev/null"),
                   constant("/proc/self/mem")
-                ]) do
+                ])
+            ) do
         # Should never crash, always return error tuple or ok tuple
-        result = try do
-          GitTrees.analyze_repository(path_input)
-        rescue
-          e -> {:rescued, e}
-        catch
-          :exit, reason -> {:exit, reason}
-          :throw, value -> {:throw, value}
-        end
+        result =
+          try do
+            GitTrees.analyze_repository(path_input)
+          rescue
+            e -> {:rescued, e}
+          catch
+            :exit, reason -> {:exit, reason}
+            :throw, value -> {:throw, value}
+          end
 
         case result do
           {:ok, analysis} ->
             assert is_map(analysis)
+
           {:error, _reason} ->
             :ok
+
           {:rescued, _exception} ->
             # If it rescues, that's not ideal but acceptable
             :ok
+
           {:exit, _reason} ->
             # Exits are not acceptable
             flunk("GitTrees.analyze_repository should not exit")
+
           {:throw, _value} ->
             # Throws are not acceptable
             flunk("GitTrees.analyze_repository should not throw")
@@ -201,7 +218,8 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
       # Test connection to non-existent server
       invalid_config = %{
         host: "127.0.0.1",
-        port: 9999,  # Unlikely to be used
+        # Unlikely to be used
+        port: 9999,
         timeout: 1000
       }
 
@@ -228,9 +246,11 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
     test "handles network timeout errors" do
       # Test with very short timeout
       timeout_config = %{
-        host: "httpbin.org",  # External service for timeout testing
+        # External service for timeout testing
+        host: "httpbin.org",
         port: 443,
-        timeout: 1  # 1ms timeout - should fail
+        # 1ms timeout - should fail
+        timeout: 1
       }
 
       result = Client.connect(timeout_config)
@@ -239,6 +259,7 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
       case result do
         {:error, reason} ->
           assert reason =~ "timeout" or reason == :timeout
+
         {:ok, _conn} ->
           # Connection might succeed on fast networks
           :ok
@@ -257,15 +278,17 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
       ]
 
       Enum.each(malformed_configs, fn config ->
-        result = try do
-          Client.connect(config)
-        rescue
-          e -> {:rescued, e}
-        end
+        result =
+          try do
+            Client.connect(config)
+          rescue
+            e -> {:rescued, e}
+          end
 
         case result do
           {:error, _reason} -> :ok
-          {:rescued, _exception} -> :ok  # Acceptable for malformed input
+          # Acceptable for malformed input
+          {:rescued, _exception} -> :ok
           {:ok, _} -> flunk("Should not succeed with malformed config: #{inspect(config)}")
         end
       end)
@@ -285,7 +308,8 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
       version_mismatch_config = %{
         host: "127.0.0.1",
         port: 8080,
-        protocol_version: "999.0",  # Incompatible version
+        # Incompatible version
+        protocol_version: "999.0",
         timeout: 1000
       }
 
@@ -295,6 +319,7 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
       case result do
         {:error, reason} ->
           assert reason =~ "version" or reason =~ "protocol" or is_atom(reason)
+
         {:ok, _} ->
           # Might succeed if server is flexible
           :ok
@@ -336,34 +361,40 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
         "invalid json",
         "{}",
         "{\"incomplete\": ",
-        <<255, 254, 253>>,  # Invalid UTF-8
+        # Invalid UTF-8
+        <<255, 254, 253>>,
         nil
       ]
 
       Enum.each(malformed_messages, fn message ->
-        result = try do
-          Transport.decode_message(message)
-        rescue
-          e -> {:rescued, e}
-        end
+        result =
+          try do
+            Transport.decode_message(message)
+          rescue
+            e -> {:rescued, e}
+          end
 
         case result do
           {:error, _reason} -> :ok
-          {:rescued, _exception} -> :ok  # Acceptable for malformed input
-          {:ok, _decoded} -> :ok  # Some might decode successfully
+          # Acceptable for malformed input
+          {:rescued, _exception} -> :ok
+          # Some might decode successfully
+          {:ok, _decoded} -> :ok
         end
       end)
     end
 
     test "handles oversized messages" do
       # Test with very large messages
-      oversized_message = String.duplicate("x", 10_000_000)  # 10MB
+      # 10MB
+      oversized_message = String.duplicate("x", 10_000_000)
 
-      result = try do
-        Transport.decode_message(oversized_message)
-      rescue
-        e -> {:rescued, e}
-      end
+      result =
+        try do
+          Transport.decode_message(oversized_message)
+        rescue
+          e -> {:rescued, e}
+        end
 
       # Should handle large messages gracefully (error or success)
       case result do
@@ -377,15 +408,17 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
       # Test multiple simultaneous connections
       config = %{
         host: "127.0.0.1",
-        port: 9999,  # Non-existent port
+        # Non-existent port
+        port: 9999,
         timeout: 1000
       }
 
-      tasks = Enum.map(1..10, fn _i ->
-        Task.async(fn ->
-          Transport.connect(config)
+      tasks =
+        Enum.map(1..10, fn _i ->
+          Task.async(fn ->
+            Transport.connect(config)
+          end)
         end)
-      end)
 
       results = Enum.map(tasks, &Task.await(&1, 2000))
 
@@ -396,26 +429,36 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
     end
 
     property "Transport.decode_message handles arbitrary input safely" do
-      check all message_input <- one_of([
+      check all(
+              message_input <-
+                one_of([
                   string(:printable),
                   binary(),
                   constant(nil),
                   constant(""),
                   constant("{}"),
                   constant("{\"test\": true}")
-                ]) do
-        result = try do
-          Transport.decode_message(message_input)
-        rescue
-          e -> {:rescued, e}
-        catch
-          :exit, reason -> {:exit, reason}
-        end
+                ])
+            ) do
+        result =
+          try do
+            Transport.decode_message(message_input)
+          rescue
+            e -> {:rescued, e}
+          catch
+            :exit, reason -> {:exit, reason}
+          end
 
         case result do
-          {:ok, _decoded} -> :ok
-          {:error, _reason} -> :ok
-          {:rescued, _exception} -> :ok
+          {:ok, _decoded} ->
+            :ok
+
+          {:error, _reason} ->
+            :ok
+
+          {:rescued, _exception} ->
+            :ok
+
           {:exit, _reason} ->
             flunk("Transport.decode_message should not exit for input: #{inspect(message_input)}")
         end
@@ -428,8 +471,10 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
       unhealthy_endpoints = [
         "http://invalid.host:9999/health",
         "https://127.0.0.1:9999/health",
-        "http://httpbin.org/status/500",  # Returns 500 error
-        "http://httpbin.org/delay/10"     # Long delay
+        # Returns 500 error
+        "http://httpbin.org/status/500",
+        # Long delay
+        "http://httpbin.org/delay/10"
       ]
 
       Enum.each(unhealthy_endpoints, fn endpoint ->
@@ -439,7 +484,8 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
           {:error, _reason} -> :ok
           {:unhealthy, _details} -> :ok
           {:timeout, _reason} -> :ok
-          {:ok, _status} -> :ok  # Some might succeed
+          # Some might succeed
+          {:ok, _status} -> :ok
         end
       end)
     end
@@ -451,16 +497,18 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
         "not json",
         "{\"incomplete\": ",
         "{\"status\": null}",
-        "{\"status\": 123}",  # Wrong type
+        # Wrong type
+        "{\"status\": 123}",
         "{\"different_format\": true}"
       ]
 
       Enum.each(malformed_responses, fn response ->
-        result = try do
-          HealthChecker.parse_health_response(response)
-        rescue
-          e -> {:rescued, e}
-        end
+        result =
+          try do
+            HealthChecker.parse_health_response(response)
+          rescue
+            e -> {:rescued, e}
+          end
 
         case result do
           {:ok, _parsed} -> :ok
@@ -472,15 +520,17 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
 
     test "handles health check timeouts and retries" do
       # Test health checker with retry logic
-      slow_endpoint = "http://httpbin.org/delay/5"  # 5 second delay
+      # 5 second delay
+      slow_endpoint = "http://httpbin.org/delay/5"
 
       start_time = System.monotonic_time(:millisecond)
 
-      result = HealthChecker.check_endpoint_with_retries(
-        slow_endpoint,
-        retries: 2,
-        timeout: 1000
-      )
+      result =
+        HealthChecker.check_endpoint_with_retries(
+          slow_endpoint,
+          retries: 2,
+          timeout: 1000
+        )
 
       end_time = System.monotonic_time(:millisecond)
       elapsed = end_time - start_time
@@ -489,9 +539,12 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
       case result do
         {:error, _reason} ->
           # Should complete within reasonable time even with retries
-          assert elapsed < 10_000  # Less than 10 seconds
+          # Less than 10 seconds
+          assert elapsed < 10_000
+
         {:timeout, _reason} ->
           assert elapsed < 10_000
+
         {:ok, _status} ->
           # Might succeed on fast connections
           :ok
@@ -503,9 +556,10 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
       failing_endpoint = "http://127.0.0.1:9999/health"
 
       # Make multiple requests to trigger circuit breaker
-      results = Enum.map(1..5, fn _i ->
-        HealthChecker.check_endpoint(failing_endpoint, timeout: 500)
-      end)
+      results =
+        Enum.map(1..5, fn _i ->
+          HealthChecker.check_endpoint(failing_endpoint, timeout: 500)
+        end)
 
       # Should have consistent failure handling
       Enum.each(results, fn result ->
@@ -514,6 +568,7 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
 
       # Circuit breaker might kick in for subsequent requests
       final_result = HealthChecker.check_endpoint(failing_endpoint, timeout: 100)
+
       case final_result do
         {:error, :circuit_open} -> :ok
         {:error, _other_reason} -> :ok
@@ -542,18 +597,26 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
       ]
 
       Enum.each(invalid_configs, fn config ->
-        result = try do
-          Daemon.start_link(config)
-        rescue
-          e -> {:rescued, e}
-        catch
-          :exit, reason -> {:exit, reason}
-        end
+        result =
+          try do
+            Daemon.start_link(config)
+          rescue
+            e -> {:rescued, e}
+          catch
+            :exit, reason -> {:exit, reason}
+          end
 
         case result do
-          {:error, _reason} -> :ok
-          {:rescued, _exception} -> :ok
-          {:exit, {:shutdown, _}} -> :ok  # Acceptable shutdown
+          {:error, _reason} ->
+            :ok
+
+          {:rescued, _exception} ->
+            :ok
+
+          # Acceptable shutdown
+          {:exit, {:shutdown, _}} ->
+            :ok
+
           {:ok, pid} ->
             # If it starts, clean it up
             Process.exit(pid, :shutdown)
@@ -565,7 +628,8 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
     test "handles daemon process crashes and restarts" do
       # Test daemon supervision and restart logic
       config = %{
-        port: 0,  # Let system choose port
+        # Let system choose port
+        port: 0,
         host: "127.0.0.1"
       }
 
@@ -605,18 +669,21 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
         "not json",
         "{}",
         "{\"invalid\": \"request\"}",
-        <<255, 254, 253>>,  # Binary data
-        String.duplicate("x", 1_000_000)  # Very large request
+        # Binary data
+        <<255, 254, 253>>,
+        # Very large request
+        String.duplicate("x", 1_000_000)
       ]
 
       # This would require starting a daemon and sending requests
       # For now, test the request parsing logic
       Enum.each(malformed_requests, fn request ->
-        result = try do
-          Daemon.parse_request(request)
-        rescue
-          e -> {:rescued, e}
-        end
+        result =
+          try do
+            Daemon.parse_request(request)
+          rescue
+            e -> {:rescued, e}
+          end
 
         case result do
           {:ok, _parsed} -> :ok
@@ -630,20 +697,22 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
   describe "Error aggregation and reporting" do
     test "handles multiple concurrent errors without losing data" do
       # Test that error reporting can handle many errors at once
-      error_generators = Enum.map(1..50, fn i ->
-        Task.async(fn ->
-          case rem(i, 3) do
-            0 -> {:error, "connection_failed", "Connection #{i} failed"}
-            1 -> {:error, "timeout", "Operation #{i} timed out"}
-            2 -> {:error, "invalid_response", "Response #{i} invalid"}
-          end
+      error_generators =
+        Enum.map(1..50, fn i ->
+          Task.async(fn ->
+            case rem(i, 3) do
+              0 -> {:error, "connection_failed", "Connection #{i} failed"}
+              1 -> {:error, "timeout", "Operation #{i} timed out"}
+              2 -> {:error, "invalid_response", "Response #{i} invalid"}
+            end
+          end)
         end)
-      end)
 
       errors = Enum.map(error_generators, &Task.await/1)
 
       # All errors should be collected
       assert length(errors) == 50
+
       Enum.each(errors, fn error ->
         assert {:error, _type, _message} = error
       end)
@@ -660,14 +729,15 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
       # This is meta-error handling
 
       # Simulate error reporter failure
-      result = try do
-        # This would normally report an error, but reporter is "down"
-        raise "Simulated error reporter failure"
-      rescue
-        e ->
-          # Should have fallback error handling
-          {:error, :error_reporter_failed, Exception.message(e)}
-      end
+      result =
+        try do
+          # This would normally report an error, but reporter is "down"
+          raise "Simulated error reporter failure"
+        rescue
+          e ->
+            # Should have fallback error handling
+            {:error, :error_reporter_failed, Exception.message(e)}
+        end
 
       assert {:error, :error_reporter_failed, message} = result
       assert is_binary(message)
@@ -677,21 +747,23 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
       # Test that error context is maintained across processes
       parent = self()
 
-      child_task = Task.async(fn ->
-        try do
-          # Simulate nested error with context
-          raise "Child process error"
-        rescue
-          e ->
-            error_context = %{
-              process: self(),
-              timestamp: DateTime.utc_now(),
-              error: Exception.message(e),
-              stacktrace: __STACKTRACE__
-            }
-            send(parent, {:error_with_context, error_context})
-        end
-      end)
+      child_task =
+        Task.async(fn ->
+          try do
+            # Simulate nested error with context
+            raise "Child process error"
+          rescue
+            e ->
+              error_context = %{
+                process: self(),
+                timestamp: DateTime.utc_now(),
+                error: Exception.message(e),
+                stacktrace: __STACKTRACE__
+              }
+
+              send(parent, {:error_with_context, error_context})
+          end
+        end)
 
       Task.await(child_task)
 
@@ -708,29 +780,32 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
     test "implements exponential backoff for retries" do
       failure_count = 0
 
-      retry_delays = Enum.map(0..5, fn attempt ->
-        start_time = System.monotonic_time(:millisecond)
+      retry_delays =
+        Enum.map(0..5, fn attempt ->
+          start_time = System.monotonic_time(:millisecond)
 
-        result = try do
-          # Simulate operation that fails a few times then succeeds
-          if attempt < 3 do
-            raise "Temporary failure #{attempt}"
-          else
-            {:ok, "success"}
-          end
-        rescue
-          _e ->
-            # Calculate backoff delay
-            delay = min(1000 * :math.pow(2, attempt), 10_000)  # Cap at 10 seconds
-            :timer.sleep(trunc(delay))
-            {:error, :temporary_failure}
-        end
+          result =
+            try do
+              # Simulate operation that fails a few times then succeeds
+              if attempt < 3 do
+                raise "Temporary failure #{attempt}"
+              else
+                {:ok, "success"}
+              end
+            rescue
+              _e ->
+                # Calculate backoff delay
+                # Cap at 10 seconds
+                delay = min(1000 * :math.pow(2, attempt), 10_000)
+                :timer.sleep(trunc(delay))
+                {:error, :temporary_failure}
+            end
 
-        end_time = System.monotonic_time(:millisecond)
-        elapsed = end_time - start_time
+          end_time = System.monotonic_time(:millisecond)
+          elapsed = end_time - start_time
 
-        {attempt, result, elapsed}
-      end)
+          {attempt, result, elapsed}
+        end)
 
       # Early attempts should have increasing delays
       delays = Enum.map(retry_delays, fn {_attempt, _result, elapsed} -> elapsed end)
@@ -745,19 +820,21 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
       services = [:service_a, :service_b, :service_c]
 
       # Simulate partial service failures
-      service_results = Enum.map(services, fn service ->
-        case service do
-          :service_a -> {:ok, "service_a_data"}
-          :service_b -> {:error, "service_b_down"}
-          :service_c -> {:ok, "service_c_data"}
-        end
-      end)
+      service_results =
+        Enum.map(services, fn service ->
+          case service do
+            :service_a -> {:ok, "service_a_data"}
+            :service_b -> {:error, "service_b_down"}
+            :service_c -> {:ok, "service_c_data"}
+          end
+        end)
 
       # System should work with available services
-      available_results = Enum.filter(service_results, fn
-        {:ok, _} -> true
-        {:error, _} -> false
-      end)
+      available_results =
+        Enum.filter(service_results, fn
+          {:ok, _} -> true
+          {:error, _} -> false
+        end)
 
       assert length(available_results) == 2
       available_data = Enum.map(available_results, fn {:ok, data} -> data end)
@@ -776,11 +853,12 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
       # After some time, system should attempt recovery
       recovery_time = DateTime.add(error_state.last_failure_time, 60, :second)
 
-      recovered_state = if DateTime.compare(DateTime.utc_now(), recovery_time) == :gt do
-        %{error_state | circuit_breaker_open: false, consecutive_failures: 0}
-      else
-        error_state
-      end
+      recovered_state =
+        if DateTime.compare(DateTime.utc_now(), recovery_time) == :gt do
+          %{error_state | circuit_breaker_open: false, consecutive_failures: 0}
+        else
+          error_state
+        end
 
       # Recovery logic should reset failure counters
       if recovered_state.circuit_breaker_open == false do
@@ -801,12 +879,15 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
 
       # System should isolate failures
       results = [auth_result, database_result, cache_result]
-      working_services = Enum.count(results, fn
-        {:ok, _} -> true
-        {:error, _} -> false
-      end)
 
-      assert working_services == 2  # 2 out of 3 services working
+      working_services =
+        Enum.count(results, fn
+          {:ok, _} -> true
+          {:error, _} -> false
+        end)
+
+      # 2 out of 3 services working
+      assert working_services == 2
     end
   end
 
@@ -855,11 +936,12 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
       ]
 
       Enum.each(version_scenarios, fn version ->
-        result = try do
-          Client.negotiate_protocol_version(version)
-        rescue
-          e -> {:rescued, e}
-        end
+        result =
+          try do
+            Client.negotiate_protocol_version(version)
+          rescue
+            e -> {:rescued, e}
+          end
 
         case result do
           {:ok, _negotiated_version} -> :ok
@@ -873,17 +955,19 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
       # Regression test for connection pool race condition
       config = %{
         host: "127.0.0.1",
-        port: 9999,  # Non-existent
+        # Non-existent
+        port: 9999,
         pool_size: 5,
         timeout: 100
       }
 
       # Create multiple tasks that try to get connections simultaneously
-      tasks = Enum.map(1..20, fn _i ->
-        Task.async(fn ->
-          Transport.get_pooled_connection(config)
+      tasks =
+        Enum.map(1..20, fn _i ->
+          Task.async(fn ->
+            Transport.get_pooled_connection(config)
+          end)
         end)
-      end)
 
       # All should complete without deadlock
       results = Task.await_many(tasks, 5000)
@@ -924,7 +1008,8 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
       memory_after = :erlang.memory(:total)
 
       # Should not have massive memory usage (this is a rough check)
-      assert memory_after < 100_000_000  # Less than 100MB
+      # Less than 100MB
+      assert memory_after < 100_000_000
     end
   end
 
@@ -968,7 +1053,8 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
       rescue
         _e ->
           # Recovery operations
-          :timer.sleep(10)  # Simulate brief recovery delay
+          # Simulate brief recovery delay
+          :timer.sleep(10)
           {:ok, "recovered"}
       end
 

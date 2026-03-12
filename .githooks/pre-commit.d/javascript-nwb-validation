@@ -1,0 +1,45 @@
+#!/bin/bash
+# JavaScript NWB (No Way Back) Validation
+# Prevents TODO/FIXME comments in production JavaScript code
+
+echo "🔍 JavaScript NWB Validation..."
+
+# Get staged JavaScript files
+JS_FILES=$(git diff --cached --name-only | grep "\.js$" | grep -v "node_modules\|test\|spec\|\.min\.js$\|plotly")
+
+if [ -n "$JS_FILES" ]; then
+  echo "📋 Checking JavaScript files for NWB compliance..."
+
+  VIOLATIONS=0
+  for FILE in $JS_FILES; do
+    if [ -f "$FILE" ]; then
+      # Check for TODO/FIXME in production JavaScript code
+      TODO_LINES=$(grep -n "TODO\|FIXME\|HACK\|XXX" "$FILE" | grep -v "^#\|//.*TODO\|//.*FIXME" | head -3)
+
+      if [ -n "$TODO_LINES" ]; then
+        echo "❌ NWB VIOLATION in $FILE:"
+        echo "$TODO_LINES"
+        echo ""
+        VIOLATIONS=$((VIOLATIONS + 1))
+      fi
+    fi
+  done
+
+  if [ $VIOLATIONS -gt 0 ]; then
+    echo "🔥 COMMIT REJECTED: $VIOLATIONS JavaScript files contain NWB violations"
+    echo ""
+    echo "NO WAY BACK (NWB) DOCTRINE:"
+    echo "- All JavaScript code must be complete implementations"
+    echo "- No TODO/FIXME comments in production code"
+    echo "- Complete features or remove them entirely"
+    echo ""
+    echo "Fix these issues and try again."
+    exit 1
+  fi
+
+  echo "✅ All JavaScript files comply with NWB doctrine"
+else
+  echo "✅ No JavaScript files to validate"
+fi
+
+exit 0

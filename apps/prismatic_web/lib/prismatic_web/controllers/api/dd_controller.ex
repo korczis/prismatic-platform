@@ -33,11 +33,12 @@ defmodule PrismaticWeb.API.DdController do
     center_entity = params["center_entity"]
     depth = min(5, String.to_integer(params["depth"] || "2"))
 
-    with {:ok, graph_data} <- get_real_entity_graph(center_entity, limit, depth) do
-      conn
-      |> put_status(:ok)
-      |> render("entity_graph.json", data: graph_data)
-    else
+    case get_real_entity_graph(center_entity, limit, depth) do
+      {:ok, graph_data} ->
+        conn
+        |> put_status(:ok)
+        |> render("entity_graph.json", data: graph_data)
+
       {:error, reason} ->
         conn
         |> put_status(:internal_server_error)
@@ -58,11 +59,12 @@ defmodule PrismaticWeb.API.DdController do
     target_entity = params["target_entity"]
     max_depth = min(10, String.to_integer(params["max_depth"] || "5"))
 
-    with {:ok, chains} <- get_ownership_chains(target_entity, max_depth) do
-      conn
-      |> put_status(:ok)
-      |> render("ownership_chains.json", data: chains)
-    else
+    case get_ownership_chains(target_entity, max_depth) do
+      {:ok, chains} ->
+        conn
+        |> put_status(:ok)
+        |> render("ownership_chains.json", data: chains)
+
       {:error, reason} ->
         conn
         |> put_status(:internal_server_error)
@@ -80,11 +82,12 @@ defmodule PrismaticWeb.API.DdController do
   node counts by type, relationship distributions, and data quality metrics.
   """
   def entity_stats(conn, _params) do
-    with {:ok, stats} <- get_entity_statistics() do
-      conn
-      |> put_status(:ok)
-      |> render("entity_stats.json", data: stats)
-    else
+    case get_entity_statistics() do
+      {:ok, stats} ->
+        conn
+        |> put_status(:ok)
+        |> render("entity_stats.json", data: stats)
+
       {:error, reason} ->
         conn
         |> put_status(:internal_server_error)
@@ -122,11 +125,12 @@ defmodule PrismaticWeb.API.DdController do
     entity_types = params["entity_types"] || []
     limit = min(100, String.to_integer(params["limit"] || "20"))
 
-    with {:ok, results} <- search_entities_in_graph(query, entity_types, limit) do
-      conn
-      |> put_status(:ok)
-      |> render("search_results.json", data: results)
-    else
+    case search_entities_in_graph(query, entity_types, limit) do
+      {:ok, results} ->
+        conn
+        |> put_status(:ok)
+        |> render("search_results.json", data: results)
+
       {:error, reason} ->
         conn
         |> put_status(:bad_request)
@@ -138,19 +142,18 @@ defmodule PrismaticWeb.API.DdController do
   ## Private Implementation
 
   defp get_real_entity_graph(center_entity, limit, depth) do
-    try do
-      case center_entity do
-        nil ->
-          # Get a representative sample of the entity graph
-          get_graph_sample(limit)
-        entity ->
-          # Get graph centered on specific entity
-          get_centered_graph(entity, depth, limit)
-      end
-    rescue
-      error ->
-        {:error, "Failed to query entity graph: #{inspect(error)}"}
+    case center_entity do
+      nil ->
+        # Get a representative sample of the entity graph
+        get_graph_sample(limit)
+
+      entity ->
+        # Get graph centered on specific entity
+        get_centered_graph(entity, depth, limit)
     end
+  rescue
+    error ->
+      {:error, "Failed to query entity graph: #{inspect(error)}"}
   end
 
   defp get_graph_sample(limit) do
@@ -165,6 +168,7 @@ defmodule PrismaticWeb.API.DdController do
     case EntityGraph.execute_cypher(cypher_query) do
       {:ok, results} ->
         {:ok, transform_graph_results(results)}
+
       {:error, reason} ->
         {:error, reason}
     end
@@ -183,6 +187,7 @@ defmodule PrismaticWeb.API.DdController do
     case EntityGraph.execute_cypher(cypher_query) do
       {:ok, results} ->
         {:ok, transform_centered_graph(results, entity_id)}
+
       {:error, reason} ->
         {:error, reason}
     end
@@ -210,13 +215,14 @@ defmodule PrismaticWeb.API.DdController do
     graph_data = transform_graph_results(results)
 
     # Add center node highlighting
-    highlighted_nodes = Enum.map(graph_data.nodes, fn node ->
-      if Map.get(node, :id) == center_id do
-        Map.put(node, :center, true)
-      else
-        node
-      end
-    end)
+    highlighted_nodes =
+      Enum.map(graph_data.nodes, fn node ->
+        if Map.get(node, :id) == center_id do
+          Map.put(node, :center, true)
+        else
+          node
+        end
+      end)
 
     Map.put(graph_data, :nodes, highlighted_nodes)
   end
@@ -345,50 +351,66 @@ defmodule PrismaticWeb.API.DdController do
 
   defp get_node_color(type) do
     case type do
-      "Person" -> "#3B82F6"      # Blue
-      "Organization" -> "#10B981" # Green
-      "Asset" -> "#F59E0B"       # Yellow
-      "Address" -> "#EF4444"     # Red
-      "Domain" -> "#8B5CF6"      # Purple
-      "IPAddress" -> "#06B6D4"   # Cyan
-      "Certificate" -> "#84CC16" # Lime
-      "Document" -> "#F97316"    # Orange
-      _ -> "#6B7280"             # Gray
+      # Blue
+      "Person" -> "#3B82F6"
+      # Green
+      "Organization" -> "#10B981"
+      # Yellow
+      "Asset" -> "#F59E0B"
+      # Red
+      "Address" -> "#EF4444"
+      # Purple
+      "Domain" -> "#8B5CF6"
+      # Cyan
+      "IPAddress" -> "#06B6D4"
+      # Lime
+      "Certificate" -> "#84CC16"
+      # Orange
+      "Document" -> "#F97316"
+      # Gray
+      _ -> "#6B7280"
     end
   end
 
   defp calculate_edge_thickness(edge) do
     confidence = Map.get(edge, :confidence, 1.0)
     weight = Map.get(edge, :weight, 1.0)
-    1 + (confidence * weight * 4)
+    1 + confidence * weight * 4
   end
 
   defp get_edge_color(type) do
     case type do
-      "OWNS" -> "#10B981"        # Green
-      "DIRECTS" -> "#3B82F6"     # Blue
-      "EMPLOYS" -> "#F59E0B"     # Yellow
-      "LOCATED_AT" -> "#EF4444"  # Red
-      "HOSTS" -> "#8B5CF6"       # Purple
-      "ISSUED_TO" -> "#06B6D4"   # Cyan
-      "SANCTIONED_BY" -> "#DC2626" # Dark Red
-      "RELATED_TO" -> "#6B7280"  # Gray
-      _ -> "#9CA3AF"             # Light Gray
+      # Green
+      "OWNS" -> "#10B981"
+      # Blue
+      "DIRECTS" -> "#3B82F6"
+      # Yellow
+      "EMPLOYS" -> "#F59E0B"
+      # Red
+      "LOCATED_AT" -> "#EF4444"
+      # Purple
+      "HOSTS" -> "#8B5CF6"
+      # Cyan
+      "ISSUED_TO" -> "#06B6D4"
+      # Dark Red
+      "SANCTIONED_BY" -> "#DC2626"
+      # Gray
+      "RELATED_TO" -> "#6B7280"
+      # Light Gray
+      _ -> "#9CA3AF"
     end
   end
 
   defp get_node_type_counts(nodes) do
     nodes
     |> Enum.group_by(&Map.get(&1, :type))
-    |> Enum.map(fn {type, type_nodes} -> {type, length(type_nodes)} end)
-    |> Map.new()
+    |> Map.new(fn {type, type_nodes} -> {type, length(type_nodes)} end)
   end
 
   defp get_edge_type_counts(edges) do
     edges
     |> Enum.group_by(&Map.get(&1, :type))
-    |> Enum.map(fn {type, type_edges} -> {type, length(type_edges)} end)
-    |> Map.new()
+    |> Map.new(fn {type, type_edges} -> {type, length(type_edges)} end)
   end
 
   defp get_ownership_chains(target_entity, max_depth) do
@@ -402,24 +424,26 @@ defmodule PrismaticWeb.API.DdController do
     case EntityGraph.execute_cypher(cypher_query) do
       {:ok, results} ->
         {:ok, transform_ownership_chains(results)}
+
       {:error, reason} ->
         {:error, reason}
     end
   end
 
   defp transform_ownership_chains(results) do
-    chains = Enum.map(results, fn result ->
-      path = Map.get(result, "path", [])
-      percentages = Map.get(result, "percentages", [])
+    chains =
+      Enum.map(results, fn result ->
+        path = Map.get(result, "path", [])
+        percentages = Map.get(result, "percentages", [])
 
-      %{
-        chain_length: length(path) - 1,
-        entities: extract_chain_entities(path),
-        ownership_percentages: percentages,
-        effective_control: calculate_effective_control(percentages),
-        chain_id: generate_chain_id(path)
-      }
-    end)
+        %{
+          chain_length: length(path) - 1,
+          entities: extract_chain_entities(path),
+          ownership_percentages: percentages,
+          effective_control: calculate_effective_control(percentages),
+          chain_id: generate_chain_id(path)
+        }
+      end)
 
     %{
       chains: chains,
@@ -444,8 +468,7 @@ defmodule PrismaticWeb.API.DdController do
 
   defp generate_chain_id(path) do
     path
-    |> Enum.map(&Map.get(&1, "id"))
-    |> Enum.join("->")
+    |> Enum.map_join("->", &Map.get(&1, "id"))
     |> :crypto.hash(:sha256)
     |> Base.encode16(case: :lower)
     |> String.slice(0, 16)
@@ -466,40 +489,41 @@ defmodule PrismaticWeb.API.DdController do
   end
 
   defp get_entity_statistics do
-    try do
-      # Get comprehensive statistics from KuzuDB
-      stats_queries = [
-        {"total_entities", "MATCH (n) RETURN count(n) as count"},
-        {"total_relationships", "MATCH ()-[r]->() RETURN count(r) as count"},
-        {"entity_types", "MATCH (n) RETURN n.type as type, count(n) as count"},
-        {"relationship_types", "MATCH ()-[r]->() RETURN type(r) as type, count(r) as count"},
-        {"source_distribution", "MATCH (n) RETURN n.source as source, count(n) as count"}
-      ]
+    # Get comprehensive statistics from KuzuDB
+    stats_queries = [
+      {"total_entities", "MATCH (n) RETURN count(n) as count"},
+      {"total_relationships", "MATCH ()-[r]->() RETURN count(r) as count"},
+      {"entity_types", "MATCH (n) RETURN n.type as type, count(n) as count"},
+      {"relationship_types", "MATCH ()-[r]->() RETURN type(r) as type, count(r) as count"},
+      {"source_distribution", "MATCH (n) RETURN n.source as source, count(n) as count"}
+    ]
 
-      stats = Enum.reduce(stats_queries, %{}, fn {key, query}, acc ->
+    stats =
+      Enum.reduce(stats_queries, %{}, fn {key, query}, acc ->
         case EntityGraph.execute_cypher(query) do
           {:ok, results} ->
             Map.put(acc, key, results)
+
           {:error, _} ->
             Map.put(acc, key, [])
         end
       end)
 
-      {:ok, %{
-        entity_counts: transform_stats_results(stats["entity_types"]),
-        relationship_counts: transform_stats_results(stats["relationship_types"]),
-        source_distribution: transform_stats_results(stats["source_distribution"]),
-        totals: %{
-          entities: get_total_from_results(stats["total_entities"]),
-          relationships: get_total_from_results(stats["total_relationships"])
-        },
-        last_updated: get_last_update_time(),
-        data_quality: calculate_data_quality_metrics()
-      }}
-    rescue
-      error ->
-        {:error, "Failed to get entity statistics: #{inspect(error)}"}
-    end
+    {:ok,
+     %{
+       entity_counts: transform_stats_results(stats["entity_types"]),
+       relationship_counts: transform_stats_results(stats["relationship_types"]),
+       source_distribution: transform_stats_results(stats["source_distribution"]),
+       totals: %{
+         entities: get_total_from_results(stats["total_entities"]),
+         relationships: get_total_from_results(stats["total_relationships"])
+       },
+       last_updated: get_last_update_time(),
+       data_quality: calculate_data_quality_metrics()
+     }}
+  rescue
+    error ->
+      {:error, "Failed to get entity statistics: #{inspect(error)}"}
   end
 
   defp transform_stats_results(results) when is_list(results) do
@@ -536,7 +560,7 @@ defmodule PrismaticWeb.API.DdController do
   end
 
   defp search_entities_in_graph(query, entity_types, limit) when is_binary(query) do
-    type_filter = if entity_types != [], do: build_type_filter(entity_types), else: ""
+    type_filter = if entity_types == [], do: "", else: build_type_filter(entity_types)
 
     cypher_query = """
     MATCH (n)
@@ -548,18 +572,21 @@ defmodule PrismaticWeb.API.DdController do
 
     case EntityGraph.execute_cypher(cypher_query) do
       {:ok, results} ->
-        entities = Enum.map(results, fn result ->
-          node = transform_node(Map.get(result, "n"))
-          connections = Map.get(result, "connections", 0)
-          Map.put(node, :connection_count, connections)
-        end)
+        entities =
+          Enum.map(results, fn result ->
+            node = transform_node(Map.get(result, "n"))
+            connections = Map.get(result, "connections", 0)
+            Map.put(node, :connection_count, connections)
+          end)
 
-        {:ok, %{
-          query: query,
-          results: entities,
-          total_results: length(entities),
-          timestamp: DateTime.utc_now()
-        }}
+        {:ok,
+         %{
+           query: query,
+           results: entities,
+           total_results: length(entities),
+           timestamp: DateTime.utc_now()
+         }}
+
       {:error, reason} ->
         {:error, reason}
     end
@@ -575,23 +602,28 @@ defmodule PrismaticWeb.API.DdController do
     Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "dd:pipeline")
 
     Task.Supervisor.start_child(PrismaticWeb.LLM.TaskSupervisor, fn ->
-      Stream.iterate(0, &(&1 + 1))
-      |> Stream.each(fn _count ->
+      0
+      |> Stream.iterate(&(&1 + 1))
+      |> Enum.each(fn _count ->
         receive do
           {:entity_discovered, entity_data} ->
-            event_data = Jason.encode!(%{
-              type: "entity_discovered",
-              data: entity_data,
-              timestamp: DateTime.utc_now()
-            })
+            event_data =
+              Jason.encode!(%{
+                type: "entity_discovered",
+                data: entity_data,
+                timestamp: DateTime.utc_now()
+              })
+
             chunk(conn, "data: #{event_data}\n\n")
 
           {:relationship_created, relationship_data} ->
-            event_data = Jason.encode!(%{
-              type: "relationship_created",
-              data: relationship_data,
-              timestamp: DateTime.utc_now()
-            })
+            event_data =
+              Jason.encode!(%{
+                type: "relationship_created",
+                data: relationship_data,
+                timestamp: DateTime.utc_now()
+              })
+
             chunk(conn, "data: #{event_data}\n\n")
         after
           5000 ->
@@ -599,7 +631,6 @@ defmodule PrismaticWeb.API.DdController do
             chunk(conn, "data: #{Jason.encode!(%{type: "heartbeat", timestamp: DateTime.utc_now()})}\n\n")
         end
       end)
-      |> Stream.run()
     end)
 
     conn

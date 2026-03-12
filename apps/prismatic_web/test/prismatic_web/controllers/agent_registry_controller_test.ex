@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.AgentRegistryControllerTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.AgentRegistryController
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.AgentRegistryController.
 
@@ -14,37 +10,35 @@ defmodule PrismaticWeb.AgentRegistryControllerTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.AgentRegistryController
+
   describe "PrismaticWeb.AgentRegistryController" do
     test "index action exists" do
-  assert function_exported?(PrismaticWeb.AgentRegistryController, :index, 2)
-end
-
+      assert function_exported?(AgentRegistryController, :index, 2)
+    end
 
     test "show action exists" do
-  assert function_exported?(PrismaticWeb.AgentRegistryController, :show, 2)
-end
-
+      assert function_exported?(AgentRegistryController, :show, 2)
+    end
 
     test "stats action exists" do
-  assert function_exported?(PrismaticWeb.AgentRegistryController, :stats, 2)
-end
-
+      assert function_exported?(AgentRegistryController, :stats, 2)
+    end
 
     test "classifications action exists" do
-  assert function_exported?(PrismaticWeb.AgentRegistryController, :classifications, 2)
-end
-
+      assert function_exported?(AgentRegistryController, :classifications, 2)
+    end
 
     test "health action exists" do
-  assert function_exported?(PrismaticWeb.AgentRegistryController, :health, 2)
-end
-
+      assert function_exported?(AgentRegistryController, :health, 2)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticWeb.AgentRegistryController, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(AgentRegistryController, :__info__, 1)
+    end
   end
-end
-
 end

@@ -49,7 +49,8 @@ defmodule PrismaticQuantumSecurity.TrinityGate.Layer14 do
   alias PrismaticQuantumSecurity.TrinityGate.{ValidationProtocol, ProofAggregator, Layer14Report}
 
   @table_name_prefix :layer14_validation_cache
-  @auto_validate_interval_ms 300_000  # 5 minutes
+  # 5 minutes
+  @auto_validate_interval_ms 300_000
 
   defstruct [
     :table,
@@ -63,15 +64,15 @@ defmodule PrismaticQuantumSecurity.TrinityGate.Layer14 do
   ]
 
   @type state :: %__MODULE__{
-    table: :ets.tab(),
-    auto_validate_timer: reference() | nil,
-    started_at: DateTime.t(),
-    status: :idle | :validating | :passed | :failed | :degraded,
-    last_validation: DateTime.t() | nil,
-    validation_result: Layer14Report.t() | nil,
-    validation_count: non_neg_integer(),
-    failure_count: non_neg_integer()
-  }
+          table: :ets.tab(),
+          auto_validate_timer: reference() | nil,
+          started_at: DateTime.t(),
+          status: :idle | :validating | :passed | :failed | :degraded,
+          last_validation: DateTime.t() | nil,
+          validation_result: Layer14Report.t() | nil,
+          validation_count: non_neg_integer(),
+          failure_count: non_neg_integer()
+        }
 
   # Client API
 
@@ -104,7 +105,8 @@ defmodule PrismaticQuantumSecurity.TrinityGate.Layer14 do
   """
   @spec validate() :: {:ok, Layer14Report.t()} | {:error, term()}
   def validate do
-    GenServer.call(__MODULE__, :validate, 30_000)  # 30-second timeout
+    # 30-second timeout
+    GenServer.call(__MODULE__, :validate, 30_000)
   end
 
   @doc """
@@ -168,24 +170,32 @@ defmodule PrismaticQuantumSecurity.TrinityGate.Layer14 do
     try do
       # Try to call the main registered GenServer
       case GenServer.whereis(__MODULE__) do
-        nil -> nil  # No main process running
+        # No main process running
+        nil ->
+          nil
+
         pid ->
           # Get the table reference from the GenServer state
           case Process.info(pid, :dictionary) do
             {:dictionary, dict} ->
               case Keyword.get(dict, :layer14_table) do
-                nil -> nil
+                nil ->
+                  nil
+
                 table ->
                   case :ets.lookup(table, :latest_result) do
                     [{:latest_result, report}] -> report
                     [] -> nil
                   end
               end
-            _ -> nil
+
+            _ ->
+              nil
           end
       end
     rescue
-      _ -> nil  # Any error, return nil
+      # Any error, return nil
+      _ -> nil
     end
   end
 
@@ -251,11 +261,12 @@ defmodule PrismaticQuantumSecurity.TrinityGate.Layer14 do
         :ets.insert(state.table, {:latest_result, report})
 
         # Update state
-        final_state = %{new_state |
-          status: report_to_status(report),
-          last_validation: DateTime.utc_now(),
-          validation_result: report,
-          validation_count: state.validation_count + 1
+        final_state = %{
+          new_state
+          | status: report_to_status(report),
+            last_validation: DateTime.utc_now(),
+            validation_result: report,
+            validation_count: state.validation_count + 1
         }
 
         # Emit telemetry
@@ -267,10 +278,7 @@ defmodule PrismaticQuantumSecurity.TrinityGate.Layer14 do
 
       {:error, reason} ->
         # Update failure state
-        final_state = %{new_state |
-          status: :failed,
-          failure_count: state.failure_count + 1
-        }
+        final_state = %{new_state | status: :failed, failure_count: state.failure_count + 1}
 
         # Emit telemetry
         emit_validation_telemetry(:validation_failed, %{reason: reason})
@@ -289,11 +297,17 @@ defmodule PrismaticQuantumSecurity.TrinityGate.Layer14 do
       {:ok, config} ->
         case ValidationProtocol.validate_algorithm(config) do
           {:ok, result} ->
-            Logger.debug("[TrinityGate.Layer14] Algorithm #{algorithm_slug} validation: #{result.overall_verdict}")
+            Logger.debug(
+              "[TrinityGate.Layer14] Algorithm #{algorithm_slug} validation: #{result.overall_verdict}"
+            )
+
             {:reply, {:ok, result}, state}
 
           {:error, reason} ->
-            Logger.warning("[TrinityGate.Layer14] Algorithm #{algorithm_slug} validation failed: #{inspect(reason)}")
+            Logger.warning(
+              "[TrinityGate.Layer14] Algorithm #{algorithm_slug} validation failed: #{inspect(reason)}"
+            )
+
             {:reply, {:error, reason}, state}
         end
 
@@ -323,27 +337,28 @@ defmodule PrismaticQuantumSecurity.TrinityGate.Layer14 do
     Logger.debug("[TrinityGate.Layer14] Auto-validation triggered")
 
     # Run validation (but don't reply to anyone)
-    new_state = case run_validation() do
-      {:ok, report} ->
-        :ets.insert(state.table, {:latest_result, report})
+    new_state =
+      case run_validation() do
+        {:ok, report} ->
+          :ets.insert(state.table, {:latest_result, report})
 
-        Logger.debug("[TrinityGate.Layer14] Auto-validation completed: #{report.overall_verdict}")
+          Logger.debug(
+            "[TrinityGate.Layer14] Auto-validation completed: #{report.overall_verdict}"
+          )
 
-        %{state |
-          status: report_to_status(report),
-          last_validation: DateTime.utc_now(),
-          validation_result: report,
-          validation_count: state.validation_count + 1
-        }
+          %{
+            state
+            | status: report_to_status(report),
+              last_validation: DateTime.utc_now(),
+              validation_result: report,
+              validation_count: state.validation_count + 1
+          }
 
-      {:error, reason} ->
-        Logger.warning("[TrinityGate.Layer14] Auto-validation failed: #{inspect(reason)}")
+        {:error, reason} ->
+          Logger.warning("[TrinityGate.Layer14] Auto-validation failed: #{inspect(reason)}")
 
-        %{state |
-          status: :failed,
-          failure_count: state.failure_count + 1
-        }
-    end
+          %{state | status: :failed, failure_count: state.failure_count + 1}
+      end
 
     # Schedule next auto-validation
     timer = Process.send_after(self(), :auto_validate, @auto_validate_interval_ms)
@@ -380,7 +395,6 @@ defmodule PrismaticQuantumSecurity.TrinityGate.Layer14 do
     with {:ok, algorithms} <- get_all_algorithms(),
          {:ok, validation_results} <- ValidationProtocol.run_full_validation(algorithms),
          {:ok, proof_bundle} <- ProofAggregator.aggregate(validation_results) do
-
       metadata = %{
         validator_version: "1.0.0",
         elixir_node: Node.self(),
@@ -420,7 +434,10 @@ defmodule PrismaticQuantumSecurity.TrinityGate.Layer14 do
           {:error, {:algorithm_registry_error, reason}}
 
         other ->
-          Logger.warning("[TrinityGate.Layer14] Unexpected result from AlgorithmRegistry: #{inspect(other)}")
+          Logger.warning(
+            "[TrinityGate.Layer14] Unexpected result from AlgorithmRegistry: #{inspect(other)}"
+          )
+
           {:error, {:unexpected_registry_response, other}}
       end
     rescue
@@ -443,35 +460,37 @@ defmodule PrismaticQuantumSecurity.TrinityGate.Layer14 do
   defp report_to_status(%Layer14Report{overall_verdict: :failed}), do: :failed
 
   defp emit_validation_telemetry(event_name, metadata) do
-    measurements = case metadata do
-      %Layer14Report{} = report ->
-        %{
-          algorithms_validated: report.algorithms_validated || 0,
-          duration_ms: report.duration_ms || 0,
-          confidence_score: report.proof_bundle.confidence_score || 0.0
-        }
+    measurements =
+      case metadata do
+        %Layer14Report{} = report ->
+          %{
+            algorithms_validated: report.algorithms_validated || 0,
+            duration_ms: report.duration_ms || 0,
+            confidence_score: report.proof_bundle.confidence_score || 0.0
+          }
 
-      %{reason: _reason} ->
-        %{validation_failures: 1}
+        %{reason: _reason} ->
+          %{validation_failures: 1}
 
-      _ ->
-        %{}
-    end
+        _ ->
+          %{}
+      end
 
-    event_metadata = case metadata do
-      %Layer14Report{} = report ->
-        %{
-          overall_verdict: report.overall_verdict,
-          passed_count: get_in(report.validation_results, [:passed_count]) || 0,
-          failed_count: get_in(report.validation_results, [:failed_count]) || 0
-        }
+    event_metadata =
+      case metadata do
+        %Layer14Report{} = report ->
+          %{
+            overall_verdict: report.overall_verdict,
+            passed_count: get_in(report.validation_results, [:passed_count]) || 0,
+            failed_count: get_in(report.validation_results, [:failed_count]) || 0
+          }
 
-      %{reason: reason} ->
-        %{failure_reason: reason}
+        %{reason: reason} ->
+          %{failure_reason: reason}
 
-      _ ->
-        %{}
-    end
+        _ ->
+          %{}
+      end
 
     :telemetry.execute(
       [:prismatic_quantum_security, :trinity_gate, :layer14, event_name],

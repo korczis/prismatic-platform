@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Plugs.EntitlementCheckTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Plugs.EntitlementCheck
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Plugs.EntitlementCheck.
 
@@ -14,39 +10,40 @@ defmodule PrismaticWeb.Plugs.EntitlementCheckTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Plugs.EntitlementCheck
+
   describe "PrismaticWeb.Plugs.EntitlementCheck" do
     test "init function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Plugs.EntitlementCheck, :init, 0) or
-         function_exported?(PrismaticWeb.Plugs.EntitlementCheck, :init, 1) or
-         function_exported?(PrismaticWeb.Plugs.EntitlementCheck, :init, 2) or
-         function_exported?(PrismaticWeb.Plugs.EntitlementCheck, :init, 3)
+      # Test basic function existence
+      assert function_exported?(EntitlementCheck, :init, 0) or
+               function_exported?(EntitlementCheck, :init, 1) or
+               function_exported?(EntitlementCheck, :init, 2) or
+               function_exported?(EntitlementCheck, :init, 3)
 
-  # TODO: Add specific test cases for init
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for init
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "call function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Plugs.EntitlementCheck, :call, 0) or
-         function_exported?(PrismaticWeb.Plugs.EntitlementCheck, :call, 1) or
-         function_exported?(PrismaticWeb.Plugs.EntitlementCheck, :call, 2) or
-         function_exported?(PrismaticWeb.Plugs.EntitlementCheck, :call, 3)
+      # Test basic function existence
+      assert function_exported?(EntitlementCheck, :call, 0) or
+               function_exported?(EntitlementCheck, :call, 1) or
+               function_exported?(EntitlementCheck, :call, 2) or
+               function_exported?(EntitlementCheck, :call, 3)
 
-  # TODO: Add specific test cases for call
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for call
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "behaviour compliance" do
-  test "implements required callbacks" do
-    # Verify behaviour implementation
-    assert function_exported?(PrismaticWeb.Plugs.EntitlementCheck, :__info__, 1)
+  describe "behaviour compliance" do
+    test "implements required callbacks" do
+      # Verify behaviour implementation
+      assert function_exported?(EntitlementCheck, :__info__, 1)
+    end
   end
-end
-
 end

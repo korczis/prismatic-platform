@@ -14,8 +14,8 @@ defmodule PrismaticWeb.API.EvolutionController do
 
   use PrismaticWeb, :controller
 
-  alias Prismatic.Evolution.FitnessCalculator
   alias Prismatic.Evolution.EvolutionCoordinator
+  alias Prismatic.Evolution.FitnessCalculator
   alias Prismatic.Quality.QualityDNA
   alias PrismaticWeb.ErrorView
 
@@ -30,11 +30,12 @@ defmodule PrismaticWeb.API.EvolutionController do
   and classification according to apex/healthy/warning thresholds.
   """
   def fitness_current(conn, _params) do
-    with {:ok, fitness_data} <- get_current_fitness() do
-      conn
-      |> put_status(:ok)
-      |> render("fitness.json", data: fitness_data)
-    else
+    case get_current_fitness() do
+      {:ok, fitness_data} ->
+        conn
+        |> put_status(:ok)
+        |> render("fitness.json", data: fitness_data)
+
       {:error, reason} ->
         conn
         |> put_status(:internal_server_error)
@@ -55,11 +56,12 @@ defmodule PrismaticWeb.API.EvolutionController do
     limit = min(50, String.to_integer(params["limit"] || "20"))
     generation_range = params["generation_range"]
 
-    with {:ok, history_data} <- get_evolution_history(limit, generation_range) do
-      conn
-      |> put_status(:ok)
-      |> render("history.json", data: history_data)
-    else
+    case get_evolution_history(limit, generation_range) do
+      {:ok, history_data} ->
+        conn
+        |> put_status(:ok)
+        |> render("history.json", data: history_data)
+
       {:error, reason} ->
         conn
         |> put_status(:internal_server_error)
@@ -77,11 +79,12 @@ defmodule PrismaticWeb.API.EvolutionController do
   with individual scores and weights.
   """
   def fitness_components(conn, _params) do
-    with {:ok, components_data} <- get_fitness_components() do
-      conn
-      |> put_status(:ok)
-      |> render("components.json", data: components_data)
-    else
+    case get_fitness_components() do
+      {:ok, components_data} ->
+        conn
+        |> put_status(:ok)
+        |> render("components.json", data: components_data)
+
       {:error, reason} ->
         conn
         |> put_status(:internal_server_error)
@@ -99,11 +102,12 @@ defmodule PrismaticWeb.API.EvolutionController do
   health indicators and performance metrics.
   """
   def seadf_status(conn, _params) do
-    with {:ok, seadf_data} <- get_seadf_status() do
-      conn
-      |> put_status(:ok)
-      |> render("seadf.json", data: seadf_data)
-    else
+    case get_seadf_status() do
+      {:ok, seadf_data} ->
+        conn
+        |> put_status(:ok)
+        |> render("seadf.json", data: seadf_data)
+
       {:error, reason} ->
         conn
         |> put_status(:internal_server_error)
@@ -124,11 +128,12 @@ defmodule PrismaticWeb.API.EvolutionController do
     timeframe = params["timeframe"] || "30d"
     include_forecast = params["include_forecast"] == "true"
 
-    with {:ok, trends_data} <- get_evolution_trends(timeframe, include_forecast) do
-      conn
-      |> put_status(:ok)
-      |> render("trends.json", data: trends_data)
-    else
+    case get_evolution_trends(timeframe, include_forecast) do
+      {:ok, trends_data} ->
+        conn
+        |> put_status(:ok)
+        |> render("trends.json", data: trends_data)
+
       {:error, reason} ->
         conn
         |> put_status(:internal_server_error)
@@ -157,27 +162,25 @@ defmodule PrismaticWeb.API.EvolutionController do
   ## Private Implementation
 
   defp get_current_fitness do
-    try do
-      {:ok, fitness_score} = FitnessCalculator.calculate_current_fitness()
-      components = get_current_components()
-      generation = get_current_generation()
+    {:ok, fitness_score} = FitnessCalculator.calculate_current_fitness()
+    components = get_current_components()
+    generation = get_current_generation()
 
-      fitness_data = %{
-        score: fitness_score,
-        generation: generation,
-        classification: classify_fitness_score(fitness_score),
-        components: components,
-        thresholds: get_fitness_thresholds(),
-        last_calculation: DateTime.utc_now(),
-        trend: calculate_fitness_trend(),
-        quality_gates_status: get_quality_gates_status()
-      }
+    fitness_data = %{
+      score: fitness_score,
+      generation: generation,
+      classification: classify_fitness_score(fitness_score),
+      components: components,
+      thresholds: get_fitness_thresholds(),
+      last_calculation: DateTime.utc_now(),
+      trend: calculate_fitness_trend(),
+      quality_gates_status: get_quality_gates_status()
+    }
 
-      {:ok, fitness_data}
-    rescue
-      error ->
-        {:error, "Failed to calculate current fitness: #{inspect(error)}"}
-    end
+    {:ok, fitness_data}
+  rescue
+    error ->
+      {:error, "Failed to calculate current fitness: #{inspect(error)}"}
   end
 
   defp get_current_components do
@@ -186,11 +189,9 @@ defmodule PrismaticWeb.API.EvolutionController do
   end
 
   defp get_current_generation do
-    try do
-      EvolutionCoordinator.get_current_generation()
-    rescue
-      _ -> 19
-    end
+    EvolutionCoordinator.get_current_generation()
+  rescue
+    _ -> 19
   end
 
   defp classify_fitness_score(score) when score >= 0.99, do: "apex"
@@ -222,18 +223,17 @@ defmodule PrismaticWeb.API.EvolutionController do
           change < -0.01 -> "declining"
           true -> "stable"
         end
+
       _ ->
         "stable"
     end
   end
 
   defp get_recent_fitness_scores(limit) do
-    try do
-      {:ok, scores} = QualityDNA.get_recent_fitness_scores(limit)
-      {:ok, scores}
-    rescue
-      _ -> {:ok, [0.9993, 0.9994, 0.9995, 0.9994, 0.9995]}
-    end
+    {:ok, scores} = QualityDNA.get_recent_fitness_scores(limit)
+    {:ok, scores}
+  rescue
+    _ -> {:ok, [0.9993, 0.9994, 0.9995, 0.9994, 0.9995]}
   end
 
   defp get_quality_gates_status do
@@ -244,32 +244,30 @@ defmodule PrismaticWeb.API.EvolutionController do
   end
 
   defp execute_quality_gates_check do
-    try do
-      {_output, exit_code} = System.cmd("mix", ["quality.gates", "--status"], cd: get_platform_root())
+    {_output, exit_code} = System.cmd("mix", ["quality.gates", "--status"], cd: get_platform_root())
 
-      case exit_code do
-        0 -> {:ok, "passing"}
-        _ -> {:ok, "failing"}
-      end
-    rescue
-      _ -> {:error, "Failed to check quality gates"}
+    case exit_code do
+      0 -> {:ok, "passing"}
+      _ -> {:ok, "failing"}
     end
+  rescue
+    _ -> {:error, "Failed to check quality gates"}
   end
 
   defp get_evolution_history(limit, generation_range) do
-    try do
-      {:ok, history} = EvolutionCoordinator.get_evolution_history(limit, generation_range)
-      transformed_history = transform_evolution_history(history)
-      {:ok, %{
-        generations: transformed_history,
-        statistics: calculate_history_statistics(transformed_history),
-        progression_analysis: analyze_progression(transformed_history),
-        timestamp: DateTime.utc_now()
-      }}
-    rescue
-      error ->
-        {:error, "Failed to get evolution history: #{inspect(error)}"}
-    end
+    {:ok, history} = EvolutionCoordinator.get_evolution_history(limit, generation_range)
+    transformed_history = transform_evolution_history(history)
+
+    {:ok,
+     %{
+       generations: transformed_history,
+       statistics: calculate_history_statistics(transformed_history),
+       progression_analysis: analyze_progression(transformed_history),
+       timestamp: DateTime.utc_now()
+     }}
+  rescue
+    error ->
+      {:error, "Failed to get evolution history: #{inspect(error)}"}
   end
 
   defp transform_evolution_history(history) do
@@ -348,10 +346,11 @@ defmodule PrismaticWeb.API.EvolutionController do
   end
 
   defp calculate_trend_direction(scores) when length(scores) >= 2 do
-    recent = Enum.take(scores, -3) |> Enum.sum() |> Kernel./(3)
-    older = Enum.take(scores, 3) |> Enum.sum() |> Kernel./(3)
+    recent = scores |> Enum.take(-3) |> Enum.sum() |> Kernel./(3)
+    older = scores |> Enum.take(3) |> Enum.sum() |> Kernel./(3)
 
     diff = recent - older
+
     cond do
       diff > 0.005 -> "strongly_improving"
       diff > 0.001 -> "improving"
@@ -374,14 +373,17 @@ defmodule PrismaticWeb.API.EvolutionController do
   defp calculate_consistency(scores) when length(scores) >= 2 do
     variance = calculate_variance(scores)
     # Lower variance = higher consistency
-    max(0.0, 1.0 - variance * 10000)
+    max(0.0, 1.0 - variance * 10_000)
   end
 
   defp calculate_consistency(_), do: 1.0
 
   defp calculate_acceleration(scores) when length(scores) >= 3 do
-    deltas = Enum.zip(Enum.drop(scores, 1), scores)
-             |> Enum.map(fn {curr, prev} -> curr - prev end)
+    deltas =
+      scores
+      |> Enum.drop(1)
+      |> Enum.zip(scores)
+      |> Enum.map(fn {curr, prev} -> curr - prev end)
 
     if length(deltas) >= 2 do
       recent_delta = List.last(deltas)
@@ -395,30 +397,31 @@ defmodule PrismaticWeb.API.EvolutionController do
   defp calculate_acceleration(_), do: 0.0
 
   defp get_fitness_components do
-    try do
-      {:ok, breakdown} = FitnessCalculator.get_detailed_breakdown()
-      {:ok, %{
-        components: transform_components(breakdown),
-        weights: get_component_weights(),
-        scoring_methodology: get_scoring_methodology(),
-        last_updated: DateTime.utc_now()
-      }}
-    rescue
-      error ->
-        {:error, "Failed to get fitness components: #{inspect(error)}"}
-    end
+    {:ok, breakdown} = FitnessCalculator.get_detailed_breakdown()
+
+    {:ok,
+     %{
+       components: transform_components(breakdown),
+       weights: get_component_weights(),
+       scoring_methodology: get_scoring_methodology(),
+       last_updated: DateTime.utc_now()
+     }}
+  rescue
+    error ->
+      {:error, "Failed to get fitness components: #{inspect(error)}"}
   end
 
   defp transform_components(breakdown) do
     Map.new(breakdown, fn {component, data} ->
-      {component, %{
-        score: Map.get(data, :score, 0.0),
-        weight: Map.get(data, :weight, 1.0),
-        status: classify_component_score(Map.get(data, :score, 0.0)),
-        sub_components: Map.get(data, :sub_components, %{}),
-        last_change: Map.get(data, :last_change, 0.0),
-        trend: Map.get(data, :trend, "stable")
-      }}
+      {component,
+       %{
+         score: Map.get(data, :score, 0.0),
+         weight: Map.get(data, :weight, 1.0),
+         status: classify_component_score(Map.get(data, :score, 0.0)),
+         sub_components: Map.get(data, :sub_components, %{}),
+         last_change: Map.get(data, :last_change, 0.0),
+         trend: Map.get(data, :trend, "stable")
+       }}
     end)
   end
 
@@ -450,33 +453,34 @@ defmodule PrismaticWeb.API.EvolutionController do
   end
 
   defp get_seadf_status do
-    try do
-      {:ok, status} = EvolutionCoordinator.get_seadf_framework_status()
-      {:ok, %{
-        overall_health: Map.get(status, :overall_health, "healthy"),
-        subsystems: transform_seadf_subsystems(Map.get(status, :subsystems, %{})),
-        active_processes: Map.get(status, :active_processes, []),
-        last_evolution_cycle: Map.get(status, :last_evolution_cycle),
-        next_scheduled_cycle: Map.get(status, :next_scheduled_cycle),
-        statistics: get_seadf_statistics(),
-        timestamp: DateTime.utc_now()
-      }}
-    rescue
-      error ->
-        {:error, "Failed to get SEADF status: #{inspect(error)}"}
-    end
+    {:ok, status} = EvolutionCoordinator.get_seadf_framework_status()
+
+    {:ok,
+     %{
+       overall_health: Map.get(status, :overall_health, "healthy"),
+       subsystems: transform_seadf_subsystems(Map.get(status, :subsystems, %{})),
+       active_processes: Map.get(status, :active_processes, []),
+       last_evolution_cycle: Map.get(status, :last_evolution_cycle),
+       next_scheduled_cycle: Map.get(status, :next_scheduled_cycle),
+       statistics: get_seadf_statistics(),
+       timestamp: DateTime.utc_now()
+     }}
+  rescue
+    error ->
+      {:error, "Failed to get SEADF status: #{inspect(error)}"}
   end
 
   defp transform_seadf_subsystems(subsystems) do
     Map.new(subsystems, fn {name, data} ->
-      {name, %{
-        status: Map.get(data, :status, "unknown"),
-        health_score: Map.get(data, :health_score, 0.0),
-        last_activity: Map.get(data, :last_activity),
-        active_tasks: Map.get(data, :active_tasks, []),
-        error_count: Map.get(data, :error_count, 0),
-        performance_metrics: Map.get(data, :performance_metrics, %{})
-      }}
+      {name,
+       %{
+         status: Map.get(data, :status, "unknown"),
+         health_score: Map.get(data, :health_score, 0.0),
+         last_activity: Map.get(data, :last_activity),
+         active_tasks: Map.get(data, :active_tasks, []),
+         error_count: Map.get(data, :error_count, 0),
+         performance_metrics: Map.get(data, :performance_metrics, %{})
+       }}
     end)
   end
 
@@ -506,34 +510,34 @@ defmodule PrismaticWeb.API.EvolutionController do
   end
 
   defp get_evolution_trends(timeframe, include_forecast) do
-    try do
-      case parse_evolution_timeframe(timeframe) do
-        {:ok, days} ->
-          history = get_trend_history(days)
-          analysis = analyze_evolution_trends(history)
+    case parse_evolution_timeframe(timeframe) do
+      {:ok, days} ->
+        history = get_trend_history(days)
+        analysis = analyze_evolution_trends(history)
 
-          trends_data = %{
-            timeframe: timeframe,
-            data_points: length(history),
-            trend_analysis: analysis,
-            statistical_indicators: calculate_statistical_indicators(history),
-            timestamp: DateTime.utc_now()
-          }
+        trends_data = %{
+          timeframe: timeframe,
+          data_points: length(history),
+          trend_analysis: analysis,
+          statistical_indicators: calculate_statistical_indicators(history),
+          timestamp: DateTime.utc_now()
+        }
 
-          final_data = if include_forecast do
+        final_data =
+          if include_forecast do
             Map.put(trends_data, :forecast, generate_fitness_forecast(history))
           else
             trends_data
           end
 
-          {:ok, final_data}
-        {:error, reason} ->
-          {:error, reason}
-      end
-    rescue
-      error ->
-        {:error, "Failed to analyze evolution trends: #{inspect(error)}"}
+        {:ok, final_data}
+
+      {:error, reason} ->
+        {:error, reason}
     end
+  rescue
+    error ->
+      {:error, "Failed to analyze evolution trends: #{inspect(error)}"}
   end
 
   defp parse_evolution_timeframe(timeframe) do
@@ -547,12 +551,10 @@ defmodule PrismaticWeb.API.EvolutionController do
   end
 
   defp get_trend_history(days) do
-    try do
-      {:ok, history} = EvolutionCoordinator.get_fitness_history_for_days(days)
-      history
-    rescue
-      _ -> generate_simulated_trend_history(days)
-    end
+    {:ok, history} = EvolutionCoordinator.get_fitness_history_for_days(days)
+    history
+  rescue
+    _ -> generate_simulated_trend_history(days)
   end
 
   defp generate_simulated_trend_history(days) do
@@ -621,7 +623,8 @@ defmodule PrismaticWeb.API.EvolutionController do
   defp calculate_volatility(scores) when length(scores) > 1 do
     mean = Enum.sum(scores) / length(scores)
     variance = Enum.sum(Enum.map(scores, fn score -> :math.pow(score - mean, 2) end)) / length(scores)
-    Float.round(:math.sqrt(variance) * 1000, 3) # Scale for readability
+    # Scale for readability
+    Float.round(:math.sqrt(variance) * 1000, 3)
   end
 
   defp calculate_volatility(_), do: 0.0
@@ -638,11 +641,12 @@ defmodule PrismaticWeb.API.EvolutionController do
 
   defp calculate_correlation_strength(_), do: 0.0
 
-  defp calculate_pearson_correlation(x_values, y_values) when length(x_values) == length(y_values) and length(x_values) > 1 do
+  defp calculate_pearson_correlation(x_values, y_values)
+       when length(x_values) == length(y_values) and length(x_values) > 1 do
     n = length(x_values)
     sum_x = Enum.sum(x_values)
     sum_y = Enum.sum(y_values)
-    sum_xy = Enum.zip(x_values, y_values) |> Enum.map(fn {x, y} -> x * y end) |> Enum.sum()
+    sum_xy = x_values |> Enum.zip(y_values) |> Enum.map(fn {x, y} -> x * y end) |> Enum.sum()
     sum_x2 = Enum.sum(Enum.map(x_values, fn x -> x * x end))
     sum_y2 = Enum.sum(Enum.map(y_values, fn y -> y * y end))
 
@@ -665,7 +669,7 @@ defmodule PrismaticWeb.API.EvolutionController do
     volatility = calculate_volatility(scores)
 
     if mean > 0 do
-      Float.round(max(0.0, 1.0 - (volatility / (mean * 1000))), 3)
+      Float.round(max(0.0, 1.0 - volatility / (mean * 1000)), 3)
     else
       0.0
     end
@@ -680,7 +684,8 @@ defmodule PrismaticWeb.API.EvolutionController do
 
     if first > 0 and periods > 0 do
       rate = :math.pow(last / first, 1 / periods) - 1
-      Float.round(rate * 100, 3) # Convert to percentage
+      # Convert to percentage
+      Float.round(rate * 100, 3)
     else
       0.0
     end
@@ -714,12 +719,14 @@ defmodule PrismaticWeb.API.EvolutionController do
     sorted = Enum.sort(scores)
     n = length(sorted)
 
-    if rem(n, 2) == 0 do
-      (Enum.at(sorted, div(n, 2) - 1) + Enum.at(sorted, div(n, 2))) / 2
-    else
-      Enum.at(sorted, div(n, 2))
-    end
-    |> Float.round(4)
+    if_result =
+      if rem(n, 2) == 0 do
+        (Enum.at(sorted, div(n, 2) - 1) + Enum.at(sorted, div(n, 2))) / 2
+      else
+        Enum.at(sorted, div(n, 2))
+      end
+
+    Float.round(if_result, 4)
   end
 
   defp calculate_std_deviation(scores) when length(scores) > 1 do
@@ -756,7 +763,8 @@ defmodule PrismaticWeb.API.EvolutionController do
     std_dev = calculate_std_deviation(scores)
 
     if std_dev > 0 do
-      kurtosis = moment_4 / :math.pow(std_dev, 4) - 3.0  # Excess kurtosis
+      # Excess kurtosis
+      kurtosis = moment_4 / :math.pow(std_dev, 4) - 3.0
       Float.round(kurtosis, 3)
     else
       0.0
@@ -809,7 +817,7 @@ defmodule PrismaticWeb.API.EvolutionController do
 
     sum_x = Enum.sum(indices)
     sum_y = Enum.sum(scores)
-    sum_xy = Enum.zip(indices, scores) |> Enum.map(fn {x, y} -> x * y end) |> Enum.sum()
+    sum_xy = indices |> Enum.zip(scores) |> Enum.map(fn {x, y} -> x * y end) |> Enum.sum()
     sum_x2 = Enum.sum(Enum.map(indices, fn x -> x * x end))
 
     (n * sum_xy - sum_x * sum_y) / (n * sum_x2 - sum_x * sum_x)
@@ -820,7 +828,8 @@ defmodule PrismaticWeb.API.EvolutionController do
   defp calculate_forecast_confidence(history) when length(history) > 2 do
     scores = Enum.map(history, &Map.get(&1, :fitness_score))
     stability = calculate_stability_index(scores)
-    data_quality = min(1.0, length(history) / 30) # More data = higher confidence
+    # More data = higher confidence
+    data_quality = min(1.0, length(history) / 30)
 
     base_confidence = (stability + data_quality) / 2
     Float.round(base_confidence, 2)
@@ -831,7 +840,8 @@ defmodule PrismaticWeb.API.EvolutionController do
   # Utility functions
 
   defp get_platform_root do
-    Path.join([__DIR__, "..", "..", "..", "..", ".."])
+    [__DIR__, "..", "..", "..", "..", ".."]
+    |> Path.join()
     |> Path.expand()
   end
 
@@ -840,49 +850,58 @@ defmodule PrismaticWeb.API.EvolutionController do
     Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "evolution:updates")
 
     Task.Supervisor.start_child(PrismaticWeb.LLM.TaskSupervisor, fn ->
-      Stream.iterate(0, &(&1 + 1))
-      |> Stream.each(fn _count ->
+      0
+      |> Stream.iterate(&(&1 + 1))
+      |> Enum.each(fn _count ->
         receive do
           {:fitness_update, data} ->
-            event_data = Jason.encode!(%{
-              type: "fitness_update",
-              data: data,
-              timestamp: DateTime.utc_now()
-            })
+            event_data =
+              Jason.encode!(%{
+                type: "fitness_update",
+                data: data,
+                timestamp: DateTime.utc_now()
+              })
+
             chunk(conn, "data: #{event_data}\n\n")
 
           {:generation_advance, data} ->
-            event_data = Jason.encode!(%{
-              type: "generation_advance",
-              data: data,
-              timestamp: DateTime.utc_now()
-            })
+            event_data =
+              Jason.encode!(%{
+                type: "generation_advance",
+                data: data,
+                timestamp: DateTime.utc_now()
+              })
+
             chunk(conn, "data: #{event_data}\n\n")
 
           {:seadf_status_change, data} ->
-            event_data = Jason.encode!(%{
-              type: "seadf_status_change",
-              data: data,
-              timestamp: DateTime.utc_now()
-            })
+            event_data =
+              Jason.encode!(%{
+                type: "seadf_status_change",
+                data: data,
+                timestamp: DateTime.utc_now()
+              })
+
             chunk(conn, "data: #{event_data}\n\n")
         after
-          10000 ->
+          10_000 ->
             # Send periodic fitness updates
             case get_current_fitness() do
               {:ok, fitness_data} ->
-                event_data = Jason.encode!(%{
-                  type: "periodic_update",
-                  data: fitness_data,
-                  timestamp: DateTime.utc_now()
-                })
+                event_data =
+                  Jason.encode!(%{
+                    type: "periodic_update",
+                    data: fitness_data,
+                    timestamp: DateTime.utc_now()
+                  })
+
                 chunk(conn, "data: #{event_data}\n\n")
+
               _ ->
                 chunk(conn, "data: #{Jason.encode!(%{type: "heartbeat", timestamp: DateTime.utc_now()})}\n\n")
             end
         end
       end)
-      |> Stream.run()
     end)
 
     conn

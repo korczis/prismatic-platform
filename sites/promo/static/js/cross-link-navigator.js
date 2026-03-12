@@ -69,7 +69,6 @@
                 this.navigationContext = response.result;
                 return this.navigationContext;
             } catch (error) {
-                console.warn('MCP navigation context fetch failed:', error);
                 return this.getFallbackContext();
             }
         }
@@ -134,7 +133,6 @@
                 this.cache.set(cacheKey, data);
                 return data.data;
             } catch (error) {
-                console.warn('MCP related links fetch failed:', error);
                 return [];
             }
         }
@@ -227,7 +225,6 @@
 
                 return true;
             } catch (error) {
-                console.warn('Prefetch failed for:', url, error);
                 this.prefetchQueue.delete(url);
                 return false;
             }
@@ -245,7 +242,6 @@
                 this.prefetchedUrls.add(url);
                 return true;
             } catch (error) {
-                console.warn('Preload failed for:', url, error);
                 return false;
             }
         }
@@ -299,7 +295,6 @@
                 window.PrismaticMCP.notify('navigation.link_click', clickEvent);
             }
 
-            console.log('Link click tracked:', clickEvent);
         }
 
         trackHover(url, duration) {
@@ -340,7 +335,6 @@
             // Listen for navigation events
             this.setupNavigationListeners();
 
-            console.log('🔗 Prismatic Cross-Link Navigator initialized');
         }
 
         enhanceLinks() {
@@ -452,7 +446,6 @@
                     this.showRelatedLinksTooltip(link, relatedLinks);
                 }
             } catch (error) {
-                console.warn('Failed to load related links:', error);
             }
         }
 

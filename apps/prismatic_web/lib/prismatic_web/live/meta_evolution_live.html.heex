@@ -40,8 +40,8 @@
       </div>
     </div>
   </div>
-
-  <!-- Navigation Tabs -->
+  
+<!-- Navigation Tabs -->
   <div class="bg-gray-800 border-b border-gray-700">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <nav class="flex space-x-8">
@@ -108,725 +108,759 @@
       </nav>
     </div>
   </div>
-
-  <!-- Main Content -->
+  
+<!-- Main Content -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <%= if @current_section == "evolution" do %>
-  <div class="space-y-8">
-    <!-- Current Evolution Status -->
-    <div class="bg-gray-800 rounded-lg p-6">
-      <h2 class="text-2xl font-bold text-white mb-6">🚀 Evolution Status</h2>
+      <div class="space-y-8">
+        <!-- Current Evolution Status -->
+        <div class="bg-gray-800 rounded-lg p-6">
+          <h2 class="text-2xl font-bold text-white mb-6">🚀 Evolution Status</h2>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <!-- Status Card -->
-        <div class="bg-gray-700 rounded-lg p-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="text-gray-400 text-sm">Current Status</p>
-              <% {icon, status_text, bg_class} = status_indicator(@evolution_status.status) %>
-              <div class={["inline-flex items-center px-3 py-1 rounded-full text-sm font-medium text-white mt-2", bg_class]}>
-                <span class="mr-2"><%= icon %></span>
-                <%= status_text %>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Status Card -->
+            <div class="bg-gray-700 rounded-lg p-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-gray-400 text-sm">Current Status</p>
+                  <% {icon, status_text, bg_class} = status_indicator(@evolution_status.status) %>
+                  <div class={[
+                    "inline-flex items-center px-3 py-1 rounded-full text-sm font-medium text-white mt-2",
+                    bg_class
+                  ]}>
+                    <span class="mr-2">{icon}</span>
+                    {status_text}
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+<!-- Generation Card -->
+            <div class="bg-gray-700 rounded-lg p-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-gray-400 text-sm">Generation</p>
+                  <p class="text-2xl font-bold text-white mt-1">{@evolution_status.generation}</p>
+                </div>
+                <div class="text-3xl">🧬</div>
+              </div>
+            </div>
+            
+<!-- Uptime Card -->
+            <div class="bg-gray-700 rounded-lg p-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-gray-400 text-sm">Uptime</p>
+                  <p class="text-xl font-semibold text-white mt-1">{format_uptime(@evolution_status.uptime_seconds)}</p>
+                </div>
+                <div class="text-3xl">⏱️</div>
               </div>
             </div>
           </div>
-        </div>
+          
+<!-- Continuous Evolution Controls -->
+          <div class="mt-8 bg-gray-700 rounded-lg p-6">
+            <h3 class="text-xl font-semibold text-white mb-4">🔄 Continuous Evolution</h3>
 
-        <!-- Generation Card -->
-        <div class="bg-gray-700 rounded-lg p-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="text-gray-400 text-sm">Generation</p>
-              <p class="text-2xl font-bold text-white mt-1"><%= @evolution_status.generation %></p>
-            </div>
-            <div class="text-3xl">🧬</div>
-          </div>
-        </div>
-
-        <!-- Uptime Card -->
-        <div class="bg-gray-700 rounded-lg p-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="text-gray-400 text-sm">Uptime</p>
-              <p class="text-xl font-semibold text-white mt-1"><%= format_uptime(@evolution_status.uptime_seconds) %></p>
-            </div>
-            <div class="text-3xl">⏱️</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Continuous Evolution Controls -->
-      <div class="mt-8 bg-gray-700 rounded-lg p-6">
-        <h3 class="text-xl font-semibold text-white mb-4">🔄 Continuous Evolution</h3>
-
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-white">
-              Status: <%= if @evolution_status.continuous_mode, do: "✅ ENABLED", else: "❌ DISABLED" %>
-            </p>
-            <p class="text-gray-400 text-sm mt-1">
-              Automatic evolution cycles based on platform changes and quality thresholds
-            </p>
-          </div>
-
-          <div class="flex items-center space-x-4">
-            <form phx-submit="toggle_continuous_evolution" class="flex items-center space-x-2">
-              <input
-                type="hidden"
-                name="enabled"
-                value={to_string(not @evolution_status.continuous_mode)}
-              />
-              <input
-                type="number"
-                name="interval"
-                value={@continuous_evolution_form.interval}
-                min="3600"
-                max="86400"
-                step="3600"
-                class="w-20 px-2 py-1 bg-gray-600 text-white rounded text-sm"
-                placeholder="21600"
-              />
-              <span class="text-gray-400 text-sm">seconds</span>
-              <button
-                type="submit"
-                class={[
-                  "px-4 py-2 rounded-lg font-medium",
-                  if(@evolution_status.continuous_mode,
-                    do: "bg-red-600 hover:bg-red-700 text-white",
-                    else: "bg-green-600 hover:bg-green-700 text-white"
-                  )
-                ]}
-              >
-                <%= if @evolution_status.continuous_mode, do: "Disable", else: "Enable" %>
-              </button>
-            </form>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Evolution Controls -->
-    <div class="bg-gray-800 rounded-lg p-6">
-      <h2 class="text-2xl font-bold text-white mb-6">🎯 Evolution Controls</h2>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <!-- Platform Analysis -->
-        <button
-          phx-click="analyze_platform"
-          class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-4 rounded-lg transition-colors"
-        >
-          🔍 Analyze Platform
-        </button>
-
-        <!-- Autonomous Evolution -->
-        <button
-          phx-click="trigger_evolution"
-          phx-value-target="autonomous"
-          class="bg-purple-600 hover:bg-purple-700 text-white font-medium py-3 px-4 rounded-lg transition-colors"
-          disabled={@evolution_status.status != :idle}
-        >
-          🚀 Autonomous Evolution
-        </button>
-
-        <!-- Quality Evolution -->
-        <button
-          phx-click="trigger_evolution"
-          phx-value-target="quality"
-          class="bg-green-600 hover:bg-green-700 text-white font-medium py-3 px-4 rounded-lg transition-colors"
-          disabled={@evolution_status.status != :idle}
-        >
-          💎 Quality Evolution
-        </button>
-
-        <!-- Performance Evolution -->
-        <button
-          phx-click="trigger_evolution"
-          phx-value-target="performance"
-          class="bg-yellow-600 hover:bg-yellow-700 text-white font-medium py-3 px-4 rounded-lg transition-colors"
-          disabled={@evolution_status.status != :idle}
-        >
-          ⚡ Performance Evolution
-        </button>
-
-        <!-- Security Evolution -->
-        <button
-          phx-click="trigger_evolution"
-          phx-value-target="security"
-          class="bg-red-600 hover:bg-red-700 text-white font-medium py-3 px-4 rounded-lg transition-colors"
-          disabled={@evolution_status.status != :idle}
-        >
-          🔐 Security Evolution
-        </button>
-
-        <!-- Architecture Evolution -->
-        <button
-          phx-click="trigger_evolution"
-          phx-value-target="architecture"
-          class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-3 px-4 rounded-lg transition-colors"
-          disabled={@evolution_status.status != :idle}
-        >
-          🏗️ Architecture Evolution
-        </button>
-      </div>
-    </div>
-
-    <!-- Current Evolution Progress -->
-    <%= if @evolution_status.current_evolution do %>
-      <div class="bg-gray-800 rounded-lg p-6">
-        <h2 class="text-2xl font-bold text-white mb-6">🔄 Current Evolution</h2>
-
-        <div class="space-y-4">
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <p class="text-gray-400 text-sm">Type</p>
-              <p class="text-white font-medium"><%= String.capitalize(to_string(@evolution_status.current_evolution.type)) %></p>
-            </div>
-            <%= if Map.has_key?(@evolution_status.current_evolution, :target) do %>
+            <div class="flex items-center justify-between">
               <div>
-                <p class="text-gray-400 text-sm">Target</p>
-                <p class="text-white font-medium"><%= String.capitalize(to_string(@evolution_status.current_evolution.target)) %></p>
+                <p class="text-white">
+                  Status: {if @evolution_status.continuous_mode, do: "✅ ENABLED", else: "❌ DISABLED"}
+                </p>
+                <p class="text-gray-400 text-sm mt-1">
+                  Automatic evolution cycles based on platform changes and quality thresholds
+                </p>
               </div>
-            <% end %>
-            <div>
-              <p class="text-gray-400 text-sm">Started</p>
-              <p class="text-white font-medium"><%= format_timestamp(@evolution_status.current_evolution.started_at) %></p>
+
+              <div class="flex items-center space-x-4">
+                <form phx-submit="toggle_continuous_evolution" class="flex items-center space-x-2">
+                  <input
+                    type="hidden"
+                    name="enabled"
+                    value={to_string(not @evolution_status.continuous_mode)}
+                  />
+                  <input
+                    type="number"
+                    name="interval"
+                    value={@continuous_evolution_form.interval}
+                    min="3600"
+                    max="86400"
+                    step="3600"
+                    class="w-20 px-2 py-1 bg-gray-600 text-white rounded text-sm"
+                    placeholder="21600"
+                  />
+                  <span class="text-gray-400 text-sm">seconds</span>
+                  <button
+                    type="submit"
+                    class={[
+                      "px-4 py-2 rounded-lg font-medium",
+                      if(@evolution_status.continuous_mode,
+                        do: "bg-red-600 hover:bg-red-700 text-white",
+                        else: "bg-green-600 hover:bg-green-700 text-white"
+                      )
+                    ]}
+                  >
+                    {if @evolution_status.continuous_mode, do: "Disable", else: "Enable"}
+                  </button>
+                </form>
+              </div>
             </div>
           </div>
-
-          <!-- Progress bar would go here in a real implementation -->
-          <div class="w-full bg-gray-700 rounded-full h-2">
-            <div class="bg-indigo-600 h-2 rounded-full" style="width: 45%"></div>
-          </div>
-          <p class="text-gray-400 text-sm">Evolution in progress...</p>
         </div>
-      </div>
-    <% end %>
+        
+<!-- Evolution Controls -->
+        <div class="bg-gray-800 rounded-lg p-6">
+          <h2 class="text-2xl font-bold text-white mb-6">🎯 Evolution Controls</h2>
 
-    <!-- Platform Analysis Results -->
-    <%= if assigns[:platform_analysis] do %>
-      <div class="bg-gray-800 rounded-lg p-6">
-        <h2 class="text-2xl font-bold text-white mb-6">🔍 Platform Analysis Results</h2>
-
-        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-          <div class="bg-gray-700 rounded-lg p-4">
-            <p class="text-gray-400 text-sm">Quality Score</p>
-            <p class="text-2xl font-bold text-green-400"><%= format_percentage(@platform_analysis.current_quality) %></p>
-          </div>
-          <div class="bg-gray-700 rounded-lg p-4">
-            <p class="text-gray-400 text-sm">Technical Debt</p>
-            <p class="text-2xl font-bold text-yellow-400"><%= format_percentage(@platform_analysis.technical_debt_score) %></p>
-          </div>
-          <div class="bg-gray-700 rounded-lg p-4">
-            <p class="text-gray-400 text-sm">Dependencies</p>
-            <p class="text-2xl font-bold text-blue-400"><%= format_percentage(@platform_analysis.dependency_health) %></p>
-          </div>
-          <div class="bg-gray-700 rounded-lg p-4">
-            <p class="text-gray-400 text-sm">Architecture</p>
-            <p class="text-2xl font-bold text-purple-400"><%= format_percentage(@platform_analysis.architecture_integrity) %></p>
-          </div>
-          <div class="bg-gray-700 rounded-lg p-4">
-            <p class="text-gray-400 text-sm">Security</p>
-            <p class="text-2xl font-bold text-red-400"><%= format_percentage(@platform_analysis.security_posture) %></p>
-          </div>
-          <div class="bg-gray-700 rounded-lg p-4">
-            <p class="text-gray-400 text-sm">Performance</p>
-            <p class="text-2xl font-bold text-indigo-400"><%= format_percentage(@platform_analysis.performance_baseline) %></p>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- Platform Analysis -->
+            <button
+              phx-click="analyze_platform"
+              class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-4 rounded-lg transition-colors"
+            >
+              🔍 Analyze Platform
+            </button>
+            
+<!-- Autonomous Evolution -->
+            <button
+              phx-click="trigger_evolution"
+              phx-value-target="autonomous"
+              class="bg-purple-600 hover:bg-purple-700 text-white font-medium py-3 px-4 rounded-lg transition-colors"
+              disabled={@evolution_status.status != :idle}
+            >
+              🚀 Autonomous Evolution
+            </button>
+            
+<!-- Quality Evolution -->
+            <button
+              phx-click="trigger_evolution"
+              phx-value-target="quality"
+              class="bg-green-600 hover:bg-green-700 text-white font-medium py-3 px-4 rounded-lg transition-colors"
+              disabled={@evolution_status.status != :idle}
+            >
+              💎 Quality Evolution
+            </button>
+            
+<!-- Performance Evolution -->
+            <button
+              phx-click="trigger_evolution"
+              phx-value-target="performance"
+              class="bg-yellow-600 hover:bg-yellow-700 text-white font-medium py-3 px-4 rounded-lg transition-colors"
+              disabled={@evolution_status.status != :idle}
+            >
+              ⚡ Performance Evolution
+            </button>
+            
+<!-- Security Evolution -->
+            <button
+              phx-click="trigger_evolution"
+              phx-value-target="security"
+              class="bg-red-600 hover:bg-red-700 text-white font-medium py-3 px-4 rounded-lg transition-colors"
+              disabled={@evolution_status.status != :idle}
+            >
+              🔐 Security Evolution
+            </button>
+            
+<!-- Architecture Evolution -->
+            <button
+              phx-click="trigger_evolution"
+              phx-value-target="architecture"
+              class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-3 px-4 rounded-lg transition-colors"
+              disabled={@evolution_status.status != :idle}
+            >
+              🏗️ Architecture Evolution
+            </button>
           </div>
         </div>
+        
+<!-- Current Evolution Progress -->
+        <%= if @evolution_status.current_evolution do %>
+          <div class="bg-gray-800 rounded-lg p-6">
+            <h2 class="text-2xl font-bold text-white mb-6">🔄 Current Evolution</h2>
+
+            <div class="space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <p class="text-gray-400 text-sm">Type</p>
+                  <p class="text-white font-medium">
+                    {String.capitalize(to_string(@evolution_status.current_evolution.type))}
+                  </p>
+                </div>
+                <%= if Map.has_key?(@evolution_status.current_evolution, :target) do %>
+                  <div>
+                    <p class="text-gray-400 text-sm">Target</p>
+                    <p class="text-white font-medium">
+                      {String.capitalize(to_string(@evolution_status.current_evolution.target))}
+                    </p>
+                  </div>
+                <% end %>
+                <div>
+                  <p class="text-gray-400 text-sm">Started</p>
+                  <p class="text-white font-medium">
+                    {format_timestamp(@evolution_status.current_evolution.started_at)}
+                  </p>
+                </div>
+              </div>
+              
+<!-- Progress bar would go here in a real implementation -->
+              <div class="w-full bg-gray-700 rounded-full h-2">
+                <div class="bg-indigo-600 h-2 rounded-full" style="width: 45%"></div>
+              </div>
+              <p class="text-gray-400 text-sm">Evolution in progress...</p>
+            </div>
+          </div>
+        <% end %>
+        
+<!-- Platform Analysis Results -->
+        <%= if assigns[:platform_analysis] do %>
+          <div class="bg-gray-800 rounded-lg p-6">
+            <h2 class="text-2xl font-bold text-white mb-6">🔍 Platform Analysis Results</h2>
+
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+              <div class="bg-gray-700 rounded-lg p-4">
+                <p class="text-gray-400 text-sm">Quality Score</p>
+                <p class="text-2xl font-bold text-green-400">{format_percentage(@platform_analysis.current_quality)}</p>
+              </div>
+              <div class="bg-gray-700 rounded-lg p-4">
+                <p class="text-gray-400 text-sm">Technical Debt</p>
+                <p class="text-2xl font-bold text-yellow-400">
+                  {format_percentage(@platform_analysis.technical_debt_score)}
+                </p>
+              </div>
+              <div class="bg-gray-700 rounded-lg p-4">
+                <p class="text-gray-400 text-sm">Dependencies</p>
+                <p class="text-2xl font-bold text-blue-400">
+                  {format_percentage(@platform_analysis.dependency_health)}
+                </p>
+              </div>
+              <div class="bg-gray-700 rounded-lg p-4">
+                <p class="text-gray-400 text-sm">Architecture</p>
+                <p class="text-2xl font-bold text-purple-400">
+                  {format_percentage(@platform_analysis.architecture_integrity)}
+                </p>
+              </div>
+              <div class="bg-gray-700 rounded-lg p-4">
+                <p class="text-gray-400 text-sm">Security</p>
+                <p class="text-2xl font-bold text-red-400">{format_percentage(@platform_analysis.security_posture)}</p>
+              </div>
+              <div class="bg-gray-700 rounded-lg p-4">
+                <p class="text-gray-400 text-sm">Performance</p>
+                <p class="text-2xl font-bold text-indigo-400">
+                  {format_percentage(@platform_analysis.performance_baseline)}
+                </p>
+              </div>
+            </div>
+          </div>
+        <% end %>
       </div>
-    <% end %>
-  </div>
     <% end %>
 
     <%= if @current_section == "trinity" do %>
-  <div class="space-y-8">
-    <!-- Trinity Gates Overview -->
-    <div class="bg-gray-800 rounded-lg p-6">
-      <h2 class="text-2xl font-bold text-white mb-6">🔺 Trinity Gate Status</h2>
+      <div class="space-y-8">
+        <!-- Trinity Gates Overview -->
+        <div class="bg-gray-800 rounded-lg p-6">
+          <h2 class="text-2xl font-bold text-white mb-6">🔺 Trinity Gate Status</h2>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <!-- Structural Gate -->
-        <div class="bg-gray-700 rounded-lg p-4">
-          <div class="flex items-center justify-between mb-2">
-            <h3 class="font-semibold text-white">Structural Gate</h3>
-            <% {icon, status_text, color_class} = gate_status_indicator(@trinity_status.structural.status) %>
-            <span class={["text-2xl", color_class]}><%= icon %></span>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Structural Gate -->
+            <div class="bg-gray-700 rounded-lg p-4">
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="font-semibold text-white">Structural Gate</h3>
+                <% {icon, status_text, color_class} = gate_status_indicator(@trinity_status.structural.status) %>
+                <span class={["text-2xl", color_class]}>{icon}</span>
+              </div>
+              <p class={["text-sm font-medium", color_class]}>{status_text}</p>
+              <%= if Map.has_key?(@trinity_status.structural, :last_check) and @trinity_status.structural.last_check do %>
+                <p class="text-gray-400 text-xs mt-1">
+                  Last: {format_timestamp(@trinity_status.structural.last_check)}
+                </p>
+              <% end %>
+            </div>
+            
+<!-- Logical Gate -->
+            <div class="bg-gray-700 rounded-lg p-4">
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="font-semibold text-white">Logical Gate</h3>
+                <% {icon, status_text, color_class} = gate_status_indicator(@trinity_status.logical.status) %>
+                <span class={["text-2xl", color_class]}>{icon}</span>
+              </div>
+              <p class={["text-sm font-medium", color_class]}>{status_text}</p>
+              <%= if Map.has_key?(@trinity_status.logical, :last_check) and @trinity_status.logical.last_check do %>
+                <p class="text-gray-400 text-xs mt-1">Last: {format_timestamp(@trinity_status.logical.last_check)}</p>
+              <% end %>
+            </div>
+            
+<!-- Formal Gate -->
+            <div class="bg-gray-700 rounded-lg p-4">
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="font-semibold text-white">Formal Gate</h3>
+                <% {icon, status_text, color_class} = gate_status_indicator(@trinity_status.formal.status) %>
+                <span class={["text-2xl", color_class]}>{icon}</span>
+              </div>
+              <p class={["text-sm font-medium", color_class]}>{status_text}</p>
+              <%= if Map.has_key?(@trinity_status.formal, :last_check) and @trinity_status.formal.last_check do %>
+                <p class="text-gray-400 text-xs mt-1">Last: {format_timestamp(@trinity_status.formal.last_check)}</p>
+              <% end %>
+            </div>
+            
+<!-- Evolution Gate -->
+            <div class="bg-gray-700 rounded-lg p-4">
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="font-semibold text-white">Evolution Gate</h3>
+                <% {icon, status_text, color_class} = gate_status_indicator(@trinity_status.evolution.status) %>
+                <span class={["text-2xl", color_class]}>{icon}</span>
+              </div>
+              <p class={["text-sm font-medium", color_class]}>{status_text}</p>
+              <%= if Map.has_key?(@trinity_status.evolution, :last_check) and @trinity_status.evolution.last_check do %>
+                <p class="text-gray-400 text-xs mt-1">Last: {format_timestamp(@trinity_status.evolution.last_check)}</p>
+              <% end %>
+            </div>
           </div>
-          <p class={["text-sm font-medium", color_class]}><%= status_text %></p>
-          <%= if Map.has_key?(@trinity_status.structural, :last_check) and @trinity_status.structural.last_check do %>
-            <p class="text-gray-400 text-xs mt-1">Last: <%= format_timestamp(@trinity_status.structural.last_check) %></p>
-          <% end %>
+          
+<!-- Continuous Validation Control -->
+          <div class="mt-8 bg-gray-700 rounded-lg p-6">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-xl font-semibold text-white">Continuous Validation</h3>
+                <p class="text-gray-400 text-sm mt-1">
+                  Status: {if @trinity_status.continuous_validation, do: "✅ ENABLED", else: "❌ DISABLED"}
+                </p>
+              </div>
+              <%= if @trinity_status.continuous_validation do %>
+                <button
+                  phx-click="disable_trinity_validation"
+                  class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium"
+                >
+                  Disable
+                </button>
+              <% else %>
+                <button
+                  phx-click="enable_trinity_validation"
+                  class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium"
+                >
+                  Enable
+                </button>
+              <% end %>
+            </div>
+          </div>
         </div>
+        
+<!-- Trinity Metrics -->
+        <%= if Map.has_key?(@trinity_status, :metrics) do %>
+          <div class="bg-gray-800 rounded-lg p-6">
+            <h2 class="text-2xl font-bold text-white mb-6">📊 Trinity Gate Metrics</h2>
 
-        <!-- Logical Gate -->
-        <div class="bg-gray-700 rounded-lg p-4">
-          <div class="flex items-center justify-between mb-2">
-            <h3 class="font-semibold text-white">Logical Gate</h3>
-            <% {icon, status_text, color_class} = gate_status_indicator(@trinity_status.logical.status) %>
-            <span class={["text-2xl", color_class]}><%= icon %></span>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+              <div class="bg-gray-700 rounded-lg p-4">
+                <p class="text-gray-400 text-sm">Total Validations</p>
+                <p class="text-2xl font-bold text-white">{@trinity_status.metrics.total_validations}</p>
+              </div>
+              <div class="bg-gray-700 rounded-lg p-4">
+                <p class="text-gray-400 text-sm">Successful</p>
+                <p class="text-2xl font-bold text-green-400">{@trinity_status.metrics.successful_validations}</p>
+              </div>
+              <div class="bg-gray-700 rounded-lg p-4">
+                <p class="text-gray-400 text-sm">Failed</p>
+                <p class="text-2xl font-bold text-red-400">{@trinity_status.metrics.failed_validations}</p>
+              </div>
+              <div class="bg-gray-700 rounded-lg p-4">
+                <p class="text-gray-400 text-sm">Rollbacks</p>
+                <p class="text-2xl font-bold text-yellow-400">{@trinity_status.metrics.rollbacks_triggered}</p>
+              </div>
+            </div>
           </div>
-          <p class={["text-sm font-medium", color_class]}><%= status_text %></p>
-          <%= if Map.has_key?(@trinity_status.logical, :last_check) and @trinity_status.logical.last_check do %>
-            <p class="text-gray-400 text-xs mt-1">Last: <%= format_timestamp(@trinity_status.logical.last_check) %></p>
-          <% end %>
-        </div>
-
-        <!-- Formal Gate -->
-        <div class="bg-gray-700 rounded-lg p-4">
-          <div class="flex items-center justify-between mb-2">
-            <h3 class="font-semibold text-white">Formal Gate</h3>
-            <% {icon, status_text, color_class} = gate_status_indicator(@trinity_status.formal.status) %>
-            <span class={["text-2xl", color_class]}><%= icon %></span>
-          </div>
-          <p class={["text-sm font-medium", color_class]}><%= status_text %></p>
-          <%= if Map.has_key?(@trinity_status.formal, :last_check) and @trinity_status.formal.last_check do %>
-            <p class="text-gray-400 text-xs mt-1">Last: <%= format_timestamp(@trinity_status.formal.last_check) %></p>
-          <% end %>
-        </div>
-
-        <!-- Evolution Gate -->
-        <div class="bg-gray-700 rounded-lg p-4">
-          <div class="flex items-center justify-between mb-2">
-            <h3 class="font-semibold text-white">Evolution Gate</h3>
-            <% {icon, status_text, color_class} = gate_status_indicator(@trinity_status.evolution.status) %>
-            <span class={["text-2xl", color_class]}><%= icon %></span>
-          </div>
-          <p class={["text-sm font-medium", color_class]}><%= status_text %></p>
-          <%= if Map.has_key?(@trinity_status.evolution, :last_check) and @trinity_status.evolution.last_check do %>
-            <p class="text-gray-400 text-xs mt-1">Last: <%= format_timestamp(@trinity_status.evolution.last_check) %></p>
-          <% end %>
-        </div>
+        <% end %>
       </div>
-
-      <!-- Continuous Validation Control -->
-      <div class="mt-8 bg-gray-700 rounded-lg p-6">
-        <div class="flex items-center justify-between">
-          <div>
-            <h3 class="text-xl font-semibold text-white">Continuous Validation</h3>
-            <p class="text-gray-400 text-sm mt-1">
-              Status: <%= if @trinity_status.continuous_validation, do: "✅ ENABLED", else: "❌ DISABLED" %>
-            </p>
-          </div>
-          <%= if @trinity_status.continuous_validation do %>
-            <button
-              phx-click="disable_trinity_validation"
-              class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium"
-            >
-              Disable
-            </button>
-          <% else %>
-            <button
-              phx-click="enable_trinity_validation"
-              class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium"
-            >
-              Enable
-            </button>
-          <% end %>
-        </div>
-      </div>
-    </div>
-
-    <!-- Trinity Metrics -->
-    <%= if Map.has_key?(@trinity_status, :metrics) do %>
-      <div class="bg-gray-800 rounded-lg p-6">
-        <h2 class="text-2xl font-bold text-white mb-6">📊 Trinity Gate Metrics</h2>
-
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
-          <div class="bg-gray-700 rounded-lg p-4">
-            <p class="text-gray-400 text-sm">Total Validations</p>
-            <p class="text-2xl font-bold text-white"><%= @trinity_status.metrics.total_validations %></p>
-          </div>
-          <div class="bg-gray-700 rounded-lg p-4">
-            <p class="text-gray-400 text-sm">Successful</p>
-            <p class="text-2xl font-bold text-green-400"><%= @trinity_status.metrics.successful_validations %></p>
-          </div>
-          <div class="bg-gray-700 rounded-lg p-4">
-            <p class="text-gray-400 text-sm">Failed</p>
-            <p class="text-2xl font-bold text-red-400"><%= @trinity_status.metrics.failed_validations %></p>
-          </div>
-          <div class="bg-gray-700 rounded-lg p-4">
-            <p class="text-gray-400 text-sm">Rollbacks</p>
-            <p class="text-2xl font-bold text-yellow-400"><%= @trinity_status.metrics.rollbacks_triggered %></p>
-          </div>
-        </div>
-      </div>
-    <% end %>
-  </div>
     <% end %>
 
     <%= if @current_section == "safety" do %>
-  <div class="space-y-8">
-    <!-- Safety Status Overview -->
-    <div class="bg-gray-800 rounded-lg p-6">
-      <h2 class="text-2xl font-bold text-white mb-6">🛡️ Safety Status</h2>
+      <div class="space-y-8">
+        <!-- Safety Status Overview -->
+        <div class="bg-gray-800 rounded-lg p-6">
+          <h2 class="text-2xl font-bold text-white mb-6">🛡️ Safety Status</h2>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <!-- Safety Level -->
-        <div class="bg-gray-700 rounded-lg p-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="text-gray-400 text-sm">Safety Level</p>
-              <% {icon, level_text, bg_class} = safety_level_indicator(@safety_status.level) %>
-              <div class={["inline-flex items-center px-3 py-1 rounded-full text-sm font-medium text-white mt-2", bg_class]}>
-                <span class="mr-2"><%= icon %></span>
-                <%= level_text %>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Containment Level -->
-        <div class="bg-gray-700 rounded-lg p-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="text-gray-400 text-sm">Containment Level</p>
-              <p class="text-2xl font-bold text-white mt-1"><%= @safety_status.containment_level %>/5</p>
-            </div>
-            <div class="text-3xl">📦</div>
-          </div>
-        </div>
-
-        <!-- Active Violations -->
-        <div class="bg-gray-700 rounded-lg p-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="text-gray-400 text-sm">Active Violations</p>
-              <p class="text-2xl font-bold text-white mt-1"><%= length(@safety_status.violations) %></p>
-            </div>
-            <div class="text-3xl">⚠️</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Safety Controls -->
-      <div class="mt-8 bg-gray-700 rounded-lg p-6">
-        <h3 class="text-xl font-semibold text-white mb-4">🔧 Safety Controls</h3>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <!-- Monitoring Control -->
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="text-white font-medium">Safety Monitoring</p>
-              <p class="text-gray-400 text-sm">
-                <%= if @safety_status.monitoring_active, do: "✅ Active", else: "❌ Inactive" %>
-              </p>
-            </div>
-            <%= if @safety_status.monitoring_active do %>
-              <button
-                phx-click="disable_safety_monitoring"
-                class="px-3 py-1 bg-red-600 hover:bg-red-700 text-white rounded text-sm"
-              >
-                Disable
-              </button>
-            <% else %>
-              <button
-                phx-click="enable_safety_monitoring"
-                class="px-3 py-1 bg-green-600 hover:bg-green-700 text-white rounded text-sm"
-              >
-                Enable
-              </button>
-            <% end %>
-          </div>
-
-          <!-- Emergency Protocols -->
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="text-white font-medium">Emergency Protocols</p>
-              <p class="text-gray-400 text-sm">
-                <%= if @safety_status.emergency_protocols_active, do: "🟡 Active", else: "✅ Inactive" %>
-              </p>
-            </div>
-          </div>
-
-          <!-- Rollback Status -->
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="text-white font-medium">Rollback System</p>
-              <p class="text-gray-400 text-sm">
-                <%= if @safety_status.rollback_ready, do: "✅ Ready", else: "❌ Not Ready" %>
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Active Violations -->
-    <%= if length(@safety_status.violations) > 0 do %>
-      <div class="bg-gray-800 rounded-lg p-6">
-        <h2 class="text-2xl font-bold text-white mb-6">⚠️ Active Violations</h2>
-
-        <div class="space-y-4">
-          <%= for violation <- Enum.take(@safety_status.violations, 5) do %>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Safety Level -->
             <div class="bg-gray-700 rounded-lg p-4">
               <div class="flex items-center justify-between">
-                <div class="flex items-center space-x-3">
-                  <div class={["text-2xl", case violation.severity do
-                    :critical -> "text-red-400"
-                    :high -> "text-orange-400"
-                    :medium -> "text-yellow-400"
-                    _ -> "text-green-400"
-                  end]}>
-                    <%= case violation.severity do
-                      :critical -> "🔴"
-                      :high -> "🟠"
-                      :medium -> "🟡"
-                      _ -> "🟢"
-                    end %>
-                  </div>
-                  <div>
-                    <p class="text-white font-medium"><%= violation.description %></p>
-                    <p class="text-gray-400 text-sm">
-                      Type: <%= violation.type %> |
-                      Source: <%= violation.source %> |
-                      <%= format_timestamp(violation.timestamp) %>
-                    </p>
+                <div>
+                  <p class="text-gray-400 text-sm">Safety Level</p>
+                  <% {icon, level_text, bg_class} = safety_level_indicator(@safety_status.level) %>
+                  <div class={[
+                    "inline-flex items-center px-3 py-1 rounded-full text-sm font-medium text-white mt-2",
+                    bg_class
+                  ]}>
+                    <span class="mr-2">{icon}</span>
+                    {level_text}
                   </div>
                 </div>
-                <%= if violation.containment_required do %>
-                  <div class="bg-red-600 text-white px-2 py-1 rounded text-xs font-medium">
-                    Containment Required
-                  </div>
-                <% end %>
               </div>
             </div>
-          <% end %>
+            
+<!-- Containment Level -->
+            <div class="bg-gray-700 rounded-lg p-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-gray-400 text-sm">Containment Level</p>
+                  <p class="text-2xl font-bold text-white mt-1">{@safety_status.containment_level}/5</p>
+                </div>
+                <div class="text-3xl">📦</div>
+              </div>
+            </div>
+            
+<!-- Active Violations -->
+            <div class="bg-gray-700 rounded-lg p-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-gray-400 text-sm">Active Violations</p>
+                  <p class="text-2xl font-bold text-white mt-1">{length(@safety_status.violations)}</p>
+                </div>
+                <div class="text-3xl">⚠️</div>
+              </div>
+            </div>
+          </div>
+          
+<!-- Safety Controls -->
+          <div class="mt-8 bg-gray-700 rounded-lg p-6">
+            <h3 class="text-xl font-semibold text-white mb-4">🔧 Safety Controls</h3>
 
-          <%= if length(@safety_status.violations) > 5 do %>
-            <p class="text-gray-400 text-center">
-              ... and <%= length(@safety_status.violations) - 5 %> more violations
-            </p>
-          <% end %>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <!-- Monitoring Control -->
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-white font-medium">Safety Monitoring</p>
+                  <p class="text-gray-400 text-sm">
+                    {if @safety_status.monitoring_active, do: "✅ Active", else: "❌ Inactive"}
+                  </p>
+                </div>
+                <%= if @safety_status.monitoring_active do %>
+                  <button
+                    phx-click="disable_safety_monitoring"
+                    class="px-3 py-1 bg-red-600 hover:bg-red-700 text-white rounded text-sm"
+                  >
+                    Disable
+                  </button>
+                <% else %>
+                  <button
+                    phx-click="enable_safety_monitoring"
+                    class="px-3 py-1 bg-green-600 hover:bg-green-700 text-white rounded text-sm"
+                  >
+                    Enable
+                  </button>
+                <% end %>
+              </div>
+              
+<!-- Emergency Protocols -->
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-white font-medium">Emergency Protocols</p>
+                  <p class="text-gray-400 text-sm">
+                    {if @safety_status.emergency_protocols_active, do: "🟡 Active", else: "✅ Inactive"}
+                  </p>
+                </div>
+              </div>
+              
+<!-- Rollback Status -->
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-white font-medium">Rollback System</p>
+                  <p class="text-gray-400 text-sm">
+                    {if @safety_status.rollback_ready, do: "✅ Ready", else: "❌ Not Ready"}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
-    <% end %>
+        
+<!-- Active Violations -->
+        <%= if length(@safety_status.violations) > 0 do %>
+          <div class="bg-gray-800 rounded-lg p-6">
+            <h2 class="text-2xl font-bold text-white mb-6">⚠️ Active Violations</h2>
 
-    <!-- Safety Metrics -->
-    <%= if Map.has_key?(@safety_status, :metrics) do %>
-      <div class="bg-gray-800 rounded-lg p-6">
-        <h2 class="text-2xl font-bold text-white mb-6">📊 Safety Metrics</h2>
+            <div class="space-y-4">
+              <%= for violation <- Enum.take(@safety_status.violations, 5) do %>
+                <div class="bg-gray-700 rounded-lg p-4">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                      <div class={[
+                        "text-2xl",
+                        case violation.severity do
+                          :critical -> "text-red-400"
+                          :high -> "text-orange-400"
+                          :medium -> "text-yellow-400"
+                          _ -> "text-green-400"
+                        end
+                      ]}>
+                        {case violation.severity do
+                          :critical -> "🔴"
+                          :high -> "🟠"
+                          :medium -> "🟡"
+                          _ -> "🟢"
+                        end}
+                      </div>
+                      <div>
+                        <p class="text-white font-medium">{violation.description}</p>
+                        <p class="text-gray-400 text-sm">
+                          Type: {violation.type} |
+                          Source: {violation.source} | {format_timestamp(violation.timestamp)}
+                        </p>
+                      </div>
+                    </div>
+                    <%= if violation.containment_required do %>
+                      <div class="bg-red-600 text-white px-2 py-1 rounded text-xs font-medium">
+                        Containment Required
+                      </div>
+                    <% end %>
+                  </div>
+                </div>
+              <% end %>
 
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
-          <div class="bg-gray-700 rounded-lg p-4">
-            <p class="text-gray-400 text-sm">Safety Checks</p>
-            <p class="text-2xl font-bold text-white"><%= @safety_status.metrics.safety_checks_performed %></p>
+              <%= if length(@safety_status.violations) > 5 do %>
+                <p class="text-gray-400 text-center">
+                  ... and {length(@safety_status.violations) - 5} more violations
+                </p>
+              <% end %>
+            </div>
           </div>
-          <div class="bg-gray-700 rounded-lg p-4">
-            <p class="text-gray-400 text-sm">Violations Detected</p>
-            <p class="text-2xl font-bold text-yellow-400"><%= @safety_status.metrics.violations_detected %></p>
+        <% end %>
+        
+<!-- Safety Metrics -->
+        <%= if Map.has_key?(@safety_status, :metrics) do %>
+          <div class="bg-gray-800 rounded-lg p-6">
+            <h2 class="text-2xl font-bold text-white mb-6">📊 Safety Metrics</h2>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+              <div class="bg-gray-700 rounded-lg p-4">
+                <p class="text-gray-400 text-sm">Safety Checks</p>
+                <p class="text-2xl font-bold text-white">{@safety_status.metrics.safety_checks_performed}</p>
+              </div>
+              <div class="bg-gray-700 rounded-lg p-4">
+                <p class="text-gray-400 text-sm">Violations Detected</p>
+                <p class="text-2xl font-bold text-yellow-400">{@safety_status.metrics.violations_detected}</p>
+              </div>
+              <div class="bg-gray-700 rounded-lg p-4">
+                <p class="text-gray-400 text-sm">Rollbacks Executed</p>
+                <p class="text-2xl font-bold text-orange-400">{@safety_status.metrics.rollbacks_executed}</p>
+              </div>
+              <div class="bg-gray-700 rounded-lg p-4">
+                <p class="text-gray-400 text-sm">Emergency Stops</p>
+                <p class="text-2xl font-bold text-red-400">{@safety_status.metrics.emergency_stops}</p>
+              </div>
+            </div>
           </div>
-          <div class="bg-gray-700 rounded-lg p-4">
-            <p class="text-gray-400 text-sm">Rollbacks Executed</p>
-            <p class="text-2xl font-bold text-orange-400"><%= @safety_status.metrics.rollbacks_executed %></p>
-          </div>
-          <div class="bg-gray-700 rounded-lg p-4">
-            <p class="text-gray-400 text-sm">Emergency Stops</p>
-            <p class="text-2xl font-bold text-red-400"><%= @safety_status.metrics.emergency_stops %></p>
-          </div>
-        </div>
+        <% end %>
       </div>
-    <% end %>
-  </div>
     <% end %>
 
     <%= if @current_section == "predictions" do %>
-  <div class="space-y-8">
-    <!-- Prediction System Overview -->
-    <div class="bg-gray-800 rounded-lg p-6">
-      <h2 class="text-2xl font-bold text-white mb-6">🔮 Predictive Quality System</h2>
+      <div class="space-y-8">
+        <!-- Prediction System Overview -->
+        <div class="bg-gray-800 rounded-lg p-6">
+          <h2 class="text-2xl font-bold text-white mb-6">🔮 Predictive Quality System</h2>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <!-- Monitoring Status -->
-        <div class="bg-gray-700 rounded-lg p-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="text-gray-400 text-sm">Monitoring</p>
-              <p class="text-white font-medium">
-                <%= if @prediction_status.continuous_monitoring, do: "✅ Active", else: "❌ Inactive" %>
-              </p>
-            </div>
-            <div class="text-3xl">👁️</div>
-          </div>
-        </div>
-
-        <!-- Active Predictions -->
-        <div class="bg-gray-700 rounded-lg p-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="text-gray-400 text-sm">Active Predictions</p>
-              <p class="text-2xl font-bold text-white"><%= @prediction_status.active_predictions %></p>
-            </div>
-            <div class="text-3xl">🤖</div>
-          </div>
-        </div>
-
-        <!-- Alerts Count -->
-        <div class="bg-gray-700 rounded-lg p-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="text-gray-400 text-sm">Active Alerts</p>
-              <p class="text-2xl font-bold text-white"><%= @prediction_status.alerts_count %></p>
-            </div>
-            <div class="text-3xl">🚨</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Quality Monitoring Control -->
-      <div class="mt-8 bg-gray-700 rounded-lg p-6">
-        <div class="flex items-center justify-between">
-          <div>
-            <h3 class="text-xl font-semibold text-white">Continuous Quality Monitoring</h3>
-            <p class="text-gray-400 text-sm mt-1">
-              AI-driven quality prediction and proactive issue prevention
-            </p>
-          </div>
-          <div class="flex space-x-2">
-            <%= if @prediction_status.continuous_monitoring do %>
-              <button
-                phx-click="disable_quality_monitoring"
-                class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium"
-              >
-                Disable
-              </button>
-            <% else %>
-              <button
-                phx-click="enable_quality_monitoring"
-                class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium"
-              >
-                Enable
-              </button>
-            <% end %>
-            <button
-              phx-click="train_prediction_models"
-              class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium"
-            >
-              Train Models
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Model Performance -->
-    <%= if Map.has_key?(@prediction_status, :model_performance) and map_size(@prediction_status.model_performance) > 0 do %>
-      <div class="bg-gray-800 rounded-lg p-6">
-        <h2 class="text-2xl font-bold text-white mb-6">🤖 Model Performance</h2>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <%= for {model, accuracy} <- @prediction_status.model_performance do %>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Monitoring Status -->
             <div class="bg-gray-700 rounded-lg p-4">
-              <div class="flex items-center justify-between mb-2">
-                <h3 class="font-semibold text-white"><%= String.capitalize(to_string(model)) %></h3>
-                <% accuracy_color = if accuracy > 0.9, do: "text-green-400", else: (if accuracy > 0.8, do: "text-yellow-400", else: "text-red-400") %>
-                <span class={["text-lg font-bold", accuracy_color]}>
-                  <%= format_percentage(accuracy) %>
-                </span>
-              </div>
-              <div class="w-full bg-gray-600 rounded-full h-2">
-                <div
-                  class="bg-gradient-to-r from-red-500 via-yellow-500 to-green-500 h-2 rounded-full transition-all duration-300"
-                  style={"width: #{Float.round(accuracy * 100, 1)}%"}
-                ></div>
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-gray-400 text-sm">Monitoring</p>
+                  <p class="text-white font-medium">
+                    {if @prediction_status.continuous_monitoring, do: "✅ Active", else: "❌ Inactive"}
+                  </p>
+                </div>
+                <div class="text-3xl">👁️</div>
               </div>
             </div>
-          <% end %>
+            
+<!-- Active Predictions -->
+            <div class="bg-gray-700 rounded-lg p-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-gray-400 text-sm">Active Predictions</p>
+                  <p class="text-2xl font-bold text-white">{@prediction_status.active_predictions}</p>
+                </div>
+                <div class="text-3xl">🤖</div>
+              </div>
+            </div>
+            
+<!-- Alerts Count -->
+            <div class="bg-gray-700 rounded-lg p-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-gray-400 text-sm">Active Alerts</p>
+                  <p class="text-2xl font-bold text-white">{@prediction_status.alerts_count}</p>
+                </div>
+                <div class="text-3xl">🚨</div>
+              </div>
+            </div>
+          </div>
+          
+<!-- Quality Monitoring Control -->
+          <div class="mt-8 bg-gray-700 rounded-lg p-6">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-xl font-semibold text-white">Continuous Quality Monitoring</h3>
+                <p class="text-gray-400 text-sm mt-1">
+                  AI-driven quality prediction and proactive issue prevention
+                </p>
+              </div>
+              <div class="flex space-x-2">
+                <%= if @prediction_status.continuous_monitoring do %>
+                  <button
+                    phx-click="disable_quality_monitoring"
+                    class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium"
+                  >
+                    Disable
+                  </button>
+                <% else %>
+                  <button
+                    phx-click="enable_quality_monitoring"
+                    class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium"
+                  >
+                    Enable
+                  </button>
+                <% end %>
+                <button
+                  phx-click="train_prediction_models"
+                  class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium"
+                >
+                  Train Models
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
-    <% end %>
+        
+<!-- Model Performance -->
+        <%= if Map.has_key?(@prediction_status, :model_performance) and map_size(@prediction_status.model_performance) > 0 do %>
+          <div class="bg-gray-800 rounded-lg p-6">
+            <h2 class="text-2xl font-bold text-white mb-6">🤖 Model Performance</h2>
 
-    <!-- Prediction Metrics -->
-    <%= if Map.has_key?(@prediction_status, :metrics) do %>
-      <div class="bg-gray-800 rounded-lg p-6">
-        <h2 class="text-2xl font-bold text-white mb-6">📊 Prediction Metrics</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <%= for {model, accuracy} <- @prediction_status.model_performance do %>
+                <div class="bg-gray-700 rounded-lg p-4">
+                  <div class="flex items-center justify-between mb-2">
+                    <h3 class="font-semibold text-white">{String.capitalize(to_string(model))}</h3>
+                    <% accuracy_color =
+                      if accuracy > 0.9,
+                        do: "text-green-400",
+                        else: if(accuracy > 0.8, do: "text-yellow-400", else: "text-red-400") %>
+                    <span class={["text-lg font-bold", accuracy_color]}>
+                      {format_percentage(accuracy)}
+                    </span>
+                  </div>
+                  <div class="w-full bg-gray-600 rounded-full h-2">
+                    <div
+                      class="bg-gradient-to-r from-red-500 via-yellow-500 to-green-500 h-2 rounded-full transition-all duration-300"
+                      style={"width: #{Float.round(accuracy * 100, 1)}%"}
+                    >
+                    </div>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+        
+<!-- Prediction Metrics -->
+        <%= if Map.has_key?(@prediction_status, :metrics) do %>
+          <div class="bg-gray-800 rounded-lg p-6">
+            <h2 class="text-2xl font-bold text-white mb-6">📊 Prediction Metrics</h2>
 
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
-          <div class="bg-gray-700 rounded-lg p-4">
-            <p class="text-gray-400 text-sm">Predictions Made</p>
-            <p class="text-2xl font-bold text-white"><%= @prediction_status.metrics.predictions_made %></p>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+              <div class="bg-gray-700 rounded-lg p-4">
+                <p class="text-gray-400 text-sm">Predictions Made</p>
+                <p class="text-2xl font-bold text-white">{@prediction_status.metrics.predictions_made}</p>
+              </div>
+              <div class="bg-gray-700 rounded-lg p-4">
+                <p class="text-gray-400 text-sm">Models Trained</p>
+                <p class="text-2xl font-bold text-blue-400">{@prediction_status.metrics.models_trained}</p>
+              </div>
+              <div class="bg-gray-700 rounded-lg p-4">
+                <p class="text-gray-400 text-sm">Issues Prevented</p>
+                <p class="text-2xl font-bold text-green-400">{@prediction_status.metrics.proactive_issues_prevented}</p>
+              </div>
+              <div class="bg-gray-700 rounded-lg p-4">
+                <p class="text-gray-400 text-sm">Recommendations</p>
+                <p class="text-2xl font-bold text-purple-400">{@prediction_status.metrics.recommendations_generated}</p>
+              </div>
+            </div>
           </div>
-          <div class="bg-gray-700 rounded-lg p-4">
-            <p class="text-gray-400 text-sm">Models Trained</p>
-            <p class="text-2xl font-bold text-blue-400"><%= @prediction_status.metrics.models_trained %></p>
-          </div>
-          <div class="bg-gray-700 rounded-lg p-4">
-            <p class="text-gray-400 text-sm">Issues Prevented</p>
-            <p class="text-2xl font-bold text-green-400"><%= @prediction_status.metrics.proactive_issues_prevented %></p>
-          </div>
-          <div class="bg-gray-700 rounded-lg p-4">
-            <p class="text-gray-400 text-sm">Recommendations</p>
-            <p class="text-2xl font-bold text-purple-400"><%= @prediction_status.metrics.recommendations_generated %></p>
-          </div>
-        </div>
+        <% end %>
       </div>
-    <% end %>
-  </div>
     <% end %>
 
     <%= if @current_section == "metrics" do %>
-  <div class="space-y-8">
-    <!-- Evolution Performance -->
-    <div class="bg-gray-800 rounded-lg p-6">
-      <h2 class="text-2xl font-bold text-white mb-6">📈 Evolution Performance</h2>
+      <div class="space-y-8">
+        <!-- Evolution Performance -->
+        <div class="bg-gray-800 rounded-lg p-6">
+          <h2 class="text-2xl font-bold text-white mb-6">📈 Evolution Performance</h2>
 
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
-        <div class="bg-gray-700 rounded-lg p-4">
-          <p class="text-gray-400 text-sm">Total Evolutions</p>
-          <p class="text-3xl font-bold text-white"><%= @evolution_metrics.total_evolutions %></p>
-        </div>
-        <div class="bg-gray-700 rounded-lg p-4">
-          <p class="text-gray-400 text-sm">Successful</p>
-          <p class="text-3xl font-bold text-green-400"><%= @evolution_metrics.successful_evolutions %></p>
-        </div>
-        <div class="bg-gray-700 rounded-lg p-4">
-          <p class="text-gray-400 text-sm">Success Rate</p>
-          <p class="text-3xl font-bold text-blue-400"><%= format_percentage(@evolution_metrics.success_rate) %></p>
-        </div>
-        <div class="bg-gray-700 rounded-lg p-4">
-          <p class="text-gray-400 text-sm">Emergency Stops</p>
-          <p class="text-3xl font-bold text-red-400"><%= @evolution_metrics.emergency_stops %></p>
-        </div>
-      </div>
-    </div>
-
-    <!-- Cumulative Impact -->
-    <%= if @evolution_metrics.total_evolutions > 0 do %>
-      <div class="bg-gray-800 rounded-lg p-6">
-        <h2 class="text-2xl font-bold text-white mb-6">📊 Cumulative Impact</h2>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div class="bg-gray-700 rounded-lg p-4">
-            <p class="text-gray-400 text-sm">Quality Improvements</p>
-            <p class="text-2xl font-bold text-green-400">+<%= format_percentage(@evolution_metrics.quality_improvements_total) %></p>
-          </div>
-          <div class="bg-gray-700 rounded-lg p-4">
-            <p class="text-gray-400 text-sm">Performance Gains</p>
-            <p class="text-2xl font-bold text-blue-400">+<%= format_percentage(@evolution_metrics.performance_improvements_total) %></p>
-          </div>
-          <div class="bg-gray-700 rounded-lg p-4">
-            <p class="text-gray-400 text-sm">Technical Debt Reduced</p>
-            <p class="text-2xl font-bold text-purple-400">-<%= format_percentage(@evolution_metrics.technical_debt_reduced) %></p>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+            <div class="bg-gray-700 rounded-lg p-4">
+              <p class="text-gray-400 text-sm">Total Evolutions</p>
+              <p class="text-3xl font-bold text-white">{@evolution_metrics.total_evolutions}</p>
+            </div>
+            <div class="bg-gray-700 rounded-lg p-4">
+              <p class="text-gray-400 text-sm">Successful</p>
+              <p class="text-3xl font-bold text-green-400">{@evolution_metrics.successful_evolutions}</p>
+            </div>
+            <div class="bg-gray-700 rounded-lg p-4">
+              <p class="text-gray-400 text-sm">Success Rate</p>
+              <p class="text-3xl font-bold text-blue-400">{format_percentage(@evolution_metrics.success_rate)}</p>
+            </div>
+            <div class="bg-gray-700 rounded-lg p-4">
+              <p class="text-gray-400 text-sm">Emergency Stops</p>
+              <p class="text-3xl font-bold text-red-400">{@evolution_metrics.emergency_stops}</p>
+            </div>
           </div>
         </div>
-      </div>
-    <% end %>
+        
+<!-- Cumulative Impact -->
+        <%= if @evolution_metrics.total_evolutions > 0 do %>
+          <div class="bg-gray-800 rounded-lg p-6">
+            <h2 class="text-2xl font-bold text-white mb-6">📊 Cumulative Impact</h2>
 
-    <!-- System Uptime -->
-    <%= if Map.has_key?(@evolution_metrics, :uptime_seconds) do %>
-      <div class="bg-gray-800 rounded-lg p-6">
-        <h2 class="text-2xl font-bold text-white mb-6">⏱️ System Uptime</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div class="bg-gray-700 rounded-lg p-4">
+                <p class="text-gray-400 text-sm">Quality Improvements</p>
+                <p class="text-2xl font-bold text-green-400">
+                  +{format_percentage(@evolution_metrics.quality_improvements_total)}
+                </p>
+              </div>
+              <div class="bg-gray-700 rounded-lg p-4">
+                <p class="text-gray-400 text-sm">Performance Gains</p>
+                <p class="text-2xl font-bold text-blue-400">
+                  +{format_percentage(@evolution_metrics.performance_improvements_total)}
+                </p>
+              </div>
+              <div class="bg-gray-700 rounded-lg p-4">
+                <p class="text-gray-400 text-sm">Technical Debt Reduced</p>
+                <p class="text-2xl font-bold text-purple-400">
+                  -{format_percentage(@evolution_metrics.technical_debt_reduced)}
+                </p>
+              </div>
+            </div>
+          </div>
+        <% end %>
+        
+<!-- System Uptime -->
+        <%= if Map.has_key?(@evolution_metrics, :uptime_seconds) do %>
+          <div class="bg-gray-800 rounded-lg p-6">
+            <h2 class="text-2xl font-bold text-white mb-6">⏱️ System Uptime</h2>
 
-        <div class="text-center">
-          <p class="text-4xl font-bold text-indigo-400 mb-2">
-            <%= format_uptime(@evolution_metrics.uptime_seconds) %>
-          </p>
-          <p class="text-gray-400">
-            Meta-Evolution system has been operational for <%= format_uptime(@evolution_metrics.uptime_seconds) %>
-          </p>
-        </div>
+            <div class="text-center">
+              <p class="text-4xl font-bold text-indigo-400 mb-2">
+                {format_uptime(@evolution_metrics.uptime_seconds)}
+              </p>
+              <p class="text-gray-400">
+                Meta-Evolution system has been operational for {format_uptime(@evolution_metrics.uptime_seconds)}
+              </p>
+            </div>
+          </div>
+        <% end %>
       </div>
-    <% end %>
-  </div>
     <% end %>
   </div>
 </div>

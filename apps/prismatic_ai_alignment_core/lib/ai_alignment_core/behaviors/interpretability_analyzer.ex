@@ -87,7 +87,7 @@ defmodule PrismaticAiAlignmentCore.Behaviors.InterpretabilityAnalyzer do
   defmacro __using__(_opts) do
     quote do
       use GenServer
-  @behaviour GenServer
+      @behaviour GenServer
       @behaviour PrismaticAiAlignmentCore.Behaviors.InterpretabilityAnalyzer
 
       @doc """

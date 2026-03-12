@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Components.MarketingTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Components.Marketing
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Components.Marketing.
 
@@ -14,25 +10,27 @@ defmodule PrismaticWeb.Components.MarketingTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Components.Marketing
+
   describe "PrismaticWeb.Components.Marketing" do
     test "carousel function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Components.Marketing, :carousel, 0) or
-         function_exported?(PrismaticWeb.Components.Marketing, :carousel, 1) or
-         function_exported?(PrismaticWeb.Components.Marketing, :carousel, 2) or
-         function_exported?(PrismaticWeb.Components.Marketing, :carousel, 3)
+      # Test basic function existence
+      assert function_exported?(Marketing, :carousel, 0) or
+               function_exported?(Marketing, :carousel, 1) or
+               function_exported?(Marketing, :carousel, 2) or
+               function_exported?(Marketing, :carousel, 3)
 
-  # TODO: Add specific test cases for carousel
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for carousel
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Components.Marketing, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(Marketing, :__info__, 1)
+    end
   end
-end
-
 end

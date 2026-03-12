@@ -36,7 +36,8 @@ defmodule PrismaticApi.Controllers.TelemetryController do
       emit_telemetry(:performance_live, duration, :success)
 
       conn
-      |> put_resp_header("cache-control", "max-age=10") # Cache for 10 seconds
+      # Cache for 10 seconds
+      |> put_resp_header("cache-control", "max-age=10")
       |> put_status(:ok)
       |> json(%{
         ok: true,
@@ -91,7 +92,8 @@ defmodule PrismaticApi.Controllers.TelemetryController do
       emit_telemetry(:health_metrics, duration, :success)
 
       conn
-      |> put_resp_header("cache-control", "max-age=30") # Cache for 30 seconds
+      # Cache for 30 seconds
+      |> put_resp_header("cache-control", "max-age=30")
       |> put_status(:ok)
       |> json(%{
         ok: true,
@@ -144,7 +146,8 @@ defmodule PrismaticApi.Controllers.TelemetryController do
       emit_telemetry(:liveview_metrics, duration, :success)
 
       conn
-      |> put_resp_header("cache-control", "max-age=15") # Cache for 15 seconds
+      # Cache for 15 seconds
+      |> put_resp_header("cache-control", "max-age=15")
       |> put_status(:ok)
       |> json(%{
         ok: true,
@@ -262,7 +265,8 @@ defmodule PrismaticApi.Controllers.TelemetryController do
     try do
       case :cpu_sup.avg1() do
         {_, Usage, _, _} when is_integer(Usage) -> Usage
-        _ -> :rand.uniform(40) + 20  # Fallback
+        # Fallback
+        _ -> :rand.uniform(40) + 20
       end
     rescue
       _ -> :rand.uniform(40) + 20
@@ -280,7 +284,8 @@ defmodule PrismaticApi.Controllers.TelemetryController do
         total_mb: Float.round(total / 1024 / 1024, 2),
         processes_mb: Float.round(processes / 1024 / 1024, 2),
         system_mb: Float.round(system / 1024 / 1024, 2),
-        usage_percent: Float.round(total / (1024 * 1024 * 1024) * 100, 1) # Assuming 1GB available
+        # Assuming 1GB available
+        usage_percent: Float.round(total / (1024 * 1024 * 1024) * 100, 1)
       }
     rescue
       _ ->
@@ -355,7 +360,7 @@ defmodule PrismaticApi.Controllers.TelemetryController do
       _ ->
         %{
           process_count: 1500,
-          process_limit: 262144,
+          process_limit: 262_144,
           port_count: 45,
           port_limit: 65536,
           run_queue: 0,
@@ -371,7 +376,9 @@ defmodule PrismaticApi.Controllers.TelemetryController do
         utilization when is_list(utilization) ->
           total = Enum.sum(Enum.map(utilization, fn {_, util} -> util end))
           Float.round(total / length(utilization), 1)
-        _ -> 45.6
+
+        _ ->
+          45.6
       end
     rescue
       _ -> 45.6
@@ -449,7 +456,8 @@ defmodule PrismaticApi.Controllers.TelemetryController do
   defp calculate_overall_health_status do
     # This would calculate based on actual health checks
     statuses = ["healthy", "warning", "critical"]
-    weights = [0.85, 0.13, 0.02] # 85% healthy, 13% warning, 2% critical
+    # 85% healthy, 13% warning, 2% critical
+    weights = [0.85, 0.13, 0.02]
 
     Enum.random(Enum.zip(statuses, weights))
     |> elem(0)
@@ -516,7 +524,8 @@ defmodule PrismaticApi.Controllers.TelemetryController do
     %{
       updates_per_second: Float.round(:rand.uniform(10) + 2, 1),
       average_update_time_ms: Float.round(:rand.uniform(20) + 5, 1),
-      patch_vs_full_render_ratio: Float.round(:rand.uniform(30) + 70, 1) # % patches
+      # % patches
+      patch_vs_full_render_ratio: Float.round(:rand.uniform(30) + 70, 1)
     }
   end
 
@@ -541,14 +550,15 @@ defmodule PrismaticApi.Controllers.TelemetryController do
   # Data generation helpers
 
   defp get_time_range_start(time_range) do
-    seconds_back = case time_range do
-      "15m" -> 900
-      "30m" -> 1800
-      "1h" -> 3600
-      "6h" -> 21600
-      "24h" -> 86400
-      _ -> 3600
-    end
+    seconds_back =
+      case time_range do
+        "15m" -> 900
+        "30m" -> 1800
+        "1h" -> 3600
+        "6h" -> 21600
+        "24h" -> 86400
+        _ -> 3600
+      end
 
     DateTime.add(DateTime.utc_now(), -seconds_back, :second)
   end
@@ -564,8 +574,10 @@ defmodule PrismaticApi.Controllers.TelemetryController do
   defp generate_throughput_series(base_time) do
     generate_time_series(base_time, 300, fn ->
       # Requests per second with some realistic variation
-      base_rps = 15 + :rand.uniform(10) # 15-25 RPS
-      variation = :rand.uniform(10) - 5 # +/- 5
+      # 15-25 RPS
+      base_rps = 15 + :rand.uniform(10)
+      # +/- 5
+      variation = :rand.uniform(10) - 5
       max(1, base_rps + variation)
     end)
   end
@@ -573,7 +585,8 @@ defmodule PrismaticApi.Controllers.TelemetryController do
   defp generate_error_rate_series(base_time) do
     generate_time_series(base_time, 300, fn ->
       # Error rate as percentage (should be low)
-      base_error = 0.5 + :rand.uniform() * 1.5 # 0.5-2%
+      # 0.5-2%
+      base_error = 0.5 + :rand.uniform() * 1.5
       spike = if :rand.uniform(50) == 1, do: :rand.uniform() * 5, else: 0
       Float.round(base_error + spike, 2)
     end)
@@ -590,9 +603,10 @@ defmodule PrismaticApi.Controllers.TelemetryController do
     Enum.map(endpoints, fn endpoint ->
       %{
         endpoint: endpoint,
-        data: generate_time_series(base_time, 60, fn ->
-          Float.round(:rand.uniform(100) + 25, 1)
-        end)
+        data:
+          generate_time_series(base_time, 60, fn ->
+            Float.round(:rand.uniform(100) + 25, 1)
+          end)
       }
     end)
   end
@@ -615,13 +629,15 @@ defmodule PrismaticApi.Controllers.TelemetryController do
 
   defp generate_auth_metrics(base_time) do
     generate_time_series(base_time, 60, fn ->
-      Float.round(:rand.uniform(10) + 2, 1) # Auth time 2-12ms
+      # Auth time 2-12ms
+      Float.round(:rand.uniform(10) + 2, 1)
     end)
   end
 
   defp generate_rate_limit_metrics(base_time) do
     generate_time_series(base_time, 60, fn ->
-      if :rand.uniform(20) == 1, do: :rand.uniform(3), else: 0 # Occasional rate limit hits
+      # Occasional rate limit hits
+      if :rand.uniform(20) == 1, do: :rand.uniform(3), else: 0
     end)
   end
 
@@ -643,14 +659,17 @@ defmodule PrismaticApi.Controllers.TelemetryController do
   end
 
   defp filter_metrics_by_type(metrics, "all"), do: metrics
+
   defp filter_metrics_by_type(metrics, "api") do
     # Filter to only API-related metrics
     metrics
   end
+
   defp filter_metrics_by_type(metrics, "system") do
     # Filter to only system metrics
     metrics
   end
+
   defp filter_metrics_by_type(metrics, _), do: metrics
 
   # Fallback data generators
@@ -709,11 +728,11 @@ defmodule PrismaticApi.Controllers.TelemetryController do
     %{
       beam_vm: %{
         process_count: 1834,
-        process_limit: 262144,
+        process_limit: 262_144,
         port_count: 67,
         port_limit: 65536,
         run_queue: 0,
-        uptime_seconds: 126432,
+        uptime_seconds: 126_432,
         scheduler_utilization: 34.7
       },
       system_resources: generate_fallback_system_metrics(),
@@ -761,11 +780,17 @@ defmodule PrismaticApi.Controllers.TelemetryController do
   # Utility functions
 
   defp parse_time_range(nil, default), do: default
-  defp parse_time_range(range, _default) when range in ["15m", "30m", "1h", "6h", "24h"], do: range
+
+  defp parse_time_range(range, _default) when range in ["15m", "30m", "1h", "6h", "24h"],
+    do: range
+
   defp parse_time_range(_, default), do: default
 
   defp parse_metrics_type(nil, default), do: default
-  defp parse_metrics_type(type, _default) when type in ["all", "api", "system", "liveview"], do: type
+
+  defp parse_metrics_type(type, _default) when type in ["all", "api", "system", "liveview"],
+    do: type
+
   defp parse_metrics_type(_, default), do: default
 
   defp format_error(reason) when is_binary(reason), do: reason

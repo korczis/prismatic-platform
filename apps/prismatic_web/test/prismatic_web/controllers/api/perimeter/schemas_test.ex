@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.API.Perimeter.SchemasTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.API.Perimeter.Schemas
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.API.Perimeter.Schemas.
 
@@ -14,17 +10,19 @@ defmodule PrismaticWeb.API.Perimeter.SchemasTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.API.Perimeter.Schemas
+
   describe "PrismaticWeb.API.Perimeter.Schemas" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticWeb.API.Perimeter.Schemas)
-end
-
+      assert Code.ensure_loaded?(Schemas)
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.API.Perimeter.Schemas, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(Schemas, :__info__, 1)
+    end
   end
-end
-
 end

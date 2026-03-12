@@ -16,20 +16,17 @@ defmodule PrismaticApi.SDK.TypeScriptGeneratorTest do
 
   describe "PrismaticApi.SDK.TypeScriptGenerator" do
     test "generate action exists" do
-  assert function_exported?(PrismaticApi.SDK.TypeScriptGenerator, :generate, 2)
-end
-
+      assert function_exported?(PrismaticApi.SDK.TypeScriptGenerator, :generate, 2)
+    end
 
     test "write_to_disk action exists" do
-  assert function_exported?(PrismaticApi.SDK.TypeScriptGenerator, :write_to_disk, 2)
-end
-
+      assert function_exported?(PrismaticApi.SDK.TypeScriptGenerator, :write_to_disk, 2)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticApi.SDK.TypeScriptGenerator, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(PrismaticApi.SDK.TypeScriptGenerator, :__info__, 1)
+    end
   end
-end
-
 end

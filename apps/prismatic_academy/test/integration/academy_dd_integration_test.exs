@@ -137,11 +137,12 @@ defmodule PrismaticAcademy.AcademyDdIntegrationTest do
         findings: %{domain: "suspicious.example", correlation_score: 0.8}
       }
 
-      {:ok, insights} = DdIntegration.record_cross_system_evidence(
-        session.integration_session_id,
-        academy_evidence,
-        :academy
-      )
+      {:ok, insights} =
+        DdIntegration.record_cross_system_evidence(
+          session.integration_session_id,
+          academy_evidence,
+          :academy
+        )
 
       assert Map.has_key?(insights, :academy_relevance)
       assert Map.has_key?(insights, :dd_relevance)
@@ -161,7 +162,8 @@ defmodule PrismaticAcademy.AcademyDdIntegrationTest do
     end
 
     test "get_unified_progress/2 provides comprehensive progress analysis", %{user_id: user_id} do
-      {:ok, progress} = UnifiedProgressTracker.get_unified_progress(user_id, detail_level: :comprehensive)
+      {:ok, progress} =
+        UnifiedProgressTracker.get_unified_progress(user_id, detail_level: :comprehensive)
 
       assert Map.has_key?(progress, :user_id)
       assert Map.has_key?(progress, :academy_progress)
@@ -195,11 +197,12 @@ defmodule PrismaticAcademy.AcademyDdIntegrationTest do
     end
 
     test "get_adaptive_recommendations/2 provides personalized suggestions", %{user_id: user_id} do
-      {:ok, recommendations} = UnifiedProgressTracker.get_adaptive_recommendations(
-        user_id,
-        focus: :integration,
-        limit: 3
-      )
+      {:ok, recommendations} =
+        UnifiedProgressTracker.get_adaptive_recommendations(
+          user_id,
+          focus: :integration,
+          limit: 3
+        )
 
       assert is_list(recommendations)
       assert length(recommendations) <= 3
@@ -270,9 +273,10 @@ defmodule PrismaticAcademy.AcademyDdIntegrationTest do
 
       if length(cases) > 0 do
         # Check that returned cases have appropriate investigation types
-        case_types = Enum.map(cases, fn case_data ->
-          DdIntegration.get_case_type(case_data)
-        end)
+        case_types =
+          Enum.map(cases, fn case_data ->
+            DdIntegration.get_case_type(case_data)
+          end)
 
         # At least some cases should be relevant to OSINT
         assert Enum.any?(case_types, fn type -> type in relevant_types end)
@@ -286,9 +290,10 @@ defmodule PrismaticAcademy.AcademyDdIntegrationTest do
         # Threat hunting should map to security-related cases
         security_types = [:threat_assessment, :security_audit, :incident_investigation]
 
-        case_types = Enum.map(cases, fn case_data ->
-          DdIntegration.get_case_type(case_data)
-        end)
+        case_types =
+          Enum.map(cases, fn case_data ->
+            DdIntegration.get_case_type(case_data)
+          end)
 
         assert Enum.any?(case_types, fn type -> type in security_types end)
       end

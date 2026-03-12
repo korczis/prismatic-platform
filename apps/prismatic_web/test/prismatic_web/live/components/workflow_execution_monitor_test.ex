@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Live.Components.WorkflowExecutionMonitorTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Live.Components.WorkflowExecutionMonitor
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Live.Components.WorkflowExecutionMonitor.
 
@@ -14,51 +10,51 @@ defmodule PrismaticWeb.Live.Components.WorkflowExecutionMonitorTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Live.Components.WorkflowExecutionMonitor
+
   describe "PrismaticWeb.Live.Components.WorkflowExecutionMonitor" do
     test "render function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Live.Components.WorkflowExecutionMonitor, :render, 0) or
-         function_exported?(PrismaticWeb.Live.Components.WorkflowExecutionMonitor, :render, 1) or
-         function_exported?(PrismaticWeb.Live.Components.WorkflowExecutionMonitor, :render, 2) or
-         function_exported?(PrismaticWeb.Live.Components.WorkflowExecutionMonitor, :render, 3)
+      # Test basic function existence
+      assert function_exported?(WorkflowExecutionMonitor, :render, 0) or
+               function_exported?(WorkflowExecutionMonitor, :render, 1) or
+               function_exported?(WorkflowExecutionMonitor, :render, 2) or
+               function_exported?(WorkflowExecutionMonitor, :render, 3)
 
-  # TODO: Add specific test cases for render
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for render
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "mount function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Live.Components.WorkflowExecutionMonitor, :mount, 0) or
-         function_exported?(PrismaticWeb.Live.Components.WorkflowExecutionMonitor, :mount, 1) or
-         function_exported?(PrismaticWeb.Live.Components.WorkflowExecutionMonitor, :mount, 2) or
-         function_exported?(PrismaticWeb.Live.Components.WorkflowExecutionMonitor, :mount, 3)
+      # Test basic function existence
+      assert function_exported?(WorkflowExecutionMonitor, :mount, 0) or
+               function_exported?(WorkflowExecutionMonitor, :mount, 1) or
+               function_exported?(WorkflowExecutionMonitor, :mount, 2) or
+               function_exported?(WorkflowExecutionMonitor, :mount, 3)
 
-  # TODO: Add specific test cases for mount
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for mount
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "update function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Live.Components.WorkflowExecutionMonitor, :update, 0) or
-         function_exported?(PrismaticWeb.Live.Components.WorkflowExecutionMonitor, :update, 1) or
-         function_exported?(PrismaticWeb.Live.Components.WorkflowExecutionMonitor, :update, 2) or
-         function_exported?(PrismaticWeb.Live.Components.WorkflowExecutionMonitor, :update, 3)
+      # Test basic function existence
+      assert function_exported?(WorkflowExecutionMonitor, :update, 0) or
+               function_exported?(WorkflowExecutionMonitor, :update, 1) or
+               function_exported?(WorkflowExecutionMonitor, :update, 2) or
+               function_exported?(WorkflowExecutionMonitor, :update, 3)
 
-  # TODO: Add specific test cases for update
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for update
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Live.Components.WorkflowExecutionMonitor, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(WorkflowExecutionMonitor, :__info__, 1)
+    end
   end
-end
-
 end

@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.LLM.Providers.OllamaAdapterTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.LLM.Providers.OllamaAdapter
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.LLM.Providers.OllamaAdapter.
 
@@ -14,91 +10,88 @@ defmodule PrismaticWeb.LLM.Providers.OllamaAdapterTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.LLM.Providers.OllamaAdapter
+
   describe "PrismaticWeb.LLM.Providers.OllamaAdapter" do
     test "chat function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.LLM.Providers.OllamaAdapter, :chat, 0) or
-         function_exported?(PrismaticWeb.LLM.Providers.OllamaAdapter, :chat, 1) or
-         function_exported?(PrismaticWeb.LLM.Providers.OllamaAdapter, :chat, 2) or
-         function_exported?(PrismaticWeb.LLM.Providers.OllamaAdapter, :chat, 3)
+      # Test basic function existence
+      assert function_exported?(OllamaAdapter, :chat, 0) or
+               function_exported?(OllamaAdapter, :chat, 1) or
+               function_exported?(OllamaAdapter, :chat, 2) or
+               function_exported?(OllamaAdapter, :chat, 3)
 
-  # TODO: Add specific test cases for chat
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for chat
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "chat_stream function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.LLM.Providers.OllamaAdapter, :chat_stream, 0) or
-         function_exported?(PrismaticWeb.LLM.Providers.OllamaAdapter, :chat_stream, 1) or
-         function_exported?(PrismaticWeb.LLM.Providers.OllamaAdapter, :chat_stream, 2) or
-         function_exported?(PrismaticWeb.LLM.Providers.OllamaAdapter, :chat_stream, 3)
+      # Test basic function existence
+      assert function_exported?(OllamaAdapter, :chat_stream, 0) or
+               function_exported?(OllamaAdapter, :chat_stream, 1) or
+               function_exported?(OllamaAdapter, :chat_stream, 2) or
+               function_exported?(OllamaAdapter, :chat_stream, 3)
 
-  # TODO: Add specific test cases for chat_stream
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for chat_stream
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "token_estimate function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.LLM.Providers.OllamaAdapter, :token_estimate, 0) or
-         function_exported?(PrismaticWeb.LLM.Providers.OllamaAdapter, :token_estimate, 1) or
-         function_exported?(PrismaticWeb.LLM.Providers.OllamaAdapter, :token_estimate, 2) or
-         function_exported?(PrismaticWeb.LLM.Providers.OllamaAdapter, :token_estimate, 3)
+      # Test basic function existence
+      assert function_exported?(OllamaAdapter, :token_estimate, 0) or
+               function_exported?(OllamaAdapter, :token_estimate, 1) or
+               function_exported?(OllamaAdapter, :token_estimate, 2) or
+               function_exported?(OllamaAdapter, :token_estimate, 3)
 
-  # TODO: Add specific test cases for token_estimate
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for token_estimate
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "cancel_request function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.LLM.Providers.OllamaAdapter, :cancel_request, 0) or
-         function_exported?(PrismaticWeb.LLM.Providers.OllamaAdapter, :cancel_request, 1) or
-         function_exported?(PrismaticWeb.LLM.Providers.OllamaAdapter, :cancel_request, 2) or
-         function_exported?(PrismaticWeb.LLM.Providers.OllamaAdapter, :cancel_request, 3)
+      # Test basic function existence
+      assert function_exported?(OllamaAdapter, :cancel_request, 0) or
+               function_exported?(OllamaAdapter, :cancel_request, 1) or
+               function_exported?(OllamaAdapter, :cancel_request, 2) or
+               function_exported?(OllamaAdapter, :cancel_request, 3)
 
-  # TODO: Add specific test cases for cancel_request
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for cancel_request
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "calculate_cost function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.LLM.Providers.OllamaAdapter, :calculate_cost, 0) or
-         function_exported?(PrismaticWeb.LLM.Providers.OllamaAdapter, :calculate_cost, 1) or
-         function_exported?(PrismaticWeb.LLM.Providers.OllamaAdapter, :calculate_cost, 2) or
-         function_exported?(PrismaticWeb.LLM.Providers.OllamaAdapter, :calculate_cost, 3)
+      # Test basic function existence
+      assert function_exported?(OllamaAdapter, :calculate_cost, 0) or
+               function_exported?(OllamaAdapter, :calculate_cost, 1) or
+               function_exported?(OllamaAdapter, :calculate_cost, 2) or
+               function_exported?(OllamaAdapter, :calculate_cost, 3)
 
-  # TODO: Add specific test cases for calculate_cost
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for calculate_cost
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "validate_config function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.LLM.Providers.OllamaAdapter, :validate_config, 0) or
-         function_exported?(PrismaticWeb.LLM.Providers.OllamaAdapter, :validate_config, 1) or
-         function_exported?(PrismaticWeb.LLM.Providers.OllamaAdapter, :validate_config, 2) or
-         function_exported?(PrismaticWeb.LLM.Providers.OllamaAdapter, :validate_config, 3)
+      # Test basic function existence
+      assert function_exported?(OllamaAdapter, :validate_config, 0) or
+               function_exported?(OllamaAdapter, :validate_config, 1) or
+               function_exported?(OllamaAdapter, :validate_config, 2) or
+               function_exported?(OllamaAdapter, :validate_config, 3)
 
-  # TODO: Add specific test cases for validate_config
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for validate_config
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "behaviour compliance" do
-  test "implements required callbacks" do
-    # Verify behaviour implementation
-    assert function_exported?(PrismaticWeb.LLM.Providers.OllamaAdapter, :__info__, 1)
+  describe "behaviour compliance" do
+    test "implements required callbacks" do
+      # Verify behaviour implementation
+      assert function_exported?(OllamaAdapter, :__info__, 1)
+    end
   end
-end
-
 end

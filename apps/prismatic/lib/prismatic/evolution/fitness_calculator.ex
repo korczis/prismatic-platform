@@ -14,7 +14,9 @@ defmodule Prismatic.Evolution.FitnessCalculator do
       {:ok, components} ->
         fitness_score = calculate_weighted_fitness(components)
         {:ok, fitness_score}
-      error -> error
+
+      error ->
+        error
     end
   end
 
@@ -106,28 +108,38 @@ defmodule Prismatic.Evolution.FitnessCalculator do
   def get_detailed_breakdown do
     case get_component_breakdown() do
       {:ok, components} ->
-        breakdown = Map.new(components, fn {component, data} ->
-          enhanced_data = Map.merge(data, %{
-            contribution: calculate_component_contribution(data),
-            optimization_potential: calculate_optimization_potential(data),
-            last_change: 0.0001, # Simulated recent change
-            health_status: assess_component_health(data)
-          })
-          {component, enhanced_data}
-        end)
+        breakdown =
+          Map.new(components, fn {component, data} ->
+            enhanced_data =
+              Map.merge(data, %{
+                contribution: calculate_component_contribution(data),
+                optimization_potential: calculate_optimization_potential(data),
+                # Simulated recent change
+                last_change: 0.0001,
+                health_status: assess_component_health(data)
+              })
+
+            {component, enhanced_data}
+          end)
+
         {:ok, breakdown}
-      error -> error
+
+      error ->
+        error
     end
   end
 
   # Private helper functions
 
   defp calculate_weighted_fitness(components) do
-    total_weighted_score = Enum.sum(Enum.map(components, fn {_name, data} ->
-      score = Map.get(data, :score, 0.0)
-      weight = Map.get(data, :weight, 0.0)
-      score * weight
-    end))
+    total_weighted_score =
+      Enum.sum(
+        Enum.map(components, fn {_name, data} ->
+          score = Map.get(data, :score, 0.0)
+          weight = Map.get(data, :weight, 0.0)
+          score * weight
+        end)
+      )
 
     # Convert to 0-1 scale
     fitness_score = total_weighted_score / 100.0

@@ -58,9 +58,15 @@ defmodule Mix.Tasks.Api.Version.Check do
 
     format =
       case format_str do
-        "text" -> :text
-        "json" -> :json
-        "table" -> :table
+        "text" ->
+          :text
+
+        "json" ->
+          :json
+
+        "table" ->
+          :table
+
         other ->
           Mix.shell().info("Unknown format #{inspect(other)}, defaulting to :text")
           :text

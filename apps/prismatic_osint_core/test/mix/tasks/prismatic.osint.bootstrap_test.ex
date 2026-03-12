@@ -16,23 +16,21 @@ defmodule Mix.Tasks.Prismatic.Osint.BootstrapTest do
 
   describe "Mix.Tasks.Prismatic.Osint.Bootstrap" do
     test "run function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(Mix.Tasks.Prismatic.Osint.Bootstrap, :run, 0) or
-         function_exported?(Mix.Tasks.Prismatic.Osint.Bootstrap, :run, 1) or
-         function_exported?(Mix.Tasks.Prismatic.Osint.Bootstrap, :run, 2) or
-         function_exported?(Mix.Tasks.Prismatic.Osint.Bootstrap, :run, 3)
+      # Test basic function existence
+      assert function_exported?(Mix.Tasks.Prismatic.Osint.Bootstrap, :run, 0) or
+               function_exported?(Mix.Tasks.Prismatic.Osint.Bootstrap, :run, 1) or
+               function_exported?(Mix.Tasks.Prismatic.Osint.Bootstrap, :run, 2) or
+               function_exported?(Mix.Tasks.Prismatic.Osint.Bootstrap, :run, 3)
 
-  # TODO: Add specific test cases for run
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for run
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(Mix.Tasks.Prismatic.Osint.Bootstrap, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(Mix.Tasks.Prismatic.Osint.Bootstrap, :__info__, 1)
+    end
   end
-end
-
 end

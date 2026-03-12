@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Schemas.MCPSchemasTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Schemas.MCPSchemas
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Schemas.MCPSchemas.
 
@@ -14,17 +10,19 @@ defmodule PrismaticWeb.Schemas.MCPSchemasTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Schemas.MCPSchemas
+
   describe "PrismaticWeb.Schemas.MCPSchemas" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticWeb.Schemas.MCPSchemas)
-end
-
+      assert Code.ensure_loaded?(MCPSchemas)
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Schemas.MCPSchemas, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(MCPSchemas, :__info__, 1)
+    end
   end
-end
-
 end

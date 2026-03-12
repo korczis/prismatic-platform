@@ -279,28 +279,109 @@ export const NetworkGraphChart = {
   },
 
   initializePlaceholder() {
-    // For now, display placeholder
-    // TODO: Integrate vis.js or d3.js for network visualization
-    this.el.innerHTML = `
-      <div class="flex items-center justify-center h-full bg-gray-100 dark:bg-gray-700 rounded-lg">
-        <div class="text-center">
-          <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
-          </svg>
-          <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
-            Network graph visualization
-          </p>
-          <p class="mt-1 text-xs text-gray-500 dark:text-gray-500">
-            Coming soon with vis.js integration
-          </p>
-        </div>
-      </div>
-    `;
+    // Create canvas-based network visualization using safe DOM methods
+    const container = document.createElement('div');
+    container.className = 'relative h-full bg-gray-100 dark:bg-gray-700 rounded-lg';
+
+    const canvas = document.createElement('canvas');
+    canvas.id = `network-canvas-${this.el.id}`;
+    canvas.className = 'w-full h-full rounded-lg';
+
+    const info = document.createElement('div');
+    info.className = 'absolute top-2 right-2';
+
+    const infoText = document.createElement('div');
+    infoText.className = 'text-xs text-gray-600 dark:text-gray-400 bg-white dark:bg-gray-800 px-2 py-1 rounded shadow';
+    infoText.textContent = 'Network Graph';
+
+    info.appendChild(infoText);
+    container.appendChild(canvas);
+    container.appendChild(info);
+
+    this.el.appendChild(container);
+
+    this.canvas = canvas;
+    this.ctx = this.canvas.getContext('2d');
+    this.setupCanvas();
+    this.renderSampleNetwork();
+  },
+
+  setupCanvas() {
+    const rect = this.canvas.getBoundingClientRect();
+    this.canvas.width = rect.width * window.devicePixelRatio;
+    this.canvas.height = rect.height * window.devicePixelRatio;
+    this.ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+    this.canvas.style.width = rect.width + 'px';
+    this.canvas.style.height = rect.height + 'px';
+  },
+
+  renderSampleNetwork() {
+    const width = this.canvas.clientWidth;
+    const height = this.canvas.clientHeight;
+
+    // Sample network data
+    const nodes = [
+      { id: 'central', x: width / 2, y: height / 2, label: 'User', type: 'user' },
+      { id: 'contact1', x: width / 2 - 80, y: height / 2 - 60, label: 'Contact 1', type: 'contact' },
+      { id: 'contact2', x: width / 2 + 80, y: height / 2 - 60, label: 'Contact 2', type: 'contact' },
+      { id: 'contact3', x: width / 2, y: height / 2 + 80, label: 'Contact 3', type: 'contact' },
+    ];
+
+    const edges = [
+      { from: 'central', to: 'contact1', strength: 0.8 },
+      { from: 'central', to: 'contact2', strength: 0.6 },
+      { from: 'central', to: 'contact3', strength: 0.7 },
+      { from: 'contact1', to: 'contact2', strength: 0.3 },
+    ];
+
+    this.renderNetwork(nodes, edges);
+  },
+
+  renderNetwork(nodes, edges) {
+    this.ctx.clearRect(0, 0, this.canvas.clientWidth, this.canvas.clientHeight);
+
+    // Draw edges
+    this.ctx.strokeStyle = '#e5e7eb';
+    this.ctx.lineWidth = 2;
+    edges.forEach(edge => {
+      const fromNode = nodes.find(n => n.id === edge.from);
+      const toNode = nodes.find(n => n.id === edge.to);
+      if (fromNode && toNode) {
+        this.ctx.globalAlpha = edge.strength;
+        this.ctx.beginPath();
+        this.ctx.moveTo(fromNode.x, fromNode.y);
+        this.ctx.lineTo(toNode.x, toNode.y);
+        this.ctx.stroke();
+      }
+    });
+
+    // Draw nodes
+    this.ctx.globalAlpha = 1;
+    nodes.forEach(node => {
+      // Node circle
+      this.ctx.fillStyle = node.type === 'user' ? '#3b82f6' : '#10b981';
+      this.ctx.beginPath();
+      this.ctx.arc(node.x, node.y, 12, 0, 2 * Math.PI);
+      this.ctx.fill();
+
+      // Node border
+      this.ctx.strokeStyle = '#ffffff';
+      this.ctx.lineWidth = 2;
+      this.ctx.stroke();
+
+      // Node label
+      this.ctx.fillStyle = '#374151';
+      this.ctx.font = '11px Inter, sans-serif';
+      this.ctx.textAlign = 'center';
+      this.ctx.fillText(node.label, node.x, node.y + 25);
+    });
   },
 
   setupEventHandlers() {
     this.handleEvent('update_network_graph', ({ data }) => {
-      // TODO: Update network graph with new data
+      if (data.nodes && data.edges) {
+        this.renderNetwork(data.nodes, data.edges);
+      }
     });
   },
 };

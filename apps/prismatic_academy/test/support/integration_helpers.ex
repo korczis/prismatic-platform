@@ -91,7 +91,7 @@ defmodule PrismaticAcademy.IntegrationHelpers do
   Creates a test session for integration testing.
   """
   def create_test_session(user_id \\ "test-user-123", case_slug \\ "test-topic") do
-    session_id = "academy_test_#{:rand.uniform(100000)}"
+    session_id = "academy_test_#{:rand.uniform(100_000)}"
 
     %{
       session_id: session_id,
@@ -142,6 +142,7 @@ defmodule PrismaticAcademy.IntegrationHelpers do
         nil ->
           Process.sleep(10)
           wait_fn.(wait_fn)
+
         pid when is_pid(pid) ->
           # Additional check to ensure it's actually responding
           try do
@@ -167,8 +168,10 @@ defmodule PrismaticAcademy.IntegrationHelpers do
       {:ok, topic} ->
         assert topic.slug == slug
         topic
+
       {:error, :not_found} ->
         flunk("Topic #{slug} not found in registry")
+
       error ->
         flunk("Unexpected error getting topic #{slug}: #{inspect(error)}")
     end
@@ -180,16 +183,18 @@ defmodule PrismaticAcademy.IntegrationHelpers do
   def assert_interconnections_exist(source_slug, target_slug) do
     case InterconnectionEngine.get_connections(source_slug, 50) do
       connections when is_list(connections) ->
-        found = Enum.any?(connections, fn conn ->
-          Map.get(conn, :target_slug) == target_slug or
-          Map.get(conn, :slug) == target_slug
-        end)
+        found =
+          Enum.any?(connections, fn conn ->
+            Map.get(conn, :target_slug) == target_slug or
+              Map.get(conn, :slug) == target_slug
+          end)
 
         if not found do
           flunk("No interconnection found from #{source_slug} to #{target_slug}")
         end
 
         connections
+
       error ->
         flunk("Failed to get interconnections for #{source_slug}: #{inspect(error)}")
     end
@@ -316,7 +321,9 @@ defmodule PrismaticAcademy.IntegrationHelpers do
     refute String.contains?(inspect(data), "TODO"), "NMND violation: TODO found in data"
     refute String.contains?(inspect(data), "FIXME"), "NMND violation: FIXME found in data"
     refute String.contains?(inspect(data), "stub"), "NMND violation: stub found in data"
-    refute String.contains?(inspect(data), "mock"), "NMND violation: mock found in data (use real implementations)"
+
+    refute String.contains?(inspect(data), "mock"),
+           "NMND violation: mock found in data (use real implementations)"
 
     # All required fields should be present
     if is_map(data) do

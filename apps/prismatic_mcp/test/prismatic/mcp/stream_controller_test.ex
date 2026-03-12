@@ -16,15 +16,13 @@ defmodule Prismatic.MCP.StreamControllerTest do
 
   describe "Prismatic.MCP.StreamController" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(Prismatic.MCP.StreamController)
-end
-
+      assert Code.ensure_loaded?(Prismatic.MCP.StreamController)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(Prismatic.MCP.StreamController, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(Prismatic.MCP.StreamController, :__info__, 1)
+    end
   end
-end
-
 end

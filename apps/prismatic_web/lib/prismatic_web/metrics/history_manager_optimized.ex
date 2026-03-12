@@ -429,9 +429,8 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimized do
   @impl GenServer
   def terminate(_reason, _state) do
     # NMND_IMPLEMENTATION_REQUIRED: Implement proper function logic
-  :ok
+    :ok
   end
-
 
   # ============================================================================
   # Private Implementation - Optimized Operations

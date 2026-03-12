@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Intelligence.CrawlerMonitorTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Intelligence.CrawlerMonitor
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Intelligence.CrawlerMonitor.
 
@@ -14,55 +10,54 @@ defmodule PrismaticWeb.Intelligence.CrawlerMonitorTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Intelligence.CrawlerMonitor
+
   describe "PrismaticWeb.Intelligence.CrawlerMonitor" do
     test "start_link/1 starts GenServer successfully" do
-  assert {:ok, pid} = PrismaticWeb.Intelligence.CrawlerMonitor.start_link([])
-  assert Process.alive?(pid)
-  GenServer.stop(pid)
-end
-
+      assert {:ok, pid} = CrawlerMonitor.start_link([])
+      assert Process.alive?(pid)
+      GenServer.stop(pid)
+    end
 
     test "init function exists and has proper arity" do
-  assert function_exported?(PrismaticWeb.Intelligence.CrawlerMonitor, :init, 1) or
-         function_exported?(PrismaticWeb.Intelligence.CrawlerMonitor, :init, 2) or
-         function_exported?(PrismaticWeb.Intelligence.CrawlerMonitor, :init, 3)
-end
-
+      assert function_exported?(CrawlerMonitor, :init, 1) or
+               function_exported?(CrawlerMonitor, :init, 2) or
+               function_exported?(CrawlerMonitor, :init, 3)
+    end
 
     test "handle_call function exists and has proper arity" do
-  assert function_exported?(PrismaticWeb.Intelligence.CrawlerMonitor, :handle_call, 1) or
-         function_exported?(PrismaticWeb.Intelligence.CrawlerMonitor, :handle_call, 2) or
-         function_exported?(PrismaticWeb.Intelligence.CrawlerMonitor, :handle_call, 3)
-end
-
+      assert function_exported?(CrawlerMonitor, :handle_call, 1) or
+               function_exported?(CrawlerMonitor, :handle_call, 2) or
+               function_exported?(CrawlerMonitor, :handle_call, 3)
+    end
 
     test "handle_info function exists and has proper arity" do
-  assert function_exported?(PrismaticWeb.Intelligence.CrawlerMonitor, :handle_info, 1) or
-         function_exported?(PrismaticWeb.Intelligence.CrawlerMonitor, :handle_info, 2) or
-         function_exported?(PrismaticWeb.Intelligence.CrawlerMonitor, :handle_info, 3)
-end
-
+      assert function_exported?(CrawlerMonitor, :handle_info, 1) or
+               function_exported?(CrawlerMonitor, :handle_info, 2) or
+               function_exported?(CrawlerMonitor, :handle_info, 3)
+    end
   end
 
-describe "GenServer lifecycle" do
-  test "starts and stops properly" do
-    {:ok, pid} = PrismaticWeb.Intelligence.CrawlerMonitor.start_link([])
-    assert Process.alive?(pid)
+  describe "GenServer lifecycle" do
+    test "starts and stops properly" do
+      {:ok, pid} = CrawlerMonitor.start_link([])
+      assert Process.alive?(pid)
 
-    :ok = GenServer.stop(pid)
-    refute Process.alive?(pid)
+      :ok = GenServer.stop(pid)
+      refute Process.alive?(pid)
+    end
+
+    test "handles unknown messages gracefully" do
+      {:ok, pid} = CrawlerMonitor.start_link([])
+
+      # Send unknown message - should not crash
+      send(pid, :unknown_message)
+      Process.sleep(10)
+      assert Process.alive?(pid)
+
+      GenServer.stop(pid)
+    end
   end
-
-  test "handles unknown messages gracefully" do
-    {:ok, pid} = PrismaticWeb.Intelligence.CrawlerMonitor.start_link([])
-
-    # Send unknown message - should not crash
-    send(pid, :unknown_message)
-    Process.sleep(10)
-    assert Process.alive?(pid)
-
-    GenServer.stop(pid)
-  end
-end
-
 end

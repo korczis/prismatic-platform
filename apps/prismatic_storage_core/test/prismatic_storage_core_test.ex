@@ -16,49 +16,45 @@ defmodule PrismaticStorageCoreTest do
 
   describe "PrismaticStorageCore" do
     test "validate_config function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticStorageCore, :validate_config, 0) or
-         function_exported?(PrismaticStorageCore, :validate_config, 1) or
-         function_exported?(PrismaticStorageCore, :validate_config, 2) or
-         function_exported?(PrismaticStorageCore, :validate_config, 3)
+      # Test basic function existence
+      assert function_exported?(PrismaticStorageCore, :validate_config, 0) or
+               function_exported?(PrismaticStorageCore, :validate_config, 1) or
+               function_exported?(PrismaticStorageCore, :validate_config, 2) or
+               function_exported?(PrismaticStorageCore, :validate_config, 3)
 
-  # TODO: Add specific test cases for validate_config
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for validate_config
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "verify_traits function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticStorageCore, :verify_traits, 0) or
-         function_exported?(PrismaticStorageCore, :verify_traits, 1) or
-         function_exported?(PrismaticStorageCore, :verify_traits, 2) or
-         function_exported?(PrismaticStorageCore, :verify_traits, 3)
+      # Test basic function existence
+      assert function_exported?(PrismaticStorageCore, :verify_traits, 0) or
+               function_exported?(PrismaticStorageCore, :verify_traits, 1) or
+               function_exported?(PrismaticStorageCore, :verify_traits, 2) or
+               function_exported?(PrismaticStorageCore, :verify_traits, 3)
 
-  # TODO: Add specific test cases for verify_traits
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for verify_traits
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "associated_types function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticStorageCore, :associated_types, 0) or
-         function_exported?(PrismaticStorageCore, :associated_types, 1) or
-         function_exported?(PrismaticStorageCore, :associated_types, 2) or
-         function_exported?(PrismaticStorageCore, :associated_types, 3)
+      # Test basic function existence
+      assert function_exported?(PrismaticStorageCore, :associated_types, 0) or
+               function_exported?(PrismaticStorageCore, :associated_types, 1) or
+               function_exported?(PrismaticStorageCore, :associated_types, 2) or
+               function_exported?(PrismaticStorageCore, :associated_types, 3)
 
-  # TODO: Add specific test cases for associated_types
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for associated_types
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticStorageCore, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(PrismaticStorageCore, :__info__, 1)
+    end
   end
-end
-
 end

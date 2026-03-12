@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.IdeLive.InspectorTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.IdeLive.Inspector
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.IdeLive.Inspector.
 
@@ -14,64 +10,63 @@ defmodule PrismaticWeb.IdeLive.InspectorTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.IdeLive.Inspector
+
   describe "PrismaticWeb.IdeLive.Inspector" do
     test "mount function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.IdeLive.Inspector, :mount, 0) or
-         function_exported?(PrismaticWeb.IdeLive.Inspector, :mount, 1) or
-         function_exported?(PrismaticWeb.IdeLive.Inspector, :mount, 2) or
-         function_exported?(PrismaticWeb.IdeLive.Inspector, :mount, 3)
+      # Test basic function existence
+      assert function_exported?(Inspector, :mount, 0) or
+               function_exported?(Inspector, :mount, 1) or
+               function_exported?(Inspector, :mount, 2) or
+               function_exported?(Inspector, :mount, 3)
 
-  # TODO: Add specific test cases for mount
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for mount
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "update function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.IdeLive.Inspector, :update, 0) or
-         function_exported?(PrismaticWeb.IdeLive.Inspector, :update, 1) or
-         function_exported?(PrismaticWeb.IdeLive.Inspector, :update, 2) or
-         function_exported?(PrismaticWeb.IdeLive.Inspector, :update, 3)
+      # Test basic function existence
+      assert function_exported?(Inspector, :update, 0) or
+               function_exported?(Inspector, :update, 1) or
+               function_exported?(Inspector, :update, 2) or
+               function_exported?(Inspector, :update, 3)
 
-  # TODO: Add specific test cases for update
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for update
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "handle_event function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.IdeLive.Inspector, :handle_event, 0) or
-         function_exported?(PrismaticWeb.IdeLive.Inspector, :handle_event, 1) or
-         function_exported?(PrismaticWeb.IdeLive.Inspector, :handle_event, 2) or
-         function_exported?(PrismaticWeb.IdeLive.Inspector, :handle_event, 3)
+      # Test basic function existence
+      assert function_exported?(Inspector, :handle_event, 0) or
+               function_exported?(Inspector, :handle_event, 1) or
+               function_exported?(Inspector, :handle_event, 2) or
+               function_exported?(Inspector, :handle_event, 3)
 
-  # TODO: Add specific test cases for handle_event
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for handle_event
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
 
     test "render function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.IdeLive.Inspector, :render, 0) or
-         function_exported?(PrismaticWeb.IdeLive.Inspector, :render, 1) or
-         function_exported?(PrismaticWeb.IdeLive.Inspector, :render, 2) or
-         function_exported?(PrismaticWeb.IdeLive.Inspector, :render, 3)
+      # Test basic function existence
+      assert function_exported?(Inspector, :render, 0) or
+               function_exported?(Inspector, :render, 1) or
+               function_exported?(Inspector, :render, 2) or
+               function_exported?(Inspector, :render, 3)
 
-  # TODO: Add specific test cases for render
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for render
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.IdeLive.Inspector, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(Inspector, :__info__, 1)
+    end
   end
-end
-
 end

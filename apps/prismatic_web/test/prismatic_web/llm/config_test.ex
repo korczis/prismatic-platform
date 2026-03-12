@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.LLM.ConfigTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.LLM.Config
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.LLM.Config.
 
@@ -14,17 +10,19 @@ defmodule PrismaticWeb.LLM.ConfigTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.LLM.Config
+
   describe "PrismaticWeb.LLM.Config" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticWeb.LLM.Config)
-end
-
+      assert Code.ensure_loaded?(Config)
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.LLM.Config, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(Config, :__info__, 1)
+    end
   end
-end
-
 end

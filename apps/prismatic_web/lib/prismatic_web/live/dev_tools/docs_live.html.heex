@@ -1,0 +1,92 @@
+<.header>
+  Documentation Status
+  <:subtitle>
+    Module documentation coverage and validation
+  </:subtitle>
+</.header>
+
+<div class="mt-8">
+  <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="bg-white overflow-hidden shadow rounded-lg">
+      <div class="p-5">
+        <div class="flex items-center">
+          <div class="flex-shrink-0">
+            <.icon name="hero-book-open" class="h-8 w-8 text-indigo-400" />
+          </div>
+          <div class="ml-5 w-0 flex-1">
+            <dl>
+              <dt class="text-sm font-medium text-gray-500 truncate">Documented Modules</dt>
+              <dd class="text-lg font-medium text-gray-900">
+                {@docs_status.modules_documented}/{@docs_status.total_modules}
+              </dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white overflow-hidden shadow rounded-lg">
+      <div class="p-5">
+        <div class="flex items-center">
+          <div class="flex-shrink-0">
+            <.icon name="hero-chart-pie" class="h-8 w-8 text-green-400" />
+          </div>
+          <div class="ml-5 w-0 flex-1">
+            <dl>
+              <dt class="text-sm font-medium text-gray-500 truncate">Coverage</dt>
+              <dd class="text-lg font-medium text-gray-900">{@docs_status.coverage_percentage}%</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white overflow-hidden shadow rounded-lg">
+      <div class="p-5">
+        <div class="flex items-center">
+          <div class="flex-shrink-0">
+            <.icon name="hero-clock" class="h-8 w-8 text-yellow-400" />
+          </div>
+          <div class="ml-5 w-0 flex-1">
+            <dl>
+              <dt class="text-sm font-medium text-gray-500 truncate">Last Updated</dt>
+              <dd class="text-sm font-medium text-gray-900">
+                {Calendar.strftime(@docs_status.last_updated, "%Y-%m-%d %H:%M UTC")}
+              </dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-8">
+    <h3 class="text-lg font-medium text-gray-900 mb-4">Documentation Links</h3>
+
+    <div class="space-y-2">
+      <a
+        href="/docs"
+        class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-indigo-600 border border-transparent rounded-md hover:bg-indigo-700"
+        target="_blank"
+      >
+        <.icon name="hero-book-open" class="w-4 h-4 mr-2" /> Generated Docs
+      </a>
+
+      <.link
+        navigate="/hub/docs/health"
+        class="inline-flex items-center px-4 py-2 ml-3 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50"
+      >
+        <.icon name="hero-heart" class="w-4 h-4 mr-2" /> Documentation Health
+      </.link>
+    </div>
+  </div>
+
+  <div class="mt-6">
+    <.link
+      navigate="/dev"
+      class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50"
+    >
+      ← Back to Dev Tools
+    </.link>
+  </div>
+</div>

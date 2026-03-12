@@ -90,73 +90,103 @@ defmodule Prismatic.MetaEvolution.AutonomousRefactor do
   alias Prismatic.MetaEvolution.TechnicalDebtEliminator
 
   # Type definitions
-  @type refactoring_pattern :: :extract_function | :extract_module | :extract_struct |
-                               :inline_function | :rename_function | :rename_variable |
-                               :simplify_logic | :remove_duplication | :add_tests |
-                               :improve_documentation | :add_type_specs | :optimize_performance |
-                               :apply_patterns
+  @type refactoring_pattern ::
+          :extract_function
+          | :extract_module
+          | :extract_struct
+          | :inline_function
+          | :rename_function
+          | :rename_variable
+          | :simplify_logic
+          | :remove_duplication
+          | :add_tests
+          | :improve_documentation
+          | :add_type_specs
+          | :optimize_performance
+          | :apply_patterns
 
   @type refactoring_plan :: %{
-    pattern: refactoring_pattern(),
-    target: String.t(),
-    description: String.t(),
-    safety_level: :safe | :moderate | :risky,
-    estimated_time_minutes: non_neg_integer(),
-    expected_quality_improvement: float(),
-    dependencies: list(),
-    validation_requirements: list()
-  }
+          pattern: refactoring_pattern(),
+          target: String.t(),
+          description: String.t(),
+          safety_level: :safe | :moderate | :risky,
+          estimated_time_minutes: non_neg_integer(),
+          expected_quality_improvement: float(),
+          dependencies: list(),
+          validation_requirements: list()
+        }
 
   @type safety_check :: %{
-    type: safety_check_type(),
-    status: :passed | :failed | :warning,
-    description: String.t(),
-    details: map()
-  }
+          type: safety_check_type(),
+          status: :passed | :failed | :warning,
+          description: String.t(),
+          details: map()
+        }
 
-  @type safety_check_type :: :ast_parsing | :type_preservation | :behavior_equivalence |
-                             :test_validation | :performance_regression
+  @type safety_check_type ::
+          :ast_parsing
+          | :type_preservation
+          | :behavior_equivalence
+          | :test_validation
+          | :performance_regression
 
   @type code_analysis :: %{
-    module: atom(),
-    complexity_score: float(),
-    duplication_score: float(),
-    test_coverage_percentage: float(),
-    documentation_coverage: float(),
-    type_safety_score: float(),
-    refactoring_opportunities: list(),
-    risk_assessment: map()
-  }
+          module: atom(),
+          complexity_score: float(),
+          duplication_score: float(),
+          test_coverage_percentage: float(),
+          documentation_coverage: float(),
+          type_safety_score: float(),
+          refactoring_opportunities: list(),
+          risk_assessment: map()
+        }
 
   @type refactoring_result :: %{
-    pattern: refactoring_pattern(),
-    status: :success | :failed | :partial,
-    quality_delta: float(),
-    performance_delta: float(),
-    debt_reduction: float(),
-    safety_checks: [safety_check()],
-    files_modified: list(),
-    lines_changed: non_neg_integer(),
-    duration_ms: non_neg_integer()
-  }
+          pattern: refactoring_pattern(),
+          status: :success | :failed | :partial,
+          quality_delta: float(),
+          performance_delta: float(),
+          debt_reduction: float(),
+          safety_checks: [safety_check()],
+          files_modified: list(),
+          lines_changed: non_neg_integer(),
+          duration_ms: non_neg_integer()
+        }
 
   @type execution_result :: %{
-    quality_delta: float(),
-    performance_delta: float(),
-    debt_reduction: float(),
-    refactorings_executed: non_neg_integer(),
-    refactorings_failed: non_neg_integer(),
-    total_lines_improved: non_neg_integer(),
-    duration_ms: non_neg_integer()
-  }
+          quality_delta: float(),
+          performance_delta: float(),
+          debt_reduction: float(),
+          refactorings_executed: non_neg_integer(),
+          refactorings_failed: non_neg_integer(),
+          total_lines_improved: non_neg_integer(),
+          duration_ms: non_neg_integer()
+        }
 
   # Module attributes - Refactoring patterns and configuration
-  @refactoring_patterns [:extract_function, :extract_module, :extract_struct, :inline_function,
-                         :rename_function, :rename_variable, :simplify_logic, :remove_duplication,
-                         :add_tests, :improve_documentation, :add_type_specs, :optimize_performance,
-                         :apply_patterns]
+  @refactoring_patterns [
+    :extract_function,
+    :extract_module,
+    :extract_struct,
+    :inline_function,
+    :rename_function,
+    :rename_variable,
+    :simplify_logic,
+    :remove_duplication,
+    :add_tests,
+    :improve_documentation,
+    :add_type_specs,
+    :optimize_performance,
+    :apply_patterns
+  ]
 
-  @safety_checks [:ast_parsing, :type_preservation, :behavior_equivalence, :test_validation, :performance_regression]
+  @safety_checks [
+    :ast_parsing,
+    :type_preservation,
+    :behavior_equivalence,
+    :test_validation,
+    :performance_regression
+  ]
 
   @complexity_thresholds %{
     function_complexity_warning: 10,
@@ -169,19 +199,32 @@ defmodule Prismatic.MetaEvolution.AutonomousRefactor do
   }
 
   @refactoring_priorities %{
-    extract_function: 1,     # Highest priority - reduces complexity
-    simplify_logic: 2,       # High priority - improves readability
-    remove_duplication: 3,   # High priority - DRY principle
-    add_tests: 4,           # High priority - quality assurance
-    extract_module: 5,       # Medium priority - architectural improvement
-    add_type_specs: 6,       # Medium priority - type safety
-    improve_documentation: 7, # Medium priority - maintainability
-    optimize_performance: 8,  # Medium priority - efficiency
-    extract_struct: 9,       # Lower priority - data organization
-    apply_patterns: 10,      # Lower priority - consistency
-    rename_function: 11,     # Lower priority - clarity
-    rename_variable: 12,     # Lowest priority - naming
-    inline_function: 13      # Lowest priority - can increase complexity
+    # Highest priority - reduces complexity
+    extract_function: 1,
+    # High priority - improves readability
+    simplify_logic: 2,
+    # High priority - DRY principle
+    remove_duplication: 3,
+    # High priority - quality assurance
+    add_tests: 4,
+    # Medium priority - architectural improvement
+    extract_module: 5,
+    # Medium priority - type safety
+    add_type_specs: 6,
+    # Medium priority - maintainability
+    improve_documentation: 7,
+    # Medium priority - efficiency
+    optimize_performance: 8,
+    # Lower priority - data organization
+    extract_struct: 9,
+    # Lower priority - consistency
+    apply_patterns: 10,
+    # Lower priority - clarity
+    rename_function: 11,
+    # Lowest priority - naming
+    rename_variable: 12,
+    # Lowest priority - can increase complexity
+    inline_function: 13
   }
 
   @vsn "1.0.0"
@@ -258,7 +301,8 @@ defmodule Prismatic.MetaEvolution.AutonomousRefactor do
       #   duration_ms: 180_000
       # }
   """
-  @spec execute_quality_improvements([refactoring_plan()]) :: {:ok, execution_result()} | {:error, term()}
+  @spec execute_quality_improvements([refactoring_plan()]) ::
+          {:ok, execution_result()} | {:error, term()}
   def execute_quality_improvements(improvements) when is_list(improvements) do
     GenServer.call(__MODULE__, {:execute_quality_improvements, improvements}, :timer.minutes(15))
   end
@@ -438,7 +482,8 @@ defmodule Prismatic.MetaEvolution.AutonomousRefactor do
         test_validation: true,
         performance_regression: true
       },
-      ast_cache: %{},  # Cached AST for quick analysis
+      # Cached AST for quick analysis
+      ast_cache: %{},
       continuous_refactoring: enable_continuous,
       refactoring_interval: refactoring_interval,
       refactoring_timer: nil,
@@ -460,14 +505,18 @@ defmodule Prismatic.MetaEvolution.AutonomousRefactor do
     }
 
     # Start continuous refactoring if enabled
-    state = if enable_continuous do
-      timer_ref = Process.send_after(self(), :perform_refactoring_cycle, refactoring_interval)
-      %{state | refactoring_timer: timer_ref}
-    else
-      state
-    end
+    state =
+      if enable_continuous do
+        timer_ref = Process.send_after(self(), :perform_refactoring_cycle, refactoring_interval)
+        %{state | refactoring_timer: timer_ref}
+      else
+        state
+      end
 
-    Logger.info("AutonomousRefactor started with #{length(@refactoring_patterns)} patterns enabled")
+    Logger.info(
+      "AutonomousRefactor started with #{length(@refactoring_patterns)} patterns enabled"
+    )
+
     {:ok, state}
   end
 
@@ -479,10 +528,11 @@ defmodule Prismatic.MetaEvolution.AutonomousRefactor do
 
     try do
       # Get current debt analysis for context
-      debt_context = case TechnicalDebtEliminator.analyze_platform_debt() do
-        {:ok, debt_analysis} -> debt_analysis
-        _ -> %{}
-      end
+      debt_context =
+        case TechnicalDebtEliminator.analyze_platform_debt() do
+          {:ok, debt_analysis} -> debt_analysis
+          _ -> %{}
+        end
 
       refactoring_plans = generate_refactoring_plans(analysis, debt_context, state.config)
 
@@ -490,11 +540,11 @@ defmodule Prismatic.MetaEvolution.AutonomousRefactor do
 
       # Update state
       updated_state = %{
-        state |
-        metrics: %{
-          state.metrics |
-          refactorings_planned: state.metrics.refactorings_planned + length(refactoring_plans)
-        }
+        state
+        | metrics: %{
+            state.metrics
+            | refactorings_planned: state.metrics.refactorings_planned + length(refactoring_plans)
+          }
       }
 
       Logger.info("Generated #{length(refactoring_plans)} refactoring plans in #{duration_ms}ms")
@@ -519,27 +569,37 @@ defmodule Prismatic.MetaEvolution.AutonomousRefactor do
 
       # Update state with results
       updated_state = %{
-        state |
-        completed_refactorings: execution_results.successful ++ state.completed_refactorings,
-        failed_refactorings: execution_results.failed ++ state.failed_refactorings,
-        quality_metrics: %{
-          state.quality_metrics |
-          complexity_reduction: state.quality_metrics.complexity_reduction + execution_results.complexity_reduction,
-          coverage_improvement: state.quality_metrics.coverage_improvement + execution_results.coverage_improvement,
-          performance_improvement: state.quality_metrics.performance_improvement + execution_results.performance_improvement
-        },
-        metrics: %{
-          state.metrics |
-          refactorings_executed: state.metrics.refactorings_executed + execution_results.executed_count,
-          refactorings_failed: state.metrics.refactorings_failed + execution_results.failed_count,
-          lines_improved: state.metrics.lines_improved + execution_results.total_lines_changed,
-          average_execution_time_ms: calculate_average_execution_time(
-            state.metrics.average_execution_time_ms,
-            state.metrics.refactorings_executed,
-            duration_ms,
-            execution_results.executed_count
-          )
-        }
+        state
+        | completed_refactorings: execution_results.successful ++ state.completed_refactorings,
+          failed_refactorings: execution_results.failed ++ state.failed_refactorings,
+          quality_metrics: %{
+            state.quality_metrics
+            | complexity_reduction:
+                state.quality_metrics.complexity_reduction +
+                  execution_results.complexity_reduction,
+              coverage_improvement:
+                state.quality_metrics.coverage_improvement +
+                  execution_results.coverage_improvement,
+              performance_improvement:
+                state.quality_metrics.performance_improvement +
+                  execution_results.performance_improvement
+          },
+          metrics: %{
+            state.metrics
+            | refactorings_executed:
+                state.metrics.refactorings_executed + execution_results.executed_count,
+              refactorings_failed:
+                state.metrics.refactorings_failed + execution_results.failed_count,
+              lines_improved:
+                state.metrics.lines_improved + execution_results.total_lines_changed,
+              average_execution_time_ms:
+                calculate_average_execution_time(
+                  state.metrics.average_execution_time_ms,
+                  state.metrics.refactorings_executed,
+                  duration_ms,
+                  execution_results.executed_count
+                )
+          }
       }
 
       result = %{
@@ -552,7 +612,10 @@ defmodule Prismatic.MetaEvolution.AutonomousRefactor do
         duration_ms: duration_ms
       }
 
-      Logger.info("Quality improvements completed: #{execution_results.executed_count} executed, #{execution_results.failed_count} failed in #{duration_ms}ms")
+      Logger.info(
+        "Quality improvements completed: #{execution_results.executed_count} executed, #{execution_results.failed_count} failed in #{duration_ms}ms"
+      )
+
       {:reply, {:ok, result}, updated_state}
     rescue
       error ->
@@ -575,50 +638,55 @@ defmodule Prismatic.MetaEvolution.AutonomousRefactor do
           duration_ms = System.monotonic_time(:millisecond) - start_time
 
           # Update state
-          updated_state = case result do
-            {:ok, refactoring_result} ->
-              %{
-                state |
-                completed_refactorings: [improvement | state.completed_refactorings],
-                metrics: %{
-                  state.metrics |
-                  refactorings_executed: state.metrics.refactorings_executed + 1,
-                  lines_improved: state.metrics.lines_improved + refactoring_result.lines_changed
+          updated_state =
+            case result do
+              {:ok, refactoring_result} ->
+                %{
+                  state
+                  | completed_refactorings: [improvement | state.completed_refactorings],
+                    metrics: %{
+                      state.metrics
+                      | refactorings_executed: state.metrics.refactorings_executed + 1,
+                        lines_improved:
+                          state.metrics.lines_improved + refactoring_result.lines_changed
+                    }
                 }
-              }
-            {:error, _reason} ->
-              %{
-                state |
-                failed_refactorings: [improvement | state.failed_refactorings],
-                metrics: %{
-                  state.metrics |
-                  refactorings_failed: state.metrics.refactorings_failed + 1
-                }
-              }
-          end
 
-          execution_result = case result do
-            {:ok, refactoring_result} ->
-              %{
-                quality_delta: refactoring_result.quality_delta,
-                performance_delta: refactoring_result.performance_delta,
-                debt_reduction: refactoring_result.debt_reduction,
-                refactorings_executed: 1,
-                refactorings_failed: 0,
-                total_lines_improved: refactoring_result.lines_changed,
-                duration_ms: duration_ms
-              }
-            {:error, _reason} ->
-              %{
-                quality_delta: 0.0,
-                performance_delta: 0.0,
-                debt_reduction: 0.0,
-                refactorings_executed: 0,
-                refactorings_failed: 1,
-                total_lines_improved: 0,
-                duration_ms: duration_ms
-              }
-          end
+              {:error, _reason} ->
+                %{
+                  state
+                  | failed_refactorings: [improvement | state.failed_refactorings],
+                    metrics: %{
+                      state.metrics
+                      | refactorings_failed: state.metrics.refactorings_failed + 1
+                    }
+                }
+            end
+
+          execution_result =
+            case result do
+              {:ok, refactoring_result} ->
+                %{
+                  quality_delta: refactoring_result.quality_delta,
+                  performance_delta: refactoring_result.performance_delta,
+                  debt_reduction: refactoring_result.debt_reduction,
+                  refactorings_executed: 1,
+                  refactorings_failed: 0,
+                  total_lines_improved: refactoring_result.lines_changed,
+                  duration_ms: duration_ms
+                }
+
+              {:error, _reason} ->
+                %{
+                  quality_delta: 0.0,
+                  performance_delta: 0.0,
+                  debt_reduction: 0.0,
+                  refactorings_executed: 0,
+                  refactorings_failed: 1,
+                  total_lines_improved: 0,
+                  duration_ms: duration_ms
+                }
+            end
 
           {:reply, {:ok, execution_result}, updated_state}
 
@@ -704,7 +772,9 @@ defmodule Prismatic.MetaEvolution.AutonomousRefactor do
   def handle_cast({:enable_continuous_refactoring, opts}, state) do
     interval = Keyword.get(opts, :interval, state.refactoring_interval)
     auto_execute = Keyword.get(opts, :auto_execute, state.config.enable_automatic_execution)
-    complexity_limit = Keyword.get(opts, :complexity_limit, state.config.refactoring_complexity_limit)
+
+    complexity_limit =
+      Keyword.get(opts, :complexity_limit, state.config.refactoring_complexity_limit)
 
     # Cancel existing timer
     if state.refactoring_timer do
@@ -715,15 +785,15 @@ defmodule Prismatic.MetaEvolution.AutonomousRefactor do
     timer_ref = Process.send_after(self(), :perform_refactoring_cycle, interval)
 
     updated_state = %{
-      state |
-      continuous_refactoring: true,
-      refactoring_interval: interval,
-      refactoring_timer: timer_ref,
-      config: %{
-        state.config |
-        enable_automatic_execution: auto_execute,
-        refactoring_complexity_limit: complexity_limit
-      }
+      state
+      | continuous_refactoring: true,
+        refactoring_interval: interval,
+        refactoring_timer: timer_ref,
+        config: %{
+          state.config
+          | enable_automatic_execution: auto_execute,
+            refactoring_complexity_limit: complexity_limit
+        }
     }
 
     Logger.info("Continuous refactoring enabled with interval: #{interval}ms")
@@ -738,9 +808,9 @@ defmodule Prismatic.MetaEvolution.AutonomousRefactor do
     end
 
     updated_state = %{
-      state |
-      continuous_refactoring: false,
-      refactoring_timer: nil
+      state
+      | continuous_refactoring: false,
+        refactoring_timer: nil
     }
 
     Logger.info("Continuous refactoring disabled")
@@ -760,14 +830,20 @@ defmodule Prismatic.MetaEvolution.AutonomousRefactor do
           case plan_quality_improvements(debt_analysis) do
             {:ok, improvements} ->
               # Filter improvements by complexity limit
-              filtered_improvements = filter_by_complexity_limit(improvements, state.config.refactoring_complexity_limit)
+              filtered_improvements =
+                filter_by_complexity_limit(
+                  improvements,
+                  state.config.refactoring_complexity_limit
+                )
 
               if filtered_improvements != [] and state.config.enable_automatic_execution do
                 execute_quality_improvements(filtered_improvements)
               end
+
             {:error, reason} ->
               Logger.error("Scheduled refactoring planning failed: #{inspect(reason)}")
           end
+
         {:error, reason} ->
           Logger.error("Scheduled refactoring debt analysis failed: #{inspect(reason)}")
       end
@@ -792,54 +868,62 @@ defmodule Prismatic.MetaEvolution.AutonomousRefactor do
     base_plans = []
 
     # Extract function plans based on complexity
-    complexity_plans = if Map.get(analysis, :complexity_score, 0) > config.thresholds.function_complexity_warning / 100 do
-      generate_extract_function_plans(analysis)
-    else
-      []
-    end
+    complexity_plans =
+      if Map.get(analysis, :complexity_score, 0) >
+           config.thresholds.function_complexity_warning / 100 do
+        generate_extract_function_plans(analysis)
+      else
+        []
+      end
 
     # Duplication removal plans
-    duplication_plans = if Map.get(analysis, :duplication_score, 0) > config.thresholds.duplication_threshold do
-      generate_remove_duplication_plans(analysis)
-    else
-      []
-    end
+    duplication_plans =
+      if Map.get(analysis, :duplication_score, 0) > config.thresholds.duplication_threshold do
+        generate_remove_duplication_plans(analysis)
+      else
+        []
+      end
 
     # Test coverage improvement plans
-    test_plans = if Map.get(analysis, :test_coverage_percentage, 100) < config.required_test_coverage * 100 do
-      generate_add_tests_plans(analysis)
-    else
-      []
-    end
+    test_plans =
+      if Map.get(analysis, :test_coverage_percentage, 100) < config.required_test_coverage * 100 do
+        generate_add_tests_plans(analysis)
+      else
+        []
+      end
 
     # Documentation improvement plans
-    documentation_plans = if Map.get(analysis, :documentation_coverage, 1.0) < config.thresholds.documentation_minimum do
-      generate_improve_documentation_plans(analysis)
-    else
-      []
-    end
+    documentation_plans =
+      if Map.get(analysis, :documentation_coverage, 1.0) < config.thresholds.documentation_minimum do
+        generate_improve_documentation_plans(analysis)
+      else
+        []
+      end
 
     # Type safety improvement plans
-    type_plans = if Map.get(analysis, :type_safety_score, 1.0) < 0.9 do
-      generate_add_type_specs_plans(analysis)
-    else
-      []
-    end
+    type_plans =
+      if Map.get(analysis, :type_safety_score, 1.0) < 0.9 do
+        generate_add_type_specs_plans(analysis)
+      else
+        []
+      end
 
     # Performance optimization plans (based on debt context)
-    performance_plans = if Map.get(debt_context, :debt_by_category, %{})[:performance_debt] > 0.1 do
-      generate_optimize_performance_plans(analysis, debt_context)
-    else
-      []
-    end
+    performance_plans =
+      if Map.get(debt_context, :debt_by_category, %{})[:performance_debt] > 0.1 do
+        generate_optimize_performance_plans(analysis, debt_context)
+      else
+        []
+      end
 
-    all_plans = base_plans
-    |> Kernel.++(complexity_plans)
-    |> Kernel.++(duplication_plans)
-    |> Kernel.++(test_plans)
-    |> Kernel.++(documentation_plans)
-    |> Kernel.++(type_plans)
-    |> Kernel.++(performance_plans)
+    all_plans =
+      base_plans
+      |> Kernel.++(complexity_plans)
+      |> Kernel.++(duplication_plans)
+      |> Kernel.++(test_plans)
+      |> Kernel.++(documentation_plans)
+      |> Kernel.++(type_plans)
+      |> Kernel.++(performance_plans)
 
     # Sort by priority and estimated impact
     all_plans
@@ -856,58 +940,99 @@ defmodule Prismatic.MetaEvolution.AutonomousRefactor do
     # Execute refactorings in parallel batches
     improvements
     |> Enum.chunk_every(max_parallel)
-    |> Enum.reduce(%{successful: [], failed: [], executed_count: 0, failed_count: 0,
-                     quality_delta: 0.0, performance_delta: 0.0, debt_reduction: 0.0,
-                     complexity_reduction: 0.0, coverage_improvement: 0.0,
-                     performance_improvement: 0.0, total_lines_changed: 0}, fn batch, acc ->
+    |> Enum.reduce(
+      %{
+        successful: [],
+        failed: [],
+        executed_count: 0,
+        failed_count: 0,
+        quality_delta: 0.0,
+        performance_delta: 0.0,
+        debt_reduction: 0.0,
+        complexity_reduction: 0.0,
+        coverage_improvement: 0.0,
+        performance_improvement: 0.0,
+        total_lines_changed: 0
+      },
+      fn batch, acc ->
+        batch_results =
+          batch
+          |> Enum.map(fn improvement ->
+            Task.async(fn -> execute_single_refactoring(improvement, config) end)
+          end)
+          |> Task.await_many(:timer.minutes(10))
 
-      batch_results = batch
-      |> Enum.map(fn improvement ->
-        Task.async(fn -> execute_single_refactoring(improvement, config) end)
-      end)
-      |> Task.await_many(:timer.minutes(10))
+        # Aggregate results
+        Enum.zip(batch, batch_results)
+        |> Enum.reduce(acc, fn {improvement, result}, batch_acc ->
+          case result do
+            {:ok, refactoring_result} ->
+              %{
+                batch_acc
+                | successful: [improvement | batch_acc.successful],
+                  executed_count: batch_acc.executed_count + 1,
+                  quality_delta: batch_acc.quality_delta + refactoring_result.quality_delta,
+                  performance_delta:
+                    batch_acc.performance_delta + refactoring_result.performance_delta,
+                  debt_reduction: batch_acc.debt_reduction + refactoring_result.debt_reduction,
+                  total_lines_changed:
+                    batch_acc.total_lines_changed + refactoring_result.lines_changed
+              }
 
-      # Aggregate results
-      Enum.zip(batch, batch_results)
-      |> Enum.reduce(acc, fn {improvement, result}, batch_acc ->
-        case result do
-          {:ok, refactoring_result} ->
-            %{
-              batch_acc |
-              successful: [improvement | batch_acc.successful],
-              executed_count: batch_acc.executed_count + 1,
-              quality_delta: batch_acc.quality_delta + refactoring_result.quality_delta,
-              performance_delta: batch_acc.performance_delta + refactoring_result.performance_delta,
-              debt_reduction: batch_acc.debt_reduction + refactoring_result.debt_reduction,
-              total_lines_changed: batch_acc.total_lines_changed + refactoring_result.lines_changed
-            }
-          {:error, _reason} ->
-            %{
-              batch_acc |
-              failed: [improvement | batch_acc.failed],
-              failed_count: batch_acc.failed_count + 1
-            }
-        end
-      end)
-    end)
+            {:error, _reason} ->
+              %{
+                batch_acc
+                | failed: [improvement | batch_acc.failed],
+                  failed_count: batch_acc.failed_count + 1
+              }
+          end
+        end)
+      end
+    )
   end
 
   defp execute_single_refactoring(improvement, _config) do
     # Execute individual refactoring based on pattern
     case improvement.pattern do
-      :extract_function -> execute_extract_function(improvement)
-      :extract_module -> execute_extract_module(improvement)
-      :extract_struct -> execute_extract_struct(improvement)
-      :inline_function -> execute_inline_function(improvement)
-      :rename_function -> execute_rename_function(improvement)
-      :rename_variable -> execute_rename_variable(improvement)
-      :simplify_logic -> execute_simplify_logic(improvement)
-      :remove_duplication -> execute_remove_duplication(improvement)
-      :add_tests -> execute_add_tests(improvement)
-      :improve_documentation -> execute_improve_documentation(improvement)
-      :add_type_specs -> execute_add_type_specs(improvement)
-      :optimize_performance -> execute_optimize_performance(improvement)
-      :apply_patterns -> execute_apply_patterns(improvement)
+      :extract_function ->
+        execute_extract_function(improvement)
+
+      :extract_module ->
+        execute_extract_module(improvement)
+
+      :extract_struct ->
+        execute_extract_struct(improvement)
+
+      :inline_function ->
+        execute_inline_function(improvement)
+
+      :rename_function ->
+        execute_rename_function(improvement)
+
+      :rename_variable ->
+        execute_rename_variable(improvement)
+
+      :simplify_logic ->
+        execute_simplify_logic(improvement)
+
+      :remove_duplication ->
+        execute_remove_duplication(improvement)
+
+      :add_tests ->
+        execute_add_tests(improvement)
+
+      :improve_documentation ->
+        execute_improve_documentation(improvement)
+
+      :add_type_specs ->
+        execute_add_type_specs(improvement)
+
+      :optimize_performance ->
+        execute_optimize_performance(improvement)
+
+      :apply_patterns ->
+        execute_apply_patterns(improvement)
+
       unknown_pattern ->
         {:error, {:unknown_refactoring_pattern, unknown_pattern}}
     end
@@ -917,11 +1042,16 @@ defmodule Prismatic.MetaEvolution.AutonomousRefactor do
     # Simulate comprehensive code analysis
     %{
       module: module,
-      complexity_score: 0.45 + (:rand.uniform() * 0.3),  # 0.45 to 0.75
-      duplication_score: 0.10 + (:rand.uniform() * 0.20), # 0.10 to 0.30
-      test_coverage_percentage: 75.0 + (:rand.uniform() * 20.0), # 75% to 95%
-      documentation_coverage: 0.60 + (:rand.uniform() * 0.30), # 0.60 to 0.90
-      type_safety_score: 0.70 + (:rand.uniform() * 0.25), # 0.70 to 0.95
+      # 0.45 to 0.75
+      complexity_score: 0.45 + :rand.uniform() * 0.3,
+      # 0.10 to 0.30
+      duplication_score: 0.10 + :rand.uniform() * 0.20,
+      # 75% to 95%
+      test_coverage_percentage: 75.0 + :rand.uniform() * 20.0,
+      # 0.60 to 0.90
+      documentation_coverage: 0.60 + :rand.uniform() * 0.30,
+      # 0.70 to 0.95
+      type_safety_score: 0.70 + :rand.uniform() * 0.25,
       refactoring_opportunities: generate_refactoring_opportunities(),
       risk_assessment: %{
         refactoring_risk: :medium,
@@ -934,9 +1064,10 @@ defmodule Prismatic.MetaEvolution.AutonomousRefactor do
 
   defp perform_safety_validation(improvement, safety_checks) do
     # Perform all enabled safety checks
-    check_results = @safety_checks
-    |> Enum.filter(fn check_type -> Map.get(safety_checks, check_type, false) end)
-    |> Enum.map(fn check_type -> perform_individual_safety_check(check_type, improvement) end)
+    check_results =
+      @safety_checks
+      |> Enum.filter(fn check_type -> Map.get(safety_checks, check_type, false) end)
+      |> Enum.map(fn check_type -> perform_individual_safety_check(check_type, improvement) end)
 
     # Determine overall safety status
     failed_checks = Enum.filter(check_results, fn check -> check.status == :failed end)
@@ -950,13 +1081,25 @@ defmodule Prismatic.MetaEvolution.AutonomousRefactor do
 
   defp perform_individual_safety_check(check_type, improvement) do
     # Simulate safety check execution
-    status = case check_type do
-      :ast_parsing -> if improvement.pattern in [:extract_function, :simplify_logic], do: :passed, else: :warning
-      :type_preservation -> :passed
-      :behavior_equivalence -> if improvement.safety_level == :risky, do: :warning, else: :passed
-      :test_validation -> :passed
-      :performance_regression -> :passed
-    end
+    status =
+      case check_type do
+        :ast_parsing ->
+          if improvement.pattern in [:extract_function, :simplify_logic],
+            do: :passed,
+            else: :warning
+
+        :type_preservation ->
+          :passed
+
+        :behavior_equivalence ->
+          if improvement.safety_level == :risky, do: :warning, else: :passed
+
+        :test_validation ->
+          :passed
+
+        :performance_regression ->
+          :passed
+      end
 
     %{
       type: check_type,
@@ -968,264 +1111,289 @@ defmodule Prismatic.MetaEvolution.AutonomousRefactor do
 
   # Stub implementations for individual refactoring patterns
   defp execute_extract_function(_improvement) do
-    {:ok, %{
-      pattern: :extract_function,
-      status: :success,
-      quality_delta: 0.15,
-      performance_delta: 0.02,
-      debt_reduction: 0.12,
-      safety_checks: [%{type: :ast_parsing, status: :passed}],
-      files_modified: ["module.ex"],
-      lines_changed: 25,
-      duration_ms: 5000
-    }}
+    {:ok,
+     %{
+       pattern: :extract_function,
+       status: :success,
+       quality_delta: 0.15,
+       performance_delta: 0.02,
+       debt_reduction: 0.12,
+       safety_checks: [%{type: :ast_parsing, status: :passed}],
+       files_modified: ["module.ex"],
+       lines_changed: 25,
+       duration_ms: 5000
+     }}
   end
 
   defp execute_extract_module(_improvement) do
-    {:ok, %{
-      pattern: :extract_module,
-      status: :success,
-      quality_delta: 0.20,
-      performance_delta: 0.01,
-      debt_reduction: 0.18,
-      safety_checks: [],
-      files_modified: ["old_module.ex", "new_module.ex"],
-      lines_changed: 150,
-      duration_ms: 12000
-    }}
+    {:ok,
+     %{
+       pattern: :extract_module,
+       status: :success,
+       quality_delta: 0.20,
+       performance_delta: 0.01,
+       debt_reduction: 0.18,
+       safety_checks: [],
+       files_modified: ["old_module.ex", "new_module.ex"],
+       lines_changed: 150,
+       duration_ms: 12000
+     }}
   end
 
   defp execute_extract_struct(_improvement) do
-    {:ok, %{
-      pattern: :extract_struct,
-      status: :success,
-      quality_delta: 0.08,
-      performance_delta: 0.01,
-      debt_reduction: 0.06,
-      safety_checks: [],
-      files_modified: ["module.ex"],
-      lines_changed: 35,
-      duration_ms: 3000
-    }}
+    {:ok,
+     %{
+       pattern: :extract_struct,
+       status: :success,
+       quality_delta: 0.08,
+       performance_delta: 0.01,
+       debt_reduction: 0.06,
+       safety_checks: [],
+       files_modified: ["module.ex"],
+       lines_changed: 35,
+       duration_ms: 3000
+     }}
   end
 
   defp execute_inline_function(_improvement) do
-    {:ok, %{
-      pattern: :inline_function,
-      status: :success,
-      quality_delta: 0.05,
-      performance_delta: 0.03,
-      debt_reduction: 0.02,
-      safety_checks: [],
-      files_modified: ["module.ex"],
-      lines_changed: 8,
-      duration_ms: 1500
-    }}
+    {:ok,
+     %{
+       pattern: :inline_function,
+       status: :success,
+       quality_delta: 0.05,
+       performance_delta: 0.03,
+       debt_reduction: 0.02,
+       safety_checks: [],
+       files_modified: ["module.ex"],
+       lines_changed: 8,
+       duration_ms: 1500
+     }}
   end
 
   defp execute_rename_function(_improvement) do
-    {:ok, %{
-      pattern: :rename_function,
-      status: :success,
-      quality_delta: 0.03,
-      performance_delta: 0.0,
-      debt_reduction: 0.04,
-      safety_checks: [],
-      files_modified: ["module.ex", "test.exs"],
-      lines_changed: 12,
-      duration_ms: 2000
-    }}
+    {:ok,
+     %{
+       pattern: :rename_function,
+       status: :success,
+       quality_delta: 0.03,
+       performance_delta: 0.0,
+       debt_reduction: 0.04,
+       safety_checks: [],
+       files_modified: ["module.ex", "test.exs"],
+       lines_changed: 12,
+       duration_ms: 2000
+     }}
   end
 
   defp execute_rename_variable(_improvement) do
-    {:ok, %{
-      pattern: :rename_variable,
-      status: :success,
-      quality_delta: 0.02,
-      performance_delta: 0.0,
-      debt_reduction: 0.01,
-      safety_checks: [],
-      files_modified: ["module.ex"],
-      lines_changed: 4,
-      duration_ms: 800
-    }}
+    {:ok,
+     %{
+       pattern: :rename_variable,
+       status: :success,
+       quality_delta: 0.02,
+       performance_delta: 0.0,
+       debt_reduction: 0.01,
+       safety_checks: [],
+       files_modified: ["module.ex"],
+       lines_changed: 4,
+       duration_ms: 800
+     }}
   end
 
   defp execute_simplify_logic(_improvement) do
-    {:ok, %{
-      pattern: :simplify_logic,
-      status: :success,
-      quality_delta: 0.12,
-      performance_delta: 0.05,
-      debt_reduction: 0.10,
-      safety_checks: [],
-      files_modified: ["module.ex"],
-      lines_changed: 18,
-      duration_ms: 4000
-    }}
+    {:ok,
+     %{
+       pattern: :simplify_logic,
+       status: :success,
+       quality_delta: 0.12,
+       performance_delta: 0.05,
+       debt_reduction: 0.10,
+       safety_checks: [],
+       files_modified: ["module.ex"],
+       lines_changed: 18,
+       duration_ms: 4000
+     }}
   end
 
   defp execute_remove_duplication(_improvement) do
-    {:ok, %{
-      pattern: :remove_duplication,
-      status: :success,
-      quality_delta: 0.18,
-      performance_delta: 0.02,
-      debt_reduction: 0.15,
-      safety_checks: [],
-      files_modified: ["module1.ex", "module2.ex", "shared_utils.ex"],
-      lines_changed: 45,
-      duration_ms: 7000
-    }}
+    {:ok,
+     %{
+       pattern: :remove_duplication,
+       status: :success,
+       quality_delta: 0.18,
+       performance_delta: 0.02,
+       debt_reduction: 0.15,
+       safety_checks: [],
+       files_modified: ["module1.ex", "module2.ex", "shared_utils.ex"],
+       lines_changed: 45,
+       duration_ms: 7000
+     }}
   end
 
   defp execute_add_tests(_improvement) do
-    {:ok, %{
-      pattern: :add_tests,
-      status: :success,
-      quality_delta: 0.25,
-      performance_delta: 0.0,
-      debt_reduction: 0.20,
-      safety_checks: [],
-      files_modified: ["test.exs"],
-      lines_changed: 80,
-      duration_ms: 15000
-    }}
+    {:ok,
+     %{
+       pattern: :add_tests,
+       status: :success,
+       quality_delta: 0.25,
+       performance_delta: 0.0,
+       debt_reduction: 0.20,
+       safety_checks: [],
+       files_modified: ["test.exs"],
+       lines_changed: 80,
+       duration_ms: 15000
+     }}
   end
 
   defp execute_improve_documentation(_improvement) do
-    {:ok, %{
-      pattern: :improve_documentation,
-      status: :success,
-      quality_delta: 0.08,
-      performance_delta: 0.0,
-      debt_reduction: 0.06,
-      safety_checks: [],
-      files_modified: ["module.ex"],
-      lines_changed: 30,
-      duration_ms: 5000
-    }}
+    {:ok,
+     %{
+       pattern: :improve_documentation,
+       status: :success,
+       quality_delta: 0.08,
+       performance_delta: 0.0,
+       debt_reduction: 0.06,
+       safety_checks: [],
+       files_modified: ["module.ex"],
+       lines_changed: 30,
+       duration_ms: 5000
+     }}
   end
 
   defp execute_add_type_specs(_improvement) do
-    {:ok, %{
-      pattern: :add_type_specs,
-      status: :success,
-      quality_delta: 0.10,
-      performance_delta: 0.0,
-      debt_reduction: 0.08,
-      safety_checks: [],
-      files_modified: ["module.ex"],
-      lines_changed: 20,
-      duration_ms: 3500
-    }}
+    {:ok,
+     %{
+       pattern: :add_type_specs,
+       status: :success,
+       quality_delta: 0.10,
+       performance_delta: 0.0,
+       debt_reduction: 0.08,
+       safety_checks: [],
+       files_modified: ["module.ex"],
+       lines_changed: 20,
+       duration_ms: 3500
+     }}
   end
 
   defp execute_optimize_performance(_improvement) do
-    {:ok, %{
-      pattern: :optimize_performance,
-      status: :success,
-      quality_delta: 0.05,
-      performance_delta: 0.25,
-      debt_reduction: 0.08,
-      safety_checks: [],
-      files_modified: ["module.ex"],
-      lines_changed: 15,
-      duration_ms: 6000
-    }}
+    {:ok,
+     %{
+       pattern: :optimize_performance,
+       status: :success,
+       quality_delta: 0.05,
+       performance_delta: 0.25,
+       debt_reduction: 0.08,
+       safety_checks: [],
+       files_modified: ["module.ex"],
+       lines_changed: 15,
+       duration_ms: 6000
+     }}
   end
 
   defp execute_apply_patterns(_improvement) do
-    {:ok, %{
-      pattern: :apply_patterns,
-      status: :success,
-      quality_delta: 0.12,
-      performance_delta: 0.03,
-      debt_reduction: 0.10,
-      safety_checks: [],
-      files_modified: ["module.ex"],
-      lines_changed: 40,
-      duration_ms: 8000
-    }}
+    {:ok,
+     %{
+       pattern: :apply_patterns,
+       status: :success,
+       quality_delta: 0.12,
+       performance_delta: 0.03,
+       debt_reduction: 0.10,
+       safety_checks: [],
+       files_modified: ["module.ex"],
+       lines_changed: 40,
+       duration_ms: 8000
+     }}
   end
 
   # Stub implementations for plan generation
   defp generate_extract_function_plans(_analysis) do
-    [%{
-      pattern: :extract_function,
-      target: "complex_function",
-      description: "Extract helper functions from complex logic",
-      safety_level: :safe,
-      estimated_time_minutes: 15,
-      expected_quality_improvement: 0.15,
-      dependencies: [],
-      validation_requirements: [:ast_parsing, :test_validation]
-    }]
+    [
+      %{
+        pattern: :extract_function,
+        target: "complex_function",
+        description: "Extract helper functions from complex logic",
+        safety_level: :safe,
+        estimated_time_minutes: 15,
+        expected_quality_improvement: 0.15,
+        dependencies: [],
+        validation_requirements: [:ast_parsing, :test_validation]
+      }
+    ]
   end
 
   defp generate_remove_duplication_plans(_analysis) do
-    [%{
-      pattern: :remove_duplication,
-      target: "duplicated_logic",
-      description: "Extract shared functionality into utility module",
-      safety_level: :moderate,
-      estimated_time_minutes: 30,
-      expected_quality_improvement: 0.18,
-      dependencies: [],
-      validation_requirements: [:behavior_equivalence, :test_validation]
-    }]
+    [
+      %{
+        pattern: :remove_duplication,
+        target: "duplicated_logic",
+        description: "Extract shared functionality into utility module",
+        safety_level: :moderate,
+        estimated_time_minutes: 30,
+        expected_quality_improvement: 0.18,
+        dependencies: [],
+        validation_requirements: [:behavior_equivalence, :test_validation]
+      }
+    ]
   end
 
   defp generate_add_tests_plans(_analysis) do
-    [%{
-      pattern: :add_tests,
-      target: "untested_functions",
-      description: "Add comprehensive test coverage for critical functions",
-      safety_level: :safe,
-      estimated_time_minutes: 45,
-      expected_quality_improvement: 0.25,
-      dependencies: [],
-      validation_requirements: []
-    }]
+    [
+      %{
+        pattern: :add_tests,
+        target: "untested_functions",
+        description: "Add comprehensive test coverage for critical functions",
+        safety_level: :safe,
+        estimated_time_minutes: 45,
+        expected_quality_improvement: 0.25,
+        dependencies: [],
+        validation_requirements: []
+      }
+    ]
   end
 
   defp generate_improve_documentation_plans(_analysis) do
-    [%{
-      pattern: :improve_documentation,
-      target: "undocumented_functions",
-      description: "Add comprehensive docstrings and examples",
-      safety_level: :safe,
-      estimated_time_minutes: 20,
-      expected_quality_improvement: 0.08,
-      dependencies: [],
-      validation_requirements: []
-    }]
+    [
+      %{
+        pattern: :improve_documentation,
+        target: "undocumented_functions",
+        description: "Add comprehensive docstrings and examples",
+        safety_level: :safe,
+        estimated_time_minutes: 20,
+        expected_quality_improvement: 0.08,
+        dependencies: [],
+        validation_requirements: []
+      }
+    ]
   end
 
   defp generate_add_type_specs_plans(_analysis) do
-    [%{
-      pattern: :add_type_specs,
-      target: "untyped_functions",
-      description: "Add type specifications for better type safety",
-      safety_level: :safe,
-      estimated_time_minutes: 25,
-      expected_quality_improvement: 0.10,
-      dependencies: [],
-      validation_requirements: [:type_preservation]
-    }]
+    [
+      %{
+        pattern: :add_type_specs,
+        target: "untyped_functions",
+        description: "Add type specifications for better type safety",
+        safety_level: :safe,
+        estimated_time_minutes: 25,
+        expected_quality_improvement: 0.10,
+        dependencies: [],
+        validation_requirements: [:type_preservation]
+      }
+    ]
   end
 
   defp generate_optimize_performance_plans(_analysis, _debt_context) do
-    [%{
-      pattern: :optimize_performance,
-      target: "slow_algorithms",
-      description: "Optimize algorithms for better performance",
-      safety_level: :moderate,
-      estimated_time_minutes: 60,
-      expected_quality_improvement: 0.05,
-      dependencies: [],
-      validation_requirements: [:behavior_equivalence, :performance_regression]
-    }]
+    [
+      %{
+        pattern: :optimize_performance,
+        target: "slow_algorithms",
+        description: "Optimize algorithms for better performance",
+        safety_level: :moderate,
+        estimated_time_minutes: 60,
+        expected_quality_improvement: 0.05,
+        dependencies: [],
+        validation_requirements: [:behavior_equivalence, :performance_regression]
+      }
+    ]
   end
 
   # Helper functions
@@ -1268,7 +1436,7 @@ defmodule Prismatic.MetaEvolution.AutonomousRefactor do
     if current_count == 0 do
       new_duration / new_count
     else
-      total_time = (current_avg * current_count) + new_duration
+      total_time = current_avg * current_count + new_duration
       total_count = current_count + new_count
       total_time / total_count
     end
@@ -1276,9 +1444,10 @@ defmodule Prismatic.MetaEvolution.AutonomousRefactor do
 
   defp filter_by_complexity_limit(improvements, limit) do
     case limit do
-      :low -> Enum.filter(improvements, & &1.safety_level == :safe)
-      :medium -> Enum.filter(improvements, & &1.safety_level in [:safe, :moderate])
-      :high -> improvements  # All complexity levels allowed
+      :low -> Enum.filter(improvements, &(&1.safety_level == :safe))
+      :medium -> Enum.filter(improvements, &(&1.safety_level in [:safe, :moderate]))
+      # All complexity levels allowed
+      :high -> improvements
     end
   end
 

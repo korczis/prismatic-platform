@@ -57,7 +57,7 @@ defmodule PrismaticWeb.Types.Validators.QueryParameterValidator do
   @max_query_length 500
   @max_tags_count 10
   @max_tag_length 50
-  @max_page_number 10000
+  @max_page_number 10_000
 
   @type validation_error :: %{
           field: String.t(),
@@ -116,7 +116,6 @@ defmodule PrismaticWeb.Types.Validators.QueryParameterValidator do
          {:ok, pagination_params} <- validate_pagination_params(params),
          {:ok, date_filters} <- validate_date_filters(params),
          {:ok, boolean_filters} <- validate_boolean_filters(params) do
-
       search_query = %GlossaryTypes.SearchQuery{
         text: text_query,
         filters: %GlossaryTypes.FilterQuery{
@@ -165,7 +164,6 @@ defmodule PrismaticWeb.Types.Validators.QueryParameterValidator do
          {:ok, datasets} <- validate_chart_datasets(params),
          {:ok, labels} <- validate_chart_labels(params),
          {:ok, options} <- validate_chart_options(params) do
-
       metadata = %GlossaryTypes.ChartMetadata{
         created_at: DateTime.utc_now(),
         data_points: calculate_total_data_points(datasets),
@@ -203,7 +201,6 @@ defmodule PrismaticWeb.Types.Validators.QueryParameterValidator do
          {:ok, colors} <- validate_color_params(params),
          {:ok, p5_data} <- validate_p5_data(params),
          {:ok, interaction_config} <- validate_interaction_config(params) do
-
       sketch_config = %GlossaryTypes.P5SketchConfig{
         canvas_width: canvas_dims.width,
         canvas_height: canvas_dims.height,
@@ -234,7 +231,6 @@ defmodule PrismaticWeb.Types.Validators.QueryParameterValidator do
     with {:ok, formats} <- validate_export_formats(params),
          {:ok, filename} <- validate_filename_template(params),
          {:ok, limits} <- validate_export_limits(params) do
-
       export_options = %GlossaryTypes.ExportOptions{
         formats: formats,
         filename_template: filename,
@@ -261,12 +257,13 @@ defmodule PrismaticWeb.Types.Validators.QueryParameterValidator do
   def validate_batch_params(param_list) when is_list(param_list) do
     indexed_params = Enum.with_index(param_list)
 
-    results = Enum.map(indexed_params, fn {params, index} ->
-      case validate_search_params(params) do
-        {:ok, validated} -> {:ok, validated}
-        {:error, errors} -> {:error, {index, errors}}
-      end
-    end)
+    results =
+      Enum.map(indexed_params, fn {params, index} ->
+        case validate_search_params(params) do
+          {:ok, validated} -> {:ok, validated}
+          {:error, errors} -> {:error, {index, errors}}
+        end
+      end)
 
     # Separate successes and failures
     {successes, failures} = Enum.split_with(results, &match?({:ok, _}, &1))
@@ -303,37 +300,57 @@ defmodule PrismaticWeb.Types.Validators.QueryParameterValidator do
         {:error, validation_error("text", "contains potentially malicious content", text, :security_violation)}
 
       true ->
-        {:ok, %GlossaryTypes.TextQuery{
-          value: trimmed,
-          operator: :phrase,  # Default, could be enhanced
-          boost: 1.0
-        }}
+        {:ok,
+         %GlossaryTypes.TextQuery{
+           value: trimmed,
+           # Default, could be enhanced
+           operator: :phrase,
+           boost: 1.0
+         }}
     end
   end
 
-  defp validate_text_query(%{"text" => _}), do: {:error, validation_error("text", "must be a string", nil, :invalid_type)}
+  defp validate_text_query(%{"text" => _}),
+    do: {:error, validation_error("text", "must be a string", nil, :invalid_type)}
+
   defp validate_text_query(_), do: {:ok, nil}
 
   # Domain filter validation using AtomValidator
   defp validate_domain_filter(%{"domain" => domain}) when is_binary(domain) and domain != "" do
     case AtomValidator.validate_atom(domain, @valid_domains) do
-      {:ok, atom} -> {:ok, atom}
-      {:error, _} -> {:error, validation_error("domain", "must be one of: #{inspect(@valid_domains)}", domain, :invalid_enum)}
+      {:ok, atom} ->
+        {:ok, atom}
+
+      {:error, _} ->
+        {:error, validation_error("domain", "must be one of: #{inspect(@valid_domains)}", domain, :invalid_enum)}
     end
   end
 
-  defp validate_domain_filter(%{"domain" => _}), do: {:error, validation_error("domain", "must be a non-empty string", nil, :invalid_type)}
+  defp validate_domain_filter(%{"domain" => _}),
+    do: {:error, validation_error("domain", "must be a non-empty string", nil, :invalid_type)}
+
   defp validate_domain_filter(_), do: {:ok, nil}
 
   # Complexity filter validation
   defp validate_complexity_filter(%{"complexity" => complexity}) when is_binary(complexity) and complexity != "" do
     case AtomValidator.validate_atom(complexity, @valid_complexity_levels) do
-      {:ok, atom} -> {:ok, atom}
-      {:error, _} -> {:error, validation_error("complexity", "must be one of: #{inspect(@valid_complexity_levels)}", complexity, :invalid_enum)}
+      {:ok, atom} ->
+        {:ok, atom}
+
+      {:error, _} ->
+        {:error,
+         validation_error(
+           "complexity",
+           "must be one of: #{inspect(@valid_complexity_levels)}",
+           complexity,
+           :invalid_enum
+         )}
     end
   end
 
-  defp validate_complexity_filter(%{"complexity" => _}), do: {:error, validation_error("complexity", "must be a non-empty string", nil, :invalid_type)}
+  defp validate_complexity_filter(%{"complexity" => _}),
+    do: {:error, validation_error("complexity", "must be a non-empty string", nil, :invalid_type)}
+
   defp validate_complexity_filter(_), do: {:ok, nil}
 
   # Tags filter validation with sanitization
@@ -351,29 +368,37 @@ defmodule PrismaticWeb.Types.Validators.QueryParameterValidator do
     end
   end
 
-  defp validate_tags_filter(%{"tags" => _}), do: {:error, validation_error("tags", "must be a list", nil, :invalid_type)}
+  defp validate_tags_filter(%{"tags" => _}),
+    do: {:error, validation_error("tags", "must be a list", nil, :invalid_type)}
+
   defp validate_tags_filter(_), do: {:ok, []}
 
   # Sort parameters validation
   defp validate_sort_params(params) do
     with {:ok, field} <- validate_sort_field(params),
          {:ok, direction} <- validate_sort_direction(params) do
-      {:ok, %{
-        field: field,
-        direction: direction,
-        secondary_field: nil  # Could be extended
-      }}
+      {:ok,
+       %{
+         field: field,
+         direction: direction,
+         # Could be extended
+         secondary_field: nil
+       }}
     end
   end
 
   defp validate_sort_field(%{"sort_field" => field}) when is_binary(field) do
     case AtomValidator.validate_atom(field, @valid_sort_fields) do
-      {:ok, atom} -> {:ok, atom}
-      {:error, _} -> {:error, validation_error("sort_field", "must be one of: #{inspect(@valid_sort_fields)}", field, :invalid_enum)}
+      {:ok, atom} ->
+        {:ok, atom}
+
+      {:error, _} ->
+        {:error, validation_error("sort_field", "must be one of: #{inspect(@valid_sort_fields)}", field, :invalid_enum)}
     end
   end
 
-  defp validate_sort_field(_), do: {:ok, :title}  # Default
+  # Default
+  defp validate_sort_field(_), do: {:ok, :title}
 
   defp validate_sort_direction(%{"sort_direction" => direction}) when is_binary(direction) do
     case AtomValidator.validate_atom(direction, @valid_sort_directions) do
@@ -382,7 +407,8 @@ defmodule PrismaticWeb.Types.Validators.QueryParameterValidator do
     end
   end
 
-  defp validate_sort_direction(_), do: {:ok, :asc}  # Default
+  # Default
+  defp validate_sort_direction(_), do: {:ok, :asc}
 
   # Pagination validation with bounds checking
   defp validate_pagination_params(params) do
@@ -394,57 +420,91 @@ defmodule PrismaticWeb.Types.Validators.QueryParameterValidator do
 
   defp validate_page_number(%{"page" => page}) when is_binary(page) do
     case Integer.parse(page) do
-      {num, ""} when num >= 1 and num <= @max_page_number -> {:ok, num}
-      {num, ""} when num < 1 -> {:error, validation_error("page", "must be a positive integer", page, :out_of_range)}
-      {num, ""} when num > @max_page_number -> {:error, validation_error("page", "cannot exceed #{@max_page_number}", page, :out_of_range)}
-      _ -> {:error, validation_error("page", "must be a valid integer", page, :invalid_format)}
+      {num, ""} when num >= 1 and num <= @max_page_number ->
+        {:ok, num}
+
+      {num, ""} when num < 1 ->
+        {:error, validation_error("page", "must be a positive integer", page, :out_of_range)}
+
+      {num, ""} when num > @max_page_number ->
+        {:error, validation_error("page", "cannot exceed #{@max_page_number}", page, :out_of_range)}
+
+      _ ->
+        {:error, validation_error("page", "must be a valid integer", page, :invalid_format)}
     end
   end
 
-  defp validate_page_number(%{"page" => page}) when is_integer(page) and page >= 1 and page <= @max_page_number, do: {:ok, page}
-  defp validate_page_number(%{"page" => _}), do: {:error, validation_error("page", "must be a positive integer", nil, :invalid_type)}
-  defp validate_page_number(_), do: {:ok, 1}  # Default
+  defp validate_page_number(%{"page" => page}) when is_integer(page) and page >= 1 and page <= @max_page_number,
+    do: {:ok, page}
+
+  defp validate_page_number(%{"page" => _}),
+    do: {:error, validation_error("page", "must be a positive integer", nil, :invalid_type)}
+
+  # Default
+  defp validate_page_number(_), do: {:ok, 1}
 
   defp validate_per_page(%{"per_page" => per_page}) when is_binary(per_page) do
     case Integer.parse(per_page) do
-      {num, ""} when num in @valid_per_page_values -> {:ok, num}
-      _ -> {:error, validation_error("per_page", "must be one of: #{inspect(@valid_per_page_values)}", per_page, :invalid_enum)}
+      {num, ""} when num in @valid_per_page_values ->
+        {:ok, num}
+
+      _ ->
+        {:error,
+         validation_error("per_page", "must be one of: #{inspect(@valid_per_page_values)}", per_page, :invalid_enum)}
     end
   end
 
   defp validate_per_page(%{"per_page" => per_page}) when per_page in @valid_per_page_values, do: {:ok, per_page}
-  defp validate_per_page(%{"per_page" => _}), do: {:error, validation_error("per_page", "must be one of: #{inspect(@valid_per_page_values)}", nil, :invalid_enum)}
-  defp validate_per_page(_), do: {:ok, 20}  # Default
+
+  defp validate_per_page(%{"per_page" => _}),
+    do: {:error, validation_error("per_page", "must be one of: #{inspect(@valid_per_page_values)}", nil, :invalid_enum)}
+
+  # Default
+  defp validate_per_page(_), do: {:ok, 20}
 
   # Date filters validation
   defp validate_date_filters(params) do
     with {:ok, date_from} <- validate_date_param(params, "date_from"),
-         {:ok, date_to} <- validate_date_param(params, "date_to"),
-         {:ok, date_range} <- validate_date_range_logic(date_from, date_to) do
-      {:ok, date_range}
+         {:ok, date_to} <- validate_date_param(params, "date_to") do
+      validate_date_range_logic(date_from, date_to)
     end
   end
 
   defp validate_date_param(params, key) do
     case Map.get(params, key) do
-      nil -> {:ok, nil}
+      nil ->
+        {:ok, nil}
+
       date_str when is_binary(date_str) ->
         case Date.from_iso8601(date_str) do
-          {:ok, date} -> {:ok, date}
-          {:error, _} -> {:error, validation_error(key, "must be a valid ISO8601 date (YYYY-MM-DD)", date_str, :invalid_format)}
+          {:ok, date} ->
+            {:ok, date}
+
+          {:error, _} ->
+            {:error, validation_error(key, "must be a valid ISO8601 date (YYYY-MM-DD)", date_str, :invalid_format)}
         end
-      _ -> {:error, validation_error(key, "must be a string", nil, :invalid_type)}
+
+      _ ->
+        {:error, validation_error(key, "must be a string", nil, :invalid_type)}
     end
   end
 
   defp validate_date_range_logic(nil, nil), do: {:ok, nil}
+
   defp validate_date_range_logic(from_date, to_date) when not is_nil(from_date) and not is_nil(to_date) do
-    if Date.compare(from_date, to_date) == :gt do
-      {:error, validation_error("date_range", "date_from cannot be after date_to", %{from: from_date, to: to_date}, :invalid_range)}
+    if Date.after?(from_date, to_date) do
+      {:error,
+       validation_error(
+         "date_range",
+         "date_from cannot be after date_to",
+         %{from: from_date, to: to_date},
+         :invalid_range
+       )}
     else
       {:ok, %{from: from_date, to: to_date}}
     end
   end
+
   defp validate_date_range_logic(from_date, nil) when not is_nil(from_date), do: {:ok, %{from: from_date, to: nil}}
   defp validate_date_range_logic(nil, to_date) when not is_nil(to_date), do: {:ok, %{from: nil, to: to_date}}
 
@@ -469,8 +529,11 @@ defmodule PrismaticWeb.Types.Validators.QueryParameterValidator do
   # Chart validation helpers
   defp validate_chart_type(%{"type" => type}) when is_binary(type) do
     case AtomValidator.validate_atom(type, @valid_chart_types) do
-      {:ok, atom} -> {:ok, atom}
-      {:error, _} -> {:error, validation_error("type", "must be one of: #{inspect(@valid_chart_types)}", type, :invalid_enum)}
+      {:ok, atom} ->
+        {:ok, atom}
+
+      {:error, _} ->
+        {:error, validation_error("type", "must be one of: #{inspect(@valid_chart_types)}", type, :invalid_enum)}
     end
   end
 
@@ -487,6 +550,7 @@ defmodule PrismaticWeb.Types.Validators.QueryParameterValidator do
   defp validate_chart_datasets(_), do: {:error, validation_error("datasets", "datasets are required", nil, :required)}
 
   defp validate_dataset_list([], acc), do: {:ok, Enum.reverse(acc)}
+
   defp validate_dataset_list([dataset | rest], acc) do
     case validate_single_chart_dataset(dataset) do
       {:ok, validated} -> validate_dataset_list(rest, [validated | acc])
@@ -496,21 +560,23 @@ defmodule PrismaticWeb.Types.Validators.QueryParameterValidator do
 
   defp validate_single_chart_dataset(%{"label" => label, "data" => data} = dataset) when is_list(data) do
     if Enum.all?(data, &is_number/1) do
-      {:ok, %GlossaryTypes.ChartDataset{
-        label: to_string(label),
-        data: data,
-        background_color: get_safe_color(dataset, "backgroundColor", "rgba(59, 130, 246, 0.2)"),
-        border_color: get_safe_color(dataset, "borderColor", "rgba(59, 130, 246, 1)"),
-        border_width: get_safe_integer(dataset, "borderWidth", 1),
-        fill: get_safe_boolean(dataset, "fill", false),
-        tension: get_safe_float(dataset, "tension", 0.0, 0.0, 1.0)
-      }}
+      {:ok,
+       %GlossaryTypes.ChartDataset{
+         label: to_string(label),
+         data: data,
+         background_color: get_safe_color(dataset, "backgroundColor", "rgba(59, 130, 246, 0.2)"),
+         border_color: get_safe_color(dataset, "borderColor", "rgba(59, 130, 246, 1)"),
+         border_width: get_safe_integer(dataset, "borderWidth", 1),
+         fill: get_safe_boolean(dataset, "fill", false),
+         tension: get_safe_float(dataset, "tension", 0.0, 0.0, 1.0)
+       }}
     else
       {:error, validation_error("datasets", "all data points must be numbers", data, :invalid_type)}
     end
   end
 
-  defp validate_single_chart_dataset(_), do: {:error, validation_error("datasets", "each dataset must have label and data", nil, :invalid_structure)}
+  defp validate_single_chart_dataset(_),
+    do: {:error, validation_error("datasets", "each dataset must have label and data", nil, :invalid_structure)}
 
   defp validate_chart_labels(%{"labels" => labels}) when is_list(labels) do
     string_labels = Enum.map(labels, &to_string/1)
@@ -556,6 +622,7 @@ defmodule PrismaticWeb.Types.Validators.QueryParameterValidator do
           max && value > max -> default
           true -> value
         end
+
       value when is_binary(value) ->
         case Integer.parse(value) do
           {int, ""} ->
@@ -564,9 +631,13 @@ defmodule PrismaticWeb.Types.Validators.QueryParameterValidator do
               max && int > max -> default
               true -> int
             end
-          _ -> default
+
+          _ ->
+            default
         end
-      _ -> default
+
+      _ ->
+        default
     end
   end
 
@@ -583,11 +654,13 @@ defmodule PrismaticWeb.Types.Validators.QueryParameterValidator do
     case Map.get(params, key) do
       value when is_float(value) or is_integer(value) ->
         float_val = value / 1
+
         cond do
           min && float_val < min -> default
           max && float_val > max -> default
           true -> float_val
         end
+
       value when is_binary(value) ->
         case Float.parse(value) do
           {float, ""} ->
@@ -596,9 +669,13 @@ defmodule PrismaticWeb.Types.Validators.QueryParameterValidator do
               max && float > max -> default
               true -> float
             end
-          _ -> default
+
+          _ ->
+            default
         end
-      _ -> default
+
+      _ ->
+        default
     end
   end
 
@@ -606,7 +683,9 @@ defmodule PrismaticWeb.Types.Validators.QueryParameterValidator do
     case Map.get(params, key) do
       color when is_binary(color) ->
         if valid_css_color?(color), do: color, else: default
-      _ -> default
+
+      _ ->
+        default
     end
   end
 
@@ -690,30 +769,37 @@ defmodule PrismaticWeb.Types.Validators.QueryParameterValidator do
 
   defp validate_p5_data(_params) do
     # Placeholder - would validate P5.js specific data structures
-    {:ok, %GlossaryTypes.P5Data{
-      nodes: [],
-      edges: [],
-      animation_params: %{},
-      style_config: %{}
-    }}
+    {:ok,
+     %GlossaryTypes.P5Data{
+       nodes: [],
+       edges: [],
+       animation_params: %{},
+       style_config: %{}
+     }}
   end
 
   defp validate_interaction_config(params) do
-    {:ok, %{
-      enabled: get_safe_boolean(params, "interaction_enabled", true),
-      auto_resize: get_safe_boolean(params, "auto_resize", true)
-    }}
+    {:ok,
+     %{
+       enabled: get_safe_boolean(params, "interaction_enabled", true),
+       auto_resize: get_safe_boolean(params, "auto_resize", true)
+     }}
   end
 
   # Export validation helpers
   defp validate_export_formats(%{"formats" => formats}) when is_list(formats) do
     case AtomValidator.validate_atom_list(formats, @valid_export_formats) do
-      {:ok, atoms} -> {:ok, atoms}
-      {:error, _} -> {:error, validation_error("formats", "must contain only: #{inspect(@valid_export_formats)}", formats, :invalid_enum)}
+      {:ok, atoms} ->
+        {:ok, atoms}
+
+      {:error, _} ->
+        {:error,
+         validation_error("formats", "must contain only: #{inspect(@valid_export_formats)}", formats, :invalid_enum)}
     end
   end
 
-  defp validate_export_formats(_), do: {:ok, [:csv]}  # Default
+  # Default
+  defp validate_export_formats(_), do: {:ok, [:csv]}
 
   defp validate_filename_template(%{"filename_template" => template}) when is_binary(template) do
     # Basic filename sanitization
@@ -721,11 +807,12 @@ defmodule PrismaticWeb.Types.Validators.QueryParameterValidator do
     {:ok, sanitized}
   end
 
-  defp validate_filename_template(_), do: {:ok, "glossary_export_{timestamp}"}  # Default
+  # Default
+  defp validate_filename_template(_), do: {:ok, "glossary_export_{timestamp}"}
 
   defp validate_export_limits(params) do
     include_metadata = get_safe_boolean(params, "include_metadata", false)
-    max_rows = get_safe_integer(params, "max_rows", 1000, 1, 100000)
+    max_rows = get_safe_integer(params, "max_rows", 1000, 1, 100_000)
 
     {:ok, %{include_metadata: include_metadata, max_rows: max_rows}}
   end

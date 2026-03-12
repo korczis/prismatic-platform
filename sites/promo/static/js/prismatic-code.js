@@ -222,7 +222,6 @@ class PrismaticCodeHighlighter {
                        button.closest('.prismatic-code-block')?.querySelector('code');
 
     if (!codeElement) {
-      console.warn('Copy button: No code element found');
       return;
     }
 
@@ -237,7 +236,6 @@ class PrismaticCodeHighlighter {
       this.showCopyFeedback(button, true);
 
     } catch (error) {
-      console.error('Failed to copy code:', error);
       this.showCopyFeedback(button, false);
     }
   }
@@ -401,7 +399,6 @@ class PrismaticCodeHighlighter {
     try {
       return JSON.parse(featuresStr);
     } catch (error) {
-      console.warn('Failed to parse features:', featuresStr, error);
       return [];
     }
   }
@@ -416,7 +413,6 @@ class PrismaticCodeHighlighter {
       const parsed = JSON.parse(linesStr);
       return Array.isArray(parsed) ? parsed.filter(n => Number.isInteger(n)) : [];
     } catch (error) {
-      console.warn('Failed to parse highlight lines:', linesStr, error);
       return [];
     }
   }

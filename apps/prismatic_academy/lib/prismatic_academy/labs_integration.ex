@@ -483,9 +483,14 @@ defmodule PrismaticAcademy.LabsIntegration do
 
     collaborator_roles =
       case Map.get(options, :role_assignment) do
-        :equal -> Map.new(collaborator_ids, &{&1, :collaborator})
-        :specialized -> assign_specialized_roles(collaborator_ids, Map.get(options, :specializations))
-        _ -> Map.new(collaborator_ids, &{&1, :participant})
+        :equal ->
+          Map.new(collaborator_ids, &{&1, :collaborator})
+
+        :specialized ->
+          assign_specialized_roles(collaborator_ids, Map.get(options, :specializations))
+
+        _ ->
+          Map.new(collaborator_ids, &{&1, :participant})
       end
 
     Map.merge(base_roles, collaborator_roles)
@@ -600,13 +605,13 @@ defmodule PrismaticAcademy.LabsIntegration do
   end
 
   defp calculate_resource_efficiency(resource_utilization) do
-    memory_efficiency = 100 - (Map.get(resource_utilization, :memory_percent, 50))
-    cpu_efficiency = 100 - (Map.get(resource_utilization, :cpu_percent, 50))
+    memory_efficiency = 100 - Map.get(resource_utilization, :memory_percent, 50)
+    cpu_efficiency = 100 - Map.get(resource_utilization, :cpu_percent, 50)
     (memory_efficiency + cpu_efficiency) / 2
   end
 
   defp calculate_performance_score(performance_metrics) do
-    response_time_score = max(100 - (Map.get(performance_metrics, :avg_response_time, 100)), 0)
+    response_time_score = max(100 - Map.get(performance_metrics, :avg_response_time, 100), 0)
     success_rate = Map.get(performance_metrics, :success_rate, 80)
     (response_time_score + success_rate) / 2
   end

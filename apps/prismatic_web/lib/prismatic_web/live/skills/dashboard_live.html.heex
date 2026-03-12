@@ -6,8 +6,7 @@
         <div>
           <h1 class="text-3xl font-bold text-white mb-2">Skills Ecosystem</h1>
           <p class="text-gray-400">
-            <%= length(@filtered_skills) %> skills available •
-            <%= @statistics.total_skills %> total •
+            {length(@filtered_skills)} skills available • {@statistics.total_skills} total •
             100% operational pattern coverage
           </p>
         </div>
@@ -18,21 +17,26 @@
             phx-click="refresh_skills"
             title="Refresh skills from files"
           >
-            <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" />
-            Refresh
+            <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
           </button>
-
-          <!-- View Mode Toggle -->
+          
+<!-- View Mode Toggle -->
           <div class="flex bg-gray-800 rounded-lg p-1">
             <button
-              class={["px-3 py-1 rounded text-sm transition-all", if(@view_mode == :grid, do: "bg-indigo-600 text-white", else: "text-gray-400 hover:text-white")]}
+              class={[
+                "px-3 py-1 rounded text-sm transition-all",
+                if(@view_mode == :grid, do: "bg-indigo-600 text-white", else: "text-gray-400 hover:text-white")
+              ]}
               phx-click="change_view_mode"
               phx-value-mode="grid"
             >
               <.icon name="hero-squares-2x2" class="w-4 h-4" />
             </button>
             <button
-              class={["px-3 py-1 rounded text-sm transition-all", if(@view_mode == :list, do: "bg-indigo-600 text-white", else: "text-gray-400 hover:text-white")]}
+              class={[
+                "px-3 py-1 rounded text-sm transition-all",
+                if(@view_mode == :list, do: "bg-indigo-600 text-white", else: "text-gray-400 hover:text-white")
+              ]}
               phx-click="change_view_mode"
               phx-value-mode="list"
             >
@@ -43,8 +47,8 @@
       </div>
     </div>
   </div>
-
-  <!-- Filters and Search Section -->
+  
+<!-- Filters and Search Section -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
     <div class="bg-gray-900 rounded-xl border border-gray-800 p-6">
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
@@ -62,8 +66,8 @@
             />
           </form>
         </div>
-
-        <!-- Category Filter -->
+        
+<!-- Category Filter -->
         <div>
           <label class="block text-sm font-medium text-gray-300 mb-2">Category</label>
           <select
@@ -77,8 +81,8 @@
             <option value="foundation" selected={@selected_category == :foundation}>Foundation (4)</option>
           </select>
         </div>
-
-        <!-- Authority Filter -->
+        
+<!-- Authority Filter -->
         <div>
           <label class="block text-sm font-medium text-gray-300 mb-2">Authority Level</label>
           <select
@@ -94,8 +98,8 @@
           </select>
         </div>
       </div>
-
-      <!-- Sort Options -->
+      
+<!-- Sort Options -->
       <div class="mt-4 flex items-center space-x-4">
         <span class="text-sm text-gray-400">Sort by:</span>
         <select
@@ -118,8 +122,8 @@
       </div>
     </div>
   </div>
-
-  <!-- Statistics Overview -->
+  
+<!-- Statistics Overview -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
     <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
       <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
@@ -129,7 +133,7 @@
           </div>
           <div class="ml-4">
             <p class="text-sm font-medium text-gray-300">Total Skills</p>
-            <p class="text-2xl font-bold text-white"><%= @statistics.total_skills %></p>
+            <p class="text-2xl font-bold text-white">{@statistics.total_skills}</p>
           </div>
         </div>
       </div>
@@ -141,7 +145,7 @@
           </div>
           <div class="ml-4">
             <p class="text-sm font-medium text-gray-300">Avg Usage</p>
-            <p class="text-2xl font-bold text-white"><%= Float.round(@statistics.average_usage_frequency * 100, 1) %>%</p>
+            <p class="text-2xl font-bold text-white">{Float.round(@statistics.average_usage_frequency * 100, 1)}%</p>
           </div>
         </div>
       </div>
@@ -153,7 +157,7 @@
           </div>
           <div class="ml-4">
             <p class="text-sm font-medium text-gray-300">COSMIC Level</p>
-            <p class="text-2xl font-bold text-white"><%= Map.get(@statistics.by_authority_level, :cosmic, 0) %></p>
+            <p class="text-2xl font-bold text-white">{Map.get(@statistics.by_authority_level, :cosmic, 0)}</p>
           </div>
         </div>
       </div>
@@ -171,8 +175,8 @@
       </div>
     </div>
   </div>
-
-  <!-- Skills Grid/List -->
+  
+<!-- Skills Grid/List -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
     <%= if @view_mode == :grid do %>
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -187,15 +191,15 @@
         <% end %>
       </div>
     <% end %>
-
-    <!-- Empty State -->
+    
+<!-- Empty State -->
     <%= if Enum.empty?(@filtered_skills) do %>
       <div class="text-center py-12">
         <.icon name="hero-magnifying-glass" class="w-16 h-16 text-gray-600 mx-auto mb-4" />
         <h3 class="text-lg font-medium text-white mb-2">No skills found</h3>
         <p class="text-gray-400">
           <%= if @search_query != "" do %>
-            No skills match your search for "<%= @search_query %>".
+            No skills match your search for "{@search_query}".
           <% else %>
             No skills match your current filters.
           <% end %>
@@ -214,4 +218,3 @@
     <% end %>
   </div>
 </div>
-

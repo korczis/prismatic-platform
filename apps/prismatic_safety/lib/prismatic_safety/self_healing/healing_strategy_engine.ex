@@ -958,7 +958,9 @@ defmodule Prismatic.Safety.SelfHealing.HealingStrategyEngine do
 
     # Constraint penalties
     constraint_penalty =
-      if Map.get(constraints, :no_restart) == true and strategy.category == :restart, do: -1.0, else: 0.0
+      if Map.get(constraints, :no_restart) == true and strategy.category == :restart,
+        do: -1.0,
+        else: 0.0
 
     max(0.0, base_score + category_bonus + safety_penalty + constraint_penalty)
   end

@@ -16,35 +16,29 @@ defmodule PrismaticApi.Controllers.StatsControllerTest do
 
   describe "PrismaticApi.Controllers.StatsController" do
     test "index action exists" do
-  assert function_exported?(PrismaticApi.Controllers.StatsController, :index, 2)
-end
-
+      assert function_exported?(PrismaticApi.Controllers.StatsController, :index, 2)
+    end
 
     test "apps action exists" do
-  assert function_exported?(PrismaticApi.Controllers.StatsController, :apps, 2)
-end
-
+      assert function_exported?(PrismaticApi.Controllers.StatsController, :apps, 2)
+    end
 
     test "health action exists" do
-  assert function_exported?(PrismaticApi.Controllers.StatsController, :health, 2)
-end
-
+      assert function_exported?(PrismaticApi.Controllers.StatsController, :health, 2)
+    end
 
     test "search action exists" do
-  assert function_exported?(PrismaticApi.Controllers.StatsController, :search, 2)
-end
-
+      assert function_exported?(PrismaticApi.Controllers.StatsController, :search, 2)
+    end
 
     test "endpoint action exists" do
-  assert function_exported?(PrismaticApi.Controllers.StatsController, :endpoint, 2)
-end
-
+      assert function_exported?(PrismaticApi.Controllers.StatsController, :endpoint, 2)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticApi.Controllers.StatsController, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(PrismaticApi.Controllers.StatsController, :__info__, 1)
+    end
   end
-end
-
 end

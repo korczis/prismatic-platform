@@ -26,29 +26,29 @@ defmodule PrismaticQuantumSecurity.TrinityGate.Layer14Report do
   """
 
   @type proof_bundle :: %{
-    lean4_theorems: [String.t()],
-    prolog_predicates_satisfied: [atom()],
-    kuzu_constraints_passed: [String.t()],
-    aggregated_verdict: :proven | :unproven | :partial,
-    confidence_score: float(),
-    timestamp: DateTime.t()
-  }
+          lean4_theorems: [String.t()],
+          prolog_predicates_satisfied: [atom()],
+          kuzu_constraints_passed: [String.t()],
+          aggregated_verdict: :proven | :unproven | :partial,
+          confidence_score: float(),
+          timestamp: DateTime.t()
+        }
 
   @type t :: %__MODULE__{
-    layer: non_neg_integer(),
-    timestamp: DateTime.t(),
-    duration_ms: non_neg_integer(),
-    algorithms_validated: non_neg_integer(),
-    phases_passed: %{
-      structural: non_neg_integer(),
-      cryptographic: non_neg_integer(),
-      quantum_resistance: non_neg_integer()
-    },
-    validation_results: map(),
-    proof_bundle: proof_bundle(),
-    overall_verdict: :passed | :failed | :partial,
-    metadata: map()
-  }
+          layer: non_neg_integer(),
+          timestamp: DateTime.t(),
+          duration_ms: non_neg_integer(),
+          algorithms_validated: non_neg_integer(),
+          phases_passed: %{
+            structural: non_neg_integer(),
+            cryptographic: non_neg_integer(),
+            quantum_resistance: non_neg_integer()
+          },
+          validation_results: map(),
+          proof_bundle: proof_bundle(),
+          overall_verdict: :passed | :failed | :partial,
+          metadata: map()
+        }
 
   @enforce_keys [:layer, :timestamp, :validation_results, :proof_bundle, :overall_verdict]
   defstruct [
@@ -151,16 +151,18 @@ defmodule PrismaticQuantumSecurity.TrinityGate.Layer14Report do
   """
   @spec summary(t()) :: String.t()
   def summary(%__MODULE__{} = report) do
-    verdict_str = case report.overall_verdict do
-      :passed -> "PASSED"
-      :failed -> "FAILED"
-      :partial -> "PARTIAL"
-    end
+    verdict_str =
+      case report.overall_verdict do
+        :passed -> "PASSED"
+        :failed -> "FAILED"
+        :partial -> "PARTIAL"
+      end
 
-    confidence_str = case report.proof_bundle.confidence_score do
-      score when is_float(score) -> "#{round(score * 100)}% confidence"
-      _ -> "unknown confidence"
-    end
+    confidence_str =
+      case report.proof_bundle.confidence_score do
+        score when is_float(score) -> "#{round(score * 100)}% confidence"
+        _ -> "unknown confidence"
+      end
 
     passed_count = Map.get(report.validation_results, :passed_count, 0)
     total_count = report.algorithms_validated || 0
@@ -263,16 +265,12 @@ defmodule PrismaticQuantumSecurity.TrinityGate.Layer14Report do
     cond do
       # No algorithms validated (system failure)
       report.algorithms_validated == 0 -> true
-
       # All algorithms failed validation
       report.validation_results[:passed_count] == 0 and report.algorithms_validated > 0 -> true
-
       # Proof bundle confidence extremely low
       report.proof_bundle.confidence_score < 0.3 -> true
-
       # Overall verdict is failed
       report.overall_verdict == :failed -> true
-
       # Otherwise not critical
       true -> false
     end
@@ -316,7 +314,8 @@ defmodule PrismaticQuantumSecurity.TrinityGate.Layer14Report do
     %{
       validator_version: "1.0.0",
       trinity_gate_layer: 14,
-      quantum_security_app_version: Application.spec(:prismatic_quantum_security, :vsn) |> to_string(),
+      quantum_security_app_version:
+        Application.spec(:prismatic_quantum_security, :vsn) |> to_string(),
       elixir_version: System.version(),
       generated_by: "PrismaticQuantumSecurity.TrinityGate.Layer14"
     }

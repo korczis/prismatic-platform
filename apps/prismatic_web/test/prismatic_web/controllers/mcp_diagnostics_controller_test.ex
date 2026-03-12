@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.MCPDiagnosticsControllerTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.MCPDiagnosticsController
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.MCPDiagnosticsController.
 
@@ -14,47 +10,43 @@ defmodule PrismaticWeb.MCPDiagnosticsControllerTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.MCPDiagnosticsController
+
   describe "PrismaticWeb.MCPDiagnosticsController" do
     test "compile_scan action exists" do
-  assert function_exported?(PrismaticWeb.MCPDiagnosticsController, :compile_scan, 2)
-end
-
+      assert function_exported?(MCPDiagnosticsController, :compile_scan, 2)
+    end
 
     test "credo_scan action exists" do
-  assert function_exported?(PrismaticWeb.MCPDiagnosticsController, :credo_scan, 2)
-end
-
+      assert function_exported?(MCPDiagnosticsController, :credo_scan, 2)
+    end
 
     test "tests_run action exists" do
-  assert function_exported?(PrismaticWeb.MCPDiagnosticsController, :tests_run, 2)
-end
-
+      assert function_exported?(MCPDiagnosticsController, :tests_run, 2)
+    end
 
     test "routes_snapshot action exists" do
-  assert function_exported?(PrismaticWeb.MCPDiagnosticsController, :routes_snapshot, 2)
-end
-
+      assert function_exported?(MCPDiagnosticsController, :routes_snapshot, 2)
+    end
 
     test "routes_coverage action exists" do
-  assert function_exported?(PrismaticWeb.MCPDiagnosticsController, :routes_coverage, 2)
-end
-
+      assert function_exported?(MCPDiagnosticsController, :routes_coverage, 2)
+    end
 
     test "routes_scaffold action exists" do
-  assert function_exported?(PrismaticWeb.MCPDiagnosticsController, :routes_scaffold, 2)
-end
-
+      assert function_exported?(MCPDiagnosticsController, :routes_scaffold, 2)
+    end
 
     test "health action exists" do
-  assert function_exported?(PrismaticWeb.MCPDiagnosticsController, :health, 2)
-end
-
+      assert function_exported?(MCPDiagnosticsController, :health, 2)
+    end
   end
 
-describe "controller behavior" do
-  test "module follows controller pattern" do
-    assert function_exported?(PrismaticWeb.MCPDiagnosticsController, :__info__, 1)
+  describe "controller behavior" do
+    test "module follows controller pattern" do
+      assert function_exported?(MCPDiagnosticsController, :__info__, 1)
+    end
   end
-end
-
 end

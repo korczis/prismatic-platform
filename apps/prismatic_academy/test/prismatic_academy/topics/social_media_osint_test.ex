@@ -16,15 +16,13 @@ defmodule PrismaticAcademy.Topics.SocialMediaOSINTTest do
 
   describe "PrismaticAcademy.Topics.SocialMediaOSINT" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticAcademy.Topics.SocialMediaOSINT)
-end
-
+      assert Code.ensure_loaded?(PrismaticAcademy.Topics.SocialMediaOSINT)
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticAcademy.Topics.SocialMediaOSINT, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(PrismaticAcademy.Topics.SocialMediaOSINT, :__info__, 1)
+    end
   end
-end
-
 end

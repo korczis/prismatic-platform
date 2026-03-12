@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Kernel.OverviewProviderTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Kernel.OverviewProvider
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Kernel.OverviewProvider.
 
@@ -14,17 +10,19 @@ defmodule PrismaticWeb.Kernel.OverviewProviderTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Kernel.OverviewProvider
+
   describe "PrismaticWeb.Kernel.OverviewProvider" do
     test "module loads successfully" do
-  assert Code.ensure_loaded?(PrismaticWeb.Kernel.OverviewProvider)
-end
-
+      assert Code.ensure_loaded?(OverviewProvider)
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Kernel.OverviewProvider, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(OverviewProvider, :__info__, 1)
+    end
   end
-end
-
 end

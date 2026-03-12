@@ -1,10 +1,6 @@
 defmodule PrismaticWeb.Components.Telemetry.StoragePerformanceComponentTest do
   @moduledoc false
 
-  use ExUnit.Case, async: true
-
-  alias PrismaticWeb.Components.Telemetry.StoragePerformanceComponent
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Components.Telemetry.StoragePerformanceComponent.
 
@@ -14,25 +10,27 @@ defmodule PrismaticWeb.Components.Telemetry.StoragePerformanceComponentTest do
   - NO WAY BACK: Prevents regressions permanently
   """
 
+  use ExUnit.Case, async: true
+
+  alias PrismaticWeb.Components.Telemetry.StoragePerformanceComponent
+
   describe "PrismaticWeb.Components.Telemetry.StoragePerformanceComponent" do
     test "storage_performance function is properly defined" do
-  # Test basic function existence
-  assert function_exported?(PrismaticWeb.Components.Telemetry.StoragePerformanceComponent, :storage_performance, 0) or
-         function_exported?(PrismaticWeb.Components.Telemetry.StoragePerformanceComponent, :storage_performance, 1) or
-         function_exported?(PrismaticWeb.Components.Telemetry.StoragePerformanceComponent, :storage_performance, 2) or
-         function_exported?(PrismaticWeb.Components.Telemetry.StoragePerformanceComponent, :storage_performance, 3)
+      # Test basic function existence
+      assert function_exported?(StoragePerformanceComponent, :storage_performance, 0) or
+               function_exported?(StoragePerformanceComponent, :storage_performance, 1) or
+               function_exported?(StoragePerformanceComponent, :storage_performance, 2) or
+               function_exported?(StoragePerformanceComponent, :storage_performance, 3)
 
-  # TODO: Add specific test cases for storage_performance
-  # This test ensures the function exists but needs implementation
-  # to test actual behavior following NMND doctrine
-end
-
+      # TODO: Add specific test cases for storage_performance
+      # This test ensures the function exists but needs implementation
+      # to test actual behavior following NMND doctrine
+    end
   end
 
-describe "module structure" do
-  test "module is properly defined" do
-    assert function_exported?(PrismaticWeb.Components.Telemetry.StoragePerformanceComponent, :__info__, 1)
+  describe "module structure" do
+    test "module is properly defined" do
+      assert function_exported?(StoragePerformanceComponent, :__info__, 1)
+    end
   end
-end
-
 end

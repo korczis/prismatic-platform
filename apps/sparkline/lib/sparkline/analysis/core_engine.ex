@@ -1462,7 +1462,9 @@ defmodule Sparkline.Analysis.CoreEngine do
 
     # Weight-based merging: text analysis gets 60%, vision gets 40% for combined mode
     # For image-only mode, vision gets 100%
-    text_weight = if Map.get(features, :word_count) && Map.get(features, :word_count) > 10, do: 0.6, else: 0.0
+    text_weight =
+      if Map.get(features, :word_count) && Map.get(features, :word_count) > 10, do: 0.6, else: 0.0
+
     vision_weight = 1.0 - text_weight
 
     merged_profile =
