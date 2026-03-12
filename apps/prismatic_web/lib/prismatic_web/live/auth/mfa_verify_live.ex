@@ -255,7 +255,13 @@ defmodule PrismaticWeb.Auth.MfaVerifyLive do
                 inputmode={if @use_backup_code, do: "text", else: "numeric"}
                 pattern={if @use_backup_code, do: nil, else: "[0-9]{6}"}
                 maxlength={if @use_backup_code, do: "9", else: "6"}
-                placeholder={if @use_backup_code, do: "XXXX-XXXX", else: "000000"}
+                placeholder={
+                  if @use_backup_code do
+                    "XXXX-XXXX"
+                  else
+                    "000000"
+                  end
+                }
                 class="appearance-none relative block w-full px-6 py-4 border border-white/10 placeholder-gray-500 text-white rounded-lg focus:outline-none focus:ring-4 focus:ring-blue-500 focus:border-blue-500 text-center text-3xl tracking-widest font-mono"
                 required
                 autofocus

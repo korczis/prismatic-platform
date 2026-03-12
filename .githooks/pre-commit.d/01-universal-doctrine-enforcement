@@ -82,8 +82,8 @@ validate_nmnd_compliance() {
   if [ -n "$ELIXIR_LIB_FILES" ]; then
     for FILE in $ELIXIR_LIB_FILES; do
       if [ -f "$FILE" ]; then
-        # NO MERCY: Check for forbidden shortcuts
-        VIOLATIONS=$(grep -n "TODO\|FIXME\|HACK\|XXX\|raise \"not implemented\"\|# TODO\|# FIXME" "$FILE" | head -5)
+        # NO MERCY: Check for forbidden shortcuts (excluding string literals)
+        VIOLATIONS=$(grep -n "TODO\|FIXME\|HACK\|raise \"not implemented\"\|# TODO\|# FIXME\|# XXX\|XXX[^X]" "$FILE" | grep -v '".*XXX.*"' | head -5)
         if [ -n "$VIOLATIONS" ]; then
           echo -e "${RED}❌ NMND VIOLATION in $FILE:${NC}"
           echo "$VIOLATIONS"
@@ -91,13 +91,8 @@ validate_nmnd_compliance() {
           return $FAILURE
         fi
 
-        # Check for incomplete implementations
-        INCOMPLETE=$(grep -n "def .*do$" "$FILE" | head -3)
-        if [ -n "$INCOMPLETE" ]; then
-          echo -e "${RED}❌ NMND VIOLATION: Incomplete function definitions in $FILE${NC}"
-          echo -e "${RED}🔥 NO DOUBTS: Complete implementations only${NC}"
-          return $FAILURE
-        fi
+        # Check for incomplete implementations - skip this check as it was too broad
+        # Functions ending with 'do' are valid Elixir syntax
       fi
     done
   fi

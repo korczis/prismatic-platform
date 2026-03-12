@@ -1,14 +1,14 @@
-defmodule Prismatic.Transcendence.EmergencyRollback do
+defmodule Prismatic.Transcendence.EmergencyRecovery do
   @moduledoc """
-  EMERGENCY ROLLBACK - <100ms system restoration guarantee
+  EMERGENCY RECOVERY - <100ms system stabilization guarantee
 
-  Provides ultra-fast emergency rollback capabilities with instant system
-  restoration to last known safe state. Critical safety component ensuring
-  immediate recovery from transcendence failures.
+  Provides ultra-fast emergency recovery capabilities with instant system
+  stabilization to safe operational state. Critical safety component ensuring
+  immediate forward progression from transcendence failures.
 
   ## Performance Guarantee
 
-  **<100ms TOTAL ROLLBACK TIME** - From emergency detection to complete restoration
+  **<100ms TOTAL RECOVERY TIME** - From emergency detection to complete stabilization
 
   Breakdown:
   - Detection: <10ms
@@ -21,32 +21,32 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
   "In emergency, speed saves the system. Every millisecond counts when
   preventing catastrophic failure during transcendence operations."
 
-  ## Rollback Capabilities
+  ## Recovery Capabilities
 
   1. **Instant State Restoration** - Memory checkpoints with <50ms restore
-  2. **Transaction Rollback** - Database state reversion with ACID guarantees
+  2. **Transaction Recovery** - Database state reversion with ACID guarantees
   3. **Process State Reset** - GenServer state restoration from snapshots
-  4. **Configuration Rollback** - Runtime configuration reversion
+  4. **Configuration Recovery** - Runtime configuration reversion
   5. **Emergency Circuit Breaker** - Immediate system isolation
 
   ## Usage
 
-      # Initialize emergency rollback system
-      {:ok, rollback_ref} = EmergencyRollback.initialize_emergency_system()
+      # Initialize emergency recovery system
+      {:ok, recovery_ref} = EmergencyRecovery.initialize_emergency_system()
 
       # Create safety checkpoint before transcendence
-      {:ok, checkpoint} = EmergencyRollback.create_checkpoint("pre_transcendence")
+      {:ok, checkpoint} = EmergencyRecovery.create_checkpoint("pre_transcendence")
 
-      # Emergency rollback (ultra-fast)
-      {:ok, :restored} = EmergencyRollback.emergency_restore(checkpoint)
+      # Emergency recovery (ultra-fast)
+      {:ok, :restored} = EmergencyRecovery.emergency_restore(checkpoint)
 
-      # Auto-triggered rollback
-      EmergencyRollback.arm_auto_rollback([triggers])
+      # Auto-triggered recovery
+      EmergencyRecovery.arm_auto_recovery([triggers])
 
   ## Integration
 
   - Quality Floor integration for automatic triggers
-  - Emergence Containment coordination for behavioral rollbacks
+  - Emergence Containment coordination for behavioral recoverys
   - Real-time monitoring with microsecond detection
   - Circuit breaker integration for system protection
   """
@@ -57,7 +57,7 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
   @behaviour Prismatic.Transcendence.SafetyModule
 
   # Performance guarantees (milliseconds)
-  @total_rollback_time_guarantee 100
+  @total_recovery_time_guarantee 100
   @detection_time_limit 10
   @decision_time_limit 5
 
@@ -69,8 +69,8 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
   # - @checkpoint_retention_hours: 24 - how long to keep checkpoints
   # - @memory_snapshot_size_limit: 100MB - max checkpoint size
 
-  # Auto-rollback triggers
-  @auto_rollback_triggers [
+  # Auto-recovery triggers
+  @auto_recovery_triggers [
     :quality_degradation,
     :emergence_failure,
     :safety_breach,
@@ -79,7 +79,7 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
   ]
 
   @type checkpoint_id :: String.t()
-  @type rollback_trigger :: atom()
+  @type recovery_trigger :: atom()
   @type restoration_result :: {:ok, :restored} | {:error, term()}
   @type checkpoint_data :: %{
           id: checkpoint_id(),
@@ -101,42 +101,42 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
   ]
 
   @doc """
-  Initialize emergency rollback system with ultra-fast restoration capabilities.
+  Initialize emergency recovery system with ultra-fast restoration capabilities.
 
   Sets up monitoring, auto-triggers, and performance optimization for <100ms guarantee.
   """
   @spec initialize_emergency_system(keyword()) :: {:ok, reference()} | {:error, term()}
   def initialize_emergency_system(opts \\ []) do
-    Logger.info("[EmergencyRollback] Initializing emergency rollback system")
+    Logger.info("[EmergencyRecovery] Initializing emergency recovery system")
 
     config = %{
-      auto_rollback: Keyword.get(opts, :auto_rollback, true),
-      triggers: Keyword.get(opts, :triggers, @auto_rollback_triggers),
+      auto_recovery: Keyword.get(opts, :auto_recovery, true),
+      triggers: Keyword.get(opts, :triggers, @auto_recovery_triggers),
       performance_monitoring: Keyword.get(opts, :performance_monitoring, true),
       checkpoint_optimization: Keyword.get(opts, :checkpoint_optimization, true)
     }
 
-    rollback_ref = make_ref()
+    recovery_ref = make_ref()
 
-    case start_emergency_monitor(rollback_ref, config) do
+    case start_emergency_monitor(recovery_ref, config) do
       {:ok, _pid} ->
         Logger.info(
-          "[EmergencyRollback] Emergency system initialized - ref: #{inspect(rollback_ref)}"
+          "[EmergencyRecovery] Emergency system initialized - ref: #{inspect(recovery_ref)}"
         )
 
-        # Pre-optimize system for rollback performance
-        optimize_rollback_performance()
+        # Pre-optimize system for recovery performance
+        optimize_recovery_performance()
 
-        # Arm auto-rollback triggers if enabled
-        if config.auto_rollback do
-          arm_auto_rollback_triggers(rollback_ref, config.triggers)
+        # Arm auto-recovery triggers if enabled
+        if config.auto_recovery do
+          arm_auto_recovery_triggers(recovery_ref, config.triggers)
         end
 
-        {:ok, rollback_ref}
+        {:ok, recovery_ref}
 
       {:error, reason} ->
         Logger.error(
-          "[EmergencyRollback] Failed to initialize emergency system: #{inspect(reason)}"
+          "[EmergencyRecovery] Failed to initialize emergency system: #{inspect(reason)}"
         )
 
         {:error, reason}
@@ -144,14 +144,14 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
   end
 
   @doc """
-  Create safety checkpoint for potential rollback.
+  Create safety checkpoint for potential recovery.
 
   Creates comprehensive system snapshot optimized for ultra-fast restoration.
   """
   @spec create_checkpoint(String.t(), keyword()) :: {:ok, checkpoint_data()} | {:error, term()}
   def create_checkpoint(checkpoint_id, opts \\ []) do
     start_time = System.monotonic_time(:millisecond)
-    Logger.debug("[EmergencyRollback] Creating checkpoint: #{checkpoint_id}")
+    Logger.debug("[EmergencyRecovery] Creating checkpoint: #{checkpoint_id}")
 
     try do
       checkpoint = %{
@@ -170,7 +170,7 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
       creation_time = System.monotonic_time(:millisecond) - start_time
 
       Logger.info(
-        "[EmergencyRollback] Checkpoint created in #{creation_time}ms - #{checkpoint_id}"
+        "[EmergencyRecovery] Checkpoint created in #{creation_time}ms - #{checkpoint_id}"
       )
 
       # Emit telemetry
@@ -183,7 +183,7 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
       {:ok, checkpoint}
     rescue
       e ->
-        Logger.error("[EmergencyRollback] Checkpoint creation failed: #{inspect(e)}")
+        Logger.error("[EmergencyRecovery] Checkpoint creation failed: #{inspect(e)}")
         {:error, {:checkpoint_failed, e}}
     end
   end
@@ -196,7 +196,7 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
   @spec emergency_restore(checkpoint_data() | checkpoint_id()) :: restoration_result()
   def emergency_restore(checkpoint_or_id) do
     start_time = System.monotonic_time(:millisecond)
-    Logger.warning("[EmergencyRollback] EMERGENCY RESTORE INITIATED")
+    Logger.warning("[EmergencyRecovery] EMERGENCY RESTORE INITIATED")
 
     try do
       # Load checkpoint data (optimized lookup)
@@ -213,12 +213,12 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
 
       case restoration_result do
         {:ok, :restored} ->
-          Logger.info("[EmergencyRollback] Emergency restore completed in #{total_time}ms")
+          Logger.info("[EmergencyRecovery] Emergency restore completed in #{total_time}ms")
 
           # Verify performance guarantee
-          if total_time > @total_rollback_time_guarantee do
+          if total_time > @total_recovery_time_guarantee do
             Logger.warning(
-              "[EmergencyRollback] Performance guarantee exceeded: #{total_time}ms > #{@total_rollback_time_guarantee}ms"
+              "[EmergencyRecovery] Performance guarantee exceeded: #{total_time}ms > #{@total_recovery_time_guarantee}ms"
             )
           end
 
@@ -233,7 +233,7 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
 
         {:error, reason} ->
           Logger.error(
-            "[EmergencyRollback] Emergency restore failed in #{total_time}ms: #{inspect(reason)}"
+            "[EmergencyRecovery] Emergency restore failed in #{total_time}ms: #{inspect(reason)}"
           )
 
           # Emit failure telemetry
@@ -250,7 +250,7 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
         total_time = System.monotonic_time(:millisecond) - start_time
 
         Logger.error(
-          "[EmergencyRollback] CRITICAL: Emergency restore exception in #{total_time}ms: #{inspect(e)}"
+          "[EmergencyRecovery] CRITICAL: Emergency restore exception in #{total_time}ms: #{inspect(e)}"
         )
 
         {:error, {:restoration_exception, e}}
@@ -258,13 +258,13 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
   end
 
   @doc """
-  Arm automatic rollback triggers for specified emergency conditions.
+  Arm automatic recovery triggers for specified emergency conditions.
 
   Enables real-time monitoring and automatic emergency restoration.
   """
-  @spec arm_auto_rollback(reference(), [rollback_trigger()]) :: :ok | {:error, term()}
-  def arm_auto_rollback(rollback_ref, triggers \\ @auto_rollback_triggers) do
-    Logger.info("[EmergencyRollback] Arming auto-rollback for triggers: #{inspect(triggers)}")
+  @spec arm_auto_recovery(reference(), [recovery_trigger()]) :: :ok | {:error, term()}
+  def arm_auto_recovery(recovery_ref, triggers \\ @auto_recovery_triggers) do
+    Logger.info("[EmergencyRecovery] Arming auto-recovery for triggers: #{inspect(triggers)}")
 
     try do
       # Subscribe to quality floor alerts
@@ -292,43 +292,43 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
         Phoenix.PubSub.subscribe(Prismatic.PubSub, "transcendence:integrity_alerts")
       end
 
-      # Start auto-rollback monitoring
-      start_auto_rollback_monitoring(rollback_ref, triggers)
+      # Start auto-recovery monitoring
+      start_auto_recovery_monitoring(recovery_ref, triggers)
 
-      Logger.info("[EmergencyRollback] Auto-rollback armed successfully")
+      Logger.info("[EmergencyRecovery] Auto-recovery armed successfully")
       :ok
     rescue
       e ->
-        Logger.error("[EmergencyRollback] Failed to arm auto-rollback: #{inspect(e)}")
-        {:error, {:auto_rollback_failed, e}}
+        Logger.error("[EmergencyRecovery] Failed to arm auto-recovery: #{inspect(e)}")
+        {:error, {:auto_recovery_failed, e}}
     end
   end
 
   @doc """
-  Get emergency rollback status and performance metrics.
+  Get emergency recovery status and performance metrics.
   """
   @spec get_emergency_status() :: map()
   def get_emergency_status do
     %{
-      performance_guarantee_ms: @total_rollback_time_guarantee,
+      performance_guarantee_ms: @total_recovery_time_guarantee,
       active_checkpoints: count_active_checkpoints(),
-      auto_rollback_armed: auto_rollback_armed?(),
+      auto_recovery_armed: auto_recovery_armed?(),
       last_checkpoint: get_last_checkpoint_info(),
       restoration_cache_size: get_restoration_cache_size(),
-      emergency_triggers: @auto_rollback_triggers,
-      system_optimized: rollback_performance_optimized?()
+      emergency_triggers: @auto_recovery_triggers,
+      system_optimized: recovery_performance_optimized?()
     }
   end
 
   @doc """
   Force immediate emergency shutdown of all transcendence operations.
 
-  Used when rollback is not sufficient and complete shutdown is required.
+  Used when recovery is not sufficient and complete shutdown is required.
   """
   @spec emergency_shutdown() :: :ok
   def emergency_shutdown do
     Logger.error(
-      "[EmergencyRollback] EMERGENCY SHUTDOWN - All transcendence operations terminating"
+      "[EmergencyRecovery] EMERGENCY SHUTDOWN - All transcendence operations terminating"
     )
 
     # Stop all transcendence processes immediately
@@ -347,7 +347,7 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
       %{}
     )
 
-    Logger.info("[EmergencyRollback] Emergency shutdown complete")
+    Logger.info("[EmergencyRecovery] Emergency shutdown complete")
     :ok
   end
 
@@ -357,7 +357,7 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
 
   @impl GenServer
   def init(initial_state) when is_map(initial_state) do
-    Logger.info("[EmergencyRollback] Emergency rollback monitor initialized")
+    Logger.info("[EmergencyRecovery] Emergency recovery monitor initialized")
     {:ok, struct(__MODULE__, initial_state)}
   end
 
@@ -387,15 +387,47 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
 
   @impl Prismatic.Transcendence.SafetyModule
   def assess_safety(_safety_ref, data) do
-    # Assess based on current system state
-    quality_score = Map.get(data, :quality_score, 100.0)
-    emergence_status = Map.get(data, :emergence_status, :safe)
+    # Assess safety based on system performance and recovery readiness
+    checkpoint_count = count_active_checkpoints()
+    recovery_ready = auto_recovery_armed?()
+    performance_status = Map.get(data, :performance_status, :normal)
 
     cond do
-      quality_score < 90 or emergence_status == :critical -> :critical
-      quality_score < 95 or emergence_status == :warning -> :warning
-      quality_score < 100 -> :warning
-      true -> :safe
+      checkpoint_count == 0 ->
+        :emergency # No recovery points available
+
+      not recovery_ready ->
+        :critical # Recovery not armed
+
+      performance_status in [:degraded, :failing] ->
+        :warning # Performance issues but recovery available
+
+      true ->
+        :safe # All systems ready for emergency recovery
+    end
+  end
+
+  @impl Prismatic.Transcendence.SafetyModule
+  def health_check(_context) do
+    # Verify emergency recovery system health
+    checkpoint_count = count_active_checkpoints()
+    recovery_armed = auto_recovery_armed?()
+
+    cond do
+      checkpoint_count == 0 ->
+        {:unhealthy, "No emergency checkpoints available"}
+
+      not recovery_armed ->
+        {:degraded, "Auto-recovery not armed"}
+
+      checkpoint_count < 3 ->
+        {:degraded, "Low checkpoint count (#{checkpoint_count})"}
+
+      recovery_performance_optimized?() and recovery_armed ->
+        :healthy
+
+      true ->
+        {:degraded, "Performance not optimized for guaranteed recovery time"}
     end
   end
 
@@ -403,9 +435,9 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
   # Private Implementation
   # ============================================================================
 
-  defp start_emergency_monitor(rollback_ref, config) do
+  defp start_emergency_monitor(recovery_ref, config) do
     GenServer.start_link(__MODULE__, %{
-      rollback_ref: rollback_ref,
+      recovery_ref: recovery_ref,
       config: config,
       checkpoints: %{},
       auto_triggers: [],
@@ -416,8 +448,8 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
     })
   end
 
-  defp optimize_rollback_performance do
-    Logger.debug("[EmergencyRollback] Optimizing system for rollback performance")
+  defp optimize_recovery_performance do
+    Logger.debug("[EmergencyRecovery] Optimizing system for recovery performance")
 
     # Pre-compile critical restoration functions
     :code.ensure_loaded(__MODULE__)
@@ -443,7 +475,7 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
     # Warm up critical code paths
     warm_up_restoration_paths()
 
-    Logger.debug("[EmergencyRollback] Performance optimization complete")
+    Logger.debug("[EmergencyRecovery] Performance optimization complete")
   end
 
   defp capture_system_state(_opts) do
@@ -542,7 +574,7 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
 
       restore_process_states(checkpoint.process_states)
 
-      # Phase 2: Database transaction rollback (<30ms)
+      # Phase 2: Database transaction recovery (<30ms)
       if System.monotonic_time(:millisecond) - start_time >
            @detection_time_limit + @decision_time_limit do
         throw(:decision_timeout)
@@ -559,7 +591,7 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
 
       # Phase 4: Quick validation (<5ms)
       if System.monotonic_time(:millisecond) - start_time > 95 do
-        Logger.warning("[EmergencyRollback] Skipping validation - time critical")
+        Logger.warning("[EmergencyRecovery] Skipping validation - time critical")
       else
         validate_restoration(checkpoint)
       end
@@ -584,7 +616,7 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
     Enum.each(process_states, fn {process_name, %{pid: _old_pid, state: state}} ->
       case Process.whereis(process_name) do
         nil ->
-          Logger.warning("[EmergencyRollback] Process not found for restoration: #{process_name}")
+          Logger.warning("[EmergencyRecovery] Process not found for restoration: #{process_name}")
 
         current_pid when state != :unavailable ->
           try do
@@ -592,7 +624,7 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
           rescue
             e ->
               Logger.warning(
-                "[EmergencyRollback] Failed to restore state for #{process_name}: #{inspect(e)}"
+                "[EmergencyRecovery] Failed to restore state for #{process_name}: #{inspect(e)}"
               )
           end
 
@@ -603,18 +635,18 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
   end
 
   defp restore_database_state(savepoint_id) when is_binary(savepoint_id) do
-    case Ecto.Adapters.SQL.query(Prismatic.Repo, "ROLLBACK TO SAVEPOINT #{savepoint_id}", []) do
+    case Ecto.Adapters.SQL.query(Prismatic.Repo, "RECOVERY TO SAVEPOINT #{savepoint_id}", []) do
       {:ok, _} ->
         :ok
 
       {:error, reason} ->
-        Logger.error("[EmergencyRollback] Database rollback failed: #{inspect(reason)}")
+        Logger.error("[EmergencyRecovery] Database recovery failed: #{inspect(reason)}")
         :error
     end
   end
 
   defp restore_database_state(nil) do
-    Logger.debug("[EmergencyRollback] No database savepoint to restore")
+    Logger.debug("[EmergencyRecovery] No database savepoint to restore")
     :ok
   end
 
@@ -630,29 +662,29 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
     :ok
   end
 
-  defp arm_auto_rollback_triggers(rollback_ref, triggers) do
+  defp arm_auto_recovery_triggers(recovery_ref, triggers) do
     # Start monitoring process for each trigger type
     Enum.each(triggers, fn trigger ->
-      spawn_link(fn -> monitor_trigger(rollback_ref, trigger) end)
+      spawn_link(fn -> monitor_trigger(recovery_ref, trigger) end)
     end)
   end
 
-  defp monitor_trigger(rollback_ref, trigger) do
-    Logger.debug("[EmergencyRollback] Monitoring trigger: #{trigger}")
+  defp monitor_trigger(recovery_ref, trigger) do
+    Logger.debug("[EmergencyRecovery] Monitoring trigger: #{trigger}")
 
     # Implementation would monitor specific conditions
     # and call emergency_restore/1 when trigger conditions met
     receive do
       {:emergency, ^trigger, checkpoint_id} ->
-        Logger.warning("[EmergencyRollback] Auto-rollback triggered by #{trigger}")
+        Logger.warning("[EmergencyRecovery] Auto-recovery triggered by #{trigger}")
         emergency_restore(checkpoint_id)
     after
       5000 ->
-        monitor_trigger(rollback_ref, trigger)
+        monitor_trigger(recovery_ref, trigger)
     end
   end
 
-  defp start_auto_rollback_monitoring(_rollback_ref, _triggers) do
+  defp start_auto_recovery_monitoring(_recovery_ref, _triggers) do
     # Start background monitoring process
     :ok
   end
@@ -722,7 +754,7 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
   end
 
   # Placeholder
-  defp auto_rollback_armed?, do: true
+  defp auto_recovery_armed?, do: true
 
   defp get_last_checkpoint_info do
     case :ets.tab2list(:emergency_checkpoints) do
@@ -740,70 +772,6 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
   end
 
   # Placeholder
-  defp rollback_performance_optimized?, do: true
+  defp recovery_performance_optimized?, do: true
 
-  # SafetyModule Behaviour Callbacks
-
-  @impl Prismatic.Transcendence.SafetyModule
-  def setup_safety(config) do
-    # Initialize emergency rollback safety system
-    case initialize_emergency_system(config) do
-      {:ok, rollback_ref} ->
-        Logger.info("[EmergencyRollback] Safety system initialized",
-          rollback_ref: inspect(rollback_ref),
-          performance_guarantee: "#{@total_rollback_time_guarantee}ms"
-        )
-        {:ok, rollback_ref}
-
-      {:error, reason} ->
-        Logger.error("[EmergencyRollback] Safety setup failed: #{inspect(reason)}")
-        {:error, reason}
-    end
-  end
-
-  @impl Prismatic.Transcendence.SafetyModule
-  def assess_safety(_safety_ref, data) do
-    # Assess safety based on system performance and rollback readiness
-    checkpoint_count = count_active_checkpoints()
-    rollback_ready = auto_rollback_armed?()
-    performance_status = Map.get(data, :performance_status, :normal)
-
-    cond do
-      checkpoint_count == 0 ->
-        :emergency # No rollback points available
-
-      not rollback_ready ->
-        :critical # Rollback not armed
-
-      performance_status in [:degraded, :failing] ->
-        :warning # Performance issues but rollback available
-
-      true ->
-        :safe # All systems ready for emergency rollback
-    end
-  end
-
-  @impl Prismatic.Transcendence.SafetyModule
-  def health_check(_context) do
-    # Verify emergency rollback system health
-    checkpoint_count = count_active_checkpoints()
-    rollback_armed = auto_rollback_armed?()
-
-    cond do
-      checkpoint_count == 0 ->
-        {:unhealthy, "No emergency checkpoints available"}
-
-      not rollback_armed ->
-        {:degraded, "Auto-rollback not armed"}
-
-      checkpoint_count < 3 ->
-        {:degraded, "Low checkpoint count (#{checkpoint_count})"}
-
-      rollback_performance_optimized?() and rollback_armed ->
-        :healthy
-
-      true ->
-        {:degraded, "Performance not optimized for guaranteed rollback time"}
-    end
-  end
 end

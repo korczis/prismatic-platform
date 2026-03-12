@@ -625,27 +625,23 @@ defmodule Prismatic.Transcendence.EmergenceContainment do
   @impl Prismatic.Transcendence.SafetyModule
   def health_check(_context) do
     # Verify emergence containment system health
-    case get_containment_status() do
-      {:ok, status} ->
-        case status.overall_status do
-          :active when status.containment_violations == 0 ->
-            :healthy
+    status = get_containment_status()
 
-          :active ->
-            {:degraded, "#{status.containment_violations} containment violations detected"}
+    cond do
+      status.emergency_protocols_armed and status.active_containments > 0 ->
+        :healthy
 
-          :degraded ->
-            {:degraded, "Containment system degraded"}
+      not status.emergency_protocols_armed ->
+        {:degraded, "Emergency protocols not armed"}
 
-          :inactive ->
-            {:unhealthy, "Containment monitoring inactive"}
+      status.active_containments == 0 ->
+        {:degraded, "No active containments configured"}
 
-          _ ->
-            {:unhealthy, "Unknown containment status"}
-        end
-
-      {:error, reason} ->
-        {:unhealthy, "Cannot assess containment status: #{inspect(reason)}"}
+      true ->
+        {:degraded, "Containment system partially operational"}
     end
+  rescue
+    error ->
+      {:unhealthy, "Cannot assess containment status: #{inspect(error)}"}
   end
 end
