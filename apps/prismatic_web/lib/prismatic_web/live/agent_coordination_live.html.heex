@@ -1,17 +1,56 @@
-<div class="p-6">
-  <h1 class="text-3xl font-bold text-white">Agent Coordination</h1>
-  <div class="grid grid-cols-3 gap-4 mt-6">
-    <div class="bg-white/[0.03] rounded-lg shadow p-6">
-      <p class="text-sm text-gray-400">Total Routed</p>
-      <p class="text-3xl font-bold">{@stats.total_routed}</p>
+<div class="p-4 sm:p-6 space-y-6">
+  <!-- Page Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-bold text-white">Agent Coordination</h1>
+      <p class="mt-1 text-sm text-gray-400">
+        Monitor and manage agent routing performance across the platform
+      </p>
     </div>
-    <div class="bg-white/[0.03] rounded-lg shadow p-6">
-      <p class="text-sm text-gray-400">Success Rate</p>
-      <p class="text-3xl font-bold text-green-600">{Float.round(@stats.success_rate, 1)}%</p>
+  </div>
+
+  <!-- Metrics Grid -->
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="p-6 bg-white/[0.03] rounded-xl border border-white/10">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm font-medium text-gray-400">Total Routed</p>
+          <p class="text-2xl font-bold text-white">{@stats.total_routed}</p>
+        </div>
+        <div class="p-3 bg-indigo-500/20 rounded-xl">
+          <svg class="w-6 h-6 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16l2.879-2.879m0 0a3 3 0 104.243-4.242 3 3 0 00-4.243 4.242zM21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+      </div>
     </div>
-    <div class="bg-white/[0.03] rounded-lg shadow p-6">
-      <p class="text-sm text-gray-400">Failed</p>
-      <p class="text-3xl font-bold text-red-600">{@stats.failed_routes}</p>
+
+    <div class="p-6 bg-white/[0.03] rounded-xl border border-white/10">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm font-medium text-gray-400">Success Rate</p>
+          <p class="text-2xl font-bold text-emerald-400">{Float.round(@stats.success_rate, 1)}%</p>
+        </div>
+        <div class="p-3 bg-emerald-500/20 rounded-xl">
+          <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-6 bg-white/[0.03] rounded-xl border border-white/10 sm:col-span-2 lg:col-span-1">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm font-medium text-gray-400">Failed Routes</p>
+          <p class="text-2xl font-bold text-red-400">{@stats.failed_routes}</p>
+        </div>
+        <div class="p-3 bg-red-500/20 rounded-xl">
+          <svg class="w-6 h-6 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+      </div>
     </div>
   </div>
 </div>

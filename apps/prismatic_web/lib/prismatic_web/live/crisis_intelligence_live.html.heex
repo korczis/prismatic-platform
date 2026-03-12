@@ -1,49 +1,49 @@
-<div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+<div class="min-h-screen bg-gray-950">
   <!-- Header Section -->
-  <div class="bg-white dark:bg-gray-800 shadow">
+  <div class="bg-gray-900 border-b border-white/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="py-6">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div class="flex items-center space-x-4">
             <div class="flex-shrink-0">
-              <svg class="h-8 w-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z">
-                </path>
-              </svg>
+              <div class="p-2 bg-indigo-500/20 rounded-xl">
+                <svg class="h-6 w-6 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                </svg>
+              </div>
             </div>
             <div>
-              <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+              <h1 class="text-xl sm:text-2xl font-bold text-white">
                 Crisis Intelligence Pipeline
               </h1>
-              <p class="text-sm text-gray-500 dark:text-gray-400">
+              <p class="text-sm text-gray-400">
                 Real-time OSINT-to-Crisis prediction and response coordination
               </p>
             </div>
           </div>
 
-          <div class="flex items-center space-x-4">
+          <div class="flex flex-wrap items-center gap-4">
             <!-- Threat Level Indicator -->
             <div class="flex items-center space-x-2">
-              <span class="text-sm text-gray-600 dark:text-gray-400">Threat Level:</span>
+              <span class="text-sm text-gray-400">Threat Level:</span>
               <span class={"px-3 py-1 text-sm font-semibold rounded-full #{threat_level_color(@threat_level)}"}>
                 {format_threat_level(@threat_level)}
               </span>
             </div>
-            
-<!-- Alert Counter -->
+
+            <!-- Alert Counter -->
             <div class="flex items-center space-x-2">
               <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-5 5-5-5h5V7h10v10z">
-                </path>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-5 5-5-5h5V7h10v10z"></path>
               </svg>
-              <span class="text-sm text-gray-600 dark:text-gray-400">Alerts:</span>
-              <span class="text-sm font-semibold text-gray-900 dark:text-white">{@alert_count}</span>
+              <span class="text-sm text-gray-400">Alerts:</span>
+              <span class="text-sm font-semibold text-white">{@alert_count}</span>
             </div>
-            
-<!-- Manual Controls Toggle -->
+
+            <!-- Manual Controls Toggle -->
             <button
               phx-click="toggle_manual_controls"
-              class="inline-flex items-center px-3 py-2 border border-gray-300 dark:border-gray-600 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+              class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-indigo-600 border border-white/10 rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-300/50"
             >
               <svg class="-ml-0.5 mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
