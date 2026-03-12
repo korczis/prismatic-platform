@@ -115,6 +115,25 @@ defmodule Mix.Tasks.Performance.Hardening do
     end
   end
 
+  ## Memory Safety Helper
+
+  # MEMORY SAFETY: Safe component atom creation using predefined whitelist
+  defp safe_component_atom(component_str) when is_binary(component_str) do
+    case component_str do
+      "ets_cache" -> :ets_cache
+      "database" -> :database
+      "redis_sessions" -> :redis_sessions
+      "memory" -> :memory
+      "osint_tools" -> :osint_tools
+      "static_assets" -> :static_assets
+      "connection_pools" -> :connection_pools
+      unknown ->
+        Mix.shell().error("❌ Unknown component: #{unknown}")
+        Mix.shell().info("Available components: #{Enum.join(@optimization_components, ", ")}")
+        System.halt(1)
+    end
+  end
+
   ## Operation Mode Determination
 
   defp determine_operation_mode(opts) do
@@ -122,7 +141,11 @@ defmodule Mix.Tasks.Performance.Hardening do
       Map.get(opts, :status) -> {:status}
       Map.get(opts, :benchmark) -> {:benchmark}
       Map.get(opts, :emergency) -> {:emergency}
-      Map.get(opts, :component) -> {:component, String.to_atom(Map.get(opts, :component))}
+      Map.get(opts, :component) ->
+        # MEMORY SAFETY: Validate component against whitelist before atom creation
+        component_str = Map.get(opts, :component)
+        component_atom = safe_component_atom(component_str)
+        {:component, component_atom}
       true -> {:full_hardening}
     end
   end

@@ -27,6 +27,17 @@ defmodule PrismaticApi.Health do
 
   alias PrismaticHealth.PlatformCoordinator
   alias PrismaticSupervisor.PlatformCoordinator, as: SupervisorCoordinator
+
+  # Memory Safety: Known app names to prevent atom table exhaustion from dynamic app counting
+  @known_app_names MapSet.new([
+    "prismatic", "prismatic_web", "prismatic_api", "prismatic_auth", "prismatic_labs",
+    "prismatic_agents", "prismatic_core", "prismatic_telemetry", "prismatic_safety",
+    "prismatic_admin", "prismatic_cli", "prismatic_perimeter", "prismatic_osint",
+    "prismatic_3nl", "prismatic_trinity", "prismatic_dd", "prismatic_academy",
+    "prismatic_annihilation", "prismatic_supervisor", "prismatic_plugin_kit",
+    "prismatic_nabla", "prismatic_logic_prolog", "prismatic_credo"
+  ])
+
   @type health_status :: :healthy | :degraded | :unhealthy | :unknown
   @type deployment_readiness :: %{
           ready: boolean(),
@@ -237,6 +248,17 @@ defmodule PrismaticApi.Health do
 
   ## Private Implementation
 
+  # Memory Safety: Safe app atom creation to prevent atom table exhaustion
+  defp safe_app_atom(app_str) when is_binary(app_str) do
+    if MapSet.member?(@known_app_names, app_str) do
+      {:ok, String.to_atom("app_count_#{app_str}")}
+    else
+      require Logger
+      Logger.error("Health: Unknown app name rejected for atom creation", app: app_str, type: "security_rejection")
+      {:error, :unknown_app}
+    end
+  end
+
   defp get_supervisor_health do
     try do
       SupervisorCoordinator.platform_health_score()
@@ -352,20 +374,28 @@ defmodule PrismaticApi.Health do
 
   defp count_app_endpoints(app_name) do
     app_str = to_string(app_name) |> String.replace("Elixir.", "")
-    app_key = String.to_atom("app_count_#{app_str}")
 
-    # O(1) lookup from ETS cache
-    case :ets.whereis(@app_endpoints_counter_table) do
-      :undefined ->
-        # Calculate and cache on first access
-        count = calculate_and_cache_app_count(app_str, app_key)
-        count
+    # MEMORY SAFETY: Use safe app atom creation to prevent atom table exhaustion
+    case safe_app_atom(app_str) do
+      {:ok, app_key} ->
+        # O(1) lookup from ETS cache
+        case :ets.whereis(@app_endpoints_counter_table) do
+          :undefined ->
+            # Calculate and cache on first access
+            count = calculate_and_cache_app_count(app_str, app_key)
+            count
 
-      _table ->
-        case :ets.lookup(@app_endpoints_counter_table, app_key) do
-          [{^app_key, count}] -> count
-          [] -> calculate_and_cache_app_count(app_str, app_key)
+          _table ->
+            case :ets.lookup(@app_endpoints_counter_table, app_key) do
+              [{^app_key, count}] -> count
+              [] -> calculate_and_cache_app_count(app_str, app_key)
+            end
         end
+
+      {:error, _reason} ->
+        require Logger
+        Logger.error("Health: Rejected unsafe app name for counting", app: app_str, type: "security_rejection")
+        0  # Return zero count for unknown apps
     end
   end
 

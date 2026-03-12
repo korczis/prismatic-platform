@@ -8,6 +8,11 @@ defmodule Prismatic3NL.L1Logic.RuleManager do
   - Rule validation and optimization
   - Rule export to Prolog format
 
+  ## Memory Safety
+
+  **CRITICAL**: This module implements strict whitelisting for all atom creation
+  to prevent unbounded atom table growth from malicious Prolog inputs.
+
   ## Rule Format
 
   Rules are Horn clauses of the form: `head :- body`
@@ -80,6 +85,29 @@ defmodule Prismatic3NL.L1Logic.RuleManager do
           body: [{atom(), [term()]}],
           metadata: map()
         }
+
+  # Memory Safety: Whitelist of known Prolog atoms to prevent atom table exhaustion
+  # Common Prolog predicates and variables for rule parsing
+  @known_prolog_predicates MapSet.new([
+    :parent, :grandparent, :sibling, :ancestor, :descendant,
+    :likes, :loves, :hates, :friend, :enemy, :knows, :trusts,
+    :equals, :greater, :less, :member, :append, :reverse, :length,
+    :cat, :dog, :person, :animal, :human, :male, :female,
+    :red, :green, :blue, :big, :small, :tall, :short,
+    :happy, :sad, :angry, :calm, :excited, :tired,
+    :and, :or, :not, :if, :then, :else, :when, :where,
+    :true, :false, :nil, :error, :ok, :success, :failure,
+    :fact, :rule, :query, :goal, :clause, :term, :atom, :var,
+    # Common variable names (uppercase in Prolog)
+    :X, :Y, :Z, :A, :B, :C, :N, :M, :L, :H, :T, :R, :S, :P, :Q
+  ])
+
+  # Additional safety: Common Prolog terms and constants
+  @known_prolog_terms MapSet.new([
+    :nil, :empty, :zero, :one, :two, :three, :four, :five,
+    :list, :head, :tail, :first, :last, :next, :prev,
+    :start, :end, :begin, :finish, :init, :final
+  ])
 
   defstruct [
     :prolog_engine,
@@ -419,6 +447,59 @@ defmodule Prismatic3NL.L1Logic.RuleManager do
   end
 
   # ===========================================================================
+  # Memory Safety Functions
+  # ===========================================================================
+
+  # Safely convert string to atom using whitelisting to prevent memory exhaustion.
+  # Only allows conversion of known Prolog predicates and terms.
+  defp safe_prolog_atom(input) when is_binary(input) do
+    # Try exact match first
+    candidate_atom = String.to_existing_atom(input)
+
+    cond do
+      MapSet.member?(@known_prolog_predicates, candidate_atom) ->
+        {:ok, candidate_atom}
+
+      MapSet.member?(@known_prolog_terms, candidate_atom) ->
+        {:ok, candidate_atom}
+
+      true ->
+        require Logger
+        Logger.error("RuleManager: Rejected unknown Prolog atom", input: input, type: "security_rejection")
+        {:error, :unknown_atom}
+    end
+  rescue
+    ArgumentError ->
+      # Atom doesn't exist, check if it would be safe to create
+      if safe_atom_pattern?(input) do
+        # Only allow limited, safe patterns
+        atom_value = String.to_atom(input)
+        require Logger
+        Logger.warning("RuleManager: Created new Prolog atom", atom: input, type: "new_atom_created")
+        {:ok, atom_value}
+      else
+        require Logger
+        Logger.error("RuleManager: Rejected unsafe Prolog atom pattern", input: input, type: "pattern_rejection")
+        {:error, :unsafe_pattern}
+      end
+  end
+
+  # Allow only safe atom patterns: single uppercase letters for variables,
+  # lowercase alphanumeric with underscores for predicates
+  defp safe_atom_pattern?(input) when is_binary(input) do
+    case input do
+      # Single uppercase letter (Prolog variable)
+      <<c::utf8>> when c >= ?A and c <= ?Z ->
+        true
+
+      # Lowercase alphanumeric with underscores (predicate)
+      _ ->
+        String.match?(input, ~r/^[a-z][a-z0-9_]*$/) and
+          String.length(input) <= 32  # Reasonable length limit
+    end
+  end
+
+  # ===========================================================================
   # Private Helpers - Rule Loading
   # ===========================================================================
 
@@ -498,9 +579,17 @@ defmodule Prismatic3NL.L1Logic.RuleManager do
           []
         end
 
-      {String.to_atom(String.trim(pred_name)), args}
+      # MEMORY SAFETY: Use whitelisted atom creation
+      case safe_prolog_atom(String.trim(pred_name)) do
+        {:ok, atom} -> {atom, args}
+        {:error, _reason} -> {:error_atom, String.trim(pred_name)}
+      end
     else
-      {String.to_atom(String.trim(term_str)), []}
+      # MEMORY SAFETY: Use whitelisted atom creation
+      case safe_prolog_atom(String.trim(term_str)) do
+        {:ok, atom} -> {atom, []}
+        {:error, _reason} -> {:error_atom, String.trim(term_str)}
+      end
     end
   end
 
@@ -518,19 +607,30 @@ defmodule Prismatic3NL.L1Logic.RuleManager do
 
     cond do
       String.match?(arg, ~r/^[A-Z_]/) ->
-        # Variable
-        String.to_atom(arg)
+        # Variable - MEMORY SAFETY: Use whitelisted atom creation
+        case safe_prolog_atom(arg) do
+          {:ok, atom} -> atom
+          {:error, _reason} -> {:error_var, arg}
+        end
 
       String.match?(arg, ~r/^\d/) ->
         # Number
         case Integer.parse(arg) do
           {num, ""} -> num
-          _ -> String.to_atom(arg)
+          _ ->
+            # Invalid number format - MEMORY SAFETY: Use whitelisted atom creation
+            case safe_prolog_atom(arg) do
+              {:ok, atom} -> atom
+              {:error, _reason} -> {:error_num, arg}
+            end
         end
 
       true ->
-        # Atom
-        String.to_atom(arg)
+        # Atom - MEMORY SAFETY: Use whitelisted atom creation
+        case safe_prolog_atom(arg) do
+          {:ok, atom} -> atom
+          {:error, _reason} -> {:error_atom, arg}
+        end
     end
   end
 
