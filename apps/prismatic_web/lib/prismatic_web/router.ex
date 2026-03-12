@@ -336,6 +336,42 @@ defmodule PrismaticWeb.Router do
       # ARCHER SUPREME FIX: Navigation Route Redirects - NMND + NWB Doctrine
       # Redirects public navigation targets to authenticated hub routes
       # Preserves security while fixing all navigation 404 errors
+
+      # -----------------------------------------------------------------------
+      # Unified Content Pages (formerly Zola static site)
+      # Serves markdown from sites/promo/content/ with the hub layout.
+      # Must come AFTER all specific routes to avoid path conflicts.
+      # -----------------------------------------------------------------------
+      live "/about", ContentLive, :show
+      live "/about/:slug", ContentLive, :show
+      live "/capabilities", ContentLive, :show
+      live "/capabilities/:slug", ContentLive, :show
+      live "/architecture", ContentLive, :show
+      live "/architecture/:slug", ContentLive, :show
+      live "/apps", ContentLive, :show
+      live "/apps/:slug", ContentLive, :show
+      live "/academy", ContentLive, :show
+      live "/academy/:slug", ContentLive, :show
+      live "/philosophy", ContentLive, :show
+      live "/philosophy/:slug", ContentLive, :show
+      live "/teams", ContentLive, :show
+      live "/teams/:slug", ContentLive, :show
+      live "/technologies", ContentLive, :show
+      live "/technologies/:slug", ContentLive, :show
+      live "/faq", ContentLive, :show
+      live "/faq/:slug", ContentLive, :show
+      live "/agents", ContentLive, :show
+      live "/agents/:slug", ContentLive, :show
+      live "/investigations", ContentLive, :show
+      live "/investigations/:slug", ContentLive, :show
+      live "/mycelial", ContentLive, :show
+      live "/mycelial/:slug", ContentLive, :show
+      # Multi-level content paths (e.g. /developers/community)
+      live "/developers/community", ContentLive, :show
+      live "/developers/api", ContentLive, :show
+      live "/developers/sdk", ContentLive, :show
+      live "/developers/contributing", ContentLive, :show
+      live "/developers/architecture", ContentLive, :show
     end
 
     # Simple landing page controller for UI_PREVIEW mode (no database dependencies)
