@@ -242,7 +242,7 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
                 placeholder="Search agents, commands, workflows, and documentation..."
                 phx-debounce={@debounce_ms}
                 phx-keydown="keyboard_nav"
-                class="block w-full pl-11 sm:pl-12 pr-12 sm:pr-20 py-3 sm:py-4 text-base sm:text-lg border-2 border-white/5 rounded-xl bg-gray-950 text-white placeholder-gray-500 focus:ring-2 focus:ring-indigo-500 focus:ring-indigo-400 focus:border-transparent transition-all duration-200 shadow-sm hover:shadow-md"
+                class="block w-full pl-11 sm:pl-12 pr-12 sm:pr-20 py-3 sm:py-4 text-base sm:text-lg border-2 border-white/5 rounded-xl bg-gray-950 text-white placeholder-gray-500 focus:ring-4 focus:ring-indigo-500 focus:ring-indigo-400 focus:border-transparent transition-all duration-200 shadow-sm hover:shadow-md"
                 autofocus
               />
               <%= if @query != "" do %>

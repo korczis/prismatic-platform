@@ -457,10 +457,10 @@ defmodule PrismaticWeb.NmndDashboardLive do
                   <span class={[
                     "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                     case severity do
-                      :critical -> "bg-red-100 text-red-800"
-                      :high -> "bg-orange-100 text-orange-800"
-                      :medium -> "bg-yellow-100 text-yellow-800"
-                      _ -> "bg-gray-100 text-gray-800"
+                      :critical -> "bg-red-500/10 text-red-300"
+                      :high -> "bg-orange-500/10 text-orange-300"
+                      :medium -> "bg-yellow-500/10 text-yellow-300"
+                      _ -> "bg-gray-500/10 text-gray-300"
                     end
                   ]}>
                     {count} {severity}
@@ -746,10 +746,10 @@ defmodule PrismaticWeb.NmndDashboardLive do
                     <span class={[
                       "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                       case violation.severity do
-                        :critical -> "bg-red-100 text-red-800"
-                        :high -> "bg-orange-100 text-orange-800"
-                        :medium -> "bg-yellow-100 text-yellow-800"
-                        _ -> "bg-gray-100 text-gray-800"
+                        :critical -> "bg-red-500/10 text-red-300"
+                        :high -> "bg-orange-500/10 text-orange-300"
+                        :medium -> "bg-yellow-500/10 text-yellow-300"
+                        _ -> "bg-gray-500/10 text-gray-300"
                       end
                     ]}>
                       {violation.severity}

@@ -94,12 +94,12 @@ defmodule PrismaticWeb.Perimeter.Components.GradeBadgeComponent do
     """
   end
 
-  defp grade_badge_class(:A), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-  defp grade_badge_class(:B), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
-  defp grade_badge_class(:C), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-  defp grade_badge_class(:D), do: "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
-  defp grade_badge_class(:F), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-  defp grade_badge_class(_), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+  defp grade_badge_class(:A), do: "bg-green-500/10 text-green-300"
+  defp grade_badge_class(:B), do: "bg-blue-500/10 text-blue-300"
+  defp grade_badge_class(:C), do: "bg-yellow-500/10 text-yellow-300"
+  defp grade_badge_class(:D), do: "bg-orange-500/10 text-orange-300"
+  defp grade_badge_class(:F), do: "bg-red-500/10 text-red-300"
+  defp grade_badge_class(_), do: "bg-gray-950 text-gray-300"
 
   defp trend_class(:improving), do: "text-green-400"
   defp trend_class(:degrading), do: "text-red-400"

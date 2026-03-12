@@ -256,7 +256,7 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
             ></textarea>
             <button
               type="submit"
-              class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+              class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
             >
               <.icon name="hero-magnifying-glass" class="h-5 w-5 mr-2" /> Analyze Content
             </button>
@@ -408,7 +408,7 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
                 {@selected_technique.name}
               </h3>
               <div class="flex items-center space-x-4 mt-2">
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-500/10 text-blue-300">
                   {@selected_technique.category |> Atom.to_string() |> String.capitalize()}
                 </span>
                 <.severity_badge severity={@selected_technique.severity} />
@@ -671,11 +671,11 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
     <span class={[
       "inline-flex items-center px-2 py-0.5 rounded text-xs font-medium",
       case @severity do
-        :critical -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-        :high -> "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
-        :medium -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-        :low -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-        _ -> "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+        :critical -> "bg-red-500/10 text-red-300"
+        :high -> "bg-orange-500/10 text-orange-300"
+        :medium -> "bg-yellow-500/10 text-yellow-300"
+        :low -> "bg-green-500/10 text-green-300"
+        _ -> "bg-white/5 text-gray-300"
       end
     ]}>
       {@severity |> Atom.to_string() |> String.capitalize()}

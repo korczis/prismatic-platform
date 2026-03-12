@@ -513,8 +513,8 @@ defmodule PrismaticWeb.Telemetry.AuthSecurityPage do
   defp threat_level(count) when count > 20, do: "Medium"
   defp threat_level(_), do: "Low"
 
-  defp threat_level_color(count) when count > 100, do: "bg-red-100 text-red-800"
-  defp threat_level_color(count) when count > 50, do: "bg-orange-100 text-orange-800"
-  defp threat_level_color(count) when count > 20, do: "bg-yellow-100 text-yellow-800"
-  defp threat_level_color(_), do: "bg-green-100 text-green-800"
+  defp threat_level_color(count) when count > 100, do: "bg-red-500/10 text-red-300"
+  defp threat_level_color(count) when count > 50, do: "bg-orange-500/10 text-orange-300"
+  defp threat_level_color(count) when count > 20, do: "bg-yellow-500/10 text-yellow-300"
+  defp threat_level_color(_), do: "bg-green-500/10 text-green-300"
 end

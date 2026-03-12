@@ -348,7 +348,7 @@ defmodule PrismaticWeb.PromptEditorLive do
                 <button
                   type="button"
                   phx-click="discard_changes"
-                  class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-md hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
+                  class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-md hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500 bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
                 >
                   <.icon name="hero-arrow-uturn-left" class="w-4 h-4 mr-2" /> Discard
                 </button>
@@ -357,7 +357,7 @@ defmodule PrismaticWeb.PromptEditorLive do
                   type="button"
                   phx-click="save_draft"
                   phx-value-prompt={Jason.encode!(form_data(@changeset))}
-                  class="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                  class="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
                 >
                   <.icon name="hero-document-text" class="w-4 h-4 mr-2" /> Save Draft
                 </button>
@@ -366,7 +366,7 @@ defmodule PrismaticWeb.PromptEditorLive do
                   type="button"
                   phx-click="publish_prompt"
                   phx-value-prompt={Jason.encode!(form_data(@changeset))}
-                  class="px-4 py-2 text-sm font-medium text-white bg-green-600 border border-transparent rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+                  class="px-4 py-2 text-sm font-medium text-white bg-green-600 border border-transparent rounded-md hover:bg-green-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-green-500"
                   disabled={@changeset.valid? == false or @security_errors != []}
                 >
                   <.icon name="hero-rocket-launch" class="w-4 h-4 mr-2" /> Publish
@@ -503,7 +503,7 @@ defmodule PrismaticWeb.PromptEditorLive do
                   <div class="flex items-center justify-between">
                     <h3 class="text-sm font-medium text-white">
                       Variables
-                      <span class="ml-2 px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded-full bg-blue-500/10 text-blue-300">
+                      <span class="ml-2 px-2 py-1 text-xs bg-blue-500/10 text-blue-300 rounded-full ">
                         {map_size(@extracted_variables)}
                       </span>
                     </h3>

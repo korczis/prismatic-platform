@@ -867,23 +867,28 @@ defmodule Prismatic.Investigations.EntityUnificationLayer do
 
           cost = if char1 == char2, do: 0, else: 1
 
-          min_val =
-            min(
-              # deletion
-              inner_matrix[i - 1][j] + 1,
-              min(
-                # insertion
-                inner_matrix[i][j - 1] + 1,
-                # substitution
-                inner_matrix[i - 1][j - 1] + cost
-              )
-            )
+          # Safe matrix access with bounds checking
+          deletion_cost = get_matrix_value(inner_matrix, i - 1, j) + 1
+          insertion_cost = get_matrix_value(inner_matrix, i, j - 1) + 1
+          substitution_cost = get_matrix_value(inner_matrix, i - 1, j - 1) + cost
+
+          min_val = min(deletion_cost, min(insertion_cost, substitution_cost))
 
           put_in(inner_matrix[i][j], min_val)
         end)
       end)
 
-    final_matrix[len1][len2]
+    # Safe final access
+    get_matrix_value(final_matrix, len1, len2)
+  end
+
+  # Safe matrix access helper
+  defp get_matrix_value(matrix, i, j) do
+    case Map.get(matrix, i) do
+      nil -> 0
+      row when is_map(row) -> Map.get(row, j, 0)
+      _ -> 0
+    end
   end
 
   # Utility functions

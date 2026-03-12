@@ -187,7 +187,7 @@ defmodule PrismaticWeb.Academy.DashboardLive do
 
           <.link
             navigate="/labs"
-            class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+            class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
           >
             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
@@ -970,16 +970,16 @@ defmodule PrismaticWeb.Academy.DashboardLive do
 
     case difficulty do
       :beginner ->
-        "#{base} bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+        "#{base} bg-green-500/10 text-green-300"
 
       :intermediate ->
-        "#{base} bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+        "#{base} bg-yellow-500/10 text-yellow-300"
 
       :advanced ->
-        "#{base} bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+        "#{base} bg-red-500/10 text-red-300"
 
       _ ->
-        "#{base} bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+        "#{base} bg-white/5 text-gray-300"
     end
   end
 
@@ -989,16 +989,16 @@ defmodule PrismaticWeb.Academy.DashboardLive do
 
     case status do
       :healthy ->
-        "#{base} bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+        "#{base} bg-green-500/10 text-green-300"
 
       :degraded ->
-        "#{base} bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+        "#{base} bg-yellow-500/10 text-yellow-300"
 
       :unhealthy ->
-        "#{base} bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+        "#{base} bg-red-500/10 text-red-300"
 
       _ ->
-        "#{base} bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+        "#{base} bg-white/5 text-gray-300"
     end
   end
 

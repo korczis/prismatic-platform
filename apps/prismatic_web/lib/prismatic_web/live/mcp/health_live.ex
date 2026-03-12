@@ -239,10 +239,10 @@ defmodule PrismaticWeb.Mcp.HealthLive do
   defp health_dot_color(:unhealthy), do: "bg-red-500"
   defp health_dot_color(_), do: "bg-gray-400"
 
-  defp health_badge_class(:healthy), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-  defp health_badge_class(:degraded), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-  defp health_badge_class(:unhealthy), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-  defp health_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
+  defp health_badge_class(:healthy), do: "bg-green-500/10 text-green-300"
+  defp health_badge_class(:degraded), do: "bg-yellow-500/10 text-yellow-300"
+  defp health_badge_class(:unhealthy), do: "bg-red-500/10 text-red-300"
+  defp health_badge_class(_), do: "bg-white/5 text-gray-300"
 
   defp health_label(:healthy), do: "Healthy"
   defp health_label(:degraded), do: "Degraded"

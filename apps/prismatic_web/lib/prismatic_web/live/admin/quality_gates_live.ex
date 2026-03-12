@@ -259,7 +259,7 @@ defmodule PrismaticWeb.Admin.QualityGatesLive do
           </div>
           <button
             phx-click="refresh"
-            class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg px-5 py-2.5 bg-blue-600 hover:bg-blue-700"
+            class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-500/50 font-medium rounded-lg px-5 py-2.5 bg-blue-600 hover:bg-blue-700"
           >
             <span class="mr-2">🔄</span> Refresh
           </button>
@@ -440,13 +440,13 @@ defmodule PrismaticWeb.Admin.QualityGatesLive do
 
   ## Helper Functions
 
-  defp score_badge_class(score) when score >= 95, do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp score_badge_class(score) when score >= 95, do: "bg-green-500/10 text-green-300"
 
-  defp score_badge_class(score) when score >= 80, do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp score_badge_class(score) when score >= 80, do: "bg-blue-500/10 text-blue-300"
 
-  defp score_badge_class(score) when score >= 60, do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp score_badge_class(score) when score >= 60, do: "bg-yellow-500/10 text-yellow-300"
 
-  defp score_badge_class(_score), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp score_badge_class(_score), do: "bg-red-500/10 text-red-300"
 
   defp score_status(score) when score >= 95, do: "Excellent"
   defp score_status(score) when score >= 80, do: "Good"
@@ -471,8 +471,8 @@ defmodule PrismaticWeb.Admin.QualityGatesLive do
   defp gate_status_class(:pass), do: "flex items-center justify-center w-12 h-12"
   defp gate_status_class(:fail), do: "flex items-center justify-center w-12 h-12"
 
-  defp severity_badge_class("critical"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-  defp severity_badge_class("high"), do: "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
-  defp severity_badge_class("medium"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-  defp severity_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp severity_badge_class("critical"), do: "bg-red-500/10 text-red-300"
+  defp severity_badge_class("high"), do: "bg-orange-500/10 text-orange-300"
+  defp severity_badge_class("medium"), do: "bg-yellow-500/10 text-yellow-300"
+  defp severity_badge_class(_), do: "bg-white/5 text-gray-300"
 end

@@ -820,7 +820,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
           <button
             type="submit"
-            class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30"
+            class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-500/50 font-medium rounded-lg text-sm px-5 py-2.5 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30"
           >
             Start Investigation
           </button>
@@ -2151,30 +2151,30 @@ defmodule PrismaticWeb.DueDiligenceLive do
   defp summary_subject_display(%Summary{subject: %{name: name}}) when is_binary(name), do: name
   defp summary_subject_display(_), do: "Unknown Subject"
 
-  defp recommendation_badge_class(:go), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp recommendation_badge_class(:go), do: "bg-green-500/10 text-green-300"
 
-  defp recommendation_badge_class(:no_go), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp recommendation_badge_class(:no_go), do: "bg-red-500/10 text-red-300"
 
-  defp recommendation_badge_class(:conditional_go), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp recommendation_badge_class(:conditional_go), do: "bg-yellow-500/10 text-yellow-300"
 
   # Handle risk level atoms that might be passed to recommendation badge
-  defp recommendation_badge_class(:low), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-  defp recommendation_badge_class(:medium), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-  defp recommendation_badge_class(:high), do: "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
-  defp recommendation_badge_class(:critical), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp recommendation_badge_class(:low), do: "bg-green-500/10 text-green-300"
+  defp recommendation_badge_class(:medium), do: "bg-yellow-500/10 text-yellow-300"
+  defp recommendation_badge_class(:high), do: "bg-orange-500/10 text-orange-300"
+  defp recommendation_badge_class(:critical), do: "bg-red-500/10 text-red-300"
 
-  defp recommendation_badge_class(:unknown), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+  defp recommendation_badge_class(:unknown), do: "bg-gray-950 text-gray-300"
 
   # Fallback for any other values
-  defp recommendation_badge_class(_), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+  defp recommendation_badge_class(_), do: "bg-gray-950 text-gray-300"
 
-  defp risk_badge_class(:low), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-  defp risk_badge_class(:medium), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-  defp risk_badge_class(:high), do: "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
+  defp risk_badge_class(:low), do: "bg-green-500/10 text-green-300"
+  defp risk_badge_class(:medium), do: "bg-yellow-500/10 text-yellow-300"
+  defp risk_badge_class(:high), do: "bg-orange-500/10 text-orange-300"
 
-  defp risk_badge_class(:critical), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp risk_badge_class(:critical), do: "bg-red-500/10 text-red-300"
 
-  defp risk_badge_class(:unknown), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+  defp risk_badge_class(:unknown), do: "bg-gray-950 text-gray-300"
 
   defp risk_level_value(:low), do: 1
   defp risk_level_value(:medium), do: 2

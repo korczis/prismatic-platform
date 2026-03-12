@@ -356,11 +356,11 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
                     <span class={[
                       "ml-2 px-2 py-1 rounded-full text-xs font-medium",
                       case entry.severity do
-                        "CRITICAL" -> "bg-red-100 text-red-800 bg-red-500/30 text-red-300"
-                        "HIGH" -> "bg-orange-100 text-orange-800 bg-orange-500/30 text-orange-300"
-                        "MEDIUM" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/30 text-yellow-300"
-                        "LOW" -> "bg-green-100 text-green-800 bg-green-500/30 text-green-300"
-                        _ -> "bg-blue-100 text-blue-800 bg-blue-500/30 text-blue-300"
+                        "CRITICAL" -> "bg-red-500/30 text-red-300"
+                        "HIGH" -> "bg-orange-500/30 text-orange-300"
+                        "MEDIUM" -> "bg-yellow-500/30 text-yellow-300"
+                        "LOW" -> "bg-green-500/30 text-green-300"
+                        _ -> "bg-blue-500/30 text-blue-300"
                       end
                     ]}>
                       {entry.severity}
@@ -391,7 +391,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
                       Mark Reviewed
                     </button>
                   <% else %>
-                    <span class="px-3 py-1 text-xs bg-gray-100 text-gray-200 bg-white/5 text-gray-300 rounded">
+                    <span class="px-3 py-1 text-xs bg-white/5 text-gray-300 rounded">
                       Reviewed
                     </span>
                   <% end %>
@@ -467,10 +467,10 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
                 <span class={[
                   "px-3 py-1 rounded-full text-xs font-medium",
                   case regulation.status do
-                    "compliant" -> "bg-green-100 text-green-800 bg-green-500/30 text-green-300"
-                    "at_risk" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/30 text-yellow-300"
-                    "violation" -> "bg-red-100 text-red-800 bg-red-500/30 text-red-300"
-                    _ -> "bg-gray-100 text-gray-200 bg-gray-950/30 text-gray-300"
+                    "compliant" -> "bg-green-500/30 text-green-300"
+                    "at_risk" -> "bg-yellow-500/30 text-yellow-300"
+                    "violation" -> "bg-red-500/30 text-red-300"
+                    _ -> "bg-gray-950/30 text-gray-300"
                   end
                 ]}>
                   {regulation.status}

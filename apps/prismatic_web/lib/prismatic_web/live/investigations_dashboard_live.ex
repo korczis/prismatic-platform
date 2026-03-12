@@ -943,7 +943,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
         <% end %>
 
         <%= if @investigation.error_message do %>
-          <div class="md:col-span-2">
+          <div class="lg:col-span-2">
             <h3 class="text-sm font-medium text-red-600 mb-2">Error Message</h3>
             <p class="text-sm text-red-800 bg-red-50 p-4 rounded-lg border border-red-200">
               {@investigation.error_message}
@@ -1070,13 +1070,13 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
   defp inv_format_badge(value, "status") do
     {color_class, display} =
       case value do
-        "created" -> {"bg-gray-100 text-gray-200", "Created"}
-        "pending" -> {"bg-yellow-100 text-yellow-800", "Pending"}
-        "in_progress" -> {"bg-blue-100 text-blue-800", "In Progress"}
-        "completed" -> {"bg-emerald-100 text-emerald-800", "Completed"}
-        "failed" -> {"bg-red-100 text-red-800", "Failed"}
-        "cancelled" -> {"bg-gray-100 text-gray-200", "Cancelled"}
-        _ -> {"bg-gray-100 text-gray-200", value}
+        "created" -> {"bg-gray-500/10 text-gray-300", "Created"}
+        "pending" -> {"bg-yellow-500/10 text-yellow-300", "Pending"}
+        "in_progress" -> {"bg-blue-500/10 text-blue-300", "In Progress"}
+        "completed" -> {"bg-emerald-500/10 text-emerald-300", "Completed"}
+        "failed" -> {"bg-red-500/10 text-red-300", "Failed"}
+        "cancelled" -> {"bg-gray-500/10 text-gray-300", "Cancelled"}
+        _ -> {"bg-gray-500/10 text-gray-300", value}
       end
 
     Phoenix.HTML.raw("""
@@ -1087,11 +1087,11 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
   defp inv_format_badge(value, "priority") do
     {color_class, display} =
       case value do
-        "low" -> {"bg-gray-100 text-gray-200", "Low"}
-        "normal" -> {"bg-blue-100 text-blue-800", "Normal"}
-        "high" -> {"bg-amber-100 text-amber-800", "High"}
-        "critical" -> {"bg-red-100 text-red-800", "Critical"}
-        _ -> {"bg-gray-100 text-gray-200", value}
+        "low" -> {"bg-gray-500/10 text-gray-300", "Low"}
+        "normal" -> {"bg-blue-500/10 text-blue-300", "Normal"}
+        "high" -> {"bg-amber-500/10 text-amber-300", "High"}
+        "critical" -> {"bg-red-500/10 text-red-300", "Critical"}
+        _ -> {"bg-gray-500/10 text-gray-300", value}
       end
 
     Phoenix.HTML.raw("""
@@ -1102,15 +1102,15 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
   defp inv_format_badge(value, "target_type") do
     {color_class, display} =
       case value do
-        "email" -> {"bg-indigo-100 text-indigo-800", "Email"}
-        "domain" -> {"bg-purple-100 text-purple-800", "Domain"}
-        "person" -> {"bg-pink-100 text-pink-800", "Person"}
-        "company" -> {"bg-cyan-100 text-cyan-800", "Company"}
-        "ip" -> {"bg-teal-100 text-teal-800", "IP Address"}
-        "phone" -> {"bg-orange-100 text-orange-800", "Phone"}
-        "address" -> {"bg-lime-100 text-lime-800", "Address"}
-        "social_profile" -> {"bg-fuchsia-100 text-fuchsia-800", "Social Profile"}
-        _ -> {"bg-gray-100 text-gray-200", value}
+        "email" -> {"bg-indigo-500/10 text-indigo-300", "Email"}
+        "domain" -> {"bg-purple-500/10 text-purple-300", "Domain"}
+        "person" -> {"bg-pink-500/10 text-pink-300", "Person"}
+        "company" -> {"bg-cyan-500/10 text-cyan-300", "Company"}
+        "ip" -> {"bg-teal-500/10 text-teal-300", "IP Address"}
+        "phone" -> {"bg-orange-500/10 text-orange-300", "Phone"}
+        "address" -> {"bg-lime-500/10 text-lime-300", "Address"}
+        "social_profile" -> {"bg-fuchsia-500/10 text-fuchsia-300", "Social Profile"}
+        _ -> {"bg-gray-500/10 text-gray-300", value}
       end
 
     Phoenix.HTML.raw("""

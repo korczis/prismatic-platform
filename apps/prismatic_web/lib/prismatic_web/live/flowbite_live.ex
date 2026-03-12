@@ -156,7 +156,7 @@ defmodule PrismaticWeb.FlowbiteLive do
               aria-controls="generate-panel"
               id="generate-tab"
               class={[
-                "py-2 px-1 border-b-2 font-medium text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2",
+                "py-2 px-1 border-b-2 font-medium text-sm transition-colors focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:ring-offset-2",
                 if(@current_tab == "generate",
                   do: "border-indigo-500 text-indigo-600",
                   else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"
@@ -173,7 +173,7 @@ defmodule PrismaticWeb.FlowbiteLive do
               aria-controls="analyze-panel"
               id="analyze-tab"
               class={[
-                "py-2 px-1 border-b-2 font-medium text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2",
+                "py-2 px-1 border-b-2 font-medium text-sm transition-colors focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:ring-offset-2",
                 if(@current_tab == "analyze",
                   do: "border-indigo-500 text-indigo-600",
                   else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"
@@ -190,7 +190,7 @@ defmodule PrismaticWeb.FlowbiteLive do
               aria-controls="browse-panel"
               id="browse-tab"
               class={[
-                "py-2 px-1 border-b-2 font-medium text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2",
+                "py-2 px-1 border-b-2 font-medium text-sm transition-colors focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:ring-offset-2",
                 if(@current_tab == "browse",
                   do: "border-indigo-500 text-indigo-600",
                   else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"
@@ -374,7 +374,7 @@ defmodule PrismaticWeb.FlowbiteLive do
                   <div class="flex flex-wrap gap-2">
                     <span
                       :for={component <- components}
-                      class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800"
+                      class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-500/10 text-indigo-300"
                     >
                       {component}
                     </span>
@@ -412,7 +412,7 @@ defmodule PrismaticWeb.FlowbiteLive do
                   <div class="flex flex-wrap gap-2">
                     <span
                       :for={component <- @generated_component.components_used}
-                      class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800"
+                      class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-500/10 text-blue-300"
                     >
                       {component}
                     </span>

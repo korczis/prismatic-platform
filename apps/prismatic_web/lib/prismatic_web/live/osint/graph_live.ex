@@ -114,10 +114,10 @@ defmodule PrismaticWeb.OSINT.GraphLive do
               </p>
             </div>
             <div class="flex items-center space-x-3">
-              <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300">
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-500/10 text-blue-300">
                 {@stats.total_nodes} Entities
               </span>
-              <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300">
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-purple-500/10 text-purple-300">
                 {@stats.total_edges} Connections
               </span>
             </div>
@@ -133,7 +133,7 @@ defmodule PrismaticWeb.OSINT.GraphLive do
               <select
                 phx-change="filter_changed"
                 name="type"
-                class="px-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white text-sm focus:ring-2 focus:ring-blue-500"
+                class="px-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white text-sm focus:ring-4 focus:ring-blue-500"
               >
                 <option value="all" selected={@filter_type == "all"}>All Entities</option>
                 <option value="person" selected={@filter_type == "person"}>People</option>
@@ -149,7 +149,7 @@ defmodule PrismaticWeb.OSINT.GraphLive do
               <select
                 phx-change="layout_changed"
                 name="layout"
-                class="px-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white text-sm focus:ring-2 focus:ring-blue-500"
+                class="px-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white text-sm focus:ring-4 focus:ring-blue-500"
               >
                 <option value="force-directed" selected={@layout_type == "force-directed"}>
                   Force-Directed

@@ -440,7 +440,7 @@ defmodule PrismaticWeb.Dev.ConsoleLive do
     <!-- Clear Chat Button -->
         <button
           phx-click="clear_chat"
-          class="w-full px-4 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-lg hover:bg-gray-200 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 bg-white/5 text-gray-200 border-white/10 hover:bg-gray-500"
+          class="w-full px-4 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-lg hover:bg-gray-200 focus:ring-4 focus:ring-blue-500 focus:ring-offset-2 bg-white/5 text-gray-200 border-white/10 hover:bg-gray-500"
         >
           Clear Chat
         </button>
@@ -541,7 +541,7 @@ defmodule PrismaticWeb.Dev.ConsoleLive do
               <button
                 type="submit"
                 disabled={@streaming or String.trim(@current_input) == ""}
-                class={"px-6 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 #{if @streaming or String.trim(@current_input) == "", do: "opacity-50 cursor-not-allowed", else: "hover:bg-blue-700"}"}
+                class={"px-6 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg focus:ring-4 focus:ring-blue-500 focus:ring-offset-2 #{if @streaming or String.trim(@current_input) == "", do: "opacity-50 cursor-not-allowed", else: "hover:bg-blue-700"}"}
               >
                 <%= if @streaming do %>
                   <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">

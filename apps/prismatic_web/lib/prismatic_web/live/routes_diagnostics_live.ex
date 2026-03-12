@@ -460,12 +460,12 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
     """
   end
 
-  defp verb_color_class("GET"), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
-  defp verb_color_class("POST"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-  defp verb_color_class("PUT"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-  defp verb_color_class("PATCH"), do: "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
-  defp verb_color_class("DELETE"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-  defp verb_color_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp verb_color_class("GET"), do: "bg-blue-500/10 text-blue-300"
+  defp verb_color_class("POST"), do: "bg-green-500/10 text-green-300"
+  defp verb_color_class("PUT"), do: "bg-yellow-500/10 text-yellow-300"
+  defp verb_color_class("PATCH"), do: "bg-orange-500/10 text-orange-300"
+  defp verb_color_class("DELETE"), do: "bg-red-500/10 text-red-300"
+  defp verb_color_class(_), do: "bg-white/5 text-gray-300"
 
   defp format_timestamp(iso8601_string) when is_binary(iso8601_string) do
     case DateTime.from_iso8601(iso8601_string) do

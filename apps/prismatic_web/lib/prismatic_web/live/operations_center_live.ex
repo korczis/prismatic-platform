@@ -136,7 +136,7 @@ defmodule PrismaticWeb.OperationsCenterLive do
             </div>
 
             <div class="flex items-center space-x-4">
-              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-500/10 text-green-300">
                 <.icon name="hero-check-circle" class="h-4 w-4 mr-1" /> System Ready
               </span>
               <div class="text-right">
@@ -254,7 +254,7 @@ defmodule PrismaticWeb.OperationsCenterLive do
         </div>
 
         <%= if Map.get(@operation, :requires_approval) do %>
-          <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800 bg-red-500/10 text-red-300">
+          <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-500/10 text-red-300">
             <.icon name="hero-lock-closed" class="h-3 w-3 mr-1" /> Restricted
           </span>
         <% end %>
@@ -289,7 +289,7 @@ defmodule PrismaticWeb.OperationsCenterLive do
           "w-full inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md transition-colors",
           if(Map.get(@operation, :requires_approval),
             do: "text-red-700 bg-red-100 hover:bg-red-200 bg-red-500/10 text-red-300 hover:bg-red-800",
-            else: "text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500"
+            else: "text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-500"
           ),
           if(@executing, do: "opacity-50 cursor-not-allowed", else: "")
         ]}

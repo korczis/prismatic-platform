@@ -370,9 +370,9 @@ defmodule PrismaticWeb.Academy.IntegrationLive do
                 <span class={[
                   "px-2 py-1 text-xs rounded",
                   case rec.priority do
-                    :high -> "bg-red-100 text-red-800"
-                    :medium -> "bg-yellow-100 text-yellow-800"
-                    :low -> "bg-green-100 text-green-800"
+                    :high -> "bg-red-500/10 text-red-300"
+                    :medium -> "bg-yellow-500/10 text-yellow-300"
+                    :low -> "bg-green-500/10 text-green-300"
                   end
                 ]}>
                   {rec.priority}

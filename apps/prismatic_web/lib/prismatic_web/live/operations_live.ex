@@ -476,9 +476,9 @@ defmodule PrismaticWeb.OperationsLive do
         <span class={[
           "text-xs ml-2 px-2 py-1 rounded-full",
           case @impact do
-            "High" -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-            "Medium" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-            _ -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+            "High" -> "bg-red-500/10 text-red-300"
+            "Medium" -> "bg-yellow-500/10 text-yellow-300"
+            _ -> "bg-green-500/10 text-green-300"
           end
         ]}>
           {@impact}

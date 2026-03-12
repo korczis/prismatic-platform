@@ -379,7 +379,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
                   name="query"
                   value={@search_query}
                   placeholder="Search visitors..."
-                  class="w-64 pl-10 pr-4 py-2 text-sm border border-white/10 rounded-lg bg-white/[0.03] text-white placeholder-gray-500 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  class="w-64 pl-10 pr-4 py-2 text-sm border border-white/10 rounded-lg bg-white/[0.03] text-white placeholder-gray-500 focus:ring-4 focus:ring-blue-500 focus:border-transparent"
                 />
                 <svg
                   class="absolute left-3 top-2.5 w-5 h-5 text-gray-400"
@@ -400,7 +400,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
               <div class="relative" data-dropdown-toggle="export-dropdown">
                 <button
                   type="button"
-                  class="px-4 py-2 text-sm font-medium text-gray-200 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  class="px-4 py-2 text-sm font-medium text-gray-200 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-blue-500"
                 >
                   <span class="flex items-center">
                     <svg class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">

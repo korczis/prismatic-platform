@@ -122,7 +122,7 @@ defmodule PrismaticWeb.Admin.ChaosLive do
             <button
               phx-click="run_all_tests"
               disabled={@running}
-              class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg px-5 py-2.5 disabled:opacity-50 bg-blue-600 hover:bg-blue-700"
+              class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-500/50 font-medium rounded-lg px-5 py-2.5 disabled:opacity-50 bg-blue-600 hover:bg-blue-700"
             >
               {if @running, do: "⏳ Running...", else: "🔥 Run All Tests"}
             </button>
@@ -219,9 +219,9 @@ defmodule PrismaticWeb.Admin.ChaosLive do
     """
   end
 
-  defp status_badge_class(:pass), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-  defp status_badge_class(:partial), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-  defp status_badge_class(:fail), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp status_badge_class(:pass), do: "bg-green-500/10 text-green-300"
+  defp status_badge_class(:partial), do: "bg-yellow-500/10 text-yellow-300"
+  defp status_badge_class(:fail), do: "bg-red-500/10 text-red-300"
 
   defp format_status(:pass), do: "Pass"
   defp format_status(:partial), do: "Partial"

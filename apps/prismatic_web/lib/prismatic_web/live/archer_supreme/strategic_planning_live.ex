@@ -173,7 +173,7 @@ defmodule PrismaticWeb.ArcherSupreme.StrategicPlanningLive do
               </div>
               <div>
                 <p class="text-sm text-gray-400">Status</p>
-                <span class={"px-3 py-1 rounded-full text-sm font-medium #{if phase.status == :in_progress, do: "bg-blue-100 text-blue-800", else: "bg-gray-100 text-gray-200"}"}>
+                <span class={"px-3 py-1 rounded-full text-sm font-medium #{if phase.status == :in_progress, do: "bg-blue-500/10 text-blue-300", else: "bg-gray-500/10 text-gray-300"}"}>
                   {String.upcase(to_string(phase.status))}
                 </span>
               </div>

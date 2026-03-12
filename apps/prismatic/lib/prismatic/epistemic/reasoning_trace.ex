@@ -1028,9 +1028,19 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
       step_groups
       |> Map.keys()
       |> Enum.chunk_every(2, 1, :discard)
+      |> Enum.filter(fn [group1, group2] ->
+        # Check both groups have valid steps
+        group1_steps = Map.get(step_groups, group1, [])
+        group2_steps = Map.get(step_groups, group2, [])
+        length(group1_steps) > 0 and length(group2_steps) > 0
+      end)
       |> Enum.map(fn [group1, group2] ->
-        last_step = step_groups[group1] |> List.last()
-        first_step = step_groups[group2] |> hd()
+        # Safe access with verified non-empty lists
+        group1_steps = Map.get(step_groups, group1, [])
+        group2_steps = Map.get(step_groups, group2, [])
+
+        last_step = List.last(group1_steps)
+        first_step = hd(group2_steps)
 
         %{
           from_step: last_step.id,

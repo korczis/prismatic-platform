@@ -69,7 +69,7 @@ defmodule PrismaticWeb.AbResultsLive do
         <div class="flex gap-3">
           <button
             phx-click="refresh"
-            class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
+            class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-500/50 font-medium rounded-lg text-sm px-5 py-2.5 bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
           >
             <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
@@ -84,7 +84,7 @@ defmodule PrismaticWeb.AbResultsLive do
 
           <button
             phx-click="export_json"
-            class="text-white bg-green-700 hover:bg-green-800 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-green-600 hover:bg-green-700 focus:ring-green-800"
+            class="text-white bg-green-700 hover:bg-green-800 focus:ring-4 focus:ring-green-500/50 font-medium rounded-lg text-sm px-5 py-2.5 bg-green-600 hover:bg-green-700 focus:ring-green-800"
           >
             <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
@@ -160,7 +160,7 @@ defmodule PrismaticWeb.AbResultsLive do
                     {String.slice(run.run_id, 0..7)}
                   </td>
                   <td class="px-6 py-4">
-                    <span class="bg-blue-100 text-blue-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded bg-blue-500/10 text-blue-300">
+                    <span class="bg-blue-500/10 text-blue-300 text-xs font-medium mr-2 px-2.5 py-0.5 rounded ">
                       {run.cohort}
                     </span>
                   </td>
@@ -294,7 +294,7 @@ defmodule PrismaticWeb.AbResultsLive do
     assigns = %{}
 
     ~H"""
-    <span class="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded bg-green-500/10 text-green-300">
+    <span class="bg-green-500/10 text-green-300 text-xs font-medium px-2.5 py-0.5 rounded ">
       Completed
     </span>
     """
@@ -304,7 +304,7 @@ defmodule PrismaticWeb.AbResultsLive do
     assigns = %{}
 
     ~H"""
-    <span class="bg-yellow-100 text-yellow-800 text-xs font-medium px-2.5 py-0.5 rounded bg-yellow-500/10 text-yellow-300">
+    <span class="bg-yellow-500/10 text-yellow-300 text-xs font-medium px-2.5 py-0.5 rounded ">
       Running
     </span>
     """
@@ -314,7 +314,7 @@ defmodule PrismaticWeb.AbResultsLive do
     assigns = %{}
 
     ~H"""
-    <span class="bg-red-100 text-red-800 text-xs font-medium px-2.5 py-0.5 rounded bg-red-500/10 text-red-300">
+    <span class="bg-red-500/10 text-red-300 text-xs font-medium px-2.5 py-0.5 rounded ">
       Failed
     </span>
     """
@@ -324,7 +324,7 @@ defmodule PrismaticWeb.AbResultsLive do
     assigns = %{}
 
     ~H"""
-    <span class="bg-gray-100 text-gray-200 text-xs font-medium px-2.5 py-0.5 rounded bg-white/5 text-gray-300">
+    <span class="bg-gray-500/10 text-gray-300 text-xs font-medium px-2.5 py-0.5 rounded bg-white/5 text-gray-300">
       Unknown
     </span>
     """

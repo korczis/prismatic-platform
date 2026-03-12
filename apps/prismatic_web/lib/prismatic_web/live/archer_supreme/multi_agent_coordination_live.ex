@@ -547,10 +547,10 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
 
   defp get_agent_type_color(type) do
     case type do
-      :reconnaissance -> "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
-      :tactical -> "bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
-      :specialist -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-      _ -> "bg-gray-100 text-gray-200 bg-gray-950 text-gray-200"
+      :reconnaissance -> "bg-blue-500/10 text-blue-300"
+      :tactical -> "bg-purple-500/10 text-purple-300"
+      :specialist -> "bg-green-500/10 text-green-300"
+      _ -> "bg-gray-950 text-gray-200"
     end
   end
 
@@ -630,7 +630,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
           <div class="mt-4 flex md:mt-0 md:ml-4 space-x-3">
             <button
               phx-click="refresh"
-              class="inline-flex items-center px-4 py-2 border border-white/10 rounded-lg shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
+              class="inline-flex items-center px-4 py-2 border border-white/10 rounded-lg shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500 bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
             >
               <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
             </button>
@@ -830,7 +830,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
 
                   <div>
                     <p class="text-sm font-medium text-gray-400">Status</p>
-                    <span class="px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
+                    <span class="px-3 py-1 rounded-full text-xs font-medium bg-green-500/10 text-green-300">
                       {String.upcase(to_string(@selected_agent.status))}
                     </span>
                   </div>

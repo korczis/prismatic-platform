@@ -506,8 +506,8 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
           <span class={[
             "px-3 py-1 text-xs font-medium rounded-full",
             if(@incidents != [],
-              do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300",
-              else: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+              do: "bg-red-500/10 text-red-300",
+              else: "bg-green-500/10 text-green-300"
             )
           ]}>
             {length(@incidents)} Active
@@ -944,21 +944,21 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
         <button
           phx-click="acknowledge_incident"
           phx-value-incident_id={@incident.id}
-          class="px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded hover:bg-blue-200 bg-blue-500/10 text-blue-300"
+          class="px-2 py-1 text-xs bg-blue-500/10 text-blue-300 rounded hover:bg-blue-200 "
         >
           Acknowledge
         </button>
         <button
           phx-click="escalate_incident"
           phx-value-incident_id={@incident.id}
-          class="px-2 py-1 text-xs bg-yellow-100 text-yellow-800 rounded hover:bg-yellow-200 bg-yellow-500/10 text-yellow-300"
+          class="px-2 py-1 text-xs bg-yellow-500/10 text-yellow-300 rounded hover:bg-yellow-200 "
         >
           Escalate
         </button>
         <button
           phx-click="resolve_incident"
           phx-value-incident_id={@incident.id}
-          class="px-2 py-1 text-xs bg-green-100 text-green-800 rounded hover:bg-green-200 bg-green-500/10 text-green-300"
+          class="px-2 py-1 text-xs bg-green-500/10 text-green-300 rounded hover:bg-green-200 "
         >
           Resolve
         </button>
@@ -972,11 +972,11 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
     <span class={[
       "inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium",
       case @severity do
-        :critical -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-        :high -> "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
-        :medium -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-        :low -> "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
-        _ -> "bg-gray-100 text-gray-200 bg-gray-950 text-gray-200"
+        :critical -> "bg-red-500/10 text-red-300"
+        :high -> "bg-orange-500/10 text-orange-300"
+        :medium -> "bg-yellow-500/10 text-yellow-300"
+        :low -> "bg-blue-500/10 text-blue-300"
+        _ -> "bg-gray-950 text-gray-200"
       end
     ]}>
       <.icon name={severity_icon(@severity)} class="h-3 w-3 mr-1" />
@@ -991,19 +991,19 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
       "inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium",
       case @status do
         :completed ->
-          "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+          "bg-green-500/10 text-green-300"
 
         :in_progress ->
-          "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300 animate-pulse"
+          "bg-yellow-500/10 text-yellow-300 animate-pulse"
 
         :failed ->
-          "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+          "bg-red-500/10 text-red-300"
 
         :pending ->
-          "bg-gray-100 text-gray-200 bg-gray-950 text-gray-200"
+          "bg-gray-950 text-gray-200"
 
         _ ->
-          "bg-gray-100 text-gray-200 bg-gray-950 text-gray-200"
+          "bg-gray-950 text-gray-200"
       end
     ]}>
       {String.capitalize(to_string(@status))}
@@ -1523,10 +1523,10 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
 
   defp queue_status_color(status) do
     case status do
-      :active -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-      :paused -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-      :error -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-      _ -> "bg-gray-100 text-gray-200 bg-gray-950 text-gray-200"
+      :active -> "bg-green-500/10 text-green-300"
+      :paused -> "bg-yellow-500/10 text-yellow-300"
+      :error -> "bg-red-500/10 text-red-300"
+      _ -> "bg-gray-950 text-gray-200"
     end
   end
 

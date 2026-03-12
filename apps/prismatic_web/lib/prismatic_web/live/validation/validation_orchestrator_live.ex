@@ -175,11 +175,11 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-sm font-medium text-gray-400">System Status</h3>
             <%= if Map.get(@health, :status) == :healthy do %>
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-500/10 text-green-300">
                 Healthy
               </span>
             <% else %>
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-500/10 text-red-300">
                 Degraded
               </span>
             <% end %>
@@ -280,7 +280,7 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
                       {session_id}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-500/10 text-blue-300">
                         Active
                       </span>
                     </td>
@@ -497,9 +497,9 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
 
     {color_class, text} =
       case status do
-        :initialized -> {"bg-green-100 text-green-800", "Ready"}
-        :unavailable -> {"bg-yellow-100 text-yellow-800", "Unavailable"}
-        _ -> {"bg-gray-100 text-gray-200", "Unknown"}
+        :initialized -> {"bg-green-500/10 text-green-300", "Ready"}
+        :unavailable -> {"bg-yellow-500/10 text-yellow-300", "Unavailable"}
+        _ -> {"bg-gray-500/10 text-gray-300", "Unknown"}
       end
 
     assigns = assign(assigns, :color_class, color_class)

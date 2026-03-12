@@ -238,7 +238,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
               <button
                 type="button"
                 phx-click="refresh"
-                class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
               >
                 <.icon name="hero-arrow-path" class="h-4 w-4 mr-2" /> Refresh
               </button>
@@ -246,7 +246,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
               <button
                 type="button"
                 phx-click="show_recovery_modal"
-                class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
               >
                 <.icon name="hero-wrench-screwdriver" class="h-4 w-4 mr-2" /> Recovery Actions
               </button>
@@ -750,9 +750,9 @@ defmodule PrismaticWeb.McpInfrastructureLive do
   end
 
   # Formatting and styling helper functions
-  defp orchestrator_badge_class(%{phase: :ready}), do: "bg-green-100 text-green-800"
-  defp orchestrator_badge_class(%{phase: :error}), do: "bg-red-100 text-red-800"
-  defp orchestrator_badge_class(_), do: "bg-yellow-100 text-yellow-800"
+  defp orchestrator_badge_class(%{phase: :ready}), do: "bg-green-500/10 text-green-300"
+  defp orchestrator_badge_class(%{phase: :error}), do: "bg-red-500/10 text-red-300"
+  defp orchestrator_badge_class(_), do: "bg-yellow-500/10 text-yellow-300"
 
   defp status_indicator_class(:running), do: "bg-green-400"
   defp status_indicator_class(:failed), do: "bg-red-400"
@@ -760,16 +760,16 @@ defmodule PrismaticWeb.McpInfrastructureLive do
   defp status_indicator_class(:stopping), do: "bg-yellow-400"
   defp status_indicator_class(_), do: "bg-gray-400"
 
-  defp health_level_class(:healthy), do: "bg-green-100 text-green-800"
-  defp health_level_class(:warning), do: "bg-yellow-100 text-yellow-800"
-  defp health_level_class(:degraded), do: "bg-orange-100 text-orange-800"
-  defp health_level_class(:critical), do: "bg-red-100 text-red-800"
-  defp health_level_class(_), do: "bg-gray-100 text-gray-200"
+  defp health_level_class(:healthy), do: "bg-green-500/10 text-green-300"
+  defp health_level_class(:warning), do: "bg-yellow-500/10 text-yellow-300"
+  defp health_level_class(:degraded), do: "bg-orange-500/10 text-orange-300"
+  defp health_level_class(:critical), do: "bg-red-500/10 text-red-300"
+  defp health_level_class(_), do: "bg-gray-500/10 text-gray-300"
 
-  defp priority_badge_class(:critical), do: "bg-red-100 text-red-800"
-  defp priority_badge_class(:high), do: "bg-orange-100 text-orange-800"
-  defp priority_badge_class(:medium), do: "bg-yellow-100 text-yellow-800"
-  defp priority_badge_class(_), do: "bg-gray-100 text-gray-200"
+  defp priority_badge_class(:critical), do: "bg-red-500/10 text-red-300"
+  defp priority_badge_class(:high), do: "bg-orange-500/10 text-orange-300"
+  defp priority_badge_class(:medium), do: "bg-yellow-500/10 text-yellow-300"
+  defp priority_badge_class(_), do: "bg-gray-500/10 text-gray-300"
 
   defp format_orchestrator_status(%{phase: phase}), do: String.upcase(to_string(phase))
   defp format_orchestrator_status(_), do: "UNKNOWN"

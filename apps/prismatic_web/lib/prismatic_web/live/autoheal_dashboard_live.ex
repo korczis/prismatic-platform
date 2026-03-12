@@ -208,11 +208,11 @@ defmodule PrismaticWeb.AutohealDashboardLive do
           </div>
           <div class="flex items-center space-x-4">
             <%= if @healing_running do %>
-              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-500/10 text-green-300">
                 <span class="h-2 w-2 mr-2 bg-green-500 rounded-full animate-pulse"></span> Healing
               </span>
             <% else %>
-              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-300">
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-white/5 text-gray-300">
                 Idle
               </span>
             <% end %>

@@ -289,15 +289,15 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
   defp status_color(:unhealthy), do: "bg-red-500"
   defp status_color(_), do: "bg-gray-400"
 
-  defp status_badge_class(:healthy), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-  defp status_badge_class(:degraded), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-  defp status_badge_class(:unhealthy), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-  defp status_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp status_badge_class(:healthy), do: "bg-green-500/10 text-green-300"
+  defp status_badge_class(:degraded), do: "bg-yellow-500/10 text-yellow-300"
+  defp status_badge_class(:unhealthy), do: "bg-red-500/10 text-red-300"
+  defp status_badge_class(_), do: "bg-white/5 text-gray-300"
 
-  defp circuit_badge_class(:closed), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-  defp circuit_badge_class(:open), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-  defp circuit_badge_class(:half_open), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-  defp circuit_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp circuit_badge_class(:closed), do: "bg-green-500/10 text-green-300"
+  defp circuit_badge_class(:open), do: "bg-red-500/10 text-red-300"
+  defp circuit_badge_class(:half_open), do: "bg-yellow-500/10 text-yellow-300"
+  defp circuit_badge_class(_), do: "bg-white/5 text-gray-300"
 
   defp status_label(:healthy), do: "Healthy"
   defp status_label(:degraded), do: "Degraded"
@@ -473,8 +473,8 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
               class={[
                 "px-3 py-1 text-sm rounded-full",
                 if(@filter == :all,
-                  do: "bg-indigo-100 text-indigo-800 bg-indigo-500/10 text-indigo-300",
-                  else: "bg-gray-100 text-gray-600 bg-white/5 text-gray-400"
+                  do: "bg-indigo-500/10 text-indigo-300",
+                  else: "bg-white/5 text-gray-400"
                 )
               ]}
             >
@@ -486,8 +486,8 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
               class={[
                 "px-3 py-1 text-sm rounded-full",
                 if(@filter == :healthy,
-                  do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300",
-                  else: "bg-gray-100 text-gray-600 bg-white/5 text-gray-400"
+                  do: "bg-green-500/10 text-green-300",
+                  else: "bg-white/5 text-gray-400"
                 )
               ]}
             >
@@ -499,8 +499,8 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
               class={[
                 "px-3 py-1 text-sm rounded-full",
                 if(@filter == :degraded,
-                  do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300",
-                  else: "bg-gray-100 text-gray-600 bg-white/5 text-gray-400"
+                  do: "bg-yellow-500/10 text-yellow-300",
+                  else: "bg-white/5 text-gray-400"
                 )
               ]}
             >
@@ -512,8 +512,8 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
               class={[
                 "px-3 py-1 text-sm rounded-full",
                 if(@filter == :circuit_open,
-                  do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300",
-                  else: "bg-gray-100 text-gray-600 bg-white/5 text-gray-400"
+                  do: "bg-red-500/10 text-red-300",
+                  else: "bg-white/5 text-gray-400"
                 )
               ]}
             >
@@ -528,7 +528,7 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
               class={[
                 "p-2 rounded",
                 if(@view_mode == :grid,
-                  do: "bg-indigo-100 text-indigo-600 bg-indigo-500/10 text-indigo-300",
+                  do: "bg-indigo-500/10 text-indigo-300",
                   else: "text-gray-400 hover:text-gray-600"
                 )
               ]}
@@ -548,7 +548,7 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
               class={[
                 "p-2 rounded",
                 if(@view_mode == :list,
-                  do: "bg-indigo-100 text-indigo-600 bg-indigo-500/10 text-indigo-300",
+                  do: "bg-indigo-500/10 text-indigo-300",
                   else: "text-gray-400 hover:text-gray-600"
                 )
               ]}

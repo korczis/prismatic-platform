@@ -464,7 +464,7 @@ defmodule PrismaticWeb.Ops.OperationExecutorLive do
                           "px-4 py-2 rounded-lg text-sm font-medium transition-colors",
                           if(@execution_mode == mode,
                             do: "bg-blue-600 text-white",
-                            else: "bg-gray-100 text-gray-300 bg-white/5 text-gray-300"
+                            else: "bg-white/5 text-gray-300"
                           )
                         ]}
                       >
@@ -820,13 +820,13 @@ defmodule PrismaticWeb.Ops.OperationExecutorLive do
     """
   end
 
-  defp executor_status_class(:healthy), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp executor_status_class(:healthy), do: "bg-green-500/10 text-green-300"
 
-  defp executor_status_class(:degraded), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp executor_status_class(:degraded), do: "bg-yellow-500/10 text-yellow-300"
 
-  defp executor_status_class(:offline), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
+  defp executor_status_class(:offline), do: "bg-white/5 text-gray-300"
 
-  defp executor_status_class(_), do: "bg-gray-100 text-gray-500 bg-white/5 text-gray-400"
+  defp executor_status_class(_), do: "bg-gray-500/10 text-gray-400 bg-white/5 text-gray-400"
 
   defp executor_status_text(:healthy), do: "Operational"
   defp executor_status_text(:degraded), do: "Degraded"

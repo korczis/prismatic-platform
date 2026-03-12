@@ -375,8 +375,21 @@ defmodule Mix.Tasks.MycializeLiving do
     end
   end
 
+  # Safe mode parsing with exhaustive whitelist to prevent atom table exhaustion
+  @valid_modes ~w(deep shallow continuous live static hybrid enabled disabled
+                  swarm individual genetic proofs types logic constraints)
   defp parse_mode(mode) when is_binary(mode) do
-    String.to_atom(String.downcase(mode))
+    downcased = String.downcase(mode)
+
+    if downcased in @valid_modes do
+      String.to_existing_atom(downcased)
+    else
+      Mix.shell().error(
+        "Invalid mode: #{mode}. Valid modes: #{Enum.join(@valid_modes, ", ")}"
+      )
+
+      :disabled
+    end
   end
 
   defp parse_mode(mode) when is_atom(mode), do: mode

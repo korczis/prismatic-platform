@@ -147,7 +147,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
             </p>
           </div>
           <div class="flex items-center space-x-4">
-            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-500/10 text-green-300">
               Live Governance
             </span>
             <div class="text-sm text-gray-400">
@@ -346,9 +346,9 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
                         <span class={[
                           "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                           case initiative.status do
-                            "on_track" -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-                            "at_risk" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-                            "delayed" -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+                            "on_track" -> "bg-green-500/10 text-green-300"
+                            "at_risk" -> "bg-yellow-500/10 text-yellow-300"
+                            "delayed" -> "bg-red-500/10 text-red-300"
                           end
                         ]}>
                           {String.replace(initiative.status, "_", " ") |> String.capitalize()}
@@ -414,10 +414,10 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
                         <span class={[
                           "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                           case workflow.priority do
-                            "critical" -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-                            "high" -> "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
-                            "medium" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-                            "low" -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+                            "critical" -> "bg-red-500/10 text-red-300"
+                            "high" -> "bg-orange-500/10 text-orange-300"
+                            "medium" -> "bg-yellow-500/10 text-yellow-300"
+                            "low" -> "bg-green-500/10 text-green-300"
                           end
                         ]}>
                           {String.capitalize(workflow.priority)}
@@ -427,9 +427,9 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
                         <span class={[
                           "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                           case workflow.status do
-                            "pending" -> "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
-                            "approved" -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-                            "rejected" -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+                            "pending" -> "bg-white/5 text-gray-300"
+                            "approved" -> "bg-green-500/10 text-green-300"
+                            "rejected" -> "bg-red-500/10 text-red-300"
                           end
                         ]}>
                           {String.capitalize(workflow.status)}
@@ -537,9 +537,9 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
                         <span class={[
                           "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                           case meeting.status do
-                            "confirmed" -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-                            "tentative" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-                            "cancelled" -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+                            "confirmed" -> "bg-green-500/10 text-green-300"
+                            "tentative" -> "bg-yellow-500/10 text-yellow-300"
+                            "cancelled" -> "bg-red-500/10 text-red-300"
                           end
                         ]}>
                           {String.capitalize(meeting.status)}

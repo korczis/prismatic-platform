@@ -139,7 +139,7 @@
         <button
           :if={@run.status in [:pending, :initializing, :osint_collection, :ir_analysis]}
           phx-click="cancel_run"
-          class="w-full sm:w-auto lg:w-full inline-flex justify-center items-center px-5 py-2.5 text-sm font-medium text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 rounded-lg bg-red-600 hover:bg-red-700 focus:ring-red-800"
+          class="w-full sm:w-auto lg:w-full inline-flex justify-center items-center px-5 py-2.5 text-sm font-medium text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-500/50 rounded-lg bg-red-600 hover:bg-red-700 focus:ring-red-800"
         >
           <svg
             class="w-4 h-4 mr-2"

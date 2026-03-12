@@ -423,25 +423,54 @@ defmodule Prismatic.Evolution.AIADParser do
     {block_lines_only, rest}
   end
 
+  # Parse a key-value line into an atom-value tuple.
+  # Safety Guarantees:
+  # - Uses whitelist-based atom conversion to prevent atom table overflow
+  # - Only creates atoms for known AIAD DSL keys
+  # - Falls back to :unknown for unrecognized keys
+  @spec parse_key_value(String.t()) :: {atom(), String.t()} | nil
   defp parse_key_value(line) do
     case String.split(line, ":", parts: 2) do
       [key, value] ->
         key = key |> String.trim() |> String.downcase() |> String.replace(" ", "_")
         value = String.trim(value) |> strip_quotes()
-        {String.to_atom(key), value}
+        key_atom = safe_dsl_key_atom(key)
+        {key_atom, value}
 
       _ ->
         nil
     end
   end
 
+  # Safe atom conversion for AIAD DSL keys with comprehensive whitelist
+  @valid_dsl_keys ~w[
+    condition validator enforcement recovery timeout enabled
+    invariant_level level description priority status
+    meta_level meta_enforcement meta_validator
+  ]
+
+  @spec safe_dsl_key_atom(String.t()) :: atom()
+  defp safe_dsl_key_atom(key) when key in @valid_dsl_keys do
+    String.to_existing_atom(key)
+  end
+
+  defp safe_dsl_key_atom(_unknown_key) do
+    :unknown
+  end
+
+  # Parse an INVARIANT_LEVEL line with safety guarantees.
+  # Safety Guarantees:
+  # - Only accepts valid AIAD levels (L0, L1, L2)
+  # - Uses whitelist-based atom conversion for enforcement levels
+  # - No unbounded atom creation from user input
+  @spec parse_level_line(String.t()) :: {:ok, atom(), atom()} | :error
   defp parse_level_line(line) do
     case String.split(line, " ", parts: 3) do
       ["INVARIANT_LEVEL", level, enforcement] ->
-        level_atom = String.to_atom(level)
-        enforcement_atom = String.to_atom(enforcement)
+        level_atom = safe_level_atom(level)
+        enforcement_atom = safe_enforcement_atom(enforcement)
 
-        if level_atom in [:L0, :L1, :L2] do
+        if level_atom != :invalid and enforcement_atom != :invalid do
           {:ok, level_atom, enforcement_atom}
         else
           :error
@@ -452,16 +481,69 @@ defmodule Prismatic.Evolution.AIADParser do
     end
   end
 
+  # Safe level atom conversion with strict whitelist
+  @valid_levels ~w[L0 L1 L2]
+
+  @spec safe_level_atom(String.t()) :: atom()
+  defp safe_level_atom(level) when level in @valid_levels do
+    String.to_existing_atom(level)
+  end
+
+  defp safe_level_atom(_invalid_level), do: :invalid
+
+  # Safe enforcement atom conversion with comprehensive whitelist
+  @valid_enforcements ~w[
+    KILL_SWITCH WARN BLOCK NOTIFY ALERT CRITICAL
+    kill_switch warn block notify alert critical
+  ]
+
+  @spec safe_enforcement_atom(String.t()) :: atom()
+  defp safe_enforcement_atom(enforcement) do
+    normalized = String.downcase(enforcement)
+    if normalized in @valid_enforcements do
+      String.to_existing_atom(normalized)
+    else
+      :invalid
+    end
+  end
+
+  # Parse an INVARIANT header line with safety guarantees.
+  # Safety Guarantees:
+  # - Uses whitelist-based atom conversion for severity levels
+  # - No unbounded atom creation from user input
+  # - Only accepts valid AIAD severity levels
+  @spec parse_invariant_header(String.t()) :: {:ok, String.t(), String.t(), atom()} | :error
   defp parse_invariant_header(line) do
     # INVARIANT I0.1 "Reproducibility" CRITICAL
     regex = ~r/INVARIANT\s+(\S+)\s+"([^"]+)"\s+(\w+)/
 
     case Regex.run(regex, line) do
       [_, id, name, severity] ->
-        {:ok, id, name, String.to_atom(String.upcase(severity))}
+        severity_atom = safe_severity_atom(severity)
+        if severity_atom != :invalid do
+          {:ok, id, name, severity_atom}
+        else
+          :error
+        end
 
       _ ->
         :error
+    end
+  end
+
+  # Safe severity atom conversion with comprehensive whitelist
+  @valid_severities ~w[
+    CRITICAL HIGH MEDIUM LOW INFO WARN WARNING
+    critical high medium low info warn warning
+  ]
+
+  @spec safe_severity_atom(String.t()) :: atom()
+  defp safe_severity_atom(severity) do
+    normalized = String.downcase(severity)
+    if normalized in @valid_severities do
+      String.to_existing_atom(normalized)
+    else
+      :invalid
     end
   end
 

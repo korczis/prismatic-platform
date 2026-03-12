@@ -480,13 +480,13 @@ defmodule PrismaticWeb.Admin.ModalitiesLive do
                     {modality.name}
                   </th>
                   <td class="px-6 py-4">
-                    <span class="bg-indigo-100 text-indigo-800 text-xs font-medium px-2.5 py-0.5 rounded bg-indigo-500/10 text-indigo-300">
+                    <span class="bg-indigo-500/10 text-indigo-300 text-xs font-medium px-2.5 py-0.5 rounded ">
                       {String.capitalize(modality.dimension)}
                     </span>
                   </td>
                   <td class="px-6 py-4">
                     <%= if modality.sub_dimension do %>
-                      <span class="bg-gray-100 text-gray-200 text-xs font-medium px-2.5 py-0.5 rounded bg-white/5 text-gray-300">
+                      <span class="bg-gray-500/10 text-gray-300 text-xs font-medium px-2.5 py-0.5 rounded bg-white/5 text-gray-300">
                         {String.capitalize(modality.sub_dimension)}
                       </span>
                     <% else %>

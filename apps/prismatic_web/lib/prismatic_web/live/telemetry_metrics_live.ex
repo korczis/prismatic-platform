@@ -277,20 +277,20 @@ defmodule PrismaticWeb.TelemetryMetricsLive do
       <div class="flex gap-2">
         <button
           phx-click="export_json"
-          class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30"
+          class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-500/50 font-medium rounded-lg text-sm px-5 py-2.5 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30"
         >
           <.icon name="hero-arrow-down-tray" class="w-4 h-4 inline mr-1" /> Export JSON
         </button>
         <button
           phx-click="export_markdown"
-          class="text-white bg-green-700 hover:bg-green-800 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-green-800"
+          class="text-white bg-green-700 hover:bg-green-800 focus:ring-4 focus:ring-green-500/50 font-medium rounded-lg text-sm px-5 py-2.5 bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-green-800"
         >
           <.icon name="hero-document-text" class="w-4 h-4 inline mr-1" /> Export Markdown
         </button>
         <button
           phx-click="reset_metrics"
           data-confirm="Are you sure you want to reset all metrics? This cannot be undone."
-          class="text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-red-800"
+          class="text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-500/50 font-medium rounded-lg text-sm px-5 py-2.5 bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-red-800"
         >
           <.icon name="hero-arrow-path" class="w-4 h-4 inline mr-1" /> Reset Metrics
         </button>

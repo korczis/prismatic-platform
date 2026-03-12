@@ -190,8 +190,8 @@ defmodule PrismaticWeb.Apps.IndexLive do
     """
   end
 
-  defp app_status_class(:prod), do: "bg-green-100 text-green-800"
-  defp app_status_class(:beta), do: "bg-yellow-100 text-yellow-800"
-  defp app_status_class(:dev), do: "bg-blue-100 text-blue-800"
-  defp app_status_class(_), do: "bg-gray-100 text-gray-200"
+  defp app_status_class(:prod), do: "bg-green-500/10 text-green-300"
+  defp app_status_class(:beta), do: "bg-yellow-500/10 text-yellow-300"
+  defp app_status_class(:dev), do: "bg-blue-500/10 text-blue-300"
+  defp app_status_class(_), do: "bg-gray-500/10 text-gray-300"
 end

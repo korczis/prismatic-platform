@@ -340,10 +340,10 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
             <div class={[
               "w-full text-center py-2 rounded text-sm font-medium",
               case @vault_status do
-                "secure" -> "bg-green-100 text-green-800 bg-green-500/30 text-green-300"
-                "warning" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/30 text-yellow-300"
-                "critical" -> "bg-red-100 text-red-800 bg-red-500/30 text-red-300"
-                _ -> "bg-gray-100 text-gray-200 bg-gray-950/30 text-gray-300"
+                "secure" -> "bg-green-500/30 text-green-300"
+                "warning" -> "bg-yellow-500/30 text-yellow-300"
+                "critical" -> "bg-red-500/30 text-red-300"
+                _ -> "bg-gray-950/30 text-gray-300"
               end
             ]}>
               {String.upcase(@vault_status)}
@@ -378,10 +378,10 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
                     <span class={[
                       "ml-2 px-2 py-1 rounded-full text-xs font-medium",
                       case item.classification do
-                        "TOP_SECRET" -> "bg-red-100 text-red-800 bg-red-500/30 text-red-300"
-                        "SECRET" -> "bg-orange-100 text-orange-800 bg-orange-500/30 text-orange-300"
-                        "CONFIDENTIAL" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/30 text-yellow-300"
-                        _ -> "bg-gray-100 text-gray-200 bg-gray-950/30 text-gray-300"
+                        "TOP_SECRET" -> "bg-red-500/30 text-red-300"
+                        "SECRET" -> "bg-orange-500/30 text-orange-300"
+                        "CONFIDENTIAL" -> "bg-yellow-500/30 text-yellow-300"
+                        _ -> "bg-gray-950/30 text-gray-300"
                       end
                     ]}>
                       {item.classification}

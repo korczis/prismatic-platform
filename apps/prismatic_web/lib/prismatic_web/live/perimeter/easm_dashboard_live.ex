@@ -239,17 +239,17 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLive do
     Map.get(session, "workspace_id", "ws_demo_001")
   end
 
-  defp severity_badge_class(:critical), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-  defp severity_badge_class(:high), do: "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
-  defp severity_badge_class(:medium), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-  defp severity_badge_class(:low), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
-  defp severity_badge_class(:info), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp severity_badge_class(:critical), do: "bg-red-500/10 text-red-300"
+  defp severity_badge_class(:high), do: "bg-orange-500/10 text-orange-300"
+  defp severity_badge_class(:medium), do: "bg-yellow-500/10 text-yellow-300"
+  defp severity_badge_class(:low), do: "bg-blue-500/10 text-blue-300"
+  defp severity_badge_class(:info), do: "bg-white/5 text-gray-300"
 
-  defp grade_badge_class(:A), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-  defp grade_badge_class(:B), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
-  defp grade_badge_class(:C), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-  defp grade_badge_class(:D), do: "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
-  defp grade_badge_class(:F), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp grade_badge_class(:A), do: "bg-green-500/10 text-green-300"
+  defp grade_badge_class(:B), do: "bg-blue-500/10 text-blue-300"
+  defp grade_badge_class(:C), do: "bg-yellow-500/10 text-yellow-300"
+  defp grade_badge_class(:D), do: "bg-orange-500/10 text-orange-300"
+  defp grade_badge_class(:F), do: "bg-red-500/10 text-red-300"
 
   defp time_ago(datetime) do
     diff = DateTime.diff(DateTime.utc_now(), datetime, :second)
@@ -311,7 +311,7 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLive do
 
               <button
                 phx-click="refresh"
-                class="inline-flex items-center px-4 py-2 border border-gray-600 rounded-lg text-sm font-medium text-gray-300 bg-gray-700 hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                class="inline-flex items-center px-4 py-2 border border-gray-600 rounded-lg text-sm font-medium text-gray-300 bg-gray-700 hover:bg-gray-600 focus:outline-none focus:ring-4 focus:ring-blue-500"
               >
                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -327,7 +327,7 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLive do
               <button
                 phx-click="export_report"
                 phx-value-format="pdf"
-                class="inline-flex items-center px-4 py-2 border border-transparent rounded-lg text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                class="inline-flex items-center px-4 py-2 border border-transparent rounded-lg text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500"
               >
                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -695,11 +695,11 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLive do
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap">
                     <%= if finding.status == :open do %>
-                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 bg-red-500/10 text-red-300">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-500/10 text-red-300">
                         Open
                       </span>
                     <% else %>
-                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-500/10 text-green-300">
                         Acknowledged
                       </span>
                     <% end %>
@@ -736,11 +736,11 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLive do
             <p class="text-gray-400 text-sm mt-1">Network and Information Security Directive</p>
           </div>
           <%= if @compliance.nis2.compliant do %>
-            <span class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
+            <span class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium bg-green-500/10 text-green-300">
               ✓ Compliant
             </span>
           <% else %>
-            <span class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium bg-red-100 text-red-800 bg-red-500/10 text-red-300">
+            <span class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium bg-red-500/10 text-red-300">
               ✗ Non-Compliant
             </span>
           <% end %>
@@ -780,11 +780,11 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLive do
             <p class="text-gray-400 text-sm mt-1">Czech transposition of NIS2</p>
           </div>
           <%= if @compliance.zkb_264_2025.compliant do %>
-            <span class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
+            <span class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium bg-green-500/10 text-green-300">
               ✓ Compliant
             </span>
           <% else %>
-            <span class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium bg-red-100 text-red-800 bg-red-500/10 text-red-300">
+            <span class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium bg-red-500/10 text-red-300">
               ✗ Non-Compliant
             </span>
           <% end %>
@@ -836,15 +836,15 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLive do
                     <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{severity_badge_class(threat.severity)}"}>
                       {threat.severity}
                     </span>
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-500/10 text-purple-300">
                       {threat.type}
                     </span>
                     <%= if threat.blocked do %>
-                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-500/10 text-green-300">
                         ✓ Blocked
                       </span>
                     <% else %>
-                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 bg-red-500/10 text-red-300">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-500/10 text-red-300">
                         ⚠ Active
                       </span>
                     <% end %>

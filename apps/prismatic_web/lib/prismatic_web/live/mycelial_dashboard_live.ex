@@ -521,7 +521,7 @@ defmodule PrismaticWeb.MycelialDashboardLive do
             <select
               phx-change="set_filter"
               name="filter"
-              class="w-full px-3 py-2 border border-white/10 rounded-lg text-sm bg-white/[0.03] text-white focus:ring-2 focus:ring-blue-500"
+              class="w-full px-3 py-2 border border-white/10 rounded-lg text-sm bg-white/[0.03] text-white focus:ring-4 focus:ring-blue-500"
             >
               <option value="all" selected={@filter == "all"}>All Types</option>
               <option value="run" selected={@filter == "run"}>Run Events</option>
@@ -537,7 +537,7 @@ defmodule PrismaticWeb.MycelialDashboardLive do
             <select
               phx-change="set_orchestrator_filter"
               name="orchestrator"
-              class="w-full px-3 py-2 border border-white/10 rounded-lg text-sm bg-white/[0.03] text-white focus:ring-2 focus:ring-blue-500"
+              class="w-full px-3 py-2 border border-white/10 rounded-lg text-sm bg-white/[0.03] text-white focus:ring-4 focus:ring-blue-500"
             >
               <option value="all" selected={@filter_orchestrator == "all"}>All Orchestrators</option>
               <%= for orch <- get_unique_orchestrators(@all_events) do %>
@@ -554,7 +554,7 @@ defmodule PrismaticWeb.MycelialDashboardLive do
             <select
               phx-change="set_event_type_filter"
               name="event_type"
-              class="w-full px-3 py-2 border border-white/10 rounded-lg text-sm bg-white/[0.03] text-white focus:ring-2 focus:ring-blue-500"
+              class="w-full px-3 py-2 border border-white/10 rounded-lg text-sm bg-white/[0.03] text-white focus:ring-4 focus:ring-blue-500"
             >
               <option value="all" selected={@filter_event_type == "all"}>All Details</option>
               <%= for evt <- get_unique_event_types(@all_events) do %>
@@ -585,10 +585,10 @@ defmodule PrismaticWeb.MycelialDashboardLive do
     """
   end
 
-  defp health_class(:healthy), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-  defp health_class(:degraded), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-  defp health_class(:critical), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-  defp health_class(_), do: "bg-gray-100 text-gray-200"
+  defp health_class(:healthy), do: "bg-green-500/10 text-green-300"
+  defp health_class(:degraded), do: "bg-yellow-500/10 text-yellow-300"
+  defp health_class(:critical), do: "bg-red-500/10 text-red-300"
+  defp health_class(_), do: "bg-gray-500/10 text-gray-300"
 
   defp event_color(%{event: "failed"}), do: "text-red-600"
   defp event_color(%{event: "timeout"}), do: "text-orange-600"

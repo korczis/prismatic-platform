@@ -606,37 +606,37 @@ defmodule PrismaticWeb.Ops.OperationLive do
   end
 
   # Badge styling functions
-  defp taxonomy_badge_classes(:white), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
-  defp taxonomy_badge_classes(:gray), do: "bg-slate-100 text-slate-800 bg-slate-700 text-slate-300"
-  defp taxonomy_badge_classes(:tactical), do: "bg-green-100 text-green-800 bg-green-700 text-green-300"
-  defp taxonomy_badge_classes(:strategic), do: "bg-blue-100 text-blue-800 bg-blue-700 text-blue-300"
+  defp taxonomy_badge_classes(:white), do: "bg-white/5 text-gray-300"
+  defp taxonomy_badge_classes(:gray), do: "bg-slate-700 text-slate-300"
+  defp taxonomy_badge_classes(:tactical), do: "bg-green-700 text-green-300"
+  defp taxonomy_badge_classes(:strategic), do: "bg-blue-700 text-blue-300"
 
-  defp taxonomy_badge_classes(:psychological), do: "bg-purple-100 text-purple-800 bg-purple-700 text-purple-300"
+  defp taxonomy_badge_classes(:psychological), do: "bg-purple-700 text-purple-300"
 
-  defp taxonomy_badge_classes(:cognitive), do: "bg-indigo-100 text-indigo-800 bg-indigo-700 text-indigo-300"
-  defp taxonomy_badge_classes(:black), do: "bg-red-100 text-red-800 bg-red-700 text-red-300"
+  defp taxonomy_badge_classes(:cognitive), do: "bg-indigo-700 text-indigo-300"
+  defp taxonomy_badge_classes(:black), do: "bg-red-700 text-red-300"
 
-  defp classification_badge_classes(:public), do: "bg-green-100 text-green-800 bg-green-700 text-green-300"
-  defp classification_badge_classes(:internal), do: "bg-blue-100 text-blue-800 bg-blue-700 text-blue-300"
+  defp classification_badge_classes(:public), do: "bg-green-700 text-green-300"
+  defp classification_badge_classes(:internal), do: "bg-blue-700 text-blue-300"
 
-  defp classification_badge_classes(:confidential), do: "bg-yellow-100 text-yellow-800 bg-yellow-700 text-yellow-300"
+  defp classification_badge_classes(:confidential), do: "bg-yellow-700 text-yellow-300"
 
-  defp classification_badge_classes(:secret), do: "bg-orange-100 text-orange-800 bg-orange-700 text-orange-300"
+  defp classification_badge_classes(:secret), do: "bg-orange-700 text-orange-300"
 
-  defp classification_badge_classes(:top_secret), do: "bg-red-100 text-red-800 bg-red-700 text-red-300"
+  defp classification_badge_classes(:top_secret), do: "bg-red-700 text-red-300"
 
-  defp ops_status_badge_classes(:pending), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
-  defp ops_status_badge_classes(:in_progress), do: "bg-blue-100 text-blue-800 bg-blue-700 text-blue-300"
-  defp ops_status_badge_classes(:completed), do: "bg-green-100 text-green-800 bg-green-700 text-green-300"
-  defp ops_status_badge_classes(:failed), do: "bg-red-100 text-red-800 bg-red-700 text-red-300"
-  defp ops_status_badge_classes(:cancelled), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
-  defp ops_status_badge_classes(:on_hold), do: "bg-yellow-100 text-yellow-800 bg-yellow-700 text-yellow-300"
+  defp ops_status_badge_classes(:pending), do: "bg-white/5 text-gray-300"
+  defp ops_status_badge_classes(:in_progress), do: "bg-blue-700 text-blue-300"
+  defp ops_status_badge_classes(:completed), do: "bg-green-700 text-green-300"
+  defp ops_status_badge_classes(:failed), do: "bg-red-700 text-red-300"
+  defp ops_status_badge_classes(:cancelled), do: "bg-white/5 text-gray-300"
+  defp ops_status_badge_classes(:on_hold), do: "bg-yellow-700 text-yellow-300"
 
-  defp priority_badge_classes(:low), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
-  defp priority_badge_classes(:medium), do: "bg-blue-100 text-blue-800 bg-blue-700 text-blue-300"
-  defp priority_badge_classes(:high), do: "bg-orange-100 text-orange-800 bg-orange-700 text-orange-300"
-  defp priority_badge_classes(:critical), do: "bg-red-100 text-red-800 bg-red-700 text-red-300"
-  defp priority_badge_classes(:emergency), do: "bg-red-100 text-red-800 bg-red-700 text-red-300"
+  defp priority_badge_classes(:low), do: "bg-white/5 text-gray-300"
+  defp priority_badge_classes(:medium), do: "bg-blue-700 text-blue-300"
+  defp priority_badge_classes(:high), do: "bg-orange-700 text-orange-300"
+  defp priority_badge_classes(:critical), do: "bg-red-700 text-red-300"
+  defp priority_badge_classes(:emergency), do: "bg-red-700 text-red-300"
 
   # Icon functions
   defp taxonomy_icon(:white), do: "⚪"

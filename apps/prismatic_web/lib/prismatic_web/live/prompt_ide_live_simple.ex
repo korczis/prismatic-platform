@@ -376,7 +376,7 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
               <input
                 type="text"
                 name="prompt[name]"
-                class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white/5 text-white"
+                class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-4 focus:ring-blue-500 focus:border-blue-500 bg-white/5 text-white"
                 placeholder="e.g., code-review, analysis-task"
                 required
               />
@@ -389,7 +389,7 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
               </label>
               <select
                 name="prompt[kind]"
-                class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white/5 text-white"
+                class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-4 focus:ring-blue-500 focus:border-blue-500 bg-white/5 text-white"
               >
                 <option value="task">Task</option>
                 <option value="system">System</option>
@@ -405,7 +405,7 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
               <select
                 name="prompt[client]"
                 phx-change="client_changed"
-                class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white/5 text-white"
+                class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-4 focus:ring-blue-500 focus:border-blue-500 bg-white/5 text-white"
               >
                 <%= for client <- @available_clients do %>
                   <option value={client} selected={to_string(@selected_client) == client}>
@@ -423,7 +423,7 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
               <textarea
                 name="prompt[template]"
                 rows="6"
-                class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white/5 text-white"
+                class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-4 focus:ring-blue-500 focus:border-blue-500 bg-white/5 text-white"
                 placeholder="Enter your prompt template here. Use {{variable}} for substitutions."
                 required
               ></textarea>
@@ -437,7 +437,7 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
               <textarea
                 name="prompt[variables]"
                 rows="3"
-                class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white/5 text-white font-mono text-sm"
+                class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-4 focus:ring-blue-500 focus:border-blue-500 bg-white/5 text-white font-mono text-sm"
                 placeholder='{"variable1": "value1", "variable2": "value2"}'
               >{}</textarea>
             </div>
@@ -446,7 +446,7 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
             <button
               type="submit"
               disabled={@loading_run}
-              class="w-full flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+              class="w-full flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <%= if @loading_run do %>
                 <svg

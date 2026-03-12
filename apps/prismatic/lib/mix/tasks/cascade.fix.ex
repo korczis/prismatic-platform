@@ -69,7 +69,12 @@ defmodule Mix.Tasks.Cascade.Fix do
 
   @impl Mix.Task
   def run(args) do
-    {opts, _, _} = OptionParser.parse(args, switches: @switches, aliases: @aliases)
+    {parsed_opts, _, _} = OptionParser.parse(args, switches: @switches, aliases: @aliases)
+
+    # Extract multi-value :domain before converting to map (fixes multi-value support)
+    domains = Keyword.get_values(parsed_opts, :domain)
+    opts = parsed_opts |> Keyword.delete(:domain) |> Map.new()
+    opts = if domains != [], do: Map.put(opts, :domain, domains), else: opts
 
     if Map.get(opts, :help) do
       Mix.shell().info(@moduledoc)
@@ -174,7 +179,7 @@ defmodule Mix.Tasks.Cascade.Fix do
   end
 
   defp parse_domains(opts) do
-    case Keyword.get_values(opts, :domain) do
+    case Map.get(opts, :domain, []) do
       [] -> PatternDB.domains()
       domains -> Enum.map(domains, &String.to_existing_atom/1)
     end

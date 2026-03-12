@@ -771,10 +771,10 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
 
   defp format_duration(_), do: "N/A"
 
-  defp tool_status_class(:completed), do: "bg-green-100 text-green-800"
-  defp tool_status_class(:failed), do: "bg-red-100 text-red-800"
-  defp tool_status_class(:running), do: "bg-blue-100 text-blue-800"
-  defp tool_status_class(_), do: "bg-gray-100 text-gray-800"
+  defp tool_status_class(:completed), do: "bg-green-500/10 text-green-300"
+  defp tool_status_class(:failed), do: "bg-red-500/10 text-red-300"
+  defp tool_status_class(:running), do: "bg-blue-500/10 text-blue-300"
+  defp tool_status_class(_), do: "bg-gray-500/10 text-gray-300"
 
   defp entity_type_icon_path(:company),
     do:
@@ -966,7 +966,7 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
                         type="text"
                         name={"entity[#{field}]"}
                         value={Map.get(@entity_form, to_string(field), "")}
-                        class="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+                        class="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-4 focus:ring-blue-600 focus:border-transparent"
                         placeholder={"Enter #{String.replace(to_string(field), "_", " ")}"}
                         required
                       />
@@ -976,7 +976,7 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
                   <button
                     type="submit"
                     disabled={@workflow_active}
-                    class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                    class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path

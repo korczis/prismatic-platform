@@ -130,7 +130,7 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
               <div class="ml-4 flex items-center space-x-2">
                 <span class={[
                   "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
-                  if(@dashboard_state.connected, do: "bg-green-100 text-green-800", else: "bg-red-100 text-red-800")
+                  if(@dashboard_state.connected, do: "bg-green-500/10 text-green-300", else: "bg-red-500/10 text-red-300")
                 ]}>
                   {if @dashboard_state.connected, do: "🟢 Live", else: "🔴 Offline"}
                 </span>
@@ -167,7 +167,7 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
 
               <button
                 phx-click="refresh_data"
-                class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
               >
                 🔄 Refresh
               </button>
@@ -617,8 +617,8 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
 
   defp format_number(_), do: "0"
 
-  defp event_type_color(:pattern_propagated), do: "bg-blue-100 text-blue-800"
-  defp event_type_color(:pattern_learned), do: "bg-green-100 text-green-800"
-  defp event_type_color(:pattern_rejected), do: "bg-red-100 text-red-800"
-  defp event_type_color(_), do: "bg-gray-100 text-gray-200"
+  defp event_type_color(:pattern_propagated), do: "bg-blue-500/10 text-blue-300"
+  defp event_type_color(:pattern_learned), do: "bg-green-500/10 text-green-300"
+  defp event_type_color(:pattern_rejected), do: "bg-red-500/10 text-red-300"
+  defp event_type_color(_), do: "bg-gray-500/10 text-gray-300"
 end

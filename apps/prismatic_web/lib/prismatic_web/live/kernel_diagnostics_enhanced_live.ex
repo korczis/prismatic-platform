@@ -1094,11 +1094,11 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
                 <span class={[
                   "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                   case diagnostic.overall_status do
-                    :excellent -> "bg-green-100 text-green-800"
-                    :good -> "bg-blue-100 text-blue-800"
-                    :warning -> "bg-yellow-100 text-yellow-800"
-                    :critical -> "bg-red-100 text-red-800"
-                    _ -> "bg-gray-100 text-gray-200"
+                    :excellent -> "bg-green-500/10 text-green-300"
+                    :good -> "bg-blue-500/10 text-blue-300"
+                    :warning -> "bg-yellow-500/10 text-yellow-300"
+                    :critical -> "bg-red-500/10 text-red-300"
+                    _ -> "bg-gray-500/10 text-gray-300"
                   end
                 ]}>
                   {String.capitalize(to_string(diagnostic.overall_status))}
@@ -1272,10 +1272,10 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
                 <span class={[
                   "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                   case anomaly.severity do
-                    :critical -> "bg-red-100 text-red-800"
-                    :high -> "bg-orange-100 text-orange-800"
-                    :medium -> "bg-yellow-100 text-yellow-800"
-                    _ -> "bg-blue-100 text-blue-800"
+                    :critical -> "bg-red-500/10 text-red-300"
+                    :high -> "bg-orange-500/10 text-orange-300"
+                    :medium -> "bg-yellow-500/10 text-yellow-300"
+                    _ -> "bg-blue-500/10 text-blue-300"
                   end
                 ]}>
                   {String.capitalize(to_string(anomaly.severity))}
@@ -1314,8 +1314,8 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
             <span class={[
               "inline-flex items-center px-3 py-1 rounded-full text-sm font-medium",
               if(@auto_healing_enabled,
-                do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300",
-                else: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+                do: "bg-green-500/10 text-green-300",
+                else: "bg-gray-950 text-gray-300"
               )
             ]}>
               {if @auto_healing_enabled, do: "🟢 ENABLED", else: "⚪ DISABLED"}

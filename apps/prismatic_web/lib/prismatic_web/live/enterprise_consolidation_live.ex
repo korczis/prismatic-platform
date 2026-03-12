@@ -688,7 +688,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
                 field={@due_diligence_form[:company_name]}
                 type="text"
                 placeholder="Enter company name"
-                class="mt-1 block w-full border rounded-md bg-white/5 text-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                class="mt-1 block w-full border rounded-md bg-white/5 text-white px-3 py-2 focus:outline-none focus:ring-4 focus:ring-indigo-500"
                 phx-debounce="300"
               />
             </div>
@@ -711,7 +711,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
                   {"Telecommunications", "Telecommunications"},
                   {"Other", "Other"}
                 ]}
-                class="mt-1 block w-full border rounded-md bg-white/5 text-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                class="mt-1 block w-full border rounded-md bg-white/5 text-white px-3 py-2 focus:outline-none focus:ring-4 focus:ring-indigo-500"
               />
             </div>
             <div>
@@ -722,7 +722,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
                 field={@due_diligence_form[:revenue]}
                 type="text"
                 placeholder="e.g., $10M - $50M"
-                class="mt-1 block w-full border rounded-md bg-white/5 text-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                class="mt-1 block w-full border rounded-md bg-white/5 text-white px-3 py-2 focus:outline-none focus:ring-4 focus:ring-indigo-500"
                 phx-debounce="300"
               />
             </div>
@@ -734,7 +734,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
                 field={@due_diligence_form[:employees]}
                 type="text"
                 placeholder="e.g., 50-100"
-                class="mt-1 block w-full border rounded-md bg-white/5 text-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                class="mt-1 block w-full border rounded-md bg-white/5 text-white px-3 py-2 focus:outline-none focus:ring-4 focus:ring-indigo-500"
                 phx-debounce="300"
               />
             </div>
@@ -746,7 +746,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
                 field={@due_diligence_form[:location]}
                 type="text"
                 placeholder="Primary location/HQ"
-                class="mt-1 block w-full border rounded-md bg-white/5 text-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                class="mt-1 block w-full border rounded-md bg-white/5 text-white px-3 py-2 focus:outline-none focus:ring-4 focus:ring-indigo-500"
                 phx-debounce="300"
               />
             </div>
@@ -759,7 +759,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
                 type="textarea"
                 rows="3"
                 placeholder="Brief description of the company and its business model"
-                class="mt-1 block w-full border rounded-md bg-white/5 text-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                class="mt-1 block w-full border rounded-md bg-white/5 text-white px-3 py-2 focus:outline-none focus:ring-4 focus:ring-indigo-500"
                 phx-debounce="300"
               />
             </div>
@@ -768,7 +768,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
             <.button
               type="submit"
               phx-disable-with="Saving..."
-              class="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white px-6 py-2 rounded-md font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors duration-200"
+              class="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white px-6 py-2 rounded-md font-medium focus:outline-none focus:ring-4 focus:ring-indigo-500 transition-colors duration-200"
             >
               Save Due Diligence
             </.button>
@@ -1250,7 +1250,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
             <div class="flex space-x-3">
               <button
                 phx-click="refresh_enterprise_data"
-                class="inline-flex items-center px-3 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/5 hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                class="inline-flex items-center px-3 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/5 hover:bg-white/10 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
               >
                 <.icon name="hero-arrow-path" class="-ml-1 mr-2 h-4 w-4" /> Refresh
               </button>
@@ -1258,7 +1258,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
                 phx-click="create_consolidation"
                 x-data="{ open: false }"
                 x-on:click="open = !open"
-                class="inline-flex items-center px-3 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                class="inline-flex items-center px-3 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
               >
                 <.icon name="hero-plus" class="-ml-1 mr-2 h-4 w-4" /> New Consolidation
               </button>

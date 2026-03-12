@@ -128,7 +128,7 @@
                 phx-value-filter="all"
                 class={[
                   "px-3 py-2 rounded-md text-sm font-medium",
-                  (@filter == "all" && "bg-blue-100 text-blue-700") ||
+                  (@filter == "all" && "bg-blue-500/10 text-blue-300") ||
                     "text-gray-500 hover:text-gray-300"
                 ]}
               >
@@ -139,7 +139,7 @@
                 phx-value-filter="valid"
                 class={[
                   "px-3 py-2 rounded-md text-sm font-medium",
-                  (@filter == "valid" && "bg-green-100 text-green-700") ||
+                  (@filter == "valid" && "bg-green-500/10 text-green-300") ||
                     "text-gray-500 hover:text-gray-300"
                 ]}
               >
@@ -150,7 +150,7 @@
                 phx-value-filter="broken"
                 class={[
                   "px-3 py-2 rounded-md text-sm font-medium",
-                  (@filter == "broken" && "bg-red-100 text-red-700") ||
+                  (@filter == "broken" && "bg-red-500/10 text-red-300") ||
                     "text-gray-500 hover:text-gray-300"
                 ]}
               >
@@ -161,7 +161,7 @@
                 phx-value-filter="orphan"
                 class={[
                   "px-3 py-2 rounded-md text-sm font-medium",
-                  (@filter == "orphan" && "bg-yellow-100 text-yellow-700") ||
+                  (@filter == "orphan" && "bg-yellow-500/10 text-yellow-300") ||
                     "text-gray-500 hover:text-gray-300"
                 ]}
               >
@@ -269,7 +269,7 @@
                       </div>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-200">
+                      <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-500/10 text-gray-300">
                         {String.capitalize(to_string(doc.type))}
                       </span>
                     </td>
@@ -304,11 +304,11 @@
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       <div class="flex space-x-2">
-                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-blue-100 text-blue-800">
+                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-blue-500/10 text-blue-300">
                           <.icon name="hero-link" class="h-3 w-3 mr-1" />
                           {Map.get(doc, :link_count, 0)}
                         </span>
-                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-purple-100 text-purple-800">
+                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-purple-500/10 text-purple-300">
                           <.icon name="hero-photo" class="h-3 w-3 mr-1" />
                           {Map.get(doc, :image_count, 0)}
                         </span>

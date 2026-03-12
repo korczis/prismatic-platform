@@ -147,7 +147,7 @@ defmodule PrismaticWeb.InvestigationCaseDashboardLive do
         </div>
         <button
           phx-click="create_case"
-          class="inline-flex items-center px-4 py-2 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+          class="inline-flex items-center px-4 py-2 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
         >
           <svg
             class="-ml-1 mr-2 h-5 w-5"
@@ -344,7 +344,7 @@ defmodule PrismaticWeb.InvestigationCaseDashboardLive do
                       </div>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
-                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-500/10 text-blue-300">
                         {case_record.identifier_type}
                       </span>
                     </td>
@@ -353,19 +353,19 @@ defmodule PrismaticWeb.InvestigationCaseDashboardLive do
                         "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                         case case_record.status do
                           :active ->
-                            "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+                            "bg-green-500/10 text-green-300"
 
                           :completed ->
-                            "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+                            "bg-gray-950 text-gray-300"
 
                           :pending ->
-                            "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+                            "bg-yellow-500/10 text-yellow-300"
 
                           :failed ->
-                            "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+                            "bg-red-500/10 text-red-300"
 
                           _ ->
-                            "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+                            "bg-gray-950 text-gray-300"
                         end
                       ]}>
                         {case_record.status}
@@ -376,19 +376,19 @@ defmodule PrismaticWeb.InvestigationCaseDashboardLive do
                         "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                         case case_record.priority do
                           :urgent ->
-                            "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+                            "bg-red-500/10 text-red-300"
 
                           :high ->
-                            "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
+                            "bg-orange-500/10 text-orange-300"
 
                           :normal ->
-                            "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+                            "bg-blue-500/10 text-blue-300"
 
                           :low ->
-                            "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+                            "bg-gray-950 text-gray-300"
 
                           _ ->
-                            "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+                            "bg-gray-950 text-gray-300"
                         end
                       ]}>
                         {case_record.priority}

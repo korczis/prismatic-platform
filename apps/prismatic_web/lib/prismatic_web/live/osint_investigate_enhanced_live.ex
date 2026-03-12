@@ -312,7 +312,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
               <%= if @investigation_running do %>
                 <button
                   phx-click="stop_investigation"
-                  class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+                  class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-red-500"
                 >
                   <.icon name="hero-stop" class="w-5 h-5 mr-2" /> Stop Investigation
                 </button>
@@ -458,7 +458,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
             name="target"
             value={@target}
             placeholder={placeholder_for_type(@type)}
-            class="w-full px-4 py-3 border border-white/10 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white/5 text-white"
+            class="w-full px-4 py-3 border border-white/10 rounded-lg focus:ring-4 focus:ring-indigo-500 focus:border-transparent bg-white/5 text-white"
             required
           />
           <p class="mt-1 text-xs text-gray-400">
@@ -468,7 +468,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
 
         <button
           type="submit"
-          class="w-full inline-flex items-center justify-center px-6 py-3 border border-transparent rounded-lg shadow-sm text-base font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
+          class="w-full inline-flex items-center justify-center px-6 py-3 border border-transparent rounded-lg shadow-sm text-base font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
         >
           <.icon name="hero-magnifying-glass" class="w-5 h-5 mr-2" /> Start Investigation
         </button>
@@ -703,7 +703,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
                 {investigation.target}
               </td>
               <td class="px-6 py-4 whitespace-nowrap">
-                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-500/10 text-green-300">
                   {investigation.status}
                 </span>
               </td>

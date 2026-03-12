@@ -160,11 +160,11 @@
                   <span class={[
                     "px-2 inline-flex text-xs leading-5 font-semibold rounded-full",
                     if(metric.success_rate >= 98,
-                      do: "bg-green-100 text-green-800",
+                      do: "bg-green-500/10 text-green-300",
                       else:
                         if(metric.success_rate >= 95,
-                          do: "bg-yellow-100 text-yellow-800",
-                          else: "bg-red-100 text-red-800"
+                          do: "bg-yellow-500/10 text-yellow-300",
+                          else: "bg-red-500/10 text-red-300"
                         )
                     )
                   ]}>
@@ -189,11 +189,11 @@
                   <span class={[
                     "px-2 inline-flex text-xs leading-5 font-semibold rounded-full",
                     if(metric.success_rate >= 95 and metric.avg_response_time < 500,
-                      do: "bg-green-100 text-green-800",
+                      do: "bg-green-500/10 text-green-300",
                       else:
                         if(metric.success_rate >= 90,
-                          do: "bg-yellow-100 text-yellow-800",
-                          else: "bg-red-100 text-red-800"
+                          do: "bg-yellow-500/10 text-yellow-300",
+                          else: "bg-red-500/10 text-red-300"
                         )
                     )
                   ]}>

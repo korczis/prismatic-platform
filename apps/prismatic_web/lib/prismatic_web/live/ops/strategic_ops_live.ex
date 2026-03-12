@@ -576,7 +576,7 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
                   <div class="mt-6 flex space-x-3">
                     <button
                       phx-click="generate_plan"
-                      class="flex-1 px-4 py-2 rounded-lg font-medium bg-indigo-100 text-indigo-700 hover:bg-indigo-200 bg-indigo-500/10 text-indigo-300 hover:bg-indigo-800 flex items-center justify-center space-x-2"
+                      class="flex-1 px-4 py-2 rounded-lg font-medium bg-indigo-500/10 text-indigo-300 hover:bg-indigo-800 bg-indigo-500/10 text-indigo-300 hover:bg-indigo-800 flex items-center justify-center space-x-2"
                     >
                       <.icon name="hero-document-text" class="h-5 w-5" />
                       <span>Generate Strategic Plan</span>
@@ -773,7 +773,7 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
       type="text"
       name={"params[#{@param.name}]"}
       value={@value}
-      class="w-full rounded-lg border-white/10 bg-white/5 text-white focus:ring-2 focus:ring-indigo-500"
+      class="w-full rounded-lg border-white/10 bg-white/5 text-white focus:ring-4 focus:ring-indigo-500"
     />
     """
   end
@@ -786,7 +786,7 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
       type="number"
       name={"params[#{@param.name}]"}
       value={@value}
-      class="w-full rounded-lg border-white/10 bg-white/5 text-white focus:ring-2 focus:ring-indigo-500"
+      class="w-full rounded-lg border-white/10 bg-white/5 text-white focus:ring-4 focus:ring-indigo-500"
     />
     """
   end
@@ -798,7 +798,7 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
     <textarea
       name={"params[#{@param.name}]"}
       rows="4"
-      class="w-full rounded-lg border-white/10 bg-white/5 text-white focus:ring-2 focus:ring-indigo-500"
+      class="w-full rounded-lg border-white/10 bg-white/5 text-white focus:ring-4 focus:ring-indigo-500"
     >{@value}</textarea>
     """
   end
@@ -813,7 +813,7 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
         name={"params[#{@param.name}]"}
         value="true"
         checked={@value}
-        class="rounded border-white/10 bg-white/5 focus:ring-2 focus:ring-indigo-500"
+        class="rounded border-white/10 bg-white/5 focus:ring-4 focus:ring-indigo-500"
       />
       <span class="text-sm text-gray-300">Enable</span>
     </label>
@@ -826,7 +826,7 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
     ~H"""
     <select
       name={"params[#{@param.name}]"}
-      class="w-full rounded-lg border-white/10 bg-white/5 text-white focus:ring-2 focus:ring-indigo-500"
+      class="w-full rounded-lg border-white/10 bg-white/5 text-white focus:ring-4 focus:ring-indigo-500"
     >
       <%= for option <- @options do %>
         <option value={option} selected={option == @value}>
@@ -846,7 +846,7 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
       name={"params[#{@param.name}]"}
       value={@value}
       placeholder="Comma-separated values"
-      class="w-full rounded-lg border-white/10 bg-white/5 text-white focus:ring-2 focus:ring-indigo-500"
+      class="w-full rounded-lg border-white/10 bg-white/5 text-white focus:ring-4 focus:ring-indigo-500"
     />
     """
   end
@@ -893,13 +893,13 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
     """
   end
 
-  defp planner_status_badge(:healthy), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp planner_status_badge(:healthy), do: "bg-green-500/10 text-green-300"
 
-  defp planner_status_badge(:degraded), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp planner_status_badge(:degraded), do: "bg-yellow-500/10 text-yellow-300"
 
-  defp planner_status_badge(:offline), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp planner_status_badge(:offline), do: "bg-red-500/10 text-red-300"
 
-  defp planner_status_badge(_), do: "bg-gray-100 text-gray-500 bg-white/5 text-gray-400"
+  defp planner_status_badge(_), do: "bg-gray-500/10 text-gray-400 bg-white/5 text-gray-400"
 
   defp planner_status_text(:healthy), do: "Operational"
   defp planner_status_text(:degraded), do: "Degraded"
@@ -907,11 +907,11 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
   defp planner_status_text(:checking), do: "Checking..."
   defp planner_status_text(_), do: "Unknown"
 
-  defp complexity_class(:low), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp complexity_class(:low), do: "bg-green-500/10 text-green-300"
 
-  defp complexity_class(:medium), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp complexity_class(:medium), do: "bg-yellow-500/10 text-yellow-300"
 
-  defp complexity_class(:high), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp complexity_class(:high), do: "bg-red-500/10 text-red-300"
 
   defp complexity_text(:low), do: "Low"
   defp complexity_text(:medium), do: "Medium"

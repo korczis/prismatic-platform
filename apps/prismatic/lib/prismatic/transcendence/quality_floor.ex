@@ -37,6 +37,8 @@ defmodule Prismatic.Transcendence.QualityFloor do
 
   require Logger
 
+@behaviour Prismatic.Transcendence.SafetyModule
+
   @quality_floor 100.0
   @warning_threshold 99.0
   @critical_threshold 95.0
@@ -362,6 +364,79 @@ defmodule Prismatic.Transcendence.QualityFloor do
       {:ok, score} when score >= @critical_threshold -> :above_critical
       {:ok, _score} -> :below_critical
       {:error, _reason} -> :unknown
+    end
+  end
+
+  # SafetyModule Behaviour Callbacks
+
+  @impl Prismatic.Transcendence.SafetyModule
+  def setup_safety(_config) do
+    # Initialize quality floor monitoring
+    Logger.info("[QualityFloor] Safety system initialized",
+      quality_floor: @quality_floor,
+      monitoring_interval: @monitoring_interval_ms
+    )
+
+    case validate_pre_transcendence() do
+      {:ok, :proceed} ->
+        safety_ref = :erlang.make_ref()
+        {:ok, safety_ref}
+
+      {:error, reason} ->
+        Logger.error("[QualityFloor] Safety setup failed - quality below floor: #{inspect(reason)}")
+        {:error, {:quality_floor_violation, reason}}
+    end
+  end
+
+  @impl Prismatic.Transcendence.SafetyModule
+  def assess_safety(_safety_ref, data) do
+    # Assess safety based on current quality status
+    quality_status = Map.get(data, :quality_status)
+    current_score = Map.get(data, :current_quality_score, 0.0)
+
+    cond do
+      # Quality status override (from actual quality check)
+      quality_status == :below_floor or current_score < @quality_floor ->
+        :emergency # Quality has dropped below absolute floor
+
+      quality_status == :critical or current_score < @critical_threshold ->
+        :critical # Quality approaching dangerous levels
+
+      quality_status == :warning or current_score < @warning_threshold ->
+        :warning # Quality degrading but still safe
+
+      quality_status == :at_floor or current_score >= @quality_floor ->
+        :safe # Quality at safe levels
+
+      true ->
+        # No quality data available, check current state
+        case get_current_quality_score() do
+          {:ok, score} when score >= @quality_floor -> :safe
+          {:ok, score} when score >= @critical_threshold -> :warning
+          {:ok, _score} -> :emergency
+          {:error, _reason} -> :critical # Cannot verify quality
+        end
+    end
+  end
+
+  @impl Prismatic.Transcendence.SafetyModule
+  def health_check(_context) do
+    # Verify quality floor monitoring system health
+    case get_current_quality_score() do
+      {:ok, score} when score >= @quality_floor ->
+        :healthy # Quality at floor, system operational
+
+      {:ok, score} when score >= @warning_threshold ->
+        {:degraded, "Quality below floor but above warning threshold (#{score})"}
+
+      {:ok, score} ->
+        {:unhealthy, "Quality critically low (#{score}) - below critical threshold"}
+
+      {:error, :timeout} ->
+        {:degraded, "Quality check timeout - monitoring may be overloaded"}
+
+      {:error, reason} ->
+        {:unhealthy, "Cannot assess quality: #{inspect(reason)}"}
     end
   end
 end

@@ -15,7 +15,7 @@
               phx-click="verify_chain"
               phx-value-vault_id={@vault_id}
               disabled={@verification_in_progress}
-              class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-green-700 rounded-lg hover:bg-green-800 focus:ring-4 focus:ring-green-300 focus:ring-green-800 disabled:opacity-50 disabled:cursor-not-allowed"
+              class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-green-700 rounded-lg hover:bg-green-800 focus:ring-4 focus:ring-green-500/50 focus:ring-green-800 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <%= if @verification_in_progress do %>
                 <svg
@@ -284,7 +284,7 @@
               name="query"
               value={@search_query}
               placeholder="Search evidence by filename or type..."
-              class="w-full px-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white placeholder-gray-500 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              class="w-full px-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white placeholder-gray-500 focus:ring-4 focus:ring-blue-500 focus:border-transparent"
             />
           </form>
         </div>
@@ -292,7 +292,7 @@
           <select
             phx-change="filter_type"
             name="type"
-            class="px-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            class="px-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-4 focus:ring-blue-500 focus:border-transparent"
           >
             <option value="all" selected={@filter_type == "all"}>All Types</option>
             <option value="document" selected={@filter_type == "document"}>Documents</option>
@@ -303,7 +303,7 @@
           <select
             phx-change="filter_source"
             name="source"
-            class="px-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            class="px-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-4 focus:ring-blue-500 focus:border-transparent"
           >
             <option value="all" selected={@filter_source == "all"}>All Sources</option>
             <option value="user_upload" selected={@filter_source == "user_upload"}>
@@ -439,7 +439,7 @@
                     <% end %>
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap">
-                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800 bg-blue-500/20 text-blue-400">
+                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-500/20 text-blue-400">
                       {entry.type}
                     </span>
                   </td>

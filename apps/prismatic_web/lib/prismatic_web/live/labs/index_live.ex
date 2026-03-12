@@ -825,19 +825,19 @@ defmodule PrismaticWeb.Labs.IndexLive do
             <div class="mt-10 flex flex-col sm:flex-row justify-center gap-4">
               <.link
                 navigate="/labs/new"
-                class="inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-lg text-indigo-700 bg-white hover:bg-white/[0.03]-lg hover:shadow-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-white"
+                class="inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-lg text-indigo-700 bg-white hover:bg-white/[0.03]-lg hover:shadow-xl transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-white"
               >
                 <.icon name="hero-plus-circle" class="w-5 h-5 mr-2" /> Create New Lab
               </.link>
               <.link
                 href="#concepts"
-                class="inline-flex items-center justify-center px-6 py-3 border-2 border-white/30 text-base font-medium rounded-lg text-white hover:bg-white/10 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-white"
+                class="inline-flex items-center justify-center px-6 py-3 border-2 border-white/30 text-base font-medium rounded-lg text-white hover:bg-white/10 transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-white"
               >
                 <.icon name="hero-beaker" class="w-5 h-5 mr-2" /> Explore Concepts
               </.link>
               <.link
                 navigate="/ide"
-                class="inline-flex items-center justify-center px-6 py-3 border-2 border-blue-400/50 text-base font-medium rounded-lg text-white bg-blue-900/30 hover:bg-blue-800/50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400"
+                class="inline-flex items-center justify-center px-6 py-3 border-2 border-blue-400/50 text-base font-medium rounded-lg text-white bg-blue-900/30 hover:bg-blue-800/50 transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-400"
               >
                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -981,7 +981,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
             <div class="mt-6 lg:mt-0 flex flex-col sm:flex-row gap-4">
               <.link
                 navigate="/labs/new"
-                class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30 inline-flex items-center justify-center"
+                class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-500/50 font-medium rounded-lg text-sm px-5 py-2.5 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30 inline-flex items-center justify-center"
               >
                 Get Started
               </.link>
@@ -1145,7 +1145,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
           <textarea
             name="claim"
             placeholder="Enter claim to evaluate..."
-            class="w-full text-sm bg-white/5 border border-white/10 rounded-md text-white p-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+            class="w-full text-sm bg-white/5 border border-white/10 rounded-md text-white p-2 focus:ring-4 focus:ring-purple-500 focus:border-transparent"
             rows="2"
             required
           ></textarea>
@@ -1168,7 +1168,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
             type="text"
             name="prompt"
             placeholder="Short prompt..."
-            class="w-full text-sm bg-white/5 border border-white/10 rounded-md text-white p-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            class="w-full text-sm bg-white/5 border border-white/10 rounded-md text-white p-2 focus:ring-4 focus:ring-blue-500 focus:border-transparent"
             required
           />
           <.control_submit_button loading={@tiles.llm_trace.loading} color="blue">
@@ -1190,7 +1190,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
             type="text"
             name="entity"
             placeholder="Entity name..."
-            class="w-full text-sm bg-white/5 border border-white/10 rounded-md text-white p-2 focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+            class="w-full text-sm bg-white/5 border border-white/10 rounded-md text-white p-2 focus:ring-4 focus:ring-indigo-500 focus:border-transparent"
             required
           />
           <.control_submit_button loading={@tiles.entity_signal.loading} color="indigo">
@@ -1212,7 +1212,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
             type="text"
             name="frame_id"
             placeholder="Frame ID..."
-            class="w-full text-sm bg-white/5 border border-white/10 rounded-md text-white p-2 focus:ring-2 focus:ring-violet-500 focus:border-transparent"
+            class="w-full text-sm bg-white/5 border border-white/10 rounded-md text-white p-2 focus:ring-4 focus:ring-violet-500 focus:border-transparent"
             required
           />
           <.control_submit_button loading={@tiles.blackboard.loading} color="violet">
@@ -1238,7 +1238,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
         <form phx-submit="unified_execute" phx-value-function="visitor_intelligence" class="space-y-3">
           <select
             name="action"
-            class="w-full text-sm bg-white/5 border border-white/10 rounded-md text-white p-2 focus:ring-2 focus:ring-cyan-500 focus:border-transparent"
+            class="w-full text-sm bg-white/5 border border-white/10 rounded-md text-white p-2 focus:ring-4 focus:ring-cyan-500 focus:border-transparent"
             required
           >
             <option value="">Select action...</option>
@@ -1265,7 +1265,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
             type="text"
             name="query"
             placeholder="Search audit events..."
-            class="w-full text-sm bg-white/5 border border-white/10 rounded-md text-white p-2 focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+            class="w-full text-sm bg-white/5 border border-white/10 rounded-md text-white p-2 focus:ring-4 focus:ring-teal-500 focus:border-transparent"
             required
           />
           <.control_submit_button loading={@tiles.audit_trail.loading} color="teal">
@@ -1293,7 +1293,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
             type="text"
             name="query"
             placeholder="Search query..."
-            class="w-full text-sm bg-white/5 border border-white/10 rounded-md text-white p-2 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+            class="w-full text-sm bg-white/5 border border-white/10 rounded-md text-white p-2 focus:ring-4 focus:ring-green-500 focus:border-transparent"
             required
           />
           <.control_submit_button loading={@tiles.meilisearch.loading} color="green">
@@ -1315,7 +1315,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
             type="text"
             name="tenant_id"
             placeholder="Tenant ID..."
-            class="w-full text-sm bg-white/5 border border-white/10 rounded-md text-white p-2 focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+            class="w-full text-sm bg-white/5 border border-white/10 rounded-md text-white p-2 focus:ring-4 focus:ring-emerald-500 focus:border-transparent"
             required
           />
           <.control_submit_button loading={@tiles.tenant_quota.loading} color="emerald">
@@ -1337,7 +1337,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
             type="text"
             name="operation_id"
             placeholder="Operation ID..."
-            class="w-full text-sm bg-white/5 border border-white/10 rounded-md text-white p-2 focus:ring-2 focus:ring-lime-500 focus:border-transparent"
+            class="w-full text-sm bg-white/5 border border-white/10 rounded-md text-white p-2 focus:ring-4 focus:ring-lime-500 focus:border-transparent"
             required
           />
           <.control_submit_button loading={@tiles.replay.loading} color="lime">
@@ -1867,7 +1867,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
         <button
           type="submit"
           disabled={@tile_state.loading}
-          class="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-orange-600 hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 disabled:opacity-50"
+          class="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-orange-600 hover:bg-orange-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-orange-500 disabled:opacity-50"
         >
           <%= if @tile_state.loading do %>
             <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">

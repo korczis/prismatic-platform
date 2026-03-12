@@ -20,7 +20,7 @@
           <button
             type="button"
             phx-click="refresh"
-            class="inline-flex items-center px-4 py-2 border border-white/10 rounded-lg text-sm font-medium text-gray-200 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            class="inline-flex items-center px-4 py-2 border border-white/10 rounded-lg text-sm font-medium text-gray-200 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-indigo-500"
           >
             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
@@ -37,7 +37,7 @@
           <div class="relative inline-block text-left">
             <button
               type="button"
-              class="inline-flex items-center px-4 py-2 border border-transparent rounded-lg text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              class="inline-flex items-center px-4 py-2 border border-transparent rounded-lg text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-500"
               data-dropdown-toggle="export-dropdown"
             >
               <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -399,7 +399,7 @@
                           |> String.capitalize()}
                         </h4>
                         <%= if Map.get(data, :success) || Map.get(data, :status) == :success do %>
-                          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-500/10 text-green-300">
                             <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
                               <path
                                 fill-rule="evenodd"
@@ -410,7 +410,7 @@
                             Success
                           </span>
                         <% else %>
-                          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-500/10 text-red-300">
                             <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
                               <path
                                 fill-rule="evenodd"

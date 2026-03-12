@@ -477,11 +477,11 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
   defp connection_badge(assigns) do
     ~H"""
     <%= if @connected do %>
-      <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
+      <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-500/10 text-green-300">
         <span class="w-1.5 h-1.5 mr-1 rounded-full bg-green-500 animate-pulse"></span> Connected
       </span>
     <% else %>
-      <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-300">
+      <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-white/5 text-gray-300">
         <span class="w-1.5 h-1.5 mr-1 rounded-full bg-gray-500"></span> Disconnected
       </span>
     <% end %>
@@ -669,9 +669,9 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
     failed = Enum.count(results, fn {_, r} -> r != :ok end)
 
     cond do
-      failed == 0 -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-      failed == total -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-      true -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+      failed == 0 -> "bg-green-500/10 text-green-300"
+      failed == total -> "bg-red-500/10 text-red-300"
+      true -> "bg-yellow-500/10 text-yellow-300"
     end
   end
 

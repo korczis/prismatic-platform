@@ -621,7 +621,7 @@ defmodule PrismaticWeb.LLM.RoomLive do
                 phx-change="update_draft"
                 phx-hook="MessageInput"
                 placeholder={"Message ##{@channel_name}"}
-                class="w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-2 text-white focus:ring-2 focus:ring-blue-500 resize-none"
+                class="w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-2 text-white focus:ring-4 focus:ring-blue-500 resize-none"
                 rows="1"
                 phx-debounce="500"
                 phx-blur="typing"

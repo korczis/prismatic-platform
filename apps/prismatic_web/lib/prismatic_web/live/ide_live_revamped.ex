@@ -925,7 +925,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
             name="query"
             value={@tree_filter}
             placeholder="Search entities..."
-            class="w-full pl-10 pr-4 py-2 text-sm bg-white/[0.03] border border-white/10 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+            class="w-full pl-10 pr-4 py-2 text-sm bg-white/[0.03] border border-white/10 rounded-lg focus:ring-4 focus:ring-indigo-500 focus:border-transparent"
           />
         </div>
       </div>

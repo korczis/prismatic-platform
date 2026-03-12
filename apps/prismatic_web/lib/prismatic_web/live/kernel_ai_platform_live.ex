@@ -459,7 +459,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
     <!-- Emergency Stop -->
             <button
               phx-click="emergency_stop"
-              class="inline-flex items-center px-3 py-2 border border-red-300 shadow-sm text-sm leading-4 font-medium rounded-md text-red-700 bg-white hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 bg-red-500/10 text-red-300 border-red-700 hover:bg-red-800"
+              class="inline-flex items-center px-3 py-2 border border-red-300 shadow-sm text-sm leading-4 font-medium rounded-md text-red-700 bg-white hover:bg-red-50 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-red-500 bg-red-500/10 text-red-300 border-red-700 hover:bg-red-800"
             >
               <.icon name="hero-stop" class="w-4 h-4 mr-2" /> Emergency Stop
             </button>
@@ -710,8 +710,8 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
           <span class={[
             "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
             if(@auto_mode,
-              do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300",
-              else: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-200"
+              do: "bg-green-500/10 text-green-300",
+              else: "bg-gray-950 text-gray-200"
             )
           ]}>
             {if @auto_mode, do: "Auto Mode Active", else: "Manual Mode"}
@@ -900,10 +900,10 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
     <div class={[
       "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
       case @status do
-        :healthy -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-        :warning -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-        :critical -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-        _ -> "bg-gray-100 text-gray-200 bg-gray-950 text-gray-200"
+        :healthy -> "bg-green-500/10 text-green-300"
+        :warning -> "bg-yellow-500/10 text-yellow-300"
+        :critical -> "bg-red-500/10 text-red-300"
+        _ -> "bg-gray-950 text-gray-200"
       end
     ]}>
       {String.capitalize(to_string(@status))}
@@ -987,14 +987,14 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
         <button
           phx-click="trigger_sync"
           phx-value-system={@system}
-          class="w-full inline-flex items-center justify-center px-4 py-2 border border-white/10 shadow-sm text-sm font-medium rounded-md text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 bg-white/5 text-gray-200 border-white/5 hover:bg-white/5"
+          class="w-full inline-flex items-center justify-center px-4 py-2 border border-white/10 shadow-sm text-sm font-medium rounded-md text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 bg-white/5 text-gray-200 border-white/5 hover:bg-white/5"
         >
           <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Sync System
         </button>
         <button
           phx-click="optimize_system"
           phx-value-system={@system}
-          class="w-full inline-flex items-center justify-center px-4 py-2 border border-indigo-300 shadow-sm text-sm font-medium rounded-md text-indigo-700 bg-indigo-50 hover:bg-indigo-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 bg-indigo-500/10 text-indigo-300 border-indigo-700 hover:bg-indigo-800"
+          class="w-full inline-flex items-center justify-center px-4 py-2 border border-indigo-300 shadow-sm text-sm font-medium rounded-md text-indigo-700 bg-indigo-50 hover:bg-indigo-100 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 bg-indigo-500/10 text-indigo-300 border-indigo-700 hover:bg-indigo-800"
         >
           <.icon name="hero-sparkles" class="w-4 h-4 mr-2" /> Optimize
         </button>

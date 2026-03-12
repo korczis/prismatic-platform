@@ -510,7 +510,7 @@ defmodule PrismaticWeb.InvestigationLive do
                   type="text"
                   name="name"
                   required
-                  class="w-full px-3 py-2 border border-white/10 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white/5 border-white/5 text-white"
+                  class="w-full px-3 py-2 border border-white/10 rounded-lg focus:ring-4 focus:ring-blue-500 bg-white/5 border-white/5 text-white"
                   placeholder="e.g., Shell Company Network Analysis"
                 />
               </div>
@@ -524,7 +524,7 @@ defmodule PrismaticWeb.InvestigationLive do
                   type="text"
                   name="subject"
                   required
-                  class="w-full px-3 py-2 border border-white/10 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white/5 border-white/5 text-white"
+                  class="w-full px-3 py-2 border border-white/10 rounded-lg focus:ring-4 focus:ring-blue-500 bg-white/5 border-white/5 text-white"
                   placeholder="e.g., 12345678"
                 />
               </div>

@@ -123,7 +123,7 @@ defmodule PrismaticWeb.Mcp.ToolsLive do
         </div>
 
         <div class="flex items-center space-x-3">
-          <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-500/10 text-green-300">
             {length(@tools)} tools
           </span>
         </div>
@@ -174,7 +174,7 @@ defmodule PrismaticWeb.Mcp.ToolsLive do
               <h3 class="font-semibold text-white text-sm">
                 {tool["name"]}
               </h3>
-              <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-indigo-100 text-indigo-800 bg-indigo-500/10 text-indigo-300">
+              <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-indigo-500/10 text-indigo-300">
                 {extract_server_name(tool["name"])}
               </span>
             </div>
@@ -186,7 +186,7 @@ defmodule PrismaticWeb.Mcp.ToolsLive do
             <button
               phx-click="execute_tool"
               phx-value-tool={tool["name"]}
-              class="w-full px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              class="w-full px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg focus:outline-none focus:ring-4 focus:ring-indigo-500"
             >
               Execute Tool
             </button>

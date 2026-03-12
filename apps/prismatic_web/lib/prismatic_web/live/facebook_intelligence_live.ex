@@ -154,7 +154,7 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
               <select
                 phx-change="filter_type"
                 name="type"
-                class="block px-3 py-2 text-sm border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                class="block px-3 py-2 text-sm border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500"
               >
                 <option value="all" selected={@filter_type == "all"}>All</option>
                 <option value="profiles" selected={@filter_type == "profiles"}>Profiles</option>
@@ -165,7 +165,7 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
               <button
                 phx-click="refresh"
                 type="button"
-                class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
+                class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
               >
                 <svg class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path
@@ -189,7 +189,7 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
                   name="query"
                   value={@search_query}
                   placeholder="Search profiles, pages, or posts..."
-                  class="block w-full pl-10 pr-3 py-3 border border-white/10 rounded-lg bg-white/[0.03] text-white placeholder-gray-500 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                  class="block w-full pl-10 pr-3 py-3 border border-white/10 rounded-lg bg-white/[0.03] text-white placeholder-gray-500 focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500"
                 />
                 <div class="absolute inset-y-0 left-0 pl-3 flex items-center">
                   <svg

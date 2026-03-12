@@ -934,7 +934,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
               <div class="flex items-start justify-between">
                 <div class="flex-1">
                   <div class="flex items-center space-x-3">
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 bg-green-500/20 text-green-400">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-500/20 text-green-400">
                       EVENT
                     </span>
                     <span class="text-sm font-mono text-white">
@@ -1230,13 +1230,13 @@ defmodule PrismaticWeb.BlackboardDocsLive do
   defp performance_status(score) when score >= 5.0, do: :fair
   defp performance_status(_), do: :poor
 
-  defp status_indicator_class(:excellent), do: "bg-green-100 text-green-600 bg-green-500/20 text-green-400"
+  defp status_indicator_class(:excellent), do: "bg-green-500/20 text-green-400"
 
-  defp status_indicator_class(:good), do: "bg-blue-100 text-blue-600 bg-blue-500/20 text-blue-400"
+  defp status_indicator_class(:good), do: "bg-blue-500/20 text-blue-400"
 
-  defp status_indicator_class(:fair), do: "bg-yellow-100 text-yellow-600 bg-yellow-500/20 text-yellow-400"
+  defp status_indicator_class(:fair), do: "bg-yellow-500/20 text-yellow-400"
 
-  defp status_indicator_class(:poor), do: "bg-red-100 text-red-600 bg-red-500/20 text-red-400"
+  defp status_indicator_class(:poor), do: "bg-red-500/20 text-red-400"
 
   defp status_icon(:excellent), do: "check-circle"
   defp status_icon(:good), do: "check"
@@ -1273,21 +1273,21 @@ defmodule PrismaticWeb.BlackboardDocsLive do
   defp activity_color(:benchmark), do: "bg-purple-500"
   defp activity_color(:coverage), do: "bg-yellow-500"
 
-  defp doc_status_class(:complete), do: "bg-green-100 text-green-800 bg-green-500/20 text-green-400"
+  defp doc_status_class(:complete), do: "bg-green-500/20 text-green-400"
 
-  defp doc_status_class(:partial), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/20 text-yellow-400"
+  defp doc_status_class(:partial), do: "bg-yellow-500/20 text-yellow-400"
 
-  defp doc_status_class(:missing), do: "bg-red-100 text-red-800 bg-red-500/20 text-red-400"
+  defp doc_status_class(:missing), do: "bg-red-500/20 text-red-400"
 
   defp test_result_color(:passed), do: "bg-green-500"
   defp test_result_color(:failed), do: "bg-red-500"
   defp test_result_color(:skipped), do: "bg-yellow-500"
 
-  defp test_status_class(:passed), do: "bg-green-100 text-green-800 bg-green-500/20 text-green-400"
+  defp test_status_class(:passed), do: "bg-green-500/20 text-green-400"
 
-  defp test_status_class(:failed), do: "bg-red-100 text-red-800 bg-red-500/20 text-red-400"
+  defp test_status_class(:failed), do: "bg-red-500/20 text-red-400"
 
-  defp test_status_class(:skipped), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/20 text-yellow-400"
+  defp test_status_class(:skipped), do: "bg-yellow-500/20 text-yellow-400"
 
   defp coverage_color(coverage) when coverage >= 90, do: "text-green-600"
   defp coverage_color(coverage) when coverage >= 80, do: "text-blue-600"
@@ -1309,13 +1309,13 @@ defmodule PrismaticWeb.BlackboardDocsLive do
   defp performance_trend_color(:down), do: "text-red-400"
   defp performance_trend_color(:stable), do: "text-gray-400"
 
-  defp http_method_class("GET"), do: "bg-blue-100 text-blue-800 bg-blue-500/20 text-blue-400"
+  defp http_method_class("GET"), do: "bg-blue-500/20 text-blue-400"
 
-  defp http_method_class("POST"), do: "bg-green-100 text-green-800 bg-green-500/20 text-green-400"
+  defp http_method_class("POST"), do: "bg-green-500/20 text-green-400"
 
-  defp http_method_class("PUT"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/20 text-yellow-400"
+  defp http_method_class("PUT"), do: "bg-yellow-500/20 text-yellow-400"
 
-  defp http_method_class("DELETE"), do: "bg-red-100 text-red-800 bg-red-500/20 text-red-400"
+  defp http_method_class("DELETE"), do: "bg-red-500/20 text-red-400"
 
   # Mock API Data
   defp api_endpoint_count, do: 12

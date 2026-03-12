@@ -119,10 +119,10 @@ defmodule PrismaticWeb.Docs.HealthLive do
 
   defp status_badge_class(status) do
     case status do
-      :valid -> "bg-green-100 text-green-800"
-      :broken -> "bg-red-100 text-red-800"
-      :orphan -> "bg-yellow-100 text-yellow-800"
-      _ -> "bg-gray-100 text-gray-200"
+      :valid -> "bg-green-500/10 text-green-300"
+      :broken -> "bg-red-500/10 text-red-300"
+      :orphan -> "bg-yellow-500/10 text-yellow-300"
+      _ -> "bg-gray-500/10 text-gray-300"
     end
   end
 

@@ -329,11 +329,11 @@ defmodule PrismaticWeb.Admin.DatabasePerformanceLive do
   defp status_color(:unhealthy), do: "text-red-400"
   defp status_color(_), do: "text-gray-400"
 
-  defp db_status_badge(:healthy), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-  defp db_status_badge(:degraded), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-  defp db_status_badge(:critical), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-  defp db_status_badge(:unhealthy), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-  defp db_status_badge(_), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+  defp db_status_badge(:healthy), do: "bg-green-500/10 text-green-300"
+  defp db_status_badge(:degraded), do: "bg-yellow-500/10 text-yellow-300"
+  defp db_status_badge(:critical), do: "bg-red-500/10 text-red-300"
+  defp db_status_badge(:unhealthy), do: "bg-red-500/10 text-red-300"
+  defp db_status_badge(_), do: "bg-gray-950 text-gray-300"
 
   defp alert_color(:info), do: "border-blue-200 bg-blue-50 border-blue-500/20 bg-blue-500/10"
   defp alert_color(:warning), do: "border-yellow-200 bg-yellow-50 border-yellow-500/20 bg-yellow-500/10"

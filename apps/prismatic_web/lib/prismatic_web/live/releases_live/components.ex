@@ -205,7 +205,7 @@ defmodule PrismaticWeb.ReleasesLive.Components do
                       <h4 class="text-lg font-semibold text-white">v{release.version}</h4>
                       <p class="text-sm text-gray-400">Released {format_date(release.date)}</p>
                       <div class="flex items-center space-x-4 mt-2">
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-500/10 text-blue-300">
                           {String.upcase(to_string(release.bump_type || :patch))}
                         </span>
                         <span class="text-xs text-gray-400">{release.commits || 0} commits</span>
@@ -321,10 +321,10 @@ defmodule PrismaticWeb.ReleasesLive.Components do
                   <span class={[
                     "px-2.5 py-0.5 rounded-full text-xs font-medium",
                     case @version_analysis.bump_type do
-                      :major -> "bg-red-100 text-red-800"
-                      :minor -> "bg-yellow-100 text-yellow-800"
-                      :patch -> "bg-green-100 text-green-800"
-                      _ -> "bg-gray-100 text-gray-800"
+                      :major -> "bg-red-500/10 text-red-300"
+                      :minor -> "bg-yellow-500/10 text-yellow-300"
+                      :patch -> "bg-green-500/10 text-green-300"
+                      _ -> "bg-gray-500/10 text-gray-300"
                     end
                   ]}>
                     {String.upcase(to_string(@version_analysis.bump_type))}
@@ -493,7 +493,7 @@ defmodule PrismaticWeb.ReleasesLive.Components do
               name="version"
               id="custom_version"
               placeholder="e.g., 1.2.3"
-              class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-4 focus:ring-blue-500 focus:border-blue-500"
             />
             <p class="text-xs text-gray-400 mt-1">Leave empty to use automatic versioning</p>
           </div>
@@ -619,10 +619,10 @@ defmodule PrismaticWeb.ReleasesLive.Components do
                       <span class={[
                         "px-2.5 py-0.5 rounded-full text-xs font-medium",
                         case release.bump_type do
-                          :major -> "bg-red-100 text-red-800"
-                          :minor -> "bg-yellow-100 text-yellow-800"
-                          :patch -> "bg-green-100 text-green-800"
-                          _ -> "bg-gray-100 text-gray-800"
+                          :major -> "bg-red-500/10 text-red-300"
+                          :minor -> "bg-yellow-500/10 text-yellow-300"
+                          :patch -> "bg-green-500/10 text-green-300"
+                          _ -> "bg-gray-500/10 text-gray-300"
                         end
                       ]}>
                         {String.upcase(to_string(release.bump_type || :patch))}

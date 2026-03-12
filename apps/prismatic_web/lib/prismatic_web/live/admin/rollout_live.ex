@@ -173,13 +173,13 @@ defmodule PrismaticWeb.Admin.RolloutLive do
           <div class="flex gap-2">
             <button
               phx-click="view_next_plan"
-              class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg px-5 py-2.5 bg-blue-600 hover:bg-blue-700"
+              class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-500/50 font-medium rounded-lg px-5 py-2.5 bg-blue-600 hover:bg-blue-700"
             >
               <span class="mr-2">📋</span> View Next Plan
             </button>
             <button
               phx-click="rollback"
-              class="text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg px-5 py-2.5 bg-red-600 hover:bg-red-700"
+              class="text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-500/50 font-medium rounded-lg px-5 py-2.5 bg-red-600 hover:bg-red-700"
             >
               <span class="mr-2">⏪</span> Rollback
             </button>
@@ -343,9 +343,9 @@ defmodule PrismaticWeb.Admin.RolloutLive do
 
   ## Helper Functions
 
-  defp batch_status_class(:completed), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-  defp batch_status_class(:in_progress), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
-  defp batch_status_class(:planned), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp batch_status_class(:completed), do: "bg-green-500/10 text-green-300"
+  defp batch_status_class(:in_progress), do: "bg-blue-500/10 text-blue-300"
+  defp batch_status_class(:planned), do: "bg-white/5 text-gray-300"
 
   defp format_status(:completed), do: "Completed"
   defp format_status(:in_progress), do: "In Progress"

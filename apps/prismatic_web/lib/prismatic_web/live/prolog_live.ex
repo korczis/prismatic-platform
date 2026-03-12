@@ -168,7 +168,7 @@ defmodule PrismaticWeb.PrologLive do
               />
               <button
                 type="submit"
-                class="px-6 py-2.5 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 bg-blue-600 hover:bg-blue-700"
+                class="px-6 py-2.5 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 focus:ring-4 focus:ring-blue-500/50 bg-blue-600 hover:bg-blue-700"
               >
                 Execute
               </button>

@@ -425,7 +425,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
                         <p class="text-xs text-gray-400 mt-1 line-clamp-2">
                           {agent.description}
                         </p>
-                        <span class={"inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium mt-2 #{case agent.status do "online" -> "bg-green-100 text-green-800 bg-green-500/20 text-green-400"; "busy" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/20 text-yellow-400"; "offline" -> "bg-gray-100 text-gray-200 bg-gray-950/20 text-gray-400" end}"}>
+                        <span class={"inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium mt-2 #{case agent.status do "online" -> "bg-green-500/20 text-green-400"; "busy" -> "bg-yellow-500/20 text-yellow-400"; "offline" -> "bg-gray-950/20 text-gray-400" end}"}>
                           {String.capitalize(agent.status)}
                         </span>
                       </div>
@@ -456,7 +456,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
                           <span class="text-xs text-gray-500">
                             {Calendar.strftime(conversation.timestamp, "%b %d, %I:%M %p")}
                           </span>
-                          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800 bg-indigo-500/20 text-indigo-400">
+                          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-indigo-500/20 text-indigo-400">
                             {conversation.message_count} messages
                           </span>
                         </div>
@@ -562,13 +562,13 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
                   phx-change="input_change"
                   placeholder="Type your message..."
                   disabled={@streaming}
-                  class="w-full px-4 py-3 border border-white/10 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white/5 text-white disabled:opacity-50 disabled:cursor-not-allowed"
+                  class="w-full px-4 py-3 border border-white/10 rounded-lg focus:ring-4 focus:ring-indigo-500 focus:border-transparent bg-white/5 text-white disabled:opacity-50 disabled:cursor-not-allowed"
                 />
               </div>
               <button
                 type="submit"
                 disabled={@streaming or String.trim(@input_message) == ""}
-                class="px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                class="px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 <%= if @streaming do %>
                   <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
@@ -757,7 +757,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
                 id="prompt-picker-search"
                 type="text"
                 placeholder="Search prompts..."
-                class="w-full border border-white/10 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white/5 text-white"
+                class="w-full border border-white/10 rounded-lg px-4 py-2 focus:ring-4 focus:ring-indigo-500 focus:border-transparent bg-white/5 text-white"
               />
             </div>
             <div class="p-8 text-center text-gray-400">

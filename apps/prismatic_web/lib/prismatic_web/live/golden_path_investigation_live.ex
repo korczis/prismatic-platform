@@ -800,7 +800,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                   </div>
                   <div class="bg-white/[0.03]/50 rounded-xl p-4">
                     <p class="text-sm text-gray-400 mb-1">Status</p>
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-500/10 text-green-300">
                       {String.capitalize(@result.status)}
                     </span>
                   </div>
@@ -951,11 +951,11 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
       (assigns.investigation_type != "" or assigns.detected_type != nil)
   end
 
-  defp risk_level_classes("low"), do: "bg-green-100 text-green-800 bg-green-500/50 text-green-300"
-  defp risk_level_classes("medium"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/50 text-yellow-300"
-  defp risk_level_classes("high"), do: "bg-orange-100 text-orange-800 bg-orange-500/50 text-orange-300"
-  defp risk_level_classes("critical"), do: "bg-red-100 text-red-800 bg-red-500/50 text-red-300"
-  defp risk_level_classes(_), do: "bg-gray-100 text-gray-200 bg-gray-950/50 text-gray-300"
+  defp risk_level_classes("low"), do: "bg-green-500/50 text-green-300"
+  defp risk_level_classes("medium"), do: "bg-yellow-500/50 text-yellow-300"
+  defp risk_level_classes("high"), do: "bg-orange-500/50 text-orange-300"
+  defp risk_level_classes("critical"), do: "bg-red-500/50 text-red-300"
+  defp risk_level_classes(_), do: "bg-gray-950/50 text-gray-300"
 
   defp risk_dot_class("low"), do: "bg-green-500"
   defp risk_dot_class("medium"), do: "bg-yellow-500"

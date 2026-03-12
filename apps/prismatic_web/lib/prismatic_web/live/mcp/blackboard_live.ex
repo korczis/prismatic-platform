@@ -139,7 +139,7 @@ defmodule PrismaticWeb.Mcp.BlackboardLive do
         </div>
 
         <div class="flex items-center space-x-3">
-          <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300">
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-purple-500/10 text-purple-300">
             {length(@entries)} entries
           </span>
         </div>
@@ -233,7 +233,7 @@ defmodule PrismaticWeb.Mcp.BlackboardLive do
             <%= if entry["tags"] != nil and entry["tags"] != [] do %>
               <div class="flex flex-wrap gap-1 mb-2">
                 <%= for tag <- entry["tags"] do %>
-                  <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-200">
+                  <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-white/5 text-gray-300">
                     {tag}
                   </span>
                 <% end %>
@@ -316,11 +316,11 @@ defmodule PrismaticWeb.Mcp.BlackboardLive do
   defp render_priority_badge(priority) do
     {badge_class, priority_text} =
       case priority do
-        :critical -> {"bg-red-100 text-red-800 bg-red-500/10 text-red-300", "Critical"}
-        :high -> {"bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300", "High"}
-        :normal -> {"bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300", "Normal"}
-        :low -> {"bg-gray-100 text-gray-200 bg-gray-950 text-gray-200", "Low"}
-        _ -> {"bg-gray-100 text-gray-200 bg-gray-950 text-gray-200", "Unknown"}
+        :critical -> {"bg-red-500/10 text-red-300", "Critical"}
+        :high -> {"bg-orange-500/10 text-orange-300", "High"}
+        :normal -> {"bg-blue-500/10 text-blue-300", "Normal"}
+        :low -> {"bg-gray-950 text-gray-200", "Low"}
+        _ -> {"bg-gray-950 text-gray-200", "Unknown"}
       end
 
     Phoenix.HTML.raw("""

@@ -565,9 +565,20 @@ defmodule Prismatic.LLM.RouterV2.AdaptiveRollbackManager do
   defp store_checkpoint_in_blackboard(checkpoint) do
     key = "#{@checkpoint_prefix}:#{checkpoint.version}"
 
-    MCPClient.store(key, checkpoint)
-  rescue
-    _ -> :ok
+    try do
+      MCPClient.store(key, checkpoint)
+    rescue
+      error ->
+        Logger.error("CRITICAL: Rollback checkpoint storage failed - rollback capability compromised",
+          error: inspect(error), version: checkpoint.version, key: key,
+          checkpoint_size: byte_size(:erlang.term_to_binary(checkpoint)))
+
+        # Alert operations team immediately - rollback failures are critical
+        :telemetry.execute([:prismatic, :rollback, :storage, :failure], %{},
+          %{severity: :critical, key: key, version: checkpoint.version, error: error})
+
+        {:error, {:rollback_storage_failed, error}}
+    end
   end
 
   # ============================================================================

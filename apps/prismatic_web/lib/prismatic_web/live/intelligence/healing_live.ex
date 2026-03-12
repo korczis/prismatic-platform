@@ -177,7 +177,7 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
                 checked={@show_resolved}
                 phx-click="toggle_resolved"
               />
-              <div class="relative w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 peer-focus:ring-blue-800 rounded-full peer bg-white/5 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-white/10 after:border after:rounded-full after:h-5 after:w-5 after:transition-all after:border-gray-600 peer-checked:bg-blue-600">
+              <div class="relative w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-500/50 peer-focus:ring-blue-800 rounded-full peer bg-white/5 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-white/10 after:border after:rounded-full after:h-5 after:w-5 after:transition-all after:border-gray-600 peer-checked:bg-blue-600">
               </div>
               <span class="ms-3 text-sm font-medium text-white text-gray-300">
                 Show resolved
@@ -185,7 +185,7 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
             </label>
             <button
               phx-click="refresh"
-              class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30"
+              class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-500/50 font-medium rounded-lg text-sm px-5 py-2.5 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30"
               aria-label="Refresh healing data"
             >
               Refresh
@@ -572,21 +572,21 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
   defp backlog_color(count) when count <= 5, do: "text-yellow-400"
   defp backlog_color(_), do: "text-red-400"
 
-  defp operation_status_class("completed"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp operation_status_class("completed"), do: "bg-green-500/10 text-green-300"
 
-  defp operation_status_class("in_progress"), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp operation_status_class("in_progress"), do: "bg-blue-500/10 text-blue-300"
 
-  defp operation_status_class("queued"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp operation_status_class("queued"), do: "bg-yellow-500/10 text-yellow-300"
 
-  defp operation_status_class("failed"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp operation_status_class("failed"), do: "bg-red-500/10 text-red-300"
 
-  defp operation_status_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp operation_status_class(_), do: "bg-white/5 text-gray-300"
 
-  defp level_status_class("active"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp level_status_class("active"), do: "bg-green-500/10 text-green-300"
 
-  defp level_status_class("standby"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp level_status_class("standby"), do: "bg-yellow-500/10 text-yellow-300"
 
-  defp level_status_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp level_status_class(_), do: "bg-white/5 text-gray-300"
 
   defp agent_status_dot(:active), do: "bg-green-500"
   defp agent_status_dot(:idle), do: "bg-yellow-500"

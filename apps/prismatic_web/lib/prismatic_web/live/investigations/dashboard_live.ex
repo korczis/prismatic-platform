@@ -201,13 +201,13 @@ defmodule PrismaticWeb.Investigations.DashboardLive do
               </div>
 
               <%= if source.status == "completed" do %>
-                <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">
+                <span class="text-xs bg-green-500/10 text-green-300 px-2 py-1 rounded">
                   ✓ Complete
                 </span>
               <% end %>
 
               <%= if source.status == "failed" do %>
-                <span class="text-xs bg-red-100 text-red-800 px-2 py-1 rounded">
+                <span class="text-xs bg-red-500/10 text-red-300 px-2 py-1 rounded">
                   ✗ Failed
                 </span>
               <% end %>

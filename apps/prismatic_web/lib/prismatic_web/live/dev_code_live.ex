@@ -234,7 +234,7 @@ defmodule PrismaticWeb.DevCodeLive do
                 name="provider"
                 value={@provider}
                 phx-change="change_provider"
-                class="block w-full rounded-lg border border-white/10 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/5 text-white"
+                class="block w-full rounded-lg border border-white/10 px-3 py-2 text-sm focus:ring-4 focus:ring-blue-500 focus:border-transparent bg-white/5 text-white"
               >
                 <option value="ollama">Ollama (Local)</option>
                 <option value="openai">OpenAI</option>
@@ -252,7 +252,7 @@ defmodule PrismaticWeb.DevCodeLive do
                 rows="8"
                 value={@prompt_form.prompt}
                 placeholder="Describe the code you want to generate...&#10;Example: Write an Elixir function to calculate fibonacci numbers with memoization"
-                class="block w-full rounded-lg border border-white/10 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/5 text-white"
+                class="block w-full rounded-lg border border-white/10 px-3 py-2 text-sm focus:ring-4 focus:ring-blue-500 focus:border-transparent bg-white/5 text-white"
                 required
               ></textarea>
             </div>
@@ -266,7 +266,7 @@ defmodule PrismaticWeb.DevCodeLive do
                 <select
                   name="priority"
                   value={@prompt_form.priority}
-                  class="block w-full rounded-lg border border-white/10 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/5 text-white"
+                  class="block w-full rounded-lg border border-white/10 px-3 py-2 text-sm focus:ring-4 focus:ring-blue-500 focus:border-transparent bg-white/5 text-white"
                 >
                   <option value="low">Low</option>
                   <option value="normal" selected>Normal</option>
@@ -281,7 +281,7 @@ defmodule PrismaticWeb.DevCodeLive do
                 <select
                   name="target_worker"
                   value={@prompt_form.target_worker}
-                  class="block w-full rounded-lg border border-white/10 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/5 text-white"
+                  class="block w-full rounded-lg border border-white/10 px-3 py-2 text-sm focus:ring-4 focus:ring-blue-500 focus:border-transparent bg-white/5 text-white"
                 >
                   <option value="">Auto-assign</option>
                   <%= for {worker_id, _worker} <- @workers do %>
@@ -365,10 +365,10 @@ defmodule PrismaticWeb.DevCodeLive do
                     <span class={[
                       "px-2 py-1 text-xs rounded-full",
                       case task.status do
-                        :pending -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-                        :executing -> "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
-                        :completed -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-                        :failed -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+                        :pending -> "bg-yellow-500/10 text-yellow-300"
+                        :executing -> "bg-blue-500/10 text-blue-300"
+                        :completed -> "bg-green-500/10 text-green-300"
+                        :failed -> "bg-red-500/10 text-red-300"
                       end
                     ]}>
                       {task.status}
@@ -407,9 +407,9 @@ defmodule PrismaticWeb.DevCodeLive do
             <span class={[
               "px-2 py-1 text-xs rounded-full",
               case worker.status do
-                :idle -> "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
-                :busy -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-                :error -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+                :idle -> "bg-white/5 text-gray-300"
+                :busy -> "bg-yellow-500/10 text-yellow-300"
+                :error -> "bg-red-500/10 text-red-300"
               end
             ]}>
               {worker.status}
@@ -537,9 +537,9 @@ defmodule PrismaticWeb.DevCodeLive do
                     <span class={[
                       "px-2 py-1 text-xs rounded-full",
                       case task.status do
-                        :completed -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-                        :failed -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-                        :cancelled -> "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
+                        :completed -> "bg-green-500/10 text-green-300"
+                        :failed -> "bg-red-500/10 text-red-300"
+                        :cancelled -> "bg-white/5 text-gray-300"
                       end
                     ]}>
                       {task.status}

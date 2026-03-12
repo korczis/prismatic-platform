@@ -242,7 +242,7 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
           </div>
           <button
             phx-click="refresh"
-            class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+            class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
           >
             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
@@ -672,17 +672,17 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
   defp status_dot_class(:cancelled), do: "bg-gray-500"
   defp status_dot_class(_), do: "bg-gray-400"
 
-  defp status_badge_class(:running), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp status_badge_class(:running), do: "bg-green-500/10 text-green-300"
 
-  defp status_badge_class(:paused), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp status_badge_class(:paused), do: "bg-yellow-500/10 text-yellow-300"
 
-  defp status_badge_class(:completed), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp status_badge_class(:completed), do: "bg-blue-500/10 text-blue-300"
 
-  defp status_badge_class(:failed), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp status_badge_class(:failed), do: "bg-red-500/10 text-red-300"
 
-  defp status_badge_class(:cancelled), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
+  defp status_badge_class(:cancelled), do: "bg-white/5 text-gray-300"
 
-  defp status_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
+  defp status_badge_class(_), do: "bg-white/5 text-gray-300"
 
   defp format_status(:running), do: "Running"
   defp format_status(:paused), do: "Paused"

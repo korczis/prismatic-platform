@@ -184,17 +184,17 @@ defmodule PrismaticWeb.Investigation.CasesLive do
   defp maybe_add_param(params, _key, ""), do: params
   defp maybe_add_param(params, key, value), do: ["#{key}=#{value}" | params]
 
-  defp status_badge_class(:pending), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-  defp status_badge_class(:active), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
-  defp status_badge_class(:completed), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-  defp status_badge_class(:archived), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
-  defp status_badge_class(_), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+  defp status_badge_class(:pending), do: "bg-yellow-500/10 text-yellow-300"
+  defp status_badge_class(:active), do: "bg-blue-500/10 text-blue-300"
+  defp status_badge_class(:completed), do: "bg-green-500/10 text-green-300"
+  defp status_badge_class(:archived), do: "bg-gray-950 text-gray-300"
+  defp status_badge_class(_), do: "bg-gray-950 text-gray-300"
 
-  defp priority_badge_class(:low), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
-  defp priority_badge_class(:normal), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
-  defp priority_badge_class(:high), do: "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
-  defp priority_badge_class(:urgent), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-  defp priority_badge_class(_), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+  defp priority_badge_class(:low), do: "bg-gray-950 text-gray-300"
+  defp priority_badge_class(:normal), do: "bg-blue-500/10 text-blue-300"
+  defp priority_badge_class(:high), do: "bg-orange-500/10 text-orange-300"
+  defp priority_badge_class(:urgent), do: "bg-red-500/10 text-red-300"
+  defp priority_badge_class(_), do: "bg-gray-950 text-gray-300"
 
   @impl true
   @spec render(term()) :: term()
@@ -214,7 +214,7 @@ defmodule PrismaticWeb.Investigation.CasesLive do
 
         <button
           phx-click="new_case"
-          class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+          class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
         >
           <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -369,7 +369,7 @@ defmodule PrismaticWeb.Investigation.CasesLive do
                       </div>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
-                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-300">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/5 text-gray-300">
                         {case_record.identifier_type}
                       </span>
                     </td>

@@ -524,7 +524,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
                 <div class="flex items-center space-x-3">
                   <button
                     phx-click="refresh"
-                    class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                    class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
                   >
                     <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
                   </button>
@@ -570,7 +570,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
                   phx-click="toggle_view"
                   phx-value-mode="cards"
                   class={[
-                    "px-3 py-2 text-sm font-medium border rounded-l-md focus:z-10 focus:ring-2 focus:ring-indigo-500",
+                    "px-3 py-2 text-sm font-medium border rounded-l-md focus:z-10 focus:ring-4 focus:ring-indigo-500",
                     if(@view_mode == :cards,
                       do:
                         "text-indigo-600 bg-indigo-50 border-indigo-200 bg-indigo-500/10 text-indigo-400 border-indigo-700",
@@ -585,7 +585,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
                   phx-click="toggle_view"
                   phx-value-mode="table"
                   class={[
-                    "px-3 py-2 text-sm font-medium border-t border-b border-r rounded-r-md focus:z-10 focus:ring-2 focus:ring-indigo-500",
+                    "px-3 py-2 text-sm font-medium border-t border-b border-r rounded-r-md focus:z-10 focus:ring-4 focus:ring-indigo-500",
                     if(@view_mode == :table,
                       do:
                         "text-indigo-600 bg-indigo-50 border-indigo-200 bg-indigo-500/10 text-indigo-400 border-indigo-700",

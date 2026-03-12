@@ -240,7 +240,7 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
     case {assigns.configured, assigns.health_status} do
       {false, _} ->
         ~H"""
-        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-200">
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-500/10 text-gray-300">
           <svg class="mr-1.5 h-2 w-2 text-gray-400" fill="currentColor" viewBox="0 0 8 8">
             <circle cx="4" cy="4" r="3" />
           </svg>
@@ -250,7 +250,7 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
 
       {true, :ok} ->
         ~H"""
-        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-500/10 text-green-300">
           <svg class="mr-1.5 h-2 w-2 text-green-400" fill="currentColor" viewBox="0 0 8 8">
             <circle cx="4" cy="4" r="3" />
           </svg>
@@ -260,7 +260,7 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
 
       {true, {:error, :not_configured}} ->
         ~H"""
-        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-200">
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-500/10 text-gray-300">
           <svg class="mr-1.5 h-2 w-2 text-gray-400" fill="currentColor" viewBox="0 0 8 8">
             <circle cx="4" cy="4" r="3" />
           </svg>
@@ -270,7 +270,7 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
 
       {true, {:error, _}} ->
         ~H"""
-        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-500/10 text-red-300">
           <svg class="mr-1.5 h-2 w-2 text-red-400" fill="currentColor" viewBox="0 0 8 8">
             <circle cx="4" cy="4" r="3" />
           </svg>
@@ -280,7 +280,7 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
 
       _ ->
         ~H"""
-        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-500/10 text-yellow-300">
           <svg class="mr-1.5 h-2 w-2 text-yellow-400" fill="currentColor" viewBox="0 0 8 8">
             <circle cx="4" cy="4" r="3" />
           </svg>
@@ -294,35 +294,35 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
     case assigns.tier do
       :free ->
         ~H"""
-        <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-green-100 text-green-800">
+        <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-green-500/10 text-green-300">
           Free
         </span>
         """
 
       :low ->
         ~H"""
-        <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-blue-100 text-blue-800">
+        <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-blue-500/10 text-blue-300">
           Low Cost
         </span>
         """
 
       :medium ->
         ~H"""
-        <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-yellow-100 text-yellow-800">
+        <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-yellow-500/10 text-yellow-300">
           Medium Cost
         </span>
         """
 
       :premium ->
         ~H"""
-        <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-purple-100 text-purple-800">
+        <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-purple-500/10 text-purple-300">
           Premium
         </span>
         """
 
       _ ->
         ~H"""
-        <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-gray-100 text-gray-200">
+        <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-gray-500/10 text-gray-300">
           Unknown
         </span>
         """

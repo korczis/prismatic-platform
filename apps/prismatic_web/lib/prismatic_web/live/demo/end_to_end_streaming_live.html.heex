@@ -17,7 +17,7 @@
         <div>
           <h2 class="text-xl font-semibold text-white mb-2">Demo Status</h2>
           <div class="flex items-center space-x-2">
-            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-500/10 text-blue-300">
               {if @demo_id, do: @demo_id, else: "Ready to start"}
             </span>
             <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{demo_state_class(@demo_state)}"}>
@@ -55,7 +55,7 @@
               <button
                 phx-click="load_example"
                 phx-value-example={example.key}
-                class="inline-flex items-center px-3 py-1.5 border border-white/10 text-xs font-medium rounded text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                class="inline-flex items-center px-3 py-1.5 border border-white/10 text-xs font-medium rounded text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
               >
                 {example.title}
               </button>
@@ -87,7 +87,7 @@
               type="submit"
               disabled={@demo_state not in [:idle, :completed]}
               class={
-                "flex-1 inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 " <>
+                "flex-1 inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 " <>
                 if @demo_state not in [:idle, :completed] do
                   "bg-gray-400 cursor-not-allowed"
                 else
@@ -105,7 +105,7 @@
             <button
               type="button"
               phx-click="clear_demo"
-              class="inline-flex justify-center items-center px-4 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+              class="inline-flex justify-center items-center px-4 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
             >
               🗑️ Clear
             </button>

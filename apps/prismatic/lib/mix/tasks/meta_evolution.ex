@@ -170,7 +170,7 @@ defmodule Mix.Tasks.MetaEvolution do
     ensure_started()
 
     target = opts[:target] || "comprehensive"
-    target_atom = String.to_atom(target)
+    target_atom = safe_target_atom(target)
 
     Mix.shell().info("🔍 ARCHER SUPREME - Evolution Validation (#{target})...")
     Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
@@ -281,7 +281,7 @@ defmodule Mix.Tasks.MetaEvolution do
   end
 
   defp trigger_targeted_evolution(target, opts) do
-    target_atom = String.to_atom(target)
+    target_atom = safe_target_atom(target)
 
     Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
 
@@ -860,6 +860,20 @@ defmodule Mix.Tasks.MetaEvolution do
   end
 
   # === Private Functions - Utilities ===
+
+  # Safe target atom conversion with exhaustive whitelist to prevent atom table exhaustion
+  @valid_targets ~w(quality performance security architecture dependencies comprehensive)
+  defp safe_target_atom(target) when is_binary(target) do
+    if target in @valid_targets do
+      String.to_existing_atom(target)
+    else
+      Mix.shell().error(
+        "Invalid target: #{target}. Valid targets: #{Enum.join(@valid_targets, ", ")}"
+      )
+
+      System.halt(1)
+    end
+  end
 
   defp ensure_started do
     Application.ensure_all_started(:prismatic)

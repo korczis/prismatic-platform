@@ -717,27 +717,18 @@ defmodule Mix.Tasks.Heal do
     end
   end
 
-  # Safe atom conversion with whitelist to prevent atom table exhaustion
+  # Safe atom conversion with whitelist to prevent atom table exhaustion.
+  # Uses direct lookup in allowed_atoms map instead of String.to_atom/1.
   defp safe_string_to_atom(string, allowed_atoms) when is_binary(string) do
-    # First try existing atom to prevent atom table growth
-    try do
-      atom = String.to_existing_atom(string)
+    # Build a string->atom lookup from the allowed list for safe conversion
+    allowed_map = Map.new(allowed_atoms, fn atom -> {Atom.to_string(atom), atom} end)
 
-      if atom in allowed_atoms do
+    case Map.fetch(allowed_map, string) do
+      {:ok, atom} ->
         atom
-      else
-        raise ArgumentError, "Invalid atom: #{string}. Allowed: #{inspect(allowed_atoms)}"
-      end
-    rescue
-      ArgumentError ->
-        # Atom doesn't exist, check if it's in our allowed list by string comparison
-        allowed_strings = Enum.map(allowed_atoms, &Atom.to_string/1)
 
-        if string in allowed_strings do
-          String.to_atom(string)
-        else
-          raise ArgumentError, "Invalid atom: #{string}. Allowed: #{inspect(allowed_atoms)}"
-        end
+      :error ->
+        raise ArgumentError, "Invalid atom: #{string}. Allowed: #{inspect(allowed_atoms)}"
     end
   end
 

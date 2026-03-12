@@ -463,12 +463,12 @@ defmodule PrismaticWeb.KernelAdrLive do
     """
   end
 
-  defp get_status_bg("accepted"), do: "bg-green-100 text-green-800"
-  defp get_status_bg("proposed"), do: "bg-blue-100 text-blue-800"
-  defp get_status_bg("draft"), do: "bg-yellow-100 text-yellow-800"
-  defp get_status_bg("rejected"), do: "bg-red-100 text-red-800"
-  defp get_status_bg("superseded"), do: "bg-gray-100 text-gray-200"
-  defp get_status_bg(_), do: "bg-gray-100 text-gray-200"
+  defp get_status_bg("accepted"), do: "bg-green-500/10 text-green-300"
+  defp get_status_bg("proposed"), do: "bg-blue-500/10 text-blue-300"
+  defp get_status_bg("draft"), do: "bg-yellow-500/10 text-yellow-300"
+  defp get_status_bg("rejected"), do: "bg-red-500/10 text-red-300"
+  defp get_status_bg("superseded"), do: "bg-gray-500/10 text-gray-300"
+  defp get_status_bg(_), do: "bg-gray-500/10 text-gray-300"
 
   defp get_impact_color("critical"), do: "text-red-600"
   defp get_impact_color("high"), do: "text-orange-600"
@@ -552,7 +552,7 @@ defmodule PrismaticWeb.KernelAdrLive do
 
             <button
               phx-click="refresh"
-              class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+              class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
             >
               <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
             </button>

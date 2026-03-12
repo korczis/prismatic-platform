@@ -170,28 +170,28 @@ defmodule PrismaticWeb.Investigation.CaseDetailLive do
     end
   end
 
-  defp status_badge_class(:pending), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-  defp status_badge_class(:active), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
-  defp status_badge_class(:completed), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-  defp status_badge_class(:archived), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
-  defp status_badge_class(_), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+  defp status_badge_class(:pending), do: "bg-yellow-500/10 text-yellow-300"
+  defp status_badge_class(:active), do: "bg-blue-500/10 text-blue-300"
+  defp status_badge_class(:completed), do: "bg-green-500/10 text-green-300"
+  defp status_badge_class(:archived), do: "bg-gray-950 text-gray-300"
+  defp status_badge_class(_), do: "bg-gray-950 text-gray-300"
 
-  defp priority_badge_class(:low), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
-  defp priority_badge_class(:normal), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
-  defp priority_badge_class(:high), do: "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
-  defp priority_badge_class(:urgent), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-  defp priority_badge_class(_), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+  defp priority_badge_class(:low), do: "bg-gray-950 text-gray-300"
+  defp priority_badge_class(:normal), do: "bg-blue-500/10 text-blue-300"
+  defp priority_badge_class(:high), do: "bg-orange-500/10 text-orange-300"
+  defp priority_badge_class(:urgent), do: "bg-red-500/10 text-red-300"
+  defp priority_badge_class(_), do: "bg-gray-950 text-gray-300"
 
-  defp run_status_badge_class(:pending), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
-  defp run_status_badge_class(:initializing), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
-  defp run_status_badge_class(:collecting), do: "bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
-  defp run_status_badge_class(:analyzing), do: "bg-indigo-100 text-indigo-800 bg-indigo-500/10 text-indigo-300"
-  defp run_status_badge_class(:validating), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-  defp run_status_badge_class(:synthesizing), do: "bg-pink-100 text-pink-800 bg-pink-500/10 text-pink-300"
-  defp run_status_badge_class(:completed), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-  defp run_status_badge_class(:failed), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-  defp run_status_badge_class(:cancelled), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
-  defp run_status_badge_class(_), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+  defp run_status_badge_class(:pending), do: "bg-gray-950 text-gray-300"
+  defp run_status_badge_class(:initializing), do: "bg-blue-500/10 text-blue-300"
+  defp run_status_badge_class(:collecting), do: "bg-purple-500/10 text-purple-300"
+  defp run_status_badge_class(:analyzing), do: "bg-indigo-500/10 text-indigo-300"
+  defp run_status_badge_class(:validating), do: "bg-yellow-500/10 text-yellow-300"
+  defp run_status_badge_class(:synthesizing), do: "bg-pink-500/10 text-pink-300"
+  defp run_status_badge_class(:completed), do: "bg-green-500/10 text-green-300"
+  defp run_status_badge_class(:failed), do: "bg-red-500/10 text-red-300"
+  defp run_status_badge_class(:cancelled), do: "bg-gray-950 text-gray-300"
+  defp run_status_badge_class(_), do: "bg-gray-950 text-gray-300"
 
   @impl true
   @spec render(term()) :: term()
@@ -287,7 +287,7 @@ defmodule PrismaticWeb.Investigation.CaseDetailLive do
                   </dt>
                   <div class="flex flex-wrap gap-2">
                     <%= for tag <- @case.tags do %>
-                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-500/10 text-blue-300">
                         {tag}
                       </span>
                     <% end %>
@@ -300,7 +300,7 @@ defmodule PrismaticWeb.Investigation.CaseDetailLive do
               <button
                 phx-click="start_run"
                 disabled={@starting_run || @case.status == :archived}
-                class="inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                class="inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <%= if @starting_run do %>
                   <svg class="animate-spin -ml-1 mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24">

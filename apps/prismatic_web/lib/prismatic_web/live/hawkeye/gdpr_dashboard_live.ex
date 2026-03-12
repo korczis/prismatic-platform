@@ -377,7 +377,7 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
               <%= for article <- gdpr_articles() do %>
                 <div class="flex items-center p-3 bg-white/[0.03] rounded-lg">
                   <div class="flex-shrink-0">
-                    <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-green-100 text-green-800">
+                    <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-green-500/10 text-green-300">
                       <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
                         <path
                           fill-rule="evenodd"

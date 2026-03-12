@@ -375,8 +375,16 @@ defmodule Prismatic.Generation21.QuantumSecurityTest do
       # Test signature algorithms with invalid inputs
       for algorithm <- [:dilithium, :falcon, :sphincs] do
         key_sizes = Algorithms.get_key_sizes()
-        sk_size = key_sizes[algorithm].secret_key
-        pk_size = key_sizes[algorithm].public_key
+
+        # Safe access to key sizes with verification
+        algorithm_sizes = Map.get(key_sizes, algorithm)
+        assert algorithm_sizes, "Algorithm #{algorithm} not found in key sizes"
+
+        sk_size = Map.get(algorithm_sizes, :secret_key)
+        pk_size = Map.get(algorithm_sizes, :public_key)
+
+        assert sk_size, "Secret key size not found for #{algorithm}"
+        assert pk_size, "Public key size not found for #{algorithm}"
 
         invalid_sk = <<0::size(sk_size*8)>>
         invalid_pk = <<0::size(pk_size*8)>>

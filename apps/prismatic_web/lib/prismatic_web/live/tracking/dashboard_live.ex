@@ -202,7 +202,7 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
             <div class="flex space-x-4">
               <button
                 phx-click="start_analysis"
-                class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
               >
                 <svg class="-ml-1 mr-2 h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
                   <path
@@ -289,7 +289,7 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
         <div class="bg-white/[0.03] rounded-lg shadow p-6">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-lg font-medium text-white">Privacy Protection Score</h3>
-            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-500/10 text-green-300">
               Live
             </span>
           </div>
@@ -622,20 +622,20 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
   defp privacy_score_color(_score), do: "text-red-400"
 
   defp privacy_score_badge_color(score) when score >= 80,
-    do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+    do: "bg-green-500/10 text-green-300"
 
   defp privacy_score_badge_color(score) when score >= 60,
-    do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+    do: "bg-yellow-500/10 text-yellow-300"
 
-  defp privacy_score_badge_color(_score), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp privacy_score_badge_color(_score), do: "bg-red-500/10 text-red-300"
 
   defp risk_level_color(:low), do: "text-green-400"
   defp risk_level_color(:medium), do: "text-yellow-400"
   defp risk_level_color(:high), do: "text-red-400"
   defp risk_level_color(:critical), do: "text-purple-400"
 
-  defp risk_level_badge_color(:low), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-  defp risk_level_badge_color(:medium), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-  defp risk_level_badge_color(:high), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-  defp risk_level_badge_color(:critical), do: "bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
+  defp risk_level_badge_color(:low), do: "bg-green-500/10 text-green-300"
+  defp risk_level_badge_color(:medium), do: "bg-yellow-500/10 text-yellow-300"
+  defp risk_level_badge_color(:high), do: "bg-red-500/10 text-red-300"
+  defp risk_level_badge_color(:critical), do: "bg-purple-500/10 text-purple-300"
 end

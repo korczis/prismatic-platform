@@ -232,7 +232,7 @@ defmodule PrismaticWeb.Labs.NewLive do
               <%= if @step < @total_steps do %>
                 <button
                   phx-click="next_step"
-                  class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30 inline-flex items-center"
+                  class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-500/50 font-medium rounded-lg text-sm px-5 py-2.5 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30 inline-flex items-center"
                 >
                   Next <.icon name="hero-arrow-right" class="w-4 h-4 ml-2" />
                 </button>
@@ -240,7 +240,7 @@ defmodule PrismaticWeb.Labs.NewLive do
                 <button
                   phx-click="create_lab"
                   phx-value-lab={Jason.encode!(@form_data)}
-                  class="text-white bg-green-600 hover:bg-green-700 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-green-800 inline-flex items-center"
+                  class="text-white bg-green-600 hover:bg-green-700 focus:ring-4 focus:ring-green-500/50 font-medium rounded-lg text-sm px-5 py-2.5 bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-green-800 inline-flex items-center"
                 >
                   <.icon name="hero-beaker" class="w-4 h-4 mr-2" /> Create Lab
                 </button>
@@ -402,7 +402,7 @@ defmodule PrismaticWeb.Labs.NewLive do
                 </p>
                 <div class="flex flex-wrap gap-2">
                   <%= for capability <- model.capabilities do %>
-                    <span class="bg-gray-100 text-gray-200 text-xs font-medium px-2.5 py-0.5 rounded-full bg-white/5 text-gray-300">
+                    <span class="bg-gray-500/10 text-gray-300 text-xs font-medium px-2.5 py-0.5 rounded-full bg-white/5 text-gray-300">
                       {capability}
                     </span>
                   <% end %>

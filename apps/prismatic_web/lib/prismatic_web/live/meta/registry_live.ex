@@ -160,10 +160,10 @@ defmodule PrismaticWeb.Meta.RegistryLive do
 
   defp type_color(type) do
     case type do
-      :osint_tool -> "bg-blue-100 text-blue-800"
-      :academy_topic -> "bg-green-100 text-green-800"
-      :dd_source -> "bg-purple-100 text-purple-800"
-      _ -> "bg-gray-100 text-gray-800"
+      :osint_tool -> "bg-blue-500/10 text-blue-300"
+      :academy_topic -> "bg-green-500/10 text-green-300"
+      :dd_source -> "bg-purple-500/10 text-purple-300"
+      _ -> "bg-gray-500/10 text-gray-300"
     end
   end
 end

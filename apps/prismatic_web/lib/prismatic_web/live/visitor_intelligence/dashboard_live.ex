@@ -222,7 +222,7 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
                       </span>
                       <span
                         :if={person.source}
-                        class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
+                        class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-white/5 text-gray-300"
                       >
                         {person.source}
                       </span>
@@ -327,7 +327,7 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
                       ]}>
                         {company.intent_label} Intent
                       </span>
-                      <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300">
+                      <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-500/10 text-blue-300">
                         {company.engagement_percent}% Engaged
                       </span>
                     </div>
@@ -511,22 +511,22 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
     session["workspace_id"] || "workspace-default"
   end
 
-  defp intent_badge_class("High"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-  defp intent_badge_class("Medium"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-  defp intent_badge_class("Low"), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-200"
-  defp intent_badge_class(_), do: "bg-gray-100 text-gray-600 bg-white/5 text-gray-400"
+  defp intent_badge_class("High"), do: "bg-red-500/10 text-red-300"
+  defp intent_badge_class("Medium"), do: "bg-yellow-500/10 text-yellow-300"
+  defp intent_badge_class("Low"), do: "bg-gray-950 text-gray-200"
+  defp intent_badge_class(_), do: "bg-white/5 text-gray-400"
 
-  defp script_status_class("active"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-  defp script_status_class("inactive"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-  defp script_status_class(_), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp script_status_class("active"), do: "bg-green-500/10 text-green-300"
+  defp script_status_class("inactive"), do: "bg-yellow-500/10 text-yellow-300"
+  defp script_status_class(_), do: "bg-red-500/10 text-red-300"
 
   defp confidence_badge_class(percent) when percent >= 80,
-    do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+    do: "bg-green-500/10 text-green-300"
 
-  defp confidence_badge_class(percent) when percent >= 60, do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp confidence_badge_class(percent) when percent >= 60, do: "bg-blue-500/10 text-blue-300"
 
   defp confidence_badge_class(percent) when percent >= 40,
-    do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+    do: "bg-yellow-500/10 text-yellow-300"
 
-  defp confidence_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp confidence_badge_class(_), do: "bg-white/5 text-gray-300"
 end

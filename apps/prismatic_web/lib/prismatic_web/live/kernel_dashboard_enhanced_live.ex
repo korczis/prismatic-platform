@@ -784,11 +784,11 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
                   <span class={[
                     "text-xs px-1 py-0.5 rounded",
                     case data.trend do
-                      :improving -> "bg-green-100 text-green-800"
-                      :stable -> "bg-blue-100 text-blue-800"
-                      :increasing -> "bg-yellow-100 text-yellow-800"
-                      :decreasing -> "bg-orange-100 text-orange-800"
-                      _ -> "bg-gray-100 text-gray-200"
+                      :improving -> "bg-green-500/10 text-green-300"
+                      :stable -> "bg-blue-500/10 text-blue-300"
+                      :increasing -> "bg-yellow-500/10 text-yellow-300"
+                      :decreasing -> "bg-orange-500/10 text-orange-300"
+                      _ -> "bg-gray-500/10 text-gray-300"
                     end
                   ]}>
                     {format_trend(data.trend)}
@@ -824,8 +824,8 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
             <span class={[
               "inline-flex items-center px-3 py-1 rounded-full text-sm font-medium",
               if(@predictive_mode_enabled,
-                do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300",
-                else: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+                do: "bg-green-500/10 text-green-300",
+                else: "bg-gray-950 text-gray-300"
               )
             ]}>
               {if @predictive_mode_enabled, do: "🟢 ACTIVE", else: "⚪ INACTIVE"}
@@ -1135,10 +1135,10 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
         <span class={[
           "inline-flex items-center px-2 py-1 rounded-full text-xs font-medium",
           case @trend do
-            :improving -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-            :stable -> "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
-            :declining -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-            _ -> "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+            :improving -> "bg-green-500/10 text-green-300"
+            :stable -> "bg-blue-500/10 text-blue-300"
+            :declining -> "bg-red-500/10 text-red-300"
+            _ -> "bg-gray-950 text-gray-300"
           end
         ]}>
           {String.capitalize(to_string(@trend))}

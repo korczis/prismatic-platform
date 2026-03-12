@@ -63,7 +63,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
                   name="query"
                   value={@search_query}
                   placeholder="Search by title, description, keywords..."
-                  class="w-full pl-12 pr-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder-gray-500 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+                  class="w-full pl-12 pr-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder-gray-500 focus:ring-4 focus:ring-indigo-500 focus:border-transparent transition-all"
                   autocomplete="off"
                 />
               </div>
@@ -86,7 +86,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
               <label class="block text-xs font-medium text-gray-400 uppercase tracking-wider mb-2">Category</label>
               <select
                 name="category"
-                class="w-full px-3 py-2.5 bg-white/5 border border-white/10 rounded-lg text-white text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+                class="w-full px-3 py-2.5 bg-white/5 border border-white/10 rounded-lg text-white text-sm focus:ring-4 focus:ring-indigo-500 focus:border-transparent transition-all"
               >
                 <option value="all">All Categories</option>
                 <option value="architecture">Architecture</option>
@@ -103,7 +103,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
               <label class="block text-xs font-medium text-gray-400 uppercase tracking-wider mb-2">Complexity</label>
               <select
                 name="complexity"
-                class="w-full px-3 py-2.5 bg-white/5 border border-white/10 rounded-lg text-white text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+                class="w-full px-3 py-2.5 bg-white/5 border border-white/10 rounded-lg text-white text-sm focus:ring-4 focus:ring-indigo-500 focus:border-transparent transition-all"
               >
                 <option value="all">All Levels</option>
                 <option value="basic">Basic</option>
@@ -117,7 +117,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
               <label class="block text-xs font-medium text-gray-400 uppercase tracking-wider mb-2">Domain</label>
               <select
                 name="domain"
-                class="w-full px-3 py-2.5 bg-white/5 border border-white/10 rounded-lg text-white text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+                class="w-full px-3 py-2.5 bg-white/5 border border-white/10 rounded-lg text-white text-sm focus:ring-4 focus:ring-indigo-500 focus:border-transparent transition-all"
               >
                 <option value="all">All Domains</option>
                 <option value="agent-systems">Agent Systems</option>
@@ -131,7 +131,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
               <label class="block text-xs font-medium text-gray-400 uppercase tracking-wider mb-2">BEAM Related</label>
               <select
                 name="beam_related"
-                class="w-full px-3 py-2.5 bg-white/5 border border-white/10 rounded-lg text-white text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+                class="w-full px-3 py-2.5 bg-white/5 border border-white/10 rounded-lg text-white text-sm focus:ring-4 focus:ring-indigo-500 focus:border-transparent transition-all"
               >
                 <option value="all">All</option>
                 <option value="true">BEAM Only</option>
@@ -143,7 +143,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
               <label class="block text-xs font-medium text-gray-400 uppercase tracking-wider mb-2">Security</label>
               <select
                 name="security_relevant"
-                class="w-full px-3 py-2.5 bg-white/5 border border-white/10 rounded-lg text-white text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+                class="w-full px-3 py-2.5 bg-white/5 border border-white/10 rounded-lg text-white text-sm focus:ring-4 focus:ring-indigo-500 focus:border-transparent transition-all"
               >
                 <option value="all">All</option>
                 <option value="true">Security Terms</option>
@@ -311,7 +311,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
               <label class="block text-xs font-medium text-gray-400 uppercase tracking-wider mb-2">Batch Size</label>
               <select
                 name="batch_size"
-                class="w-full px-3 py-2.5 bg-white/5 border border-white/10 rounded-lg text-white text-sm focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all"
+                class="w-full px-3 py-2.5 bg-white/5 border border-white/10 rounded-lg text-white text-sm focus:ring-4 focus:ring-green-500 focus:border-transparent transition-all"
               >
                 <option value="5">5 terms</option>
                 <option value="10" selected>10 terms</option>
@@ -325,7 +325,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
               <label class="block text-xs font-medium text-gray-400 uppercase tracking-wider mb-2">Analysis Type</label>
               <select
                 name="analysis_type"
-                class="w-full px-3 py-2.5 bg-white/5 border border-white/10 rounded-lg text-white text-sm focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all"
+                class="w-full px-3 py-2.5 bg-white/5 border border-white/10 rounded-lg text-white text-sm focus:ring-4 focus:ring-green-500 focus:border-transparent transition-all"
               >
                 <option value="comprehensive">Comprehensive</option>
                 <option value="content_only">Content Only</option>
@@ -464,7 +464,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
           <div class="flex items-center space-x-4">
             <div>
               <label class="block text-xs font-medium text-gray-400 uppercase tracking-wider mb-1.5">Layout</label>
-              <select class="px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-white text-sm focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all">
+              <select class="px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-white text-sm focus:ring-4 focus:ring-cyan-500 focus:border-transparent transition-all">
                 <option value="force">Force-Directed</option>
                 <option value="circular">Circular</option>
                 <option value="hierarchical">Hierarchical</option>
@@ -473,7 +473,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
 
             <div>
               <label class="block text-xs font-medium text-gray-400 uppercase tracking-wider mb-1.5">Filter</label>
-              <select class="px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-white text-sm focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all">
+              <select class="px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-white text-sm focus:ring-4 focus:ring-cyan-500 focus:border-transparent transition-all">
                 <option value="all">All Terms</option>
                 <option value="high_connectivity">High Connectivity</option>
                 <option value="central_nodes">Central Nodes</option>

@@ -367,7 +367,7 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
                   </div>
                   <.link
                     navigate="/investigations/activity"
-                    class="inline-flex items-center gap-1 text-sm font-medium text-primary-600 hover:text-primary-700 text-primary-400 hover:text-primary-300 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 rounded-md px-2 py-1 transition-all duration-200 hover:bg-primary-50 hover:bg-primary-900/20"
+                    class="inline-flex items-center gap-1 text-sm font-medium text-primary-600 hover:text-primary-700 text-primary-400 hover:text-primary-300 focus:outline-none focus:ring-4 focus:ring-primary-500 focus:ring-offset-2 rounded-md px-2 py-1 transition-all duration-200 hover:bg-primary-50 hover:bg-primary-900/20"
                     aria-label="View all activity items"
                   >
                     View all
@@ -487,7 +487,7 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
     <!-- Hover Action Menu -->
                       <div class="opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex-shrink-0 ml-2">
                         <button
-                          class="p-1 text-gray-400 hover:text-gray-600 hover:text-gray-300 rounded-full hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-primary-500"
+                          class="p-1 text-gray-400 hover:text-gray-600 hover:text-gray-300 rounded-full hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-primary-500"
                           aria-label="Activity options for {activity.agent}"
                           title="More options"
                         >
@@ -537,7 +537,7 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
                   <button
                     type="button"
                     phx-click="show_create_modal"
-                    class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 focus:ring-offset-gray-900"
+                    class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500 focus:ring-offset-gray-900"
                   >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path
@@ -606,7 +606,7 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
                                 {case.identifier}
                               </th>
                               <td class="px-6 py-4">
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-300">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/5 text-gray-300">
                                   {case.identifier_type}
                                 </span>
                               </td>
@@ -615,19 +615,19 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
                                   "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                                   case status_color(case.status) do
                                     "pending" ->
-                                      "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+                                      "bg-yellow-500/10 text-yellow-300"
 
                                     "active" ->
-                                      "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+                                      "bg-blue-500/10 text-blue-300"
 
                                     "completed" ->
-                                      "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+                                      "bg-green-500/10 text-green-300"
 
                                     "archived" ->
-                                      "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+                                      "bg-white/5 text-gray-300"
 
                                     _ ->
-                                      "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+                                      "bg-white/5 text-gray-300"
                                   end
                                 ]}>
                                   {case.status}
@@ -638,19 +638,19 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
                                   "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                                   case priority_color(case.priority) do
                                     "low" ->
-                                      "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+                                      "bg-white/5 text-gray-300"
 
                                     "normal" ->
-                                      "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+                                      "bg-blue-500/10 text-blue-300"
 
                                     "high" ->
-                                      "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
+                                      "bg-orange-500/10 text-orange-300"
 
                                     "urgent" ->
-                                      "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+                                      "bg-red-500/10 text-red-300"
 
                                     _ ->
-                                      "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+                                      "bg-white/5 text-gray-300"
                                   end
                                 ]}>
                                   {case.priority}
@@ -897,7 +897,7 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
                     </button>
                     <button
                       type="submit"
-                      class="text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
+                      class="text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-500/50 font-medium rounded-lg text-sm px-5 py-2.5 text-center bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
                     >
                       Create Case
                     </button>
@@ -994,7 +994,7 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
                 <button
                   type="submit"
                   disabled={@ai_processing}
-                  class="px-4 py-2 bg-blue-600 text-white rounded-r-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed focus:ring-2 focus:ring-blue-500"
+                  class="px-4 py-2 bg-blue-600 text-white rounded-r-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed focus:ring-4 focus:ring-blue-500"
                 >
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path

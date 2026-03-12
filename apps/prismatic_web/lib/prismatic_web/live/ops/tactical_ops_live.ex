@@ -727,7 +727,7 @@ defmodule PrismaticWeb.Ops.TacticalOpsLive do
       type="text"
       name={"params[#{@param.name}]"}
       value={@value}
-      class="w-full rounded-lg border-white/10 bg-white/5 text-white focus:ring-2 focus:ring-blue-500"
+      class="w-full rounded-lg border-white/10 bg-white/5 text-white focus:ring-4 focus:ring-blue-500"
     />
     """
   end
@@ -740,7 +740,7 @@ defmodule PrismaticWeb.Ops.TacticalOpsLive do
       type="number"
       name={"params[#{@param.name}]"}
       value={@value}
-      class="w-full rounded-lg border-white/10 bg-white/5 text-white focus:ring-2 focus:ring-blue-500"
+      class="w-full rounded-lg border-white/10 bg-white/5 text-white focus:ring-4 focus:ring-blue-500"
     />
     """
   end
@@ -752,7 +752,7 @@ defmodule PrismaticWeb.Ops.TacticalOpsLive do
     <textarea
       name={"params[#{@param.name}]"}
       rows="4"
-      class="w-full rounded-lg border-white/10 bg-white/5 text-white focus:ring-2 focus:ring-blue-500"
+      class="w-full rounded-lg border-white/10 bg-white/5 text-white focus:ring-4 focus:ring-blue-500"
     >{@value}</textarea>
     """
   end
@@ -767,7 +767,7 @@ defmodule PrismaticWeb.Ops.TacticalOpsLive do
         name={"params[#{@param.name}]"}
         value="true"
         checked={@value}
-        class="rounded border-white/10 bg-white/5 focus:ring-2 focus:ring-blue-500"
+        class="rounded border-white/10 bg-white/5 focus:ring-4 focus:ring-blue-500"
       />
       <span class="text-sm text-gray-300">Enable</span>
     </label>
@@ -780,7 +780,7 @@ defmodule PrismaticWeb.Ops.TacticalOpsLive do
     ~H"""
     <select
       name={"params[#{@param.name}]"}
-      class="w-full rounded-lg border-white/10 bg-white/5 text-white focus:ring-2 focus:ring-blue-500"
+      class="w-full rounded-lg border-white/10 bg-white/5 text-white focus:ring-4 focus:ring-blue-500"
     >
       <%= for option <- @options do %>
         <option value={option} selected={option == @value}>
@@ -800,7 +800,7 @@ defmodule PrismaticWeb.Ops.TacticalOpsLive do
       name={"params[#{@param.name}]"}
       value={@value}
       placeholder="Comma-separated values"
-      class="w-full rounded-lg border-white/10 bg-white/5 text-white focus:ring-2 focus:ring-blue-500"
+      class="w-full rounded-lg border-white/10 bg-white/5 text-white focus:ring-4 focus:ring-blue-500"
     />
     """
   end
@@ -847,13 +847,13 @@ defmodule PrismaticWeb.Ops.TacticalOpsLive do
     """
   end
 
-  defp commander_status_class(:healthy), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp commander_status_class(:healthy), do: "bg-green-500/10 text-green-300"
 
-  defp commander_status_class(:degraded), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp commander_status_class(:degraded), do: "bg-yellow-500/10 text-yellow-300"
 
-  defp commander_status_class(:offline), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp commander_status_class(:offline), do: "bg-red-500/10 text-red-300"
 
-  defp commander_status_class(_), do: "bg-gray-100 text-gray-500 bg-white/5 text-gray-400"
+  defp commander_status_class(_), do: "bg-gray-500/10 text-gray-400 bg-white/5 text-gray-400"
 
   defp commander_status_text(:healthy), do: "OPERATIONAL"
   defp commander_status_text(:degraded), do: "DEGRADED"
@@ -861,11 +861,11 @@ defmodule PrismaticWeb.Ops.TacticalOpsLive do
   defp commander_status_text(:checking), do: "CHECKING..."
   defp commander_status_text(_), do: "UNKNOWN"
 
-  defp priority_class(:critical), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp priority_class(:critical), do: "bg-red-500/10 text-red-300"
 
-  defp priority_class(:high), do: "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
+  defp priority_class(:high), do: "bg-orange-500/10 text-orange-300"
 
-  defp priority_class(:normal), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp priority_class(:normal), do: "bg-blue-500/10 text-blue-300"
 
   defp priority_text(:critical), do: "CRITICAL"
   defp priority_text(:high), do: "HIGH"

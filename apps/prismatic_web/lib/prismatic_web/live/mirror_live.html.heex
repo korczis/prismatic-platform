@@ -367,7 +367,7 @@
                   <span class="text-sm font-mono text-white">
                     {String.slice(session.id, 0, 12)}...
                   </span>
-                  <span class="px-2 py-1 text-xs font-medium rounded bg-green-100 text-green-800 bg-green-500/10 text-green-300">
+                  <span class="px-2 py-1 text-xs font-medium rounded bg-green-500/10 text-green-300">
                     {session.protocol}
                   </span>
                 </div>
@@ -408,14 +408,14 @@
               <button
                 phx-click="toggle_auto_scroll"
                 class={"px-3 py-1 text-sm font-medium rounded-lg transition-colors " <>
-                  if(@auto_scroll, do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300", else: "bg-gray-100 text-gray-200 bg-white/5 text-gray-200")}
+                  if(@auto_scroll, do: "bg-blue-500/10 text-blue-300", else: "bg-white/5 text-gray-300")}
               >
                 {if @auto_scroll, do: "Auto-scroll ON", else: "Auto-scroll OFF"}
               </button>
 
               <button
                 phx-click="clear_events"
-                class="px-3 py-1 text-sm font-medium bg-red-100 text-red-800 bg-red-500/10 text-red-300 rounded-lg hover:bg-red-200 hover:bg-red-800 transition-colors"
+                class="px-3 py-1 text-sm font-medium bg-red-500/10 text-red-300 rounded-lg hover:bg-red-200 hover:bg-red-800 transition-colors"
               >
                 Clear
               </button>
@@ -429,7 +429,7 @@
                 phx-click="filter_protocol"
                 phx-value-protocol={protocol}
                 class={"px-4 py-2 text-sm font-medium rounded-lg transition-colors " <>
-                  if(@selected_protocol == protocol, do: "bg-blue-600 text-white", else: "bg-gray-100 text-gray-300 bg-white/5 text-gray-300 hover:bg-white/10")}
+                  if(@selected_protocol == protocol, do: "bg-blue-600 text-white", else: "bg-white/5 text-gray-300 hover:bg-white/10")}
               >
                 {String.capitalize(protocol)}
               </button>

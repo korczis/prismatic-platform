@@ -700,12 +700,12 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
 
   defp get_phase_status_badge_color(status) do
     case status do
-      :completed -> "bg-green-100 text-green-800"
-      :in_progress -> "bg-blue-100 text-blue-800"
-      :pending -> "bg-gray-100 text-gray-200"
-      :failed -> "bg-red-100 text-red-800"
-      :initializing -> "bg-yellow-100 text-yellow-800"
-      _ -> "bg-gray-100 text-gray-200"
+      :completed -> "bg-green-500/10 text-green-300"
+      :in_progress -> "bg-blue-500/10 text-blue-300"
+      :pending -> "bg-gray-500/10 text-gray-300"
+      :failed -> "bg-red-500/10 text-red-300"
+      :initializing -> "bg-yellow-500/10 text-yellow-300"
+      _ -> "bg-gray-500/10 text-gray-300"
     end
   end
 
@@ -722,11 +722,11 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
 
   defp get_confidence_level_badge(confidence_level) do
     case confidence_level do
-      :archer_level -> "bg-green-100 text-green-800"
-      :high -> "bg-blue-100 text-blue-800"
-      :medium -> "bg-yellow-100 text-yellow-800"
-      :low -> "bg-orange-100 text-orange-800"
-      _ -> "bg-gray-100 text-gray-200"
+      :archer_level -> "bg-green-500/10 text-green-300"
+      :high -> "bg-blue-500/10 text-blue-300"
+      :medium -> "bg-yellow-500/10 text-yellow-300"
+      :low -> "bg-orange-500/10 text-orange-300"
+      _ -> "bg-gray-500/10 text-gray-300"
     end
   end
 
@@ -796,14 +796,14 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
           <div class="mt-4 flex md:mt-0 md:ml-4 space-x-3">
             <button
               phx-click="refresh"
-              class="inline-flex items-center px-4 py-2 border border-white/10 rounded-lg shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
+              class="inline-flex items-center px-4 py-2 border border-white/10 rounded-lg shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500 bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
             >
               <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
             </button>
 
             <button
               phx-click="show_mission_modal"
-              class="inline-flex items-center px-4 py-2 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+              class="inline-flex items-center px-4 py-2 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
             >
               <.icon name="hero-plus" class="w-4 h-4 mr-2" /> Start New Mission
             </button>
@@ -838,7 +838,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
                     <span class={"px-3 py-1 rounded-full text-sm font-medium #{get_phase_status_badge_color(@active_mission.status)}"}>
                       {String.upcase(to_string(@active_mission.status))}
                     </span>
-                    <span class="px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-200">
+                    <span class="px-3 py-1 rounded-full text-sm font-medium bg-white/5 text-gray-300">
                       {get_mission_type_label(@active_mission.mission_type)}
                     </span>
                     <span class={"px-3 py-1 rounded-full text-sm font-medium #{get_confidence_level_badge(@active_mission.confidence_level)}"}>
@@ -856,7 +856,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
                 <button
                   phx-click="cancel_mission"
                   phx-value-mission_id={@active_mission.id}
-                  class="inline-flex items-center px-3 py-2 border border-red-300 rounded-lg shadow-sm text-sm font-medium text-red-700 bg-white hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 bg-white/[0.03] text-red-400 border-red-600 hover:bg-white/5"
+                  class="inline-flex items-center px-3 py-2 border border-red-300 rounded-lg shadow-sm text-sm font-medium text-red-700 bg-white hover:bg-red-50 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-red-500 bg-white/[0.03] text-red-400 border-red-600 hover:bg-white/5"
                 >
                   <.icon name="hero-x-mark" class="w-4 h-4 mr-2" /> Cancel Mission
                 </button>
@@ -1000,7 +1000,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
               </p>
               <button
                 phx-click="show_mission_modal"
-                class="inline-flex items-center px-4 py-2 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                class="inline-flex items-center px-4 py-2 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
               >
                 <.icon name="hero-plus" class="w-4 h-4 mr-2" /> Start New Mission
               </button>
@@ -1206,13 +1206,13 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
                       <button
                         type="button"
                         phx-click="hide_mission_modal"
-                        class="px-4 py-2 border border-white/10 rounded-lg text-sm font-medium text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
+                        class="px-4 py-2 border border-white/10 rounded-lg text-sm font-medium text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500 bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
                       >
                         Cancel
                       </button>
                       <button
                         type="submit"
-                        class="px-4 py-2 border border-transparent rounded-lg text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                        class="px-4 py-2 border border-transparent rounded-lg text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
                       >
                         Start Mission
                       </button>

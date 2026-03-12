@@ -1051,7 +1051,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
           </p>
         </div>
         <div class="hidden sm:block">
-          <span class="inline-flex items-center bg-blue-100 text-blue-800 text-sm font-medium px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-300">
+          <span class="inline-flex items-center bg-blue-500/10 text-blue-300 text-sm font-medium px-2.5 py-0.5 rounded-full ">
             <.icon name="hero-shield-check" class="w-4 h-4 me-1" /> Professional OSINT
           </span>
         </div>
@@ -1117,7 +1117,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                         type="checkbox"
                         name="deep_scan"
                         checked
-                        class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 rounded focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-2 bg-white/5 border-white/5"
+                        class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 rounded focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-4 bg-white/5 border-white/5"
                       />
                     </div>
                     <div class="ms-3">
@@ -1135,7 +1135,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                         type="checkbox"
                         name="save_raw_data"
                         checked
-                        class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 rounded focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-2 bg-white/5 border-white/5"
+                        class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 rounded focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-4 bg-white/5 border-white/5"
                       />
                     </div>
                     <div class="ms-3">
@@ -1153,7 +1153,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                         type="checkbox"
                         name="real_time_updates"
                         checked
-                        class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 rounded focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-2 bg-white/5 border-white/5"
+                        class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 rounded focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-4 bg-white/5 border-white/5"
                       />
                     </div>
                     <div class="ms-3">
@@ -1170,14 +1170,14 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               <div class="flex items-center justify-between pt-4 border-t border-white/5">
                 <.link
                   navigate={~p"/osint/analyze"}
-                  class="text-gray-500 bg-white hover:bg-white/5 focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-white/[0.03] text-gray-400 border-white/5 hover:bg-white/5 hover:text-white focus:ring-white/10 border border-white/10"
+                  class="text-gray-500 bg-white hover:bg-white/5 focus:ring-4 focus:ring-gray-500/50 font-medium rounded-lg text-sm px-5 py-2.5 bg-white/[0.03] text-gray-400 border-white/5 hover:bg-white/5 hover:text-white focus:ring-white/10 border border-white/10"
                 >
                   <.icon name="hero-arrow-left" class="w-4 h-4 me-2 inline" /> Back to Hub
                 </.link>
 
                 <button
                   type="submit"
-                  class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30"
+                  class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-500/50 font-medium rounded-lg text-sm px-5 py-2.5 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30"
                 >
                   <.icon name="hero-play" class="w-4 h-4 me-2 inline" /> Start Analysis
                 </button>
@@ -1552,13 +1552,13 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
         </p>
       </div>
       <div class="flex space-x-2">
-        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
+        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-500/10 text-green-300">
           🟢 ARCHER ACTIVE
         </span>
-        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300">
+        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-500/10 text-blue-300">
           🔍 MeiliSearch Ready
         </span>
-        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300">
+        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-purple-500/10 text-purple-300">
           🕷️ Crawler Standby
         </span>
       </div>
@@ -2061,14 +2061,14 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     """
   end
 
-  defp status_class("active"), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
-  defp status_class("warning"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp status_class("active"), do: "bg-blue-500/10 text-blue-300"
+  defp status_class("warning"), do: "bg-red-500/10 text-red-300"
 
-  defp status_class("info"), do: "bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
+  defp status_class("info"), do: "bg-purple-500/10 text-purple-300"
 
-  defp status_class("success"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp status_class("success"), do: "bg-green-500/10 text-green-300"
 
-  defp status_class(_), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+  defp status_class(_), do: "bg-gray-950 text-gray-300"
 
   defp status_text("active"), do: "🔄 Active"
   defp status_text("warning"), do: "⚠️ Alert"
@@ -2115,7 +2115,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               </p>
             </div>
           </div>
-          <span class="inline-flex items-center bg-blue-100 text-blue-800 text-sm font-medium px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-300">
+          <span class="inline-flex items-center bg-blue-500/10 text-blue-300 text-sm font-medium px-2.5 py-0.5 rounded-full ">
             <.icon name="hero-clock" class="w-4 h-4 me-1" /> Active
           </span>
         </div>
@@ -2176,14 +2176,14 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
             </button>
             <button
               phx-click="export_current"
-              class="text-gray-300 bg-gray-100 hover:bg-gray-200 focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-4 py-2 bg-white/5 text-gray-300 hover:bg-white/5 focus:ring-white/10"
+              class="text-gray-300 bg-gray-100 hover:bg-gray-200 focus:ring-4 focus:ring-gray-500/50 font-medium rounded-lg text-sm px-4 py-2 bg-white/5 text-gray-300 hover:bg-white/5 focus:ring-white/10"
             >
               <.icon name="hero-arrow-down-tray" class="w-4 h-4 me-2 inline" /> Export Current
             </button>
           </div>
           <button
             phx-click="cancel_analysis"
-            class="text-white bg-red-600 hover:bg-red-700 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-4 py-2 bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-red-800"
+            class="text-white bg-red-600 hover:bg-red-700 focus:ring-4 focus:ring-red-500/50 font-medium rounded-lg text-sm px-4 py-2 bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-red-800"
           >
             <.icon name="hero-x-mark" class="w-4 h-4 me-2 inline" /> Cancel Analysis
           </button>
@@ -2725,10 +2725,10 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
           </p>
         </div>
         <div class="hidden sm:flex space-x-2">
-          <span class="inline-flex items-center bg-blue-100 text-blue-800 text-sm font-medium px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-300">
+          <span class="inline-flex items-center bg-blue-500/10 text-blue-300 text-sm font-medium px-2.5 py-0.5 rounded-full ">
             <.icon name="hero-shield-check" class="w-4 h-4 me-1" /> Enterprise Grade
           </span>
-          <span class="inline-flex items-center bg-green-100 text-green-800 text-sm font-medium px-2.5 py-0.5 rounded-full bg-green-500/10 text-green-300">
+          <span class="inline-flex items-center bg-green-500/10 text-green-300 text-sm font-medium px-2.5 py-0.5 rounded-full ">
             <.icon name="hero-cpu-chip" class="w-4 h-4 me-1" /> AI-Powered
           </span>
         </div>
@@ -2825,7 +2825,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                       name="modules[]"
                       value="dns"
                       checked
-                      class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 rounded focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-2 bg-white/5 border-white/5"
+                      class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 rounded focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-4 bg-white/5 border-white/5"
                     />
                     <div class="ms-3">
                       <div class="text-sm font-medium text-white">
@@ -2842,7 +2842,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                       name="modules[]"
                       value="whois"
                       checked
-                      class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 rounded focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-2 bg-white/5 border-white/5"
+                      class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 rounded focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-4 bg-white/5 border-white/5"
                     />
                     <div class="ms-3">
                       <div class="text-sm font-medium text-white">
@@ -2859,7 +2859,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                       name="modules[]"
                       value="ssl"
                       checked
-                      class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 rounded focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-2 bg-white/5 border-white/5"
+                      class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 rounded focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-4 bg-white/5 border-white/5"
                     />
                     <div class="ms-3">
                       <div class="text-sm font-medium text-white">
@@ -2876,7 +2876,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                       name="modules[]"
                       value="security"
                       checked
-                      class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 rounded focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-2 bg-white/5 border-white/5"
+                      class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 rounded focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-4 bg-white/5 border-white/5"
                     />
                     <div class="ms-3">
                       <div class="text-sm font-medium text-white">
@@ -2893,7 +2893,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                       name="modules[]"
                       value="threat_intel"
                       checked
-                      class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 rounded focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-2 bg-white/5 border-white/5"
+                      class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 rounded focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-4 bg-white/5 border-white/5"
                     />
                     <div class="ms-3">
                       <div class="text-sm font-medium text-white">
@@ -2909,7 +2909,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                       type="checkbox"
                       name="modules[]"
                       value="subdomains"
-                      class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 rounded focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-2 bg-white/5 border-white/5"
+                      class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 rounded focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-4 bg-white/5 border-white/5"
                     />
                     <div class="ms-3">
                       <div class="text-sm font-medium text-white">
@@ -2934,7 +2934,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                       type="checkbox"
                       name="save_raw_data"
                       checked
-                      class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 rounded focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-2 bg-white/5 border-white/5"
+                      class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 rounded focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-4 bg-white/5 border-white/5"
                     />
                     <span class="ml-2 text-sm text-gray-300">
                       💾 Save raw analysis data
@@ -2945,7 +2945,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                       type="checkbox"
                       name="real_time_updates"
                       checked
-                      class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 rounded focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-2 bg-white/5 border-white/5"
+                      class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 rounded focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-4 bg-white/5 border-white/5"
                     />
                     <span class="ml-2 text-sm text-gray-300">
                       ⚡ Real-time progress updates
@@ -2956,7 +2956,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                       type="checkbox"
                       name="generate_report"
                       checked
-                      class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 rounded focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-2 bg-white/5 border-white/5"
+                      class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 rounded focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-4 bg-white/5 border-white/5"
                     />
                     <span class="ml-2 text-sm text-gray-300">
                       📊 Generate comprehensive report
@@ -2969,14 +2969,14 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               <div class="flex items-center justify-between pt-6 border-t border-white/5">
                 <.link
                   navigate={~p"/osint/analyze"}
-                  class="text-gray-500 bg-white hover:bg-white/5 focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-white/[0.03] text-gray-400 border-white/5 hover:bg-white/5 hover:text-white focus:ring-white/10 border border-white/10"
+                  class="text-gray-500 bg-white hover:bg-white/5 focus:ring-4 focus:ring-gray-500/50 font-medium rounded-lg text-sm px-5 py-2.5 bg-white/[0.03] text-gray-400 border-white/5 hover:bg-white/5 hover:text-white focus:ring-white/10 border border-white/10"
                 >
                   <.icon name="hero-arrow-left" class="w-4 h-4 me-2 inline" /> Back to Hub
                 </.link>
 
                 <button
                   type="submit"
-                  class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-6 py-2.5 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30"
+                  class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-500/50 font-medium rounded-lg text-sm px-6 py-2.5 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30"
                 >
                   <.icon name="hero-play" class="w-4 h-4 me-2 inline" /> Start Domain Analysis
                 </button>
@@ -3223,15 +3223,15 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     """
   end
 
-  defp domain_status_class("healthy"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp domain_status_class("healthy"), do: "bg-green-500/10 text-green-300"
 
-  defp domain_status_class("secure"), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp domain_status_class("secure"), do: "bg-blue-500/10 text-blue-300"
 
-  defp domain_status_class("clean"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp domain_status_class("clean"), do: "bg-green-500/10 text-green-300"
 
-  defp domain_status_class("checking"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp domain_status_class("checking"), do: "bg-yellow-500/10 text-yellow-300"
 
-  defp domain_status_class(_), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+  defp domain_status_class(_), do: "bg-gray-950 text-gray-300"
 
   defp domain_status_text("healthy"), do: "✅ Healthy"
   defp domain_status_text("secure"), do: "🔒 Secure"

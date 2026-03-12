@@ -1381,7 +1381,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
           ]}>
             {String.capitalize(@result.severity)} Severity
           </span>
-          <span class="text-xs px-2 py-1 rounded font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
+          <span class="text-xs px-2 py-1 rounded font-medium bg-green-500/10 text-green-300">
             {@result.status}
           </span>
         </div>
@@ -1656,13 +1656,13 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
 
   # Helper functions
 
-  defp system_status_class(:operational), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp system_status_class(:operational), do: "bg-green-500/10 text-green-300"
 
-  defp system_status_class(:degraded), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp system_status_class(:degraded), do: "bg-yellow-500/10 text-yellow-300"
 
-  defp system_status_class(:offline), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp system_status_class(:offline), do: "bg-red-500/10 text-red-300"
 
-  defp system_status_class(_), do: "bg-gray-100 text-gray-500 bg-white/5 text-gray-400"
+  defp system_status_class(_), do: "bg-gray-500/10 text-gray-400 bg-white/5 text-gray-400"
 
   defp system_status_text(:operational), do: "Operational"
   defp system_status_text(:degraded), do: "Degraded"
@@ -1670,39 +1670,39 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
   defp system_status_text(:checking), do: "Checking..."
   defp system_status_text(_), do: "Unknown"
 
-  defp risk_level_class("low"), do: "bg-green-100 text-green-700 bg-green-500/30 text-green-400"
+  defp risk_level_class("low"), do: "bg-green-500/30 text-green-400"
 
-  defp risk_level_class("medium"), do: "bg-yellow-100 text-yellow-700 bg-yellow-500/30 text-yellow-400"
+  defp risk_level_class("medium"), do: "bg-yellow-500/30 text-yellow-400"
 
-  defp risk_level_class("high"), do: "bg-red-100 text-red-700 bg-red-500/30 text-red-400"
+  defp risk_level_class("high"), do: "bg-red-500/30 text-red-400"
 
-  defp risk_level_class(_), do: "bg-gray-100 text-gray-300"
+  defp risk_level_class(_), do: "bg-gray-500/10 text-gray-300"
 
-  defp risk_badge_class("low"), do: "bg-green-100 text-green-700 bg-green-500/30 text-green-300"
+  defp risk_badge_class("low"), do: "bg-green-500/30 text-green-300"
 
-  defp risk_badge_class("medium"), do: "bg-yellow-100 text-yellow-700 bg-yellow-500/30 text-yellow-300"
+  defp risk_badge_class("medium"), do: "bg-yellow-500/30 text-yellow-300"
 
-  defp risk_badge_class("high"), do: "bg-red-100 text-red-700 bg-red-500/30 text-red-300"
+  defp risk_badge_class("high"), do: "bg-red-500/30 text-red-300"
 
-  defp risk_badge_class("critical"), do: "bg-red-100 text-red-700 bg-red-500/30 text-red-300"
+  defp risk_badge_class("critical"), do: "bg-red-500/30 text-red-300"
 
-  defp risk_badge_class(_), do: "bg-gray-100 text-gray-300"
+  defp risk_badge_class(_), do: "bg-gray-500/10 text-gray-300"
 
-  defp severity_badge_class("critical"), do: "bg-red-100 text-red-700 bg-red-500/30 text-red-300"
+  defp severity_badge_class("critical"), do: "bg-red-500/30 text-red-300"
 
-  defp severity_badge_class("high"), do: "bg-orange-100 text-orange-700 bg-orange-500/30 text-orange-300"
+  defp severity_badge_class("high"), do: "bg-orange-500/30 text-orange-300"
 
-  defp severity_badge_class("medium"), do: "bg-yellow-100 text-yellow-700 bg-yellow-500/30 text-yellow-300"
+  defp severity_badge_class("medium"), do: "bg-yellow-500/30 text-yellow-300"
 
-  defp severity_badge_class("low"), do: "bg-blue-100 text-blue-700 bg-blue-500/30 text-blue-300"
+  defp severity_badge_class("low"), do: "bg-blue-500/30 text-blue-300"
 
-  defp severity_badge_class(_), do: "bg-gray-100 text-gray-300"
+  defp severity_badge_class(_), do: "bg-gray-500/10 text-gray-300"
 
-  defp priority_badge_class("critical"), do: "bg-red-100 text-red-700 bg-red-500/30 text-red-300"
+  defp priority_badge_class("critical"), do: "bg-red-500/30 text-red-300"
 
-  defp priority_badge_class("high"), do: "bg-orange-100 text-orange-700 bg-orange-500/30 text-orange-300"
+  defp priority_badge_class("high"), do: "bg-orange-500/30 text-orange-300"
 
-  defp priority_badge_class("medium"), do: "bg-yellow-100 text-yellow-700 bg-yellow-500/30 text-yellow-300"
+  defp priority_badge_class("medium"), do: "bg-yellow-500/30 text-yellow-300"
 
-  defp priority_badge_class(_), do: "bg-blue-100 text-blue-700"
+  defp priority_badge_class(_), do: "bg-blue-500/10 text-blue-300"
 end

@@ -484,13 +484,13 @@ defmodule PrismaticWeb.Societies.ShowLive do
             <button
               type="button"
               phx-click="refresh_agents"
-              class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-md shadow-sm hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
+              class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-md shadow-sm hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
             >
               Refresh Agents
             </button>
             <button
               type="submit"
-              class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 border border-transparent rounded-md shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+              class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 border border-transparent rounded-md shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
             >
               Add Agent via MCP
             </button>
@@ -504,7 +504,7 @@ defmodule PrismaticWeb.Societies.ShowLive do
           <h2 class="text-xl font-semibold text-white">
             Society Agents ({length(@members)})
           </h2>
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-500/10 text-blue-300">
             MCP Integrated
           </span>
         </div>
@@ -539,7 +539,7 @@ defmodule PrismaticWeb.Societies.ShowLive do
                 </div>
                 <div class="flex items-center space-x-2">
                   <%= if agent.mcp_integration do %>
-                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
+                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-500/10 text-green-300">
                       MCP
                     </span>
                   <% end %>
@@ -612,22 +612,22 @@ defmodule PrismaticWeb.Societies.ShowLive do
   end
 
   # Helper functions
-  defp status_color(:active), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-  defp status_color(:idle), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
-  defp status_color(:error), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-  defp status_color(_), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+  defp status_color(:active), do: "bg-green-500/10 text-green-300"
+  defp status_color(:idle), do: "bg-gray-950 text-gray-300"
+  defp status_color(:error), do: "bg-red-500/10 text-red-300"
+  defp status_color(_), do: "bg-gray-950 text-gray-300"
 
-  defp kind_color(:osint), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
-  defp kind_color(:threat), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-  defp kind_color(:compliance), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-  defp kind_color(:custom), do: "bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
-  defp kind_color(_), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+  defp kind_color(:osint), do: "bg-blue-500/10 text-blue-300"
+  defp kind_color(:threat), do: "bg-red-500/10 text-red-300"
+  defp kind_color(:compliance), do: "bg-green-500/10 text-green-300"
+  defp kind_color(:custom), do: "bg-purple-500/10 text-purple-300"
+  defp kind_color(_), do: "bg-gray-950 text-gray-300"
 
-  defp run_status_color(:running), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
-  defp run_status_color(:completed), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-  defp run_status_color(:failed), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-  defp run_status_color(:queued), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-  defp run_status_color(_), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+  defp run_status_color(:running), do: "bg-blue-500/10 text-blue-300"
+  defp run_status_color(:completed), do: "bg-green-500/10 text-green-300"
+  defp run_status_color(:failed), do: "bg-red-500/10 text-red-300"
+  defp run_status_color(:queued), do: "bg-yellow-500/10 text-yellow-300"
+  defp run_status_color(_), do: "bg-gray-950 text-gray-300"
 
   defp calculate_success_rate([]), do: 0
 

@@ -893,11 +893,11 @@ defmodule PrismaticWeb.GlossaryTermLive do
 
   defp complexity_badge_classes(complexity) do
     case complexity do
-      "beginner" -> "bg-green-100 text-green-800"
-      "intermediate" -> "bg-blue-100 text-blue-800"
-      "advanced" -> "bg-orange-100 text-orange-800"
-      "expert" -> "bg-red-100 text-red-800"
-      _ -> "bg-gray-100 text-gray-800"
+      "beginner" -> "bg-green-500/10 text-green-300"
+      "intermediate" -> "bg-blue-500/10 text-blue-300"
+      "advanced" -> "bg-orange-500/10 text-orange-300"
+      "expert" -> "bg-red-500/10 text-red-300"
+      _ -> "bg-gray-500/10 text-gray-300"
     end
   end
 

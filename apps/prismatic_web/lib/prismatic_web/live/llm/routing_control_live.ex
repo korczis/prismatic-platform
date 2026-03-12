@@ -455,7 +455,7 @@ defmodule PrismaticWeb.LLM.RoutingControlLive do
     end
   end
 
-  defp complexity_color(:simple), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-  defp complexity_color(:moderate), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-  defp complexity_color(:complex), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp complexity_color(:simple), do: "bg-green-500/10 text-green-300"
+  defp complexity_color(:moderate), do: "bg-yellow-500/10 text-yellow-300"
+  defp complexity_color(:complex), do: "bg-red-500/10 text-red-300"
 end

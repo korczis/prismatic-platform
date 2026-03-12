@@ -235,7 +235,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
     <!-- Refresh button -->
               <button
                 phx-click="refresh_data"
-                class="p-2 bg-white/5 hover:bg-white/10 rounded-lg transition-all duration-300 text-gray-400 hover:text-white focus:ring-2 focus:ring-cyan-500 focus:outline-none"
+                class="p-2 bg-white/5 hover:bg-white/10 rounded-lg transition-all duration-300 text-gray-400 hover:text-white focus:ring-4 focus:ring-cyan-500 focus:outline-none"
                 title="Refresh data"
                 aria-label="Refresh visitor data"
               >
@@ -371,7 +371,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
               role="tab"
               aria-selected={@active_tab == tab_id}
               aria-controls={"tabpanel-#{tab_id}"}
-              class={"flex items-center gap-2 px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300 whitespace-nowrap focus:ring-2 focus:ring-cyan-500 focus:outline-none #{if @active_tab == tab_id, do: "bg-cyan-500/30 text-cyan-700 text-cyan-300 shadow-sm", else: "text-gray-400 hover:text-gray-300 hover:bg-white/5"}"}
+              class={"flex items-center gap-2 px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300 whitespace-nowrap focus:ring-4 focus:ring-cyan-500 focus:outline-none #{if @active_tab == tab_id, do: "bg-cyan-500/30 text-cyan-700 text-cyan-300 shadow-sm", else: "text-gray-400 hover:text-gray-300 hover:bg-white/5"}"}
             >
               <.icon name={tab_icon} class="w-4 h-4" />
               {tab_label}
@@ -428,7 +428,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
                   phx-click="copy_to_clipboard"
                   phx-value-value={@visitor_id}
                   phx-value-field="full_visitor_id"
-                  class="absolute top-2 right-2 p-1.5 bg-white/10 hover:bg-gray-300 hover:bg-white/5 rounded-lg opacity-0 group-hover:opacity-100 transition-all focus:ring-2 focus:ring-cyan-500 focus:outline-none"
+                  class="absolute top-2 right-2 p-1.5 bg-white/10 hover:bg-gray-300 hover:bg-white/5 rounded-lg opacity-0 group-hover:opacity-100 transition-all focus:ring-4 focus:ring-cyan-500 focus:outline-none"
                   aria-label="Copy visitor ID"
                 >
                   <%= if @copied_field == "full_visitor_id" do %>
@@ -493,7 +493,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
                           phx-click="copy_to_clipboard"
                           phx-value-value={fp.hash}
                           phx-value-field="fingerprint_hash"
-                          class="absolute top-2 right-2 p-1.5 bg-white/10 hover:bg-gray-300 hover:bg-white/5 rounded-lg opacity-0 group-hover:opacity-100 transition-all focus:ring-2 focus:ring-purple-500 focus:outline-none"
+                          class="absolute top-2 right-2 p-1.5 bg-white/10 hover:bg-gray-300 hover:bg-white/5 rounded-lg opacity-0 group-hover:opacity-100 transition-all focus:ring-4 focus:ring-purple-500 focus:outline-none"
                           aria-label="Copy fingerprint hash"
                         >
                           <%= if @copied_field == "fingerprint_hash" do %>
@@ -721,7 +721,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
                                 phx-click="copy_to_clipboard"
                                 phx-value-value={format_component_value(value)}
                                 phx-value-field={"component_#{key}"}
-                                class="p-1 bg-white/10 hover:bg-gray-300 hover:bg-white/5 rounded opacity-0 group-hover:opacity-100 transition-all focus:ring-2 focus:ring-purple-500 focus:outline-none"
+                                class="p-1 bg-white/10 hover:bg-gray-300 hover:bg-white/5 rounded opacity-0 group-hover:opacity-100 transition-all focus:ring-4 focus:ring-purple-500 focus:outline-none"
                                 aria-label={"Copy #{humanize_key(key)} value"}
                               >
                                 <%= if @copied_field == "component_#{key}" do %>

@@ -157,7 +157,7 @@
 <!-- Filters and Search -->
   <div class="mb-8 grid grid-cols-1 lg:grid-cols-12 gap-4">
     <!-- Search Bar -->
-    <div class="md:col-span-5">
+    <div class="lg:col-span-5">
       <label for="search" class="sr-only">Search tools</label>
       <div class="relative">
         <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -185,7 +185,7 @@
     </div>
     
 <!-- Category Filter -->
-    <div class="md:col-span-3">
+    <div class="lg:col-span-3">
       <select
         name="category"
         phx-change="filter_category"
@@ -201,7 +201,7 @@
     </div>
     
 <!-- Auth Filter -->
-    <div class="md:col-span-2">
+    <div class="lg:col-span-2">
       <select
         name="auth"
         phx-change="filter_auth"
@@ -214,11 +214,11 @@
     </div>
     
 <!-- Refresh Button -->
-    <div class="md:col-span-2">
+    <div class="lg:col-span-2">
       <button
         phx-click="refresh_tools"
         disabled={@loading}
-        class="w-full inline-flex justify-center items-center px-4 py-2 border border-gray-600 shadow-sm text-sm font-medium rounded-md text-gray-300 bg-gray-800 hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+        class="w-full inline-flex justify-center items-center px-4 py-2 border border-gray-600 shadow-sm text-sm font-medium rounded-md text-gray-300 bg-gray-800 hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
       >
         <%= if @loading do %>
           <div class="inline-block w-4 h-4 mr-2 border-2 border-blue-600 border-t-transparent rounded-full animate-spin">
@@ -341,7 +341,7 @@
               phx-click="search"
               phx-value-query=""
               onclick="document.getElementById('search').value = ''; this.form.category.value = 'all'; this.form.auth.value = 'all';"
-              class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+              class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
             >
               Clear Filters
             </button>

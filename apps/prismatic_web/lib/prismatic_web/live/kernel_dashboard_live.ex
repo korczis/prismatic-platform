@@ -34,16 +34,26 @@ defmodule PrismaticWeb.KernelDashboardLive do
       Process.send_after(self(), :update_metrics, 1000)
     end
 
-    {:ok,
-     socket
-     |> assign(:current_page, :kernel)
-     |> assign(:page_title, "Kernel Dashboard")
-     |> assign(:health_status, %{})
-     |> assign(:current_mode, :assist)
-     |> assign(:recent_operations, [])
-     |> assign(:system_metrics, %{})
-     |> assign(:alerts, [])
-     |> load_initial_data()}
+    socket =
+      socket
+      |> assign(:current_page, :kernel)
+      |> assign(:page_title, "Kernel Dashboard")
+      |> assign(:health_status, %{})
+      |> assign(:current_mode, :assist)
+      |> assign(:recent_operations, [])
+      |> assign(:system_metrics, %{})
+      |> assign(:alerts, [])
+
+    # Defer expensive kernel data loading to connected socket
+    # Static render shows empty state, connected render loads real data
+    socket =
+      if connected?(socket) do
+        load_initial_data(socket)
+      else
+        socket
+      end
+
+    {:ok, socket}
   end
 
   @impl true
@@ -471,14 +481,14 @@ defmodule PrismaticWeb.KernelDashboardLive do
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <button
               phx-click="heal_system"
-              class="inline-flex items-center justify-center px-4 py-3 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+              class="inline-flex items-center justify-center px-4 py-3 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-green-500"
             >
               <.icon name="hero-wrench-screwdriver" class="w-4 h-4 mr-2" /> Heal System
             </button>
 
             <button
               phx-click="run_diagnostics"
-              class="inline-flex items-center justify-center px-4 py-3 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+              class="inline-flex items-center justify-center px-4 py-3 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
             >
               <.icon name="hero-magnifying-glass" class="w-4 h-4 mr-2" /> Run Diagnostics
             </button>
@@ -497,7 +507,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
 
             <button
               phx-click="emergency_stop"
-              class="inline-flex items-center justify-center px-4 py-3 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+              class="inline-flex items-center justify-center px-4 py-3 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-red-500"
             >
               <.icon name="hero-stop" class="w-4 h-4 mr-2" /> Emergency Stop
             </button>
@@ -622,9 +632,9 @@ defmodule PrismaticWeb.KernelDashboardLive do
 
   defp get_status_badge_class(status) do
     case status do
-      "completed" -> "bg-green-100 text-green-800"
-      "failed" -> "bg-red-100 text-red-800"
-      _ -> "bg-yellow-100 text-yellow-800"
+      "completed" -> "bg-green-500/10 text-green-300"
+      "failed" -> "bg-red-500/10 text-red-300"
+      _ -> "bg-yellow-500/10 text-yellow-300"
     end
   end
 end

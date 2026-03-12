@@ -172,7 +172,7 @@ defmodule PrismaticWeb.SessionCollaborationLive do
     <!-- Session content textarea -->
           <textarea
             id="session-content"
-            class="session-textarea w-full h-full p-4 border border-white/10 rounded-lg bg-white/[0.03] text-white font-mono text-sm resize-none focus:outline-none focus:ring-2 focus:ring-blue-500"
+            class="session-textarea w-full h-full p-4 border border-white/10 rounded-lg bg-white/[0.03] text-white font-mono text-sm resize-none focus:outline-none focus:ring-4 focus:ring-blue-500"
             phx-hook="SessionEditor"
             phx-debounce="300"
           ><%= @collaboration.content %></textarea>

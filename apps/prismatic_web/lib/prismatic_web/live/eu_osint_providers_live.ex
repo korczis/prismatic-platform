@@ -583,14 +583,14 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
     <span class={[
       "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
       case @health_status do
-        "healthy" -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-        "degraded" -> "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
-        "warning" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-        "unhealthy" -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-        "error" -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-        "inactive" -> "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
-        "unknown" -> "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
-        _ -> "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
+        "healthy" -> "bg-green-500/10 text-green-300"
+        "degraded" -> "bg-orange-500/10 text-orange-300"
+        "warning" -> "bg-yellow-500/10 text-yellow-300"
+        "unhealthy" -> "bg-red-500/10 text-red-300"
+        "error" -> "bg-red-500/10 text-red-300"
+        "inactive" -> "bg-white/5 text-gray-300"
+        "unknown" -> "bg-white/5 text-gray-300"
+        _ -> "bg-white/5 text-gray-300"
       end
     ]}>
       <svg class="w-3 h-3 mr-1" viewBox="0 0 12 12" fill="none">
@@ -642,11 +642,11 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
     <span class={[
       "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
       case @tier_info.color do
-        "green" -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-        "blue" -> "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
-        "yellow" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-        "gray" -> "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
-        _ -> "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
+        "green" -> "bg-green-500/10 text-green-300"
+        "blue" -> "bg-blue-500/10 text-blue-300"
+        "yellow" -> "bg-yellow-500/10 text-yellow-300"
+        "gray" -> "bg-white/5 text-gray-300"
+        _ -> "bg-white/5 text-gray-300"
       end
     ]}>
       {@tier_info.name}

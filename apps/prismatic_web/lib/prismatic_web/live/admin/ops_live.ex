@@ -626,10 +626,10 @@ defmodule PrismaticWeb.Admin.OpsLive do
   defp status_text(_), do: "Unknown"
 
   defp status_badge_class(:running) do
-    "px-2 py-1 text-xs rounded-full bg-green-100 text-green-800 bg-green-500/30 text-green-400"
+    "px-2 py-1 text-xs rounded-full bg-green-500/30 text-green-400"
   end
 
   defp status_badge_class(_) do
-    "px-2 py-1 text-xs rounded-full bg-gray-100 text-gray-200 bg-white/5 text-gray-400"
+    "px-2 py-1 text-xs rounded-full bg-white/5 text-gray-400"
   end
 end

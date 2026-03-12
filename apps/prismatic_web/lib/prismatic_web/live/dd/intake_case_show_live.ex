@@ -205,21 +205,21 @@ defmodule PrismaticWeb.DD.IntakeCaseShowLive do
     Calendar.strftime(dt, "%Y-%m-%d %H:%M UTC")
   end
 
-  defp risk_badge_class(score) when score <= 20, do: "bg-green-100 text-green-800 border-2 border-green-300"
+  defp risk_badge_class(score) when score <= 20, do: "bg-green-500/10 text-green-300 border-2 border-green-300"
 
-  defp risk_badge_class(score) when score <= 40, do: "bg-blue-100 text-blue-800 border-2 border-blue-300"
+  defp risk_badge_class(score) when score <= 40, do: "bg-blue-500/10 text-blue-300 border-2 border-blue-300"
 
-  defp risk_badge_class(score) when score <= 60, do: "bg-yellow-100 text-yellow-800 border-2 border-yellow-300"
+  defp risk_badge_class(score) when score <= 60, do: "bg-yellow-500/10 text-yellow-300 border-2 border-yellow-300"
 
-  defp risk_badge_class(score) when score <= 80, do: "bg-orange-100 text-orange-800 border-2 border-orange-300"
+  defp risk_badge_class(score) when score <= 80, do: "bg-orange-500/10 text-orange-300 border-2 border-orange-300"
 
-  defp risk_badge_class(_score), do: "bg-red-100 text-red-800 border-2 border-red-300"
+  defp risk_badge_class(_score), do: "bg-red-500/10 text-red-300 border-2 border-red-300"
 
-  defp status_class(:new), do: "bg-blue-100 text-blue-800"
-  defp status_class(:triage), do: "bg-yellow-100 text-yellow-800"
-  defp status_class(:active), do: "bg-green-100 text-green-800"
-  defp status_class(:closed), do: "bg-gray-100 text-gray-800"
-  defp status_class(_), do: "bg-gray-100 text-gray-800"
+  defp status_class(:new), do: "bg-blue-500/10 text-blue-300"
+  defp status_class(:triage), do: "bg-yellow-500/10 text-yellow-300"
+  defp status_class(:active), do: "bg-green-500/10 text-green-300"
+  defp status_class(:closed), do: "bg-gray-500/10 text-gray-300"
+  defp status_class(_), do: "bg-gray-500/10 text-gray-300"
 
   defp flag_class(:critical), do: "bg-red-50 border-red-200"
   defp flag_class(:high), do: "bg-orange-50 border-orange-200"
@@ -227,9 +227,9 @@ defmodule PrismaticWeb.DD.IntakeCaseShowLive do
   defp flag_class(:low), do: "bg-gray-50 border-gray-200"
   defp flag_class(_), do: "bg-gray-50 border-gray-200"
 
-  defp severity_badge(:critical), do: "bg-red-100 text-red-800"
-  defp severity_badge(:high), do: "bg-orange-100 text-orange-800"
-  defp severity_badge(:medium), do: "bg-yellow-100 text-yellow-800"
-  defp severity_badge(:low), do: "bg-gray-100 text-gray-800"
-  defp severity_badge(_), do: "bg-gray-100 text-gray-800"
+  defp severity_badge(:critical), do: "bg-red-500/10 text-red-300"
+  defp severity_badge(:high), do: "bg-orange-500/10 text-orange-300"
+  defp severity_badge(:medium), do: "bg-yellow-500/10 text-yellow-300"
+  defp severity_badge(:low), do: "bg-gray-500/10 text-gray-300"
+  defp severity_badge(_), do: "bg-gray-500/10 text-gray-300"
 end

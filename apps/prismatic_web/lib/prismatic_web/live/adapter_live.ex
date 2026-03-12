@@ -351,7 +351,7 @@ defmodule PrismaticWeb.AdapterLive do
               </p>
               <.link
                 navigate="/adapters/new"
-                class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
+                class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
               >
                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -639,7 +639,7 @@ defmodule PrismaticWeb.AdapterLive do
                         <div class="flex items-center space-x-2">
                           <.link
                             navigate={~p"/adapters/#{adapter.id}"}
-                            class="inline-flex items-center px-2.5 py-1.5 border border-white/10 shadow-sm text-xs font-medium rounded text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-indigo-400 transition-all duration-200"
+                            class="inline-flex items-center px-2.5 py-1.5 border border-white/10 shadow-sm text-xs font-medium rounded text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-indigo-400 transition-all duration-200"
                             onclick="event.stopPropagation()"
                           >
                             <svg
@@ -665,7 +665,7 @@ defmodule PrismaticWeb.AdapterLive do
                           </.link>
                           <.link
                             navigate={~p"/dashboard"}
-                            class="inline-flex items-center px-2.5 py-1.5 border border-transparent text-xs font-medium rounded text-indigo-300 bg-indigo-500/50 hover:bg-indigo-200 hover:bg-indigo-900/70 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-indigo-400 transition-all duration-200"
+                            class="inline-flex items-center px-2.5 py-1.5 border border-transparent text-xs font-medium rounded text-indigo-300 bg-indigo-500/50 hover:bg-indigo-800 hover:bg-indigo-900/70 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-indigo-400 transition-all duration-200"
                             onclick="event.stopPropagation()"
                           >
                             <svg
@@ -725,8 +725,8 @@ defmodule PrismaticWeb.AdapterLive do
               <span class={[
                 "inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium",
                 if(@adapter.healthy,
-                  do: "bg-green-100 text-green-800",
-                  else: "bg-red-100 text-red-800"
+                  do: "bg-green-500/10 text-green-300",
+                  else: "bg-red-500/10 text-red-300"
                 )
               ]}>
                 <span class={[
@@ -945,8 +945,8 @@ defmodule PrismaticWeb.AdapterLive do
                         <span class={[
                           "inline-flex items-center px-2 py-0.5 rounded text-xs font-medium",
                           if(operation.success,
-                            do: "bg-green-100 text-green-800",
-                            else: "bg-red-100 text-red-800"
+                            do: "bg-green-500/10 text-green-300",
+                            else: "bg-red-500/10 text-red-300"
                           )
                         ]}>
                           {if operation.success, do: "Success", else: "Error"}
@@ -1855,7 +1855,7 @@ defmodule PrismaticWeb.AdapterLive do
             </p>
             <.link
               navigate="/adapters"
-              class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
+              class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
             >
               <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -2394,7 +2394,7 @@ defmodule PrismaticWeb.AdapterLive do
           </p>
           <.link
             navigate="/adapters"
-            class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
+            class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
           >
             Back to Adapters
           </.link>
@@ -2428,7 +2428,7 @@ defmodule PrismaticWeb.AdapterLive do
           </p>
           <.link
             navigate="/adapters"
-            class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
+            class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
           >
             Back to Adapters
           </.link>
@@ -2462,7 +2462,7 @@ defmodule PrismaticWeb.AdapterLive do
           </p>
           <.link
             navigate="/adapters"
-            class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
+            class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
           >
             Back to Adapters
           </.link>
@@ -2609,7 +2609,7 @@ defmodule PrismaticWeb.AdapterLive do
         <div class="text-center">
           <.link
             navigate="/adapters"
-            class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
+            class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
           >
             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path

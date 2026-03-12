@@ -98,7 +98,7 @@ defmodule PrismaticWeb.Investigation.Components.CaseForm do
                 type="button"
                 phx-click="cancel"
                 phx-target={@myself}
-                class="rounded-md bg-white/[0.03] text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                class="rounded-md bg-white/[0.03] text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-offset-2"
               >
                 <span class="sr-only">Close</span>
                 <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
@@ -233,7 +233,7 @@ defmodule PrismaticWeb.Investigation.Components.CaseForm do
               <div class="mt-5 sm:mt-6 sm:grid sm:grid-flow-row-dense lg:grid-cols-2 sm:gap-3">
                 <button
                   type="submit"
-                  class="inline-flex w-full justify-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-base font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 sm:col-start-2 sm:text-sm"
+                  class="inline-flex w-full justify-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-base font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-offset-2 sm:col-start-2 sm:text-sm"
                 >
                   Create Case
                 </button>
@@ -241,7 +241,7 @@ defmodule PrismaticWeb.Investigation.Components.CaseForm do
                   type="button"
                   phx-click="cancel"
                   phx-target={@myself}
-                  class="mt-3 inline-flex w-full justify-center rounded-md border border-white/10 bg-white/[0.03] px-4 py-2 text-base font-medium text-gray-300 shadow-sm hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 sm:col-start-1 sm:mt-0 sm:text-sm"
+                  class="mt-3 inline-flex w-full justify-center rounded-md border border-white/10 bg-white/[0.03] px-4 py-2 text-base font-medium text-gray-300 shadow-sm hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-offset-2 sm:col-start-1 sm:mt-0 sm:text-sm"
                 >
                   Cancel
                 </button>

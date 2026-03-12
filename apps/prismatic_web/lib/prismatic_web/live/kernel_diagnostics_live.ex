@@ -557,9 +557,9 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
   defp get_status_bg(:warning), do: "bg-yellow-50 border-yellow-200"
   defp get_status_bg(:critical), do: "bg-orange-50 border-orange-200"
   defp get_status_bg(:error), do: "bg-red-50 border-red-200"
-  defp get_status_bg("passed"), do: "bg-green-100 text-green-800"
-  defp get_status_bg("warning"), do: "bg-yellow-100 text-yellow-800"
-  defp get_status_bg("failed"), do: "bg-red-100 text-red-800"
+  defp get_status_bg("passed"), do: "bg-green-500/10 text-green-300"
+  defp get_status_bg("warning"), do: "bg-yellow-500/10 text-yellow-300"
+  defp get_status_bg("failed"), do: "bg-red-500/10 text-red-300"
   defp get_status_bg(_), do: "bg-white/[0.03] border-white/5"
 
   defp get_category_icon(:build), do: "hero-wrench-screwdriver"
@@ -612,14 +612,14 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
             <div class="flex space-x-4">
               <button
                 phx-click="run_diagnostics"
-                class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
               >
                 <.icon name="hero-magnifying-glass" class="w-4 h-4 mr-2" /> Run Full Diagnostics
               </button>
 
               <button
                 phx-click="refresh"
-                class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
               >
                 <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
               </button>
@@ -810,7 +810,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
                 >
                   <.icon name={get_category_icon(category)} class="w-4 h-4 inline mr-1" />
                   {String.capitalize(to_string(category))}
-                  <span class="ml-2 py-0.5 px-2.5 rounded-full text-xs font-medium bg-gray-100 text-gray-600">
+                  <span class="ml-2 py-0.5 px-2.5 rounded-full text-xs font-medium bg-gray-500/10 text-gray-300">
                     {length(checks)}
                   </span>
                 </button>

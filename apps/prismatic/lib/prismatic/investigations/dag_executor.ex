@@ -347,7 +347,7 @@ defmodule Prismatic.Investigations.DAGExecutor do
     queue =
       Enum.filter(nodes, fn node ->
         node_id = get_node_id(node)
-        in_degree[node_id] == 0
+        Map.get(in_degree, node_id, 0) == 0
       end)
 
     node_map = Map.new(nodes, fn node -> {get_node_id(node), node} end)
@@ -365,7 +365,7 @@ defmodule Prismatic.Investigations.DAGExecutor do
       Enum.reduce(neighbors, {queue, in_degree}, fn neighbor_id, {q, deg} ->
         new_deg = Map.update!(deg, neighbor_id, &(&1 - 1))
 
-        if new_deg[neighbor_id] == 0 do
+        if Map.get(new_deg, neighbor_id, 1) == 0 do
           neighbor_node = Map.get(node_map, neighbor_id)
           {q ++ [neighbor_node], new_deg}
         else

@@ -287,7 +287,7 @@ defmodule PrismaticWeb.Admin.HygieneLive do
             <button
               phx-click="run_scan"
               disabled={@scanning}
-              class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg px-5 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed bg-blue-600 hover:bg-blue-700"
+              class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-500/50 font-medium rounded-lg px-5 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed bg-blue-600 hover:bg-blue-700"
             >
               <%= if @scanning do %>
                 <span class="mr-2">⏳</span> Scanning...
@@ -476,8 +476,8 @@ defmodule PrismaticWeb.Admin.HygieneLive do
   defp trend_color("DECLINING"), do: "text-red-400"
   defp trend_color(_), do: "text-gray-400"
 
-  defp severity_badge_class(:critical), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-  defp severity_badge_class(:high), do: "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
-  defp severity_badge_class(:medium), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-  defp severity_badge_class(:low), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp severity_badge_class(:critical), do: "bg-red-500/10 text-red-300"
+  defp severity_badge_class(:high), do: "bg-orange-500/10 text-orange-300"
+  defp severity_badge_class(:medium), do: "bg-yellow-500/10 text-yellow-300"
+  defp severity_badge_class(:low), do: "bg-white/5 text-gray-300"
 end

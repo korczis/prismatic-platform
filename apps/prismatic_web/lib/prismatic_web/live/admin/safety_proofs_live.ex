@@ -404,7 +404,7 @@ defmodule PrismaticWeb.Admin.SafetyProofsLive do
             </div>
             <button
               phx-click="refresh"
-              class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg px-5 py-2.5 bg-blue-600 hover:bg-blue-700"
+              class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-500/50 font-medium rounded-lg px-5 py-2.5 bg-blue-600 hover:bg-blue-700"
             >
               Refresh
             </button>
@@ -616,7 +616,7 @@ defmodule PrismaticWeb.Admin.SafetyProofsLive do
                     </td>
                     <td class="px-6 py-4 font-mono text-xs">{entry.theorem}</td>
                     <td class="px-6 py-4">
-                      <span class="px-2 py-1 rounded text-xs font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
+                      <span class="px-2 py-1 rounded text-xs font-medium bg-green-500/10 text-green-300">
                         {entry.status}
                       </span>
                     </td>

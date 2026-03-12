@@ -918,11 +918,11 @@ defmodule PrismaticWeb.DD.DashboardLive do
     base = "px-2 py-1 text-xs font-medium rounded"
 
     case status do
-      :active -> "#{base} bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-      :draft -> "#{base} bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
-      :review -> "#{base} bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-      :closed -> "#{base} bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
-      _ -> "#{base} bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+      :active -> "#{base} bg-green-500/10 text-green-300"
+      :draft -> "#{base} bg-white/5 text-gray-300"
+      :review -> "#{base} bg-yellow-500/10 text-yellow-300"
+      :closed -> "#{base} bg-blue-500/10 text-blue-300"
+      _ -> "#{base} bg-white/5 text-gray-300"
     end
   end
 
@@ -930,11 +930,11 @@ defmodule PrismaticWeb.DD.DashboardLive do
     base = "px-2 py-1 text-xs font-medium rounded"
 
     case risk do
-      :low -> "#{base} bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-      :medium -> "#{base} bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-      :high -> "#{base} bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
-      :critical -> "#{base} bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-      _ -> "#{base} bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+      :low -> "#{base} bg-green-500/10 text-green-300"
+      :medium -> "#{base} bg-yellow-500/10 text-yellow-300"
+      :high -> "#{base} bg-orange-500/10 text-orange-300"
+      :critical -> "#{base} bg-red-500/10 text-red-300"
+      _ -> "#{base} bg-white/5 text-gray-300"
     end
   end
 
@@ -942,11 +942,11 @@ defmodule PrismaticWeb.DD.DashboardLive do
     base = "px-2 py-0.5 text-xs font-medium rounded-full"
 
     case type do
-      :person -> "#{base} bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
-      :company -> "#{base} bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
-      :domain -> "#{base} bg-cyan-100 text-cyan-800 bg-cyan-900 text-cyan-300"
-      :asset -> "#{base} bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-      _ -> "#{base} bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+      :person -> "#{base} bg-purple-500/10 text-purple-300"
+      :company -> "#{base} bg-orange-500/10 text-orange-300"
+      :domain -> "#{base} bg-cyan-900 text-cyan-300"
+      :asset -> "#{base} bg-yellow-500/10 text-yellow-300"
+      _ -> "#{base} bg-white/5 text-gray-300"
     end
   end
 
@@ -954,10 +954,10 @@ defmodule PrismaticWeb.DD.DashboardLive do
     base = "p-2 rounded-lg"
 
     case type do
-      :person -> "#{base} bg-purple-100 text-purple-600 bg-purple-500/10 text-purple-400"
-      :company -> "#{base} bg-blue-100 text-blue-600 bg-blue-500/10 text-blue-400"
-      :domain -> "#{base} bg-green-100 text-green-600 bg-green-500/10 text-green-400"
-      _ -> "#{base} bg-gray-100 text-gray-600 bg-white/5 text-gray-400"
+      :person -> "#{base} bg-purple-500/10 text-purple-400"
+      :company -> "#{base} bg-blue-500/10 text-blue-400"
+      :domain -> "#{base} bg-green-500/10 text-green-400"
+      _ -> "#{base} bg-white/5 text-gray-400"
     end
   end
 

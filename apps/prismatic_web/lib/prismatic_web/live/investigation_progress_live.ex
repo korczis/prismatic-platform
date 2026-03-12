@@ -232,7 +232,7 @@ defmodule PrismaticWeb.InvestigationProgressLive do
               </h1>
               <p class="text-gray-400 mt-1">
                 <%= if @run.case do %>
-                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300 mr-2">
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-500/10 text-blue-300 mr-2">
                     {format_identifier_type(@run.case.identifier_type)}
                   </span>
                 <% end %>
@@ -366,7 +366,7 @@ defmodule PrismaticWeb.InvestigationProgressLive do
             <div class="mt-4">
               <button
                 phx-click="retry_run"
-                class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+                class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-red-500"
               >
                 <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -407,7 +407,7 @@ defmodule PrismaticWeb.InvestigationProgressLive do
       <%= if @run.status == :completed do %>
         <button
           phx-click="view_report"
-          class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+          class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-green-500"
         >
           <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
@@ -425,7 +425,7 @@ defmodule PrismaticWeb.InvestigationProgressLive do
         <button
           phx-click="cancel_run"
           data-confirm="Are you sure you want to cancel this investigation?"
-          class="inline-flex items-center px-4 py-2 border border-red-300 border-red-600 text-sm font-medium rounded-md text-red-700 text-red-400 bg-white/[0.03] hover:bg-red-50 hover:bg-red-900/20 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+          class="inline-flex items-center px-4 py-2 border border-red-300 border-red-600 text-sm font-medium rounded-md text-red-700 text-red-400 bg-white/[0.03] hover:bg-red-50 hover:bg-red-900/20 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-red-500"
         >
           <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -437,7 +437,7 @@ defmodule PrismaticWeb.InvestigationProgressLive do
       <%= if @run.status in [:failed, :cancelled] do %>
         <button
           phx-click="retry_run"
-          class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+          class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
         >
           <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
@@ -691,25 +691,25 @@ defmodule PrismaticWeb.InvestigationProgressLive do
   end
 
   # Status helpers
-  defp status_badge_class(:pending), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp status_badge_class(:pending), do: "bg-white/5 text-gray-300"
 
-  defp status_badge_class(:initializing), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp status_badge_class(:initializing), do: "bg-blue-500/10 text-blue-300"
 
-  defp status_badge_class(:collecting), do: "bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
+  defp status_badge_class(:collecting), do: "bg-purple-500/10 text-purple-300"
 
-  defp status_badge_class(:analyzing), do: "bg-indigo-100 text-indigo-800 bg-indigo-500/10 text-indigo-300"
+  defp status_badge_class(:analyzing), do: "bg-indigo-500/10 text-indigo-300"
 
-  defp status_badge_class(:validating), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp status_badge_class(:validating), do: "bg-yellow-500/10 text-yellow-300"
 
-  defp status_badge_class(:synthesizing), do: "bg-pink-100 text-pink-800 bg-pink-500/10 text-pink-300"
+  defp status_badge_class(:synthesizing), do: "bg-pink-500/10 text-pink-300"
 
-  defp status_badge_class(:completed), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp status_badge_class(:completed), do: "bg-green-500/10 text-green-300"
 
-  defp status_badge_class(:failed), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp status_badge_class(:failed), do: "bg-red-500/10 text-red-300"
 
-  defp status_badge_class(:cancelled), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp status_badge_class(:cancelled), do: "bg-white/5 text-gray-300"
 
-  defp status_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp status_badge_class(_), do: "bg-white/5 text-gray-300"
 
   defp format_status(:pending), do: "Pending"
   defp format_status(:initializing), do: "Initializing"

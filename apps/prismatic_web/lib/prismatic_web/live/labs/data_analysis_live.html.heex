@@ -73,7 +73,7 @@
             <select
               phx-change="change_preset"
               name="preset"
-              class="w-full bg-gray-800 border border-gray-600 text-white rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500"
+              class="w-full bg-gray-800 border border-gray-600 text-white rounded-lg px-3 py-2 focus:ring-4 focus:ring-blue-500"
             >
               <option value="osint_results" selected={@current_preset == "osint_results"}>OSINT Results</option>
               <option value="investigation_logs" selected={@current_preset == "investigation_logs"}>
@@ -173,7 +173,7 @@
             <select
               phx-change="load_osint_data"
               name="tool_slug"
-              class="w-full bg-gray-800 border border-gray-600 text-white rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500"
+              class="w-full bg-gray-800 border border-gray-600 text-white rounded-lg px-3 py-2 focus:ring-4 focus:ring-blue-500"
             >
               <option value="">Select OSINT Tool...</option>
               <%= for tool <- @osint_tools do %>
@@ -188,7 +188,7 @@
             <select
               phx-change="load_livebook_data"
               name="session_id"
-              class="w-full bg-gray-800 border border-gray-600 text-white rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500"
+              class="w-full bg-gray-800 border border-gray-600 text-white rounded-lg px-3 py-2 focus:ring-4 focus:ring-blue-500"
             >
               <option value="">Select Livebook...</option>
               <%= for session <- @livebook_sessions do %>

@@ -1,4 +1,6 @@
 defmodule AIAD.Loader do
+  require Logger
+
   @moduledoc """
   Loads manifest and registry files for runtime consumption.
 
@@ -187,10 +189,19 @@ defmodule AIAD.Loader do
     result =
       case Builder.load_registry(path) do
         {:ok, entries} -> entries
-        {:error, _} -> []
+        {:error, {:file_error, _, :eacces}} ->
+          Logger.error("Permission denied reading registry", path: path)
+          # Cache the error state to avoid repeated file system calls
+          {:error, :permission_denied}
+        {:error, {:file_error, _, reason}} ->
+          Logger.error("Failed to read registry file", path: path, reason: reason)
+          {:error, {:registry_file_error, reason}}
+        {:error, reason} ->
+          Logger.error("Failed to load registry", path: path, reason: reason)
+          {:error, {:registry_load_failed, reason}}
       end
 
-    # Always cache (even empty results for non-existent files)
+    # Cache results (including error states to prevent repeated failures)
     put_in_cache(cache_key, result)
     result
   end

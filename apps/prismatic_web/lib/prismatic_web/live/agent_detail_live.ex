@@ -126,11 +126,11 @@ defmodule PrismaticWeb.AgentDetailLive do
                   ]}>
                     {@agent.status}
                   </span>
-                  <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300">
+                  <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-500/10 text-blue-300">
                     {@agent.classification}
                   </span>
                   <%= if @agent.tier do %>
-                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-purple-500/10 text-purple-300">
                       Tier {@agent.tier}
                     </span>
                   <% end %>
@@ -487,12 +487,12 @@ defmodule PrismaticWeb.AgentDetailLive do
 
   # Helper functions
 
-  defp status_badge_class("ACTIVE"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp status_badge_class("ACTIVE"), do: "bg-green-500/10 text-green-300"
 
-  defp status_badge_class("PENDING_CREATION"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp status_badge_class("PENDING_CREATION"), do: "bg-yellow-500/10 text-yellow-300"
 
-  defp status_badge_class("INACTIVE"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-  defp status_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
+  defp status_badge_class("INACTIVE"), do: "bg-red-500/10 text-red-300"
+  defp status_badge_class(_), do: "bg-white/5 text-gray-300"
 
   defp generate_mock_response(message, agent) do
     responses = [

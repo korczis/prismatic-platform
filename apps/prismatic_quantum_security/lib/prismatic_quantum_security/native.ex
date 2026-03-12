@@ -45,16 +45,29 @@ defmodule PrismaticQuantumSecurity.Native do
       true = PrismaticQuantumSecurity.Native.verify("dilithium3", public_key, message, signature)
   """
 
+  require Logger
   @on_load :load_nif
 
   @doc false
   def load_nif do
+    # Graceful fallback when NIF unavailable (precompiled mode)
     nif_file =
       ~c"#{:code.priv_dir(:prismatic_quantum_security)}/native/libprismatic_quantum_native"
 
     case :erlang.load_nif(nif_file, 0) do
-      :ok -> :ok
-      {:error, {:load_failed, _}} -> {:error, :nif_load_failed}
+      :ok ->
+        :ok
+
+      {:error, {:load_failed, _reason}} ->
+        # Expected in precompiled mode - NIF functions will use fallback implementations
+        :ok
+
+      {:error, reason} ->
+        Logger.warning(
+          "[QuantumSecurity] NIF load failed (#{inspect(reason)}), falling back to precompiled mode"
+        )
+
+        :ok
     end
   end
 

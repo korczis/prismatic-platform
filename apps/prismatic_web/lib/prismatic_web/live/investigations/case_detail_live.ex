@@ -387,16 +387,16 @@ defmodule PrismaticWeb.InvestigationCaseDetailLive do
                     "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                     case status.status do
                       :completed ->
-                        "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+                        "bg-green-500/10 text-green-300"
 
                       :running ->
-                        "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+                        "bg-yellow-500/10 text-yellow-300"
 
                       :error ->
-                        "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+                        "bg-red-500/10 text-red-300"
 
                       _ ->
-                        "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+                        "bg-gray-950 text-gray-300"
                     end
                   ]}>
                     {status.status}
@@ -409,7 +409,7 @@ defmodule PrismaticWeb.InvestigationCaseDetailLive do
                   <button
                     phx-click="retry_agent"
                     phx-value-agent={agent}
-                    class="mt-2 inline-flex items-center px-3 py-1 border border-transparent text-xs font-medium rounded text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                    class="mt-2 inline-flex items-center px-3 py-1 border border-transparent text-xs font-medium rounded text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
                   >
                     Retry
                   </button>

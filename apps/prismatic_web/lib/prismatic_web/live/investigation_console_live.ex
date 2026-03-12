@@ -118,7 +118,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
                 <button
                   :if={@investigation_state.crawl_status == :idle}
                   phx-click="start_investigation"
-                  class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 text-sm font-medium"
+                  class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:ring-4 focus:ring-blue-500/50 text-sm font-medium"
                 >
                   Start Investigation
                 </button>
@@ -126,14 +126,14 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
                 <button
                   :if={@investigation_state.crawl_status == :running}
                   phx-click="stop_investigation"
-                  class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 focus:ring-4 focus:ring-red-300 text-sm font-medium"
+                  class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 focus:ring-4 focus:ring-red-500/50 text-sm font-medium"
                 >
                   Stop Investigation
                 </button>
 
                 <button
                   phx-click="export_results"
-                  class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 focus:ring-4 focus:ring-gray-300 text-sm font-medium"
+                  class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 focus:ring-4 focus:ring-gray-500/50 text-sm font-medium"
                 >
                   Export
                 </button>

@@ -57,7 +57,7 @@ defmodule PrismaticWeb.LegalDocumentsLive do
                 <button
                   phx-click="download_document"
                   phx-value-id={@preview_document.id}
-                  class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-4 py-2"
+                  class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-500/50 font-medium rounded-lg text-sm px-4 py-2"
                 >
                   Download
                 </button>
@@ -118,7 +118,7 @@ defmodule PrismaticWeb.LegalDocumentsLive do
         <div class="mb-6 flex flex-wrap gap-4">
           <button
             type="button"
-            class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30"
+            class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-500/50 font-medium rounded-lg text-sm px-5 py-2.5 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30"
             phx-click="upload_document"
           >
             <svg class="w-4 h-4 mr-2 inline" fill="currentColor" viewBox="0 0 20 20">
@@ -491,28 +491,28 @@ defmodule PrismaticWeb.LegalDocumentsLive do
     Enum.filter(documents, &(&1.type == type and &1.status == status))
   end
 
-  defp type_color("contract"), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp type_color("contract"), do: "bg-blue-500/10 text-blue-300"
 
-  defp type_color("policy"), do: "bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
+  defp type_color("policy"), do: "bg-purple-500/10 text-purple-300"
 
-  defp type_color("agreement"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp type_color("agreement"), do: "bg-green-500/10 text-green-300"
 
-  defp type_color("template"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp type_color("template"), do: "bg-yellow-500/10 text-yellow-300"
 
-  defp type_color("compliance"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-  defp type_color(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp type_color("compliance"), do: "bg-red-500/10 text-red-300"
+  defp type_color(_), do: "bg-white/5 text-gray-300"
 
-  defp status_color("draft"), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp status_color("draft"), do: "bg-white/5 text-gray-300"
 
-  defp status_color("review"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp status_color("review"), do: "bg-yellow-500/10 text-yellow-300"
 
-  defp status_color("approved"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp status_color("approved"), do: "bg-green-500/10 text-green-300"
 
-  defp status_color("executed"), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp status_color("executed"), do: "bg-blue-500/10 text-blue-300"
 
-  defp status_color("archived"), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp status_color("archived"), do: "bg-white/5 text-gray-300"
 
-  defp status_color(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp status_color(_), do: "bg-white/5 text-gray-300"
 
   defp format_type("contract"), do: "Contract"
   defp format_type("policy"), do: "Policy"

@@ -231,7 +231,7 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
             </select>
             <button
               phx-click="refresh"
-              class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30"
+              class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-500/50 font-medium rounded-lg text-sm px-5 py-2.5 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30"
               aria-label="Refresh dashboard data"
             >
               Refresh
@@ -695,13 +695,13 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
   defp score_color_class(score) when score >= 60, do: "text-yellow-400"
   defp score_color_class(_), do: "text-red-400"
 
-  defp score_badge_class(score) when score >= 95, do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp score_badge_class(score) when score >= 95, do: "bg-green-500/10 text-green-300"
 
-  defp score_badge_class(score) when score >= 80, do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp score_badge_class(score) when score >= 80, do: "bg-blue-500/10 text-blue-300"
 
-  defp score_badge_class(score) when score >= 60, do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp score_badge_class(score) when score >= 60, do: "bg-yellow-500/10 text-yellow-300"
 
-  defp score_badge_class(_), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp score_badge_class(_), do: "bg-red-500/10 text-red-300"
 
   defp score_bar_color(score) when score >= 95, do: "bg-green-600"
   defp score_bar_color(score) when score >= 80, do: "bg-blue-600"
@@ -733,11 +733,11 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
   defp risk_color(:high), do: "text-red-400"
   defp risk_color(_), do: "text-gray-400"
 
-  defp severity_class("critical"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp severity_class("critical"), do: "bg-red-500/10 text-red-300"
 
-  defp severity_class("warning"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp severity_class("warning"), do: "bg-yellow-500/10 text-yellow-300"
 
-  defp severity_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp severity_class(_), do: "bg-white/5 text-gray-300"
 
   defp safe_to_existing_atom(str) when is_binary(str) do
     String.to_existing_atom(str)

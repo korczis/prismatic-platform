@@ -609,7 +609,7 @@ defmodule PrismaticWeb.CatchLive do
                 type="button"
                 phx-click="run_demo"
                 disabled={@demo_running}
-                class="w-full inline-flex justify-center items-center px-6 py-3 border border-transparent text-base font-medium rounded-lg shadow-sm text-white bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                class="w-full inline-flex justify-center items-center px-6 py-3 border border-transparent text-base font-medium rounded-lg shadow-sm text-white bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
                 aria-label={
                   if @demo_running,
                     do: "Simulace běží",
@@ -779,7 +779,7 @@ defmodule PrismaticWeb.CatchLive do
                 <button
                   type="submit"
                   disabled={@chat_loading}
-                  class="inline-flex items-center px-6 py-2.5 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                  class="inline-flex items-center px-6 py-2.5 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
                   aria-label={if @chat_loading, do: "Zpracovávám zprávu...", else: "Odeslat zprávu"}
                 >
                   <%= if @chat_loading do %>
@@ -898,7 +898,7 @@ defmodule PrismaticWeb.CatchLive do
                 <select
                   phx-change="change_model"
                   name="model"
-                  class="w-full p-3 border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  class="w-full p-3 border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-4 focus:ring-blue-500 focus:border-blue-500"
                 >
                   <%= if @current_llm_provider && @available_providers[@current_llm_provider] do %>
                     <%= for model <- @available_providers[@current_llm_provider].models do %>
@@ -943,7 +943,7 @@ defmodule PrismaticWeb.CatchLive do
               </button>
               <button
                 phx-click="save_settings"
-                class="px-6 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                class="px-6 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors focus:ring-4 focus:ring-blue-500 focus:ring-offset-2"
               >
                 Save Settings
               </button>

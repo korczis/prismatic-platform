@@ -543,7 +543,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
                           <button
                             phx-click="execute_tool"
                             phx-value-tool={tool.name}
-                            class="text-xs px-2 py-1 bg-purple-100 text-purple-700 rounded hover:bg-purple-200"
+                            class="text-xs px-2 py-1 bg-purple-500/10 text-purple-300 rounded hover:bg-purple-200"
                           >
                             Execute
                           </button>

@@ -272,8 +272,8 @@ defmodule PrismaticWeb.MCPDashboardLive do
               <span class={[
                 "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                 if(enabled,
-                  do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300",
-                  else: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+                  do: "bg-green-500/10 text-green-300",
+                  else: "bg-gray-950 text-gray-300"
                 )
               ]}>
                 {if enabled, do: "Enabled", else: "Disabled"}
@@ -394,7 +394,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
                     {session.request_count || 0}
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap">
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-500/10 text-green-300">
                       Active
                     </span>
                   </td>
@@ -472,7 +472,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
                   {tool.description}
                 </p>
               </div>
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-500/10 text-blue-300">
                 {tool.category || "General"}
               </span>
             </div>

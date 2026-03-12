@@ -239,7 +239,7 @@ defmodule PrismaticWeb.Osint.PublicEmailInvestigationLive do
                 value={@email_input}
                 placeholder="Enter email address (e.g., example@domain.com)"
                 disabled={@investigation_running}
-                class="flex-1 px-4 py-3 rounded-lg border-2 border-white/10 bg-white/[0.03] text-white placeholder-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 disabled:opacity-50"
+                class="flex-1 px-4 py-3 rounded-lg border-2 border-white/10 bg-white/[0.03] text-white placeholder-gray-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-200 disabled:opacity-50"
                 required
               />
               <button

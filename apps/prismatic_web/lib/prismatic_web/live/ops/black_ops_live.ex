@@ -186,7 +186,7 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
                     Black Ops Command
                   </h1>
                 </div>
-                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800 bg-red-500/10 text-red-300">
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-500/10 text-red-300">
                   <.icon name="hero-lock-closed" class="h-4 w-4 mr-1" /> Authorized Defensive Only
                 </span>
               </div>
@@ -300,7 +300,7 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
                             {elem(risk_level_badge(operation.risk_assessment), 0)}
                           </span>
                           <%= if operation.requires_legal_review do %>
-                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-yellow-500/10 text-yellow-300">
                               Legal Review
                             </span>
                           <% end %>
@@ -421,16 +421,16 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
   defp category_display_name(:deception_misdirection), do: "Deception & Misdirection"
   defp category_display_name(:advanced_osint_surveillance), do: "Advanced OSINT & Surveillance"
 
-  defp authorization_level_badge(:level_1_routine), do: {"L1 - Routine", "bg-blue-100 text-blue-800"}
-  defp authorization_level_badge(:level_2_sensitive), do: {"L2 - Sensitive", "bg-yellow-100 text-yellow-800"}
-  defp authorization_level_badge(:level_3_critical), do: {"L3 - Critical", "bg-orange-100 text-orange-800"}
-  defp authorization_level_badge(:level_4_supreme), do: {"L4 - Supreme", "bg-red-100 text-red-800"}
-  defp authorization_level_badge(:emergency_override), do: {"EMERGENCY", "bg-purple-100 text-purple-800"}
+  defp authorization_level_badge(:level_1_routine), do: {"L1 - Routine", "bg-blue-500/10 text-blue-300"}
+  defp authorization_level_badge(:level_2_sensitive), do: {"L2 - Sensitive", "bg-yellow-500/10 text-yellow-300"}
+  defp authorization_level_badge(:level_3_critical), do: {"L3 - Critical", "bg-orange-500/10 text-orange-300"}
+  defp authorization_level_badge(:level_4_supreme), do: {"L4 - Supreme", "bg-red-500/10 text-red-300"}
+  defp authorization_level_badge(:emergency_override), do: {"EMERGENCY", "bg-purple-500/10 text-purple-300"}
 
-  defp risk_level_badge(:low), do: {"Low Risk", "bg-green-100 text-green-800"}
-  defp risk_level_badge(:medium), do: {"Medium Risk", "bg-yellow-100 text-yellow-800"}
-  defp risk_level_badge(:high), do: {"High Risk", "bg-orange-100 text-orange-800"}
-  defp risk_level_badge(:critical), do: {"Critical Risk", "bg-red-100 text-red-800"}
+  defp risk_level_badge(:low), do: {"Low Risk", "bg-green-500/10 text-green-300"}
+  defp risk_level_badge(:medium), do: {"Medium Risk", "bg-yellow-500/10 text-yellow-300"}
+  defp risk_level_badge(:high), do: {"High Risk", "bg-orange-500/10 text-orange-300"}
+  defp risk_level_badge(:critical), do: {"Critical Risk", "bg-red-500/10 text-red-300"}
 
   defp execute_authorized_black_operation("black_001", _user) do
     execution_id = "black_exec_#{System.unique_integer()}"

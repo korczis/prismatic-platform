@@ -920,19 +920,19 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
     {color, text} =
       case status do
         :draft ->
-          {"bg-gray-100 text-gray-200 bg-white/5 text-gray-300", "Draft"}
+          {"bg-white/5 text-gray-300", "Draft"}
 
         :in_review ->
-          {"bg-yellow-100 text-yellow-800 bg-yellow-700 text-yellow-300", "In Review"}
+          {"bg-yellow-700 text-yellow-300", "In Review"}
 
         :active ->
-          {"bg-green-100 text-green-800 bg-green-700 text-green-300", "Active"}
+          {"bg-green-700 text-green-300", "Active"}
 
         :archived ->
-          {"bg-red-100 text-red-800 bg-red-700 text-red-300", "Archived"}
+          {"bg-red-700 text-red-300", "Archived"}
 
         _ ->
-          {"bg-gray-100 text-gray-200 bg-white/5 text-gray-300", "Unknown"}
+          {"bg-white/5 text-gray-300", "Unknown"}
       end
 
     assigns = %{color: color, text: text}
@@ -948,19 +948,19 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
     {color, text} =
       case priority do
         :critical ->
-          {"bg-red-100 text-red-800 bg-red-700 text-red-300", "Critical"}
+          {"bg-red-700 text-red-300", "Critical"}
 
         :high ->
-          {"bg-orange-100 text-orange-800 bg-orange-700 text-orange-300", "High"}
+          {"bg-orange-700 text-orange-300", "High"}
 
         :medium ->
-          {"bg-yellow-100 text-yellow-800 bg-yellow-700 text-yellow-300", "Medium"}
+          {"bg-yellow-700 text-yellow-300", "Medium"}
 
         :low ->
-          {"bg-green-100 text-green-800 bg-green-700 text-green-300", "Low"}
+          {"bg-green-700 text-green-300", "Low"}
 
         _ ->
-          {"bg-gray-100 text-gray-200 bg-white/5 text-gray-300", "Unknown"}
+          {"bg-white/5 text-gray-300", "Unknown"}
       end
 
     assigns = %{color: color, text: text}

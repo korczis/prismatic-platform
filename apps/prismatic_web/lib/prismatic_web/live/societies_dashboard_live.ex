@@ -129,13 +129,19 @@ defmodule PrismaticWeb.SocietiesDashboardLive do
       Logger.info("Societies Dashboard: Connected and subscribed to all event streams")
     end
 
+    socket = assign_initial_state(socket)
+
+    # Defer data loading to connected socket to speed up static render
     socket =
-      socket
-      |> assign_initial_state()
-      |> load_societies()
-      |> load_active_tasks()
-      |> load_performance_metrics()
-      |> initialize_dashboard_state()
+      if connected?(socket) do
+        socket
+        |> load_societies()
+        |> load_active_tasks()
+        |> load_performance_metrics()
+        |> initialize_dashboard_state()
+      else
+        socket
+      end
 
     {:ok, socket}
   end
@@ -507,19 +513,19 @@ defmodule PrismaticWeb.SocietiesDashboardLive do
 
   # UI Helper Functions
 
-  defp society_status_color(:active), do: "bg-green-100 text-green-800 border-green-200"
-  defp society_status_color(:paused), do: "bg-yellow-100 text-yellow-800 border-yellow-200"
-  defp society_status_color(:inactive), do: "bg-red-100 text-red-800 border-red-200"
+  defp society_status_color(:active), do: "bg-green-500/10 text-green-300 border-green-200"
+  defp society_status_color(:paused), do: "bg-yellow-500/10 text-yellow-300 border-yellow-200"
+  defp society_status_color(:inactive), do: "bg-red-500/10 text-red-300 border-red-200"
 
-  defp task_status_color(:running), do: "bg-blue-100 text-blue-800 border-blue-200"
-  defp task_status_color(:completed), do: "bg-green-100 text-green-800 border-green-200"
-  defp task_status_color(:failed), do: "bg-red-100 text-red-800 border-red-200"
-  defp task_status_color(:pending), do: "bg-gray-100 text-gray-200 border-white/5"
+  defp task_status_color(:running), do: "bg-blue-500/10 text-blue-300 border-blue-200"
+  defp task_status_color(:completed), do: "bg-green-500/10 text-green-300 border-green-200"
+  defp task_status_color(:failed), do: "bg-red-500/10 text-red-300 border-red-200"
+  defp task_status_color(:pending), do: "bg-gray-500/10 text-gray-300 border-white/5"
 
-  defp priority_color(:critical), do: "bg-red-100 text-red-800 border-red-200"
-  defp priority_color(:high), do: "bg-orange-100 text-orange-800 border-orange-200"
-  defp priority_color(:normal), do: "bg-blue-100 text-blue-800 border-blue-200"
-  defp priority_color(:low), do: "bg-gray-100 text-gray-200 border-white/5"
+  defp priority_color(:critical), do: "bg-red-500/10 text-red-300 border-red-200"
+  defp priority_color(:high), do: "bg-orange-500/10 text-orange-300 border-orange-200"
+  defp priority_color(:normal), do: "bg-blue-500/10 text-blue-300 border-blue-200"
+  defp priority_color(:low), do: "bg-gray-500/10 text-gray-300 border-white/5"
 
   defp health_status_color(:healthy), do: "text-green-400"
   defp health_status_color(:degraded), do: "text-yellow-400"

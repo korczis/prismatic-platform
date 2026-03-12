@@ -316,7 +316,7 @@ defmodule PrismaticWeb.Perimeter.DashboardLive do
 
               <button
                 phx-click="refresh"
-                class="inline-flex items-center px-4 py-2 border border-gray-600 rounded-lg text-sm font-medium text-gray-300 bg-gray-700 hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                class="inline-flex items-center px-4 py-2 border border-gray-600 rounded-lg text-sm font-medium text-gray-300 bg-gray-700 hover:bg-gray-600 focus:outline-none focus:ring-4 focus:ring-blue-500"
               >
                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -331,7 +331,7 @@ defmodule PrismaticWeb.Perimeter.DashboardLive do
 
               <.link
                 navigate={~p"/perimeter/easm"}
-                class="inline-flex items-center px-4 py-2 border border-transparent rounded-lg text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                class="inline-flex items-center px-4 py-2 border border-transparent rounded-lg text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500"
               >
                 Advanced View
               </.link>
@@ -544,9 +544,9 @@ defmodule PrismaticWeb.Perimeter.DashboardLive do
     """
   end
 
-  defp grade_class(:A), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-  defp grade_class(:B), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
-  defp grade_class(:C), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-  defp grade_class(:D), do: "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
-  defp grade_class(:F), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp grade_class(:A), do: "bg-green-500/10 text-green-300"
+  defp grade_class(:B), do: "bg-blue-500/10 text-blue-300"
+  defp grade_class(:C), do: "bg-yellow-500/10 text-yellow-300"
+  defp grade_class(:D), do: "bg-orange-500/10 text-orange-300"
+  defp grade_class(:F), do: "bg-red-500/10 text-red-300"
 end

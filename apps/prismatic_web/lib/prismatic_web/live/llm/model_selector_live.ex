@@ -247,7 +247,7 @@ defmodule PrismaticWeb.LLM.ModelSelectorLive do
               phx-change="update_prompt"
               name="prompt"
               rows="3"
-              class="w-full px-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-2 focus:ring-blue-500"
+              class="w-full px-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-4 focus:ring-blue-500"
               placeholder="Enter a test prompt to verify the model works..."
             ><%= @test_prompt %></textarea>
           </div>
@@ -312,9 +312,9 @@ defmodule PrismaticWeb.LLM.ModelSelectorLive do
   defp task_label(:summarization), do: "Summary"
   defp task_label(:translation), do: "Translation"
 
-  defp quality_badge_class(:premium), do: "bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
-  defp quality_badge_class(:standard), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
-  defp quality_badge_class(:economy), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp quality_badge_class(:premium), do: "bg-purple-500/10 text-purple-300"
+  defp quality_badge_class(:standard), do: "bg-blue-500/10 text-blue-300"
+  defp quality_badge_class(:economy), do: "bg-green-500/10 text-green-300"
 
   defp speed_color(:fast), do: "text-green-600"
   defp speed_color(:medium), do: "text-yellow-600"

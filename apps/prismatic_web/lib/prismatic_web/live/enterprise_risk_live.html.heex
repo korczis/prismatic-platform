@@ -18,14 +18,14 @@
         <button
           type="button"
           phx-click="refresh_assessment"
-          class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+          class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
         >
           <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh Assessment
         </button>
         <button
           type="button"
           phx-click="export_report"
-          class="inline-flex items-center px-4 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-200 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+          class="inline-flex items-center px-4 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-200 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
         >
           <.icon name="hero-document-arrow-down" class="w-4 h-4 mr-2" /> Export Report
         </button>
@@ -297,7 +297,7 @@
                     <h4 class="font-semibold text-white">
                       {threat.name}
                     </h4>
-                    <span class="px-2 py-1 text-xs font-semibold rounded bg-red-100 text-red-800 bg-red-500/10 text-red-300">
+                    <span class="px-2 py-1 text-xs font-semibold rounded bg-red-500/10 text-red-300">
                       Risk: {:erlang.float_to_binary(threat.risk_score, decimals: 1)}
                     </span>
                   </div>
@@ -331,7 +331,7 @@
                     <h4 class="font-semibold text-white">
                       {threat.name}
                     </h4>
-                    <span class="px-2 py-1 text-xs font-semibold rounded bg-amber-100 text-amber-800 bg-amber-500/10 text-amber-300">
+                    <span class="px-2 py-1 text-xs font-semibold rounded bg-amber-500/10 text-amber-300">
                       Risk: {:erlang.float_to_binary(threat.risk_score, decimals: 1)}
                     </span>
                   </div>
@@ -478,8 +478,8 @@
                       <span class={[
                         "px-2 inline-flex text-xs leading-5 font-semibold rounded-full",
                         if(category.score >= 90,
-                          do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300",
-                          else: "bg-amber-100 text-amber-800 bg-amber-500/10 text-amber-300"
+                          do: "bg-green-500/10 text-green-300",
+                          else: "bg-amber-500/10 text-amber-300"
                         )
                       ]}>
                         {category.status}
@@ -561,16 +561,16 @@
                     "px-3 py-1 text-sm font-semibold rounded-full",
                     case strategy.priority do
                       "critical" ->
-                        "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+                        "bg-red-500/10 text-red-300"
 
                       "high" ->
-                        "bg-amber-100 text-amber-800 bg-amber-500/10 text-amber-300"
+                        "bg-amber-500/10 text-amber-300"
 
                       "medium" ->
-                        "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+                        "bg-blue-500/10 text-blue-300"
 
                       _ ->
-                        "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+                        "bg-green-500/10 text-green-300"
                     end
                   ]}>
                     {String.upcase(strategy.priority)} Priority
@@ -593,7 +593,7 @@
                     </h4>
                     <div class="flex flex-wrap gap-2">
                       <%= for risk <- strategy.target_risks do %>
-                        <span class="px-2 py-1 text-xs rounded bg-gray-100 text-gray-200 bg-white/5 text-gray-200">
+                        <span class="px-2 py-1 text-xs rounded bg-white/5 text-gray-300">
                           {risk}
                         </span>
                       <% end %>
@@ -609,13 +609,13 @@
                       "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                       case strategy.status do
                         "implemented" ->
-                          "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+                          "bg-green-500/10 text-green-300"
 
                         "in_progress" ->
-                          "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+                          "bg-blue-500/10 text-blue-300"
 
                         _ ->
-                          "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
+                          "bg-white/5 text-gray-300"
                       end
                     ]}>
                       {String.replace(strategy.status, "_", " ") |> String.capitalize()}
@@ -783,7 +783,7 @@
                   <label class="block text-sm font-medium text-gray-300 mb-2">Risk Appetite</label>
                   <select
                     x-model="riskForm.risk_appetite"
-                    class="block w-full bg-white/5 border border-white/10 rounded-md px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    class="block w-full bg-white/5 border border-white/10 rounded-md px-3 py-2 text-white focus:outline-none focus:ring-4 focus:ring-indigo-500"
                   >
                     <option value="1">Conservative</option>
                     <option value="2">Moderate</option>
@@ -800,7 +800,7 @@
                     min="1"
                     max="60"
                     x-model="riskForm.timeline"
-                    class="block w-full bg-white/5 border border-white/10 rounded-md px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    class="block w-full bg-white/5 border border-white/10 rounded-md px-3 py-2 text-white focus:outline-none focus:ring-4 focus:ring-indigo-500"
                   />
                 </div>
               </div>

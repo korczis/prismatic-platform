@@ -266,7 +266,7 @@ defmodule PrismaticWeb.Societies.InvestigationLive do
                       </p>
                     </div>
                     <div class="flex items-center space-x-2">
-                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-500/10 text-blue-300">
                         {investigation.status |> to_string() |> String.upcase()}
                       </span>
                       <button

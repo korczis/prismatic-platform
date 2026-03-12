@@ -160,7 +160,7 @@ defmodule PrismaticWeb.System.HealthLive do
             <div class="flex items-center space-x-4">
               <div class="flex items-center space-x-2">
                 <span class="text-sm text-gray-400">Self-Aware:</span>
-                <span class={"px-2 py-1 text-xs font-medium rounded-full #{if @self_aware?, do: "bg-green-100 text-green-800", else: "bg-red-100 text-red-800"}"}>
+                <span class={"px-2 py-1 text-xs font-medium rounded-full #{if @self_aware?, do: "bg-green-500/10 text-green-300", else: "bg-red-500/10 text-red-300"}"}>
                   {if @self_aware?, do: "YES", else: "NO"}
                 </span>
               </div>
@@ -168,7 +168,7 @@ defmodule PrismaticWeb.System.HealthLive do
               <button
                 phx-click="run_self_test"
                 disabled={@self_test_running}
-                class={"px-4 py-2 text-sm font-medium text-white rounded-lg #{if @self_test_running, do: "bg-gray-400 cursor-not-allowed", else: "bg-blue-600 hover:bg-blue-700"} focus:ring-4 focus:ring-blue-300"}
+                class={"px-4 py-2 text-sm font-medium text-white rounded-lg #{if @self_test_running, do: "bg-gray-400 cursor-not-allowed", else: "bg-blue-600 hover:bg-blue-700"} focus:ring-4 focus:ring-blue-500/50"}
               >
                 <span class="flex items-center space-x-2">
                   <.icon :if={@self_test_running} name="hero-arrow-path" class="w-4 h-4 animate-spin" />

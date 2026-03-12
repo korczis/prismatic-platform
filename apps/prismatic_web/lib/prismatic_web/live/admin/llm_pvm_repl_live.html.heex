@@ -26,7 +26,7 @@
               type="button"
               phx-click="toggle_mcp_mode"
               class={[
-                "relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2",
+                "relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:ring-offset-2",
                 if(@mcp_mode,
                   do: "bg-indigo-600",
                   else: "bg-white/10"
@@ -59,7 +59,7 @@
               <select
                 phx-change="select_tool"
                 name="tool"
-                class="block w-40 px-3 py-2 border border-indigo-300 border-indigo-600 rounded-md shadow-sm bg-indigo-50 bg-indigo-500/10 text-indigo-900 text-indigo-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm"
+                class="block w-40 px-3 py-2 border border-indigo-300 border-indigo-600 rounded-md shadow-sm bg-indigo-50 bg-indigo-500/10 text-indigo-900 text-indigo-300 focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500 text-sm"
               >
                 <%= for tool <- @available_tools do %>
                   <option
@@ -77,7 +77,7 @@
               <select
                 phx-change="load_example"
                 name="example_id"
-                class="block w-48 px-3 py-2 border border-white/10 rounded-md shadow-sm bg-gray-800 text-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                class="block w-48 px-3 py-2 border border-white/10 rounded-md shadow-sm bg-gray-800 text-white focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500"
               >
                 <option value="">Choose an example...</option>
                 <%= for example <- @examples do %>
@@ -96,7 +96,7 @@
           <button
             type="button"
             phx-click="clear_editor"
-            class="inline-flex items-center px-4 py-2 bg-gray-600 border border-transparent rounded-lg font-medium text-sm text-white hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500"
+            class="inline-flex items-center px-4 py-2 bg-gray-600 border border-transparent rounded-lg font-medium text-sm text-white hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-gray-500"
           >
             <.icon name="hero-trash" class="w-4 h-4 mr-1" /> Clear
           </button>
@@ -106,7 +106,7 @@
             type="button"
             phx-click="toggle_logs"
             class={[
-              "inline-flex items-center px-3 py-2 border shadow-sm text-sm leading-4 font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500",
+              "inline-flex items-center px-3 py-2 border shadow-sm text-sm leading-4 font-medium rounded-md focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500",
               if(@show_logs,
                 do: "border-indigo-500 text-indigo-600 bg-indigo-50 bg-indigo-500/10 text-indigo-400",
                 else: "bg-gray-600 border border-transparent text-white hover:bg-gray-700"
@@ -186,7 +186,7 @@
 For tokenization: Enter any text
 For compilation: Enter PVM bytecode
 For validation: Enter PVM code with macros"
-                    class="block w-full px-3 py-2 border border-indigo-300 border-indigo-600 rounded-md shadow-sm placeholder-indigo-400 placeholder-indigo-500 bg-indigo-50 bg-indigo-500/10 text-indigo-900 text-indigo-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 font-mono text-sm"
+                    class="block w-full px-3 py-2 border border-indigo-300 border-indigo-600 rounded-md shadow-sm placeholder-indigo-400 placeholder-indigo-500 bg-indigo-50 bg-indigo-500/10 text-indigo-900 text-indigo-300 focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500 font-mono text-sm"
                     style="resize: vertical; min-height: 300px;"
                   ><%= @editor_content %></textarea>
                   
@@ -227,7 +227,7 @@ For validation: Enter PVM code with macros"
                       type="submit"
                       disabled={@compiling or String.trim(@editor_content) == ""}
                       class={[
-                        "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500",
+                        "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500",
                         if(@compiling or String.trim(@editor_content) == "",
                           do: "bg-gray-400 cursor-not-allowed",
                           else: "bg-indigo-600 hover:bg-indigo-700"
@@ -257,7 +257,7 @@ For validation: Enter PVM code with macros"
 
 Example:
 HYGIENE_CHECK → COMPILE → VALIDATE → REPORT"
-                    class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm placeholder-gray-500 bg-gray-800 text-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 font-mono text-sm"
+                    class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm placeholder-gray-500 bg-gray-800 text-white focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500 font-mono text-sm"
                     style="resize: vertical; min-height: 300px;"
                   ><%= @editor_content %></textarea>
                   
@@ -275,7 +275,7 @@ HYGIENE_CHECK → COMPILE → VALIDATE → REPORT"
                       type="submit"
                       disabled={@compiling or String.trim(@editor_content) == ""}
                       class={[
-                        "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500",
+                        "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500",
                         if(@compiling or String.trim(@editor_content) == "",
                           do: "bg-gray-400 cursor-not-allowed",
                           else: "bg-indigo-600 hover:bg-indigo-700"

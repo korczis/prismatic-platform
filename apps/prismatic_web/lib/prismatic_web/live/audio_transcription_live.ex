@@ -451,11 +451,11 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
                   <%!-- Speaking Indicator --%>
                   <div class="flex items-center justify-center pt-1">
                     <%= if @is_speaking do %>
-                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 bg-green-500/40 text-green-300">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-500/40 text-green-300">
                         <span class="w-1.5 h-1.5 mr-1.5 bg-green-500 rounded-full animate-pulse"></span> Speaking
                       </span>
                     <% else %>
-                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-500 bg-white/5 text-gray-400">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-500/10 text-gray-400 bg-white/5 text-gray-400">
                         <span class="w-1.5 h-1.5 mr-1.5 bg-gray-400 rounded-full"></span> Listening
                       </span>
                     <% end %>
@@ -619,10 +619,10 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
     <span class={[
       "inline-flex items-center px-3 py-1 rounded-full text-xs font-medium",
       case @state do
-        :connected -> "bg-green-100 text-green-800 bg-green-500/40 text-green-300"
-        :connecting -> "bg-yellow-100 text-yellow-800 bg-yellow-500/40 text-yellow-300"
-        :error -> "bg-red-100 text-red-800 bg-red-500/40 text-red-300"
-        _ -> "bg-gray-100 text-gray-600 bg-white/5 text-gray-400"
+        :connected -> "bg-green-500/40 text-green-300"
+        :connecting -> "bg-yellow-500/40 text-yellow-300"
+        :error -> "bg-red-500/40 text-red-300"
+        _ -> "bg-white/5 text-gray-400"
       end
     ]}>
       <span class={[
@@ -799,13 +799,13 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
   defp provider_display_name(p) when is_binary(p), do: p
   defp provider_display_name(p), do: to_string(p)
 
-  defp provider_badge_class(:deepgram), do: "bg-blue-100 text-blue-800 bg-blue-500/40 text-blue-300"
+  defp provider_badge_class(:deepgram), do: "bg-blue-500/40 text-blue-300"
 
-  defp provider_badge_class(:assembly_ai), do: "bg-green-100 text-green-800 bg-green-500/40 text-green-300"
+  defp provider_badge_class(:assembly_ai), do: "bg-green-500/40 text-green-300"
 
-  defp provider_badge_class(:whisper_local), do: "bg-purple-100 text-purple-800 bg-purple-500/40 text-purple-300"
+  defp provider_badge_class(:whisper_local), do: "bg-purple-500/40 text-purple-300"
 
-  defp provider_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
+  defp provider_badge_class(_), do: "bg-white/5 text-gray-300"
 
   defp provider_dot_class(provider, selected) when provider == selected, do: "bg-blue-500"
   defp provider_dot_class(:deepgram, _), do: "bg-blue-400"

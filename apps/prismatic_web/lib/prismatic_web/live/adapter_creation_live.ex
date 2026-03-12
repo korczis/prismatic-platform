@@ -769,7 +769,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
           placeholder="e.g., user-cache, product-search, analytics-db"
           class={[
             "w-full px-4 py-3 border rounded-lg shadow-sm transition-colors duration-200",
-            "focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500",
+            "focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500",
             "bg-white/5 border-white/5 text-white placeholder-gray-500",
             if(Map.get(@form_errors, :name),
               do: "border-red-300 border-red-500",
@@ -811,7 +811,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
           phx-value-field="description"
           rows="3"
           placeholder="Brief description of this adapter's purpose and use case"
-          class="w-full px-4 py-3 border border-white/10 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500 transition-colors duration-200"
+          class="w-full px-4 py-3 border border-white/10 rounded-lg shadow-sm focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500 transition-colors duration-200"
         ></textarea>
         <p class="mt-1 text-xs text-gray-400">
           Optional description to help identify this adapter's purpose
@@ -921,7 +921,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
 
             <div class="flex flex-wrap gap-2">
               <%= for feature <- info.features do %>
-                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-300">
+                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-white/5 text-gray-300">
                   {feature}
                 </span>
               <% end %>
@@ -1095,7 +1095,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
               phx-click="test_connection"
               disabled={@connection_testing}
               class={[
-                "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200",
+                "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200",
                 if(@connection_testing,
                   do: "bg-gray-400 text-white cursor-not-allowed",
                   else: "bg-indigo-600 text-white hover:bg-indigo-700"
@@ -1246,7 +1246,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             value={Map.get(@form_data.configuration, "table_type", "set")}
             phx-change="update_form"
             phx-value-field="config_table_type"
-            class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white"
+            class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white"
           >
             <option value="set">Set (unique keys)</option>
             <option value="ordered_set">Ordered Set (sorted unique keys)</option>
@@ -1274,7 +1274,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             phx-blur="update_form"
             phx-value-field="config_max_size"
             min="1"
-            class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white"
+            class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white"
           />
           <p class="mt-1 text-xs text-gray-400">
             Maximum number of entries before eviction
@@ -1299,7 +1299,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             phx-blur="update_form"
             phx-value-field="config_ttl_seconds"
             min="0"
-            class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white"
+            class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white"
           />
           <p class="mt-1 text-xs text-gray-400">
             Time-to-live for entries (0 = no expiration)
@@ -1369,7 +1369,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             phx-value-field="config_hostname"
             placeholder="localhost"
             class={[
-              "w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500",
+              "w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500",
               if(Map.get(@form_errors, :config_hostname),
                 do: "border-red-300 border-red-500",
                 else: "border-white/10"
@@ -1399,7 +1399,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             phx-value-field="config_port"
             min="1"
             max="65535"
-            class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white"
+            class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white"
           />
         </div>
       </div>
@@ -1422,7 +1422,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             phx-value-field="config_database"
             placeholder="prismatic_storage"
             class={[
-              "w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500",
+              "w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500",
               if(Map.get(@form_errors, :config_database),
                 do: "border-red-300 border-red-500",
                 else: "border-white/10"
@@ -1452,7 +1452,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             phx-value-field="config_username"
             placeholder="postgres"
             class={[
-              "w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500",
+              "w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500",
               if(Map.get(@form_errors, :config_username),
                 do: "border-red-300 border-red-500",
                 else: "border-white/10"
@@ -1483,7 +1483,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             phx-blur="update_form"
             phx-value-field="config_password"
             placeholder="Enter password"
-            class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500"
+            class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500"
           />
           <p class="mt-1 text-xs text-gray-400">
             Leave empty for password-less authentication
@@ -1507,7 +1507,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             phx-value-field="config_pool_size"
             min="1"
             max="100"
-            class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white"
+            class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white"
           />
           <p class="mt-1 text-xs text-gray-400">
             Number of concurrent database connections
@@ -1534,7 +1534,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
               phx-blur="update_form"
               phx-value-field="config_timeout"
               min="1000"
-              class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white"
+              class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white"
             />
           </div>
         </div>
@@ -1564,7 +1564,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             phx-value-field="config_host"
             placeholder="localhost:7700"
             class={[
-              "w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500",
+              "w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500",
               if(Map.get(@form_errors, :config_host),
                 do: "border-red-300 border-red-500",
                 else: "border-white/10"
@@ -1593,7 +1593,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             phx-blur="update_form"
             phx-value-field="config_api_key"
             placeholder="Master key for authentication"
-            class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500"
+            class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500"
           />
           <p class="mt-1 text-xs text-gray-400">
             Leave empty if no authentication required
@@ -1619,7 +1619,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             phx-value-field="config_index_name"
             placeholder="prismatic_storage"
             class={[
-              "w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500",
+              "w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500",
               if(Map.get(@form_errors, :config_index_name),
                 do: "border-red-300 border-red-500",
                 else: "border-white/10"
@@ -1648,7 +1648,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             phx-blur="update_form"
             phx-value-field="config_primary_key"
             placeholder="id"
-            class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500"
+            class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500"
           />
         </div>
       </div>
@@ -1670,7 +1670,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             phx-blur="update_form"
             phx-value-field="config_searchable_attributes"
             placeholder="* (all attributes) or name,description,tags"
-            class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500"
+            class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500"
           />
           <p class="mt-1 text-xs text-gray-400">
             Comma-separated list of attributes to search, or * for all
@@ -1695,7 +1695,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             phx-blur="update_form"
             phx-value-field="config_filterable_attributes"
             placeholder="status,category,created_at"
-            class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500"
+            class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500"
           />
           <p class="mt-1 text-xs text-gray-400">
             Comma-separated list of attributes that can be used for filtering
@@ -1726,7 +1726,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
           phx-value-field="config_database_path"
           placeholder="/var/lib/kuzu/prismatic.db"
           class={[
-            "w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500",
+            "w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500",
             if(Map.get(@form_errors, :config_database_path),
               do: "border-red-300 border-red-500",
               else: "border-white/10"
@@ -1759,7 +1759,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             phx-blur="update_form"
             phx-value-field="config_memory_limit"
             placeholder="1GB"
-            class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500"
+            class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500"
           />
           <p class="mt-1 text-xs text-gray-400">
             Maximum memory usage (e.g., 1GB, 512MB)
@@ -1783,7 +1783,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             phx-value-field="config_num_threads"
             min="1"
             max="32"
-            class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white"
+            class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white"
           />
           <p class="mt-1 text-xs text-gray-400">
             Number of threads for query processing
@@ -1852,7 +1852,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
           phx-value-field="config_module_name"
           placeholder="MyApp.CustomAdapter"
           class={[
-            "w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500",
+            "w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500",
             if(Map.get(@form_errors, :config_module_name),
               do: "border-red-300 border-red-500",
               else: "border-white/10"
@@ -1888,7 +1888,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             "option2": 123,
             "option3": true
           }'
-          class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500 font-mono text-sm"
+          class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500 font-mono text-sm"
         ></textarea>
         <p class="mt-1 text-xs text-gray-400">
           JSON configuration object passed to your custom adapter
@@ -1976,7 +1976,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             <div>
               <dt class="text-sm font-medium text-gray-400">Type</dt>
               <dd class="text-sm text-white">
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800 bg-indigo-500/50 text-indigo-300">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-500/50 text-indigo-300">
                   {String.capitalize(@form_data.type)}
                 </span>
               </dd>

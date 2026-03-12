@@ -171,7 +171,7 @@ defmodule PrismaticWeb.LegalCasesLive do
                 </div>
                 <button
                   type="button"
-                  class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-3 py-2 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30"
+                  class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-500/50 font-medium rounded-lg text-sm px-3 py-2 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30"
                   phx-click="view_case"
                   phx-value-id={case.id}
                 >
@@ -187,7 +187,7 @@ defmodule PrismaticWeb.LegalCasesLive do
       <div class="flex justify-center">
         <button
           type="button"
-          class="text-white bg-green-700 hover:bg-green-800 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-green-800"
+          class="text-white bg-green-700 hover:bg-green-800 focus:ring-4 focus:ring-green-500/50 font-medium rounded-lg text-sm px-5 py-2.5 bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-green-800"
           phx-click="new_case"
         >
           <svg class="w-4 h-4 mr-2 inline" fill="currentColor" viewBox="0 0 20 20">
@@ -308,10 +308,10 @@ defmodule PrismaticWeb.LegalCasesLive do
     Enum.filter(cases, &(&1.status == status and &1.type == type))
   end
 
-  defp status_color("active"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp status_color("active"), do: "bg-green-500/10 text-green-300"
 
-  defp status_color("pending"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp status_color("pending"), do: "bg-yellow-500/10 text-yellow-300"
 
-  defp status_color("closed"), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
-  defp status_color(_), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp status_color("closed"), do: "bg-white/5 text-gray-300"
+  defp status_color(_), do: "bg-blue-500/10 text-blue-300"
 end

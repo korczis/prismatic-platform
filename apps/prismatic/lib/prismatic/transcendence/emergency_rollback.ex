@@ -741,4 +741,69 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
 
   # Placeholder
   defp rollback_performance_optimized?, do: true
+
+  # SafetyModule Behaviour Callbacks
+
+  @impl Prismatic.Transcendence.SafetyModule
+  def setup_safety(config) do
+    # Initialize emergency rollback safety system
+    case initialize_emergency_system(config) do
+      {:ok, rollback_ref} ->
+        Logger.info("[EmergencyRollback] Safety system initialized",
+          rollback_ref: inspect(rollback_ref),
+          performance_guarantee: "#{@total_rollback_time_guarantee}ms"
+        )
+        {:ok, rollback_ref}
+
+      {:error, reason} ->
+        Logger.error("[EmergencyRollback] Safety setup failed: #{inspect(reason)}")
+        {:error, reason}
+    end
+  end
+
+  @impl Prismatic.Transcendence.SafetyModule
+  def assess_safety(_safety_ref, data) do
+    # Assess safety based on system performance and rollback readiness
+    checkpoint_count = count_active_checkpoints()
+    rollback_ready = auto_rollback_armed?()
+    performance_status = Map.get(data, :performance_status, :normal)
+
+    cond do
+      checkpoint_count == 0 ->
+        :emergency # No rollback points available
+
+      not rollback_ready ->
+        :critical # Rollback not armed
+
+      performance_status in [:degraded, :failing] ->
+        :warning # Performance issues but rollback available
+
+      true ->
+        :safe # All systems ready for emergency rollback
+    end
+  end
+
+  @impl Prismatic.Transcendence.SafetyModule
+  def health_check(_context) do
+    # Verify emergency rollback system health
+    checkpoint_count = count_active_checkpoints()
+    rollback_armed = auto_rollback_armed?()
+
+    cond do
+      checkpoint_count == 0 ->
+        {:unhealthy, "No emergency checkpoints available"}
+
+      not rollback_armed ->
+        {:degraded, "Auto-rollback not armed"}
+
+      checkpoint_count < 3 ->
+        {:degraded, "Low checkpoint count (#{checkpoint_count})"}
+
+      rollback_performance_optimized?() and rollback_armed ->
+        :healthy
+
+      true ->
+        {:degraded, "Performance not optimized for guaranteed rollback time"}
+    end
+  end
 end

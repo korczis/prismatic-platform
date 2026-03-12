@@ -227,7 +227,7 @@ defmodule PrismaticWeb.Mcp.ServerLive do
                 <button
                   type="button"
                   phx-click="reload_server"
-                  class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
+                  class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
                 >
                   <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Reload Server
                 </button>
@@ -235,7 +235,7 @@ defmodule PrismaticWeb.Mcp.ServerLive do
                 <button
                   type="button"
                   phx-click="test_connection"
-                  class="inline-flex items-center px-4 py-2 border border-white/10 text-sm font-medium rounded-lg text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
+                  class="inline-flex items-center px-4 py-2 border border-white/10 text-sm font-medium rounded-lg text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
                 >
                   <.icon name="hero-signal" class="w-4 h-4 mr-2" /> Test Connection
                 </button>
@@ -421,7 +421,7 @@ defmodule PrismaticWeb.Mcp.ServerLive do
         <div class="mt-4 flex justify-end">
           <.link
             navigate={~p"/mcp/config?server=#{@server_name}"}
-            class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
+            class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
           >
             <.icon name="hero-pencil-square" class="w-4 h-4 mr-2" /> Edit Configuration
           </.link>
@@ -794,15 +794,15 @@ defmodule PrismaticWeb.Mcp.ServerLive do
   defp health_to_status(:not_loaded), do: :not_loaded
   defp health_to_status(_), do: :unknown
 
-  defp health_badge_class(:healthy), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp health_badge_class(:healthy), do: "bg-green-500/10 text-green-300"
 
-  defp health_badge_class(:degraded), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp health_badge_class(:degraded), do: "bg-yellow-500/10 text-yellow-300"
 
-  defp health_badge_class(:unhealthy), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp health_badge_class(:unhealthy), do: "bg-red-500/10 text-red-300"
 
-  defp health_badge_class(:not_loaded), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
+  defp health_badge_class(:not_loaded), do: "bg-white/5 text-gray-300"
 
-  defp health_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
+  defp health_badge_class(_), do: "bg-white/5 text-gray-300"
 
   defp health_dot_class(:healthy), do: "bg-green-500 animate-pulse"
   defp health_dot_class(:degraded), do: "bg-yellow-500"

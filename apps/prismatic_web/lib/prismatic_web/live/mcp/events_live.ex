@@ -141,7 +141,7 @@ defmodule PrismaticWeb.Mcp.EventsLive do
           <button
             phx-click="toggle_pause"
             class={[
-              "px-4 py-2 text-sm font-medium rounded-lg focus:outline-none focus:ring-2",
+              "px-4 py-2 text-sm font-medium rounded-lg focus:outline-none focus:ring-4",
               if(@paused,
                 do: "text-white bg-green-600 hover:bg-green-700 focus:ring-green-500",
                 else: "text-white bg-yellow-600 hover:bg-yellow-700 focus:ring-yellow-500"
@@ -153,12 +153,12 @@ defmodule PrismaticWeb.Mcp.EventsLive do
           <!-- Clear Button -->
           <button
             phx-click="clear_events"
-            class="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+            class="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg focus:outline-none focus:ring-4 focus:ring-red-500"
           >
             Clear
           </button>
           <!-- Event Count Badge -->
-          <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300">
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-500/10 text-blue-300">
             {length(@events)} events
           </span>
         </div>
@@ -325,11 +325,11 @@ defmodule PrismaticWeb.Mcp.EventsLive do
   defp render_priority_badge(priority) do
     {badge_class, priority_text} =
       case priority do
-        :critical -> {"bg-red-100 text-red-800 bg-red-500/10 text-red-300", "Critical"}
-        :high -> {"bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300", "High"}
-        :normal -> {"bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300", "Normal"}
-        :low -> {"bg-gray-100 text-gray-200 bg-gray-950 text-gray-200", "Low"}
-        _ -> {"bg-gray-100 text-gray-200 bg-gray-950 text-gray-200", "Unknown"}
+        :critical -> {"bg-red-500/10 text-red-300", "Critical"}
+        :high -> {"bg-orange-500/10 text-orange-300", "High"}
+        :normal -> {"bg-blue-500/10 text-blue-300", "Normal"}
+        :low -> {"bg-gray-950 text-gray-200", "Low"}
+        _ -> {"bg-gray-950 text-gray-200", "Unknown"}
       end
 
     Phoenix.HTML.raw("""

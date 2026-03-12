@@ -585,9 +585,12 @@ defmodule Mix.Tasks.Aiad.Validate do
     end
   end
 
-  # Safe level atom conversion to prevent atom table exhaustion
+  # Safe level atom conversion with exhaustive whitelist to prevent atom table exhaustion
   defp safe_level_atom("L0"), do: :L0
   defp safe_level_atom("L1"), do: :L1
   defp safe_level_atom("L2"), do: :L2
-  defp safe_level_atom(other), do: String.to_atom(other)
+  defp safe_level_atom("L3"), do: :L3
+  defp safe_level_atom("L4"), do: :L4
+  defp safe_level_atom("L5"), do: :L5
+  defp safe_level_atom(_other), do: :unknown
 end

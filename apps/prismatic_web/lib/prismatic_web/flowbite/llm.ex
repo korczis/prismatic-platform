@@ -339,7 +339,7 @@ defmodule PrismaticWeb.Flowbite.LLM do
             </dl>
           </div>
           <div class="ml-5 flex-shrink-0">
-            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-500/10 text-green-300">
               +12.5%
             </span>
           </div>
@@ -369,7 +369,7 @@ defmodule PrismaticWeb.Flowbite.LLM do
             <input type="email" id="email" name="email" class="mt-1 block w-full border-white/10 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
           </div>
           <div class="flex justify-end">
-            <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+            <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500">
               Submit
             </button>
           </div>
@@ -395,7 +395,7 @@ defmodule PrismaticWeb.Flowbite.LLM do
           <tr>
             <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">John Doe</td>
             <td class="px-6 py-4 whitespace-nowrap">
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">Active</span>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-500/10 text-green-300">Active</span>
             </td>
             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Admin</td>
             <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">

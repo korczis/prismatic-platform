@@ -21,9 +21,12 @@ defmodule PrismaticWeb.SocietiesLive do
   @impl true
   @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
-    # Subscribe to real-time updates
-    Phoenix.PubSub.subscribe(Prismatic.PubSub, "societies")
-    Phoenix.PubSub.subscribe(Prismatic.PubSub, "ab_results")
+    # Subscribe to real-time updates only when WebSocket is connected
+    # This avoids duplicate subscriptions during static render
+    if connected?(socket) do
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "societies")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "ab_results")
+    end
 
     socket =
       socket
@@ -38,7 +41,7 @@ defmodule PrismaticWeb.SocietiesLive do
   defp assign_initial_state(socket) do
     socket
     |> assign(:society, %{"id" => "", "status" => "ready"})
-    |> assign(:available_agents, load_available_agents())
+    |> assign(:available_agents, if(connected?(socket), do: load_available_agents(), else: []))
     |> assign(:selected_agents, [])
     |> assign(:plan_config, default_plan_config())
     |> assign(:irc_enabled, false)
@@ -635,9 +638,9 @@ defmodule PrismaticWeb.SocietiesLive do
     end
   end
 
-  defp cohort_badge_class("A"), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
-  defp cohort_badge_class("B"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-  defp cohort_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp cohort_badge_class("A"), do: "bg-blue-500/10 text-blue-300"
+  defp cohort_badge_class("B"), do: "bg-green-500/10 text-green-300"
+  defp cohort_badge_class(_), do: "bg-white/5 text-gray-300"
 
   defp humanize_action("society.launch.started"), do: "Society Launch Started"
   defp humanize_action("society.run.completed"), do: "Run Completed"

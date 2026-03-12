@@ -169,7 +169,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
               <button
                 phx-click="run_demo"
                 disabled={@demo_running}
-                class="inline-flex items-center px-5 py-2.5 text-sm font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 disabled:bg-gray-400 disabled:cursor-not-allowed bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
+                class="inline-flex items-center px-5 py-2.5 text-sm font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:ring-blue-500/50 disabled:bg-gray-400 disabled:cursor-not-allowed bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
               >
                 <%= if @demo_running do %>
                   <svg
@@ -400,7 +400,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
               <a
                 href="/api/queue/export.csv?limit=1000"
                 target="_blank"
-                class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
+                class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:ring-blue-500/50 bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
               >
                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -546,12 +546,12 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
   defp render_status_badge(status) do
     {color_class, icon} =
       case status do
-        "queued" -> {"bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300", "⏳"}
-        "running" -> {"bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300", "⚡"}
-        "succeeded" -> {"bg-green-100 text-green-800 bg-green-500/10 text-green-300", "✅"}
-        "failed" -> {"bg-red-100 text-red-800 bg-red-500/10 text-red-300", "❌"}
-        "cancelled" -> {"bg-gray-100 text-gray-200 bg-white/5 text-gray-300", "🚫"}
-        _ -> {"bg-gray-100 text-gray-200 bg-white/5 text-gray-300", "❓"}
+        "queued" -> {"bg-blue-500/10 text-blue-300", "⏳"}
+        "running" -> {"bg-yellow-500/10 text-yellow-300", "⚡"}
+        "succeeded" -> {"bg-green-500/10 text-green-300", "✅"}
+        "failed" -> {"bg-red-500/10 text-red-300", "❌"}
+        "cancelled" -> {"bg-white/5 text-gray-300", "🚫"}
+        _ -> {"bg-white/5 text-gray-300", "❓"}
       end
 
     Phoenix.HTML.raw("""
@@ -603,22 +603,22 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
     {color_class, badge_text} =
       case score do
         nil ->
-          {"bg-gray-100 text-gray-200 bg-white/5 text-gray-300", "N/A"}
+          {"bg-white/5 text-gray-300", "N/A"}
 
         score when score >= 90 ->
-          {"bg-green-100 text-green-800 bg-green-500/10 text-green-300", "#{Float.round(score, 1)} 🏆"}
+          {"bg-green-500/10 text-green-300", "#{Float.round(score, 1)} 🏆"}
 
         score when score >= 75 ->
-          {"bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300", "#{Float.round(score, 1)} ✨"}
+          {"bg-blue-500/10 text-blue-300", "#{Float.round(score, 1)} ✨"}
 
         score when score >= 60 ->
-          {"bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300", "#{Float.round(score, 1)} 👍"}
+          {"bg-yellow-500/10 text-yellow-300", "#{Float.round(score, 1)} 👍"}
 
         score when score >= 40 ->
-          {"bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300", "#{Float.round(score, 1)} ⚠️"}
+          {"bg-orange-500/10 text-orange-300", "#{Float.round(score, 1)} ⚠️"}
 
         score ->
-          {"bg-red-100 text-red-800 bg-red-500/10 text-red-300", "#{Float.round(score, 1)} ❌"}
+          {"bg-red-500/10 text-red-300", "#{Float.round(score, 1)} ❌"}
       end
 
     Phoenix.HTML.raw("""

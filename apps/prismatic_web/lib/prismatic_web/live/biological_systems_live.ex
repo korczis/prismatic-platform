@@ -219,11 +219,11 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
     |> Enum.take(5)
   end
 
-  defp health_badge(:healthy), do: "bg-green-100 text-green-800"
-  defp health_badge(:degraded), do: "bg-yellow-100 text-yellow-800"
-  defp health_badge(:unhealthy), do: "bg-orange-100 text-orange-800"
-  defp health_badge(:critical), do: "bg-red-100 text-red-800"
-  defp health_badge(_), do: "bg-gray-100 text-gray-200"
+  defp health_badge(:healthy), do: "bg-green-500/10 text-green-300"
+  defp health_badge(:degraded), do: "bg-yellow-500/10 text-yellow-300"
+  defp health_badge(:unhealthy), do: "bg-orange-500/10 text-orange-300"
+  defp health_badge(:critical), do: "bg-red-500/10 text-red-300"
+  defp health_badge(_), do: "bg-gray-500/10 text-gray-300"
 
   defp relationship_icon(:mutualism), do: "🤝"
   defp relationship_icon(:commensalism), do: "➡️"
@@ -476,7 +476,7 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-lg font-medium text-white">⚡ Energy</h3>
           <%= if @energy.energy_saving_mode do %>
-            <span class="px-2 py-1 text-xs font-medium rounded bg-yellow-100 text-yellow-800">
+            <span class="px-2 py-1 text-xs font-medium rounded bg-yellow-500/10 text-yellow-300">
               Saving Mode
             </span>
           <% end %>

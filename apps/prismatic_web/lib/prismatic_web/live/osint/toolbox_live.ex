@@ -44,21 +44,32 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
       Phoenix.PubSub.subscribe(PrismaticOsintCore.PubSub, "osint:tool_registry")
     end
 
-    {:ok,
-     socket
-     |> assign(:tools, [])
-     |> assign(:filtered_tools, [])
-     |> assign(:categories, [])
-     |> assign(:statistics, %{})
-     |> assign(:search_query, "")
-     |> assign(:selected_category, :all)
-     |> assign(:selected_auth_filter, :all)
-     |> assign(:loading, true)
-     |> assign(:error, nil)
-     |> load_tools()
-     |> load_categories()
-     |> load_statistics()
-     |> assign_seo_metadata()}
+    socket =
+      socket
+      |> assign(:tools, [])
+      |> assign(:filtered_tools, [])
+      |> assign(:categories, [])
+      |> assign(:statistics, %{})
+      |> assign(:search_query, "")
+      |> assign(:selected_category, :all)
+      |> assign(:selected_auth_filter, :all)
+      |> assign(:loading, true)
+      |> assign(:error, nil)
+      |> assign_seo_metadata()
+
+    # Defer expensive ToolRegistry calls to connected socket only
+    # Static render shows loading state, connected render loads actual data
+    socket =
+      if connected?(socket) do
+        socket
+        |> load_tools()
+        |> load_categories()
+        |> load_statistics()
+      else
+        socket
+      end
+
+    {:ok, socket}
   end
 
   @impl true
@@ -245,11 +256,11 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
   defp category_color(:universal), do: "bg-gray-700 text-gray-300"
   defp category_color(_), do: "bg-gray-700 text-gray-300"
 
-  defp api_style_badge(:search), do: {"bg-blue-100 text-blue-800", "SEARCH"}
-  defp api_style_badge(:provider), do: {"bg-green-100 text-green-800", "PROVIDER"}
+  defp api_style_badge(:search), do: {"bg-blue-500/10 text-blue-300", "SEARCH"}
+  defp api_style_badge(:provider), do: {"bg-green-500/10 text-green-300", "PROVIDER"}
 
-  defp auth_badge(true), do: {"bg-orange-100 text-orange-800", "AUTH REQUIRED"}
-  defp auth_badge(false), do: {"bg-green-100 text-green-800", "NO AUTH"}
+  defp auth_badge(true), do: {"bg-orange-500/10 text-orange-300", "AUTH REQUIRED"}
+  defp auth_badge(false), do: {"bg-green-500/10 text-green-300", "NO AUTH"}
 
   defp truncate_description(description) when byte_size(description) > 120 do
     String.slice(description, 0, 117) <> "..."

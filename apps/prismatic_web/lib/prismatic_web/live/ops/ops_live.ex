@@ -305,14 +305,14 @@ defmodule PrismaticWeb.Ops.OpsLive do
                 <div class="flex items-center space-x-3">
                   <button
                     phx-click="refresh"
-                    class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                    class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
                   >
                     <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
                   </button>
                   <%= if @user_permissions.can_create do %>
                     <button
                       phx-click="create_operation"
-                      class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                      class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
                     >
                       <.icon name="hero-plus" class="w-4 h-4 mr-2" /> New Operation
                     </button>
@@ -359,7 +359,7 @@ defmodule PrismaticWeb.Ops.OpsLive do
                   phx-click="toggle_view"
                   phx-value-mode="cards"
                   class={[
-                    "px-3 py-2 text-sm font-medium border rounded-l-md focus:z-10 focus:ring-2 focus:ring-indigo-500",
+                    "px-3 py-2 text-sm font-medium border rounded-l-md focus:z-10 focus:ring-4 focus:ring-indigo-500",
                     if(@view_mode == :cards,
                       do:
                         "text-indigo-600 bg-indigo-50 border-indigo-200 bg-indigo-500/10 text-indigo-400 border-indigo-700",
@@ -374,7 +374,7 @@ defmodule PrismaticWeb.Ops.OpsLive do
                   phx-click="toggle_view"
                   phx-value-mode="table"
                   class={[
-                    "px-3 py-2 text-sm font-medium border-t border-b border-r rounded-r-md focus:z-10 focus:ring-2 focus:ring-indigo-500",
+                    "px-3 py-2 text-sm font-medium border-t border-b border-r rounded-r-md focus:z-10 focus:ring-4 focus:ring-indigo-500",
                     if(@view_mode == :table,
                       do:
                         "text-indigo-600 bg-indigo-50 border-indigo-200 bg-indigo-500/10 text-indigo-400 border-indigo-700",

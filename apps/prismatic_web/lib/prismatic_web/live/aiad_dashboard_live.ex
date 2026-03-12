@@ -328,21 +328,21 @@ defmodule PrismaticWeb.AiadDashboardLive do
           <button
             phx-click="sync_agents"
             phx-value-direction="aiad_to_registry"
-            class="flex items-center justify-center px-4 py-3 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+            class="flex items-center justify-center px-4 py-3 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
           >
             <.icon name="hero-arrow-right" class="h-5 w-5 mr-2" /> Sync to Registry
           </button>
 
           <button
             phx-click="validate_agents"
-            class="flex items-center justify-center px-4 py-3 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+            class="flex items-center justify-center px-4 py-3 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
           >
             <.icon name="hero-check-circle" class="h-5 w-5 mr-2" /> Validate Agents
           </button>
 
           <button
             phx-click="refresh_agents"
-            class="flex items-center justify-center px-4 py-3 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+            class="flex items-center justify-center px-4 py-3 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
           >
             <.icon name="hero-arrow-path" class="h-5 w-5 mr-2" /> Refresh Data
           </button>
@@ -350,7 +350,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
           <button
             phx-click="toggle_watch_mode"
             class={[
-              "flex items-center justify-center px-4 py-3 border text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500",
+              "flex items-center justify-center px-4 py-3 border text-sm font-medium rounded-md focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500",
               if(@watch_mode,
                 do: "border-transparent text-white bg-green-600 hover:bg-green-700",
                 else: "border-white/10 text-gray-300 bg-white/[0.03] hover:bg-white/5"
@@ -498,10 +498,10 @@ defmodule PrismaticWeb.AiadDashboardLive do
                     <span class={[
                       "inline-flex px-2 py-1 text-xs font-semibold rounded-full",
                       case agent.status || :active do
-                        :active -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-                        :inactive -> "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
-                        :error -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-                        _ -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+                        :active -> "bg-green-500/10 text-green-300"
+                        :inactive -> "bg-white/5 text-gray-300"
+                        :error -> "bg-red-500/10 text-red-300"
+                        _ -> "bg-yellow-500/10 text-yellow-300"
                       end
                     ]}>
                       {String.capitalize(to_string(agent.status || :active))}
@@ -718,7 +718,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
             <button
               phx-click="toggle_watch_mode"
               class={[
-                "relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2",
+                "relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-offset-2",
                 if(@watch_mode, do: "bg-blue-600", else: "bg-white/10")
               ]}
             >

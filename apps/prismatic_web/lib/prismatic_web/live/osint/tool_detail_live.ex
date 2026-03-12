@@ -276,11 +276,11 @@ defmodule PrismaticWeb.Osint.ToolDetailLive do
 
   defp format_duration(_started_at, _completed_at), do: "N/A"
 
-  defp execution_state_badge(:idle), do: {"bg-gray-100 text-gray-800", "Idle"}
-  defp execution_state_badge(:running), do: {"bg-blue-100 text-blue-800", "Running"}
-  defp execution_state_badge(:completed), do: {"bg-green-100 text-green-800", "Completed"}
-  defp execution_state_badge(:failed), do: {"bg-red-100 text-red-800", "Failed"}
-  defp execution_state_badge(:error), do: {"bg-red-100 text-red-800", "Error"}
+  defp execution_state_badge(:idle), do: {"bg-gray-500/10 text-gray-300", "Idle"}
+  defp execution_state_badge(:running), do: {"bg-blue-500/10 text-blue-300", "Running"}
+  defp execution_state_badge(:completed), do: {"bg-green-500/10 text-green-300", "Completed"}
+  defp execution_state_badge(:failed), do: {"bg-red-500/10 text-red-300", "Failed"}
+  defp execution_state_badge(:error), do: {"bg-red-500/10 text-red-300", "Error"}
 
   defp input_field_type(:text), do: "text"
   defp input_field_type(:email), do: "email"

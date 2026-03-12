@@ -253,7 +253,7 @@ defmodule PrismaticWeb.OsintReportsLive do
                     <% end %>
                   </td>
                   <td class="px-6 py-4">
-                    <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded bg-blue-500/10 text-blue-300">
+                    <span class="bg-blue-500/10 text-blue-300 text-xs font-medium px-2.5 py-0.5 rounded ">
                       {report.type}
                     </span>
                   </td>
@@ -606,23 +606,23 @@ defmodule PrismaticWeb.OsintReportsLive do
     """
   end
 
-  defp status_color("completed"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp status_color("completed"), do: "bg-green-500/10 text-green-300"
 
-  defp status_color("running"), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp status_color("running"), do: "bg-blue-500/10 text-blue-300"
 
-  defp status_color("failed"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp status_color("failed"), do: "bg-red-500/10 text-red-300"
 
-  defp status_color("queued"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp status_color("queued"), do: "bg-yellow-500/10 text-yellow-300"
 
-  defp status_color(_), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+  defp status_color(_), do: "bg-gray-950 text-gray-300"
 
-  defp severity_color("high"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp severity_color("high"), do: "bg-red-500/10 text-red-300"
 
-  defp severity_color("medium"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp severity_color("medium"), do: "bg-yellow-500/10 text-yellow-300"
 
-  defp severity_color("low"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp severity_color("low"), do: "bg-green-500/10 text-green-300"
 
-  defp severity_color(_), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+  defp severity_color(_), do: "bg-gray-950 text-gray-300"
 
   defp load_reports(socket) do
     filters = %{

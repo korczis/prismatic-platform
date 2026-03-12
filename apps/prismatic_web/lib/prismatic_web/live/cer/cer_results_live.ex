@@ -300,10 +300,10 @@ defmodule PrismaticWeb.CerResultsLive do
     <span class={[
       "px-2 py-1 rounded text-xs font-medium",
       case @type do
-        "supplier_vetting" -> "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
-        "employee_screening" -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-        "comprehensive_audit" -> "bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
-        _ -> "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+        "supplier_vetting" -> "bg-blue-500/10 text-blue-300"
+        "employee_screening" -> "bg-green-500/10 text-green-300"
+        "comprehensive_audit" -> "bg-purple-500/10 text-purple-300"
+        _ -> "bg-gray-950 text-gray-300"
       end
     ]}>
       {format_audit_type(@type)}
@@ -554,12 +554,12 @@ defmodule PrismaticWeb.CerResultsLive do
     <span class={[
       "px-2 py-1 rounded text-xs font-medium",
       case @level do
-        "minimal" -> "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
-        "low" -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-        "medium" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-        "high" -> "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
-        "critical" -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-        _ -> "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+        "minimal" -> "bg-gray-950 text-gray-300"
+        "low" -> "bg-green-500/10 text-green-300"
+        "medium" -> "bg-yellow-500/10 text-yellow-300"
+        "high" -> "bg-orange-500/10 text-orange-300"
+        "critical" -> "bg-red-500/10 text-red-300"
+        _ -> "bg-gray-950 text-gray-300"
       end
     ]}>
       {String.capitalize(@level)}

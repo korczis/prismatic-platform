@@ -246,10 +246,10 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptPreviewComponent do
     has_default = Map.has_key?(var_spec, "default")
 
     cond do
-      has_value -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-      is_required -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-      has_default -> "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
-      true -> "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+      has_value -> "bg-green-500/10 text-green-300"
+      is_required -> "bg-red-500/10 text-red-300"
+      has_default -> "bg-blue-500/10 text-blue-300"
+      true -> "bg-white/5 text-gray-300"
     end
   end
 

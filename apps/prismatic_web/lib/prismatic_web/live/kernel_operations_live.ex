@@ -294,11 +294,11 @@ defmodule PrismaticWeb.KernelOperationsLive do
     end
   end
 
-  defp get_status_bg("running"), do: "bg-blue-100 text-blue-800"
-  defp get_status_bg("pending"), do: "bg-yellow-100 text-yellow-800"
-  defp get_status_bg("failed"), do: "bg-red-100 text-red-800"
-  defp get_status_bg("cancelled"), do: "bg-gray-100 text-gray-200"
-  defp get_status_bg(_), do: "bg-gray-100 text-gray-200"
+  defp get_status_bg("running"), do: "bg-blue-500/10 text-blue-300"
+  defp get_status_bg("pending"), do: "bg-yellow-500/10 text-yellow-300"
+  defp get_status_bg("failed"), do: "bg-red-500/10 text-red-300"
+  defp get_status_bg("cancelled"), do: "bg-gray-500/10 text-gray-300"
+  defp get_status_bg(_), do: "bg-gray-500/10 text-gray-300"
 
   defp format_timestamp(timestamp) do
     timestamp
@@ -560,7 +560,7 @@ defmodule PrismaticWeb.KernelOperationsLive do
 
               <button
                 phx-click="refresh"
-                class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
               >
                 <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
               </button>

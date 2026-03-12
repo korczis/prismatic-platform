@@ -189,18 +189,18 @@ defmodule PrismaticWeb.RunOrchestratorLive do
   defp phase_label(:cancelled), do: "Cancelled"
   defp phase_label(phase), do: phase |> Atom.to_string() |> String.capitalize()
 
-  defp status_badge_class(:pending), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
-  defp status_badge_class(:osint_collection), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
-  defp status_badge_class(:ir_analysis), do: "bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
+  defp status_badge_class(:pending), do: "bg-white/5 text-gray-300"
+  defp status_badge_class(:osint_collection), do: "bg-blue-500/10 text-blue-300"
+  defp status_badge_class(:ir_analysis), do: "bg-purple-500/10 text-purple-300"
 
-  defp status_badge_class(:quality_validation), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp status_badge_class(:quality_validation), do: "bg-yellow-500/10 text-yellow-300"
 
-  defp status_badge_class(:report_synthesis), do: "bg-indigo-100 text-indigo-800 bg-indigo-500/10 text-indigo-300"
+  defp status_badge_class(:report_synthesis), do: "bg-indigo-500/10 text-indigo-300"
 
-  defp status_badge_class(:completed), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-  defp status_badge_class(:failed), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-  defp status_badge_class(:cancelled), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
-  defp status_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp status_badge_class(:completed), do: "bg-green-500/10 text-green-300"
+  defp status_badge_class(:failed), do: "bg-red-500/10 text-red-300"
+  defp status_badge_class(:cancelled), do: "bg-white/5 text-gray-300"
+  defp status_badge_class(_), do: "bg-white/5 text-gray-300"
 
   @impl true
   @spec render(term()) :: term()
@@ -221,7 +221,7 @@ defmodule PrismaticWeb.RunOrchestratorLive do
             </div>
             <button
               phx-click="refresh"
-              class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+              class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
             >
               <svg class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path
@@ -266,7 +266,7 @@ defmodule PrismaticWeb.RunOrchestratorLive do
               <div class="mt-6">
                 <.link
                   navigate={~p"/investigations/cases"}
-                  class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                  class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
                 >
                   Create New Case
                 </.link>
@@ -292,10 +292,10 @@ defmodule PrismaticWeb.RunOrchestratorLive do
                       <span class={[
                         "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                         case case_record.priority do
-                          :urgent -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-                          :high -> "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
-                          :normal -> "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
-                          :low -> "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+                          :urgent -> "bg-red-500/10 text-red-300"
+                          :high -> "bg-orange-500/10 text-orange-300"
+                          :normal -> "bg-blue-500/10 text-blue-300"
+                          :low -> "bg-white/5 text-gray-300"
                         end
                       ]}>
                         {case_record.priority}
@@ -348,7 +348,7 @@ defmodule PrismaticWeb.RunOrchestratorLive do
                       <%= if run && run.status not in [:completed, :failed, :cancelled] do %>
                         <.link
                           navigate={~p"/investigations/runs/#{run.id}"}
-                          class="flex-1 inline-flex justify-center items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                          class="flex-1 inline-flex justify-center items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
                         >
                           View Progress
                         </.link>
@@ -356,7 +356,7 @@ defmodule PrismaticWeb.RunOrchestratorLive do
                         <button
                           phx-click="start_run"
                           phx-value-case_id={case_record.id}
-                          class="flex-1 inline-flex justify-center items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+                          class="flex-1 inline-flex justify-center items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-green-500"
                         >
                           <svg class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path
@@ -378,7 +378,7 @@ defmodule PrismaticWeb.RunOrchestratorLive do
 
                       <.link
                         navigate={~p"/investigations/cases/#{case_record.id}"}
-                        class="inline-flex justify-center items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                        class="inline-flex justify-center items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
                       >
                         Details
                       </.link>

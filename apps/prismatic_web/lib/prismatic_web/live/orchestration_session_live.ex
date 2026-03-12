@@ -182,7 +182,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
     <!-- Manual Refresh Button -->
                 <button
                   type="button"
-                  class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 bg-white/5 border-white/5 text-gray-200 hover:bg-white/5"
+                  class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500 bg-white/5 border-white/5 text-gray-200 hover:bg-white/5"
                   phx-click="refresh_session"
                 >
                   <.icon name="hero-arrow-path" class="h-4 w-4 mr-1" /> Refresh
@@ -523,7 +523,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
                       </div>
                     </div>
                     <div class="ml-2 flex-shrink-0 flex">
-                      <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-200">
+                      <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-white/5 text-gray-300">
                         {job.kind}
                       </span>
                     </div>
@@ -611,7 +611,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
                         Artifact {String.slice(artifact.id, -8, 8)}
                       </p>
                       <div class="ml-2 flex-shrink-0 flex">
-                        <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300">
+                        <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-purple-500/10 text-purple-300">
                           {artifact.kind}
                         </span>
                       </div>
@@ -994,12 +994,12 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
 
   # UI Helper Functions
 
-  defp session_status_class(:new), do: "bg-gray-100 text-gray-200"
-  defp session_status_class(:running), do: "bg-yellow-100 text-yellow-800"
-  defp session_status_class(:completed), do: "bg-green-100 text-green-800"
-  defp session_status_class(:failed), do: "bg-red-100 text-red-800"
-  defp session_status_class(:cancelled), do: "bg-gray-100 text-gray-200"
-  defp session_status_class(_), do: "bg-gray-100 text-gray-200"
+  defp session_status_class(:new), do: "bg-gray-500/10 text-gray-300"
+  defp session_status_class(:running), do: "bg-yellow-500/10 text-yellow-300"
+  defp session_status_class(:completed), do: "bg-green-500/10 text-green-300"
+  defp session_status_class(:failed), do: "bg-red-500/10 text-red-300"
+  defp session_status_class(:cancelled), do: "bg-gray-500/10 text-gray-300"
+  defp session_status_class(_), do: "bg-gray-500/10 text-gray-300"
 
   defp session_status_text(:new), do: "New"
   defp session_status_text(:running), do: "Running"
@@ -1008,12 +1008,12 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
   defp session_status_text(:cancelled), do: "Cancelled"
   defp session_status_text(status), do: to_string(status)
 
-  defp job_status_class(:pending), do: "bg-gray-100 text-gray-200"
-  defp job_status_class(:running), do: "bg-blue-100 text-blue-800"
-  defp job_status_class(:completed), do: "bg-green-100 text-green-800"
-  defp job_status_class(:failed), do: "bg-red-100 text-red-800"
-  defp job_status_class(:cancelled), do: "bg-gray-100 text-gray-200"
-  defp job_status_class(_), do: "bg-gray-100 text-gray-200"
+  defp job_status_class(:pending), do: "bg-gray-500/10 text-gray-300"
+  defp job_status_class(:running), do: "bg-blue-500/10 text-blue-300"
+  defp job_status_class(:completed), do: "bg-green-500/10 text-green-300"
+  defp job_status_class(:failed), do: "bg-red-500/10 text-red-300"
+  defp job_status_class(:cancelled), do: "bg-gray-500/10 text-gray-300"
+  defp job_status_class(_), do: "bg-gray-500/10 text-gray-300"
 
   defp job_status_text(:pending), do: "Pending"
   defp job_status_text(:running), do: "Running"

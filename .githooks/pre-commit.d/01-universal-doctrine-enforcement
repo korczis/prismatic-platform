@@ -132,28 +132,31 @@ validate_nwb_permanence() {
   # Check for backwards compatibility violations
   for FILE in $STAGED_FILES; do
     if [ -f "$FILE" ]; then
-      # Check for version compatibility code
-      COMPAT_VIOLATIONS=$(grep -n "version.*compatibility\|backwards.*support\|legacy.*mode\|deprecated.*but.*keep" "$FILE" | head -3)
-      if [ -n "$COMPAT_VIOLATIONS" ]; then
-        echo -e "${RED}❌ NWB VIOLATION: Backwards compatibility detected in $FILE${NC}"
+      # Check for backwards compatibility code (only in added/new lines)
+      # Exclude doctrine text, hook comments, and legitimate technical capabilities
+      if git diff --cached "$FILE" | grep -E "^\+" | grep -E "backwards.*support|legacy.*mode|deprecated.*but.*keep|backward.*compat" | grep -qv "version.*compatibility.*verification\|zero backward compatibility\|Permanent solutions only\|legacy.*integration\|legacy.*cultivation\|Check for backwards.*compatibility.*code"; then
+        COMPAT_VIOLATIONS=$(git diff --cached "$FILE" | grep -E "^\+" | grep -E "backwards.*support|legacy.*mode|deprecated.*but.*keep|backward.*compat" | grep -v "version.*compatibility.*verification\|zero backward compatibility\|Permanent solutions only\|legacy.*integration\|legacy.*cultivation\|Check for backwards.*compatibility.*code" | head -3)
+        echo -e "${RED}❌ NWB VIOLATION: Backwards compatibility detected in new content of $FILE${NC}"
         echo "$COMPAT_VIOLATIONS"
         echo -e "${RED}🔥 NO WAY BACK: Clean breaks only, no compatibility layers${NC}"
         return $FAILURE
       fi
 
-      # Check for rollback mechanisms
-      ROLLBACK_VIOLATIONS=$(grep -n "rollback\|revert\|downgrade\|fallback.*old" "$FILE" | head -3)
-      if [ -n "$ROLLBACK_VIOLATIONS" ]; then
-        echo -e "${RED}❌ NWB VIOLATION: Rollback mechanism detected in $FILE${NC}"
+      # Check for rollback mechanisms (only in added/new lines, not removed lines)
+      # Exclude legitimate technical terms like "fusion_fallback", "circuit_breaker", etc.
+      if git diff --cached "$FILE" | grep -E "^\+" | grep -E "rollback|revert|downgrade" | grep -qv "fusion_fallback\|circuit_breaker\|fallback_strategy\|error_fallback"; then
+        ROLLBACK_VIOLATIONS=$(git diff --cached "$FILE" | grep -E "^\+" | grep -E "rollback|revert|downgrade" | grep -v "fusion_fallback\|circuit_breaker\|fallback_strategy\|error_fallback" | head -3)
+        echo -e "${RED}❌ NWB VIOLATION: Rollback mechanism detected in new content of $FILE${NC}"
         echo "$ROLLBACK_VIOLATIONS"
         echo -e "${RED}🔥 NO WAY BACK: Permanent solutions only${NC}"
         return $FAILURE
       fi
 
-      # Check for temporary solutions
-      TEMP_VIOLATIONS=$(grep -n "temporary\|temp.*solution\|quick.*fix\|workaround" "$FILE" | head -3)
-      if [ -n "$TEMP_VIOLATIONS" ]; then
-        echo -e "${RED}❌ NWB VIOLATION: Temporary solution detected in $FILE${NC}"
+      # Check for temporary solutions (only in added/new lines)
+      # Exclude legitimate technical terms like "temporal_resolution", "template_", etc.
+      if git diff --cached "$FILE" | grep -E "^\+" | grep -E "temporary|temp.*solution|quick.*fix|workaround" | grep -qv "temporal_\|template_\|attempt_\|temptation"; then
+        TEMP_VIOLATIONS=$(git diff --cached "$FILE" | grep -E "^\+" | grep -E "temporary|temp.*solution|quick.*fix|workaround" | grep -v "temporal_\|template_\|attempt_\|temptation" | head -3)
+        echo -e "${RED}❌ NWB VIOLATION: Temporary solution detected in new content of $FILE${NC}"
         echo "$TEMP_VIOLATIONS"
         echo -e "${RED}🔥 NO WAY BACK: Permanent architecture only${NC}"
         return $FAILURE

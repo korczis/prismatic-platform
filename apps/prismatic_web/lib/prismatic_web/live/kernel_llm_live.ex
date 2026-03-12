@@ -291,7 +291,7 @@ defmodule PrismaticWeb.KernelLlmLive do
               <button
                 type="button"
                 phx-click="clear_filters"
-                class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
               >
                 Clear Filters
               </button>
@@ -503,19 +503,19 @@ defmodule PrismaticWeb.KernelLlmLive do
     {color_class, text, icon} =
       case assigns.status do
         :healthy ->
-          {"bg-green-100 text-green-800 bg-green-500/10 text-green-300", "Healthy", "check-circle"}
+          {"bg-green-500/10 text-green-300", "Healthy", "check-circle"}
 
         :degraded ->
-          {"bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300", "Degraded", "exclamation-triangle"}
+          {"bg-yellow-500/10 text-yellow-300", "Degraded", "exclamation-triangle"}
 
         :unhealthy ->
-          {"bg-red-100 text-red-800 bg-red-500/10 text-red-300", "Unhealthy", "x-circle"}
+          {"bg-red-500/10 text-red-300", "Unhealthy", "x-circle"}
 
         :offline ->
-          {"bg-gray-100 text-gray-200 bg-gray-950 text-gray-300", "Offline", "minus-circle"}
+          {"bg-gray-950 text-gray-300", "Offline", "minus-circle"}
 
         _ ->
-          {"bg-gray-100 text-gray-200 bg-gray-950 text-gray-300", "Unknown", "question-mark-circle"}
+          {"bg-gray-950 text-gray-300", "Unknown", "question-mark-circle"}
       end
 
     assigns = assign(assigns, :color_class, color_class)
@@ -534,16 +534,16 @@ defmodule PrismaticWeb.KernelLlmLive do
     {color_class, text, icon} =
       case assigns.config do
         :configured ->
-          {"bg-green-100 text-green-800 bg-green-500/10 text-green-300", "Configured", "check-circle"}
+          {"bg-green-500/10 text-green-300", "Configured", "check-circle"}
 
         :missing ->
-          {"bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300", "Missing", "exclamation-triangle"}
+          {"bg-yellow-500/10 text-yellow-300", "Missing", "exclamation-triangle"}
 
         :invalid ->
-          {"bg-red-100 text-red-800 bg-red-500/10 text-red-300", "Invalid", "x-circle"}
+          {"bg-red-500/10 text-red-300", "Invalid", "x-circle"}
 
         _ ->
-          {"bg-gray-100 text-gray-200 bg-gray-950 text-gray-300", "Unknown", "question-mark-circle"}
+          {"bg-gray-950 text-gray-300", "Unknown", "question-mark-circle"}
       end
 
     assigns = assign(assigns, :color_class, color_class)

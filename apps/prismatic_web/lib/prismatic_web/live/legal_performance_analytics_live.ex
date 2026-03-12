@@ -337,14 +337,14 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
 
   ## View Helper Functions for Template
 
-  defp case_outcome_color("Plaintiff victory"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp case_outcome_color("Plaintiff victory"), do: "bg-green-500/10 text-green-300"
 
   defp case_outcome_color("Partial plaintiff victory"),
-    do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+    do: "bg-yellow-500/10 text-yellow-300"
 
-  defp case_outcome_color("Defendant victory"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp case_outcome_color("Defendant victory"), do: "bg-red-500/10 text-red-300"
 
-  defp case_outcome_color(_), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-200"
+  defp case_outcome_color(_), do: "bg-gray-950 text-gray-200"
 
   defp risk_color("Low"), do: "text-green-400"
   defp risk_color("Medium"), do: "text-yellow-400"
@@ -357,15 +357,15 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
   defp milestone_status_color("Planned"), do: "bg-yellow-400"
   defp milestone_status_color(_), do: "bg-white/10"
 
-  defp status_badge_color("Completed"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp status_badge_color("Completed"), do: "bg-green-500/10 text-green-300"
 
-  defp status_badge_color("In Progress"), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp status_badge_color("In Progress"), do: "bg-blue-500/10 text-blue-300"
 
-  defp status_badge_color("Pending"), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-200"
+  defp status_badge_color("Pending"), do: "bg-gray-950 text-gray-200"
 
-  defp status_badge_color("Planned"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp status_badge_color("Planned"), do: "bg-yellow-500/10 text-yellow-300"
 
-  defp status_badge_color(_), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-200"
+  defp status_badge_color(_), do: "bg-gray-950 text-gray-200"
 
   defp efficiency_color(efficiency) when efficiency > 1.0, do: "text-green-400"
 
@@ -380,25 +380,25 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
   defp roi_color(roi) when roi > 0.0, do: "text-yellow-400"
   defp roi_color(_), do: "text-red-400"
 
-  defp performance_rating_color("Excellent"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp performance_rating_color("Excellent"), do: "bg-green-500/10 text-green-300"
 
-  defp performance_rating_color("Strong"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp performance_rating_color("Strong"), do: "bg-green-500/10 text-green-300"
 
-  defp performance_rating_color("Good"), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp performance_rating_color("Good"), do: "bg-blue-500/10 text-blue-300"
 
-  defp performance_rating_color("Average"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp performance_rating_color("Average"), do: "bg-yellow-500/10 text-yellow-300"
 
-  defp performance_rating_color("Poor"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp performance_rating_color("Poor"), do: "bg-red-500/10 text-red-300"
 
-  defp performance_rating_color(_), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-200"
+  defp performance_rating_color(_), do: "bg-gray-950 text-gray-200"
 
-  defp bottleneck_risk_color("Low"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp bottleneck_risk_color("Low"), do: "bg-green-500/10 text-green-300"
 
-  defp bottleneck_risk_color("Medium"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp bottleneck_risk_color("Medium"), do: "bg-yellow-500/10 text-yellow-300"
 
-  defp bottleneck_risk_color("High"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp bottleneck_risk_color("High"), do: "bg-red-500/10 text-red-300"
 
-  defp bottleneck_risk_color(_), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-200"
+  defp bottleneck_risk_color(_), do: "bg-gray-950 text-gray-200"
 
   # Legal performance calculation functions
 end

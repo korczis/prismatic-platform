@@ -41,8 +41,7 @@ defmodule Prismatic.Transcendence.EmergenceContainment do
   use GenServer
   require Logger
 
-  # Note: SafetyModule behaviour is defined locally for this subsystem
-  # This provides a contract for safety-related modules in the transcendence system
+  @behaviour Prismatic.Transcendence.SafetyModule
 
   # Containment parameters
   # 15% per cycle
@@ -568,5 +567,85 @@ defmodule Prismatic.Transcendence.EmergenceContainment do
         analysis: analysis
       }
     )
+  end
+
+  # SafetyModule Behaviour Callbacks
+
+  @impl Prismatic.Transcendence.SafetyModule
+  def setup_safety(config) do
+    # Initialize emergence containment safety system
+    case setup_containment(config) do
+      {:ok, containment_ref} ->
+        Logger.info("[EmergenceContainment] Safety system initialized",
+          containment_ref: inspect(containment_ref),
+          monitoring_interval: @emergence_monitoring_interval_ms,
+          reaction_time: @containment_reaction_time_ms
+        )
+        {:ok, containment_ref}
+
+      {:error, reason} ->
+        Logger.error("[EmergenceContainment] Safety setup failed: #{inspect(reason)}")
+        {:error, reason}
+    end
+  end
+
+  @impl Prismatic.Transcendence.SafetyModule
+  def assess_safety(_safety_ref, data) do
+    # Assess safety based on emergence patterns and containment status
+    emergence_data = Map.get(data, :emergence_data)
+    containment_status = Map.get(data, :containment_status, :safe)
+
+    case containment_status do
+      :emergency_shutdown ->
+        :emergency # Immediate shutdown required
+
+      :critical ->
+        :critical # Dangerous emergence detected
+
+      :warning ->
+        :warning # Emergence approaching boundaries
+
+      :safe when not is_nil(emergence_data) ->
+        # Additional verification with live emergence data
+        case monitor_emergence(:assess, emergence_data) do
+          :safe -> :safe
+          :warning -> :warning
+          :critical -> :critical
+          :emergency_shutdown -> :emergency
+        end
+
+      :safe ->
+        :safe # No concerning emergence patterns
+
+      _ ->
+        :warning # Unknown containment status
+    end
+  end
+
+  @impl Prismatic.Transcendence.SafetyModule
+  def health_check(_context) do
+    # Verify emergence containment system health
+    case get_containment_status() do
+      {:ok, status} ->
+        case status.overall_status do
+          :active when status.containment_violations == 0 ->
+            :healthy
+
+          :active ->
+            {:degraded, "#{status.containment_violations} containment violations detected"}
+
+          :degraded ->
+            {:degraded, "Containment system degraded"}
+
+          :inactive ->
+            {:unhealthy, "Containment monitoring inactive"}
+
+          _ ->
+            {:unhealthy, "Unknown containment status"}
+        end
+
+      {:error, reason} ->
+        {:unhealthy, "Cannot assess containment status: #{inspect(reason)}"}
+    end
   end
 end

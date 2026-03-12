@@ -316,7 +316,7 @@ defmodule PrismaticWeb.Landing.OsintDossierLive do
           <div class="grid lg:grid-cols-2 gap-16">
             <!-- Problem -->
             <div>
-              <div class="inline-flex items-center px-3 py-1 rounded-full bg-red-100 text-red-600 text-sm mb-6">
+              <div class="inline-flex items-center px-3 py-1 rounded-full bg-red-500/10 text-red-300 text-sm mb-6">
                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
                     stroke-linecap="round"
@@ -380,7 +380,7 @@ defmodule PrismaticWeb.Landing.OsintDossierLive do
             
     <!-- Solution -->
             <div>
-              <div class="inline-flex items-center px-3 py-1 rounded-full bg-green-100 text-green-600 text-sm mb-6">
+              <div class="inline-flex items-center px-3 py-1 rounded-full bg-green-500/10 text-green-300 text-sm mb-6">
                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                 </svg>
@@ -790,7 +790,7 @@ defmodule PrismaticWeb.Landing.OsintDossierLive do
                         phx-change="update_lead_form"
                         phx-value-field="name"
                         value={@lead_form.name}
-                        class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-4 focus:ring-blue-500 focus:border-blue-500"
                         required
                       />
                     </div>
@@ -801,7 +801,7 @@ defmodule PrismaticWeb.Landing.OsintDossierLive do
                         phx-change="update_lead_form"
                         phx-value-field="email"
                         value={@lead_form.email}
-                        class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-4 focus:ring-blue-500 focus:border-blue-500"
                         required
                       />
                     </div>
@@ -812,7 +812,7 @@ defmodule PrismaticWeb.Landing.OsintDossierLive do
                         phx-change="update_lead_form"
                         phx-value-field="company"
                         value={@lead_form.company}
-                        class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-4 focus:ring-blue-500 focus:border-blue-500"
                         required
                       />
                     </div>
@@ -823,7 +823,7 @@ defmodule PrismaticWeb.Landing.OsintDossierLive do
                         phx-change="update_lead_form"
                         phx-value-field="phone"
                         value={@lead_form.phone}
-                        class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-4 focus:ring-blue-500 focus:border-blue-500"
                       />
                     </div>
                     <div>
@@ -831,7 +831,7 @@ defmodule PrismaticWeb.Landing.OsintDossierLive do
                       <select
                         phx-change="update_lead_form"
                         phx-value-field="use_case"
-                        class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-4 focus:ring-blue-500 focus:border-blue-500"
                       >
                         <option value="">Vyberte...</option>
                         <option value="private_investigation">Soukrome investigace</option>

@@ -280,8 +280,8 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
                   <span class={[
                     "px-2 py-1 rounded-full text-xs font-medium",
                     if(@mcp_status == :connected,
-                      do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300",
-                      else: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+                      do: "bg-green-500/10 text-green-300",
+                      else: "bg-red-500/10 text-red-300"
                     )
                   ]}>
                     {if @mcp_status == :connected, do: "Connected", else: "Disconnected"}
@@ -470,7 +470,7 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
                 type="button"
                 phx-click="start_export"
                 disabled={map_size(@active_exports) >= 3}
-                class="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:bg-gray-400 disabled:cursor-not-allowed"
+                class="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500 disabled:bg-gray-400 disabled:cursor-not-allowed"
               >
                 <%= if map_size(@active_exports) >= 3 do %>
                   🚫 Maximum Exports Running

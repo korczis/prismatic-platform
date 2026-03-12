@@ -97,7 +97,7 @@ defmodule PrismaticWeb.MA.MADashboardLive do
               </div>
               <button
                 phx-click="create_deal"
-                class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
+                class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
               >
                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -408,21 +408,21 @@ defmodule PrismaticWeb.MA.MADashboardLive do
     """
   end
 
-  defp status_display(:screening), do: {"bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300", "Screening"}
+  defp status_display(:screening), do: {"bg-yellow-500/10 text-yellow-300", "Screening"}
 
-  defp status_display(:preliminary), do: {"bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300", "Preliminary DD"}
+  defp status_display(:preliminary), do: {"bg-blue-500/10 text-blue-300", "Preliminary DD"}
 
   defp status_display(:comprehensive),
-    do: {"bg-indigo-100 text-indigo-800 bg-indigo-500/10 text-indigo-300", "Comprehensive DD"}
+    do: {"bg-indigo-500/10 text-indigo-300", "Comprehensive DD"}
 
-  defp status_display(:closing), do: {"bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300", "Closing"}
+  defp status_display(:closing), do: {"bg-orange-500/10 text-orange-300", "Closing"}
 
   defp status_display(:integration),
-    do: {"bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300", "Integration"}
+    do: {"bg-purple-500/10 text-purple-300", "Integration"}
 
-  defp status_display(:completed), do: {"bg-green-100 text-green-800 bg-green-500/10 text-green-300", "Completed"}
+  defp status_display(:completed), do: {"bg-green-500/10 text-green-300", "Completed"}
 
-  defp status_display(_), do: {"bg-gray-100 text-gray-200 bg-white/5 text-gray-200", "Unknown"}
+  defp status_display(_), do: {"bg-white/5 text-gray-300", "Unknown"}
 
   # Component: Risk Badge
   attr :risk_level, :atom, required: true
@@ -438,11 +438,11 @@ defmodule PrismaticWeb.MA.MADashboardLive do
     """
   end
 
-  defp risk_display(:low), do: {"bg-green-100 text-green-800 bg-green-500/10 text-green-300", "Low"}
-  defp risk_display(:medium), do: {"bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300", "Medium"}
-  defp risk_display(:high), do: {"bg-red-100 text-red-800 bg-red-500/10 text-red-300", "High"}
+  defp risk_display(:low), do: {"bg-green-500/10 text-green-300", "Low"}
+  defp risk_display(:medium), do: {"bg-yellow-500/10 text-yellow-300", "Medium"}
+  defp risk_display(:high), do: {"bg-red-500/10 text-red-300", "High"}
   defp risk_display(:very_high), do: {"bg-red-200 text-red-900 bg-red-500/10 text-red-300", "Very High"}
-  defp risk_display(_), do: {"bg-gray-100 text-gray-200 bg-white/5 text-gray-200", "Unknown"}
+  defp risk_display(_), do: {"bg-white/5 text-gray-300", "Unknown"}
 
   # Component: Progress Bar
   attr :percentage, :integer, required: true

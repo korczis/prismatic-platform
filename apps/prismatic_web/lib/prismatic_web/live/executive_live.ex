@@ -17,8 +17,10 @@ defmodule PrismaticWeb.ExecutiveLive do
       |> assign(:executive_metrics, get_executive_metrics())
       |> assign(:executive_categories, get_executive_categories())
 
-    # Start animation after mount
-    Process.send_after(self(), :start_animation, 100)
+    # Start animation only when WebSocket is connected (not during static render)
+    if connected?(socket) do
+      Process.send_after(self(), :start_animation, 100)
+    end
 
     {:ok, socket}
   end

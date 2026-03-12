@@ -209,8 +209,8 @@ defmodule PrismaticWeb.Labs.SessionsLive do
         class={[
           "ml-2 text-xs font-medium px-2 py-0.5 rounded-full",
           if(@tab == @active_tab,
-            do: "bg-blue-100 text-blue-600 bg-blue-500/50 text-blue-400",
-            else: "bg-gray-100 text-gray-600 bg-white/5 text-gray-400"
+            do: "bg-blue-500/50 text-blue-400",
+            else: "bg-white/5 text-gray-400"
           )
         ]}
       >
@@ -258,7 +258,7 @@ defmodule PrismaticWeb.Labs.SessionsLive do
           <h3 class="text-lg font-semibold text-white">
             Running Sessions
           </h3>
-          <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-300">
+          <span class="bg-blue-500/10 text-blue-300 text-xs font-medium px-2.5 py-0.5 rounded-full ">
             {length(@active_sessions)} active
           </span>
         </div>

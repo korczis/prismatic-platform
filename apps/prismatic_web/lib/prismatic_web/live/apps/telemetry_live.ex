@@ -258,10 +258,10 @@ defmodule PrismaticWeb.Apps.TelemetryLive do
               <div class={[
                 "text-xs px-2 py-1 rounded",
                 case event.level do
-                  :info -> "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
-                  :warning -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-                  :error -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-                  _ -> "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+                  :info -> "bg-blue-500/10 text-blue-300"
+                  :warning -> "bg-yellow-500/10 text-yellow-300"
+                  :error -> "bg-red-500/10 text-red-300"
+                  _ -> "bg-gray-950 text-gray-300"
                 end
               ]}>
                 {event.level |> to_string() |> String.upcase()}

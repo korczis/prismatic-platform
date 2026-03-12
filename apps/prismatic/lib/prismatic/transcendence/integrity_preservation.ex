@@ -702,4 +702,35 @@ defmodule Prismatic.Transcendence.IntegrityPreservation do
       true -> :safe
     end
   end
+
+  @impl Prismatic.Transcendence.SafetyModule
+  def health_check(_context) do
+    # Verify module is functioning correctly
+    case get_protection_status() do
+      {:ok, status} when status.overall_status == :intact ->
+        # Check critical subsystem health
+        monitoring_health = case status.monitoring_status do
+          %{enabled: true} -> :healthy
+          _ -> :degraded
+        end
+
+        resource_protection = if status.protected_resources_count > 0 do
+          :healthy
+        else
+          :degraded
+        end
+
+        case {monitoring_health, resource_protection} do
+          {:healthy, :healthy} -> :healthy
+          {:degraded, _} -> {:degraded, "Integrity monitoring degraded"}
+          {_, :degraded} -> {:degraded, "No protected resources configured"}
+        end
+
+      {:ok, status} ->
+        {:unhealthy, "Integrity compromised: #{status.overall_status}"}
+
+      {:error, reason} ->
+        {:unhealthy, "Unable to assess protection status: #{inspect(reason)}"}
+    end
+  end
 end

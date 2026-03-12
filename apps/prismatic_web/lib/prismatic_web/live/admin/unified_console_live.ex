@@ -343,7 +343,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
               name="query"
               value={@search_query}
               placeholder="Search across all subsystems, agents, metrics, logs..."
-              class="w-full pl-10 pr-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-2 focus:ring-indigo-500 focus:ring-indigo-400"
+              class="w-full pl-10 pr-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-4 focus:ring-indigo-500 focus:ring-indigo-400"
             />
             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
               <.icon name="hero-magnifying-glass" class="h-5 w-5 text-gray-400" />
@@ -1186,10 +1186,10 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
     <span class={[
       "inline-flex items-center px-2 py-1 rounded-full text-xs font-medium",
       case @status do
-        :healthy -> "bg-green-100 text-green-800 bg-green-500/20 text-green-400"
-        :degraded -> "bg-yellow-100 text-yellow-800 bg-yellow-500/20 text-yellow-400"
-        :unhealthy -> "bg-red-100 text-red-800 bg-red-500/20 text-red-400"
-        _ -> "bg-gray-100 text-gray-200 bg-gray-950/20 text-gray-400"
+        :healthy -> "bg-green-500/20 text-green-400"
+        :degraded -> "bg-yellow-500/20 text-yellow-400"
+        :unhealthy -> "bg-red-500/20 text-red-400"
+        _ -> "bg-gray-950/20 text-gray-400"
       end
     ]}>
       {@status |> Atom.to_string() |> String.capitalize()}

@@ -281,9 +281,9 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
     <span class={[
       "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
       case @health.status do
-        :healthy -> "bg-green-100 text-green-800"
-        :warning -> "bg-yellow-100 text-yellow-800"
-        :critical -> "bg-red-100 text-red-800"
+        :healthy -> "bg-green-500/10 text-green-300"
+        :warning -> "bg-yellow-500/10 text-yellow-300"
+        :critical -> "bg-red-500/10 text-red-300"
       end
     ]}>
       {String.capitalize(to_string(@health.status))}
@@ -316,7 +316,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
       href={@href}
       class={[
         "flex items-center px-3 py-2 rounded-md text-sm font-medium transition-colors",
-        if(@active, do: "bg-blue-100 text-blue-700", else: "text-gray-600 hover:bg-white/5")
+        if(@active, do: "bg-blue-500/10 text-blue-300", else: "text-gray-600 hover:bg-white/5")
       ]}
     >
       {render_slot(@inner_block)}
@@ -461,13 +461,13 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
     <span class={[
       "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
       case @status do
-        :prepared -> "bg-gray-100 text-gray-200"
-        :awaiting_approval -> "bg-yellow-100 text-yellow-800"
-        :approved -> "bg-blue-100 text-blue-800"
-        :executing -> "bg-purple-100 text-purple-800"
-        :executed -> "bg-green-100 text-green-800"
-        :failed -> "bg-red-100 text-red-800"
-        :replayed -> "bg-indigo-100 text-indigo-800"
+        :prepared -> "bg-gray-500/10 text-gray-300"
+        :awaiting_approval -> "bg-yellow-500/10 text-yellow-300"
+        :approved -> "bg-blue-500/10 text-blue-300"
+        :executing -> "bg-purple-500/10 text-purple-300"
+        :executed -> "bg-green-500/10 text-green-300"
+        :failed -> "bg-red-500/10 text-red-300"
+        :replayed -> "bg-indigo-500/10 text-indigo-300"
       end
     ]}>
       {String.capitalize(to_string(@status))}
@@ -480,10 +480,10 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
     <span class={[
       "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
       case @priority do
-        :low -> "bg-green-100 text-green-800"
-        :medium -> "bg-yellow-100 text-yellow-800"
-        :high -> "bg-orange-100 text-orange-800"
-        :critical -> "bg-red-100 text-red-800"
+        :low -> "bg-green-500/10 text-green-300"
+        :medium -> "bg-yellow-500/10 text-yellow-300"
+        :high -> "bg-orange-500/10 text-orange-300"
+        :critical -> "bg-red-500/10 text-red-300"
       end
     ]}>
       {String.capitalize(to_string(@priority))}

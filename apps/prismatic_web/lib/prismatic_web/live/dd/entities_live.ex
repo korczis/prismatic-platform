@@ -1985,25 +1985,25 @@ defmodule PrismaticWeb.DD.EntitiesLive do
 
     cond do
       key_lower in ~w(email e-mail mail) ->
-        "#{base} bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+        "#{base} bg-blue-500/10 text-blue-300"
 
       key_lower in ~w(ico ic company_id business_id din) ->
-        "#{base} bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
+        "#{base} bg-purple-500/10 text-purple-300"
 
       key_lower in ~w(phone tel mobile) ->
-        "#{base} bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+        "#{base} bg-green-500/10 text-green-300"
 
       key_lower in ~w(linkedin twitter facebook github social) ->
-        "#{base} bg-cyan-100 text-cyan-800 bg-cyan-900 text-cyan-300"
+        "#{base} bg-cyan-900 text-cyan-300"
 
       key_lower in ~w(domain url website web) ->
-        "#{base} bg-emerald-100 text-emerald-800 bg-emerald-500/10 text-emerald-300"
+        "#{base} bg-emerald-500/10 text-emerald-300"
 
       key_lower in ~w(address city country location) ->
-        "#{base} bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+        "#{base} bg-yellow-500/10 text-yellow-300"
 
       true ->
-        "#{base} bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+        "#{base} bg-white/5 text-gray-300"
     end
   end
 
@@ -2048,11 +2048,11 @@ defmodule PrismaticWeb.DD.EntitiesLive do
     base = "px-2 py-1 text-xs font-medium rounded"
 
     case type do
-      :person -> "#{base} bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
-      :company -> "#{base} bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
-      :domain -> "#{base} bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-      :asset -> "#{base} bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-      _ -> "#{base} bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+      :person -> "#{base} bg-purple-500/10 text-purple-300"
+      :company -> "#{base} bg-blue-500/10 text-blue-300"
+      :domain -> "#{base} bg-green-500/10 text-green-300"
+      :asset -> "#{base} bg-yellow-500/10 text-yellow-300"
+      _ -> "#{base} bg-white/5 text-gray-300"
     end
   end
 

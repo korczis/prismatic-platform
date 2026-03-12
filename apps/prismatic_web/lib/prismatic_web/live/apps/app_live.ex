@@ -318,12 +318,12 @@ defmodule PrismaticWeb.Apps.AppLive do
                     <AppsComponents.health_status_badge health_status={@app.health_status} />
                     <AppsComponents.classification_badge classification={@app.classification_level} />
                     <%= if @app.is_featured do %>
-                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-500/10 text-yellow-300">
                         ⭐ Featured
                       </span>
                     <% end %>
                     <%= if @app.is_beta do %>
-                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-500/10 text-orange-300">
                         🚧 Beta
                       </span>
                     <% end %>
@@ -341,13 +341,13 @@ defmodule PrismaticWeb.Apps.AppLive do
                 <div class="flex flex-col space-y-3">
                   <button
                     phx-click="launch_app"
-                    class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
+                    class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
                   >
                     <.icon name="hero-rocket-launch" class="w-5 h-5 mr-2" /> Launch App
                   </button>
                   <button
                     phx-click="refresh"
-                    class="inline-flex items-center px-4 py-2 border border-white/10 shadow-sm text-sm font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                    class="inline-flex items-center px-4 py-2 border border-white/10 shadow-sm text-sm font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
                   >
                     <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
                   </button>
@@ -393,7 +393,7 @@ defmodule PrismaticWeb.Apps.AppLive do
                   <div class="px-6 py-4">
                     <div class="flex flex-wrap gap-2">
                       <%= for tag <- @app.tags do %>
-                        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-300">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-white/5 text-gray-300">
                           {tag}
                         </span>
                       <% end %>

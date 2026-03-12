@@ -57,10 +57,10 @@
           class={[
             "px-2 py-0.5 text-xs rounded-full",
             case @llm_health.ollama do
-              :healthy -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-              :degraded -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-              :unhealthy -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-              _ -> "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+              :healthy -> "bg-green-500/10 text-green-300"
+              :degraded -> "bg-yellow-500/10 text-yellow-300"
+              :unhealthy -> "bg-red-500/10 text-red-300"
+              _ -> "bg-white/5 text-gray-300"
             end
           ]}
           title="Ollama Health"
@@ -72,10 +72,10 @@
           class={[
             "px-2 py-0.5 text-xs rounded-full",
             case @llm_health.llamacpp do
-              :healthy -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-              :degraded -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-              :unhealthy -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-              _ -> "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+              :healthy -> "bg-green-500/10 text-green-300"
+              :degraded -> "bg-yellow-500/10 text-yellow-300"
+              :unhealthy -> "bg-red-500/10 text-red-300"
+              _ -> "bg-white/5 text-gray-300"
             end
           ]}
           title="Llama.cpp Health"
@@ -87,10 +87,10 @@
           class={[
             "px-2 py-0.5 text-xs rounded-full",
             case @llm_health.lmstudio do
-              :healthy -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-              :degraded -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-              :unhealthy -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-              _ -> "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+              :healthy -> "bg-green-500/10 text-green-300"
+              :degraded -> "bg-yellow-500/10 text-yellow-300"
+              :unhealthy -> "bg-red-500/10 text-red-300"
+              _ -> "bg-white/5 text-gray-300"
             end
           ]}
           title="LM Studio Health"

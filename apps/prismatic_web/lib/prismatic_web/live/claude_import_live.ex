@@ -199,7 +199,7 @@ defmodule PrismaticWeb.ClaudeImportLive do
             </div>
             <button
               type="submit"
-              class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
+              class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-500/50 font-medium rounded-lg text-sm px-5 py-2.5 bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
             >
               Load Canon
             </button>
@@ -229,7 +229,7 @@ defmodule PrismaticWeb.ClaudeImportLive do
             </div>
             <button
               type="submit"
-              class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
+              class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-500/50 font-medium rounded-lg text-sm px-5 py-2.5 bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
             >
               Load Plan
             </button>
@@ -254,7 +254,7 @@ defmodule PrismaticWeb.ClaudeImportLive do
           <button
             phx-click="apply_diff"
             disabled={@conflicts != [] or is_nil(@merged)}
-            class="text-white bg-green-700 hover:bg-green-800 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-5 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed bg-green-600 hover:bg-green-700 focus:ring-green-800"
+            class="text-white bg-green-700 hover:bg-green-800 focus:ring-4 focus:ring-green-500/50 font-medium rounded-lg text-sm px-5 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed bg-green-600 hover:bg-green-700 focus:ring-green-800"
           >
             Apply (no-conflict)
           </button>
@@ -294,7 +294,7 @@ defmodule PrismaticWeb.ClaudeImportLive do
 
           <button
             phx-click="launch_ab_real"
-            class="text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-red-600 hover:bg-red-700 focus:ring-red-900"
+            class="text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-500/50 font-medium rounded-lg text-sm px-5 py-2.5 bg-red-600 hover:bg-red-700 focus:ring-red-900"
           >
             Launch A/B (Real)
           </button>

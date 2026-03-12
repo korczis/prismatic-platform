@@ -703,7 +703,7 @@ defmodule PrismaticWeb.CerDashboardLive do
               <!-- Language Toggle -->
               <button
                 phx-click="toggle_language"
-                class="inline-flex items-center px-3 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-200 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                class="inline-flex items-center px-3 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-200 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
               >
                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -718,7 +718,7 @@ defmodule PrismaticWeb.CerDashboardLive do
               <!-- Refresh Button -->
               <button
                 phx-click="refresh"
-                class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
               >
                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -1101,7 +1101,7 @@ defmodule PrismaticWeb.CerDashboardLive do
           <div class="flex justify-end">
             <button
               type="submit"
-              class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+              class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
             >
               <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -1223,7 +1223,7 @@ defmodule PrismaticWeb.CerDashboardLive do
           <div class="flex justify-end">
             <button
               type="submit"
-              class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+              class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-green-500"
             >
               <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -1517,7 +1517,7 @@ defmodule PrismaticWeb.CerDashboardLive do
           <div class="flex justify-end">
             <button
               type="submit"
-              class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-purple-600 hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500"
+              class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-purple-600 hover:bg-purple-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-purple-500"
             >
               <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -1617,11 +1617,11 @@ defmodule PrismaticWeb.CerDashboardLive do
 
   defp metric_card(assigns) do
     color_classes = %{
-      "blue" => "bg-blue-100 text-blue-600 bg-blue-500/10 text-blue-400",
-      "green" => "bg-green-100 text-green-600 bg-green-500/10 text-green-400",
-      "purple" => "bg-purple-100 text-purple-600 bg-purple-500/10 text-purple-400",
-      "red" => "bg-red-100 text-red-600 bg-red-500/10 text-red-400",
-      "gray" => "bg-gray-100 text-gray-600 bg-white/5 text-gray-400"
+      "blue" => "bg-blue-500/10 text-blue-400",
+      "green" => "bg-green-500/10 text-green-400",
+      "purple" => "bg-purple-500/10 text-purple-400",
+      "red" => "bg-red-500/10 text-red-400",
+      "gray" => "bg-white/5 text-gray-400"
     }
 
     assigns = assign(assigns, :color_class, Map.get(color_classes, assigns.color, color_classes["gray"]))
@@ -1973,9 +1973,9 @@ defmodule PrismaticWeb.CerDashboardLive do
 
     {status_class, status_label} =
       case assigns.status do
-        "active" -> {"bg-green-100 text-green-800 bg-green-500/10 text-green-300", t(locale, :active)}
-        "planned" -> {"bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300", t(locale, :planned)}
-        _ -> {"bg-gray-100 text-gray-200 bg-white/5 text-gray-200", assigns.status}
+        "active" -> {"bg-green-500/10 text-green-300", t(locale, :active)}
+        "planned" -> {"bg-yellow-500/10 text-yellow-300", t(locale, :planned)}
+        _ -> {"bg-white/5 text-gray-300", assigns.status}
       end
 
     assigns = assign(assigns, :status_class, status_class)
@@ -2148,7 +2148,7 @@ defmodule PrismaticWeb.CerDashboardLive do
             </h4>
             <div class="grid grid-cols-2 lg:grid-cols-3 gap-2">
               <%= for source <- @screening.sources_checked do %>
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-500/10 text-green-300">
                   ✓ {source_label(source, @locale)}
                 </span>
               <% end %>
@@ -2387,7 +2387,7 @@ defmodule PrismaticWeb.CerDashboardLive do
           <button
             type="button"
             phx-click="close_modal"
-            class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
+            class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-500/50 font-medium rounded-lg text-sm px-5 py-2.5 text-center bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
           >
             {if @locale == "cs", do: "Zavřít", else: "Close"}
           </button>
@@ -2495,7 +2495,7 @@ defmodule PrismaticWeb.CerDashboardLive do
             <button
               type="button"
               phx-click="close_modal"
-              class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 sm:ml-3 sm:w-auto sm:text-sm"
+              class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-red-500 sm:ml-3 sm:w-auto sm:text-sm"
             >
               <%= if @locale == "cs" do %>
                 Zavřít
@@ -2506,7 +2506,7 @@ defmodule PrismaticWeb.CerDashboardLive do
             <button
               type="button"
               phx-click="retry_vetting_load"
-              class="mt-3 w-full inline-flex justify-center rounded-md border border-white/10 shadow-sm px-4 py-2 bg-white/[0.03] text-base font-medium text-gray-300 hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
+              class="mt-3 w-full inline-flex justify-center rounded-md border border-white/10 shadow-sm px-4 py-2 bg-white/[0.03] text-base font-medium text-gray-300 hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
             >
               <%= if @locale == "cs" do %>
                 Zkusit znovu
@@ -2669,7 +2669,7 @@ defmodule PrismaticWeb.CerDashboardLive do
             </h4>
             <div class="grid grid-cols-2 lg:grid-cols-3 gap-2">
               <%= for source <- @vetting.sources_checked do %>
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-500/10 text-green-300">
                   ✓ {source_label(source, @locale)}
                 </span>
               <% end %>
@@ -2959,7 +2959,7 @@ defmodule PrismaticWeb.CerDashboardLive do
           <button
             type="button"
             phx-click="close_modal"
-            class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
+            class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-500/50 font-medium rounded-lg text-sm px-5 py-2.5 text-center bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
           >
             {if @locale == "cs", do: "Zavřít", else: "Close"}
           </button>

@@ -281,7 +281,7 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
                     Operations Navigator
                   </h1>
                 </div>
-                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-indigo-100 text-indigo-800 bg-indigo-500/10 text-indigo-300">
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-indigo-500/10 text-indigo-300">
                   90 Operations Available
                 </span>
               </div>
@@ -402,7 +402,7 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
                       class={[
                         "w-full text-left px-3 py-2 rounded-lg text-sm transition-all duration-200",
                         if(@selected_category == category,
-                          do: "bg-indigo-100 text-indigo-900 bg-indigo-500/10 text-indigo-300",
+                          do: "bg-indigo-500/10 text-indigo-300",
                           else: "text-gray-300 hover:bg-white/5"
                         )
                       ]}
@@ -677,10 +677,10 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
     <span class={[
       "inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium",
       case @status do
-        :completed -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-        :in_progress -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-        :failed -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-        _ -> "bg-gray-100 text-gray-200 bg-gray-950 text-gray-200"
+        :completed -> "bg-green-500/10 text-green-300"
+        :in_progress -> "bg-yellow-500/10 text-yellow-300"
+        :failed -> "bg-red-500/10 text-red-300"
+        _ -> "bg-gray-950 text-gray-200"
       end
     ]}>
       {String.capitalize(to_string(@status))}
@@ -754,7 +754,7 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
             <.icon name={if @is_favorite, do: "hero-star", else: "hero-star"} class="h-4 w-4" />
           </button>
           <%= if Map.get(@operation, :requires_approval, false) do %>
-            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800 bg-red-500/10 text-red-300">
+            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-500/10 text-red-300">
               <.icon name="hero-lock-closed" class="h-3 w-3 mr-1" /> Auth Required
             </span>
           <% end %>
@@ -770,14 +770,14 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
       </p>
 
       <div class="flex items-center justify-between">
-        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-indigo-100 text-indigo-800 bg-indigo-500/10 text-indigo-300">
+        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-indigo-500/10 text-indigo-300">
           {format_category_name(@operation.category)}
         </span>
 
         <button
           phx-click="execute_operation"
           phx-value-operation_id={@operation.id}
-          class="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500 transition-colors"
+          class="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-500 transition-colors"
         >
           <.icon name="hero-play" class="h-3 w-3 mr-1" /> Execute
         </button>
@@ -797,7 +797,7 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
               {@operation.name}
             </h3>
             <%= if Map.get(@operation, :requires_approval, false) do %>
-              <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800 bg-red-500/10 text-red-300">
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-500/10 text-red-300">
                 <.icon name="hero-lock-closed" class="h-3 w-3 mr-1" /> Auth
               </span>
             <% end %>

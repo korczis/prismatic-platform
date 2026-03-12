@@ -189,7 +189,7 @@ defmodule PrismaticWeb.Intelligence.CommandCenterLive do
                 type="text"
                 name="target"
                 placeholder="Enter company name, ICO, domain, email, or person..."
-                class="flex-1 px-4 py-3 bg-white/5 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                class="flex-1 px-4 py-3 bg-white/5 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-4 focus:ring-blue-500"
                 required
               />
               <button

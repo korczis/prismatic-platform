@@ -256,7 +256,7 @@ defmodule PrismaticWeb.Auth.MfaSetupLive do
       <div class="flex justify-end pt-6 border-t">
         <button
           phx-click="start_setup"
-          class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+          class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
         >
           <.icon name="hero-shield-check" class="h-5 w-5 mr-2" /> Enable MFA
         </button>
@@ -308,7 +308,7 @@ defmodule PrismaticWeb.Auth.MfaSetupLive do
             <button
               type="submit"
               disabled={@loading}
-              class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+              class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <%= if @loading do %>
                 <.icon name="hero-arrow-path" class="h-5 w-5 mr-2 animate-spin" /> Verifying...
@@ -359,13 +359,13 @@ defmodule PrismaticWeb.Auth.MfaSetupLive do
       <div class="flex gap-4 pt-6 border-t">
         <button
           phx-click="download_backup_codes"
-          class="flex-1 inline-flex justify-center items-center px-6 py-3 border border-white/10 text-base font-medium rounded-md text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+          class="flex-1 inline-flex justify-center items-center px-6 py-3 border border-white/10 text-base font-medium rounded-md text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
         >
           <.icon name="hero-arrow-down-tray" class="h-5 w-5 mr-2" /> Download Codes
         </button>
         <.link
           navigate="/dashboard"
-          class="flex-1 inline-flex justify-center items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+          class="flex-1 inline-flex justify-center items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
         >
           Continue to Dashboard
         </.link>
@@ -414,14 +414,14 @@ defmodule PrismaticWeb.Auth.MfaSetupLive do
       <div class="flex gap-4 pt-6 border-t">
         <button
           phx-click="regenerate_backup_codes"
-          class="flex-1 inline-flex justify-center items-center px-6 py-3 border border-white/10 text-base font-medium rounded-md text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+          class="flex-1 inline-flex justify-center items-center px-6 py-3 border border-white/10 text-base font-medium rounded-md text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
         >
           <.icon name="hero-arrow-path" class="h-5 w-5 mr-2" /> Regenerate Backup Codes
         </button>
         <button
           phx-click="disable_mfa"
           data-confirm="Are you sure you want to disable Multi-Factor Authentication? This will make your account less secure."
-          class="flex-1 inline-flex justify-center items-center px-6 py-3 border border-red-300 text-base font-medium rounded-md text-red-700 bg-white hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+          class="flex-1 inline-flex justify-center items-center px-6 py-3 border border-red-300 text-base font-medium rounded-md text-red-700 bg-white hover:bg-red-50 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-red-500"
         >
           <.icon name="hero-shield-exclamation" class="h-5 w-5 mr-2" /> Disable MFA
         </button>

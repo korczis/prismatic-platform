@@ -128,7 +128,7 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
                 <select
                   phx-change="update_time_range"
                   name="range"
-                  class="block w-full px-4 py-2 pr-10 text-sm border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                  class="block w-full px-4 py-2 pr-10 text-sm border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500"
                 >
                   <option value="1h" selected={@time_range == "1h"}>Last Hour</option>
                   <option value="6h" selected={@time_range == "6h"}>Last 6 Hours</option>
@@ -142,7 +142,7 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
               <button
                 phx-click="refresh"
                 type="button"
-                class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
+                class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
               >
                 <svg class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path
@@ -181,7 +181,7 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
                   name="query"
                   value={@search_query}
                   placeholder="Search profiles, pages, or keywords..."
-                  class="block w-full pl-10 pr-3 py-3 border border-white/10 rounded-lg bg-white/[0.03] text-white placeholder-gray-500 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  class="block w-full pl-10 pr-3 py-3 border border-white/10 rounded-lg bg-white/[0.03] text-white placeholder-gray-500 focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                 />
               </div>
             </form>
@@ -429,7 +429,7 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
         <div class="mt-6">
           <.link
             navigate="/osint/social/facebook"
-            class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-lg shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
+            class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-lg shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
           >
             View Facebook Dashboard
             <svg

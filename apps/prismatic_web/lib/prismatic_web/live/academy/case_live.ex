@@ -400,7 +400,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
         <div class="ml-4 flex-shrink-0">
           <%= if @session do %>
             <div class="text-center p-3 bg-green-50 bg-green-500/20 rounded-lg border border-green-500/20">
-              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-500/10 text-green-300">
                 Session Active
               </span>
               <p class="text-xs text-gray-400 mt-2">
@@ -872,7 +872,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
             <div class="space-y-3">
               <div class="flex items-center justify-between">
                 <span class="text-sm text-gray-400">Status</span>
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-500/10 text-green-300">
                   {format_session_status(@session.status)}
                 </span>
               </div>
@@ -1021,19 +1021,19 @@ defmodule PrismaticWeb.Academy.CaseLive do
   end
 
   defp difficulty_badge_class(:beginner) do
-    "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+    "bg-green-500/10 text-green-300"
   end
 
   defp difficulty_badge_class(:intermediate) do
-    "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+    "bg-yellow-500/10 text-yellow-300"
   end
 
   defp difficulty_badge_class(:advanced) do
-    "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+    "bg-red-500/10 text-red-300"
   end
 
   defp difficulty_badge_class(_other) do
-    "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
+    "bg-white/5 text-gray-300"
   end
 
   defp format_difficulty(:beginner), do: "Beginner"

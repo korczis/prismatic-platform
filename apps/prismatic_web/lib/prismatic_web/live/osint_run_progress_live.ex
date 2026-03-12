@@ -214,7 +214,7 @@ defmodule PrismaticWeb.OsintRunProgressLive do
             <button
               phx-click="cancel_run"
               data-confirm="Are you sure you want to cancel this investigation?"
-              class="text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:outline-none focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center bg-red-600 hover:bg-red-700 focus:ring-red-800"
+              class="text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:outline-none focus:ring-red-500/50 font-medium rounded-lg text-sm px-5 py-2.5 text-center bg-red-600 hover:bg-red-700 focus:ring-red-800"
             >
               Cancel Run
             </button>
@@ -372,10 +372,10 @@ defmodule PrismaticWeb.OsintRunProgressLive do
   end
 
   defp confidence_badge_class(confidence) when confidence >= 0.8,
-    do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+    do: "bg-green-500/10 text-green-300"
 
   defp confidence_badge_class(confidence) when confidence >= 0.5,
-    do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+    do: "bg-yellow-500/10 text-yellow-300"
 
-  defp confidence_badge_class(_confidence), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp confidence_badge_class(_confidence), do: "bg-red-500/10 text-red-300"
 end

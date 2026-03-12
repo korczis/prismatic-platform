@@ -430,7 +430,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
               <div class="mt-3 flex flex-wrap gap-2">
                 <span
                   :for={capability <- template.capabilities}
-                  class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+                  class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-500/10 text-blue-300"
                 >
                   {capability}
                 </span>
@@ -471,7 +471,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
                 type="text"
                 name="value"
                 value={Map.get(@agent_config, "name", "")}
-                class="w-full px-3 py-2 border border-white/10 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white/5 text-white"
+                class="w-full px-3 py-2 border border-white/10 rounded-lg focus:ring-4 focus:ring-blue-500 bg-white/5 text-white"
                 placeholder="Enter agent name"
               />
             </div>
@@ -483,7 +483,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
               <textarea
                 name="value"
                 rows="3"
-                class="w-full px-3 py-2 border border-white/10 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white/5 text-white"
+                class="w-full px-3 py-2 border border-white/10 rounded-lg focus:ring-4 focus:ring-blue-500 bg-white/5 text-white"
                 placeholder="Describe what this agent does"
               >{Map.get(@agent_config, "description", "")}</textarea>
             </div>
@@ -495,7 +495,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
                 </label>
                 <select
                   name="value"
-                  class="w-full px-3 py-2 border border-white/10 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white/5 text-white"
+                  class="w-full px-3 py-2 border border-white/10 rounded-lg focus:ring-4 focus:ring-blue-500 bg-white/5 text-white"
                 >
                   <option value="low">Low</option>
                   <option value="normal" selected>Normal</option>
@@ -514,7 +514,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
                   value={Map.get(@agent_config, "timeout_seconds", 30)}
                   min="1"
                   max="300"
-                  class="w-full px-3 py-2 border border-white/10 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white/5 text-white"
+                  class="w-full px-3 py-2 border border-white/10 rounded-lg focus:ring-4 focus:ring-blue-500 bg-white/5 text-white"
                 />
               </div>
             </div>
@@ -619,7 +619,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
               <div class="flex flex-wrap gap-2">
                 <span
                   :for={capability <- get_in(@selected_template, [:capabilities]) || []}
-                  class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+                  class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-500/10 text-blue-300"
                 >
                   {capability}
                 </span>

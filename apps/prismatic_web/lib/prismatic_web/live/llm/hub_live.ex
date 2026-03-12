@@ -345,7 +345,7 @@ defmodule PrismaticWeb.LLM.HubLive do
     <div>
       <label class="block text-sm font-medium text-gray-300 mb-2">Provider</label>
       <select
-        class="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2 text-white focus:ring-2 focus:ring-blue-500"
+        class="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2 text-white focus:ring-4 focus:ring-blue-500"
         phx-change="change_provider"
         name="provider"
       >

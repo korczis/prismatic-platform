@@ -343,7 +343,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
                 <%!-- Refresh Button --%>
                 <button
                   phx-click="refresh_data"
-                  class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
+                  class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
                 >
                   <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
                 </button>
@@ -488,13 +488,13 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
         <%!-- Network Controls --%>
         <div class="mt-4 flex justify-between items-center">
           <div class="flex space-x-2">
-            <button class="px-3 py-1 text-xs font-medium bg-blue-100 text-blue-800 rounded-full hover:bg-blue-200 transition-colors duration-200">
+            <button class="px-3 py-1 text-xs font-medium bg-blue-500/10 text-blue-300 rounded-full hover:bg-blue-200 transition-colors duration-200">
               Zoom Fit
             </button>
-            <button class="px-3 py-1 text-xs font-medium bg-green-100 text-green-800 rounded-full hover:bg-green-200 transition-colors duration-200">
+            <button class="px-3 py-1 text-xs font-medium bg-green-500/10 text-green-300 rounded-full hover:bg-green-200 transition-colors duration-200">
               Auto Layout
             </button>
-            <button class="px-3 py-1 text-xs font-medium bg-purple-100 text-purple-800 rounded-full hover:bg-purple-200 transition-colors duration-200">
+            <button class="px-3 py-1 text-xs font-medium bg-purple-500/10 text-purple-300 rounded-full hover:bg-purple-200 transition-colors duration-200">
               Show Labels
             </button>
           </div>
@@ -591,8 +591,8 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
               class={[
                 "inline-flex items-center px-3 py-1 rounded-md text-sm font-medium transition-colors duration-200",
                 if(@paused,
-                  do: "bg-green-100 text-green-800 hover:bg-green-200",
-                  else: "bg-red-100 text-red-800 hover:bg-red-200"
+                  do: "bg-green-500/10 text-green-300 hover:bg-green-200",
+                  else: "bg-red-500/10 text-red-300 hover:bg-red-200"
                 )
               ]}
             >
@@ -602,7 +602,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
 
             <button
               phx-click="clear_event_buffer"
-              class="inline-flex items-center px-3 py-1 rounded-md text-sm font-medium bg-gray-100 text-gray-200 hover:bg-gray-200 transition-colors duration-200"
+              class="inline-flex items-center px-3 py-1 rounded-md text-sm font-medium bg-gray-500/10 text-gray-300 hover:bg-gray-200 transition-colors duration-200"
             >
               <.icon name="hero-trash" class="w-4 h-4 mr-1" /> Clear
             </button>
@@ -1083,11 +1083,11 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
   defp entity_icon(:blackboard), do: "hero-chat-bubble-left-right"
   defp entity_icon(_), do: "hero-question-mark-circle"
 
-  defp event_type_class(:modality_changed), do: "bg-blue-100 text-blue-800"
-  defp event_type_class(:trait_attached), do: "bg-green-100 text-green-800"
-  defp event_type_class(:trait_detached), do: "bg-red-100 text-red-800"
-  defp event_type_class(:system_event), do: "bg-gray-100 text-gray-200"
-  defp event_type_class(_), do: "bg-purple-100 text-purple-800"
+  defp event_type_class(:modality_changed), do: "bg-blue-500/10 text-blue-300"
+  defp event_type_class(:trait_attached), do: "bg-green-500/10 text-green-300"
+  defp event_type_class(:trait_detached), do: "bg-red-500/10 text-red-300"
+  defp event_type_class(:system_event), do: "bg-gray-500/10 text-gray-300"
+  defp event_type_class(_), do: "bg-purple-500/10 text-purple-300"
 
   defp format_timestamp(timestamp) do
     timestamp

@@ -258,7 +258,7 @@ defmodule PrismaticWeb.PromptLibraryLive do
         </div>
         <button
           phx-click="reload_prompts"
-          class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:ring-4 focus:ring-blue-300"
+          class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:ring-4 focus:ring-blue-500/50"
         >
           <span class="flex items-center gap-2">
             <.icon name="hero-arrow-path" class="w-5 h-5" /> Reload
@@ -278,7 +278,7 @@ defmodule PrismaticWeb.PromptLibraryLive do
               name="query"
               value={@search_query}
               placeholder="Search prompts..."
-              class="w-full px-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-2 focus:ring-blue-500"
+              class="w-full px-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-4 focus:ring-blue-500"
             />
             
     <!-- Category Filter -->
@@ -402,7 +402,7 @@ defmodule PrismaticWeb.PromptLibraryLive do
                         phx-blur="update_param"
                         phx-value-param={param}
                         value={Map.get(@params_form, param, "")}
-                        class="w-full px-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-2 focus:ring-blue-500"
+                        class="w-full px-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-4 focus:ring-blue-500"
                       />
                     </div>
                   <% end %>
@@ -417,7 +417,7 @@ defmodule PrismaticWeb.PromptLibraryLive do
                         phx-blur="update_param"
                         phx-value-param={param}
                         value={Map.get(@params_form, param, "")}
-                        class="w-full px-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-2 focus:ring-blue-500"
+                        class="w-full px-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-4 focus:ring-blue-500"
                       />
                     </div>
                   <% end %>
@@ -426,7 +426,7 @@ defmodule PrismaticWeb.PromptLibraryLive do
                 <button
                   phx-click="run_prompt"
                   disabled={@running}
-                  class="mt-6 w-full px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                  class="mt-6 w-full px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:ring-4 focus:ring-blue-500/50 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <%= if @running do %>
                     <span class="flex items-center justify-center gap-2">

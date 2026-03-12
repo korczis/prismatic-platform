@@ -253,13 +253,13 @@ defmodule PrismaticWeb.Ops.PsychologicalOpsLive do
           Advanced psychological influence detection and analysis operations. 28 operations across 4 domains.
         </p>
         <div class="mt-4 flex items-center gap-4">
-          <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium">
+          <span class="px-3 py-1 bg-blue-500/10 text-blue-300 rounded-full text-sm font-medium">
             Clearance: {@user_clearance.level}
           </span>
-          <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-medium">
+          <span class="px-3 py-1 bg-green-500/10 text-green-300 rounded-full text-sm font-medium">
             User: {@user_clearance.user_id}
           </span>
-          <span class="px-3 py-1 bg-purple-100 text-purple-800 rounded-full text-sm font-medium">
+          <span class="px-3 py-1 bg-purple-500/10 text-purple-300 rounded-full text-sm font-medium">
             Defensive Only
           </span>
         </div>
@@ -367,7 +367,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOpsLive do
               <span class={"px-2 py-1 rounded-full text-xs font-medium #{risk_class(operation.risk_level)}"}>
                 Risk: {operation.risk_level}
               </span>
-              <span class="px-2 py-1 bg-gray-100 text-gray-200 rounded-full text-xs font-medium">
+              <span class="px-2 py-1 bg-gray-500/10 text-gray-300 rounded-full text-xs font-medium">
                 {operation.estimated_duration} min
               </span>
             </div>
@@ -434,18 +434,18 @@ defmodule PrismaticWeb.Ops.PsychologicalOpsLive do
 
   # Helper functions for styling
 
-  defp auth_level_class(:L2), do: "bg-green-100 text-green-800"
-  defp auth_level_class(:L3), do: "bg-yellow-100 text-yellow-800"
-  defp auth_level_class(:L4), do: "bg-red-100 text-red-800"
+  defp auth_level_class(:L2), do: "bg-green-500/10 text-green-300"
+  defp auth_level_class(:L3), do: "bg-yellow-500/10 text-yellow-300"
+  defp auth_level_class(:L4), do: "bg-red-500/10 text-red-300"
 
-  defp category_class(:behavioral_influence), do: "bg-blue-100 text-blue-800"
-  defp category_class(:mass_psychology), do: "bg-purple-100 text-purple-800"
-  defp category_class(:cognitive_bias), do: "bg-pink-100 text-pink-800"
-  defp category_class(:social_engineering), do: "bg-indigo-100 text-indigo-800"
+  defp category_class(:behavioral_influence), do: "bg-blue-500/10 text-blue-300"
+  defp category_class(:mass_psychology), do: "bg-purple-500/10 text-purple-300"
+  defp category_class(:cognitive_bias), do: "bg-pink-500/10 text-pink-300"
+  defp category_class(:social_engineering), do: "bg-indigo-500/10 text-indigo-300"
 
-  defp risk_class(:medium), do: "bg-yellow-100 text-yellow-800"
-  defp risk_class(:high), do: "bg-orange-100 text-orange-800"
-  defp risk_class(:critical), do: "bg-red-100 text-red-800"
+  defp risk_class(:medium), do: "bg-yellow-500/10 text-yellow-300"
+  defp risk_class(:high), do: "bg-orange-500/10 text-orange-300"
+  defp risk_class(:critical), do: "bg-red-500/10 text-red-300"
 
   defp format_category(:behavioral_influence), do: "Behavioral Influence"
   defp format_category(:mass_psychology), do: "Mass Psychology"

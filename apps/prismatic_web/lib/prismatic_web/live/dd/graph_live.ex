@@ -240,7 +240,7 @@ defmodule PrismaticWeb.DD.GraphLive do
             <%= if @filter_rel_types != [] do %>
               <button
                 phx-click="clear_rel_filter"
-                class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800 bg-red-500/10 text-red-300 hover:bg-red-200 hover:bg-red-800 transition-colors"
+                class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-red-500/10 text-red-300 hover:bg-red-200 hover:bg-red-800 transition-colors"
               >
                 Clear filter
               </button>
@@ -554,22 +554,22 @@ defmodule PrismaticWeb.DD.GraphLive do
   end
 
   @rel_type_colors %{
-    owns: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300",
-    owned_by: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300",
-    director_of: "bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300",
-    has_director: "bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300",
-    shareholder_of: "bg-green-100 text-green-800 bg-green-500/10 text-green-300",
-    has_shareholder: "bg-green-100 text-green-800 bg-green-500/10 text-green-300",
-    partner_with: "bg-indigo-100 text-indigo-800 bg-indigo-500/10 text-indigo-300",
-    employee_of: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300",
-    employs: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300",
-    invested_in: "bg-emerald-100 text-emerald-800 bg-emerald-500/10 text-emerald-300",
-    has_investor: "bg-emerald-100 text-emerald-800 bg-emerald-500/10 text-emerald-300",
-    founded: "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300",
-    founded_by: "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300",
-    family_of: "bg-pink-100 text-pink-800 bg-pink-500/10 text-pink-300",
+    owns: "bg-blue-500/10 text-blue-300",
+    owned_by: "bg-blue-500/10 text-blue-300",
+    director_of: "bg-purple-500/10 text-purple-300",
+    has_director: "bg-purple-500/10 text-purple-300",
+    shareholder_of: "bg-green-500/10 text-green-300",
+    has_shareholder: "bg-green-500/10 text-green-300",
+    partner_with: "bg-indigo-500/10 text-indigo-300",
+    employee_of: "bg-yellow-500/10 text-yellow-300",
+    employs: "bg-yellow-500/10 text-yellow-300",
+    invested_in: "bg-emerald-500/10 text-emerald-300",
+    has_investor: "bg-emerald-500/10 text-emerald-300",
+    founded: "bg-orange-500/10 text-orange-300",
+    founded_by: "bg-orange-500/10 text-orange-300",
+    family_of: "bg-pink-500/10 text-pink-300",
     related_to: "bg-gray-200 text-gray-200 bg-white/5 text-gray-300",
-    associated_with: "bg-teal-100 text-teal-800 bg-teal-900 text-teal-300"
+    associated_with: "bg-teal-900 text-teal-300"
   }
 
   defp rel_type_badge_class(rel_type, filter_rel_types) do
@@ -585,7 +585,7 @@ defmodule PrismaticWeb.DD.GraphLive do
     if active do
       classes <> " ring-2 ring-offset-1 ring-offset-gray-900"
     else
-      "bg-gray-100 text-gray-400 bg-white/[0.03] text-gray-500"
+      "bg-gray-500/10 text-gray-400 bg-white/[0.03] text-gray-500"
     end
   end
 end

@@ -259,11 +259,11 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
                   <span class={[
                     "px-2 py-1 rounded-full text-xs font-medium",
                     case job.priority do
-                      "critical" -> "bg-red-100 text-red-800 bg-red-500/30 text-red-300"
-                      "high" -> "bg-orange-100 text-orange-800 bg-orange-500/30 text-orange-300"
-                      "medium" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/30 text-yellow-300"
-                      "low" -> "bg-green-100 text-green-800 bg-green-500/30 text-green-300"
-                      _ -> "bg-gray-100 text-gray-200 bg-gray-950/30 text-gray-300"
+                      "critical" -> "bg-red-500/30 text-red-300"
+                      "high" -> "bg-orange-500/30 text-orange-300"
+                      "medium" -> "bg-yellow-500/30 text-yellow-300"
+                      "low" -> "bg-green-500/30 text-green-300"
+                      _ -> "bg-gray-950/30 text-gray-300"
                     end
                   ]}>
                     {job.priority}
@@ -381,10 +381,10 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
                   <span class={[
                     "px-2 py-1 rounded-full text-xs font-medium",
                     case ref.strength do
-                      s when s >= 0.8 -> "bg-green-100 text-green-800 bg-green-500/30 text-green-300"
-                      s when s >= 0.6 -> "bg-yellow-100 text-yellow-800 bg-yellow-500/30 text-yellow-300"
-                      s when s >= 0.4 -> "bg-orange-100 text-orange-800 bg-orange-500/30 text-orange-300"
-                      _ -> "bg-red-100 text-red-800 bg-red-500/30 text-red-300"
+                      s when s >= 0.8 -> "bg-green-500/30 text-green-300"
+                      s when s >= 0.6 -> "bg-yellow-500/30 text-yellow-300"
+                      s when s >= 0.4 -> "bg-orange-500/30 text-orange-300"
+                      _ -> "bg-red-500/30 text-red-300"
                     end
                   ]}>
                     {Float.round(ref.strength * 100, 0)}%

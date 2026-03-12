@@ -477,10 +477,10 @@ defmodule PrismaticWeb.Cer.EnhancedCerUX do
                 <span class={[
                   "ml-2 px-2 py-1 rounded-full text-xs font-medium",
                   case @vetting.status do
-                    "completed" -> "bg-green-100 text-green-800"
-                    "processing" -> "bg-yellow-100 text-yellow-800"
-                    "failed" -> "bg-red-100 text-red-800"
-                    _ -> "bg-gray-100 text-gray-200"
+                    "completed" -> "bg-green-500/10 text-green-300"
+                    "processing" -> "bg-yellow-500/10 text-yellow-300"
+                    "failed" -> "bg-red-500/10 text-red-300"
+                    _ -> "bg-gray-500/10 text-gray-300"
                   end
                 ]}>
                   {String.capitalize(@vetting.status || "unknown")}

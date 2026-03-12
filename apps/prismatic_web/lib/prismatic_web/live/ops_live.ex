@@ -209,7 +209,7 @@ defmodule PrismaticWeb.OpsLive do
                 </div>
 
                 <div class="ml-4 flex-shrink-0">
-                  <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-200">
+                  <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-white/5 text-gray-300">
                     {mr["status"]}
                   </span>
                 </div>

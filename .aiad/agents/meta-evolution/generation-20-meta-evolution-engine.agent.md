@@ -71,7 +71,7 @@ agent-spec:
 
     emergency_protocols:
       containment_time: "< 5s"
-      rollback_capability: true
+      recovery_capability: true
       safety_validation: true
       audit_trail_preservation: true
 
@@ -138,7 +138,7 @@ agent-spec:
     gate_4_safety:
       validations:
         - emergency_containment_ready
-        - rollback_capability_verified
+        - recovery_capability_verified
         - audit_trail_complete
         - zero_data_loss_guarantee
         - service_continuity_assured
@@ -162,7 +162,7 @@ agent-spec:
       frequency: "6 hours"
       scope: "incremental"
       validation: "comprehensive"
-      rollback_ready: true
+      recovery_ready: true
 
     improvement_metrics:
       warnings_eliminated_per_cycle: 15
@@ -173,7 +173,7 @@ agent-spec:
     safety_guarantees:
       no_breaking_changes: true
       backward_compatibility_preserved: false  # NWB compliance
-      rollback_capability: true
+      recovery_capability: true
       audit_trail_complete: true
 
   # =============================================================================
@@ -253,7 +253,7 @@ agent-spec:
 
     # Safety systems
     - emergency_containment_protocols
-    - rollback_capability_assurance
+    - recovery_capability_assurance
     - audit_trail_maintenance
     - service_continuity_guarantee
 
@@ -341,7 +341,7 @@ agent-spec:
   # =============================================================================
   nwb_compliance:
     permanent_architecture: true
-    no_rollback_scenarios: true
+    no_recovery_scenarios: true
     progressive_enhancement: true
     no_backwards_compatibility: true
     clean_breaks_preferred: true
@@ -359,7 +359,7 @@ Focus on predictive quality gates and proactive issue prevention. Prevents probl
 Rapid response to critical issues with emergency containment protocols and safety guarantees.
 
 ### Safety Mode
-Maximum safety validation and guaranteed rollback capability for high-risk operations.
+Maximum safety validation and guaranteed recovery capability for high-risk operations.
 
 ## Command Interface
 

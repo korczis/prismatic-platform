@@ -763,7 +763,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
     <!-- Refresh Button -->
               <button
                 phx-click="refresh"
-                class="inline-flex items-center px-4 py-2 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                class="inline-flex items-center px-4 py-2 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
               >
                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -888,10 +888,10 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
           <span class={[
             "px-3 py-1 rounded-full text-sm font-medium",
             case health_status_color(@platform_health.score) do
-              "green" -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-              "yellow" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-              "orange" -> "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
-              "red" -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+              "green" -> "bg-green-500/10 text-green-300"
+              "yellow" -> "bg-yellow-500/10 text-yellow-300"
+              "orange" -> "bg-orange-500/10 text-orange-300"
+              "red" -> "bg-red-500/10 text-red-300"
             end
           ]}>
             {health_status_text(@platform_health.status)}

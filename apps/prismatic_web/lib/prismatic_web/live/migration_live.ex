@@ -186,7 +186,7 @@ defmodule PrismaticWeb.MigrationLive do
           <button
             type="button"
             phx-click="show_new_migration"
-            class="mt-4 md:mt-0 text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
+            class="mt-4 md:mt-0 text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-500/50 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
           >
             <svg class="w-3.5 h-3.5 me-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path
@@ -370,9 +370,9 @@ defmodule PrismaticWeb.MigrationLive do
                       <span class={[
                         "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                         case migration.status do
-                          "completed" -> "bg-green-100 text-green-800"
-                          "failed" -> "bg-red-100 text-red-800"
-                          "canceled" -> "bg-gray-100 text-gray-200"
+                          "completed" -> "bg-green-500/10 text-green-300"
+                          "failed" -> "bg-red-500/10 text-red-300"
+                          "canceled" -> "bg-gray-500/10 text-gray-300"
                         end
                       ]}>
                         {String.capitalize(migration.status)}
@@ -571,10 +571,10 @@ defmodule PrismaticWeb.MigrationLive do
                     <span class={[
                       "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                       case @migration_details.status do
-                        "running" -> "bg-blue-100 text-blue-800"
-                        "completed" -> "bg-green-100 text-green-800"
-                        "failed" -> "bg-red-100 text-red-800"
-                        "canceled" -> "bg-gray-100 text-gray-200"
+                        "running" -> "bg-blue-500/10 text-blue-300"
+                        "completed" -> "bg-green-500/10 text-green-300"
+                        "failed" -> "bg-red-500/10 text-red-300"
+                        "canceled" -> "bg-gray-500/10 text-gray-300"
                       end
                     ]}>
                       {String.capitalize(@migration_details.status)}

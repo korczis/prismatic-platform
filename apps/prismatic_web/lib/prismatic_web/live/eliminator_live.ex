@@ -424,15 +424,15 @@ defmodule PrismaticWeb.EliminatorLive do
     end
   end
 
-  defp status_badge_class("running"), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp status_badge_class("running"), do: "bg-blue-500/10 text-blue-300"
 
-  defp status_badge_class("completed"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp status_badge_class("completed"), do: "bg-green-500/10 text-green-300"
 
-  defp status_badge_class("failed"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp status_badge_class("failed"), do: "bg-red-500/10 text-red-300"
 
-  defp status_badge_class("timeout"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp status_badge_class("timeout"), do: "bg-yellow-500/10 text-yellow-300"
 
-  defp status_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp status_badge_class(_), do: "bg-white/5 text-gray-300"
 
   ## Render
 
@@ -464,7 +464,7 @@ defmodule PrismaticWeb.EliminatorLive do
             <button
               type="button"
               phx-click="show_new_execution"
-              class="inline-flex items-center rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-300 bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
+              class="inline-flex items-center rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-500/50 bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
             >
               <svg
                 class="mr-2 h-4 w-4"
@@ -484,7 +484,7 @@ defmodule PrismaticWeb.EliminatorLive do
             <button
               type="button"
               phx-click="refresh"
-              class="ml-3 inline-flex items-center rounded-lg border border-white/10 bg-white px-4 py-2 text-sm font-medium text-gray-300 hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-blue-300 border-white/5 bg-white/[0.03] text-gray-400 hover:bg-white/5 hover:text-white"
+              class="ml-3 inline-flex items-center rounded-lg border border-white/10 bg-white px-4 py-2 text-sm font-medium text-gray-300 hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-blue-500/50 border-white/5 bg-white/[0.03] text-gray-400 hover:bg-white/5 hover:text-white"
             >
               <svg
                 class="mr-2 h-4 w-4"
@@ -760,14 +760,14 @@ defmodule PrismaticWeb.EliminatorLive do
                 <div class="bg-white/[0.03] px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6">
                   <button
                     type="submit"
-                    class="inline-flex w-full justify-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-base font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 sm:ml-3 sm:w-auto sm:text-sm"
+                    class="inline-flex w-full justify-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-base font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-offset-2 sm:ml-3 sm:w-auto sm:text-sm"
                   >
                     Start Audit
                   </button>
                   <button
                     type="button"
                     phx-click="hide_new_execution"
-                    class="mt-3 inline-flex w-full justify-center rounded-md border border-white/10 bg-white px-4 py-2 text-base font-medium text-gray-300 shadow-sm hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 bg-white/[0.03] border-white/5 text-gray-300 hover:bg-white/5 sm:mt-0 sm:w-auto sm:text-sm"
+                    class="mt-3 inline-flex w-full justify-center rounded-md border border-white/10 bg-white px-4 py-2 text-base font-medium text-gray-300 shadow-sm hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-offset-2 bg-white/[0.03] border-white/5 text-gray-300 hover:bg-white/5 sm:mt-0 sm:w-auto sm:text-sm"
                   >
                     Cancel
                   </button>
@@ -799,7 +799,7 @@ defmodule PrismaticWeb.EliminatorLive do
                 <button
                   type="button"
                   phx-click="hide_result_modal"
-                  class="inline-flex w-full justify-center rounded-md border border-white/10 bg-white px-4 py-2 text-base font-medium text-gray-300 shadow-sm hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 bg-white/[0.03] border-white/5 text-gray-300 hover:bg-white/5 sm:w-auto sm:text-sm"
+                  class="inline-flex w-full justify-center rounded-md border border-white/10 bg-white px-4 py-2 text-base font-medium text-gray-300 shadow-sm hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-offset-2 bg-white/[0.03] border-white/5 text-gray-300 hover:bg-white/5 sm:w-auto sm:text-sm"
                 >
                   Close
                 </button>

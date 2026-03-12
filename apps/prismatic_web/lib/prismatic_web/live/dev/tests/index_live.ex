@@ -527,15 +527,15 @@ defmodule PrismaticWeb.DevTools.Tests.IndexLive do
                 <td class="px-4 py-3">
                   <%= case result.status do %>
                     <% :passed -> %>
-                      <span class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-green-100 text-green-800">
+                      <span class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-green-500/10 text-green-300">
                         <.icon name="hero-check" class="w-3 h-3 mr-1" /> Passed
                       </span>
                     <% :failed -> %>
-                      <span class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-red-100 text-red-800">
+                      <span class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-red-500/10 text-red-300">
                         <.icon name="hero-x-mark" class="w-3 h-3 mr-1" /> Failed
                       </span>
                     <% :skipped -> %>
-                      <span class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-yellow-100 text-yellow-800">
+                      <span class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-yellow-500/10 text-yellow-300">
                         <.icon name="hero-minus" class="w-3 h-3 mr-1" /> Skipped
                       </span>
                   <% end %>

@@ -557,7 +557,7 @@ defmodule PrismaticWeb.Societies.SocietyLive do
 
       <%= if Map.get(@agent, :domain) do %>
         <div class="mt-2">
-          <span class="text-xs px-2 py-1 bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300 rounded">
+          <span class="text-xs px-2 py-1 bg-purple-500/10 text-purple-300 rounded">
             {@agent.domain}
           </span>
         </div>
@@ -710,12 +710,12 @@ defmodule PrismaticWeb.Societies.SocietyLive do
           phx-change={@on_update}
           phx-hook="CommandInput"
           placeholder={@placeholder}
-          class="flex-1 px-4 py-2 border border-white/10 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white/5 text-white"
+          class="flex-1 px-4 py-2 border border-white/10 rounded-lg focus:ring-4 focus:ring-blue-500 bg-white/5 text-white"
           autocomplete="off"
         />
         <button
           type="submit"
-          class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:ring-2 focus:ring-blue-500"
+          class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:ring-4 focus:ring-blue-500"
         >
           Send
         </button>

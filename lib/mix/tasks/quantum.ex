@@ -159,23 +159,33 @@ defmodule Mix.Tasks.Quantum.Analyze do
 
     # Foundation status
     foundation = assessment.foundation_status
+    state_text = "#{foundation.state}"
+    proofs_text = "#{foundation.mathematical_proofs_valid}"
+    resistance_text = "#{foundation.quantum_resistance_level}"
+    threat_level_text = "#{foundation.threat_level}"
+    perf_impact_text = "#{Float.round(foundation.performance_impact * 100, 1)}"
+
     Mix.shell().info([
-      "🏛️  Foundation Status: ", status_color(foundation.state), "#{foundation.state}",
+      "🏛️  Foundation Status: ", status_color(foundation.state), state_text,
       IO.ANSI.reset(),
-      "\n   Quantum Resistance: #{foundation.quantum_resistance_level} bits",
-      "\n   Threat Level: #{foundation.threat_level}/10",
-      "\n   Performance Impact: #{Float.round(foundation.performance_impact * 100, 1)}%",
-      "\n   Mathematical Proofs: ", boolean_color(foundation.mathematical_proofs_valid), "#{foundation.mathematical_proofs_valid}",
+      "\n   Quantum Resistance: ", resistance_text, " bits",
+      "\n   Threat Level: ", threat_level_text, "/10",
+      "\n   Performance Impact: ", perf_impact_text, "%",
+      "\n   Mathematical Proofs: ", boolean_color(foundation.mathematical_proofs_valid), proofs_text,
       IO.ANSI.reset()
     ])
 
     # Algorithm health
     algorithm_health = assessment.algorithm_health
+    overall_status_text = "#{algorithm_health.overall_status}"
+    total_algorithms_text = "#{algorithm_health.total_algorithms}"
+    initialized_text = "#{algorithm_health.initialized}"
+
     Mix.shell().info([
-      "\n🔐 Algorithm Health: ", status_color(algorithm_health.overall_status), "#{algorithm_health.overall_status}",
+      "\n🔐 Algorithm Health: ", status_color(algorithm_health.overall_status), overall_status_text,
       IO.ANSI.reset(),
-      "\n   Algorithms Available: #{algorithm_health.total_algorithms}",
-      "\n   Initialized: ", boolean_color(algorithm_health.initialized), "#{algorithm_health.initialized}",
+      "\n   Algorithms Available: ", total_algorithms_text,
+      "\n   Initialized: ", boolean_color(algorithm_health.initialized), initialized_text,
       IO.ANSI.reset()
     ])
 
@@ -185,22 +195,31 @@ defmodule Mix.Tasks.Quantum.Analyze do
 
     # Threat landscape
     threats = assessment.threat_landscape
+    current_threat_text = "#{threats.current_threat_level}"
+    active_sources_text = "#{threats.active_sources}"
+    confidence_text = "#{Float.round(threats.confidence_level * 100, 1)}"
+    trend_direction_text = "#{threats.trend_direction}"
+
     Mix.shell().info([
       "\n⚠️  Threat Landscape:",
-      "\n   Current Threat Level: #{threats.current_threat_level}/10",
-      "\n   Active Sources: #{threats.active_sources}",
-      "\n   Confidence: #{Float.round(threats.confidence_level * 100, 1)}%",
-      "\n   Trend: ", trend_color(threats.trend_direction), "#{threats.trend_direction}",
+      "\n   Current Threat Level: ", current_threat_text, "/10",
+      "\n   Active Sources: ", active_sources_text,
+      "\n   Confidence: ", confidence_text, "%",
+      "\n   Trend: ", trend_color(threats.trend_direction), trend_direction_text,
       IO.ANSI.reset()
     ])
 
     # Performance metrics
     performance = assessment.performance_metrics
+    memory_text = format_bytes(performance.memory_usage)
+    process_count_text = "#{performance.process_count}"
+    reduction_count_text = format_number(performance.reduction_count)
+
     Mix.shell().info([
       "\n⚡ Performance Metrics:",
-      "\n   Memory Usage: #{format_bytes(performance.memory_usage)}",
-      "\n   Process Count: #{performance.process_count}",
-      "\n   Reduction Count: #{format_number(performance.reduction_count)}"
+      "\n   Memory Usage: ", memory_text,
+      "\n   Process Count: ", process_count_text,
+      "\n   Reduction Count: ", reduction_count_text
     ])
 
     # Recommendations
@@ -210,13 +229,16 @@ defmodule Mix.Tasks.Quantum.Analyze do
       ])
 
       Enum.each(assessment.recommendations, fn recommendation ->
-        Mix.shell().info("   • #{recommendation}")
+        recommendation_text = "#{recommendation}"
+        Mix.shell().info(["   • ", recommendation_text])
       end)
     end
 
+    completion_time_text = DateTime.to_string(assessment.foundation_status.timestamp)
+
     Mix.shell().info([
       "\n", IO.ANSI.green(),
-      "✅ Analysis completed at #{DateTime.to_string(assessment.foundation_status.timestamp)}",
+      "✅ Analysis completed at ", completion_time_text,
       IO.ANSI.reset()
     ])
   end
@@ -225,10 +247,14 @@ defmodule Mix.Tasks.Quantum.Analyze do
     Mix.shell().info("\n   📊 Detailed Algorithm Status:")
 
     Enum.each(algorithms, fn {alg_name, health} ->
+      alg_name_text = "#{alg_name}"
+      status_text = "#{health.status}"
+      variants_text = "#{health.variants_available}"
+
       Mix.shell().info([
-        "     #{alg_name}: ", status_color(health.status), "#{health.status}",
+        "     ", alg_name_text, ": ", status_color(health.status), status_text,
         IO.ANSI.reset(),
-        " (#{health.variants_available} variants)"
+        " (", variants_text, " variants)"
       ])
     end)
   end
@@ -238,7 +264,8 @@ defmodule Mix.Tasks.Quantum.Analyze do
 
     if output_file do
       File.write!(output_file, json)
-      Mix.shell().info("Analysis saved to #{output_file}")
+      output_file_text = "#{output_file}"
+      Mix.shell().info(["Analysis saved to ", output_file_text])
     else
       IO.puts(json)
     end
@@ -322,12 +349,17 @@ defmodule Mix.Tasks.Quantum.Status do
   end
 
   defp display_compact_status(status) do
+    qr_text = "#{status.quantum_resistance_level}"
+    tl_text = "#{status.threat_level}"
+    perf_text = "#{Float.round(status.performance_impact * 100, 1)}"
+    emergency_indicator = if(status.emergency_protocols_active, do: "🚨 EMERGENCY", else: "✅")
+
     Mix.shell().info([
       "Foundation: ", status_indicator(status.state), " ",
-      "QR: #{status.quantum_resistance_level}bits ",
-      "TL: #{status.threat_level}/10 ",
-      "Perf: #{Float.round(status.performance_impact * 100, 1)}% ",
-      if(status.emergency_protocols_active, do: "🚨 EMERGENCY", else: "✅")
+      "QR: ", qr_text, "bits ",
+      "TL: ", tl_text, "/10 ",
+      "Perf: ", perf_text, "% ",
+      emergency_indicator
     ])
   end
 
@@ -338,43 +370,60 @@ defmodule Mix.Tasks.Quantum.Status do
       IO.ANSI.reset()
     ])
 
+    state_text = "#{status.state}"
+    resistance_level_text = "#{status.quantum_resistance_level}"
+    threat_level_text = "#{status.threat_level}"
+    performance_text = "#{Float.round(status.performance_impact * 100, 1)}"
+    math_proofs_text = "#{status.mathematical_proofs_valid}"
+    emergency_protocols_text = "#{status.emergency_protocols_active}"
+
     Mix.shell().info([
-      "🏛️  Foundation State: ", status_color(status.state), "#{status.state}",
+      "🏛️  Foundation State: ", status_color(status.state), state_text,
       IO.ANSI.reset(),
-      "\n🛡️  Quantum Resistance: #{status.quantum_resistance_level} bits",
-      "\n⚠️  Threat Level: #{status.threat_level}/10",
-      "\n⚡ Performance Impact: #{Float.round(status.performance_impact * 100, 1)}%",
-      "\n🔬 Mathematical Proofs: ", boolean_color(status.mathematical_proofs_valid), "#{status.mathematical_proofs_valid}",
+      "\n🛡️  Quantum Resistance: ", resistance_level_text, " bits",
+      "\n⚠️  Threat Level: ", threat_level_text, "/10",
+      "\n⚡ Performance Impact: ", performance_text, "%",
+      "\n🔬 Mathematical Proofs: ", boolean_color(status.mathematical_proofs_valid), math_proofs_text,
       IO.ANSI.reset(),
-      "\n🚨 Emergency Protocols: ", boolean_color(status.emergency_protocols_active), "#{status.emergency_protocols_active}",
+      "\n🚨 Emergency Protocols: ", boolean_color(status.emergency_protocols_active), emergency_protocols_text,
       IO.ANSI.reset()
     ])
 
     # Metrics
+    evolution_count_text = "#{status.metrics.evolution_count}"
+    threat_detections_text = "#{status.metrics.threat_detections}"
+    emergency_activations_text = "#{status.metrics.emergency_activations}"
+    algorithm_transitions_text = "#{status.metrics.algorithm_transitions}"
+
     Mix.shell().info([
       "\n📊 Metrics:",
-      "\n   Evolutions: #{status.metrics.evolution_count}",
-      "\n   Threat Detections: #{status.metrics.threat_detections}",
-      "\n   Emergency Activations: #{status.metrics.emergency_activations}",
-      "\n   Algorithm Transitions: #{status.metrics.algorithm_transitions}"
+      "\n   Evolutions: ", evolution_count_text,
+      "\n   Threat Detections: ", threat_detections_text,
+      "\n   Emergency Activations: ", emergency_activations_text,
+      "\n   Algorithm Transitions: ", algorithm_transitions_text
     ])
 
     # Active algorithms
     if map_size(status.active_algorithms) > 0 do
       Mix.shell().info("\n🔐 Active Algorithms:")
       Enum.each(status.active_algorithms, fn {alg, details} ->
-        Mix.shell().info("   • #{alg}: #{details}")
+        alg_text = "#{alg}"
+        details_text = "#{details}"
+        Mix.shell().info(["   • ", alg_text, ": ", details_text])
       end)
     end
 
+    last_evolution_text = if status.last_evolution do
+      format_datetime(status.last_evolution)
+    else
+      "Never"
+    end
+
+    status_updated_text = format_datetime(status.timestamp)
+
     Mix.shell().info([
-      "\n🕒 Last Evolution: ",
-      if status.last_evolution do
-        format_datetime(status.last_evolution)
-      else
-        "Never"
-      end,
-      "\n🕒 Status Updated: #{format_datetime(status.timestamp)}"
+      "\n🕒 Last Evolution: ", last_evolution_text,
+      "\n🕒 Status Updated: ", status_updated_text
     ])
   end
 
@@ -489,17 +538,21 @@ defmodule Mix.Tasks.Quantum.EmergencyResponse do
   defp show_emergency_types do
     Mix.shell().info("\nAvailable emergency types:")
     Enum.each(@emergency_types, fn type ->
-      Mix.shell().info("  • #{type}")
+      type_text = "#{type}"
+      Mix.shell().info(["  • ", type_text])
     end)
   end
 
   defp confirm_emergency_activation(emergency_type, threat_level) do
+    emergency_type_text = "#{emergency_type}"
+    threat_level_text = "#{threat_level}"
+
     Mix.shell().info([
       IO.ANSI.red(), IO.ANSI.bright(),
       "\n⚠️  EMERGENCY RESPONSE ACTIVATION WARNING ⚠️\n",
       IO.ANSI.reset(),
-      "\nEmergency Type: #{emergency_type}",
-      "\nThreat Level: #{threat_level}/10",
+      "\nEmergency Type: ", emergency_type_text,
+      "\nThreat Level: ", threat_level_text, "/10",
       "\nThis will activate emergency protocols with potential system impact."
     ])
 
@@ -512,13 +565,17 @@ defmodule Mix.Tasks.Quantum.EmergencyResponse do
   end
 
   defp simulate_emergency_response(emergency_type, context) do
+    emergency_type_text = "#{emergency_type}"
+    threat_level_text = "#{context.threat_level}"
+    context_text = "#{inspect(context)}"
+
     Mix.shell().info([
       IO.ANSI.yellow(),
       "\n🔍 SIMULATING EMERGENCY RESPONSE",
       IO.ANSI.reset(),
-      "\nType: #{emergency_type}",
-      "\nThreat Level: #{context.threat_level}/10",
-      "\nContext: #{inspect(context)}"
+      "\nType: ", emergency_type_text,
+      "\nThreat Level: ", threat_level_text, "/10",
+      "\nContext: ", context_text
     ])
 
     Mix.shell().info("\n📋 Would execute the following actions:")
@@ -538,23 +595,30 @@ defmodule Mix.Tasks.Quantum.EmergencyResponse do
   defp activate_emergency_response(emergency_type, context) do
     emergency_atom = String.to_existing_atom(emergency_type)
 
+    emergency_type_text = "#{emergency_type}"
+    threat_level_text = "#{context.threat_level}"
+
     Mix.shell().info([
       IO.ANSI.red(), IO.ANSI.bright(),
       "\n🚨 ACTIVATING EMERGENCY RESPONSE 🚨",
       IO.ANSI.reset(),
-      "\nType: #{emergency_type}",
-      "\nThreat Level: #{context.threat_level}/10"
+      "\nType: ", emergency_type_text,
+      "\nThreat Level: ", threat_level_text, "/10"
     ])
 
     case EmergencyResponse.activate(emergency_atom, context) do
       {:ok, emergency_plan} ->
+        plan_id_text = "#{emergency_plan.plan_id}"
+        authority_level_text = "#{emergency_plan.authority_level}"
+        response_actions_text = "#{length(emergency_plan.response_actions)}"
+
         Mix.shell().info([
           IO.ANSI.green(),
           "\n✅ Emergency response activated successfully",
           IO.ANSI.reset(),
-          "\nPlan ID: #{emergency_plan.plan_id}",
-          "\nAuthority Level: #{emergency_plan.authority_level}",
-          "\nResponse Actions: #{length(emergency_plan.response_actions)}"
+          "\nPlan ID: ", plan_id_text,
+          "\nAuthority Level: ", authority_level_text,
+          "\nResponse Actions: ", response_actions_text
         ])
 
         show_response_actions(emergency_plan.response_actions)
@@ -564,17 +628,21 @@ defmodule Mix.Tasks.Quantum.EmergencyResponse do
 
         case EmergencyResponse.execute_plan(emergency_plan) do
           {:ok, execution_result} ->
+            actions_executed_text = "#{execution_result.actions_executed}"
+            duration_text = "#{execution_result.execution_duration_seconds}"
+
             Mix.shell().info([
               IO.ANSI.green(),
               "\n✅ Emergency response completed successfully",
               IO.ANSI.reset(),
-              "\nActions Executed: #{execution_result.actions_executed}",
-              "\nDuration: #{execution_result.execution_duration_seconds}s"
+              "\nActions Executed: ", actions_executed_text,
+              "\nDuration: ", duration_text, "s"
             ])
 
           {:error, reason} ->
+            error_reason_text = "#{inspect(reason)}"
             Mix.shell().error([
-              "\n❌ Emergency response execution failed: #{inspect(reason)}"
+              "\n❌ Emergency response execution failed: ", error_reason_text
             ])
         end
 
@@ -654,11 +722,13 @@ defmodule Mix.Tasks.Quantum.Upgrade do
     Mix.shell().info("  5. Validate security improvements")
 
     if opts[:algorithm] do
-      Mix.shell().info("  • Target Algorithm: #{opts[:algorithm]}")
+      algorithm_text = "#{opts[:algorithm]}"
+      Mix.shell().info(["  • Target Algorithm: ", algorithm_text])
     end
 
     if opts[:level] do
-      Mix.shell().info("  • Target Security Level: #{opts[:level]}")
+      level_text = "#{opts[:level]}"
+      Mix.shell().info(["  • Target Security Level: ", level_text])
     end
 
     Mix.shell().info([
@@ -686,11 +756,13 @@ defmodule Mix.Tasks.Quantum.Upgrade do
 
     case Foundation.trigger_evolution() do
       {:ok, evolution_id} ->
+        evolution_id_text = "#{evolution_id}"
+
         Mix.shell().info([
           IO.ANSI.green(),
           "\n✅ Quantum evolution triggered successfully",
           IO.ANSI.reset(),
-          "\nEvolution ID: #{evolution_id}"
+          "\nEvolution ID: ", evolution_id_text
         ])
 
         monitor_evolution_progress(evolution_id)
@@ -714,9 +786,11 @@ defmodule Mix.Tasks.Quantum.Upgrade do
     # In a real implementation, this would poll for status updates
     Process.sleep(1000)
 
+    evolution_id_text = "#{evolution_id}"
+
     Mix.shell().info([
       IO.ANSI.green(),
-      "✅ Evolution monitoring started for #{evolution_id}",
+      "✅ Evolution monitoring started for ", evolution_id_text,
       IO.ANSI.reset(),
       "\nUse 'mix quantum.status' to check current status"
     ])

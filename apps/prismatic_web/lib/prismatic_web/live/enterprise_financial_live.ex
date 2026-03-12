@@ -197,7 +197,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
                 id="dropdownExportButton"
                 data-dropdown-toggle="dropdownExport"
                 type="button"
-                class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
+                class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-500/50 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
               >
                 <.icon name="document-arrow-down" class="w-4 h-4 mr-2" /> Export Report
                 <.icon name="chevron-down" class="w-4 h-4 ml-2" />
@@ -582,8 +582,8 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
                 class={[
                   "px-3 py-1 text-xs font-medium rounded-md",
                   if(@selected_timeframe == "monthly",
-                    do: "bg-blue-100 text-blue-800 bg-blue-500/20 text-blue-400",
-                    else: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+                    do: "bg-blue-500/20 text-blue-400",
+                    else: "bg-white/5 text-gray-300"
                   )
                 ]}
               >
@@ -595,8 +595,8 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
                 class={[
                   "px-3 py-1 text-xs font-medium rounded-md",
                   if(@selected_timeframe == "quarterly",
-                    do: "bg-blue-100 text-blue-800 bg-blue-500/20 text-blue-400",
-                    else: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+                    do: "bg-blue-500/20 text-blue-400",
+                    else: "bg-white/5 text-gray-300"
                   )
                 ]}
               >

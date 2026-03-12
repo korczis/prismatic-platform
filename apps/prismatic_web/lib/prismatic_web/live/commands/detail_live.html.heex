@@ -344,7 +344,7 @@
                               phx-value-param={param.name}
                               value={Map.get(@execution_params, param.name, param.default || "")}
                               placeholder={param.default || "Enter #{param.name}..."}
-                              class="w-full bg-gray-800 border-gray-600 text-white rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                              class="w-full bg-gray-800 border-gray-600 text-white rounded-lg px-3 py-2 text-sm focus:ring-4 focus:ring-blue-500 focus:border-transparent"
                             />
                         <% end %>
                         <p class="text-xs text-gray-500 mt-1">{param.description}</p>

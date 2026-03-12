@@ -385,12 +385,12 @@ defmodule PrismaticWeb.Osint.SettingsLive do
     end
   end
 
-  defp circuit_breaker_badge_class(:closed), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-  defp circuit_breaker_badge_class(:open), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp circuit_breaker_badge_class(:closed), do: "bg-green-500/10 text-green-300"
+  defp circuit_breaker_badge_class(:open), do: "bg-red-500/10 text-red-300"
 
-  defp circuit_breaker_badge_class(:half_open), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp circuit_breaker_badge_class(:half_open), do: "bg-yellow-500/10 text-yellow-300"
 
-  defp circuit_breaker_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp circuit_breaker_badge_class(_), do: "bg-white/5 text-gray-300"
 
   defp circuit_breaker_label(:closed), do: "Closed (Healthy)"
   defp circuit_breaker_label(:open), do: "Open (Failing)"
@@ -907,7 +907,7 @@ defmodule PrismaticWeb.Osint.SettingsLive do
                   phx-click="toggle_source"
                   phx-value-source={id}
                   class={[
-                    "relative inline-flex flex-shrink-0 h-6 w-11 border-2 border-transparent rounded-full cursor-pointer transition-colors ease-in-out duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500",
+                    "relative inline-flex flex-shrink-0 h-6 w-11 border-2 border-transparent rounded-full cursor-pointer transition-colors ease-in-out duration-200 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500",
                     if(Map.get(config, :enabled, true), do: "bg-indigo-600", else: "bg-white/10")
                   ]}
                 >

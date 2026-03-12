@@ -416,21 +416,21 @@ defmodule PrismaticWeb.OsintAnalyticsLive do
   defp format_status(:failed), do: "Failed"
   defp format_status(status), do: status |> to_string() |> String.capitalize()
 
-  defp status_badge_class(:initialized), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp status_badge_class(:initialized), do: "bg-blue-500/10 text-blue-300"
 
-  defp status_badge_class(:completed), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp status_badge_class(:completed), do: "bg-green-500/10 text-green-300"
 
-  defp status_badge_class(:failed), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp status_badge_class(:failed), do: "bg-red-500/10 text-red-300"
 
-  defp status_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
+  defp status_badge_class(_), do: "bg-white/5 text-gray-300"
 
-  defp investigation_type_class(:email), do: "bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
+  defp investigation_type_class(:email), do: "bg-purple-500/10 text-purple-300"
 
-  defp investigation_type_class(:domain), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp investigation_type_class(:domain), do: "bg-blue-500/10 text-blue-300"
 
-  defp investigation_type_class(:ip), do: "bg-cyan-100 text-cyan-800 bg-cyan-900 text-cyan-300"
+  defp investigation_type_class(:ip), do: "bg-cyan-900 text-cyan-300"
 
-  defp investigation_type_class(:phone), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp investigation_type_class(:phone), do: "bg-green-500/10 text-green-300"
 
-  defp investigation_type_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
+  defp investigation_type_class(_), do: "bg-white/5 text-gray-300"
 end

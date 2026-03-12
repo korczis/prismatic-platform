@@ -64,7 +64,7 @@
         <h3 class="text-sm font-medium text-gray-400 mb-2">Tags</h3>
         <div class="flex flex-wrap gap-2">
           <%= for tag <- @dork.tags do %>
-            <span class="inline-flex items-center px-3 py-1 rounded-md text-sm font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300">
+            <span class="inline-flex items-center px-3 py-1 rounded-md text-sm font-medium bg-blue-500/10 text-blue-300">
               {tag}
             </span>
           <% end %>
@@ -163,7 +163,7 @@
                     phx-change="update_variable"
                     name="value"
                     phx-value-name={var_name}
-                    class="block w-full px-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent sm:text-sm"
+                    class="block w-full px-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-4 focus:ring-blue-500 focus:border-transparent sm:text-sm"
                   >
                     <%= for option <- var_meta["options"] do %>
                       <option
@@ -183,7 +183,7 @@
                     phx-value-name={var_name}
                     value={Map.get(@variable_values, var_name, "")}
                     placeholder={var_meta["example"] || "Enter #{var_name}..."}
-                    class="block w-full px-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent sm:text-sm"
+                    class="block w-full px-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white placeholder-gray-400 focus:ring-4 focus:ring-blue-500 focus:border-transparent sm:text-sm"
                   />
                 <% end %>
 
@@ -294,7 +294,7 @@
           <button
             type="button"
             phx-click="copy_query"
-            class="inline-flex items-center px-3 py-1 text-xs font-medium text-blue-300 bg-white/[0.03] border-2 border-blue-300 border-blue-600 rounded-md hover:bg-blue-50 hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
+            class="inline-flex items-center px-3 py-1 text-xs font-medium text-blue-300 bg-white/[0.03] border-2 border-blue-300 border-blue-600 rounded-md hover:bg-blue-50 hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
           >
             <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
@@ -335,7 +335,7 @@
           type="button"
           phx-click="execute_search"
           disabled={@executing}
-          class={"flex-1 inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white transition-all #{if @executing, do: "bg-gray-400 cursor-not-allowed", else: "bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"}"}
+          class={"flex-1 inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white transition-all #{if @executing, do: "bg-gray-400 cursor-not-allowed", else: "bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"}"}
         >
           <%= if @executing do %>
             <svg
@@ -376,7 +376,7 @@
         <button
           type="button"
           phx-click="open_google_search"
-          class="inline-flex items-center px-4 py-3 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
+          class="inline-flex items-center px-4 py-3 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
         >
           <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
@@ -464,7 +464,7 @@
               results
             </p>
             <div class="flex items-center gap-2">
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-500/10 text-green-300">
                 <span class="w-2 h-2 bg-green-400 rounded-full mr-1"></span> Live Results
               </span>
             </div>

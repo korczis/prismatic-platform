@@ -266,7 +266,7 @@ defmodule PrismaticWeb.KernelAgentsLive do
               <button
                 type="button"
                 phx-click="clear_filters"
-                class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
               >
                 Clear Filters
               </button>
@@ -355,7 +355,7 @@ defmodule PrismaticWeb.KernelAgentsLive do
                       <div class="flex flex-wrap gap-1">
                         <span
                           :for={capability <- agent.capabilities}
-                          class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+                          class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-500/10 text-blue-300"
                         >
                           {capability}
                         </span>
@@ -438,10 +438,10 @@ defmodule PrismaticWeb.KernelAgentsLive do
   defp agent_status_badge(assigns) do
     {color_class, text} =
       case assigns.status do
-        :online -> {"bg-green-100 text-green-800 bg-green-500/10 text-green-300", "Online"}
-        :offline -> {"bg-gray-100 text-gray-200 bg-gray-950 text-gray-300", "Offline"}
-        :error -> {"bg-red-100 text-red-800 bg-red-500/10 text-red-300", "Error"}
-        _ -> {"bg-gray-100 text-gray-200 bg-gray-950 text-gray-300", "Unknown"}
+        :online -> {"bg-green-500/10 text-green-300", "Online"}
+        :offline -> {"bg-gray-950 text-gray-300", "Offline"}
+        :error -> {"bg-red-500/10 text-red-300", "Error"}
+        _ -> {"bg-gray-950 text-gray-300", "Unknown"}
       end
 
     assigns = assign(assigns, :color_class, color_class)
@@ -458,16 +458,16 @@ defmodule PrismaticWeb.KernelAgentsLive do
     {color_class, text, icon} =
       case assigns.health do
         :healthy ->
-          {"bg-green-100 text-green-800 bg-green-500/10 text-green-300", "Healthy", "check-circle"}
+          {"bg-green-500/10 text-green-300", "Healthy", "check-circle"}
 
         :degraded ->
-          {"bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300", "Degraded", "exclamation-triangle"}
+          {"bg-yellow-500/10 text-yellow-300", "Degraded", "exclamation-triangle"}
 
         :unhealthy ->
-          {"bg-red-100 text-red-800 bg-red-500/10 text-red-300", "Unhealthy", "x-circle"}
+          {"bg-red-500/10 text-red-300", "Unhealthy", "x-circle"}
 
         _ ->
-          {"bg-gray-100 text-gray-200 bg-gray-950 text-gray-300", "Unknown", "question-mark-circle"}
+          {"bg-gray-950 text-gray-300", "Unknown", "question-mark-circle"}
       end
 
     assigns = assign(assigns, :color_class, color_class)

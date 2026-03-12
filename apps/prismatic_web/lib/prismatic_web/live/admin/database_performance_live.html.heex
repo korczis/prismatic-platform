@@ -12,7 +12,7 @@
       <button
         phx-click="refresh_metrics"
         type="button"
-        class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-4 py-2 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30"
+        class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-500/50 font-medium rounded-lg text-sm px-4 py-2 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30"
       >
         <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
       </button>
@@ -327,7 +327,7 @@
                 {format_percentage(@metrics.query_cache.hit_rate || 0.0)}
               </td>
               <td class="px-6 py-4 whitespace-nowrap">
-                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800 bg-green-500/10 text-green-300">
+                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-500/10 text-green-300">
                   ACTIVE
                 </span>
               </td>
@@ -345,7 +345,7 @@
                 {format_duration(@metrics.performance.avg_duration || 0.0)}
               </td>
               <td class="px-6 py-4 whitespace-nowrap">
-                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300">
+                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-blue-500/10 text-blue-300">
                   MONITORING
                 </span>
               </td>

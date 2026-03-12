@@ -229,14 +229,14 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
               <button
                 type="button"
                 phx-click="refresh_provider"
-                class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
               >
                 <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
               </button>
 
               <a
                 href={~p"/osint/eu/providers"}
-                class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
               >
                 <.icon name="hero-arrow-left" class="w-4 h-4 mr-2" /> Back to Providers
               </a>
@@ -277,7 +277,7 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
                     <dd class="mt-1">
                       <div class="flex flex-wrap gap-1">
                         <%= for lang <- @provider.languages do %>
-                          <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-300">
+                          <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-white/5 text-gray-300">
                             {String.upcase(lang)}
                           </span>
                         <% end %>

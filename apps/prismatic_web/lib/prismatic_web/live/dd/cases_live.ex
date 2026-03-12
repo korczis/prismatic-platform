@@ -189,35 +189,35 @@ defmodule PrismaticWeb.DD.CasesLive do
   defp get_status_class(status) do
     case status do
       "active" ->
-        "px-2 py-1 text-xs font-medium rounded bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+        "px-2 py-1 text-xs font-medium rounded bg-green-500/10 text-green-300"
 
       "completed" ->
-        "px-2 py-1 text-xs font-medium rounded bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+        "px-2 py-1 text-xs font-medium rounded bg-blue-500/10 text-blue-300"
 
       "archived" ->
-        "px-2 py-1 text-xs font-medium rounded bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+        "px-2 py-1 text-xs font-medium rounded bg-white/5 text-gray-300"
 
       _ ->
-        "px-2 py-1 text-xs font-medium rounded bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+        "px-2 py-1 text-xs font-medium rounded bg-white/5 text-gray-300"
     end
   end
 
   defp get_risk_class(risk) do
     case risk do
       "low" ->
-        "px-2 py-1 text-xs font-medium rounded bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+        "px-2 py-1 text-xs font-medium rounded bg-green-500/10 text-green-300"
 
       "medium" ->
-        "px-2 py-1 text-xs font-medium rounded bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+        "px-2 py-1 text-xs font-medium rounded bg-yellow-500/10 text-yellow-300"
 
       "high" ->
-        "px-2 py-1 text-xs font-medium rounded bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
+        "px-2 py-1 text-xs font-medium rounded bg-orange-500/10 text-orange-300"
 
       "critical" ->
-        "px-2 py-1 text-xs font-medium rounded bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+        "px-2 py-1 text-xs font-medium rounded bg-red-500/10 text-red-300"
 
       _ ->
-        "px-2 py-1 text-xs font-medium rounded bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+        "px-2 py-1 text-xs font-medium rounded bg-white/5 text-gray-300"
     end
   end
 

@@ -189,7 +189,7 @@ defmodule PrismaticWeb.LegalComplianceLive do
                     {item.title}
                   </td>
                   <td class="px-6 py-4">
-                    <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded bg-blue-500/10 text-blue-300">
+                    <span class="bg-blue-500/10 text-blue-300 text-xs font-medium px-2.5 py-0.5 rounded ">
                       {format_category(item.category)}
                     </span>
                   </td>
@@ -311,13 +311,13 @@ defmodule PrismaticWeb.LegalComplianceLive do
     Enum.filter(items, &(&1.status == status and &1.category == category))
   end
 
-  defp status_color("compliant"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp status_color("compliant"), do: "bg-green-500/10 text-green-300"
 
-  defp status_color("action_required"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp status_color("action_required"), do: "bg-yellow-500/10 text-yellow-300"
 
-  defp status_color("non_compliant"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp status_color("non_compliant"), do: "bg-red-500/10 text-red-300"
 
-  defp status_color(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp status_color(_), do: "bg-white/5 text-gray-300"
 
   defp format_status("compliant"), do: "Compliant"
   defp format_status("action_required"), do: "Action Required"

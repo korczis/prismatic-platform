@@ -118,21 +118,21 @@ defmodule PrismaticWeb.RevenueDashboardLive do
               <h1 class="text-3xl font-bold text-white">
                 Revenue Dashboard
               </h1>
-              <span class="ml-4 px-3 py-1 text-xs font-medium bg-blue-100 text-blue-800 rounded-full bg-blue-500/10 text-blue-300">
+              <span class="ml-4 px-3 py-1 text-xs font-medium bg-blue-500/10 text-blue-300 rounded-full ">
                 ARCHER SUPREME
               </span>
             </div>
             <div class="flex items-center space-x-4">
               <button
                 phx-click="refresh_data"
-                class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
               >
                 <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
               </button>
               <div class="relative">
                 <button
                   id="export-menu-button"
-                  class="inline-flex items-center px-4 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 bg-white/5 text-gray-300 border-white/5"
+                  class="inline-flex items-center px-4 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500 bg-white/5 text-gray-300 border-white/5"
                 >
                   <.icon name="hero-arrow-down-tray" class="w-4 h-4 mr-2" /> Export
                 </button>
@@ -424,13 +424,13 @@ defmodule PrismaticWeb.RevenueDashboardLive do
           <div class="space-y-4">
             <div class="flex items-center justify-between">
               <span class="text-sm font-medium text-gray-400">Next 30 Days</span>
-              <span class="px-2 py-1 text-xs font-medium bg-red-100 text-red-800 rounded-full bg-red-500/10 text-red-300">
+              <span class="px-2 py-1 text-xs font-medium bg-red-500/10 text-red-300 rounded-full ">
                 High Risk: 5 customers
               </span>
             </div>
             <div class="flex items-center justify-between">
               <span class="text-sm font-medium text-gray-400">Next 60 Days</span>
-              <span class="px-2 py-1 text-xs font-medium bg-yellow-100 text-yellow-800 rounded-full bg-yellow-500/10 text-yellow-300">
+              <span class="px-2 py-1 text-xs font-medium bg-yellow-500/10 text-yellow-300 rounded-full ">
                 Medium Risk: 8 customers
               </span>
             </div>
@@ -514,7 +514,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
             <div class="flex items-center justify-between">
               <span class="text-sm text-gray-400">Economic recession</span>
               <div class="flex items-center space-x-2">
-                <span class="px-2 py-1 text-xs font-medium bg-yellow-100 text-yellow-800 rounded-full bg-yellow-500/10 text-yellow-300">
+                <span class="px-2 py-1 text-xs font-medium bg-yellow-500/10 text-yellow-300 rounded-full ">
                   15%
                 </span>
                 <span class="text-xs text-red-600">High Impact</span>
@@ -523,7 +523,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
             <div class="flex items-center justify-between">
               <span class="text-sm text-gray-400">New competitor entry</span>
               <div class="flex items-center space-x-2">
-                <span class="px-2 py-1 text-xs font-medium bg-orange-100 text-orange-800 rounded-full bg-orange-500/10 text-orange-300">
+                <span class="px-2 py-1 text-xs font-medium bg-orange-500/10 text-orange-300 rounded-full ">
                   25%
                 </span>
                 <span class="text-xs text-yellow-600">Medium Impact</span>
@@ -532,7 +532,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
             <div class="flex items-center justify-between">
               <span class="text-sm text-gray-400">Regulatory changes</span>
               <div class="flex items-center space-x-2">
-                <span class="px-2 py-1 text-xs font-medium bg-blue-100 text-blue-800 rounded-full bg-blue-500/10 text-blue-300">
+                <span class="px-2 py-1 text-xs font-medium bg-blue-500/10 text-blue-300 rounded-full ">
                   10%
                 </span>
                 <span class="text-xs text-yellow-600">Medium Impact</span>
@@ -615,7 +615,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
                   €300K investment → €850K ARR
                 </p>
               </div>
-              <span class="px-3 py-1 text-xs font-medium bg-green-100 text-green-800 rounded-full bg-green-500/10 text-green-300">
+              <span class="px-3 py-1 text-xs font-medium bg-green-500/10 text-green-300 rounded-full ">
                 2.8x ROI
               </span>
             </div>
@@ -628,7 +628,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
                   €200K investment → Competitive moat
                 </p>
               </div>
-              <span class="px-3 py-1 text-xs font-medium bg-blue-100 text-blue-800 rounded-full bg-blue-500/10 text-blue-300">
+              <span class="px-3 py-1 text-xs font-medium bg-blue-500/10 text-blue-300 rounded-full ">
                 Strategic
               </span>
             </div>

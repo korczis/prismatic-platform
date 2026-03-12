@@ -314,7 +314,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
               <select
                 phx-change="change_time_range"
                 name="range"
-                class="px-3 py-2 text-sm border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-2 focus:ring-indigo-500"
+                class="px-3 py-2 text-sm border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-4 focus:ring-indigo-500"
               >
                 <option value="1h" selected={@time_range == "1h"}>Last Hour</option>
                 <option value="6h" selected={@time_range == "6h"}>Last 6 Hours</option>

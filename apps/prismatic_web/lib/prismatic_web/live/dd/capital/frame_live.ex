@@ -131,7 +131,7 @@ defmodule PrismaticWeb.DD.Capital.FrameLive do
             <p class="text-lg font-bold">{Frame.recommendation_label(@effective.recommendation)}</p>
           </div>
           <%= if EffectiveFrame.overridden?(@effective, :recommendation) do %>
-            <span class="text-xs bg-amber-100 text-amber-700 px-2 py-1 rounded font-medium">OVERRIDDEN</span>
+            <span class="text-xs bg-amber-500/10 text-amber-300 px-2 py-1 rounded font-medium">OVERRIDDEN</span>
           <% end %>
           <button
             phx-click="show_override_form"
@@ -149,7 +149,7 @@ defmodule PrismaticWeb.DD.Capital.FrameLive do
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs sm:text-sm font-medium text-gray-500">Structural Fragility</span>
             <%= if EffectiveFrame.overridden?(@effective, :structural_fragility_score) do %>
-              <span class="text-xs bg-amber-100 text-amber-700 px-2 py-1 rounded">OVERRIDDEN</span>
+              <span class="text-xs bg-amber-500/10 text-amber-300 px-2 py-1 rounded">OVERRIDDEN</span>
             <% end %>
           </div>
           <p class={"text-3xl font-bold #{score_color(@effective.structural_fragility_score)}"}>
@@ -167,7 +167,7 @@ defmodule PrismaticWeb.DD.Capital.FrameLive do
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs sm:text-sm font-medium text-gray-500">Reputational Instability</span>
             <%= if EffectiveFrame.overridden?(@effective, :reputational_instability_score) do %>
-              <span class="text-xs bg-amber-100 text-amber-700 px-2 py-1 rounded">OVERRIDDEN</span>
+              <span class="text-xs bg-amber-500/10 text-amber-300 px-2 py-1 rounded">OVERRIDDEN</span>
             <% end %>
           </div>
           <p class={"text-3xl font-bold #{score_color(@effective.reputational_instability_score)}"}>
@@ -399,9 +399,9 @@ defmodule PrismaticWeb.DD.Capital.FrameLive do
   defp scenario_style(:stress), do: "border-red-200 bg-red-50"
   defp scenario_style(_), do: "border-gray-200 bg-gray-50"
 
-  defp severity_badge(:low), do: "bg-gray-100 text-gray-700"
-  defp severity_badge(:medium), do: "bg-amber-100 text-amber-700"
-  defp severity_badge(:high), do: "bg-orange-100 text-orange-700"
-  defp severity_badge(:critical), do: "bg-red-100 text-red-700"
-  defp severity_badge(_), do: "bg-gray-100 text-gray-700"
+  defp severity_badge(:low), do: "bg-gray-500/10 text-gray-300"
+  defp severity_badge(:medium), do: "bg-amber-500/10 text-amber-300"
+  defp severity_badge(:high), do: "bg-orange-500/10 text-orange-300"
+  defp severity_badge(:critical), do: "bg-red-500/10 text-red-300"
+  defp severity_badge(_), do: "bg-gray-500/10 text-gray-300"
 end

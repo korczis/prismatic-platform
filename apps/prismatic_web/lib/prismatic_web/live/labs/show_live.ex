@@ -189,7 +189,7 @@ defmodule PrismaticWeb.Labs.ShowLive do
               </button>
               <.link
                 navigate={~p"/labs/#{@lab_id}/sessions"}
-                class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-4 py-2.5 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30 inline-flex items-center"
+                class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-500/50 font-medium rounded-lg text-sm px-4 py-2.5 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30 inline-flex items-center"
               >
                 <.icon name="hero-play" class="w-4 h-4 mr-2" /> Sessions
               </.link>
@@ -249,7 +249,7 @@ defmodule PrismaticWeb.Labs.ShowLive do
               <h3 class="text-lg font-semibold text-white">
                 Running Experiments
               </h3>
-              <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-300">
+              <span class="bg-blue-500/10 text-blue-300 text-xs font-medium px-2.5 py-0.5 rounded-full ">
                 {length(@running_experiments)} active
               </span>
             </div>
@@ -263,7 +263,7 @@ defmodule PrismaticWeb.Labs.ShowLive do
                   </p>
                   <.link
                     navigate={~p"/labs/#{@lab_id}/sessions"}
-                    class="mt-6 inline-flex items-center text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30"
+                    class="mt-6 inline-flex items-center text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-500/50 font-medium rounded-lg text-sm px-5 py-2.5 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30"
                   >
                     <.icon name="hero-plus" class="w-4 h-4 mr-2" /> New Experiment
                   </.link>
@@ -367,7 +367,7 @@ defmodule PrismaticWeb.Labs.ShowLive do
             Type: {@experiment.type}
           </p>
         </div>
-        <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-1 rounded-full bg-blue-500/10 text-blue-300 uppercase">
+        <span class="bg-blue-500/10 text-blue-300 text-xs font-medium px-2.5 py-1 rounded-full  uppercase">
           {@experiment.status |> to_string()}
         </span>
       </div>

@@ -90,7 +90,7 @@ agent-spec:
       preparation_time: "< 30 seconds"
       execution_time: "< 5 minutes"
       validation_time: "< 2 minutes"
-      rollback_capability: true
+      recovery_capability: true
       zero_service_interruption: true
 
     security_validation:

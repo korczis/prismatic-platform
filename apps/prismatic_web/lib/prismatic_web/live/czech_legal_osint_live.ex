@@ -383,7 +383,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
                 type="text"
                 name="ico"
                 placeholder="e.g., 21893641"
-                class="w-full px-4 py-2 border border-white/10 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white/5 text-white"
+                class="w-full px-4 py-2 border border-white/10 rounded-lg focus:ring-4 focus:ring-blue-500 bg-white/5 text-white"
                 required
               />
               <p class="mt-1 text-sm text-gray-500">Enter Czech company identification number</p>
@@ -399,7 +399,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
                 <input
                   type="text"
                   name="first_name"
-                  class="w-full px-4 py-2 border border-white/10 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white/5 text-white"
+                  class="w-full px-4 py-2 border border-white/10 rounded-lg focus:ring-4 focus:ring-blue-500 bg-white/5 text-white"
                   required
                 />
               </div>
@@ -410,7 +410,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
                 <input
                   type="text"
                   name="last_name"
-                  class="w-full px-4 py-2 border border-white/10 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white/5 text-white"
+                  class="w-full px-4 py-2 border border-white/10 rounded-lg focus:ring-4 focus:ring-blue-500 bg-white/5 text-white"
                   required
                 />
               </div>
@@ -422,7 +422,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
               <input
                 type="date"
                 name="dob"
-                class="w-full px-4 py-2 border border-white/10 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white/5 text-white"
+                class="w-full px-4 py-2 border border-white/10 rounded-lg focus:ring-4 focus:ring-blue-500 bg-white/5 text-white"
               />
             </div>
           <% end %>
@@ -436,7 +436,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
                 type="text"
                 name="ico"
                 placeholder="e.g., 21893641"
-                class="w-full px-4 py-2 border border-white/10 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white/5 text-white"
+                class="w-full px-4 py-2 border border-white/10 rounded-lg focus:ring-4 focus:ring-blue-500 bg-white/5 text-white"
                 required
               />
             </div>
@@ -451,7 +451,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
                 type="text"
                 name="ico"
                 placeholder="e.g., 21893641"
-                class="w-full px-4 py-2 border border-white/10 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white/5 text-white"
+                class="w-full px-4 py-2 border border-white/10 rounded-lg focus:ring-4 focus:ring-blue-500 bg-white/5 text-white"
                 required
               />
               <p class="mt-1 text-sm text-gray-500">
@@ -721,13 +721,13 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
                   <dt class="text-sm font-medium text-gray-500">Status</dt>
                   <dd class="text-sm text-white">
                     <span class={"px-2 py-1 text-xs font-medium rounded-full " <>
-                                if(@investigation_result.ares_data.status == "active", do: "bg-green-100 text-green-800", else: "bg-red-100 text-red-800")}>
+                                if(@investigation_result.ares_data.status == "active", do: "bg-green-500/10 text-green-300", else: "bg-red-500/10 text-red-300")}>
                       {@investigation_result.ares_data.status}
                     </span>
                   </dd>
                 </div>
                 <%= if Map.has_key?(@investigation_result.ares_data, :address) && @investigation_result.ares_data.address do %>
-                  <div class="md:col-span-2">
+                  <div class="lg:col-span-2">
                     <dt class="text-sm font-medium text-gray-500">Address</dt>
                     <dd class="text-sm text-white">
                       {@investigation_result.ares_data.address.full_address}

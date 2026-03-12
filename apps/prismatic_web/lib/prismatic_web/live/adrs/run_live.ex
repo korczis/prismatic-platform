@@ -322,7 +322,7 @@ defmodule PrismaticWeb.Adrs.RunLive do
               <select
                 phx-change="select_adr"
                 name="adr_id"
-                class="w-full px-3 py-2 bg-white/[0.03] border border-white/10 rounded-lg focus:ring-2 focus:ring-blue-500"
+                class="w-full px-3 py-2 bg-white/[0.03] border border-white/10 rounded-lg focus:ring-4 focus:ring-blue-500"
                 disabled={@run_status != :idle}
               >
                 <option value="">-- Select an ADR --</option>
@@ -342,7 +342,7 @@ defmodule PrismaticWeb.Adrs.RunLive do
                 name="params"
                 rows="4"
                 placeholder="Enter parameters as JSON or key=value pairs (one per line)"
-                class="w-full px-3 py-2 bg-white/[0.03] border border-white/10 rounded-lg focus:ring-2 focus:ring-blue-500"
+                class="w-full px-3 py-2 bg-white/[0.03] border border-white/10 rounded-lg focus:ring-4 focus:ring-blue-500"
                 disabled={@run_status != :idle}
               ><%= @params %></textarea>
             </div>

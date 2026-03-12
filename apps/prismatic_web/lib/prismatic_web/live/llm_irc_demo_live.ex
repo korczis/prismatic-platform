@@ -175,7 +175,7 @@ defmodule PrismaticWeb.LlmIrcDemoLive do
           <button
             type="button"
             phx-click="new_conversation"
-            class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
+            class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-500/50 bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
           >
             <.icon name="hero-plus" class="w-4 h-4 mr-2" /> New Chat
           </button>

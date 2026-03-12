@@ -377,7 +377,7 @@ defmodule PrismaticWeb.CognitionModalitiesLive do
                   Type: {String.capitalize(to_string(modality.dtype))}
                 </p>
               </div>
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-500/10 text-purple-300">
                 {modality.metadata.category || "General"}
               </span>
             </div>

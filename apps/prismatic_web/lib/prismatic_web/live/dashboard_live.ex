@@ -958,7 +958,7 @@ defmodule PrismaticWeb.DashboardLive do
                 </div>
                 <button
                   phx-click="refresh_adapters"
-                  class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                  class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
                 >
                   <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
@@ -995,7 +995,7 @@ defmodule PrismaticWeb.DashboardLive do
                 <div class="mt-6">
                   <button
                     phx-click="open_create_modal"
-                    class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                    class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
                   >
                     <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path
@@ -1146,7 +1146,7 @@ defmodule PrismaticWeb.DashboardLive do
                           <button
                             phx-click="navigate_to_adapter"
                             phx-value-adapter_id={adapter.id}
-                            class="inline-flex items-center px-3 py-1.5 border border-white/10 shadow-sm text-xs font-medium rounded-md text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                            class="inline-flex items-center px-3 py-1.5 border border-white/10 shadow-sm text-xs font-medium rounded-md text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
                             onclick="event.stopPropagation()"
                           >
                             View Details
@@ -1253,7 +1253,7 @@ defmodule PrismaticWeb.DashboardLive do
                       </p>
                       <button
                         phx-click="show_add_adapter_modal"
-                        class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-indigo-600 bg-indigo-50 border border-indigo-200 rounded-md hover:bg-indigo-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
+                        class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-indigo-600 bg-indigo-50 border border-indigo-200 rounded-md hover:bg-indigo-100 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
                       >
                         <svg
                           class="w-3 h-3 mr-1"
@@ -1392,7 +1392,7 @@ defmodule PrismaticWeb.DashboardLive do
                       </p>
                       <button
                         phx-click="show_add_adapter_modal"
-                        class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-indigo-600 bg-indigo-50 border border-indigo-200 rounded-md hover:bg-indigo-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
+                        class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-indigo-600 bg-indigo-50 border border-indigo-200 rounded-md hover:bg-indigo-100 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
                       >
                         <svg
                           class="w-3 h-3 mr-1"
@@ -1453,11 +1453,11 @@ defmodule PrismaticWeb.DashboardLive do
                     <span class={[
                       "text-sm font-bold px-2 py-1 rounded-full",
                       if(cpu_usage > 80,
-                        do: "bg-red-100 text-red-700",
+                        do: "bg-red-500/10 text-red-300",
                         else:
                           if(cpu_usage > 50,
-                            do: "bg-yellow-100 text-yellow-700",
-                            else: "bg-green-100 text-green-700"
+                            do: "bg-yellow-500/10 text-yellow-300",
+                            else: "bg-green-500/10 text-green-300"
                           )
                       )
                     ]}>
@@ -1498,11 +1498,11 @@ defmodule PrismaticWeb.DashboardLive do
                     <span class={[
                       "text-sm font-bold px-2 py-1 rounded-full",
                       if(memory_usage > 80,
-                        do: "bg-red-100 text-red-700",
+                        do: "bg-red-500/10 text-red-300",
                         else:
                           if(memory_usage > 60,
-                            do: "bg-yellow-100 text-yellow-700",
-                            else: "bg-blue-100 text-blue-700"
+                            do: "bg-yellow-500/10 text-yellow-300",
+                            else: "bg-blue-500/10 text-blue-300"
                           )
                       )
                     ]}>
@@ -1543,11 +1543,11 @@ defmodule PrismaticWeb.DashboardLive do
                     <span class={[
                       "text-sm font-bold px-2 py-1 rounded-full",
                       if(disk_usage > 85,
-                        do: "bg-red-100 text-red-700",
+                        do: "bg-red-500/10 text-red-300",
                         else:
                           if(disk_usage > 70,
-                            do: "bg-yellow-100 text-yellow-700",
-                            else: "bg-gray-100 text-gray-300"
+                            do: "bg-yellow-500/10 text-yellow-300",
+                            else: "bg-gray-500/10 text-gray-300"
                           )
                       )
                     ]}>
@@ -1611,7 +1611,7 @@ defmodule PrismaticWeb.DashboardLive do
                       </p>
                       <button
                         phx-click="show_add_adapter_modal"
-                        class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
+                        class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
                       >
                         <svg
                           class="w-4 h-4 mr-2 -ml-1"
@@ -1639,10 +1639,10 @@ defmodule PrismaticWeb.DashboardLive do
                           <div class={[
                             "flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold mr-3",
                             case index do
-                              0 -> "bg-yellow-100 text-yellow-800"
-                              1 -> "bg-gray-100 text-gray-200"
-                              2 -> "bg-yellow-100 text-yellow-800"
-                              _ -> "bg-gray-100 text-gray-600"
+                              0 -> "bg-yellow-500/10 text-yellow-300"
+                              1 -> "bg-gray-500/10 text-gray-300"
+                              2 -> "bg-yellow-500/10 text-yellow-300"
+                              _ -> "bg-gray-500/10 text-gray-300"
                             end
                           ]}>
                             {index + 1}
@@ -1879,13 +1879,13 @@ defmodule PrismaticWeb.DashboardLive do
                       <button
                         type="button"
                         phx-click="hide_add_adapter_modal"
-                        class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-md shadow-sm hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                        class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-md shadow-sm hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
                       >
                         Cancel
                       </button>
                       <button
                         type="submit"
-                        class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 border border-transparent rounded-md shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                        class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 border border-transparent rounded-md shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
                       >
                         Create Adapter
                       </button>

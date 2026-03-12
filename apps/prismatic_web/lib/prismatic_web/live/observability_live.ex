@@ -1101,9 +1101,9 @@ defmodule PrismaticWeb.ObservabilityLive do
               <span class="text-gray-400">{breaker.name}</span>
               <span class={[
                 "px-2 py-1 rounded-full text-xs font-medium",
-                breaker.state == "closed" && "bg-green-100 text-green-800",
-                breaker.state == "open" && "bg-red-100 text-red-800",
-                breaker.state == "half_open" && "bg-yellow-100 text-yellow-800"
+                breaker.state == "closed" && "bg-green-500/10 text-green-300",
+                breaker.state == "open" && "bg-red-500/10 text-red-300",
+                breaker.state == "half_open" && "bg-yellow-500/10 text-yellow-300"
               ]}>
                 {breaker.state}
               </span>
@@ -1158,7 +1158,7 @@ defmodule PrismaticWeb.ObservabilityLive do
                     :if={alert.status == :active}
                     phx-click="acknowledge_alert"
                     phx-value-id={alert.id}
-                    class="text-sm bg-yellow-100 text-yellow-800 px-3 py-1 rounded hover:bg-yellow-200 transition-colors"
+                    class="text-sm bg-yellow-500/10 text-yellow-300 px-3 py-1 rounded hover:bg-yellow-200 transition-colors"
                   >
                     Acknowledge
                   </button>
@@ -1167,7 +1167,7 @@ defmodule PrismaticWeb.ObservabilityLive do
                     phx-click="resolve_alert"
                     phx-value-id={alert.id}
                     phx-value-note=""
-                    class="text-sm bg-green-100 text-green-800 px-3 py-1 rounded hover:bg-green-200 transition-colors"
+                    class="text-sm bg-green-500/10 text-green-300 px-3 py-1 rounded hover:bg-green-200 transition-colors"
                   >
                     Resolve
                   </button>

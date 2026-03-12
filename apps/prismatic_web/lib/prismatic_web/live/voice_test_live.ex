@@ -261,11 +261,11 @@ defmodule PrismaticWeb.VoiceTestLive do
                   <%!-- Speaking Indicator --%>
                   <div class="flex items-center justify-center">
                     <%= if @is_speaking do %>
-                      <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
+                      <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-500/10 text-green-300">
                         <span class="w-2 h-2 mr-2 bg-green-500 rounded-full animate-pulse"></span> Speaking
                       </span>
                     <% else %>
-                      <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-600 bg-white/[0.03] text-gray-400">
+                      <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-white/[0.03] text-gray-400">
                         <span class="w-2 h-2 mr-2 bg-gray-400 rounded-full"></span> Listening
                       </span>
                     <% end %>
@@ -385,8 +385,8 @@ defmodule PrismaticWeb.VoiceTestLive do
   defp provider_name(provider) when is_binary(provider), do: provider
   defp provider_name(provider), do: to_string(provider)
 
-  defp provider_badge_class(:deepgram), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
-  defp provider_badge_class(:assembly_ai), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-  defp provider_badge_class(:whisper_local), do: "bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
-  defp provider_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
+  defp provider_badge_class(:deepgram), do: "bg-blue-500/10 text-blue-300"
+  defp provider_badge_class(:assembly_ai), do: "bg-green-500/10 text-green-300"
+  defp provider_badge_class(:whisper_local), do: "bg-purple-500/10 text-purple-300"
+  defp provider_badge_class(_), do: "bg-white/5 text-gray-300"
 end

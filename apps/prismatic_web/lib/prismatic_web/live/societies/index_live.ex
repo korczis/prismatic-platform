@@ -315,13 +315,13 @@ defmodule PrismaticWeb.Societies.IndexLive do
           <div class="mt-4 flex md:ml-4 md:mt-0 space-x-3">
             <button
               phx-click="refresh"
-              class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
+              class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
             >
               <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
             </button>
             <button
               phx-click="show_create_modal"
-              class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+              class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
             >
               <.icon name="hero-plus" class="w-4 h-4 mr-2" /> Create Society
             </button>
@@ -499,7 +499,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
               <div class="mt-6">
                 <button
                   phx-click="show_create_modal"
-                  class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                  class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
                 >
                   <.icon name="hero-plus" class="w-4 h-4 mr-2" /> Create Society
                 </button>
@@ -582,13 +582,13 @@ defmodule PrismaticWeb.Societies.IndexLive do
                   <button
                     type="button"
                     phx-click="hide_create_modal"
-                    class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-md shadow-sm hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
+                    class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-md shadow-sm hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 border border-transparent rounded-md shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                    class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 border border-transparent rounded-md shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
                   >
                     Create Society
                   </button>
@@ -660,7 +660,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
         <div class="flex space-x-2">
           <.link
             navigate={~p"/societies/#{@society.id}"}
-            class="flex-1 inline-flex justify-center items-center px-3 py-2 border border-white/10 shadow-sm text-sm font-medium rounded-md text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
+            class="flex-1 inline-flex justify-center items-center px-3 py-2 border border-white/10 shadow-sm text-sm font-medium rounded-md text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
           >
             <.icon name="hero-eye" class="w-4 h-4 mr-1" /> View
           </.link>
@@ -669,7 +669,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
             <button
               phx-click="stop_runtime"
               phx-value-society-id={@society.id}
-              class="flex-1 inline-flex justify-center items-center px-3 py-2 border border-red-300 shadow-sm text-sm font-medium rounded-md text-red-700 bg-red-50 hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 bg-red-500/10 text-red-300 border-red-700 hover:bg-red-800"
+              class="flex-1 inline-flex justify-center items-center px-3 py-2 border border-red-300 shadow-sm text-sm font-medium rounded-md text-red-700 bg-red-50 hover:bg-red-100 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-red-500 bg-red-500/10 text-red-300 border-red-700 hover:bg-red-800"
             >
               <.icon name="hero-stop" class="w-4 h-4 mr-1" /> Stop
             </button>
@@ -677,7 +677,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
             <button
               phx-click="start_runtime"
               phx-value-society-id={@society.id}
-              class="flex-1 inline-flex justify-center items-center px-3 py-2 border border-green-300 shadow-sm text-sm font-medium rounded-md text-green-700 bg-green-50 hover:bg-green-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 bg-green-500/10 text-green-300 border-green-700 hover:bg-green-800"
+              class="flex-1 inline-flex justify-center items-center px-3 py-2 border border-green-300 shadow-sm text-sm font-medium rounded-md text-green-700 bg-green-50 hover:bg-green-100 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-green-500 bg-green-500/10 text-green-300 border-green-700 hover:bg-green-800"
             >
               <.icon name="hero-play" class="w-4 h-4 mr-1" /> Start
             </button>
@@ -832,12 +832,12 @@ defmodule PrismaticWeb.Societies.IndexLive do
     """
   end
 
-  defp status_badge_class(:active), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-  defp status_badge_class(:idle), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-  defp status_badge_class(:created), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
-  defp status_badge_class(:paused), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
-  defp status_badge_class(:archived), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-  defp status_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp status_badge_class(:active), do: "bg-green-500/10 text-green-300"
+  defp status_badge_class(:idle), do: "bg-yellow-500/10 text-yellow-300"
+  defp status_badge_class(:created), do: "bg-blue-500/10 text-blue-300"
+  defp status_badge_class(:paused), do: "bg-white/5 text-gray-300"
+  defp status_badge_class(:archived), do: "bg-red-500/10 text-red-300"
+  defp status_badge_class(_), do: "bg-white/5 text-gray-300"
 
   defp status_dot_class(:active), do: "bg-green-400"
   defp status_dot_class(:idle), do: "bg-yellow-400"

@@ -1249,23 +1249,43 @@ defmodule Prismatic.LLM.RouterV2.DistributedGeneticCoordinator do
   defp store_chromosome_in_blackboard(chromosome) do
     key = "#{@genetic_pool_prefix}:#{chromosome.instance_id}"
 
-    MCPClient.store(key, %{
-      chromosome: chromosome,
-      stored_at: DateTime.utc_now() |> DateTime.truncate(:second)
-    })
-  rescue
-    _ -> :ok
+    try do
+      MCPClient.store(key, %{
+        chromosome: chromosome,
+        stored_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      })
+    rescue
+      error ->
+        Logger.error("CRITICAL: Failed to store genetic chromosome - genetic coordination compromised",
+          error: inspect(error), instance_id: chromosome.instance_id, key: key)
+
+        # Emit telemetry for monitoring
+        :telemetry.execute([:prismatic, :genetic, :storage, :failure], %{},
+          %{type: :chromosome, key: key, instance_id: chromosome.instance_id})
+
+        {:error, {:chromosome_storage_failed, error}}
+    end
   end
 
   defp store_proposal_in_blackboard(proposal) do
     key = "#{@consensus_prefix}:#{proposal.id}"
 
-    MCPClient.store(key, %{
-      proposal: proposal,
-      stored_at: DateTime.utc_now() |> DateTime.truncate(:second)
-    })
-  rescue
-    _ -> :ok
+    try do
+      MCPClient.store(key, %{
+        proposal: proposal,
+        stored_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      })
+    rescue
+      error ->
+        Logger.error("CRITICAL: Failed to store genetic proposal - consensus coordination compromised",
+          error: inspect(error), proposal_id: proposal.id, key: key)
+
+        # Emit telemetry for monitoring
+        :telemetry.execute([:prismatic, :genetic, :storage, :failure], %{},
+          %{type: :proposal, key: key, proposal_id: proposal.id})
+
+        {:error, {:proposal_storage_failed, error}}
+    end
   end
 
   defp load_gene_pool_from_blackboard(max_size) do

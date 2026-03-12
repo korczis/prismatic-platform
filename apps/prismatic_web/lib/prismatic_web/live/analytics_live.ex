@@ -280,11 +280,11 @@ defmodule PrismaticWeb.AnalyticsLive do
     assign(socket, :historical_data, updated_historical)
   end
 
-  defp get_status_badge("excellent"), do: "bg-green-100 text-green-800"
-  defp get_status_badge("good"), do: "bg-blue-100 text-blue-800"
-  defp get_status_badge("normal"), do: "bg-yellow-100 text-yellow-800"
-  defp get_status_badge("slow"), do: "bg-orange-100 text-orange-800"
-  defp get_status_badge(_), do: "bg-gray-100 text-gray-200"
+  defp get_status_badge("excellent"), do: "bg-green-500/10 text-green-300"
+  defp get_status_badge("good"), do: "bg-blue-500/10 text-blue-300"
+  defp get_status_badge("normal"), do: "bg-yellow-500/10 text-yellow-300"
+  defp get_status_badge("slow"), do: "bg-orange-500/10 text-orange-300"
+  defp get_status_badge(_), do: "bg-gray-500/10 text-gray-300"
 
   defp format_number(num) when num >= 1_000_000 do
     "#{Float.round(num / 1_000_000, 1)}M"
@@ -325,7 +325,7 @@ defmodule PrismaticWeb.AnalyticsLive do
           <div class="flex space-x-4">
             <button
               phx-click="refresh"
-              class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+              class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
             >
               <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
             </button>
@@ -488,7 +488,7 @@ defmodule PrismaticWeb.AnalyticsLive do
                   <%= for {adapter, index} <- Enum.with_index(Map.get(@metrics, :top_adapters, [])) do %>
                     <div class="flex items-center justify-between">
                       <div class="flex items-center space-x-3">
-                        <div class={"flex items-center justify-center w-8 h-8 rounded-full text-sm font-medium #{if index == 0, do: "bg-yellow-100 text-yellow-800 bg-yellow-500/50 text-yellow-400", else: "bg-gray-100 text-gray-200 bg-white/[0.03] text-gray-400"}"}>
+                        <div class={"flex items-center justify-center w-8 h-8 rounded-full text-sm font-medium #{if index == 0, do: "bg-yellow-500/50 text-yellow-400", else: "bg-white/[0.03] text-gray-400"}"}>
                           {index + 1}
                         </div>
                         <div>

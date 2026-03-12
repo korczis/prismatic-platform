@@ -31,7 +31,7 @@
 <!-- Manual Refresh Button -->
         <button
           phx-click="refresh_health"
-          class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-xl text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+          class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-xl text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-primary-500"
           disabled={@platform_health.loading}
         >
           <%= if @platform_health.loading do %>
@@ -343,7 +343,7 @@
                         phx-value-app="tier_#{tier}"
                         phx-value-issue="health_degradation"
                         disabled={MapSet.member?(@recovery_in_progress, :"tier_#{tier}")}
-                        class="w-full inline-flex justify-center items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                        class="w-full inline-flex justify-center items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-red-500 disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         <%= if MapSet.member?(@recovery_in_progress, :"tier_#{tier}") do %>
                           <svg

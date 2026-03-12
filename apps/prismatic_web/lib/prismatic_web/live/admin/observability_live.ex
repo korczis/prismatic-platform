@@ -213,7 +213,7 @@ defmodule PrismaticWeb.Admin.ObservabilityLive do
           </div>
           <button
             phx-click="refresh"
-            class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg px-5 py-2.5 bg-blue-600 hover:bg-blue-700"
+            class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-500/50 font-medium rounded-lg px-5 py-2.5 bg-blue-600 hover:bg-blue-700"
           >
             🔄 Refresh
           </button>
@@ -350,13 +350,13 @@ defmodule PrismaticWeb.Admin.ObservabilityLive do
   defp alert_bg_class(:warning), do: "bg-yellow-50 bg-yellow-500/20"
   defp alert_bg_class(:info), do: "bg-blue-50 bg-blue-500/20"
 
-  defp severity_badge_class(:critical), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-  defp severity_badge_class(:warning), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-  defp severity_badge_class(:info), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp severity_badge_class(:critical), do: "bg-red-500/10 text-red-300"
+  defp severity_badge_class(:warning), do: "bg-yellow-500/10 text-yellow-300"
+  defp severity_badge_class(:info), do: "bg-blue-500/10 text-blue-300"
 
-  defp level_badge_class(:error), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-  defp level_badge_class(:warning), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-  defp level_badge_class(:info), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp level_badge_class(:error), do: "bg-red-500/10 text-red-300"
+  defp level_badge_class(:warning), do: "bg-yellow-500/10 text-yellow-300"
+  defp level_badge_class(:info), do: "bg-blue-500/10 text-blue-300"
 
   defp format_severity(:critical), do: "Critical"
   defp format_severity(:warning), do: "Warning"

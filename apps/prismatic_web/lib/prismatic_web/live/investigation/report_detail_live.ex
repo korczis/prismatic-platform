@@ -123,11 +123,11 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
   defp risk_level_color(:critical), do: "text-red-400"
   defp risk_level_color(_), do: "text-gray-400"
 
-  defp risk_level_bg(:low), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-  defp risk_level_bg(:medium), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-  defp risk_level_bg(:high), do: "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
-  defp risk_level_bg(:critical), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-  defp risk_level_bg(_), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+  defp risk_level_bg(:low), do: "bg-green-500/10 text-green-300"
+  defp risk_level_bg(:medium), do: "bg-yellow-500/10 text-yellow-300"
+  defp risk_level_bg(:high), do: "bg-orange-500/10 text-orange-300"
+  defp risk_level_bg(:critical), do: "bg-red-500/10 text-red-300"
+  defp risk_level_bg(_), do: "bg-gray-950 text-gray-300"
 
   defp confidence_color(confidence) when confidence >= 0.8, do: "text-green-400"
   defp confidence_color(confidence) when confidence >= 0.6, do: "text-yellow-400"
@@ -418,7 +418,7 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
                       </p>
 
                       <%= if Map.get(evidence, "severity") do %>
-                        <span class={"mt-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium #{if Map.get(evidence, "severity") == "high", do: "bg-red-100 text-red-800", else: if(Map.get(evidence, "severity") == "medium", do: "bg-yellow-100 text-yellow-800", else: "bg-gray-100 text-gray-200")}"}>
+                        <span class={"mt-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium #{if Map.get(evidence, "severity") == "high", do: "bg-red-500/10 text-red-300", else: if(Map.get(evidence, "severity") == "medium", do: "bg-yellow-500/10 text-yellow-300", else: "bg-gray-500/10 text-gray-300")}"}>
                           {Map.get(evidence, "severity")}
                         </span>
                       <% end %>
@@ -518,7 +518,7 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
                         <p class="text-sm font-medium text-blue-800 text-blue-300">
                           {Map.get(rec, "action", "")}
                         </p>
-                        <span class={"ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{if Map.get(rec, "priority") == "high", do: "bg-red-100 text-red-800", else: if(Map.get(rec, "priority") == "medium", do: "bg-yellow-100 text-yellow-800", else: "bg-gray-100 text-gray-200")}"}>
+                        <span class={"ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{if Map.get(rec, "priority") == "high", do: "bg-red-500/10 text-red-300", else: if(Map.get(rec, "priority") == "medium", do: "bg-yellow-500/10 text-yellow-300", else: "bg-gray-500/10 text-gray-300")}"}>
                           {Map.get(rec, "priority", "normal")}
                         </span>
                       </div>

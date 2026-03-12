@@ -974,7 +974,7 @@ defmodule PrismaticWeb.BlackboardLive do
           <button
             type="button"
             phx-click={Phoenix.LiveView.JS.show(to: "#add-ks-modal")}
-            class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+            class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
           >
             <svg class="-ml-1 mr-2 h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
               <path
@@ -1046,16 +1046,16 @@ defmodule PrismaticWeb.BlackboardLive do
                       "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                       case ks.status do
                         :active ->
-                          "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+                          "bg-green-500/10 text-green-300"
 
                         :inactive ->
-                          "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+                          "bg-yellow-500/10 text-yellow-300"
 
                         :error ->
-                          "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+                          "bg-red-500/10 text-red-300"
 
                         _ ->
-                          "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+                          "bg-gray-950 text-gray-300"
                       end
                     ]}>
                       {ks.status |> to_string() |> String.upcase()}
@@ -1125,7 +1125,7 @@ defmodule PrismaticWeb.BlackboardLive do
                     </button>
                     <button
                       type="submit"
-                      class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                      class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
                     >
                       Register
                     </button>
@@ -1238,16 +1238,16 @@ defmodule PrismaticWeb.BlackboardLive do
                     "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                     case activation.status do
                       :completed ->
-                        "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+                        "bg-green-500/10 text-green-300"
 
                       :failed ->
-                        "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+                        "bg-red-500/10 text-red-300"
 
                       :active ->
-                        "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+                        "bg-yellow-500/10 text-yellow-300"
 
                       _ ->
-                        "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+                        "bg-gray-950 text-gray-300"
                     end
                   ]}>
                     {activation.status |> to_string() |> String.upcase()}
@@ -1312,7 +1312,7 @@ defmodule PrismaticWeb.BlackboardLive do
                     </button>
                     <button
                       type="submit"
-                      class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                      class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
                     >
                       Register
                     </button>
@@ -1409,7 +1409,7 @@ defmodule PrismaticWeb.BlackboardLive do
             <div class="flex justify-between">
               <dt class="text-sm text-gray-400">Status</dt>
               <dd class="text-sm font-medium text-white">
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-500/10 text-green-300">
                   {@system_status.status |> to_string() |> String.upcase()}
                 </span>
               </dd>
@@ -1545,7 +1545,7 @@ defmodule PrismaticWeb.BlackboardLive do
           <div class="flex justify-end">
             <button
               type="submit"
-              class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+              class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
             >
               <svg class="-ml-1 mr-2 h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
                 <path

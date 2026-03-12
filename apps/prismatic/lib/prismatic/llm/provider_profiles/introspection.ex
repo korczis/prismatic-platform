@@ -437,32 +437,60 @@ defmodule Prismatic.LLM.ProviderProfiles.Introspection do
     # Dynamic module call to avoid cross-app compile dependency
     adapter_module = Module.concat([PrismaticWeb, LLM, Providers, OllamaAdapter])
 
-    if Code.ensure_loaded?(adapter_module) do
-      case apply(adapter_module, :list_models, []) do
-        {:ok, models} -> models
-        _ -> []
+    try do
+      if Code.ensure_loaded?(adapter_module) do
+        case apply(adapter_module, :list_models, []) do
+          {:ok, models} -> models
+          {:error, :timeout} ->
+            Logger.error("Ollama model listing timed out - service may be slow/unavailable", provider: :ollama)
+            []
+          {:error, :connection_refused} ->
+            Logger.warning("Ollama service unavailable - check if Ollama is running", provider: :ollama)
+            []
+          {:error, reason} ->
+            Logger.error("Failed to list Ollama models", reason: reason, provider: :ollama)
+            []
+        end
+      else
+        Logger.debug("Ollama adapter module not available", adapter: adapter_module)
+        []
       end
-    else
-      []
+    rescue
+      error ->
+        Logger.error("Unexpected error listing Ollama models",
+          error: inspect(error), provider: :ollama, adapter: adapter_module)
+        []
     end
-  rescue
-    _ -> []
   end
 
   defp get_lmstudio_models do
     # Dynamic module call to avoid cross-app compile dependency
     adapter_module = Module.concat([PrismaticWeb, LLM, Providers, LMStudioAdapter])
 
-    if Code.ensure_loaded?(adapter_module) do
-      case apply(adapter_module, :list_models, []) do
-        {:ok, models} -> Enum.map(models, &Map.get(&1, "id"))
-        _ -> []
+    try do
+      if Code.ensure_loaded?(adapter_module) do
+        case apply(adapter_module, :list_models, []) do
+          {:ok, models} -> Enum.map(models, &Map.get(&1, "id"))
+          {:error, :timeout} ->
+            Logger.error("LMStudio model listing timed out - service may be slow/unavailable", provider: :lmstudio)
+            []
+          {:error, :connection_refused} ->
+            Logger.warning("LMStudio service unavailable - check if LMStudio is running", provider: :lmstudio)
+            []
+          {:error, reason} ->
+            Logger.error("Failed to list LMStudio models", reason: reason, provider: :lmstudio)
+            []
+        end
+      else
+        Logger.debug("LMStudio adapter module not available", adapter: adapter_module)
+        []
       end
-    else
-      []
+    rescue
+      error ->
+        Logger.error("Unexpected error listing LMStudio models",
+          error: inspect(error), provider: :lmstudio, adapter: adapter_module)
+        []
     end
-  rescue
-    _ -> []
   end
 
   defp get_cloud_models do

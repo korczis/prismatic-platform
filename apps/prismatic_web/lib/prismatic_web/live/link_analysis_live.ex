@@ -494,7 +494,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
               name="q"
               value={@search_query}
               placeholder="Search entities..."
-              class="w-64 pl-10 pr-4 py-2 text-sm border border-white/10 rounded-lg bg-white bg-slate-700 text-white placeholder-gray-500 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              class="w-64 pl-10 pr-4 py-2 text-sm border border-white/10 rounded-lg bg-white bg-slate-700 text-white placeholder-gray-500 focus:ring-4 focus:ring-blue-500 focus:border-blue-500"
             />
             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
               <svg class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -512,7 +512,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
           <select
             phx-change="set_layout"
             name="layout"
-            class="text-sm border border-white/10 rounded-lg bg-white bg-slate-700 text-white px-3 py-2 focus:ring-2 focus:ring-blue-500"
+            class="text-sm border border-white/10 rounded-lg bg-white bg-slate-700 text-white px-3 py-2 focus:ring-4 focus:ring-blue-500"
           >
             <option value="force_directed" selected={@layout == "force_directed"}>
               Force Directed
@@ -526,7 +526,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
           <select
             phx-change="set_mode"
             name="mode"
-            class="text-sm border border-white/10 rounded-lg bg-white bg-slate-700 text-white px-3 py-2 focus:ring-2 focus:ring-blue-500"
+            class="text-sm border border-white/10 rounded-lg bg-white bg-slate-700 text-white px-3 py-2 focus:ring-4 focus:ring-blue-500"
           >
             <option value="metric" selected={@mode == "metric"}>Metric Ring</option>
             <option value="topology" selected={@mode == "topology"}>Topology Ring</option>

@@ -93,8 +93,8 @@ defmodule PrismaticWeb.SystemMirrorLive do
                 class={[
                   "px-3 py-2 text-sm font-medium rounded-lg transition-colors",
                   if(@auto_refresh,
-                    do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300",
-                    else: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+                    do: "bg-green-500/10 text-green-300",
+                    else: "bg-white/5 text-gray-300"
                   )
                 ]}
               >

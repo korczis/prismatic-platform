@@ -375,7 +375,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
               phx-debounce={300}
               placeholder="Ask about your metrics... (e.g., 'Why is latency increasing?')"
               class={[
-                "w-full px-4 py-3 rounded-lg border transition-colors focus:ring-2 focus:ring-blue-500 focus:border-transparent",
+                "w-full px-4 py-3 rounded-lg border transition-colors focus:ring-4 focus:ring-blue-500 focus:border-transparent",
                 @dark_mode && "bg-gray-700 border-gray-600 text-white placeholder-gray-400",
                 !@dark_mode && "bg-white/[0.03] border-white/10 text-white placeholder-gray-500"
               ]}
@@ -515,7 +515,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
               "px-4 py-2 rounded-lg font-medium transition-all",
               @selected_metric == metric && "bg-gradient-to-r from-blue-500 to-purple-600 text-white shadow-lg",
               @selected_metric != metric && @dark_mode && "bg-gray-700 text-gray-300 hover:bg-gray-600",
-              @selected_metric != metric && !@dark_mode && "bg-gray-100 text-gray-300 hover:bg-gray-200"
+              @selected_metric != metric && !@dark_mode && "bg-gray-500/10 text-gray-300 hover:bg-gray-200"
             ]}
           >
             {humanize_metric(metric)}
@@ -546,7 +546,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
         <span class={[
           "text-xs px-2 py-1 rounded-full",
           @dark_mode && "bg-purple-900 text-purple-300",
-          !@dark_mode && "bg-purple-100 text-purple-700"
+          !@dark_mode && "bg-purple-500/10 text-purple-300"
         ]}>
           3 Layers Active
         </span>
@@ -653,7 +653,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
         <span class={[
           "text-xs px-2 py-1 rounded-full",
           @dark_mode && "bg-green-900 text-green-300",
-          !@dark_mode && "bg-green-100 text-green-700"
+          !@dark_mode && "bg-green-500/10 text-green-300"
         ]}>
           Certainty Engine
         </span>
@@ -732,9 +732,9 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
                   <span class={[
                     "px-2 py-1 rounded text-xs",
                     status && @dark_mode && "bg-green-900 text-green-300",
-                    status && !@dark_mode && "bg-green-100 text-green-700",
+                    status && !@dark_mode && "bg-green-500/10 text-green-300",
                     !status && @dark_mode && "bg-red-900 text-red-300",
-                    !status && !@dark_mode && "bg-red-100 text-red-700"
+                    !status && !@dark_mode && "bg-red-500/10 text-red-300"
                   ]}>
                     {format_axiom(axiom)}
                   </span>

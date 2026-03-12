@@ -479,7 +479,7 @@ defmodule PrismaticWeb.Admin.TraitsLive do
                     {trait.name}
                   </th>
                   <td class="px-6 py-4">
-                    <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded bg-blue-500/10 text-blue-300">
+                    <span class="bg-blue-500/10 text-blue-300 text-xs font-medium px-2.5 py-0.5 rounded ">
                       {String.capitalize(trait.category)}
                     </span>
                   </td>

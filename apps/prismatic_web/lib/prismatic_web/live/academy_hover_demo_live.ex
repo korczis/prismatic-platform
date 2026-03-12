@@ -408,7 +408,7 @@ defmodule PrismaticWeb.AcademyHoverDemoLive do
                           class={[
                             "ml-2 px-2 py-1 text-xs rounded border",
                             if(@theme == :light,
-                              do: "border-gray-300 hover:bg-gray-100 text-gray-600",
+                              do: "border-gray-300 hover:bg-gray-500/10 text-gray-300",
                               else: "border-gray-600 hover:bg-gray-700 text-gray-400"
                             )
                           ]}

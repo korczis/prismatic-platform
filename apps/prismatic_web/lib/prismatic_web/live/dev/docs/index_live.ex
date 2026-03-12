@@ -268,7 +268,7 @@ defmodule PrismaticWeb.DevTools.Docs.IndexLive do
             name="search[query]"
             value={@search_query}
             placeholder="Search across all documentation..."
-            class="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+            class="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:ring-4 focus:ring-indigo-500 focus:border-transparent"
           />
         </div>
         <%= if @search_query != "" do %>
@@ -380,11 +380,11 @@ defmodule PrismaticWeb.DevTools.Docs.IndexLive do
 
               <div class="mt-2">
                 <%= if app.status == :ready do %>
-                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-500/10 text-green-300">
                     <.icon name="hero-check-circle" class="w-3 h-3 mr-1" /> Ready
                   </span>
                 <% else %>
-                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-500/10 text-yellow-300">
                     <.icon name="hero-clock" class="w-3 h-3 mr-1" /> Generating
                   </span>
                 <% end %>

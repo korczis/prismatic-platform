@@ -1018,13 +1018,13 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
                   <div class={[
                     "px-2 py-1 rounded-full text-xs font-medium",
                     alert.severity == :critical &&
-                      "bg-red-100 text-red-800 bg-red-500/10 text-red-300",
+                      "bg-red-500/10 text-red-300",
                     alert.severity == :high &&
-                      "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300",
+                      "bg-orange-500/10 text-orange-300",
                     alert.severity == :medium &&
-                      "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300",
+                      "bg-yellow-500/10 text-yellow-300",
                     alert.severity == :low &&
-                      "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+                      "bg-blue-500/10 text-blue-300"
                   ]}>
                     {String.upcase(to_string(alert.severity))}
                   </div>
@@ -1121,13 +1121,13 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
                       <span class={[
                         "px-2 py-1 rounded-full text-xs font-medium",
                         actor.threat_level == :critical &&
-                          "bg-red-100 text-red-800 bg-red-500/10 text-red-300",
+                          "bg-red-500/10 text-red-300",
                         actor.threat_level == :high &&
-                          "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300",
+                          "bg-orange-500/10 text-orange-300",
                         actor.threat_level == :medium &&
-                          "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300",
+                          "bg-yellow-500/10 text-yellow-300",
                         actor.threat_level == :low &&
-                          "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+                          "bg-blue-500/10 text-blue-300"
                       ]}>
                         {String.upcase(to_string(actor.threat_level))}
                       </span>
@@ -1173,11 +1173,11 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
                   <span class={[
                     "px-2 py-1 rounded-full text-xs font-medium",
                     campaign.status == :active &&
-                      "bg-red-100 text-red-800 bg-red-500/10 text-red-300",
+                      "bg-red-500/10 text-red-300",
                     campaign.status == :dormant &&
-                      "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300",
+                      "bg-yellow-500/10 text-yellow-300",
                     campaign.status == :concluded &&
-                      "bg-gray-100 text-gray-200 bg-gray-950 text-gray-200"
+                      "bg-gray-950 text-gray-200"
                   ]}>
                     {String.upcase(to_string(campaign.status))}
                   </span>
@@ -1334,13 +1334,13 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
                       <span class={[
                         "px-2 py-1 rounded-full text-xs font-medium",
                         vendor.risk_level == :critical &&
-                          "bg-red-100 text-red-800 bg-red-500/10 text-red-300",
+                          "bg-red-500/10 text-red-300",
                         vendor.risk_level == :high &&
-                          "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300",
+                          "bg-orange-500/10 text-orange-300",
                         vendor.risk_level == :medium &&
-                          "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300",
+                          "bg-yellow-500/10 text-yellow-300",
                         vendor.risk_level == :low &&
-                          "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+                          "bg-green-500/10 text-green-300"
                       ]}>
                         {String.upcase(to_string(vendor.risk_level))}
                       </span>
@@ -1459,13 +1459,13 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
                   <div class={[
                     "px-2 py-1 rounded-full text-xs font-medium",
                     breach.severity == :critical &&
-                      "bg-red-100 text-red-800 bg-red-500/10 text-red-300",
+                      "bg-red-500/10 text-red-300",
                     breach.severity == :high &&
-                      "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300",
+                      "bg-orange-500/10 text-orange-300",
                     breach.severity == :medium &&
-                      "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300",
+                      "bg-yellow-500/10 text-yellow-300",
                     breach.severity == :low &&
-                      "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+                      "bg-blue-500/10 text-blue-300"
                   ]}>
                     {String.upcase(to_string(breach.severity))}
                   </div>
@@ -1616,13 +1616,13 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
                     <span class={[
                       "px-2 py-1 rounded-full text-xs font-medium",
                       forum.risk_level == :critical &&
-                        "bg-red-100 text-red-800 bg-red-500/10 text-red-300",
+                        "bg-red-500/10 text-red-300",
                       forum.risk_level == :high &&
-                        "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300",
+                        "bg-orange-500/10 text-orange-300",
                       forum.risk_level == :medium &&
-                        "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300",
+                        "bg-yellow-500/10 text-yellow-300",
                       forum.risk_level == :low &&
-                        "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+                        "bg-green-500/10 text-green-300"
                     ]}>
                       {String.upcase(to_string(forum.risk_level))}
                     </span>
@@ -1659,11 +1659,11 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
                     <div class={[
                       "text-xs px-2 py-1 rounded-full",
                       topic.sentiment == :positive &&
-                        "bg-green-100 text-green-800 bg-green-500/10 text-green-300",
+                        "bg-green-500/10 text-green-300",
                       topic.sentiment == :negative &&
-                        "bg-red-100 text-red-800 bg-red-500/10 text-red-300",
+                        "bg-red-500/10 text-red-300",
                       topic.sentiment == :neutral &&
-                        "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
+                        "bg-white/5 text-gray-300"
                     ]}>
                       {String.upcase(to_string(topic.sentiment))}
                     </div>

@@ -150,11 +150,11 @@ defmodule PrismaticWeb.GoogleDorkLive do
     GoogleDork.build_query(dork.query_template, variable_values)
   end
 
-  defp difficulty_badge_class("beginner"), do: "bg-green-100 text-green-800"
-  defp difficulty_badge_class("intermediate"), do: "bg-yellow-100 text-yellow-800"
-  defp difficulty_badge_class("advanced"), do: "bg-orange-100 text-orange-800"
-  defp difficulty_badge_class("expert"), do: "bg-red-100 text-red-800"
-  defp difficulty_badge_class(_), do: "bg-gray-100 text-gray-200"
+  defp difficulty_badge_class("beginner"), do: "bg-green-500/10 text-green-300"
+  defp difficulty_badge_class("intermediate"), do: "bg-yellow-500/10 text-yellow-300"
+  defp difficulty_badge_class("advanced"), do: "bg-orange-500/10 text-orange-300"
+  defp difficulty_badge_class("expert"), do: "bg-red-500/10 text-red-300"
+  defp difficulty_badge_class(_), do: "bg-gray-500/10 text-gray-300"
 
   defp perform_google_search(query) do
     # Simulate Google search with mock results for demonstration

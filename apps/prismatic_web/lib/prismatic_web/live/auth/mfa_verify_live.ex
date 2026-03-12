@@ -256,7 +256,7 @@ defmodule PrismaticWeb.Auth.MfaVerifyLive do
                 pattern={if @use_backup_code, do: nil, else: "[0-9]{6}"}
                 maxlength={if @use_backup_code, do: "9", else: "6"}
                 placeholder={if @use_backup_code, do: "XXXX-XXXX", else: "000000"}
-                class="appearance-none relative block w-full px-6 py-4 border border-white/10 placeholder-gray-500 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-center text-3xl tracking-widest font-mono"
+                class="appearance-none relative block w-full px-6 py-4 border border-white/10 placeholder-gray-500 text-white rounded-lg focus:outline-none focus:ring-4 focus:ring-blue-500 focus:border-blue-500 text-center text-3xl tracking-widest font-mono"
                 required
                 autofocus
                 disabled={@loading or @rate_limited}
@@ -266,7 +266,7 @@ defmodule PrismaticWeb.Auth.MfaVerifyLive do
             <button
               type="submit"
               disabled={@loading or @rate_limited or @code == ""}
-              class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-base font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-base font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               <%= if @loading do %>
                 <.icon name="hero-arrow-path" class="h-5 w-5 mr-2 animate-spin" /> Verifying...

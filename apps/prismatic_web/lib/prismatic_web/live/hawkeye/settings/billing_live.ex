@@ -292,7 +292,7 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
                     :if={@billing_summary.plan != :pro}
                     phx-click="upgrade_plan"
                     phx-value-plan="pro"
-                    class="w-full mt-4 px-4 py-2 text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 focus:ring-offset-gray-950 transition-colors duration-200"
+                    class="w-full mt-4 px-4 py-2 text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500 focus:ring-offset-gray-950 transition-colors duration-200"
                   >
                     {if @billing_summary.plan == :starter, do: "Upgrade", else: "Change Plan"}
                   </button>
@@ -328,7 +328,7 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
                     :if={@billing_summary.plan != :business}
                     phx-click="upgrade_plan"
                     phx-value-plan="business"
-                    class="w-full mt-4 px-4 py-2 text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 focus:ring-offset-gray-950 transition-colors duration-200"
+                    class="w-full mt-4 px-4 py-2 text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500 focus:ring-offset-gray-950 transition-colors duration-200"
                   >
                     {if @billing_summary.plan in [:starter, :pro], do: "Upgrade", else: "Change Plan"}
                   </button>
@@ -364,7 +364,7 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
                     :if={@billing_summary.plan != :enterprise}
                     phx-click="upgrade_plan"
                     phx-value-plan="enterprise"
-                    class="w-full mt-4 px-4 py-2 text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 focus:ring-offset-gray-950 transition-colors duration-200"
+                    class="w-full mt-4 px-4 py-2 text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500 focus:ring-offset-gray-950 transition-colors duration-200"
                   >
                     {if @billing_summary.plan in [:starter, :pro, :business], do: "Upgrade", else: "Change Plan"}
                   </button>
@@ -484,7 +484,7 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
               </p>
               <a
                 href="/settings/billing"
-                class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 focus:ring-offset-gray-950 transition-colors duration-200"
+                class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500 focus:ring-offset-gray-950 transition-colors duration-200"
               >
                 View Plans & Upgrade
               </a>
@@ -499,7 +499,7 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
           </p>
           <button
             phx-click="refresh_billing"
-            class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 focus:ring-offset-gray-950 transition-colors duration-200"
+            class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500 focus:ring-offset-gray-950 transition-colors duration-200"
           >
             <.icon name="hero-arrow-path" class="h-4 w-4 mr-2" /> Refresh
           </button>
@@ -524,7 +524,7 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
             </p>
             <button
               phx-click="refresh_billing"
-              class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 focus:ring-offset-gray-950 transition-colors duration-200"
+              class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-red-500 focus:ring-offset-gray-950 transition-colors duration-200"
             >
               Try Again
             </button>
@@ -578,14 +578,14 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
   defp status_display_text(:error), do: "Error"
   defp status_display_text(_), do: "Unknown"
 
-  defp status_badge_classes(:within_limit), do: "bg-green-100 text-green-800 bg-green-500/20 text-green-400"
+  defp status_badge_classes(:within_limit), do: "bg-green-500/20 text-green-400"
 
-  defp status_badge_classes(:approaching_limit), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/20 text-yellow-400"
+  defp status_badge_classes(:approaching_limit), do: "bg-yellow-500/20 text-yellow-400"
 
-  defp status_badge_classes(:limit_exceeded), do: "bg-orange-100 text-orange-800 bg-orange-500/20 text-orange-400"
+  defp status_badge_classes(:limit_exceeded), do: "bg-orange-500/20 text-orange-400"
 
-  defp status_badge_classes(:error), do: "bg-red-100 text-red-800 bg-red-500/20 text-red-400"
-  defp status_badge_classes(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-400"
+  defp status_badge_classes(:error), do: "bg-red-500/20 text-red-400"
+  defp status_badge_classes(_), do: "bg-white/5 text-gray-400"
 
   defp usage_bar_color(:within_limit, percentage) when percentage < 80, do: "bg-green-500"
   defp usage_bar_color(:approaching_limit, _), do: "bg-yellow-500"

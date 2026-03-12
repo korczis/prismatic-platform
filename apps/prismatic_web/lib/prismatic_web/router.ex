@@ -430,8 +430,8 @@ defmodule PrismaticWeb.Router do
     # Kubernetes readiness probe
     get "/health/ready", HealthController, :ready
 
-    # API v1 health endpoint redirect to API app (port 4004)
-    get "/api/v1/health", ApiController, :api_v1_health_redirect
+    # API v1 health endpoint - direct response with version info
+    get "/api/v1/health", HealthController, :index
 
     # SEO Sitemaps - Public access for search engines
     get "/sitemap.xml", SitemapController, :index

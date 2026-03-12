@@ -165,7 +165,7 @@ defmodule PrismaticWeb.SettingsUsersLive do
         </div>
         <button
           type="button"
-          class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30"
+          class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-500/50 font-medium rounded-lg text-sm px-5 py-2.5 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30"
           phx-click="invite_user"
         >
           <svg class="w-4 h-4 mr-2 inline" fill="currentColor" viewBox="0 0 20 20">
@@ -453,20 +453,20 @@ defmodule PrismaticWeb.SettingsUsersLive do
     Enum.filter(users, &(&1.role == role and &1.status == status))
   end
 
-  defp role_color("admin"), do: "bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
+  defp role_color("admin"), do: "bg-purple-500/10 text-purple-300"
 
-  defp role_color("manager"), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
-  defp role_color("user"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-  defp role_color("viewer"), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
-  defp role_color(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp role_color("manager"), do: "bg-blue-500/10 text-blue-300"
+  defp role_color("user"), do: "bg-green-500/10 text-green-300"
+  defp role_color("viewer"), do: "bg-white/5 text-gray-300"
+  defp role_color(_), do: "bg-white/5 text-gray-300"
 
-  defp status_color("active"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp status_color("active"), do: "bg-green-500/10 text-green-300"
 
-  defp status_color("inactive"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp status_color("inactive"), do: "bg-red-500/10 text-red-300"
 
-  defp status_color("pending"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp status_color("pending"), do: "bg-yellow-500/10 text-yellow-300"
 
-  defp status_color(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp status_color(_), do: "bg-white/5 text-gray-300"
 
   defp format_role("admin"), do: "Administrator"
   defp format_role("manager"), do: "Manager"

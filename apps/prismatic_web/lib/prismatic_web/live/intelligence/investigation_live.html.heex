@@ -10,7 +10,7 @@
         </div>
         <button
           phx-click="show_create_modal"
-          class="rounded-lg bg-indigo-600 px-6 py-3 font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+          class="rounded-lg bg-indigo-600 px-6 py-3 font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:ring-offset-2"
         >
           Create Investigation
         </button>
@@ -55,12 +55,12 @@
             value={@search_query}
             phx-keyup="search"
             phx-debounce="300"
-            class="w-full rounded-lg border border-gray-600 bg-gray-800 px-4 py-2 text-white placeholder-gray-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            class="w-full rounded-lg border border-gray-600 bg-gray-800 px-4 py-2 text-white placeholder-gray-400 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500"
           />
         </div>
         <select
           phx-change="filter_status"
-          class="rounded-lg border border-gray-600 bg-gray-800 px-4 py-2 text-white focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          class="rounded-lg border border-gray-600 bg-gray-800 px-4 py-2 text-white focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500"
         >
           <option value="all" selected={@filter_status == "all"}>All Status</option>
           <option value="active" selected={@filter_status == "active"}>Active</option>
@@ -69,7 +69,7 @@
         </select>
         <select
           phx-change="filter_priority"
-          class="rounded-lg border border-gray-600 bg-gray-800 px-4 py-2 text-white focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          class="rounded-lg border border-gray-600 bg-gray-800 px-4 py-2 text-white focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500"
         >
           <option value="all" selected={@filter_priority == "all"}>All Priority</option>
           <option value="high" selected={@filter_priority == "high"}>High</option>

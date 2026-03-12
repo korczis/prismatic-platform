@@ -316,7 +316,7 @@ defmodule PrismaticWeb.ReleasesLive do
             
     <!-- Current Version Badge -->
             <div class="flex items-center space-x-4">
-              <div class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-medium">
+              <div class="bg-green-500/10 text-green-300 px-3 py-1 rounded-full text-sm font-medium">
                 Current: v{@current_version || "..."}
               </div>
               <.button

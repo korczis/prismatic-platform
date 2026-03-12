@@ -242,7 +242,7 @@ defmodule PrismaticWeb.MultiAgentChatLive do
           <select
             phx-change="select_society"
             name="society_id"
-            class="w-full px-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-2 focus:ring-blue-500"
+            class="w-full px-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-4 focus:ring-blue-500"
           >
             <option value="">Select a society...</option>
             <%= for society <- @societies do %>
@@ -336,7 +336,7 @@ defmodule PrismaticWeb.MultiAgentChatLive do
                   value={@user_input}
                   phx-change="update_input"
                   placeholder="Type your message..."
-                  class="flex-1 px-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-2 focus:ring-blue-500"
+                  class="flex-1 px-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-4 focus:ring-blue-500"
                   disabled={@loading}
                 />
                 <button

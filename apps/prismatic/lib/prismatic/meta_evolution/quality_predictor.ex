@@ -914,9 +914,23 @@ defmodule Prismatic.MetaEvolution.QualityPredictor do
 
     accuracy_improvements =
       models_trained
+      |> Enum.filter(fn metric ->
+        # Verify both models exist and have accuracy field
+        with %{accuracy: _} <- Map.get(models, metric),
+             %{accuracy: _} <- Map.get(updated_models, metric) do
+          true
+        else
+          _ -> false
+        end
+      end)
       |> Enum.map(fn metric ->
-        original_accuracy = models[metric].accuracy
-        new_accuracy = updated_models[metric].accuracy
+        # Safe access with verified structure
+        original_model = Map.get(models, metric)
+        updated_model = Map.get(updated_models, metric)
+
+        original_accuracy = Map.get(original_model, :accuracy, 0.0)
+        new_accuracy = Map.get(updated_model, :accuracy, 0.0)
+
         {metric, new_accuracy - original_accuracy}
       end)
       |> Enum.into(%{})

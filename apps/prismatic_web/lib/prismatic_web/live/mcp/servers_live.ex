@@ -222,7 +222,7 @@ defmodule PrismaticWeb.Mcp.ServersLive do
                     name="search"
                     id="search"
                     value={@search}
-                    class="block w-full pl-10 pr-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent sm:text-sm"
+                    class="block w-full pl-10 pr-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white placeholder-gray-500 focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:border-transparent sm:text-sm"
                     placeholder="Search servers..."
                   />
                 </div>
@@ -262,14 +262,14 @@ defmodule PrismaticWeb.Mcp.ServersLive do
               <button
                 type="button"
                 phx-click="reload_all"
-                class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
+                class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
               >
                 <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Reload All
               </button>
 
               <.link
                 navigate="/mcp/config"
-                class="inline-flex items-center px-4 py-2 border border-white/10 text-sm font-medium rounded-lg text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
+                class="inline-flex items-center px-4 py-2 border border-white/10 text-sm font-medium rounded-lg text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
               >
                 <.icon name="hero-plus" class="w-4 h-4 mr-2" /> Add Server
               </.link>
@@ -346,7 +346,7 @@ defmodule PrismaticWeb.Mcp.ServersLive do
               {@server.description}
             </p>
           </div>
-          <span class="ml-3 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300">
+          <span class="ml-3 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-500/10 text-blue-300">
             Priority {@server.priority}
           </span>
         </div>
@@ -372,11 +372,11 @@ defmodule PrismaticWeb.Mcp.ServersLive do
         <div class="flex items-center justify-between">
           <span class="text-sm font-medium text-gray-300">Auto-Load</span>
           <%= if @server.auto_load do %>
-            <span class="inline-flex items-center px-2 py-1 text-xs font-medium rounded bg-green-100 text-green-800 bg-green-500/10 text-green-300">
+            <span class="inline-flex items-center px-2 py-1 text-xs font-medium rounded bg-green-500/10 text-green-300">
               <.icon name="hero-check-circle" class="w-3 h-3 mr-1" /> Enabled
             </span>
           <% else %>
-            <span class="inline-flex items-center px-2 py-1 text-xs font-medium rounded bg-gray-100 text-gray-200 bg-white/5 text-gray-200">
+            <span class="inline-flex items-center px-2 py-1 text-xs font-medium rounded bg-white/5 text-gray-300">
               <.icon name="hero-x-circle" class="w-3 h-3 mr-1" /> Disabled
             </span>
           <% end %>
@@ -390,12 +390,12 @@ defmodule PrismaticWeb.Mcp.ServersLive do
             </span>
             <div class="flex flex-wrap gap-1">
               <%= for capability <- Enum.take(@server.capabilities, 3) do %>
-                <span class="inline-flex items-center px-2 py-1 text-xs font-medium rounded bg-gray-100 text-gray-300 bg-white/5 text-gray-300">
+                <span class="inline-flex items-center px-2 py-1 text-xs font-medium rounded bg-white/5 text-gray-300">
                   {capability}
                 </span>
               <% end %>
               <%= if length(@server.capabilities) > 3 do %>
-                <span class="inline-flex items-center px-2 py-1 text-xs font-medium rounded bg-gray-100 text-gray-300 bg-white/5 text-gray-300">
+                <span class="inline-flex items-center px-2 py-1 text-xs font-medium rounded bg-white/5 text-gray-300">
                   +{length(@server.capabilities) - 3} more
                 </span>
               <% end %>
@@ -430,7 +430,7 @@ defmodule PrismaticWeb.Mcp.ServersLive do
               type="button"
               phx-click="reload_server"
               phx-value-server={@server.name}
-              class="inline-flex items-center p-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
+              class="inline-flex items-center p-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
               title="Reload server"
             >
               <.icon name="hero-arrow-path" class="w-4 h-4" />
@@ -439,7 +439,7 @@ defmodule PrismaticWeb.Mcp.ServersLive do
 
           <.link
             navigate={~p"/mcp/servers/#{@server.name}"}
-            class="inline-flex items-center p-2 text-sm font-medium text-indigo-300 bg-indigo-500/10 rounded-lg hover:bg-indigo-200 hover:bg-indigo-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
+            class="inline-flex items-center p-2 text-sm font-medium text-indigo-300 bg-indigo-500/10 rounded-lg hover:bg-indigo-800 hover:bg-indigo-800 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
             title="View details"
           >
             <.icon name="hero-arrow-right" class="w-4 h-4" />
@@ -587,15 +587,15 @@ defmodule PrismaticWeb.Mcp.ServersLive do
   defp health_to_status(:not_loaded), do: :not_loaded
   defp health_to_status(_), do: :unknown
 
-  defp health_badge_class(:healthy), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp health_badge_class(:healthy), do: "bg-green-500/10 text-green-300"
 
-  defp health_badge_class(:degraded), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp health_badge_class(:degraded), do: "bg-yellow-500/10 text-yellow-300"
 
-  defp health_badge_class(:unhealthy), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp health_badge_class(:unhealthy), do: "bg-red-500/10 text-red-300"
 
-  defp health_badge_class(:not_loaded), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
+  defp health_badge_class(:not_loaded), do: "bg-white/5 text-gray-300"
 
-  defp health_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
+  defp health_badge_class(_), do: "bg-white/5 text-gray-300"
 
   defp health_dot_class(:healthy), do: "bg-green-500 animate-pulse"
   defp health_dot_class(:degraded), do: "bg-yellow-500"

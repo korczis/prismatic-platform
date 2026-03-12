@@ -195,7 +195,7 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
             </div>
             <button
               phx-click="refresh"
-              class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30"
+              class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-500/50 font-medium rounded-lg text-sm px-5 py-2.5 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30"
               aria-label="Refresh integration data"
             >
               Refresh
@@ -561,19 +561,19 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
   defp latency_color(ms) when ms <= 25, do: "text-yellow-400"
   defp latency_color(_), do: "text-red-400"
 
-  defp status_class("healthy"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp status_class("healthy"), do: "bg-green-500/10 text-green-300"
 
-  defp status_class("degraded"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp status_class("degraded"), do: "bg-yellow-500/10 text-yellow-300"
 
-  defp status_class("unhealthy"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp status_class("unhealthy"), do: "bg-red-500/10 text-red-300"
 
-  defp status_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp status_class(_), do: "bg-white/5 text-gray-300"
 
-  defp severity_badge_class("critical"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp severity_badge_class("critical"), do: "bg-red-500/10 text-red-300"
 
-  defp severity_badge_class("warning"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp severity_badge_class("warning"), do: "bg-yellow-500/10 text-yellow-300"
 
-  defp severity_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp severity_badge_class(_), do: "bg-white/5 text-gray-300"
 
   defp alert_border_color("critical"), do: "border-red-500 bg-red-50 bg-red-500/10"
   defp alert_border_color("warning"), do: "border-yellow-500 bg-yellow-50 bg-yellow-500/10"

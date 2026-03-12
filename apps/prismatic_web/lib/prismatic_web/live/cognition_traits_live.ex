@@ -334,7 +334,7 @@ defmodule PrismaticWeb.CognitionTraitsLive do
                   {trait.description}
                 </p>
               </div>
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-500/10 text-blue-300">
                 {trait.category || "General"}
               </span>
             </div>
@@ -351,8 +351,8 @@ defmodule PrismaticWeb.CognitionTraitsLive do
                 <span class={[
                   "inline-flex items-center px-2 py-0.5 rounded text-xs font-medium",
                   if(trait.active,
-                    do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300",
-                    else: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+                    do: "bg-green-500/10 text-green-300",
+                    else: "bg-gray-950 text-gray-300"
                   )
                 ]}>
                   {if trait.active, do: "Active", else: "Inactive"}
@@ -455,8 +455,8 @@ defmodule PrismaticWeb.CognitionTraitsLive do
                     <span class={[
                       "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                       if(assignment.active,
-                        do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300",
-                        else: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+                        do: "bg-green-500/10 text-green-300",
+                        else: "bg-gray-950 text-gray-300"
                       )
                     ]}>
                       {if assignment.active, do: "Active", else: "Inactive"}

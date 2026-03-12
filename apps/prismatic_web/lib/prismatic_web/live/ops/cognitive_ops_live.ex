@@ -219,7 +219,7 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
                     Cognitive Ops Command
                   </h1>
                 </div>
-                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300">
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-500/10 text-blue-300">
                   <.icon name="hero-beaker" class="h-4 w-4 mr-1" /> AI/ML Research Grade
                 </span>
               </div>
@@ -342,11 +342,11 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
                           <span class={"inline-flex items-center px-2 py-0.5 rounded text-xs font-medium #{elem(risk_level_badge(operation.risk_assessment), 1)}"}>
                             {elem(risk_level_badge(operation.risk_assessment), 0)}
                           </span>
-                          <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300">
+                          <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-purple-500/10 text-purple-300">
                             <.icon name="hero-clock" class="h-3 w-3 mr-1" /> {operation.estimated_duration_minutes}min
                           </span>
                           <%= if operation.supports_distributed do %>
-                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-500/10 text-green-300">
                               <.icon name="hero-server-stack" class="h-3 w-3 mr-1" /> Distributed
                             </span>
                           <% end %>
@@ -372,7 +372,7 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
                         {@selected_operation.description}
                       </p>
                     </div>
-                    <span class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300">
+                    <span class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-blue-500/10 text-blue-300">
                       {category_display_name(@selected_operation.category)}
                     </span>
                   </div>
@@ -584,24 +584,24 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
   defp category_display_name(:cognitive_analysis), do: "Cognitive Analysis"
 
   defp authorization_level_badge(:level_1_routine),
-    do: {"L1 - Routine", "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"}
+    do: {"L1 - Routine", "bg-blue-500/10 text-blue-300"}
 
   defp authorization_level_badge(:level_2_sensitive),
-    do: {"L2 - Sensitive", "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"}
+    do: {"L2 - Sensitive", "bg-yellow-500/10 text-yellow-300"}
 
   defp authorization_level_badge(:level_3_critical),
-    do: {"L3 - Critical", "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"}
+    do: {"L3 - Critical", "bg-orange-500/10 text-orange-300"}
 
   defp authorization_level_badge(:level_4_supreme),
-    do: {"L4 - Supreme", "bg-red-100 text-red-800 bg-red-500/10 text-red-300"}
+    do: {"L4 - Supreme", "bg-red-500/10 text-red-300"}
 
-  defp risk_level_badge(:low), do: {"Low Risk", "bg-green-100 text-green-800 bg-green-500/10 text-green-300"}
+  defp risk_level_badge(:low), do: {"Low Risk", "bg-green-500/10 text-green-300"}
 
-  defp risk_level_badge(:medium), do: {"Medium Risk", "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"}
+  defp risk_level_badge(:medium), do: {"Medium Risk", "bg-yellow-500/10 text-yellow-300"}
 
-  defp risk_level_badge(:high), do: {"High Risk", "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"}
+  defp risk_level_badge(:high), do: {"High Risk", "bg-orange-500/10 text-orange-300"}
 
-  defp risk_level_badge(:critical), do: {"Critical Risk", "bg-red-100 text-red-800 bg-red-500/10 text-red-300"}
+  defp risk_level_badge(:critical), do: {"Critical Risk", "bg-red-500/10 text-red-300"}
 
   defp format_duration(minutes) when minutes < 60, do: "#{minutes}min"
 

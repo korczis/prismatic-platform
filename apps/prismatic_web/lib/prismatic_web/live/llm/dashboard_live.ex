@@ -776,7 +776,7 @@ defmodule PrismaticWeb.LLM.DashboardLive do
           <button
             phx-click="compare"
             disabled={@comparing}
-            class="inline-flex items-center px-5 py-2.5 text-sm font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 disabled:bg-gray-400 bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
+            class="inline-flex items-center px-5 py-2.5 text-sm font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-500/50 disabled:bg-gray-400 bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
           >
             <%= if @comparing do %>
               <.icon name="hero-arrow-path" class="w-5 h-5 mr-2 animate-spin" /> Comparing...
@@ -1143,10 +1143,10 @@ defmodule PrismaticWeb.LLM.DashboardLive do
     <span class={[
       "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
       case @status do
-        :healthy -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-        :unhealthy -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-        :not_configured -> "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
-        _ -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+        :healthy -> "bg-green-500/10 text-green-300"
+        :unhealthy -> "bg-red-500/10 text-red-300"
+        :not_configured -> "bg-white/5 text-gray-300"
+        _ -> "bg-yellow-500/10 text-yellow-300"
       end
     ]}>
       {status_display_name(@status)}
@@ -1159,8 +1159,8 @@ defmodule PrismaticWeb.LLM.DashboardLive do
     <span class={[
       "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
       if(@status == :success,
-        do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300",
-        else: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+        do: "bg-green-500/10 text-green-300",
+        else: "bg-red-500/10 text-red-300"
       )
     ]}>
       <%= if @status == :success do %>
