@@ -20,10 +20,6 @@ defmodule PrismaticTelemetry.PrometheusReporter do
 
   alias PrismaticTelemetry.Metrics
 
-  # Conditional alias - only if TelemetryMetricsPrometheus is available
-  if Code.ensure_loaded?(TelemetryMetricsPrometheus.Core) do
-    alias TelemetryMetricsPrometheus.Core
-  end
 
   @prometheus_port 9568
   @metrics_path "/metrics"

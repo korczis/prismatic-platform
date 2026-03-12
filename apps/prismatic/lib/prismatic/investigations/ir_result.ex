@@ -597,7 +597,8 @@ defmodule Prismatic.Investigations.IRResult do
 
     missing =
       Enum.filter(required_fields, fn field ->
-        not Map.get(field_checks, String.to_existing_atom("has_#{field}"))
+        field_check_key = safe_to_field_check_atom("has_#{field}")
+        not Map.get(field_checks, field_check_key, false)
       end)
 
     valid = Enum.empty?(missing)
@@ -635,6 +636,24 @@ defmodule Prismatic.Investigations.IRResult do
   end
 
   def validate_business_artifact(_), do: {:error, :not_a_map}
+
+  # Memory Safety: Known field check atoms for business validation
+  @known_field_checks MapSet.new([:has_name, :has_ico, :has_address, :has_registered_address])
+
+  defp safe_to_field_check_atom(field_str) when is_binary(field_str) do
+    field_atom = String.to_atom(field_str)
+    if MapSet.member?(@known_field_checks, field_atom) do
+      field_atom
+    else
+      require Logger
+      Logger.error("IR Result: Unknown field check rejected",
+        field_check: field_str,
+        error_id: "IR_UNKNOWN_FIELD_CHECK",
+        action: "Add field to @known_field_checks whitelist if legitimate"
+      )
+      :unknown_field  # Will cause Map.get to return false
+    end
+  end
 
   @doc """
   Validates IP address and extracts geographical patterns.

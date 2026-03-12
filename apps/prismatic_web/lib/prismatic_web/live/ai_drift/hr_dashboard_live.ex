@@ -93,7 +93,7 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
   end
 
   def handle_event("update_decision_types", %{"decision_types" => types}, socket) do
-    selected_types = Enum.map(types, &String.to_atom/1)
+    selected_types = Enum.map(types, &safe_to_decision_type_atom/1)
 
     socket =
       socket
@@ -104,7 +104,7 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
   end
 
   def handle_event("update_compliance_frameworks", %{"frameworks" => frameworks}, socket) do
-    selected_frameworks = Enum.map(frameworks, &String.to_atom/1)
+    selected_frameworks = Enum.map(frameworks, &safe_to_compliance_framework_atom/1)
 
     socket =
       socket
@@ -768,4 +768,51 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
   defp schedule_chart_update do
     Process.send_after(self(), :update_charts, @chart_update_interval)
   end
+
+  # Memory Safety: Known decision type atoms - exhaustive whitelist
+  @known_decision_types MapSet.new([
+    :hiring, :promotion, :termination, :performance_review, :compensation_adjustment,
+    :training_assignment, :project_allocation, :disciplinary_action, :bonus_allocation
+  ])
+
+  @known_compliance_frameworks MapSet.new([
+    :gdpr, :ccpa, :eeoc, :ada, :title_vii, :age_discrimination, :pregnancy_discrimination,
+    :equal_pay, :whistleblower_protection, :nis2, :zkb, :sox, :hipaa
+  ])
+
+  defp safe_to_decision_type_atom(type_str) when is_binary(type_str) do
+    type_atom = String.to_atom(type_str)
+    if MapSet.member?(@known_decision_types, type_atom) do
+      type_atom
+    else
+      require Logger
+      Logger.error("AI Drift HR Dashboard: Unknown decision type rejected",
+        decision_type: type_str,
+        error_id: "HR_UNKNOWN_DECISION_TYPE",
+        fallback: :hiring,
+        action: "Add type to @known_decision_types whitelist if legitimate"
+      )
+      :hiring  # Safe fallback
+    end
+  end
+
+  defp safe_to_decision_type_atom(_), do: :hiring
+
+  defp safe_to_compliance_framework_atom(framework_str) when is_binary(framework_str) do
+    framework_atom = String.to_atom(framework_str)
+    if MapSet.member?(@known_compliance_frameworks, framework_atom) do
+      framework_atom
+    else
+      require Logger
+      Logger.error("AI Drift HR Dashboard: Unknown compliance framework rejected",
+        compliance_framework: framework_str,
+        error_id: "HR_UNKNOWN_COMPLIANCE_FRAMEWORK",
+        fallback: :gdpr,
+        action: "Add framework to @known_compliance_frameworks whitelist if legitimate"
+      )
+      :gdpr  # Safe fallback
+    end
+  end
+
+  defp safe_to_compliance_framework_atom(_), do: :gdpr
 end

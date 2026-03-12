@@ -243,7 +243,7 @@ defmodule Prismatic.Transcendence.EmergenceContainment do
       behavioral_threshold: @behavioral_deviation_threshold,
       monitoring_frequency: @emergence_monitoring_interval_ms,
       reaction_time_guarantee: @containment_reaction_time_ms,
-      emergency_protocols_armed: true
+      emergency_protocols_armed: fetch_emergency_protocols_status()
     }
   end
 
@@ -541,6 +541,14 @@ defmodule Prismatic.Transcendence.EmergenceContainment do
   defp count_active_containments do
     # Placeholder: Would count active containment monitors
     1
+  end
+
+  defp fetch_emergency_protocols_status do
+    # Check if emergency protocols are armed based on configuration
+    case :application.get_env(:prismatic, :emergency_protocols_armed) do
+      {:ok, status} -> status
+      :undefined -> true  # Default to armed for safety
+    end
   end
 
   defp initialize_pattern_detector do

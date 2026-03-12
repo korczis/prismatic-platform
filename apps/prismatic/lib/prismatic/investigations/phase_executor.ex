@@ -330,46 +330,87 @@ defmodule Prismatic.Investigations.PhaseExecutor do
   @doc """
   Execute quality validation phase.
 
-  Validates consistency and accuracy of collected data and analysis.
-  This is optional for MVP and currently stubbed.
+  Validates consistency and accuracy of collected data and analysis using a comprehensive
+  quality validation system with 8 different validation checks.
 
   ## Phase Flow
   1. Broadcast phase start to MCP
-  2. Run consistency checks (stubbed for MVP)
-  3. Cross-validate findings (stubbed for MVP)
-  4. Update run progress
-  5. Broadcast phase completion
+  2. Run data presence validation
+  3. Validate confidence bounds and consistency
+  4. Cross-validate findings between artifacts
+  5. Check source diversity and temporal consistency
+  6. Validate artifact-specific formats
+  7. Generate quality score and recommendations
+  8. Update run progress and broadcast completion
+
+  ## Validation Checks
+  1. **Data Presence** - Ensures all artifacts have non-empty data
+  2. **Confidence Bounds** - Validates confidence scores are 0.0-1.0
+  3. **Confidence Consistency** - Checks confidence matches data quality
+  4. **Source Diversity** - Ensures multiple sources for high-confidence findings
+  5. **Temporal Consistency** - Validates timestamp ordering and recency
+  6. **Cross-Artifact Consistency** - Validates consistency between OSINT and analysis
+  7. **Format Validation** - Artifact-specific format validation (email, domain, ICO, etc.)
+  8. **Evidence Chain** - Ensures analysis artifacts reference OSINT sources
 
   ## Parameters
     - `run_id` - EpistemicRun ID
     - `all_results` - All IRResults from previous phases
-    - `opts` - Options map
+    - `opts` - Options map with validation configuration
 
   ## Returns
-    - `{:ok, validation_results}` - Validation results (empty for MVP)
+    - `{:ok, validation_results}` - List of validation issue IRResults
     - `{:error, reason}` - Error if phase fails
 
   ## Examples
 
       iex> PhaseExecutor.execute_quality_validation(run_id, all_results)
-      {:ok, []}
+      {:ok, []}  # No validation issues found
+
+      iex> PhaseExecutor.execute_quality_validation(run_id, bad_results)
+      {:ok, [%IRResult{artifact_type: :metadata, data: %{validation_issues: [...]}}]}
   """
   @spec execute_quality_validation(run_id(), ir_results(), phase_opts()) :: execution_result()
-  def execute_quality_validation(run_id, all_results, _opts \\ %{}) do
-    Logger.info("Starting quality validation phase for run: #{run_id} (STUBBED FOR MVP)")
+  def execute_quality_validation(run_id, all_results, opts \\ %{}) do
+    Logger.info("Starting quality validation phase for run: #{run_id}")
+
+    validation_config = Map.merge(%{
+      min_confidence_for_high_claims: 0.7,
+      min_sources_for_high_confidence: 2,
+      max_age_hours: 24,
+      strict_format_validation: false
+    }, Map.get(opts, :validation, %{}))
 
     try do
       # Broadcast phase start via MCP and ProgressTracker
       MCPContextManager.broadcast_phase_start(run_id, :quality_validation, %{
-        artifacts_to_validate: length(all_results)
+        artifacts_to_validate: length(all_results),
+        validation_checks: 8
       })
 
       ProgressTracker.broadcast_progress(run_id, %{
         stage: :analyzing,
         percentage: 70,
-        message: "Validating #{length(all_results)} artifacts...",
-        metadata: %{artifacts_to_validate: length(all_results)}
+        message: "Running 8 quality validation checks on #{length(all_results)} artifacts...",
+        metadata: %{artifacts_to_validate: length(all_results), validation_checks: 8}
       })
+
+      # Run comprehensive quality validation
+      validation_start = System.monotonic_time(:millisecond)
+      validation_results = perform_quality_validation(all_results, validation_config)
+      validation_duration = System.monotonic_time(:millisecond) - validation_start
+
+      # Calculate overall validation status
+      {validation_status, quality_score, validation_summary} =
+        calculate_validation_status(validation_results)
+
+      # Create validation metadata IRResult if issues found
+      validation_artifacts =
+        if validation_status != "passed" do
+          create_validation_metadata_artifact(run_id, validation_results, quality_score, validation_duration)
+        else
+          []
+        end
 
       # Update run progress
       completion_pct = 85
@@ -382,29 +423,38 @@ defmodule Prismatic.Investigations.PhaseExecutor do
           :quality_validation,
           completion_pct,
           %{
-            validation_status: "passed",
-            artifacts_validated: length(all_results)
+            validation_status: validation_status,
+            quality_score: quality_score,
+            artifacts_validated: length(all_results),
+            validation_issues: length(validation_results),
+            validation_duration_ms: validation_duration
           }
         )
         |> Prismatic.Repo.update()
 
       # Broadcast phase completion via MCP and ProgressTracker
       MCPContextManager.broadcast_phase_complete(run_id, :quality_validation, %{
-        status: "passed",
-        artifacts_validated: length(all_results)
+        status: validation_status,
+        quality_score: quality_score,
+        artifacts_validated: length(all_results),
+        validation_issues: length(validation_results)
       })
 
       ProgressTracker.broadcast_progress(run_id, %{
         stage: :analyzing,
         percentage: 85,
-        message: "Validation complete: #{length(all_results)} artifacts validated",
-        metadata: %{validation_status: "passed", artifacts_validated: length(all_results)}
+        message: "Quality validation complete: #{validation_status} (#{validation_summary})",
+        metadata: %{
+          validation_status: validation_status,
+          quality_score: quality_score,
+          artifacts_validated: length(all_results),
+          validation_issues: length(validation_results)
+        }
       })
 
-      Logger.info("Quality validation phase complete (stub): all artifacts passed")
+      Logger.info("Quality validation phase complete: #{validation_status}, quality score: #{quality_score}, #{length(validation_results)} issues found")
 
-      # Return empty list for MVP (no validation results)
-      {:ok, []}
+      {:ok, validation_artifacts}
     rescue
       error ->
         Logger.error("Quality validation phase failed: #{inspect(error)}")
@@ -718,5 +768,552 @@ defmodule Prismatic.Investigations.PhaseExecutor do
           }
         }
     end)
+  end
+
+  # Quality Validation System - Comprehensive 8-Check Validation Pipeline
+
+  # Performs comprehensive quality validation on IR results using 8 validation checks.
+  # Returns list of validation issues found during analysis.
+  @spec perform_quality_validation(ir_results(), map()) :: list(map())
+  defp perform_quality_validation(all_results, config) do
+    validation_checks = [
+      {:data_presence, &validate_data_presence/1},
+      {:confidence_bounds, &validate_confidence_bounds/1},
+      {:confidence_consistency, &validate_confidence_consistency/1},
+      {:format_validation, &validate_artifact_formats/1},
+      {:temporal_consistency, &validate_temporal_consistency/1},
+      {:source_diversity, fn results -> validate_source_diversity(results, config) end},
+      {:cross_artifact_consistency, &validate_cross_artifact_consistency/1},
+      {:evidence_chain, &validate_evidence_chain/1}
+    ]
+
+    Enum.flat_map(validation_checks, fn {check_name, check_fn} ->
+      case apply(check_fn, [all_results]) do
+        {:ok, []} ->
+          []
+
+        {:ok, issues} when is_list(issues) ->
+          Enum.map(issues, &Map.put(&1, :check_type, check_name))
+
+        {:error, reason} ->
+          [%{
+            check_type: check_name,
+            severity: :error,
+            message: "Validation check failed: #{inspect(reason)}",
+            affected_artifacts: []
+          }]
+
+        issues when is_list(issues) ->
+          # Handle direct list return
+          Enum.map(issues, &Map.put(&1, :check_type, check_name))
+      end
+    end)
+  end
+
+  # Calculates overall validation status from validation results.
+  @spec calculate_validation_status(list(map())) :: {String.t(), float(), String.t()}
+  defp calculate_validation_status(validation_results) when is_list(validation_results) do
+    if Enum.empty?(validation_results) do
+      {"passed", 1.0, "all checks passed"}
+    else
+      # Count issues by severity
+      severity_counts = Enum.group_by(validation_results, & &1[:severity], &length/1)
+
+      critical_count = Map.get(severity_counts, :critical, 0)
+      high_count = Map.get(severity_counts, :high, 0)
+      medium_count = Map.get(severity_counts, :medium, 0)
+      low_count = Map.get(severity_counts, :low, 0)
+
+      # Calculate quality score (0.0-1.0)
+      total_issues = critical_count + high_count + medium_count + low_count
+
+      # Weight issues by severity
+      penalty = (critical_count * 0.5) + (high_count * 0.3) + (medium_count * 0.15) + (low_count * 0.05)
+      quality_score = max(0.0, 1.0 - penalty)
+
+      # Determine status
+      status = cond do
+        critical_count > 0 -> "failed"
+        high_count > 0 -> "warning"
+        medium_count + low_count > 0 -> "passed_with_issues"
+        true -> "passed"
+      end
+
+      summary = "#{total_issues} issues: #{critical_count}C/#{high_count}H/#{medium_count}M/#{low_count}L"
+
+      {status, Float.round(quality_score, 3), summary}
+    end
+  end
+
+  # Creates validation metadata artifact for storing validation results.
+  @spec create_validation_metadata_artifact(run_id(), list(map()), float(), integer()) :: list(map())
+  defp create_validation_metadata_artifact(run_id, validation_results, quality_score, duration_ms) do
+    validation_data = %{
+      validation_completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      quality_score: quality_score,
+      validation_duration_ms: duration_ms,
+      total_issues: length(validation_results),
+      issues_by_severity: Enum.group_by(validation_results, & &1[:severity]) |> Enum.map(fn {k, v} -> {k, length(v)} end) |> Enum.into(%{}),
+      validation_issues: validation_results,
+      recommendations: generate_validation_recommendations(validation_results)
+    }
+
+    case Investigations.create_ir_result(%{
+      run_id: run_id,
+      agent_id: "quality-validation-engine",
+      artifact_type: :metadata,
+      confidence: quality_score,
+      data: validation_data,
+      source: "phase_executor_quality_validation",
+      metadata: %{
+        validation_engine: true,
+        total_checks: 8,
+        generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      }
+    }) do
+      {:ok, ir_result} ->
+        Logger.info("Created quality validation metadata artifact: #{ir_result.id}")
+        [ir_result]
+
+      {:error, changeset} ->
+        Logger.error("Failed to create validation metadata: #{inspect(changeset.errors)}")
+        []
+    end
+  end
+
+  # Individual Validation Check Functions
+
+  @spec validate_data_presence(ir_results()) :: {:ok, list(map())}
+  defp validate_data_presence(results) do
+    issues = Enum.flat_map(results, fn result ->
+      cond do
+        is_nil(result.data) or result.data == %{} ->
+          [%{
+            severity: :critical,
+            message: "Artifact has no data",
+            affected_artifacts: [result.id],
+            agent_id: result.agent_id,
+            artifact_type: result.artifact_type
+          }]
+
+        result.artifact_type == :osint_data and map_size(result.data) < 2 ->
+          [%{
+            severity: :high,
+            message: "OSINT artifact has insufficient data (< 2 fields)",
+            affected_artifacts: [result.id],
+            agent_id: result.agent_id,
+            artifact_type: result.artifact_type
+          }]
+
+        result.artifact_type == :analysis and not Map.has_key?(result.data, :risk_level) and not Map.has_key?(result.data, :assessment) ->
+          [%{
+            severity: :medium,
+            message: "Analysis artifact missing risk assessment",
+            affected_artifacts: [result.id],
+            agent_id: result.agent_id,
+            artifact_type: result.artifact_type
+          }]
+
+        true ->
+          []
+      end
+    end)
+
+    {:ok, issues}
+  end
+
+  @spec validate_confidence_bounds(ir_results()) :: {:ok, list(map())}
+  defp validate_confidence_bounds(results) do
+    issues = Enum.flat_map(results, fn result ->
+      cond do
+        is_nil(result.confidence) ->
+          [%{
+            severity: :critical,
+            message: "Missing confidence score",
+            affected_artifacts: [result.id],
+            agent_id: result.agent_id
+          }]
+
+        result.confidence < 0.0 or result.confidence > 1.0 ->
+          [%{
+            severity: :critical,
+            message: "Confidence score out of bounds: #{result.confidence} (must be 0.0-1.0)",
+            affected_artifacts: [result.id],
+            agent_id: result.agent_id,
+            invalid_confidence: result.confidence
+          }]
+
+        true ->
+          []
+      end
+    end)
+
+    {:ok, issues}
+  end
+
+  @spec validate_confidence_consistency(ir_results()) :: {:ok, list(map())}
+  defp validate_confidence_consistency(results) do
+    issues = Enum.flat_map(results, fn result ->
+      data_richness = calculate_data_richness(result.data)
+      expected_confidence = min(data_richness, 1.0)
+      confidence_diff = abs(result.confidence - expected_confidence)
+
+      if confidence_diff > 0.3 do
+        [%{
+          severity: :medium,
+          message: "Confidence score inconsistent with data quality (expected: #{Float.round(expected_confidence, 2)}, actual: #{result.confidence})",
+          affected_artifacts: [result.id],
+          agent_id: result.agent_id,
+          expected_confidence: Float.round(expected_confidence, 2),
+          actual_confidence: result.confidence,
+          confidence_diff: Float.round(confidence_diff, 2)
+        }]
+      else
+        []
+      end
+    end)
+
+    {:ok, issues}
+  end
+
+  @spec validate_artifact_formats(ir_results()) :: {:ok, list(map())}
+  defp validate_artifact_formats(results) do
+    issues = Enum.flat_map(results, fn result ->
+      case result.artifact_type do
+        :osint_data ->
+          validate_osint_data_format(result)
+
+        :analysis ->
+          validate_analysis_format(result)
+
+        _ ->
+          []
+      end
+    end)
+
+    {:ok, issues}
+  end
+
+  @spec validate_temporal_consistency(ir_results()) :: {:ok, list(map())}
+  defp validate_temporal_consistency(results) do
+    now = DateTime.utc_now()
+
+    issues = Enum.flat_map(results, fn result ->
+      age_hours = DateTime.diff(now, result.timestamp || result.inserted_at, :hour)
+
+      cond do
+        age_hours > 24 ->
+          [%{
+            severity: :low,
+            message: "Artifact data is older than 24 hours (#{age_hours}h)",
+            affected_artifacts: [result.id],
+            agent_id: result.agent_id,
+            age_hours: age_hours
+          }]
+
+        age_hours < 0 ->
+          [%{
+            severity: :high,
+            message: "Artifact timestamp is in the future",
+            affected_artifacts: [result.id],
+            agent_id: result.agent_id,
+            timestamp: result.timestamp || result.inserted_at
+          }]
+
+        true ->
+          []
+      end
+    end)
+
+    {:ok, issues}
+  end
+
+  @spec validate_source_diversity(ir_results(), map()) :: {:ok, list(map())}
+  defp validate_source_diversity(results, config) do
+    min_sources = Map.get(config, :min_sources_for_high_confidence, 2)
+
+    high_confidence_results = Enum.filter(results, &(&1.confidence >= 0.7))
+
+    issues = if length(high_confidence_results) > 0 do
+      unique_agents = high_confidence_results |> Enum.map(& &1.agent_id) |> Enum.uniq()
+
+      if length(unique_agents) < min_sources do
+        [%{
+          severity: :medium,
+          message: "Insufficient source diversity for high-confidence findings (#{length(unique_agents)} sources, minimum #{min_sources})",
+          affected_artifacts: Enum.map(high_confidence_results, & &1.id),
+          unique_sources: length(unique_agents),
+          required_sources: min_sources,
+          high_confidence_count: length(high_confidence_results)
+        }]
+      else
+        []
+      end
+    else
+      []
+    end
+
+    {:ok, issues}
+  end
+
+  @spec validate_cross_artifact_consistency(ir_results()) :: {:ok, list(map())}
+  defp validate_cross_artifact_consistency(results) do
+    osint_results = Enum.filter(results, &(&1.artifact_type == :osint_data))
+    analysis_results = Enum.filter(results, &(&1.artifact_type == :analysis))
+
+    issues = Enum.flat_map(analysis_results, fn analysis ->
+      # Check if analysis references OSINT data
+      references_osint = Enum.any?(osint_results, fn osint ->
+        analysis_data = analysis.data || %{}
+        osint_data = osint.data || %{}
+
+        # Look for common identifiers or references
+        has_common_identifier?(analysis_data, osint_data)
+      end)
+
+      if not references_osint and not Enum.empty?(osint_results) do
+        [%{
+          severity: :medium,
+          message: "Analysis artifact does not reference any OSINT data",
+          affected_artifacts: [analysis.id],
+          agent_id: analysis.agent_id,
+          available_osint_sources: length(osint_results)
+        }]
+      else
+        []
+      end
+    end)
+
+    {:ok, issues}
+  end
+
+  @spec validate_evidence_chain(ir_results()) :: {:ok, list(map())}
+  defp validate_evidence_chain(results) do
+    evidence_results = Enum.filter(results, &(&1.artifact_type == :evidence))
+
+    issues = Enum.flat_map(evidence_results, fn evidence ->
+      evidence_data = evidence.data || %{}
+
+      cond do
+        not Map.has_key?(evidence_data, :source) ->
+          [%{
+            severity: :high,
+            message: "Evidence artifact missing source reference",
+            affected_artifacts: [evidence.id],
+            agent_id: evidence.agent_id
+          }]
+
+        not Map.has_key?(evidence_data, :fact) and not Map.has_key?(evidence_data, :assertion) ->
+          [%{
+            severity: :medium,
+            message: "Evidence artifact missing factual assertion",
+            affected_artifacts: [evidence.id],
+            agent_id: evidence.agent_id
+          }]
+
+        true ->
+          []
+      end
+    end)
+
+    {:ok, issues}
+  end
+
+  # Helper Functions for Quality Validation
+
+  @spec calculate_data_richness(map() | nil) :: float()
+  defp calculate_data_richness(nil), do: 0.0
+  defp calculate_data_richness(data) when is_map(data) do
+    field_count = map_size(data)
+    non_empty_fields = Enum.count(data, fn {_k, v} -> v not in [nil, "", %{}, []] end)
+
+    base_score = min(field_count / 10.0, 0.7)  # Up to 0.7 for field count
+    completeness_score = if field_count > 0, do: non_empty_fields / field_count * 0.3, else: 0.0  # Up to 0.3 for completeness
+
+    base_score + completeness_score
+  end
+
+  @spec validate_osint_data_format(map()) :: list(map())
+  defp validate_osint_data_format(result) do
+    data = result.data || %{}
+    issues = []
+
+    # Check for email artifacts
+    issues = if Map.has_key?(data, :email) do
+      case Prismatic.Investigations.IRResult.validate_email_artifact(data.email) do
+        {:ok, _email_data} -> issues
+        {:error, _reason} ->
+          [%{
+            severity: :high,
+            message: "Invalid email format in OSINT data: #{data.email}",
+            affected_artifacts: [result.id],
+            agent_id: result.agent_id,
+            invalid_field: :email
+          } | issues]
+      end
+    else
+      issues
+    end
+
+    # Check for domain artifacts
+    issues = if Map.has_key?(data, :domain) do
+      case Prismatic.Investigations.IRResult.validate_domain_artifact(data.domain) do
+        {:ok, _domain_data} -> issues
+        {:error, _reason} ->
+          [%{
+            severity: :high,
+            message: "Invalid domain format in OSINT data: #{data.domain}",
+            affected_artifacts: [result.id],
+            agent_id: result.agent_id,
+            invalid_field: :domain
+          } | issues]
+      end
+    else
+      issues
+    end
+
+    # Check for ICO artifacts (Czech business IDs)
+    issues = if Map.has_key?(data, :ico) do
+      case Prismatic.Investigations.IRResult.validate_ico_artifact(to_string(data.ico)) do
+        {:ok, %{valid: true}} -> issues
+        {:ok, %{valid: false}} ->
+          [%{
+            severity: :medium,
+            message: "ICO checksum validation failed: #{data.ico}",
+            affected_artifacts: [result.id],
+            agent_id: result.agent_id,
+            invalid_field: :ico
+          } | issues]
+        {:error, _reason} ->
+          [%{
+            severity: :high,
+            message: "Invalid ICO format: #{data.ico}",
+            affected_artifacts: [result.id],
+            agent_id: result.agent_id,
+            invalid_field: :ico
+          } | issues]
+      end
+    else
+      issues
+    end
+
+    issues
+  end
+
+  @spec validate_analysis_format(map()) :: list(map())
+  defp validate_analysis_format(result) do
+    data = result.data || %{}
+    issues = []
+
+    # Check for risk assessment structure
+    issues = if Map.has_key?(data, :risk_level) do
+      valid_risk_levels = ["low", "medium", "high", "critical"]
+      if data.risk_level in valid_risk_levels do
+        issues
+      else
+        [%{
+          severity: :medium,
+          message: "Invalid risk level: #{data.risk_level} (expected: #{Enum.join(valid_risk_levels, ", ")})",
+          affected_artifacts: [result.id],
+          agent_id: result.agent_id,
+          invalid_value: data.risk_level
+        } | issues]
+      end
+    else
+      issues
+    end
+
+    # Check for risk score consistency
+    issues = if Map.has_key?(data, :risk_score) do
+      cond do
+        not is_number(data.risk_score) ->
+          [%{
+            severity: :medium,
+            message: "Risk score must be numeric: #{data.risk_score}",
+            affected_artifacts: [result.id],
+            agent_id: result.agent_id
+          } | issues]
+
+        data.risk_score < 0.0 or data.risk_score > 1.0 ->
+          [%{
+            severity: :medium,
+            message: "Risk score out of bounds: #{data.risk_score} (expected: 0.0-1.0)",
+            affected_artifacts: [result.id],
+            agent_id: result.agent_id
+          } | issues]
+
+        true ->
+          issues
+      end
+    else
+      issues
+    end
+
+    issues
+  end
+
+  @spec has_common_identifier?(map(), map()) :: boolean()
+  defp has_common_identifier?(analysis_data, osint_data) do
+    # Check for common email
+    email_match = Map.get(analysis_data, :email) == Map.get(osint_data, :email) and
+                  Map.get(analysis_data, :email) != nil
+
+    # Check for common domain
+    domain_match = Map.get(analysis_data, :domain) == Map.get(osint_data, :domain) and
+                   Map.get(analysis_data, :domain) != nil
+
+    # Check for common ICO
+    ico_match = Map.get(analysis_data, :ico) == Map.get(osint_data, :ico) and
+                Map.get(analysis_data, :ico) != nil
+
+    # Check for identifier references in analysis
+    identifier_ref = Map.get(analysis_data, :identifier) == Map.get(osint_data, :identifier) and
+                     Map.get(analysis_data, :identifier) != nil
+
+    email_match or domain_match or ico_match or identifier_ref
+  end
+
+  @spec generate_validation_recommendations(list(map())) :: list(String.t())
+  defp generate_validation_recommendations(validation_results) do
+    # Group issues by type for recommendations
+    issues_by_check = Enum.group_by(validation_results, & &1[:check_type])
+
+    recommendations = []
+
+    recommendations = if Map.has_key?(issues_by_check, :data_presence) do
+      ["Improve data collection completeness - some artifacts have insufficient data" | recommendations]
+    else
+      recommendations
+    end
+
+    recommendations = if Map.has_key?(issues_by_check, :confidence_bounds) do
+      ["Review confidence scoring algorithms - some scores are out of valid range" | recommendations]
+    else
+      recommendations
+    end
+
+    recommendations = if Map.has_key?(issues_by_check, :source_diversity) do
+      ["Increase source diversity for high-confidence findings" | recommendations]
+    else
+      recommendations
+    end
+
+    recommendations = if Map.has_key?(issues_by_check, :cross_artifact_consistency) do
+      ["Improve cross-referencing between OSINT and analysis artifacts" | recommendations]
+    else
+      recommendations
+    end
+
+    recommendations = if Map.has_key?(issues_by_check, :format_validation) do
+      ["Fix data format validation errors for better data quality" | recommendations]
+    else
+      recommendations
+    end
+
+    if Enum.empty?(recommendations) do
+      ["All quality checks passed - no improvements needed"]
+    else
+      Enum.reverse(recommendations)
+    end
   end
 end

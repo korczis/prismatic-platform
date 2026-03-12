@@ -87,7 +87,7 @@ defmodule PrismaticWeb.LLM.RoutingControlLive do
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("change_strategy", %{"strategy" => strategy_str}, socket) do
-    strategy = String.to_existing_atom(strategy_str)
+    strategy = safe_to_routing_strategy_atom(strategy_str)
 
     socket =
       socket
@@ -100,7 +100,7 @@ defmodule PrismaticWeb.LLM.RoutingControlLive do
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("change_provider", %{"provider" => provider_str}, socket) do
-    provider = String.to_existing_atom(provider_str)
+    provider = safe_to_llm_provider_atom(provider_str)
 
     socket =
       socket
@@ -458,4 +458,51 @@ defmodule PrismaticWeb.LLM.RoutingControlLive do
   defp complexity_color(:simple), do: "bg-green-500/10 text-green-300"
   defp complexity_color(:moderate), do: "bg-yellow-500/10 text-yellow-300"
   defp complexity_color(:complex), do: "bg-red-500/10 text-red-300"
+
+  # Memory Safety: LLM routing atom whitelists
+  @known_routing_strategies MapSet.new([
+    :round_robin, :load_balanced, :priority, :failover, :random, :weighted,
+    :latency_based, :cost_based, :capability_based, :hybrid, :manual
+  ])
+
+  @known_llm_providers MapSet.new([
+    :openai, :anthropic, :ollama, :lmstudio, :openrouter, :azure, :google,
+    :cohere, :huggingface, :replicate, :together, :perplexity, :claude
+  ])
+
+  defp safe_to_routing_strategy_atom(strategy_str) when is_binary(strategy_str) do
+    strategy_atom = String.to_atom(strategy_str)
+    if MapSet.member?(@known_routing_strategies, strategy_atom) do
+      strategy_atom
+    else
+      require Logger
+      Logger.error("LLM Routing: Unknown routing strategy rejected",
+        routing_strategy: strategy_str,
+        error_id: "LLM_UNKNOWN_ROUTING_STRATEGY",
+        fallback: :round_robin,
+        action: "Add strategy to @known_routing_strategies whitelist if legitimate"
+      )
+      :round_robin  # Safe fallback
+    end
+  end
+
+  defp safe_to_routing_strategy_atom(_), do: :round_robin
+
+  defp safe_to_llm_provider_atom(provider_str) when is_binary(provider_str) do
+    provider_atom = String.to_atom(provider_str)
+    if MapSet.member?(@known_llm_providers, provider_atom) do
+      provider_atom
+    else
+      require Logger
+      Logger.error("LLM Routing: Unknown LLM provider rejected",
+        llm_provider: provider_str,
+        error_id: "LLM_UNKNOWN_PROVIDER",
+        fallback: :openai,
+        action: "Add provider to @known_llm_providers whitelist if legitimate"
+      )
+      :openai  # Safe fallback
+    end
+  end
+
+  defp safe_to_llm_provider_atom(_), do: :openai
 end

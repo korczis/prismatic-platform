@@ -366,6 +366,11 @@ defmodule Prismatic.LLM.Supervisor do
 
         child_name =
           case id do
+            Prismatic.LLM.RouterV2 -> :router_v2
+            Prismatic.LLM.SemanticCache -> :semantic_cache
+            Prismatic.LLM.CostTracker -> :cost_tracker
+            Prismatic.LLM.ConversationMemory -> :conversation_memory
+            Prismatic.LLM.ConversationArchivalWorker -> :archival_worker
             PrismaticWeb.LLM.Orchestrator -> :orchestrator
             PrismaticWeb.LLM.MemoryManager -> :memory_manager
             Prismatic.LLM.ChatSessionSupervisor -> :chat_session_supervisor

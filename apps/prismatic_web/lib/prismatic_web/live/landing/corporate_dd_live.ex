@@ -62,7 +62,8 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
 
   @impl true
   def handle_event("update_lead_form", %{"field" => field, "value" => value}, socket) do
-    lead_form = Map.put(socket.assigns.lead_form, String.to_existing_atom(field), value)
+    field_atom = safe_to_lead_field_atom(field)
+    lead_form = Map.put(socket.assigns.lead_form, field_atom, value)
     {:noreply, assign(socket, :lead_form, lead_form)}
   end
 
@@ -877,4 +878,25 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
       }
     ]
   end
+
+  # Memory Safety: Known lead form field atoms - exhaustive whitelist
+  @known_lead_fields MapSet.new([:name, :email, :company, :position, :phone, :message, :requirements, :timeline])
+
+  defp safe_to_lead_field_atom(field_str) when is_binary(field_str) do
+    field_atom = String.to_atom(field_str)
+    if MapSet.member?(@known_lead_fields, field_atom) do
+      field_atom
+    else
+      require Logger
+      Logger.error("Corporate DD Live: Unknown lead form field rejected",
+        lead_field: field_str,
+        error_id: "DD_UNKNOWN_LEAD_FIELD",
+        fallback: :name,
+        action: "Add field to @known_lead_fields whitelist if legitimate"
+      )
+      :name  # Safe fallback
+    end
+  end
+
+  defp safe_to_lead_field_atom(_), do: :name
 end

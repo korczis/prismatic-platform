@@ -78,9 +78,9 @@ defmodule PrismaticWeb.ChaosDashboardLive do
   @impl true
   @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("inject_chaos", %{"layer" => layer, "severity" => severity, "strategy" => strategy}, socket) do
-    layer_atom = String.to_existing_atom(layer)
-    severity_atom = String.to_existing_atom(severity)
-    strategy_atom = String.to_existing_atom(strategy)
+    layer_atom = safe_to_layer_atom(layer)
+    severity_atom = safe_to_severity_atom(severity)
+    strategy_atom = safe_to_strategy_atom(strategy)
 
     # Validate safety before injection
     safety_check =
@@ -145,7 +145,7 @@ defmodule PrismaticWeb.ChaosDashboardLive do
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_layer", %{"layer" => layer}, socket) do
-    {:noreply, assign(socket, :selected_layer, String.to_existing_atom(layer))}
+    {:noreply, assign(socket, :selected_layer, safe_to_layer_atom(layer))}
   end
 
   @impl true
@@ -333,4 +333,74 @@ defmodule PrismaticWeb.ChaosDashboardLive do
   defp gate_status_color(:warning), do: "text-yellow-600"
   defp gate_status_color(:critical), do: "text-red-600"
   defp gate_status_color(_), do: "text-gray-600"
+
+  # Memory Safety: Chaos engineering atom whitelists
+  @known_layers MapSet.new([
+    :application, :network, :storage, :memory, :cpu, :disk, :service, :database,
+    :cache, :queue, :auth, :api, :ui, :messaging, :monitoring
+  ])
+
+  @known_severities MapSet.new([
+    :low, :medium, :high, :critical, :experimental, :safe, :destructive
+  ])
+
+  @known_strategies MapSet.new([
+    :random_failure, :latency_injection, :resource_exhaustion, :network_partition,
+    :service_degradation, :timeout_injection, :error_injection, :circuit_breaker,
+    :bulkhead_failure, :retry_storm, :cascade_failure
+  ])
+
+  defp safe_to_layer_atom(layer_str) when is_binary(layer_str) do
+    layer_atom = String.to_atom(layer_str)
+    if MapSet.member?(@known_layers, layer_atom) do
+      layer_atom
+    else
+      require Logger
+      Logger.error("Chaos Dashboard: Unknown layer rejected",
+        layer: layer_str,
+        error_id: "CHAOS_UNKNOWN_LAYER",
+        fallback: :application,
+        action: "Add layer to @known_layers whitelist if legitimate"
+      )
+      :application  # Safe fallback
+    end
+  end
+
+  defp safe_to_layer_atom(_), do: :application
+
+  defp safe_to_severity_atom(severity_str) when is_binary(severity_str) do
+    severity_atom = String.to_atom(severity_str)
+    if MapSet.member?(@known_severities, severity_atom) do
+      severity_atom
+    else
+      require Logger
+      Logger.error("Chaos Dashboard: Unknown severity rejected",
+        severity: severity_str,
+        error_id: "CHAOS_UNKNOWN_SEVERITY",
+        fallback: :low,
+        action: "Add severity to @known_severities whitelist if legitimate"
+      )
+      :low  # Safe fallback
+    end
+  end
+
+  defp safe_to_severity_atom(_), do: :low
+
+  defp safe_to_strategy_atom(strategy_str) when is_binary(strategy_str) do
+    strategy_atom = String.to_atom(strategy_str)
+    if MapSet.member?(@known_strategies, strategy_atom) do
+      strategy_atom
+    else
+      require Logger
+      Logger.error("Chaos Dashboard: Unknown strategy rejected",
+        strategy: strategy_str,
+        error_id: "CHAOS_UNKNOWN_STRATEGY",
+        fallback: :random_failure,
+        action: "Add strategy to @known_strategies whitelist if legitimate"
+      )
+      :random_failure  # Safe fallback
+    end
+  end
+
+  defp safe_to_strategy_atom(_), do: :random_failure
 end

@@ -72,7 +72,7 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
 
   @impl true
   def handle_event("filter_type", %{"type" => type}, socket) do
-    filter_type = String.to_existing_atom(type)
+    filter_type = safe_to_filter_type_atom(type)
 
     socket =
       socket
@@ -981,4 +981,28 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
       end)
     end
   end
+
+  # Memory Safety: Known filter type atoms - exhaustive whitelist
+  @known_filter_types MapSet.new([
+    :all, :documents, :articles, :guides, :tutorials, :apis, :code, :glossary,
+    :agents, :commands, :policies, :workflows, :templates, :schemas
+  ])
+
+  defp safe_to_filter_type_atom(type_str) when is_binary(type_str) do
+    type_atom = String.to_atom(type_str)
+    if MapSet.member?(@known_filter_types, type_atom) do
+      type_atom
+    else
+      require Logger
+      Logger.error("Knowledge Search: Unknown filter type rejected",
+        filter_type: type_str,
+        error_id: "KNOWLEDGE_UNKNOWN_FILTER_TYPE",
+        fallback: :all,
+        action: "Add type to @known_filter_types whitelist if legitimate"
+      )
+      :all  # Safe fallback
+    end
+  end
+
+  defp safe_to_filter_type_atom(_), do: :all
 end

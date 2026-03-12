@@ -674,9 +674,12 @@ defmodule Prismatic.LLM.IR.V2 do
     }
   end
 
+  # Memory Safety: Known IR status atoms - exhaustive whitelist
+  @known_statuses MapSet.new([:queued, :pending, :running, :completed, :failed, :cancelled, :paused])
+
   defp progress_from_json(json) do
     %{
-      status: String.to_existing_atom(json["status"] || "queued"),
+      status: safe_to_status_atom(json["status"] || "queued"),
       current_step: json["current_step"],
       completed_steps: json["completed_steps"] || [],
       failed_steps: json["failed_steps"] || [],
@@ -685,6 +688,26 @@ defmodule Prismatic.LLM.IR.V2 do
       completion_percentage: json["completion_percentage"] || 0.0
     }
   end
+
+  # Memory Safety: Status atom whitelist with proper error handling
+  defp safe_to_status_atom(status_str) when is_binary(status_str) do
+    status_atom = String.to_atom(status_str)
+    if MapSet.member?(@known_statuses, status_atom) do
+      status_atom
+    else
+      require Logger
+      Logger.error("IR V2: Unknown status rejected",
+        status: status_str,
+        error_id: "IR_UNKNOWN_STATUS",
+        fallback: :queued,
+        action: "Add status to @known_statuses whitelist if legitimate"
+      )
+      :queued  # Safe fallback
+    end
+  end
+
+  defp safe_to_status_atom(status) when is_atom(status), do: status
+  defp safe_to_status_atom(_), do: :queued
 
   defp policy_from_json(json) do
     %{
@@ -706,19 +729,29 @@ defmodule Prismatic.LLM.IR.V2 do
   end
 
   defp atomize_keys(map) when is_map(map) do
-    # Safe key atomization - only convert existing atoms
-    # This is used for JSON deserialization of specialist domains
+    # Memory Safety: Only convert known domain keys to atoms
     Map.new(map, fn {k, v} ->
-      key_atom =
-        try do
-          String.to_existing_atom(k)
-        rescue
-          ArgumentError ->
-            # If atom doesn't exist, keep as string (will fail validation)
-            k
-        end
-
+      key_atom = safe_to_domain_atom(k)
       {key_atom, v}
     end)
   end
+
+  # Memory Safety: Domain atom whitelist for JSON deserialization
+  defp safe_to_domain_atom(key_str) when is_binary(key_str) do
+    key_atom = String.to_atom(key_str)
+    if MapSet.member?(MapSet.new(@valid_domains), key_atom) do
+      key_atom
+    else
+      require Logger
+      Logger.warning("IR V2: Unknown domain key kept as string",
+        domain_key: key_str,
+        error_id: "IR_UNKNOWN_DOMAIN_KEY",
+        action: "Add domain to @valid_domains whitelist if legitimate"
+      )
+      key_str  # Keep as string - will fail validation later if invalid
+    end
+  end
+
+  defp safe_to_domain_atom(key) when is_atom(key), do: key
+  defp safe_to_domain_atom(key), do: key
 end

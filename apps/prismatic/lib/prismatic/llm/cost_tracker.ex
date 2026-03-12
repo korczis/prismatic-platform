@@ -922,25 +922,60 @@ defmodule Prismatic.LLM.CostTracker do
     "cost_tracker:#{tenant_id}:#{provider}:#{model}:monthly:#{year}-#{month}"
   end
 
+  # Memory Safety: Known LLM provider atoms - exhaustive whitelist
+  @known_providers MapSet.new([
+    :openai, :anthropic, :ollama, :lmstudio, :openrouter, :azure,
+    :google, :cohere, :huggingface, :replicate, :together, :perplexity
+  ])
+
   defp redis_key_to_ets_key(redis_key) do
     case String.split(redis_key, ":") do
       ["cost_tracker", tenant_id, provider, model, "all_time"] ->
-        {tenant_id, String.to_existing_atom(provider), model, :all_time}
+        case safe_to_provider_atom(provider) do
+          {:ok, provider_atom} -> {tenant_id, provider_atom, model, :all_time}
+          {:error, _} -> nil
+        end
 
       ["cost_tracker", tenant_id, provider, model, "daily", date_str] ->
-        {:ok, date} = Date.from_iso8601(date_str)
-        {tenant_id, String.to_existing_atom(provider), model, :daily, date}
+        with {:ok, provider_atom} <- safe_to_provider_atom(provider),
+             {:ok, date} <- Date.from_iso8601(date_str) do
+          {tenant_id, provider_atom, model, :daily, date}
+        else
+          _ -> nil
+        end
 
       ["cost_tracker", tenant_id, provider, model, "monthly", year_month] ->
-        [year, month] = String.split(year_month, "-")
-
-        {tenant_id, String.to_existing_atom(provider), model, :monthly,
-         {String.to_integer(year), String.to_integer(month)}}
+        with {:ok, provider_atom} <- safe_to_provider_atom(provider),
+             [year, month] <- String.split(year_month, "-"),
+             {year_int, ""} <- Integer.parse(year),
+             {month_int, ""} <- Integer.parse(month) do
+          {tenant_id, provider_atom, model, :monthly, {year_int, month_int}}
+        else
+          _ -> nil
+        end
 
       _ ->
         nil
     end
   end
+
+  # Memory Safety: Provider atom whitelist with proper error handling
+  defp safe_to_provider_atom(provider_str) when is_binary(provider_str) do
+    provider_atom = String.to_atom(provider_str)
+    if MapSet.member?(@known_providers, provider_atom) do
+      {:ok, provider_atom}
+    else
+      require Logger
+      Logger.error("Cost Tracker: Unknown provider rejected",
+        provider: provider_str,
+        error_id: "COST_UNKNOWN_PROVIDER",
+        action: "Add provider to @known_providers whitelist if legitimate"
+      )
+      {:error, :unknown_provider}
+    end
+  end
+
+  defp safe_to_provider_atom(_), do: {:error, :invalid_input}
 
   defp encode_entry(entry) do
     %{

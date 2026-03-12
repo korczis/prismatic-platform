@@ -45,7 +45,7 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_provider", %{"provider" => provider_id}, socket) do
-    provider_atom = String.to_existing_atom(provider_id)
+    provider_atom = safe_to_provider_atom(provider_id)
 
     socket =
       socket
@@ -59,7 +59,7 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("show_configure_modal", %{"provider" => provider_id}, socket) do
-    provider_atom = String.to_existing_atom(provider_id)
+    provider_atom = safe_to_provider_atom(provider_id)
 
     # Get current API key from environment (masked)
     current_key =
@@ -162,7 +162,7 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("check_health", %{"provider" => provider_id}, socket) do
-    provider_atom = String.to_existing_atom(provider_id)
+    provider_atom = safe_to_provider_atom(provider_id)
 
     # Perform health check
     status = ProviderRegistry.health_check(provider_atom)
@@ -619,4 +619,28 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
     </div>
     """
   end
+
+  # Memory Safety: Known LLM provider atoms - exhaustive whitelist
+  @known_providers MapSet.new([
+    :openai, :anthropic, :ollama, :lmstudio, :openrouter, :azure, :google,
+    :cohere, :huggingface, :replicate, :together, :perplexity, :claude, :palm
+  ])
+
+  defp safe_to_provider_atom(provider_str) when is_binary(provider_str) do
+    provider_atom = String.to_atom(provider_str)
+    if MapSet.member?(@known_providers, provider_atom) do
+      provider_atom
+    else
+      require Logger
+      Logger.error("Settings LLM Providers: Unknown provider rejected",
+        provider: provider_str,
+        error_id: "SETTINGS_UNKNOWN_LLM_PROVIDER",
+        fallback: :openai,
+        action: "Add provider to @known_providers whitelist if legitimate"
+      )
+      :openai  # Safe fallback
+    end
+  end
+
+  defp safe_to_provider_atom(_), do: :openai
 end
