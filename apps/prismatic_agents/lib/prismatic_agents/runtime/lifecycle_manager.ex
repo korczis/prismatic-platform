@@ -933,7 +933,8 @@ defmodule PrismaticAgents.Runtime.LifecycleManager do
 
   defp update_agent_health_statuses(managed_agents, health_results) do
     # NMND DOCTRINE: Functional implementation for updating agent health statuses
-    Enum.reduce(health_results.health_results || %{}, managed_agents, fn {agent_id, health_result}, acc ->
+    results_map = health_results[:health_results] || health_results[:health_summary] || %{}
+    Enum.reduce(results_map, managed_agents, fn {agent_id, health_result}, acc ->
       case Map.get(acc, agent_id) do
         nil ->
           acc  # Agent not in managed list
@@ -1297,7 +1298,7 @@ defmodule PrismaticAgents.Runtime.LifecycleManager do
   defp identify_intervention_needed(health_results) do
     # NMND DOCTRINE: Functional implementation for identifying intervention needs
     interventions_needed =
-      (health_results.health_summary || health_results.health_results || %{})
+      (Map.get(health_results, :health_summary) || Map.get(health_results, :health_results) || %{})
       |> Enum.filter(fn {_agent_id, health_data} ->
         case health_data do
           %{status: status} when status in [:unhealthy, :stale] -> true

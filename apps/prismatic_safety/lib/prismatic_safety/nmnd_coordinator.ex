@@ -302,7 +302,19 @@ defmodule Prismatic.Safety.NMNDCoordinator do
 
   @impl true
   def handle_info(:health_check, state) do
-    updated_state = perform_periodic_health_check(state)
+    updated_state =
+      try do
+        perform_periodic_health_check(state)
+      rescue
+        error ->
+          Logger.warning("[NMNDCoordinator] Health check failed: #{inspect(error)}")
+          state
+      catch
+        :exit, reason ->
+          Logger.warning("[NMNDCoordinator] Health check failed with exit: #{inspect(reason)}")
+          state
+      end
+
     schedule_health_check()
     {:noreply, updated_state}
   end
@@ -1378,7 +1390,10 @@ defmodule Prismatic.Safety.NMNDCoordinator do
     try do
       cond do
         function_exported?(module, :health_check, 0) ->
-          apply(module, :health_check, [])
+          case Process.whereis(module) do
+            nil -> %{status: :unavailable, error: "Process #{inspect(module)} not started"}
+            _pid -> apply(module, :health_check, [])
+          end
 
         function_exported?(module, :get_safety_status, 0) ->
           status = apply(module, :get_safety_status, [])
@@ -1387,12 +1402,12 @@ defmodule Prismatic.Safety.NMNDCoordinator do
         true ->
           %{status: :no_health_check_available}
       end
-    catch
-      :exit, reason ->
-        %{status: :unhealthy, error: "Process not available: #{inspect(reason)}"}
     rescue
       error ->
         %{status: :unhealthy, error: inspect(error)}
+    catch
+      kind, reason ->
+        %{status: :unhealthy, error: "#{kind}: #{inspect(reason)}"}
     end
   end
 
