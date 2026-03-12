@@ -396,7 +396,7 @@ defmodule Prismatic.Cache.IntelligenceHooks do
       :telemetry.attach(
         config.id,
         hd(config.events),
-        &handle_event/4,
+        &__MODULE__.handle_event/4,
         %{cache_type: config.cache_type, hit: config.hit}
       )
     end

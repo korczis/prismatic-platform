@@ -129,7 +129,7 @@ defmodule Prismatic.Runtime.Alerting do
       case :telemetry.attach(
              "alerting-health-changed",
              [:prismatic, :runtime, :coordinator, :health_changed],
-             &handle_health_changed/4,
+             &__MODULE__.handle_health_changed/4,
              nil
            ) do
         :ok -> :ok

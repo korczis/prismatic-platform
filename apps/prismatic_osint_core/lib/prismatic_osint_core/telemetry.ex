@@ -120,7 +120,7 @@ defmodule PrismaticOsintCore.Telemetry do
         [:prismatic, :osint, :source, :request, :stop],
         [:prismatic, :osint, :source, :request, :exception]
       ],
-      &handle_source_event/4,
+      &__MODULE__.handle_source_event/4,
       nil
     )
   end
@@ -134,7 +134,7 @@ defmodule PrismaticOsintCore.Telemetry do
         [:prismatic, :osint, :orchestrator, :phase, :transition],
         [:prismatic, :osint, :orchestrator, :agent, :execution]
       ],
-      &handle_orchestrator_event/4,
+      &__MODULE__.handle_orchestrator_event/4,
       nil
     )
   end
@@ -146,7 +146,7 @@ defmodule PrismaticOsintCore.Telemetry do
         [:prismatic, :osint, :circuit_breaker, :state_change],
         [:prismatic, :osint, :circuit_breaker, :request_rejected]
       ],
-      &handle_circuit_breaker_event/4,
+      &__MODULE__.handle_circuit_breaker_event/4,
       nil
     )
   end
@@ -159,7 +159,7 @@ defmodule PrismaticOsintCore.Telemetry do
         [:prismatic, :osint, :rate_limiter, :request_throttled],
         [:prismatic, :osint, :rate_limiter, :window_reset]
       ],
-      &handle_rate_limiter_event/4,
+      &__MODULE__.handle_rate_limiter_event/4,
       nil
     )
   end
@@ -168,7 +168,8 @@ defmodule PrismaticOsintCore.Telemetry do
   # EVENT HANDLERS
   # ============================================================================
 
-  defp handle_source_event(
+  @doc false
+  def handle_source_event(
          [:prismatic, :osint, :source, :request, :start],
          measurements,
          metadata,
@@ -180,7 +181,8 @@ defmodule PrismaticOsintCore.Telemetry do
     )
   end
 
-  defp handle_source_event(
+  @doc false
+  def handle_source_event(
          [:prismatic, :osint, :source, :request, :stop],
          measurements,
          metadata,
@@ -206,7 +208,8 @@ defmodule PrismaticOsintCore.Telemetry do
     end
   end
 
-  defp handle_source_event(
+  @doc false
+  def handle_source_event(
          [:prismatic, :osint, :source, :request, :exception],
          measurements,
          metadata,
@@ -225,7 +228,8 @@ defmodule PrismaticOsintCore.Telemetry do
     track_source_metric(Map.get(metadata, :source_id), :exception_count, 1)
   end
 
-  defp handle_orchestrator_event(
+  @doc false
+  def handle_orchestrator_event(
          [:prismatic, :osint, :orchestrator, :run, :start],
          _measurements,
          metadata,
@@ -238,7 +242,8 @@ defmodule PrismaticOsintCore.Telemetry do
     )
   end
 
-  defp handle_orchestrator_event(
+  @doc false
+  def handle_orchestrator_event(
          [:prismatic, :osint, :orchestrator, :run, :stop],
          measurements,
          metadata,
@@ -255,7 +260,8 @@ defmodule PrismaticOsintCore.Telemetry do
     )
   end
 
-  defp handle_orchestrator_event(
+  @doc false
+  def handle_orchestrator_event(
          [:prismatic, :osint, :orchestrator, :phase, :transition],
          _measurements,
          metadata,
@@ -269,7 +275,8 @@ defmodule PrismaticOsintCore.Telemetry do
     )
   end
 
-  defp handle_orchestrator_event(
+  @doc false
+  def handle_orchestrator_event(
          [:prismatic, :osint, :orchestrator, :agent, :execution],
          measurements,
          metadata,
@@ -286,7 +293,8 @@ defmodule PrismaticOsintCore.Telemetry do
     )
   end
 
-  defp handle_circuit_breaker_event(
+  @doc false
+  def handle_circuit_breaker_event(
          [:prismatic, :osint, :circuit_breaker, :state_change],
          _measurements,
          metadata,
@@ -300,7 +308,8 @@ defmodule PrismaticOsintCore.Telemetry do
     )
   end
 
-  defp handle_circuit_breaker_event(
+  @doc false
+  def handle_circuit_breaker_event(
          [:prismatic, :osint, :circuit_breaker, :request_rejected],
          _measurements,
          metadata,
@@ -312,7 +321,8 @@ defmodule PrismaticOsintCore.Telemetry do
     )
   end
 
-  defp handle_rate_limiter_event(
+  @doc false
+  def handle_rate_limiter_event(
          [:prismatic, :osint, :rate_limiter, :request_allowed],
          _measurements,
          metadata,
@@ -325,7 +335,8 @@ defmodule PrismaticOsintCore.Telemetry do
     )
   end
 
-  defp handle_rate_limiter_event(
+  @doc false
+  def handle_rate_limiter_event(
          [:prismatic, :osint, :rate_limiter, :request_throttled],
          _measurements,
          metadata,
@@ -338,7 +349,8 @@ defmodule PrismaticOsintCore.Telemetry do
     )
   end
 
-  defp handle_rate_limiter_event(
+  @doc false
+  def handle_rate_limiter_event(
          [:prismatic, :osint, :rate_limiter, :window_reset],
          _measurements,
          metadata,

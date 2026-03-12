@@ -114,7 +114,7 @@ defmodule PrismaticPerformance.TelemetryIntegration do
     :telemetry.attach_many(
       "prismatic_performance_monitoring",
       telemetry_events,
-      &handle_telemetry_event/4,
+      &__MODULE__.handle_telemetry_event/4,
       %{pid: self()}
     )
 
@@ -223,6 +223,7 @@ defmodule PrismaticPerformance.TelemetryIntegration do
 
   ## Telemetry Event Handler
 
+  @doc false
   def handle_telemetry_event(event, measurements, metadata, _config) do
     case event do
       # Phoenix endpoint performance

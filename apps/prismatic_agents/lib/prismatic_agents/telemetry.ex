@@ -281,7 +281,7 @@ defmodule PrismaticAgents.Telemetry do
     :telemetry.attach_many(
       "prismatic-agents-gp008-telemetry",
       events,
-      &handle_gp008_event/4,
+      &__MODULE__.handle_gp008_event/4,
       nil
     )
 

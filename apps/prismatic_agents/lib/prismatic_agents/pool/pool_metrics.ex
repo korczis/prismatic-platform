@@ -288,7 +288,7 @@ defmodule PrismaticAgents.Pool.PoolMetrics do
     :telemetry.attach_many(
       "pool-metrics-handler",
       events,
-      &handle_telemetry_event/4,
+      &__MODULE__.handle_telemetry_event/4,
       nil
     )
   end

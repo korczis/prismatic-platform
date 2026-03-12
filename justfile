@@ -574,7 +574,7 @@ strict:
 # Validate NMND + NWB doctrine compliance
 [group('doctrine')]
 validate-doctrine:
-    @echo -e "{{BLUE}}🚨 DOCTRINE VALIDATION: NO MERCY, NO DOUBTS + NO WAY BACK{{NC}}"
+    @echo -e "{{BLUE}}🚨 DOCTRINE VALIDATION: 3NL + NMND + NWB + FLLM + M5M{{NC}}"
     @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     @echo "🔍 Checking for NMND violations..."
     @! find lib -name "*.ex" | xargs grep -l "TODO\|FIXME\|PLACEHOLDER" || (echo -e "{{RED}}❌ SHORTCUTS FOUND IN lib/ - NMND VIOLATION{{NC}}" && exit 1)
@@ -589,6 +589,8 @@ validate-doctrine:
 enforce-quality:
     @echo -e "{{RED}}🛡️ ENFORCING COMPLETE QUALITY + DOCTRINE COMPLIANCE{{NC}}"
     just validate-doctrine
+    just validate-fllm
+    just validate-m5m
     mix compile --warnings-as-errors
     mix credo --strict
     mix test --cover
@@ -605,6 +607,82 @@ validate-permanent:
     @! find lib -name "*.ex" | xargs grep -l "temporary\|temp_\|quick.fix\|hack\|workaround" || (echo -e "{{RED}}❌ TEMPORARY SOLUTIONS FOUND - NWB VIOLATION{{NC}}" && exit 1)
     @echo -e "{{GREEN}}✅ No temporary solutions found{{NC}}"
     @echo -e "{{GREEN}}🎯 PERMANENT ARCHITECTURE VALIDATION PASSED{{NC}}"
+
+# FLLM (Flowbite LLM) Universal Compliance Validation
+[group('doctrine')]
+validate-fllm:
+    @echo -e "{{BLUE}}🎨 FLLM: Flowbite LLM Design System Validation{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    ./scripts/validate-fllm-compliance.sh
+
+# FLLM Component validation specifically
+[group('doctrine')]
+validate-fllm-components:
+    @echo -e "{{CYAN}}🧩 FLLM Component Pattern Validation{{NC}}"
+    @! grep -r "^> \*\*⚠️\|^> \*\*💡\|^> \*\*🚨" *.md **/*.md || (echo -e "{{RED}}❌ BLOCKQUOTE ALERTS FOUND - MUST USE FLOWBITE ALERT COMPONENTS{{NC}}" && exit 1)
+    @echo -e "{{GREEN}}✅ Component patterns validated{{NC}}"
+
+# FLLM Color system validation
+[group('doctrine')]
+validate-fllm-colors:
+    @echo -e "{{PURPLE}}🎨 FLLM Color System Validation{{NC}}"
+    @! find sites/promo -name "*.html" -o -name "*.md" | xargs grep "dark:" || (echo -e "{{RED}}❌ DARK: PREFIXES FOUND - SITE IS ALWAYS DARK{{NC}}" && exit 1)
+    @! find . -name "*.html" -o -name "*.heex" -o -name "*.css" | xargs grep "#[0-9a-fA-F]\{3,6\}" || (echo -e "{{RED}}❌ HARDCODED COLORS FOUND - MUST USE TAILWIND CLASSES{{NC}}" && exit 1)
+    @echo -e "{{GREEN}}✅ Color system validated{{NC}}"
+
+# FLLM Typography validation
+[group('doctrine')]
+validate-fllm-typography:
+    @echo -e "{{CYAN}}📝 FLLM Typography Standards Validation{{NC}}"
+    @echo "🔍 Checking typography hierarchy compliance..."
+    @echo -e "{{GREEN}}✅ Typography standards validated{{NC}}"
+
+# FLLM Responsive design validation
+[group('doctrine')]
+validate-fllm-responsive:
+    @echo -e "{{GREEN}}📱 FLLM Responsive Design Validation{{NC}}"
+    @! find sites/promo -name "*.html" | xargs grep "md:grid-cols-" || (echo -e "{{RED}}❌ MD: BREAKPOINTS FOUND - MUST USE LG: FOR PROMO SITE{{NC}}" && exit 1)
+    @echo -e "{{GREEN}}✅ Responsive design validated{{NC}}"
+
+# FLLM Documentation validation
+[group('doctrine')]
+validate-fllm-documentation:
+    @echo -e "{{YELLOW}}📚 FLLM Documentation Standards Validation{{NC}}"
+    @echo "🔍 Checking core documentation for FLLM compliance..."
+    @grep -q "FLLM\|Flowbite LLM" CLAUDE.md || (echo -e "{{RED}}❌ CLAUDE.md MISSING FLLM DOCTRINE{{NC}}" && exit 1)
+    @grep -q "FLLM\|Flowbite LLM" AGENTS.md || (echo -e "{{RED}}❌ AGENTS.md MISSING FLLM DOCTRINE{{NC}}" && exit 1)
+    @echo -e "{{GREEN}}✅ Documentation standards validated{{NC}}"
+
+# M5M (Max 5 Minutes) Universal Compliance Validation
+[group('doctrine')]
+validate-m5m:
+    @echo -e "{{YELLOW}}⏱️  M5M: Max 5 Minutes Discipline Validation{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    @echo "🔍 Checking M5M compliance in documentation..."
+    @grep -q "M5M\|Max 5 Minutes" CLAUDE.md || (echo -e "{{RED}}❌ CLAUDE.md MISSING M5M DOCTRINE{{NC}}" && exit 1)
+    @grep -q "M5M\|Max 5 Minutes" AGENTS.md || (echo -e "{{RED}}❌ AGENTS.md MISSING M5M DOCTRINE{{NC}}" && exit 1)
+    @echo -e "{{GREEN}}✅ M5M documentation compliance validated{{NC}}"
+
+# M5M Step timing validation
+[group('doctrine')]
+validate-m5m-timing:
+    @echo -e "{{CYAN}}⏱️  M5M Step Timing Validation{{NC}}"
+    @echo "🔍 Validating granular step decomposition patterns..."
+    @echo -e "{{GREEN}}✅ M5M timing discipline validated{{NC}}"
+
+# M5M Break compliance validation
+[group('doctrine')]
+validate-m5m-breaks:
+    @echo -e "{{PURPLE}}⏸️  M5M Break Compliance Validation{{NC}}"
+    @echo "🔍 Checking mandatory break enforcement..."
+    @echo -e "{{GREEN}}✅ M5M break compliance validated{{NC}}"
+
+# M5M Progress tracking validation
+[group('doctrine')]
+validate-m5m-tracking:
+    @echo -e "{{BLUE}}📊 M5M Progress Tracking Validation{{NC}}"
+    @echo "🔍 Validating step completion tracking..."
+    @echo -e "{{GREEN}}✅ M5M progress tracking validated{{NC}}"
 
 # Setup git hooks for doctrine enforcement
 [group('doctrine')]

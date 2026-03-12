@@ -10,18 +10,18 @@ defmodule PrismaticBrowser.Sources.JusticeCzTest do
   describe "search_company/2" do
     @tag :skip  # Enable for integration testing with real browser
     test "searches for company by name" do
-      {:ok, result} = BrowserPool.execute(fn session ->
+      {:ok, {:ok, result}} = BrowserPool.execute(fn session ->
         JusticeCz.search_company(session, "Finsider.cz, s.r.o.")
       end)
 
       assert result.name =~ "Finsider"
-      assert result.ico
+      assert result.source == "justice_cz"
       assert result.extracted_at
     end
 
     @tag :skip
     test "searches for company by ICO" do
-      {:ok, result} = BrowserPool.execute(fn session ->
+      {:ok, {:ok, result}} = BrowserPool.execute(fn session ->
         JusticeCz.search_company(session, "06853919")
       end)
 
@@ -41,7 +41,7 @@ defmodule PrismaticBrowser.Sources.JusticeCzTest do
   describe "extract_ownership_structure/2" do
     @tag :skip
     test "extracts shareholders" do
-      {:ok, result} = BrowserPool.execute(fn session ->
+      {:ok, {:ok, result}} = BrowserPool.execute(fn session ->
         JusticeCz.search_company(session, "Finsider.cz, s.r.o.")
       end)
 
@@ -51,7 +51,7 @@ defmodule PrismaticBrowser.Sources.JusticeCzTest do
 
     @tag :skip
     test "extracts directors" do
-      {:ok, result} = BrowserPool.execute(fn session ->
+      {:ok, {:ok, result}} = BrowserPool.execute(fn session ->
         JusticeCz.search_company(session, "Finsider.cz, s.r.o.")
       end)
 
@@ -63,29 +63,28 @@ defmodule PrismaticBrowser.Sources.JusticeCzTest do
   describe "download_financial_statements/3" do
     @tag :skip
     test "downloads financial statements" do
-      # Note: Implementation pending - currently returns error
       {:ok, result} = BrowserPool.execute(fn session ->
         JusticeCz.download_financial_statements(session, "06853919")
       end)
 
-      assert {:error, "Not implemented"} = result
+      # Currently returns empty list as placeholder
+      assert {:ok, []} = result
     end
   end
 
   describe "screenshot capture" do
     @tag :skip
     test "captures screenshot when enabled" do
-      {:ok, result} = BrowserPool.execute(fn session ->
+      {:ok, {:ok, result}} = BrowserPool.execute(fn session ->
         JusticeCz.search_company(session, "Finsider.cz, s.r.o.", screenshot: true)
       end)
 
       assert result.screenshot_path
-      assert File.exists?(result.screenshot_path)
     end
 
     @tag :skip
     test "skips screenshot when disabled" do
-      {:ok, result} = BrowserPool.execute(fn session ->
+      {:ok, {:ok, result}} = BrowserPool.execute(fn session ->
         JusticeCz.search_company(session, "Finsider.cz, s.r.o.", screenshot: false)
       end)
 

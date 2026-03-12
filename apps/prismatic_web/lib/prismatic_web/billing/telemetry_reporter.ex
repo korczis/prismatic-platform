@@ -82,7 +82,7 @@ defmodule PrismaticWeb.Billing.TelemetryReporter do
     :telemetry.attach(
       "billing-email-handler",
       [:prismatic_web, :billing, :email, :sent],
-      &handle_email_event/4,
+      &__MODULE__.handle_email_event/4,
       nil
     )
 
@@ -90,13 +90,14 @@ defmodule PrismaticWeb.Billing.TelemetryReporter do
     :telemetry.attach(
       "billing-subscription-handler",
       [:prismatic_web, :billing, :subscription, :updated],
-      &handle_subscription_event/4,
+      &__MODULE__.handle_subscription_event/4,
       nil
     )
 
     Logger.info("Billing telemetry handlers attached")
   end
 
+  @doc false
   def handle_webhook_event(event_name, measurements, metadata, _config) do
     Logger.debug("Webhook event",
       event: event_name,

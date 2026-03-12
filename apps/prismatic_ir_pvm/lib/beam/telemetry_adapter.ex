@@ -243,7 +243,7 @@ defmodule Prismatic.IR.BEAM.TelemetryAdapter do
       :telemetry.attach(
         full_handler_id,
         event_name,
-        &handle_telemetry_event/4,
+        &__MODULE__.handle_telemetry_event/4,
         %{adapter_pid: self()}
       )
 

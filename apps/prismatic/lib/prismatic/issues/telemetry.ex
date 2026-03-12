@@ -138,7 +138,7 @@ defmodule Prismatic.Issues.Telemetry do
     :telemetry.attach_many(
       "prismatic-issues-logger",
       @events,
-      &handle_event/4,
+      &__MODULE__.handle_event/4,
       :logger
     )
 
@@ -273,7 +273,8 @@ defmodule Prismatic.Issues.Telemetry do
   end
 
   # Default event handler
-  defp handle_event(event, measurements, metadata, :logger) do
+  @doc false
+  def handle_event(event, measurements, metadata, :logger) do
     event_name = Enum.join(event, ".")
 
     level =

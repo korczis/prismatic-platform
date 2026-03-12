@@ -163,15 +163,16 @@ defmodule PrismaticApi.Telemetry do
         [:prismatic_api, :dispatch, :error],
         [:prismatic_api, :registry, :scan]
       ],
-      &handle_event/4,
+      &__MODULE__.handle_event/4,
       nil
     )
 
     :ok
   end
 
+  @doc false
   @spec handle_event([atom()], map(), map(), term()) :: :ok
-  defp handle_event([:prismatic_api, :dispatch, :error], measurements, metadata, _config) do
+  def handle_event([:prismatic_api, :dispatch, :error], measurements, metadata, _config) do
     Logger.warning(
       "API dispatch error: #{metadata[:app_name]}/#{metadata[:action_name]} " <>
         "status=#{metadata[:status_code]} duration=#{format_duration(measurements[:duration])}",
@@ -179,7 +180,7 @@ defmodule PrismaticApi.Telemetry do
     )
   end
 
-  defp handle_event([:prismatic_api, :registry, :scan], measurements, metadata, _config) do
+  def handle_event([:prismatic_api, :registry, :scan], measurements, metadata, _config) do
     Logger.info(
       "API registry scan completed: #{metadata[:endpoint_count]} endpoints " <>
         "in #{format_duration(measurements[:duration])}",
@@ -187,7 +188,7 @@ defmodule PrismaticApi.Telemetry do
     )
   end
 
-  defp handle_event(_event, _measurements, _metadata, _config) do
+  def handle_event(_event, _measurements, _metadata, _config) do
     :ok
   end
 

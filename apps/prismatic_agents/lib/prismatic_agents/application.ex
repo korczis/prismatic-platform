@@ -152,7 +152,7 @@ defmodule PrismaticAgents.Application do
         [:prismatic_agents, :capability_registry, :execution_recorded],
         [:prismatic_agents, :capability_router, :route]
       ],
-      &handle_telemetry_event/4,
+      &__MODULE__.handle_telemetry_event/4,
       nil
     )
 

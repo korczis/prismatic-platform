@@ -706,7 +706,7 @@ defmodule PrismaticWeb.CrossDomainPubSub do
         [:prismatic_web, :cross_domain_pubsub, :subscription],
         [:prismatic_web, :cross_domain_pubsub, :correlation]
       ],
-      &handle_telemetry_event/4,
+      &__MODULE__.handle_telemetry_event/4,
       nil
     )
   end

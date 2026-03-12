@@ -165,27 +165,27 @@ defmodule PrismaticTrinityNexus.Telemetry do
       {
         "trinity-nexus-osint-handler",
         @telemetry_prefix ++ [:osint, :query, :duration],
-        &handle_osint_event/4
+        &__MODULE__.handle_osint_event/4
       },
       {
         "trinity-nexus-ai-handler",
         @telemetry_prefix ++ [:ai, :analysis, :duration],
-        &handle_ai_event/4
+        &__MODULE__.handle_ai_event/4
       },
       {
         "trinity-nexus-agent-handler",
         @telemetry_prefix ++ [:agents, :task, :duration],
-        &handle_agent_event/4
+        &__MODULE__.handle_agent_event/4
       },
       {
         "trinity-nexus-investigation-handler",
         @telemetry_prefix ++ [:investigation, :created],
-        &handle_investigation_event/4
+        &__MODULE__.handle_investigation_event/4
       },
       {
         "trinity-nexus-rate-limiter-handler",
         @telemetry_prefix ++ [:rate_limiter, :check],
-        &handle_rate_limiter_event/4
+        &__MODULE__.handle_rate_limiter_event/4
       }
     ]
 
@@ -198,7 +198,8 @@ defmodule PrismaticTrinityNexus.Telemetry do
 
   # --- Event handlers ---
 
-  defp handle_osint_event(_event, measurements, metadata, _config) do
+  @doc false
+  def handle_osint_event(_event, measurements, metadata, _config) do
     source = Map.get(metadata, :source, "unknown")
     duration = Map.get(measurements, :duration, 0)
     status = Map.get(metadata, :status, :unknown)
@@ -208,7 +209,8 @@ defmodule PrismaticTrinityNexus.Telemetry do
     )
   end
 
-  defp handle_ai_event(_event, measurements, metadata, _config) do
+  @doc false
+  def handle_ai_event(_event, measurements, metadata, _config) do
     model = Map.get(metadata, :model, "unknown")
     duration = Map.get(measurements, :duration, 0)
     tokens = Map.get(measurements, :tokens_used, 0)
@@ -218,7 +220,8 @@ defmodule PrismaticTrinityNexus.Telemetry do
     )
   end
 
-  defp handle_agent_event(_event, measurements, metadata, _config) do
+  @doc false
+  def handle_agent_event(_event, measurements, metadata, _config) do
     domain = Map.get(metadata, :domain, :unknown)
     duration = Map.get(measurements, :duration, 0)
     task_type = Map.get(metadata, :task_type, :unknown)
@@ -228,7 +231,8 @@ defmodule PrismaticTrinityNexus.Telemetry do
     )
   end
 
-  defp handle_investigation_event(_event, measurements, metadata, _config) do
+  @doc false
+  def handle_investigation_event(_event, measurements, metadata, _config) do
     type = Map.get(metadata, :type, :unknown)
     priority = Map.get(metadata, :priority, :normal)
     count = Map.get(measurements, :count, 1)
@@ -238,7 +242,8 @@ defmodule PrismaticTrinityNexus.Telemetry do
     )
   end
 
-  defp handle_rate_limiter_event(_event, measurements, metadata, _config) do
+  @doc false
+  def handle_rate_limiter_event(_event, measurements, metadata, _config) do
     bucket = Map.get(metadata, :bucket, "unknown")
     result = Map.get(metadata, :result, :unknown)
     remaining = Map.get(measurements, :remaining, 0)

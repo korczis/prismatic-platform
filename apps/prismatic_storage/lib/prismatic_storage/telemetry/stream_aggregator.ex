@@ -816,7 +816,7 @@ defmodule PrismaticStorage.Telemetry.StreamAggregator do
     :telemetry.attach_many(
       handler_id,
       events,
-      &handle_telemetry_event/4,
+      &__MODULE__.handle_telemetry_event/4,
       %{aggregator_pid: self()}
     )
   end
@@ -826,6 +826,7 @@ defmodule PrismaticStorage.Telemetry.StreamAggregator do
     :telemetry.detach(handler_id)
   end
 
+  @doc false
   @spec handle_telemetry_event(term(), term(), term(), term()) :: term()
   def handle_telemetry_event(event_name, measurements, metadata, %{aggregator_pid: pid}) do
     # Send telemetry event to the aggregator process

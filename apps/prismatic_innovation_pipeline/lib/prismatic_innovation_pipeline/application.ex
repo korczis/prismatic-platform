@@ -181,7 +181,7 @@ defmodule PrismaticInnovationPipeline.Application do
       :telemetry.attach(
         "#{inspect(event)}-handler",
         event,
-        &handle_telemetry_event/4,
+        &__MODULE__.handle_telemetry_event/4,
         %{}
       )
     end)
@@ -189,7 +189,8 @@ defmodule PrismaticInnovationPipeline.Application do
     Logger.info("Innovation Pipeline telemetry events configured")
   end
 
-  defp handle_telemetry_event(event, measurements, metadata, _config) do
+  @doc false
+  def handle_telemetry_event(event, measurements, metadata, _config) do
     Logger.debug("Innovation Pipeline telemetry event: #{inspect(event)}")
     Logger.debug("Measurements: #{inspect(measurements)}")
     Logger.debug("Metadata: #{inspect(metadata)}")

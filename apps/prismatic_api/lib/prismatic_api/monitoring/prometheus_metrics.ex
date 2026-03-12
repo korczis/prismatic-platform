@@ -326,12 +326,13 @@ defmodule PrismaticApi.Monitoring.PrometheusMetrics do
     :telemetry.attach_many(
       "prometheus-metrics-handler",
       events,
-      &handle_telemetry_event/4,
+      &__MODULE__.handle_telemetry_event/4,
       nil
     )
   end
 
-  defp handle_telemetry_event(
+  @doc false
+  def handle_telemetry_event(
          [:prismatic_api, :dispatch, status],
          measurements,
          metadata,
@@ -356,7 +357,7 @@ defmodule PrismaticApi.Monitoring.PrometheusMetrics do
     end
   end
 
-  defp handle_telemetry_event(
+  def handle_telemetry_event(
          [:prismatic_api, :cache, operation],
          _measurements,
          metadata,
@@ -366,7 +367,7 @@ defmodule PrismaticApi.Monitoring.PrometheusMetrics do
     record_cache(:cache_manager, operation, labels)
   end
 
-  defp handle_telemetry_event(
+  def handle_telemetry_event(
          [:prismatic_api, :response_cache, operation],
          _measurements,
          _metadata,
@@ -375,7 +376,7 @@ defmodule PrismaticApi.Monitoring.PrometheusMetrics do
     record_cache(:response_cache, operation, [])
   end
 
-  defp handle_telemetry_event(
+  def handle_telemetry_event(
          [:prismatic_api, :registry_cache, operation],
          _measurements,
          metadata,
@@ -385,7 +386,7 @@ defmodule PrismaticApi.Monitoring.PrometheusMetrics do
     record_cache(:registry_cache, operation, labels)
   end
 
-  defp handle_telemetry_event(
+  def handle_telemetry_event(
          [:prismatic_api, :worker_pool, :execute, status],
          measurements,
          _metadata,
@@ -400,7 +401,7 @@ defmodule PrismaticApi.Monitoring.PrometheusMetrics do
     end
   end
 
-  defp handle_telemetry_event(
+  def handle_telemetry_event(
          [:prismatic_api, :resource_monitor, :circuit, action],
          _measurements,
          metadata,
@@ -410,7 +411,7 @@ defmodule PrismaticApi.Monitoring.PrometheusMetrics do
     inc_counter(:circuit_breaker_events_total, action: action, reason: reason)
   end
 
-  defp handle_telemetry_event(_event, _measurements, _metadata, _config), do: :ok
+  def handle_telemetry_event(_event, _measurements, _metadata, _config), do: :ok
 
   # Private functions
 

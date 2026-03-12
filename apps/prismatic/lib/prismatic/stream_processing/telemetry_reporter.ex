@@ -252,7 +252,7 @@ defmodule Prismatic.StreamProcessing.TelemetryReporter do
       :telemetry.attach(
         handler_id,
         event,
-        &handle_telemetry_event/4,
+        &__MODULE__.handle_telemetry_event/4,
         %{reporter_pid: self()}
       )
 

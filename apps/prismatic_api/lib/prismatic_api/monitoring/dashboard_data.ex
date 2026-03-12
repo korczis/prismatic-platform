@@ -508,12 +508,13 @@ defmodule PrismaticApi.Monitoring.DashboardData do
         [:prismatic_api, :dispatch, :not_found],
         [:prismatic_api, :dispatch, :internal_error]
       ],
-      &handle_telemetry_event/4,
+      &__MODULE__.handle_telemetry_event/4,
       nil
     )
   end
 
-  defp handle_telemetry_event(
+  @doc false
+  def handle_telemetry_event(
          [:prismatic_api, :dispatch, status],
          %{duration: duration},
          metadata,

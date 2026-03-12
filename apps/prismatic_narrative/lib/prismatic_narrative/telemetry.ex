@@ -78,7 +78,7 @@ defmodule PrismaticNarrative.Telemetry do
     :telemetry.attach_many(
       "prismatic-narrative-default-handler",
       events,
-      &handle_event/4,
+      &__MODULE__.handle_event/4,
       nil
     )
 

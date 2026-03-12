@@ -25,8 +25,13 @@ defmodule PrismaticWeb.ContentLive do
   alias PrismaticWeb.Content.ContentLoader
 
   @impl true
-  def mount(params, _session, socket) do
-    path = build_path(params)
+  def mount(_params, _session, socket) do
+    {:ok, socket}
+  end
+
+  @impl true
+  def handle_params(_params, url, socket) do
+    path = URI.parse(url).path || "/"
 
     socket =
       case ContentLoader.load(path) do
@@ -47,7 +52,7 @@ defmodule PrismaticWeb.ContentLive do
           )
       end
 
-    {:ok, socket}
+    {:noreply, socket}
   end
 
   @impl true

@@ -538,6 +538,7 @@ defmodule PrismaticWeb.Router do
       layout: {PrismaticWeb.Layouts, :app},
       on_mount: [PrismaticWeb.SocialMetaHook] do
       live "/dashboard/visitors", VisitorsDashboardLive, :index
+      live "/platform/health", Platform.HealthLive, :index
 
       # SECURITY FIX: Investigation Platform and Revenue Dashboard (moved from public scope)
       # These routes contain sensitive business data and require authentication

@@ -1186,12 +1186,13 @@ defmodule PrismaticTelemetry.QualityGatesMonitor do
         [:prismatic, :dialyzer, :analysis, :stop],
         [:prismatic, :credo, :check, :stop]
       ],
-      &handle_quality_telemetry/4,
+      &__MODULE__.handle_quality_telemetry/4,
       %{monitor_pid: self()}
     )
   end
 
-  defp handle_quality_telemetry(event_name, measurements, metadata, config) do
+  @doc false
+  def handle_quality_telemetry(event_name, measurements, metadata, config) do
     monitor_pid = Map.get(config, :monitor_pid)
     if monitor_pid do
       send(monitor_pid, {:quality_event, event_name, measurements, metadata})

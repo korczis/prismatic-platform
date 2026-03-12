@@ -105,7 +105,7 @@ defmodule Sparkline.Services.Telemetry do
       :telemetry.attach(
         handler_id,
         event,
-        &handle_event/4,
+        &__MODULE__.handle_event/4,
         nil
       )
     end)

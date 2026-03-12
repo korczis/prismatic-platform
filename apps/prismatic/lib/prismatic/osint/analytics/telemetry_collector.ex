@@ -190,7 +190,7 @@ defmodule Prismatic.OSINT.Analytics.TelemetryCollector do
         [:prismatic, :osint, :core, :detection, :completed],
         [:prismatic, :osint, :core, :reasoning, :completed]
       ],
-      &handle_investigation_event/4,
+      &__MODULE__.handle_investigation_event/4,
       %{}
     )
 
@@ -202,7 +202,7 @@ defmodule Prismatic.OSINT.Analytics.TelemetryCollector do
         [:prismatic, :osint, :signal_processor, :blackboard_ingestion, :completed],
         [:prismatic, :osint, :signal_processor, :batch_processing, :completed]
       ],
-      &handle_signal_processing_event/4,
+      &__MODULE__.handle_signal_processing_event/4,
       %{}
     )
 
@@ -215,7 +215,7 @@ defmodule Prismatic.OSINT.Analytics.TelemetryCollector do
         [:prismatic, :session_context, :mycelial_coordinator, :investigation, :completed],
         [:prismatic, :session_context, :mycelial_coordinator, :signals, :propagated]
       ],
-      &handle_coordination_event/4,
+      &__MODULE__.handle_coordination_event/4,
       %{}
     )
 

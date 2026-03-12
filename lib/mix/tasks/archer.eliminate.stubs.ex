@@ -1,4 +1,6 @@
 defmodule Mix.Tasks.Archer.Eliminate.Stubs do
+  @shortdoc "Eliminate stub implementations with professional replacements"
+
   @moduledoc """
   ARCHER SUPREME Stub Elimination Mix Task
 
@@ -43,9 +45,8 @@ defmodule Mix.Tasks.Archer.Eliminate.Stubs do
   """
 
   use Mix.Task
-  require Logger
 
-  @shortdoc "Eliminate stub implementations with professional replacements"
+  require Logger
 
   @switches [
     scope: :string,
@@ -68,31 +69,33 @@ defmodule Mix.Tasks.Archer.Eliminate.Stubs do
 
     if opts[:help] do
       show_help()
-      return
-    end
-
-    print_header()
-
-    stub_violations = conduct_comprehensive_audit(opts)
-
-    if opts[:strict] && length(stub_violations) > 0 do
-      print_strict_failure(stub_violations)
-      System.halt(1)
-    end
-
-    if opts[:interactive] do
-      interactive_elimination(stub_violations)
-    elsif opts[:replace] do
-      automated_replacement(stub_violations)
     else
-      print_audit_results(stub_violations)
-    end
+      print_header()
 
-    if opts[:report] do
-      generate_report(stub_violations, opts[:report])
-    end
+      stub_violations = conduct_comprehensive_audit(opts)
 
-    print_summary(stub_violations, opts)
+      if opts[:strict] && length(stub_violations) > 0 do
+        print_strict_failure(stub_violations)
+        System.halt(1)
+      end
+
+      cond do
+        opts[:interactive] ->
+          interactive_elimination(stub_violations)
+
+        opts[:replace] ->
+          automated_replacement(stub_violations)
+
+        true ->
+          print_audit_results(stub_violations)
+      end
+
+      if opts[:report] do
+        generate_report(stub_violations, opts[:report])
+      end
+
+      print_summary(stub_violations, opts)
+    end
   end
 
   defp print_header do

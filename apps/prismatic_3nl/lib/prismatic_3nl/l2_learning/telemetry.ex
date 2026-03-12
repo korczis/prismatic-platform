@@ -196,34 +196,34 @@ defmodule Prismatic3NL.L2Learning.Telemetry do
       # Neural Engine handlers
       {:l2_neural_engine_train,
        [:prismatic_3nl, :l2_learning, :neural_engine, :train_complete],
-       &handle_training_complete/4},
+       &__MODULE__.handle_training_complete/4},
 
       {:l2_neural_engine_predict,
        [:prismatic_3nl, :l2_learning, :neural_engine, :predict],
-       &handle_prediction/4},
+       &__MODULE__.handle_prediction/4},
 
       # Model Registry handlers
       {:l2_model_registry_register,
        [:prismatic_3nl, :l2_learning, :model_registry, :register],
-       &handle_model_register/4},
+       &__MODULE__.handle_model_register/4},
 
       {:l2_model_registry_hot_swap,
        [:prismatic_3nl, :l2_learning, :model_registry, :hot_swap],
-       &handle_hot_swap/4},
+       &__MODULE__.handle_hot_swap/4},
 
       # Pattern Recognizer handlers
       {:l2_pattern_recognize,
        [:prismatic_3nl, :l2_learning, :pattern_recognizer, :recognize],
-       &handle_pattern_recognize/4},
+       &__MODULE__.handle_pattern_recognize/4},
 
       # Memory Network handlers
       {:l2_memory_remember,
        [:prismatic_3nl, :l2_learning, :memory_network, :remember],
-       &handle_memory_remember/4},
+       &__MODULE__.handle_memory_remember/4},
 
       {:l2_memory_recall,
        [:prismatic_3nl, :l2_learning, :memory_network, :recall],
-       &handle_memory_recall/4}
+       &__MODULE__.handle_memory_recall/4}
     ]
 
     Enum.map(handlers, fn {id, event, handler} ->
@@ -232,31 +232,38 @@ defmodule Prismatic3NL.L2Learning.Telemetry do
     end)
   end
 
-  defp handle_training_complete(_event, measurements, metadata, _config) do
+  @doc false
+  def handle_training_complete(_event, measurements, metadata, _config) do
     emit(:training_complete, Map.merge(measurements, metadata))
   end
 
-  defp handle_prediction(_event, measurements, metadata, _config) do
+  @doc false
+  def handle_prediction(_event, measurements, metadata, _config) do
     emit(:prediction, Map.merge(measurements, metadata))
   end
 
-  defp handle_model_register(_event, measurements, metadata, _config) do
+  @doc false
+  def handle_model_register(_event, measurements, metadata, _config) do
     emit(:model_registered, Map.merge(measurements, metadata))
   end
 
-  defp handle_hot_swap(_event, measurements, metadata, _config) do
+  @doc false
+  def handle_hot_swap(_event, measurements, metadata, _config) do
     emit(:model_hot_swap, Map.merge(measurements, metadata))
   end
 
-  defp handle_pattern_recognize(_event, measurements, metadata, _config) do
+  @doc false
+  def handle_pattern_recognize(_event, measurements, metadata, _config) do
     emit(:pattern_recognized, Map.merge(measurements, metadata))
   end
 
-  defp handle_memory_remember(_event, measurements, metadata, _config) do
+  @doc false
+  def handle_memory_remember(_event, measurements, metadata, _config) do
     emit(:memory_store, Map.merge(measurements, metadata))
   end
 
-  defp handle_memory_recall(_event, measurements, metadata, _config) do
+  @doc false
+  def handle_memory_recall(_event, measurements, metadata, _config) do
     emit(:memory_recall, Map.merge(measurements, metadata))
   end
 

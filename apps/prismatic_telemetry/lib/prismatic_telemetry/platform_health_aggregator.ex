@@ -761,7 +761,7 @@ defmodule PrismaticTelemetry.PlatformHealthAggregator do
     :telemetry.attach(
       {__MODULE__, :quality_handler},
       [:prismatic, :quality, :check],
-      &handle_quality_event/4,
+      &__MODULE__.handle_quality_event/4,
       nil
     )
 
@@ -769,7 +769,7 @@ defmodule PrismaticTelemetry.PlatformHealthAggregator do
     :telemetry.attach(
       {__MODULE__, :performance_handler},
       [:phoenix, :endpoint, :stop],
-      &handle_performance_event/4,
+      &__MODULE__.handle_performance_event/4,
       nil
     )
 
@@ -777,7 +777,7 @@ defmodule PrismaticTelemetry.PlatformHealthAggregator do
     :telemetry.attach(
       {__MODULE__, :business_handler},
       [:prismatic, :osint, :tool, :executed],
-      &handle_business_event/4,
+      &__MODULE__.handle_business_event/4,
       nil
     )
 
@@ -785,7 +785,7 @@ defmodule PrismaticTelemetry.PlatformHealthAggregator do
     :telemetry.attach(
       {__MODULE__, :security_handler},
       [:prismatic_web, :auth, :login],
-      &handle_security_event/4,
+      &__MODULE__.handle_security_event/4,
       nil
     )
 
@@ -793,29 +793,33 @@ defmodule PrismaticTelemetry.PlatformHealthAggregator do
     :telemetry.attach(
       {__MODULE__, :infra_handler},
       [:prismatic_telemetry, :stack_conversation, :push],
-      &handle_infra_event/4,
+      &__MODULE__.handle_infra_event/4,
       nil
     )
   rescue
     _ -> :ok
   end
 
-  defp handle_quality_event(_event, measurements, _meta, _config) do
+  @doc false
+  def handle_quality_event(_event, measurements, _meta, _config) do
     score = Map.get(measurements, :score, 100)
     record_metric(:quality, :check_score, score)
   end
 
-  defp handle_performance_event(_event, measurements, _meta, _config) do
+  @doc false
+  def handle_performance_event(_event, measurements, _meta, _config) do
     duration_ms = Map.get(measurements, :duration, 0) / 1_000_000
     record_metric(:performance, :endpoint_duration_ms, duration_ms)
   end
 
-  defp handle_business_event(_event, measurements, meta, _config) do
+  @doc false
+  def handle_business_event(_event, measurements, meta, _config) do
     duration_ms = Map.get(measurements, :duration_ms, 0)
     record_metric(:business, :osint_op_duration_ms, duration_ms, meta)
   end
 
-  defp handle_security_event(_event, _measurements, meta, _config) do
+  @doc false
+  def handle_security_event(_event, _measurements, meta, _config) do
     success = Map.get(meta, :success, true)
 
     if !success do
@@ -823,7 +827,8 @@ defmodule PrismaticTelemetry.PlatformHealthAggregator do
     end
   end
 
-  defp handle_infra_event(_event, measurements, _meta, _config) do
+  @doc false
+  def handle_infra_event(_event, measurements, _meta, _config) do
     record_metric(:infra, :stack_op, Map.get(measurements, :count, 1))
   end
 

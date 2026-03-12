@@ -537,25 +537,25 @@ defmodule PrismaticStorage.DuckDB.Telemetry do
       {
         "duckdb-query-logger",
         [:prismatic_storage_duckdb, :query, :stop],
-        &handle_query_stop/4,
+        &__MODULE__.handle_query_stop/4,
         nil
       },
       {
         "duckdb-query-error-logger",
         [:prismatic_storage_duckdb, :query, :exception],
-        &handle_query_exception/4,
+        &__MODULE__.handle_query_exception/4,
         nil
       },
       {
         "duckdb-health-logger",
         [:prismatic_storage_duckdb, :health, :check],
-        &handle_health_check/4,
+        &__MODULE__.handle_health_check/4,
         nil
       },
       {
         "duckdb-performance-alert-logger",
         [:prismatic_storage_duckdb, :performance, :degraded],
-        &handle_performance_degradation/4,
+        &__MODULE__.handle_performance_degradation/4,
         nil
       }
     ]

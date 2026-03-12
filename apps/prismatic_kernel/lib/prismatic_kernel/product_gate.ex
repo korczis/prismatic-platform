@@ -31,33 +31,33 @@ defmodule PrismaticKernel.ProductGate do
   @type product :: :perimeter | :sparkline | :ai_drift | :prismatic_web | nil
 
   # Apps that should be disabled in standalone mode
-  @standalone_disabled_apps [:sparkline, :prismatic_mcp, :ai_drift]
+  @standalone_disabled_apps [:sparkline, :ai_drift]
 
   # Product-specific app configurations
   @product_apps %{
     perimeter: %{
       core: [:prismatic_kernel, :prismatic_core, :prismatic_storage_core],
       required: [:prismatic_perimeter, :prismatic_perimeter_web],
-      optional: [:prismatic_auth, :prismatic_telemetry],
-      disabled: [:sparkline, :prismatic_mcp, :ai_drift, :prismatic_web]
+      optional: [:prismatic_auth, :prismatic_telemetry, :prismatic_mcp],
+      disabled: [:sparkline, :ai_drift, :prismatic_web]
     },
     sparkline: %{
       core: [:prismatic_kernel, :prismatic_core, :prismatic_storage_core],
       required: [:sparkline],
-      optional: [:prismatic_web],
-      disabled: [:prismatic_mcp, :ai_drift, :prismatic_perimeter]
+      optional: [:prismatic_web, :prismatic_mcp],
+      disabled: [:ai_drift, :prismatic_perimeter]
     },
     ai_drift: %{
       core: [:prismatic_kernel, :prismatic_core, :prismatic_storage_core],
       required: [:app_ai_drift, :app_ai_drift_web],
-      optional: [:prismatic_auth, :prismatic_telemetry],
-      disabled: [:sparkline, :prismatic_mcp, :prismatic_perimeter, :prismatic_web, :prismatic_agents]
+      optional: [:prismatic_auth, :prismatic_telemetry, :prismatic_mcp],
+      disabled: [:sparkline, :prismatic_perimeter, :prismatic_web, :prismatic_agents]
     },
     prismatic_web: %{
       core: [:prismatic_kernel, :prismatic_core, :prismatic_storage_core],
       required: [:prismatic_web],
-      optional: [:prismatic_auth, :prismatic_telemetry],
-      disabled: [:sparkline, :prismatic_mcp, :ai_drift]
+      optional: [:prismatic_auth, :prismatic_telemetry, :prismatic_mcp],
+      disabled: [:sparkline, :ai_drift]
     }
   }
 

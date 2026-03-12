@@ -108,14 +108,14 @@ defmodule PrismaticLabs.Telemetry do
     :telemetry.attach(
       "labs-session-created",
       @telemetry_prefix ++ [:session_created],
-      &handle_session_created/4,
+      &__MODULE__.handle_session_created/4,
       nil
     )
 
     :telemetry.attach(
       "labs-session-terminated",
       @telemetry_prefix ++ [:session_terminated],
-      &handle_session_terminated/4,
+      &__MODULE__.handle_session_terminated/4,
       nil
     )
 
@@ -123,7 +123,7 @@ defmodule PrismaticLabs.Telemetry do
     :telemetry.attach(
       "labs-execution-completed",
       @telemetry_prefix ++ [:execution_completed],
-      &handle_execution_completed/4,
+      &__MODULE__.handle_execution_completed/4,
       nil
     )
 
@@ -131,14 +131,14 @@ defmodule PrismaticLabs.Telemetry do
     :telemetry.attach(
       "labs-resource-warning",
       @telemetry_prefix ++ [:resource_warning],
-      &handle_resource_warning/4,
+      &__MODULE__.handle_resource_warning/4,
       nil
     )
 
     :telemetry.attach(
       "labs-resource-limit-exceeded",
       @telemetry_prefix ++ [:resource_limit_exceeded],
-      &handle_resource_limit_exceeded/4,
+      &__MODULE__.handle_resource_limit_exceeded/4,
       nil
     )
 
@@ -146,27 +146,29 @@ defmodule PrismaticLabs.Telemetry do
     :telemetry.attach(
       "labs-sandbox-created",
       @telemetry_prefix ++ [:sandbox_created],
-      &handle_sandbox_created/4,
+      &__MODULE__.handle_sandbox_created/4,
       nil
     )
 
     :telemetry.attach(
       "labs-sandbox-terminated",
       @telemetry_prefix ++ [:sandbox_terminated],
-      &handle_sandbox_terminated/4,
+      &__MODULE__.handle_sandbox_terminated/4,
       nil
     )
   end
 
   # Telemetry event handlers
 
-  defp handle_session_created(_event_name, _measurements, metadata, _config) do
+  @doc false
+  def handle_session_created(_event_name, _measurements, metadata, _config) do
     Logger.info("Session created: #{metadata.session_id} (#{metadata.lab_type})")
 
     send(__MODULE__, {:telemetry_event, :session_created, %{count: 1}, metadata})
   end
 
-  defp handle_session_terminated(_event_name, measurements, metadata, _config) do
+  @doc false
+  def handle_session_terminated(_event_name, measurements, metadata, _config) do
     Logger.info(
       "Session terminated: #{metadata.session_id} (#{metadata.reason}) after #{measurements.duration_ms}ms"
     )
@@ -174,7 +176,8 @@ defmodule PrismaticLabs.Telemetry do
     send(__MODULE__, {:telemetry_event, :session_terminated, measurements, metadata})
   end
 
-  defp handle_execution_completed(_event_name, measurements, metadata, _config) do
+  @doc false
+  def handle_execution_completed(_event_name, measurements, metadata, _config) do
     Logger.debug(
       "Execution completed: #{metadata.execution_id} (#{metadata.execution_type}) in #{measurements.duration_ms}ms"
     )
@@ -182,7 +185,8 @@ defmodule PrismaticLabs.Telemetry do
     send(__MODULE__, {:telemetry_event, :execution_completed, measurements, metadata})
   end
 
-  defp handle_resource_warning(_event_name, measurements, metadata, _config) do
+  @doc false
+  def handle_resource_warning(_event_name, measurements, metadata, _config) do
     Logger.warning(
       "Resource warning for PID #{inspect(metadata.pid)}: #{metadata.limit_type} at #{round(measurements.usage_percentage * 100)}%"
     )
@@ -190,7 +194,8 @@ defmodule PrismaticLabs.Telemetry do
     send(__MODULE__, {:telemetry_event, :resource_warning, measurements, metadata})
   end
 
-  defp handle_resource_limit_exceeded(_event_name, measurements, metadata, _config) do
+  @doc false
+  def handle_resource_limit_exceeded(_event_name, measurements, metadata, _config) do
     Logger.error(
       "Resource limit exceeded for PID #{inspect(metadata.pid)}: #{metadata.limit_type} (#{measurements.usage} >= #{measurements.limit})"
     )
@@ -198,11 +203,13 @@ defmodule PrismaticLabs.Telemetry do
     send(__MODULE__, {:telemetry_event, :resource_limit_exceeded, measurements, metadata})
   end
 
-  defp handle_sandbox_created(_event_name, _measurements, metadata, _config) do
+  @doc false
+  def handle_sandbox_created(_event_name, _measurements, metadata, _config) do
     Logger.debug("Sandbox created for session #{metadata.session_id} (#{metadata.lab_type})")
   end
 
-  defp handle_sandbox_terminated(_event_name, measurements, metadata, _config) do
+  @doc false
+  def handle_sandbox_terminated(_event_name, measurements, metadata, _config) do
     Logger.debug(
       "Sandbox terminated for session #{metadata.session_id} (#{metadata.reason}) after #{measurements.duration_ms}ms"
     )

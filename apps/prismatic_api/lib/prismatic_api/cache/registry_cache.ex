@@ -264,7 +264,7 @@ defmodule PrismaticApi.Cache.RegistryCache do
     :telemetry.attach(
       "registry-cache-scan-handler",
       [:prismatic_api, :discovery, :scan_complete],
-      &handle_scan_complete/4,
+      &__MODULE__.handle_scan_complete/4,
       nil
     )
 
@@ -432,7 +432,8 @@ defmodule PrismaticApi.Cache.RegistryCache do
     _ -> :ok
   end
 
-  defp handle_scan_complete(_event, _measurements, _metadata, _config) do
+  @doc false
+  def handle_scan_complete(_event, _measurements, _metadata, _config) do
     # Invalidate cache when registry is rescanned
     invalidate_all()
   end

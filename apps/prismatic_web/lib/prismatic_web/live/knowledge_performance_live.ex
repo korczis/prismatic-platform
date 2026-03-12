@@ -39,7 +39,7 @@ defmodule PrismaticWeb.KnowledgePerformanceLive do
           [:prismatic_storage_duckdb, :performance, :degraded],
           [:prismatic_storage_duckdb, :error, :threshold_exceeded]
         ],
-        &handle_telemetry_event/4,
+        &__MODULE__.handle_telemetry_event/4,
         socket.assigns
       )
 

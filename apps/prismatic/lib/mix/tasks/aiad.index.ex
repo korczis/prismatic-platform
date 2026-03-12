@@ -53,7 +53,7 @@ defmodule Mix.Tasks.Aiad.Index do
         ]
       )
 
-    if Map.get(opts, :help) do
+    if Keyword.get(opts, :help) do
       show_help()
     else
       run_indexer(entity_types, opts)
@@ -65,14 +65,14 @@ defmodule Mix.Tasks.Aiad.Index do
     Mix.shell().info("=" |> String.duplicate(60))
     Mix.shell().info("")
 
-    if Map.get(opts, :dry_run) do
+    if Keyword.get(opts, :dry_run) do
       Mix.shell().info("[DRY RUN] No files will be written")
       Mix.shell().info("")
     end
 
     indexer_opts = [
-      verbose: Map.get(opts, :verbose, false),
-      dry_run: Map.get(opts, :dry_run, false),
+      verbose: Keyword.get(opts, :verbose, false),
+      dry_run: Keyword.get(opts, :dry_run, false),
       validate: Keyword.get(opts, :validate, true),
       cross_references: Keyword.get(opts, :xref, true),
       parallel: true
@@ -125,7 +125,7 @@ defmodule Mix.Tasks.Aiad.Index do
 
     # Generate cross-references if enabled
     xrefs =
-      if Map.get(opts, :cross_references) do
+      if Keyword.get(opts, :cross_references) do
         generate_cross_references(entities)
       else
         %{total: 0, orphan_commands: 0}
@@ -133,7 +133,7 @@ defmodule Mix.Tasks.Aiad.Index do
 
     # Run validation if enabled
     validation =
-      if Map.get(opts, :validate) do
+      if Keyword.get(opts, :validate) do
         validate_entities(entities, xrefs)
       else
         %{status: :skipped, total_issues: 0}
@@ -160,7 +160,7 @@ defmodule Mix.Tasks.Aiad.Index do
     }
 
     # Write output files unless dry_run
-    unless Map.get(opts, :dry_run) do
+    unless Keyword.get(opts, :dry_run) do
       write_outputs(summary, entities, xrefs, validation)
     end
 

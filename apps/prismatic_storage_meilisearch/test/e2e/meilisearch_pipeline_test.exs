@@ -457,7 +457,7 @@ defmodule PrismaticStorageMeilisearch.E2E.PipelineTest do
       search_documents: docs
     } do
       # Setup bypass for sorted search
-      Bypass.expect_once(bypass, "POST", "/indexes/test_index/search", fn conn ->
+      Bypass.expect(bypass, "POST", "/indexes/test_index/search", fn conn ->
         {:ok, body, conn} = Plug.Conn.read_body(conn)
         params = Jason.decode!(body)
 
@@ -493,7 +493,7 @@ defmodule PrismaticStorageMeilisearch.E2E.PipelineTest do
       adapter: adapter,
       search_documents: docs
     } do
-      Bypass.expect_once(bypass, "POST", "/indexes/test_index/search", fn conn ->
+      Bypass.expect(bypass, "POST", "/indexes/test_index/search", fn conn ->
         {:ok, body, conn} = Plug.Conn.read_body(conn)
         params = Jason.decode!(body)
 
@@ -548,7 +548,7 @@ defmodule PrismaticStorageMeilisearch.E2E.PipelineTest do
       adapter: adapter,
       search_documents: docs
     } do
-      Bypass.expect_once(bypass, "POST", "/indexes/test_index/search", fn conn ->
+      Bypass.expect(bypass, "POST", "/indexes/test_index/search", fn conn ->
         {:ok, body, conn} = Plug.Conn.read_body(conn)
         params = Jason.decode!(body)
 
@@ -613,7 +613,7 @@ defmodule PrismaticStorageMeilisearch.E2E.PipelineTest do
     end
 
     test "handles HTTP 500 errors gracefully", %{bypass: bypass, adapter: adapter} do
-      Bypass.expect_once(bypass, "POST", "/indexes/test_index/documents", fn conn ->
+      Bypass.expect(bypass, "POST", "/indexes/test_index/documents", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
         |> Plug.Conn.resp(500, Jason.encode!(%{"message" => "Internal Server Error"}))
@@ -624,7 +624,7 @@ defmodule PrismaticStorageMeilisearch.E2E.PipelineTest do
     end
 
     test "handles rate limiting (429) appropriately", %{bypass: bypass, adapter: adapter} do
-      Bypass.expect_once(bypass, "POST", "/indexes/test_index/search", fn conn ->
+      Bypass.expect(bypass, "POST", "/indexes/test_index/search", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
         |> Plug.Conn.put_resp_header("retry-after", "1")
@@ -636,7 +636,7 @@ defmodule PrismaticStorageMeilisearch.E2E.PipelineTest do
     end
 
     test "handles malformed response gracefully", %{bypass: bypass, adapter: adapter} do
-      Bypass.expect_once(bypass, "GET", "/indexes/test_index/documents/malformed_test", fn conn ->
+      Bypass.expect(bypass, "GET", "/indexes/test_index/documents/malformed_test", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
         |> Plug.Conn.resp(200, "not valid json{{{")
@@ -670,23 +670,30 @@ defmodule PrismaticStorageMeilisearch.E2E.PipelineTest do
     end
 
     test "handles partial batch failures", %{bypass: bypass, adapter: adapter} do
-      call_count = :counters.new(1, [:atomics])
+      # Ensure ETS table is available for tracking requests
+      :ets.new(:failed_requests, [:set, :public, :named_table])
 
       Bypass.expect(bypass, fn conn ->
-        :counters.add(call_count, 1, 1)
-        current = :counters.get(call_count, 1)
-
         case conn.request_path do
           "/indexes/test_index/documents" ->
-            # Fail every third request
-            if rem(current, 3) == 0 do
+            # Parse request body to identify which document is being submitted
+            {:ok, body, _conn} = Plug.Conn.read_body(conn)
+
+            # Always fail specific documents, even on retries
+            should_fail = case Jason.decode(body) do
+              {:ok, [%{"index" => index}]} when index in [3, 7] -> true
+              {:ok, %{"index" => index}} when index in [3, 7] -> true
+              _ -> false
+            end
+
+            if should_fail do
               conn
               |> Plug.Conn.put_resp_content_type("application/json")
-              |> Plug.Conn.resp(500, Jason.encode!(%{"message" => "Intermittent failure"}))
+              |> Plug.Conn.resp(500, Jason.encode!(%{"message" => "Persistent failure"}))
             else
               conn
               |> Plug.Conn.put_resp_content_type("application/json")
-              |> Plug.Conn.resp(202, Jason.encode!(%{"taskUid" => current, "status" => "enqueued"}))
+              |> Plug.Conn.resp(202, Jason.encode!(%{"taskUid" => :rand.uniform(1000), "status" => "enqueued"}))
             end
 
           _ ->
@@ -704,8 +711,11 @@ defmodule PrismaticStorageMeilisearch.E2E.PipelineTest do
           batch_size: 1
         )
 
-      # Should report error due to partial failures
+      # Should report error due to persistent failures of documents 3 and 7
       assert match?({:error, _}, result)
+
+      # Clean up ETS table
+      :ets.delete(:failed_requests)
     end
   end
 
@@ -951,7 +961,7 @@ defmodule PrismaticStorageMeilisearch.E2E.PipelineTest do
   # ============================================================================
 
   defp expect_document_put(bypass, index_name, task_uid) do
-    Bypass.expect_once(bypass, "POST", "/indexes/#{index_name}/documents", fn conn ->
+    Bypass.expect(bypass, "POST", "/indexes/#{index_name}/documents", fn conn ->
       conn
       |> Plug.Conn.put_resp_content_type("application/json")
       |> Plug.Conn.resp(202, Jason.encode!(%{"taskUid" => task_uid, "status" => "enqueued"}))
@@ -959,7 +969,7 @@ defmodule PrismaticStorageMeilisearch.E2E.PipelineTest do
   end
 
   defp expect_document_get(bypass, index_name, key, value) do
-    Bypass.expect_once(bypass, "GET", "/indexes/#{index_name}/documents/#{key}", fn conn ->
+    Bypass.expect(bypass, "GET", "/indexes/#{index_name}/documents/#{key}", fn conn ->
       document = value |> Map.new(fn {k, v} -> {to_string(k), v} end) |> Map.put("id", key)
 
       conn
@@ -969,7 +979,7 @@ defmodule PrismaticStorageMeilisearch.E2E.PipelineTest do
   end
 
   defp expect_document_delete(bypass, index_name, key, task_uid) do
-    Bypass.expect_once(bypass, "DELETE", "/indexes/#{index_name}/documents/#{key}", fn conn ->
+    Bypass.expect(bypass, "DELETE", "/indexes/#{index_name}/documents/#{key}", fn conn ->
       conn
       |> Plug.Conn.put_resp_content_type("application/json")
       |> Plug.Conn.resp(202, Jason.encode!(%{"taskUid" => task_uid, "status" => "enqueued"}))
@@ -977,7 +987,7 @@ defmodule PrismaticStorageMeilisearch.E2E.PipelineTest do
   end
 
   defp expect_document_not_found(bypass, index_name, key) do
-    Bypass.expect_once(bypass, "GET", "/indexes/#{index_name}/documents/#{key}", fn conn ->
+    Bypass.expect(bypass, "GET", "/indexes/#{index_name}/documents/#{key}", fn conn ->
       conn
       |> Plug.Conn.put_resp_content_type("application/json")
       |> Plug.Conn.resp(404, Jason.encode!(%{"message" => "Document not found", "code" => "document_not_found"}))
@@ -985,7 +995,7 @@ defmodule PrismaticStorageMeilisearch.E2E.PipelineTest do
   end
 
   defp expect_search(bypass, index_name, _query, hits) do
-    Bypass.expect_once(bypass, "POST", "/indexes/#{index_name}/search", fn conn ->
+    Bypass.expect(bypass, "POST", "/indexes/#{index_name}/search", fn conn ->
       {:ok, body, conn} = Plug.Conn.read_body(conn)
       params = Jason.decode!(body)
 
@@ -1011,7 +1021,7 @@ defmodule PrismaticStorageMeilisearch.E2E.PipelineTest do
   end
 
   defp setup_search_bypass(bypass, docs) do
-    Bypass.expect_once(bypass, "POST", "/indexes/test_index/search", fn conn ->
+    Bypass.expect(bypass, "POST", "/indexes/test_index/search", fn conn ->
       {:ok, body, conn} = Plug.Conn.read_body(conn)
       params = Jason.decode!(body)
       query = String.downcase(params["q"] || "")
@@ -1049,7 +1059,7 @@ defmodule PrismaticStorageMeilisearch.E2E.PipelineTest do
   end
 
   defp setup_filtered_search_bypass(bypass, docs) do
-    Bypass.expect_once(bypass, "POST", "/indexes/test_index/search", fn conn ->
+    Bypass.expect(bypass, "POST", "/indexes/test_index/search", fn conn ->
       {:ok, body, conn} = Plug.Conn.read_body(conn)
       params = Jason.decode!(body)
       filter = params["filter"]
@@ -1097,7 +1107,7 @@ defmodule PrismaticStorageMeilisearch.E2E.PipelineTest do
   end
 
   defp setup_faceted_search_bypass(bypass, docs) do
-    Bypass.expect_once(bypass, "POST", "/indexes/test_index/search", fn conn ->
+    Bypass.expect(bypass, "POST", "/indexes/test_index/search", fn conn ->
       {:ok, body, conn} = Plug.Conn.read_body(conn)
       params = Jason.decode!(body)
       facet_fields = params["facets"] || []

@@ -55,7 +55,7 @@ defmodule Prismatic.Runtime.Telemetry do
       {
         "runtime-coordinator-heartbeat",
         [:prismatic, :runtime, :coordinator, :heartbeat],
-        &handle_heartbeat/4,
+        &__MODULE__.handle_heartbeat/4,
         nil
       },
       {
@@ -67,13 +67,13 @@ defmodule Prismatic.Runtime.Telemetry do
       {
         "runtime-adapter-call",
         [:prismatic, :runtime, :adapter],
-        &handle_adapter_call/4,
+        &__MODULE__.handle_adapter_call/4,
         nil
       },
       {
         "runtime-performance",
         [:prismatic, :runtime, :performance],
-        &handle_performance/4,
+        &__MODULE__.handle_performance/4,
         nil
       }
     ]

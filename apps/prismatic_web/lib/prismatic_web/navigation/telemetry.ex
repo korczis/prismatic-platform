@@ -279,7 +279,7 @@ defmodule PrismaticWeb.Navigation.Telemetry do
     :telemetry.attach_many(
       "navigation-telemetry-handler",
       events,
-      &handle_navigation_event/4,
+      &__MODULE__.handle_navigation_event/4,
       %{}
     )
 
@@ -371,7 +371,8 @@ defmodule PrismaticWeb.Navigation.Telemetry do
   defp get_user_id(%{id: id}), do: id
   defp get_user_id(_), do: "unknown"
 
-  defp handle_navigation_event(event, measurements, metadata, _config) do
+  @doc false
+  def handle_navigation_event(event, measurements, metadata, _config) do
     # This function handles telemetry events and can:
     # - Store data to database for analytics
     # - Send alerts for errors or performance issues

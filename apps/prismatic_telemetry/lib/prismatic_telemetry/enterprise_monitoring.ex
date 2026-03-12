@@ -118,7 +118,7 @@ defmodule PrismaticTelemetry.EnterpriseMonitoring do
         [:prismatic, :storage, :operation, :stop],
         [:prismatic, :error, :tracked]
       ],
-      &handle_telemetry_event/4,
+      &__MODULE__.handle_telemetry_event/4,
       %{monitoring_pid: self()}
     )
 
@@ -283,7 +283,8 @@ defmodule PrismaticTelemetry.EnterpriseMonitoring do
   # Telemetry Event Processing
   # ============================================================================
 
-  defp handle_telemetry_event(event, measurements, metadata, config) do
+  @doc false
+  def handle_telemetry_event(event, measurements, metadata, config) do
     monitoring_pid = Map.get(config, :monitoring_pid)
     if monitoring_pid do
       send(monitoring_pid, {:telemetry_event, event, measurements, metadata})

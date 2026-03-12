@@ -81,59 +81,59 @@ defmodule Prismatic.Mycelium.Telemetry do
       {
         "mycelium-propagation-handler",
         @prefix ++ [:propagation, :stop],
-        &handle_propagation_stop/4,
+        &__MODULE__.handle_propagation_stop/4,
         nil
       },
       {
         "mycelium-propagation-exception-handler",
         @prefix ++ [:propagation, :exception],
-        &handle_propagation_exception/4,
+        &__MODULE__.handle_propagation_exception/4,
         nil
       },
       # Emergence handlers
       {
         "mycelium-emergence-handler",
         @prefix ++ [:emergence, :detected],
-        &handle_emergence_detected/4,
+        &__MODULE__.handle_emergence_detected/4,
         nil
       },
       # Sync handlers
       {
         "mycelium-sync-handler",
         @prefix ++ [:sync, :stop],
-        &handle_sync_stop/4,
+        &__MODULE__.handle_sync_stop/4,
         nil
       },
       {
         "mycelium-sync-conflict-handler",
         @prefix ++ [:sync, :conflict],
-        &handle_sync_conflict/4,
+        &__MODULE__.handle_sync_conflict/4,
         nil
       },
       # Health handlers
       {
         "mycelium-health-handler",
         @prefix ++ [:health, :check],
-        &handle_health_check/4,
+        &__MODULE__.handle_health_check/4,
         nil
       },
       {
         "mycelium-health-degraded-handler",
         @prefix ++ [:health, :degraded],
-        &handle_health_degraded/4,
+        &__MODULE__.handle_health_degraded/4,
         nil
       },
       # Editor handlers
       {
         "mycelium-editor-connected-handler",
         @prefix ++ [:editor, :connected],
-        &handle_editor_connected/4,
+        &__MODULE__.handle_editor_connected/4,
         nil
       },
       {
         "mycelium-editor-disconnected-handler",
         @prefix ++ [:editor, :disconnected],
-        &handle_editor_disconnected/4,
+        &__MODULE__.handle_editor_disconnected/4,
         nil
       }
     ]

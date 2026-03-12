@@ -149,7 +149,7 @@ defmodule Prismatic3NL.Telemetry do
       :telemetry.attach(
         handler_id,
         event,
-        &handle_event/4,
+        &__MODULE__.handle_event/4,
         nil
       )
     end)
@@ -162,7 +162,8 @@ defmodule Prismatic3NL.Telemetry do
     end)
   end
 
-  defp handle_event(event, measurements, metadata, _config) do
+  @doc false
+  def handle_event(event, measurements, metadata, _config) do
     GenServer.cast(__MODULE__, {:update_metrics, event, measurements, metadata})
   end
 

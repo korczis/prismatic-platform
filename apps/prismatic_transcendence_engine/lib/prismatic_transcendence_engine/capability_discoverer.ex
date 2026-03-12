@@ -93,6 +93,39 @@ defmodule PrismaticTranscendenceEngine.CapabilityDiscoverer do
     GenServer.cast(__MODULE__, :start_initial_discovery)
   end
 
+  @doc "Trigger a capability discovery cycle"
+  @spec trigger_discovery() :: {:ok, map()} | {:error, term()}
+  def trigger_discovery do
+    try do
+      GenServer.call(__MODULE__, :trigger_discovery, 30_000)
+    catch
+      :exit, {:noproc, _} -> {:error, :discoverer_not_running}
+      :exit, {:timeout, _} -> {:error, :timeout}
+    end
+  end
+
+  @doc "Get currently discovered capabilities"
+  @spec get_capabilities() :: {:ok, map()} | {:error, term()}
+  def get_capabilities do
+    try do
+      GenServer.call(__MODULE__, :get_capabilities)
+    catch
+      :exit, {:noproc, _} -> {:error, :discoverer_not_running}
+      :exit, {:timeout, _} -> {:error, :timeout}
+    end
+  end
+
+  @doc "Get the discovery status including progress"
+  @spec get_discovery_status() :: {:ok, map()} | {:error, term()}
+  def get_discovery_status do
+    try do
+      GenServer.call(__MODULE__, :get_discovery_status)
+    catch
+      :exit, {:noproc, _} -> {:error, :discoverer_not_running}
+      :exit, {:timeout, _} -> {:error, :timeout}
+    end
+  end
+
   @doc "Update performance metrics for analysis"
   @spec update_performance_metrics(map()) :: :ok
   def update_performance_metrics(metrics) do
@@ -237,6 +270,53 @@ defmodule PrismaticTranscendenceEngine.CapabilityDiscoverer do
     }
 
     {:reply, {:ok, bottlenecks}, new_state}
+  end
+
+  @impl true
+  def handle_call(:trigger_discovery, _from, state) do
+    Logger.info("🔍 CAPABILITY DISCOVERER: Manual discovery triggered...")
+
+    # Run lightweight discovery immediately
+    new_state = run_lightweight_discovery(state)
+
+    result = %{
+      status: :discovery_triggered,
+      capabilities_count: count_capabilities(new_state.discovered_capabilities),
+      confidence: new_state.discovery_confidence,
+      timestamp: DateTime.utc_now()
+    }
+
+    {:reply, {:ok, result}, new_state}
+  end
+
+  @impl true
+  def handle_call(:get_capabilities, _from, state) do
+    capabilities = %{
+      discovered: Map.values(state.discovered_capabilities) |> List.flatten(),
+      predicted: Enum.flat_map(state.discovered_capabilities, fn {_cat, caps} ->
+        Enum.filter(caps, &(Map.get(&1, :confidence, 0) >= 0.7))
+      end),
+      implementing: Enum.flat_map(state.discovered_capabilities, fn {_cat, caps} ->
+        Enum.filter(caps, &(Map.get(&1, :status) == :implementing))
+      end),
+      last_scan: state.last_discovery,
+      scan_progress: state.discovery_confidence
+    }
+
+    {:reply, {:ok, capabilities}, state}
+  end
+
+  @impl true
+  def handle_call(:get_discovery_status, _from, state) do
+    status = %{
+      total_discovered: count_capabilities(state.discovered_capabilities),
+      confidence: state.discovery_confidence,
+      last_discovery: state.last_discovery,
+      categories: Map.keys(state.discovered_capabilities),
+      is_running: true
+    }
+
+    {:reply, {:ok, status}, state}
   end
 
   @impl true

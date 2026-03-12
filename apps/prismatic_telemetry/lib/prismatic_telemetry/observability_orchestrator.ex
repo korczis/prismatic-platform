@@ -765,12 +765,13 @@ defmodule PrismaticTelemetry.ObservabilityOrchestrator do
         [:vm, :system_counts],
         [:prismatic, :error, :tracked]
       ],
-      &handle_observability_telemetry/4,
+      &__MODULE__.handle_observability_telemetry/4,
       %{orchestrator_pid: self()}
     )
   end
 
-  defp handle_observability_telemetry(event_name, measurements, metadata, config) do
+  @doc false
+  def handle_observability_telemetry(event_name, measurements, metadata, config) do
     orchestrator_pid = Map.get(config, :orchestrator_pid)
     if orchestrator_pid do
       send(orchestrator_pid, {:telemetry_event, event_name, measurements, metadata})

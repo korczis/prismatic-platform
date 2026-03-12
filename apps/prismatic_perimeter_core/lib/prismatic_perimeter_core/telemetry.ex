@@ -674,13 +674,14 @@ defmodule PrismaticPerimeterCore.Telemetry do
       :telemetry.attach_many(
         "prismatic_perimeter_core_telemetry_#{Enum.join(prefix, "_")}",
         [prefix ++ [:start], prefix ++ [:stop], prefix ++ [:exception]],
-        &handle_telemetry_event/4,
+        &__MODULE__.handle_telemetry_event/4,
         %{}
       )
     end)
   end
 
-  defp handle_telemetry_event(event, measurements, metadata, _config) do
+  @doc false
+  def handle_telemetry_event(event, measurements, metadata, _config) do
     GenServer.cast(@name, {:emit, event, measurements, metadata})
   end
 

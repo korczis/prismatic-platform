@@ -929,12 +929,13 @@ defmodule PrismaticTelemetry.SecurityMonitor do
         [:prismatic, :repo, :query, :stop],
         [:prismatic, :error, :tracked]
       ],
-      &handle_security_telemetry/4,
+      &__MODULE__.handle_security_telemetry/4,
       %{monitor_pid: self()}
     )
   end
 
-  defp handle_security_telemetry(event_name, measurements, metadata, config) do
+  @doc false
+  def handle_security_telemetry(event_name, measurements, metadata, config) do
     monitor_pid = Map.get(config, :monitor_pid)
     if monitor_pid do
       send(monitor_pid, {:security_event, event_name, measurements, metadata})

@@ -93,7 +93,7 @@ defmodule PrismaticMycelialNx.Telemetry.Handler do
   """
   @spec attach(keyword()) :: :ok
   def attach(opts \\ []) do
-    handler_fn = Keyword.get(opts, :handler_fn, &handle_event/4)
+    handler_fn = Keyword.get(opts, :handler_fn, &__MODULE__.handle_event/4)
     config = %{
       log_level: Keyword.get(opts, :log_level, :debug),
       metrics: Keyword.get(opts, :metrics, true)

@@ -222,7 +222,7 @@ defmodule Sparkline.Billing.Telemetry.PaymentMetrics do
       @payment_intent_failed
     ]
 
-    # Capture GenServer pid to send messages to correct process
+    # Pass GenServer pid as config so the module function can route events
     genserver_pid = self()
 
     Enum.each(events, fn event ->
@@ -231,17 +231,19 @@ defmodule Sparkline.Billing.Telemetry.PaymentMetrics do
       # Detach existing handler to avoid duplicate attachment errors on restart
       _ = :telemetry.detach(handler_id)
 
-      # Attach with anonymous function that captures the GenServer pid
-      # This is necessary because telemetry handlers run in the calling process context
+      # Use module function reference with pid in config to avoid local function penalty
       :telemetry.attach(
         handler_id,
         event,
-        fn event_name, measurements, metadata, _config ->
-          send(genserver_pid, {:telemetry_event, event_name, measurements, metadata})
-        end,
-        nil
+        &__MODULE__.handle_telemetry_event/4,
+        %{genserver_pid: genserver_pid}
       )
     end)
+  end
+
+  @doc false
+  def handle_telemetry_event(event_name, measurements, metadata, %{genserver_pid: pid}) do
+    send(pid, {:telemetry_event, event_name, measurements, metadata})
   end
 
   defp update_state(state, @webhook_counter, _measurements, _metadata) do

@@ -66,27 +66,8 @@ config :prismatic_api, PrismaticApi.Endpoint,
   http: [
     # Increased concurrent connections
     port: 4004,
-    # Bandit adapter optimization
-    thousand_island_options: [
-      # Maximum concurrent connections
-      max_connections: 4096,
-      # Ultra-fast acceptance
-      max_connections_retry_count: 3,
-      max_connections_retry_wait: 100,
-      # Memory-optimized socket options
-      socket_options: [
-        :binary,
-        packet: :raw,
-        active: false,
-        reuseaddr: true,
-        nodelay: true,
-        backlog: 1024,
-        # Optimized buffer sizes
-        sndbuf: 65536,    # 64KB send buffer
-        recbuf: 65536,    # 64KB receive buffer
-        buffer: 65536     # 64KB general buffer
-      ]
-    ]
+    # Standard HTTP options for Bandit
+    ip: {127, 0, 0, 1}
   ],
 
   # API response optimization

@@ -366,12 +366,13 @@ defmodule Prismatic3NL.PerformanceMonitor do
     :telemetry.attach_many(
       "prismatic-3nl-performance-monitor",
       events,
-      &handle_telemetry/4,
+      &__MODULE__.handle_telemetry/4,
       nil
     )
   end
 
-  defp handle_telemetry(event_name, measurements, metadata, _config) do
+  @doc false
+  def handle_telemetry(event_name, measurements, metadata, _config) do
     # Forward to GenServer
     GenServer.cast(__MODULE__, {:telemetry_event, event_name, measurements, metadata})
   rescue

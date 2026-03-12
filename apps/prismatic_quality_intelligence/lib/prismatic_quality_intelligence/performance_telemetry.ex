@@ -219,7 +219,7 @@ defmodule PrismaticQualityIntelligence.PerformanceTelemetry do
       :telemetry.attach(
         {__MODULE__, event},
         event,
-        &handle_telemetry_event/4,
+        &__MODULE__.handle_telemetry_event/4,
         %{}
       )
     end
@@ -232,7 +232,7 @@ defmodule PrismaticQualityIntelligence.PerformanceTelemetry do
         [:phoenix, :endpoint, :stop],
         [:phoenix_live_view, :mount, :stop]
       ],
-      &handle_phoenix_telemetry/4,
+      &__MODULE__.handle_phoenix_telemetry/4,
       %{}
     )
 
@@ -240,7 +240,7 @@ defmodule PrismaticQualityIntelligence.PerformanceTelemetry do
     :telemetry.attach(
       {__MODULE__, :ecto},
       [:prismatic, :repo, :query],
-      &handle_ecto_telemetry/4,
+      &__MODULE__.handle_ecto_telemetry/4,
       %{}
     )
   end
@@ -365,7 +365,8 @@ defmodule PrismaticQualityIntelligence.PerformanceTelemetry do
     })
   end
 
-  defp handle_telemetry_event(event, measurements, metadata, _config) do
+  @doc false
+  def handle_telemetry_event(event, measurements, metadata, _config) do
     # Store event data in ETS
     timestamp = System.system_time(:millisecond)
 
@@ -386,7 +387,8 @@ defmodule PrismaticQualityIntelligence.PerformanceTelemetry do
     update_running_statistics(event, measurements, metadata)
   end
 
-  defp handle_phoenix_telemetry(
+  @doc false
+  def handle_phoenix_telemetry(
          [:phoenix, :router, :dispatch, :stop],
          measurements,
          metadata,
@@ -400,7 +402,8 @@ defmodule PrismaticQualityIntelligence.PerformanceTelemetry do
     })
   end
 
-  defp handle_phoenix_telemetry(
+  @doc false
+  def handle_phoenix_telemetry(
          [:phoenix_live_view, :mount, :stop],
          measurements,
          metadata,
@@ -413,7 +416,8 @@ defmodule PrismaticQualityIntelligence.PerformanceTelemetry do
     })
   end
 
-  defp handle_phoenix_telemetry([:phoenix, :endpoint, :stop], measurements, metadata, _config) do
+  @doc false
+  def handle_phoenix_telemetry([:phoenix, :endpoint, :stop], measurements, metadata, _config) do
     duration_ms = System.convert_time_unit(measurements.duration, :native, :millisecond)
 
     if Map.has_key?(metadata, :conn) do
@@ -427,7 +431,8 @@ defmodule PrismaticQualityIntelligence.PerformanceTelemetry do
     end
   end
 
-  defp handle_ecto_telemetry([:prismatic, :repo, :query], measurements, metadata, _config) do
+  @doc false
+  def handle_ecto_telemetry([:prismatic, :repo, :query], measurements, metadata, _config) do
     duration_ms = System.convert_time_unit(measurements.total_time, :native, :millisecond)
 
     record_database_query(

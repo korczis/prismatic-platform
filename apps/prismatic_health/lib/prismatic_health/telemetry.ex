@@ -247,25 +247,25 @@ defmodule PrismaticHealth.Telemetry do
       # Health check logging
       {:prismatic_health_logger,
        @namespace ++ [:health, :check],
-       &handle_health_check_event/4,
+       &__MODULE__.handle_health_check_event/4,
        %{}},
 
       # Circuit breaker logging
       {:prismatic_health_circuit_breaker,
        @namespace ++ [:circuit_breaker],
-       &handle_circuit_breaker_event/4,
+       &__MODULE__.handle_circuit_breaker_event/4,
        %{}},
 
       # System events
       {:prismatic_health_system,
        @namespace ++ [:system],
-       &handle_system_event/4,
+       &__MODULE__.handle_system_event/4,
        %{}},
 
       # Error tracking
       {:prismatic_health_errors,
        @namespace,
-       &handle_error_event/4,
+       &__MODULE__.handle_error_event/4,
        %{}}
     ]
 
@@ -363,7 +363,8 @@ defmodule PrismaticHealth.Telemetry do
 
   ## Telemetry Event Handlers
 
-  defp handle_health_check_event(_event_name, measurements, metadata, _config) do
+  @doc false
+  def handle_health_check_event(_event_name, measurements, metadata, _config) do
     case metadata do
       %{checker: checker, status: status} ->
         Logger.debug("Health check completed", %{
@@ -384,7 +385,8 @@ defmodule PrismaticHealth.Telemetry do
     end
   end
 
-  defp handle_circuit_breaker_event(_event_name, measurements, metadata, _config) do
+  @doc false
+  def handle_circuit_breaker_event(_event_name, measurements, metadata, _config) do
     case metadata do
       %{key: key, from: from, to: to} ->
         Logger.info("Circuit breaker state change", %{
@@ -406,14 +408,16 @@ defmodule PrismaticHealth.Telemetry do
     end
   end
 
-  defp handle_system_event(_event_name, measurements, metadata, _config) do
+  @doc false
+  def handle_system_event(_event_name, measurements, metadata, _config) do
     Logger.debug("System event", %{
       metadata: metadata,
       measurements: measurements
     })
   end
 
-  defp handle_error_event(event_name, measurements, metadata, _config) do
+  @doc false
+  def handle_error_event(event_name, measurements, metadata, _config) do
     if Enum.any?(event_name, &(&1 == :error or &1 == :exception)) do
       Logger.error("Health system error", %{
         event: event_name,

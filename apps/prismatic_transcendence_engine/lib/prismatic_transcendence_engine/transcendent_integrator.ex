@@ -99,10 +99,37 @@ defmodule PrismaticTranscendenceEngine.TranscendentIntegrator do
     GenServer.call(__MODULE__, :get_status)
   end
 
+  @doc "Get integrations status organized by type for dashboard display"
+  @spec get_integrations() :: {:ok, map()} | {:error, term()}
+  def get_integrations do
+    try do
+      GenServer.call(__MODULE__, :get_integrations)
+    catch
+      :exit, {:noproc, _} -> {:error, :integrator_not_running}
+      :exit, {:timeout, _} -> {:error, :timeout}
+    end
+  end
+
+  @doc "Force an immediate integration health check and reconnection cycle"
+  @spec force_integration() :: {:ok, map()} | {:error, term()}
+  def force_integration do
+    try do
+      GenServer.call(__MODULE__, :force_integration)
+    catch
+      :exit, {:noproc, _} -> {:error, :integrator_not_running}
+      :exit, {:timeout, _} -> {:error, :timeout}
+    end
+  end
+
   @doc "List available integrations"
   @spec list_integrations() :: {:ok, list()} | {:error, term()}
   def list_integrations do
-    GenServer.call(__MODULE__, :list_integrations)
+    try do
+      GenServer.call(__MODULE__, :list_integrations)
+    catch
+      :exit, {:noproc, _} -> {:error, :integrator_not_running}
+      :exit, {:timeout, _} -> {:error, :timeout}
+    end
   end
 
   # ============================================================================
@@ -399,6 +426,48 @@ defmodule PrismaticTranscendenceEngine.TranscendentIntegrator do
     }
 
     {:reply, {:ok, status}, state}
+  end
+
+  @impl true
+  def handle_call(:get_integrations, _from, state) do
+    integrations = %{
+      ai_bridges: Enum.map(state.ai_system_bridges, fn {_id, bridge} ->
+        %{provider: bridge.provider, model: bridge.model, status: bridge.status, established_at: bridge.established_at}
+      end),
+      quantum_interfaces: Enum.map(state.quantum_interfaces, fn interface ->
+        %{name: interface.name, backend: interface.backend, status: interface.status}
+      end),
+      blockchain_bridges: Enum.map(state.blockchain_nodes, fn node ->
+        %{network: node.network, status: node.status, connected_at: node.connected_at}
+      end),
+      iot_meshes: Enum.map(state.iot_mesh_state, fn {name, mesh} ->
+        %{mesh_name: name, status: mesh.status, device_count: mesh.device_count}
+      end),
+      edge_compute: Enum.filter(state.active_integrations, fn {_id, i} ->
+        Map.get(i.spec, :type) == :edge_compute
+      end) |> Enum.map(fn {id, i} -> %{id: id, status: i.status} end),
+      dimensional_mappers: Enum.map(state.dimensional_mappings, fn mapping ->
+        %{source: mapping.source_dimension, target: mapping.target_dimension, coherence: mapping.coherence_level}
+      end)
+    }
+
+    {:reply, {:ok, integrations}, state}
+  end
+
+  @impl true
+  def handle_call(:force_integration, _from, state) do
+    Logger.info("🔄 TRANSCENDENT INTEGRATOR: Forcing integration health check...")
+
+    updated_state = monitor_integration_health(state)
+
+    result = %{
+      status: :integration_refreshed,
+      active_integrations: map_size(updated_state.active_integrations),
+      bridge_health: assess_bridge_health(updated_state),
+      timestamp: DateTime.utc_now()
+    }
+
+    {:reply, {:ok, result}, updated_state}
   end
 
   @impl true

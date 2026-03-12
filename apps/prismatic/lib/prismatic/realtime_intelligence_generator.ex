@@ -146,7 +146,7 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
     :telemetry.attach(
       "realtime-intelligence-mcp",
       [:prismatic, :mcp, :exec, :stop],
-      &handle_telemetry_event/4,
+      &__MODULE__.handle_telemetry_event/4,
       self()
     )
 
@@ -154,7 +154,7 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
     :telemetry.attach(
       "realtime-intelligence-agents",
       [:prismatic, :agents, :execution, :stop],
-      &handle_telemetry_event/4,
+      &__MODULE__.handle_telemetry_event/4,
       self()
     )
 
@@ -162,7 +162,7 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
     :telemetry.attach(
       "realtime-intelligence-storage",
       [:prismatic, :storage, :operation, :stop],
-      &handle_telemetry_event/4,
+      &__MODULE__.handle_telemetry_event/4,
       self()
     )
 
@@ -170,7 +170,7 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
     :telemetry.attach(
       "realtime-intelligence-blackboard",
       [:prismatic, :blackboard, :frame, :posted],
-      &handle_telemetry_event/4,
+      &__MODULE__.handle_telemetry_event/4,
       self()
     )
   end

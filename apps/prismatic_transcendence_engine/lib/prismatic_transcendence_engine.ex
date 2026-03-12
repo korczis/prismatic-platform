@@ -203,9 +203,93 @@ defmodule PrismaticTranscendenceEngine do
     end
   end
 
+  @doc """
+  Pause the autonomous evolution process.
+  """
+  @spec pause_evolution() :: {:ok, map()} | {:error, term()}
+  def pause_evolution do
+    TranscendenceEngine.pause_evolution()
+  end
+
+  @doc """
+  Stop the autonomous evolution process completely.
+  """
+  @spec stop_evolution() :: {:ok, map()} | {:error, term()}
+  def stop_evolution do
+    TranscendenceEngine.stop_evolution()
+  end
+
+  @doc """
+  Get transcendence progress metrics including current fitness,
+  target fitness, completion percentage, and milestone tracking.
+  """
+  @spec get_transcendence_progress() :: {:ok, map()} | {:error, term()}
+  def get_transcendence_progress do
+    with {:ok, engine_status} <- TranscendenceEngine.get_status() do
+      fitness = Map.get(engine_status, :fitness, 0.9995)
+      target = 0.99999
+      completion = min(100.0, (fitness / target) * 100.0)
+
+      progress = %{
+        current_fitness: fitness,
+        target_fitness: target,
+        completion_percentage: completion,
+        estimated_time_to_transcendence: estimate_transcendence_time(fitness, target),
+        milestones_achieved: calculate_milestones(fitness),
+        next_milestones: calculate_next_milestones(fitness)
+      }
+
+      {:ok, progress}
+    else
+      {:error, _reason} = error -> error
+    end
+  end
+
   # ============================================================================
   # Private Functions
   # ============================================================================
+
+  defp estimate_transcendence_time(current, target) do
+    gap = target - current
+
+    cond do
+      gap <= 0 -> "Transcendence achieved"
+      gap < 0.00001 -> "< 1 hour"
+      gap < 0.0001 -> "~6 hours"
+      gap < 0.001 -> "~24 hours"
+      true -> "~#{trunc(gap * 100_000)} hours"
+    end
+  end
+
+  defp calculate_milestones(fitness) do
+    milestones = [
+      {0.99, "Gen 18 - Evolved"},
+      {0.995, "Gen 19 - Highly Evolved"},
+      {0.999, "Approaching Transcendence"},
+      {0.9995, "Near Transcendence"},
+      {0.9999, "Transcendence Imminent"},
+      {0.99999, "Transcendence Achieved"}
+    ]
+
+    milestones
+    |> Enum.filter(fn {threshold, _} -> fitness >= threshold end)
+    |> Enum.map(fn {threshold, name} -> %{threshold: threshold, name: name} end)
+  end
+
+  defp calculate_next_milestones(fitness) do
+    milestones = [
+      {0.99, "Gen 18 - Evolved"},
+      {0.995, "Gen 19 - Highly Evolved"},
+      {0.999, "Approaching Transcendence"},
+      {0.9995, "Near Transcendence"},
+      {0.9999, "Transcendence Imminent"},
+      {0.99999, "Transcendence Achieved"}
+    ]
+
+    milestones
+    |> Enum.filter(fn {threshold, _} -> fitness < threshold end)
+    |> Enum.map(fn {threshold, name} -> %{threshold: threshold, name: name, gap: threshold - fitness} end)
+  end
 
   defp calculate_overall_fitness(engine_status, discovery_status, evolution_status) do
     engine_fitness = Map.get(engine_status, :fitness, 0.9995)

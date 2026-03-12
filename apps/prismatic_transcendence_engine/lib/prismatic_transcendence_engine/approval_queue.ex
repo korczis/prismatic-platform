@@ -46,10 +46,37 @@ defmodule PrismaticTranscendenceEngine.ApprovalQueue do
     GenServer.call(__MODULE__, {:reject_modification, modification_id, approver, reason})
   end
 
+  @doc "Approve a pending modification by ID (convenience wrapper with system approver)"
+  @spec approve(binary()) :: {:ok, map()} | {:error, term()}
+  def approve(modification_id) do
+    try do
+      approve_modification(modification_id, "system_dashboard")
+    catch
+      :exit, {:noproc, _} -> {:error, :approval_queue_not_running}
+      :exit, {:timeout, _} -> {:error, :timeout}
+    end
+  end
+
+  @doc "Reject a pending modification by ID (convenience wrapper with system rejector)"
+  @spec reject(binary()) :: {:ok, map()} | {:error, term()}
+  def reject(modification_id) do
+    try do
+      reject_modification(modification_id, "system_dashboard", "Rejected via dashboard")
+    catch
+      :exit, {:noproc, _} -> {:error, :approval_queue_not_running}
+      :exit, {:timeout, _} -> {:error, :timeout}
+    end
+  end
+
   @doc "List pending modifications"
   @spec list_pending() :: {:ok, list()} | {:error, term()}
   def list_pending do
-    GenServer.call(__MODULE__, :list_pending)
+    try do
+      GenServer.call(__MODULE__, :list_pending)
+    catch
+      :exit, {:noproc, _} -> {:error, :approval_queue_not_running}
+      :exit, {:timeout, _} -> {:error, :timeout}
+    end
   end
 
   # ============================================================================

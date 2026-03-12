@@ -168,13 +168,13 @@ defmodule PrismaticAnalytics.Telemetry do
       {
         "analytics-collector-events",
         [:prismatic_analytics, :collector, :events],
-        &handle_collector_events/4,
+        &__MODULE__.handle_collector_events/4,
         %{}
       },
       {
         "analytics-collector-performance",
         [:prismatic_analytics, :collector, :performance],
-        &handle_collector_performance/4,
+        &__MODULE__.handle_collector_performance/4,
         %{}
       },
 
@@ -182,13 +182,13 @@ defmodule PrismaticAnalytics.Telemetry do
       {
         "analytics-stream-events",
         [:prismatic_analytics, :stream, :events],
-        &handle_stream_events/4,
+        &__MODULE__.handle_stream_events/4,
         %{}
       },
       {
         "analytics-stream-performance",
         [:prismatic_analytics, :stream, :performance],
-        &handle_stream_performance/4,
+        &__MODULE__.handle_stream_performance/4,
         %{}
       },
 
@@ -196,19 +196,19 @@ defmodule PrismaticAnalytics.Telemetry do
       {
         "analytics-predictive-predictions",
         [:prismatic_analytics, :predictive, :prediction],
-        &handle_predictive_prediction/4,
+        &__MODULE__.handle_predictive_prediction/4,
         %{}
       },
       {
         "analytics-predictive-performance",
         [:prismatic_analytics, :predictive, :performance],
-        &handle_predictive_performance/4,
+        &__MODULE__.handle_predictive_performance/4,
         %{}
       },
       {
         "analytics-predictive-model",
         [:prismatic_analytics, :predictive, :model],
-        &handle_predictive_model/4,
+        &__MODULE__.handle_predictive_model/4,
         %{}
       },
 
@@ -216,13 +216,13 @@ defmodule PrismaticAnalytics.Telemetry do
       {
         "analytics-dashboard-requests",
         [:prismatic_analytics, :dashboard, :request],
-        &handle_dashboard_request/4,
+        &__MODULE__.handle_dashboard_request/4,
         %{}
       },
       {
         "analytics-dashboard-performance",
         [:prismatic_analytics, :dashboard, :performance],
-        &handle_dashboard_performance/4,
+        &__MODULE__.handle_dashboard_performance/4,
         %{}
       },
 
@@ -230,13 +230,13 @@ defmodule PrismaticAnalytics.Telemetry do
       {
         "analytics-reporting-reports",
         [:prismatic_analytics, :reporting, :report],
-        &handle_reporting_report/4,
+        &__MODULE__.handle_reporting_report/4,
         %{}
       },
       {
         "analytics-reporting-alerts",
         [:prismatic_analytics, :reporting, :alert],
-        &handle_reporting_alert/4,
+        &__MODULE__.handle_reporting_alert/4,
         %{}
       }
     ]

@@ -40,10 +40,41 @@ defmodule PrismaticTranscendenceEngine.RollbackManager do
     GenServer.call(__MODULE__, {:rollback_to_snapshot, snapshot_id}, 120_000)
   end
 
+  @doc "Restore system from a snapshot (convenience alias for rollback_to_snapshot)"
+  @spec restore_snapshot(binary()) :: {:ok, map()} | {:error, term()}
+  def restore_snapshot(snapshot_id) do
+    try do
+      rollback_to_snapshot(snapshot_id)
+    catch
+      :exit, {:noproc, _} -> {:error, :rollback_manager_not_running}
+      :exit, {:timeout, _} -> {:error, :timeout}
+    end
+  end
+
+  @doc "Rollback to the most recent snapshot"
+  @spec rollback_last() :: {:ok, map()} | {:error, term()}
+  def rollback_last do
+    try do
+      case list_snapshots() do
+        {:ok, [latest | _]} -> rollback_to_snapshot(latest.id)
+        {:ok, []} -> {:error, :no_snapshots_available}
+        {:error, _} = error -> error
+      end
+    catch
+      :exit, {:noproc, _} -> {:error, :rollback_manager_not_running}
+      :exit, {:timeout, _} -> {:error, :timeout}
+    end
+  end
+
   @doc "List available snapshots"
   @spec list_snapshots() :: {:ok, list()} | {:error, term()}
   def list_snapshots do
-    GenServer.call(__MODULE__, :list_snapshots)
+    try do
+      GenServer.call(__MODULE__, :list_snapshots)
+    catch
+      :exit, {:noproc, _} -> {:error, :rollback_manager_not_running}
+      :exit, {:timeout, _} -> {:error, :timeout}
+    end
   end
 
   @doc "Prepare for shutdown"

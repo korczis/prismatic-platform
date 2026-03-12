@@ -558,13 +558,14 @@ defmodule Prismatic.Safety.SelfHealing.Coordinator do
       :telemetry.attach(
         handler_id,
         event,
-        &handle_telemetry_event/4,
+        &__MODULE__.handle_telemetry_event/4,
         %{}
       )
     end
   end
 
-  defp handle_telemetry_event(event, measurements, metadata, _config) do
+  @doc false
+  def handle_telemetry_event(event, measurements, metadata, _config) do
     # Forward relevant events to the coordinator using registered name
     coordinator_pid = Process.whereis(__MODULE__)
 

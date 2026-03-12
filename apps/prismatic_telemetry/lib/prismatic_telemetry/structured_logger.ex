@@ -193,7 +193,7 @@ defmodule PrismaticTelemetry.StructuredLogger do
     :telemetry.attach_many(
       :structured_logger,
       events,
-      &handle_telemetry_event/4,
+      &__MODULE__.handle_telemetry_event/4,
       %{}
     )
   end

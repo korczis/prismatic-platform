@@ -697,12 +697,13 @@ defmodule Prismatic.Transcendence.Production.Monitoring do
         [:prismatic, :transcendence, :cycle_complete],
         [:prismatic, :transcendence, :emergency_coordination_shutdown]
       ],
-      &handle_telemetry_event/4,
+      &__MODULE__.handle_telemetry_event/4,
       %{}
     )
   end
 
-  defp handle_telemetry_event(event, measurements, metadata, _config) do
+  @doc false
+  def handle_telemetry_event(event, measurements, metadata, _config) do
     Logger.debug("[Production.Monitoring] Telemetry event: #{inspect(event)}")
     # Store metrics for alert evaluation
     GenServer.cast(__MODULE__, {:telemetry_event, event, measurements, metadata})

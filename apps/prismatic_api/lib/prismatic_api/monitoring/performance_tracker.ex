@@ -250,12 +250,13 @@ defmodule PrismaticApi.Monitoring.PerformanceTracker do
     :telemetry.attach_many(
       "performance-tracker-handler",
       events,
-      &handle_telemetry_event/4,
+      &__MODULE__.handle_telemetry_event/4,
       nil
     )
   end
 
-  defp handle_telemetry_event(
+  @doc false
+  def handle_telemetry_event(
          [:prismatic_api, :dispatch, status],
          measurements,
          metadata,

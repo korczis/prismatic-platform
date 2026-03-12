@@ -566,6 +566,8 @@ defmodule Prismatic.Umbrella.MixProject do
           prismatic_crawler: :permanent,
           prismatic_agents: :permanent,
           prismatic_kernel: :permanent,
+          # MCP Gateway for cross-instance communication and cooperation
+          prismatic_mcp: :permanent,
           prismatic_presales: :permanent,
           # Interactive learning platform with metaprogramming architecture
           prismatic_academy: :permanent,

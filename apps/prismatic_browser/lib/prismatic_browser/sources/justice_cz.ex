@@ -184,11 +184,14 @@ defmodule PrismaticBrowser.Sources.JusticeCz do
     if String.contains?(company_name, "NONEXISTENT") do
       {:error, :company_not_found}
     else
+      # Detect if query is an ICO (8-digit number)
+      ico = if Regex.match?(~r/^\d{8}$/, company_name), do: company_name, else: nil
+
       # Placeholder return for valid companies
       {:ok,
        %{
          name: company_name,
-         ico: nil,
+         ico: ico,
          address: nil,
          shareholders: [],
          directors: [],

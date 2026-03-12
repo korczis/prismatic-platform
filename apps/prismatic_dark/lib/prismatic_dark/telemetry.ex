@@ -56,7 +56,7 @@ defmodule PrismaticDark.Telemetry do
         [:prismatic_dark, :synthetic, :data],
         [:prismatic_dark, :system, :performance]
       ],
-      &handle_educational_event/4,
+      &__MODULE__.handle_educational_event/4,
       %{system_purpose: @system_purpose}
     )
 
@@ -140,9 +140,8 @@ defmodule PrismaticDark.Telemetry do
     PrismaticDark.Telemetry.EducationalAnalytics.get_analytics()
   end
 
-  # Private telemetry handler
-
-  defp handle_educational_event(event, measurements, metadata, config) do
+  @doc false
+  def handle_educational_event(event, measurements, metadata, config) do
     # Log educational events with proper context
     Logger.info("📊 Educational telemetry: #{inspect(event)}")
 

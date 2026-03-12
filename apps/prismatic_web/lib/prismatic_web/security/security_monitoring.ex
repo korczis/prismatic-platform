@@ -202,7 +202,7 @@ defmodule PrismaticWeb.Security.SecurityMonitoring do
         [:prismatic_web, :auth, :failed_login],
         [:prismatic_web, :security, :threat_detected]
       ],
-      &handle_telemetry_event/4,
+      &__MODULE__.handle_telemetry_event/4,
       %{monitoring_pid: self()}
     )
 
@@ -383,7 +383,8 @@ defmodule PrismaticWeb.Security.SecurityMonitoring do
   end
 
   # Telemetry event handler
-  defp handle_telemetry_event([:phoenix, :endpoint, :stop], measurements, metadata, %{monitoring_pid: pid}) do
+  @doc false
+  def handle_telemetry_event([:phoenix, :endpoint, :stop], measurements, metadata, %{monitoring_pid: pid}) do
     # Check for suspicious response patterns
     # > 10 seconds
     if measurements.duration > 10_000_000 do
@@ -391,11 +392,11 @@ defmodule PrismaticWeb.Security.SecurityMonitoring do
     end
   end
 
-  defp handle_telemetry_event([:prismatic_web, :auth, :failed_login], _measurements, metadata, %{monitoring_pid: pid}) do
+  def handle_telemetry_event([:prismatic_web, :auth, :failed_login], _measurements, metadata, %{monitoring_pid: pid}) do
     GenServer.cast(pid, {:log_event, :failed_login, metadata, System.system_time(:millisecond)})
   end
 
-  defp handle_telemetry_event([:prismatic_web, :security, :threat_detected], _measurements, metadata, %{
+  def handle_telemetry_event([:prismatic_web, :security, :threat_detected], _measurements, metadata, %{
          monitoring_pid: pid
        }) do
     threat_type = Map.get(metadata, :threat_type, :unknown_threat)

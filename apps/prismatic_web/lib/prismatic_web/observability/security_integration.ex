@@ -166,7 +166,7 @@ defmodule PrismaticWeb.Observability.SecurityIntegration do
     :telemetry.attach_many(
       "security-observability-integration",
       events,
-      &handle_security_telemetry_event/4,
+      &__MODULE__.handle_security_telemetry_event/4,
       nil
     )
   end
@@ -188,6 +188,7 @@ defmodule PrismaticWeb.Observability.SecurityIntegration do
     end
   end
 
+  @doc false
   def handle_security_telemetry_event([:security, :authorization, :denied], _measurements, metadata, _config) do
     # Record authorization denial
     Collector.record_error("authorization", "access_denied", metadata)
@@ -204,11 +205,13 @@ defmodule PrismaticWeb.Observability.SecurityIntegration do
     end
   end
 
+  @doc false
   def handle_security_telemetry_event([:security, :audit, :logged], measurements, metadata, _config) do
     # Record audit event for compliance tracking
     Collector.record_throughput("audit_events", measurements.count, metadata)
   end
 
+  @doc false
   def handle_security_telemetry_event([:security, :authentication, :success], measurements, metadata, _config) do
     # Record successful authentication
     Collector.record_throughput("successful_authentications", measurements.count, metadata)

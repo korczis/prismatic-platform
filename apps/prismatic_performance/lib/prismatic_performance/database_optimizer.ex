@@ -138,7 +138,7 @@ defmodule PrismaticPerformance.DatabaseOptimizer do
     :telemetry.attach_many(
       "database_performance_monitoring",
       telemetry_events,
-      &handle_database_telemetry/4,
+      &__MODULE__.handle_database_telemetry/4,
       %{}
     )
 
@@ -354,7 +354,8 @@ defmodule PrismaticPerformance.DatabaseOptimizer do
     """
   end
 
-  defp handle_database_telemetry(event, measurements, metadata, _config) do
+  @doc false
+  def handle_database_telemetry(event, measurements, metadata, _config) do
     case event do
       [:prismatic_performance, :database, :query_stop] ->
         duration = measurements.duration

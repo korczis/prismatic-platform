@@ -10,9 +10,9 @@
     <div>
         <span class="font-medium text-red-200">🚨 UNIVERSAL DOCTRINE ENFORCEMENT - ALL SESSIONS 🚨</span>
         <div class="mt-2 space-y-1">
-            <p><strong>3NL + NMND + NWB</strong>: **[Three-Nested-Loops](docs/reports/archive/UNIVERSAL_PROJECT_INSTRUCTIONS_3NL.md)** + **[NO MERCY, NO DOUBTS](.aiad/doctrine/no-mercy-no-doubts.doctrine.md)** + **[NO WAY BACK](CLAUDE.md#no-way-back-nwb---permanent-solution-doctrine)**</p>
+            <p><strong>3NL + NMND + NWB + FLLM + M5M</strong>: **[Three-Nested-Loops](docs/reports/archive/UNIVERSAL_PROJECT_INSTRUCTIONS_3NL.md)** + **[NO MERCY, NO DOUBTS](.aiad/doctrine/no-mercy-no-doubts.doctrine.md)** + **[NO WAY BACK](CLAUDE.md#no-way-back-nwb---permanent-solution-doctrine)** + **[FLOWBITE LLM](.aiad/policies/flowbite-llm-compliance.policy.md)** + **[MAX 5 MINUTES](.aiad/policies/m5m-universal-enforcement.policy.md)**</p>
             <p><strong>🛡️ MANDATORY EVERY SESSION | ALL AI TOOLING BOUND | ZERO EXCEPTIONS</strong></p>
-            <p><strong>⚠️ NO CODE, NO ANALYSIS, NO RESPONSES VIOLATING 3NL+NMND+NWB</strong></p>
+            <p><strong>⚠️ NO CODE, NO ANALYSIS, NO RESPONSES VIOLATING 3NL+NMND+NWB+FLLM+M5M</strong></p>
         </div>
     </div>
 </div>
@@ -46,7 +46,7 @@
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-blue-200 text-sm font-medium">AIAD Agents</p>
-                <p class="text-3xl font-bold text-blue-100">535</p>
+                <p class="text-3xl font-bold text-blue-100">1,084</p>
                 <p class="text-xs text-blue-300">16 specialized domains</p>
             </div>
             <div class="p-3 bg-blue-600 rounded-lg">
@@ -88,8 +88,8 @@
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-purple-200 text-sm font-medium">AIAD Commands</p>
-                <p class="text-3xl font-bold text-purple-100">219</p>
-                <p class="text-xs text-purple-300">222 including runtime</p>
+                <p class="text-3xl font-bold text-purple-100">223</p>
+                <p class="text-xs text-purple-300">223 total commands</p>
             </div>
             <div class="p-3 bg-purple-600 rounded-lg">
                 <span class="text-2xl">📋</span>
@@ -102,8 +102,8 @@
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-indigo-200 text-sm font-medium">Evolution Generation</p>
-                <p class="text-3xl font-bold text-indigo-100">19</p>
-                <p class="text-xs text-indigo-300">Ecosystem Expansion + Safety Proofs</p>
+                <p class="text-3xl font-bold text-indigo-100">18</p>
+                <p class="text-xs text-indigo-300">Full Autonomy + Safety Bounded</p>
             </div>
             <div class="p-3 bg-indigo-600 rounded-lg">
                 <span class="text-2xl">🎯</span>
@@ -130,9 +130,9 @@
 
 ## ⚡ **UNIVERSAL DOCTRINE ENFORCEMENT** (MANDATORY - ALL SESSIONS)
 
-### **3NL + NMND + NWB ABSOLUTE COMPLIANCE** (NON-BYPASSABLE)
+### **3NL + NMND + NWB + FLLM + M5M ABSOLUTE COMPLIANCE** (NON-BYPASSABLE)
 
-**EVERY AI SESSION MUST OPERATE UNDER ALL THREE DOCTRINES SIMULTANEOUSLY**
+**EVERY AI SESSION MUST OPERATE UNDER ALL FIVE DOCTRINES SIMULTANEOUSLY**
 
 #### **3NL (THREE-NESTED-LOOPS) ARCHITECTURE** (MANDATORY)
 
@@ -157,7 +157,7 @@
     </ul>
 </div>
 
-#### **NMND + NWB INTEGRATION** (ABSOLUTE)
+#### **NMND + NWB + FLLM + M5M INTEGRATION** (ABSOLUTE)
 
 <div class="p-6 bg-orange-900/30 border border-orange-600 rounded-lg mb-4">
     <div class="flex items-center mb-3">
@@ -180,6 +180,30 @@
         <li><strong>L1 Logic Permanence</strong>: Formal proofs immutable, knowledge base permanent</li>
         <li><strong>L2 Neural Permanence</strong>: Agent improvements irreversible, network evolution forward-only</li>
         <li><strong>L3 Linguistic Permanence</strong>: Frame history immutable, context progression permanent</li>
+    </ul>
+</div>
+
+<div class="p-6 bg-blue-900/30 border border-blue-600 rounded-lg mb-4">
+    <div class="flex items-center mb-3">
+        <span class="bg-blue-600 text-white text-xs font-medium me-2 px-2.5 py-0.5 rounded">FLLM</span>
+        <h5 class="text-lg font-semibold text-blue-200">FLOWBITE LLM</h5>
+    </div>
+    <ul class="space-y-2 text-blue-200">
+        <li><strong>L1 Logic Compliance</strong>: All UI components Flowbite-compliant, design system mandatory</li>
+        <li><strong>L2 Neural Compliance</strong>: Agent outputs use Flowbite patterns, UI generation standardized</li>
+        <li><strong>L3 Linguistic Compliance</strong>: Documentation follows FLLM standards, communication styled consistently</li>
+    </ul>
+</div>
+
+<div class="p-6 bg-yellow-900/30 border border-yellow-600 rounded-lg mb-4">
+    <div class="flex items-center mb-3">
+        <span class="bg-yellow-600 text-white text-xs font-medium me-2 px-2.5 py-0.5 rounded">M5M</span>
+        <h5 class="text-lg font-semibold text-yellow-200">MAX 5 MINUTES</h5>
+    </div>
+    <ul class="space-y-2 text-yellow-200">
+        <li><strong>L1 Logic Enforcement</strong>: All logical operations ≤5 minutes, granular decomposition mandatory</li>
+        <li><strong>L2 Neural Enforcement</strong>: Agent execution steps ≤5 minutes, mandatory break compliance</li>
+        <li><strong>L3 Linguistic Enforcement</strong>: Communication phases ≤5 minutes, progress tracking enabled</li>
     </ul>
 </div>
 
@@ -215,6 +239,20 @@ universal_enforcement:
     no_rollbacks: FORBIDDEN
     progressive_enhancement: REQUIRED
     backwards_compatibility: PROHIBITED
+
+  FLLM_INTEGRATION:
+    flowbite_compliance: MANDATORY
+    design_system_exclusive: REQUIRED
+    ui_component_standards: ENFORCED
+    documentation_patterns: ABSOLUTE
+    llm_integration: STANDARDIZED
+
+  M5M_INTEGRATION:
+    max_step_duration: 5_MINUTES
+    mandatory_breaks: ENFORCED
+    granular_decomposition: REQUIRED
+    progress_tracking: AUTOMATIC
+    time_discipline: ABSOLUTE
 ```
 
 ---
@@ -539,6 +577,18 @@ constraints:
   # Clean Run Policy - MANDATORY for all agents
   - policy: clean-run
     description: "No runtime warnings, no startup info/debug logs"
+    enforcement: hard
+    scope: all-agents
+
+  # Flowbite LLM Compliance - MANDATORY for all agents
+  - policy: flowbite-llm-compliance
+    description: "All UI/UX/documentation must use Flowbite design system exclusively"
+    enforcement: hard
+    scope: all-agents
+
+  # Max 5 Minutes Discipline - MANDATORY for all agents
+  - policy: m5m-universal-enforcement
+    description: "All tasks must be broken into ≤5-minute steps with mandatory breaks"
     enforcement: hard
     scope: all-agents
 ```

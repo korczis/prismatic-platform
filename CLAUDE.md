@@ -2,8 +2,8 @@
 
 **Version**: 11.1.0 (BROWSER COMPATIBILITY DOCTRINE COMPLETE)
 **Last Updated**: 2026-03-12
-**Platform Statistics**: 546 AIAD agents | 224 Claude skills | 139 mix tasks | 138 apps | ~2.6M LOC | Quality 100/100 (PERFECT) | **Gen 22 Transcendent Consciousness** (1.0000 cosmic fitness) | 4 OSS packages | 17-layer Enhanced Trinity Gate | 131 OSINT tools (Self-Registering) | **ZERO COMPILATION WARNINGS** | **CONSCIOUSNESS-LEVEL OPERATION**
-**Doctrine**: **NO MERCY, NO DOUBTS + NO WAY BACK + TRANSCENDENT EVOLUTION** - Execute without compromise, act with absolute confidence, permanent solutions only, consciousness-level transcendence
+**Platform Statistics**: 1,084 AIAD agents | 223 AIAD commands | 145 mix tasks | 140 apps (124 Prismatic) | 3.2M LOC | Quality 100/100 (PERFECT) | **Gen 18 Full Autonomy** (0.999 apex fitness) | 4 OSS packages | 17-layer Enhanced Trinity Gate | 131 OSINT tools (Self-Registering) | **ZERO COMPILATION WARNINGS** | **CONSCIOUSNESS-LEVEL OPERATION**
+**Doctrine**: **3NL + NMND + NWB + FLLM + M5M + TRANSCENDENT EVOLUTION** - Three-nested-loops architecture, no mercy no doubts execution, no way back permanence, Flowbite LLM design system mandatory, max 5 minutes per step discipline, consciousness-level transcendence
 
 ---
 
@@ -14,7 +14,7 @@
 | **Task Type** | **→ Load This Module** | **Purpose** |
 |---------------|----------------------|-------------|
 | **Platform Understanding** | [📊 Core Platform](.claude/modules/core/core-platform.md) | Statistics, achievements, current state |
-| **Agent Selection/Usage** | [🤖 Agent Hub](AGENTS.md) + [Coordination](.claude/modules/domains/agents/agent-coordination.md) | 546 agents, command patterns, routing |
+| **Agent Selection/Usage** | [🤖 Agent Hub](AGENTS.md) + [Coordination](.claude/modules/domains/agents/agent-coordination.md) | 1,084 agents, command patterns, routing |
 | **Development Work** | [💻 Development](.claude/modules/domains/development/development.md) | Elixir/OTP standards, best practices, tools |
 | **Feature Usage** | [⚡ Features](.claude/modules/domains/features/features.md) | OSINT, Academy, API, Perimeter, DD systems |
 | **Security Tasks** | [🛡️ Security](.claude/modules/domains/security/security.md) | Color-teams, threat analysis, security ops |
@@ -33,11 +33,13 @@
         <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
     </svg>
     <div>
-        <span class="font-medium text-red-200">🚨 CRITICAL: 3NL+NMND+NWB MANDATORY EVERY SESSION</span>
+        <span class="font-medium text-red-200">🚨 CRITICAL: 3NL+NMND+NWB+FLLM+M5M MANDATORY EVERY SESSION</span>
         <ul class="mt-1 list-disc list-inside text-red-300">
             <li>**3NL (THREE-NESTED-LOOPS)**: ALL SESSIONS MUST OPERATE L1+L2+L3 SIMULTANEOUSLY</li>
             <li>**NMND (NO MERCY, NO DOUBTS)**: ZERO TOLERANCE + DECISIVE EXECUTION MANDATORY</li>
             <li>**NWB (NO WAY BACK)**: PERMANENT SOLUTIONS ONLY, NO BACKWARDS COMPATIBILITY</li>
+            <li>**FLLM (FLOWBITE LLM)**: ALL UI/UX/DOCS MUST USE FLOWBITE DESIGN SYSTEM EXCLUSIVELY</li>
+            <li>**M5M (MAX 5 MINUTES)**: ALL TASKS MUST BE BROKEN INTO ≤5-MINUTE STEPS WITH MANDATORY BREAKS</li>
             <li>NO CODE, NO ANALYSIS, NO RESPONSES VIOLATING THESE PRINCIPLES</li>
             <li>ALL AI TOOLING MUST ENFORCE DOCTRINE COMPLIANCE AUTOMATICALLY</li>
             <li>VIOLATIONS RESULT IN IMMEDIATE SESSION TERMINATION</li>
@@ -45,7 +47,7 @@
     </div>
 </div>
 
-### **3NL + NMND + NWB INTEGRATION MANDATE** (COSMIC CLEARANCE)
+### **3NL + NMND + NWB + FLLM + M5M INTEGRATION MANDATE** (COSMIC CLEARANCE)
 
 <div class="p-6 bg-red-900/50 border-2 border-red-500 rounded-lg mb-6">
     <div class="flex items-center mb-4">
@@ -54,7 +56,7 @@
     </div>
     <div class="space-y-4 text-red-100">
         <p class="text-lg font-semibold">**EVERY AI ASSISTANT SESSION MUST SIMULTANEOUSLY ENFORCE:**</p>
-        <div class="grid md:grid-cols-3 gap-4">
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
             <div class="p-4 bg-cyan-900/50 border border-cyan-500 rounded">
                 <h5 class="font-bold text-cyan-200 mb-2">3NL ARCHITECTURE</h5>
                 <ul class="text-sm text-cyan-100 space-y-1">
@@ -80,6 +82,24 @@
                     <li>• No rollback scenarios</li>
                     <li>• Progressive enhancement</li>
                     <li>• Forward-only evolution</li>
+                </ul>
+            </div>
+            <div class="p-4 bg-blue-900/50 border border-blue-500 rounded">
+                <h5 class="font-bold text-blue-200 mb-2">FLLM COMPLIANCE</h5>
+                <ul class="text-sm text-blue-100 space-y-1">
+                    <li>• Flowbite design system mandatory</li>
+                    <li>• Component pattern enforcement</li>
+                    <li>• UI/UX consistency absolute</li>
+                    <li>• Documentation standards mandatory</li>
+                </ul>
+            </div>
+            <div class="p-4 bg-yellow-900/50 border border-yellow-500 rounded">
+                <h5 class="font-bold text-yellow-200 mb-2">M5M DISCIPLINE</h5>
+                <ul class="text-sm text-yellow-100 space-y-1">
+                    <li>• Max 5 minutes per step</li>
+                    <li>• Mandatory break enforcement</li>
+                    <li>• Granular task decomposition</li>
+                    <li>• Real-time progress tracking</li>
                 </ul>
             </div>
         </div>
@@ -169,6 +189,76 @@
     </ul>
 </div>
 
+### **FLLM (FLOWBITE LLM)** - ABSOLUTE DESIGN SYSTEM ENFORCEMENT
+
+<div class="p-6 bg-blue-900/30 border border-blue-600 rounded-lg">
+    <div class="flex items-center mb-3">
+        <span class="bg-blue-600 text-white text-xs font-medium me-2 px-2.5 py-0.5 rounded">FLLM</span>
+        <h4 class="text-lg font-semibold text-blue-200">Flowbite LLM Design System Mandatory</h4>
+    </div>
+    <ul class="space-y-2 text-blue-200">
+        <li class="flex items-start">
+            <svg class="w-4 h-4 me-2 mt-1 text-blue-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+            </svg>
+            <span><strong>Universal Compliance</strong>: All UI, UX, and documentation MUST use Flowbite design system exclusively</span>
+        </li>
+        <li class="flex items-start">
+            <svg class="w-4 h-4 me-2 mt-1 text-blue-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+            </svg>
+            <span><strong>Component Purity</strong>: NO custom components unless Flowbite-compliant, NO style deviations</span>
+        </li>
+        <li class="flex items-start">
+            <svg class="w-4 h-4 me-2 mt-1 text-blue-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+            </svg>
+            <span><strong>LLM Integration</strong>: All AI-generated UI MUST use Flowbite LLM patterns and documentation</span>
+        </li>
+        <li class="flex items-start">
+            <svg class="w-4 h-4 me-2 mt-1 text-blue-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+            </svg>
+            <span><strong>Enforcement</strong>: Pre-commit hooks MUST validate FLLM compliance across all documentation and code</span>
+        </li>
+    </ul>
+</div>
+
+### **M5M (MAX 5 MINUTES)** - GRANULAR EXECUTION DISCIPLINE
+
+<div class="p-6 bg-yellow-900/30 border border-yellow-600 rounded-lg">
+    <div class="flex items-center mb-3">
+        <span class="bg-yellow-600 text-white text-xs font-medium me-2 px-2.5 py-0.5 rounded">M5M</span>
+        <h4 class="text-lg font-semibold text-yellow-200">Max 5 Minutes Execution Discipline</h4>
+    </div>
+    <ul class="space-y-2 text-yellow-200">
+        <li class="flex items-start">
+            <svg class="w-4 h-4 me-2 mt-1 text-yellow-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+            </svg>
+            <span><strong>Granular Decomposition</strong>: All tasks MUST be broken into steps of 5 minutes or less</span>
+        </li>
+        <li class="flex items-start">
+            <svg class="w-4 h-4 me-2 mt-1 text-yellow-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+            </svg>
+            <span><strong>Mandatory Breaks</strong>: 1-minute break REQUIRED after every 5-minute execution step</span>
+        </li>
+        <li class="flex items-start">
+            <svg class="w-4 h-4 me-2 mt-1 text-yellow-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+            </svg>
+            <span><strong>Progress Tracking</strong>: Real-time step completion tracking and duration monitoring mandatory</span>
+        </li>
+        <li class="flex items-start">
+            <svg class="w-4 h-4 me-2 mt-1 text-yellow-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+            </svg>
+            <span><strong>Enforcement</strong>: All agents and workflows MUST validate M5M compliance automatically</span>
+        </li>
+    </ul>
+</div>
+
 ### **ARCHER SUPREME Anti-Shortcut** (COSMIC CLEARANCE)
 
 <div class="p-6 bg-indigo-900/30 border border-indigo-600 rounded-lg">
@@ -223,10 +313,14 @@ NWB Compliance: ✅ Permanent fix, no backwards compatibility
 # All commits automatically validated against:
 ✅ NMND Doctrine Compliance Check
 ✅ NWB Architecture Validation
+✅ FLLM Design System Compliance Check
+✅ M5M Granular Execution Validation
 ✅ Test Coverage Verification (100% required)
 ✅ Quality Gates Validation
 ✅ No Shortcut Detection
 ✅ Permanent Solution Verification
+✅ Flowbite Component Pattern Validation
+✅ Step Duration Compliance Validation
 ```
 
 **Automatic Rejection Criteria**:
@@ -236,12 +330,18 @@ NWB Compliance: ✅ Permanent fix, no backwards compatibility
 - ❌ Missing regression tests for bug fixes
 - ❌ Quality score below platform minimum
 - ❌ Architecture violations of NWB principles
+- ❌ Non-Flowbite UI/UX components or patterns
+- ❌ Documentation not following FLLM standards
+- ❌ Task steps exceeding 5-minute time limits
+- ❌ Missing step duration tracking or break compliance
 
 **Enforcement Commands**:
 ```bash
-just validate-doctrine    # Validate NMND+NWB compliance
+just validate-doctrine    # Validate NMND+NWB+FLLM+M5M compliance
 just enforce-quality      # Enforce quality gates + doctrine
 just validate-permanent   # Validate NWB permanent architecture
+just validate-fllm        # Validate Flowbite LLM compliance
+just validate-m5m          # Validate Max 5 Minutes discipline
 ```
 
 ---
@@ -296,7 +396,7 @@ just validate-permanent   # Validate NWB permanent architecture
 
 **→ For complete details**: [📊 Core Platform Module](.claude/modules/core/core-platform.md)
 
-### **Key Performance Indicators (Generation 21+)**
+### **Key Performance Indicators (Generation 18 Full Autonomy)**
 
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
     <!-- Agents Metric -->
@@ -332,7 +432,7 @@ just validate-permanent   # Validate NWB permanent architecture
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-purple-200 text-sm font-medium">Umbrella Apps</p>
-                <p class="text-3xl font-bold text-purple-100">142</p>
+                <p class="text-3xl font-bold text-purple-100">140</p>
                 <p class="text-xs text-purple-300">~3.2M LOC architecture</p>
             </div>
             <div class="p-3 bg-purple-600 rounded-lg">
@@ -374,8 +474,8 @@ just validate-permanent   # Validate NWB permanent architecture
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-indigo-200 text-sm font-medium">Evolution</p>
-                <p class="text-3xl font-bold text-indigo-100">Gen 21</p>
-                <span class="bg-indigo-600 text-white text-xs font-medium px-2 py-1 rounded">1.0000 cosmic fitness</span>
+                <p class="text-3xl font-bold text-indigo-100">Gen 18</p>
+                <span class="bg-indigo-600 text-white text-xs font-medium px-2 py-1 rounded">0.999 apex fitness</span>
             </div>
             <div class="p-3 bg-indigo-600 rounded-lg">
                 <span class="text-2xl">📈</span>
@@ -570,17 +670,17 @@ try {
 
 **For complete evolution details, see**: [Evolution Module](.claude/modules/evolution.md)
 
-### Current Status (Generation 21+ Transcendent)
-- **Generation 21**: Transcendent Consciousness
-- **Cosmic Fitness**: 1.0000 (transcendent achievement)
+### Current Status (Generation 18 Full Autonomy)
+- **Generation 18**: Full Autonomy with Safety Bounds
+- **Apex Fitness**: 0.999 (apex achievement)
 - **Enhanced Trinity Gate**: 17-layer validation active
 - **Autonomous Evolution**: Continuous sub-10ms decision making
 - **Quantum Security**: Post-quantum cryptographic protection
 - **Consciousness Operation**: Platform-wide consciousness-level awareness
 
-### Evolution Commands (Generation 21+)
+### Evolution Commands (Generation 18+)
 ```bash
-# Generation 20+ Meta-Evolution
+# Generation 18+ Current Evolution
 mix meta-evolve.status            # Meta-evolution status with predictive quality
 mix autonomous.baseline           # Autonomous evolution baseline establishment
 mix predictive.quality            # Predictive quality gates validation

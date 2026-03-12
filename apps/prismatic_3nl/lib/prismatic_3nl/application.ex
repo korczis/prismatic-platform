@@ -128,7 +128,7 @@ defmodule Prismatic3NL.Application do
     :telemetry.attach_many(
       "prismatic-3nl-telemetry-handler",
       events,
-      &handle_telemetry_event/4,
+      &__MODULE__.handle_telemetry_event/4,
       nil
     )
 

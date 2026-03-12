@@ -391,9 +391,7 @@ config :prismatic_web, PrismaticWeb.Endpoint,
   # Enterprise-optimized HTTP configuration with development server acceleration
   http: [
     ip: {127, 0, 0, 1},
-    port: String.to_integer(System.get_env("PORT") || "4000"),
-    # Enable HTTP/2 for faster asset delivery
-    protocol_options: [max_frame_size: 16_777_216]
+    port: String.to_integer(System.get_env("PORT") || "4000")
   ],
   check_origin: false,
   # HOTEL SQUAD: Enable code reloader for <2s hot reload performance
@@ -402,7 +400,7 @@ config :prismatic_web, PrismaticWeb.Endpoint,
   secret_key_base: "***REMOVED***",
   # Optimized asset watchers with faster compilation
   watchers: [
-    esbuild: {Esbuild, :install_and_run, [:prismatic_web, ~w(--sourcemap=inline --watch --splitting)]},
+    esbuild: {Esbuild, :install_and_run, [:prismatic_web, ~w(--sourcemap=inline --watch)]},
     tailwind: {Tailwind, :install_and_run, [:prismatic_web, ~w(--watch --poll)]}
   ],
   # Development server optimizations
@@ -533,9 +531,7 @@ config :pdf_generator, raise_on_missing_wkhtmltopdf_binary: false
 config :prismatic_api, PrismaticApi.Endpoint,
   http: [
     ip: {127, 0, 0, 1},
-    port: 4004,
-    # Development server optimizations
-    protocol_options: [max_frame_size: 8_777_216, idle_timeout: 60_000]
+    port: 4004
   ],
   check_origin: false,
   # Enable hot reload for API development

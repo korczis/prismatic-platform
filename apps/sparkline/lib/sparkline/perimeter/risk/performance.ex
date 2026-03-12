@@ -367,7 +367,7 @@ defmodule Sparkline.Perimeter.Risk.Performance do
     :telemetry.attach_many(
       "sparkline-risk-performance",
       events,
-      &handle_telemetry_event/4,
+      &__MODULE__.handle_telemetry_event/4,
       nil
     )
   end

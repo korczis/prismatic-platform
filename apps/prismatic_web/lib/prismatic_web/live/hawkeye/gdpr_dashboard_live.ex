@@ -25,7 +25,7 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
       :telemetry.attach(
         "gdpr-dashboard-handler",
         [:prismatic, :gdpr, :audit, :_],
-        &handle_telemetry_event/4,
+        &__MODULE__.handle_telemetry_event/4,
         %{pid: self()}
       )
 
@@ -168,7 +168,8 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
     end
   end
 
-  defp handle_telemetry_event(_event_name, _measurements, metadata, %{pid: pid}) do
+  @doc false
+  def handle_telemetry_event(_event_name, _measurements, metadata, %{pid: pid}) do
     send(pid, {:gdpr_event, metadata})
   end
 

@@ -357,7 +357,7 @@ defmodule PrismaticSDK.Telemetry do
     :telemetry.attach(
       "prismatic-sdk-http-requests",
       [:prismatic_sdk, :client, :request],
-      &handle_http_request/4,
+      &__MODULE__.handle_http_request/4,
       nil
     )
 
@@ -365,7 +365,7 @@ defmodule PrismaticSDK.Telemetry do
     :telemetry.attach(
       "prismatic-sdk-auth-login",
       [:prismatic_sdk, :auth, :login],
-      &handle_auth_event/4,
+      &__MODULE__.handle_auth_event/4,
       nil
     )
 
@@ -373,7 +373,7 @@ defmodule PrismaticSDK.Telemetry do
     :telemetry.attach(
       "prismatic-sdk-rate-limit",
       [:prismatic_sdk, :rate_limit, :check],
-      &handle_rate_limit_event/4,
+      &__MODULE__.handle_rate_limit_event/4,
       nil
     )
 
@@ -381,7 +381,7 @@ defmodule PrismaticSDK.Telemetry do
     :telemetry.attach(
       "prismatic-sdk-circuit-breaker",
       [:prismatic_sdk, :circuit_breaker, :call],
-      &handle_circuit_breaker_event/4,
+      &__MODULE__.handle_circuit_breaker_event/4,
       nil
     )
 
@@ -394,7 +394,7 @@ defmodule PrismaticSDK.Telemetry do
         [:prismatic_sdk, :websocket, :message_sent],
         [:prismatic_sdk, :websocket, :message_received]
       ],
-      &handle_websocket_event/4,
+      &__MODULE__.handle_websocket_event/4,
       nil
     )
 
@@ -407,14 +407,15 @@ defmodule PrismaticSDK.Telemetry do
         [:prismatic_sdk, :labs, :session_create],
         [:prismatic_sdk, :labs, :execute]
       ],
-      &handle_service_event/4,
+      &__MODULE__.handle_service_event/4,
       nil
     )
   end
 
   # Event handlers
 
-  defp handle_http_request(_event, measurements, metadata, _config) do
+  @doc false
+  def handle_http_request(_event, measurements, metadata, _config) do
     increment_counter(:http_requests_total)
 
     case Map.get(metadata, :result) do
@@ -430,7 +431,8 @@ defmodule PrismaticSDK.Telemetry do
     end
   end
 
-  defp handle_auth_event([:prismatic_sdk, :auth, :login], _measurements, metadata, _config) do
+  @doc false
+  def handle_auth_event([:prismatic_sdk, :auth, :login], _measurements, metadata, _config) do
     increment_counter(:auth_login_total)
 
     case Map.get(metadata, :result) do
@@ -439,13 +441,15 @@ defmodule PrismaticSDK.Telemetry do
     end
   end
 
-  defp handle_auth_event([:prismatic_sdk, :auth, :token_refresh], _measurements, _metadata, _config) do
+  @doc false
+  def handle_auth_event([:prismatic_sdk, :auth, :token_refresh], _measurements, _metadata, _config) do
     increment_counter(:auth_token_refresh_total)
   end
 
-  defp handle_auth_event(_event, _measurements, _metadata, _config), do: :ok
+  def handle_auth_event(_event, _measurements, _metadata, _config), do: :ok
 
-  defp handle_rate_limit_event(_event, _measurements, metadata, _config) do
+  @doc false
+  def handle_rate_limit_event(_event, _measurements, metadata, _config) do
     increment_counter(:rate_limit_checks)
 
     case Map.get(metadata, :result) do
@@ -455,7 +459,8 @@ defmodule PrismaticSDK.Telemetry do
     end
   end
 
-  defp handle_circuit_breaker_event(_event, _measurements, metadata, _config) do
+  @doc false
+  def handle_circuit_breaker_event(_event, _measurements, metadata, _config) do
     increment_counter(:circuit_breaker_calls)
 
     case Map.get(metadata, :result) do
@@ -468,41 +473,49 @@ defmodule PrismaticSDK.Telemetry do
     end
   end
 
-  defp handle_websocket_event([:prismatic_sdk, :websocket, :connect], _measurements, _metadata, _config) do
+  @doc false
+  def handle_websocket_event([:prismatic_sdk, :websocket, :connect], _measurements, _metadata, _config) do
     increment_counter(:websocket_connections)
   end
 
-  defp handle_websocket_event([:prismatic_sdk, :websocket, :disconnect], _measurements, _metadata, _config) do
+  @doc false
+  def handle_websocket_event([:prismatic_sdk, :websocket, :disconnect], _measurements, _metadata, _config) do
     decrement_counter(:websocket_connections)
   end
 
-  defp handle_websocket_event([:prismatic_sdk, :websocket, :message_sent], _measurements, _metadata, _config) do
+  @doc false
+  def handle_websocket_event([:prismatic_sdk, :websocket, :message_sent], _measurements, _metadata, _config) do
     increment_counter(:websocket_messages_sent)
   end
 
-  defp handle_websocket_event([:prismatic_sdk, :websocket, :message_received], _measurements, _metadata, _config) do
+  @doc false
+  def handle_websocket_event([:prismatic_sdk, :websocket, :message_received], _measurements, _metadata, _config) do
     increment_counter(:websocket_messages_received)
   end
 
-  defp handle_websocket_event(_event, _measurements, _metadata, _config), do: :ok
+  def handle_websocket_event(_event, _measurements, _metadata, _config), do: :ok
 
-  defp handle_service_event([:prismatic_sdk, :perimeter, :discover], _measurements, _metadata, _config) do
+  @doc false
+  def handle_service_event([:prismatic_sdk, :perimeter, :discover], _measurements, _metadata, _config) do
     increment_counter(:perimeter_discovers)
   end
 
-  defp handle_service_event([:prismatic_sdk, :osint, :investigate], _measurements, _metadata, _config) do
+  @doc false
+  def handle_service_event([:prismatic_sdk, :osint, :investigate], _measurements, _metadata, _config) do
     increment_counter(:osint_investigations)
   end
 
-  defp handle_service_event([:prismatic_sdk, :labs, :session_create], _measurements, _metadata, _config) do
+  @doc false
+  def handle_service_event([:prismatic_sdk, :labs, :session_create], _measurements, _metadata, _config) do
     increment_counter(:labs_sessions)
   end
 
-  defp handle_service_event([:prismatic_sdk, :labs, :execute], _measurements, _metadata, _config) do
+  @doc false
+  def handle_service_event([:prismatic_sdk, :labs, :execute], _measurements, _metadata, _config) do
     increment_counter(:labs_executions)
   end
 
-  defp handle_service_event(_event, _measurements, _metadata, _config), do: :ok
+  def handle_service_event(_event, _measurements, _metadata, _config), do: :ok
 
   # Helper functions
 

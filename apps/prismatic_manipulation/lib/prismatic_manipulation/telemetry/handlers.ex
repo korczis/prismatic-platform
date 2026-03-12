@@ -29,11 +29,12 @@ defmodule PrismaticManipulation.Telemetry.Handlers do
     :telemetry.attach_many(
       "prismatic-manipulation-handlers",
       @events,
-      &handle_event/4,
+      &__MODULE__.handle_event/4,
       nil
     )
   end
 
+  @doc false
   def handle_event([:prismatic_manipulation, :detection, :start], _measurements, metadata, _config) do
     Logger.debug("[Telemetry] Detection started: #{inspect(metadata)}")
   end

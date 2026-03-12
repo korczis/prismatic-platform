@@ -337,7 +337,7 @@ defmodule Prismatic.Production.APM do
         [:phoenix, :endpoint, :stop],
         [:phoenix, :router_dispatch, :stop]
       ],
-      &handle_phoenix_event/4,
+      &__MODULE__.handle_phoenix_event/4,
       %{}
     )
 
@@ -347,7 +347,7 @@ defmodule Prismatic.Production.APM do
       [
         [:prismatic, :repo, :query]
       ],
-      &handle_ecto_event/4,
+      &__MODULE__.handle_ecto_event/4,
       %{}
     )
 
@@ -358,14 +358,15 @@ defmodule Prismatic.Production.APM do
         [:prismatic, :production, :business],
         [:prismatic, :production, :latency]
       ],
-      &handle_prismatic_event/4,
+      &__MODULE__.handle_prismatic_event/4,
       %{}
     )
 
     Logger.debug("APM telemetry handlers attached")
   end
 
-  defp handle_phoenix_event([:phoenix, :endpoint, :stop], measurements, metadata, _config) do
+  @doc false
+  def handle_phoenix_event([:phoenix, :endpoint, :stop], measurements, metadata, _config) do
     duration_ms = System.convert_time_unit(measurements.duration, :native, :millisecond)
 
     track_business_metric(:http_request, 1, %{
@@ -379,9 +380,11 @@ defmodule Prismatic.Production.APM do
     })
   end
 
-  defp handle_phoenix_event(_event, _measurements, _metadata, _config), do: :ok
+  @doc false
+  def handle_phoenix_event(_event, _measurements, _metadata, _config), do: :ok
 
-  defp handle_ecto_event([:prismatic, :repo, :query], measurements, metadata, _config) do
+  @doc false
+  def handle_ecto_event([:prismatic, :repo, :query], measurements, metadata, _config) do
     duration_ms = System.convert_time_unit(measurements.total_time, :native, :millisecond)
 
     track_business_metric(:db_query, 1, %{
@@ -393,7 +396,8 @@ defmodule Prismatic.Production.APM do
     })
   end
 
-  defp handle_prismatic_event(_event, _measurements, _metadata, _config), do: :ok
+  @doc false
+  def handle_prismatic_event(_event, _measurements, _metadata, _config), do: :ok
 
   defp schedule_health_check do
     # Check health every 30 seconds

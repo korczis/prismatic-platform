@@ -23,7 +23,8 @@ defmodule PrismaticCore.AdaptiveSupervisorSelfModificationTest do
 
   @moduletag :self_modification
   @moduletag :revolutionary_testing
-  @moduletag timeout: 180_000  # 3 minutes for complex self-modification tests
+  # 3 minutes for complex self-modification tests
+  @moduletag timeout: 180_000
 
   # ==========================================
   # SELF-MODIFICATION TEST INFRASTRUCTURE
@@ -44,11 +45,12 @@ defmodule PrismaticCore.AdaptiveSupervisorSelfModificationTest do
       strategy = Keyword.get(opts, :strategy, :one_for_one)
       modification_safe = Keyword.get(opts, :modification_safe, true)
 
-      children = if modification_safe do
-        create_modification_safe_children(worker_count)
-      else
-        create_standard_children(worker_count)
-      end
+      children =
+        if modification_safe do
+          create_modification_safe_children(worker_count)
+        else
+          create_standard_children(worker_count)
+        end
 
       Supervisor.init(children, strategy: strategy)
     end
@@ -59,7 +61,8 @@ defmodule PrismaticCore.AdaptiveSupervisorSelfModificationTest do
           id: :"self_modify_worker_#{i}",
           start: {SelfModifyingWorker, :start_link, [i]},
           restart: :permanent,
-          shutdown: :brutal_kill,  # Fast shutdown for testing
+          # Fast shutdown for testing
+          shutdown: :brutal_kill,
           type: :worker
         }
       end
@@ -112,24 +115,25 @@ defmodule PrismaticCore.AdaptiveSupervisorSelfModificationTest do
 
     @impl true
     def init({worker_id, mode}) do
-      {:ok, %{
-        id: worker_id,
-        mode: mode,
-        modification_history: [],
-        load_state: :normal,
-        failure_simulation: :none,
-        performance_metrics: %{
-          requests_processed: 0,
-          errors: 0,
-          avg_response_time: 50.0,
-          last_modification: nil
-        },
-        safety_checks: %{
-          modification_in_progress: false,
-          last_safety_check: System.system_time(:millisecond),
-          safety_violations: []
-        }
-      }}
+      {:ok,
+       %{
+         id: worker_id,
+         mode: mode,
+         modification_history: [],
+         load_state: :normal,
+         failure_simulation: :none,
+         performance_metrics: %{
+           requests_processed: 0,
+           errors: 0,
+           avg_response_time: 50.0,
+           last_modification: nil
+         },
+         safety_checks: %{
+           modification_in_progress: false,
+           last_safety_check: System.system_time(:millisecond),
+           safety_violations: []
+         }
+       }}
     end
 
     @impl true
@@ -142,10 +146,11 @@ defmodule PrismaticCore.AdaptiveSupervisorSelfModificationTest do
         {:reply, {:error, :modification_in_progress}, state}
       else
         new_safety_checks = %{
-          state.safety_checks |
-          modification_in_progress: true,
-          last_safety_check: System.system_time(:millisecond)
+          state.safety_checks
+          | modification_in_progress: true,
+            last_safety_check: System.system_time(:millisecond)
         }
+
         new_state = %{state | safety_checks: new_safety_checks}
 
         modification_record = %{
@@ -155,8 +160,8 @@ defmodule PrismaticCore.AdaptiveSupervisorSelfModificationTest do
         }
 
         updated_state = %{
-          new_state |
-          modification_history: [modification_record | Enum.take(state.modification_history, 19)]
+          new_state
+          | modification_history: [modification_record | Enum.take(state.modification_history, 19)]
         }
 
         {:reply, :ok, updated_state}
@@ -165,32 +170,33 @@ defmodule PrismaticCore.AdaptiveSupervisorSelfModificationTest do
 
     def handle_call({:complete_modification, modification_result}, _from, state) do
       new_safety_checks = %{
-        state.safety_checks |
-        modification_in_progress: false,
-        last_safety_check: System.system_time(:millisecond)
+        state.safety_checks
+        | modification_in_progress: false,
+          last_safety_check: System.system_time(:millisecond)
       }
 
       new_performance = %{
-        state.performance_metrics |
-        last_modification: modification_result
+        state.performance_metrics
+        | last_modification: modification_result
       }
 
       new_state = %{
-        state |
-        safety_checks: new_safety_checks,
-        performance_metrics: new_performance
+        state
+        | safety_checks: new_safety_checks,
+          performance_metrics: new_performance
       }
 
       {:reply, :ok, new_state}
     end
 
     def handle_call({:simulate_load, load_level}, _from, state) do
-      new_state = case load_level do
-        :light -> %{state | load_state: :light}
-        :medium -> %{state | load_state: :medium}
-        :heavy -> %{state | load_state: :heavy}
-        :extreme -> %{state | load_state: :extreme}
-      end
+      new_state =
+        case load_level do
+          :light -> %{state | load_state: :light}
+          :medium -> %{state | load_state: :medium}
+          :heavy -> %{state | load_state: :heavy}
+          :extreme -> %{state | load_state: :extreme}
+        end
 
       {:reply, :ok, new_state}
     end
@@ -208,10 +214,11 @@ defmodule PrismaticCore.AdaptiveSupervisorSelfModificationTest do
           if state.safety_checks.modification_in_progress do
             # Simulate modification failure
             new_safety_checks = %{
-              state.safety_checks |
-              modification_in_progress: false,
-              safety_violations: [:modification_failed | state.safety_checks.safety_violations]
+              state.safety_checks
+              | modification_in_progress: false,
+                safety_violations: [:modification_failed | state.safety_checks.safety_violations]
             }
+
             new_state = %{state | safety_checks: new_safety_checks}
             {:reply, {:error, :modification_failed}, new_state}
           else
@@ -223,8 +230,8 @@ defmodule PrismaticCore.AdaptiveSupervisorSelfModificationTest do
     @impl true
     def handle_cast(:process_request, state) do
       new_performance = %{
-        state.performance_metrics |
-        requests_processed: state.performance_metrics.requests_processed + 1
+        state.performance_metrics
+        | requests_processed: state.performance_metrics.requests_processed + 1
       }
 
       new_state = %{state | performance_metrics: new_performance}
@@ -235,9 +242,9 @@ defmodule PrismaticCore.AdaptiveSupervisorSelfModificationTest do
       violations = perform_safety_check(state)
 
       new_safety_checks = %{
-        state.safety_checks |
-        last_safety_check: System.system_time(:millisecond),
-        safety_violations: violations ++ state.safety_checks.safety_violations
+        state.safety_checks
+        | last_safety_check: System.system_time(:millisecond),
+          safety_violations: violations ++ state.safety_checks.safety_violations
       }
 
       new_state = %{state | safety_checks: new_safety_checks}
@@ -273,40 +280,42 @@ defmodule PrismaticCore.AdaptiveSupervisorSelfModificationTest do
 
     # Private helpers
     defp safe_call(worker, message, timeout \\ 5000) do
-      try do
-        case worker do
-          pid when is_pid(pid) -> GenServer.call(pid, message, timeout)
-          name when is_atom(name) ->
-            case Process.whereis(name) do
-              nil -> {:error, :not_found}
-              pid -> GenServer.call(pid, message, timeout)
-            end
-        end
-      catch
-        :exit, reason -> {:error, {:exit, reason}}
-        :throw, reason -> {:error, {:throw, reason}}
-        error -> {:error, error}
+      case worker do
+        pid when is_pid(pid) ->
+          GenServer.call(pid, message, timeout)
+
+        name when is_atom(name) ->
+          case Process.whereis(name) do
+            nil -> {:error, :not_found}
+            pid -> GenServer.call(pid, message, timeout)
+          end
       end
+    catch
+      :exit, reason -> {:error, {:exit, reason}}
+      :throw, reason -> {:error, {:throw, reason}}
+      error -> {:error, error}
     end
 
     defp perform_safety_check(state) do
       violations = []
 
       # Check modification timeout
-      violations = if state.safety_checks.modification_in_progress and
-                     System.system_time(:millisecond) - state.safety_checks.last_safety_check > 30_000 do
-        [:modification_timeout | violations]
-      else
-        violations
-      end
+      violations =
+        if state.safety_checks.modification_in_progress and
+             System.system_time(:millisecond) - state.safety_checks.last_safety_check > 30_000 do
+          [:modification_timeout | violations]
+        else
+          violations
+        end
 
       # Check excessive load
-      violations = if state.load_state == :extreme and
-                     state.performance_metrics.requests_processed > 1000 do
-        [:excessive_load | violations]
-      else
-        violations
-      end
+      violations =
+        if state.load_state == :extreme and
+             state.performance_metrics.requests_processed > 1000 do
+          [:excessive_load | violations]
+        else
+          violations
+        end
 
       violations
     end
@@ -317,12 +326,13 @@ defmodule PrismaticCore.AdaptiveSupervisorSelfModificationTest do
   # ==========================================
 
   setup do
-    {:ok, supervisor_pid} = SelfModifyingSupervisor.start_link(
-      worker_count: 6,
-      strategy: :one_for_one,
-      modification_safe: true,
-      name: :"self_modify_sup_#{:rand.uniform(1_000_000)}"
-    )
+    {:ok, supervisor_pid} =
+      SelfModifyingSupervisor.start_link(
+        worker_count: 6,
+        strategy: :one_for_one,
+        modification_safe: true,
+        name: :"self_modify_sup_#{:rand.uniform(1_000_000)}"
+      )
 
     # Ensure workers are started
     Process.sleep(200)
@@ -342,14 +352,15 @@ defmodule PrismaticCore.AdaptiveSupervisorSelfModificationTest do
 
   describe "1. Concurrent Self-Modification Safety" do
     test "multiple concurrent topology modifications", %{test_supervisor: sup} do
-      {:ok, adaptive_pid} = AdaptiveSupervisor.start_link(
-        target_supervisor: sup,
-        adaptation_config: %{
-          max_workers: 20,
-          scaling_factor: 1.5,
-          circuit_breaker_threshold: 0.7
-        }
-      )
+      {:ok, adaptive_pid} =
+        AdaptiveSupervisor.start_link(
+          target_supervisor: sup,
+          adaptation_config: %{
+            max_workers: 20,
+            scaling_factor: 1.5,
+            circuit_breaker_threshold: 0.7
+          }
+        )
 
       try do
         # Prepare workers for concurrent modifications
@@ -362,41 +373,45 @@ defmodule PrismaticCore.AdaptiveSupervisorSelfModificationTest do
         end
 
         # Launch 15 concurrent modification tasks
-        modification_tasks = for i <- 1..15 do
-          Task.async(fn ->
-            case rem(i, 5) do
-              0 ->
-                # Topology evolution
-                result = AdaptiveSupervisor.adapt_now(adaptive_pid)
-                {i, :topology_evolution, result}
+        modification_tasks =
+          for i <- 1..15 do
+            Task.async(fn ->
+              case rem(i, 5) do
+                0 ->
+                  # Topology evolution
+                  result = AdaptiveSupervisor.adapt_now(adaptive_pid)
+                  {i, :topology_evolution, result}
 
-              1 ->
-                # Configuration update
-                result = AdaptiveSupervisor.update_config(adaptive_pid, %{
-                  max_workers: 12 + rem(i, 8),
-                  scaling_factor: 1.0 + rem(i, 3) * 0.5
-                })
-                {i, :config_update, result}
+                1 ->
+                  # Configuration update
+                  result =
+                    AdaptiveSupervisor.update_config(adaptive_pid, %{
+                      max_workers: 12 + rem(i, 8),
+                      scaling_factor: 1.0 + rem(i, 3) * 0.5
+                    })
 
-              2 ->
-                # State query (should always succeed)
-                result = AdaptiveSupervisor.get_state(adaptive_pid)
-                {i, :state_query, if is_map(result), do: :ok, else: :error}
+                  {i, :config_update, result}
 
-              3 ->
-                # Metrics collection
-                result = AdaptiveSupervisor.get_metrics(adaptive_pid)
-                {i, :metrics_collection, if is_map(result), do: :ok, else: :error}
+                2 ->
+                  # State query (should always succeed)
+                  result = AdaptiveSupervisor.get_state(adaptive_pid)
+                  {i, :state_query, if(is_map(result), do: :ok, else: :error)}
 
-              4 ->
-                # Pause/resume operations
-                pause_result = AdaptiveSupervisor.pause_adaptation(adaptive_pid)
-                Process.sleep(10)  # Brief pause
-                resume_result = AdaptiveSupervisor.resume_adaptation(adaptive_pid)
-                {i, :pause_resume, {pause_result, resume_result}}
-            end
-          end)
-        end
+                3 ->
+                  # Metrics collection
+                  result = AdaptiveSupervisor.get_metrics(adaptive_pid)
+                  {i, :metrics_collection, if(is_map(result), do: :ok, else: :error)}
+
+                4 ->
+                  # Pause/resume operations
+                  pause_result = AdaptiveSupervisor.pause_adaptation(adaptive_pid)
+                  # Brief pause
+                  Process.sleep(10)
+                  resume_result = AdaptiveSupervisor.resume_adaptation(adaptive_pid)
+                  {i, :pause_resume, {pause_result, resume_result}}
+              end
+            end)
+          end
 
         # Wait for all modifications to complete
         modification_results = Task.await_many(modification_tasks, 30_000)
@@ -409,12 +424,13 @@ defmodule PrismaticCore.AdaptiveSupervisorSelfModificationTest do
         end
 
         # Analyze results
-        successful_operations = Enum.count(modification_results, fn
-          {_i, _operation, :ok} -> true
-          {_i, _operation, {:ok, _}} -> true
-          {_i, :pause_resume, {:ok, :ok}} -> true
-          _ -> false
-        end)
+        successful_operations =
+          Enum.count(modification_results, fn
+            {_i, _operation, :ok} -> true
+            {_i, _operation, {:ok, _}} -> true
+            {_i, :pause_resume, {:ok, :ok}} -> true
+            _ -> false
+          end)
 
         # Verify system stability
         final_state = AdaptiveSupervisor.get_state(adaptive_pid)
@@ -430,17 +446,17 @@ defmodule PrismaticCore.AdaptiveSupervisorSelfModificationTest do
 
         # Circuit breaker should be functional (not necessarily closed)
         assert is_boolean(final_state.circuit_breaker_open)
-
       after
         GenServer.stop(adaptive_pid)
       end
     end
 
     test "self-modification with worker failures during changes", %{test_supervisor: sup} do
-      {:ok, adaptive_pid} = AdaptiveSupervisor.start_link(
-        target_supervisor: sup,
-        adaptation_config: %{max_workers: 15, circuit_breaker_threshold: 0.8}
-      )
+      {:ok, adaptive_pid} =
+        AdaptiveSupervisor.start_link(
+          target_supervisor: sup,
+          adaptation_config: %{max_workers: 15, circuit_breaker_threshold: 0.8}
+        )
 
       try do
         children = SelfModifyingSupervisor.get_runtime_state(sup).children
@@ -483,44 +499,48 @@ defmodule PrismaticCore.AdaptiveSupervisorSelfModificationTest do
         # System should recover and be responsive
         final_metrics = AdaptiveSupervisor.get_metrics(adaptive_pid)
         assert is_map(final_metrics)
-
       after
         GenServer.stop(adaptive_pid)
       end
     end
 
     test "race condition detection in self-modification", %{test_supervisor: sup} do
-      {:ok, adaptive_pid} = AdaptiveSupervisor.start_link(
-        target_supervisor: sup,
-        adaptation_config: %{max_workers: 18}
-      )
+      {:ok, adaptive_pid} =
+        AdaptiveSupervisor.start_link(
+          target_supervisor: sup,
+          adaptation_config: %{max_workers: 18}
+        )
 
       try do
         # Create race condition scenario: rapid concurrent modifications
-        race_condition_tasks = for i <- 1..20 do
-          Task.async(fn ->
-            # Randomize timing to increase chance of race conditions
-            Process.sleep(:rand.uniform(50))
+        race_condition_tasks =
+          for i <- 1..20 do
+            Task.async(fn ->
+              # Randomize timing to increase chance of race conditions
+              Process.sleep(:rand.uniform(50))
 
-            case rem(i, 4) do
-              0 -> AdaptiveSupervisor.adapt_now(adaptive_pid)
-              1 -> AdaptiveSupervisor.update_config(adaptive_pid, %{max_workers: 10 + rem(i, 10)})
-              2 -> AdaptiveSupervisor.rollback_last_adaptation(adaptive_pid)
-              3 -> AdaptiveSupervisor.get_state(adaptive_pid)
-            end
-          end)
-        end
+              case rem(i, 4) do
+                0 -> AdaptiveSupervisor.adapt_now(adaptive_pid)
+                1 -> AdaptiveSupervisor.update_config(adaptive_pid, %{max_workers: 10 + rem(i, 10)})
+                2 -> AdaptiveSupervisor.rollback_last_adaptation(adaptive_pid)
+                3 -> AdaptiveSupervisor.get_state(adaptive_pid)
+              end
+            end)
+          end
 
         # Execute all tasks concurrently
         race_results = Task.await_many(race_condition_tasks, 15_000)
 
         # Analyze race condition handling
-        state_queries = Enum.count(race_results, &is_map/1)  # Successful state queries
-        successful_ops = Enum.count(race_results, fn
-          :ok -> true
-          {:ok, _} -> true
-          _ -> false
-        end)
+        # Successful state queries
+        state_queries = Enum.count(race_results, &is_map/1)
+
+        successful_ops =
+          Enum.count(race_results, fn
+            :ok -> true
+            {:ok, _} -> true
+            _ -> false
+          end)
 
         # System should handle race conditions without corruption
         final_state = AdaptiveSupervisor.get_state(adaptive_pid)
@@ -533,7 +553,6 @@ defmodule PrismaticCore.AdaptiveSupervisorSelfModificationTest do
 
         # At least some operations should succeed
         assert successful_ops + state_queries >= 5
-
       after
         GenServer.stop(adaptive_pid)
       end
@@ -542,10 +561,11 @@ defmodule PrismaticCore.AdaptiveSupervisorSelfModificationTest do
 
   describe "2. Hot-Swap Strategy Verification" do
     test "strategy changes preserve system stability", %{test_supervisor: sup} do
-      {:ok, adaptive_pid} = AdaptiveSupervisor.start_link(
-        target_supervisor: sup,
-        adaptation_config: %{max_workers: 12}
-      )
+      {:ok, adaptive_pid} =
+        AdaptiveSupervisor.start_link(
+          target_supervisor: sup,
+          adaptation_config: %{max_workers: 12}
+        )
 
       try do
         # Test all strategy combinations
@@ -583,17 +603,17 @@ defmodule PrismaticCore.AdaptiveSupervisorSelfModificationTest do
         final_metrics = AdaptiveSupervisor.get_metrics(adaptive_pid)
         assert is_map(final_metrics)
         assert final_metrics.circuit_breaker_open == false
-
       after
         GenServer.stop(adaptive_pid)
       end
     end
 
     test "hot-swap rollback on strategy change failure", %{test_supervisor: sup} do
-      {:ok, adaptive_pid} = AdaptiveSupervisor.start_link(
-        target_supervisor: sup,
-        adaptation_config: %{max_workers: 10}
-      )
+      {:ok, adaptive_pid} =
+        AdaptiveSupervisor.start_link(
+          target_supervisor: sup,
+          adaptation_config: %{max_workers: 10}
+        )
 
       try do
         # Get initial state
@@ -601,11 +621,13 @@ defmodule PrismaticCore.AdaptiveSupervisorSelfModificationTest do
         initial_strategy = initial_state.current_strategy
 
         # Attempt potentially problematic strategy change
-        swap_result = AdaptiveSupervisor.hot_swap_strategies(
-          sup,
-          initial_strategy,
-          :rest_for_one  # Different strategy
-        )
+        swap_result =
+          AdaptiveSupervisor.hot_swap_strategies(
+            sup,
+            initial_strategy,
+            # Different strategy
+            :rest_for_one
+          )
 
         case swap_result do
           :ok ->
@@ -641,7 +663,6 @@ defmodule PrismaticCore.AdaptiveSupervisorSelfModificationTest do
             # Other rollback error
             assert is_atom(reason)
         end
-
       after
         GenServer.stop(adaptive_pid)
       end
@@ -650,10 +671,11 @@ defmodule PrismaticCore.AdaptiveSupervisorSelfModificationTest do
 
   describe "3. Topology Change Validation" do
     test "child spec modification with validation", %{test_supervisor: sup} do
-      {:ok, adaptive_pid} = AdaptiveSupervisor.start_link(
-        target_supervisor: sup,
-        adaptation_config: %{max_workers: 16}
-      )
+      {:ok, adaptive_pid} =
+        AdaptiveSupervisor.start_link(
+          target_supervisor: sup,
+          adaptation_config: %{max_workers: 16}
+        )
 
       try do
         # Test various child spec modifications
@@ -693,21 +715,21 @@ defmodule PrismaticCore.AdaptiveSupervisorSelfModificationTest do
         final_state = AdaptiveSupervisor.get_state(adaptive_pid)
         assert is_map(final_state)
         assert final_state.circuit_breaker_open == false
-
       after
         GenServer.stop(adaptive_pid)
       end
     end
 
     test "topology evolution with gradual changes", %{test_supervisor: sup} do
-      {:ok, adaptive_pid} = AdaptiveSupervisor.start_link(
-        target_supervisor: sup,
-        adaptation_config: %{
-          max_workers: 20,
-          scaling_factor: 1.2,
-          adaptation_threshold: 0.4
-        }
-      )
+      {:ok, adaptive_pid} =
+        AdaptiveSupervisor.start_link(
+          target_supervisor: sup,
+          adaptation_config: %{
+            max_workers: 20,
+            scaling_factor: 1.2,
+            adaptation_threshold: 0.4
+          }
+        )
 
       try do
         # Simulate gradual evolution scenarios
@@ -774,7 +796,6 @@ defmodule PrismaticCore.AdaptiveSupervisorSelfModificationTest do
         # System should have evolved (adaptation count should increase)
         final_state = AdaptiveSupervisor.get_state(adaptive_pid)
         assert final_state.adaptation_count >= 0
-
       after
         GenServer.stop(adaptive_pid)
       end
@@ -783,26 +804,29 @@ defmodule PrismaticCore.AdaptiveSupervisorSelfModificationTest do
 
   describe "4. Circuit Breaker and Safety Mechanisms" do
     test "circuit breaker activation under excessive modifications", %{test_supervisor: sup} do
-      {:ok, adaptive_pid} = AdaptiveSupervisor.start_link(
-        target_supervisor: sup,
-        adaptation_config: %{
-          max_workers: 15,
-          circuit_breaker_threshold: 0.2,  # Low threshold for testing
-          enable_adaptation: true
-        }
-      )
+      {:ok, adaptive_pid} =
+        AdaptiveSupervisor.start_link(
+          target_supervisor: sup,
+          adaptation_config: %{
+            max_workers: 15,
+            # Low threshold for testing
+            circuit_breaker_threshold: 0.2,
+            enable_adaptation: true
+          }
+        )
 
       try do
         # Generate excessive modification load to trigger circuit breaker
-        excessive_modification_tasks = for i <- 1..25 do
-          Task.async(fn ->
-            case rem(i, 3) do
-              0 -> AdaptiveSupervisor.adapt_now(adaptive_pid)
-              1 -> AdaptiveSupervisor.update_config(adaptive_pid, %{max_workers: 8 + rem(i, 12)})
-              2 -> AdaptiveSupervisor.rollback_last_adaptation(adaptive_pid)
-            end
-          end)
-        end
+        excessive_modification_tasks =
+          for i <- 1..25 do
+            Task.async(fn ->
+              case rem(i, 3) do
+                0 -> AdaptiveSupervisor.adapt_now(adaptive_pid)
+                1 -> AdaptiveSupervisor.update_config(adaptive_pid, %{max_workers: 8 + rem(i, 12)})
+                2 -> AdaptiveSupervisor.rollback_last_adaptation(adaptive_pid)
+              end
+            end)
+          end
 
         # Execute excessive modifications
         _excessive_results = Task.await_many(excessive_modification_tasks, 20_000)
@@ -827,24 +851,25 @@ defmodule PrismaticCore.AdaptiveSupervisorSelfModificationTest do
           assert adaptation_result == :ok or match?({:error, _}, adaptation_result)
 
           # Test circuit breaker reset
-          Process.sleep(1000)  # Wait for potential reset
+          # Wait for potential reset
+          Process.sleep(1000)
           post_wait_state = AdaptiveSupervisor.get_state(adaptive_pid)
           assert is_map(post_wait_state)
         else
           # Circuit breaker didn't activate - system handled load gracefully
           assert is_map(post_load_state)
         end
-
       after
         GenServer.stop(adaptive_pid)
       end
     end
 
     test "safety mechanism prevents dangerous modifications", %{test_supervisor: sup} do
-      {:ok, adaptive_pid} = AdaptiveSupervisor.start_link(
-        target_supervisor: sup,
-        adaptation_config: %{max_workers: 12}
-      )
+      {:ok, adaptive_pid} =
+        AdaptiveSupervisor.start_link(
+          target_supervisor: sup,
+          adaptation_config: %{max_workers: 12}
+        )
 
       try do
         # Test dangerous modification scenarios
@@ -882,7 +907,6 @@ defmodule PrismaticCore.AdaptiveSupervisorSelfModificationTest do
         final_state = AdaptiveSupervisor.get_state(adaptive_pid)
         assert is_map(final_state)
         assert final_state.circuit_breaker_open == false
-
       after
         GenServer.stop(adaptive_pid)
       end

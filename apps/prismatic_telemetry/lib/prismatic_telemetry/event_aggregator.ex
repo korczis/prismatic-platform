@@ -65,7 +65,7 @@ defmodule PrismaticTelemetry.EventAggregator do
     :telemetry.attach_many(
       :event_aggregator,
       [[:prismatic]],
-      &handle_telemetry_event/4,
+      &__MODULE__.handle_telemetry_event/4,
       self()
     )
 

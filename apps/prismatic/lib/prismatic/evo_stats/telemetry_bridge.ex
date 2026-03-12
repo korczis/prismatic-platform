@@ -200,7 +200,7 @@ defmodule Prismatic.EvoStats.TelemetryBridge do
     :telemetry.attach_many(
       "evo-stats-logger",
       events,
-      &handle_event/4,
+      &__MODULE__.handle_event/4,
       nil
     )
 
@@ -326,25 +326,29 @@ defmodule Prismatic.EvoStats.TelemetryBridge do
 
   # Telemetry handler
 
-  defp handle_event([:evo_stats, :evolution, :start], _measurements, metadata, _config) do
+  @doc false
+  def handle_event([:evo_stats, :evolution, :start], _measurements, metadata, _config) do
     Logger.info(
       "[EvoStats] Evolution started: generations=#{metadata.generations}, " <>
         "population=#{metadata.population_size}, mc_iterations=#{metadata.mc_iterations}"
     )
   end
 
-  defp handle_event([:evo_stats, :evolution, :complete], measurements, metadata, _config) do
+  @doc false
+  def handle_event([:evo_stats, :evolution, :complete], measurements, metadata, _config) do
     Logger.info(
       "[EvoStats] Evolution complete: best_fitness=#{Float.round(measurements.best_fitness, 4)}, " <>
         "duration=#{measurements.duration_ms}ms, generations=#{metadata.generations}"
     )
   end
 
-  defp handle_event([:evo_stats, :evolution, :error], _measurements, metadata, _config) do
+  @doc false
+  def handle_event([:evo_stats, :evolution, :error], _measurements, metadata, _config) do
     Logger.error("[EvoStats] Evolution error: #{metadata.reason}")
   end
 
-  defp handle_event([:evo_stats, :generation, :complete], measurements, metadata, _config) do
+  @doc false
+  def handle_event([:evo_stats, :generation, :complete], measurements, metadata, _config) do
     Logger.debug(
       "[EvoStats] Generation #{metadata.generation}: " <>
         "best=#{Float.round(measurements.best_fitness, 4)}, " <>
@@ -353,14 +357,16 @@ defmodule Prismatic.EvoStats.TelemetryBridge do
     )
   end
 
-  defp handle_event([:evo_stats, :convergence, :detected], measurements, metadata, _config) do
+  @doc false
+  def handle_event([:evo_stats, :convergence, :detected], measurements, metadata, _config) do
     Logger.info(
       "[EvoStats] Convergence detected: type=#{metadata.type}, " <>
         "generation=#{measurements.generation}, fitness=#{Float.round(measurements.fitness, 4)}"
     )
   end
 
-  defp handle_event(_event, _measurements, _metadata, _config) do
+  @doc false
+  def handle_event(_event, _measurements, _metadata, _config) do
     :ok
   end
 end

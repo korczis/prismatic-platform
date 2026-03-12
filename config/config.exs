@@ -45,6 +45,12 @@ import_config "hawkeye_circuit_breakers.exs"
 # Import performance optimizations
 import_config "performance_optimizations.exs"
 
+# Import Memory Transcendence Configuration (QUANTUM PERFORMANCE REVOLUTION)
+# import_config "memory_transcendence.exs"  # Temporarily disabled due to config issues
+
+# Import API Transcendence Configuration (REAL-TIME INTELLIGENCE ENGINE)
+import_config "api_transcendence.exs"
+
 # Configure ErrorTracker for production error monitoring
 config :error_tracker,
   repo: Prismatic.Repo,
@@ -447,6 +453,7 @@ config :prismatic,
 # PrismaticApi - Auto-introspecting REST API
 config :prismatic_api, PrismaticApi.Endpoint,
   url: [host: "localhost"],
+  adapter: Bandit.PhoenixAdapter,
   render_errors: [formats: [json: PrismaticApi.ErrorJSON], layout: false],
   pubsub_server: Prismatic.PubSub
 

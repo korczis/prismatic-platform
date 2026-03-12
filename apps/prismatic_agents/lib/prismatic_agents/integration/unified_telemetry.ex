@@ -273,7 +273,7 @@ defmodule PrismaticAgents.Integration.UnifiedTelemetry do
     :telemetry.attach_many(
       "prismatic-integration-unified-telemetry",
       events,
-      &handle_telemetry_event/4,
+      &__MODULE__.handle_telemetry_event/4,
       nil
     )
 

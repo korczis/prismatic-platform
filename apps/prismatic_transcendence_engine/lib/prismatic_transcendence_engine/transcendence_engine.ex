@@ -94,10 +94,94 @@ defmodule PrismaticTranscendenceEngine.TranscendenceEngine do
     GenServer.call(__MODULE__, {:optimize_performance, optimization_spec})
   end
 
+  @doc "Pause the autonomous evolution process"
+  @spec pause_evolution() :: {:ok, map()} | {:error, term()}
+  def pause_evolution do
+    safe_call(:pause_evolution)
+  end
+
+  @doc "Stop the autonomous evolution process completely"
+  @spec stop_evolution() :: {:ok, map()} | {:error, term()}
+  def stop_evolution do
+    safe_call(:stop_evolution)
+  end
+
+  @doc "Resume a paused evolution process"
+  @spec resume_evolution() :: {:ok, map()} | {:error, term()}
+  def resume_evolution do
+    safe_call(:resume_evolution)
+  end
+
+  @doc "Emergency stop - halt all autonomous operations immediately"
+  @spec emergency_stop() :: {:ok, map()} | {:error, term()}
+  def emergency_stop do
+    safe_call(:emergency_stop)
+  end
+
+  @doc "Enable or disable autonomous mode"
+  @spec set_autonomous_mode(boolean()) :: {:ok, map()} | {:error, term()}
+  def set_autonomous_mode(enabled) when is_boolean(enabled) do
+    safe_call({:set_autonomous_mode, enabled})
+  end
+
+  @doc "Set the safety constraint level"
+  @spec set_safety_level(String.t()) :: {:ok, map()} | {:error, term()}
+  def set_safety_level(level) when level in ["strict", "moderate", "relaxed"] do
+    safe_call({:set_safety_level, level})
+  end
+
+  def set_safety_level(_level), do: {:error, :invalid_safety_level}
+
+  @doc "Get the current autonomous mode setting"
+  @spec get_autonomous_mode() :: {:ok, boolean()} | {:error, term()}
+  def get_autonomous_mode do
+    safe_call(:get_autonomous_mode)
+  end
+
+  @doc "Get the current safety level"
+  @spec get_safety_level() :: {:ok, String.t()} | {:error, term()}
+  def get_safety_level do
+    safe_call(:get_safety_level)
+  end
+
+  @doc "Get current evolution speed setting"
+  @spec set_evolution_speed(float()) :: {:ok, map()} | {:error, term()}
+  def set_evolution_speed(speed) when is_number(speed) and speed > 0 do
+    safe_call({:set_evolution_speed, speed})
+  end
+
+  @doc "Get comprehensive evolution status"
+  @spec get_evolution_status() :: {:ok, map()} | {:error, term()}
+  def get_evolution_status do
+    safe_call(:get_evolution_status)
+  end
+
+  @doc "Get performance metrics"
+  @spec get_performance_metrics() :: {:ok, map()} | {:error, term()}
+  def get_performance_metrics do
+    safe_call(:get_performance_metrics)
+  end
+
+  @doc "Get active safety constraints"
+  @spec get_safety_constraints() :: {:ok, map()} | {:error, term()}
+  def get_safety_constraints do
+    safe_call(:get_safety_constraints)
+  end
+
   @doc "Safe shutdown with completion of active processes"
   @spec safe_shutdown() :: :ok
   def safe_shutdown do
     GenServer.call(__MODULE__, :safe_shutdown, 30_000)
+  end
+
+  # Safe GenServer.call that handles process-not-running gracefully
+  defp safe_call(message) do
+    try do
+      GenServer.call(__MODULE__, message)
+    catch
+      :exit, {:noproc, _} -> {:error, :engine_not_running}
+      :exit, {:timeout, _} -> {:error, :timeout}
+    end
   end
 
   # ============================================================================
@@ -249,6 +333,154 @@ defmodule PrismaticTranscendenceEngine.TranscendenceEngine do
     updated_state = %{new_state | fitness: new_fitness}
 
     {:reply, {:ok, %{modification_id: modification.id, fitness_improvement: fitness_improvement}}, updated_state}
+  end
+
+  @impl true
+  def handle_call(:pause_evolution, _from, state) do
+    Logger.info("⏸️ TRANSCENDENCE ENGINE: Pausing evolution...")
+
+    new_state = %{state | autonomous_mode: false}
+
+    {:reply, {:ok, %{status: :paused, fitness: state.fitness}}, new_state}
+  end
+
+  @impl true
+  def handle_call(:stop_evolution, _from, state) do
+    Logger.info("⏹️ TRANSCENDENCE ENGINE: Stopping evolution...")
+
+    # Complete active evolutions gracefully
+    Enum.each(state.active_evolutions, fn {id, evolution} ->
+      Logger.info("🔄 Completing active evolution: #{id}")
+      complete_evolution(evolution)
+    end)
+
+    new_state = %{state |
+      autonomous_mode: false,
+      active_evolutions: %{}
+    }
+
+    {:reply, {:ok, %{status: :stopped, fitness: state.fitness, evolutions_completed: map_size(state.active_evolutions)}}, new_state}
+  end
+
+  @impl true
+  def handle_call(:resume_evolution, _from, state) do
+    Logger.info("▶️ TRANSCENDENCE ENGINE: Resuming evolution...")
+
+    new_state = %{state | autonomous_mode: true}
+
+    # Trigger an immediate evolution cycle
+    send(self(), :evolution_cycle)
+
+    {:reply, {:ok, %{status: :resumed, fitness: state.fitness}}, new_state}
+  end
+
+  @impl true
+  def handle_call(:emergency_stop, _from, state) do
+    Logger.warning("🚨 TRANSCENDENCE ENGINE: EMERGENCY STOP - Halting all operations!")
+
+    new_state = %{state |
+      autonomous_mode: false,
+      active_evolutions: %{},
+      pending_modifications: []
+    }
+
+    {:reply, {:ok, %{status: :emergency_stopped, fitness: state.fitness}}, new_state}
+  end
+
+  @impl true
+  def handle_call({:set_autonomous_mode, enabled}, _from, state) do
+    Logger.info("🤖 TRANSCENDENCE ENGINE: Autonomous mode set to #{enabled}")
+
+    new_state = %{state | autonomous_mode: enabled}
+
+    if enabled, do: send(self(), :evolution_cycle)
+
+    {:reply, {:ok, %{autonomous_mode: enabled}}, new_state}
+  end
+
+  @impl true
+  def handle_call({:set_safety_level, level}, _from, state) do
+    Logger.info("🛡️ TRANSCENDENCE ENGINE: Safety level set to #{level}")
+
+    constraints = case level do
+      "strict" ->
+        %{state.safety_constraints |
+          max_autonomous_modifications_per_hour: 3,
+          require_approval_above_fitness: 0.99
+        }
+
+      "moderate" ->
+        %{state.safety_constraints |
+          max_autonomous_modifications_per_hour: 5,
+          require_approval_above_fitness: 0.999
+        }
+
+      "relaxed" ->
+        %{state.safety_constraints |
+          max_autonomous_modifications_per_hour: 10,
+          require_approval_above_fitness: 0.9999
+        }
+    end
+
+    new_state = %{state | safety_constraints: Map.put(constraints, :level, level)}
+
+    {:reply, {:ok, %{safety_level: level}}, new_state}
+  end
+
+  @impl true
+  def handle_call(:get_autonomous_mode, _from, state) do
+    {:reply, {:ok, state.autonomous_mode}, state}
+  end
+
+  @impl true
+  def handle_call(:get_safety_level, _from, state) do
+    level = Map.get(state.safety_constraints, :level, "strict")
+    {:reply, {:ok, level}, state}
+  end
+
+  @impl true
+  def handle_call({:set_evolution_speed, speed}, _from, state) do
+    Logger.info("⚡ TRANSCENDENCE ENGINE: Evolution speed set to #{speed}")
+
+    new_state = Map.put(state, :evolution_speed, speed)
+
+    {:reply, {:ok, %{evolution_speed: speed}}, new_state}
+  end
+
+  @impl true
+  def handle_call(:get_evolution_status, _from, state) do
+    status = %{
+      active: state.autonomous_mode,
+      current_strategy: if(state.autonomous_mode, do: "autonomous_evolution", else: nil),
+      cycles_completed: length(state.evolution_history),
+      fitness_gain: state.fitness - 0.9995,
+      time_elapsed: DateTime.diff(DateTime.utc_now(), state.startup_time, :second),
+      estimated_completion: nil,
+      fitness: state.fitness,
+      generation: state.generation
+    }
+
+    {:reply, {:ok, status}, state}
+  end
+
+  @impl true
+  def handle_call(:get_performance_metrics, _from, state) do
+    metrics = %{
+      fitness: state.fitness,
+      generation: state.generation,
+      active_evolutions: map_size(state.active_evolutions),
+      pending_modifications: length(state.pending_modifications),
+      evolution_history_count: length(state.evolution_history),
+      uptime_seconds: DateTime.diff(DateTime.utc_now(), state.startup_time, :second),
+      last_evolution: state.last_evolution
+    }
+
+    {:reply, {:ok, metrics}, state}
+  end
+
+  @impl true
+  def handle_call(:get_safety_constraints, _from, state) do
+    {:reply, {:ok, state.safety_constraints}, state}
   end
 
   @impl true

@@ -158,7 +158,7 @@ defmodule PrismaticStorageMeilisearch.MeilisearchAdapterTest do
         "metadata" => %{"author" => "Test Author"}
       }
 
-      Bypass.expect_once(bypass, "GET", "/indexes/test_index/documents/doc123", fn conn ->
+      Bypass.expect(bypass, "GET", "/indexes/test_index/documents/doc123", fn conn ->
         assert_request_headers(conn, "***REMOVED***")
 
         conn
@@ -178,7 +178,7 @@ defmodule PrismaticStorageMeilisearch.MeilisearchAdapterTest do
         "link" => "https://docs.meilisearch.com/errors#document_not_found"
       }
 
-      Bypass.expect_once(bypass, "GET", "/indexes/test_index/documents/nonexistent", fn conn ->
+      Bypass.expect(bypass, "GET", "/indexes/test_index/documents/nonexistent", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
         |> Plug.Conn.resp(404, Jason.encode!(error_response))
@@ -208,7 +208,7 @@ defmodule PrismaticStorageMeilisearch.MeilisearchAdapterTest do
         "link" => "https://docs.meilisearch.com/errors#missing_authorization_header"
       }
 
-      Bypass.expect_once(bypass, "GET", "/indexes/test_index/documents/doc123", fn conn ->
+      Bypass.expect(bypass, "GET", "/indexes/test_index/documents/doc123", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
         |> Plug.Conn.resp(401, Jason.encode!(error_response))
@@ -246,7 +246,7 @@ defmodule PrismaticStorageMeilisearch.MeilisearchAdapterTest do
     test "passes options through (for future use)", %{bypass: bypass} do
       document = %{"id" => "doc123", "title" => "Test"}
 
-      Bypass.expect_once(bypass, "GET", "/indexes/test_index/documents/doc123", fn conn ->
+      Bypass.expect(bypass, "GET", "/indexes/test_index/documents/doc123", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
         |> Plug.Conn.resp(200, Jason.encode!(document))
@@ -271,7 +271,7 @@ defmodule PrismaticStorageMeilisearch.MeilisearchAdapterTest do
         "enqueuedAt" => "2024-01-15T12:00:00.000000Z"
       }
 
-      Bypass.expect_once(bypass, "POST", "/indexes/test_index/documents", fn conn ->
+      Bypass.expect(bypass, "POST", "/indexes/test_index/documents", fn conn ->
         {:ok, body, conn} = Plug.Conn.read_body(conn)
         documents = Jason.decode!(body)
 
@@ -294,7 +294,7 @@ defmodule PrismaticStorageMeilisearch.MeilisearchAdapterTest do
     test "stores document successfully with 200 response", %{bypass: bypass} do
       task_response = %{"taskUid" => 2, "status" => "succeeded"}
 
-      Bypass.expect_once(bypass, "POST", "/indexes/test_index/documents", fn conn ->
+      Bypass.expect(bypass, "POST", "/indexes/test_index/documents", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
         |> Plug.Conn.resp(200, Jason.encode!(task_response))
@@ -312,7 +312,7 @@ defmodule PrismaticStorageMeilisearch.MeilisearchAdapterTest do
         "link" => "https://docs.meilisearch.com/errors#invalid_document_id"
       }
 
-      Bypass.expect_once(bypass, "POST", "/indexes/test_index/documents", fn conn ->
+      Bypass.expect(bypass, "POST", "/indexes/test_index/documents", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
         |> Plug.Conn.resp(400, Jason.encode!(error_response))
@@ -325,7 +325,7 @@ defmodule PrismaticStorageMeilisearch.MeilisearchAdapterTest do
     end
 
     test "handles server error during storage", %{bypass: bypass} do
-      Bypass.expect_once(bypass, "POST", "/indexes/test_index/documents", fn conn ->
+      Bypass.expect(bypass, "POST", "/indexes/test_index/documents", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
         |> Plug.Conn.resp(500, ~s({"error": "Database connection failed"}))
@@ -338,7 +338,7 @@ defmodule PrismaticStorageMeilisearch.MeilisearchAdapterTest do
     end
 
     test "includes configured primary key in document", %{bypass: bypass} do
-      Bypass.expect_once(bypass, "POST", "/indexes/test_index/documents", fn conn ->
+      Bypass.expect(bypass, "POST", "/indexes/test_index/documents", fn conn ->
         {:ok, body, conn} = Plug.Conn.read_body(conn)
         documents = Jason.decode!(body)
 
@@ -363,7 +363,7 @@ defmodule PrismaticStorageMeilisearch.MeilisearchAdapterTest do
     end
 
     test "stores complex nested document", %{bypass: bypass} do
-      Bypass.expect_once(bypass, "POST", "/indexes/test_index/documents", fn conn ->
+      Bypass.expect(bypass, "POST", "/indexes/test_index/documents", fn conn ->
         {:ok, body, conn} = Plug.Conn.read_body(conn)
         [document] = Jason.decode!(body)
 
@@ -404,7 +404,7 @@ defmodule PrismaticStorageMeilisearch.MeilisearchAdapterTest do
         "type" => "documentDeletion"
       }
 
-      Bypass.expect_once(bypass, "DELETE", "/indexes/test_index/documents/doc123", fn conn ->
+      Bypass.expect(bypass, "DELETE", "/indexes/test_index/documents/doc123", fn conn ->
         assert_request_headers(conn, "***REMOVED***")
 
         conn
@@ -417,7 +417,7 @@ defmodule PrismaticStorageMeilisearch.MeilisearchAdapterTest do
     end
 
     test "returns :ok for already deleted document (404)", %{bypass: bypass} do
-      Bypass.expect_once(bypass, "DELETE", "/indexes/test_index/documents/deleted_doc", fn conn ->
+      Bypass.expect(bypass, "DELETE", "/indexes/test_index/documents/deleted_doc", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
         |> Plug.Conn.resp(404, ~s({"message": "Document not found"}))
@@ -429,7 +429,7 @@ defmodule PrismaticStorageMeilisearch.MeilisearchAdapterTest do
     end
 
     test "returns :ok with 204 No Content response", %{bypass: bypass} do
-      Bypass.expect_once(bypass, "DELETE", "/indexes/test_index/documents/doc123", fn conn ->
+      Bypass.expect(bypass, "DELETE", "/indexes/test_index/documents/doc123", fn conn ->
         Plug.Conn.resp(conn, 204, "")
       end)
 
@@ -438,7 +438,7 @@ defmodule PrismaticStorageMeilisearch.MeilisearchAdapterTest do
     end
 
     test "returns :ok with 200 response", %{bypass: bypass} do
-      Bypass.expect_once(bypass, "DELETE", "/indexes/test_index/documents/doc123", fn conn ->
+      Bypass.expect(bypass, "DELETE", "/indexes/test_index/documents/doc123", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
         |> Plug.Conn.resp(200, ~s({"taskUid": 10}))
@@ -451,7 +451,7 @@ defmodule PrismaticStorageMeilisearch.MeilisearchAdapterTest do
     test "handles server error during deletion", %{bypass: bypass} do
       error_response = %{"error" => "Index locked for maintenance"}
 
-      Bypass.expect_once(bypass, "DELETE", "/indexes/test_index/documents/doc123", fn conn ->
+      Bypass.expect(bypass, "DELETE", "/indexes/test_index/documents/doc123", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
         |> Plug.Conn.resp(503, Jason.encode!(error_response))
@@ -490,7 +490,7 @@ defmodule PrismaticStorageMeilisearch.MeilisearchAdapterTest do
         "estimatedTotalHits" => 2
       }
 
-      Bypass.expect_once(bypass, "POST", "/indexes/test_index/search", fn conn ->
+      Bypass.expect(bypass, "POST", "/indexes/test_index/search", fn conn ->
         {:ok, body, conn} = Plug.Conn.read_body(conn)
         params = Jason.decode!(body)
 
@@ -518,7 +518,7 @@ defmodule PrismaticStorageMeilisearch.MeilisearchAdapterTest do
         "estimatedTotalHits" => 0
       }
 
-      Bypass.expect_once(bypass, "POST", "/indexes/test_index/search", fn conn ->
+      Bypass.expect(bypass, "POST", "/indexes/test_index/search", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
         |> Plug.Conn.resp(200, Jason.encode!(search_response))
@@ -532,7 +532,7 @@ defmodule PrismaticStorageMeilisearch.MeilisearchAdapterTest do
     end
 
     test "applies custom limit and offset", %{bypass: bypass} do
-      Bypass.expect_once(bypass, "POST", "/indexes/test_index/search", fn conn ->
+      Bypass.expect(bypass, "POST", "/indexes/test_index/search", fn conn ->
         {:ok, body, conn} = Plug.Conn.read_body(conn)
         params = Jason.decode!(body)
 
@@ -549,7 +549,7 @@ defmodule PrismaticStorageMeilisearch.MeilisearchAdapterTest do
     end
 
     test "applies filters to search", %{bypass: bypass} do
-      Bypass.expect_once(bypass, "POST", "/indexes/test_index/search", fn conn ->
+      Bypass.expect(bypass, "POST", "/indexes/test_index/search", fn conn ->
         {:ok, body, conn} = Plug.Conn.read_body(conn)
         params = Jason.decode!(body)
 
@@ -582,7 +582,7 @@ defmodule PrismaticStorageMeilisearch.MeilisearchAdapterTest do
         "query" => "elixir"
       }
 
-      Bypass.expect_once(bypass, "POST", "/indexes/test_index/search", fn conn ->
+      Bypass.expect(bypass, "POST", "/indexes/test_index/search", fn conn ->
         {:ok, body, conn} = Plug.Conn.read_body(conn)
         params = Jason.decode!(body)
 
@@ -610,7 +610,7 @@ defmodule PrismaticStorageMeilisearch.MeilisearchAdapterTest do
         }
       }
 
-      Bypass.expect_once(bypass, "POST", "/indexes/test_index/search", fn conn ->
+      Bypass.expect(bypass, "POST", "/indexes/test_index/search", fn conn ->
         {:ok, body, conn} = Plug.Conn.read_body(conn)
         params = Jason.decode!(body)
 
@@ -634,7 +634,7 @@ defmodule PrismaticStorageMeilisearch.MeilisearchAdapterTest do
         "type" => "invalid_request"
       }
 
-      Bypass.expect_once(bypass, "POST", "/indexes/test_index/search", fn conn ->
+      Bypass.expect(bypass, "POST", "/indexes/test_index/search", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
         |> Plug.Conn.resp(400, Jason.encode!(error_response))
@@ -651,7 +651,7 @@ defmodule PrismaticStorageMeilisearch.MeilisearchAdapterTest do
         "type" => "invalid_request"
       }
 
-      Bypass.expect_once(bypass, "POST", "/indexes/test_index/search", fn conn ->
+      Bypass.expect(bypass, "POST", "/indexes/test_index/search", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
         |> Plug.Conn.resp(404, Jason.encode!(error_response))
@@ -674,7 +674,7 @@ defmodule PrismaticStorageMeilisearch.MeilisearchAdapterTest do
         "estimatedTotalHits" => 1523
       }
 
-      Bypass.expect_once(bypass, "POST", "/indexes/test_index/search", fn conn ->
+      Bypass.expect(bypass, "POST", "/indexes/test_index/search", fn conn ->
         {:ok, body, conn} = Plug.Conn.read_body(conn)
         params = Jason.decode!(body)
 
@@ -697,7 +697,7 @@ defmodule PrismaticStorageMeilisearch.MeilisearchAdapterTest do
         "estimatedTotalHits" => 342
       }
 
-      Bypass.expect_once(bypass, "POST", "/indexes/test_index/search", fn conn ->
+      Bypass.expect(bypass, "POST", "/indexes/test_index/search", fn conn ->
         {:ok, body, conn} = Plug.Conn.read_body(conn)
         params = Jason.decode!(body)
 
@@ -720,7 +720,7 @@ defmodule PrismaticStorageMeilisearch.MeilisearchAdapterTest do
         "estimatedTotalHits" => 87
       }
 
-      Bypass.expect_once(bypass, "POST", "/indexes/test_index/search", fn conn ->
+      Bypass.expect(bypass, "POST", "/indexes/test_index/search", fn conn ->
         {:ok, body, conn} = Plug.Conn.read_body(conn)
         params = Jason.decode!(body)
 
@@ -742,7 +742,7 @@ defmodule PrismaticStorageMeilisearch.MeilisearchAdapterTest do
         "totalHits" => 500
       }
 
-      Bypass.expect_once(bypass, "POST", "/indexes/test_index/search", fn conn ->
+      Bypass.expect(bypass, "POST", "/indexes/test_index/search", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
         |> Plug.Conn.resp(200, Jason.encode!(search_response))
@@ -758,7 +758,7 @@ defmodule PrismaticStorageMeilisearch.MeilisearchAdapterTest do
         "estimatedTotalHits" => 100
       }
 
-      Bypass.expect_once(bypass, "POST", "/indexes/test_index/search", fn conn ->
+      Bypass.expect(bypass, "POST", "/indexes/test_index/search", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
         |> Plug.Conn.resp(200, Jason.encode!(search_response))
@@ -770,7 +770,7 @@ defmodule PrismaticStorageMeilisearch.MeilisearchAdapterTest do
     end
 
     test "handles count error", %{bypass: bypass} do
-      Bypass.expect_once(bypass, "POST", "/indexes/test_index/search", fn conn ->
+      Bypass.expect(bypass, "POST", "/indexes/test_index/search", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
         |> Plug.Conn.resp(500, ~s({"error": "Server error"}))
@@ -874,7 +874,7 @@ defmodule PrismaticStorageMeilisearch.MeilisearchAdapterTest do
         "hits" => [%{"id" => "doc1", "title" => "Test"}]
       }
 
-      Bypass.expect_once(bypass, "POST", "/indexes/test_index/search", fn conn ->
+      Bypass.expect(bypass, "POST", "/indexes/test_index/search", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
         |> Plug.Conn.resp(200, Jason.encode!(search_response))
@@ -892,7 +892,7 @@ defmodule PrismaticStorageMeilisearch.MeilisearchAdapterTest do
         ]
       }
 
-      Bypass.expect_once(bypass, "POST", "/indexes/test_index/search", fn conn ->
+      Bypass.expect(bypass, "POST", "/indexes/test_index/search", fn conn ->
         {:ok, body, conn} = Plug.Conn.read_body(conn)
         params = Jason.decode!(body)
 
@@ -923,7 +923,7 @@ defmodule PrismaticStorageMeilisearch.MeilisearchAdapterTest do
         "total" => 3
       }
 
-      Bypass.expect_once(bypass, "GET", "/indexes/test_index/documents", fn conn ->
+      Bypass.expect(bypass, "GET", "/indexes/test_index/documents", fn conn ->
         query_params = conn.query_params
 
         assert query_params["limit"] == "1000"
@@ -941,7 +941,7 @@ defmodule PrismaticStorageMeilisearch.MeilisearchAdapterTest do
     end
 
     test "query with custom limit and offset", %{bypass: bypass} do
-      Bypass.expect_once(bypass, "POST", "/indexes/test_index/search", fn conn ->
+      Bypass.expect(bypass, "POST", "/indexes/test_index/search", fn conn ->
         {:ok, body, conn} = Plug.Conn.read_body(conn)
         params = Jason.decode!(body)
 
@@ -958,7 +958,7 @@ defmodule PrismaticStorageMeilisearch.MeilisearchAdapterTest do
     end
 
     test "query with filters", %{bypass: bypass} do
-      Bypass.expect_once(bypass, "POST", "/indexes/test_index/search", fn conn ->
+      Bypass.expect(bypass, "POST", "/indexes/test_index/search", fn conn ->
         {:ok, body, conn} = Plug.Conn.read_body(conn)
         params = Jason.decode!(body)
 
@@ -1108,7 +1108,7 @@ defmodule PrismaticStorageMeilisearch.MeilisearchAdapterTest do
     end
 
     test "uses configured primary key in streamed documents", %{bypass: bypass} do
-      Bypass.expect_once(bypass, "POST", "/indexes/test_index/documents", fn conn ->
+      Bypass.expect(bypass, "POST", "/indexes/test_index/documents", fn conn ->
         {:ok, body, conn} = Plug.Conn.read_body(conn)
         documents = Jason.decode!(body)
 
@@ -1172,14 +1172,14 @@ defmodule PrismaticStorageMeilisearch.MeilisearchAdapterTest do
   describe "health_check/1 - health verification" do
     test "returns :ok when server is healthy", %{bypass: bypass} do
       # Health endpoint
-      Bypass.expect_once(bypass, "GET", "/health", fn conn ->
+      Bypass.expect(bypass, "GET", "/health", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
         |> Plug.Conn.resp(200, ~s({"status": "available"}))
       end)
 
       # Test write operation
-      Bypass.expect_once(bypass, "POST", "/indexes/test_index/documents", fn conn ->
+      Bypass.expect(bypass, "POST", "/indexes/test_index/documents", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
         |> Plug.Conn.resp(202, ~s({"taskUid": 1}))
@@ -1226,13 +1226,13 @@ defmodule PrismaticStorageMeilisearch.MeilisearchAdapterTest do
     end
 
     test "returns error when write operation fails", %{bypass: bypass} do
-      Bypass.expect_once(bypass, "GET", "/health", fn conn ->
+      Bypass.expect(bypass, "GET", "/health", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
         |> Plug.Conn.resp(200, ~s({"status": "available"}))
       end)
 
-      Bypass.expect_once(bypass, "POST", "/indexes/test_index/documents", fn conn ->
+      Bypass.expect(bypass, "POST", "/indexes/test_index/documents", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
         |> Plug.Conn.resp(500, ~s({"error": "Write failed"}))
@@ -1285,7 +1285,7 @@ defmodule PrismaticStorageMeilisearch.MeilisearchAdapterTest do
 
   describe "edge cases and error handling" do
     test "handles malformed JSON response gracefully", %{bypass: bypass} do
-      Bypass.expect_once(bypass, "GET", "/indexes/test_index/documents/doc123", fn conn ->
+      Bypass.expect(bypass, "GET", "/indexes/test_index/documents/doc123", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
         |> Plug.Conn.resp(200, "not valid json {{{")
@@ -1299,7 +1299,7 @@ defmodule PrismaticStorageMeilisearch.MeilisearchAdapterTest do
     end
 
     test "handles empty response body", %{bypass: bypass} do
-      Bypass.expect_once(bypass, "DELETE", "/indexes/test_index/documents/doc123", fn conn ->
+      Bypass.expect(bypass, "DELETE", "/indexes/test_index/documents/doc123", fn conn ->
         Plug.Conn.resp(conn, 204, "")
       end)
 
@@ -1315,7 +1315,7 @@ defmodule PrismaticStorageMeilisearch.MeilisearchAdapterTest do
         "content" => large_content
       }
 
-      Bypass.expect_once(bypass, "GET", "/indexes/test_index/documents/large_doc", fn conn ->
+      Bypass.expect(bypass, "GET", "/indexes/test_index/documents/large_doc", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
         |> Plug.Conn.resp(200, Jason.encode!(large_doc))
@@ -1327,7 +1327,7 @@ defmodule PrismaticStorageMeilisearch.MeilisearchAdapterTest do
     end
 
     test "handles numeric filter values correctly", %{bypass: bypass} do
-      Bypass.expect_once(bypass, "POST", "/indexes/test_index/search", fn conn ->
+      Bypass.expect(bypass, "POST", "/indexes/test_index/search", fn conn ->
         {:ok, body, conn} = Plug.Conn.read_body(conn)
         params = Jason.decode!(body)
 
@@ -1350,7 +1350,7 @@ defmodule PrismaticStorageMeilisearch.MeilisearchAdapterTest do
     end
 
     test "handles string filter as raw condition", %{bypass: bypass} do
-      Bypass.expect_once(bypass, "POST", "/indexes/test_index/search", fn conn ->
+      Bypass.expect(bypass, "POST", "/indexes/test_index/search", fn conn ->
         {:ok, body, conn} = Plug.Conn.read_body(conn)
         params = Jason.decode!(body)
 

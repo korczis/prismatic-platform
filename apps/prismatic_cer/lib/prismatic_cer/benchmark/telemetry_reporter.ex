@@ -183,7 +183,7 @@ defmodule PrismaticCer.Benchmark.TelemetryReporter do
       :telemetry.attach(
         handler_id,
         event,
-        &handle_telemetry_event/4,
+        &__MODULE__.handle_telemetry_event/4,
         nil
       )
     end)
@@ -196,6 +196,7 @@ defmodule PrismaticCer.Benchmark.TelemetryReporter do
     end)
   end
 
+  @doc false
   def handle_telemetry_event(event, measurements, metadata, _config) do
     case event do
       [:cer, operation, :start] ->

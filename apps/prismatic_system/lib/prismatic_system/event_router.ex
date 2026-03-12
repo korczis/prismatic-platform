@@ -323,7 +323,7 @@ defmodule PrismaticSystem.EventRouter do
       :telemetry.attach(
         "prismatic-system-#{Enum.join(event, "-")}",
         event,
-        &handle_telemetry_event/4,
+        &__MODULE__.handle_telemetry_event/4,
         nil
       )
     end)
@@ -338,7 +338,8 @@ defmodule PrismaticSystem.EventRouter do
     :ok
   end
 
-  defp handle_telemetry_event(event_name, measurements, metadata, _config) do
+  @doc false
+  def handle_telemetry_event(event_name, measurements, metadata, _config) do
     route_telemetry(event_name, measurements, metadata, nil)
   end
 end

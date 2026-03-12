@@ -17,16 +17,18 @@ defmodule PrismaticIsds.Telemetry do
         [:prismatic_isds, :request, :start],
         [:prismatic_isds, :request, :stop]
       ],
-      &handle_event/4,
+      &__MODULE__.handle_event/4,
       nil
     )
   end
 
-  defp handle_event([:prismatic_isds, :request, :start], _measurements, metadata, _config) do
+  @doc false
+  def handle_event([:prismatic_isds, :request, :start], _measurements, metadata, _config) do
     Logger.debug("ISDS request started: #{metadata.operation} -> #{metadata.url}")
   end
 
-  defp handle_event([:prismatic_isds, :request, :stop], measurements, metadata, _config) do
+  @doc false
+  def handle_event([:prismatic_isds, :request, :stop], measurements, metadata, _config) do
     Logger.info(
       "ISDS request completed: #{metadata.operation} (#{measurements.duration}ms) -> #{metadata.result}"
     )

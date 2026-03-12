@@ -247,7 +247,7 @@ defmodule Prismatic.Issues.AutoSync do
     :telemetry.attach(
       "prismatic-issues-autosync-completion",
       [:prismatic, :issues, :completed],
-      &handle_issue_completed_event/4,
+      &__MODULE__.handle_issue_completed_event/4,
       nil
     )
   end

@@ -94,7 +94,7 @@ defmodule PrismaticAgents.Telemetry.Handler do
     :telemetry.attach_many(
       @handler_id,
       all_events,
-      &handle_event/4,
+      &__MODULE__.handle_event/4,
       %{collector: PrismaticAgents.Telemetry.MetricsCollector}
     )
 

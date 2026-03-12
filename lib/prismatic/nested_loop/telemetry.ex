@@ -197,7 +197,7 @@ defmodule Prismatic.NestedLoop.Telemetry do
       :telemetry.attach(
         "prismatic-nested-loop-#{Enum.join(event, "-")}",
         event,
-        &handle_telemetry_event/4,
+        &__MODULE__.handle_telemetry_event/4,
         %{}
       )
     end)
@@ -310,7 +310,8 @@ defmodule Prismatic.NestedLoop.Telemetry do
     end
   end
 
-  defp handle_telemetry_event(event, measurements, metadata, _config) do
+  @doc false
+  def handle_telemetry_event(event, measurements, metadata, _config) do
     # This is called by the attached telemetry handlers
     # Could integrate with external monitoring systems here
     # For now, just ensure events are properly processed
