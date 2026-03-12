@@ -537,7 +537,8 @@ const Hooks = {
         this.graph.loadData(nodes, edges);
 
         // Apply layout if it changed
-        const currentLayout = this.graph.cytoscape?.layout()?.options?.name;
+        const cytoscapeLayout = this.graph.cytoscape && this.graph.cytoscape.layout();
+        const currentLayout = cytoscapeLayout && cytoscapeLayout.options && cytoscapeLayout.options.name;
         if (currentLayout !== layout) {
           this.graph.applyLayout(layout);
         }
@@ -1143,11 +1144,9 @@ const Hooks = {
 
       // Update chart data based on type
       if (this.chartType === 'line') {
-        // TODO: implement hawkeye charts
-        // this.updateLineChart(data);
+        this.updateLineChart(data);
       } else if (this.chartType === 'doughnut') {
-        // TODO: implement hawkeye charts
-        // this.updateDoughnutChart(data);
+        this.updateDoughnutChart(data);
       } else if (this.chartType === 'bar') {
         this.updateBarChart(data);
       } else if (this.chartType === 'radar') {
@@ -1680,7 +1679,8 @@ Hooks.SystemChart = {
     const ctx = canvas.getContext('2d');
 
     // Get system type from parent element or default to 'cpu'
-    const systemType = this.el.closest('[data-system-type]')?.dataset.systemType || 'cpu';
+    const systemTypeElement = this.el.closest('[data-system-type]');
+    const systemType = (systemTypeElement && systemTypeElement.dataset.systemType) || 'cpu';
 
     // Configuration per system type
     const configs = {
@@ -2113,13 +2113,16 @@ Hooks.PromptEditor = {
   // Error handling method
   handleError(error) {
     // Log error details
-      error: error.message,
-      stack: error.stack,
-      element: this.el,
-      elementType: this.el?.tagName,
-      elementId: this.el?.id,
-      elementClass: this.el?.className
-    });
+    if (window.telemetryHooks && window.telemetryHooks.reportError) {
+      window.telemetryHooks.reportError('javascript_error', {
+        error: error.message,
+        stack: error.stack,
+        element: this.el,
+        elementType: this.el && this.el.tagName,
+        elementId: this.el && this.el.id,
+        elementClass: this.el && this.el.className
+      });
+    }
 
     // Mark editor as invalid
     if (this.editor) {
@@ -2218,11 +2221,14 @@ Hooks.PromptEditor = {
 
           // Ensure content is a string and not null/undefined
           if (!content || typeof content !== 'string') {
-              type: typeof content,
-              value: content,
-              element: this.el.tagName,
-              elementId: this.el.id
-            });
+            if (window.telemetryHooks && window.telemetryHooks.reportError) {
+              window.telemetryHooks.reportError('content_validation_failed', {
+                type: typeof content,
+                value: content,
+                element: this.el.tagName,
+                elementId: this.el.id
+              });
+            }
             return;
           }
 
@@ -2255,10 +2261,13 @@ Hooks.PromptEditor = {
             }
           }
         } catch (error) {
-            element: this.el,
-            elementType: this.el?.tagName,
-            elementId: this.el?.id
-          });
+          if (window.telemetryHooks && window.telemetryHooks.reportError) {
+            window.telemetryHooks.reportError('syntax_highlighting_error', {
+              element: this.el,
+              elementType: this.el && this.el.tagName,
+              elementId: this.el && this.el.id
+            });
+          }
         }
       };
 
@@ -3457,9 +3466,13 @@ const HeartbeatIndicator = {
 
     // Add pulsing class for active state
     if (state === 'active') {
-      this.dot?.classList.add('animate-pulse');
+      if (this.dot && this.dot.classList) {
+        this.dot.classList.add('animate-pulse');
+      }
     } else {
-      this.dot?.classList.remove('animate-pulse');
+      if (this.dot && this.dot.classList) {
+        this.dot.classList.remove('animate-pulse');
+      }
     }
   },
 
@@ -4004,9 +4017,14 @@ Hooks.VisitorTrackerHook = {
     if (window.PrismaticVisitorTracker && typeof window.PrismaticVisitorTracker.getVisitorId === 'function') {
       try {
         const visitorId = window.PrismaticVisitorTracker.getVisitorId();
-        const fingerprint = window.PrismaticVisitorTracker.getFingerprint?.();
+        const fingerprint = typeof window.PrismaticVisitorTracker.getFingerprint === 'function'
+          ? window.PrismaticVisitorTracker.getFingerprint()
+          : null;
         if (visitorId) {
-          return { visitorId, fingerprint, sessionId: window.PrismaticVisitorTracker.getSessionId?.() };
+          const sessionId = typeof window.PrismaticVisitorTracker.getSessionId === 'function'
+            ? window.PrismaticVisitorTracker.getSessionId()
+            : null;
+          return { visitorId, fingerprint, sessionId };
         }
       } catch (e) {
         // Silently continue to next source
@@ -4028,7 +4046,7 @@ Hooks.VisitorTrackerHook = {
     }
 
     // Priority 4: Data attributes on element
-    const dataVisitorId = this.el.dataset?.visitorId;
+    const dataVisitorId = this.el.dataset && this.el.dataset.visitorId;
     if (dataVisitorId) {
       return { visitorId: dataVisitorId, fingerprint: null };
     }
@@ -4187,6 +4205,7 @@ const ChartJS = {
       const chartData = JSON.parse(this.el.dataset.chartData || '{}');
       const chartOptions = JSON.parse(this.el.dataset.chartOptions || '{}');
 
+      this.chart = new Chart(this.ctx, {
         type: chartType,
         data: chartData,
         options: chartOptions
@@ -4204,8 +4223,8 @@ const ChartJS = {
             }
           },
           title: {
-            display: !!chartOptions.title?.text,
-            text: chartOptions.title?.text || '',
+            display: !!(chartOptions.title && chartOptions.title.text),
+            text: (chartOptions.title && chartOptions.title.text) || '',
             color: document.documentElement.classList.contains('dark') ? '#F9FAFB' : '#1F2937'
           }
         },
@@ -4491,7 +4510,7 @@ Hooks.ChartJs = {
   mounted() {
     const chartType = this.el.dataset.chartType || 'line';
     const chartData = JSON.parse(this.el.dataset.chartData || '{"labels": [], "datasets": []}');
-    const isDark = document.documentElement?.classList.contains('dark');
+    const isDark = document.documentElement && document.documentElement.classList.contains('dark');
     const streaming = this.el.dataset.streaming === 'true';
     const animationMode = this.el.dataset.animationMode || 'smooth'; // 'smooth', 'fast', 'none'
     const maxDataPoints = parseInt(this.el.dataset.maxDataPoints) || 50;
@@ -4762,7 +4781,7 @@ Hooks.ChartJs = {
   updateTheme() {
     if (!this.chart) return;
 
-    const isDark = document.documentElement?.classList.contains('dark');
+    const isDark = document.documentElement && document.documentElement.classList.contains('dark');
 
     // Update legend colors
     this.chart.options.plugins.legend.labels.color = isDark ? '#D1D5DB' : '#374151';

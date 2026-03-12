@@ -33,7 +33,6 @@ defmodule PrismaticWeb.Router do
   alias Api.V1.CreditWebhookController
   alias OpenApiSpex.Plug.PutApiSpec
   alias OpenApiSpex.Plug.RenderSpec
-  alias PrismaticWeb.DevTools.Docs.IndexLive
   alias PrismaticWeb.Plugs.APIAuth
   alias PrismaticWeb.Plugs.CerApiAuth
   alias PrismaticWeb.Plugs.CerRateLimiter
@@ -438,6 +437,9 @@ defmodule PrismaticWeb.Router do
     # Kubernetes readiness probe
     get "/health/ready", HealthController, :ready
 
+    # API v1 health endpoint redirect to API app (port 4004)
+    get "/api/v1/health", ApiController, :api_v1_health_redirect
+
     # SEO Sitemaps - Public access for search engines
     get "/sitemap.xml", SitemapController, :index
     get "/osint-sitemap.xml", SitemapController, :osint
@@ -523,6 +525,20 @@ defmodule PrismaticWeb.Router do
       # Telemetry Infrastructure Dashboard
       live "/telemetry/dashboard", TelemetryDashboardLive, :index
       live "/telemetry/metrics", TelemetryMetricsLive, :index
+      live "/telemetry", TelemetryDashboardLive, :index
+
+      # System Monitoring Dashboard - Platform monitoring and health
+      live "/monitoring", MonitoringLive, :index
+
+      # System Settings Dashboard - Platform configuration management
+      live "/settings", SettingsSystemLive, :index
+
+      # Routes Diagnostics Dashboard - Route analysis and debugging
+      live "/routes", RoutesDiagnosticsLive, :index
+
+      # Database Performance Dashboard - Database monitoring and optimization
+      live "/database", Admin.DatabasePerformanceLive, :index
+      live "/database/performance", Admin.DatabasePerformanceLive, :index
 
       # Mycelial Event Spine Dashboard - Real-time orchestrator monitoring (100% integration complete)
       live "/mycelial/dashboard", MycelialDashboardLive, :index
@@ -549,6 +565,7 @@ defmodule PrismaticWeb.Router do
 
       # Platform Health Dashboard - Comprehensive component monitoring
       live "/health-dashboard", HealthLive, :index
+      live "/health", HealthLive, :index
 
       # Monitoring dashboard disabled: MonitoringDashboardLive defined in PrismaticTelemetry
       # namespace, requires cross-app LiveView routing or module relocation to PrismaticWeb.
@@ -571,6 +588,7 @@ defmodule PrismaticWeb.Router do
 
       # External Attack Surface Management (EASM) Dashboard - Enterprise security monitoring
       # Competes with BitSight, Black Kite, SecurityScorecard
+      live "/perimeter", Perimeter.DashboardLive, :index
       live "/perimeter/assets", Perimeter.AssetsLive, :index
       live "/perimeter/assets/:asset_id", Perimeter.AssetDetailLive, :show
       live "/perimeter/rating/:domain", Perimeter.SecurityRatingLive, :show
@@ -611,6 +629,7 @@ defmodule PrismaticWeb.Router do
 
       # Analytics Dashboard - STEROID 5: ML-powered platform intelligence
       live "/analytics/dashboard", AnalyticsDashboardLive, :index
+      live "/analytics", AnalyticsDashboardLive, :index
 
       # Golden Path Analytics - Business Intelligence for Investigation Feature
       live "/analytics/golden-path", GoldenPathAnalyticsLive, :index
@@ -1050,9 +1069,6 @@ defmodule PrismaticWeb.Router do
 
       # Claude Import & Diff - Mycelial 3-way merge with preview/apply
       live "/claude-import", ClaudeImportLive, :index
-
-      # Database Performance Dashboard - Real-time database monitoring
-      live "/database/performance", Admin.DatabasePerformanceLive, :index
 
       # A/B Test Results - Mendel evolutionary testing results dashboard
       live "/ab-results", AbResultsLive, :index
@@ -1564,10 +1580,10 @@ defmodule PrismaticWeb.Router do
   end
 
   # API v1 health endpoints (outside PrismaticWeb.API scope to avoid namespace conflicts)
+  # Note: /api/v1/health is handled by ApiController at line 441 as a redirect
   scope "/api/v1" do
     pipe_through :api
 
-    get "/health", PrismaticWeb.HealthController, :index
     get "/health/live", PrismaticWeb.HealthController, :liveness
     get "/health/ready", PrismaticWeb.HealthController, :readiness
     get "/health/components", PrismaticWeb.HealthController, :components
@@ -2448,28 +2464,14 @@ defmodule PrismaticWeb.Router do
       # DevCode - Distributed code generation with RuntimeAdapter + Blackboard
       live "/code", PrismaticWeb.DevCodeLive, :index
 
-      # Developer Tools - Coverage, Docs, Tests, Benchmarks
-      live_session :dev_tools, layout: {PrismaticWeb.Layouts, :app} do
-        live "/tools", PrismaticWeb.DevTools.DashboardLive, :index
+      # Dev Tools - Development utilities and diagnostics
+      live "/", PrismaticWeb.DevTools.IndexLive, :index
+      live "/tools", PrismaticWeb.DevTools.IndexLive, :index
+      live "/coverage", PrismaticWeb.DevTools.CoverageLive, :index
+      live "/docs", PrismaticWeb.DevTools.DocsLive, :index
+      live "/tests", PrismaticWeb.DevTools.TestsLive, :index
+      live "/benchmarks", PrismaticWeb.DevTools.BenchmarksLive, :index
 
-        # Documentation - SEO-friendly hierarchical routes
-        live "/docs", IndexLive, :index
-        live "/docs/:app", IndexLive, :app
-        live "/docs/:app/:module", PrismaticWeb.DevTools.Docs.ModuleLive, :show
-
-        # Coverage
-        live "/coverage", PrismaticWeb.DevTools.Coverage.IndexLive, :index
-        live "/coverage/:app", PrismaticWeb.DevTools.Coverage.AppLive, :show
-        live "/coverage/:app/:module", PrismaticWeb.DevTools.Coverage.ModuleLive, :show
-
-        # Tests
-        live "/tests", PrismaticWeb.DevTools.Tests.IndexLive, :index
-        live "/tests/:app", PrismaticWeb.DevTools.Tests.IndexLive, :app
-
-        # Benchmarks
-        live "/benchmarks", PrismaticWeb.DevTools.Benchmarks.IndexLive, :index
-        live "/benchmarks/:app", PrismaticWeb.DevTools.Benchmarks.IndexLive, :app
-      end
     end
   end
 

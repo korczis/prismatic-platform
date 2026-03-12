@@ -2141,15 +2141,16 @@ defmodule PrismaticWeb.DashboardLive do
           :ets.insert(:dashboard_cache, {cache_key, value, expires_at})
           value
         rescue
-          _ -> get_fallback_metric(key, 0)
-        catch
-          :error, :badarg ->
-            # ETS table doesn't exist, create it
+          ArgumentError ->
+            # ETS table doesn't exist, create it and retry
             :ets.new(:dashboard_cache, [:named_table, :public, {:read_concurrency, true}])
             value = fetch_fn.()
             expires_at = :erlang.system_time(:second) + 30
             :ets.insert(:dashboard_cache, {cache_key, value, expires_at})
             value
+
+          _ ->
+            get_fallback_metric(key, 0)
         end
     end
   end
