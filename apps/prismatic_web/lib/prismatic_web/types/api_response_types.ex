@@ -692,7 +692,7 @@ defmodule PrismaticWeb.Types.ApiResponseTypes do
     end
 
     # Force version nibble to 4, variant bits to 10xx per RFC 4122
-    "#{hex.(s1, 8)}-#{hex.(s2, 4)}-#{hex.(0x4000 ||| s3, 4)}-#{hex.(0x8000 ||| s4, 4)}-#{hex.(s5, 12)}"
+    "#{hex.(s1, 8)}-#{hex.(s2, 4)}-#{hex.(Bitwise.bor(0x4000, s3), 4)}-#{hex.(Bitwise.bor(0x8000, s4), 4)}-#{hex.(s5, 12)}"
   end
 
   defp count_related_terms(card_data) do

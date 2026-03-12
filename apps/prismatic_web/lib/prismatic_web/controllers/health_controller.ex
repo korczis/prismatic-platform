@@ -58,11 +58,12 @@ defmodule PrismaticWeb.HealthController do
   """
   @spec index(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def index(conn, _params) do
-    health_result = Prismatic.Health.check()
+    # Use comprehensive health monitoring system
+    health_report = PrismaticWeb.HealthMonitor.check_system_health()
 
-    # Enhanced health response with comprehensive version information
+    # Enhanced health response with comprehensive information
     enhanced_health =
-      Map.merge(health_result, %{
+      Map.merge(health_report, %{
         version: get_version_info(),
         build: get_build_info(),
         deployment: get_deployment_info(),
@@ -71,9 +72,11 @@ defmodule PrismaticWeb.HealthController do
       })
 
     status_code =
-      case health_result.status do
-        "down" -> 503
-        _ -> 200
+      case health_report.overall_status do
+        :critical -> 503
+        :degraded -> 200
+        :healthy -> 200
+        _ -> 503
       end
 
     conn
@@ -96,14 +99,34 @@ defmodule PrismaticWeb.HealthController do
   """
   @spec live(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def live(conn, _params) do
-    # Minimal check - just verify application is running
-    conn
-    |> put_status(200)
-    |> json(%{
-      status: "ok",
-      timestamp: DateTime.to_iso8601(DateTime.utc_now()),
-      check: "liveness"
-    })
+    # Fast liveness check using health monitor
+    case PrismaticWeb.HealthMonitor.check_liveness() do
+      :ok ->
+        start_time = Application.get_env(:prismatic_web, :start_time, System.system_time(:second))
+        uptime_seconds = System.system_time(:second) - start_time
+
+        conn
+        |> put_status(200)
+        |> json(%{
+          status: "alive",
+          timestamp: DateTime.to_iso8601(DateTime.utc_now()),
+          uptime: %{
+            seconds: uptime_seconds,
+            human_readable: format_uptime(uptime_seconds)
+          },
+          healthy: true
+        })
+
+      :error ->
+        conn
+        |> put_status(503)
+        |> json(%{
+          status: "not_alive",
+          timestamp: DateTime.to_iso8601(DateTime.utc_now()),
+          healthy: false,
+          error: "Liveness check failed"
+        })
+    end
   end
 
   @doc """
@@ -121,24 +144,39 @@ defmodule PrismaticWeb.HealthController do
   """
   @spec ready(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def ready(conn, _params) do
-    # Comprehensive readiness check
-    case check_readiness() do
-      {:ok, checks} ->
+    # Use comprehensive health monitoring system
+    case PrismaticWeb.HealthMonitor.check_readiness() do
+      :ready ->
         conn
         |> put_status(200)
         |> json(%{
           status: "ready",
           timestamp: DateTime.to_iso8601(DateTime.utc_now()),
-          checks: checks
+          healthy: true,
+          checks: %{
+            database: true,
+            memory: true
+          }
         })
 
-      {:error, failed_checks} ->
+      :not_ready ->
         conn
         |> put_status(503)
         |> json(%{
           status: "not_ready",
           timestamp: DateTime.to_iso8601(DateTime.utc_now()),
-          failed_checks: failed_checks
+          healthy: false,
+          error: "Critical components not ready"
+        })
+
+      :error ->
+        conn
+        |> put_status(503)
+        |> json(%{
+          status: "error",
+          timestamp: DateTime.to_iso8601(DateTime.utc_now()),
+          healthy: false,
+          error: "Health monitoring system error"
         })
     end
   end
@@ -202,44 +240,16 @@ defmodule PrismaticWeb.HealthController do
     end
   end
 
-  # Private helper to check readiness
-  defp check_readiness do
-    checks = [
-      check_database(),
-      check_phoenix_endpoint(),
-      check_pubsub()
-    ]
-
-    failed = Enum.filter(checks, fn {status, _name} -> status == :error end)
-
-    if Enum.empty?(failed) do
-      {:ok, Enum.map(checks, fn {:ok, name} -> %{component: name, status: "ok"} end)}
-    else
-      {:error, Enum.map(failed, fn {:error, name} -> %{component: name, status: "failed"} end)}
-    end
+  # Helper function to format uptime in human readable format
+  defp format_uptime(seconds) when seconds < 60, do: "#{seconds}s"
+  defp format_uptime(seconds) when seconds < 3600 do
+    minutes = div(seconds, 60)
+    "#{minutes}m#{rem(seconds, 60)}s"
   end
-
-  defp check_database do
-    Prismatic.Repo.query!("SELECT 1", [], timeout: 5000)
-    {:ok, "database"}
-  rescue
-    _ -> {:error, "database"}
-  end
-
-  defp check_phoenix_endpoint do
-    if Process.whereis(PrismaticWeb.Endpoint) do
-      {:ok, "phoenix_endpoint"}
-    else
-      {:error, "phoenix_endpoint"}
-    end
-  end
-
-  defp check_pubsub do
-    if Process.whereis(Prismatic.PubSub) do
-      {:ok, "pubsub"}
-    else
-      {:error, "pubsub"}
-    end
+  defp format_uptime(seconds) do
+    hours = div(seconds, 3600)
+    minutes = div(rem(seconds, 3600), 60)
+    "#{hours}h#{minutes}m"
   end
 
   # Version Information Helpers

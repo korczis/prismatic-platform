@@ -54,7 +54,7 @@ defmodule PrismaticWeb.Health do
 
     try do
       # Test basic database connectivity
-      case PrismaticWeb.Repo.query("SELECT 1", []) do
+      case Prismatic.Repo.query("SELECT 1", []) do
         {:ok, _result} ->
           response_time = System.monotonic_time(:millisecond) - start_time
 

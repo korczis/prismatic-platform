@@ -150,6 +150,8 @@ defmodule PrismaticWeb.Application do
   defp base_children do
     [
       PrismaticWeb.Telemetry,
+      # Health monitoring system (available in all modes)
+      PrismaticWeb.HealthMonitor,
       # Dynamic CSP configuration manager for runtime domain management
       PrismaticWeb.Security.ContentSecurityPolicy,
       # High-performance content cache for SEO operations
