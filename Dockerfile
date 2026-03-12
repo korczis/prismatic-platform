@@ -95,14 +95,13 @@ RUN cd apps/prismatic_web/assets && npm run deploy
 # =============================================================================
 # STAGE 2b: Build Promo Site with Zola
 # =============================================================================
-FROM node:20-bookworm-slim AS promo
+FROM debian:trixie-slim AS promo
 
-# Install Zola
-RUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*
-RUN curl -L https://github.com/getzola/zola/releases/download/v0.19.2/zola-v0.19.2-x86_64-unknown-linux-gnu.tar.gz | tar xz -C /usr/local/bin
+RUN apt-get update -y && apt-get install -y curl && rm -rf /var/lib/apt/lists/*
+RUN curl -sL https://github.com/getzola/zola/releases/download/v0.19.2/zola-v0.19.2-x86_64-unknown-linux-gnu.tar.gz | tar xz -C /usr/local/bin
 
 WORKDIR /app
-COPY sites/promo /app
+COPY sites/promo .
 RUN zola build --output-dir /app/promo-output
 
 # =============================================================================
