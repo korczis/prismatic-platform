@@ -185,31 +185,31 @@ defmodule PrismaticWeb.Components.Flowbite.CircularProgress do
 
   defp get_colors("blue") do
     %{
-      stroke: "stroke-blue-600 stroke-blue-500"
+      stroke: "stroke-blue-500"
     }
   end
 
   defp get_colors("green") do
     %{
-      stroke: "stroke-green-600 stroke-green-500"
+      stroke: "stroke-green-500"
     }
   end
 
   defp get_colors("red") do
     %{
-      stroke: "stroke-red-600 stroke-red-500"
+      stroke: "stroke-red-500"
     }
   end
 
   defp get_colors("yellow") do
     %{
-      stroke: "stroke-yellow-600 stroke-yellow-500"
+      stroke: "stroke-yellow-500"
     }
   end
 
   defp get_colors("purple") do
     %{
-      stroke: "stroke-purple-600 stroke-purple-500"
+      stroke: "stroke-purple-500"
     }
   end
 

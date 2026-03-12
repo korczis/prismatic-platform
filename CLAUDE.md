@@ -26,19 +26,64 @@
 
 ---
 
-## ⚡ **MANDATORY DOCTRINE ENFORCEMENT** (ABSOLUTE COMPLIANCE)
+## ⚡ **UNIVERSAL DOCTRINE ENFORCEMENT** (ABSOLUTE COMPLIANCE - ALL SESSIONS)
 
 <div class="flex p-4 mb-6 text-sm text-red-300 rounded-lg bg-red-900/50 border border-red-700" role="alert">
     <svg class="flex-shrink-0 inline w-4 h-4 me-3 mt-[2px]" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20">
         <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
     </svg>
     <div>
-        <span class="font-medium text-red-200">🚨 CRITICAL: THESE DOCTRINES ARE MANDATORY</span>
+        <span class="font-medium text-red-200">🚨 CRITICAL: 3NL+NMND+NWB MANDATORY EVERY SESSION</span>
         <ul class="mt-1 list-disc list-inside text-red-300">
-            <li>NO CODE VIOLATING THESE PRINCIPLES CAN BE COMMITTED</li>
-            <li>ALL COMMITS MUST PASS DOCTRINE VALIDATION</li>
-            <li>VIOLATIONS RESULT IN AUTOMATIC REJECTION</li>
+            <li>**3NL (THREE-NESTED-LOOPS)**: ALL SESSIONS MUST OPERATE L1+L2+L3 SIMULTANEOUSLY</li>
+            <li>**NMND (NO MERCY, NO DOUBTS)**: ZERO TOLERANCE + DECISIVE EXECUTION MANDATORY</li>
+            <li>**NWB (NO WAY BACK)**: PERMANENT SOLUTIONS ONLY, NO BACKWARDS COMPATIBILITY</li>
+            <li>NO CODE, NO ANALYSIS, NO RESPONSES VIOLATING THESE PRINCIPLES</li>
+            <li>ALL AI TOOLING MUST ENFORCE DOCTRINE COMPLIANCE AUTOMATICALLY</li>
+            <li>VIOLATIONS RESULT IN IMMEDIATE SESSION TERMINATION</li>
         </ul>
+    </div>
+</div>
+
+### **3NL + NMND + NWB INTEGRATION MANDATE** (COSMIC CLEARANCE)
+
+<div class="p-6 bg-red-900/50 border-2 border-red-500 rounded-lg mb-6">
+    <div class="flex items-center mb-4">
+        <span class="bg-red-600 text-white text-sm font-bold me-3 px-3 py-1 rounded">UNIVERSAL</span>
+        <h4 class="text-xl font-bold text-red-100">ALL SESSIONS DOCTRINE ENFORCEMENT</h4>
+    </div>
+    <div class="space-y-4 text-red-100">
+        <p class="text-lg font-semibold">**EVERY AI ASSISTANT SESSION MUST SIMULTANEOUSLY ENFORCE:**</p>
+        <div class="grid md:grid-cols-3 gap-4">
+            <div class="p-4 bg-cyan-900/50 border border-cyan-500 rounded">
+                <h5 class="font-bold text-cyan-200 mb-2">3NL ARCHITECTURE</h5>
+                <ul class="text-sm text-cyan-100 space-y-1">
+                    <li>• L1: Logic Layer Active</li>
+                    <li>• L2: Neural Layer Active</li>
+                    <li>• L3: Linguistic Layer Active</li>
+                    <li>• Cross-layer validation</li>
+                </ul>
+            </div>
+            <div class="p-4 bg-orange-900/50 border border-orange-500 rounded">
+                <h5 class="font-bold text-orange-200 mb-2">NMND EXECUTION</h5>
+                <ul class="text-sm text-orange-100 space-y-1">
+                    <li>• Zero tolerance enforcement</li>
+                    <li>• Decisive action only</li>
+                    <li>• Complete implementations</li>
+                    <li>• No shortcuts permitted</li>
+                </ul>
+            </div>
+            <div class="p-4 bg-purple-900/50 border border-purple-500 rounded">
+                <h5 class="font-bold text-purple-200 mb-2">NWB PERMANENCE</h5>
+                <ul class="text-sm text-purple-100 space-y-1">
+                    <li>• Permanent solutions only</li>
+                    <li>• No rollback scenarios</li>
+                    <li>• Progressive enhancement</li>
+                    <li>• Forward-only evolution</li>
+                </ul>
+            </div>
+        </div>
+        <p class="text-center font-bold text-lg border-t border-red-500 pt-4">**NO EXCEPTIONS | NO BYPASSES | NO DELAYS**</p>
     </div>
 </div>
 

@@ -1602,37 +1602,38 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
     density_increase = successful_propagations * 0.005
     new_density = min(1.0, base_density + density_increase)
 
-    # Update network state
-    %{
-      mycelial_state
-      | propagations: Map.get(mycelial_state, :propagations, 0) + successful_propagations,
-        nodes: Map.get(mycelial_state, :nodes, 100) + total_nodes_reached,
-        active_domains:
-          Map.get(mycelial_state, :active_domains, MapSet.new())
-          |> MapSet.union(
-            MapSet.new(
-              Enum.flat_map(
-                propagation_results,
-                fn
-                  {:ok, result} -> result.cross_domain_domains
-                  _ -> []
-                end
-              )
-            )
-          ),
-        network_density: new_density,
-        propagation_strength:
-          calculate_propagation_strength(mycelial_state, successful_propagations),
-        network_health: calculate_network_health(mycelial_state, successful_propagations),
-        last_propagation: DateTime.utc_now() |> DateTime.truncate(:second),
-        propagation_history:
-          add_to_propagation_history(mycelial_state, %{
-            timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
-            successful: successful_propagations,
-            nodes_reached: total_nodes_reached,
-            domains_spread: total_domain_spread
-          })
-    }
+    # Update network state (use Map.merge to safely add keys that may not exist)
+    new_active_domains =
+      Map.get(mycelial_state, :active_domains, MapSet.new())
+      |> MapSet.union(
+        MapSet.new(
+          Enum.flat_map(
+            propagation_results,
+            fn
+              {:ok, result} -> result.cross_domain_domains
+              _ -> []
+            end
+          )
+        )
+      )
+
+    Map.merge(mycelial_state, %{
+      propagations: Map.get(mycelial_state, :propagations, 0) + successful_propagations,
+      nodes: Map.get(mycelial_state, :nodes, 100) + total_nodes_reached,
+      active_domains: new_active_domains,
+      network_density: new_density,
+      propagation_strength:
+        calculate_propagation_strength(mycelial_state, successful_propagations),
+      network_health: calculate_network_health(mycelial_state, successful_propagations),
+      last_propagation: DateTime.utc_now() |> DateTime.truncate(:second),
+      propagation_history:
+        add_to_propagation_history(mycelial_state, %{
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+          successful: successful_propagations,
+          nodes_reached: total_nodes_reached,
+          domains_spread: total_domain_spread
+        })
+    })
   end
 
   defp update_mycelial_network(mycelial_state, propagated_count)

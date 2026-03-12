@@ -1,0 +1,255 @@
+#!/bin/bash
+# Universal Doctrine Enforcement (3NL + NMND + NWB)
+# MANDATORY for ALL commits - NO EXCEPTIONS
+
+echo "🚨 Universal Doctrine Enforcement (3NL + NMND + NWB)..."
+
+# Exit codes
+SUCCESS=0
+FAILURE=1
+
+# Colors for output
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[0;33m'
+CYAN='\033[0;36m'
+BLUE='\033[0;34m'
+PURPLE='\033[0;35m'
+NC='\033[0m' # No Color
+
+# Doctrine validation functions
+validate_3nl_architecture() {
+  echo -e "${CYAN}🔍 L1: Logic Layer Validation...${NC}"
+
+  # Check for formal verification compliance
+  if [ -f "mix.exs" ]; then
+    if ! grep -q "dialyzer" mix.exs; then
+      echo -e "${RED}❌ L1 VIOLATION: Missing Dialyzer (formal verification required)${NC}"
+      return $FAILURE
+    fi
+  fi
+
+  # Check for quality gates
+  if ! command -v mix &> /dev/null; then
+    echo -e "${YELLOW}⚠️  L1: Mix not available, skipping quality validation${NC}"
+  else
+    if ! mix help quality.gates &> /dev/null; then
+      echo -e "${YELLOW}⚠️  L1: Quality gates task not available${NC}"
+    fi
+  fi
+
+  echo -e "${CYAN}🔍 L2: Neural Layer Validation...${NC}"
+
+  # Check for AIAD compliance
+  if [ ! -d ".aiad" ]; then
+    echo -e "${RED}❌ L2 VIOLATION: Missing .aiad/ directory (neural layer required)${NC}"
+    return $FAILURE
+  fi
+
+  # Check for agent coordination
+  if [ ! -f ".aiad/manifest.toml" ]; then
+    echo -e "${RED}❌ L2 VIOLATION: Missing AIAD manifest (agent coordination required)${NC}"
+    return $FAILURE
+  fi
+
+  echo -e "${CYAN}🔍 L3: Linguistic Layer Validation...${NC}"
+
+  # Check for context management
+  if [ ! -d ".claude" ]; then
+    echo -e "${RED}❌ L3 VIOLATION: Missing .claude/ directory (linguistic layer required)${NC}"
+    return $FAILURE
+  fi
+
+  # Check for documentation standards
+  if [ ! -f "CLAUDE.md" ]; then
+    echo -e "${RED}❌ L3 VIOLATION: Missing CLAUDE.md (communication protocol required)${NC}"
+    return $FAILURE
+  fi
+
+  echo -e "${GREEN}✅ 3NL Architecture: ALL LAYERS OPERATIONAL${NC}"
+  return $SUCCESS
+}
+
+validate_nmnd_compliance() {
+  echo -e "${YELLOW}🔍 NMND (No Mercy, No Doubts) Validation...${NC}"
+
+  # Get staged files
+  STAGED_FILES=$(git diff --cached --name-only)
+
+  # Check for forbidden patterns in lib/ files
+  ELIXIR_LIB_FILES=$(echo "$STAGED_FILES" | grep "apps/.*/lib/.*\.ex$\|lib/.*\.ex$")
+
+  if [ -n "$ELIXIR_LIB_FILES" ]; then
+    for FILE in $ELIXIR_LIB_FILES; do
+      if [ -f "$FILE" ]; then
+        # NO MERCY: Check for forbidden shortcuts
+        VIOLATIONS=$(grep -n "TODO\|FIXME\|HACK\|XXX\|raise \"not implemented\"\|# TODO\|# FIXME" "$FILE" | head -5)
+        if [ -n "$VIOLATIONS" ]; then
+          echo -e "${RED}❌ NMND VIOLATION in $FILE:${NC}"
+          echo "$VIOLATIONS"
+          echo -e "${RED}🔥 NO MERCY: Zero tolerance for shortcuts in lib/ code${NC}"
+          return $FAILURE
+        fi
+
+        # Check for incomplete implementations
+        INCOMPLETE=$(grep -n "def .*do$" "$FILE" | head -3)
+        if [ -n "$INCOMPLETE" ]; then
+          echo -e "${RED}❌ NMND VIOLATION: Incomplete function definitions in $FILE${NC}"
+          echo -e "${RED}🔥 NO DOUBTS: Complete implementations only${NC}"
+          return $FAILURE
+        fi
+      fi
+    done
+  fi
+
+  # Check JavaScript/TypeScript files for forbidden patterns
+  JS_FILES=$(echo "$STAGED_FILES" | grep "\.js$\|\.ts$\|\.jsx$\|\.tsx$")
+
+  if [ -n "$JS_FILES" ]; then
+    for FILE in $JS_FILES; do
+      if [ -f "$FILE" ]; then
+        VIOLATIONS=$(grep -n "TODO\|FIXME\|HACK\|XXX\|throw new Error(\"not implemented\")" "$FILE" | head -5)
+        if [ -n "$VIOLATIONS" ]; then
+          echo -e "${RED}❌ NMND VIOLATION in $FILE:${NC}"
+          echo "$VIOLATIONS"
+          echo -e "${RED}🔥 NO MERCY: Zero tolerance for shortcuts${NC}"
+          return $FAILURE
+        fi
+      fi
+    done
+  fi
+
+  echo -e "${GREEN}✅ NMND: Zero tolerance maintained, decisive execution verified${NC}"
+  return $SUCCESS
+}
+
+validate_nwb_permanence() {
+  echo -e "${PURPLE}🔍 NWB (No Way Back) Validation...${NC}"
+
+  # Get staged files
+  STAGED_FILES=$(git diff --cached --name-only)
+
+  # Check for backwards compatibility violations
+  for FILE in $STAGED_FILES; do
+    if [ -f "$FILE" ]; then
+      # Check for version compatibility code
+      COMPAT_VIOLATIONS=$(grep -n "version.*compatibility\|backwards.*support\|legacy.*mode\|deprecated.*but.*keep" "$FILE" | head -3)
+      if [ -n "$COMPAT_VIOLATIONS" ]; then
+        echo -e "${RED}❌ NWB VIOLATION: Backwards compatibility detected in $FILE${NC}"
+        echo "$COMPAT_VIOLATIONS"
+        echo -e "${RED}🔥 NO WAY BACK: Clean breaks only, no compatibility layers${NC}"
+        return $FAILURE
+      fi
+
+      # Check for rollback mechanisms
+      ROLLBACK_VIOLATIONS=$(grep -n "rollback\|revert\|downgrade\|fallback.*old" "$FILE" | head -3)
+      if [ -n "$ROLLBACK_VIOLATIONS" ]; then
+        echo -e "${RED}❌ NWB VIOLATION: Rollback mechanism detected in $FILE${NC}"
+        echo "$ROLLBACK_VIOLATIONS"
+        echo -e "${RED}🔥 NO WAY BACK: Permanent solutions only${NC}"
+        return $FAILURE
+      fi
+
+      # Check for temporary solutions
+      TEMP_VIOLATIONS=$(grep -n "temporary\|temp.*solution\|quick.*fix\|workaround" "$FILE" | head -3)
+      if [ -n "$TEMP_VIOLATIONS" ]; then
+        echo -e "${RED}❌ NWB VIOLATION: Temporary solution detected in $FILE${NC}"
+        echo "$TEMP_VIOLATIONS"
+        echo -e "${RED}🔥 NO WAY BACK: Permanent architecture only${NC}"
+        return $FAILURE
+      fi
+    fi
+  done
+
+  # Check for database migrations without down() methods (NWB compliance)
+  MIGRATION_FILES=$(echo "$STAGED_FILES" | grep "priv/repo/migrations/.*\.exs$")
+
+  if [ -n "$MIGRATION_FILES" ]; then
+    for FILE in $MIGRATION_FILES; do
+      if [ -f "$FILE" ]; then
+        if grep -q "def down" "$FILE"; then
+          echo -e "${RED}❌ NWB VIOLATION: Migration with down() method in $FILE${NC}"
+          echo -e "${RED}🔥 NO WAY BACK: Database migrations must be permanent${NC}"
+          return $FAILURE
+        fi
+      fi
+    done
+  fi
+
+  echo -e "${GREEN}✅ NWB: Permanent solutions enforced, no rollback mechanisms${NC}"
+  return $SUCCESS
+}
+
+validate_cross_layer_integration() {
+  echo -e "${BLUE}🔍 Cross-Layer Integration Validation...${NC}"
+
+  # Check for doctrine enforcement in AIAD components
+  if [ -d ".aiad/agents" ]; then
+    AGENT_FILES=$(find .aiad/agents -name "*.md" | head -5)
+    for AGENT_FILE in $AGENT_FILES; do
+      if [ -f "$AGENT_FILE" ]; then
+        if ! grep -q "3NL\|NMND\|NWB" "$AGENT_FILE"; then
+          echo -e "${YELLOW}⚠️  Agent missing doctrine integration: $AGENT_FILE${NC}"
+        fi
+      fi
+    done
+  fi
+
+  # Check for quality DNA integration
+  if [ -d ".claude/quality-dna" ]; then
+    if [ ! -f ".claude/quality-dna/current-state.json" ]; then
+      echo -e "${YELLOW}⚠️  Missing quality DNA state tracking${NC}"
+    fi
+  fi
+
+  echo -e "${GREEN}✅ Cross-Layer Integration: Validated${NC}"
+  return $SUCCESS
+}
+
+# Main validation execution
+main() {
+  echo -e "${CYAN}========================================${NC}"
+  echo -e "${CYAN}  UNIVERSAL DOCTRINE ENFORCEMENT      ${NC}"
+  echo -e "${CYAN}  3NL + NMND + NWB VALIDATION         ${NC}"
+  echo -e "${CYAN}  MANDATORY - ALL COMMITS             ${NC}"
+  echo -e "${CYAN}========================================${NC}"
+
+  # Run all validations
+  validate_3nl_architecture
+  if [ $? -ne $SUCCESS ]; then
+    echo -e "${RED}💀 COMMIT REJECTED: 3NL Architecture violation${NC}"
+    exit $FAILURE
+  fi
+
+  validate_nmnd_compliance
+  if [ $? -ne $SUCCESS ]; then
+    echo -e "${RED}💀 COMMIT REJECTED: NMND doctrine violation${NC}"
+    exit $FAILURE
+  fi
+
+  validate_nwb_permanence
+  if [ $? -ne $SUCCESS ]; then
+    echo -e "${RED}💀 COMMIT REJECTED: NWB doctrine violation${NC}"
+    exit $FAILURE
+  fi
+
+  validate_cross_layer_integration
+  if [ $? -ne $SUCCESS ]; then
+    echo -e "${RED}💀 COMMIT REJECTED: Cross-layer integration failure${NC}"
+    exit $FAILURE
+  fi
+
+  echo -e "${CYAN}========================================${NC}"
+  echo -e "${GREEN}✅ UNIVERSAL DOCTRINE COMPLIANCE      ${NC}"
+  echo -e "${GREEN}   ✅ 3NL: All layers operational      ${NC}"
+  echo -e "${GREEN}   ✅ NMND: Zero tolerance maintained  ${NC}"
+  echo -e "${GREEN}   ✅ NWB: Permanent solutions only    ${NC}"
+  echo -e "${GREEN}   ✅ Integration: Cross-layer verified${NC}"
+  echo -e "${CYAN}========================================${NC}"
+
+  return $SUCCESS
+}
+
+# Execute main function
+main
+exit $?

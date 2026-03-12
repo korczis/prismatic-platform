@@ -1,0 +1,152 @@
+# GitLab CI Version Management Pipeline
+# Automatically bumps version on merge to main branch
+
+variables:
+  GIT_STRATEGY: clone
+  GIT_DEPTH: 0  # Full git history for version analysis
+
+stages:
+  - version-management
+
+# Auto Version Bump Job
+auto-version-bump:
+  stage: version-management
+  image: hexpm/elixir:1.19.4-erlang-27.3.1-debian-trixie-20251117-slim
+  variables:
+    MIX_ENV: dev
+  rules:
+    # Only run on main branch pushes (merges)
+    - if: $CI_COMMIT_BRANCH == "main"
+      changes:
+        # Exclude version bumps to prevent loops
+        - compare_to: HEAD~1
+          paths:
+            - "**/*"
+        - except:
+          - "mix.exs"
+      when: always
+    # Manual trigger
+    - when: manual
+      allow_failure: false
+  before_script:
+    # Configure git for committing
+    - git config --global user.name "GitLab CI"
+    - git config --global user.email "gitlab-ci@prismatic-platform.com"
+    # Install dependencies
+    - mix local.hex --force
+    - mix local.rebar --force
+    - mix deps.get --only dev
+  script:
+    - echo "🔍 Checking if version bump is needed..."
+    - |
+      # Get current version
+      CURRENT_VERSION=$(mix version.current | grep -o '[0-9]\+\.[0-9]\+\.[0-9]\+')
+      echo "Current version: $CURRENT_VERSION"
+
+      # Check if this is already a version bump commit
+      if git log -1 --pretty=format:"%s" | grep -q "chore(version): bump to"; then
+        echo "ℹ️  This is already a version bump commit, skipping"
+        exit 0
+      fi
+
+      # Run automatic version analysis
+      echo "🚀 Running automatic version bump..."
+      mix version.auto
+
+      # Check if version changed
+      NEW_VERSION=$(mix version.current | grep -o '[0-9]\+\.[0-9]\+\.[0-9]\+')
+
+      if [ "$CURRENT_VERSION" != "$NEW_VERSION" ]; then
+        echo "✅ Version bumped: $CURRENT_VERSION -> $NEW_VERSION"
+
+        # Push changes back to main
+        git push origin HEAD:main --tags
+
+        echo "📌 Pushed version bump and tags to main branch"
+
+        # Trigger deployment pipeline
+        echo "🚀 Triggering deployment with new version $NEW_VERSION"
+        curl -X POST \
+          -F token=$CI_JOB_TOKEN \
+          -F ref=main \
+          -F "variables[VERSION_BUMP]=true" \
+          -F "variables[NEW_VERSION]=$NEW_VERSION" \
+          "$CI_API_V4_URL/projects/$CI_PROJECT_ID/trigger/pipeline"
+      else
+        echo "ℹ️  No version bump needed"
+      fi
+  artifacts:
+    reports:
+      junit: version-bump-report.xml
+    paths:
+      - version-bump.log
+    expire_in: 1 week
+  tags:
+    - docker
+
+# Manual Version Bump Jobs
+manual-patch-bump:
+  stage: version-management
+  image: hexpm/elixir:1.19.4-erlang-27.3.1-debian-trixie-20251117-slim
+  variables:
+    MIX_ENV: dev
+  rules:
+    - when: manual
+      allow_failure: false
+  before_script:
+    - git config --global user.name "GitLab CI"
+    - git config --global user.email "gitlab-ci@prismatic-platform.com"
+    - mix local.hex --force
+    - mix local.rebar --force
+    - mix deps.get --only dev
+  script:
+    - echo "🔧 Manual patch version bump"
+    - mix version.bump patch
+    - mix version.commit
+    - git push origin HEAD:main --tags
+  tags:
+    - docker
+
+manual-minor-bump:
+  stage: version-management
+  image: hexpm/elixir:1.19.4-erlang-27.3.1-debian-trixie-20251117-slim
+  variables:
+    MIX_ENV: dev
+  rules:
+    - when: manual
+      allow_failure: false
+  before_script:
+    - git config --global user.name "GitLab CI"
+    - git config --global user.email "gitlab-ci@prismatic-platform.com"
+    - mix local.hex --force
+    - mix local.rebar --force
+    - mix deps.get --only dev
+  script:
+    - echo "🎯 Manual minor version bump"
+    - mix version.bump minor
+    - mix version.commit
+    - git push origin HEAD:main --tags
+  tags:
+    - docker
+
+manual-major-bump:
+  stage: version-management
+  image: hexpm/elixir:1.19.4-erlang-27.3.1-debian-trixie-20251117-slim
+  variables:
+    MIX_ENV: dev
+  rules:
+    - when: manual
+      allow_failure: false
+  before_script:
+    - git config --global user.name "GitLab CI"
+    - git config --global user.email "gitlab-ci@prismatic-platform.com"
+    - mix local.hex --force
+    - mix local.rebar --force
+    - mix deps.get --only dev
+  script:
+    - echo "🚀 Manual major version bump"
+    - mix version.bump major
+    - mix version.commit
+    - git push origin HEAD:main --tags
+  tags:
+    - docker

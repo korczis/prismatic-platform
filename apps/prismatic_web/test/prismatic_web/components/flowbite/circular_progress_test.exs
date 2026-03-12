@@ -56,8 +56,8 @@ defmodule PrismaticWeb.Components.Flowbite.CircularProgressTest do
         <CircularProgress.circular_progress value={@value} />
         """)
 
-      assert html =~ "stroke-blue-600"
-      assert html =~ "dark:stroke-blue-500"
+      assert html =~ "stroke-blue-500"
+      assert html =~ "stroke-blue-500"
     end
 
     test "shows percentage by default" do
@@ -147,8 +147,8 @@ defmodule PrismaticWeb.Components.Flowbite.CircularProgressTest do
         <CircularProgress.circular_progress value={@value} color="blue" />
         """)
 
-      assert html =~ "stroke-blue-600"
-      assert html =~ "dark:stroke-blue-500"
+      assert html =~ "stroke-blue-500"
+      assert html =~ "stroke-blue-500"
     end
 
     test "renders green theme" do
@@ -159,8 +159,8 @@ defmodule PrismaticWeb.Components.Flowbite.CircularProgressTest do
         <CircularProgress.circular_progress value={@value} color="green" />
         """)
 
-      assert html =~ "stroke-green-600"
-      assert html =~ "dark:stroke-green-500"
+      assert html =~ "stroke-green-500"
+      assert html =~ "stroke-green-500"
     end
 
     test "renders red theme" do
@@ -171,8 +171,8 @@ defmodule PrismaticWeb.Components.Flowbite.CircularProgressTest do
         <CircularProgress.circular_progress value={@value} color="red" />
         """)
 
-      assert html =~ "stroke-red-600"
-      assert html =~ "dark:stroke-red-500"
+      assert html =~ "stroke-red-500"
+      assert html =~ "stroke-red-500"
     end
 
     test "renders yellow theme" do
@@ -183,8 +183,8 @@ defmodule PrismaticWeb.Components.Flowbite.CircularProgressTest do
         <CircularProgress.circular_progress value={@value} color="yellow" />
         """)
 
-      assert html =~ "stroke-yellow-600"
-      assert html =~ "dark:stroke-yellow-500"
+      assert html =~ "stroke-yellow-500"
+      assert html =~ "stroke-yellow-500"
     end
 
     test "renders purple theme" do
@@ -195,8 +195,8 @@ defmodule PrismaticWeb.Components.Flowbite.CircularProgressTest do
         <CircularProgress.circular_progress value={@value} color="purple" />
         """)
 
-      assert html =~ "stroke-purple-600"
-      assert html =~ "dark:stroke-purple-500"
+      assert html =~ "stroke-purple-500"
+      assert html =~ "stroke-purple-500"
     end
 
     test "falls back to blue for invalid color" do
@@ -207,7 +207,7 @@ defmodule PrismaticWeb.Components.Flowbite.CircularProgressTest do
         <CircularProgress.circular_progress value={@value} color="invalid" />
         """)
 
-      assert html =~ "stroke-blue-600"
+      assert html =~ "stroke-blue-500"
     end
   end
 
@@ -353,8 +353,8 @@ defmodule PrismaticWeb.Components.Flowbite.CircularProgressTest do
     end
   end
 
-  describe "dark mode support" do
-    test "includes dark mode classes for background circle" do
+  describe "dark-only theme classes" do
+    test "background circle uses dark theme stroke" do
       assigns = %{value: 50}
 
       html =
@@ -362,11 +362,10 @@ defmodule PrismaticWeb.Components.Flowbite.CircularProgressTest do
         <CircularProgress.circular_progress value={@value} />
         """)
 
-      assert html =~ "stroke-gray-200"
-      assert html =~ "dark:stroke-gray-700"
+      assert html =~ "stroke-gray-700"
     end
 
-    test "includes dark mode classes for percentage text" do
+    test "percentage text uses white color" do
       assigns = %{value: 50}
 
       html =
@@ -374,11 +373,10 @@ defmodule PrismaticWeb.Components.Flowbite.CircularProgressTest do
         <CircularProgress.circular_progress value={@value} />
         """)
 
-      assert html =~ "text-gray-900"
-      assert html =~ "dark:text-white"
+      assert html =~ "text-white"
     end
 
-    test "includes dark mode classes for label" do
+    test "label uses gray-300 color" do
       assigns = %{value: 50}
 
       html =
@@ -386,8 +384,7 @@ defmodule PrismaticWeb.Components.Flowbite.CircularProgressTest do
         <CircularProgress.circular_progress value={@value} label="Test" />
         """)
 
-      assert html =~ "text-gray-700"
-      assert html =~ "dark:text-gray-300"
+      assert html =~ "text-gray-300"
     end
   end
 

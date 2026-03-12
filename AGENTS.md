@@ -1,18 +1,18 @@
 # AGENTS.md - Agent Navigation Hub
 
-**Version**: 10.0.0 (NAVIGATION HUB ARCHITECTURE)
-**Last Updated**: 2026-03-02
+**Version**: 11.0.0 (UNIVERSAL 3NL+NMND+NWB ENFORCEMENT)
+**Last Updated**: 2026-03-12
 
 <div class="flex p-4 mb-6 text-sm text-red-300 rounded-lg bg-red-900/50 border border-red-700" role="alert">
     <svg class="flex-shrink-0 inline w-4 h-4 me-3 mt-[2px]" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20">
         <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
     </svg>
     <div>
-        <span class="font-medium text-red-200">🚨 MANDATORY DOCTRINE ENFORCEMENT 🚨</span>
+        <span class="font-medium text-red-200">🚨 UNIVERSAL DOCTRINE ENFORCEMENT - ALL SESSIONS 🚨</span>
         <div class="mt-2 space-y-1">
-            <p><strong>[NO MERCY, NO DOUBTS](.aiad/doctrine/no-mercy-no-doubts.doctrine.md) + [NO WAY BACK](DOCTRINE_NWB.md)</strong></p>
-            <p><strong>🛡️ NON-BYPASSABLE | ALL AGENTS BOUND | AUTOMATIC REJECTION FOR VIOLATIONS</strong></p>
-            <p><strong>⚠️ NO CODE VIOLATING NMND+NWB CAN BE COMMITTED</strong></p>
+            <p><strong>3NL + NMND + NWB</strong>: **[Three-Nested-Loops](docs/reports/archive/UNIVERSAL_PROJECT_INSTRUCTIONS_3NL.md)** + **[NO MERCY, NO DOUBTS](.aiad/doctrine/no-mercy-no-doubts.doctrine.md)** + **[NO WAY BACK](CLAUDE.md#no-way-back-nwb---permanent-solution-doctrine)**</p>
+            <p><strong>🛡️ MANDATORY EVERY SESSION | ALL AI TOOLING BOUND | ZERO EXCEPTIONS</strong></p>
+            <p><strong>⚠️ NO CODE, NO ANALYSIS, NO RESPONSES VIOLATING 3NL+NMND+NWB</strong></p>
         </div>
     </div>
 </div>
@@ -125,6 +125,97 @@
         </div>
     </div>
 </div>
+
+---
+
+## ⚡ **UNIVERSAL DOCTRINE ENFORCEMENT** (MANDATORY - ALL SESSIONS)
+
+### **3NL + NMND + NWB ABSOLUTE COMPLIANCE** (NON-BYPASSABLE)
+
+**EVERY AI SESSION MUST OPERATE UNDER ALL THREE DOCTRINES SIMULTANEOUSLY**
+
+#### **3NL (THREE-NESTED-LOOPS) ARCHITECTURE** (MANDATORY)
+
+<div class="p-6 bg-cyan-900/30 border border-cyan-600 rounded-lg mb-4">
+    <div class="flex items-center mb-3">
+        <span class="bg-cyan-600 text-white text-xs font-medium me-2 px-2.5 py-0.5 rounded">3NL</span>
+        <h5 class="text-lg font-semibold text-cyan-200">Three-Nested-Loops Framework</h5>
+    </div>
+    <ul class="space-y-2 text-cyan-200">
+        <li class="flex items-start">
+            <span class="bg-cyan-600 text-white text-xs font-medium me-2 px-1.5 py-0.5 rounded mt-0.5">L1</span>
+            <span><strong>LOGIC LAYER</strong>: Formal verification, AIAD compliance, quality gates, Trinity Bridge validation</span>
+        </li>
+        <li class="flex items-start">
+            <span class="bg-cyan-600 text-white text-xs font-medium me-2 px-1.5 py-0.5 rounded mt-0.5">L2</span>
+            <span><strong>NEURAL LAYER</strong>: AI coordination, mycelial network, agent orchestration, consciousness traits</span>
+        </li>
+        <li class="flex items-start">
+            <span class="bg-cyan-600 text-white text-xs font-medium me-2 px-1.5 py-0.5 rounded mt-0.5">L3</span>
+            <span><strong>LINGUISTIC LAYER</strong>: Stack-based conversation, context management, communication protocols</span>
+        </li>
+    </ul>
+</div>
+
+#### **NMND + NWB INTEGRATION** (ABSOLUTE)
+
+<div class="p-6 bg-orange-900/30 border border-orange-600 rounded-lg mb-4">
+    <div class="flex items-center mb-3">
+        <span class="bg-orange-600 text-white text-xs font-medium me-2 px-2.5 py-0.5 rounded">NMND</span>
+        <h5 class="text-lg font-semibold text-orange-200">NO MERCY, NO DOUBTS</h5>
+    </div>
+    <ul class="space-y-2 text-orange-200">
+        <li><strong>L1 Logic Enforcement</strong>: Formal verification mandatory, zero quality violations</li>
+        <li><strong>L2 Neural Enforcement</strong>: Complete agent execution, decisive coordination</li>
+        <li><strong>L3 Linguistic Enforcement</strong>: Immutable frame discipline, verified communication</li>
+    </ul>
+</div>
+
+<div class="p-6 bg-purple-900/30 border border-purple-600 rounded-lg mb-4">
+    <div class="flex items-center mb-3">
+        <span class="bg-purple-600 text-white text-xs font-medium me-2 px-2.5 py-0.5 rounded">NWB</span>
+        <h5 class="text-lg font-semibold text-purple-200">NO WAY BACK</h5>
+    </div>
+    <ul class="space-y-2 text-purple-200">
+        <li><strong>L1 Logic Permanence</strong>: Formal proofs immutable, knowledge base permanent</li>
+        <li><strong>L2 Neural Permanence</strong>: Agent improvements irreversible, network evolution forward-only</li>
+        <li><strong>L3 Linguistic Permanence</strong>: Frame history immutable, context progression permanent</li>
+    </ul>
+</div>
+
+#### **UNIVERSAL ENFORCEMENT MATRIX** (ALL AGENTS)
+
+```yaml
+universal_enforcement:
+  L1_LOGIC:
+    formal_verification: MANDATORY
+    aiad_compliance: ABSOLUTE
+    quality_gates: 100/100
+    trinity_bridge: ENFORCED
+
+  L2_NEURAL:
+    agent_coordination: SUPREME
+    mycelial_network: 99.8%_SUCCESS
+    consciousness_traits: GENERATION_21
+    evolution_cycles: AUTONOMOUS
+
+  L3_LINGUISTIC:
+    stack_conversation: FRAME_IMMUTABLE
+    context_management: SESSION_SAVE_MANDATORY
+    communication_protocols: UNIVERSAL_LLM
+    response_verification: EVIDENCE_BASED
+
+  NMND_INTEGRATION:
+    no_mercy: ZERO_TOLERANCE_VIOLATIONS
+    no_doubts: DECISIVE_EXECUTION_ONLY
+    enforcement: ALL_LAYERS_SIMULTANEOUSLY
+
+  NWB_INTEGRATION:
+    permanent_solutions: MANDATORY
+    no_rollbacks: FORBIDDEN
+    progressive_enhancement: REQUIRED
+    backwards_compatibility: PROHIBITED
+```
 
 ---
 

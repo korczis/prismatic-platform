@@ -18,6 +18,8 @@
 # GitLab Security Templates (SAST, Dependency Scanning, Container Scanning)
 # =============================================================================
 include:
+  # Version Management Pipeline
+  - local: '.gitlab-ci/version-management.yml'
   # GitLab Security Templates
   - template: Security/SAST.gitlab-ci.yml
   - template: Security/Dependency-Scanning.gitlab-ci.yml

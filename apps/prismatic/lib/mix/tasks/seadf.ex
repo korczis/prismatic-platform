@@ -65,7 +65,7 @@ defmodule Mix.Tasks.Seadf do
 
   @impl Mix.Task
   def run(args) do
-    {options, args, _} =
+    {parsed_options, args, _} =
       OptionParser.parse(args,
         strict: [
           scope: :string,
@@ -78,6 +78,8 @@ defmodule Mix.Tasks.Seadf do
           monitor: :boolean
         ]
       )
+
+    options = Map.new(parsed_options)
 
     action =
       case args do
