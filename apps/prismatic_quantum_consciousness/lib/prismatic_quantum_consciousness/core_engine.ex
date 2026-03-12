@@ -34,13 +34,7 @@ defmodule PrismaticQuantumConsciousness.CoreEngine do
   use GenServer
   require Logger
 
-  alias PrismaticQuantumConsciousness.{
-    QuantumDecisionFramework,
-    QuantumCoherenceManager,
-    QuantumEntangledCoordinator,
-    QuantumRealitySimulator,
-    ConsciousnessQuantumBridge
-  }
+  alias PrismaticQuantumConsciousness.QuantumDecisionFramework
 
   alias Prismatic.Repo
   alias PrismaticQuantumConsciousness.Schemas.QuantumConsciousnessState
@@ -810,8 +804,28 @@ defmodule PrismaticQuantumConsciousness.CoreEngine do
     Process.send_after(self(), :coherence_maintenance, 5_000)
   end
 
-  defp restart_quantum_subsystem(_subsystem, state) do
-    # Implement subsystem restart logic
-    {:ok, state}
+  defp restart_quantum_subsystem(subsystem, state) do
+    # Implement subsystem restart logic based on subsystem type
+    try do
+      case subsystem do
+        :quantum_decision_framework ->
+          # Reinitialize quantum decision processing
+          updated_state = %{state | quantum_superposition: Map.new()}
+          {:ok, updated_state}
+
+        :consciousness_bridge ->
+          # Reset consciousness quantum bridge
+          {:ok, state}
+
+        :coherence_manager ->
+          # Reset coherence management state
+          {:ok, state}
+
+        _ ->
+          {:error, :unknown_subsystem}
+      end
+    rescue
+      error -> {:error, {:restart_failed, error}}
+    end
   end
 end

@@ -682,11 +682,17 @@ defmodule PrismaticWeb.Types.ApiResponseTypes do
   end
 
   defp generate_request_id do
-    # Generate UUID v4 for request tracking
-    :crypto.strong_rand_bytes(16)
-    |> Base.encode16(case: :lower)
-    |> binary_part(0, 32)
-    |> String.replace(~r/(.{8})(.{4})(.{4})(.{4})(.{12})/, "\\1-\\2-\\3-\\4-\\5")
+    # Generate UUID v4 per RFC 4122 using binary pattern matching.
+    # NOTE: Elixir's String.replace/3 does NOT support regex backreferences -
+    # replacement strings like "\\1" are treated as literals, not capture groups.
+    <<s1::32, s2::16, _::4, s3::12, _::2, s4::14, s5::48>> = :crypto.strong_rand_bytes(16)
+
+    hex = fn n, width ->
+      n |> Integer.to_string(16) |> String.downcase() |> String.pad_leading(width, "0")
+    end
+
+    # Force version nibble to 4, variant bits to 10xx per RFC 4122
+    "#{hex.(s1, 8)}-#{hex.(s2, 4)}-#{hex.(0x4000 ||| s3, 4)}-#{hex.(0x8000 ||| s4, 4)}-#{hex.(s5, 12)}"
   end
 
   defp count_related_terms(card_data) do

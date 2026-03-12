@@ -617,7 +617,7 @@ defmodule PrismaticWeb.Ops.Crypto do
     table_name = :vault_secret_cache
 
     if :ets.whereis(table_name) == :undefined do
-      :ets.new(table_name, [:named_table, :public, :set])
+      :ets.new(table_name, [:named_table, :protected, :set])
     end
 
     case :ets.lookup(table_name, key_path) do
@@ -640,7 +640,7 @@ defmodule PrismaticWeb.Ops.Crypto do
     table_name = :vault_secret_cache
 
     if :ets.whereis(table_name) == :undefined do
-      :ets.new(table_name, [:named_table, :public, :set])
+      :ets.new(table_name, [:named_table, :protected, :set])
     end
 
     expires_at = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(ttl_seconds, :second)
