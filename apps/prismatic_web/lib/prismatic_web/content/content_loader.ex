@@ -2,7 +2,7 @@ defmodule PrismaticWeb.Content.ContentLoader do
   @moduledoc """
   Loads and renders content pages from Zola-style Markdown files.
 
-  Scans `sites/promo/content/` for `.md` files, parses TOML frontmatter
+  Scans `priv/content/` for `.md` files, parses TOML frontmatter
   (`+++` delimited), and renders the body via `MarkdownRenderer`.
 
   Results are cached via `ContentCache` for sub-millisecond repeated lookups.
@@ -35,7 +35,6 @@ defmodule PrismaticWeb.Content.ContentLoader do
   require Logger
 
   @cache_ttl 3600
-  @content_root "sites/promo/content"
 
   @type page :: %{
           path: String.t(),
@@ -263,16 +262,7 @@ defmodule PrismaticWeb.Content.ContentLoader do
   end
 
   defp resolve_content_root do
-    # Try app directory first (works in production)
-    app_root = Application.app_dir(:prismatic_web, "../../..") |> Path.expand()
-    promo_content = Path.join(app_root, @content_root)
-
-    if File.dir?(promo_content) do
-      promo_content
-    else
-      # Fallback: relative to CWD (works in dev with `mix phx.server`)
-      Path.join(File.cwd!(), @content_root)
-    end
+    Application.app_dir(:prismatic_web, "priv/content")
   end
 
   # Recursively scan content directory for .md files
