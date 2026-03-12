@@ -49,11 +49,16 @@ defmodule Prismatic.LLM.Supervisor do
 
       iex> # Health status structure validation
       iex> health_example = %{
+      iex>   router_v2: :healthy,
+      iex>   semantic_cache: :healthy,
+      iex>   cost_tracker: :healthy,
+      iex>   conversation_memory: :healthy,
+      iex>   archival_worker: :healthy,
       iex>   orchestrator: :healthy,
       iex>   memory_manager: :healthy,
       iex>   chat_session_supervisor: :healthy,
-      iex>   total_children: 3,
-      iex>   running: 3
+      iex>   total_children: 8,
+      iex>   running: 8
       iex> }
       iex> Map.has_key?(health_example, :total_children)
       true
@@ -69,6 +74,11 @@ defmodule Prismatic.LLM.Supervisor do
 
       iex> # Restart strategy validation for critical components
       iex> restart_strategies = %{
+      iex>   router_v2: :permanent,
+      iex>   semantic_cache: :permanent,
+      iex>   cost_tracker: :permanent,
+      iex>   conversation_memory: :permanent,
+      iex>   archival_worker: :permanent,
       iex>   orchestrator: :permanent,
       iex>   memory_manager: :permanent,
       iex>   chat_session_supervisor: :permanent

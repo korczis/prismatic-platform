@@ -103,7 +103,7 @@ defmodule Prismatic.LLM.QualityGate do
   @default_max_delay 30_000
 
   # Safety patterns to detect potentially harmful content
-  # Ordered by severity (credentials > PII > contact info)
+  # Grouped by category: credentials (critical/high) → PII (high) → contact info (medium/low)
   @safety_patterns [
     # High severity: Credentials and secrets
     {~r/\b(password|passwd|pwd)\s*[:=]\s*['"]?[^\s'"]+/i, :credential, :high},
@@ -591,15 +591,31 @@ defmodule Prismatic.LLM.QualityGate do
     min(round(exponential + jitter), max_delay)
   end
 
+  # Detects excessive repetition using sliding window analysis
+  #
+  # Algorithm:
+  # 1. Split content into words and check minimum length (>20 words)
+  # 2. Create 5-word sliding windows with 1-word step size
+  # 3. Calculate uniqueness ratio: unique_chunks / total_chunks
+  # 4. Flag as repetitive if uniqueness < 0.5 (50% threshold)
+  #
+  # Example: "Hello world test Hello world test Hello world test"
+  #   - Windows: ["Hello", "world", "test", "Hello", "world"], ["world", "test", "Hello", "world", "test"], ...
+  #   - High repetition → low uniqueness ratio → flagged as repetitive
+  #
+  # Rationale: 5-word windows capture common phrase repetition while avoiding
+  # false positives from single word repetition (articles, pronouns).
+  # 0.5 threshold balances detection sensitivity with natural language variation.
   defp detect_excessive_repetition(content) do
     words = String.split(content, ~r/\s+/)
     words_count = Enum.count(words)
 
     if words_count > 20 do
-      # Check for repeated sequences
+      # Create 5-word sliding windows with 1-word step
       chunks = Enum.chunk_every(words, 5, 1, :discard)
       unique_chunks = Enum.uniq(chunks)
       chunks_count = Enum.count(chunks)
+      # Flag as repetitive if <50% of windows are unique
       Enum.count(unique_chunks) / chunks_count < 0.5
     else
       false

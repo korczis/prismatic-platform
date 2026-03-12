@@ -70,7 +70,6 @@ defmodule Prismatic.LLM.MemoryManager do
   """
   @spec get_relevant_memories(String.t() | integer(), atom()) ::
           {:ok, list(map())} | {:error, term()}
-  @spec get_relevant_memories(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_relevant_memories(entity_id, mode) when is_atom(mode) do
     try do
       memories =
