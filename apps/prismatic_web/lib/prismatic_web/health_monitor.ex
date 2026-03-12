@@ -466,12 +466,14 @@ defmodule PrismaticWeb.HealthMonitor do
     end
   end
 
-  defp generate_health_summary(status, critical, essential, _optional) do
+  defp generate_health_summary(status, critical, essential, optional) do
     critical_count = length(critical)
     essential_count = length(essential)
+    _optional_count = length(optional)
 
     critical_ok = count_status(critical, :ok)
     essential_ok = count_status(essential, :ok)
+    _optional_ok = count_status(optional, :ok)
 
     summary = case status do
       :healthy ->
