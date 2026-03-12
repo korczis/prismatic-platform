@@ -99,16 +99,15 @@ defmodule PrismaticWeb.Components.TypographyComponentsTest do
       # to test actual behavior following NMND doctrine
     end
 
-    test "status_badge function is properly defined" do
-      # Test basic function existence
-      assert function_exported?(TypographyComponents, :status_badge, 0) or
-               function_exported?(TypographyComponents, :status_badge, 1) or
-               function_exported?(TypographyComponents, :status_badge, 2) or
-               function_exported?(TypographyComponents, :status_badge, 3)
+    test "status_badge consolidated into Flowbite.StatusBadge" do
+      # status_badge was removed from TypographyComponents and consolidated
+      # into PrismaticWeb.Components.Flowbite.StatusBadge for richer API
+      # (label, pulse, semantic status colors) and single source of truth.
+      refute function_exported?(TypographyComponents, :status_badge, 1),
+             "status_badge should no longer exist in TypographyComponents"
 
-      # TODO: Add specific test cases for status_badge
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
+      assert function_exported?(PrismaticWeb.Components.Flowbite, :status_badge, 1),
+             "status_badge should exist in Flowbite components"
     end
 
     test "table_of_contents function is properly defined" do

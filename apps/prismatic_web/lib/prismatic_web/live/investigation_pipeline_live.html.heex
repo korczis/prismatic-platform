@@ -170,7 +170,7 @@
                   </div>
                 </div>
                 <div class="text-right">
-                  <Flowbite.status_badge
+                  <.status_badge
                     status={@pipeline_status || :idle}
                     label={case @pipeline_status do
                       :idle -> "Ready"
@@ -233,7 +233,7 @@
                   
 <!-- Step Status -->
                   <div class="flex-shrink-0">
-                    <Flowbite.status_badge
+                    <.status_badge
                       status={case step.status do
                         :completed -> :completed
                         :running -> :running

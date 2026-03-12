@@ -43,9 +43,6 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
 
   alias Phoenix.LiveView.JS
 
-  # Module-level CSS constants for pagination buttons
-  @active_page_class "flex items-center justify-center text-sm py-2 px-3 leading-tight text-white bg-white/5 border border-white/5"
-  @inactive_page_class "flex items-center justify-center text-sm py-2 px-3 leading-tight text-gray-400 bg-white/[0.03] border border-white/10 hover:bg-white/5 hover:text-white"
 
   attr :id, :string, required: true, doc: "Unique table identifier"
   attr :rows, :list, required: true, doc: "Table data rows"
@@ -317,7 +314,11 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
               <button
                 phx-click="change_page"
                 phx-value-page={page_num}
-                class={if page_num == @page, do: @active_page_class, else: @inactive_page_class}
+                class={
+                  if page_num == @page,
+                    do: "flex items-center justify-center text-sm py-2 px-3 leading-tight text-white bg-white/5 border border-white/5",
+                    else: "flex items-center justify-center text-sm py-2 px-3 leading-tight text-gray-400 bg-white/[0.03] border border-white/10 hover:bg-white/5 hover:text-white"
+                }
               >
                 {page_num}
               </button>

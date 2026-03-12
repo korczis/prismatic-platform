@@ -15,10 +15,7 @@ defmodule PrismaticWeb.Osint.InvestigationLive do
 
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.Flowbite,
-    except: [status_badge: 1]
-
-  alias PrismaticWeb.Components.Flowbite
+  import PrismaticWeb.Components.Flowbite
 
   alias Phoenix.LiveView.Socket
   alias PrismaticOsintCore.EntityExtractor

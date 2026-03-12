@@ -1,50 +1,29 @@
 defmodule PrismaticWeb.StatusBadgeRegressionTest do
   @moduledoc """
-  Regression test for status_badge/1 ambiguous function import resolution.
+  Regression test for status_badge/1 consolidation.
 
-  This test ensures that the status_badge component import conflicts
-  are properly resolved and all affected LiveViews compile correctly.
+  Root cause: status_badge/1 was defined in both TypographyComponents (auto-imported
+  via html_helpers in PrismaticWeb) and Flowbite, causing ambiguous import errors
+  when LiveViews explicitly imported Flowbite.
 
-  Background: Multiple modules defined status_badge/1 causing compilation
-  errors when imported without explicit aliasing.
-
-  Fix: Import Flowbite with except: [status_badge: 1] and use qualified calls.
+  Fix: Removed status_badge from TypographyComponents entirely. Single source of
+  truth is now PrismaticWeb.Components.Flowbite.StatusBadge (richer API with label,
+  pulse, semantic colors). This is a permanent NWB fix — no backwards compatibility.
   """
   use ExUnit.Case, async: true
-  use PrismaticWeb.ConnCase
 
-  import Phoenix.LiveViewTest
-
-  describe "status_badge import resolution" do
-    test "OSINT investigation LiveView compiles without import conflicts" do
-      # This test verifies the fix for status_badge/1 ambiguous import
-      assert Code.ensure_loaded?(PrismaticWeb.Osint.InvestigationLive)
+  describe "status_badge consolidation" do
+    test "status_badge removed from TypographyComponents" do
+      refute function_exported?(PrismaticWeb.Components.TypographyComponents, :status_badge, 1),
+             "status_badge must not exist in TypographyComponents (causes import conflicts)"
     end
 
-    test "email investigation LiveView compiles without import conflicts" do
-      # This test verifies the fix for status_badge/1 ambiguous import
-      assert Code.ensure_loaded?(PrismaticWeb.EmailInvestigationLive)
+    test "status_badge exists in Flowbite as single source of truth" do
+      assert function_exported?(PrismaticWeb.Components.Flowbite, :status_badge, 1),
+             "status_badge must exist in Flowbite components"
     end
 
-    test "investigation pipeline LiveView compiles without import conflicts" do
-      # This test verifies the fix for status_badge/1 ambiguous import
-      assert Code.ensure_loaded?(PrismaticWeb.InvestigationPipelineLive)
-    end
-
-    test "status_badge components are properly aliased" do
-      # Verify the Flowbite.status_badge component is accessible
-      assert function_exported?(PrismaticWeb.Components.Flowbite, :status_badge, 1)
-
-      # Verify other status_badge definitions still exist
-      assert function_exported?(PrismaticWeb.Components.TypographyComponents, :status_badge, 1)
-    end
-
-    @tag :integration
-    test "LiveViews with status_badge render correctly", %{conn: conn} do
-      # Integration test to ensure the resolved imports work in practice
-      # This would require authentication setup for proper testing
-
-      # For now, just verify the modules load correctly
+    test "all affected LiveViews compile without import conflicts" do
       modules = [
         PrismaticWeb.Osint.InvestigationLive,
         PrismaticWeb.EmailInvestigationLive,
@@ -52,132 +31,63 @@ defmodule PrismaticWeb.StatusBadgeRegressionTest do
       ]
 
       for module <- modules do
-        assert Code.ensure_loaded?(module)
+        assert Code.ensure_loaded?(module),
+               "#{inspect(module)} must compile without ambiguous import errors"
         assert function_exported?(module, :mount, 3)
       end
     end
 
-    test "compilation succeeds without warnings for fixed modules" do
-      # Verify that our fixes don't introduce new warnings
-      # The unused import warnings are acceptable since we're explicitly aliasing
-
-      # Test that all fixed files compile
+    test "LiveView files use clean Flowbite import (no except clause needed)" do
       files = [
-        "lib/prismatic_web/live/osint/investigation_live.ex",
-        "lib/prismatic_web/live/email_investigation_live.ex",
-        "lib/prismatic_web/live/investigation_pipeline_live.ex"
-      ]
-
-      for file <- files do
-        path = Path.join([File.cwd!(), "apps", "prismatic_web", file])
-        assert File.exists?(path), "Fixed file should exist: #{path}"
-
-        # Verify file contains the fix pattern
-        content = File.read!(path)
-        assert content =~ "except: [status_badge: 1]",
-               "File should contain import exception: #{file}"
-        assert content =~ "alias PrismaticWeb.Components.Flowbite",
-               "File should contain Flowbite alias: #{file}"
-      end
-    end
-
-    test "HTML templates use qualified status_badge calls" do
-      # Verify that HTML templates use Flowbite.status_badge instead of .status_badge
-      templates = [
-        "lib/prismatic_web/live/osint/investigation_live.html.heex",
-        "lib/prismatic_web/live/email_investigation_live.html.heex",
-        "lib/prismatic_web/live/investigation_pipeline_live.html.heex"
-      ]
-
-      for template <- templates do
-        path = Path.join([File.cwd!(), "apps", "prismatic_web", template])
-        assert File.exists?(path), "Template should exist: #{path}"
-
-        content = File.read!(path)
-        assert content =~ "Flowbite.status_badge",
-               "Template should use qualified status_badge calls: #{template}"
-        refute content =~ "<.status_badge",
-               "Template should not use unqualified status_badge calls: #{template}"
-      end
-    end
-  end
-
-  describe "status_badge component functionality" do
-    test "Flowbite.status_badge renders correctly with all status types" do
-      import Phoenix.LiveViewTest
-
-      # Test all status types that were used in the fixed templates
-      statuses = [:idle, :running, :completed, :error, :info]
-
-      for status <- statuses do
-        assigns = %{
-          status: status,
-          label: "Test Label",
-          pulse: status == :running,
-          class: "test-class"
-        }
-
-        # This would test the actual rendering, but requires full component setup
-        # For now, just verify the component function exists
-        assert function_exported?(PrismaticWeb.Components.Flowbite, :status_badge, 1)
-      end
-    end
-  end
-
-  describe "regression prevention" do
-    test "prevents future status_badge import conflicts" do
-      # This test documents the solution pattern for future developers
-
-      # Pattern to avoid: Direct import of modules with conflicting function names
-      # import PrismaticWeb.Components.Flowbite
-      # import PrismaticWeb.Components.TypographyComponents
-
-      # Pattern to use: Selective imports with exceptions + explicit aliasing
-      # import PrismaticWeb.Components.Flowbite, except: [status_badge: 1]
-      # alias PrismaticWeb.Components.Flowbite
-
-      assert true, "Documented solution pattern for future reference"
-    end
-
-    test "validates NMND compliance - no shortcuts in fix" do
-      # NO MERCY, NO DOUBTS principle: Complete solution, no temporary hacks
-
-      # Verify we fixed ALL affected files, not just one
-      fixed_files = [
         "apps/prismatic_web/lib/prismatic_web/live/osint/investigation_live.ex",
         "apps/prismatic_web/lib/prismatic_web/live/email_investigation_live.ex",
         "apps/prismatic_web/lib/prismatic_web/live/investigation_pipeline_live.ex"
       ]
 
-      for file <- fixed_files do
-        assert File.exists?(file), "All affected files must be fixed: #{file}"
+      for file <- files do
+        content = File.read!(file)
+        assert content =~ "import PrismaticWeb.Components.Flowbite",
+               "#{file} should import Flowbite cleanly"
+        refute content =~ "except: [status_badge: 1]",
+               "#{file} should not need except clause (conflict resolved at source)"
       end
+    end
 
-      # Verify we updated BOTH .ex files AND .html.heex templates
-      template_files = [
+    test "templates use standard unqualified status_badge calls" do
+      templates = [
         "apps/prismatic_web/lib/prismatic_web/live/osint/investigation_live.html.heex",
         "apps/prismatic_web/lib/prismatic_web/live/email_investigation_live.html.heex",
         "apps/prismatic_web/lib/prismatic_web/live/investigation_pipeline_live.html.heex"
       ]
 
-      for template <- template_files do
-        assert File.exists?(template), "All template files must be fixed: #{template}"
+      for template <- templates do
+        content = File.read!(template)
+        assert content =~ "<.status_badge",
+               "#{template} should use standard <.status_badge calls"
+        refute content =~ "Flowbite.status_badge",
+               "#{template} should not need qualified calls (conflict resolved at source)"
       end
-
-      assert true, "NMND compliance: Complete fix applied to all affected components"
     end
+  end
 
-    test "validates NWB compliance - permanent solution" do
-      # NO WAY BACK principle: Solution prevents regression permanently
+  describe "NWB permanent architecture validation" do
+    test "no duplicate status_badge definitions in globally-imported modules" do
+      # html_helpers auto-imports these modules into every LiveView.
+      # None of them should define status_badge/1 (only Flowbite should).
+      globally_imported = [
+        PrismaticWeb.Components.TypographyComponents,
+        PrismaticWeb.Components.UIComponents,
+        PrismaticWeb.Components.Navigation,
+        PrismaticWeb.Components.PageHeader,
+        PrismaticWeb.CoreComponents
+      ]
 
-      # Our solution using import exceptions + aliasing is permanent
-      # because it explicitly resolves the naming conflict at the import level
-      # rather than using temporary workarounds
-
-      # Future imports of Flowbite in these modules will automatically
-      # exclude status_badge/1, preventing accidental regression
-
-      assert true, "NWB compliance: Permanent import conflict resolution"
+      for module <- globally_imported do
+        if Code.ensure_loaded?(module) do
+          refute function_exported?(module, :status_badge, 1),
+                 "#{inspect(module)} must not define status_badge/1 (conflicts with Flowbite)"
+        end
+      end
     end
   end
 end

@@ -536,57 +536,10 @@ defmodule PrismaticWeb.Components.TypographyComponents do
     """
   end
 
-  @doc """
-  Status badge component with consistent typography and colors.
-
-  ## Examples
-
-      <.status_badge status="active">Online</.status_badge>
-      <.status_badge status={:warning} size={:large}>Maintenance</.status_badge>
-  """
-  attr :status, :atom, default: :info, values: [:success, :warning, :error, :info, :neutral]
-  attr :size, :atom, default: :regular, values: [:small, :regular, :large]
-  attr :class, :string, default: ""
-  attr :rest, :global
-
-  slot :inner_block, required: true
-
-  @spec status_badge(term()) :: term()
-  def status_badge(assigns) do
-    size_classes =
-      case assigns.size do
-        :small -> "px-2 py-1 text-xs"
-        :regular -> "px-3 py-1.5 text-sm"
-        :large -> "px-4 py-2 text-base"
-      end
-
-    status_classes =
-      case assigns.status do
-        :success -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-        :warning -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-        :error -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-        :info -> "bg-indigo-100 text-indigo-800 bg-indigo-500/10 text-indigo-300"
-        :neutral -> "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
-      end
-
-    final_classes =
-      [
-        "inline-flex items-center font-medium rounded-full",
-        size_classes,
-        status_classes,
-        assigns.class
-      ]
-      |> Enum.join(" ")
-      |> String.trim()
-
-    assigns = assign(assigns, :computed_class, final_classes)
-
-    ~H"""
-    <span class={@computed_class} {@rest}>
-      {render_slot(@inner_block)}
-    </span>
-    """
-  end
+  # status_badge/1 REMOVED — consolidated into PrismaticWeb.Components.Flowbite.StatusBadge
+  # which provides richer API (label, pulse, semantic status colors).
+  # Use: <.status_badge status={:running} label="Active" pulse={true} />
+  # Available via `import PrismaticWeb.Components.Flowbite` in all LiveViews.
 
   @doc """
   Table of Contents component for content-heavy pages.

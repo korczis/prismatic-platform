@@ -22,7 +22,7 @@
       
 <!-- Status Badge -->
       <div class="flex items-center space-x-3">
-        <Flowbite.status_badge
+        <.status_badge
           status={case @investigation_state do
             :running -> :running
             :completed -> :completed
@@ -512,7 +512,7 @@
                         <span class="font-medium text-white capitalize">
                           {platform}
                         </span>
-                        <Flowbite.status_badge
+                        <.status_badge
                           status={if is_map(data) and data[:profile_found], do: :completed, else: :idle}
                           label={if is_map(data) and data[:profile_found], do: "Profile Found", else: "No Profile"}
                           class="text-xs px-2.5 py-0.5"
