@@ -2006,18 +2006,24 @@ defmodule PrismaticWeb.DashboardLive do
   end
 
   defp get_cpu_usage do
-    {:ok, cpu} = SystemHealth.cpu_usage()
-    cpu
+    case SystemHealth.cpu_usage() do
+      {:ok, cpu} -> cpu
+      {:error, _} -> 0
+    end
   end
 
   defp get_memory_usage do
-    {:ok, memory} = SystemHealth.memory_usage()
-    memory
+    case SystemHealth.memory_usage() do
+      {:ok, memory} -> memory
+      {:error, _} -> 0
+    end
   end
 
   defp get_disk_usage do
-    {:ok, disk} = SystemHealth.disk_usage()
-    disk
+    case SystemHealth.disk_usage() do
+      {:ok, disk} -> disk
+      {:error, _} -> 0
+    end
   end
 
   defp create_new_adapter(name, type, config) do
