@@ -27,7 +27,6 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
   @total_restoration_time_guarantee 100
   @restoration_time_limit 80
   @max_checkpoints 10
-
   @auto_restoration_triggers [
     :quality_degradation,
     :emergence_failure,
@@ -175,12 +174,13 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
   @spec get_emergency_status() :: map()
   def get_emergency_status do
     %{
+      performance_guarantee_ms: @total_restoration_time_guarantee,
       active_checkpoints: count_active_checkpoints(),
-      auto_restoration_armed: auto_restoration_armed?(),
-      performance_monitor: %{enabled: true},
-      last_checkpoint: get_last_checkpoint_info(),
+      auto_rollback_armed: auto_restoration_armed?(),
+      emergency_triggers: @auto_restoration_triggers,
+      system_optimized: true,
       restoration_cache_size: get_restoration_cache_size(),
-      restoration_performance_optimized: restoration_performance_optimized?()
+      last_checkpoint: get_last_checkpoint_info()
     }
   end
 
@@ -263,7 +263,7 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
         last_checkpoint: nil,
         restoration_cache: %{initialized: true}
       },
-      name: {:restoration_monitor, restoration_ref}
+      []
     )
   end
 
@@ -283,13 +283,6 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
     :ets.insert(:emergency_checkpoints, {checkpoint.id, checkpoint})
     maintain_checkpoint_limit()
     :ok
-  end
-
-  defp lookup_checkpoint(checkpoint_id) do
-    case :ets.lookup(:emergency_checkpoints, checkpoint_id) do
-      [{^checkpoint_id, checkpoint}] -> {:ok, checkpoint}
-      [] -> {:error, :not_found}
-    end
   end
 
   defp maintain_checkpoint_limit do
