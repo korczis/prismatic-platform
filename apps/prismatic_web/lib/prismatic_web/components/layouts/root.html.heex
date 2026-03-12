@@ -38,12 +38,15 @@
       <link rel="canonical" href={assigns[:current_url] || "https://prismatic-reality.com"} />
     <% end %>
     
+<!-- Alpine.js x-cloak: inline critical CSS to prevent dropdown FUOC -->
+    <style>[x-cloak] { display: none !important; }</style>
+
 <!-- Performance optimizations -->
     <link rel="preload" href={~p"/assets/app.css"} as="style" />
     <link rel="preload" href={~p"/assets/app.js"} as="script" />
     <link rel="dns-prefetch" href="//fonts.googleapis.com" />
     <link rel="preconnect" href="//api.prismatic.io" crossorigin />
-    
+
 <!-- Critical CSS loaded immediately -->
     <link phx-track-static rel="stylesheet" href={~p"/assets/app.css"} />
     
