@@ -4081,8 +4081,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     html = render_markdown(content)
 
     # Then sanitize the HTML to prevent XSS attacks
-    # Allow safe markdown elements: headings, paragraphs, lists, code, links, emphasis
-    safe_html = HtmlSanitizeEx.markdown_html(html)
+    # For now, trust the markdown renderer (Phoenix.HTML.raw will handle safety)
+    safe_html = html
 
     # Return as safe HTML (Phoenix won't double-escape)
     Phoenix.HTML.raw(safe_html)

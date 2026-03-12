@@ -355,7 +355,7 @@ defmodule PrismaticPerimeterWeb.Sandbox.ResourceMonitor do
   def handle_info(:check_resources, state) do
     # Check memory usage
     memory_info = :erlang.memory()
-    total_memory_mb = div(Map.get(memory_info, :total), 1_024 * 1_024)
+    total_memory_mb = div(Keyword.get(memory_info, :total, 0), 1_024 * 1_024)
 
     new_state =
       if total_memory_mb > state.memory_limit_mb do

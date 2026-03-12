@@ -640,53 +640,29 @@ defmodule Prismatic.MetaEvolution.DependencyOptimizer do
       duration_ms = System.monotonic_time(:millisecond) - start_time
 
       # Update state
-      updated_state = case result do
-        {:ok, _update_result} ->
-          %{
-            state |
-            completed_updates: [improvement | state.completed_updates],
-            metrics: %{
-              state.metrics |
-              updates_executed: state.metrics.updates_executed + 1,
-              vulnerabilities_fixed: state.metrics.vulnerabilities_fixed +
-                (if improvement.type == :security_update, do: 1, else: 0)
-            }
-          }
-        {:error, _reason} ->
-          %{
-            state |
-            failed_updates: [improvement | state.failed_updates],
-            metrics: %{
-              state.metrics |
-              updates_failed: state.metrics.updates_failed + 1
-            }
-          }
-      end
+      {:ok, _update_result} = result
+      updated_state = %{
+        state |
+        completed_updates: [improvement | state.completed_updates],
+        metrics: %{
+          state.metrics |
+          updates_executed: state.metrics.updates_executed + 1,
+          vulnerabilities_fixed: state.metrics.vulnerabilities_fixed +
+            (if improvement.type == :security_update, do: 1, else: 0)
+        }
+      }
 
-      execution_result = case result do
-        {:ok, update_result} ->
-          %{
-            quality_delta: update_result.quality_delta,
-            performance_delta: update_result.performance_delta,
-            debt_reduction: update_result.debt_reduction,
-            updates_executed: 1,
-            updates_failed: 0,
-            vulnerabilities_fixed: update_result.vulnerabilities_fixed,
-            dependencies_removed: update_result.dependencies_removed,
-            duration_ms: duration_ms
-          }
-        {:error, _reason} ->
-          %{
-            quality_delta: 0.0,
-            performance_delta: 0.0,
-            debt_reduction: 0.0,
-            updates_executed: 0,
-            updates_failed: 1,
-            vulnerabilities_fixed: 0,
-            dependencies_removed: 0,
-            duration_ms: duration_ms
-          }
-      end
+      {:ok, update_result} = result
+      execution_result = %{
+        quality_delta: update_result.quality_delta,
+        performance_delta: update_result.performance_delta,
+        debt_reduction: update_result.debt_reduction,
+        updates_executed: 1,
+        updates_failed: 0,
+        vulnerabilities_fixed: update_result.vulnerabilities_fixed,
+        dependencies_removed: update_result.dependencies_removed,
+        duration_ms: duration_ms
+      }
 
       {:reply, {:ok, execution_result}, updated_state}
     rescue
@@ -971,25 +947,17 @@ defmodule Prismatic.MetaEvolution.DependencyOptimizer do
                      quality_delta: 0.0, performance_delta: 0.0, debt_reduction: 0.0,
                      vulnerabilities_fixed: 0, dependencies_removed: 0}, fn improvement, acc ->
 
-      case execute_single_update(improvement, config) do
-        {:ok, update_result} ->
-          %{
-            acc |
-            successful: [improvement | acc.successful],
-            executed_count: acc.executed_count + 1,
-            quality_delta: acc.quality_delta + update_result.quality_delta,
-            performance_delta: acc.performance_delta + update_result.performance_delta,
-            debt_reduction: acc.debt_reduction + update_result.debt_reduction,
-            vulnerabilities_fixed: acc.vulnerabilities_fixed + update_result.vulnerabilities_fixed,
-            dependencies_removed: acc.dependencies_removed + update_result.dependencies_removed
-          }
-        {:error, _reason} ->
-          %{
-            acc |
-            failed: [improvement | acc.failed],
-            failed_count: acc.failed_count + 1
-          }
-      end
+      {:ok, update_result} = execute_single_update(improvement, config)
+      %{
+        acc |
+        successful: [improvement | acc.successful],
+        executed_count: acc.executed_count + 1,
+        quality_delta: acc.quality_delta + update_result.quality_delta,
+        performance_delta: acc.performance_delta + update_result.performance_delta,
+        debt_reduction: acc.debt_reduction + update_result.debt_reduction,
+        vulnerabilities_fixed: acc.vulnerabilities_fixed + update_result.vulnerabilities_fixed,
+        dependencies_removed: acc.dependencies_removed + update_result.dependencies_removed
+      }
     end)
   end
 

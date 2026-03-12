@@ -6,7 +6,7 @@
 
     <!-- Homepage -->
     <url>
-        <loc>{{ config.base_url }}/</loc>
+        <loc>{{ get_url(path="/") }}</loc>
         <lastmod>{{ now() | date(format="%Y-%m-%d") }}</lastmod>
         <changefreq>daily</changefreq>
         <priority>1.0</priority>
@@ -14,7 +14,7 @@
 
     <!-- Glossary Index (high SEO value) -->
     <url>
-        <loc>{{ config.base_url }}/glossary/</loc>
+        <loc>{{ get_url(path="glossary/_index.md") }}</loc>
         <lastmod>{{ now() | date(format="%Y-%m-%d") }}</lastmod>
         <changefreq>daily</changefreq>
         <priority>0.9</priority>

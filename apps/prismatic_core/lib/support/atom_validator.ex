@@ -142,7 +142,6 @@ defmodule Support.AtomValidator do
     end
   end
 
-  @spec validate_atom(term(), term()) :: :ok | {:error, term()}
   def validate_atom(value, whitelist) when is_binary(value) and is_list(whitelist) do
     # Try to convert to existing atom
     atom =

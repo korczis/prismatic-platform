@@ -304,10 +304,6 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
             metrics: %{state.metrics | recommendations_generated: state.metrics.recommendations_generated + length(recommendations)}
         }
         {:reply, {:ok, recommendations}, new_state}
-
-      {:error, reason} = error ->
-        Logger.error("Recommendation generation failed: #{inspect(reason)}")
-        {:reply, error, state}
     end
   end
 
@@ -526,7 +522,7 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
 
   # === Private Functions - Model Implementations ===
 
-  defp predict_code_quality_degradation(historical_data, context, state) do
+  defp predict_code_quality_degradation(historical_data, context, _state) do
     # Predict code quality degradation using historical trends
     try do
       current_quality = get_current_quality_score()
@@ -556,7 +552,7 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
     end
   end
 
-  defp predict_performance_regression(historical_data, context, state) do
+  defp predict_performance_regression(historical_data, context, _state) do
     # Predict performance regression
     try do
       current_performance = get_current_performance_metrics()
@@ -585,7 +581,7 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
     end
   end
 
-  defp predict_security_vulnerabilities(historical_data, context, state) do
+  defp predict_security_vulnerabilities(historical_data, context, _state) do
     # Predict security vulnerability emergence
     try do
       current_security = get_current_security_posture()
@@ -613,7 +609,7 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
     end
   end
 
-  defp predict_architecture_debt(historical_data, context, state) do
+  defp predict_architecture_debt(historical_data, context, _state) do
     # Predict architecture debt accumulation
     try do
       current_debt = get_current_architecture_debt()
@@ -641,7 +637,7 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
     end
   end
 
-  defp predict_evolution_success(historical_data, context, state) do
+  defp predict_evolution_success(_historical_data, context, _state) do
     # Predict evolution success probability
     try do
       evolution_history = get_evolution_history()
@@ -679,10 +675,8 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
 
       # Analyze trends for each model
       trends = Enum.reduce(models, trends, fn model, acc ->
-        case analyze_model_trend(model, timeframe, state) do
-          {:ok, trend} -> Map.put(acc, model, trend)
-          {:error, _} -> Map.put(acc, model, %{status: :unavailable})
-        end
+        {:ok, trend} = analyze_model_trend(model, timeframe, state)
+        Map.put(acc, model, trend)
       end)
 
       # Calculate overall trend
@@ -783,15 +777,15 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
     end
   end
 
-  defp check_performance_regression(state) do
+  defp check_performance_regression(_state) do
     # Check for performance regression indicators
     current_performance = get_current_performance_metrics()
 
     alerts = []
 
     # Check latency
-    if current_performance.average_latency > 100 do  # ms threshold
-      alerts = [%{
+    alerts = if current_performance.average_latency > 100 do  # ms threshold
+      [%{
         type: :performance_regression,
         metric: :latency,
         severity: :warning,
@@ -800,11 +794,13 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
         message: "Average latency increasing",
         timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       } | alerts]
+    else
+      alerts
     end
 
     # Check throughput
-    if current_performance.throughput < 1000 do  # ops/sec threshold
-      alerts = [%{
+    alerts = if current_performance.throughput < 1000 do  # ops/sec threshold
+      [%{
         type: :performance_regression,
         metric: :throughput,
         severity: :warning,
@@ -813,6 +809,8 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
         message: "Throughput decreasing",
         timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       } | alerts]
+    else
+      alerts
     end
 
     alerts

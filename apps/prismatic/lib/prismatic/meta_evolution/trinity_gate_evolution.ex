@@ -908,7 +908,7 @@ defmodule Prismatic.MetaEvolution.TrinityGateEvolution do
     :ok
   end
 
-  defp execute_pre_validation(plan, state) do
+  defp execute_pre_validation(plan, _state) do
     # Execute validation that can be done without full execution
     try do
       pre_checks = [
