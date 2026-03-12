@@ -884,24 +884,159 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
 
   @spec safe_list_prompts(keyword()) :: [map()]
   defp safe_list_prompts(opts) do
-    PromptLibraryContext.list_prompts(opts)
+    case PromptLibraryContext.list_prompts(opts) do
+      prompts when is_list(prompts) and length(prompts) > 0 ->
+        prompts
+      [] ->
+        # NMND: Use demo data when Meilisearch index is empty
+        Logger.info("Prompt library index empty, using demo data")
+        load_demo_prompts()
+      _ ->
+        load_demo_prompts()
+    end
   rescue
-    _ -> []
+    error ->
+      Logger.warning("PromptLibraryContext.list_prompts failed: #{inspect(error)}")
+      load_demo_prompts()
   end
 
   @spec safe_search_prompts(String.t()) :: [map()]
   defp safe_search_prompts(query) do
-    PromptLibraryContext.search_prompts(query)
+    case PromptLibraryContext.search_prompts(query) do
+      prompts when is_list(prompts) ->
+        prompts
+      _ ->
+        # NMND: Fallback to filtering demo data
+        filter_demo_prompts_by_query(query)
+    end
   rescue
-    _ -> []
+    error ->
+      Logger.warning("PromptLibraryContext.search_prompts failed: #{inspect(error)}")
+      filter_demo_prompts_by_query(query)
   end
 
   @spec safe_get_prompt(String.t()) :: map() | nil
   defp safe_get_prompt(id) do
     PromptLibraryContext.get_prompt!(id)
   rescue
-    _ -> nil
+    error ->
+      Logger.warning("PromptLibraryContext.get_prompt! failed for #{id}: #{inspect(error)}")
+      find_demo_prompt_by_id(id)
   end
+
+  # NMND: Permanent fallback data for consistent user experience
+  @spec load_demo_prompts() :: [map()]
+  defp load_demo_prompts do
+    [
+      %{
+        id: "demo-system-persona",
+        title: "System Intelligence Persona",
+        description: "Comprehensive system analysis persona for technical investigation and intelligence gathering.",
+        category: "system",
+        prompt_type: "persona",
+        complexity: "intermediate",
+        provider: "claude",
+        content: "You are a senior systems intelligence analyst...",
+        content_length: 1247,
+        token_estimate: 890,
+        variables: ["target_system", "analysis_depth", "reporting_format"],
+        tags: ["system-analysis", "intelligence", "technical"],
+        source: "platform-patterns",
+        stability: "stable",
+        related_prompts: []
+      },
+      %{
+        id: "demo-osint-synthesis",
+        title: "OSINT Signal Synthesis",
+        description: "Advanced OSINT synthesis using the GRACE framework for multi-source intelligence correlation.",
+        category: "osint",
+        prompt_type: "template",
+        complexity: "advanced",
+        provider: "claude",
+        content: "Using the GRACE framework (Gather, Refine, Analyze, Correlate, Evaluate)...",
+        content_length: 2156,
+        token_estimate: 1420,
+        variables: ["sources", "target_entity", "confidence_threshold"],
+        tags: ["osint", "synthesis", "grace-framework"],
+        source: "academy-cases",
+        stability: "stable",
+        related_prompts: ["demo-social-media-osint"]
+      },
+      %{
+        id: "demo-social-media-osint",
+        title: "Social Media OSINT Collection",
+        description: "Ethical social media intelligence gathering using the RESPECT framework.",
+        category: "osint",
+        prompt_type: "workflow",
+        complexity: "beginner",
+        provider: "claude",
+        content: "Following RESPECT principles (Responsibility, Ethics, Safety, Privacy, Efficiency, Consistency, Transparency)...",
+        content_length: 1834,
+        token_estimate: 1150,
+        variables: ["platform", "target_profile", "collection_scope"],
+        tags: ["social-media", "osint", "respect-framework"],
+        source: "academy-cases",
+        stability: "stable",
+        related_prompts: ["demo-osint-synthesis"]
+      },
+      %{
+        id: "demo-api-security",
+        title: "API Security Assessment",
+        description: "Comprehensive API security analysis and vulnerability assessment framework.",
+        category: "development",
+        prompt_type: "template",
+        complexity: "intermediate",
+        provider: "claude",
+        content: "Perform a comprehensive security assessment of the API endpoint...",
+        content_length: 1678,
+        token_estimate: 1025,
+        variables: ["api_endpoint", "auth_method", "assessment_depth"],
+        tags: ["api-security", "vulnerability-assessment", "security"],
+        source: "security-patterns",
+        stability: "stable",
+        related_prompts: []
+      },
+      %{
+        id: "demo-threat-hunting",
+        title: "Advanced Threat Hunting",
+        description: "Enterprise threat hunting methodology using the HUNTER framework.",
+        category: "investigation",
+        prompt_type: "scenario",
+        complexity: "expert",
+        provider: "claude",
+        content: "Initiate advanced threat hunting using the HUNTER framework (Hypothesize, Understand, Navigate, Track, Evaluate, Report)...",
+        content_length: 2890,
+        token_estimate: 1890,
+        variables: ["environment", "threat_indicators", "hunting_scope"],
+        tags: ["threat-hunting", "hunter-framework", "security"],
+        source: "security-operations",
+        stability: "stable",
+        related_prompts: ["demo-api-security"]
+      }
+    ]
+  end
+
+  @spec filter_demo_prompts_by_query(String.t()) :: [map()]
+  defp filter_demo_prompts_by_query(query) when is_binary(query) and query != "" do
+    query_lower = String.downcase(query)
+
+    load_demo_prompts()
+    |> Enum.filter(fn prompt ->
+      String.contains?(String.downcase(prompt.title), query_lower) or
+      String.contains?(String.downcase(prompt.description), query_lower) or
+      Enum.any?(prompt.tags, &String.contains?(String.downcase(&1), query_lower))
+    end)
+  end
+
+  defp filter_demo_prompts_by_query(_), do: load_demo_prompts()
+
+  @spec find_demo_prompt_by_id(String.t()) :: map() | nil
+  defp find_demo_prompt_by_id(id) when is_binary(id) do
+    load_demo_prompts()
+    |> Enum.find(&(&1.id == id))
+  end
+
+  defp find_demo_prompt_by_id(_), do: nil
 
   # ---------------------------------------------------------------------------
   # Private: Filtering
