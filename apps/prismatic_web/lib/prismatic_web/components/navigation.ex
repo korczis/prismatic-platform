@@ -974,16 +974,16 @@ defmodule PrismaticWeb.Components.Navigation do
 
   defp breadcrumb_home_classes(:light),
     do:
-      "inline-flex items-center text-sm font-medium text-gray-700 hover:text-gray-300 dark:text-gray-400 dark:hover:text-white"
+      "inline-flex items-center text-sm font-medium text-gray-400 hover:text-white"
 
   defp breadcrumb_home_classes(:dark), do: "inline-flex items-center text-sm font-medium text-gray-400 hover:text-white"
 
   defp breadcrumb_link_classes(:light),
-    do: "ml-1 text-sm font-medium text-gray-700 hover:text-gray-300 md:ml-2 dark:text-gray-400 dark:hover:text-white"
+    do: "ml-1 text-sm font-medium text-gray-400 hover:text-white md:ml-2"
 
   defp breadcrumb_link_classes(:dark), do: "ml-1 text-sm font-medium text-gray-400 hover:text-white md:ml-2"
 
-  defp breadcrumb_current_classes(:light), do: "ml-1 text-sm font-medium text-gray-500 md:ml-2 dark:text-gray-400"
+  defp breadcrumb_current_classes(:light), do: "ml-1 text-sm font-medium text-gray-400 md:ml-2"
   defp breadcrumb_current_classes(:dark), do: "ml-1 text-sm font-medium text-gray-500 md:ml-2"
 
   @doc """
@@ -1455,15 +1455,15 @@ defmodule PrismaticWeb.Components.Navigation do
   end
 
   defp drawer_button_variant_classes(:outline) do
-    "text-gray-700 dark:text-gray-300 bg-transparent border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 focus:ring-gray-500"
+    "text-gray-300 bg-transparent border border-gray-600 hover:bg-gray-700 focus:ring-gray-500"
   end
 
   defp drawer_button_variant_classes(:ghost) do
-    "text-gray-700 dark:text-gray-300 bg-transparent hover:bg-gray-50 dark:hover:bg-gray-700 focus:ring-gray-500"
+    "text-gray-300 bg-transparent hover:bg-gray-700 focus:ring-gray-500"
   end
 
   defp drawer_button_variant_classes(:text) do
-    "text-blue-600 dark:text-blue-400 bg-transparent hover:underline focus:ring-blue-500"
+    "text-blue-400 bg-transparent hover:underline focus:ring-blue-500"
   end
 
   # Drawer button size classes
@@ -1698,21 +1698,21 @@ defmodule PrismaticWeb.Components.Navigation do
 
   # Tab container styling based on style variant
   defp tab_container_classes(:underline, size, responsive, additional_classes) do
-    base = "flex border-b border-gray-200 dark:border-gray-700"
+    base = "flex border-b border-gray-700"
     responsive_class = if responsive, do: " overflow-x-auto scrollbar-thin", else: ""
     spacing = tab_spacing(size)
     "#{base}#{responsive_class} #{spacing} #{additional_classes}"
   end
 
   defp tab_container_classes(:pills, size, responsive, additional_classes) do
-    base = "flex p-1 bg-gray-100 dark:bg-gray-800 rounded-lg"
+    base = "flex p-1 bg-gray-800 rounded-lg"
     responsive_class = if responsive, do: " overflow-x-auto scrollbar-thin", else: ""
     spacing = tab_spacing(size)
     "#{base}#{responsive_class} #{spacing} #{additional_classes}"
   end
 
   defp tab_container_classes(:cards, size, responsive, additional_classes) do
-    base = "flex border-b border-gray-200 dark:border-gray-700"
+    base = "flex border-b border-gray-700"
     responsive_class = if responsive, do: " overflow-x-auto scrollbar-thin", else: ""
     spacing = tab_spacing(size)
     "#{base}#{responsive_class} #{spacing} #{additional_classes}"
@@ -1728,13 +1728,13 @@ defmodule PrismaticWeb.Components.Navigation do
     state_classes =
       cond do
         disabled ->
-          "text-gray-400 dark:text-gray-600 cursor-not-allowed"
+          "text-gray-600 cursor-not-allowed"
 
         active ->
-          "text-blue-600 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400"
+          "text-blue-400 border-b-2 border-blue-400"
 
         true ->
-          "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 border-b-2 border-transparent hover:border-gray-300 dark:hover:border-gray-600"
+          "text-gray-400 hover:text-gray-300 border-b-2 border-transparent hover:border-gray-600"
       end
 
     "#{base} #{padding} #{state_classes}"
@@ -1749,13 +1749,13 @@ defmodule PrismaticWeb.Components.Navigation do
     state_classes =
       cond do
         disabled ->
-          "text-gray-400 dark:text-gray-600 cursor-not-allowed"
+          "text-gray-600 cursor-not-allowed"
 
         active ->
-          "bg-white dark:bg-gray-700 text-blue-600 dark:text-blue-400 shadow-sm"
+          "bg-gray-700 text-blue-400 shadow-sm"
 
         true ->
-          "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-white/50 dark:hover:bg-gray-700/50"
+          "text-gray-400 hover:text-gray-300 hover:bg-gray-700/50"
       end
 
     "#{base} #{padding} #{state_classes}"
@@ -1770,13 +1770,13 @@ defmodule PrismaticWeb.Components.Navigation do
     state_classes =
       cond do
         disabled ->
-          "text-gray-400 dark:text-gray-600 bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700 cursor-not-allowed"
+          "text-gray-600 bg-gray-800 border-gray-700 cursor-not-allowed"
 
         active ->
-          "text-blue-600 dark:text-blue-400 bg-white dark:bg-gray-900 border-gray-300 dark:border-gray-600 border-b-transparent"
+          "text-blue-400 bg-gray-900 border-gray-600 border-b-transparent"
 
         true ->
-          "text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+          "text-gray-400 bg-gray-800 border-gray-700 hover:text-gray-300 hover:bg-gray-700"
       end
 
     "#{base} #{padding} #{state_classes}"
@@ -1800,13 +1800,13 @@ defmodule PrismaticWeb.Components.Navigation do
   defp tab_label_classes(:lg), do: "text-base font-medium"
 
   defp tab_badge_classes(:underline, :sm),
-    do: "bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 text-xs px-1.5 py-0.5 rounded-full"
+    do: "bg-blue-900 text-blue-200 text-xs px-1.5 py-0.5 rounded-full"
 
   defp tab_badge_classes(:underline, :md),
-    do: "bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 text-xs px-2 py-0.5 rounded-full"
+    do: "bg-blue-900 text-blue-200 text-xs px-2 py-0.5 rounded-full"
 
   defp tab_badge_classes(:underline, :lg),
-    do: "bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 text-sm px-2 py-1 rounded-full"
+    do: "bg-blue-900 text-blue-200 text-sm px-2 py-1 rounded-full"
 
   defp tab_badge_classes(:pills, size), do: tab_badge_classes(:underline, size)
   defp tab_badge_classes(:cards, size), do: tab_badge_classes(:underline, size)

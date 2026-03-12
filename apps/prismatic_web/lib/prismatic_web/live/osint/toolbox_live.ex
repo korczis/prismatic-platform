@@ -236,14 +236,14 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
 
   ## Template Helper Functions
 
-  defp category_color(:czech), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
-  defp category_color(:global), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-  defp category_color(:eu), do: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300"
-  defp category_color(:uk), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-  defp category_color(:us), do: "bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-300"
-  defp category_color(:sanctions), do: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300"
-  defp category_color(:universal), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
-  defp category_color(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp category_color(:czech), do: "bg-blue-900 text-blue-300"
+  defp category_color(:global), do: "bg-green-900 text-green-300"
+  defp category_color(:eu), do: "bg-purple-900 text-purple-300"
+  defp category_color(:uk), do: "bg-red-900 text-red-300"
+  defp category_color(:us), do: "bg-indigo-900 text-indigo-300"
+  defp category_color(:sanctions), do: "bg-orange-900 text-orange-300"
+  defp category_color(:universal), do: "bg-gray-700 text-gray-300"
+  defp category_color(_), do: "bg-gray-700 text-gray-300"
 
   defp api_style_badge(:search), do: {"bg-blue-100 text-blue-800", "SEARCH"}
   defp api_style_badge(:provider), do: {"bg-green-100 text-green-800", "PROVIDER"}

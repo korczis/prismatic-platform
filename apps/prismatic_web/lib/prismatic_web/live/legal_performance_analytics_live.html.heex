@@ -51,9 +51,12 @@
 <!-- 3. TAB NAVIGATION - Clean OSINT Design (Fixed: Background inside container for alignment) -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="bg-white/[0.03] border-b border-white/5">
-      <nav class="flex space-x-8 -mb-px" aria-label="Legal Performance Analytics Tabs">
+      <nav role="tablist" class="flex space-x-8 -mb-px" aria-label="Legal Performance Analytics Tabs">
         <button
           type="button"
+          role="tab"
+          aria-selected={@selected_tab == "overview"}
+          aria-controls="overview-panel"
           phx-click="switch_tab"
           phx-value-tab="overview"
           class={[
@@ -70,6 +73,9 @@
         </button>
         <button
           type="button"
+          role="tab"
+          aria-selected={@selected_tab == "benchmarks"}
+          aria-controls="benchmarks-panel"
           phx-click="switch_tab"
           phx-value-tab="benchmarks"
           class={[
@@ -86,6 +92,9 @@
         </button>
         <button
           type="button"
+          role="tab"
+          aria-selected={@selected_tab == "strategies"}
+          aria-controls="strategies-panel"
           phx-click="switch_tab"
           phx-value-tab="strategies"
           class={[
@@ -102,6 +111,9 @@
         </button>
         <button
           type="button"
+          role="tab"
+          aria-selected={@selected_tab == "timeline"}
+          aria-controls="timeline-panel"
           phx-click="switch_tab"
           phx-value-tab="timeline"
           class={[
@@ -118,6 +130,9 @@
         </button>
         <button
           type="button"
+          role="tab"
+          aria-selected={@selected_tab == "roi"}
+          aria-controls="roi-panel"
           phx-click="switch_tab"
           phx-value-tab="roi"
           class={[
@@ -134,6 +149,9 @@
         </button>
         <button
           type="button"
+          role="tab"
+          aria-selected={@selected_tab == "load_testing"}
+          aria-controls="load_testing-panel"
           phx-click="switch_tab"
           phx-value-tab="load_testing"
           class={[
@@ -438,7 +456,7 @@
     <%= if @selected_tab == "benchmarks" do %>
       <div class="space-y-6">
         <!-- Similar Cases Comparison -->
-        <div class="bg-white/[0.03] rounded-lg shadow overflow-hidden">
+        <div class="bg-white/[0.03] rounded-lg shadow-lg overflow-hidden">
           <div class="px-6 py-4 border-b border-white/5">
             <h3 class="text-lg font-medium text-white">
               Similar Damage Claims Benchmark
@@ -501,13 +519,13 @@
         
 <!-- Court Statistics -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div class="bg-white/[0.03] rounded-lg shadow p-6 text-center">
+          <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg text-center">
             <div class="text-2xl font-bold text-indigo-400">
               {@benchmark_data.court_statistics.avg_case_duration}
             </div>
             <div class="text-sm text-gray-400 mt-1">Average Duration</div>
           </div>
-          <div class="bg-white/[0.03] rounded-lg shadow p-6 text-center">
+          <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg text-center">
             <div class="text-2xl font-bold text-green-400">
               {:erlang.float_to_binary(
                 @benchmark_data.court_statistics.plaintiff_success_rate * 100,
@@ -518,7 +536,7 @@
               Plaintiff Success Rate
             </div>
           </div>
-          <div class="bg-white/[0.03] rounded-lg shadow p-6 text-center">
+          <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg text-center">
             <div class="text-2xl font-bold text-purple-400">
               {:erlang.float_to_binary(@benchmark_data.court_statistics.settlement_rate * 100,
                 decimals: 0
@@ -526,7 +544,7 @@
             </div>
             <div class="text-sm text-gray-400 mt-1">Settlement Rate</div>
           </div>
-          <div class="bg-white/[0.03] rounded-lg shadow p-6 text-center">
+          <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg text-center">
             <div class="text-2xl font-bold text-orange-600 text-orange-400">
               {:erlang.float_to_binary(@benchmark_data.court_statistics.cost_recovery_rate * 100,
                 decimals: 0
@@ -542,7 +560,7 @@
     <%= if @selected_tab == "strategies" do %>
       <div class="space-y-8">
         <!-- Plaintiff Strategies -->
-        <div class="bg-white/[0.03] rounded-lg shadow overflow-hidden">
+        <div class="bg-white/[0.03] rounded-lg shadow-lg overflow-hidden">
           <div class="px-6 py-4 border-b border-white/5">
             <h3 class="text-lg font-medium text-white">
               Plaintiff Strategy Analysis
@@ -599,7 +617,7 @@
         </div>
         
 <!-- Defendant Strategies -->
-        <div class="bg-white/[0.03] rounded-lg shadow overflow-hidden">
+        <div class="bg-white/[0.03] rounded-lg shadow-lg overflow-hidden">
           <div class="px-6 py-4 border-b border-white/5">
             <h3 class="text-lg font-medium text-white">
               Defendant Strategy Analysis
@@ -800,7 +818,7 @@
         </div>
         
 <!-- Scenario Analysis -->
-        <div class="bg-white/[0.03] rounded-lg shadow overflow-hidden">
+        <div class="bg-white/[0.03] rounded-lg shadow-lg overflow-hidden">
           <div class="px-6 py-4 border-b border-white/5">
             <h3 class="text-lg font-medium text-white">
               ROI Scenario Analysis
@@ -896,7 +914,7 @@
     <%= if @selected_tab == "load_testing" do %>
       <div class="space-y-6">
         <!-- Load Test Scenarios -->
-        <div class="bg-white/[0.03] rounded-lg shadow overflow-hidden">
+        <div class="bg-white/[0.03] rounded-lg shadow-lg overflow-hidden">
           <div class="px-6 py-4 border-b border-white/5">
             <h3 class="text-lg font-medium text-white">
               Argument Load Testing Results
@@ -1045,7 +1063,7 @@
     <%= if @selected_tab == "scalability" do %>
       <div class="space-y-6">
         <!-- Scalability Factors -->
-        <div class="bg-white/[0.03] rounded-lg shadow overflow-hidden">
+        <div class="bg-white/[0.03] rounded-lg shadow-lg overflow-hidden">
           <div class="px-6 py-4 border-b border-white/5">
             <h3 class="text-lg font-medium text-white">
               Scalability Factor Analysis

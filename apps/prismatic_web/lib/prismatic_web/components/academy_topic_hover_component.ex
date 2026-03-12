@@ -469,15 +469,15 @@ defmodule PrismaticWeb.Components.AcademyTopicHoverComponent do
     ~H"""
     <div class={[
       "academy-topic-hover-error",
-      "p-4 rounded-lg border border-red-500 bg-red-50 dark:bg-red-900/20"
+      "p-4 rounded-lg border border-red-500 bg-red-900/20"
     ]}>
       <div class="flex items-center gap-2 mb-2">
         <span class="text-red-500">⚠️</span>
-        <span class="font-medium text-red-700 dark:text-red-300">
+        <span class="font-medium text-red-300">
           Academy Topic Error
         </span>
       </div>
-      <div class="text-sm text-red-600 dark:text-red-400 mb-1">
+      <div class="text-sm text-red-400 mb-1">
         Slug: <code>{@slug}</code>
       </div>
       <div class="text-xs text-red-500">

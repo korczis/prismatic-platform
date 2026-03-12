@@ -217,10 +217,10 @@ defmodule PrismaticWeb.AI.DashboardLive do
   # Helper Functions
   # ============================================================================
 
-  defp health_badge_class(:healthy), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-  defp health_badge_class(:degraded), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
-  defp health_badge_class(:unhealthy), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-  defp health_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp health_badge_class(:healthy), do: "bg-green-900 text-green-300"
+  defp health_badge_class(:degraded), do: "bg-yellow-900 text-yellow-300"
+  defp health_badge_class(:unhealthy), do: "bg-red-900 text-red-300"
+  defp health_badge_class(_), do: "bg-gray-700 text-gray-300"
 
   defp format_percentage(value) when is_number(value) do
     "#{:erlang.float_to_binary(value, decimals: 1)}%"

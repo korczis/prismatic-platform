@@ -49,7 +49,7 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
           <nav class="space-y-2" data-track-usage="navigation">
             <a
               href="/hub/dashboard"
-              class="nav-item block px-3 py-2 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700"
+              class="nav-item block px-3 py-2 rounded-md hover:bg-gray-700"
               data-feature="dashboard"
               phx-click={track_usage("navigation_click", %{feature: "dashboard", user_id: @user_id})}
             >
@@ -57,7 +57,7 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
             </a>
             <a
               href="/analytics"
-              class="nav-item block px-3 py-2 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700"
+              class="nav-item block px-3 py-2 rounded-md hover:bg-gray-700"
               data-feature="analytics"
               phx-click={track_usage("navigation_click", %{feature: "analytics", user_id: @user_id})}
             >
@@ -65,7 +65,7 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
             </a>
             <a
               href="/settings"
-              class="nav-item block px-3 py-2 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700"
+              class="nav-item block px-3 py-2 rounded-md hover:bg-gray-700"
               data-feature="settings"
               phx-click={track_usage("navigation_click", %{feature: "settings", user_id: @user_id})}
             >
@@ -75,12 +75,12 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
           
     <!-- Quick Actions (learns frequency) -->
           <div class="mt-6">
-            <h3 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Quick Actions</h3>
+            <h3 class="text-sm font-medium text-gray-300 mb-2">Quick Actions</h3>
             <div class="space-y-1" id="adaptive-quick-actions">
               <%= for action <- get_recommended_actions(@current_layout, @user_id) do %>
                 <button
                   type="button"
-                  class="w-full text-left px-3 py-1.5 text-sm rounded hover:bg-gray-100 dark:hover:bg-gray-700"
+                  class="w-full text-left px-3 py-1.5 text-sm rounded hover:bg-gray-700"
                   phx-click={action.event}
                   phx-value-id={action.id}
                   data-action-id={action.id}
@@ -108,7 +108,7 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
           <%= for widget <- @widgets do %>
             <div
               class={[
-                "widget bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700",
+                "widget bg-gray-800 rounded-lg shadow-sm border border-gray-700",
                 "cursor-move transition-all duration-200 hover:shadow-md",
                 get_widget_classes(widget, @current_layout)
               ]}
@@ -119,8 +119,8 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
               data-priority={widget.priority || 0.5}
               draggable="true"
             >
-              <div class="widget-header flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
-                <h3 class="font-medium text-gray-900 dark:text-gray-100">
+              <div class="widget-header flex items-center justify-between p-4 border-b border-gray-700">
+                <h3 class="font-medium text-gray-100">
                   {widget.title}
                 </h3>
                 <div class="flex items-center space-x-2">
@@ -205,7 +205,7 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
     ~H"""
     <div
       class={[
-        "intelligent-suggestions bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-gray-800 dark:to-gray-900 rounded-lg p-4",
+        "intelligent-suggestions bg-gradient-to-br from-gray-800 to-gray-900 rounded-lg p-4",
         @class
       ]}
       phx-hook="SuggestionLearner"
@@ -214,10 +214,10 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
       data-context={Jason.encode!(@current_context)}
     >
       <div class="flex items-center justify-between mb-3">
-        <h3 class="text-sm font-medium text-gray-900 dark:text-gray-100">
+        <h3 class="text-sm font-medium text-gray-100">
           AI Suggestions
         </h3>
-        <div class="flex items-center text-xs text-gray-500 dark:text-gray-400">
+        <div class="flex items-center text-xs text-gray-400">
           <div class={["w-2 h-2 rounded-full mr-1", confidence_indicator_color(@prediction_confidence)]}></div>
           {round(@prediction_confidence * 100)}% confident
         </div>
@@ -255,10 +255,10 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
               </div>
 
               <div class="flex-1 min-w-0">
-                <p class="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
+                <p class="text-sm font-medium text-gray-100 truncate">
                   {suggestion.title}
                 </p>
-                <p class="text-xs text-gray-500 dark:text-gray-400 truncate">
+                <p class="text-xs text-gray-400 truncate">
                   {suggestion.description}
                 </p>
               </div>
@@ -267,7 +267,7 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
             <div class="flex items-center space-x-2 ml-3">
               <!-- Confidence Meter -->
               <div class="hidden sm:block">
-                <div class="w-16 h-1 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+                <div class="w-16 h-1 bg-gray-700 rounded-full overflow-hidden">
                   <div
                     class={["h-full rounded-full", get_confidence_color(suggestion.confidence)]}
                     style={"width: #{suggestion.confidence * 100}%"}
@@ -308,12 +308,12 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
       </div>
       
     <!-- Learning Progress -->
-      <div class="mt-4 pt-3 border-t border-gray-200 dark:border-gray-700">
-        <div class="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+      <div class="mt-4 pt-3 border-t border-gray-700">
+        <div class="flex items-center justify-between text-xs text-gray-400">
           <span>Learning Progress</span>
           <span>{get_learning_sessions_count(@user_id)} sessions analyzed</span>
         </div>
-        <div class="mt-1 w-full h-1 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+        <div class="mt-1 w-full h-1 bg-gray-700 rounded-full overflow-hidden">
           <div
             class="h-full bg-blue-500 rounded-full transition-all duration-500"
             style={"width: #{min(@prediction_confidence * 100, 100)}%"}
@@ -326,7 +326,7 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
       <div class="mt-3 text-center">
         <button
           type="button"
-          class="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
+          class="text-xs text-gray-400 hover:text-gray-300"
           phx-click={JS.toggle(to: "#suggestion-feedback")}
         >
           Improve suggestions
@@ -336,7 +336,7 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
           <div class="flex justify-center space-x-4">
             <button
               type="button"
-              class="inline-flex items-center px-2 py-1 text-xs bg-green-100 dark:bg-green-900/20 text-green-700 dark:text-green-300 rounded"
+              class="inline-flex items-center px-2 py-1 text-xs bg-green-900/20 text-green-300 rounded"
               phx-click="provide_feedback"
               phx-value-feedback="helpful"
               phx-value-context={Jason.encode!(@current_context)}
@@ -345,7 +345,7 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
             </button>
             <button
               type="button"
-              class="inline-flex items-center px-2 py-1 text-xs bg-red-100 dark:bg-red-900/20 text-red-700 dark:text-red-300 rounded"
+              class="inline-flex items-center px-2 py-1 text-xs bg-red-900/20 text-red-300 rounded"
               phx-click="provide_feedback"
               phx-value-feedback="not_helpful"
               phx-value-context={Jason.encode!(@current_context)}
@@ -354,7 +354,7 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
             </button>
             <button
               type="button"
-              class="inline-flex items-center px-2 py-1 text-xs bg-yellow-100 dark:bg-yellow-900/20 text-yellow-700 dark:text-yellow-300 rounded"
+              class="inline-flex items-center px-2 py-1 text-xs bg-yellow-900/20 text-yellow-300 rounded"
               phx-click="provide_feedback"
               phx-value-feedback="wrong_timing"
               phx-value-context={Jason.encode!(@current_context)}
@@ -394,7 +394,7 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
     >
       <!-- Accessibility Quick Controls -->
       <div class="accessibility-panel fixed top-1/2 right-0 transform -translate-y-1/2 z-50">
-        <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-l-lg shadow-lg">
+        <div class="bg-gray-800 border border-gray-700 rounded-l-lg shadow-lg">
           <!-- Panel Toggle -->
           <button
             type="button"
@@ -417,22 +417,22 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
             id="accessibility-controls"
             class="w-64 p-4 transform translate-x-full transition-transform duration-300"
           >
-            <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">
+            <h3 class="text-lg font-medium text-gray-100 mb-4">
               Accessibility Controls
             </h3>
             
     <!-- Font Size Control -->
             <div class="mb-4">
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <label class="block text-sm font-medium text-gray-300 mb-2">
                 Font Size
                 <%= if @accessibility_profile.font_scaling_auto do %>
-                  <span class="text-xs text-blue-600 dark:text-blue-400">(Auto-adjusting)</span>
+                  <span class="text-xs text-blue-400">(Auto-adjusting)</span>
                 <% end %>
               </label>
               <div class="flex items-center space-x-2">
                 <button
                   type="button"
-                  class="w-8 h-8 bg-gray-100 dark:bg-gray-700 rounded flex items-center justify-center hover:bg-gray-200 dark:hover:bg-gray-600"
+                  class="w-8 h-8 bg-gray-700 rounded flex items-center justify-center hover:bg-gray-600"
                   phx-click="adjust_font_size"
                   phx-value-direction="decrease"
                   data-track-adjustment="font_size_decrease"
@@ -446,7 +446,7 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
                     min="80"
                     max="200"
                     value={@accessibility_profile.font_scale || 100}
-                    class="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-lg appearance-none cursor-pointer"
+                    class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer"
                     phx-change="set_font_scale"
                     data-track-adjustment="font_scale"
                   />
@@ -454,7 +454,7 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
 
                 <button
                   type="button"
-                  class="w-8 h-8 bg-gray-100 dark:bg-gray-700 rounded flex items-center justify-center hover:bg-gray-200 dark:hover:bg-gray-600"
+                  class="w-8 h-8 bg-gray-700 rounded flex items-center justify-center hover:bg-gray-600"
                   phx-click="adjust_font_size"
                   phx-value-direction="increase"
                   data-track-adjustment="font_size_increase"
@@ -466,10 +466,10 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
             
     <!-- Contrast Control -->
             <div class="mb-4">
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <label class="block text-sm font-medium text-gray-300 mb-2">
                 Contrast
                 <%= if @accessibility_profile.contrast_auto do %>
-                  <span class="text-xs text-blue-600 dark:text-blue-400">(Auto-adjusting)</span>
+                  <span class="text-xs text-blue-400">(Auto-adjusting)</span>
                 <% end %>
               </label>
               <div class="space-y-2">
@@ -479,7 +479,7 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
                     "w-full py-2 px-3 text-sm rounded border transition-colors duration-200",
                     (@accessibility_profile.contrast_level == "normal" &&
                        "bg-blue-600 text-white border-blue-600") ||
-                      "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700"
+                      "bg-gray-800 text-gray-300 border-gray-600 hover:bg-gray-700"
                   ]}
                   phx-click="set_contrast_level"
                   phx-value-level="normal"
@@ -493,7 +493,7 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
                     "w-full py-2 px-3 text-sm rounded border transition-colors duration-200",
                     (@accessibility_profile.contrast_level == "high" &&
                        "bg-blue-600 text-white border-blue-600") ||
-                      "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700"
+                      "bg-gray-800 text-gray-300 border-gray-600 hover:bg-gray-700"
                   ]}
                   phx-click="set_contrast_level"
                   phx-value-level="high"
@@ -507,7 +507,7 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
                     "w-full py-2 px-3 text-sm rounded border transition-colors duration-200",
                     (@accessibility_profile.contrast_level == "maximum" &&
                        "bg-blue-600 text-white border-blue-600") ||
-                      "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700"
+                      "bg-gray-800 text-gray-300 border-gray-600 hover:bg-gray-700"
                   ]}
                   phx-click="set_contrast_level"
                   phx-value-level="maximum"
@@ -523,15 +523,15 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
               <label class="flex items-center">
                 <input
                   type="checkbox"
-                  class="rounded border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-blue-500"
+                  class="rounded border-gray-600 text-blue-600 focus:ring-blue-500"
                   checked={@accessibility_profile.reduce_motion}
                   phx-change="toggle_reduce_motion"
                   data-track-adjustment="motion_toggle"
                 />
-                <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">
+                <span class="ml-2 text-sm text-gray-300">
                   Reduce Motion
                   <%= if @accessibility_profile.motion_auto do %>
-                    <span class="text-xs text-blue-600 dark:text-blue-400">(Auto-detected)</span>
+                    <span class="text-xs text-blue-400">(Auto-detected)</span>
                   <% end %>
                 </span>
               </label>
@@ -542,32 +542,32 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
               <label class="flex items-center">
                 <input
                   type="checkbox"
-                  class="rounded border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-blue-500"
+                  class="rounded border-gray-600 text-blue-600 focus:ring-blue-500"
                   checked={@accessibility_profile.voice_control_enabled}
                   phx-change="toggle_voice_control"
                   data-track-adjustment="voice_control_toggle"
                 />
-                <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">
+                <span class="ml-2 text-sm text-gray-300">
                   Voice Control
                 </span>
               </label>
             </div>
             
     <!-- Auto-Learning Toggle -->
-            <div class="border-t border-gray-200 dark:border-gray-700 pt-4">
+            <div class="border-t border-gray-700 pt-4">
               <label class="flex items-center">
                 <input
                   type="checkbox"
-                  class="rounded border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-blue-500"
+                  class="rounded border-gray-600 text-blue-600 focus:ring-blue-500"
                   checked={@auto_adjustments}
                   phx-change="toggle_auto_adjustments"
                   data-track-adjustment="auto_adjustments_toggle"
                 />
-                <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">
+                <span class="ml-2 text-sm text-gray-300">
                   Auto-adjust based on usage
                 </span>
               </label>
-              <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+              <p class="text-xs text-gray-400 mt-1">
                 Learn from your behavior and automatically adjust settings
               </p>
             </div>
@@ -619,7 +619,7 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
     <div class="space-y-2">
       <%= for metric <- @widget.metrics || [] do %>
         <div class="flex justify-between items-center">
-          <span class="text-sm text-gray-600 dark:text-gray-400">
+          <span class="text-sm text-gray-400">
             {metric.label}
           </span>
           <span class={["text-sm font-medium", get_metric_color(metric.trend)]}>
@@ -653,13 +653,13 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
     ~H"""
     <div class="space-y-2 max-h-32 overflow-y-auto">
       <%= for notification <- Enum.take(@widget.notifications || [], 3) do %>
-        <div class="flex items-start space-x-2 p-2 bg-gray-50 dark:bg-gray-700 rounded">
+        <div class="flex items-start space-x-2 p-2 bg-gray-700 rounded">
           <div class={["w-2 h-2 rounded-full mt-1.5", get_notification_color(notification.type)]}></div>
           <div class="flex-1 min-w-0">
-            <p class="text-sm text-gray-900 dark:text-gray-100 truncate">
+            <p class="text-sm text-gray-100 truncate">
               {notification.message}
             </p>
-            <p class="text-xs text-gray-500 dark:text-gray-400">
+            <p class="text-xs text-gray-400">
               {notification.time}
             </p>
           </div>
@@ -707,7 +707,7 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
 
     personalized_classes =
       if widget.is_personalized do
-        ["ring-2", "ring-blue-200", "dark:ring-blue-800"]
+        ["ring-2", "ring-blue-800"]
       else
         []
       end
@@ -725,15 +725,15 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
   end
 
   defp get_learning_status_classes(adaptation_level) when adaptation_level < 0.3 do
-    "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-300"
+    "bg-yellow-900/20 text-yellow-300"
   end
 
   defp get_learning_status_classes(adaptation_level) when adaptation_level < 0.7 do
-    "bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-300"
+    "bg-blue-900/20 text-blue-300"
   end
 
   defp get_learning_status_classes(_) do
-    "bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-300"
+    "bg-green-900/20 text-green-300"
   end
 
   defp get_learning_status_text(adaptation_level) when adaptation_level < 0.3, do: "Learning your preferences"
@@ -744,12 +744,12 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
   defp confidence_indicator_color(confidence) when confidence < 0.8, do: "bg-yellow-500"
   defp confidence_indicator_color(_), do: "bg-green-500"
 
-  defp get_suggestion_priority_classes(:high), do: "border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-900/20"
+  defp get_suggestion_priority_classes(:high), do: "border-blue-800 bg-blue-900/20"
 
   defp get_suggestion_priority_classes(:medium),
-    do: "border-yellow-200 dark:border-yellow-800 bg-yellow-50 dark:bg-yellow-900/20"
+    do: "border-yellow-800 bg-yellow-900/20"
 
-  defp get_suggestion_priority_classes(_), do: "border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800"
+  defp get_suggestion_priority_classes(_), do: "border-gray-700 bg-gray-800"
 
   defp get_suggestion_icon_bg(:action), do: "bg-blue-500"
   defp get_suggestion_icon_bg(:navigation), do: "bg-green-500"
@@ -773,9 +773,9 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
     42
   end
 
-  defp get_metric_color(trend) when trend > 0, do: "text-green-600 dark:text-green-400"
-  defp get_metric_color(trend) when trend < 0, do: "text-red-600 dark:text-red-400"
-  defp get_metric_color(_), do: "text-gray-600 dark:text-gray-400"
+  defp get_metric_color(trend) when trend > 0, do: "text-green-400"
+  defp get_metric_color(trend) when trend < 0, do: "text-red-400"
+  defp get_metric_color(_), do: "text-gray-400"
 
   defp get_notification_color(:error), do: "bg-red-500"
   defp get_notification_color(:warning), do: "bg-yellow-500"

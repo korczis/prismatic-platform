@@ -337,10 +337,10 @@ defmodule PrismaticWeb.Health.PlatformLive do
   def tier_config(tier), do: Map.get(@tier_configs, tier, %{})
 
   @spec health_badge_class(atom() | String.t()) :: String.t()
-  def health_badge_class(:healthy), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-  def health_badge_class(:degraded), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
-  def health_badge_class(:unhealthy), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-  def health_badge_class(:unknown), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  def health_badge_class(:healthy), do: "bg-green-900 text-green-300"
+  def health_badge_class(:degraded), do: "bg-yellow-900 text-yellow-300"
+  def health_badge_class(:unhealthy), do: "bg-red-900 text-red-300"
+  def health_badge_class(:unknown), do: "bg-gray-700 text-gray-300"
   def health_badge_class("healthy"), do: health_badge_class(:healthy)
   def health_badge_class("degraded"), do: health_badge_class(:degraded)
   def health_badge_class("unhealthy"), do: health_badge_class(:unhealthy)
@@ -348,12 +348,12 @@ defmodule PrismaticWeb.Health.PlatformLive do
   def health_badge_class(_), do: health_badge_class(:unknown)
 
   @spec tier_color_class(String.t()) :: String.t()
-  def tier_color_class("red"), do: "border-red-500 bg-red-50 dark:bg-red-900/20"
-  def tier_color_class("orange"), do: "border-orange-500 bg-orange-50 dark:bg-orange-900/20"
-  def tier_color_class("yellow"), do: "border-yellow-500 bg-yellow-50 dark:bg-yellow-900/20"
-  def tier_color_class("blue"), do: "border-blue-500 bg-blue-50 dark:bg-blue-900/20"
-  def tier_color_class("green"), do: "border-green-500 bg-green-50 dark:bg-green-900/20"
-  def tier_color_class(_), do: "border-gray-500 bg-gray-50 dark:bg-gray-900/20"
+  def tier_color_class("red"), do: "border-red-500 bg-red-900/20"
+  def tier_color_class("orange"), do: "border-orange-500 bg-orange-900/20"
+  def tier_color_class("yellow"), do: "border-yellow-500 bg-yellow-900/20"
+  def tier_color_class("blue"), do: "border-blue-500 bg-blue-900/20"
+  def tier_color_class("green"), do: "border-green-500 bg-green-900/20"
+  def tier_color_class(_), do: "border-gray-500 bg-gray-900/20"
 
   @spec format_score(float()) :: String.t()
   def format_score(score) when is_float(score), do: "#{Float.round(score * 100, 1)}%"

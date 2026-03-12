@@ -306,7 +306,7 @@ defmodule PrismaticWeb.Osint.ToolDetailLive do
 
     ~H"""
     <div class="mb-6">
-      <label for={@field_name} class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+      <label for={@field_name} class="block mb-2 text-sm font-medium text-white">
         {@field.label}
         <%= if @field.required do %>
           <span class="text-red-500">*</span>
@@ -322,13 +322,13 @@ defmodule PrismaticWeb.Osint.ToolDetailLive do
         required={@field.required}
         phx-change="validate_form"
         class={[
-          "bg-gray-50 border text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500",
+          "bg-gray-700 border text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 border-gray-600 placeholder-gray-400 text-white",
           (@field_error && "border-red-500") || "border-gray-300"
         ]}
       />
 
       <%= if @field_error do %>
-        <p class="mt-1 text-sm text-red-600 dark:text-red-400">
+        <p class="mt-1 text-sm text-red-400">
           {@field_error}
         </p>
       <% end %>
@@ -340,18 +340,18 @@ defmodule PrismaticWeb.Osint.ToolDetailLive do
     ~H"""
     <%= case @execution_state do %>
       <% :running -> %>
-        <div class="flex items-center space-x-2 p-4 mb-4 text-blue-800 border border-blue-300 rounded-lg bg-blue-50 dark:bg-gray-800 dark:text-blue-400 dark:border-blue-800">
+        <div class="flex items-center space-x-2 p-4 mb-4 text-blue-400 border border-blue-800 rounded-lg bg-gray-800">
           <div class="inline-block w-4 h-4 mr-2 border-2 border-blue-600 border-t-transparent rounded-full animate-spin">
           </div>
           <span class="font-medium">Executing {@config.name}...</span>
           <%= if @current_run do %>
-            <span class="text-sm text-gray-600 dark:text-gray-400">
+            <span class="text-sm text-gray-400">
               Run ID: {@current_run.id}
             </span>
           <% end %>
         </div>
       <% :completed -> %>
-        <div class="p-4 mb-4 text-green-800 border border-green-300 rounded-lg bg-green-50 dark:bg-gray-800 dark:text-green-400 dark:border-green-800">
+        <div class="p-4 mb-4 text-green-400 border border-green-800 rounded-lg bg-gray-800">
           <div class="flex items-center">
             <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
               <path
@@ -365,7 +365,7 @@ defmodule PrismaticWeb.Osint.ToolDetailLive do
           </div>
         </div>
       <% :failed -> %>
-        <div class="p-4 mb-4 text-red-800 border border-red-300 rounded-lg bg-red-50 dark:bg-gray-800 dark:text-red-400 dark:border-red-800">
+        <div class="p-4 mb-4 text-red-400 border border-red-800 rounded-lg bg-gray-800">
           <div class="flex items-center">
             <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
               <path
@@ -391,12 +391,12 @@ defmodule PrismaticWeb.Osint.ToolDetailLive do
     ~H"""
     <%= if @current_run && @current_run.result do %>
       <div class="mb-8">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <h3 class="text-lg font-semibold text-white mb-4">
           Execution Results
         </h3>
 
-        <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-6">
-          <pre class="whitespace-pre-wrap text-sm text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-900 p-4 rounded border">
+        <div class="bg-gray-800 border border-gray-700 rounded-lg p-6">
+          <pre class="whitespace-pre-wrap text-sm text-gray-300 bg-gray-900 p-4 rounded border">
             <%= Jason.encode!(@current_run.result, pretty: true) %>
           </pre>
         </div>

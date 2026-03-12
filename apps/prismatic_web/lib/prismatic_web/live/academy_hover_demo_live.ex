@@ -210,8 +210,8 @@ defmodule PrismaticWeb.AcademyHoverDemoLive do
         
     <!-- Error State -->
         <%= if @error do %>
-          <div class="mb-6 p-4 bg-red-100 dark:bg-red-900/20 border border-red-300 dark:border-red-700 rounded-lg">
-            <p class="text-red-700 dark:text-red-300">
+          <div class="mb-6 p-4 bg-red-900/20 border border-red-700 rounded-lg">
+            <p class="text-red-300">
               {@error}
             </p>
           </div>
@@ -468,7 +468,7 @@ defmodule PrismaticWeb.AcademyHoverDemoLive do
                 
     <!-- Bulk Hover Cards Demo -->
                 <%= if length(@selected_topics) >= 2 do %>
-                  <div class="mt-8 pt-8 border-t border-gray-300 dark:border-gray-600">
+                  <div class="mt-8 pt-8 border-t border-gray-600">
                     <h3 class="text-lg font-semibold mb-4">Bulk Hover Cards Grid</h3>
                     {AcademyTopicHoverComponent.render_bulk_academy_topic_hovers(
                       Enum.map(@selected_topics, & &1.slug),

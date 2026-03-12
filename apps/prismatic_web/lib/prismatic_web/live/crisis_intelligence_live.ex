@@ -568,14 +568,14 @@ defmodule PrismaticWeb.CrisisIntelligenceLive do
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <!-- System Status Overview -->
       <div class="lg:col-span-2">
-        <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+        <div class="bg-gray-800 overflow-hidden shadow rounded-lg">
           <div class="p-5">
-            <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white">
+            <h3 class="text-lg leading-6 font-medium text-white">
               System Overview
             </h3>
             <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
               <!-- Intelligence Status -->
-              <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
+              <div class="bg-gray-700 p-4 rounded-lg">
                 <div class="flex items-center">
                   <div class="flex-shrink-0">
                     <svg class="h-8 w-8 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -589,8 +589,8 @@ defmodule PrismaticWeb.CrisisIntelligenceLive do
                     </svg>
                   </div>
                   <div class="ml-3">
-                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Intelligence Stream</dt>
-                    <dd class="text-lg font-semibold text-gray-900 dark:text-white">
+                    <dt class="text-sm font-medium text-gray-400">Intelligence Stream</dt>
+                    <dd class="text-lg font-semibold text-white">
                       {@intelligence_status[:active_sources] || 0} Active Sources
                     </dd>
                   </div>
@@ -598,7 +598,7 @@ defmodule PrismaticWeb.CrisisIntelligenceLive do
               </div>
               
     <!-- Threat Level -->
-              <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
+              <div class="bg-gray-700 p-4 rounded-lg">
                 <div class="flex items-center">
                   <div class="flex-shrink-0">
                     <svg class="h-8 w-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -612,7 +612,7 @@ defmodule PrismaticWeb.CrisisIntelligenceLive do
                     </svg>
                   </div>
                   <div class="ml-3">
-                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Threat Level</dt>
+                    <dt class="text-sm font-medium text-gray-400">Threat Level</dt>
                     <dd class="text-lg font-semibold">
                       <span class={"px-2 py-1 text-sm rounded #{threat_level_color(@threat_level)}"}>
                         {format_threat_level(@threat_level)}
@@ -623,7 +623,7 @@ defmodule PrismaticWeb.CrisisIntelligenceLive do
               </div>
               
     <!-- Active Predictions -->
-              <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
+              <div class="bg-gray-700 p-4 rounded-lg">
                 <div class="flex items-center">
                   <div class="flex-shrink-0">
                     <svg class="h-8 w-8 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -632,8 +632,8 @@ defmodule PrismaticWeb.CrisisIntelligenceLive do
                     </svg>
                   </div>
                   <div class="ml-3">
-                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Active Predictions</dt>
-                    <dd class="text-lg font-semibold text-gray-900 dark:text-white">
+                    <dt class="text-sm font-medium text-gray-400">Active Predictions</dt>
+                    <dd class="text-lg font-semibold text-white">
                       {map_size(@active_predictions)}
                     </dd>
                   </div>
@@ -641,7 +641,7 @@ defmodule PrismaticWeb.CrisisIntelligenceLive do
               </div>
               
     <!-- Generated Scenarios -->
-              <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
+              <div class="bg-gray-700 p-4 rounded-lg">
                 <div class="flex items-center">
                   <div class="flex-shrink-0">
                     <svg class="h-8 w-8 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -655,8 +655,8 @@ defmodule PrismaticWeb.CrisisIntelligenceLive do
                     </svg>
                   </div>
                   <div class="ml-3">
-                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Generated Scenarios</dt>
-                    <dd class="text-lg font-semibold text-gray-900 dark:text-white">
+                    <dt class="text-sm font-medium text-gray-400">Generated Scenarios</dt>
+                    <dd class="text-lg font-semibold text-white">
                       {length(@generated_scenarios)}
                     </dd>
                   </div>
@@ -669,15 +669,15 @@ defmodule PrismaticWeb.CrisisIntelligenceLive do
       
     <!-- Performance Metrics -->
       <div>
-        <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+        <div class="bg-gray-800 overflow-hidden shadow rounded-lg">
           <div class="p-5">
-            <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white">
+            <h3 class="text-lg leading-6 font-medium text-white">
               Performance Metrics
             </h3>
             <div class="mt-4 space-y-4">
               <div>
                 <div class="flex justify-between text-sm">
-                  <span class="text-gray-500 dark:text-gray-400">Response Time Improvement</span>
+                  <span class="text-gray-400">Response Time Improvement</span>
                   <span class="text-green-600 font-semibold">
                     {@performance_metrics[:response_time_improvement] || "0%"}
                   </span>
@@ -689,7 +689,7 @@ defmodule PrismaticWeb.CrisisIntelligenceLive do
 
               <div>
                 <div class="flex justify-between text-sm">
-                  <span class="text-gray-500 dark:text-gray-400">Success Rate</span>
+                  <span class="text-gray-400">Success Rate</span>
                   <span class="text-blue-600 font-semibold">{@performance_metrics[:success_rate] || "0"}%</span>
                 </div>
                 <div class="mt-1 bg-gray-200 rounded-full h-2">
@@ -699,14 +699,14 @@ defmodule PrismaticWeb.CrisisIntelligenceLive do
 
               <div>
                 <div class="flex justify-between text-sm">
-                  <span class="text-gray-500 dark:text-gray-400">Pipeline Throughput</span>
+                  <span class="text-gray-400">Pipeline Throughput</span>
                   <span class="text-purple-600 font-semibold">{@performance_metrics[:pipeline_throughput] || "0"}/min</span>
                 </div>
               </div>
 
               <div>
                 <div class="flex justify-between text-sm">
-                  <span class="text-gray-500 dark:text-gray-400">Avg Prediction Time</span>
+                  <span class="text-gray-400">Avg Prediction Time</span>
                   <span class="text-orange-600 font-semibold">{@performance_metrics[:avg_prediction_time] || "0"}s</span>
                 </div>
               </div>
@@ -723,19 +723,19 @@ defmodule PrismaticWeb.CrisisIntelligenceLive do
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <!-- Active Intelligence Feeds -->
       <div>
-        <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+        <div class="bg-gray-800 overflow-hidden shadow rounded-lg">
           <div class="px-4 py-5 sm:p-6">
-            <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+            <h3 class="text-lg leading-6 font-medium text-white mb-4">
               Active Intelligence Feeds
             </h3>
             <div class="space-y-3">
               <%= for feed <- @active_feeds do %>
-                <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                <div class="flex items-center justify-between p-3 bg-gray-700 rounded-lg">
                   <div class="flex items-center space-x-3">
                     <div class={"w-3 h-3 rounded-full #{status_color(feed.status)}"}></div>
-                    <span class="font-medium text-gray-900 dark:text-white">{feed.source}</span>
+                    <span class="font-medium text-white">{feed.source}</span>
                   </div>
-                  <div class="text-sm text-gray-500 dark:text-gray-400">
+                  <div class="text-sm text-gray-400">
                     Last: {format_relative_time(feed.last_update)}
                   </div>
                 </div>
@@ -747,45 +747,45 @@ defmodule PrismaticWeb.CrisisIntelligenceLive do
       
     <!-- System Health -->
       <div>
-        <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+        <div class="bg-gray-800 overflow-hidden shadow rounded-lg">
           <div class="px-4 py-5 sm:p-6">
-            <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+            <h3 class="text-lg leading-6 font-medium text-white mb-4">
               System Health
             </h3>
             <div class="space-y-3">
               <div class="flex items-center justify-between">
-                <span class="text-gray-700 dark:text-gray-300">Intelligence Stream</span>
+                <span class="text-gray-300">Intelligence Stream</span>
                 <span class={"font-semibold #{status_color(@system_health.intelligence_stream)}"}>
                   {String.upcase(to_string(@system_health.intelligence_stream))}
                 </span>
               </div>
               <div class="flex items-center justify-between">
-                <span class="text-gray-700 dark:text-gray-300">Crisis Predictor</span>
+                <span class="text-gray-300">Crisis Predictor</span>
                 <span class={"font-semibold #{status_color(@system_health.crisis_predictor)}"}>
                   {String.upcase(to_string(@system_health.crisis_predictor))}
                 </span>
               </div>
               <div class="flex items-center justify-between">
-                <span class="text-gray-700 dark:text-gray-300">Scenario Generator</span>
+                <span class="text-gray-300">Scenario Generator</span>
                 <span class={"font-semibold #{status_color(@system_health.scenario_generator)}"}>
                   {String.upcase(to_string(@system_health.scenario_generator))}
                 </span>
               </div>
               <div class="flex items-center justify-between">
-                <span class="text-gray-700 dark:text-gray-300">Response Orchestrator</span>
+                <span class="text-gray-300">Response Orchestrator</span>
                 <span class={"font-semibold #{status_color(@system_health.response_orchestrator)}"}>
                   {String.upcase(to_string(@system_health.response_orchestrator))}
                 </span>
               </div>
-              <hr class="my-4 border-gray-200 dark:border-gray-600" />
+              <hr class="my-4 border-gray-600" />
               <div class="flex items-center justify-between">
-                <span class="text-gray-700 dark:text-gray-300">Overall Health</span>
+                <span class="text-gray-300">Overall Health</span>
                 <span class={"font-semibold #{status_color(@system_health.overall_health)}"}>
                   {String.upcase(to_string(@system_health.overall_health))}
                 </span>
               </div>
               <div class="flex items-center justify-between">
-                <span class="text-gray-700 dark:text-gray-300">Uptime</span>
+                <span class="text-gray-300">Uptime</span>
                 <span class="font-semibold text-green-600">{@system_health.uptime}</span>
               </div>
             </div>
@@ -799,56 +799,56 @@ defmodule PrismaticWeb.CrisisIntelligenceLive do
   defp render_scenarios_tab(assigns) do
     ~H"""
     <div>
-      <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+      <div class="bg-gray-800 overflow-hidden shadow rounded-lg">
         <div class="px-4 py-5 sm:p-6">
-          <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+          <h3 class="text-lg leading-6 font-medium text-white mb-4">
             Generated Crisis Scenarios
           </h3>
 
           <%= if length(@generated_scenarios) > 0 do %>
             <div class="space-y-4">
               <%= for scenario <- @generated_scenarios do %>
-                <div class="border dark:border-gray-600 rounded-lg p-4">
+                <div class="border-gray-600 border rounded-lg p-4">
                   <div class="flex items-center justify-between mb-2">
                     <div class="flex items-center space-x-3">
                       <div class={"w-3 h-3 rounded-full #{crisis_type_color(scenario.type)}"}></div>
-                      <h4 class="font-semibold text-gray-900 dark:text-white">
+                      <h4 class="font-semibold text-white">
                         {scenario.name}
                       </h4>
                     </div>
-                    <div class="text-sm text-gray-500 dark:text-gray-400">
+                    <div class="text-sm text-gray-400">
                       {format_relative_time(scenario.metadata.created_at)}
                     </div>
                   </div>
 
                   <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
                     <div>
-                      <span class="text-gray-500 dark:text-gray-400">Type:</span>
-                      <span class="ml-1 font-medium text-gray-900 dark:text-white">
+                      <span class="text-gray-400">Type:</span>
+                      <span class="ml-1 font-medium text-white">
                         {format_crisis_type(scenario.type)}
                       </span>
                     </div>
                     <div>
-                      <span class="text-gray-500 dark:text-gray-400">Difficulty:</span>
-                      <span class="ml-1 font-medium text-gray-900 dark:text-white">
+                      <span class="text-gray-400">Difficulty:</span>
+                      <span class="ml-1 font-medium text-white">
                         {String.capitalize(to_string(scenario.difficulty))}
                       </span>
                     </div>
                     <div>
-                      <span class="text-gray-500 dark:text-gray-400">Time Limit:</span>
-                      <span class="ml-1 font-medium text-gray-900 dark:text-white">
+                      <span class="text-gray-400">Time Limit:</span>
+                      <span class="ml-1 font-medium text-white">
                         {div(scenario.time_limit, 60)} min
                       </span>
                     </div>
                     <div>
-                      <span class="text-gray-500 dark:text-gray-400">Confidence:</span>
-                      <span class="ml-1 font-medium text-gray-900 dark:text-white">
+                      <span class="text-gray-400">Confidence:</span>
+                      <span class="ml-1 font-medium text-white">
                         {format_confidence(scenario.intelligence_context.confidence_score)}
                       </span>
                     </div>
                   </div>
 
-                  <div class="mt-3 text-sm text-gray-600 dark:text-gray-300 line-clamp-2">
+                  <div class="mt-3 text-sm text-gray-300 line-clamp-2">
                     {String.slice(scenario.briefing, 0, 200)}...
                   </div>
                 </div>
@@ -864,8 +864,8 @@ defmodule PrismaticWeb.CrisisIntelligenceLive do
                   stroke-linejoin="round"
                 />
               </svg>
-              <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">No scenarios generated</h3>
-              <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+              <h3 class="mt-2 text-sm font-medium text-white">No scenarios generated</h3>
+              <p class="mt-1 text-sm text-gray-400">
                 Crisis scenarios will appear here when generated from intelligence data.
               </p>
             </div>
@@ -879,41 +879,41 @@ defmodule PrismaticWeb.CrisisIntelligenceLive do
   defp render_responses_tab(assigns) do
     ~H"""
     <div>
-      <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+      <div class="bg-gray-800 overflow-hidden shadow rounded-lg">
         <div class="px-4 py-5 sm:p-6">
-          <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+          <h3 class="text-lg leading-6 font-medium text-white mb-4">
             Active Crisis Responses
           </h3>
 
           <%= if length(@active_responses) > 0 do %>
             <div class="space-y-4">
               <%= for response <- @active_responses do %>
-                <div class="border dark:border-gray-600 rounded-lg p-4">
+                <div class="border-gray-600 border rounded-lg p-4">
                   <div class="flex items-center justify-between mb-3">
-                    <h4 class="font-semibold text-gray-900 dark:text-white">
+                    <h4 class="font-semibold text-white">
                       Response {String.slice(response.id, -8, 8)}
                     </h4>
-                    <span class="px-2 py-1 text-xs rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300">
+                    <span class="px-2 py-1 text-xs rounded-full bg-blue-900 text-blue-300">
                       {String.upcase(to_string(response.status))}
                     </span>
                   </div>
 
                   <div class="grid grid-cols-2 lg:grid-cols-3 gap-4 text-sm mb-3">
                     <div>
-                      <span class="text-gray-500 dark:text-gray-400">Crisis Type:</span>
-                      <span class="ml-1 font-medium text-gray-900 dark:text-white">
+                      <span class="text-gray-400">Crisis Type:</span>
+                      <span class="ml-1 font-medium text-white">
                         {format_crisis_type(response.crisis_type)}
                       </span>
                     </div>
                     <div>
-                      <span class="text-gray-500 dark:text-gray-400">Escalation:</span>
-                      <span class="ml-1 font-medium text-gray-900 dark:text-white">
+                      <span class="text-gray-400">Escalation:</span>
+                      <span class="ml-1 font-medium text-white">
                         {String.capitalize(to_string(response.escalation_level))}
                       </span>
                     </div>
                     <div>
-                      <span class="text-gray-500 dark:text-gray-400">Started:</span>
-                      <span class="ml-1 font-medium text-gray-900 dark:text-white">
+                      <span class="text-gray-400">Started:</span>
+                      <span class="ml-1 font-medium text-white">
                         {format_relative_time(response.started_at)}
                       </span>
                     </div>
@@ -921,19 +921,19 @@ defmodule PrismaticWeb.CrisisIntelligenceLive do
 
                   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
                     <div>
-                      <span class="text-gray-500 dark:text-gray-400">Briefing:</span>
+                      <span class="text-gray-400">Briefing:</span>
                       <span class={"ml-1 font-medium #{status_color(response.briefing_status)}"}>
                         {String.upcase(to_string(response.briefing_status))}
                       </span>
                     </div>
                     <div>
-                      <span class="text-gray-500 dark:text-gray-400">Alerts:</span>
+                      <span class="text-gray-400">Alerts:</span>
                       <span class={"ml-1 font-medium #{status_color(response.alert_status)}"}>
                         {String.upcase(to_string(response.alert_status))}
                       </span>
                     </div>
                     <div>
-                      <span class="text-gray-500 dark:text-gray-400">Integration:</span>
+                      <span class="text-gray-400">Integration:</span>
                       <span class={"ml-1 font-medium #{status_color(response.integration_status)}"}>
                         {String.upcase(to_string(response.integration_status))}
                       </span>
@@ -952,8 +952,8 @@ defmodule PrismaticWeb.CrisisIntelligenceLive do
                   stroke-linejoin="round"
                 />
               </svg>
-              <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">No active responses</h3>
-              <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+              <h3 class="mt-2 text-sm font-medium text-white">No active responses</h3>
+              <p class="mt-1 text-sm text-gray-400">
                 Crisis responses will appear here when initiated.
               </p>
             </div>

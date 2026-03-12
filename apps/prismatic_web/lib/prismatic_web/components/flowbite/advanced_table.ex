@@ -101,7 +101,7 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
                 type="text"
                 id={"#{@id}-search"}
                 name="query"
-                class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block w-full pl-10 p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-indigo-500 focus:border-indigo-500"
+                class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block w-full pl-10 p-2.5 placeholder-gray-500"
                 placeholder="Search..."
               />
             </div>
@@ -116,7 +116,7 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
               id={"#{@id}-export-dropdown-button"}
               phx-click={toggle_dropdown("#{@id}-export-dropdown")}
               type="button"
-              class="flex items-center justify-center text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-300 font-medium rounded-lg text-sm px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-indigo-800"
+              class="flex items-center justify-center text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-300 focus:outline-none font-medium rounded-lg text-sm px-4 py-2.5"
             >
               <svg class="h-3.5 w-3.5 mr-2" fill="currentColor" viewBox="0 0 20 20">
                 <path d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" />
@@ -182,7 +182,7 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
                     id={"#{@id}-checkbox-all"}
                     type="checkbox"
                     phx-click="toggle_all_rows"
-                    class="w-4 h-4 text-indigo-600 bg-white/5 border-white/10 rounded focus:ring-indigo-500 focus:ring-indigo-600 ring-offset-gray-950 focus:ring-offset-gray-950 focus:ring-2 bg-white/5 border-white/5"
+                    class="w-4 h-4 text-indigo-600 bg-white/5 border-white/10 rounded focus:ring-indigo-500 ring-offset-gray-950 focus:ring-2"
                   />
                   <label for={"#{@id}-checkbox-all"} class="sr-only">Select all</label>
                 </div>
@@ -237,7 +237,7 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
     <!-- Data Rows -->
             <tr
               :for={row <- @rows}
-              class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5 hover:bg-white/5"
+              class="bg-white/[0.03] border-b border-white/5 hover:bg-white/5"
             >
               <!-- Selection Checkbox -->
               <td :if={@selectable} class="w-4 p-4">
@@ -295,7 +295,7 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
               phx-click="change_page"
               phx-value-page={@page - 1}
               disabled={@page == 1}
-              class="flex items-center justify-center h-full py-1.5 px-3 ml-0 text-gray-500 bg-white/[0.03] rounded-l-lg border border-white/10 hover:bg-white/5 hover:text-gray-300 bg-white/[0.03] border-white/5 text-gray-400 hover:bg-white/5 hover:text-white disabled:opacity-50 disabled:cursor-not-allowed"
+              class="flex items-center justify-center h-full py-1.5 px-3 ml-0 text-gray-400 bg-white/[0.03] rounded-l-lg border border-white/10 hover:bg-white/5 hover:text-white disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <span class="sr-only">Previous</span>
               <svg class="w-5 h-5" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20">

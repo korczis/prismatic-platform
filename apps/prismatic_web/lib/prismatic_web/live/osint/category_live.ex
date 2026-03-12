@@ -326,11 +326,11 @@ defmodule PrismaticWeb.Osint.CategoryLive do
 
   ## Template Helper Functions
 
-  defp api_style_badge(:search), do: {"bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300", "SEARCH"}
-  defp api_style_badge(:provider), do: {"bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300", "PROVIDER"}
+  defp api_style_badge(:search), do: {"bg-blue-900 text-blue-300", "SEARCH"}
+  defp api_style_badge(:provider), do: {"bg-green-900 text-green-300", "PROVIDER"}
 
-  defp auth_badge(true), do: {"bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300", "AUTH REQUIRED"}
-  defp auth_badge(false), do: {"bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300", "NO AUTH"}
+  defp auth_badge(true), do: {"bg-orange-900 text-orange-300", "AUTH REQUIRED"}
+  defp auth_badge(false), do: {"bg-green-900 text-green-300", "NO AUTH"}
 
   defp truncate_description(description) when byte_size(description) > 120 do
     String.slice(description, 0, 117) <> "..."
@@ -384,14 +384,14 @@ defmodule PrismaticWeb.Osint.CategoryLive do
 
   defp category_color(category) do
     case category do
-      :czech -> "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
-      :global -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-      :sanctions -> "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300"
-      :eu -> "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300"
-      :uk -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-      :us -> "bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-300"
-      :universal -> "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
-      _ -> "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+      :czech -> "bg-blue-900 text-blue-300"
+      :global -> "bg-green-900 text-green-300"
+      :sanctions -> "bg-orange-900 text-orange-300"
+      :eu -> "bg-purple-900 text-purple-300"
+      :uk -> "bg-red-900 text-red-300"
+      :us -> "bg-indigo-900 text-indigo-300"
+      :universal -> "bg-gray-700 text-gray-300"
+      _ -> "bg-gray-700 text-gray-300"
     end
   end
 end
