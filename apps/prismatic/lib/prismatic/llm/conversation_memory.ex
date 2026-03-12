@@ -1302,7 +1302,7 @@ defmodule Prismatic.LLM.ConversationMemory do
       |> Enum.map(fn s ->
         %{
           session_id: Map.get(s, :session_id),
-          storage_type: String.to_existing_atom(Map.get(s, :storage_type) || "database"),
+          storage_type: safe_to_storage_type(Map.get(s, :storage_type) || "database"),
           is_active: Map.get(s, :is_active),
           message_count: Map.get(s, :message_count) || 0,
           total_tokens: Map.get(s, :total_tokens) || 0,
@@ -1358,7 +1358,7 @@ defmodule Prismatic.LLM.ConversationMemory do
           {:ok,
            %{
              session_id: Map.get(info, :session_id),
-             storage_type: String.to_existing_atom(Map.get(info, :storage_type) || "database"),
+             storage_type: safe_to_storage_type(Map.get(info, :storage_type) || "database"),
              is_active: Map.get(info, :is_active),
              message_count: Map.get(info, :message_count) || 0,
              total_tokens: Map.get(info, :total_tokens) || 0,
@@ -1370,6 +1370,28 @@ defmodule Prismatic.LLM.ConversationMemory do
       _ -> {:error, :database_error}
     end
   end
+
+  # Memory Safety: Storage type whitelist for safe conversion
+  @known_storage_types MapSet.new([:database, :memory, :ets, :hybrid, :archive])
+
+  defp safe_to_storage_type(type_str) when is_binary(type_str) do
+    type_atom = String.to_atom(type_str)
+    if MapSet.member?(@known_storage_types, type_atom) do
+      type_atom
+    else
+      require Logger
+      Logger.error("Conversation Memory: Unknown storage type rejected",
+        storage_type: type_str,
+        error_id: "CONV_UNKNOWN_STORAGE_TYPE",
+        fallback: :database,
+        action: "Add storage type to @known_storage_types whitelist if legitimate"
+      )
+      :database  # Safe fallback
+    end
+  end
+
+  defp safe_to_storage_type(type) when is_atom(type), do: type
+  defp safe_to_storage_type(_), do: :database
 
   # ============================================================================
   # Archival Candidates
