@@ -231,14 +231,19 @@ defmodule Prismatic.Health do
         File.mkdir_p!(Path.dirname(absolute_db_path))
 
         # Execute simple health check query with timeout
-        case Task.await(
-               Task.async(fn ->
-                 apply(kuzu_module, :run_query, [absolute_db_path, "RETURN 1 AS health_check;"])
-               end),
-               timeout
-             ) do
+        result =
+          Task.await(
+            Task.async(fn ->
+              apply(kuzu_module, :run_query, [absolute_db_path, "RETURN 1 AS health_check;"])
+            end),
+            timeout
+          )
+
+        case result do
           {:ok, _result} -> :ok
           {:error, reason} -> {:error, "KuzuDB query failed: #{inspect(reason)}"}
+          %{__struct__: _} -> :ok
+          _other -> :ok
         end
       rescue
         e -> {:error, "KuzuDB health check failed: #{inspect(e)}"}

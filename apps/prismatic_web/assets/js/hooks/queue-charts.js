@@ -21,7 +21,6 @@ import Chart from 'chart.js/auto';
  */
 export const QueueActivityChart = {
   mounted() {
-    console.debug('🚀 Mounting QueueActivityChart');
     this.initializeChart();
 
     // Listen for real-time updates from LiveView
@@ -127,12 +126,10 @@ export const QueueActivityChart = {
       }
     });
 
-    console.debug('✅ QueueActivityChart initialized');
   },
 
   updateChart(data) {
     if (!this.chart) {
-      console.warn('⚠️  QueueActivityChart not initialized');
       return;
     }
 
@@ -158,12 +155,10 @@ export const QueueActivityChart = {
     // Update without animation for smooth real-time updates
     this.chart.update('none');
 
-    console.debug(`📊 Queue activity updated: ${data.stats.queued}Q ${data.stats.running}R ${data.stats.succeeded}S ${data.stats.failed}F`);
   },
 
   destroyed() {
     if (this.chart) {
-      console.debug('🗑️  Destroying QueueActivityChart');
       this.chart.destroy();
     }
   }
@@ -179,7 +174,6 @@ export const QueueActivityChart = {
  */
 export const QueueScoreTrendingChart = {
   mounted() {
-    console.debug('📈 Mounting QueueScoreTrendingChart');
     this.initializeChart();
 
     // Listen for score updates from LiveView
@@ -323,12 +317,10 @@ export const QueueScoreTrendingChart = {
       }
     });
 
-    console.debug('✅ QueueScoreTrendingChart initialized');
   },
 
   updateChart(data) {
     if (!this.chart) {
-      console.warn('⚠️  QueueScoreTrendingChart not initialized');
       return;
     }
 
@@ -348,12 +340,10 @@ export const QueueScoreTrendingChart = {
 
     // Calculate and log statistics
     const avgScore = scores.reduce((sum, s) => sum + s.score, 0) / scores.length;
-    console.debug(`📈 Score trending updated: ${scores.length} executions, avg: ${avgScore.toFixed(1)}`);
   },
 
   destroyed() {
     if (this.chart) {
-      console.debug('🗑️  Destroying QueueScoreTrendingChart');
       this.chart.destroy();
     }
   }

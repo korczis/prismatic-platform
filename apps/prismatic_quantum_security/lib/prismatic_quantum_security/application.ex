@@ -27,7 +27,10 @@ defmodule PrismaticQuantumSecurity.Application do
       PrismaticQuantumSecurity.KeyManager,
 
       # Evolution and Health Monitoring
-      PrismaticQuantumSecurity.Evolution.AlgorithmHealth
+      PrismaticQuantumSecurity.Evolution.AlgorithmHealth,
+
+      # Trinity Gate Layer 14 Validation (must start after all infrastructure)
+      PrismaticQuantumSecurity.TrinityGate.Layer14
     ]
 
     opts = [strategy: :rest_for_one, name: PrismaticQuantumSecurity.Supervisor]

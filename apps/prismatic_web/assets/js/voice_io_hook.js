@@ -18,7 +18,6 @@ export const VoiceIO = {
   // ========== Lifecycle ==========
 
   mounted() {
-    console.debug('[VoiceIO] Hook mounted', {
       sessionId: this.el.dataset.sessionId,
       autoSend: this.el.dataset.autoSend
     });
@@ -29,7 +28,6 @@ export const VoiceIO = {
   },
 
   destroyed() {
-    console.debug('[VoiceIO] Hook destroyed');
     this.cleanup();
   },
 
@@ -62,14 +60,12 @@ export const VoiceIO = {
     this.dataArray = null;
     this.animationFrameId = null;
 
-    console.debug('[VoiceIO] State initialized', this.state);
   },
 
   // ========== Phoenix Socket & Channel ==========
 
   setupSocket() {
     if (!this.state.sessionId) {
-      console.error('[VoiceIO] No session ID provided');
       return;
     }
 
@@ -79,7 +75,6 @@ export const VoiceIO = {
     this.socket = new Socket('/socket', {
       params: { token: window.userToken || 'dev_token' },
       logger: (kind, msg, data) => {
-        console.debug(`[Socket ${kind}]`, msg, data);
       }
     });
 
@@ -93,16 +88,13 @@ export const VoiceIO = {
 
     this.channel.join()
       .receive('ok', (resp) => {
-        console.debug('[VoiceIO] Channel joined successfully', resp);
         this.updateConnectionStatus('connected');
       })
       .receive('error', (resp) => {
-        console.error('[VoiceIO] Channel join failed', resp);
         this.updateConnectionStatus('error');
         this.showError('Failed to connect to voice server');
       })
       .receive('timeout', () => {
-        console.error('[VoiceIO] Channel join timeout');
         this.updateConnectionStatus('error');
         this.showError('Connection timeout');
       });
@@ -113,23 +105,19 @@ export const VoiceIO = {
   setupChannelHandlers() {
     // Server confirmed recording started
     this.channel.on('mic:started', (payload) => {
-      console.debug('[VoiceIO] Server confirmed mic started', payload);
     });
 
     // Server confirmed recording stopped
     this.channel.on('mic:stopped', (payload) => {
-      console.debug('[VoiceIO] Server confirmed mic stopped', payload);
     });
 
     // Transcript received from STT
     this.channel.on('transcript', (payload) => {
-      console.debug('[VoiceIO] Transcript received', payload);
       this.handleTranscript(payload);
     });
 
     // TTS audio chunk (Phase 2+)
     this.channel.on('tts:chunk', (payload) => {
-      console.debug('[VoiceIO] TTS chunk received', {
         size: payload.audio?.byteLength,
         final: payload.final
       });
@@ -138,7 +126,6 @@ export const VoiceIO = {
 
     // Error from server
     this.channel.on('error', (payload) => {
-      console.error('[VoiceIO] Server error', payload);
       this.showError(payload.message || 'Server error occurred');
     });
   },
@@ -150,7 +137,6 @@ export const VoiceIO = {
     const autoSendToggle = this.el.querySelector('[data-voice-auto-send]');
 
     if (!pttButton) {
-      console.error('[VoiceIO] PTT button not found in template');
       return;
     }
 
@@ -184,7 +170,6 @@ export const VoiceIO = {
     if (autoSendToggle) {
       autoSendToggle.addEventListener('change', (e) => {
         this.state.autoSend = e.target.checked;
-        console.debug('[VoiceIO] Auto-send toggled', this.state.autoSend);
       });
     }
 
@@ -197,11 +182,9 @@ export const VoiceIO = {
 
   async startRecording() {
     if (this.state.recording) {
-      console.warn('[VoiceIO] Already recording');
       return;
     }
 
-    console.debug('[VoiceIO] Starting recording...');
 
     try {
       // Request microphone access
@@ -215,11 +198,9 @@ export const VoiceIO = {
         }
       });
 
-      console.debug('[VoiceIO] Mic access granted');
 
       // Get best supported MIME type
       const mimeType = this.getBestMimeType();
-      console.debug('[VoiceIO] Using MIME type:', mimeType);
 
       // Create MediaRecorder
       this.mediaRecorder = new MediaRecorder(this.audioStream, {
@@ -236,7 +217,6 @@ export const VoiceIO = {
       };
 
       this.mediaRecorder.onstop = () => {
-        console.debug('[VoiceIO] MediaRecorder stopped', {
           chunks: this.audioChunks.length,
           totalSize: this.audioChunks.reduce((acc, chunk) => acc + chunk.size, 0)
         });
@@ -244,7 +224,6 @@ export const VoiceIO = {
       };
 
       this.mediaRecorder.onerror = (error) => {
-        console.error('[VoiceIO] MediaRecorder error', error);
         this.showError('Recording error occurred');
       };
 
@@ -267,9 +246,7 @@ export const VoiceIO = {
         timestamp: this.recordingStartTime
       });
 
-      console.debug('[VoiceIO] Recording started successfully');
     } catch (error) {
-      console.error('[VoiceIO] Failed to start recording', error);
 
       let errorMessage = 'Failed to access microphone';
       if (error.name === 'NotAllowedError') {
@@ -288,7 +265,6 @@ export const VoiceIO = {
       return;
     }
 
-    console.debug('[VoiceIO] Stopping recording...');
 
     try {
       this.mediaRecorder.stop();
@@ -316,9 +292,7 @@ export const VoiceIO = {
         duration: Date.now() - this.recordingStartTime
       });
 
-      console.debug('[VoiceIO] Recording stopped successfully');
     } catch (error) {
-      console.error('[VoiceIO] Error stopping recording', error);
       this.showError('Failed to stop recording');
     }
   },
@@ -337,7 +311,6 @@ export const VoiceIO = {
       }
     }
 
-    console.warn('[VoiceIO] No preferred MIME type supported, using default');
     return '';
   },
 
@@ -351,7 +324,6 @@ export const VoiceIO = {
         sequence: this.audioChunks.length
       });
     } catch (error) {
-      console.error('[VoiceIO] Failed to stream chunk', error);
     }
   },
 
@@ -389,7 +361,6 @@ export const VoiceIO = {
       // Start visualization
       this.animateWaveform();
     } catch (error) {
-      console.error('[VoiceIO] Waveform setup failed', error);
     }
   },
 
@@ -499,7 +470,6 @@ export const VoiceIO = {
   handleTranscript(payload) {
     const { text, confidence, final, source } = payload;
 
-    console.debug('[VoiceIO] Processing transcript', { text, confidence, final, source });
 
     // Update transcript display
     const transcriptEl = this.el.querySelector('[data-voice-transcript]');
@@ -510,7 +480,6 @@ export const VoiceIO = {
 
     // Auto-send if enabled and transcript is final
     if (this.state.autoSend && final && this.state.currentChannel) {
-      console.debug('[VoiceIO] Auto-sending to channel', this.state.currentChannel);
 
       // Push event to LiveView
       this.pushEvent('voice_send_message', {
@@ -530,7 +499,6 @@ export const VoiceIO = {
   // ========== Error Display ==========
 
   showError(message) {
-    console.error('[VoiceIO] Showing error:', message);
 
     const errorEl = this.el.querySelector('[data-voice-error]');
     if (errorEl) {
@@ -551,7 +519,6 @@ export const VoiceIO = {
   // ========== Cleanup ==========
 
   cleanup() {
-    console.debug('[VoiceIO] Cleaning up resources');
 
     // Stop recording if active
     if (this.state.recording) {
@@ -589,6 +556,5 @@ export const VoiceIO = {
       cancelAnimationFrame(this.animationFrameId);
     }
 
-    console.debug('[VoiceIO] Cleanup complete');
   }
 };

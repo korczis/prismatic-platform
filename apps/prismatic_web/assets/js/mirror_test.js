@@ -24,15 +24,12 @@ export const MirrorTest = {
 
       if (response.ok) {
         const data = await response.json();
-        console.debug('[Mirror] HTTP test successful:', data);
         return { success: true, data };
       } else {
         const error = await response.text();
-        console.error('[Mirror] HTTP test failed:', error);
         return { success: false, error };
       }
     } catch (error) {
-      console.error('[Mirror] HTTP test error:', error);
       return { success: false, error: error.message };
     }
   },
@@ -52,7 +49,6 @@ export const MirrorTest = {
 
     channel.join()
       .receive('ok', resp => {
-        console.debug('[Mirror] WebSocket joined:', resp);
 
         // Send test message
         channel.push('echo', {
@@ -61,19 +57,15 @@ export const MirrorTest = {
         });
       })
       .receive('error', resp => {
-        console.error('[Mirror] WebSocket join failed:', resp);
       });
 
     channel.on('mirror', msg => {
-      console.debug('[Mirror] WebSocket mirror received:', msg);
     });
 
     channel.on('heartbeat', msg => {
-      console.debug('[Mirror] WebSocket heartbeat:', msg);
     });
 
     channel.on('dropped', msg => {
-      console.warn('[Mirror] WebSocket message dropped:', msg);
     });
 
     // Return cleanup function
@@ -91,22 +83,18 @@ export const MirrorTest = {
 
     eventSource.addEventListener('mirror', (e) => {
       const data = JSON.parse(e.data);
-      console.debug('[Mirror] SSE event received:', data);
     });
 
     eventSource.addEventListener('heartbeat', (e) => {
       const data = JSON.parse(e.data);
-      console.debug('[Mirror] SSE heartbeat:', data);
     });
 
     eventSource.addEventListener('complete', (e) => {
       const data = JSON.parse(e.data);
-      console.debug('[Mirror] SSE stream complete:', data);
       eventSource.close();
     });
 
     eventSource.addEventListener('error', (e) => {
-      console.error('[Mirror] SSE error:', e);
       eventSource.close();
     });
 

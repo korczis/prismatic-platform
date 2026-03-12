@@ -70,7 +70,6 @@ const AgentNetworkVisualization = {
         this.networkData = newData;
         this.renderNetwork();
       } catch (error) {
-        console.error("Failed to parse network data:", error);
       }
     }
   },
@@ -226,7 +225,6 @@ const ModalitiesHeatmap = {
         this.heatmapData = newData;
         this.renderHeatmap();
       } catch (error) {
-        console.error("Failed to parse heatmap data:", error);
       }
     }
   },
@@ -497,7 +495,6 @@ const AnalyticsCharts = {
     // Update modality volatility chart
     if (this.charts.modalityVolatility) {
       // Add new data point and update chart
-      console.debug("Modality changed:", payload);
     }
   },
 
@@ -649,7 +646,6 @@ const InspectorPanel = {
         const entityData = JSON.parse(this.el.dataset.entityData);
         this.renderEntityDetails(entityData);
       } catch (error) {
-        console.error("Failed to parse entity data:", error);
       }
     }
   },

@@ -301,7 +301,6 @@ export const NetworkGraphChart = {
   setupEventHandlers() {
     this.handleEvent('update_network_graph', ({ data }) => {
       // TODO: Update network graph with new data
-      console.debug('Network graph data:', data);
     });
   },
 };

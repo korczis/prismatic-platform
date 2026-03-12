@@ -492,7 +492,6 @@ const ConversationExport = {
     const conversationId = this.el.dataset.conversationId;
 
     if (!conversationId) {
-      console.warn('No conversation ID provided for export');
       return;
     }
 

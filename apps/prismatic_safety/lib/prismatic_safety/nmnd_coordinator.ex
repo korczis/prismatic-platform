@@ -1391,13 +1391,26 @@ defmodule Prismatic.Safety.NMNDCoordinator do
       cond do
         function_exported?(module, :health_check, 0) ->
           case Process.whereis(module) do
-            nil -> %{status: :unavailable, error: "Process #{inspect(module)} not started"}
-            _pid -> apply(module, :health_check, [])
+            nil ->
+              %{status: :unavailable, error: "Process #{inspect(module)} not started"}
+
+            _pid ->
+              # Use Task with timeout to prevent deadlocks during startup
+              task = Task.async(fn -> apply(module, :health_check, []) end)
+
+              case Task.yield(task, 5_000) || Task.shutdown(task) do
+                {:ok, result} -> result
+                nil -> %{status: :timeout, error: "Health check timed out for #{inspect(module)}"}
+              end
           end
 
         function_exported?(module, :get_safety_status, 0) ->
-          status = apply(module, :get_safety_status, [])
-          %{status: :healthy, details: status}
+          task = Task.async(fn -> apply(module, :get_safety_status, []) end)
+
+          case Task.yield(task, 5_000) || Task.shutdown(task) do
+            {:ok, status} -> %{status: :healthy, details: status}
+            nil -> %{status: :timeout, error: "Safety status timed out for #{inspect(module)}"}
+          end
 
         true ->
           %{status: :no_health_check_available}

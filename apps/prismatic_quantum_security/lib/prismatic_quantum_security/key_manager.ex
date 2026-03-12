@@ -513,7 +513,7 @@ defmodule PrismaticQuantumSecurity.KeyManager do
     average_age_hours =
       case keys do
         [] ->
-          0
+          0.0
 
         _ ->
           total_age_seconds =

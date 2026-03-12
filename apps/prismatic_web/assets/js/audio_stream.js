@@ -60,11 +60,9 @@ export class AudioStream {
       this.mediaRecorder.start(500);
       this.isRecording = true;
 
-      console.debug('Audio streaming started');
       return { success: true };
 
     } catch (error) {
-      console.error('Failed to start audio stream:', error);
       if (this.onError) {
         this.onError(error);
       }
@@ -74,18 +72,15 @@ export class AudioStream {
 
   setupChannelHandlers() {
     this.channel.on("session_started", (payload) => {
-      console.debug('Session started:', payload);
     });
 
     this.channel.on("transcription", (payload) => {
-      console.debug('Transcription:', payload);
       if (this.onTranscription) {
         this.onTranscription(payload);
       }
     });
 
     this.channel.on("error", (payload) => {
-      console.error('Channel error:', payload);
       if (this.onError) {
         this.onError(payload);
       }
@@ -98,7 +93,6 @@ export class AudioStream {
     
     this.channel.push("audio_chunk", { data: base64 })
       .receive("error", (error) => {
-        console.error('Failed to send audio chunk:', error);
       });
   }
 
@@ -144,7 +138,6 @@ export class AudioStream {
       this.channel = null;
     }
 
-    console.debug('Audio streaming stopped');
   }
 }
 

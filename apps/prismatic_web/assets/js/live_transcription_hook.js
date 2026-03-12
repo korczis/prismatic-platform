@@ -78,7 +78,6 @@ class WaveformVisualizer {
 
       return true;
     } catch (error) {
-      console.error('[WaveformVisualizer] Failed to start:', error);
       return false;
     }
   }
@@ -258,7 +257,6 @@ const LiveTranscriptionHook = {
       this.provider = provider;
       if (this.channel) {
         this.channel.push('config_update', { provider: provider })
-          .receive('error', (err) => console.error('[LiveTranscription] Config update error:', err));
       }
     });
 
@@ -266,7 +264,6 @@ const LiveTranscriptionHook = {
       this.language = language;
       if (this.channel) {
         this.channel.push('config_update', { language: language })
-          .receive('error', (err) => console.error('[LiveTranscription] Config update error:', err));
       }
     });
 
@@ -281,7 +278,6 @@ const LiveTranscriptionHook = {
 
   async _startRecording(userId) {
     if (this.isRecording) {
-      console.warn('[LiveTranscription] Already recording');
       return;
     }
 
@@ -328,11 +324,9 @@ const LiveTranscriptionHook = {
       });
 
       this.channel.on('session_started', (payload) => {
-        console.debug('[LiveTranscription] Session started:', payload.session_id);
       });
 
       this.channel.on('error', (payload) => {
-        console.error('[LiveTranscription] Channel error:', payload);
         this.pushEvent('channel_error', { error: payload.reason || 'Channel error' });
       });
 
@@ -365,16 +359,13 @@ const LiveTranscriptionHook = {
             const base64 = arrayBufferToBase64(buffer);
             this.channel.push('audio_chunk', { data: base64 })
               .receive('error', (err) => {
-                console.error('[LiveTranscription] Chunk send error:', err);
               });
           } catch (error) {
-            console.error('[LiveTranscription] Failed to process audio chunk:', error);
           }
         }
       };
 
       this.mediaRecorder.onerror = (event) => {
-        console.error('[LiveTranscription] MediaRecorder error:', event.error);
         this.pushEvent('audio_error', { error: 'MediaRecorder error: ' + (event.error?.message || 'unknown') });
       };
 
@@ -395,10 +386,8 @@ const LiveTranscriptionHook = {
         }
       }, STATS_POLL_INTERVAL_MS);
 
-      console.debug('[LiveTranscription] Recording started with provider:', this.provider);
 
     } catch (error) {
-      console.error('[LiveTranscription] Failed to start recording:', error);
       this.pushEvent('audio_error', {
         error: this._friendlyErrorMessage(error)
       });
@@ -449,7 +438,6 @@ const LiveTranscriptionHook = {
       this.socket = null;
     }
 
-    console.debug('[LiveTranscription] Recording stopped');
   },
 
   // --------------------------------------------------------------------------
@@ -561,12 +549,10 @@ const LiveTranscriptionHook = {
 
     for (const mime of candidates) {
       if (MediaRecorder.isTypeSupported(mime)) {
-        console.debug('[LiveTranscription] Using MIME type:', mime);
         return mime;
       }
     }
 
-    console.warn('[LiveTranscription] No preferred MIME type supported, using default');
     return '';
   },
 

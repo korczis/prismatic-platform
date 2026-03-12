@@ -58,7 +58,6 @@ const DARK_THEME_DEFAULTS = {
  */
 export const InvestigationTimelineChart = {
   mounted() {
-    console.debug('InvestigationTimelineChart: Mounting');
 
     try {
       // Get initial data from element attribute
@@ -153,19 +152,15 @@ export const InvestigationTimelineChart = {
         }
       });
 
-      console.debug('InvestigationTimelineChart: Chart initialized successfully');
     } catch (error) {
-      console.error('InvestigationTimelineChart: Initialization error', error);
     }
   },
 
   updated() {
-    console.debug('InvestigationTimelineChart: Updating');
     this.updateChart();
   },
 
   destroyed() {
-    console.debug('InvestigationTimelineChart: Destroying');
     if (this.chart) {
       this.chart.destroy();
     }
@@ -184,7 +179,6 @@ export const InvestigationTimelineChart = {
 
       this.chart.update('none'); // No animation for real-time updates
     } catch (error) {
-      console.error('InvestigationTimelineChart: Update error', error);
     }
   },
 
@@ -213,7 +207,6 @@ export const InvestigationTimelineChart = {
  */
 export const EvidenceStatusChart = {
   mounted() {
-    console.debug('EvidenceStatusChart: Mounting');
 
     try {
       const statusData = JSON.parse(this.el.dataset.status || '{}');
@@ -267,19 +260,15 @@ export const EvidenceStatusChart = {
         }
       });
 
-      console.debug('EvidenceStatusChart: Chart initialized successfully');
     } catch (error) {
-      console.error('EvidenceStatusChart: Initialization error', error);
     }
   },
 
   updated() {
-    console.debug('EvidenceStatusChart: Updating');
     this.updateChart();
   },
 
   destroyed() {
-    console.debug('EvidenceStatusChart: Destroying');
     if (this.chart) {
       this.chart.destroy();
     }
@@ -299,7 +288,6 @@ export const EvidenceStatusChart = {
 
       this.chart.update('none');
     } catch (error) {
-      console.error('EvidenceStatusChart: Update error', error);
     }
   }
 };
@@ -310,7 +298,6 @@ export const EvidenceStatusChart = {
  */
 export const GraphRelationshipsChart = {
   mounted() {
-    console.debug('GraphRelationshipsChart: Mounting');
 
     try {
       const graphData = JSON.parse(this.el.dataset.graph || '{}');
@@ -372,19 +359,15 @@ export const GraphRelationshipsChart = {
         }
       });
 
-      console.debug('GraphRelationshipsChart: Chart initialized successfully');
     } catch (error) {
-      console.error('GraphRelationshipsChart: Initialization error', error);
     }
   },
 
   updated() {
-    console.debug('GraphRelationshipsChart: Updating');
     this.updateChart();
   },
 
   destroyed() {
-    console.debug('GraphRelationshipsChart: Destroying');
     if (this.chart) {
       this.chart.destroy();
     }
@@ -414,7 +397,6 @@ export const GraphRelationshipsChart = {
 
       this.chart.update('none');
     } catch (error) {
-      console.error('GraphRelationshipsChart: Update error', error);
     }
   }
 };

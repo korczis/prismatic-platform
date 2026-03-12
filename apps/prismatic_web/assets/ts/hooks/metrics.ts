@@ -35,7 +35,7 @@ export const MetricsHook: MetricsHook = {
   uploadTo: null as any,
 
   mounted() {
-    console.log('Metrics hook mounted');
+    // Metrics hook mounted - no debug logging in production
 
     // Listen for metrics updates
     this.handleEvent('metrics_update', (payload: MetricsUpdatePayload) => {
@@ -51,7 +51,7 @@ export const MetricsHook: MetricsHook = {
 
   updated() {
     // Component was updated, may need to rebind elements
-    console.log('Metrics hook updated');
+    // No debug logging in production
   },
 
   destroyed() {

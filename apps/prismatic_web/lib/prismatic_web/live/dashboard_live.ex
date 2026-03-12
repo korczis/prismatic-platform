@@ -2129,8 +2129,10 @@ defmodule PrismaticWeb.DashboardLive do
   defp get_cached_metric(key, fetch_fn) do
     cache_key = {:dashboard_metric, key}
 
+    now = :erlang.system_time(:second)
+
     case :ets.lookup(:dashboard_cache, cache_key) do
-      [{^cache_key, value, expires_at}] when expires_at > :erlang.system_time(:second) ->
+      [{^cache_key, value, expires_at}] when expires_at > now ->
         value
       _ ->
         try do

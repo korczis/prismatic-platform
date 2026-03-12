@@ -25,7 +25,6 @@ export const VoiceTestHook = {
 
   async startAudioStream(userId) {
     if (this.audioStream) {
-      console.warn("Audio stream already active");
       return;
     }
 
@@ -77,13 +76,11 @@ export const VoiceTestHook = {
             const stats = await this.audioStream.getStats();
             this.pushEvent("session_stats", stats);
           } catch (error) {
-            console.error("Failed to get session stats:", error);
           }
         }
       }, 5000);
 
     } catch (error) {
-      console.error("Failed to start audio stream:", error);
       this.pushEvent("audio_error", { error: error.message || String(error) });
     }
   },

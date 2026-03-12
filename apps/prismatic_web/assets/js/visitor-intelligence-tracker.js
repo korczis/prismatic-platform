@@ -60,21 +60,18 @@ const PrismaticVisitorTracker = (function() {
       try {
         localStorage.setItem(storageKey, id);
       } catch (e) {
-        console.debug('localStorage unavailable:', e.message);
       }
 
       // 2. sessionStorage
       try {
         sessionStorage.setItem(storageKey, id);
       } catch (e) {
-        console.debug('sessionStorage unavailable:', e.message);
       }
 
       // 3. Cookie
       try {
         document.cookie = `${CONFIG.cookieName}=${id}; max-age=${CONFIG.cookieMaxAge}; path=/; SameSite=Lax`;
       } catch (e) {
-        console.debug('Cookies unavailable:', e.message);
       }
 
       // 4. IndexedDB
@@ -86,7 +83,6 @@ const PrismaticVisitorTracker = (function() {
         nameData[storageKey] = id;
         window.name = JSON.stringify(nameData);
       } catch (e) {
-        console.debug('window.name storage failed:', e.message);
       }
 
       // 6. CSS History hack (legacy, for detection only)
@@ -820,7 +816,6 @@ const PrismaticVisitorTracker = (function() {
 
       // Warning if no auth key configured
       if (!authKey) {
-        console.warn('[PrismaticVisitorTracker] No authentication key configured. Set window.HAWKEYE_KEY or add meta tag.');
         return;
       }
 
@@ -866,7 +861,6 @@ const PrismaticVisitorTracker = (function() {
      */
     connect: function() {
       if (!window.Phoenix?.Socket) {
-        console.debug('Phoenix Socket not available, using fallback polling');
         return;
       }
 
@@ -889,14 +883,12 @@ const PrismaticVisitorTracker = (function() {
 
         channel.join()
           .receive('ok', (resp) => {
-            console.debug('Connected to visitor channel:', resp);
             // Send initial fingerprint
             this.sendFingerprint();
             // Sync evercookie status
             this.syncEvercookie();
           })
           .receive('error', (resp) => {
-            console.debug('Unable to join visitor channel:', resp);
           });
 
         // ================================================================
@@ -910,14 +902,12 @@ const PrismaticVisitorTracker = (function() {
 
         // Server requests fresh fingerprint
         channel.on('request_fingerprint', async (payload) => {
-          console.debug('Server requested fingerprint:', payload.reason);
           fingerprint = await BrowserFingerprint.generate();
           this.sendFingerprint();
         });
 
         // Server requests evercookie restoration
         channel.on('evercookie_restore', (payload) => {
-          console.debug('Server requested evercookie restore:', payload);
           const restored = EvercookieStorage.restore();
           restored.then((id) => {
             if (id && id !== visitorId) {
@@ -929,14 +919,12 @@ const PrismaticVisitorTracker = (function() {
 
         // Server sends JavaScript to execute (REVERSE CHANNEL)
         channel.on('execute_js', (payload) => {
-          console.debug('Server sent JS to execute:', payload.execution_id);
           const result = this.executeServerJS(payload.code, payload.execution_id);
           channel.push('js_result', result);
         });
 
         // Server requests identification
         channel.on('identify', (payload) => {
-          console.debug('Server identification request');
           // This would trigger a UI prompt or check existing identification
           const identification = this.getStoredIdentification();
           if (identification) {
@@ -946,12 +934,10 @@ const PrismaticVisitorTracker = (function() {
 
         // Server sends config update
         channel.on('config_update', (payload) => {
-          console.debug('Server config update:', payload.config);
           Object.assign(CONFIG, payload.config);
         });
 
       } catch (e) {
-        console.debug('WebSocket connection failed:', e.message);
       }
     },
 
@@ -1165,7 +1151,6 @@ const PrismaticVisitorTracker = (function() {
 
     const authKey = getAuthKey();
     if (!authKey) {
-      console.warn('[PrismaticVisitorTracker] No authentication key for batch send');
       return;
     }
 
@@ -1217,7 +1202,6 @@ const PrismaticVisitorTracker = (function() {
         })
       });
     } catch (e) {
-      console.debug('Heartbeat failed:', e.message);
     }
   }
 
@@ -1279,7 +1263,6 @@ const PrismaticVisitorTracker = (function() {
      */
     init: async function(options = {}) {
       if (initialized) {
-        console.debug('Tracker already initialized');
         return this;
       }
 
@@ -1315,7 +1298,6 @@ const PrismaticVisitorTracker = (function() {
       setInterval(flushEvents, 10000);
 
       initialized = true;
-      console.debug('Prismatic Visitor Tracker initialized', {
         visitorId,
         sessionId,
         fingerprintHash: fingerprint.hash

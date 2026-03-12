@@ -667,7 +667,6 @@ const OperationsNavigatorStatus = {
       .then(data => {
         this.updateMetricDisplays(data);
       })
-      .catch(error => console.warn('Failed to update metrics:', error));
   },
 
   updateMetricDisplays(data) {
@@ -1294,7 +1293,6 @@ window.OperationsHooks = {
 if (!window.Chart) {
   setTimeout(() => {
     if (!window.Chart) {
-      console.debug('Chart.js not detected - charts will initialize when needed');
     }
   }, 100);
 }

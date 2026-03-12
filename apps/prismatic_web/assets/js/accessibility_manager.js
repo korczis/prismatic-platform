@@ -380,7 +380,6 @@ class AccessibilityManager {
     });
 
     if (missingLandmarks.length > 0) {
-      console.warn('Missing ARIA landmarks:', missingLandmarks);
       this.logAccessibilityIssue('missing_landmarks', { landmarks: missingLandmarks });
     }
   }
@@ -396,7 +395,6 @@ class AccessibilityManager {
 
     let hasH1 = headingLevels.includes(1);
     if (!hasH1) {
-      console.warn('Page is missing an h1 heading');
       this.logAccessibilityIssue('missing_h1');
     }
 
@@ -405,7 +403,6 @@ class AccessibilityManager {
       const current = headingLevels[i];
       const previous = headingLevels[i - 1];
       if (current - previous > 1) {
-        console.warn('Skipped heading level detected');
         this.logAccessibilityIssue('skipped_heading_level', {
           previous,
           current,
@@ -420,7 +417,6 @@ class AccessibilityManager {
     const images = document.querySelectorAll('img');
     images.forEach((img, index) => {
       if (!img.hasAttribute('alt')) {
-        console.warn('Image missing alt attribute:', img);
         this.logAccessibilityIssue('missing_alt_text', { index, src: img.src });
       } else if (img.alt === '' && !img.hasAttribute('role')) {
         // Decorative images should have role="presentation"
@@ -437,7 +433,6 @@ class AccessibilityManager {
       const hasAriaLabelledBy = input.hasAttribute('aria-labelledby');
 
       if (!hasLabel && !hasAriaLabel && !hasAriaLabelledBy) {
-        console.warn('Form input missing label:', input);
         this.logAccessibilityIssue('missing_input_label', {
           index,
           type: input.type || input.tagName.toLowerCase()
@@ -487,7 +482,6 @@ class AccessibilityManager {
           : this.config.colorContrast.normalText;
 
         if (contrastRatio < requiredRatio) {
-          console.warn(`Low contrast ratio detected: ${contrastRatio.toFixed(2)}:1 (required: ${requiredRatio}:1)`, element);
           this.logAccessibilityIssue('low_contrast', {
             index,
             ratio: contrastRatio,
@@ -583,7 +577,6 @@ class AccessibilityManager {
       const minSize = this.config.touchTargets.minimumSize;
 
       if (rect.width < minSize || rect.height < minSize) {
-        console.warn(`Touch target too small: ${rect.width}x${rect.height}px (minimum: ${minSize}x${minSize}px)`, element);
         this.logAccessibilityIssue('small_touch_target', {
           index,
           width: rect.width,
@@ -680,7 +673,6 @@ class AccessibilityManager {
     };
 
     this.recognition.onerror = (event) => {
-      console.warn('Voice recognition error:', event.error);
     };
 
     // Add voice control trigger
@@ -949,7 +941,6 @@ class AccessibilityManager {
     try {
       localStorage.setItem('accessibility-preferences', JSON.stringify(this.userPreferences));
     } catch (error) {
-      console.warn('Could not save accessibility preferences:', error);
     }
   }
 

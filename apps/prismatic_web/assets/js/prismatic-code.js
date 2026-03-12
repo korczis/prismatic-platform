@@ -222,7 +222,6 @@ class PrismaticCodeHighlighter {
                        button.closest('.prismatic-code-block')?.querySelector('code');
 
     if (!codeElement) {
-      console.warn('Copy button: No code element found');
       return;
     }
 
@@ -236,9 +235,7 @@ class PrismaticCodeHighlighter {
       // Show success feedback
       this.showCopyFeedback(button, true);
 
-      console.debug('Code copied to clipboard', { length: text.length });
     } catch (error) {
-      console.error('Failed to copy code:', error);
       this.showCopyFeedback(button, false);
     }
   }
@@ -392,7 +389,6 @@ class PrismaticCodeHighlighter {
   setupThemeSelector() {
     // This would be implemented for theme switching
     // For now, we'll just log that it's available
-    console.debug('Theme selector feature enabled');
   }
 
   /**
@@ -404,7 +400,6 @@ class PrismaticCodeHighlighter {
     try {
       return JSON.parse(featuresStr);
     } catch (error) {
-      console.warn('Failed to parse features:', featuresStr, error);
       return [];
     }
   }
@@ -419,7 +414,6 @@ class PrismaticCodeHighlighter {
       const parsed = JSON.parse(linesStr);
       return Array.isArray(parsed) ? parsed.filter(n => Number.isInteger(n)) : [];
     } catch (error) {
-      console.warn('Failed to parse highlight lines:', linesStr, error);
       return [];
     }
   }
@@ -447,7 +441,6 @@ class PrismaticCodeHighlighter {
       block.setAttribute('data-theme', theme);
     });
 
-    console.debug(`Theme changed to: ${theme}`);
   }
 }
 

@@ -275,14 +275,12 @@ const Hooks = {
       document.addEventListener('click', this.handleOutsideClick);
       document.addEventListener('click', this.handleDropdownToggle);
 
-      console.debug('🎯 ARCHER Navigation Optimizer: Dropdown performance optimization active');
     },
 
     destroyed() {
       // Critical cleanup to prevent memory leaks
       document.removeEventListener('click', this.handleOutsideClick);
       document.removeEventListener('click', this.handleDropdownToggle);
-      console.debug('🎯 ARCHER Navigation Optimizer: Cleanup complete');
     }
   },
 
@@ -428,7 +426,6 @@ const Hooks = {
       // Add temporal visualization overlay
       if (enabled) {
         // Show timeline slider or temporal controls
-        console.debug('Temporal view enabled');
       }
     },
 
@@ -456,7 +453,6 @@ const Hooks = {
   // OSINT Graph Visualization Hook (Cytoscape.js)
   OSINTGraph: {
     mounted() {
-      console.debug('🚀 Mounting OSINTGraph hook');
 
       // Parse data from LiveView
       const nodes = JSON.parse(this.el.dataset.nodes || '[]');
@@ -465,7 +461,6 @@ const Hooks = {
       const performanceMode = this.el.dataset.performanceMode === 'true';
       const accessibilityMode = this.el.dataset.accessibilityMode === 'true';
 
-      console.debug(`📊 Graph data: ${nodes.length} nodes, ${edges.length} edges, layout: ${layout}`);
 
       // Initialize OSINT Graph
       this.graph = new OSINTGraph(this.el, {
@@ -481,7 +476,6 @@ const Hooks = {
 
       // Event bridges to LiveView
       this.graph.on('nodeSelect', ({ nodeId, position }) => {
-        console.debug(`📍 Node selected: ${nodeId}`, position);
         this.pushEvent('node_selected', {
           node_id: nodeId,
           position: { x: position.x, y: position.y }
@@ -489,61 +483,49 @@ const Hooks = {
       });
 
       this.graph.on('nodeDeselect', ({ nodeId }) => {
-        console.debug(`📍 Node deselected: ${nodeId}`);
         this.pushEvent('node_deselected', { node_id: nodeId });
       });
 
       this.graph.on('graphUpdate', ({ loadTime }) => {
-        console.debug(`⚡ Graph updated in ${loadTime.toFixed(2)}ms`);
         this.pushEvent('graph_updated', { load_time: loadTime });
       });
 
       this.graph.on('layoutComplete', ({ layoutTime }) => {
-        console.debug(`🎯 Layout completed in ${layoutTime.toFixed(2)}ms`);
         this.pushEvent('layout_completed', { layout_time: layoutTime });
       });
 
       // Handle LiveView events
       this.handleEvent('update_graph', ({ nodes, edges }) => {
-        console.debug('🔄 Updating graph from LiveView');
         this.graph.loadData(nodes, edges);
       });
 
       this.handleEvent('change_layout', ({ layout, options }) => {
-        console.debug(`🎯 Changing layout to: ${layout}`);
         this.graph.applyLayout(layout, options || {});
       });
 
       this.handleEvent('toggle_performance_mode', ({ enabled }) => {
-        console.debug(`⚡ Performance mode: ${enabled ? 'enabled' : 'disabled'}`);
         this.graph.setPerformanceMode(enabled);
       });
 
       this.handleEvent('toggle_accessibility_mode', ({ enabled }) => {
-        console.debug(`♿ Accessibility mode: ${enabled ? 'enabled' : 'disabled'}`);
         this.graph.setAccessibilityMode(enabled);
       });
 
       this.handleEvent('fit_graph', () => {
-        console.debug('🔍 Fitting graph to view');
         this.graph.fitGraph();
       });
 
       this.handleEvent('select_all_nodes', () => {
-        console.debug('📋 Selecting all nodes');
         this.graph.selectAllNodes();
       });
 
       this.handleEvent('clear_selection', () => {
-        console.debug('🗑️ Clearing all selections');
         this.graph.clearSelection();
       });
 
-      console.debug('✅ OSINTGraph hook mounted successfully');
     },
 
     updated() {
-      console.debug('🔄 OSINTGraph hook updated');
 
       // Re-read data attributes in case they changed
       const nodes = JSON.parse(this.el.dataset.nodes || '[]');
@@ -563,7 +545,6 @@ const Hooks = {
     },
 
     destroyed() {
-      console.debug('🧹 Destroying OSINTGraph hook');
 
       if (this.graph) {
         this.graph.destroy();
@@ -1859,7 +1840,6 @@ Hooks.SystemChart = {
 // OSINT Intelligence Graph Hook
 Hooks.IntelligenceGraph = {
   mounted() {
-    console.debug('🌐 Initializing Intelligence Graph');
 
     const graphData = JSON.parse(this.el.dataset.graph || '{}');
     const layout = this.el.dataset.layout || 'force-directed';
@@ -1902,7 +1882,6 @@ Hooks.IntelligenceGraph = {
         this.pushEvent('node_clicked', { id: node.id() });
       },
       onEdgeClick: (edge) => {
-        console.debug('Edge clicked:', edge.id());
       }
     });
 
@@ -2024,22 +2003,18 @@ Hooks.MessageStream = {
 // PromptEditor Hook - Advanced code editor for prompt engineering
 Hooks.PromptEditor = {
   mounted() {
-    console.debug('🚀 Mounting PromptEditor hook v2');
     try {
       this.initializeEditor();
       this.setupEventHandlers();
     } catch (error) {
-      console.error('❌ Failed to mount PromptEditor hook:', error);
       this.handleError(error);
     }
   },
 
   updated() {
-    console.debug('🔄 PromptEditor hook updated');
     try {
       this.refreshEditor();
     } catch (error) {
-      console.error('❌ Failed to update PromptEditor hook:', error);
       this.handleError(error);
     }
   },
@@ -2047,7 +2022,6 @@ Hooks.PromptEditor = {
   initializeEditor() {
     // Validate element type first
     if (!this.isValidElement()) {
-      console.warn('⚠️ PromptEditor: Element is not a valid text input');
       return;
     }
 
@@ -2100,7 +2074,6 @@ Hooks.PromptEditor = {
   // Helper method to safely get element content
   getElementContent() {
     if (!this.el) {
-      console.warn('⚠️ Element is null or undefined');
       return '';
     }
 
@@ -2119,7 +2092,6 @@ Hooks.PromptEditor = {
       // Ensure we always return a string
       return typeof content === 'string' ? content : '';
     } catch (error) {
-      console.warn('⚠️ Failed to get element content:', error);
       return '';
     }
   },
@@ -2135,14 +2107,12 @@ Hooks.PromptEditor = {
         this.el.textContent = content;
       }
     } catch (error) {
-      console.warn('⚠️ Failed to set element content:', error);
     }
   },
 
   // Error handling method
   handleError(error) {
     // Log error details
-    console.error('PromptEditor Error Details:', {
       error: error.message,
       stack: error.stack,
       element: this.el,
@@ -2173,7 +2143,6 @@ Hooks.PromptEditor = {
       try {
         this.handleContentChange(e);
       } catch (error) {
-        console.error('❌ Error handling content change:', error);
       }
     };
     this.el.addEventListener('input', this.eventHandlers.input);
@@ -2183,7 +2152,6 @@ Hooks.PromptEditor = {
       try {
         this.handleKeyboardShortcuts(e);
       } catch (error) {
-        console.error('❌ Error handling keyboard shortcuts:', error);
       }
     };
     this.el.addEventListener('keydown', this.eventHandlers.keydown);
@@ -2193,7 +2161,6 @@ Hooks.PromptEditor = {
       try {
         this.el.classList.add('editor-focused');
       } catch (error) {
-        console.error('❌ Error handling focus:', error);
       }
     };
     this.el.addEventListener('focus', this.eventHandlers.focus);
@@ -2202,7 +2169,6 @@ Hooks.PromptEditor = {
       try {
         this.el.classList.remove('editor-focused');
       } catch (error) {
-        console.error('❌ Error handling blur:', error);
       }
     };
     this.el.addEventListener('blur', this.eventHandlers.blur);
@@ -2211,7 +2177,6 @@ Hooks.PromptEditor = {
   setupAutoResize() {
     // Only apply auto-resize to textareas
     if (!this.isTextArea()) {
-      console.debug('📏 Skipping auto-resize: element is not a textarea');
       return;
     }
 
@@ -2223,7 +2188,6 @@ Hooks.PromptEditor = {
           this.el.style.height = 'auto';
           this.el.style.height = `${Math.max(this.el.scrollHeight, 100)}px`;
         } catch (error) {
-          console.warn('⚠️ Failed to resize textarea:', error);
         }
       };
 
@@ -2234,13 +2198,11 @@ Hooks.PromptEditor = {
       // Initial resize
       resize();
     } catch (error) {
-      console.error('❌ Failed to setup auto-resize:', error);
     }
   },
 
   setupSyntaxHighlighting() {
     if (!this.isValidElement()) {
-      console.debug('📝 Skipping syntax highlighting: element is not valid');
       return;
     }
 
@@ -2248,7 +2210,6 @@ Hooks.PromptEditor = {
       // Basic syntax highlighting for prompt templates
       const highlightSyntax = () => {
         if (!this.el || !this.isValidElement()) {
-          console.warn('⚠️ Element or validation failed in highlightSyntax');
           return;
         }
 
@@ -2257,7 +2218,6 @@ Hooks.PromptEditor = {
 
           // Ensure content is a string and not null/undefined
           if (!content || typeof content !== 'string') {
-            console.warn('⚠️ Content is not a valid string:', {
               type: typeof content,
               value: content,
               element: this.el.tagName,
@@ -2279,7 +2239,6 @@ Hooks.PromptEditor = {
             try {
               cursorPos = this.el.selectionStart || 0;
             } catch (e) {
-              console.warn('⚠️ Failed to get cursor position:', e);
             }
           }
 
@@ -2293,11 +2252,9 @@ Hooks.PromptEditor = {
             try {
               this.el.setSelectionRange(cursorPos, cursorPos);
             } catch (e) {
-              console.warn('⚠️ Failed to set cursor position:', e);
             }
           }
         } catch (error) {
-          console.error('❌ Failed to highlight syntax:', error, {
             element: this.el,
             elementType: this.el?.tagName,
             elementId: this.el?.id
@@ -2314,18 +2271,15 @@ Hooks.PromptEditor = {
         try {
           highlightSyntax();
         } catch (error) {
-          console.error('❌ Failed initial syntax highlighting:', error);
         }
       }, 100);
     } catch (error) {
-      console.error('❌ Failed to setup syntax highlighting:', error);
     }
   },
 
   setupAutoCompletion() {
     // Only setup auto-completion for text inputs and textareas
     if (!this.isTextInput() && !this.isTextArea()) {
-      console.debug('📝 Skipping auto-completion: element does not support cursor position');
       return;
     }
 
@@ -2357,7 +2311,6 @@ Hooks.PromptEditor = {
             }
           }
         } catch (error) {
-          console.warn('⚠️ Failed to handle auto-completion:', error);
         }
       };
 
@@ -2365,7 +2318,6 @@ Hooks.PromptEditor = {
       this.keyupHandler = keyupHandler;
       this.el.addEventListener('keyup', this.keyupHandler);
     } catch (error) {
-      console.error('❌ Failed to setup auto-completion:', error);
     }
   },
 
@@ -2415,7 +2367,6 @@ Hooks.PromptEditor = {
         document.addEventListener('click', outsideClickHandler, { once: true });
       }, 100);
     } catch (error) {
-      console.error('❌ Failed to show auto-complete suggestions:', error);
     }
   },
 
@@ -2446,7 +2397,6 @@ Hooks.PromptEditor = {
         this.el.dispatchEvent(new Event('input', { bubbles: true }));
       }
     } catch (error) {
-      console.error('❌ Failed to insert suggestion:', error);
     }
   },
 
@@ -2463,7 +2413,6 @@ Hooks.PromptEditor = {
         cursor_position: cursorPosition
       });
     } catch (error) {
-      console.error('❌ Failed to handle content change:', error);
     }
   },
 
@@ -2497,7 +2446,6 @@ Hooks.PromptEditor = {
         this.el.setSelectionRange(start + spaces.length, start + spaces.length);
       }
     } catch (error) {
-      console.error('❌ Failed to handle keyboard shortcuts:', error);
     }
   },
 
@@ -2512,12 +2460,10 @@ Hooks.PromptEditor = {
         this.setupSyntaxHighlighting();
       }
     } catch (error) {
-      console.error('❌ Failed to refresh editor:', error);
     }
   },
 
   destroyed() {
-    console.debug('🧹 Destroying PromptEditor hook');
 
     try {
       // Clean up event handlers
@@ -2526,7 +2472,6 @@ Hooks.PromptEditor = {
           try {
             this.el.removeEventListener(event, handler);
           } catch (error) {
-            console.warn(`⚠️ Failed to remove ${event} event listener:`, error);
           }
         });
         this.eventHandlers = null;
@@ -2537,7 +2482,6 @@ Hooks.PromptEditor = {
         try {
           this.el.removeEventListener('input', this.resizeHandler);
         } catch (error) {
-          console.warn('⚠️ Failed to remove resize handler:', error);
         }
         this.resizeHandler = null;
       }
@@ -2546,7 +2490,6 @@ Hooks.PromptEditor = {
         try {
           this.el.removeEventListener('input', this.syntaxHandler);
         } catch (error) {
-          console.warn('⚠️ Failed to remove syntax handler:', error);
         }
         this.syntaxHandler = null;
       }
@@ -2555,7 +2498,6 @@ Hooks.PromptEditor = {
         try {
           this.el.removeEventListener('keyup', this.keyupHandler);
         } catch (error) {
-          console.warn('⚠️ Failed to remove keyup handler:', error);
         }
         this.keyupHandler = null;
       }
@@ -2566,14 +2508,12 @@ Hooks.PromptEditor = {
         try {
           dropdown.remove();
         } catch (error) {
-          console.warn('⚠️ Failed to remove autocomplete dropdown:', error);
         }
       }
 
       // Clean up editor reference
       this.editor = null;
     } catch (error) {
-      console.error('❌ Failed to destroy PromptEditor hook:', error);
     }
   }
 };
@@ -2581,13 +2521,11 @@ Hooks.PromptEditor = {
 // EventsAutoScroll Hook - Auto-scroll for event streams and logs
 Hooks.EventsAutoScroll = {
   mounted() {
-    console.debug('🚀 Mounting EventsAutoScroll hook');
     this.initializeAutoScroll();
     this.setupScrollBehavior();
   },
 
   updated() {
-    console.debug('🔄 EventsAutoScroll hook updated');
     this.handleContentUpdate();
   },
 
@@ -2773,7 +2711,6 @@ Hooks.EventsAutoScroll = {
   },
 
   destroyed() {
-    console.debug('🧹 Destroying EventsAutoScroll hook');
 
     // Clean up scroll button
     if (this.scrollButton) {
@@ -2926,9 +2863,7 @@ window.addEventListener('prismatic:copy-text', (e) => {
   const text = e.detail.text;
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(() => {
-      console.debug('Text copied to clipboard');
     }).catch(err => {
-      console.error('Failed to copy text:', err);
     });
   } else {
     // Fallback for older browsers
@@ -2940,9 +2875,7 @@ window.addEventListener('prismatic:copy-text', (e) => {
     textarea.select();
     try {
       document.execCommand('copy');
-      console.debug('Text copied to clipboard (fallback)');
     } catch (err) {
-      console.error('Failed to copy text:', err);
     }
     document.body.removeChild(textarea);
   }
@@ -2955,7 +2888,6 @@ window.addEventListener('prismatic:copy-text', (e) => {
 // Operations Chart Hook - Real-time operations per second visualization
 Hooks.OperationsChart = {
   mounted() {
-    console.debug('🚀 Mounting OperationsChart with real-time updates');
     this.initializeChart();
 
     // Listen for real-time updates from LiveView
@@ -3069,7 +3001,6 @@ Hooks.OperationsChart = {
     // Update the chart
     this.chart.update('none'); // Smooth update without animation
 
-    console.debug(`📊 Operations updated: ${newValue} ops/sec`);
   },
 
   destroyed() {
@@ -3082,7 +3013,6 @@ Hooks.OperationsChart = {
 // Latency Chart Hook - Real-time latency visualization
 Hooks.LatencyChart = {
   mounted() {
-    console.debug('⏱️ Mounting LatencyChart with real-time updates');
     this.initializeChart();
 
     // Listen for real-time updates from LiveView
@@ -3210,7 +3140,6 @@ Hooks.LatencyChart = {
     // Update the chart
     this.chart.update('none'); // Smooth update without animation
 
-    console.debug(`⏱️ Latency updated: ${newValue}ms`);
   },
 
   destroyed() {
@@ -3295,7 +3224,6 @@ Hooks.Chart = {
   initChart() {
     const canvas = this.el.querySelector('canvas');
     if (!canvas) {
-      console.error('Chart canvas not found');
       return;
     }
 
@@ -3305,13 +3233,11 @@ Hooks.Chart = {
     try {
       this.chart = new Chart(ctx, config);
     } catch (error) {
-      console.error('Error initializing chart:', error);
     }
   },
 
   updateChart(data, labels) {
     if (!this.chart) {
-      console.error('Chart not initialized');
       return;
     }
 
@@ -3326,7 +3252,6 @@ Hooks.Chart = {
 
       this.chart.update();
     } catch (error) {
-      console.error('Error updating chart:', error);
     }
   },
 
@@ -3353,7 +3278,6 @@ Hooks.ViolationChart = {
   initChart() {
     const canvas = this.el;
     if (!canvas) {
-      console.error('Violation chart canvas not found');
       return;
     }
 
@@ -3403,13 +3327,11 @@ Hooks.ViolationChart = {
         }
       });
     } catch (error) {
-      console.error('Error initializing violation chart:', error);
     }
   },
 
   updateChart(data) {
     if (!this.chart) {
-      console.error('Violation chart not initialized');
       return;
     }
 
@@ -3422,7 +3344,6 @@ Hooks.ViolationChart = {
       }
       this.chart.update('none'); // Update without animation for real-time feel
     } catch (error) {
-      console.error('Error updating violation chart:', error);
     }
   },
 
@@ -3456,7 +3377,6 @@ const HeartbeatIndicator = {
       this.checkHeartbeatTimeout();
     }, 2000); // Check every 2 seconds
 
-    console.debug(`HeartbeatIndicator mounted for society: ${this.society || 'all'}`);
   },
 
   // Handle heartbeat events from Phoenix
@@ -3659,7 +3579,6 @@ Hooks.TableCollaboration = TableCollaboration;
 // Billing Usage Chart Hook - Real-time billing metrics visualization
 Hooks.UsageChart = {
   mounted() {
-    console.debug('💰 Mounting UsageChart for billing dashboard');
     this.initializeChart();
 
     // Listen for real-time updates from LiveView
@@ -3892,7 +3811,6 @@ Hooks.UsageChart = {
     // Update the chart
     this.chart.update('none'); // Smooth update without animation
 
-    console.debug(`💰 Usage updated: API=${api_calls}, Storage=${storage_gb}GB, Investigations=${investigations}`);
   },
 
   destroyed() {
@@ -3924,7 +3842,6 @@ Hooks.FileDownload = {
       window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
 
-      console.debug(`📥 Downloaded file: ${filename}`);
     });
   }
 };
@@ -3961,7 +3878,6 @@ Hooks.PrintReport = {
         }
       }, 1000);
 
-      console.debug('📄 Print dialog opened for PDF export');
     });
   }
 };
@@ -4018,9 +3934,7 @@ Hooks.VisitorTrackerHook = {
       // Start progressive data check with backoff
       this.startDataCheckSequence();
 
-      console.debug('[VisitorTrackerHook] Mounted - race condition protection active');
     } catch (error) {
-      console.error('[VisitorTrackerHook] Mount error:', error);
       // Attempt recovery
       this.attemptRecovery();
     }
@@ -4028,7 +3942,6 @@ Hooks.VisitorTrackerHook = {
 
   // Handle LiveView reconnection - critical for SPA navigation
   reconnected() {
-    console.debug('[VisitorTrackerHook] Reconnected - resyncing data');
     this._dataSent = false; // Allow resend on reconnect
     this._retryCount = 0;
     this.startDataCheckSequence();
@@ -4044,7 +3957,6 @@ Hooks.VisitorTrackerHook = {
   scheduleDataCheck() {
     if (!this._initialized || this._dataSent) return;
     if (this._retryCount >= this._maxRetries) {
-      console.warn('[VisitorTrackerHook] Max retries reached - tracker may not be loaded');
       return;
     }
 
@@ -4077,7 +3989,6 @@ Hooks.VisitorTrackerHook = {
         this.scheduleDataCheck();
       }
     } catch (error) {
-      console.error('[VisitorTrackerHook] Data check error:', error);
       this.scheduleDataCheck();
     }
   },
@@ -4128,18 +4039,15 @@ Hooks.VisitorTrackerHook = {
   // Called when tracker is ready with data (deduplicated)
   trackerReady(visitorId, fingerprint) {
     if (!this._initialized) {
-      console.warn('[VisitorTrackerHook] trackerReady called but hook not initialized');
       return;
     }
 
     if (!visitorId) {
-      console.warn('[VisitorTrackerHook] trackerReady called with empty visitorId');
       return;
     }
 
     // Prevent duplicate sends
     if (this._dataSent && this._lastVisitorId === visitorId) {
-      console.debug('[VisitorTrackerHook] Data already sent for this visitor, skipping');
       return;
     }
 
@@ -4153,9 +4061,7 @@ Hooks.VisitorTrackerHook = {
       this._lastVisitorId = visitorId;
       this.clearPendingTimeouts();
 
-      console.debug('[VisitorTrackerHook] Tracker data sent to LiveView:', visitorId.substring(0, 20) + '...');
     } catch (error) {
-      console.error('[VisitorTrackerHook] Failed to push event:', error);
       this._dataSent = false; // Allow retry
     }
   },
@@ -4175,7 +4081,6 @@ Hooks.VisitorTrackerHook = {
         components: typeof sanitized.components === 'object' ? sanitized.components : {}
       };
     } catch (e) {
-      console.warn('[VisitorTrackerHook] Could not sanitize fingerprint:', e);
       return null;
     }
   },
@@ -4184,7 +4089,6 @@ Hooks.VisitorTrackerHook = {
   sendTestEvent() {
     const visitorData = this.getVisitorData();
     if (!visitorData || !visitorData.visitorId) {
-      console.warn('[VisitorTrackerHook] Cannot send test event - no visitor data');
       return Promise.resolve(false);
     }
 
@@ -4213,14 +4117,12 @@ Hooks.VisitorTrackerHook = {
         return true;
       })
       .catch(error => {
-        console.error('[VisitorTrackerHook] Test event failed:', error);
         return false;
       });
   },
 
   // Attempt recovery from errors
   attemptRecovery() {
-    console.debug('[VisitorTrackerHook] Attempting recovery...');
     this._initialized = true;
     this._dataSent = false;
     this._retryCount = 0;
@@ -4235,7 +4137,6 @@ Hooks.VisitorTrackerHook = {
 
   // Cleanup on destroy - prevent memory leaks
   destroyed() {
-    console.debug('[VisitorTrackerHook] Destroyed - cleaning up');
     this._initialized = false;
 
     // Clear all timeouts
@@ -4268,18 +4169,15 @@ Hooks.VisitorTrackerHook = {
 
 const ChartJS = {
   mounted() {
-    console.debug('ChartJS hook mounted for element:', this.el.id);
     this.initChart();
   },
 
   updated() {
-    console.debug('ChartJS hook updated for element:', this.el.id);
     this.destroyChart();
     this.initChart();
   },
 
   destroyed() {
-    console.debug('ChartJS hook destroyed for element:', this.el.id);
     this.destroyChart();
   },
 
@@ -4289,7 +4187,6 @@ const ChartJS = {
       const chartData = JSON.parse(this.el.dataset.chartData || '{}');
       const chartOptions = JSON.parse(this.el.dataset.chartOptions || '{}');
 
-      console.debug('Initializing chart:', {
         type: chartType,
         data: chartData,
         options: chartOptions
@@ -4325,9 +4222,7 @@ const ChartJS = {
         options: finalOptions
       });
 
-      console.debug('Chart created successfully:', this.chart);
     } catch (error) {
-      console.error('Error initializing chart:', error);
     }
   },
 
@@ -4337,7 +4232,6 @@ const ChartJS = {
         this.chart.destroy();
         this.chart = null;
       } catch (error) {
-        console.error('Error destroying chart:', error);
       }
     }
   },
@@ -4406,18 +4300,15 @@ Hooks.ChartJS = ChartJS;
 
 const D3Heatmap = {
   mounted() {
-    console.debug('D3Heatmap hook mounted for element:', this.el.id);
     this.renderHeatmap();
   },
 
   updated() {
-    console.debug('D3Heatmap hook updated for element:', this.el.id);
     this.clearHeatmap();
     this.renderHeatmap();
   },
 
   destroyed() {
-    console.debug('D3Heatmap hook destroyed for element:', this.el.id);
     this.clearHeatmap();
   },
 
@@ -4512,9 +4403,7 @@ const D3Heatmap = {
       g.append("g")
         .call(d3.axisLeft(yScale));
 
-      console.debug('D3 heatmap rendered successfully');
     } catch (error) {
-      console.error('Error rendering D3 heatmap:', error);
       this.renderFallback();
     }
   },

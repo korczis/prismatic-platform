@@ -92,6 +92,9 @@ defmodule PrismaticQuantumSecurity do
         performance_monitoring: true
       )
   """
+
+  alias PrismaticQuantumSecurity.TrinityGate
+
   @spec initialize(keyword()) :: {:ok, :initialized} | {:error, term()}
   def initialize(opts \\ []) do
     security_level = Keyword.get(opts, :security_level, :standard)
@@ -253,5 +256,68 @@ defmodule PrismaticQuantumSecurity do
       _ ->
         {:error, :environment_config_invalid}
     end
+  end
+
+  # Trinity Gate Layer 14 API
+
+  @doc """
+  Run Trinity Gate Layer 14 quantum cryptographic validation.
+
+  Validates all registered post-quantum algorithms through three phases:
+  structural, cryptographic, and quantum resistance validation.
+
+  ## Returns
+
+  - `{:ok, Layer14Report.t()}` - Validation completed with report
+  - `{:error, reason}` - Validation failed
+
+  ## Examples
+
+      iex> result = PrismaticQuantumSecurity.trinity_gate_validate()
+      iex> match?({:ok, _report}, result) or match?({:error, _reason}, result)
+      true
+  """
+  @spec trinity_gate_validate() :: {:ok, map()} | {:error, term()}
+  def trinity_gate_validate do
+    TrinityGate.Layer14.validate()
+  end
+
+  @doc """
+  Get current Trinity Gate Layer 14 validation status.
+
+  ## Returns
+
+  Status atom: `:idle | :validating | :passed | :failed | :degraded`
+
+  ## Examples
+
+      iex> status = PrismaticQuantumSecurity.trinity_gate_status()
+      iex> status in [:idle, :validating, :passed, :failed, :degraded]
+      true
+  """
+  @spec trinity_gate_status() :: atom()
+  def trinity_gate_status do
+    TrinityGate.Layer14.status()
+  end
+
+  @doc """
+  Get the last Trinity Gate Layer 14 validation result.
+
+  Fast ETS lookup - returns cached validation report.
+
+  ## Returns
+
+  - `Layer14Report.t()` - Most recent validation report
+  - `nil` - No validation has been run yet
+
+  ## Examples
+
+      iex> result = PrismaticQuantumSecurity.trinity_gate_last_result()
+      iex> result == nil or is_map(result)
+      true
+  """
+  @spec trinity_gate_last_result() :: map() | nil
+  def trinity_gate_last_result do
+    TrinityGate.Layer14.last_result()
   end
 end

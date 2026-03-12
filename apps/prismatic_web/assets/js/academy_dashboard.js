@@ -24,7 +24,6 @@ document.addEventListener('alpine:init', () => {
 
     init() {
       // Initialize dashboard
-      console.debug('Academy Dashboard initialized');
       this.loadInterconnections();
       this.setupEventListeners();
     },
@@ -51,7 +50,6 @@ document.addEventListener('alpine:init', () => {
         await this.loadRecommendations();
 
       } catch (error) {
-        console.error('Failed to load interconnections:', error);
         this.interconnectionError = error.message;
         this.interconnectionCount = 0;
       } finally {
@@ -76,7 +74,6 @@ document.addEventListener('alpine:init', () => {
         }
 
       } catch (error) {
-        console.warn('Failed to load recommendations, using fallback:', error);
         this.recommendedPath = this.generateSampleRecommendations();
         this.recommendationError = error.message;
       } finally {
@@ -350,7 +347,6 @@ document.addEventListener('alpine:init', () => {
         this.renderGraph();
 
       } catch (error) {
-        console.error('Error loading topic connections:', error);
         this.error = error.message;
 
         // Fallback to mock data for demonstration

@@ -133,7 +133,6 @@ document.addEventListener('alpine:init', () => {
           const data = await response.json();
           this.processInterconnections(data);
         } catch (error) {
-          console.warn('Failed to load interconnections:', error);
         }
       }
     },

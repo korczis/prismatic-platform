@@ -10,7 +10,6 @@
 const fs = require('fs');
 const path = require('path');
 
-console.log('🧪 Academy JavaScript Test Setup Validation\n');
 
 // Check required files exist
 const requiredFiles = [
@@ -26,14 +25,12 @@ const requiredFiles = [
   '../../package.json'
 ];
 
-console.log('📁 Checking required files...');
 let allFilesExist = true;
 
 requiredFiles.forEach(file => {
   const filePath = path.join(__dirname, file);
   const exists = fs.existsSync(filePath);
   const status = exists ? '✅' : '❌';
-  console.log(`   ${status} ${file}`);
 
   if (!exists) {
     allFilesExist = false;
@@ -41,12 +38,10 @@ requiredFiles.forEach(file => {
 });
 
 if (!allFilesExist) {
-  console.log('\n❌ Missing required files. Please ensure all files are created.');
   process.exit(1);
 }
 
 // Check package.json test configuration
-console.log('\n📦 Checking package.json configuration...');
 
 try {
   const packageJsonPath = path.join(__dirname, '../../package.json');
@@ -63,12 +58,10 @@ try {
   requiredScripts.forEach(script => {
     const hasScript = packageJson.scripts && packageJson.scripts[script];
     const status = hasScript ? '✅' : '❌';
-    console.log(`   ${status} scripts.${script}`);
   });
 
   // Check Jest configuration
   const hasJestConfig = packageJson.jest;
-  console.log(`   ${hasJestConfig ? '✅' : '❌'} jest configuration`);
 
   // Check required dependencies
   const requiredDevDeps = [
@@ -80,20 +73,16 @@ try {
     '@babel/preset-env'
   ];
 
-  console.log('\n🔧 Checking test dependencies...');
   requiredDevDeps.forEach(dep => {
     const hasDep = packageJson.devDependencies && packageJson.devDependencies[dep];
     const status = hasDep ? '✅' : '❌';
-    console.log(`   ${status} ${dep}`);
   });
 
 } catch (error) {
-  console.log('❌ Error reading package.json:', error.message);
   process.exit(1);
 }
 
 // Check Jest configuration
-console.log('\n⚙️  Checking Jest configuration...');
 
 try {
   const jestConfigPath = path.join(__dirname, '../../jest.config.js');
@@ -110,32 +99,25 @@ try {
   requiredConfig.forEach(config => {
     const hasConfig = jestConfig[config] !== undefined;
     const status = hasConfig ? '✅' : '❌';
-    console.log(`   ${status} ${config}`);
   });
 
 } catch (error) {
-  console.log('❌ Error reading Jest configuration:', error.message);
   process.exit(1);
 }
 
 // Check Babel configuration
-console.log('\n🔄 Checking Babel configuration...');
 
 try {
   const babelConfigPath = path.join(__dirname, '../../babel.config.js');
   const babelConfig = require(babelConfigPath);
 
   const hasPresets = babelConfig.presets && babelConfig.presets.length > 0;
-  console.log(`   ${hasPresets ? '✅' : '❌'} presets configured`);
 
 } catch (error) {
-  console.log('❌ Error reading Babel configuration:', error.message);
   process.exit(1);
 }
 
 // Summary
-console.log('\n📊 Validation Summary');
-console.log('─'.repeat(50));
 
 const checkResults = [
   { name: 'Required Files', status: allFilesExist },
@@ -147,21 +129,12 @@ const checkResults = [
 
 checkResults.forEach(result => {
   const status = result.status ? '✅ PASS' : '❌ FAIL';
-  console.log(`   ${result.name}: ${status}`);
 });
 
 const allPassed = checkResults.every(result => result.status);
 
 if (allPassed) {
-  console.log('\n🎉 All checks passed! Test infrastructure is ready.');
-  console.log('\n🚀 Next steps:');
-  console.log('   1. Install dependencies: npm install');
-  console.log('   2. Run tests: npm run test:academy');
-  console.log('   3. Check coverage: npm run test:coverage');
-  console.log('   4. Start development: npm run test:academy:watch');
 } else {
-  console.log('\n❌ Some checks failed. Please address the issues above.');
   process.exit(1);
 }
 
-console.log('');

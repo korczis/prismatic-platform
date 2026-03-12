@@ -28,7 +28,6 @@ export const AcademyConfidenceChart = {
         const data = JSON.parse(initialData);
         this.updateChart(data);
       } catch (error) {
-        console.warn('Failed to parse initial confidence data:', error);
       }
     }
 
@@ -277,7 +276,6 @@ export const AcademyConfidenceChart = {
       this.evidenceBuffer = [];
 
     } catch (error) {
-      console.error('Failed to flush evidence buffer:', error);
     }
   },
 
@@ -325,7 +323,6 @@ export const AcademyConfidenceChart = {
       this.chart.update('active');
 
     } catch (error) {
-      console.error('Failed to update academy confidence chart:', error);
     }
   }
 };

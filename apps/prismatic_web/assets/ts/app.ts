@@ -9,22 +9,35 @@ export { Hooks };
 
 // Initialize global TypeScript functionality
 export function initializeApp() {
-  console.log('Prismatic TypeScript application initialized');
+  // Application initialization complete - no debug logging in production
 
-  // Any global initialization code can go here
+  // Setup error handling and monitoring
   setupGlobalErrorHandling();
   setupPerformanceMonitoring();
 }
 
 function setupGlobalErrorHandling() {
   window.addEventListener('error', (event) => {
-    console.error('Global error caught:', event.error);
-    // Could integrate with error tracking service here
+    // Send to telemetry/error tracking service instead of console
+    if (window.telemetryHooks?.reportError) {
+      window.telemetryHooks.reportError('global_error', {
+        message: event.error?.message,
+        filename: event.filename,
+        lineno: event.lineno,
+        colno: event.colno,
+        stack: event.error?.stack
+      });
+    }
   });
 
   window.addEventListener('unhandledrejection', (event) => {
-    console.error('Unhandled promise rejection:', event.reason);
-    // Could integrate with error tracking service here
+    // Send to telemetry/error tracking service instead of console
+    if (window.telemetryHooks?.reportError) {
+      window.telemetryHooks.reportError('unhandled_promise_rejection', {
+        reason: event.reason?.message || String(event.reason),
+        stack: event.reason?.stack
+      });
+    }
   });
 }
 
@@ -35,7 +48,14 @@ function setupPerformanceMonitoring() {
       const perfData = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming;
       if (perfData) {
         const loadTime = perfData.loadEventEnd - perfData.loadEventStart;
-        console.log(`Page load time: ${loadTime}ms`);
+
+        // Send performance metrics to telemetry instead of console
+        if (window.telemetryHooks?.recordMetric) {
+          window.telemetryHooks.recordMetric('page_load_time', loadTime, {
+            url: window.location.pathname,
+            timestamp: Date.now()
+          });
+        }
       }
     }
   });

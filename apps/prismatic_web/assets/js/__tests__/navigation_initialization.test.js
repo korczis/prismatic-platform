@@ -384,7 +384,6 @@ describe('Navigation JavaScript Initialization', () => {
         try {
           new Drawer(drawer);
         } catch (error) {
-          console.error('Drawer initialization failed:', error);
           // Fallback behavior could be implemented here
         }
       }).not.toThrow();
@@ -426,7 +425,6 @@ describe('Navigation JavaScript Initialization', () => {
         try {
           button.addEventListener('click', () => {});
         } catch (error) {
-          console.error('Event listener attachment failed:', error);
           // Fallback: direct onclick assignment
           button.onclick = () => {};
         }

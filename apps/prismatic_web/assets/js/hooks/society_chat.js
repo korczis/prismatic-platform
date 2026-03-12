@@ -89,7 +89,6 @@ export const CommandInput = {
       this.pushEvent("update_input", { value: matches[0] + " " });
     } else if (matches.length > 1) {
       // Show autocomplete suggestions (future enhancement)
-      console.debug("Multiple matches:", matches);
     }
   }
 };
@@ -136,7 +135,6 @@ export const MessageNotifications = {
       oscillator.start(audioContext.currentTime);
       oscillator.stop(audioContext.currentTime + 0.1);
     } catch (error) {
-      console.warn("Could not play notification sound:", error);
     }
   },
 

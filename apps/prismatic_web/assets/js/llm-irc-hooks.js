@@ -309,7 +309,6 @@ export const CodeBlockCopy = {
             button.textContent = 'Copy';
           }, 2000);
         } catch (err) {
-          console.error('Failed to copy code:', err);
           button.textContent = 'Failed';
           setTimeout(() => {
             button.textContent = 'Copy';

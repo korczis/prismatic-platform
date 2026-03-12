@@ -298,4 +298,3 @@ window.TelemetryHooks = {
   TelemetryCircuitBreakerChart
 };
 
-console.debug('✅ Telemetry Dashboard Chart.js hooks loaded successfully');

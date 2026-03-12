@@ -53,13 +53,13 @@ export const ChartHook: ChartHook = {
   initializeChart() {
     const canvas = this.el.querySelector('canvas') as HTMLCanvasElement;
     if (!canvas) {
-      console.error('Chart canvas not found');
+      // Chart canvas not found - fail silently in production, element may be conditional
       return;
     }
 
     const ctx = canvas.getContext('2d');
     if (!ctx) {
-      console.error('Could not get canvas context');
+      // Could not get canvas context - fail silently, browser may not support canvas
       return;
     }
 
@@ -117,13 +117,19 @@ export const ChartHook: ChartHook = {
     try {
       this.chart = new Chart(ctx, config);
     } catch (error) {
-      console.error('Failed to create chart:', error);
+      // Failed to create chart - report to telemetry if available
+      if (window.telemetryHooks?.reportError) {
+        window.telemetryHooks.reportError('chart_creation_failed', {
+          chartType,
+          error: error instanceof Error ? error.message : String(error)
+        });
+      }
     }
   },
 
   updateChart(data: ChartData, options?: Partial<ChartOptions>) {
     if (!this.chart) {
-      console.warn('Chart not initialized, attempting to initialize...');
+      // Chart not initialized, attempting to initialize
       this.initializeChart();
       return;
     }
@@ -140,7 +146,12 @@ export const ChartHook: ChartHook = {
       // Animate the update
       this.chart.update('active');
     } catch (error) {
-      console.error('Failed to update chart:', error);
+      // Failed to update chart - report to telemetry if available
+      if (window.telemetryHooks?.reportError) {
+        window.telemetryHooks.reportError('chart_update_failed', {
+          error: error instanceof Error ? error.message : String(error)
+        });
+      }
     }
   },
 
@@ -149,7 +160,12 @@ export const ChartHook: ChartHook = {
       try {
         this.chart.destroy();
       } catch (error) {
-        console.error('Failed to destroy chart:', error);
+        // Failed to destroy chart - report to telemetry if available
+        if (window.telemetryHooks?.reportError) {
+          window.telemetryHooks.reportError('chart_destroy_failed', {
+            error: error instanceof Error ? error.message : String(error)
+          });
+        }
       } finally {
         this.chart = null;
       }

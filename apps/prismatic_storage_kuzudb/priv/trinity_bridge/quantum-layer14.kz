@@ -1,0 +1,266 @@
+// Trinity Gate Layer 14: Quantum Cryptographic Validation Bridge
+// KuzuDB Graph Schema for post-quantum cryptographic validation
+//
+// This bridge provides graph-based validation constraints for Trinity Gate Layer 14
+// quantum cryptographic algorithms using structural integrity and relationships.
+
+// Node Tables
+
+// Quantum Algorithm node table
+CREATE NODE TABLE QuantumAlgorithm(
+    algorithm_id STRING,
+    family STRING,
+    variant STRING,
+    nist_security_level STRING,
+    classical_bits_security INT64,
+    quantum_bits_security INT64,
+    key_size_bytes INT64,
+    signature_size_bytes INT64,
+    performance_class STRING,
+    is_active BOOLEAN,
+    created_at TIMESTAMP,
+    last_validated_at TIMESTAMP,
+    validation_count INT64,
+    PRIMARY KEY (algorithm_id)
+);
+
+// Algorithm Family classification
+CREATE NODE TABLE AlgorithmFamily(
+    family_name STRING,
+    family_type STRING,  // "kem" | "signature"
+    post_quantum BOOLEAN,
+    nist_approved BOOLEAN,
+    description STRING,
+    min_security_level STRING,
+    max_security_level STRING,
+    PRIMARY KEY (family_name)
+);
+
+// NIST Security Level specifications
+CREATE NODE TABLE NISTSecurityLevel(
+    level_name STRING,
+    level_number INT64,
+    classical_bits INT64,
+    quantum_bits_threshold INT64,
+    aes_equivalent STRING,
+    description STRING,
+    PRIMARY KEY (level_name)
+);
+
+// Validation Result tracking
+CREATE NODE TABLE ValidationResult(
+    result_id STRING,
+    algorithm_id STRING,
+    timestamp TIMESTAMP,
+    layer INT64,
+    overall_verdict STRING,
+    structural_phase STRING,
+    cryptographic_phase STRING,
+    quantum_resistance_phase STRING,
+    confidence_score DOUBLE,
+    duration_ms INT64,
+    validator_version STRING,
+    PRIMARY KEY (result_id)
+);
+
+// Trinity Bridge Component tracking
+CREATE NODE TABLE TrinityBridgeComponent(
+    component_name STRING,
+    component_type STRING,  // "lean4" | "prolog" | "kuzu"
+    last_check_timestamp TIMESTAMP,
+    status STRING,
+    evidence_count INT64,
+    confidence_contribution DOUBLE,
+    PRIMARY KEY (component_name)
+);
+
+// Relationship Tables
+
+// Algorithm belongs to family
+CREATE REL TABLE BELONGS_TO_FAMILY(
+    FROM QuantumAlgorithm TO AlgorithmFamily,
+    relationship_type STRING DEFAULT "belongs_to",
+    verified_at TIMESTAMP
+);
+
+// Algorithm meets security level
+CREATE REL TABLE MEETS_SECURITY_LEVEL(
+    FROM QuantumAlgorithm TO NISTSecurityLevel,
+    meets_threshold BOOLEAN,
+    actual_quantum_bits INT64,
+    margin_bits INT64,
+    verified_at TIMESTAMP
+);
+
+// Algorithm supersedes (replacement relationship)
+CREATE REL TABLE SUPERSEDES(
+    FROM QuantumAlgorithm TO QuantumAlgorithm,
+    superseded_at TIMESTAMP,
+    reason STRING
+);
+
+// Validation result for algorithm
+CREATE REL TABLE VALIDATED_BY(
+    FROM QuantumAlgorithm TO ValidationResult,
+    validation_sequence INT64,
+    is_latest BOOLEAN
+);
+
+// Trinity component provides evidence
+CREATE REL TABLE PROVIDES_EVIDENCE(
+    FROM TrinityBridgeComponent TO ValidationResult,
+    evidence_type STRING,
+    evidence_value STRING,
+    weight DOUBLE
+);
+
+// Security level ordering
+CREATE REL TABLE SECURITY_LEVEL_ORDER(
+    FROM NISTSecurityLevel TO NISTSecurityLevel,
+    order_type STRING DEFAULT "stronger_than"
+);
+
+// Validation Constraints and Queries
+
+// Constraint: All algorithms must belong to a post-quantum family
+MACRO algorithm_has_post_quantum_family(algorithm_id) :=
+    MATCH (a:QuantumAlgorithm {algorithm_id: $algorithm_id})-[r:BELONGS_TO_FAMILY]->(f:AlgorithmFamily)
+    WHERE f.post_quantum = true
+    RETURN count(*) > 0;
+
+// Constraint: Algorithm quantum bits must meet NIST threshold
+MACRO algorithm_meets_nist_threshold(algorithm_id) :=
+    MATCH (a:QuantumAlgorithm {algorithm_id: $algorithm_id})-[r:MEETS_SECURITY_LEVEL]->(l:NISTSecurityLevel)
+    WHERE r.meets_threshold = true AND r.actual_quantum_bits >= l.quantum_bits_threshold
+    RETURN count(*) > 0;
+
+// Constraint: Classical bits >= Quantum bits
+MACRO classical_quantum_relationship_valid(algorithm_id) :=
+    MATCH (a:QuantumAlgorithm {algorithm_id: $algorithm_id})
+    WHERE a.classical_bits_security >= a.quantum_bits_security
+    RETURN count(*) > 0;
+
+// Constraint: Key size within family bounds
+MACRO key_size_within_bounds(algorithm_id) :=
+    MATCH (a:QuantumAlgorithm {algorithm_id: $algorithm_id})-[r:BELONGS_TO_FAMILY]->(f:AlgorithmFamily)
+    WHERE (f.family_name = "kyber" AND a.key_size_bytes >= 800 AND a.key_size_bytes <= 4000) OR
+          (f.family_name = "dilithium" AND a.key_size_bytes >= 1000 AND a.key_size_bytes <= 3000) OR
+          (f.family_name = "falcon" AND a.key_size_bytes >= 500 AND a.key_size_bytes <= 2000) OR
+          (f.family_name = "sphincs" AND a.key_size_bytes = 32)
+    RETURN count(*) > 0;
+
+// Layer 14 validation status macro
+MACRO layer14_validation_status() :=
+    MATCH (a:QuantumAlgorithm)-[v:VALIDATED_BY]->(r:ValidationResult)
+    WHERE r.layer = 14 AND v.is_latest = true
+    RETURN r.overall_verdict as verdict, count(*) as algorithm_count
+    ORDER BY algorithm_count DESC;
+
+// Trinity Bridge component health
+MACRO trinity_bridge_health() :=
+    MATCH (c:TrinityBridgeComponent)
+    RETURN c.component_type as component,
+           c.status as status,
+           c.evidence_count as evidence_count,
+           c.confidence_contribution as contribution;
+
+// Algorithm validation completeness
+MACRO validation_completeness() :=
+    MATCH (a:QuantumAlgorithm)
+    OPTIONAL MATCH (a)-[v:VALIDATED_BY]->(r:ValidationResult {layer: 14})
+    WHERE v.is_latest = true
+    RETURN count(a) as total_algorithms,
+           count(r) as validated_algorithms,
+           count(r) * 100.0 / count(a) as completion_percentage;
+
+// Algorithm family distribution
+MACRO family_distribution() :=
+    MATCH (a:QuantumAlgorithm)-[r:BELONGS_TO_FAMILY]->(f:AlgorithmFamily)
+    WHERE a.is_active = true
+    RETURN f.family_name as family,
+           f.family_type as type,
+           count(a) as algorithm_count
+    ORDER BY algorithm_count DESC;
+
+// Security level coverage
+MACRO security_level_coverage() :=
+    MATCH (a:QuantumAlgorithm)-[r:MEETS_SECURITY_LEVEL]->(l:NISTSecurityLevel)
+    WHERE r.meets_threshold = true
+    RETURN l.level_name as security_level,
+           l.quantum_bits_threshold as threshold,
+           count(a) as algorithms_at_level
+    ORDER BY l.level_number;
+
+// Failed validations analysis
+MACRO failed_validations() :=
+    MATCH (a:QuantumAlgorithm)-[v:VALIDATED_BY]->(r:ValidationResult)
+    WHERE r.layer = 14 AND r.overall_verdict = "failed" AND v.is_latest = true
+    RETURN a.algorithm_id as algorithm,
+           a.family as family,
+           r.structural_phase as structural,
+           r.cryptographic_phase as cryptographic,
+           r.quantum_resistance_phase as quantum_resistance,
+           r.timestamp as failed_at;
+
+// Performance impact analysis
+MACRO performance_impact() :=
+    MATCH (a:QuantumAlgorithm)
+    WHERE a.is_active = true
+    RETURN a.performance_class as performance_class,
+           avg(a.key_size_bytes) as avg_key_size,
+           count(a) as algorithm_count
+    ORDER BY avg_key_size;
+
+// Trinity Gate Layer 14 validation consistency
+MACRO layer14_consistency() :=
+    MATCH (a:QuantumAlgorithm)-[v:VALIDATED_BY]->(r:ValidationResult)
+    WHERE r.layer = 14 AND v.is_latest = true
+    WITH r.overall_verdict as verdict, count(*) as count
+    RETURN verdict, count, count * 100.0 / sum(count) OVER () as percentage;
+
+// Critical algorithms (high security level)
+MACRO critical_algorithms() :=
+    MATCH (a:QuantumAlgorithm)-[r:MEETS_SECURITY_LEVEL]->(l:NISTSecurityLevel)
+    WHERE l.level_name IN ["level5", "level3"] AND r.meets_threshold = true
+    RETURN a.algorithm_id as algorithm,
+           a.family as family,
+           l.level_name as security_level,
+           a.quantum_bits_security as quantum_bits;
+
+// Validation history trend
+MACRO validation_trend() :=
+    MATCH (r:ValidationResult)
+    WHERE r.layer = 14
+    RETURN r.timestamp as validation_time,
+           r.overall_verdict as verdict,
+           r.confidence_score as confidence
+    ORDER BY r.timestamp DESC
+    LIMIT 100;
+
+// Algorithm evolution tracking
+MACRO algorithm_evolution() :=
+    MATCH (old:QuantumAlgorithm)-[s:SUPERSEDES]->(new:QuantumAlgorithm)
+    RETURN old.algorithm_id as superseded_algorithm,
+           new.algorithm_id as new_algorithm,
+           old.quantum_bits_security as old_quantum_bits,
+           new.quantum_bits_security as new_quantum_bits,
+           s.superseded_at as evolution_date,
+           s.reason as evolution_reason;
+
+// Trinity Bridge evidence correlation
+MACRO evidence_correlation() :=
+    MATCH (c:TrinityBridgeComponent)-[e:PROVIDES_EVIDENCE]->(r:ValidationResult)
+    WHERE r.layer = 14
+    RETURN c.component_type as component,
+           r.overall_verdict as verdict,
+           avg(e.weight) as avg_evidence_weight,
+           count(e) as evidence_instances;
+
+// Layer 14 health summary
+MACRO layer14_health_summary() :=
+    CALL validation_completeness() YIELD total_algorithms, validated_algorithms, completion_percentage
+    CALL layer14_consistency() YIELD verdict, count, percentage
+    CALL trinity_bridge_health() YIELD component, status, evidence_count, contribution
+    RETURN total_algorithms, validated_algorithms, completion_percentage,
+           collect(verdict + ": " + toString(count)) as verdict_distribution,
+           collect(component + " (" + status + ")") as bridge_status;

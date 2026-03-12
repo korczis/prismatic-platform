@@ -11,7 +11,6 @@
 // Network Visualization Hook using D3.js
 export const NetworkVisualization = {
   mounted() {
-    console.debug("NetworkVisualization hook mounted");
     this.initializeVisualization();
 
     // Bind resize handler to preserve reference for removal
@@ -87,11 +86,9 @@ export const NetworkVisualization = {
 
   updateVisualization(data) {
     if (!data || !data.nodes || !data.links) {
-      console.warn("Invalid network data received");
       return;
     }
 
-    console.debug(`Updating network with ${data.nodes.length} nodes and ${data.links.length} links`);
 
     // Remove loading message
     this.g.selectAll('.loading-message').remove();
@@ -315,7 +312,6 @@ export const NetworkVisualization = {
 // Performance Chart Hook
 export const PerformanceChart = {
   mounted() {
-    console.debug("PerformanceChart hook mounted");
     this.initializeChart();
 
     this.handleEvent("update_performance_data", (data) => {
@@ -417,7 +413,6 @@ export const ExportDownload = {
 // Search Enhancement Hook
 export const SearchEnhancement = {
   mounted() {
-    console.debug("SearchEnhancement hook mounted");
 
     // Add keyboard shortcuts
     this.el.addEventListener('keydown', (event) => {

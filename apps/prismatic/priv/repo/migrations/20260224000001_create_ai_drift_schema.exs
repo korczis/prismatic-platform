@@ -21,7 +21,7 @@ defmodule Prismatic.Repo.Migrations.CreateAiDriftSchema do
     execute "CREATE EXTENSION IF NOT EXISTS \"btree_gin\"", ""
 
     # ai_drift_policies - Core policy definitions
-    create table(:ai_drift_policies, primary_key: false) do
+    create_if_not_exists table(:ai_drift_policies, primary_key: false) do
       add :id, :binary_id, primary_key: true, default: fragment("uuid_generate_v4()")
       add :name, :string, null: false
       add :description, :text
@@ -45,23 +45,23 @@ defmodule Prismatic.Repo.Migrations.CreateAiDriftSchema do
     end
 
     # Indexes for policies
-    create index(:ai_drift_policies, [:is_active])
-    create index(:ai_drift_policies, [:environment])
-    create index(:ai_drift_policies, [:environment, :is_active])
-    create index(:ai_drift_policies, [:version])
-    create index(:ai_drift_policies, [:created_by])
+    create_if_not_exists index(:ai_drift_policies, [:is_active])
+    create_if_not_exists index(:ai_drift_policies, [:environment])
+    create_if_not_exists index(:ai_drift_policies, [:environment, :is_active])
+    create_if_not_exists index(:ai_drift_policies, [:version])
+    create_if_not_exists index(:ai_drift_policies, [:created_by])
 
-    create unique_index(:ai_drift_policies, [:name, :version],
+    create_if_not_exists unique_index(:ai_drift_policies, [:name, :version],
              name: :ai_drift_policies_name_version_idx
            )
 
-    create unique_index(:ai_drift_policies, [:environment, :is_active],
+    create_if_not_exists unique_index(:ai_drift_policies, [:environment, :is_active],
              where: "is_active = true",
              name: :ai_drift_policies_single_active_idx
            )
 
     # ai_drift_policy_versions - Version history tracking
-    create table(:ai_drift_policy_versions, primary_key: false) do
+    create_if_not_exists table(:ai_drift_policy_versions, primary_key: false) do
       add :id, :binary_id, primary_key: true, default: fragment("uuid_generate_v4()")
 
       add :policy_id, references(:ai_drift_policies, on_delete: :delete_all, type: :binary_id),
@@ -83,17 +83,17 @@ defmodule Prismatic.Repo.Migrations.CreateAiDriftSchema do
     end
 
     # Indexes for policy versions
-    create index(:ai_drift_policy_versions, [:policy_id])
-    create index(:ai_drift_policy_versions, [:version])
-    create index(:ai_drift_policy_versions, [:activation_status])
-    create index(:ai_drift_policy_versions, [:parent_version_id])
+    create_if_not_exists index(:ai_drift_policy_versions, [:policy_id])
+    create_if_not_exists index(:ai_drift_policy_versions, [:version])
+    create_if_not_exists index(:ai_drift_policy_versions, [:activation_status])
+    create_if_not_exists index(:ai_drift_policy_versions, [:parent_version_id])
 
-    create unique_index(:ai_drift_policy_versions, [:policy_id, :version],
+    create_if_not_exists unique_index(:ai_drift_policy_versions, [:policy_id, :version],
              name: :ai_drift_policy_versions_policy_version_idx
            )
 
     # ai_drift_deployments - Deployment tracking with rollout strategies
-    create table(:ai_drift_deployments, primary_key: false) do
+    create_if_not_exists table(:ai_drift_deployments, primary_key: false) do
       add :id, :binary_id, primary_key: true, default: fragment("uuid_generate_v4()")
 
       add :policy_id, references(:ai_drift_policies, on_delete: :restrict, type: :binary_id),
@@ -120,16 +120,16 @@ defmodule Prismatic.Repo.Migrations.CreateAiDriftSchema do
     end
 
     # Indexes for deployments
-    create index(:ai_drift_deployments, [:policy_id])
-    create index(:ai_drift_deployments, [:environment])
-    create index(:ai_drift_deployments, [:status])
-    create index(:ai_drift_deployments, [:is_rollback])
-    create index(:ai_drift_deployments, [:started_at])
-    create index(:ai_drift_deployments, [:environment, :status])
-    create index(:ai_drift_deployments, [:policy_id, :status])
+    create_if_not_exists index(:ai_drift_deployments, [:policy_id])
+    create_if_not_exists index(:ai_drift_deployments, [:environment])
+    create_if_not_exists index(:ai_drift_deployments, [:status])
+    create_if_not_exists index(:ai_drift_deployments, [:is_rollback])
+    create_if_not_exists index(:ai_drift_deployments, [:started_at])
+    create_if_not_exists index(:ai_drift_deployments, [:environment, :status])
+    create_if_not_exists index(:ai_drift_deployments, [:policy_id, :status])
 
     # ai_drift_audit_logs - Full forensic audit trail
-    create table(:ai_drift_audit_logs, primary_key: false) do
+    create_if_not_exists table(:ai_drift_audit_logs, primary_key: false) do
       add :id, :binary_id, primary_key: true, default: fragment("uuid_generate_v4()")
 
       add :policy_id, references(:ai_drift_policies, on_delete: :restrict, type: :binary_id),
@@ -153,16 +153,16 @@ defmodule Prismatic.Repo.Migrations.CreateAiDriftSchema do
     end
 
     # Indexes for audit logs
-    create index(:ai_drift_audit_logs, [:policy_id])
-    create index(:ai_drift_audit_logs, [:policy_version_id])
-    create index(:ai_drift_audit_logs, [:action])
-    create index(:ai_drift_audit_logs, [:actor])
-    create index(:ai_drift_audit_logs, [:inserted_at])
-    create index(:ai_drift_audit_logs, [:session_id])
-    create index(:ai_drift_audit_logs, [:request_id])
+    create_if_not_exists index(:ai_drift_audit_logs, [:policy_id])
+    create_if_not_exists index(:ai_drift_audit_logs, [:policy_version_id])
+    create_if_not_exists index(:ai_drift_audit_logs, [:action])
+    create_if_not_exists index(:ai_drift_audit_logs, [:actor])
+    create_if_not_exists index(:ai_drift_audit_logs, [:inserted_at])
+    create_if_not_exists index(:ai_drift_audit_logs, [:session_id])
+    create_if_not_exists index(:ai_drift_audit_logs, [:request_id])
 
     # ai_drift_decisions - Detection decisions with full forensic context
-    create table(:ai_drift_decisions, primary_key: false) do
+    create_if_not_exists table(:ai_drift_decisions, primary_key: false) do
       add :id, :binary_id, primary_key: true, default: fragment("uuid_generate_v4()")
 
       add :policy_id, references(:ai_drift_policies, on_delete: :restrict, type: :binary_id),
@@ -198,18 +198,18 @@ defmodule Prismatic.Repo.Migrations.CreateAiDriftSchema do
     end
 
     # Indexes for decisions
-    create index(:ai_drift_decisions, [:policy_id])
-    create index(:ai_drift_decisions, [:request_id])
-    create index(:ai_drift_decisions, [:detected])
-    create index(:ai_drift_decisions, [:probability])
-    create index(:ai_drift_decisions, [:environment])
-    create index(:ai_drift_decisions, [:model_name])
-    create index(:ai_drift_decisions, [:inserted_at])
-    create index(:ai_drift_decisions, [:policy_id, :detected])
-    create index(:ai_drift_decisions, [:policy_id, :inserted_at])
+    create_if_not_exists index(:ai_drift_decisions, [:policy_id])
+    create_if_not_exists index(:ai_drift_decisions, [:request_id])
+    create_if_not_exists index(:ai_drift_decisions, [:detected])
+    create_if_not_exists index(:ai_drift_decisions, [:probability])
+    create_if_not_exists index(:ai_drift_decisions, [:environment])
+    create_if_not_exists index(:ai_drift_decisions, [:model_name])
+    create_if_not_exists index(:ai_drift_decisions, [:inserted_at])
+    create_if_not_exists index(:ai_drift_decisions, [:policy_id, :detected])
+    create_if_not_exists index(:ai_drift_decisions, [:policy_id, :inserted_at])
 
     # ai_drift_calibrations - Calibration parameters and validation
-    create table(:ai_drift_calibrations, primary_key: false) do
+    create_if_not_exists table(:ai_drift_calibrations, primary_key: false) do
       add :id, :binary_id, primary_key: true, default: fragment("uuid_generate_v4()")
 
       add :policy_id, references(:ai_drift_policies, on_delete: :delete_all, type: :binary_id),
@@ -235,20 +235,20 @@ defmodule Prismatic.Repo.Migrations.CreateAiDriftSchema do
     end
 
     # Indexes for calibrations
-    create index(:ai_drift_calibrations, [:policy_id])
-    create index(:ai_drift_calibrations, [:method])
-    create index(:ai_drift_calibrations, [:is_active])
-    create index(:ai_drift_calibrations, [:environment])
-    create index(:ai_drift_calibrations, [:trained_at])
-    create index(:ai_drift_calibrations, [:expires_at])
+    create_if_not_exists index(:ai_drift_calibrations, [:policy_id])
+    create_if_not_exists index(:ai_drift_calibrations, [:method])
+    create_if_not_exists index(:ai_drift_calibrations, [:is_active])
+    create_if_not_exists index(:ai_drift_calibrations, [:environment])
+    create_if_not_exists index(:ai_drift_calibrations, [:trained_at])
+    create_if_not_exists index(:ai_drift_calibrations, [:expires_at])
 
-    create unique_index(:ai_drift_calibrations, [:policy_id, :is_active],
+    create_if_not_exists unique_index(:ai_drift_calibrations, [:policy_id, :is_active],
              where: "is_active = true",
              name: :ai_drift_calibrations_single_active_idx
            )
 
     # ai_drift_golden_cases - Golden dataset for regression testing
-    create table(:ai_drift_golden_cases, primary_key: false) do
+    create_if_not_exists table(:ai_drift_golden_cases, primary_key: false) do
       add :id, :binary_id, primary_key: true, default: fragment("uuid_generate_v4()")
       add :case_id, :string, null: false
       add :description, :text, null: false
@@ -270,19 +270,19 @@ defmodule Prismatic.Repo.Migrations.CreateAiDriftSchema do
     end
 
     # Indexes for golden cases
-    create index(:ai_drift_golden_cases, [:case_id])
-    create index(:ai_drift_golden_cases, [:expected_drift])
-    create index(:ai_drift_golden_cases, [:category])
-    create index(:ai_drift_golden_cases, [:difficulty_level])
-    create index(:ai_drift_golden_cases, [:is_active])
-    create index(:ai_drift_golden_cases, [:last_tested_at])
+    create_if_not_exists index(:ai_drift_golden_cases, [:case_id])
+    create_if_not_exists index(:ai_drift_golden_cases, [:expected_drift])
+    create_if_not_exists index(:ai_drift_golden_cases, [:category])
+    create_if_not_exists index(:ai_drift_golden_cases, [:difficulty_level])
+    create_if_not_exists index(:ai_drift_golden_cases, [:is_active])
+    create_if_not_exists index(:ai_drift_golden_cases, [:last_tested_at])
 
-    create unique_index(:ai_drift_golden_cases, [:case_id],
+    create_if_not_exists unique_index(:ai_drift_golden_cases, [:case_id],
              name: :ai_drift_golden_cases_case_id_idx
            )
 
     # ai_drift_monitoring - System monitoring and health metrics
-    create table(:ai_drift_monitoring, primary_key: false) do
+    create_if_not_exists table(:ai_drift_monitoring, primary_key: false) do
       add :id, :binary_id, primary_key: true, default: fragment("uuid_generate_v4()")
       add :policy_id, references(:ai_drift_policies, on_delete: :delete_all, type: :binary_id)
       # calibration_drift, system_health, performance, error_rate
@@ -304,15 +304,15 @@ defmodule Prismatic.Repo.Migrations.CreateAiDriftSchema do
     end
 
     # Indexes for monitoring
-    create index(:ai_drift_monitoring, [:policy_id])
-    create index(:ai_drift_monitoring, [:metric_type])
-    create index(:ai_drift_monitoring, [:metric_name])
-    create index(:ai_drift_monitoring, [:status])
-    create index(:ai_drift_monitoring, [:environment])
-    create index(:ai_drift_monitoring, [:inserted_at])
-    create index(:ai_drift_monitoring, [:alert_sent])
-    create index(:ai_drift_monitoring, [:policy_id, :metric_type])
-    create index(:ai_drift_monitoring, [:environment, :status])
+    create_if_not_exists index(:ai_drift_monitoring, [:policy_id])
+    create_if_not_exists index(:ai_drift_monitoring, [:metric_type])
+    create_if_not_exists index(:ai_drift_monitoring, [:metric_name])
+    create_if_not_exists index(:ai_drift_monitoring, [:status])
+    create_if_not_exists index(:ai_drift_monitoring, [:environment])
+    create_if_not_exists index(:ai_drift_monitoring, [:inserted_at])
+    create_if_not_exists index(:ai_drift_monitoring, [:alert_sent])
+    create_if_not_exists index(:ai_drift_monitoring, [:policy_id, :metric_type])
+    create_if_not_exists index(:ai_drift_monitoring, [:environment, :status])
 
     # TimescaleDB hypertable for time-series data (decisions and monitoring)
     if System.get_env("ENABLE_TIMESCALEDB") == "true" do
@@ -334,12 +334,12 @@ defmodule Prismatic.Repo.Migrations.CreateAiDriftSchema do
     end
 
     # Performance optimizations with partial indexes
-    create index(:ai_drift_decisions, [:inserted_at],
+    create_if_not_exists index(:ai_drift_decisions, [:inserted_at],
              where: "detected = true",
              name: :ai_drift_decisions_drift_detected_time_idx
            )
 
-    create index(:ai_drift_monitoring, [:inserted_at],
+    create_if_not_exists index(:ai_drift_monitoring, [:inserted_at],
              where: "status != 'normal'",
              name: :ai_drift_monitoring_alerts_time_idx
            )
@@ -370,57 +370,134 @@ defmodule Prismatic.Repo.Migrations.CreateAiDriftSchema do
             ""
 
     execute """
+            DROP TRIGGER IF EXISTS ai_drift_policies_audit_trigger ON ai_drift_policies;
             CREATE TRIGGER ai_drift_policies_audit_trigger
               AFTER INSERT OR UPDATE OR DELETE ON ai_drift_policies
               FOR EACH ROW EXECUTE FUNCTION ai_drift_policy_audit_trigger();
             """,
             ""
 
-    # Add constraints for data integrity
-    execute "ALTER TABLE ai_drift_policies ADD CONSTRAINT cost_fp_positive CHECK (cost_fp > 0)",
-            ""
+    # Add constraints for data integrity (idempotent via DO $$ blocks)
+    execute """
+    DO $$
+    BEGIN
+      -- ai_drift_policies constraints
+      ALTER TABLE ai_drift_policies ADD CONSTRAINT cost_fp_positive CHECK (cost_fp > 0);
+    EXCEPTION WHEN duplicate_object THEN NULL;
+    END $$;
+    """, ""
 
-    execute "ALTER TABLE ai_drift_policies ADD CONSTRAINT cost_fn_positive CHECK (cost_fn > 0)",
-            ""
+    execute """
+    DO $$
+    BEGIN
+      ALTER TABLE ai_drift_policies ADD CONSTRAINT cost_fn_positive CHECK (cost_fn > 0);
+    EXCEPTION WHEN duplicate_object THEN NULL;
+    END $$;
+    """, ""
 
-    execute "ALTER TABLE ai_drift_policies ADD CONSTRAINT derived_threshold_range CHECK (derived_threshold >= 0 AND derived_threshold <= 1)",
-            ""
+    execute """
+    DO $$
+    BEGIN
+      ALTER TABLE ai_drift_policies ADD CONSTRAINT derived_threshold_range CHECK (derived_threshold >= 0 AND derived_threshold <= 1);
+    EXCEPTION WHEN duplicate_object THEN NULL;
+    END $$;
+    """, ""
 
-    execute "ALTER TABLE ai_drift_policies ADD CONSTRAINT valid_profile CHECK (profile IN ('conservative', 'balanced', 'aggressive'))",
-            ""
+    execute """
+    DO $$
+    BEGIN
+      ALTER TABLE ai_drift_policies ADD CONSTRAINT valid_profile CHECK (profile IN ('conservative', 'balanced', 'aggressive'));
+    EXCEPTION WHEN duplicate_object THEN NULL;
+    END $$;
+    """, ""
 
-    execute "ALTER TABLE ai_drift_policies ADD CONSTRAINT valid_calibration_method CHECK (calibration_method IN ('platt', 'isotonic'))",
-            ""
+    execute """
+    DO $$
+    BEGIN
+      ALTER TABLE ai_drift_policies ADD CONSTRAINT valid_calibration_method CHECK (calibration_method IN ('platt', 'isotonic'));
+    EXCEPTION WHEN duplicate_object THEN NULL;
+    END $$;
+    """, ""
 
-    execute "ALTER TABLE ai_drift_deployments ADD CONSTRAINT progress_range CHECK (progress >= 0 AND progress <= 100)",
-            ""
+    execute """
+    DO $$
+    BEGIN
+      ALTER TABLE ai_drift_deployments ADD CONSTRAINT progress_range CHECK (progress >= 0 AND progress <= 100);
+    EXCEPTION WHEN duplicate_object THEN NULL;
+    END $$;
+    """, ""
 
-    execute "ALTER TABLE ai_drift_deployments ADD CONSTRAINT canary_percentage_range CHECK (canary_percentage IS NULL OR (canary_percentage > 0 AND canary_percentage <= 50))",
-            ""
+    execute """
+    DO $$
+    BEGIN
+      ALTER TABLE ai_drift_deployments ADD CONSTRAINT canary_percentage_range CHECK (canary_percentage IS NULL OR (canary_percentage > 0 AND canary_percentage <= 50));
+    EXCEPTION WHEN duplicate_object THEN NULL;
+    END $$;
+    """, ""
 
-    execute "ALTER TABLE ai_drift_deployments ADD CONSTRAINT valid_environment CHECK (environment IN ('development', 'staging', 'production'))",
-            ""
+    execute """
+    DO $$
+    BEGIN
+      ALTER TABLE ai_drift_deployments ADD CONSTRAINT valid_environment CHECK (environment IN ('development', 'staging', 'production'));
+    EXCEPTION WHEN duplicate_object THEN NULL;
+    END $$;
+    """, ""
 
-    execute "ALTER TABLE ai_drift_deployments ADD CONSTRAINT valid_rollout_strategy CHECK (rollout_strategy IN ('immediate', 'canary', 'blue_green'))",
-            ""
+    execute """
+    DO $$
+    BEGIN
+      ALTER TABLE ai_drift_deployments ADD CONSTRAINT valid_rollout_strategy CHECK (rollout_strategy IN ('immediate', 'canary', 'blue_green'));
+    EXCEPTION WHEN duplicate_object THEN NULL;
+    END $$;
+    """, ""
 
-    execute "ALTER TABLE ai_drift_deployments ADD CONSTRAINT valid_status CHECK (status IN ('pending', 'in_progress', 'completed', 'failed', 'rolled_back'))",
-            ""
+    execute """
+    DO $$
+    BEGIN
+      ALTER TABLE ai_drift_deployments ADD CONSTRAINT valid_status CHECK (status IN ('pending', 'in_progress', 'completed', 'failed', 'rolled_back'));
+    EXCEPTION WHEN duplicate_object THEN NULL;
+    END $$;
+    """, ""
 
-    execute "ALTER TABLE ai_drift_decisions ADD CONSTRAINT probability_range CHECK (probability >= 0 AND probability <= 1)",
-            ""
+    execute """
+    DO $$
+    BEGIN
+      ALTER TABLE ai_drift_decisions ADD CONSTRAINT probability_range CHECK (probability >= 0 AND probability <= 1);
+    EXCEPTION WHEN duplicate_object THEN NULL;
+    END $$;
+    """, ""
 
-    execute "ALTER TABLE ai_drift_decisions ADD CONSTRAINT threshold_range CHECK (threshold >= 0 AND threshold <= 1)",
-            ""
+    execute """
+    DO $$
+    BEGIN
+      ALTER TABLE ai_drift_decisions ADD CONSTRAINT threshold_range CHECK (threshold >= 0 AND threshold <= 1);
+    EXCEPTION WHEN duplicate_object THEN NULL;
+    END $$;
+    """, ""
 
-    execute "ALTER TABLE ai_drift_decisions ADD CONSTRAINT sample_sizes_positive CHECK (reference_sample_size > 0 AND observed_sample_size > 0)",
-            ""
+    execute """
+    DO $$
+    BEGIN
+      ALTER TABLE ai_drift_decisions ADD CONSTRAINT sample_sizes_positive CHECK (reference_sample_size > 0 AND observed_sample_size > 0);
+    EXCEPTION WHEN duplicate_object THEN NULL;
+    END $$;
+    """, ""
 
-    execute "ALTER TABLE ai_drift_golden_cases ADD CONSTRAINT valid_category CHECK (category IN ('no_drift', 'shift_drift', 'scale_drift', 'complex_drift'))",
-            ""
+    execute """
+    DO $$
+    BEGIN
+      ALTER TABLE ai_drift_golden_cases ADD CONSTRAINT valid_category CHECK (category IN ('no_drift', 'shift_drift', 'scale_drift', 'complex_drift'));
+    EXCEPTION WHEN duplicate_object THEN NULL;
+    END $$;
+    """, ""
 
-    execute "ALTER TABLE ai_drift_golden_cases ADD CONSTRAINT valid_difficulty CHECK (difficulty_level IN ('easy', 'medium', 'hard', 'expert'))",
-            ""
+    execute """
+    DO $$
+    BEGIN
+      ALTER TABLE ai_drift_golden_cases ADD CONSTRAINT valid_difficulty CHECK (difficulty_level IN ('easy', 'medium', 'hard', 'expert'));
+    EXCEPTION WHEN duplicate_object THEN NULL;
+    END $$;
+    """, ""
 
     # Comments for documentation
     execute "COMMENT ON TABLE ai_drift_policies IS 'Core AI drift detection policies with cost models and risk profiles'",

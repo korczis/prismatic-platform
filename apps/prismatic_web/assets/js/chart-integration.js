@@ -45,10 +45,8 @@ class ChartIntegration {
         this.broadcastUpdate('realtime', result.data);
         this.updateSpecificCharts(result.data);
       } else {
-        console.error('Failed to fetch real-time data:', result.error);
       }
     } catch (error) {
-      console.error('Error fetching real-time data:', error);
     }
 
     // Schedule next update
@@ -105,7 +103,6 @@ class ChartIntegration {
         try {
           callback(chartType, data);
         } catch (error) {
-          console.error(`Error in chart callback for ${chartType}:`, error);
         }
       }
     });
@@ -120,7 +117,6 @@ class ChartIntegration {
       const result = await response.json();
       return result.status === 'ok' ? result.data : [];
     } catch (error) {
-      console.error('Error fetching historical data:', error);
       return [];
     }
   }
@@ -132,7 +128,6 @@ class ChartIntegration {
       const result = await response.json();
       return result.status === 'ok' ? result.data : null;
     } catch (error) {
-      console.error('Error fetching adapter data:', error);
       return null;
     }
   }
@@ -144,7 +139,6 @@ class ChartIntegration {
       const result = await response.json();
       return result.status === 'ok' ? result.data : null;
     } catch (error) {
-      console.error('Error fetching capacity data:', error);
       return null;
     }
   }
@@ -156,7 +150,6 @@ class ChartIntegration {
       const result = await response.json();
       return result.status === 'ok' ? result.data : null;
     } catch (error) {
-      console.error('Error fetching health summary:', error);
       return null;
     }
   }
@@ -204,7 +197,6 @@ class ChartIntegration {
 
       chart.update('none'); // No animation for real-time updates
     } catch (error) {
-      console.error('Error updating chart data:', error);
     }
   }
 

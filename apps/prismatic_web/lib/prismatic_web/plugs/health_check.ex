@@ -182,10 +182,10 @@ defmodule PrismaticWeb.Plugs.HealthCheck do
       Logger.warning("Could not check disk space: #{inspect(e)}")
 
       %{
-        # Don't fail health check if we can't measure disk
+        # Report unknown but don't fail liveness on missing disk metrics
         healthy: true,
         status: "unknown",
-        error: "Could not measure disk space"
+        warning: "Could not measure disk space: #{inspect(e)}"
       }
   end
 

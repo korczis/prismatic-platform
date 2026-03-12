@@ -35,7 +35,6 @@ document.addEventListener('alpine:init', () => {
     performanceWarning: false,
 
     init() {
-      console.log('P5 Visualization Manager initialized');
       this.setupPerformanceMonitoring();
       this.bindToAcademyStore();
       this.setupEventListeners();
@@ -46,7 +45,6 @@ document.addEventListener('alpine:init', () => {
       this.activeVisualizations.add(id);
       this.frameRates.set(id, 60);
 
-      console.log(`Registered P5 visualization: ${id} (${type})`);
 
       this.$dispatch('visualization-registered', {
         id: id,
@@ -59,7 +57,6 @@ document.addEventListener('alpine:init', () => {
       this.activeVisualizations.delete(id);
       this.frameRates.delete(id);
 
-      console.log(`Unregistered P5 visualization: ${id}`);
 
       this.$dispatch('visualization-unregistered', {
         id: id,
@@ -283,7 +280,6 @@ document.addEventListener('alpine:init', () => {
       this.visualizationId = this.$el.dataset.visualizationId || '';
       this.visualizationType = this.$el.dataset.visualizationType || '';
 
-      console.log(`P5 Controls initialized for: ${this.visualizationId}`);
 
       this.setupVisualizationSpecificSettings();
       this.bindToVisualization();
@@ -485,7 +481,6 @@ document.addEventListener('alpine:init', () => {
     init() {
       this.topicSlug = this.$el.dataset.topicSlug || '';
 
-      console.log(`P5 Academy Bridge initialized for topic: ${this.topicSlug}`);
 
       this.setupAcademyIntegration();
       this.activateBridge();

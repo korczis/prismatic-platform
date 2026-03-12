@@ -49,7 +49,6 @@ const RealtimeSyncHook = {
     this.setupEventListeners()
     this.updateConnectionIndicator('connecting')
 
-    console.debug('[RealtimeSync] Hook mounted', {
       scope: this.scope,
       key: this.key
     })
@@ -57,7 +56,6 @@ const RealtimeSyncHook = {
 
   destroyed() {
     this.cleanup()
-    console.debug('[RealtimeSync] Hook destroyed')
   },
 
   /**
@@ -72,19 +70,16 @@ const RealtimeSyncHook = {
       params: { token: token },
       logger: (kind, msg, data) => {
         if (kind === "push" || kind === "receive") {
-          console.debug(`[RealtimeSync] WS ${kind}:`, msg, data)
         }
       }
     })
 
     this.socket.onError(() => {
-      console.warn('[RealtimeSync] WebSocket error')
       this.updateConnectionIndicator('error')
       this.scheduleReconnect()
     })
 
     this.socket.onClose(() => {
-      console.info('[RealtimeSync] WebSocket closed')
       this.updateConnectionIndicator('disconnected')
       this.scheduleReconnect()
     })
@@ -108,13 +103,11 @@ const RealtimeSyncHook = {
     // Handle successful join
     this.channel.join()
       .receive("ok", (response) => {
-        console.debug('[RealtimeSync] Channel joined', response)
         this.handleInitialState(response)
         this.updateConnectionIndicator('connected')
         this.reconnectAttempts = 0
       })
       .receive("error", (error) => {
-        console.error('[RealtimeSync] Join failed', error)
         this.updateConnectionIndicator('error')
         this.scheduleReconnect()
       })
@@ -185,12 +178,10 @@ const RealtimeSyncHook = {
 
     // Handle online/offline events
     window.addEventListener('online', () => {
-      console.debug('[RealtimeSync] Back online, reconnecting...')
       this.reconnect()
     })
 
     window.addEventListener('offline', () => {
-      console.debug('[RealtimeSync] Gone offline')
       this.updateConnectionIndicator('disconnected')
     })
   },
@@ -216,7 +207,6 @@ const RealtimeSyncHook = {
   handleStateUpdate(payload) {
     const { delta, version, timestamp } = payload
 
-    console.debug('[RealtimeSync] Received state update', {
       version,
       operations: delta?.operations?.length || 0
     })
@@ -244,7 +234,6 @@ const RealtimeSyncHook = {
       })
 
     } catch (error) {
-      console.error('[RealtimeSync] Failed to apply delta', error, delta)
       this.requestFullState()
     }
   },
@@ -255,7 +244,6 @@ const RealtimeSyncHook = {
   handleStateConflict(payload) {
     const { conflicts, resolution_strategies } = payload
 
-    console.warn('[RealtimeSync] State conflicts detected', conflicts)
 
     // Show conflict resolution UI
     this.showConflictResolutionUI(conflicts, resolution_strategies)
@@ -271,7 +259,6 @@ const RealtimeSyncHook = {
    * Handle full state updates (fallback or resync)
    */
   handleFullState(payload) {
-    console.debug('[RealtimeSync] Received full state', payload.version)
 
     this.state = payload.data || {}
     this.version = payload.version || 0
@@ -304,7 +291,6 @@ const RealtimeSyncHook = {
    * Handle presence changes (user join/leave)
    */
   handlePresenceDiff(payload) {
-    console.debug('[RealtimeSync] Presence diff', payload)
 
     // Update presence indicator
     this.updatePresenceIndicator(payload)
@@ -317,7 +303,6 @@ const RealtimeSyncHook = {
    * Handle conflict resolution results
    */
   handleConflictResolved(payload) {
-    console.debug('[RealtimeSync] Conflict resolved', payload)
 
     // Hide conflict UI
     this.hideConflictResolutionUI()
@@ -360,7 +345,6 @@ const RealtimeSyncHook = {
       updates[path] = value
     }
 
-    console.debug('[RealtimeSync] Sending updates', updates)
 
     this.channel.push("update_state", {
       updates: updates,
@@ -368,13 +352,11 @@ const RealtimeSyncHook = {
       timestamp: Date.now()
     })
       .receive("ok", (response) => {
-        console.debug('[RealtimeSync] Update confirmed', response)
         this.version = response.version
         this.clearOptimisticUpdates()
         this.updateMetrics('update_sent')
       })
       .receive("error", (error) => {
-        console.error('[RealtimeSync] Update failed', error)
 
         if (error.type === 'conflict') {
           this.handleStateConflict(error)
@@ -421,7 +403,6 @@ const RealtimeSyncHook = {
         return this.arrayDelete(state, path)
 
       default:
-        console.warn('[RealtimeSync] Unknown delta operation', op)
         return state
     }
   },
@@ -706,7 +687,6 @@ const RealtimeSyncHook = {
    * Resolve conflict with chosen strategy
    */
   resolveConflict(strategy, field, value) {
-    console.debug('[RealtimeSync] Resolving conflict', { strategy, field, value })
 
     this.channel.push("resolve_conflict", {
       resolution_strategy: strategy,
@@ -715,11 +695,9 @@ const RealtimeSyncHook = {
       timestamp: Date.now()
     })
       .receive("ok", (response) => {
-        console.debug('[RealtimeSync] Conflict resolved', response)
         this.hideConflictResolutionUI()
       })
       .receive("error", (error) => {
-        console.error('[RealtimeSync] Conflict resolution failed', error)
         // Show error message to user
       })
   },
@@ -728,14 +706,12 @@ const RealtimeSyncHook = {
    * Request full state resync
    */
   requestFullState() {
-    console.debug('[RealtimeSync] Requesting full state resync')
 
     this.channel.push("get_current_state", {})
       .receive("ok", (response) => {
         this.handleFullState(response)
       })
       .receive("error", (error) => {
-        console.error('[RealtimeSync] Failed to get full state', error)
       })
   },
 
@@ -764,7 +740,6 @@ const RealtimeSyncHook = {
     const joins = Object.keys(presenceDiff.joins || {})
     const leaves = Object.keys(presenceDiff.leaves || {})
 
-    console.debug('[RealtimeSync] Presence update', { joins, leaves })
 
     // This would update UI to show active users
   },
@@ -787,14 +762,12 @@ const RealtimeSyncHook = {
    */
   scheduleReconnect() {
     if (this.reconnectAttempts >= this.maxReconnectAttempts) {
-      console.error('[RealtimeSync] Max reconnection attempts reached')
       return
     }
 
     const delay = this.reconnectDelay * Math.pow(2, this.reconnectAttempts)
     this.reconnectAttempts++
 
-    console.debug(`[RealtimeSync] Scheduling reconnect in ${delay}ms (attempt ${this.reconnectAttempts})`)
 
     setTimeout(() => {
       this.reconnect()
@@ -806,18 +779,15 @@ const RealtimeSyncHook = {
    */
   reconnect() {
     if (!navigator.onLine) {
-      console.debug('[RealtimeSync] Offline, skipping reconnect')
       return
     }
 
-    console.debug('[RealtimeSync] Attempting to reconnect...')
     this.updateConnectionIndicator('connecting')
 
     try {
       this.socket.connect()
       this.initializeChannel()
     } catch (error) {
-      console.error('[RealtimeSync] Reconnect failed', error)
       this.scheduleReconnect()
     }
   },
@@ -834,7 +804,6 @@ const RealtimeSyncHook = {
     }
 
     // Could send to analytics or display in debug panel
-    console.debug('[RealtimeSync] Metrics', metrics)
   },
 
   /**

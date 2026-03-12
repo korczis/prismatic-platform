@@ -20,6 +20,8 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
   alias Phoenix.LiveView.Socket
   alias PrismaticWeb.Contexts.PromptLibraryContext
 
+  require Logger
+
   @per_page 20
 
   @complexity_levels ~w(beginner intermediate advanced expert)

@@ -28,7 +28,7 @@ export const DashboardHook: DashboardHook = {
   uploadTo: null as any,
 
   mounted() {
-    console.log('Dashboard hook mounted');
+    // Dashboard hook mounted - no debug logging in production
     this.initializeDashboard();
 
     // Listen for dashboard updates
@@ -48,7 +48,7 @@ export const DashboardHook: DashboardHook = {
   },
 
   updated() {
-    console.log('Dashboard hook updated');
+    // Dashboard hook updated - no debug logging in production
     // Reinitialize any dynamic elements
   },
 
@@ -70,7 +70,7 @@ export const DashboardHook: DashboardHook = {
 
   initializeDashboard() {
     // Initialize any dashboard-specific components
-    console.log('Initializing dashboard components');
+    // No debug logging in production
 
     // Setup tooltips for metrics
     this.setupTooltips();

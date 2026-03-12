@@ -142,7 +142,6 @@ export const ConsoleHooks = {
             }
           });
         } catch (e) {
-          console.warn('Failed to load console state:', e);
         }
       }
     },

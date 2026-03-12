@@ -94,7 +94,6 @@ class ThemeManager {
         this.accessibility = preferences.accessibility || this.accessibility;
       }
     } catch (error) {
-      console.warn('Failed to load theme preferences:', error);
     }
   }
 
@@ -111,7 +110,6 @@ class ThemeManager {
       };
       localStorage.setItem('prismatic-theme-preferences', JSON.stringify(preferences));
     } catch (error) {
-      console.warn('Failed to save theme preferences:', error);
     }
   }
 
@@ -399,7 +397,6 @@ class ThemeManager {
         return true;
       }
     } catch (error) {
-      console.error('Failed to import theme configuration:', error);
     }
     return false;
   }

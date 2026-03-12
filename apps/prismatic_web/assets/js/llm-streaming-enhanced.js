@@ -628,7 +628,6 @@ export const MessageActions = {
         await navigator.clipboard.writeText(content.textContent);
         this.showCopyFeedback();
       } catch (err) {
-        console.error('Failed to copy:', err);
       }
     }
   },
