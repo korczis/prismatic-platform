@@ -25,8 +25,12 @@ window.d3 = null;
 import('d3').then((d3Module) => {
   d3 = d3Module;
   window.d3 = d3Module;
-}).catch(() => {
-  // d3 unavailable (SES lockdown or other conflict) - non-critical
+  // Notify any hooks waiting for D3 to become available
+  window.dispatchEvent(new CustomEvent('d3:loaded'));
+}).catch(function () {
+  // D3 unavailable (SES lockdown or other conflict) - visualizations degrade gracefully.
+  // Common cause: MetaMask or other extensions that freeze Object prototypes.
+  window.dispatchEvent(new CustomEvent('d3:unavailable'));
 });
 
 // Import hooks (now Chart.js is available globally)

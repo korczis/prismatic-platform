@@ -92,6 +92,25 @@ defmodule PrismaticWeb.Assets.D3SesLockdownRegressionTest do
              "agent-coordination-charts.js must use window.d3 defensive pattern"
     end
 
+    test "no JS files inject D3 via CDN script tags" do
+      js_files =
+        @js_assets_path
+        |> Path.join("**/*.js")
+        |> Path.wildcard()
+        |> Enum.reject(&String.ends_with?(&1, ".clean"))
+
+      cdn_injectors =
+        Enum.filter(js_files, fn file ->
+          content = File.read!(file)
+          content =~ ~r/d3js\.org\/d3\.v[0-9]+/
+        end)
+
+      assert cdn_injectors == [],
+             "Found D3 CDN fallback script injection in: #{Enum.join(cdn_injectors, ", ")}. " <>
+               "D3 must only be loaded via npm bundle (dynamic import in app.js). " <>
+               "CDN fallbacks bypass SES lockdown protection and create external dependencies."
+    end
+
     test "no JS files in assets/js/ have static d3 imports" do
       js_files =
         @js_assets_path

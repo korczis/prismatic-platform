@@ -24,6 +24,21 @@ const DARK_THEME = {
  */
 export const AgentNetworkVisualization = {
   mounted() {
+    // Listen for D3.js availability events
+    this.d3LoadedHandler = () => {
+      if (window.d3 && !this.simulation) {
+        this.initializeVisualization();
+        this.setupEventHandlers();
+        this.setupResizeObserver();
+      }
+    };
+
+    this.d3UnavailableHandler = () => {
+      this.renderD3UnavailableMessage();
+    };
+
+    window.addEventListener('d3:loaded', this.d3LoadedHandler);
+    window.addEventListener('d3:unavailable', this.d3UnavailableHandler);
 
     this.initializeVisualization();
     this.setupEventHandlers();
@@ -53,13 +68,21 @@ export const AgentNetworkVisualization = {
     if (this.resizeObserver) {
       this.resizeObserver.disconnect();
     }
+
+    // Clean up D3.js event listeners
+    if (this.d3LoadedHandler) {
+      window.removeEventListener('d3:loaded', this.d3LoadedHandler);
+    }
+    if (this.d3UnavailableHandler) {
+      window.removeEventListener('d3:unavailable', this.d3UnavailableHandler);
+    }
   },
 
   initializeVisualization() {
     // d3 loaded dynamically by app.js - resolve from window at call time
     const d3 = window.d3;
     if (!d3) {
-      this.el.innerHTML = '<div class="text-center p-4 text-gray-400">Network visualization loading...</div>';
+      this.renderD3UnavailableMessage();
       return;
     }
 
@@ -821,12 +844,88 @@ export const AgentNetworkVisualization = {
         }
         break;
     }
+  },
+
+  renderD3UnavailableMessage() {
+    // Clear any existing content
+    this.el.innerHTML = '';
+
+    // Create main container with secure DOM methods
+    const container = document.createElement('div');
+    container.className = 'text-center p-8 bg-gray-800/50 rounded-lg border border-gray-700';
+
+    // Warning icon
+    const iconContainer = document.createElement('div');
+    iconContainer.className = 'mb-4';
+    const icon = document.createElement('div');
+    icon.className = 'mx-auto h-12 w-12 text-yellow-400 flex items-center justify-center';
+    icon.innerHTML = `
+      <svg class="h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.963-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
+      </svg>
+    `;
+    iconContainer.appendChild(icon);
+
+    // Title
+    const title = document.createElement('h3');
+    title.className = 'text-lg font-medium text-gray-100 mb-3';
+    title.textContent = 'Network Visualization Unavailable';
+
+    // Message container
+    const messageContainer = document.createElement('div');
+    messageContainer.className = 'text-sm text-gray-300 space-y-2 max-w-md mx-auto';
+
+    // Main message
+    const mainMessage = document.createElement('p');
+    mainMessage.className = 'mb-3';
+    mainMessage.textContent = 'D3.js network visualization is blocked by browser security extensions.';
+
+    // MetaMask info box
+    const metaMaskBox = document.createElement('div');
+    metaMaskBox.className = 'bg-gray-700/50 rounded p-3 text-left';
+    const metaMaskTitle = document.createElement('p');
+    metaMaskTitle.className = 'font-medium text-gray-200 mb-1';
+    metaMaskTitle.textContent = '🦊 MetaMask Users:';
+    const metaMaskDesc = document.createElement('p');
+    metaMaskDesc.className = 'text-xs';
+    metaMaskDesc.textContent = 'MetaMask\'s security features prevent D3.js from loading to protect against malicious scripts.';
+    metaMaskBox.appendChild(metaMaskTitle);
+    metaMaskBox.appendChild(metaMaskDesc);
+
+    // Alternatives info
+    const alternativesBox = document.createElement('div');
+    alternativesBox.className = 'mt-4 text-xs text-gray-400';
+    const altData = document.createElement('p');
+    altData.innerHTML = '<strong>Alternative:</strong> Agent coordination data is available in the dashboard tables and Chart.js visualizations.';
+    const enableInfo = document.createElement('p');
+    enableInfo.className = 'mt-1';
+    enableInfo.innerHTML = '<strong>To enable:</strong> Temporarily disable MetaMask on this page or use a different browser profile.';
+    alternativesBox.appendChild(altData);
+    alternativesBox.appendChild(enableInfo);
+
+    // Retry button
+    const buttonContainer = document.createElement('div');
+    buttonContainer.className = 'mt-6';
+    const retryButton = document.createElement('button');
+    retryButton.className = 'px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm rounded-lg transition-colors';
+    retryButton.textContent = 'Retry Visualization';
+    retryButton.addEventListener('click', () => window.location.reload());
+    buttonContainer.appendChild(retryButton);
+
+    // Assemble the message
+    messageContainer.appendChild(mainMessage);
+    messageContainer.appendChild(metaMaskBox);
+    messageContainer.appendChild(alternativesBox);
+
+    container.appendChild(iconContainer);
+    container.appendChild(title);
+    container.appendChild(messageContainer);
+    container.appendChild(buttonContainer);
+
+    this.el.appendChild(container);
   }
 };
 
-// Load D3.js library if not already loaded
-if (typeof d3 === 'undefined') {
-  const script = document.createElement('script');
-  script.src = 'https://d3js.org/d3.v7.min.js';
-  document.head.appendChild(script);
-}
+// D3.js is loaded dynamically in app.js via import('d3') and exposed as window.d3.
+// No CDN fallback - if D3 is unavailable (e.g., MetaMask SES lockdown),
+// visualizations degrade gracefully via the window.d3 guard in each hook.
