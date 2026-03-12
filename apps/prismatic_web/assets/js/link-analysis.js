@@ -433,9 +433,9 @@ export default class LinkAnalysisEngine {
         id: nodeData.id,
         label: nodeData.label,
         type: nodeData.type,
-        confidence: nodeData.metrics?.confidence || 0.5,
-        sources: nodeData.metrics?.sources || 1,
-        recency: nodeData.metrics?.recency || 0.5,
+        confidence: (nodeData.metrics && nodeData.metrics.confidence) || 0.5,
+        sources: (nodeData.metrics && nodeData.metrics.sources) || 1,
+        recency: (nodeData.metrics && nodeData.metrics.recency) || 0.5,
         attrs: nodeData.attrs || {},
       },
     };
@@ -466,31 +466,39 @@ export default class LinkAnalysisEngine {
     this.setLoading(true);
 
     // Add new nodes
-    graphData.nodes?.forEach((nodeData) => {
-      if (!this.cy.getElementById(nodeData.id).length) {
-        this.addNode(nodeData);
-      }
-    });
-
-    // Add new edges
-    graphData.edges?.forEach((edgeData) => {
-      if (!this.cy.getElementById(edgeData.id).length) {
-        this.addEdge(edgeData);
-      }
-    });
-
-    // Remove specified nodes and edges
-    if (graphData.remove) {
-      graphData.remove.nodes?.forEach((nodeId) => {
-        this.cy.getElementById(nodeId).remove();
-      });
-      graphData.remove.edges?.forEach((edgeId) => {
-        this.cy.getElementById(edgeId).remove();
+    if (graphData.nodes) {
+      graphData.nodes.forEach((nodeData) => {
+        if (!this.cy.getElementById(nodeData.id).length) {
+          this.addNode(nodeData);
+        }
       });
     }
 
+    // Add new edges
+    if (graphData.edges) {
+      graphData.edges.forEach((edgeData) => {
+        if (!this.cy.getElementById(edgeData.id).length) {
+          this.addEdge(edgeData);
+        }
+      });
+    }
+
+    // Remove specified nodes and edges
+    if (graphData.remove) {
+      if (graphData.remove.nodes) {
+        graphData.remove.nodes.forEach((nodeId) => {
+          this.cy.getElementById(nodeId).remove();
+        });
+      }
+      if (graphData.remove.edges) {
+        graphData.remove.edges.forEach((edgeId) => {
+          this.cy.getElementById(edgeId).remove();
+        });
+      }
+    }
+
     // Re-run layout if new elements were added
-    if (graphData.nodes?.length || graphData.edges?.length) {
+    if ((graphData.nodes && graphData.nodes.length) || (graphData.edges && graphData.edges.length)) {
       this.runLayout();
     }
 

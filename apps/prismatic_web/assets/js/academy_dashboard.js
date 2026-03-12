@@ -67,7 +67,7 @@ document.addEventListener('alpine:init', () => {
 
         if (response.ok) {
           const data = await response.json();
-          this.recommendedPath = data.recommendations?.slice(0, 5) || [];
+          this.recommendedPath = (data.recommendations && data.recommendations.slice(0, 5)) || [];
         } else {
           // Fallback to sample recommendations
           this.recommendedPath = this.generateSampleRecommendations();

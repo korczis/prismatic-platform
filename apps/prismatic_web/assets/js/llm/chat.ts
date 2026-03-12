@@ -66,7 +66,7 @@ export const ChatHook: ChatHook = {
   addCopyButtons() {
     const codeBlocks = this.el.querySelectorAll('pre code');
     codeBlocks.forEach((block: Element) => {
-      if (!block.parentElement?.querySelector('.copy-button')) {
+      if (!block.parentElement || !block.parentElement.querySelector('.copy-button')) {
         const copyButton = document.createElement('button');
         copyButton.className =
           'copy-button absolute top-2 right-2 p-2 text-gray-400 hover:text-gray-600 bg-white rounded shadow';
@@ -166,7 +166,7 @@ export const MessageInputHook: MessageInputHook = {
 export const CommandPaletteHook: CommandPaletteHook = {
   mounted() {
     this.input = this.el as HTMLInputElement;
-    this.commandList = this.el.parentElement?.querySelector('.command-list');
+    this.commandList = this.el.parentElement && this.el.parentElement.querySelector('.command-list');
     this.selectedIndex = 0;
 
     // Focus the input
@@ -225,10 +225,10 @@ export const CommandPaletteHook: CommandPaletteHook = {
 
   filterCommands() {
     const query = this.input.value.toLowerCase();
-    const commands = this.el.parentElement?.querySelectorAll('button') || [];
+    const commands = (this.el.parentElement && this.el.parentElement.querySelectorAll('button')) || [];
 
     commands.forEach((command: Element) => {
-      const text = command.textContent?.toLowerCase() || '';
+      const text = (command.textContent && command.textContent.toLowerCase()) || '';
       const isVisible = text.includes(query);
       (command as HTMLElement).style.display = isVisible ? 'block' : 'none';
     });
@@ -238,7 +238,7 @@ export const CommandPaletteHook: CommandPaletteHook = {
   },
 
   getVisibleCommands(): HTMLElement[] {
-    const commands = this.el.parentElement?.querySelectorAll('button') || [];
+    const commands = (this.el.parentElement && this.el.parentElement.querySelectorAll('button')) || [];
     return Array.from(commands).filter(
       (cmd: Element) => (cmd as HTMLElement).style.display !== 'none'
     ) as HTMLElement[];
@@ -281,11 +281,11 @@ export const PromptPickerHook: PromptPickerHook = {
 
   filterPrompts() {
     const query = this.input.value.toLowerCase();
-    const promptGrid = this.el.parentElement?.querySelector('.grid');
-    const prompts = promptGrid?.querySelectorAll('button') || [];
+    const promptGrid = this.el.parentElement && this.el.parentElement.querySelector('.grid');
+    const prompts = (promptGrid && promptGrid.querySelectorAll('button')) || [];
 
     prompts.forEach((prompt: Element) => {
-      const text = prompt.textContent?.toLowerCase() || '';
+      const text = (prompt.textContent && prompt.textContent.toLowerCase()) || '';
       const isVisible = text.includes(query);
       (prompt as HTMLElement).style.display = isVisible ? 'block' : 'none';
     });

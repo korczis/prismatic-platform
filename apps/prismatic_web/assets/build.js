@@ -102,7 +102,7 @@ async function buildTailwind() {
     execSync(tailwindCmd, { stdio: 'inherit', cwd: __dirname });
     // TailwindCSS build completed (silent operation for NMND compliance)
   } catch (error) {
-    if (window.telemetryHooks?.reportError) { window.telemetryHooks.reportError('css_build_error', {error, type: 'tailwind_build'}); }
+    if (window.telemetryHooks && window.telemetryHooks.reportError) { window.telemetryHooks.reportError('css_build_error', {error, type: 'tailwind_build'}); }
     process.exit(1);
   }
 }

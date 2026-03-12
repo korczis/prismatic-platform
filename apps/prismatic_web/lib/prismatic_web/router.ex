@@ -345,18 +345,10 @@ defmodule PrismaticWeb.Router do
   # ARCHER SUPREME FIX: Public Navigation Redirects - NMND + NWB Doctrine
   # Redirects public navigation targets to authenticated hub routes
   # Preserves security architecture while fixing all navigation 404 errors
-  scope "/", PrismaticWeb do
-    pipe_through :browser
-
-    get "/osint", NavigationRedirectController, :osint_to_hub
-    get "/academy", NavigationRedirectController, :academy_to_hub
-    get "/mcp", NavigationRedirectController, :mcp_to_hub
-    get "/dd", NavigationRedirectController, :dd_to_hub
-    get "/perimeter", NavigationRedirectController, :perimeter_to_hub
-    get "/learn", NavigationRedirectController, :learn_to_hub
-    get "/health-dashboard", NavigationRedirectController, :health_to_hub
-    get "/ops/center", NavigationRedirectController, :ops_to_hub
-  end
+  # NMND COMPLIANCE: Removed conflicting redirect routes that were intercepting
+  # proper LiveView routes in /hub scope. See router comments:
+  # "DO NOT add GET redirect routes here - they intercept LiveView routes because Phoenix matches routes in order."
+  # Navbar links now point directly to correct /hub/* routes.
 
   scope "/", PrismaticWeb do
     pipe_through :browser

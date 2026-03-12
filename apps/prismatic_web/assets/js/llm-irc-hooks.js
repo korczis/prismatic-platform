@@ -212,7 +212,7 @@ export const ConnectionMonitor = {
 
   updateStatus() {
     // Check if LiveView socket is connected
-    const isConnected = this.liveSocket?.isConnected();
+    const isConnected = this.liveSocket && this.liveSocket.isConnected();
 
     if (isConnected) {
       this.setStatus('connected');

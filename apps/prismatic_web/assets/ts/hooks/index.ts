@@ -21,10 +21,10 @@ export const Hooks = {
   ThemeToggle: ThemeToggleHook,
   ObservabilityChart: ObservabilityChartHook,
   // Telemetry Infrastructure Monitoring Hooks - imported via app.js
-  TelemetryOperationsChart: (window as any).TelemetryHooks?.TelemetryOperationsChart || {},
-  TelemetryLatencyChart: (window as any).TelemetryHooks?.TelemetryLatencyChart || {},
-  TelemetryGenStageChart: (window as any).TelemetryHooks?.TelemetryGenStageChart || {},
-  TelemetryCircuitBreakerChart: (window as any).TelemetryHooks?.TelemetryCircuitBreakerChart || {},
+  TelemetryOperationsChart: (window as any).TelemetryHooks && (window as any).TelemetryHooks.TelemetryOperationsChart || {},
+  TelemetryLatencyChart: (window as any).TelemetryHooks && (window as any).TelemetryHooks.TelemetryLatencyChart || {},
+  TelemetryGenStageChart: (window as any).TelemetryHooks && (window as any).TelemetryHooks.TelemetryGenStageChart || {},
+  TelemetryCircuitBreakerChart: (window as any).TelemetryHooks && (window as any).TelemetryHooks.TelemetryCircuitBreakerChart || {},
 };
 
 // Re-export types for external use

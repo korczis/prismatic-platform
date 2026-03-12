@@ -223,8 +223,9 @@ HTMLCanvasElement.prototype.getContext = jest.fn().mockImplementation((type) => 
 
 // Alpine.js component testing utilities
 export const createAlpineComponent = (componentName, initialData = {}) => {
-  const component = global.Alpine.data.mock.calls
-    .find(call => call[0] === componentName)?.[1];
+  const componentCall = global.Alpine.data.mock.calls
+    .find(call => call[0] === componentName);
+  const component = componentCall && componentCall[1];
 
   if (!component) {
     throw new Error(`Alpine component '${componentName}' not found. Make sure it's registered.`);
@@ -339,13 +340,13 @@ afterEach(() => {
 // Console suppression for cleaner test output
 
 beforeAll(() => {
-    if (args[0]?.includes?.('Warning: ReactDOM.render is deprecated')) {
+    if (args[0] && args[0].includes && args[0].includes('Warning: ReactDOM.render is deprecated')) {
       return;
     }
     originalError.call(console, ...args);
   };
 
-    if (args[0]?.includes?.('deprecated')) {
+    if (args[0] && args[0].includes && args[0].includes('deprecated')) {
       return;
     }
     originalWarn.call(console, ...args);

@@ -88,7 +88,7 @@ export const SystemResourcesChart = {
         datasets: [
           {
             label: 'CPU Usage',
-            data: initialData.datasets?.[0]?.data || [],
+            data: (initialData.datasets && initialData.datasets[0] && initialData.datasets[0].data) || [],
             borderColor: '#3b82f6', // blue-500
             backgroundColor: 'rgba(59, 130, 246, 0.1)',
             borderWidth: 2,
@@ -99,7 +99,7 @@ export const SystemResourcesChart = {
           },
           {
             label: 'Memory Usage',
-            data: initialData.datasets?.[1]?.data || [],
+            data: (initialData.datasets && initialData.datasets[1] && initialData.datasets[1].data) || [],
             borderColor: '#10b981', // emerald-500
             backgroundColor: 'rgba(16, 185, 129, 0.1)',
             borderWidth: 2,
@@ -110,7 +110,7 @@ export const SystemResourcesChart = {
           },
           {
             label: 'Storage Usage',
-            data: initialData.datasets?.[2]?.data || [],
+            data: (initialData.datasets && initialData.datasets[2] && initialData.datasets[2].data) || [],
             borderColor: '#f59e0b', // amber-500
             backgroundColor: 'rgba(245, 158, 11, 0.1)',
             borderWidth: 2,
@@ -222,7 +222,7 @@ export const PerformanceTrendsChart = {
         datasets: [
           {
             label: 'Operations/sec',
-            data: initialData.datasets?.[0]?.data || [],
+            data: (initialData.datasets && initialData.datasets[0] && initialData.datasets[0].data) || [],
             borderColor: '#8b5cf6', // violet-500
             backgroundColor: 'rgba(139, 92, 246, 0.1)',
             borderWidth: 2,
@@ -233,7 +233,7 @@ export const PerformanceTrendsChart = {
           },
           {
             label: 'Avg Latency',
-            data: initialData.datasets?.[1]?.data || [],
+            data: (initialData.datasets && initialData.datasets[1] && initialData.datasets[1].data) || [],
             borderColor: '#ec4899', // pink-500
             backgroundColor: 'rgba(236, 72, 153, 0.1)',
             borderWidth: 2,

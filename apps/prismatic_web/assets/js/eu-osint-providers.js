@@ -17,7 +17,7 @@ Chart.defaults.elements.line.tension = 0.2;
 
 // Chart color schemes for dark/light mode
 const getChartColors = () => {
-  const isDark = document.documentElement?.classList.contains('dark');
+  const isDark = document.documentElement && document.documentElement.classList.contains('dark');
   return {
     primary: isDark ? 'rgba(59, 130, 246, 0.8)' : 'rgba(59, 130, 246, 1)',
     primaryBg: isDark ? 'rgba(59, 130, 246, 0.1)' : 'rgba(59, 130, 246, 0.2)',

@@ -338,7 +338,7 @@ export const LatencyHeatmapChart = {
       apps.forEach((target, j) => {
         if (i !== j) {
           labels.push(`${source} -> ${target}`);
-          const latency = matrix[i]?.[j] || 0;
+          const latency = (matrix[i] && matrix[i][j]) || 0;
           values.push(latency);
           colors.push(
             latency <= 5 ? 'rgba(34, 197, 94, 0.7)' :

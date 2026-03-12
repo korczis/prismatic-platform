@@ -227,7 +227,7 @@ export const EntityTimelineChart = {
    */
   _hashData(data) {
     if (!data || !data.labels) return '';
-    return `${data.labels.length}-${JSON.stringify(data.datasets?.map(d => d.data?.slice(-3)))}`;
+    return `${data.labels.length}-${JSON.stringify(data.datasets && data.datasets.map(d => d.data && d.data.slice(-3)))}`;
   },
 
   updated() {

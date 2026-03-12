@@ -105,7 +105,7 @@ export const AcademySignalSynthesisHook = {
     }, 1000);
 
     // Count frames
-    const originalDraw = this.hookInstance.p5Instance?.draw;
+    const originalDraw = this.hookInstance.p5Instance && this.hookInstance.p5Instance.draw;
     if (originalDraw) {
       this.hookInstance.p5Instance.draw = () => {
         originalDraw();
@@ -176,7 +176,7 @@ export const AcademyNetworkAnalysisHook = {
       this.lastTime = now;
     }, 1000);
 
-    const originalDraw = this.hookInstance.p5Instance?.draw;
+    const originalDraw = this.hookInstance.p5Instance && this.hookInstance.p5Instance.draw;
     if (originalDraw) {
       this.hookInstance.p5Instance.draw = () => {
         originalDraw();
@@ -246,7 +246,7 @@ export const AcademyDataFlowHook = {
       this.lastTime = now;
     }, 1000);
 
-    const originalDraw = this.hookInstance.p5Instance?.draw;
+    const originalDraw = this.hookInstance.p5Instance && this.hookInstance.p5Instance.draw;
     if (originalDraw) {
       this.hookInstance.p5Instance.draw = () => {
         originalDraw();
@@ -316,7 +316,7 @@ export const AcademyLearningProgressHook = {
       this.lastTime = now;
     }, 1000);
 
-    const originalDraw = this.hookInstance.p5Instance?.draw;
+    const originalDraw = this.hookInstance.p5Instance && this.hookInstance.p5Instance.draw;
     if (originalDraw) {
       this.hookInstance.p5Instance.draw = () => {
         originalDraw();
@@ -399,7 +399,7 @@ export const AcademyP5GenericHook = {
       this.lastTime = now;
     }, 1000);
 
-    const originalDraw = this.hookInstance.p5Instance?.draw;
+    const originalDraw = this.hookInstance.p5Instance && this.hookInstance.p5Instance.draw;
     if (originalDraw) {
       this.hookInstance.p5Instance.draw = () => {
         originalDraw();
@@ -482,10 +482,13 @@ export const AcademyP5ManagerHook = {
 
       this.broadcastGlobalSettings();
 
-      console.warn('Performance optimization applied:', {
-        avgFrameRate,
-        totalMemory: totalMemory / 1024 / 1024 + 'MB'
-      });
+      // Performance optimization applied - telemetry instead of console
+      if (window.telemetryHooks && window.telemetryHooks.recordMetric) {
+        window.telemetryHooks.recordMetric('p5_performance_optimization', {
+          avgFrameRate,
+          totalMemoryMB: totalMemory / 1024 / 1024
+        });
+      }
     } else if (avgFrameRate > 55 && totalMemory < 50 * 1024 * 1024) {
       // Restore quality if performance is good
       this.globalSettings.quality = 'high';

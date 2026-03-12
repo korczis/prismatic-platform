@@ -366,7 +366,7 @@ const LiveTranscriptionHook = {
       };
 
       this.mediaRecorder.onerror = (event) => {
-        this.pushEvent('audio_error', { error: 'MediaRecorder error: ' + (event.error?.message || 'unknown') });
+        this.pushEvent('audio_error', { error: 'MediaRecorder error: ' + ((event.error && event.error.message) || 'unknown') });
       };
 
       this.mediaRecorder.start(CHUNK_INTERVAL_MS);

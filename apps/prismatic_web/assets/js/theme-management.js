@@ -133,9 +133,13 @@ class ThemeManager {
 
     // Apply theme class
     if (effectiveTheme === 'dark') {
-      document.documentElement?.classList.add('dark');
+      if (document.documentElement) {
+        document.documentElement.classList.add('dark');
+      }
     } else {
-      document.documentElement?.classList.remove('dark');
+      if (document.documentElement) {
+        document.documentElement.classList.remove('dark');
+      }
     }
 
     // Apply custom colors

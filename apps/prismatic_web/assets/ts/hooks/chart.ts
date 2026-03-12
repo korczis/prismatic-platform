@@ -118,7 +118,7 @@ export const ChartHook: ChartHook = {
       this.chart = new Chart(ctx, config);
     } catch (error) {
       // Failed to create chart - report to telemetry if available
-      if (window.telemetryHooks?.reportError) {
+      if (window.telemetryHooks && window.telemetryHooks.reportError) {
         window.telemetryHooks.reportError('chart_creation_failed', {
           chartType,
           error: error instanceof Error ? error.message : String(error)
@@ -147,7 +147,7 @@ export const ChartHook: ChartHook = {
       this.chart.update('active');
     } catch (error) {
       // Failed to update chart - report to telemetry if available
-      if (window.telemetryHooks?.reportError) {
+      if (window.telemetryHooks && window.telemetryHooks.reportError) {
         window.telemetryHooks.reportError('chart_update_failed', {
           error: error instanceof Error ? error.message : String(error)
         });
@@ -161,7 +161,7 @@ export const ChartHook: ChartHook = {
         this.chart.destroy();
       } catch (error) {
         // Failed to destroy chart - report to telemetry if available
-        if (window.telemetryHooks?.reportError) {
+        if (window.telemetryHooks && window.telemetryHooks.reportError) {
           window.telemetryHooks.reportError('chart_destroy_failed', {
             error: error instanceof Error ? error.message : String(error)
           });

@@ -19,23 +19,23 @@ export function initializeApp() {
 function setupGlobalErrorHandling() {
   window.addEventListener('error', (event) => {
     // Send to telemetry/error tracking service instead of console
-    if (window.telemetryHooks?.reportError) {
+    if (window.telemetryHooks && window.telemetryHooks.reportError) {
       window.telemetryHooks.reportError('global_error', {
-        message: event.error?.message,
+        message: event.error && event.error.message,
         filename: event.filename,
         lineno: event.lineno,
         colno: event.colno,
-        stack: event.error?.stack
+        stack: event.error && event.error.stack
       });
     }
   });
 
   window.addEventListener('unhandledrejection', (event) => {
     // Send to telemetry/error tracking service instead of console
-    if (window.telemetryHooks?.reportError) {
+    if (window.telemetryHooks && window.telemetryHooks.reportError) {
       window.telemetryHooks.reportError('unhandled_promise_rejection', {
-        reason: event.reason?.message || String(event.reason),
-        stack: event.reason?.stack
+        reason: (event.reason && event.reason.message) || String(event.reason),
+        stack: event.reason && event.reason.stack
       });
     }
   });
@@ -50,7 +50,7 @@ function setupPerformanceMonitoring() {
         const loadTime = perfData.loadEventEnd - perfData.loadEventStart;
 
         // Send performance metrics to telemetry instead of console
-        if (window.telemetryHooks?.recordMetric) {
+        if (window.telemetryHooks && window.telemetryHooks.recordMetric) {
           window.telemetryHooks.recordMetric('page_load_time', loadTime, {
             url: window.location.pathname,
             timestamp: Date.now()

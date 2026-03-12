@@ -36,7 +36,7 @@ export const EnterpriseHooks = {
       const chartData = JSON.parse(
         this.el.dataset.chartData || JSON.stringify(this.getDefaultData())
       );
-      const isDark = document.documentElement?.classList.contains('dark');
+      const isDark = document.documentElement && document.documentElement.classList.contains('dark');
 
       // Start optimized update loop
       this.startUpdateLoop();

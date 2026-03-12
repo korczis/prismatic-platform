@@ -193,9 +193,9 @@ export const MycelialHeartbeatChart = {
     chart.data.labels.push(timeLabel);
 
     // Extract metrics
-    const eventsProcessed = (metrics.metrics?.ok || 0) + (metrics.metrics?.failed || 0);
+    const eventsProcessed = ((metrics.metrics && metrics.metrics.ok) || 0) + ((metrics.metrics && metrics.metrics.failed) || 0);
     const activeAgents = Object.keys(metrics.agents || {}).length;
-    const avgLatency = metrics.metrics?.avg_latency_ms || 0;
+    const avgLatency = (metrics.metrics && metrics.metrics.avg_latency_ms) || 0;
 
     // Add new data points
     chart.data.datasets[0].data.push(eventsProcessed);

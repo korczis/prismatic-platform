@@ -119,10 +119,13 @@ export const VoiceIO = {
 
     // TTS audio chunk (Phase 2+)
     this.channel.on('tts:chunk', (payload) => {
-      console.log('TTS chunk received:', {
-        size: payload.audio?.byteLength,
-        final: payload.final
-      });
+      // TTS chunk processing - telemetry instead of console
+      if (window.telemetryHooks && window.telemetryHooks.recordMetric) {
+        window.telemetryHooks.recordMetric('tts_chunk_received', {
+          size: payload.audio && payload.audio.byteLength,
+          final: payload.final
+        });
+      }
       // Phase 2: this.enqueueTTSChunk(payload);
     });
 
@@ -219,10 +222,13 @@ export const VoiceIO = {
       };
 
       this.mediaRecorder.onstop = () => {
-        console.log('Recording stopped:', {
-          chunks: this.audioChunks.length,
-          totalSize: this.audioChunks.reduce((acc, chunk) => acc + chunk.size, 0)
-        });
+        // Recording stopped - telemetry instead of console
+        if (window.telemetryHooks && window.telemetryHooks.recordMetric) {
+          window.telemetryHooks.recordMetric('recording_stopped', {
+            chunks: this.audioChunks.length,
+            totalSize: this.audioChunks.reduce((acc, chunk) => acc + chunk.size, 0)
+          });
+        }
         this.finalizeRecording();
       };
 

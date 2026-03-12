@@ -63,8 +63,8 @@ const RealtimeSyncHook = {
    */
   initializeWebSocket() {
     // Get auth token from meta tag or window
-    const token = document.querySelector("meta[name='csrf-token']")?.getAttribute("content") ||
-                  window.userToken
+    const csrfMeta = document.querySelector("meta[name='csrf-token']");
+    const token = (csrfMeta && csrfMeta.getAttribute("content")) || window.userToken
 
     this.socket = new Socket("/socket", {
       params: { token: token },
@@ -208,7 +208,7 @@ const RealtimeSyncHook = {
     const { delta, version, timestamp } = payload
 
       version,
-      operations: delta?.operations?.length || 0
+      operations: (delta && delta.operations && delta.operations.length) || 0
     })
 
     try {

@@ -45,7 +45,7 @@ export const VoiceTestHook = {
       const result = await this.audioStream.start();
 
       if (!result.success) {
-        this.pushEvent("audio_error", { error: result.error?.message || "Failed to start audio stream" });
+        this.pushEvent("audio_error", { error: (result.error && result.error.message) || "Failed to start audio stream" });
         return;
       }
 

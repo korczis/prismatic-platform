@@ -492,7 +492,7 @@ class AccessibilityManager {
           });
 
           // Add warning indicator in dev mode
-          if (window.location.hostname === 'localhost') {
+          if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
             element.style.outline = '2px dashed orange';
             element.title = `Low contrast: ${contrastRatio.toFixed(2)}:1 (needs ${requiredRatio}:1)`;
           }
@@ -694,9 +694,15 @@ class AccessibilityManager {
   processVoiceCommand(command) {
     const commands = {
       'go to dashboard': () => window.location.href = '/dashboard',
-      'open search': () => document.getElementById('global-search-input')?.focus(),
+      'open search': () => {
+        const searchInput = document.getElementById('global-search-input');
+        if (searchInput) searchInput.focus();
+      },
       'show settings': () => window.location.href = '/settings',
-      'close modal': () => document.querySelector('[aria-label*="close" i]')?.click(),
+      'close modal': () => {
+        const closeButton = document.querySelector('[aria-label*="close" i]');
+        if (closeButton) closeButton.click();
+      },
       'help': () => this.showKeyboardShortcutsHelp(),
       'scroll to top': () => window.scrollTo({ top: 0, behavior: 'smooth' })
     };
@@ -779,7 +785,7 @@ class AccessibilityManager {
       indicator = document.createElement('div');
       indicator.id = 'accessibility-score-indicator';
       indicator.className = 'fixed top-4 right-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-full w-12 h-12 flex items-center justify-center text-xs font-medium shadow-lg z-50';
-      indicator.style.display = window.location.hostname === 'localhost' ? 'flex' : 'none';
+      indicator.style.display = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'flex' : 'none';
       document.body.appendChild(indicator);
     }
 

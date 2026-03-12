@@ -116,13 +116,17 @@ const ChatInterface = {
   initializeTheme() {
     // Initialize Flowbite dark mode
     const isDark =
-      document.documentElement?.classList.contains('dark') ||
+      (document.documentElement && document.documentElement.classList.contains('dark')) ||
       (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
 
     if (isDark) {
-      document.documentElement?.classList.add('dark');
+      if (document.documentElement) {
+        document.documentElement.classList.add('dark');
+      }
     } else {
-      document.documentElement?.classList.remove('dark');
+      if (document.documentElement) {
+        document.documentElement.classList.remove('dark');
+      }
     }
   },
 

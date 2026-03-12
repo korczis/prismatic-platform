@@ -78,7 +78,8 @@ export const StreamingResponse = {
       this.socket = window.liveSocket.socket;
     } else {
       // Create new socket connection
-      const csrfToken = document.querySelector("meta[name='csrf-token']")?.getAttribute('content');
+      const csrfMeta = document.querySelector("meta[name='csrf-token']");
+      const csrfToken = csrfMeta && csrfMeta.getAttribute('content');
       this.socket = new Socket('/socket', { params: { token: csrfToken } });
       this.socket.connect();
     }
@@ -322,7 +323,8 @@ export const ChatStreamingContainer = {
 
   initChannel() {
     // Get or create socket
-    const csrfToken = document.querySelector("meta[name='csrf-token']")?.getAttribute('content');
+    const csrfMeta = document.querySelector("meta[name='csrf-token']");
+    const csrfToken = csrfMeta && csrfMeta.getAttribute('content');
 
     if (window.streamingSocket) {
       this.socket = window.streamingSocket;

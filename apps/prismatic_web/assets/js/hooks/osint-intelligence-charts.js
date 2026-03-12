@@ -462,11 +462,14 @@ export const ChartPerformanceMonitor = {
 
         // Log performance metrics every 10 updates
         if (this.chartUpdateCount % 10 === 0) {
-          console.log('Chart performance metrics:', {
-            updates: this.chartUpdateCount,
-            avgInterval: (now - this.mountTime) / this.chartUpdateCount,
-            activeCharts: Object.keys(Chart.instances).length
-          });
+          // Chart performance metrics - telemetry instead of console
+          if (window.telemetryHooks && window.telemetryHooks.recordMetric) {
+            window.telemetryHooks.recordMetric('chart_performance_metrics', {
+              updates: this.chartUpdateCount,
+              avgInterval: (now - this.mountTime) / this.chartUpdateCount,
+              activeCharts: Object.keys(Chart.instances).length
+            });
+          }
         }
       }
 

@@ -158,7 +158,7 @@ export const AdapterCreationFormHook: AdapterCreationFormHook = {
     if (!container) return 'Field';
 
     const label = container.querySelector('label');
-    return label ? label.textContent?.replace('*', '').trim() || 'Field' : 'Field';
+    return label ? (label.textContent && label.textContent.replace('*', '').trim()) || 'Field' : 'Field';
   },
 
   setLoadingState(button: HTMLButtonElement, loading: boolean) {

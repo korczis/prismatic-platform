@@ -218,8 +218,9 @@ class PrismaticCodeHighlighter {
     event.stopPropagation();
 
     const targetSelector = button.getAttribute('data-copy-target');
+    const codeBlock = button.closest('.prismatic-code-block');
     const codeElement = targetSelector ? document.querySelector(targetSelector) :
-                       button.closest('.prismatic-code-block')?.querySelector('code');
+                       (codeBlock && codeBlock.querySelector('code'));
 
     if (!codeElement) {
       return;

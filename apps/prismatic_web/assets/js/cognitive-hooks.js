@@ -287,7 +287,7 @@ const ModalitiesHeatmap = {
 
     tooltip.html(`
       <div>Time: ${d.time}</div>
-      <div>Value: ${d.avg_value?.toFixed(2) || 'N/A'}</div>
+      <div>Value: ${(d.avg_value && d.avg_value.toFixed(2)) || 'N/A'}</div>
       <div>Changes: ${d.change_count || 0}</div>
     `)
       .style("left", (event.pageX + 10) + "px")
@@ -593,9 +593,9 @@ const BlackboardEventStream = {
       case 'modality_changed':
         return `${event.entity_type} ${event.entity_id}: ${event.modality} changed from ${event.old_value} to ${event.new_value}`;
       case 'society_updated':
-        return `Society ${event.society?.name || event.society_id} updated`;
+        return `Society ${(event.society && event.society.name) || event.society_id} updated`;
       case 'blackboard_update':
-        return `Blackboard frame ${event.frame?.id} updated`;
+        return `Blackboard frame ${(event.frame && event.frame.id)} updated`;
       default:
         return JSON.stringify(event).substring(0, 100) + '...';
     }

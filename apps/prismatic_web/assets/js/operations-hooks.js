@@ -105,9 +105,13 @@ const OperationsChart = {
     const timeLabel = now.toLocaleTimeString();
     
     // Get real-time metrics from DOM elements
-    const opsPerSec = document.getElementById('ops-per-second')?.textContent || '0';
-    const cpuUsage = document.getElementById('cpu-usage')?.textContent?.replace('%', '') || '0';
-    const memoryUsage = document.getElementById('memory-usage')?.textContent?.replace('%', '') || '0';
+    const opsPerSecEl = document.getElementById('ops-per-second');
+    const cpuUsageEl = document.getElementById('cpu-usage');
+    const memoryUsageEl = document.getElementById('memory-usage');
+
+    const opsPerSec = (opsPerSecEl && opsPerSecEl.textContent) || '0';
+    const cpuUsage = (cpuUsageEl && cpuUsageEl.textContent && cpuUsageEl.textContent.replace('%', '')) || '0';
+    const memoryUsage = (memoryUsageEl && memoryUsageEl.textContent && memoryUsageEl.textContent.replace('%', '')) || '0';
     
     // Add new data point
     this.chart.data.labels.push(timeLabel);
@@ -336,18 +340,24 @@ const CommandPalette = {
   },
 
   setupFocusTrap() {
-    this.focusTrapStart?.addEventListener('focus', () => {
-      const modal = this.el.closest('.fixed');
-      const focusableElements = modal?.querySelectorAll(
-        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-      );
-      const lastElement = focusableElements?.[focusableElements.length - 1];
-      lastElement?.focus();
-    });
+    if (this.focusTrapStart) {
+      this.focusTrapStart.addEventListener('focus', () => {
+        const modal = this.el.closest('.fixed');
+        const focusableElements = modal && modal.querySelectorAll(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        );
+        const lastElement = focusableElements && focusableElements[focusableElements.length - 1];
+        if (lastElement) {
+          lastElement.focus();
+        }
+      });
+    }
 
-    this.focusTrapEnd?.addEventListener('focus', () => {
-      this.el.focus();
-    });
+    if (this.focusTrapEnd) {
+      this.focusTrapEnd.addEventListener('focus', () => {
+        this.el.focus();
+      });
+    }
   },
 
   handlePaletteNavigation(e) {
@@ -505,12 +515,18 @@ const CommandPalette = {
     }
     
     // Remove focus trap elements
-    this.focusTrapStart?.remove();
-    this.focusTrapEnd?.remove();
-    
+    if (this.focusTrapStart) {
+      this.focusTrapStart.remove();
+    }
+    if (this.focusTrapEnd) {
+      this.focusTrapEnd.remove();
+    }
+
     // Remove live region
     const liveRegion = document.getElementById('command-palette-live-region');
-    liveRegion?.remove();
+    if (liveRegion) {
+      liveRegion.remove();
+    }
   }
 };
 

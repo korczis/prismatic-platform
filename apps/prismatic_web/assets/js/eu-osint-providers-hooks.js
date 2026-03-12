@@ -357,7 +357,9 @@ const AccessibilityEnhancer = {
   enhanceColorContrast() {
     // Check if user prefers high contrast
     if (window.matchMedia('(prefers-contrast: high)').matches) {
-      document.documentElement?.classList.add('high-contrast');
+      if (document.documentElement) {
+        document.documentElement.classList.add('high-contrast');
+      }
     }
   },
 
@@ -367,9 +369,13 @@ const AccessibilityEnhancer = {
 
     cards.forEach((card) => {
       if (!card.getAttribute('aria-label')) {
-        const name = card.querySelector('h3')?.textContent;
-        const country = card.querySelector('[data-country]')?.textContent;
-        const tier = card.querySelector('[data-tier]')?.textContent;
+        const nameEl = card.querySelector('h3');
+        const countryEl = card.querySelector('[data-country]');
+        const tierEl = card.querySelector('[data-tier]');
+
+        const name = nameEl && nameEl.textContent;
+        const country = countryEl && countryEl.textContent;
+        const tier = tierEl && tierEl.textContent;
 
         if (name) {
           let label = `${name} provider`;
@@ -406,7 +412,9 @@ const AccessibilityEnhancer = {
   addMotionPreferences() {
     // Respect user's motion preferences
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      document.documentElement?.classList.add('reduce-motion');
+      if (document.documentElement) {
+        document.documentElement.classList.add('reduce-motion');
+      }
 
       // Disable animations
       const style = document.createElement('style');

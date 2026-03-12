@@ -771,7 +771,7 @@ export const AgentNetworkVisualization = {
     let baseSize = 8;
 
     // Size based on performance
-    if (agentState.metadata?.performance_metrics?.tasks_per_hour) {
+    if (agentState.metadata && agentState.metadata.performance_metrics && agentState.metadata.performance_metrics.tasks_per_hour) {
       const tph = agentState.metadata.performance_metrics.tasks_per_hour;
       if (tph > 30) baseSize += 6;
       else if (tph > 15) baseSize += 3;

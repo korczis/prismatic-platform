@@ -145,9 +145,13 @@ const Hooks = {
       const systemDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
 
       if (savedTheme === 'dark' || (!savedTheme && systemDarkMode)) {
-        document.documentElement?.classList.add('dark');
+        if (document.documentElement) {
+          document.documentElement.classList.add('dark');
+        }
       } else {
-        document.documentElement?.classList.remove('dark');
+        if (document.documentElement) {
+          document.documentElement.classList.remove('dark');
+        }
       }
 
       // Update all theme icons after setting the theme
@@ -162,13 +166,17 @@ const Hooks = {
     },
 
     toggleTheme() {
-      const isDarkMode = document.documentElement?.classList.contains('dark');
+      const isDarkMode = document.documentElement && document.documentElement.classList.contains('dark');
 
       if (isDarkMode) {
-        document.documentElement?.classList.remove('dark');
+        if (document.documentElement) {
+          document.documentElement.classList.remove('dark');
+        }
         localStorage.setItem('color-theme', 'light');
       } else {
-        document.documentElement?.classList.add('dark');
+        if (document.documentElement) {
+          document.documentElement.classList.add('dark');
+        }
         localStorage.setItem('color-theme', 'dark');
       }
 
@@ -177,7 +185,7 @@ const Hooks = {
     },
 
     updateAllThemeIcons() {
-      const isDarkMode = document.documentElement?.classList.contains('dark');
+      const isDarkMode = document.documentElement && document.documentElement.classList.contains('dark');
       const prefixes = ['desktop', 'mobile'];
 
       prefixes.forEach((prefix) => {

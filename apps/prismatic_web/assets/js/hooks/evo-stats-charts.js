@@ -671,11 +671,11 @@ export const EvoStatsStatus = {
     }
 
     if (fitnessElement) {
-      fitnessElement.textContent = data.best_fitness?.toFixed(4) || '0.0000';
+      fitnessElement.textContent = (data.best_fitness && data.best_fitness.toFixed(4)) || '0.0000';
     }
 
     if (diversityElement) {
-      diversityElement.textContent = data.diversity?.toFixed(3) || '0.000';
+      diversityElement.textContent = (data.diversity && data.diversity.toFixed(3)) || '0.000';
     }
   },
 

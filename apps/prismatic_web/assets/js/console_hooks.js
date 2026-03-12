@@ -116,13 +116,20 @@ export const ConsoleHooks = {
     },
 
     saveState() {
+      const providerEl = document.querySelector('[name="provider"]');
+      const modelEl = document.querySelector('[name="model"]');
+      const temperatureEl = document.querySelector('[name="temperature"]');
+      const maxTokensEl = document.querySelector('[name="max_tokens"]');
+      const systemPromptEl = document.querySelector('[name="system_prompt"]');
+      const fileContextEl = document.querySelector('[name="file_context"]');
+
       const state = {
-        provider: document.querySelector('[name="provider"]')?.value,
-        model: document.querySelector('[name="model"]')?.value,
-        temperature: document.querySelector('[name="temperature"]')?.value,
-        maxTokens: document.querySelector('[name="max_tokens"]')?.value,
-        systemPrompt: document.querySelector('[name="system_prompt"]')?.value,
-        fileContext: document.querySelector('[name="file_context"]')?.value
+        provider: providerEl && providerEl.value,
+        model: modelEl && modelEl.value,
+        temperature: temperatureEl && temperatureEl.value,
+        maxTokens: maxTokensEl && maxTokensEl.value,
+        systemPrompt: systemPromptEl && systemPromptEl.value,
+        fileContext: fileContextEl && fileContextEl.value
       };
 
       localStorage.setItem('prismatic_console_state', JSON.stringify(state));
