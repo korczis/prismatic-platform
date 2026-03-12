@@ -732,8 +732,12 @@ defmodule PrismaticWeb.ReleasesLive.Components do
     end
   end
 
+  # SECURITY FIX: Sanitize markdown to prevent XSS attacks
+  # HTML-escape all content before applying formatting to prevent script injection
   defp format_changelog_markdown(markdown) do
     markdown
+    |> Phoenix.HTML.html_escape()
+    |> Phoenix.HTML.safe_to_string()
     |> String.replace(~r/^### (.+)$/m, "<h3 class=\"text-lg font-semibold text-white mt-4 mb-2\">\\1</h3>")
     |> String.replace(~r/^- (.+)$/m, "<li class=\"ml-4\">\\1</li>")
     |> String.replace(~r{\*\*(.+?)\*\*}, "<strong class=\"text-white\">\\1</strong>")
