@@ -3,54 +3,38 @@ defmodule Prismatic.Version do
   Prismatic platform version management and utilities.
 
   Provides version information, release metadata, and compatibility checking
-  for the Prismatic platform ecosystem.
+  for the Prismatic platform ecosystem. Includes Fly.io deployment metadata
+  for production environment awareness.
   """
 
   @version Mix.Project.config()[:version]
 
-  @doc """
-  Get the current version of the Prismatic platform.
-  """
+  @doc "Get the current version of the Prismatic platform."
   @spec current() :: String.t()
   def current, do: @version
 
-  @doc """
-  Get the current version formatted for display.
-  Includes version number with deployment metadata and build information.
-  """
+  @doc "Get the current version formatted for display with deployment context."
   @spec to_display() :: String.t()
-  def to_display do
-    base = "v#{@version}"
-    deploy = get_deployment_metadata()
-    build = get_build_metadata()
+  def to_display, do: format_version("v#{@version}", get_deployment_metadata(), get_build_metadata())
 
-    if deploy && build, do: "#{base} (#{deploy}, #{build})",
-       else: if deploy, do: "#{base} (#{deploy})",
-             else: if build, do: "#{base} (#{build})",
-                   else: base
-  end
-
-  @doc """
-  Get version information as a map with detailed metadata.
-  """
+  @doc "Get version information as a map with detailed metadata."
   @spec info() :: map()
-  def info do: %{
-    version: @version,
-    display: to_display(),
-    build_metadata: get_build_metadata(),
-    deployment_metadata: get_deployment_metadata(),
-    deployment_info: get_deployment_info(),
-    elixir_version: System.version(),
-    otp_version: System.otp_release(),
-    build_date: get_build_date(),
-    git_commit: get_git_commit()
-  }
+  def info, do: build_info_map()
 
-  @doc """
-  Check if the current version is compatible with the given version requirement.
-  """
+  @doc "Check if the current version is compatible with the given version requirement."
   @spec compatible?(String.t()) :: boolean()
-  def compatible?(requirement) when is_binary(requirement) do
+  def compatible?(requirement) when is_binary(requirement), do: safe_version_match(requirement)
+
+  # --- Private implementation functions ---
+
+  @spec format_version(String.t(), String.t() | nil, String.t() | nil) :: String.t()
+  defp format_version(base, nil, nil), do: base
+  defp format_version(base, deploy, nil), do: "#{base} (#{deploy})"
+  defp format_version(base, nil, build), do: "#{base} (#{build})"
+  defp format_version(base, deploy, build), do: "#{base} (#{deploy}, #{build})"
+
+  @spec safe_version_match(String.t()) :: boolean()
+  defp safe_version_match(requirement) do
     try do
       Version.match?(@version, requirement)
     rescue
@@ -58,21 +42,27 @@ defmodule Prismatic.Version do
     end
   end
 
-  # Private helper functions
+  @spec build_info_map() :: map()
+  defp build_info_map do
+    %{version: @version, display: to_display(), build_metadata: get_build_metadata(),
+      deployment_metadata: get_deployment_metadata(), deployment_info: get_deployment_info(),
+      elixir_version: System.version(), otp_version: System.otp_release(),
+      build_date: get_build_date(), git_commit: get_git_commit()}
+  end
 
   @spec get_deployment_metadata() :: String.t() | nil
   defp get_deployment_metadata do
     fly_version = System.get_env("FLY_MACHINE_VERSION")
     fly_release = System.get_env("FLY_RELEASE_VERSION")
     fly_region = System.get_env("FLY_REGION")
-
-    cond do
-      fly_version != nil -> "fly:#{fly_version}"
-      fly_release != nil -> "release:#{fly_release}"
-      fly_region != nil -> "#{fly_region}"
-      true -> nil
-    end
+    resolve_deployment_meta(fly_version, fly_release, fly_region)
   end
+
+  @spec resolve_deployment_meta(String.t() | nil, String.t() | nil, String.t() | nil) :: String.t() | nil
+  defp resolve_deployment_meta(nil, nil, nil), do: nil
+  defp resolve_deployment_meta(version, _release, _region) when is_binary(version), do: "fly:#{version}"
+  defp resolve_deployment_meta(nil, release, _region) when is_binary(release), do: "release:#{release}"
+  defp resolve_deployment_meta(nil, nil, region) when is_binary(region), do: region
 
   @spec get_build_metadata() :: String.t() | nil
   defp get_build_metadata do
@@ -97,15 +87,14 @@ defmodule Prismatic.Version do
   end
 
   @spec get_deployment_info() :: map()
-  defp get_deployment_info do: %{
-    fly_app: System.get_env("FLY_APP_NAME"),
-    fly_region: System.get_env("FLY_REGION"),
-    fly_machine_id: System.get_env("FLY_MACHINE_ID"),
-    fly_machine_version: System.get_env("FLY_MACHINE_VERSION"),
-    fly_release_version: System.get_env("FLY_RELEASE_VERSION"),
-    fly_public_ip: System.get_env("FLY_PUBLIC_IP"),
-    fly_private_ip: System.get_env("FLY_PRIVATE_IP")
-  } |> Enum.reject(fn {_k, v} -> is_nil(v) end) |> Map.new()
+  defp get_deployment_info do
+    [fly_app: "FLY_APP_NAME", fly_region: "FLY_REGION", fly_machine_id: "FLY_MACHINE_ID",
+     fly_machine_version: "FLY_MACHINE_VERSION", fly_release_version: "FLY_RELEASE_VERSION",
+     fly_public_ip: "FLY_PUBLIC_IP", fly_private_ip: "FLY_PRIVATE_IP"]
+    |> Enum.map(fn {key, env_var} -> {key, System.get_env(env_var)} end)
+    |> Enum.reject(fn {_k, v} -> is_nil(v) end)
+    |> Map.new()
+  end
 
   @spec get_git_commit_short() :: String.t() | nil
   defp get_git_commit_short do
