@@ -3,13 +3,19 @@
 **Version**: 10.0.0 (NAVIGATION HUB ARCHITECTURE)
 **Last Updated**: 2026-03-02
 
-> **🚨 MANDATORY DOCTRINE ENFORCEMENT 🚨**
->
-> **⚠️ [NO MERCY, NO DOUBTS](.aiad/doctrine/no-mercy-no-doubts.doctrine.md) + [NO WAY BACK](DOCTRINE_NWB.md)**
->
-> **🛡️ NON-BYPASSABLE | ALL AGENTS BOUND | AUTOMATIC REJECTION FOR VIOLATIONS**
->
-> **⚠️ NO CODE VIOLATING NMND+NWB CAN BE COMMITTED**
+<div class="flex p-4 mb-6 text-sm text-red-300 rounded-lg bg-red-900/50 border border-red-700" role="alert">
+    <svg class="flex-shrink-0 inline w-4 h-4 me-3 mt-[2px]" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20">
+        <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+    </svg>
+    <div>
+        <span class="font-medium text-red-200">🚨 MANDATORY DOCTRINE ENFORCEMENT 🚨</span>
+        <div class="mt-2 space-y-1">
+            <p><strong>[NO MERCY, NO DOUBTS](.aiad/doctrine/no-mercy-no-doubts.doctrine.md) + [NO WAY BACK](DOCTRINE_NWB.md)</strong></p>
+            <p><strong>🛡️ NON-BYPASSABLE | ALL AGENTS BOUND | AUTOMATIC REJECTION FOR VIOLATIONS</strong></p>
+            <p><strong>⚠️ NO CODE VIOLATING NMND+NWB CAN BE COMMITTED</strong></p>
+        </div>
+    </div>
+</div>
 
 ---
 
@@ -31,12 +37,92 @@
 **→ For complete statistics**: [🤖 Agent Coordination Module](.claude/modules/domains/agents/agent-coordination.md)
 
 ### **Scale & Coverage**
-- **🤖 535 AIAD agents** across 16 specialized domains
-- **⚡ 561 runtime agents** (includes dynamic registration)
-- **🔴 20 color-team agents** (6 teams: Gray/Red/Blue/Purple/White/Black)
-- **📋 219 AIAD commands** (222 including runtime)
-- **🎯 Generation 19** (Ecosystem Expansion + Mathematical Safety Proofs)
-- **📈 0.9995 apex fitness** (highest evolutionary achievement)
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+    <!-- AIAD Agents -->
+    <div class="p-6 bg-blue-900/30 border border-blue-600 rounded-lg">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-blue-200 text-sm font-medium">AIAD Agents</p>
+                <p class="text-3xl font-bold text-blue-100">535</p>
+                <p class="text-xs text-blue-300">16 specialized domains</p>
+            </div>
+            <div class="p-3 bg-blue-600 rounded-lg">
+                <span class="text-2xl">🤖</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Runtime Agents -->
+    <div class="p-6 bg-green-900/30 border border-green-600 rounded-lg">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-green-200 text-sm font-medium">Runtime Agents</p>
+                <p class="text-3xl font-bold text-green-100">561</p>
+                <p class="text-xs text-green-300">dynamic registration</p>
+            </div>
+            <div class="p-3 bg-green-600 rounded-lg">
+                <span class="text-2xl">⚡</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Color Teams -->
+    <div class="p-6 bg-red-900/30 border border-red-600 rounded-lg">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-red-200 text-sm font-medium">Color-Team Agents</p>
+                <p class="text-3xl font-bold text-red-100">20</p>
+                <p class="text-xs text-red-300">6 teams: Gray/Red/Blue/Purple/White/Black</p>
+            </div>
+            <div class="p-3 bg-red-600 rounded-lg">
+                <span class="text-2xl">🔴</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- AIAD Commands -->
+    <div class="p-6 bg-purple-900/30 border border-purple-600 rounded-lg">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-purple-200 text-sm font-medium">AIAD Commands</p>
+                <p class="text-3xl font-bold text-purple-100">219</p>
+                <p class="text-xs text-purple-300">222 including runtime</p>
+            </div>
+            <div class="p-3 bg-purple-600 rounded-lg">
+                <span class="text-2xl">📋</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Generation -->
+    <div class="p-6 bg-indigo-900/30 border border-indigo-600 rounded-lg">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-indigo-200 text-sm font-medium">Evolution Generation</p>
+                <p class="text-3xl font-bold text-indigo-100">19</p>
+                <p class="text-xs text-indigo-300">Ecosystem Expansion + Safety Proofs</p>
+            </div>
+            <div class="p-3 bg-indigo-600 rounded-lg">
+                <span class="text-2xl">🎯</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Apex Fitness -->
+    <div class="p-6 bg-yellow-900/30 border border-yellow-600 rounded-lg">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-yellow-200 text-sm font-medium">Apex Fitness</p>
+                <p class="text-3xl font-bold text-yellow-100">0.9995</p>
+                <span class="bg-yellow-600 text-white text-xs font-medium px-2 py-1 rounded">APEX</span>
+            </div>
+            <div class="p-3 bg-yellow-600 rounded-lg">
+                <span class="text-2xl">📈</span>
+            </div>
+        </div>
+    </div>
+</div>
 
 ---
 
@@ -45,11 +131,20 @@
 ### **ALL AGENTS MUST COMPLY** (NON-BYPASSABLE)
 
 #### **NO MERCY, NO DOUBTS**
-1. **Deliver completely** or not at all - no partial implementations
-2. **100% test coverage** - ALL delivered code must have comprehensive tests
-3. **Zero shortcuts** - NO stubs/mocks/placeholders in production code
-4. **Fix immediately** - never defer to "later"
-5. **Regression tests** - MANDATORY for every bug fix
+
+<div class="p-6 bg-orange-900/30 border border-orange-600 rounded-lg mb-4">
+    <div class="flex items-center mb-3">
+        <span class="bg-orange-600 text-white text-xs font-medium me-2 px-2.5 py-0.5 rounded">NMND</span>
+        <h5 class="text-lg font-semibold text-orange-200">Core Requirements</h5>
+    </div>
+    <ol class="space-y-2 text-orange-200 list-decimal list-inside">
+        <li><strong>Deliver completely</strong> or not at all - no partial implementations</li>
+        <li><strong>100% test coverage</strong> - ALL delivered code must have comprehensive tests</li>
+        <li><strong>Zero shortcuts</strong> - NO stubs/mocks/placeholders in production code</li>
+        <li><strong>Fix immediately</strong> - never defer to "later"</li>
+        <li><strong>Regression tests</strong> - MANDATORY for every bug fix</li>
+    </ol>
+</div>
 
 #### **REGRESSION TEST REPORT** (MANDATORY)
 ```
@@ -62,14 +157,43 @@ Coverage: [what scenarios the test covers]
 ```
 
 #### **FORBIDDEN PATTERNS** (AUTO-BLOCKED)
-- **NEVER** generate: mocks, stubs, placeholders, FIXME, HACK, XXX, `raise "not implemented"`
-- **ALWAYS** use: `Application.get_env`/`System.get_env` for config
-- **SCAN** output before delivery for forbidden patterns
+
+<div class="flex p-4 mb-4 text-sm text-red-300 rounded-lg bg-red-900/50 border border-red-700" role="alert">
+    <svg class="flex-shrink-0 inline w-4 h-4 me-3 mt-[2px]" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20">
+        <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+    </svg>
+    <div>
+        <span class="font-medium text-red-200">AUTO-BLOCKED PATTERNS</span>
+        <ul class="mt-1 list-disc list-inside text-red-300">
+            <li><strong>NEVER</strong> generate: mocks, stubs, placeholders, FIXME, HACK, XXX, `raise "not implemented"`</li>
+            <li><strong>ALWAYS</strong> use: `Application.get_env`/`System.get_env` for config</li>
+            <li><strong>SCAN</strong> output before delivery for forbidden patterns</li>
+        </ul>
+    </div>
+</div>
 
 #### **ARCHER SUPREME Anti-Shortcut** (COSMIC CLEARANCE)
-- **15-minute task limit** - auto-split larger tasks
-- **Fix shortcuts** in touched code BEFORE completing primary task
-- **3-layer structure**: Task → Subtasks → Micro-tasks
+
+<div class="p-6 bg-indigo-900/30 border border-indigo-600 rounded-lg mb-4">
+    <div class="flex items-center mb-3">
+        <span class="bg-indigo-600 text-white text-xs font-medium me-2 px-2.5 py-0.5 rounded">COSMIC CLEARANCE</span>
+        <h5 class="text-lg font-semibold text-indigo-200">Anti-Shortcut Protocol</h5>
+    </div>
+    <ul class="space-y-2 text-indigo-200">
+        <li class="flex items-start">
+            <span class="bg-indigo-600 text-white text-xs font-medium me-2 px-1.5 py-0.5 rounded mt-0.5">1</span>
+            <span><strong>15-minute task limit</strong> - auto-split larger tasks</span>
+        </li>
+        <li class="flex items-start">
+            <span class="bg-indigo-600 text-white text-xs font-medium me-2 px-1.5 py-0.5 rounded mt-0.5">2</span>
+            <span><strong>Fix shortcuts</strong> in touched code BEFORE completing primary task</span>
+        </li>
+        <li class="flex items-start">
+            <span class="bg-indigo-600 text-white text-xs font-medium me-2 px-1.5 py-0.5 rounded mt-0.5">3</span>
+            <span><strong>3-layer structure</strong>: Task → Subtasks → Micro-tasks</span>
+        </li>
+    </ul>
+</div>
 
 ### **ELIXIR STANDARDS** (NON-BYPASSABLE)
 Every Elixir agent MUST enforce:

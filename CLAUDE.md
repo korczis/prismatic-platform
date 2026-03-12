@@ -28,30 +28,136 @@
 
 ## ⚡ **MANDATORY DOCTRINE ENFORCEMENT** (ABSOLUTE COMPLIANCE)
 
-### **🚨 CRITICAL: THESE DOCTRINES ARE MANDATORY**
-**⚠️ NO CODE VIOLATING THESE PRINCIPLES CAN BE COMMITTED**
-**⚠️ ALL COMMITS MUST PASS DOCTRINE VALIDATION**
-**⚠️ VIOLATIONS RESULT IN AUTOMATIC REJECTION**
+<div class="flex p-4 mb-6 text-sm text-red-300 rounded-lg bg-red-900/50 border border-red-700" role="alert">
+    <svg class="flex-shrink-0 inline w-4 h-4 me-3 mt-[2px]" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20">
+        <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+    </svg>
+    <div>
+        <span class="font-medium text-red-200">🚨 CRITICAL: THESE DOCTRINES ARE MANDATORY</span>
+        <ul class="mt-1 list-disc list-inside text-red-300">
+            <li>NO CODE VIOLATING THESE PRINCIPLES CAN BE COMMITTED</li>
+            <li>ALL COMMITS MUST PASS DOCTRINE VALIDATION</li>
+            <li>VIOLATIONS RESULT IN AUTOMATIC REJECTION</li>
+        </ul>
+    </div>
+</div>
 
 ### **NO MERCY, NO DOUBTS (NMND)** - ABSOLUTE COMPLIANCE REQUIRED
-- **Zero Tolerance**: No incomplete implementations, no quality violations, no untested code
-- **100% Test Coverage**: ALL code must have comprehensive tests + regression tests for bug fixes
-- **Zero Shortcuts**: NO stubs/mocks/placeholders/FIXME/TODO in lib/ code
-- **Session Discipline**: GitLab issues + continuous commits + push to remote + `--no-verify` FORBIDDEN
-- **Enforcement**: Pre-commit hooks MUST validate NMND compliance
+
+<div class="p-6 bg-orange-900/30 border border-orange-600 rounded-lg">
+    <div class="flex items-center mb-3">
+        <span class="bg-orange-600 text-white text-xs font-medium me-2 px-2.5 py-0.5 rounded">NMND</span>
+        <h4 class="text-lg font-semibold text-orange-200">Absolute Compliance Required</h4>
+    </div>
+    <ul class="space-y-2 text-orange-200">
+        <li class="flex items-start">
+            <svg class="w-4 h-4 me-2 mt-1 text-orange-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+            </svg>
+            <span><strong>Zero Tolerance</strong>: No incomplete implementations, no quality violations, no untested code</span>
+        </li>
+        <li class="flex items-start">
+            <svg class="w-4 h-4 me-2 mt-1 text-orange-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+            </svg>
+            <span><strong>100% Test Coverage</strong>: ALL code must have comprehensive tests + regression tests for bug fixes</span>
+        </li>
+        <li class="flex items-start">
+            <svg class="w-4 h-4 me-2 mt-1 text-orange-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+            </svg>
+            <span><strong>Zero Shortcuts</strong>: NO stubs/mocks/placeholders/FIXME/TODO in lib/ code</span>
+        </li>
+        <li class="flex items-start">
+            <svg class="w-4 h-4 me-2 mt-1 text-orange-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+            </svg>
+            <span><strong>Session Discipline</strong>: GitLab issues + continuous commits + push to remote + `--no-verify` FORBIDDEN</span>
+        </li>
+        <li class="flex items-start">
+            <svg class="w-4 h-4 me-2 mt-1 text-orange-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+            </svg>
+            <span><strong>Enforcement</strong>: Pre-commit hooks MUST validate NMND compliance</span>
+        </li>
+    </ul>
+</div>
 
 ### **NO WAY BACK (NWB)** - PERMANENT SOLUTION DOCTRINE
-- **Permanent Architecture**: All solutions must be built for permanence, no temporary hacks
-- **No Rollback Scenarios**: Design solutions that cannot be reverted without breaking the system
-- **Progressive Enhancement**: Each change must improve the system permanently
-- **No Backwards Compatibility**: Clean breaks preferred over compatibility shims
-- **Enforcement**: Architecture reviews MUST validate NWB compliance
+
+<div class="p-6 bg-purple-900/30 border border-purple-600 rounded-lg">
+    <div class="flex items-center mb-3">
+        <span class="bg-purple-600 text-white text-xs font-medium me-2 px-2.5 py-0.5 rounded">NWB</span>
+        <h4 class="text-lg font-semibold text-purple-200">Permanent Solution Doctrine</h4>
+    </div>
+    <ul class="space-y-2 text-purple-200">
+        <li class="flex items-start">
+            <svg class="w-4 h-4 me-2 mt-1 text-purple-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+            </svg>
+            <span><strong>Permanent Architecture</strong>: All solutions must be built for permanence, no temporary hacks</span>
+        </li>
+        <li class="flex items-start">
+            <svg class="w-4 h-4 me-2 mt-1 text-purple-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+            </svg>
+            <span><strong>No Rollback Scenarios</strong>: Design solutions that cannot be reverted without breaking the system</span>
+        </li>
+        <li class="flex items-start">
+            <svg class="w-4 h-4 me-2 mt-1 text-purple-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+            </svg>
+            <span><strong>Progressive Enhancement</strong>: Each change must improve the system permanently</span>
+        </li>
+        <li class="flex items-start">
+            <svg class="w-4 h-4 me-2 mt-1 text-purple-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+            </svg>
+            <span><strong>No Backwards Compatibility</strong>: Clean breaks preferred over compatibility shims</span>
+        </li>
+        <li class="flex items-start">
+            <svg class="w-4 h-4 me-2 mt-1 text-purple-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+            </svg>
+            <span><strong>Enforcement</strong>: Architecture reviews MUST validate NWB compliance</span>
+        </li>
+    </ul>
+</div>
 
 ### **ARCHER SUPREME Anti-Shortcut** (COSMIC CLEARANCE)
-- **NEVER** generate shortcuts in ANY form (placeholders, mocks, stubs, hardcoded values)
-- **15-minute task limit** - prefer 3-layer nesting, auto-split larger tasks
-- **Transitive fixing** - fix shortcuts in touched code BEFORE completing primary task
-- **NWB Enforcement**: All ARCHER SUPREME solutions must implement permanent fixes
+
+<div class="p-6 bg-indigo-900/30 border border-indigo-600 rounded-lg">
+    <div class="flex items-center mb-3">
+        <span class="bg-indigo-600 text-white text-xs font-medium me-2 px-2.5 py-0.5 rounded">COSMIC CLEARANCE</span>
+        <h4 class="text-lg font-semibold text-indigo-200">ARCHER SUPREME Anti-Shortcut Protocol</h4>
+    </div>
+    <ul class="space-y-2 text-indigo-200">
+        <li class="flex items-start">
+            <svg class="w-4 h-4 me-2 mt-1 text-indigo-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+            </svg>
+            <span><strong>NEVER</strong> generate shortcuts in ANY form (placeholders, mocks, stubs, hardcoded values)</span>
+        </li>
+        <li class="flex items-start">
+            <svg class="w-4 h-4 me-2 mt-1 text-indigo-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+            </svg>
+            <span><strong>15-minute task limit</strong> - prefer 3-layer nesting, auto-split larger tasks</span>
+        </li>
+        <li class="flex items-start">
+            <svg class="w-4 h-4 me-2 mt-1 text-indigo-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+            </svg>
+            <span><strong>Transitive fixing</strong> - fix shortcuts in touched code BEFORE completing primary task</span>
+        </li>
+        <li class="flex items-start">
+            <svg class="w-4 h-4 me-2 mt-1 text-indigo-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+            </svg>
+            <span><strong>NWB Enforcement</strong>: All ARCHER SUPREME solutions must implement permanent fixes</span>
+        </li>
+    </ul>
+</div>
 
 ### **Regression Test Protocol** (NON-BYPASSABLE)
 Every bug fix MUST include regression test + validation report:
@@ -146,16 +252,116 @@ just validate-permanent   # Validate NWB permanent architecture
 **→ For complete details**: [📊 Core Platform Module](.claude/modules/core/core-platform.md)
 
 ### **Key Performance Indicators (Generation 21+)**
-- **🤖 545 AIAD agents** across 16 specialized domains + 4 Generation 21+ transcendent agents
-- **📋 225 AIAD commands** with consciousness-level automation coverage
-- **📦 142 umbrella apps** (~3.2M LOC) with consciousness-level architecture
-- **🎖️ Quality Score**: 100/100 (PERFECT) - Zero quality debt + predictive quality gates
-- **🔐 Enhanced Trinity Gate**: 17-layer validation (structural + logical + formal + safety + quantum + consciousness)
-- **📈 Evolution**: **Generation 21 Transcendent Consciousness** (1.0000 cosmic fitness)
-- **⚡ Performance**: Sub-10ms autonomous decisions, quantum-safe operations, consciousness-level coordination
-- **🔧 Type System**: Consciousness-aware with transcendent capability integration
-- **🧪 Test Coverage**: 100% + autonomous quality prediction + safety guarantees
-- **🌌 Transcendent Features**: Post-quantum security, consciousness-level operation, universal intelligence integration
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+    <!-- Agents Metric -->
+    <div class="p-6 bg-blue-900/30 border border-blue-600 rounded-lg">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-blue-200 text-sm font-medium">AIAD Agents</p>
+                <p class="text-3xl font-bold text-blue-100">545</p>
+                <p class="text-xs text-blue-300">16 domains + 4 transcendent</p>
+            </div>
+            <div class="p-3 bg-blue-600 rounded-lg">
+                <span class="text-2xl">🤖</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Commands Metric -->
+    <div class="p-6 bg-green-900/30 border border-green-600 rounded-lg">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-green-200 text-sm font-medium">AIAD Commands</p>
+                <p class="text-3xl font-bold text-green-100">225</p>
+                <p class="text-xs text-green-300">consciousness-level automation</p>
+            </div>
+            <div class="p-3 bg-green-600 rounded-lg">
+                <span class="text-2xl">📋</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Apps Metric -->
+    <div class="p-6 bg-purple-900/30 border border-purple-600 rounded-lg">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-purple-200 text-sm font-medium">Umbrella Apps</p>
+                <p class="text-3xl font-bold text-purple-100">142</p>
+                <p class="text-xs text-purple-300">~3.2M LOC architecture</p>
+            </div>
+            <div class="p-3 bg-purple-600 rounded-lg">
+                <span class="text-2xl">📦</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quality Score -->
+    <div class="p-6 bg-yellow-900/30 border border-yellow-600 rounded-lg">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-yellow-200 text-sm font-medium">Quality Score</p>
+                <p class="text-3xl font-bold text-yellow-100">100/100</p>
+                <span class="bg-yellow-600 text-white text-xs font-medium px-2 py-1 rounded">PERFECT</span>
+            </div>
+            <div class="p-3 bg-yellow-600 rounded-lg">
+                <span class="text-2xl">🎖️</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Security Status -->
+    <div class="p-6 bg-red-900/30 border border-red-600 rounded-lg">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-red-200 text-sm font-medium">Trinity Gate</p>
+                <p class="text-3xl font-bold text-red-100">17-layer</p>
+                <p class="text-xs text-red-300">quantum + consciousness</p>
+            </div>
+            <div class="p-3 bg-red-600 rounded-lg">
+                <span class="text-2xl">🔐</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Evolution Status -->
+    <div class="p-6 bg-indigo-900/30 border border-indigo-600 rounded-lg">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-indigo-200 text-sm font-medium">Evolution</p>
+                <p class="text-3xl font-bold text-indigo-100">Gen 21</p>
+                <span class="bg-indigo-600 text-white text-xs font-medium px-2 py-1 rounded">1.0000 cosmic fitness</span>
+            </div>
+            <div class="p-3 bg-indigo-600 rounded-lg">
+                <span class="text-2xl">📈</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mb-6">
+    <div class="p-4 bg-gray-800 border border-gray-700 rounded-lg">
+        <h4 class="text-lg font-semibold text-white mb-3">Performance & Capabilities</h4>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="flex items-center space-x-3">
+                <span class="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded">⚡ Performance</span>
+                <span class="text-gray-300">Sub-10ms autonomous decisions</span>
+            </div>
+            <div class="flex items-center space-x-3">
+                <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded">🔧 Type System</span>
+                <span class="text-gray-300">Consciousness-aware integration</span>
+            </div>
+            <div class="flex items-center space-x-3">
+                <span class="bg-purple-100 text-purple-800 text-xs font-medium px-2.5 py-0.5 rounded">🧪 Coverage</span>
+                <span class="text-gray-300">100% + quality prediction</span>
+            </div>
+            <div class="flex items-center space-x-3">
+                <span class="bg-indigo-100 text-indigo-800 text-xs font-medium px-2.5 py-0.5 rounded">🌌 Features</span>
+                <span class="text-gray-300">Post-quantum + consciousness</span>
+            </div>
+        </div>
+    </div>
+</div>
 
 ---
 
