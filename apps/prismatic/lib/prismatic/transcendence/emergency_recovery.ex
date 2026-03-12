@@ -394,16 +394,20 @@ defmodule Prismatic.Transcendence.EmergencyRecovery do
 
     cond do
       checkpoint_count == 0 ->
-        :emergency # No recovery points available
+        # No recovery points available
+        :emergency
 
       not recovery_ready ->
-        :critical # Recovery not armed
+        # Recovery not armed
+        :critical
 
       performance_status in [:degraded, :failing] ->
-        :warning # Performance issues but recovery available
+        # Performance issues but recovery available
+        :warning
 
       true ->
-        :safe # All systems ready for emergency recovery
+        # All systems ready for emergency recovery
+        :safe
     end
   end
 
@@ -758,7 +762,8 @@ defmodule Prismatic.Transcendence.EmergencyRecovery do
     # Check if auto recovery is armed based on configuration
     case :application.get_env(:prismatic, :auto_recovery_armed) do
       {:ok, status} -> status
-      :undefined -> true  # Default to armed for safety
+      # Default to armed for safety
+      :undefined -> true
     end
   end
 
@@ -781,7 +786,8 @@ defmodule Prismatic.Transcendence.EmergencyRecovery do
   defp recovery_performance_optimized? do
     # Check if recovery performance is optimized based on actual metrics
     avg_recovery_time = get_average_recovery_time()
-    target_time = Application.get_env(:prismatic, :recovery_target_time, 80)  # 80ms default
+    # 80ms default
+    target_time = Application.get_env(:prismatic, :recovery_target_time, 80)
     avg_recovery_time <= target_time
   end
 
@@ -790,8 +796,8 @@ defmodule Prismatic.Transcendence.EmergencyRecovery do
     # For now, return a value that will make the function dynamic
     case :application.get_env(:prismatic, :current_recovery_time) do
       {:ok, time} -> time
-      :undefined -> 75  # Default to under target for safety
+      # Default to under target for safety
+      :undefined -> 75
     end
   end
-
 end

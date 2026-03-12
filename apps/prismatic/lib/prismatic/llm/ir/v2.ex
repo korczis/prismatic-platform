@@ -675,7 +675,15 @@ defmodule Prismatic.LLM.IR.V2 do
   end
 
   # Memory Safety: Known IR status atoms - exhaustive whitelist
-  @known_statuses MapSet.new([:queued, :pending, :running, :completed, :failed, :cancelled, :paused])
+  @known_statuses MapSet.new([
+                    :queued,
+                    :pending,
+                    :running,
+                    :completed,
+                    :failed,
+                    :cancelled,
+                    :paused
+                  ])
 
   defp progress_from_json(json) do
     %{
@@ -692,17 +700,21 @@ defmodule Prismatic.LLM.IR.V2 do
   # Memory Safety: Status atom whitelist with proper error handling
   defp safe_to_status_atom(status_str) when is_binary(status_str) do
     status_atom = String.to_atom(status_str)
+
     if MapSet.member?(@known_statuses, status_atom) do
       status_atom
     else
       require Logger
+
       Logger.error("IR V2: Unknown status rejected",
         status: status_str,
         error_id: "IR_UNKNOWN_STATUS",
         fallback: :queued,
         action: "Add status to @known_statuses whitelist if legitimate"
       )
-      :queued  # Safe fallback
+
+      # Safe fallback
+      :queued
     end
   end
 
@@ -739,16 +751,20 @@ defmodule Prismatic.LLM.IR.V2 do
   # Memory Safety: Domain atom whitelist for JSON deserialization
   defp safe_to_domain_atom(key_str) when is_binary(key_str) do
     key_atom = String.to_atom(key_str)
+
     if MapSet.member?(MapSet.new(@valid_domains), key_atom) do
       key_atom
     else
       require Logger
+
       Logger.warning("IR V2: Unknown domain key kept as string",
         domain_key: key_str,
         error_id: "IR_UNKNOWN_DOMAIN_KEY",
         action: "Add domain to @valid_domains whitelist if legitimate"
       )
-      key_str  # Keep as string - will fail validation later if invalid
+
+      # Keep as string - will fail validation later if invalid
+      key_str
     end
   end
 

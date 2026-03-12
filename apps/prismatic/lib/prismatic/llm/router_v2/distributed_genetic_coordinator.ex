@@ -1256,12 +1256,19 @@ defmodule Prismatic.LLM.RouterV2.DistributedGeneticCoordinator do
       })
     rescue
       error ->
-        Logger.error("CRITICAL: Failed to store genetic chromosome - genetic coordination compromised",
-          error: inspect(error), instance_id: chromosome.instance_id, key: key)
+        Logger.error(
+          "CRITICAL: Failed to store genetic chromosome - genetic coordination compromised",
+          error: inspect(error),
+          instance_id: chromosome.instance_id,
+          key: key
+        )
 
         # Emit telemetry for monitoring
-        :telemetry.execute([:prismatic, :genetic, :storage, :failure], %{},
-          %{type: :chromosome, key: key, instance_id: chromosome.instance_id})
+        :telemetry.execute([:prismatic, :genetic, :storage, :failure], %{}, %{
+          type: :chromosome,
+          key: key,
+          instance_id: chromosome.instance_id
+        })
 
         {:error, {:chromosome_storage_failed, error}}
     end
@@ -1277,12 +1284,19 @@ defmodule Prismatic.LLM.RouterV2.DistributedGeneticCoordinator do
       })
     rescue
       error ->
-        Logger.error("CRITICAL: Failed to store genetic proposal - consensus coordination compromised",
-          error: inspect(error), proposal_id: proposal.id, key: key)
+        Logger.error(
+          "CRITICAL: Failed to store genetic proposal - consensus coordination compromised",
+          error: inspect(error),
+          proposal_id: proposal.id,
+          key: key
+        )
 
         # Emit telemetry for monitoring
-        :telemetry.execute([:prismatic, :genetic, :storage, :failure], %{},
-          %{type: :proposal, key: key, proposal_id: proposal.id})
+        :telemetry.execute([:prismatic, :genetic, :storage, :failure], %{}, %{
+          type: :proposal,
+          key: key,
+          proposal_id: proposal.id
+        })
 
         {:error, {:proposal_storage_failed, error}}
     end

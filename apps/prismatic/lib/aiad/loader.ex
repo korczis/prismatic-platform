@@ -188,14 +188,18 @@ defmodule AIAD.Loader do
   defp load_and_cache_registry(path, cache_key) do
     result =
       case Builder.load_registry(path) do
-        {:ok, entries} -> entries
+        {:ok, entries} ->
+          entries
+
         {:error, {:file_error, _, :eacces}} ->
           Logger.error("Permission denied reading registry", path: path)
           # Cache the error state to avoid repeated file system calls
           {:error, :permission_denied}
+
         {:error, {:file_error, _, reason}} ->
           Logger.error("Failed to read registry file", path: path, reason: reason)
           {:error, {:registry_file_error, reason}}
+
         {:error, reason} ->
           Logger.error("Failed to load registry", path: path, reason: reason)
           {:error, {:registry_load_failed, reason}}

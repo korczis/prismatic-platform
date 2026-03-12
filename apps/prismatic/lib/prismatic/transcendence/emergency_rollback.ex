@@ -100,16 +100,17 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
     start_time = System.monotonic_time(:millisecond)
 
     try do
-      checkpoint = case checkpoint_or_id do
-        %{id: _id} = checkpoint ->
-          checkpoint
+      checkpoint =
+        case checkpoint_or_id do
+          %{id: _id} = checkpoint ->
+            checkpoint
 
-        checkpoint_id when is_binary(checkpoint_id) ->
-          case :ets.lookup(:emergency_checkpoints, checkpoint_id) do
-            [{^checkpoint_id, checkpoint}] -> checkpoint
-            [] -> raise RuntimeError, "Checkpoint not found: #{checkpoint_id}"
-          end
-      end
+          checkpoint_id when is_binary(checkpoint_id) ->
+            case :ets.lookup(:emergency_checkpoints, checkpoint_id) do
+              [{^checkpoint_id, checkpoint}] -> checkpoint
+              [] -> raise RuntimeError, "Checkpoint not found: #{checkpoint_id}"
+            end
+        end
 
       # Perform restoration
       restore_system_state(checkpoint.system_state)
@@ -119,7 +120,9 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
       restoration_time = System.monotonic_time(:millisecond) - start_time
 
       if restoration_time > @total_restoration_time_guarantee do
-        Logger.error("Performance guarantee exceeded: #{restoration_time}ms > #{@total_restoration_time_guarantee}ms")
+        Logger.error(
+          "Performance guarantee exceeded: #{restoration_time}ms > #{@total_restoration_time_guarantee}ms"
+        )
       end
 
       # Emit success telemetry

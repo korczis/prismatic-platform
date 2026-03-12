@@ -384,9 +384,7 @@ defmodule Mix.Tasks.MycializeLiving do
     if downcased in @valid_modes do
       String.to_existing_atom(downcased)
     else
-      Mix.shell().error(
-        "Invalid mode: #{mode}. Valid modes: #{Enum.join(@valid_modes, ", ")}"
-      )
+      Mix.shell().error("Invalid mode: #{mode}. Valid modes: #{Enum.join(@valid_modes, ", ")}")
 
       :disabled
     end

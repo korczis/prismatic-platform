@@ -924,9 +924,19 @@ defmodule Prismatic.LLM.CostTracker do
 
   # Memory Safety: Known LLM provider atoms - exhaustive whitelist
   @known_providers MapSet.new([
-    :openai, :anthropic, :ollama, :lmstudio, :openrouter, :azure,
-    :google, :cohere, :huggingface, :replicate, :together, :perplexity
-  ])
+                     :openai,
+                     :anthropic,
+                     :ollama,
+                     :lmstudio,
+                     :openrouter,
+                     :azure,
+                     :google,
+                     :cohere,
+                     :huggingface,
+                     :replicate,
+                     :together,
+                     :perplexity
+                   ])
 
   defp redis_key_to_ets_key(redis_key) do
     case String.split(redis_key, ":") do
@@ -962,15 +972,18 @@ defmodule Prismatic.LLM.CostTracker do
   # Memory Safety: Provider atom whitelist with proper error handling
   defp safe_to_provider_atom(provider_str) when is_binary(provider_str) do
     provider_atom = String.to_atom(provider_str)
+
     if MapSet.member?(@known_providers, provider_atom) do
       {:ok, provider_atom}
     else
       require Logger
+
       Logger.error("Cost Tracker: Unknown provider rejected",
         provider: provider_str,
         error_id: "COST_UNKNOWN_PROVIDER",
         action: "Add provider to @known_providers whitelist if legitimate"
       )
+
       {:error, :unknown_provider}
     end
   end

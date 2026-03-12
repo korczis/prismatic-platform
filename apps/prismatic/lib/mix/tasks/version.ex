@@ -55,7 +55,9 @@ defmodule Mix.Tasks.Version do
     {_, 0} = System.cmd("git", ["add", @mix_exs_path])
 
     # Create commit
-    commit_msg = "chore(version): bump to v#{version}\n\nAutomatic version bump via mix version.commit\n\nCo-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>"
+    commit_msg =
+      "chore(version): bump to v#{version}\n\nAutomatic version bump via mix version.commit\n\nCo-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>"
+
     {_, 0} = System.cmd("git", ["commit", "-m", commit_msg])
 
     # Create tag
@@ -107,6 +109,7 @@ defmodule Mix.Tasks.Version do
           [_, major, minor, patch] -> "#{major}.#{minor}.#{patch}"
           nil -> raise "Could not find version in #{@mix_exs_path}"
         end
+
       {:error, reason} ->
         raise "Could not read #{@mix_exs_path}: #{reason}"
     end
@@ -115,11 +118,12 @@ defmodule Mix.Tasks.Version do
   defp bump_version(version_string, type) do
     [major, minor, patch] = version_string |> String.split(".") |> Enum.map(&String.to_integer/1)
 
-    {new_major, new_minor, new_patch} = case type do
-      :patch -> {major, minor, patch + 1}
-      :minor -> {major, minor + 1, 0}
-      :major -> {major + 1, 0, 0}
-    end
+    {new_major, new_minor, new_patch} =
+      case type do
+        :patch -> {major, minor, patch + 1}
+        :minor -> {major, minor + 1, 0}
+        :major -> {major + 1, 0, 0}
+      end
 
     "#{new_major}.#{new_minor}.#{new_patch}"
   end
@@ -128,7 +132,8 @@ defmodule Mix.Tasks.Version do
     content = File.read!(@mix_exs_path)
 
     # Update all version occurrences
-    updated_content = String.replace(content, ~s(version: "#{old_version}"), ~s(version: "#{new_version}"))
+    updated_content =
+      String.replace(content, ~s(version: "#{old_version}"), ~s(version: "#{new_version}"))
 
     File.write!(@mix_exs_path, updated_content)
   end
@@ -159,7 +164,12 @@ defmodule Mix.Tasks.Version do
     end
   end
 
-  defp breaking_change?(commit), do: String.contains?(commit, ["BREAKING CHANGE", "!:", "breaking:"])
-  defp feature_commit?(commit), do: String.starts_with?(commit, ["feat(", "feat:", "feature(", "feature:"])
-  defp fix_commit?(commit), do: String.starts_with?(commit, ["fix(", "fix:", "bugfix(", "bugfix:", "hotfix(", "hotfix:"])
+  defp breaking_change?(commit),
+    do: String.contains?(commit, ["BREAKING CHANGE", "!:", "breaking:"])
+
+  defp feature_commit?(commit),
+    do: String.starts_with?(commit, ["feat(", "feat:", "feature(", "feature:"])
+
+  defp fix_commit?(commit),
+    do: String.starts_with?(commit, ["fix(", "fix:", "bugfix(", "bugfix:", "hotfix(", "hotfix:"])
 end

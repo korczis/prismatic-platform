@@ -518,9 +518,15 @@ defmodule Prismatic.LLM.ProviderProfiles do
     }
 
     case PrismaticKernel.MCPSafe.blackboard_put("llm_runs", run_id, entry) do
-      {:ok, _} -> :ok
-      {:error, :mcp_disabled} -> :ok
-      {:error, :blackboard_not_running} -> :ok
+      {:ok, _} ->
+        :ok
+
+      {:error, :mcp_disabled} ->
+        :ok
+
+      {:error, :blackboard_not_running} ->
+        :ok
+
       {:error, reason} ->
         Logger.debug("[ProviderProfiles] Blackboard logging failed: #{inspect(reason)}")
         :ok

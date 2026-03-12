@@ -547,7 +547,8 @@ defmodule Prismatic.Transcendence.EmergenceContainment do
     # Check if emergency protocols are armed based on configuration
     case :application.get_env(:prismatic, :emergency_protocols_armed) do
       {:ok, status} -> status
-      :undefined -> true  # Default to armed for safety
+      # Default to armed for safety
+      :undefined -> true
     end
   end
 
@@ -589,6 +590,7 @@ defmodule Prismatic.Transcendence.EmergenceContainment do
           monitoring_interval: @emergence_monitoring_interval_ms,
           reaction_time: @containment_reaction_time_ms
         )
+
         {:ok, containment_ref}
 
       {:error, reason} ->
@@ -605,13 +607,16 @@ defmodule Prismatic.Transcendence.EmergenceContainment do
 
     case containment_status do
       :emergency_shutdown ->
-        :emergency # Immediate shutdown required
+        # Immediate shutdown required
+        :emergency
 
       :critical ->
-        :critical # Dangerous emergence detected
+        # Dangerous emergence detected
+        :critical
 
       :warning ->
-        :warning # Emergence approaching boundaries
+        # Emergence approaching boundaries
+        :warning
 
       :safe when not is_nil(emergence_data) ->
         # Additional verification with live emergence data
@@ -623,10 +628,12 @@ defmodule Prismatic.Transcendence.EmergenceContainment do
         end
 
       :safe ->
-        :safe # No concerning emergence patterns
+        # No concerning emergence patterns
+        :safe
 
       _ ->
-        :warning # Unknown containment status
+        # Unknown containment status
+        :warning
     end
   end
 

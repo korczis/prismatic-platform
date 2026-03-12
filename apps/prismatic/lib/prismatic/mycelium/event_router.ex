@@ -281,10 +281,11 @@ defmodule Prismatic.Mycelium.EventRouter do
         end)
 
       # Safe access to queue depth with fallback
-      queue_depth = case Map.get(new_load_stats, priority) do
-        %{queue_depth: depth} when is_integer(depth) -> depth
-        _ -> 0
-      end
+      queue_depth =
+        case Map.get(new_load_stats, priority) do
+          %{queue_depth: depth} when is_integer(depth) -> depth
+          _ -> 0
+        end
 
       Logger.debug("[EventRouter] Event routed to #{priority} queue",
         event_type: event.type,

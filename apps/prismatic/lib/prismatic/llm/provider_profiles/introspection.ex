@@ -440,13 +440,23 @@ defmodule Prismatic.LLM.ProviderProfiles.Introspection do
     try do
       if Code.ensure_loaded?(adapter_module) do
         case apply(adapter_module, :list_models, []) do
-          {:ok, models} -> models
+          {:ok, models} ->
+            models
+
           {:error, :timeout} ->
-            Logger.error("Ollama model listing timed out - service may be slow/unavailable", provider: :ollama)
+            Logger.error("Ollama model listing timed out - service may be slow/unavailable",
+              provider: :ollama
+            )
+
             []
+
           {:error, :connection_refused} ->
-            Logger.warning("Ollama service unavailable - check if Ollama is running", provider: :ollama)
+            Logger.warning("Ollama service unavailable - check if Ollama is running",
+              provider: :ollama
+            )
+
             []
+
           {:error, reason} ->
             Logger.error("Failed to list Ollama models", reason: reason, provider: :ollama)
             []
@@ -458,7 +468,11 @@ defmodule Prismatic.LLM.ProviderProfiles.Introspection do
     rescue
       error ->
         Logger.error("Unexpected error listing Ollama models",
-          error: inspect(error), provider: :ollama, adapter: adapter_module)
+          error: inspect(error),
+          provider: :ollama,
+          adapter: adapter_module
+        )
+
         []
     end
   end
@@ -470,13 +484,23 @@ defmodule Prismatic.LLM.ProviderProfiles.Introspection do
     try do
       if Code.ensure_loaded?(adapter_module) do
         case apply(adapter_module, :list_models, []) do
-          {:ok, models} -> Enum.map(models, &Map.get(&1, "id"))
+          {:ok, models} ->
+            Enum.map(models, &Map.get(&1, "id"))
+
           {:error, :timeout} ->
-            Logger.error("LMStudio model listing timed out - service may be slow/unavailable", provider: :lmstudio)
+            Logger.error("LMStudio model listing timed out - service may be slow/unavailable",
+              provider: :lmstudio
+            )
+
             []
+
           {:error, :connection_refused} ->
-            Logger.warning("LMStudio service unavailable - check if LMStudio is running", provider: :lmstudio)
+            Logger.warning("LMStudio service unavailable - check if LMStudio is running",
+              provider: :lmstudio
+            )
+
             []
+
           {:error, reason} ->
             Logger.error("Failed to list LMStudio models", reason: reason, provider: :lmstudio)
             []
@@ -488,7 +512,11 @@ defmodule Prismatic.LLM.ProviderProfiles.Introspection do
     rescue
       error ->
         Logger.error("Unexpected error listing LMStudio models",
-          error: inspect(error), provider: :lmstudio, adapter: adapter_module)
+          error: inspect(error),
+          provider: :lmstudio,
+          adapter: adapter_module
+        )
+
         []
     end
   end

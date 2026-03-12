@@ -500,6 +500,7 @@ defmodule Prismatic.Evolution.AIADParser do
   @spec safe_enforcement_atom(String.t()) :: atom()
   defp safe_enforcement_atom(enforcement) do
     normalized = String.downcase(enforcement)
+
     if normalized in @valid_enforcements do
       String.to_existing_atom(normalized)
     else
@@ -520,6 +521,7 @@ defmodule Prismatic.Evolution.AIADParser do
     case Regex.run(regex, line) do
       [_, id, name, severity] ->
         severity_atom = safe_severity_atom(severity)
+
         if severity_atom != :invalid do
           {:ok, id, name, severity_atom}
         else
@@ -540,6 +542,7 @@ defmodule Prismatic.Evolution.AIADParser do
   @spec safe_severity_atom(String.t()) :: atom()
   defp safe_severity_atom(severity) do
     normalized = String.downcase(severity)
+
     if normalized in @valid_severities do
       String.to_existing_atom(normalized)
     else

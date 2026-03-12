@@ -672,10 +672,12 @@ defmodule PrismaticOsintCore.Infrastructure.CircuitBreaker do
               # Merge Redis data with local state
               %{
                 state
-                | status: String.to_existing_atom(to_string(data[:status] || data["status"] || :closed)),
+                | status:
+                    String.to_existing_atom(to_string(data[:status] || data["status"] || :closed)),
                   failure_count: data[:failure_count] || data["failure_count"] || 0,
                   success_count: data[:success_count] || data["success_count"] || 0,
-                  last_failure_time: parse_datetime(data[:last_failure_time] || data["last_failure_time"])
+                  last_failure_time:
+                    parse_datetime(data[:last_failure_time] || data["last_failure_time"])
               }
 
             {:error, :not_found} ->

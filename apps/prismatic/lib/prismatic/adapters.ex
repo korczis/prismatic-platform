@@ -76,8 +76,10 @@ defmodule Prismatic.Adapters do
         rescue
           # GenServer may be crashed/unresponsive - fallback to direct query
           error ->
-            Logger.warning("DashboardCache.get_adapter_list() failed, falling back to direct query",
-              error: inspect(error))
+            Logger.warning(
+              "DashboardCache.get_adapter_list() failed, falling back to direct query",
+              error: inspect(error)
+            )
 
             Repo.all(Adapter)
             |> Enum.map(fn adapter ->
@@ -400,7 +402,9 @@ defmodule Prismatic.Adapters do
           # GenServer may be crashed/unresponsive - fallback to uncached
           error ->
             Logger.warning("DashboardCache call failed, falling back to uncached query",
-              error: inspect(error))
+              error: inspect(error)
+            )
+
             get_dashboard_stats_uncached()
         end
     end

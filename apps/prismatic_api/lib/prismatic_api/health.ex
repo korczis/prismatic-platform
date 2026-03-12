@@ -30,13 +30,30 @@ defmodule PrismaticApi.Health do
 
   # Memory Safety: Known app names to prevent atom table exhaustion from dynamic app counting
   @known_app_names MapSet.new([
-    "prismatic", "prismatic_web", "prismatic_api", "prismatic_auth", "prismatic_labs",
-    "prismatic_agents", "prismatic_core", "prismatic_telemetry", "prismatic_safety",
-    "prismatic_admin", "prismatic_cli", "prismatic_perimeter", "prismatic_osint",
-    "prismatic_3nl", "prismatic_trinity", "prismatic_dd", "prismatic_academy",
-    "prismatic_annihilation", "prismatic_supervisor", "prismatic_plugin_kit",
-    "prismatic_nabla", "prismatic_logic_prolog", "prismatic_credo"
-  ])
+                     "prismatic",
+                     "prismatic_web",
+                     "prismatic_api",
+                     "prismatic_auth",
+                     "prismatic_labs",
+                     "prismatic_agents",
+                     "prismatic_core",
+                     "prismatic_telemetry",
+                     "prismatic_safety",
+                     "prismatic_admin",
+                     "prismatic_cli",
+                     "prismatic_perimeter",
+                     "prismatic_osint",
+                     "prismatic_3nl",
+                     "prismatic_trinity",
+                     "prismatic_dd",
+                     "prismatic_academy",
+                     "prismatic_annihilation",
+                     "prismatic_supervisor",
+                     "prismatic_plugin_kit",
+                     "prismatic_nabla",
+                     "prismatic_logic_prolog",
+                     "prismatic_credo"
+                   ])
 
   @type health_status :: :healthy | :degraded | :unhealthy | :unknown
   @type deployment_readiness :: %{
@@ -254,7 +271,12 @@ defmodule PrismaticApi.Health do
       {:ok, String.to_atom("app_count_#{app_str}")}
     else
       require Logger
-      Logger.error("Health: Unknown app name rejected for atom creation", app: app_str, type: "security_rejection")
+
+      Logger.error("Health: Unknown app name rejected for atom creation",
+        app: app_str,
+        type: "security_rejection"
+      )
+
       {:error, :unknown_app}
     end
   end
@@ -394,8 +416,14 @@ defmodule PrismaticApi.Health do
 
       {:error, _reason} ->
         require Logger
-        Logger.error("Health: Rejected unsafe app name for counting", app: app_str, type: "security_rejection")
-        0  # Return zero count for unknown apps
+
+        Logger.error("Health: Rejected unsafe app name for counting",
+          app: app_str,
+          type: "security_rejection"
+        )
+
+        # Return zero count for unknown apps
+        0
     end
   end
 

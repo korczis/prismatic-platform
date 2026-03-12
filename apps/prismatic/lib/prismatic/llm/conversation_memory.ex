@@ -1086,17 +1086,26 @@ defmodule Prismatic.LLM.ConversationMemory do
 
         [] ->
           case load_session_from_database(session_id, state) do
-            {:ok, msgs} -> msgs
+            {:ok, msgs} ->
+              msgs
+
             {:error, :not_found} ->
               Logger.debug("No conversation found in database", session_id: session_id)
               []
+
             {:error, :database_error} ->
               Logger.error("Database error loading conversation - using empty history",
-                session_id: session_id)
+                session_id: session_id
+              )
+
               []
+
             {:error, reason} ->
               Logger.error("Failed to load conversation from database - using empty history",
-                session_id: session_id, reason: reason)
+                session_id: session_id,
+                reason: reason
+              )
+
               []
           end
       end

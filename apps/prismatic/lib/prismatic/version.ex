@@ -15,7 +15,8 @@ defmodule Prismatic.Version do
 
   @doc "Get the current version formatted for display with deployment context."
   @spec to_display() :: String.t()
-  def to_display, do: format_version("v#{@version}", get_deployment_metadata(), get_build_metadata())
+  def to_display,
+    do: format_version("v#{@version}", get_deployment_metadata(), get_build_metadata())
 
   @doc "Get version information as a map with detailed metadata."
   @spec info() :: map()
@@ -44,10 +45,17 @@ defmodule Prismatic.Version do
 
   @spec build_info_map() :: map()
   defp build_info_map do
-    %{version: @version, display: to_display(), build_metadata: get_build_metadata(),
-      deployment_metadata: get_deployment_metadata(), deployment_info: get_deployment_info(),
-      elixir_version: System.version(), otp_version: System.otp_release(),
-      build_date: get_build_date(), git_commit: get_git_commit()}
+    %{
+      version: @version,
+      display: to_display(),
+      build_metadata: get_build_metadata(),
+      deployment_metadata: get_deployment_metadata(),
+      deployment_info: get_deployment_info(),
+      elixir_version: System.version(),
+      otp_version: System.otp_release(),
+      build_date: get_build_date(),
+      git_commit: get_git_commit()
+    }
   end
 
   @spec get_deployment_metadata() :: String.t() | nil
@@ -58,10 +66,16 @@ defmodule Prismatic.Version do
     resolve_deployment_meta(fly_version, fly_release, fly_region)
   end
 
-  @spec resolve_deployment_meta(String.t() | nil, String.t() | nil, String.t() | nil) :: String.t() | nil
+  @spec resolve_deployment_meta(String.t() | nil, String.t() | nil, String.t() | nil) ::
+          String.t() | nil
   defp resolve_deployment_meta(nil, nil, nil), do: nil
-  defp resolve_deployment_meta(version, _release, _region) when is_binary(version), do: "fly:#{version}"
-  defp resolve_deployment_meta(nil, release, _region) when is_binary(release), do: "release:#{release}"
+
+  defp resolve_deployment_meta(version, _release, _region) when is_binary(version),
+    do: "fly:#{version}"
+
+  defp resolve_deployment_meta(nil, release, _region) when is_binary(release),
+    do: "release:#{release}"
+
   defp resolve_deployment_meta(nil, nil, region) when is_binary(region), do: region
 
   @spec get_build_metadata() :: String.t() | nil
@@ -88,9 +102,15 @@ defmodule Prismatic.Version do
 
   @spec get_deployment_info() :: map()
   defp get_deployment_info do
-    [fly_app: "FLY_APP_NAME", fly_region: "FLY_REGION", fly_machine_id: "FLY_MACHINE_ID",
-     fly_machine_version: "FLY_MACHINE_VERSION", fly_release_version: "FLY_RELEASE_VERSION",
-     fly_public_ip: "FLY_PUBLIC_IP", fly_private_ip: "FLY_PRIVATE_IP"]
+    [
+      fly_app: "FLY_APP_NAME",
+      fly_region: "FLY_REGION",
+      fly_machine_id: "FLY_MACHINE_ID",
+      fly_machine_version: "FLY_MACHINE_VERSION",
+      fly_release_version: "FLY_RELEASE_VERSION",
+      fly_public_ip: "FLY_PUBLIC_IP",
+      fly_private_ip: "FLY_PRIVATE_IP"
+    ]
     |> Enum.map(fn {key, env_var} -> {key, System.get_env(env_var)} end)
     |> Enum.reject(fn {_k, v} -> is_nil(v) end)
     |> Map.new()
@@ -99,7 +119,9 @@ defmodule Prismatic.Version do
   @spec get_git_commit_short() :: String.t() | nil
   defp get_git_commit_short do
     try do
-      {result, exit_code} = System.cmd("git", ["rev-parse", "--short", "HEAD"], stderr_to_stdout: true)
+      {result, exit_code} =
+        System.cmd("git", ["rev-parse", "--short", "HEAD"], stderr_to_stdout: true)
+
       if exit_code == 0, do: String.trim(result), else: nil
     rescue
       _ -> nil

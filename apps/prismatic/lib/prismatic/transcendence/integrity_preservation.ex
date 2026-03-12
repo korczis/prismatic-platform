@@ -711,11 +711,12 @@ defmodule Prismatic.Transcendence.IntegrityPreservation do
     case status.integrity_status do
       :intact ->
         # Check critical subsystem health
-        resource_protection = if status.protected_resources > 0 do
-          :healthy
-        else
-          :degraded
-        end
+        resource_protection =
+          if status.protected_resources > 0 do
+            :healthy
+          else
+            :degraded
+          end
 
         case resource_protection do
           :healthy -> :healthy
