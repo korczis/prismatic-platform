@@ -54,18 +54,11 @@ defmodule PrismaticWeb.API.PerformanceController do
   - Health checks < 10ms
   """
   def threshold_compliance(conn, _params) do
-    case get_threshold_compliance() do
-      {:ok, compliance_data} ->
-        conn
-        |> put_status(:ok)
-        |> render("compliance.json", data: compliance_data)
+    {:ok, compliance_data} = get_threshold_compliance()
 
-      {:error, reason} ->
-        conn
-        |> put_status(:internal_server_error)
-        |> put_view(ErrorView)
-        |> render("error.json", error: reason)
-    end
+    conn
+    |> put_status(:ok)
+    |> render("compliance.json", data: compliance_data)
   end
 
   @doc """

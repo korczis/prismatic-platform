@@ -74,18 +74,11 @@ defmodule PrismaticWeb.API.QualityController do
   and evolutionary trend analysis.
   """
   def dna_evolution(conn, _params) do
-    case get_quality_dna_evolution() do
-      {:ok, dna_data} ->
-        conn
-        |> put_status(:ok)
-        |> render("dna_evolution.json", data: dna_data)
+    {:ok, dna_data} = get_quality_dna_evolution()
 
-      {:error, reason} ->
-        conn
-        |> put_status(:internal_server_error)
-        |> put_view(ErrorView)
-        |> render("error.json", error: reason)
-    end
+    conn
+    |> put_status(:ok)
+    |> render("dna_evolution.json", data: dna_data)
   end
 
   @doc """
