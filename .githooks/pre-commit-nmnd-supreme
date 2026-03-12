@@ -219,6 +219,42 @@ if [ $UNTYPED_COUNT -gt 0 ]; then
     VIOLATION_DETAILS+=("Warning: Potentially untyped functions")
 fi
 
+# Phase 8: Parameter Naming and Function Design Validation
+echo -e "\n${BOLD}Phase 8: Parameter Naming and Function Design Validation...${NC}"
+
+UNDERSCORE_PARAM_COUNT=0
+
+# 8.1 Underscore-prefixed function parameters (NMND violation)
+echo -e "${BLUE}  Scanning for underscored function parameters...${NC}"
+
+while IFS= read -r -d '' file; do
+    if [[ -s "$file" ]]; then
+        # Look for function definitions with underscore-prefixed parameters
+        # Pattern: def function_name(param1, _param2, param3)
+        # This indicates unused parameters which violate NMND principle
+        if grep -n "def [a-zA-Z_][a-zA-Z0-9_]*(" "$file" | grep -E "\s_[a-zA-Z][a-zA-Z0-9_]*[,)]"; then
+            echo -e "${RED}    ❌ Underscore parameters found in: $file${NC}"
+            UNDERSCORE_PARAM_COUNT=$((UNDERSCORE_PARAM_COUNT + 1))
+            VIOLATIONS=$((VIOLATIONS + 1))
+            VIOLATION_DETAILS+=("Underscore function parameters in $file (NMND violation)")
+        fi
+
+        # Also check for private functions with underscored params
+        if grep -n "defp [a-zA-Z_][a-zA-Z0-9_]*(" "$file" | grep -E "\s_[a-zA-Z][a-zA-Z0-9_]*[,)]"; then
+            echo -e "${RED}    ❌ Underscore parameters in private function: $file${NC}"
+            UNDERSCORE_PARAM_COUNT=$((UNDERSCORE_PARAM_COUNT + 1))
+            VIOLATIONS=$((VIOLATIONS + 1))
+            VIOLATION_DETAILS+=("Underscore private function parameters in $file (NMND violation)")
+        fi
+    fi
+done < <(git diff --cached --name-only -z | grep -z "^lib/.*\.ex$" | grep -zv -E "$WHITELIST_PATTERN")
+
+if [ $UNDERSCORE_PARAM_COUNT -gt 0 ]; then
+    echo -e "${RED}❌ NMND VIOLATION: $UNDERSCORE_PARAM_COUNT functions with underscore parameters${NC}"
+    echo -e "${RED}   Functions with underscore-prefixed parameters violate NMND doctrine${NC}"
+    echo -e "${RED}   Either use the parameter or refactor the function design${NC}"
+fi
+
 # Summary and Results
 echo -e "\n${BOLD}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 echo -e "${BOLD}NMND SUPREME ENFORCEMENT RESULTS${NC}"
@@ -246,6 +282,7 @@ else
     echo -e "${YELLOW}  4. Remove test code from production modules${NC}"
     echo -e "${YELLOW}  5. Add proper error handling (not :not_implemented)${NC}"
     echo -e "${YELLOW}  6. Use Application.get_env or System.get_env for config${NC}"
+    echo -e "${YELLOW}  7. Fix underscore parameters: either use them or refactor function${NC}"
     echo -e "${YELLOW}  7. Replace Process.sleep with proper async patterns${NC}"
     echo -e "${YELLOW}  8. Use String.to_existing_atom for safety${NC}"
 

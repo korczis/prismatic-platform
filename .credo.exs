@@ -103,6 +103,7 @@
           {Credo.Check.Regression.SpawnWithoutLink, []},
           {Credo.Check.Regression.StringToAtomMemoryLeak, []},
           {Credo.Check.Regression.GenServerCallWithoutTimeout, []},
+          {Credo.Check.Regression.SuggestUnusedVariablePrefix, []},
 
           # Security enforcement
           {Credo.Check.Security.NoVerifyProhibition, []},

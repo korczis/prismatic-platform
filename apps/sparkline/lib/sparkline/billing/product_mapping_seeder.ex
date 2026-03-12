@@ -55,6 +55,22 @@ defmodule Sparkline.Billing.ProductMappingSeeder do
     do_seed()
   end
 
+  @doc """
+  Generates product mappings for testing.
+
+  This function is used by tests to generate mappings without seeding them to the database.
+  """
+  @spec generate_mappings(String.t(), String.t()) :: [map()]
+  def generate_mappings(provider, environment) do
+    build_mappings(provider, environment)
+  end
+
+  @doc """
+  Seeds mappings if auto-seed is enabled. Used by tests.
+  """
+  @spec seed_if_enabled() :: :ok | {:error, any()}
+  def seed_if_enabled, do: seed()
+
   defp do_seed do
     provider = get_provider()
     environment = get_environment()
@@ -102,18 +118,36 @@ defmodule Sparkline.Billing.ProductMappingSeeder do
 
         all_mappings = current_env_mappings
 
-        Logger.info(
-          "📝 Using environment-specific mappings only (no cross-contamination)",
-          environment: environment,
-          count: Enum.count(all_mappings),
-          mappings:
-            Enum.map(all_mappings, fn m ->
-              env_str = if m.environment, do: m.environment, else: "global"
-              "#{env_str}:#{m.internal_package_id} => #{m.external_product_id}"
-            end)
-        )
+        # ARCHER SUPREME FIX: Handle empty environment-specific mappings gracefully
+        if Enum.empty?(all_mappings) do
+          if @dev_or_test do
+            Logger.debug("No environment-specific mappings found for #{environment} environment",
+              provider: provider,
+              environment: environment
+            )
+          else
+            Logger.info("No environment-specific mappings found for #{environment} environment",
+              provider: provider,
+              environment: environment,
+              env_vars_checked: env_vars_status
+            )
+          end
 
-        seed_mappings(all_mappings)
+          :ok
+        else
+          Logger.info(
+            "📝 Using environment-specific mappings only (no cross-contamination)",
+            environment: environment,
+            count: Enum.count(all_mappings),
+            mappings:
+              Enum.map(all_mappings, fn m ->
+                env_str = if m.environment, do: m.environment, else: "global"
+                "#{env_str}:#{m.internal_package_id} => #{m.external_product_id}"
+              end)
+          )
+
+          seed_mappings(all_mappings)
+        end
       else
         if @dev_or_test do
           Logger.debug("No product ID env vars configured (expected in dev/test)",
@@ -149,9 +183,16 @@ defmodule Sparkline.Billing.ProductMappingSeeder do
   end
 
   defp seed_mappings(mappings) do
-    Logger.info("🚀 Starting upsert of #{Enum.count(mappings)} product mappings...")
+    mapping_count = Enum.count(mappings)
 
-    case ProviderProductMapping.upsert_mappings(mappings) do
+    # ARCHER SUPREME FIX: Handle empty mappings gracefully
+    if mapping_count == 0 do
+      Logger.info("🔍 No product mappings to seed (empty configuration)")
+      :ok
+    else
+      Logger.info("🚀 Starting upsert of #{mapping_count} product mappings...")
+
+      case ProviderProductMapping.upsert_mappings(mappings) do
       {:ok, created} ->
         # Get the actual total count from database after upsert
         total_count =
@@ -166,10 +207,17 @@ defmodule Sparkline.Billing.ProductMappingSeeder do
 
         created_count = Enum.count(created)
 
+        # ARCHER SUPREME FIX: Safe access to first element with proper guards
+        {sample_provider, sample_environment} =
+          case created do
+            [] -> {"unknown", "unknown"}
+            [first_mapping | _] -> {first_mapping.provider, first_mapping.environment}
+          end
+
         Logger.info(
           "✅ Successfully seeded #{created_count} product mapping(s) - Total in DB: #{total_count}",
-          provider: if(created_count > 0, do: hd(created).provider, else: "unknown"),
-          environment: if(created_count > 0, do: hd(created).environment, else: "unknown"),
+          provider: sample_provider,
+          environment: sample_environment,
           seeded_count: created_count,
           total_mappings: total_count
         )
@@ -197,6 +245,7 @@ defmodule Sparkline.Billing.ProductMappingSeeder do
         )
 
         {:error, errors}
+      end
     end
   end
 
@@ -411,7 +460,8 @@ defmodule Sparkline.Billing.ProductMappingSeeder do
     # CRITICAL: This MUST match billing_controller.ex get_webhook_environment() EXACTLY
     # Both seeder and webhook handler must use identical environment detection
     config = Application.get_env(:sparkline, :dodo, [])
-    env_atom = Map.get(config, :environment)
+    # ARCHER SUPREME FIX: Use keyword list access, not Map.get on list
+    env_atom = config[:environment]
 
     Logger.debug("Environment detection",
       config_env_atom: inspect(env_atom),
