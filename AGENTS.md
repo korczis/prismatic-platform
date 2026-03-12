@@ -28,6 +28,8 @@
 | **95% of Tasks** | `/orchestrate "task description"` | **AI-powered routing (RECOMMENDED)** |
 | **Impossible Missions** | `/archer-supreme "critical mission"` | [Agent Coordination](.claude/modules/domains/agents/agent-coordination.md) |
 | **Multi-Domain Work** | `/supreme-coordinator "complex task"` | [Agent Coordination](.claude/modules/domains/agents/agent-coordination.md) |
+| **Error Analysis** | `/error-analysis "production error investigation"` | [Error Analysis Doctrine](.claude/protocols/ERROR-ANALYSIS-PRODUCTION-DEBUGGING-DOCTRINE.md) |
+| **Browser Compatibility** | `/browser-compat "extension conflict analysis"` | [Browser Compatibility Doctrine](.claude/protocols/BROWSER-COMPATIBILITY-DOCTRINE.md) |
 | **Agent Selection Help** | **See Domain Specialists below** | [Specialized Agents](.claude/modules/domains/agents/specialized-agents.md) |
 
 ---
