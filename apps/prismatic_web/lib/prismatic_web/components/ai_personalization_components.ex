@@ -746,8 +746,7 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
 
   defp get_suggestion_priority_classes(:high), do: "border-blue-800 bg-blue-900/20"
 
-  defp get_suggestion_priority_classes(:medium),
-    do: "border-yellow-800 bg-yellow-900/20"
+  defp get_suggestion_priority_classes(:medium), do: "border-yellow-800 bg-yellow-900/20"
 
   defp get_suggestion_priority_classes(_), do: "border-gray-700 bg-gray-800"
 

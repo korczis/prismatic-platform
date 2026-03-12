@@ -1623,17 +1623,13 @@ defmodule PrismaticWeb.AgentRegistryLive do
     end
   end
 
-  defp get_classification_badge_class("INTELLIGENCE_COMMANDER"),
-    do: "bg-red-500/10 text-red-300"
+  defp get_classification_badge_class("INTELLIGENCE_COMMANDER"), do: "bg-red-500/10 text-red-300"
 
-  defp get_classification_badge_class("COORDINATOR"),
-    do: "bg-purple-500/10 text-purple-300"
+  defp get_classification_badge_class("COORDINATOR"), do: "bg-purple-500/10 text-purple-300"
 
-  defp get_classification_badge_class("TACTICAL_SQUAD"),
-    do: "bg-orange-500/10 text-orange-300"
+  defp get_classification_badge_class("TACTICAL_SQUAD"), do: "bg-orange-500/10 text-orange-300"
 
-  defp get_classification_badge_class("OSINT_SOURCE_AGENT"),
-    do: "bg-green-500/10 text-green-300"
+  defp get_classification_badge_class("OSINT_SOURCE_AGENT"), do: "bg-green-500/10 text-green-300"
 
   defp get_classification_badge_class("STANDARD"), do: "bg-blue-500/10 text-blue-300"
   defp get_classification_badge_class(_), do: "bg-white/5 text-gray-300"

@@ -513,17 +513,13 @@ defmodule PrismaticWeb.OpsDashboardLive do
   defp background_color("pink"), do: "bg-pink-600"
   defp background_color(_), do: "bg-gray-600"
 
-  defp status_badge_class(%{status: :healthy}),
-    do: "px-2 py-1 text-xs rounded-full bg-green-500/10 text-green-300"
+  defp status_badge_class(%{status: :healthy}), do: "px-2 py-1 text-xs rounded-full bg-green-500/10 text-green-300"
 
-  defp status_badge_class(%{status: :degraded}),
-    do: "px-2 py-1 text-xs rounded-full bg-yellow-500/10 text-yellow-300"
+  defp status_badge_class(%{status: :degraded}), do: "px-2 py-1 text-xs rounded-full bg-yellow-500/10 text-yellow-300"
 
-  defp status_badge_class(%{status: :critical}),
-    do: "px-2 py-1 text-xs rounded-full bg-red-500/10 text-red-300"
+  defp status_badge_class(%{status: :critical}), do: "px-2 py-1 text-xs rounded-full bg-red-500/10 text-red-300"
 
-  defp status_badge_class(%{status: :offline}),
-    do: "px-2 py-1 text-xs rounded-full bg-white/5 text-gray-300"
+  defp status_badge_class(%{status: :offline}), do: "px-2 py-1 text-xs rounded-full bg-white/5 text-gray-300"
 
   defp status_badge_class(_), do: "px-2 py-1 text-xs rounded-full bg-gray-500/10 text-gray-400 bg-white/5 text-gray-400"
 

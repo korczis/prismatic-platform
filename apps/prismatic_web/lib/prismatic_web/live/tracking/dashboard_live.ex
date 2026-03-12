@@ -621,11 +621,9 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
   defp privacy_score_color(score) when score >= 60, do: "text-yellow-400"
   defp privacy_score_color(_score), do: "text-red-400"
 
-  defp privacy_score_badge_color(score) when score >= 80,
-    do: "bg-green-500/10 text-green-300"
+  defp privacy_score_badge_color(score) when score >= 80, do: "bg-green-500/10 text-green-300"
 
-  defp privacy_score_badge_color(score) when score >= 60,
-    do: "bg-yellow-500/10 text-yellow-300"
+  defp privacy_score_badge_color(score) when score >= 60, do: "bg-yellow-500/10 text-yellow-300"
 
   defp privacy_score_badge_color(_score), do: "bg-red-500/10 text-red-300"
 

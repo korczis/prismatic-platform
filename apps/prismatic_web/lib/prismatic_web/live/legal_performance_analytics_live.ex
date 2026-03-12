@@ -339,8 +339,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
 
   defp case_outcome_color("Plaintiff victory"), do: "bg-green-500/10 text-green-300"
 
-  defp case_outcome_color("Partial plaintiff victory"),
-    do: "bg-yellow-500/10 text-yellow-300"
+  defp case_outcome_color("Partial plaintiff victory"), do: "bg-yellow-500/10 text-yellow-300"
 
   defp case_outcome_color("Defendant victory"), do: "bg-red-500/10 text-red-300"
 

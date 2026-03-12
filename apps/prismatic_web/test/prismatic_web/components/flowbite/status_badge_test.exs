@@ -19,9 +19,10 @@ defmodule PrismaticWeb.Components.Flowbite.StatusBadgeTest do
     test "renders badge with running status" do
       assigns = %{status: :running, label: "Processing", pulse: false, class: ""}
 
-      html = rendered_to_string(~H"""
-      <StatusBadge.status_badge status={@status} label={@label} pulse={@pulse} class={@class} />
-      """)
+      html =
+        rendered_to_string(~H"""
+        <StatusBadge.status_badge status={@status} label={@label} pulse={@pulse} class={@class} />
+        """)
 
       assert html =~ "Processing"
       assert html =~ "bg-blue-500/10"
@@ -33,9 +34,10 @@ defmodule PrismaticWeb.Components.Flowbite.StatusBadgeTest do
     test "renders badge with completed status" do
       assigns = %{status: :completed, label: "Success", pulse: false, class: ""}
 
-      html = rendered_to_string(~H"""
-      <StatusBadge.status_badge status={@status} label={@label} pulse={@pulse} class={@class} />
-      """)
+      html =
+        rendered_to_string(~H"""
+        <StatusBadge.status_badge status={@status} label={@label} pulse={@pulse} class={@class} />
+        """)
 
       assert html =~ "Success"
       assert html =~ "bg-green-500/10"
@@ -46,9 +48,10 @@ defmodule PrismaticWeb.Components.Flowbite.StatusBadgeTest do
     test "renders badge with error status" do
       assigns = %{status: :error, label: "Failed", pulse: false, class: ""}
 
-      html = rendered_to_string(~H"""
-      <StatusBadge.status_badge status={@status} label={@label} pulse={@pulse} class={@class} />
-      """)
+      html =
+        rendered_to_string(~H"""
+        <StatusBadge.status_badge status={@status} label={@label} pulse={@pulse} class={@class} />
+        """)
 
       assert html =~ "Failed"
       assert html =~ "bg-red-500/10"
@@ -59,9 +62,10 @@ defmodule PrismaticWeb.Components.Flowbite.StatusBadgeTest do
     test "renders badge with idle status" do
       assigns = %{status: :idle, label: "Waiting", pulse: false, class: ""}
 
-      html = rendered_to_string(~H"""
-      <StatusBadge.status_badge status={@status} label={@label} pulse={@pulse} class={@class} />
-      """)
+      html =
+        rendered_to_string(~H"""
+        <StatusBadge.status_badge status={@status} label={@label} pulse={@pulse} class={@class} />
+        """)
 
       assert html =~ "Waiting"
       assert html =~ "bg-gray-500/10"
@@ -72,9 +76,10 @@ defmodule PrismaticWeb.Components.Flowbite.StatusBadgeTest do
     test "renders badge with warning status" do
       assigns = %{status: :warning, label: "Caution", pulse: false, class: ""}
 
-      html = rendered_to_string(~H"""
-      <StatusBadge.status_badge status={@status} label={@label} pulse={@pulse} class={@class} />
-      """)
+      html =
+        rendered_to_string(~H"""
+        <StatusBadge.status_badge status={@status} label={@label} pulse={@pulse} class={@class} />
+        """)
 
       assert html =~ "Caution"
       assert html =~ "bg-yellow-500/10"
@@ -85,9 +90,10 @@ defmodule PrismaticWeb.Components.Flowbite.StatusBadgeTest do
     test "renders badge with info status" do
       assigns = %{status: :info, label: "Information", pulse: false, class: ""}
 
-      html = rendered_to_string(~H"""
-      <StatusBadge.status_badge status={@status} label={@label} pulse={@pulse} class={@class} />
-      """)
+      html =
+        rendered_to_string(~H"""
+        <StatusBadge.status_badge status={@status} label={@label} pulse={@pulse} class={@class} />
+        """)
 
       assert html =~ "Information"
       assert html =~ "bg-indigo-500/10"
@@ -98,9 +104,10 @@ defmodule PrismaticWeb.Components.Flowbite.StatusBadgeTest do
     test "renders badge with pulse animation when enabled" do
       assigns = %{status: :running, label: "Processing", pulse: true, class: ""}
 
-      html = rendered_to_string(~H"""
-      <StatusBadge.status_badge status={@status} label={@label} pulse={@pulse} class={@class} />
-      """)
+      html =
+        rendered_to_string(~H"""
+        <StatusBadge.status_badge status={@status} label={@label} pulse={@pulse} class={@class} />
+        """)
 
       assert html =~ "Processing"
       assert html =~ "animate-pulse"
@@ -109,9 +116,10 @@ defmodule PrismaticWeb.Components.Flowbite.StatusBadgeTest do
     test "renders badge without pulse animation when disabled" do
       assigns = %{status: :running, label: "Processing", pulse: false, class: ""}
 
-      html = rendered_to_string(~H"""
-      <StatusBadge.status_badge status={@status} label={@label} pulse={@pulse} class={@class} />
-      """)
+      html =
+        rendered_to_string(~H"""
+        <StatusBadge.status_badge status={@status} label={@label} pulse={@pulse} class={@class} />
+        """)
 
       assert html =~ "Processing"
       refute html =~ "animate-pulse"
@@ -120,9 +128,10 @@ defmodule PrismaticWeb.Components.Flowbite.StatusBadgeTest do
     test "applies additional CSS classes" do
       assigns = %{status: :running, label: "Processing", pulse: false, class: "extra-class"}
 
-      html = rendered_to_string(~H"""
-      <StatusBadge.status_badge status={@status} label={@label} pulse={@pulse} class={@class} />
-      """)
+      html =
+        rendered_to_string(~H"""
+        <StatusBadge.status_badge status={@status} label={@label} pulse={@pulse} class={@class} />
+        """)
 
       assert html =~ "extra-class"
     end
@@ -130,9 +139,10 @@ defmodule PrismaticWeb.Components.Flowbite.StatusBadgeTest do
     test "falls back to idle status for unknown status types" do
       assigns = %{status: :unknown_status, label: "Unknown", pulse: false, class: ""}
 
-      html = rendered_to_string(~H"""
-      <StatusBadge.status_badge status={@status} label={@label} pulse={@pulse} class={@class} />
-      """)
+      html =
+        rendered_to_string(~H"""
+        <StatusBadge.status_badge status={@status} label={@label} pulse={@pulse} class={@class} />
+        """)
 
       assert html =~ "Unknown"
       assert html =~ "bg-gray-500/10"
@@ -143,9 +153,10 @@ defmodule PrismaticWeb.Components.Flowbite.StatusBadgeTest do
     test "handles empty additional classes gracefully" do
       assigns = %{status: :running, label: "Processing", pulse: false, class: ""}
 
-      html = rendered_to_string(~H"""
-      <StatusBadge.status_badge status={@status} label={@label} pulse={@pulse} class={@class} />
-      """)
+      html =
+        rendered_to_string(~H"""
+        <StatusBadge.status_badge status={@status} label={@label} pulse={@pulse} class={@class} />
+        """)
 
       assert html =~ "Processing"
       # Should still render base classes without errors
@@ -155,9 +166,10 @@ defmodule PrismaticWeb.Components.Flowbite.StatusBadgeTest do
     test "handles special characters in label" do
       assigns = %{status: :info, label: "Test & Validation <script>", pulse: false, class: ""}
 
-      html = rendered_to_string(~H"""
-      <StatusBadge.status_badge status={@status} label={@label} pulse={@pulse} class={@class} />
-      """)
+      html =
+        rendered_to_string(~H"""
+        <StatusBadge.status_badge status={@status} label={@label} pulse={@pulse} class={@class} />
+        """)
 
       # Phoenix should escape HTML in the label
       assert html =~ "Test &amp; Validation &lt;script&gt;"
@@ -238,9 +250,10 @@ defmodule PrismaticWeb.Components.Flowbite.StatusBadgeTest do
     test "renders accessible markup" do
       assigns = %{status: :running, label: "Processing", pulse: false, class: ""}
 
-      html = rendered_to_string(~H"""
-      <StatusBadge.status_badge status={@status} label={@label} pulse={@pulse} class={@class} />
-      """)
+      html =
+        rendered_to_string(~H"""
+        <StatusBadge.status_badge status={@status} label={@label} pulse={@pulse} class={@class} />
+        """)
 
       # Should render as span with proper classes
       assert html =~ "<span"
@@ -263,9 +276,10 @@ defmodule PrismaticWeb.Components.Flowbite.StatusBadgeTest do
       Enum.each(test_cases, fn {status, color} ->
         assigns = %{status: status, label: "Test", pulse: false, class: ""}
 
-        html = rendered_to_string(~H"""
-        <StatusBadge.status_badge status={@status} label={@label} pulse={@pulse} class={@class} />
-        """)
+        html =
+          rendered_to_string(~H"""
+          <StatusBadge.status_badge status={@status} label={@label} pulse={@pulse} class={@class} />
+          """)
 
         assert html =~ "#{color}-500"
       end)
@@ -276,9 +290,10 @@ defmodule PrismaticWeb.Components.Flowbite.StatusBadgeTest do
     test "handles nil status gracefully" do
       assigns = %{status: nil, label: "Test", pulse: false, class: ""}
 
-      html = rendered_to_string(~H"""
-      <StatusBadge.status_badge status={@status} label={@label} pulse={@pulse} class={@class} />
-      """)
+      html =
+        rendered_to_string(~H"""
+        <StatusBadge.status_badge status={@status} label={@label} pulse={@pulse} class={@class} />
+        """)
 
       # Should fall back to idle colors
       assert html =~ "bg-gray-500/10"
@@ -288,9 +303,10 @@ defmodule PrismaticWeb.Components.Flowbite.StatusBadgeTest do
     test "handles empty label" do
       assigns = %{status: :running, label: "", pulse: false, class: ""}
 
-      html = rendered_to_string(~H"""
-      <StatusBadge.status_badge status={@status} label={@label} pulse={@pulse} class={@class} />
-      """)
+      html =
+        rendered_to_string(~H"""
+        <StatusBadge.status_badge status={@status} label={@label} pulse={@pulse} class={@class} />
+        """)
 
       # Should render structure but with empty label
       assert html =~ "<span"
@@ -301,9 +317,10 @@ defmodule PrismaticWeb.Components.Flowbite.StatusBadgeTest do
       long_label = String.duplicate("A", 200)
       assigns = %{status: :info, label: long_label, pulse: false, class: ""}
 
-      html = rendered_to_string(~H"""
-      <StatusBadge.status_badge status={@status} label={@label} pulse={@pulse} class={@class} />
-      """)
+      html =
+        rendered_to_string(~H"""
+        <StatusBadge.status_badge status={@status} label={@label} pulse={@pulse} class={@class} />
+        """)
 
       assert html =~ long_label
       assert html =~ "bg-indigo-500/10"
@@ -313,18 +330,20 @@ defmodule PrismaticWeb.Components.Flowbite.StatusBadgeTest do
       # Test true pulse
       assigns = %{status: :warning, label: "Test", pulse: true, class: ""}
 
-      html = rendered_to_string(~H"""
-      <StatusBadge.status_badge status={@status} label={@label} pulse={@pulse} class={@class} />
-      """)
+      html =
+        rendered_to_string(~H"""
+        <StatusBadge.status_badge status={@status} label={@label} pulse={@pulse} class={@class} />
+        """)
 
       assert html =~ "animate-pulse"
 
       # Test false pulse
       assigns = %{status: :warning, label: "Test", pulse: false, class: ""}
 
-      html = rendered_to_string(~H"""
-      <StatusBadge.status_badge status={@status} label={@label} pulse={@pulse} class={@class} />
-      """)
+      html =
+        rendered_to_string(~H"""
+        <StatusBadge.status_badge status={@status} label={@label} pulse={@pulse} class={@class} />
+        """)
 
       refute html =~ "animate-pulse"
     end
@@ -339,12 +358,13 @@ defmodule PrismaticWeb.Components.Flowbite.StatusBadgeTest do
         label2: "Task 2"
       }
 
-      html = rendered_to_string(~H"""
-      <div>
-        <StatusBadge.status_badge status={@status1} label={@label1} pulse={false} class="" />
-        <StatusBadge.status_badge status={@status2} label={@label2} pulse={true} class="ml-2" />
-      </div>
-      """)
+      html =
+        rendered_to_string(~H"""
+        <div>
+          <StatusBadge.status_badge status={@status1} label={@label1} pulse={false} class="" />
+          <StatusBadge.status_badge status={@status2} label={@label2} pulse={true} class="ml-2" />
+        </div>
+        """)
 
       assert html =~ "Task 1"
       assert html =~ "Task 2"

@@ -520,13 +520,11 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
   defp script_status_class("inactive"), do: "bg-yellow-500/10 text-yellow-300"
   defp script_status_class(_), do: "bg-red-500/10 text-red-300"
 
-  defp confidence_badge_class(percent) when percent >= 80,
-    do: "bg-green-500/10 text-green-300"
+  defp confidence_badge_class(percent) when percent >= 80, do: "bg-green-500/10 text-green-300"
 
   defp confidence_badge_class(percent) when percent >= 60, do: "bg-blue-500/10 text-blue-300"
 
-  defp confidence_badge_class(percent) when percent >= 40,
-    do: "bg-yellow-500/10 text-yellow-300"
+  defp confidence_badge_class(percent) when percent >= 40, do: "bg-yellow-500/10 text-yellow-300"
 
   defp confidence_badge_class(_), do: "bg-white/5 text-gray-300"
 end

@@ -13,14 +13,16 @@
         <div class="flex items-center gap-3">
           <%!-- Status badge --%>
           <.status_badge
-            status={if @status == :viewing, do: :info, else: (@status || :idle)}
-            label={case @status do
-              :idle -> "Ready"
-              :running -> "Running"
-              :completed -> "Completed"
-              :viewing -> "Viewing"
-              _ -> "Ready"
-            end}
+            status={if @status == :viewing, do: :info, else: @status || :idle}
+            label={
+              case @status do
+                :idle -> "Ready"
+                :running -> "Running"
+                :completed -> "Completed"
+                :viewing -> "Viewing"
+                _ -> "Ready"
+              end
+            }
             pulse={@status == :running}
           />
 
@@ -56,7 +58,7 @@
                   <div class="text-sm font-medium text-white truncate">{inv.title || inv.identifier}</div>
                   <div class="flex items-center gap-2 mt-1">
                     <.status_badge
-                      status={if inv.status == :failed, do: :error, else: (inv.status || :idle)}
+                      status={if inv.status == :failed, do: :error, else: inv.status || :idle}
                       label={to_string(inv.status)}
                       class="text-xs px-1.5 py-0.5"
                     />
@@ -302,7 +304,7 @@
               <div class="grid grid-cols-2 lg:grid-cols-3 gap-2 mt-4">
                 <%= for {slug, status} <- Enum.sort(@tool_statuses) do %>
                   <.status_badge
-                    status={if status == :failed, do: :error, else: (status || :idle)}
+                    status={if status == :failed, do: :error, else: status || :idle}
                     label={slug}
                     pulse={status == :running}
                     class="text-xs px-3 py-2 w-full justify-start"
@@ -403,11 +405,13 @@
               <div class="flex items-center gap-2 mt-2">
                 <span class="text-xs text-gray-400">Risk Level:</span>
                 <.status_badge
-                  status={case Map.get(@report.risk_assessment, "level") do
-                    "high" -> :error
-                    "medium" -> :warning
-                    _ -> :completed
-                  end}
+                  status={
+                    case Map.get(@report.risk_assessment, "level") do
+                      "high" -> :error
+                      "medium" -> :warning
+                      _ -> :completed
+                    end
+                  }
                   label={Map.get(@report.risk_assessment, "level", "low") |> String.upcase()}
                   class="text-xs px-2 py-0.5"
                 />

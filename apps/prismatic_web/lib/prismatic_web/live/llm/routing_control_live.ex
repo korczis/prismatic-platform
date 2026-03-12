@@ -461,28 +461,52 @@ defmodule PrismaticWeb.LLM.RoutingControlLive do
 
   # Memory Safety: LLM routing atom whitelists
   @known_routing_strategies MapSet.new([
-    :round_robin, :load_balanced, :priority, :failover, :random, :weighted,
-    :latency_based, :cost_based, :capability_based, :hybrid, :manual
-  ])
+                              :round_robin,
+                              :load_balanced,
+                              :priority,
+                              :failover,
+                              :random,
+                              :weighted,
+                              :latency_based,
+                              :cost_based,
+                              :capability_based,
+                              :hybrid,
+                              :manual
+                            ])
 
   @known_llm_providers MapSet.new([
-    :openai, :anthropic, :ollama, :lmstudio, :openrouter, :azure, :google,
-    :cohere, :huggingface, :replicate, :together, :perplexity, :claude
-  ])
+                         :openai,
+                         :anthropic,
+                         :ollama,
+                         :lmstudio,
+                         :openrouter,
+                         :azure,
+                         :google,
+                         :cohere,
+                         :huggingface,
+                         :replicate,
+                         :together,
+                         :perplexity,
+                         :claude
+                       ])
 
   defp safe_to_routing_strategy_atom(strategy_str) when is_binary(strategy_str) do
     strategy_atom = String.to_atom(strategy_str)
+
     if MapSet.member?(@known_routing_strategies, strategy_atom) do
       strategy_atom
     else
       require Logger
+
       Logger.error("LLM Routing: Unknown routing strategy rejected",
         routing_strategy: strategy_str,
         error_id: "LLM_UNKNOWN_ROUTING_STRATEGY",
         fallback: :round_robin,
         action: "Add strategy to @known_routing_strategies whitelist if legitimate"
       )
-      :round_robin  # Safe fallback
+
+      # Safe fallback
+      :round_robin
     end
   end
 
@@ -490,17 +514,21 @@ defmodule PrismaticWeb.LLM.RoutingControlLive do
 
   defp safe_to_llm_provider_atom(provider_str) when is_binary(provider_str) do
     provider_atom = String.to_atom(provider_str)
+
     if MapSet.member?(@known_llm_providers, provider_atom) do
       provider_atom
     else
       require Logger
+
       Logger.error("LLM Routing: Unknown LLM provider rejected",
         llm_provider: provider_str,
         error_id: "LLM_UNKNOWN_PROVIDER",
         fallback: :openai,
         action: "Add provider to @known_llm_providers whitelist if legitimate"
       )
-      :openai  # Safe fallback
+
+      # Safe fallback
+      :openai
     end
   end
 

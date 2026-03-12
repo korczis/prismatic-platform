@@ -884,17 +884,21 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
 
   defp safe_to_lead_field_atom(field_str) when is_binary(field_str) do
     field_atom = String.to_atom(field_str)
+
     if MapSet.member?(@known_lead_fields, field_atom) do
       field_atom
     else
       require Logger
+
       Logger.error("Corporate DD Live: Unknown lead form field rejected",
         lead_field: field_str,
         error_id: "DD_UNKNOWN_LEAD_FIELD",
         fallback: :name,
         action: "Add field to @known_lead_fields whitelist if legitimate"
       )
-      :name  # Safe fallback
+
+      # Safe fallback
+      :name
     end
   end
 

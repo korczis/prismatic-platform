@@ -353,20 +353,15 @@ defmodule PrismaticWeb.AgentMonitoringLive do
   defp health_status_color(:no_agents), do: "text-gray-400"
   defp health_status_color(_), do: "text-gray-400"
 
-  defp status_badge_class(:idle),
-    do: "bg-green-500/10 text-green-300 text-xs font-medium px-2.5 py-0.5 rounded"
+  defp status_badge_class(:idle), do: "bg-green-500/10 text-green-300 text-xs font-medium px-2.5 py-0.5 rounded"
 
-  defp status_badge_class(:busy),
-    do: "bg-blue-500/10 text-blue-300 text-xs font-medium px-2.5 py-0.5 rounded"
+  defp status_badge_class(:busy), do: "bg-blue-500/10 text-blue-300 text-xs font-medium px-2.5 py-0.5 rounded"
 
-  defp status_badge_class(:error),
-    do: "bg-red-500/10 text-red-300 text-xs font-medium px-2.5 py-0.5 rounded"
+  defp status_badge_class(:error), do: "bg-red-500/10 text-red-300 text-xs font-medium px-2.5 py-0.5 rounded"
 
-  defp status_badge_class(:stopped),
-    do: "bg-gray-950 text-gray-300 text-xs font-medium px-2.5 py-0.5 rounded"
+  defp status_badge_class(:stopped), do: "bg-gray-950 text-gray-300 text-xs font-medium px-2.5 py-0.5 rounded"
 
-  defp status_badge_class(_),
-    do: "bg-gray-950 text-gray-300 text-xs font-medium px-2.5 py-0.5 rounded"
+  defp status_badge_class(_), do: "bg-gray-950 text-gray-300 text-xs font-medium px-2.5 py-0.5 rounded"
 
   defp format_datetime(nil), do: "N/A"
 

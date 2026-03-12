@@ -557,10 +557,8 @@ defmodule PrismaticWeb.OptimizedAgentRegistryLive do
                           class={[
                             "relative inline-flex items-center px-4 py-2 border text-sm font-medium",
                             if(page_num == @page,
-                              do:
-                                "z-10 bg-blue-900 border-blue-400 text-blue-200",
-                              else:
-                                "bg-gray-800 border-gray-600 text-gray-300 hover:bg-gray-700"
+                              do: "z-10 bg-blue-900 border-blue-400 text-blue-200",
+                              else: "bg-gray-800 border-gray-600 text-gray-300 hover:bg-gray-700"
                             )
                           ]}
                         >

@@ -412,13 +412,11 @@ defmodule PrismaticWeb.MA.MADashboardLive do
 
   defp status_display(:preliminary), do: {"bg-blue-500/10 text-blue-300", "Preliminary DD"}
 
-  defp status_display(:comprehensive),
-    do: {"bg-indigo-500/10 text-indigo-300", "Comprehensive DD"}
+  defp status_display(:comprehensive), do: {"bg-indigo-500/10 text-indigo-300", "Comprehensive DD"}
 
   defp status_display(:closing), do: {"bg-orange-500/10 text-orange-300", "Closing"}
 
-  defp status_display(:integration),
-    do: {"bg-purple-500/10 text-purple-300", "Integration"}
+  defp status_display(:integration), do: {"bg-purple-500/10 text-purple-300", "Integration"}
 
   defp status_display(:completed), do: {"bg-green-500/10 text-green-300", "Completed"}
 

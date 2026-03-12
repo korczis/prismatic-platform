@@ -568,42 +568,32 @@ defmodule PrismaticWeb.Investigations.CasesLive do
   defp format_priority(priority), do: priority |> Atom.to_string() |> String.capitalize()
 
   defp status_badge_class(:pending),
-    do:
-      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-500/10 text-yellow-300"
+    do: "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-500/10 text-yellow-300"
 
   defp status_badge_class(:active),
-    do:
-      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-500/10 text-green-300"
+    do: "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-500/10 text-green-300"
 
   defp status_badge_class(:completed),
-    do:
-      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-500/10 text-blue-300"
+    do: "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-500/10 text-blue-300"
 
   defp status_badge_class(:archived),
-    do:
-      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/5 text-gray-300"
+    do: "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/5 text-gray-300"
 
   defp status_badge_class(_),
-    do:
-      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/5 text-gray-300"
+    do: "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/5 text-gray-300"
 
   defp priority_badge_class(:low),
-    do:
-      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/5 text-gray-300"
+    do: "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/5 text-gray-300"
 
   defp priority_badge_class(:normal),
-    do:
-      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-500/10 text-blue-300"
+    do: "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-500/10 text-blue-300"
 
   defp priority_badge_class(:high),
-    do:
-      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-500/10 text-orange-300"
+    do: "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-500/10 text-orange-300"
 
   defp priority_badge_class(:urgent),
-    do:
-      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-500/10 text-red-300"
+    do: "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-500/10 text-red-300"
 
   defp priority_badge_class(_),
-    do:
-      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/5 text-gray-300"
+    do: "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/5 text-gray-300"
 end

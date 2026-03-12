@@ -622,23 +622,39 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
 
   # Memory Safety: Known LLM provider atoms - exhaustive whitelist
   @known_providers MapSet.new([
-    :openai, :anthropic, :ollama, :lmstudio, :openrouter, :azure, :google,
-    :cohere, :huggingface, :replicate, :together, :perplexity, :claude, :palm
-  ])
+                     :openai,
+                     :anthropic,
+                     :ollama,
+                     :lmstudio,
+                     :openrouter,
+                     :azure,
+                     :google,
+                     :cohere,
+                     :huggingface,
+                     :replicate,
+                     :together,
+                     :perplexity,
+                     :claude,
+                     :palm
+                   ])
 
   defp safe_to_provider_atom(provider_str) when is_binary(provider_str) do
     provider_atom = String.to_atom(provider_str)
+
     if MapSet.member?(@known_providers, provider_atom) do
       provider_atom
     else
       require Logger
+
       Logger.error("Settings LLM Providers: Unknown provider rejected",
         provider: provider_str,
         error_id: "SETTINGS_UNKNOWN_LLM_PROVIDER",
         fallback: :openai,
         action: "Add provider to @known_providers whitelist if legitimate"
       )
-      :openai  # Safe fallback
+
+      # Safe fallback
+      :openai
     end
   end
 

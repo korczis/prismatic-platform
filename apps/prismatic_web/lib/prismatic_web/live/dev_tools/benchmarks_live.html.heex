@@ -28,7 +28,10 @@
             <div class="flex-shrink-0">
               <span class={[
                 "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
-                if(benchmark.status == :good, do: "bg-green-500/10 text-green-300", else: "bg-yellow-500/10 text-yellow-300")
+                if(benchmark.status == :good,
+                  do: "bg-green-500/10 text-green-300",
+                  else: "bg-yellow-500/10 text-yellow-300"
+                )
               ]}>
                 {String.capitalize(to_string(benchmark.status))}
               </span>

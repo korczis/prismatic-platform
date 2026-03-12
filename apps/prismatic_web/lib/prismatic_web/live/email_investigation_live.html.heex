@@ -23,20 +23,24 @@
 <!-- Status Badge -->
       <div class="flex items-center space-x-3">
         <.status_badge
-          status={case @investigation_state do
-            :running -> :running
-            :completed -> :completed
-            :error -> :error
-            :ready -> :idle
-            _ -> :idle
-          end}
-          label={case @investigation_state do
-            :running -> "Investigation Running"
-            :completed -> "Investigation Complete"
-            :error -> "Investigation Failed"
-            :ready -> "Ready to Investigate"
-            _ -> "Ready to Investigate"
-          end}
+          status={
+            case @investigation_state do
+              :running -> :running
+              :completed -> :completed
+              :error -> :error
+              :ready -> :idle
+              _ -> :idle
+            end
+          }
+          label={
+            case @investigation_state do
+              :running -> "Investigation Running"
+              :completed -> "Investigation Complete"
+              :error -> "Investigation Failed"
+              :ready -> "Ready to Investigate"
+              _ -> "Ready to Investigate"
+            end
+          }
           pulse={@investigation_state == :running}
           class="text-xs"
         />

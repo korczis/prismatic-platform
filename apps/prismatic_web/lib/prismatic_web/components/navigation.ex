@@ -973,13 +973,11 @@ defmodule PrismaticWeb.Components.Navigation do
   defp breadcrumb_nav_classes(:dark, additional_classes), do: "flex mb-4 #{additional_classes}"
 
   defp breadcrumb_home_classes(:light),
-    do:
-      "inline-flex items-center text-sm font-medium text-gray-400 hover:text-white"
+    do: "inline-flex items-center text-sm font-medium text-gray-400 hover:text-white"
 
   defp breadcrumb_home_classes(:dark), do: "inline-flex items-center text-sm font-medium text-gray-400 hover:text-white"
 
-  defp breadcrumb_link_classes(:light),
-    do: "ml-1 text-sm font-medium text-gray-400 hover:text-white md:ml-2"
+  defp breadcrumb_link_classes(:light), do: "ml-1 text-sm font-medium text-gray-400 hover:text-white md:ml-2"
 
   defp breadcrumb_link_classes(:dark), do: "ml-1 text-sm font-medium text-gray-400 hover:text-white md:ml-2"
 
@@ -1799,14 +1797,11 @@ defmodule PrismaticWeb.Components.Navigation do
   defp tab_label_classes(:md), do: "text-sm font-medium"
   defp tab_label_classes(:lg), do: "text-base font-medium"
 
-  defp tab_badge_classes(:underline, :sm),
-    do: "bg-blue-900 text-blue-200 text-xs px-1.5 py-0.5 rounded-full"
+  defp tab_badge_classes(:underline, :sm), do: "bg-blue-900 text-blue-200 text-xs px-1.5 py-0.5 rounded-full"
 
-  defp tab_badge_classes(:underline, :md),
-    do: "bg-blue-900 text-blue-200 text-xs px-2 py-0.5 rounded-full"
+  defp tab_badge_classes(:underline, :md), do: "bg-blue-900 text-blue-200 text-xs px-2 py-0.5 rounded-full"
 
-  defp tab_badge_classes(:underline, :lg),
-    do: "bg-blue-900 text-blue-200 text-sm px-2 py-1 rounded-full"
+  defp tab_badge_classes(:underline, :lg), do: "bg-blue-900 text-blue-200 text-sm px-2 py-1 rounded-full"
 
   defp tab_badge_classes(:pills, size), do: tab_badge_classes(:underline, size)
   defp tab_badge_classes(:cards, size), do: tab_badge_classes(:underline, size)

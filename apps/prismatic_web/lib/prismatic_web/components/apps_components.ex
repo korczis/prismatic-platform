@@ -727,20 +727,16 @@ defmodule PrismaticWeb.Components.AppsComponents do
   defp health_status_badge_classes("unknown"), do: "bg-white/5 text-gray-300"
   defp health_status_badge_classes(_), do: "bg-white/5 text-gray-300"
 
-  defp classification_badge_classes("public"),
-    do: "bg-green-500/20 text-green-300 border-green-500/20"
+  defp classification_badge_classes("public"), do: "bg-green-500/20 text-green-300 border-green-500/20"
 
-  defp classification_badge_classes("internal"),
-    do: "bg-blue-500/20 text-blue-300 border-blue-500/20"
+  defp classification_badge_classes("internal"), do: "bg-blue-500/20 text-blue-300 border-blue-500/20"
 
-  defp classification_badge_classes("confidential"),
-    do: "bg-yellow-500/20 text-yellow-300 border-yellow-500/20"
+  defp classification_badge_classes("confidential"), do: "bg-yellow-500/20 text-yellow-300 border-yellow-500/20"
 
   defp classification_badge_classes("secret"),
     do: "bg-orange-50 text-orange-700 border-orange-200 bg-orange-500/20 text-orange-300 border-orange-800"
 
-  defp classification_badge_classes("top_secret"),
-    do: "bg-red-500/20 text-red-300 border-red-500/20"
+  defp classification_badge_classes("top_secret"), do: "bg-red-500/20 text-red-300 border-red-500/20"
 
   defp classification_badge_classes(_),
     do: "bg-gray-50 text-gray-300 border-white/5 bg-gray-950/20 text-gray-300 border-white/5"

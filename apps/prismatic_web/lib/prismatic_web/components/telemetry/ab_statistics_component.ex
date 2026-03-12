@@ -163,14 +163,11 @@ defmodule PrismaticWeb.Components.Telemetry.AbStatisticsComponent do
     mean * sample_weight / (std_dev + epsilon)
   end
 
-  defp fitness_class_and_label(fitness) when fitness >= 2.0,
-    do: {"bg-green-500/10 text-green-300", "Excellent"}
+  defp fitness_class_and_label(fitness) when fitness >= 2.0, do: {"bg-green-500/10 text-green-300", "Excellent"}
 
-  defp fitness_class_and_label(fitness) when fitness >= 1.0,
-    do: {"bg-blue-500/10 text-blue-300", "Good"}
+  defp fitness_class_and_label(fitness) when fitness >= 1.0, do: {"bg-blue-500/10 text-blue-300", "Good"}
 
-  defp fitness_class_and_label(fitness) when fitness >= 0.5,
-    do: {"bg-yellow-500/10 text-yellow-300", "Fair"}
+  defp fitness_class_and_label(fitness) when fitness >= 0.5, do: {"bg-yellow-500/10 text-yellow-300", "Fair"}
 
   defp fitness_class_and_label(_fitness), do: {"bg-red-500/10 text-red-300", "Poor"}
 end

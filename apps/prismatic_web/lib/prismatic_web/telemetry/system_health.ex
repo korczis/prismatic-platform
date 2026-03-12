@@ -175,20 +175,23 @@ defmodule PrismaticWeb.Telemetry.SystemHealth do
         }
   @spec all_metrics() :: list()
   def all_metrics do
-    cpu = case cpu_usage() do
-      {:ok, v} -> v
-      _ -> 0
-    end
+    cpu =
+      case cpu_usage() do
+        {:ok, v} -> v
+        _ -> 0
+      end
 
-    memory = case memory_usage() do
-      {:ok, v} -> v
-      _ -> 0
-    end
+    memory =
+      case memory_usage() do
+        {:ok, v} -> v
+        _ -> 0
+      end
 
-    disk = case disk_usage() do
-      {:ok, v} -> v
-      _ -> 0
-    end
+    disk =
+      case disk_usage() do
+        {:ok, v} -> v
+        _ -> 0
+      end
 
     %{
       cpu_usage: cpu,

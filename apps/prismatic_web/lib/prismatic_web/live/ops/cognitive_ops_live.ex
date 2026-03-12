@@ -583,17 +583,13 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
   defp category_display_name(:neural_networks), do: "Neural Networks"
   defp category_display_name(:cognitive_analysis), do: "Cognitive Analysis"
 
-  defp authorization_level_badge(:level_1_routine),
-    do: {"L1 - Routine", "bg-blue-500/10 text-blue-300"}
+  defp authorization_level_badge(:level_1_routine), do: {"L1 - Routine", "bg-blue-500/10 text-blue-300"}
 
-  defp authorization_level_badge(:level_2_sensitive),
-    do: {"L2 - Sensitive", "bg-yellow-500/10 text-yellow-300"}
+  defp authorization_level_badge(:level_2_sensitive), do: {"L2 - Sensitive", "bg-yellow-500/10 text-yellow-300"}
 
-  defp authorization_level_badge(:level_3_critical),
-    do: {"L3 - Critical", "bg-orange-500/10 text-orange-300"}
+  defp authorization_level_badge(:level_3_critical), do: {"L3 - Critical", "bg-orange-500/10 text-orange-300"}
 
-  defp authorization_level_badge(:level_4_supreme),
-    do: {"L4 - Supreme", "bg-red-500/10 text-red-300"}
+  defp authorization_level_badge(:level_4_supreme), do: {"L4 - Supreme", "bg-red-500/10 text-red-300"}
 
   defp risk_level_badge(:low), do: {"Low Risk", "bg-green-500/10 text-green-300"}
 

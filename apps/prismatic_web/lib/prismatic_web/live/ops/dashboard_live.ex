@@ -408,14 +408,11 @@ defmodule PrismaticWeb.Ops.DashboardLive do
   end
 
   defp status_badge_class("success"),
-    do:
-      "px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-500/10 text-green-300"
+    do: "px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-500/10 text-green-300"
 
   defp status_badge_class("failure"),
-    do:
-      "px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-500/10 text-red-300"
+    do: "px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-500/10 text-red-300"
 
   defp status_badge_class(_),
-    do:
-      "px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-white/5 text-gray-300"
+    do: "px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-white/5 text-gray-300"
 end

@@ -8,7 +8,8 @@
             <div class="flex-shrink-0">
               <div class="p-2 bg-indigo-500/20 rounded-xl">
                 <svg class="h-6 w-6 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z">
+                  </path>
                 </svg>
               </div>
             </div>
@@ -30,17 +31,18 @@
                 {format_threat_level(@threat_level)}
               </span>
             </div>
-
-            <!-- Alert Counter -->
+            
+<!-- Alert Counter -->
             <div class="flex items-center space-x-2">
               <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-5 5-5-5h5V7h10v10z"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-5 5-5-5h5V7h10v10z">
+                </path>
               </svg>
               <span class="text-sm text-gray-400">Alerts:</span>
               <span class="text-sm font-semibold text-white">{@alert_count}</span>
             </div>
-
-            <!-- Manual Controls Toggle -->
+            
+<!-- Manual Controls Toggle -->
             <button
               phx-click="toggle_manual_controls"
               class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-indigo-600 border border-white/10 rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-300/50"

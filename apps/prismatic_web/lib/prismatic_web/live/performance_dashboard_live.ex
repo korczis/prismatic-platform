@@ -34,8 +34,12 @@ defmodule PrismaticWeb.PerformanceDashboardLive do
 
   # Memory Safety: Valid performance components for optimization
   @valid_components MapSet.new([
-    "ets_cache", "database", "redis_sessions", "memory", "osint_tools"
-  ])
+                      "ets_cache",
+                      "database",
+                      "redis_sessions",
+                      "memory",
+                      "osint_tools"
+                    ])
 
   ## LiveView Callbacks
 
@@ -264,7 +268,12 @@ defmodule PrismaticWeb.PerformanceDashboardLive do
       {:ok, String.to_atom(component_str)}
     else
       require Logger
-      Logger.error("PerformanceDashboard: Invalid component rejected", component: component_str, type: "security_rejection")
+
+      Logger.error("PerformanceDashboard: Invalid component rejected",
+        component: component_str,
+        type: "security_rejection"
+      )
+
       {:error, :invalid_component}
     end
   end

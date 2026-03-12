@@ -43,7 +43,6 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
 
   alias Phoenix.LiveView.JS
 
-
   attr :id, :string, required: true, doc: "Unique table identifier"
   attr :rows, :list, required: true, doc: "Table data rows"
   attr :page, :integer, default: 1, doc: "Current page number"
@@ -316,8 +315,10 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
                 phx-value-page={page_num}
                 class={
                   if page_num == @page,
-                    do: "flex items-center justify-center text-sm py-2 px-3 leading-tight text-white bg-white/5 border border-white/5",
-                    else: "flex items-center justify-center text-sm py-2 px-3 leading-tight text-gray-400 bg-white/[0.03] border border-white/10 hover:bg-white/5 hover:text-white"
+                    do:
+                      "flex items-center justify-center text-sm py-2 px-3 leading-tight text-white bg-white/5 border border-white/5",
+                    else:
+                      "flex items-center justify-center text-sm py-2 px-3 leading-tight text-gray-400 bg-white/[0.03] border border-white/10 hover:bg-white/5 hover:text-white"
                 }
               >
                 {page_num}

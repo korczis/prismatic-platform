@@ -172,13 +172,15 @@
                 <div class="text-right">
                   <.status_badge
                     status={@pipeline_status || :idle}
-                    label={case @pipeline_status do
-                      :idle -> "Ready"
-                      :running -> "Running"
-                      :completed -> "Completed"
-                      :error -> "Error"
-                      _ -> "Ready"
-                    end}
+                    label={
+                      case @pipeline_status do
+                        :idle -> "Ready"
+                        :running -> "Running"
+                        :completed -> "Completed"
+                        :error -> "Error"
+                        _ -> "Ready"
+                      end
+                    }
                     pulse={@pipeline_status == :running}
                     class="text-xs px-2.5 py-0.5"
                   />
@@ -234,18 +236,22 @@
 <!-- Step Status -->
                   <div class="flex-shrink-0">
                     <.status_badge
-                      status={case step.status do
-                        :completed -> :completed
-                        :running -> :running
-                        :error -> :error
-                        _ -> :idle
-                      end}
-                      label={case step.status do
-                        :completed -> "Done"
-                        :running -> "Active"
-                        :error -> "Error"
-                        _ -> "Pending"
-                      end}
+                      status={
+                        case step.status do
+                          :completed -> :completed
+                          :running -> :running
+                          :error -> :error
+                          _ -> :idle
+                        end
+                      }
+                      label={
+                        case step.status do
+                          :completed -> "Done"
+                          :running -> "Active"
+                          :error -> "Error"
+                          _ -> "Pending"
+                        end
+                      }
                       pulse={step.status == :running}
                       class="text-xs px-2 py-1"
                     />
