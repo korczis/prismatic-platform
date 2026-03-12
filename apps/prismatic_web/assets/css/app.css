@@ -12,6 +12,7 @@
 @import './alpine_components.css';
 @import './glossary_hover.css';
 @import './advanced_table.css';
+@import './living-intelligence.css';
 
 /* Animations for HAWKEYE expandable panels */
 @keyframes slideDown {

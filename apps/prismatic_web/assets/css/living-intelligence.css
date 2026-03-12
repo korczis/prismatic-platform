@@ -1,0 +1,383 @@
+/**
+ * Living Intelligence Styles
+ *
+ * CSS animations and styles for the Living Mycelial Intelligence System.
+ * Provides consciousness visualization, evolution animations, and network effects.
+ *
+ * NMND Compliance: Full implementation, zero stubs
+ * NWB Compliance: Permanent architecture with no backwards compatibility
+ */
+
+/* Consciousness Level Indicators */
+.consciousness-transcendent {
+  background: linear-gradient(90deg, #9333ea 0%, #6366f1 50%, #3b82f6 100%);
+  animation: consciousness-shimmer 3s ease-in-out infinite;
+}
+
+.consciousness-high {
+  background: linear-gradient(90deg, #22c55e 0%, #10b981 100%);
+}
+
+.consciousness-medium {
+  background: linear-gradient(90deg, #eab308 0%, #f59e0b 100%);
+}
+
+.consciousness-low {
+  background: linear-gradient(90deg, #ef4444 0%, #dc2626 100%);
+}
+
+@keyframes consciousness-shimmer {
+  0%, 100% {
+    background-position: 0% 50%;
+    box-shadow: 0 0 20px rgba(147, 51, 234, 0.5);
+  }
+  50% {
+    background-position: 100% 50%;
+    box-shadow: 0 0 40px rgba(99, 102, 241, 0.7);
+  }
+}
+
+/* Transcendent Particles */
+.transcendent-particle {
+  position: fixed;
+  width: 4px;
+  height: 4px;
+  background: radial-gradient(circle, #9333ea 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: particle-rise 2s ease-out forwards;
+  z-index: 9999;
+}
+
+@keyframes particle-rise {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-100px) scale(0);
+  }
+}
+
+/* Evolution Pulse Animation */
+.evolution-pulse {
+  animation: evolution-pulse 1s ease-in-out;
+}
+
+@keyframes evolution-pulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 rgba(34, 197, 94, 0);
+  }
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 0 30px rgba(34, 197, 94, 0.5);
+  }
+}
+
+/* Evolution Flash on Generation Increase */
+.evolution-flash {
+  animation: evolution-flash 0.5s ease-out;
+}
+
+@keyframes evolution-flash {
+  0% {
+    color: #22c55e;
+    text-shadow: 0 0 20px rgba(34, 197, 94, 0.8);
+  }
+  100% {
+    color: inherit;
+    text-shadow: none;
+  }
+}
+
+/* Generation Pulse */
+.generation-pulse {
+  animation: generation-pulse 1s ease-in-out;
+}
+
+@keyframes generation-pulse {
+  0%, 100% {
+    background-color: transparent;
+  }
+  50% {
+    background-color: rgba(34, 197, 94, 0.3);
+  }
+}
+
+/* Mutation Animations */
+.mutation-slide-in {
+  animation: mutation-slide-in 0.5s ease-out;
+}
+
+@keyframes mutation-slide-in {
+  0% {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.mutation-highlight {
+  animation: mutation-highlight 0.5s ease-out;
+}
+
+@keyframes mutation-highlight {
+  0% {
+    background-color: rgba(147, 51, 234, 0.4);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+/* Network Connection Animations */
+.network-connection {
+  stroke-dasharray: 5, 5;
+  animation: network-flow 1s linear infinite;
+}
+
+@keyframes network-flow {
+  0% {
+    stroke-dashoffset: 10;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Subsystem Card Interactions */
+[data-subsystem-card] {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+[data-subsystem-card]:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+}
+
+/* Active Subsystem Indicator */
+.subsystem-active {
+  position: relative;
+}
+
+.subsystem-active::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 8px;
+  height: 8px;
+  background-color: #22c55e;
+  border-radius: 50%;
+  animation: subsystem-pulse 2s ease-in-out infinite;
+}
+
+@keyframes subsystem-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(1.5);
+  }
+}
+
+/* History Entry Animation */
+.animate-slide-in {
+  animation: history-slide-in 0.3s ease-out;
+}
+
+@keyframes history-slide-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Execution Status Indicators */
+.execution-success {
+  border-left: 3px solid #22c55e;
+}
+
+.execution-partial {
+  border-left: 3px solid #eab308;
+}
+
+.execution-failed {
+  border-left: 3px solid #ef4444;
+}
+
+/* Continuous Mode Indicator */
+.continuous-active {
+  animation: continuous-breathe 3s ease-in-out infinite;
+}
+
+@keyframes continuous-breathe {
+  0%, 100% {
+    box-shadow: 0 0 10px rgba(34, 197, 94, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 25px rgba(34, 197, 94, 0.6);
+  }
+}
+
+/* Propagation Progress Animation */
+.propagation-progress {
+  background: linear-gradient(90deg,
+    rgba(147, 51, 234, 1) 0%,
+    rgba(59, 130, 246, 0.8) 50%,
+    rgba(59, 130, 246, 0.2) 100%
+  );
+  background-size: 200% 100%;
+  animation: propagation-flow 2s linear infinite;
+}
+
+@keyframes propagation-flow {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+/* Canvas Container Styles */
+[data-network-canvas],
+[data-evolution-chart] {
+  background-color: rgba(3, 7, 18, 1);
+  border-radius: 0.5rem;
+  border: 1px solid rgba(148, 163, 184, 0.1);
+}
+
+/* Action Button Glow Effects */
+[data-action-button] {
+  transition: all 0.2s ease;
+}
+
+[data-action-button]:hover:not(:disabled) {
+  transform: scale(1.02);
+  box-shadow: 0 0 20px rgba(99, 102, 241, 0.5);
+}
+
+[data-action-button]:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Living Cycle Button Special Effect */
+[data-action-button="living-cycle"]:hover:not(:disabled) {
+  box-shadow:
+    0 0 20px rgba(147, 51, 234, 0.5),
+    0 0 40px rgba(59, 130, 246, 0.3);
+}
+
+/* Stats Card Hover Effects */
+.stats-card {
+  transition: all 0.2s ease;
+}
+
+.stats-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.3);
+}
+
+/* Fitness Trend Indicators */
+.trend-improving {
+  color: #22c55e;
+}
+
+.trend-declining {
+  color: #ef4444;
+}
+
+.trend-stable {
+  color: #6b7280;
+}
+
+/* Quality Gate Status Badges */
+.gate-passed {
+  background-color: rgba(34, 197, 94, 0.2);
+  color: #4ade80;
+  border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
+.gate-failed {
+  background-color: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.gate-pending {
+  background-color: rgba(234, 179, 8, 0.2);
+  color: #fbbf24;
+  border: 1px solid rgba(234, 179, 8, 0.3);
+}
+
+.gate-skipped {
+  background-color: rgba(107, 114, 128, 0.2);
+  color: #9ca3af;
+  border: 1px solid rgba(107, 114, 128, 0.3);
+}
+
+/* Loading Spinner Enhancement */
+.executing-spinner {
+  animation: spin 1s linear infinite, glow-pulse 2s ease-in-out infinite;
+}
+
+@keyframes glow-pulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 5px rgba(59, 130, 246, 0.5));
+  }
+  50% {
+    filter: drop-shadow(0 0 15px rgba(59, 130, 246, 0.8));
+  }
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+  .consciousness-transcendent {
+    animation-duration: 4s;
+  }
+
+  [data-action-button] {
+    padding: 0.5rem;
+  }
+
+  .stats-card {
+    padding: 0.75rem;
+  }
+}
+
+/* Dark Mode Enhancements (already dark-first, but ensure consistency) */
+.dark .consciousness-transcendent {
+  box-shadow: 0 0 30px rgba(147, 51, 234, 0.4);
+}
+
+.dark .evolution-pulse {
+  box-shadow: 0 0 30px rgba(34, 197, 94, 0.4);
+}
+
+/* Print Styles */
+@media print {
+  .consciousness-transcendent,
+  .evolution-pulse,
+  .generation-pulse,
+  .mutation-slide-in,
+  .animate-slide-in {
+    animation: none;
+  }
+
+  .transcendent-particle {
+    display: none;
+  }
+}
