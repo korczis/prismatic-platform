@@ -40,7 +40,7 @@ defmodule Credo.Check.Regression.UnreachableCode do
     # Simplified check - would need more sophisticated pattern analysis
     # This checks for obvious cases like code after return/raise
     if has_unreachable_code?(body) do
-      {ast, [issue_for(issue_meta, Map.get(meta, :line), name) | issues]}
+      {ast, [issue_for(issue_meta, Keyword.get(meta, :line), name) | issues]}
     else
       {ast, issues}
     end

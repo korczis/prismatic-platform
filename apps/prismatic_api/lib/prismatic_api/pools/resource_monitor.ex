@@ -268,7 +268,7 @@ defmodule PrismaticApi.Pools.ResourceMonitor do
   defp collect_memory_info do
     # Get Erlang memory stats
     memory = :erlang.memory()
-    total_bytes = Map.get(memory, :total)
+    total_bytes = Keyword.get(memory, :total, 0)
     total_mb = total_bytes / 1_048_576
 
     # Get system memory if available
@@ -282,7 +282,7 @@ defmodule PrismaticApi.Pools.ResourceMonitor do
           0
       end
 
-    ets_bytes = Map.get(memory, :ets)
+    ets_bytes = Keyword.get(memory, :ets, 0)
     ets_mb = ets_bytes / 1_048_576
 
     %{
@@ -290,8 +290,8 @@ defmodule PrismaticApi.Pools.ResourceMonitor do
       total_bytes: total_bytes,
       percent: Float.round(system_mb, 1),
       ets_mb: Float.round(ets_mb, 2),
-      processes_mb: Float.round(Map.get(memory, :processes) / 1_048_576, 2),
-      binary_mb: Float.round(Map.get(memory, :binary) / 1_048_576, 2)
+      processes_mb: Float.round(Keyword.get(memory, :processes, 0) / 1_048_576, 2),
+      binary_mb: Float.round(Keyword.get(memory, :binary, 0) / 1_048_576, 2)
     }
   rescue
     _ ->

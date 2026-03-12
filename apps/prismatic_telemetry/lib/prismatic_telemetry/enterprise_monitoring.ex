@@ -850,12 +850,12 @@ defmodule PrismaticTelemetry.EnterpriseMonitoring do
 
     %{
       memory: %{
-        total: Map.get(memory, :total),
-        processes: Map.get(memory, :processes),
-        system: Map.get(memory, :system),
-        binary: Map.get(memory, :binary),
-        code: Map.get(memory, :code),
-        ets: Map.get(memory, :ets)
+        total: Keyword.get(memory, :total),
+        processes: Keyword.get(memory, :processes),
+        system: Keyword.get(memory, :system),
+        binary: Keyword.get(memory, :binary),
+        code: Keyword.get(memory, :code),
+        ets: Keyword.get(memory, :ets)
       },
       processes: %{
         count: :erlang.system_info(:process_count),

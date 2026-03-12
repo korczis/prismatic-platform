@@ -272,9 +272,9 @@ defmodule PrismaticApi.Controllers.TelemetryController do
   defp get_memory_usage do
     try do
       memory_data = :erlang.memory()
-      total = Map.get(memory_data, :total, 0)
-      processes = Map.get(memory_data, :processes, 0)
-      system = Map.get(memory_data, :system, 0)
+      total = Keyword.get(memory_data, :total, 0)
+      processes = Keyword.get(memory_data, :processes, 0)
+      system = Keyword.get(memory_data, :system, 0)
 
       %{
         total_mb: Float.round(total / 1024 / 1024, 2),

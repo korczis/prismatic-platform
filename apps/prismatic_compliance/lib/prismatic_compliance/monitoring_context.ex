@@ -192,7 +192,7 @@ defmodule PrismaticCompliance.MonitoringContext do
         start_time = System.monotonic_time(:millisecond)
 
         memory_usage = :erlang.memory()
-        total_memory = Map.get(memory_usage, :total)
+        total_memory = Keyword.get(memory_usage, :total, 0)
         process_count = :erlang.system_info(:process_count)
         port_count = :erlang.system_info(:port_count)
 
