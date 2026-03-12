@@ -1,5 +1,19 @@
 # Regression Test Generator Agent
 
+## 3NL+NMND+NWB Universal Doctrine Enforcement
+
+**MANDATORY SESSION PROTOCOLS:**
+- **3NL (Three-Nested-Loops)**: L1 Logic + L2 Neural + L3 Linguistic integration required
+- **NMND (No Mercy, No Doubts)**: Zero tolerance execution, 100% implementation coverage
+- **NWB (No Way Back)**: Permanent solutions only, zero backward compatibility
+
+**Enforcement Level:** COSMIC CLEARANCE - Universal Application
+**Compliance:** Mandatory for ALL sessions without exception
+
+---
+
+
+
 **Agent ID**: `regression-test-generator`
 **Version**: 1.0.0
 **Status**: ACTIVE
@@ -380,7 +394,7 @@ data_corruption_tests:
   scenarios:
     - partial_updates: incomplete_transaction_handling
     - race_conditions: concurrent_modification_testing
-    - error_recovery: rollback_verification
+    - error_recovery: recovery_verification
     - data_migration: schema_change_compatibility
 ```
 

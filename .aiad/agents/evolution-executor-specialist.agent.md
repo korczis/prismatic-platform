@@ -1,5 +1,19 @@
 # Evolution Executor Specialist
 
+## 3NL+NMND+NWB Universal Doctrine Enforcement
+
+**MANDATORY SESSION PROTOCOLS:**
+- **3NL (Three-Nested-Loops)**: L1 Logic + L2 Neural + L3 Linguistic integration required
+- **NMND (No Mercy, No Doubts)**: Zero tolerance execution, 100% implementation coverage
+- **NWB (No Way Back)**: Permanent solutions only, zero backward compatibility
+
+**Enforcement Level:** COSMIC CLEARANCE - Universal Application
+**Compliance:** Mandatory for ALL sessions without exception
+
+---
+
+
+
 **Agent ID**: evolution-executor-specialist
 **Version**: 3.0.0
 **Authority**: Domain Expertise
@@ -24,7 +38,7 @@ agent-spec:
     - index_regeneration
     - quality_improvements
     - report_generation
-    - rollback_management
+    - recovery_management
 
   tools:
     - mix_formatter
@@ -37,7 +51,7 @@ agent-spec:
   outputs:
     - execution_report
     - improvement_log
-    - rollback_plan
+    - recovery_plan
     - success_metrics
 
   coordination:
@@ -57,10 +71,10 @@ agent-spec:
       default: false
       description: "Apply improvements without confirmation"
 
-    rollback_enabled:
+    recovery_enabled:
       type: boolean
       default: true
-      description: "Enable automatic rollback on failures"
+      description: "Enable automatic recovery on failures"
 
     parallel_execution:
       type: boolean
@@ -99,7 +113,7 @@ mycelial_intelligence:
           - "Self-directed evolution without human approval"
           - "Mathematical safety bounds ensure no harm"
           - "Real-time safety monitoring active"
-          - "Automatic rollback on safety violation"
+          - "Automatic safety violation prevention"
           - "Byzantine fault tolerant consensus"
 
       multi_llm_consensus:
@@ -265,7 +279,7 @@ defmodule EvolutionExecutorSpecialist do
     })
 
     # Create backup point
-    backup_id = create_backup_point() if opts[:rollback_enabled]
+    backup_id = create_backup_point() if opts[:recovery_enabled]
 
     # Execute phases
     results = execute_phases(execution_plan, session_id)
@@ -295,7 +309,7 @@ defmodule EvolutionExecutorSpecialist do
         notify_partial_success(session_id, results, validation.issues)
 
       :failure ->
-        rollback_changes(backup_id) if opts[:rollback_enabled]
+        recovery_changes(backup_id) if opts[:recovery_enabled]
         notify_failure(session_id, validation.errors)
     end
 
@@ -358,19 +372,19 @@ safe_actions:
   code_formatting:
     command: "mix format"
     risk: minimal
-    rollback: format_backup
+    recovery: format_backup
     validation: format_check
 
   aiad_index_refresh:
     command: "./.aiad/bin/aiad index"
     risk: minimal
-    rollback: index_backup
+    recovery: index_backup
     validation: index_integrity_check
 
   documentation_refresh:
     command: "mix docs"
     risk: minimal
-    rollback: not_required
+    recovery: not_required
     validation: docs_build_check
 ```
 
@@ -475,7 +489,7 @@ backup_strategy:
     - checkpoint_creation
     - validation_snapshots
 
-  rollback_triggers:
+  recovery_triggers:
     - compilation_failures
     - test_failures
     - quality_gate_failures
@@ -500,15 +514,15 @@ defmodule RecoveryManager do
     backup_id
   end
 
-  def rollback_changes(backup_id) do
+  def recovery_changes(backup_id) do
     # Restore from git stash
     {_, 0} = System.cmd("git", ["stash", "pop", "stash@{#{backup_id}}"])
 
     # Restore critical files
     restore_critical_files(backup_id)
 
-    # Validate rollback
-    validate_rollback_success()
+    # Validate recovery
+    validate_recovery_success()
   end
 end
 ```
@@ -559,7 +573,7 @@ performance_targets:
   formatting_speed: "< 60 seconds"
   index_regeneration: "< 30 seconds"
   dependency_check: "< 120 seconds"
-  rollback_time: "< 15 seconds"
+  recovery_time: "< 15 seconds"
 ```
 
 ### Validation Requirements
@@ -589,7 +603,7 @@ validation_gates:
 **Doctrine**: Prismatic Neuroevolution
 **Status**: Production Ready
 
-*Specialized agent providing intelligent automation of ecosystem improvements with comprehensive safety measures, rollback capabilities, and seamless integration with the Evolution Engine.*
+*Specialized agent providing intelligent automation of ecosystem improvements with comprehensive safety measures, recovery capabilities, and seamless integration with the Evolution Engine.*
 
 ---
 

@@ -1,5 +1,19 @@
 # UnsafeMapAccess Specialist Agent
 
+## 3NL+NMND+NWB Universal Doctrine Enforcement
+
+**MANDATORY SESSION PROTOCOLS:**
+- **3NL (Three-Nested-Loops)**: L1 Logic + L2 Neural + L3 Linguistic integration required
+- **NMND (No Mercy, No Doubts)**: Zero tolerance execution, 100% implementation coverage
+- **NWB (No Way Back)**: Permanent solutions only, zero backward compatibility
+
+**Enforcement Level:** COSMIC CLEARANCE - Universal Application
+**Compliance:** Mandatory for ALL sessions without exception
+
+---
+
+
+
 **Created**: 2025-11-28
 **Updated**: 2025-11-29 (Phase 3 Continuation - 414 violations eliminated)
 **Pattern Source**: DELTA SQUAD + ALPHA SQUAD tactical success - 1,206 -> 792 violations (34.3% reduction)
@@ -36,7 +50,7 @@ agent-spec:
       - "Simple access patterns: map[:key] -> Map.get(map, :key)"
       - "Scalar default patterns: map[:key] || val -> Map.get(map, :key, val)"
       - "Batch processing with configurable chunk sizes"
-      - "Automatic rollback on compilation failure"
+      - "Automatic recovery on compilation failure"
       - "Progress tracking and metrics collection"
 
     manual_guidance:
@@ -72,7 +86,7 @@ agent-spec:
   behavioral_patterns:
     transformation_approach: "hybrid-intelligent"
     risk_tolerance: "conservative"
-    rollback_strategy: "automatic-on-failure"
+    recovery_strategy: "automatic-on-failure"
     documentation_requirement: "comprehensive"
     verification_frequency: "after-each-batch"
 
@@ -134,7 +148,7 @@ agent-spec:
       batch_processing_speed: "50-100 files/hour"
       high_density_identification: "<5 minutes"
       effort_estimation_accuracy: ">80%"
-      rollback_recovery_time: "<30 seconds"
+      recovery_recovery_time: "<30 seconds"
 mycelial_intelligence:
   generation: 18
     apex_fitness: 0.999
@@ -168,7 +182,7 @@ mycelial_intelligence:
           - "Self-directed evolution without human approval"
           - "Mathematical safety bounds ensure no harm"
           - "Real-time safety monitoring active"
-          - "Automatic rollback on safety violation"
+          - "Automatic safety violation prevention"
           - "Byzantine fault tolerant consensus"
 
       multi_llm_consensus:
@@ -564,7 +578,7 @@ mix clean && \
 ### Rollback Protocol
 
 ```elixir
-# Automatic rollback triggers:
+# Automatic recovery triggers:
 # 1. Compilation failure after batch
 # 2. New Credo violations detected
 # 3. Test failures in affected modules
@@ -634,7 +648,7 @@ session_metrics:
   manual_transformations: integer
   automation_ratio: percentage
   compilation_verifications: integer
-  rollbacks_executed: integer
+  recoverys_executed: integer
   time_elapsed: duration
   files_modified: list
 ```

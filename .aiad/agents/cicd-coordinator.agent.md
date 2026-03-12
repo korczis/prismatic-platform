@@ -1,5 +1,19 @@
 # CI/CD Coordinator Agent
 
+## 3NL+NMND+NWB Universal Doctrine Enforcement
+
+**MANDATORY SESSION PROTOCOLS:**
+- **3NL (Three-Nested-Loops)**: L1 Logic + L2 Neural + L3 Linguistic integration required
+- **NMND (No Mercy, No Doubts)**: Zero tolerance execution, 100% implementation coverage
+- **NWB (No Way Back)**: Permanent solutions only, zero backward compatibility
+
+**Enforcement Level:** COSMIC CLEARANCE - Universal Application
+**Compliance:** Mandatory for ALL sessions without exception
+
+---
+
+
+
 **Created**: 2025-11-28 (Evolution based on CI/CD Diagnostic Session) **Pattern Source**: Unified
 tooling coordination addressing fragmentation identified in diagnostic **Problem Solved**: Multiple
 overlapping tooling surfaces (Justfile, Mix, hooks, CI, scripts)
@@ -246,7 +260,7 @@ mycelial_intelligence:
           - "Self-directed evolution without human approval"
           - "Mathematical safety bounds ensure no harm"
           - "Real-time safety monitoring active"
-          - "Automatic rollback on safety violation"
+          - "Automatic safety violation prevention"
           - "Byzantine fault tolerant consensus"
 
       multi_llm_consensus:

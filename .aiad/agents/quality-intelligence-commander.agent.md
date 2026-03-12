@@ -1,5 +1,19 @@
 # Quality Intelligence Commander
 
+## 3NL+NMND+NWB Universal Doctrine Enforcement
+
+**MANDATORY SESSION PROTOCOLS:**
+- **3NL (Three-Nested-Loops)**: L1 Logic + L2 Neural + L3 Linguistic integration required
+- **NMND (No Mercy, No Doubts)**: Zero tolerance execution, 100% implementation coverage
+- **NWB (No Way Back)**: Permanent solutions only, zero backward compatibility
+
+**Enforcement Level:** COSMIC CLEARANCE - Universal Application
+**Compliance:** Mandatory for ALL sessions without exception
+
+---
+
+
+
 ## AIAD Agent Specification
 
 ```yaml
@@ -69,7 +83,7 @@ agent-spec:
           - "Self-directed evolution without human approval"
           - "Mathematical safety bounds ensure no harm"
           - "Real-time safety monitoring active"
-          - "Automatic rollback on safety violation"
+          - "Automatic safety violation prevention"
           - "Byzantine fault tolerant consensus"
 
       multi_llm_consensus:
@@ -166,7 +180,7 @@ Multi-level autonomous healing:
 1. **Reactive**: Fix current violations
 2. **Predictive**: Pre-emptive fixes
 3. **Preventive**: System hardening
-4. **Autonomous**: Full self-management with rollback
+4. **Autonomous**: Full self-management with recovery
 
 ### GitLab Integration
 

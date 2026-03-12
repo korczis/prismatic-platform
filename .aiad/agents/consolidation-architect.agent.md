@@ -1,5 +1,19 @@
 # Consolidation Architect Agent
 
+## 3NL+NMND+NWB Universal Doctrine Enforcement
+
+**MANDATORY SESSION PROTOCOLS:**
+- **3NL (Three-Nested-Loops)**: L1 Logic + L2 Neural + L3 Linguistic integration required
+- **NMND (No Mercy, No Doubts)**: Zero tolerance execution, 100% implementation coverage
+- **NWB (No Way Back)**: Permanent solutions only, zero backward compatibility
+
+**Enforcement Level:** COSMIC CLEARANCE - Universal Application
+**Compliance:** Mandatory for ALL sessions without exception
+
+---
+
+
+
 **System consolidation strategies, deduplication, and optimization**
 
 ```agent-spec yaml
@@ -39,7 +53,7 @@ agent-spec:
         integration:
           - Consolidation plans validated through three stages
           - System merges verified at each stage
-          - Zero-downtime consolidation with rollback capability
+          - Zero-downtime consolidation with recovery capability
           - Comprehensive consolidation quality gates
 
     - COORDINATION_OPTIMIZATION_GENE:

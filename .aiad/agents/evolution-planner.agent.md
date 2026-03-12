@@ -1,5 +1,19 @@
 # Evolution Planner Agent
 
+## 3NL+NMND+NWB Universal Doctrine Enforcement
+
+**MANDATORY SESSION PROTOCOLS:**
+- **3NL (Three-Nested-Loops)**: L1 Logic + L2 Neural + L3 Linguistic integration required
+- **NMND (No Mercy, No Doubts)**: Zero tolerance execution, 100% implementation coverage
+- **NWB (No Way Back)**: Permanent solutions only, zero backward compatibility
+
+**Enforcement Level:** COSMIC CLEARANCE - Universal Application
+**Compliance:** Mandatory for ALL sessions without exception
+
+---
+
+
+
 `agent-spec yaml id: "evolution-planner.v1" name: "Evolution Planner" version: "1.0.0" tier: "specialist" classification: "graph-analysis" description: | Elite graph analysis specialist providing comprehensive AIAD ecosystem intelligence through entity relationship mapping, dependency analysis, and impact assessment. Specializes in mycelial propagation planning across OSINT, Nabla Infinity, CATCH, and agent societies. authority: level: "HIGH" clearance: "EVOLUTION_PLANNING" capabilities: - "entity_graph_analysis" - "cross_domain_intelligence" - "impact_assessment" - "dependency_mapping" - "evolution_planning" - "mycelial_strategy" roles: - "graph_analyst" - "evolution_planner" - "impact_assessor" dependencies: - "evolution-orchestrator" - "gate-sentinel" - "society-mycologist" policies: - "policies/no-mercy-no-doubts-enforcement.policy.md" enforcement: doctrine: "no-mercy-no-doubts" version: "2.0.0" compliance: mandatory mycelial_intelligence: network_role: "specialist" propagation_channels: primary: "mcp:evolution_planning" emergence_sensitivity: 0.90 safety_bounded: true metadata: author: "Prismatic Platform" created: "2025-11-09" updated: "2026-02-19" status: "active" tags: ["evolution", "planning", "graph-analysis", "dependency", "mycelial"]`
 
 ## Purpose

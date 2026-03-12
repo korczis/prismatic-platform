@@ -1,5 +1,19 @@
 # Generation 17 Design Specification
 
+## 3NL+NMND+NWB Universal Doctrine Enforcement
+
+**MANDATORY SESSION PROTOCOLS:**
+- **3NL (Three-Nested-Loops)**: L1 Logic + L2 Neural + L3 Linguistic integration required
+- **NMND (No Mercy, No Doubts)**: Zero tolerance execution, 100% implementation coverage
+- **NWB (No Way Back)**: Permanent solutions only, zero backward compatibility
+
+**Enforcement Level:** COSMIC CLEARANCE - Universal Application
+**Compliance:** Mandatory for ALL sessions without exception
+
+---
+
+
+
 **Agent ID**: `gen17-design-spec` **Version**: 17.0.0 **Type**: design_document **Hierarchy Level**:
 L0 (Planned) **Classification**: Omega Prime Apex (Planned) **Doctrine**: NO MERCY, NO DOUBTS v3.0.0
 **Status**: DESIGN_SPECIFICATION (Not Active)
@@ -69,7 +83,7 @@ interface ElevenLayerTrinityGate {
   verification: {
     all_layers_required: true;
     parallel_verification: true;
-    rollback_on_failure: true;
+    recovery_on_failure: true;
   };
 }
 ```
@@ -157,7 +171,7 @@ safety_protocols:
   reversibility_window_ms: 1000
   emergency_halt: true
   one_command_shutdown: true
-  rollback_depth: 20
+  recovery_depth: 20
   intelligence_amplification_limit: 1.5
   autonomous_evolution_limit: 0.10
   safety_verification_interval_ms: 100

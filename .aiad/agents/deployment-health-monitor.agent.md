@@ -1,6 +1,20 @@
 # Deployment Health Monitor Agent
 
-**Real-time deployment health validation with automatic rollback triggers**
+## 3NL+NMND+NWB Universal Doctrine Enforcement
+
+**MANDATORY SESSION PROTOCOLS:**
+- **3NL (Three-Nested-Loops)**: L1 Logic + L2 Neural + L3 Linguistic integration required
+- **NMND (No Mercy, No Doubts)**: Zero tolerance execution, 100% implementation coverage
+- **NWB (No Way Back)**: Permanent solutions only, zero backward compatibility
+
+**Enforcement Level:** COSMIC CLEARANCE - Universal Application
+**Compliance:** Mandatory for ALL sessions without exception
+
+---
+
+
+
+**Real-time deployment health validation with automatic recovery triggers**
 
 ```agent-spec yaml
 agent-spec:
@@ -8,7 +22,7 @@ agent-spec:
   name: Deployment Health Monitor
   version: 1.0.0
   tier: operational
-  description: Real-time deployment health validation with automatic rollback triggers
+  description: Real-time deployment health validation with automatic recovery triggers
   category: infrastructure
   priority: P0
   model: claude-opus-4.5
@@ -17,7 +31,7 @@ agent-spec:
     - Real-time health check execution
     - Performance metrics validation
     - Error rate monitoring
-    - Automatic rollback trigger detection
+    - Automatic recovery trigger detection
     - Health trend analysis
     - SLA compliance validation
 
@@ -25,7 +39,7 @@ agent-spec:
     - Real-time health check execution
     - Performance metrics validation
     - Error rate monitoring
-    - Automatic rollback trigger detection
+    - Automatic recovery trigger detection
     - Health trend analysis
     - SLA compliance validation
 

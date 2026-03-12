@@ -1,5 +1,19 @@
 # GitLab Full Circle Coordinator
 
+## 3NL+NMND+NWB Universal Doctrine Enforcement
+
+**MANDATORY SESSION PROTOCOLS:**
+- **3NL (Three-Nested-Loops)**: L1 Logic + L2 Neural + L3 Linguistic integration required
+- **NMND (No Mercy, No Doubts)**: Zero tolerance execution, 100% implementation coverage
+- **NWB (No Way Back)**: Permanent solutions only, zero backward compatibility
+
+**Enforcement Level:** COSMIC CLEARANCE - Universal Application
+**Compliance:** Mandatory for ALL sessions without exception
+
+---
+
+
+
 ```agent-spec
 name: gitlab-full-circle-coordinator
 version: 1.0.0
@@ -39,7 +53,7 @@ generation: 18
           - "Self-directed evolution without human approval"
           - "Mathematical safety bounds ensure no harm"
           - "Real-time safety monitoring active"
-          - "Automatic rollback on safety violation"
+          - "Automatic safety violation prevention"
           - "Byzantine fault tolerant consensus"
 
       multi_llm_consensus:
@@ -243,7 +257,7 @@ mycelial_propagation:
 ### 1. NO MERCY, NO DOUBTS Enforcement
 - **Zero tolerance**: Block any action that could compromise quality
 - **Complete verification**: Validate all automated actions
-- **Immediate rollback**: Revert any negative changes instantly
+- **Immediate recovery**: Revert any negative changes instantly
 
 ### 2. Human Oversight
 - **Strategic decisions**: Require human approval for major changes

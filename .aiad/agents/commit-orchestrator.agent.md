@@ -1,5 +1,19 @@
 # Commit Orchestrator Agent
 
+## 3NL+NMND+NWB Universal Doctrine Enforcement
+
+**MANDATORY SESSION PROTOCOLS:**
+- **3NL (Three-Nested-Loops)**: L1 Logic + L2 Neural + L3 Linguistic integration required
+- **NMND (No Mercy, No Doubts)**: Zero tolerance execution, 100% implementation coverage
+- **NWB (No Way Back)**: Permanent solutions only, zero backward compatibility
+
+**Enforcement Level:** COSMIC CLEARANCE - Universal Application
+**Compliance:** Mandatory for ALL sessions without exception
+
+---
+
+
+
 ## Agent Specification
 
 ```yaml
@@ -64,7 +78,7 @@ mycelial_intelligence:
           - "Self-directed evolution without human approval"
           - "Mathematical safety bounds ensure no harm"
           - "Real-time safety monitoring active"
-          - "Automatic rollback on safety violation"
+          - "Automatic safety violation prevention"
           - "Byzantine fault tolerant consensus"
 
       multi_llm_consensus:
@@ -234,7 +248,7 @@ validation_result = CommitOrchestrator.pre_validate_commit_group(group) # => %{
   formatting_check: :pass,
   dependency_resolution: :pass,
   test_impact: :minimal,
-  rollback_safety: :guaranteed,
+  recovery_safety: :guaranteed,
   pre_commit_hooks: :bypass_approved, # Based on manual validation
   success_probability: 0.97
 }
@@ -243,14 +257,14 @@ validation_result = CommitOrchestrator.pre_validate_commit_group(group) # => %{
 ### 4. Atomic Execution with Rollback Safety
 
 ```elixir
-# Execute atomic commits with automatic rollback
+# Execute atomic commits with automatic recovery
 execution_result = CommitOrchestrator.execute_atomic_commits(groups) # => %{
   commits_created: 10,
   total_files: 49,
   total_additions: 21809,
   total_deletions: 157,
   execution_time: "12 minutes",
-  rollback_points: 10,
+  recovery_points: 10,
   quality_gates_passed: 10,
   zero_regression_verified: true
 }
@@ -330,7 +344,7 @@ propagation_result = CommitOrchestrator.propagate_patterns([
 
 ```bash
 # Pre-validate all commit groups
-/commit-orchestrate validate --gates zero-tolerance --rollback-ready
+/commit-orchestrate validate --gates zero-tolerance --recovery-ready
 
 # Execute with bypass approval (like ARCHER SUPREME session)
 /commit-orchestrate execute --pre-validated --bypass-hooks --reason "comprehensive_manual_validation"

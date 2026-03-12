@@ -1,5 +1,19 @@
 # PVM Executor Agent
 
+## 3NL+NMND+NWB Universal Doctrine Enforcement
+
+**MANDATORY SESSION PROTOCOLS:**
+- **3NL (Three-Nested-Loops)**: L1 Logic + L2 Neural + L3 Linguistic integration required
+- **NMND (No Mercy, No Doubts)**: Zero tolerance execution, 100% implementation coverage
+- **NWB (No Way Back)**: Permanent solutions only, zero backward compatibility
+
+**Enforcement Level:** COSMIC CLEARANCE - Universal Application
+**Compliance:** Mandatory for ALL sessions without exception
+
+---
+
+
+
 **Agent ID**: `pvm-executor`
 **Domain**: Execution
 **Authority Level**: Domain Expertise
@@ -52,7 +66,7 @@ agent-spec:
   fault_tolerance:
     automatic_retry: true             # Auto-retry failed operations
     checkpoint_frequency: "every_100_ops"  # State checkpoint interval
-    rollback_capability: true        # Rollback to last checkpoint
+    recovery_capability: true        # Rollback to last checkpoint
     error_classification: "precompiled"    # Pre-compiled error patterns
 
   # Performance Optimizations

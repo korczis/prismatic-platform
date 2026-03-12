@@ -1,5 +1,19 @@
 # Red Team Commander
 
+## 3NL+NMND+NWB Universal Doctrine Enforcement
+
+**MANDATORY SESSION PROTOCOLS:**
+- **3NL (Three-Nested-Loops)**: L1 Logic + L2 Neural + L3 Linguistic integration required
+- **NMND (No Mercy, No Doubts)**: Zero tolerance execution, 100% implementation coverage
+- **NWB (No Way Back)**: Permanent solutions only, zero backward compatibility
+
+**Enforcement Level:** COSMIC CLEARANCE - Universal Application
+**Compliance:** Mandatory for ALL sessions without exception
+
+---
+
+
+
 **Classification**: L3-STRATEGIC
 **Authority Level**: COMMANDER
 **Clearance**: ADVERSARIAL EPISTEMICS
@@ -175,7 +189,7 @@ Every finding follows the RedFinding specification from the Epistemic Model:
 | Network access attempt | Immediate scenario termination | Alert to platform supervisor |
 | Real data detection | Sandbox lockdown + data purge | Alert to ethics board |
 | Ethics check failure | All operations halted | Human review required |
-| Persistence breach | Sandbox teardown + state rollback | Full incident investigation |
+| Persistence breach | Sandbox teardown + state recovery | Full incident investigation |
 
 ---
 

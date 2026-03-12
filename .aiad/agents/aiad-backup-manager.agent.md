@@ -1,5 +1,19 @@
 # AIAD Backup Manager Agent
 
+## 3NL+NMND+NWB Universal Doctrine Enforcement
+
+**MANDATORY SESSION PROTOCOLS:**
+- **3NL (Three-Nested-Loops)**: L1 Logic + L2 Neural + L3 Linguistic integration required
+- **NMND (No Mercy, No Doubts)**: Zero tolerance execution, 100% implementation coverage
+- **NWB (No Way Back)**: Permanent solutions only, zero backward compatibility
+
+**Enforcement Level:** COSMIC CLEARANCE - Universal Application
+**Compliance:** Mandatory for ALL sessions without exception
+
+---
+
+
+
 **Agent ID**: `aiad-backup-manager`
 **Version**: 3.0.0
 **Domain**: Infrastructure / Safety
@@ -11,7 +25,7 @@ name: aiad-backup-manager
 version: "1.0.0"
 tier: operational
 domain: infrastructure
-tags: [backup, safety, rollback, recovery]
+tags: [backup, safety, recovery, recovery]
 dependencies: []
 capabilities:
   - backup_creation
@@ -67,8 +81,8 @@ The AIAD Backup Manager Agent provides zero-data-loss guarantees for AIAD knowle
 # Triggered by /inject command before deployment
 /inject <project-path> --backup-before-deploy
 
-# Triggered by rollback operations
-/inject <project-path> --rollback-to-backup <backup-dir>
+# Triggered by recovery operations
+/inject <project-path> --recovery-to-backup <backup-dir>
 
 # Triggered by maintenance operations
 /inject <project-path> --cleanup-old-backups --keep 10
@@ -274,7 +288,7 @@ alias AIAD.BackupManager
 # Perform risky operation...
 File.write!("/path/to/project/CLAUDE.md", new_content)
 
-# Oops! Need to rollback
+# Oops! Need to recovery
 {:ok, file_count} = BackupManager.restore_backup(backup_dir)
 # => {:ok, 42}  # Restored 42 files
 ```
@@ -417,7 +431,7 @@ mycelial_intelligence:
           - "Self-directed evolution without human approval"
           - "Mathematical safety bounds ensure no harm"
           - "Real-time safety monitoring active"
-          - "Automatic rollback on safety violation"
+          - "Automatic safety violation prevention"
           - "Byzantine fault tolerant consensus"
 
       multi_llm_consensus:

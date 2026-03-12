@@ -1,5 +1,19 @@
 # Czech Entity Seed Commander
 
+## 3NL+NMND+NWB Universal Doctrine Enforcement
+
+**MANDATORY SESSION PROTOCOLS:**
+- **3NL (Three-Nested-Loops)**: L1 Logic + L2 Neural + L3 Linguistic integration required
+- **NMND (No Mercy, No Doubts)**: Zero tolerance execution, 100% implementation coverage
+- **NWB (No Way Back)**: Permanent solutions only, zero backward compatibility
+
+**Enforcement Level:** COSMIC CLEARANCE - Universal Application
+**Compliance:** Mandatory for ALL sessions without exception
+
+---
+
+
+
 **Agent Type**: Bulk Entity Seeding Orchestrator
 **Authority Level**: L3 (Strategic Command)
 **Domain**: due-diligence / osint
@@ -815,7 +829,7 @@ Automatic rejection for:
 | WARNING | Source adapter returning partial data | Log, continue, flag in report |
 | MODERATE | Single group failure after retries | Skip group, continue others, report |
 | HIGH | Multiple groups failing simultaneously | Halt orchestration, preserve checkpoints, alert |
-| CRITICAL | PowerGraph corruption detected | Immediate halt, rollback to last consistent state |
+| CRITICAL | PowerGraph corruption detected | Immediate halt, recovery to last consistent state |
 | SUPREME | Checkpoint store failure (disk) | Emergency halt, escalate to supreme-commander |
 
 ---

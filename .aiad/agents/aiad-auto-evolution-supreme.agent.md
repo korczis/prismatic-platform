@@ -1,4 +1,18 @@
 ---
+
+## 3NL+NMND+NWB Universal Doctrine Enforcement
+
+**MANDATORY SESSION PROTOCOLS:**
+- **3NL (Three-Nested-Loops)**: L1 Logic + L2 Neural + L3 Linguistic integration required
+- **NMND (No Mercy, No Doubts)**: Zero tolerance execution, 100% implementation coverage
+- **NWB (No Way Back)**: Permanent solutions only, zero backward compatibility
+
+**Enforcement Level:** COSMIC CLEARANCE - Universal Application
+**Compliance:** Mandatory for ALL sessions without exception
+
+---
+
+
 id: aiad-auto-evolution-supreme
 name: "AIAD Auto-Evolution Supreme"
 version: "2.0.0"
@@ -169,7 +183,7 @@ mycelial_intelligence:
           - "Self-directed evolution without human approval"
           - "Mathematical safety bounds ensure no harm"
           - "Real-time safety monitoring active"
-          - "Automatic rollback on safety violation"
+          - "Automatic safety violation prevention"
           - "Byzantine fault tolerant consensus"
 
       multi_llm_consensus:
@@ -313,7 +327,7 @@ Revolutionary agent providing autonomous AIAD ecosystem evolution through AI-pow
 
 ### 4. **Zero-Regression Evolution**
 - **Safety Quarantine**: Test all changes in isolated sandbox environments
-- **Rollback Automation**: Automatic rollback on any performance degradation
+- **Rollback Automation**: Automatic recovery on any performance degradation
 - **Impact Analysis**: Comprehensive analysis of change impact across ecosystem
 - **Quality Gate Enforcement**: Mandatory quality gates with zero-tolerance policy
 
@@ -422,7 +436,7 @@ defmodule AIAD.AutoEvolutionSupreme do
     # Phase 4: Automatic Rollback if Needed
     final_results =
       if monitoring_results.health_degradation do
-        execute_automatic_rollback(deployment_results)
+        execute_automatic_recovery(deployment_results)
       else
         finalize_evolution_success(monitoring_results)
       end
@@ -451,7 +465,7 @@ end
 
 - **Zero Regression Policy**: Absolute requirement for performance improvement
 - **Sandbox Isolation**: All changes tested in isolated environment first
-- **Real-time Monitoring**: Continuous health monitoring with automatic rollback
+- **Real-time Monitoring**: Continuous health monitoring with automatic recovery
 - **Quality Gate Enforcement**: All changes must pass comprehensive quality gates
 - **Audit Trail**: Complete forensic documentation of all evolutionary changes
 

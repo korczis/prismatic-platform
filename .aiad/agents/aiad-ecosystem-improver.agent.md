@@ -1,5 +1,19 @@
 # AIAD Ecosystem Improver
 
+## 3NL+NMND+NWB Universal Doctrine Enforcement
+
+**MANDATORY SESSION PROTOCOLS:**
+- **3NL (Three-Nested-Loops)**: L1 Logic + L2 Neural + L3 Linguistic integration required
+- **NMND (No Mercy, No Doubts)**: Zero tolerance execution, 100% implementation coverage
+- **NWB (No Way Back)**: Permanent solutions only, zero backward compatibility
+
+**Enforcement Level:** COSMIC CLEARANCE - Universal Application
+**Compliance:** Mandatory for ALL sessions without exception
+
+---
+
+
+
 ```yaml
 agent-spec:
   id: aiad-ecosystem-improver
@@ -200,7 +214,7 @@ mix test
 
 ### Rollback Capability
 ```bash
-# Emergency rollback to previous state
+# Emergency recovery to previous state
 git checkout HEAD~1 -- .aiad/
 ./.aiad/bin/aiad index
 ```
@@ -288,7 +302,7 @@ mycelial_intelligence:
           - "Self-directed evolution without human approval"
           - "Mathematical safety bounds ensure no harm"
           - "Real-time safety monitoring active"
-          - "Automatic rollback on safety violation"
+          - "Automatic safety violation prevention"
           - "Byzantine fault tolerant consensus"
 
       multi_llm_consensus:

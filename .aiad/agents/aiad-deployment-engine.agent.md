@@ -1,5 +1,19 @@
 # AIAD Deployment Engine Agent
 
+## 3NL+NMND+NWB Universal Doctrine Enforcement
+
+**MANDATORY SESSION PROTOCOLS:**
+- **3NL (Three-Nested-Loops)**: L1 Logic + L2 Neural + L3 Linguistic integration required
+- **NMND (No Mercy, No Doubts)**: Zero tolerance execution, 100% implementation coverage
+- **NWB (No Way Back)**: Permanent solutions only, zero backward compatibility
+
+**Enforcement Level:** COSMIC CLEARANCE - Universal Application
+**Compliance:** Mandatory for ALL sessions without exception
+
+---
+
+
+
 **Agent ID**: `aiad-deployment-engine`
 **Version**: 3.0.0
 **Domain**: Infrastructure / Deployment
@@ -22,7 +36,7 @@ capabilities:
   - preview_generation
   - conflict_resolution
   - atomic_deployment
-  - automatic_rollback
+  - automatic_recovery
 quality_gates:
   - atomic_operations
   - zero_data_loss
@@ -37,7 +51,7 @@ quality_gates:
 
 ## Overview
 
-The AIAD Deployment Engine Agent orchestrates safe, atomic deployments with automatic backup, conflict resolution, and rollback capabilities. It ensures zero-data-loss through comprehensive safety guarantees and verification.
+The AIAD Deployment Engine Agent orchestrates safe, atomic deployments with automatic backup, conflict resolution, and recovery capabilities. It ensures zero-data-loss through comprehensive safety guarantees and verification.
 
 ## Responsibilities
 
@@ -56,7 +70,7 @@ The AIAD Deployment Engine Agent orchestrates safe, atomic deployments with auto
 - **NEVER** deploy without backup
 - **ALWAYS** perform atomic operations (all-or-nothing)
 - **ALWAYS** verify deployment success
-- **ALWAYS** rollback automatically on failure (unless disabled)
+- **ALWAYS** recovery automatically on failure (unless disabled)
 - **ALWAYS** preserve file permissions
 - **ALWAYS** provide dry-run preview capability
 
@@ -141,10 +155,10 @@ The AIAD Deployment Engine Agent orchestrates safe, atomic deployments with auto
 **Duration**: ~600ms (restore from backup)
 **Trigger**: Any verification failure
 **Process**:
-1. Log rollback initiation
+1. Log recovery initiation
 2. Call `AIAD.BackupManager.restore_backup/1`
 3. Verify restoration succeeded
-4. Return error with rollback status
+4. Return error with recovery status
 
 ## Activation Patterns
 
@@ -167,8 +181,8 @@ The AIAD Deployment Engine Agent orchestrates safe, atomic deployments with auto
 # Deploy with custom backup reason
 /inject <project-path> --backup-reason "pre-production-deployment"
 
-# Deploy without automatic rollback (dangerous!)
-/inject <project-path> --no-rollback
+# Deploy without automatic recovery (dangerous!)
+/inject <project-path> --no-recovery
 ```
 
 ## Core Operations
@@ -183,7 +197,7 @@ The AIAD Deployment Engine Agent orchestrates safe, atomic deployments with auto
 - `:merge_strategy` - Conflict resolution (default: `:merge_sections`)
 - `:dry_run` - Preview only (default: `false`)
 - `:backup_reason` - Backup reason string (default: `"pre-deployment"`)
-- `:rollback_on_error` - Auto-rollback (default: `true`)
+- `:recovery_on_error` - Auto-recovery (default: `true`)
 
 **Example**:
 ```elixir
@@ -251,7 +265,7 @@ The AIAD Deployment Engine Agent orchestrates safe, atomic deployments with auto
 {:ok, backup_dir} = BackupManager.create_backup(project_path, reason)
 
 # After deployment failure
-if deployment_failed and rollback_on_error do
+if deployment_failed and recovery_on_error do
   {:ok, _count} = BackupManager.restore_backup(backup_dir)
 end
 ```
@@ -328,7 +342,7 @@ end
 **Scenario**: Disk full mid-deployment, permission denied
 **Recovery**:
 1. Catch exception in atomic block
-2. Trigger automatic rollback
+2. Trigger automatic recovery
 3. Restore all files from backup
 4. Log detailed error
 
@@ -337,7 +351,7 @@ end
 **Scenario**: Missing files after deployment, corrupted content
 **Recovery**:
 1. Log verification failures
-2. Trigger automatic rollback
+2. Trigger automatic recovery
 3. Restore from backup
 4. Return error with verification details
 
@@ -354,7 +368,7 @@ end
 ### Integration Tests
 
 1. **Full Deployment Cycle** - Create backup → deploy → verify → success
-2. **Rollback on Failure** - Deploy fails → automatic rollback → files restored
+2. **Rollback on Failure** - Deploy fails → automatic recovery → files restored
 3. **Dry-run Accuracy** - Dry-run preview matches actual deployment
 4. **All Merge Strategies** - Test each strategy with real conflicts
 5. **Atomic Operations** - Interrupt deployment → verify no partial state
@@ -362,7 +376,7 @@ end
 ### Safety Tests
 
 1. **Zero Data Loss** - Deploy fails → all original files intact
-2. **Atomic Deployment** - Partial failure → complete rollback
+2. **Atomic Deployment** - Partial failure → complete recovery
 3. **Backup Integrity** - Backup created before any file modification
 4. **Permission Preservation** - File permissions match after deployment
 
@@ -442,7 +456,7 @@ end)
 ```elixir
 config :aiad, AIAD.DeploymentEngine,
   default_merge_strategy: :merge_sections,
-  default_rollback_on_error: true,
+  default_recovery_on_error: true,
   backup_reason: "pre-deployment",
   parallel_writes: false  # Future: enable for large deployments
 ```
@@ -454,7 +468,7 @@ config :aiad, AIAD.DeploymentEngine,
 ```elixir
 Logger.info("Starting deployment to #{project_path} (#{file_count} files)")
 Logger.info("Deployment completed successfully (#{duration_ms}ms)")
-Logger.warning("Attempting automatic rollback...")
+Logger.warning("Attempting automatic recovery...")
 Logger.error("Deployment failed: #{inspect(reason)}")
 ```
 
@@ -463,7 +477,7 @@ Logger.error("Deployment failed: #{inspect(reason)}")
 - `aiad.deployment.started` - Counter of deployments started
 - `aiad.deployment.succeeded` - Counter of successful deployments
 - `aiad.deployment.failed` - Counter of failed deployments
-- `aiad.deployment.rolled_back` - Counter of automatic rollbacks
+- `aiad.deployment.rolled_back` - Counter of automatic recoverys
 - `aiad.deployment.duration_ms` - Histogram of deployment durations
 - `aiad.deployment.file_count` - Histogram of files per deployment
 
@@ -471,7 +485,7 @@ Logger.error("Deployment failed: #{inspect(reason)}")
 
 1. **Always preview first** - Use dry-run mode to review changes
 2. **Use merge_sections for CLAUDE.md** - Preserves existing content
-3. **Enable automatic rollback** - Default safety guarantee
+3. **Enable automatic recovery** - Default safety guarantee
 4. **Create meaningful backup reasons** - Helps identify backups later
 5. **Verify deployment success** - Check report.success before proceeding
 6. **Monitor deployment metrics** - Track performance and failures
@@ -548,7 +562,7 @@ mycelial_intelligence:
           - "Self-directed evolution without human approval"
           - "Mathematical safety bounds ensure no harm"
           - "Real-time safety monitoring active"
-          - "Automatic rollback on safety violation"
+          - "Automatic safety violation prevention"
           - "Byzantine fault tolerant consensus"
 
       multi_llm_consensus:
@@ -589,7 +603,7 @@ mycelial_intelligence:
     - domain: "reliability"
       pattern: "zero_downtime"
   intelligence_fusion:
-    sources: ["deployment_patterns", "infrastructure_metrics", "rollback_history"]
+    sources: ["deployment_patterns", "infrastructure_metrics", "recovery_history"]
     synthesis_depth: 3
     universal_patterns: true
 

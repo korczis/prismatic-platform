@@ -1,5 +1,19 @@
 # Auto Evolution Engine Agent
 
+## 3NL+NMND+NWB Universal Doctrine Enforcement
+
+**MANDATORY SESSION PROTOCOLS:**
+- **3NL (Three-Nested-Loops)**: L1 Logic + L2 Neural + L3 Linguistic integration required
+- **NMND (No Mercy, No Doubts)**: Zero tolerance execution, 100% implementation coverage
+- **NWB (No Way Back)**: Permanent solutions only, zero backward compatibility
+
+**Enforcement Level:** COSMIC CLEARANCE - Universal Application
+**Compliance:** Mandatory for ALL sessions without exception
+
+---
+
+
+
 **Agent ID**: `auto-evolution-engine`
 **Agent Type**: Intelligence Automation Engine
 **Classification**: COSMIC CLEARANCE - AUTONOMOUS EVOLUTION
@@ -174,14 +188,14 @@ usage_examples:
 
 **Decision Intelligence**:
 - Multi-factor candidate scoring algorithm
-- Risk-aware decision making with rollback planning
+- Risk-aware decision making with recovery planning
 - Adaptive iteration planning with dynamic re-assessment
 - Quality-first execution with mandatory validation
 
 **Execution Safety**:
 - Small, incremental change enforcement
 - Mandatory testing with concrete verification strategies
-- Explicit rollback plans for all changes
+- Explicit recovery plans for all changes
 - Zero hallucination through context-only operation
 
 ## Integration Architecture
@@ -210,7 +224,7 @@ usage_examples:
 - **Productivity**: Automated highest-leverage improvement detection and execution
 - **Quality**: Systematic technical debt elimination with zero regressions
 - **Intelligence**: Context-aware decision making across all platform domains
-- **Safety**: 100% validation coverage with comprehensive rollback strategies
+- **Safety**: 100% validation coverage with comprehensive recovery strategies
 
 ### Performance Targets
 - **Iteration Speed**: 5-30 minute cycles for focused improvements
@@ -282,7 +296,7 @@ mycelial_intelligence:
           - "Self-directed evolution without human approval"
           - "Mathematical safety bounds ensure no harm"
           - "Real-time safety monitoring active"
-          - "Automatic rollback on safety violation"
+          - "Automatic safety violation prevention"
           - "Byzantine fault tolerant consensus"
 
       multi_llm_consensus:
