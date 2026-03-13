@@ -33,7 +33,7 @@ defmodule PrismaticWeb.Router do
   alias Api.V1.CreditWebhookController
   alias OpenApiSpex.Plug.PutApiSpec
   alias OpenApiSpex.Plug.RenderSpec
-  alias PrismaticWeb.DevTools.IndexLive
+  alias PrismaticWeb.DevTools.Docs.IndexLive
   alias PrismaticWeb.Plugs.APIAuth
   alias PrismaticWeb.Plugs.CerApiAuth
   alias PrismaticWeb.Plugs.CerRateLimiter
@@ -244,158 +244,90 @@ defmodule PrismaticWeb.Router do
     plug PutApiSpec, module: PrismaticWeb.ApiSpec
   end
 
-    # Public landing page scope - NO authentication required
-    scope "/", PrismaticWeb do
-      pipe_through :browser
+  # Public landing page scope - NO authentication required
+  scope "/", PrismaticWeb do
+    pipe_through :browser
 
-      live_session :landing,
-        root_layout: {PrismaticWeb.Layouts, :landing},
-        on_mount: [PrismaticWeb.SocialMetaHook] do
-        live "/home", HomeLive, :index
+    live_session :landing,
+      root_layout: {PrismaticWeb.Layouts, :landing},
+      on_mount: [PrismaticWeb.SocialMetaHook] do
+      live "/home", HomeLive, :index
 
-        # Interactive Lab Experiments - SEO-friendly individual experiment routes
-        live "/labs/experiments", Labs.ExperimentCatalogLive, :index
-        live "/labs/experiment/ai-governance-simulator", Labs.ExperimentLive, :show, as: :ai_governance_experiment
-        live "/labs/experiment/security-scanner", Labs.ExperimentLive, :show, as: :security_scanner_experiment
-        live "/labs/experiment/osint-intelligence", Labs.ExperimentLive, :show, as: :osint_intelligence_experiment
-        live "/labs/experiment/compliance-simulator", Labs.ExperimentLive, :show, as: :compliance_simulator_experiment
-        live "/labs/experiment/:id", Labs.ExperimentLive, :show
+      # Interactive Lab Experiments - SEO-friendly individual experiment routes
+      live "/labs/experiments", Labs.ExperimentCatalogLive, :index
+      live "/labs/experiment/ai-governance-simulator", Labs.ExperimentLive, :show, as: :ai_governance_experiment
+      live "/labs/experiment/security-scanner", Labs.ExperimentLive, :show, as: :security_scanner_experiment
+      live "/labs/experiment/osint-intelligence", Labs.ExperimentLive, :show, as: :osint_intelligence_experiment
+      live "/labs/experiment/compliance-simulator", Labs.ExperimentLive, :show, as: :compliance_simulator_experiment
+      live "/labs/experiment/:id", Labs.ExperimentLive, :show
 
-        # Advanced Data Analysis Lab - enhanced table features
-        live "/labs/data-analysis", Labs.DataAnalysisLive, :index
-        live "/labs/data-analysis/:preset", Labs.DataAnalysisLive, :index
+      # Visitor Intelligence Demo - specific routes MUST come before wildcard /labs/:id
+      live "/labs/visitor-intelligence/demo", Labs.VisitorIntelligenceDemoLive, :index
+      live "/labs/visitor-intelligence/detail/:visitor_id", Labs.VisitorIntelligenceDetailLive, :show
+      live "/labs/glossary", Lab.GlossaryLive, :index
+      live "/labs/glossary/:tab", Lab.GlossaryLive, :tab
+      live "/labs/glossary/:tab/:term_id", Lab.GlossaryLive, :term_detail
+      live "/labs/executor", Labs.ExecutorLive, :index
+      live "/labs/new", Labs.NewLive, :new
+      live "/labs/:id", Labs.ShowLive, :show
+      live "/labs/:id/sessions", Labs.SessionsLive, :sessions
+      live "/labs", Labs.IndexLive, :index
 
-        # Visitor Intelligence Demo - specific routes MUST come before wildcard /labs/:id
-        live "/labs/visitor-intelligence/demo", Labs.VisitorIntelligenceDemoLive, :index
-        live "/labs/visitor-intelligence/detail/:visitor_id", Labs.VisitorIntelligenceDetailLive, :show
-        live "/labs/glossary", Lab.GlossaryLive, :index
-        live "/labs/glossary/:tab", Lab.GlossaryLive, :tab
-        live "/labs/glossary/:tab/:term_id", Lab.GlossaryLive, :term_detail
-        live "/labs/executor", Labs.ExecutorLive, :index
-        live "/labs/new", Labs.NewLive, :new
-        live "/labs/:id", Labs.ShowLive, :show
-        live "/labs/:id/sessions", Labs.SessionsLive, :sessions
-        live "/labs", Labs.IndexLive, :index
+      live "/catch", CatchLive, :index
+      live "/contact", ContactLive, :index
 
-        # NMND Compliance Dashboard (Layer 4 - Real-time Monitoring)
-        live "/nmnd", NmndDashboardLive, :index
-        live "/nmnd/:tab", NmndDashboardLive, :tab
+      # Executive Command Center - C-level strategic dashboard
+      live "/executive", ExecutiveLive, :index
+      live "/executive/:category", ExecutiveDetailLive, :show
 
-        live "/catch", CatchLive, :index
-        live "/contact", ContactLive, :index
+      # Enhanced Alpine-Mycelial Framework 2.0 Landing Page (Now serving at root)
+      live "/", LandingLiveEnhanced, :index
+      live "/landing-enhanced", LandingLiveEnhanced, :index
 
-        # Executive Command Center - C-level strategic dashboard
-        live "/executive", ExecutiveLive, :index
-        live "/executive/:category", ExecutiveDetailLive, :show
+      # Product Landing Pages - Customer Acquisition (Days 6-8)
+      # OSINT Deep Dossier - Private investigators, security firms, law firms
+      live "/osint-dossier", Landing.OsintDossierLive, :index
+      # Corporate DD Engine - PE firms, M&A advisory, investment analysts
+      live "/corporate-dd", Landing.CorporateDdLive, :index
+      # CER-lite HR Screening - HR departments, compliance officers
+      live "/hr-screening", Landing.HrScreeningLive, :index
+    end
 
-        # Enhanced Alpine-Mycelial Framework 2.0 Landing Page
-        # DISABLING: Replaced by unified phoenix ContentLive
-        # live "/", LandingLiveEnhanced, :index
-        live "/landing-enhanced", LandingLiveEnhanced, :index
+    # Platform product pages - with main navbar (root layout)
+    # Developer Portal, SDK, Glossary, and developer tooling pages need full platform navigation context
+    live_session :platform_pages,
+      root_layout: {PrismaticWeb.Layouts, :root},
+      on_mount: [PrismaticWeb.SocialMetaHook] do
+      # Developer Portal - Comprehensive documentation and API access
+      live "/developers", DeveloperPortalLive, :index
+      live "/developers/:tab", DeveloperPortalLive, :tab
 
-        # Product Landing Pages - Customer Acquisition (Days 6-8)
-        # OSINT Deep Dossier - Private investigators, security firms, law firms
-        live "/osint-dossier", Landing.OsintDossierLive, :index
-        # Corporate DD Engine - PE firms, M&A advisory, investment analysts
-        live "/corporate-dd", Landing.CorporateDdLive, :index
-        # CER-lite HR Screening - HR departments, compliance officers
-        live "/hr-screening", Landing.HrScreeningLive, :index
-      end
+      # SDK - Language-specific client libraries and playground
+      live "/sdk", SdkLive, :index
+      live "/sdk/playground", SdkPlaygroundLive, :index
 
-      # Content pages with custom layout (no sidebar, hero header)
-      live_session :content_pages,
-        root_layout: {PrismaticWeb.Layouts, :root},
-        layout: false,
-        on_mount: [PrismaticWeb.SocialMetaHook] do
+      # Developer Tools - Plugin Kit, UI Components, Security Framework
+      live "/plugin-kit", PluginKitLive, :index
+      live "/ui-components", UiComponentsLive, :index
+      live "/security", Security.SecurityDashboardLive, :index
 
-        # Unified Content Pages (formerly Zola static site)
-        live "/", ContentLive, :index
-        live "/developers/community", ContentLive, :show
-        live "/developers/api", ContentLive, :show
-        live "/developers/sdk", ContentLive, :show
-        live "/developers/contributing", ContentLive, :show
-        live "/developers/architecture", ContentLive, :show
+      # Commands - Interactive command browser and execution interface
+      live "/commands", Commands.IndexLive, :index
+      live "/commands/:command_name", Commands.DetailLive, :show
 
-        # More Unified Content Pages
-        live "/about", ContentLive, :show
-        live "/about/:slug", ContentLive, :show
-        live "/capabilities", ContentLive, :show
-        live "/capabilities/:slug", ContentLive, :show
-        live "/architecture", ContentLive, :show
-        live "/architecture/:slug", ContentLive, :show
-        live "/apps", ContentLive, :show
-        live "/apps/:slug", ContentLive, :show
-        live "/academy", ContentLive, :show
-        live "/academy/:slug", ContentLive, :show
-        live "/philosophy", ContentLive, :show
-        live "/philosophy/:slug", ContentLive, :show
-        live "/teams", ContentLive, :show
-        live "/teams/:slug", ContentLive, :show
-        live "/technologies", ContentLive, :show
-        live "/technologies/:slug", ContentLive, :show
-        live "/faq", ContentLive, :show
-        live "/faq/:slug", ContentLive, :show
-        live "/agents", ContentLive, :show
-        live "/agents/:slug", ContentLive, :show
-        live "/investigations", ContentLive, :show
-        live "/investigations/:slug", ContentLive, :show
-        live "/mycelial", ContentLive, :show
-        live "/mycelial/:slug", ContentLive, :show
-      end
+      # Blog - Platform articles on evolution, engineering, architecture
+      live "/blog", Blog.IndexLive, :index
+      live "/blog/:slug", Blog.ShowLive, :show
 
-      # Platform product pages - with main navbar (root layout)
-      # Developer Portal, SDK, Glossary, and developer tooling pages need full platform navigation context
-      live_session :platform_pages,
-        root_layout: {PrismaticWeb.Layouts, :root},
-        on_mount: [PrismaticWeb.SocialMetaHook] do
-
-
-
-        # Developer Portal - Comprehensive documentation and API access
-        live "/developers", DeveloperPortalLive, :index
-        live "/developers/:tab", DeveloperPortalLive, :tab
-
-        # SDK - Language-specific client libraries and playground
-        live "/sdk", SdkLive, :index
-        live "/sdk/playground", SdkPlaygroundLive, :index
-
-        # Developer Tools - Plugin Kit, UI Components, Security Framework
-        live "/plugin-kit", PluginKitLive, :index
-        live "/ui-components", UiComponentsLive, :index
-        live "/security", Security.SecurityDashboardLive, :index
-
-        # Commands - Interactive command browser and execution interface
-        live "/commands", Commands.IndexLive, :index
-        live "/commands/:command_name", Commands.DetailLive, :show
-
-        # Blog - Platform articles on evolution, engineering, architecture
-        live "/blog", Blog.IndexLive, :index
-        live "/blog/:slug", Blog.ShowLive, :show
-
-        # Glossary - Public-facing terminology browser (also available at /hub/glossary for authenticated users)
-        # Consolidated from /hub/glossary (legacy stub) to public access with main navbar
-        live "/glossary", GlossaryLive, :index
-        live "/glossary/:slug", GlossaryTermLive, :show
-        live "/glossary-demo", GlossaryDemoLive, :index
-
-        # ARCHER SUPREME FIX: Navigation Route Redirects - NMND + NWB Doctrine
-        # Redirects public navigation targets to authenticated hub routes
-        # Preserves security while fixing all navigation 404 errors
-
-
-      end
+      # Glossary - Public-facing terminology browser (also available at /hub/glossary for authenticated users)
+      # Consolidated from /hub/glossary (legacy stub) to public access with main navbar
+      live "/glossary", GlossaryLive, :index
+      live "/glossary/:slug", GlossaryTermLive, :show
+    end
 
     # Simple landing page controller for UI_PREVIEW mode (no database dependencies)
     get "/legacy-static-landing", LandingController, :index
   end
-
-  # ARCHER SUPREME FIX: Public Navigation Redirects - NMND + NWB Doctrine
-  # Redirects public navigation targets to authenticated hub routes
-  # Preserves security architecture while fixing all navigation 404 errors
-  # NMND COMPLIANCE: Removed conflicting redirect routes that were intercepting
-  # proper LiveView routes in /hub scope. See router comments:
-  # "DO NOT add GET redirect routes here - they intercept LiveView routes because Phoenix matches routes in order."
-  # Navbar links now point directly to correct /hub/* routes.
 
   scope "/", PrismaticWeb do
     pipe_through :browser
@@ -477,9 +409,6 @@ defmodule PrismaticWeb.Router do
     # Kubernetes readiness probe
     get "/health/ready", HealthController, :ready
 
-    # API v1 health endpoint - direct response with version info
-    get "/api/v1/health", HealthController, :index
-
     # SEO Sitemaps - Public access for search engines
     get "/sitemap.xml", SitemapController, :index
     get "/osint-sitemap.xml", SitemapController, :osint
@@ -499,9 +428,6 @@ defmodule PrismaticWeb.Router do
 
     live "/dashboard", RouteDashboardLive, :index
     live "/performance", PerformanceDashboardLive, :index
-
-    # Production Health Monitor - Real-time monitoring for deployed changes
-    live "/production-health", ProductionHealthLive, :index
   end
 
   # System monitoring routes
@@ -542,7 +468,6 @@ defmodule PrismaticWeb.Router do
       layout: {PrismaticWeb.Layouts, :app},
       on_mount: [PrismaticWeb.SocialMetaHook] do
       live "/dashboard/visitors", VisitorsDashboardLive, :index
-      live "/platform/health", Platform.HealthLive, :index
 
       # SECURITY FIX: Investigation Platform and Revenue Dashboard (moved from public scope)
       # These routes contain sensitive business data and require authentication
@@ -566,20 +491,6 @@ defmodule PrismaticWeb.Router do
       # Telemetry Infrastructure Dashboard
       live "/telemetry/dashboard", TelemetryDashboardLive, :index
       live "/telemetry/metrics", TelemetryMetricsLive, :index
-      live "/telemetry", TelemetryDashboardLive, :index
-
-      # System Monitoring Dashboard - Platform monitoring and health
-      live "/monitoring", MonitoringLive, :index
-
-      # System Settings Dashboard - Platform configuration management
-      live "/settings", SettingsSystemLive, :index
-
-      # Routes Diagnostics Dashboard - Route analysis and debugging
-      live "/routes", RoutesDiagnosticsLive, :index
-
-      # Database Performance Dashboard - Database monitoring and optimization
-      live "/database", Admin.DatabasePerformanceLive, :index
-      live "/database/performance", Admin.DatabasePerformanceLive, :index
 
       # Mycelial Event Spine Dashboard - Real-time orchestrator monitoring (100% integration complete)
       live "/mycelial/dashboard", MycelialDashboardLive, :index
@@ -606,7 +517,6 @@ defmodule PrismaticWeb.Router do
 
       # Platform Health Dashboard - Comprehensive component monitoring
       live "/health-dashboard", HealthLive, :index
-      live "/health", HealthLive, :index
 
       # Monitoring dashboard disabled: MonitoringDashboardLive defined in PrismaticTelemetry
       # namespace, requires cross-app LiveView routing or module relocation to PrismaticWeb.
@@ -656,21 +566,11 @@ defmodule PrismaticWeb.Router do
       # Intelligence Fusion MVP - Unified OSINT → DD → Academy workflow orchestration
       live "/intelligence/fusion", Intelligence.FusionLive, :index
 
-      # ARCHER SUPREME COSMIC CLEARANCE - Meta-Evolution Dashboard
-      # Generation 20 Meta-Evolution System with Trinity Gate validation
-      live "/meta-evolution", MetaEvolutionLive, :index
-      live "/meta-evolution/:section", MetaEvolutionLive, :index
-
-      # Intelligence Investigation Dashboard - Investigation case management
-      live "/intelligence/investigation", Intelligence.InvestigationLive
-      live "/intelligence/investigation/:case_id", Intelligence.InvestigationLive
-
       # Investigation Pipeline - Due Diligence AIAD Pipeline (ARCHER SUPREME)
       live "/investigation-pipeline", InvestigationPipelineLive, :index
 
       # Analytics Dashboard - STEROID 5: ML-powered platform intelligence
       live "/analytics/dashboard", AnalyticsDashboardLive, :index
-      live "/analytics", AnalyticsDashboardLive, :index
 
       # Golden Path Analytics - Business Intelligence for Investigation Feature
       live "/analytics/golden-path", GoldenPathAnalyticsLive, :index
@@ -1111,6 +1011,9 @@ defmodule PrismaticWeb.Router do
       # Claude Import & Diff - Mycelial 3-way merge with preview/apply
       live "/claude-import", ClaudeImportLive, :index
 
+      # Database Performance Dashboard - Real-time database monitoring
+      live "/database/performance", Admin.DatabasePerformanceLive, :index
+
       # A/B Test Results - Mendel evolutionary testing results dashboard
       live "/ab-results", AbResultsLive, :index
 
@@ -1234,18 +1137,12 @@ defmodule PrismaticWeb.Router do
       live "/commits", Commits.CommitsLive, :index
       live "/commits/:sha", Commits.CommitDetailLive, :show
 
-      # Changelog - Platform version history
-      live "/changelog", ChangelogLive, :index
-
       # Academy - Interactive Learning Platform
       live "/academy", Academy.DashboardLive, :index
       live "/academy/cases", Academy.CasesLive, :index
       live "/academy/cases/:slug", Academy.CaseLive, :show
       live "/academy/cases/:slug/lab", Academy.LabLive, :lab
       live "/academy/learn/:type/:slug", Academy.LearnLive, :show
-      live "/academy/hover-demo", AcademyHoverDemoLive, :index
-      live "/academy/integration", Academy.IntegrationLive, :index
-      live "/academy/p5-demo", Academy.P5DemoLive, :index
 
       # Power Graph - Knowledge Intelligence Graph (OSINT + KuzuDB)
       live "/power-graph", PowerGraph.KnowledgeGraphLive, :index
@@ -1257,9 +1154,10 @@ defmodule PrismaticWeb.Router do
       # Transcendence Center - Gen 20+ Evolution Dashboard
       live "/transcendence", TranscendenceLive, :index
 
-      # OSINT-to-Crisis Intelligence Pipeline
-      live "/crisis/intelligence", CrisisIntelligenceLive, :index
+      # Crisis Simulation Training Labs
       live "/crisis/simulation-lab", Crisis.SimulationLabLive, :index
+      live "/crisis/negotiation-trainer", Crisis.NegotiationTrainerLive, :index
+      live "/crisis/emergency-response", Crisis.EmergencyResponseLive, :index
 
       # Glossary - Platform terminology browser
       live "/glossary", GlossaryLive, :index
@@ -1359,10 +1257,10 @@ defmodule PrismaticWeb.Router do
       live "/archer-supreme/storage", ArcherSupreme.StorageOperationsLive, :index
       live "/archer-supreme/strategic-planning", ArcherSupreme.StrategicPlanningLive, :index
 
-      # AGENT REGISTRY - Performance-optimized with ETS search (974+ agents)
-      live "/agents", OptimizedAgentRegistryLive, :index
+      # AGENT REGISTRY - Comprehensive agent directory and management
+      live "/agents", AgentRegistryLive, :index
       live "/agent-builder", AgentBuilderLive, :index
-      live "/agents/:id", OptimizedAgentRegistryLive, :show
+      live "/agents/:id", AgentRegistryLive, :show
 
       # AI ASSISTANT - Production-grade AI Assistant with streaming and society integration
       live "/ai-assistant", AiAssistantLive, :index
@@ -1452,10 +1350,6 @@ defmodule PrismaticWeb.Router do
       live "/autocrawler", AutoCrawlerDashboardLive, :index
       live "/autocrawler/runs", AutoCrawlerDashboardLive, :runs
       live "/autocrawler/evidence", AutoCrawlerDashboardLive, :evidence
-
-      # =====================================================================
-      # Perimeter EASM Dashboard - NMND Compliance Fix - Redirect to Assets
-      # =====================================================================
     end
 
     # end of live_session :hub
@@ -1620,18 +1514,6 @@ defmodule PrismaticWeb.Router do
     get "/health", VisitorIntelligenceApiController, :health
   end
 
-  # API v1 health endpoints (outside PrismaticWeb.API scope to avoid namespace conflicts)
-  # Note: /api/v1/health is handled by ApiController at line 441 as a redirect
-  scope "/api/v1" do
-    pipe_through :api
-
-    get "/health/live", PrismaticWeb.HealthController, :liveness
-    get "/health/ready", PrismaticWeb.HealthController, :readiness
-    get "/health/components", PrismaticWeb.HealthController, :components
-    get "/health/history", PrismaticWeb.HealthController, :history
-    get "/health/metrics", PrismaticWeb.HealthController, :metrics
-  end
-
   scope "/api/v1", PrismaticWeb.API do
     pipe_through :api
 
@@ -1725,26 +1607,12 @@ defmodule PrismaticWeb.Router do
 
     get "/health", ApiController, :health
 
-    # Dynamic Security Configuration API (CSP, domains, CORS)
-    scope "/security", API do
-      get "/csp-config", SecurityController, :get_csp_config
-      put "/csp-config", SecurityController, :update_csp_config
-      get "/domains", SecurityController, :get_domains
-      post "/domains/detect", SecurityController, :detect_domains
-      get "/status", SecurityController, :get_status
-    end
-
     # Glossary API (Foundation for Academy content composition)
     # NO Learn-specific endpoints - pure glossary operations only
     get "/glossary", GlossaryController, :index
     get "/glossary/domain/:domain", GlossaryController, :by_domain
     get "/glossary/:slug", GlossaryController, :show
     get "/glossary/:slug/related", GlossaryController, :related
-
-    # Glossary Hover API - Optimized for hover cards (NEW)
-    get "/glossary/hover/:slug", GlossaryHoverController, :show
-    post "/glossary/hover/bulk", GlossaryHoverController, :bulk
-    get "/glossary/hover-health", GlossaryHoverController, :health
     get "/metrics", ApiController, :metrics
 
     # Session API - Guest user management
@@ -1931,19 +1799,6 @@ defmodule PrismaticWeb.Router do
     get "/adapters", ApiController, :adapters
     get "/adapters/:id/health", ApiController, :adapter_health
 
-    # Academy API - Topic interconnections and learning data
-    scope "/academy" do
-      get "/topics/:slug/connections", API.AcademyController, :topic_connections
-      get "/get_interconnections", API.AcademyController, :get_interconnections
-      get "/get_recommendations", API.AcademyController, :get_recommendations
-    end
-
-    # Academy API v1 - Dashboard endpoints (backward compat)
-    scope "/v1/academy" do
-      get "/get_interconnections", API.AcademyController, :get_interconnections
-      get "/get_recommendations", API.AcademyController, :get_recommendations
-    end
-
     # Epistemic Pipeline Demo API
     scope "/epistemic" do
       get "/demo", API.EpistemicDemoController, :index
@@ -2046,45 +1901,6 @@ defmodule PrismaticWeb.Router do
 
       # Analytics and statistics
       get "/analytics", KnowledgeApiController, :analytics
-    end
-
-    # Real Data APIs for Glossary Visualizations - NMND Compliant
-    scope "/api/v1" do
-      # Quality Metrics API - Real mutation scores and test coverage
-      scope "/quality" do
-        get "/mutations/real", API.QualityController, :mutations_real
-        get "/coverage/real", API.QualityController, :coverage_real
-        get "/dna/evolution", API.QualityController, :dna_evolution
-        get "/stream", API.QualityController, :metrics_stream
-      end
-
-      # Due Diligence Entity Graph API - Real KuzuDB data
-      scope "/dd" do
-        get "/entities/graph/live", API.DdController, :entities_graph_live
-        get "/ownership/chains", API.DdController, :ownership_chains
-        get "/entities/stats", API.DdController, :entity_stats
-        get "/entities/stream", API.DdController, :entity_stream
-        post "/entities/search", API.DdController, :search_entities
-      end
-
-      # Performance Metrics API - Real telemetry data
-      scope "/telemetry" do
-        get "/performance/live", API.PerformanceController, :performance_live
-        get "/thresholds/compliance", API.PerformanceController, :threshold_compliance
-        get "/resources/current", API.PerformanceController, :resource_utilization
-        get "/performance/trends", API.PerformanceController, :performance_trends
-        get "/performance/stream", API.PerformanceController, :performance_stream
-      end
-
-      # Evolution & Fitness Score API - Real SEADF framework data
-      scope "/evolution" do
-        get "/fitness/current", API.EvolutionController, :fitness_current
-        get "/history", API.EvolutionController, :evolution_history
-        get "/components", API.EvolutionController, :fitness_components
-        get "/seadf/status", API.EvolutionController, :seadf_status
-        get "/trends", API.EvolutionController, :evolution_trends
-        get "/stream", API.EvolutionController, :evolution_stream
-      end
     end
   end
 
@@ -2505,13 +2321,28 @@ defmodule PrismaticWeb.Router do
       # DevCode - Distributed code generation with RuntimeAdapter + Blackboard
       live "/code", PrismaticWeb.DevCodeLive, :index
 
-      # Dev Tools - Development utilities and diagnostics
-      live "/", IndexLive, :index
-      live "/tools", IndexLive, :index
-      live "/coverage", PrismaticWeb.DevTools.CoverageLive, :index
-      live "/docs", PrismaticWeb.DevTools.DocsLive, :index
-      live "/tests", PrismaticWeb.DevTools.TestsLive, :index
-      live "/benchmarks", PrismaticWeb.DevTools.BenchmarksLive, :index
+      # Developer Tools - Coverage, Docs, Tests, Benchmarks
+      live_session :dev_tools, layout: {PrismaticWeb.Layouts, :app} do
+        live "/tools", PrismaticWeb.DevTools.DashboardLive, :index
+
+        # Documentation - SEO-friendly hierarchical routes
+        live "/docs", IndexLive, :index
+        live "/docs/:app", IndexLive, :app
+        live "/docs/:app/:module", PrismaticWeb.DevTools.Docs.ModuleLive, :show
+
+        # Coverage (disabled - modules removed)
+        # live "/coverage", PrismaticWeb.DevTools.Coverage.IndexLive, :index
+        # live "/coverage/:app", PrismaticWeb.DevTools.Coverage.AppLive, :show
+        # live "/coverage/:app/:module", PrismaticWeb.DevTools.Coverage.ModuleLive, :show
+
+        # Tests
+        live "/tests", PrismaticWeb.DevTools.Tests.IndexLive, :index
+        live "/tests/:app", PrismaticWeb.DevTools.Tests.IndexLive, :app
+
+        # Benchmarks
+        live "/benchmarks", PrismaticWeb.DevTools.Benchmarks.IndexLive, :index
+        live "/benchmarks/:app", PrismaticWeb.DevTools.Benchmarks.IndexLive, :app
+      end
     end
   end
 

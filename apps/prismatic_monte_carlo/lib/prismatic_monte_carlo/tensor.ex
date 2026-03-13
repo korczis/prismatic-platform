@@ -133,7 +133,6 @@ defmodule PrismaticMonteCarlo.Tensor do
 
   @default_type :f32
   @default_iterations 10_000
-  @default_seed 42
 
   # ===========================================================================
   # Availability Checks
@@ -683,76 +682,82 @@ defmodule PrismaticMonteCarlo.Tensor do
   """
   @spec axon_monte_carlo(term(), map(), keyword()) ::
           {:ok, axon_result()} | {:error, term()}
-  def axon_monte_carlo(model, params, opts \\ []) do
-    unless axon_available?() do
-      {:error, :axon_not_available}
-    else
-      samples = Keyword.get(opts, :samples, 1000)
-      input_data = Keyword.get(opts, :input_data)
-      input_shape = Keyword.get(opts, :input_shape, {100, 10})
-      dropout_active = Keyword.get(opts, :dropout_active, true)
-      seed = Keyword.get(opts, :seed, @default_seed)
-      backend = resolve_backend(Keyword.get(opts, :backend, :auto))
+  if Code.ensure_loaded?(Axon) do
+    def axon_monte_carlo(model, params, opts \\ []) do
+      unless axon_available?() do
+        {:error, :axon_not_available}
+      else
+        samples = Keyword.get(opts, :samples, 1000)
+        input_data = Keyword.get(opts, :input_data)
+        input_shape = Keyword.get(opts, :input_shape, {100, 10})
+        dropout_active = Keyword.get(opts, :dropout_active, true)
+        seed = Keyword.get(opts, :seed, 42)
+        backend = resolve_backend(Keyword.get(opts, :backend, :auto))
 
-      start_time = System.monotonic_time(:millisecond)
+        start_time = System.monotonic_time(:millisecond)
 
-      # Generate or use provided input
-      input =
-        if input_data do
-          input_data
-        else
-          key = Nx.Random.key(seed)
-          {tensor, _new_key} = Nx.Random.normal(key, 0.0, 1.0, shape: input_shape)
-          tensor
+        # Generate or use provided input
+        input =
+          if input_data do
+            input_data
+          else
+            key = Nx.Random.key(seed)
+            {tensor, _new_key} = Nx.Random.normal(key, 0.0, 1.0, shape: input_shape)
+            tensor
+          end
+
+        # Initialize model if params empty
+        {init_fn, predict_fn} =
+          Axon.build(model, mode: if(dropout_active, do: :train, else: :inference))
+
+        # Get a template for initialization
+        input_template = Nx.template(Nx.shape(input), Nx.type(input))
+
+        model_state =
+          if params == %{} do
+            init_fn.(input_template, %{})
+          else
+            params
+          end
+
+        # Set backend for operations
+        if backend do
+          Nx.default_backend(backend)
         end
 
-      # Initialize model if params empty
-      {init_fn, predict_fn} =
-        Axon.build(model, mode: if(dropout_active, do: :train, else: :inference))
+        # Run MC samples - dropout provides stochasticity in train mode
+        predictions =
+          for _i <- 1..samples do
+            predict_fn.(model_state, input)
+          end
 
-      # Get a template for initialization
-      input_template = Nx.template(Nx.shape(input), Nx.type(input))
+        # Stack predictions: (samples, batch_size, output_dim)
+        stacked = Nx.stack(predictions)
 
-      model_state =
-        if params == %{} do
-          init_fn.(input_template, %{})
-        else
-          params
-        end
+        # Compute uncertainty (std across samples)
+        mean_pred = Nx.mean(stacked, axes: [0])
+        uncertainty = Nx.standard_deviation(stacked, axes: [0])
 
-      # Set backend for operations
-      if backend do
-        Nx.default_backend(backend)
+        end_time = System.monotonic_time(:millisecond)
+
+        result = %{
+          predictions: stacked,
+          mean_prediction: mean_pred,
+          uncertainty: uncertainty,
+          statistics: tensor_statistics(mean_pred),
+          model_state: model_state,
+          execution_time_ms: end_time - start_time
+        }
+
+        {:ok, result}
       end
-
-      # Run MC samples - dropout provides stochasticity in train mode
-      predictions =
-        for _i <- 1..samples do
-          predict_fn.(model_state, input)
-        end
-
-      # Stack predictions: (samples, batch_size, output_dim)
-      stacked = Nx.stack(predictions)
-
-      # Compute uncertainty (std across samples)
-      mean_pred = Nx.mean(stacked, axes: [0])
-      uncertainty = Nx.standard_deviation(stacked, axes: [0])
-
-      end_time = System.monotonic_time(:millisecond)
-
-      result = %{
-        predictions: stacked,
-        mean_prediction: mean_pred,
-        uncertainty: uncertainty,
-        statistics: tensor_statistics(mean_pred),
-        model_state: model_state,
-        execution_time_ms: end_time - start_time
-      }
-
-      {:ok, result}
+    rescue
+      e -> {:error, {:axon_failed, Exception.message(e)}}
     end
-  rescue
-    e -> {:error, {:axon_failed, Exception.message(e)}}
+  else
+    def axon_monte_carlo(_model, _params, _opts \\ []) do
+      {:error, :axon_not_available}
+    end
   end
 
   @doc """
@@ -767,21 +772,27 @@ defmodule PrismaticMonteCarlo.Tensor do
       # Axon model with weight sampling
   """
   @spec bayesian_dense(pos_integer(), keyword()) :: {:ok, term()} | {:error, term()}
-  def bayesian_dense(units, opts \\ []) do
-    unless axon_available?() do
+  if Code.ensure_loaded?(Axon) do
+    def bayesian_dense(units, opts \\ []) do
+      unless axon_available?() do
+        {:error, :axon_not_available}
+      else
+        activation = Keyword.get(opts, :activation, :linear)
+        _prior_std = Keyword.get(opts, :prior_std, 1.0)
+
+        # Create a layer that samples weights from learned distributions
+        # Note: prior_std can be used for custom weight initialization in future versions
+        model =
+          Axon.input("x")
+          |> Axon.dense(units, activation: activation)
+          |> Axon.dropout(rate: 0.1)
+
+        {:ok, model}
+      end
+    end
+  else
+    def bayesian_dense(_units, _opts \\ []) do
       {:error, :axon_not_available}
-    else
-      activation = Keyword.get(opts, :activation, :linear)
-      _prior_std = Keyword.get(opts, :prior_std, 1.0)
-
-      # Create a layer that samples weights from learned distributions
-      # Note: prior_std can be used for custom weight initialization in future versions
-      model =
-        Axon.input("x")
-        |> Axon.dense(units, activation: activation)
-        |> Axon.dropout(rate: 0.1)
-
-      {:ok, model}
     end
   end
 

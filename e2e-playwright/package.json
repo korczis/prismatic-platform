@@ -10,6 +10,11 @@
     "test:auth": "playwright test tests/auth/",
     "test:console": "playwright test tests/console/",
     "test:journey": "playwright test tests/user-journey/",
+    "test:ai-drift": "playwright test tests/ai-drift/",
+    "test:analysis": "playwright test tests/ai-drift/analysis.spec.ts",
+    "test:control-tower": "playwright test tests/control-tower/",
+    "test:visual-proof": "PLAYWRIGHT_BASE_URL=http://localhost:4000 playwright test tests/control-tower/ui_visual_proof_batch1.spec.ts",
+    "test:visual-proof:headed": "PLAYWRIGHT_BASE_URL=http://localhost:4000 playwright test tests/control-tower/ui_visual_proof_batch1.spec.ts --headed",
     "report": "playwright show-report",
     "codegen": "playwright codegen http://localhost:4000",
     "install-browsers": "playwright install"

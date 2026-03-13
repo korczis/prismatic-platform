@@ -1,6 +1,6 @@
 {
   "status": "issues_found",
-  "total_issues": 30,
+  "total_issues": 29,
   "issues": [
     {
       "message": "Trinity Bridge violation: No Prolog inference rules found for high-priority entity",
@@ -149,12 +149,6 @@
     {
       "message": "Trinity Bridge violation: No Prolog inference rules found for high-priority entity",
       "severity": "high",
-      "entity_id": "/archer-supreme",
-      "verification_type": "prolog_verification"
-    },
-    {
-      "message": "Trinity Bridge violation: No Prolog inference rules found for high-priority entity",
-      "severity": "high",
       "entity_id": "european-osint-supreme-commander",
       "verification_type": "prolog_verification"
     },
@@ -184,6 +178,6 @@
     }
   ],
   "issues_by_severity": {},
-  "validated_at": "2026-03-12T15:18:16.470622Z",
+  "validated_at": "2026-03-02T03:18:14.967435Z",
   "trinity_bridge_compliance": "violations_found"
 }

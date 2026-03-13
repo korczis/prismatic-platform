@@ -84,6 +84,23 @@ export const routes = {
   // Analytics routes
   analyticsOperations: '/analytics/operations',
   analyticsLatency: '/analytics/latency',
+
+  // AI Drift routes
+  driftDashboard: '/drift?tenant_id=default',
+  driftAnalysis: '/drift/analysis?tenant_id=default',
+  driftGovernance: '/drift/governance?tenant_id=default',
+  driftSystems: '/drift/systems?tenant_id=default',
+  driftBaselines: '/drift/baselines?tenant_id=default',
+  driftAlerts: '/drift/alerts?tenant_id=default',
+  driftEvents: '/drift/events?tenant_id=default',
+  driftHr: '/drift/hr?tenant_id=default',
+  driftDocs: '/drift/docs?tenant_id=default',
+
+  // Control Tower routes (AI Drift Standalone - port 4003)
+  controlTower: '/control-tower',
+  controlTowerAnalytics: '/control-tower/analytics',
+  controlTowerAlerts: '/control-tower/alerts',
+  controlTowerPreview: '/control-tower/preview',
 };
 
 export const selectors = {
@@ -149,4 +166,87 @@ export const selectors = {
     modal: '[data-test="modal"]',
     modalClose: '[data-test="modal-close"]',
   },
+
+  // AI Drift Analysis (35 data-testid hooks from analysis_live.ex)
+  driftAnalysis: {
+    // Page structure
+    pageHeader: '[data-testid="page-header"]',
+    pageTitle: '[data-testid="page-title"]',
+    pageSubtitle: '[data-testid="page-subtitle"]',
+
+    // Error/Success banners
+    errorBanner: '[data-testid="error-banner"]',
+    errorMessage: '[data-testid="error-message"]',
+    errorRequestId: '[data-testid="error-request-id"]',
+    errorDismiss: '[data-testid="error-dismiss"]',
+    successBanner: '[data-testid="success-banner"]',
+    successMessage: '[data-testid="success-message"]',
+    successDismiss: '[data-testid="success-dismiss"]',
+
+    // System selection
+    systemSelect: '[data-testid="system-select"]',
+    systemOptionPrefix: '[data-testid^="system-option-"]', // Use with specific ID
+
+    // Baseline selection
+    baselineSelect: '[data-testid="baseline-select"]',
+    baselineOptionPrefix: '[data-testid^="baseline-option-"]', // Use with specific ID
+    baselineNoData: '[data-testid="baseline-no-data"]',
+
+    // File upload
+    eventsFileUpload: '[data-testid="events-file-upload"]',
+    uploadButton: '[data-testid="upload-button"]',
+    uploadButtonLoading: '[data-testid="upload-button-loading"]',
+    uploadButtonText: '[data-testid="upload-button-text"]',
+
+    // Analysis controls
+    analysisButton: '[data-testid="analysis-button"]',
+    analysisButtonLoading: '[data-testid="analysis-button-loading"]',
+    analysisButtonText: '[data-testid="analysis-button-text"]',
+
+    // Upload result
+    uploadResult: '[data-testid="upload-result"]',
+    uploadBatchId: '[data-testid="upload-batch-id"]',
+    uploadRecordCount: '[data-testid="upload-record-count"]',
+    uploadTenantId: '[data-testid="upload-tenant-id"]',
+
+    // Analysis result
+    analysisResult: '[data-testid="analysis-result"]',
+    analysisDriftScore: '[data-testid="analysis-drift-score"]',
+    analysisStatus: '[data-testid="analysis-status"]',
+    analysisStatusBadge: '[data-testid="analysis-status-badge"]',
+    analysisDetails: '[data-testid="analysis-details"]',
+  },
+};
+
+// AI Drift test data
+export const testDriftData = {
+  system: {
+    name: 'Test HR Decision System',
+    description: 'E2E test system for Playwright',
+    type: 'hr_decision',
+    tenant_id: 'default',
+  },
+  baseline: {
+    name: 'Test Baseline Q1 2026',
+    description: 'E2E test baseline',
+    version: '1.0.0',
+  },
+  events: [
+    {
+      event_type: 'inference',
+      timestamp: '2026-02-28T10:00:00Z',
+      payload: {
+        input: { feature1: 0.7, feature2: 0.6 },
+        output: { prediction: 0.8 },
+      },
+    },
+    {
+      event_type: 'inference',
+      timestamp: '2026-02-28T10:05:00Z',
+      payload: {
+        input: { feature1: 0.65, feature2: 0.72 },
+        output: { prediction: 0.85 },
+      },
+    },
+  ],
 };

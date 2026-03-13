@@ -29,8 +29,6 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
   alias PrismaticCrisis.EmergencyEngine
   alias PrismaticCrisis.ResourceManager
 
-  require Logger
-
   # FALLBACK: Static emergency types used when no DB templates are available.
   # Production loads templates from the database via Crisis.list_templates/1.
   @emergency_types %{
@@ -198,37 +196,31 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
     user_id = get_user_id(socket)
 
     # Hybrid approach: load templates from DB, fall back to static @emergency_types
+    db_templates = Crisis.list_templates(category: "emergency", is_active: true)
+
     emergency_types =
-      try do
-        db_templates = Crisis.list_templates(category: "emergency", is_active: true)
+      if Enum.empty?(db_templates) do
+        @emergency_types
+      else
+        Enum.reduce(db_templates, %{}, fn template, acc ->
+          key = String.to_atom(template.scenario_type)
 
-        if Enum.empty?(db_templates) do
-          @emergency_types
-        else
-          Enum.reduce(db_templates, %{}, fn template, acc ->
-            key = String.to_atom(template.scenario_type)
-
-            Map.put(acc, key, %{
-              id: template.id,
-              name: template.name,
-              difficulty: String.to_atom(template.difficulty),
-              duration: template.duration_minutes,
-              description: String.slice(template.briefing || "", 0..120) <> "...",
-              icon: emergency_icon(template.scenario_type),
-              color: emergency_color(template.scenario_type),
-              category: emergency_category(template.scenario_type),
-              agencies: default_agencies(template.scenario_type),
-              slug: template.slug,
-              glossary_terms: template.glossary_terms || [],
-              academy_topics: template.academy_topics || [],
-              tags: template.tags || []
-            })
-          end)
-        end
-      rescue
-        _ ->
-          Logger.warning("[EmergencyResponse] Crisis tables not available, using fallback scenarios")
-          @emergency_types
+          Map.put(acc, key, %{
+            id: template.id,
+            name: template.name,
+            difficulty: String.to_atom(template.difficulty),
+            duration: template.duration_minutes,
+            description: String.slice(template.briefing || "", 0..120) <> "...",
+            icon: emergency_icon(template.scenario_type),
+            color: emergency_color(template.scenario_type),
+            category: emergency_category(template.scenario_type),
+            agencies: default_agencies(template.scenario_type),
+            slug: template.slug,
+            glossary_terms: template.glossary_terms || [],
+            academy_topics: template.academy_topics || [],
+            tags: template.tags || []
+          })
+        end)
       end
 
     socket =
@@ -688,7 +680,7 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
         </p>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
         <%= for {emergency_type, emergency} <- @emergency_types do %>
           <div class="bg-gray-900 rounded-xl border border-gray-800 hover:border-gray-700 transition-all duration-200 overflow-hidden group">
             <div class={emergency_header_class(emergency.color)}>
@@ -778,7 +770,7 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
           Incident Command System (ICS) Structure
         </h3>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
           <%= for {position, info} <- @ics_positions do %>
             <div class="bg-gray-950 rounded-lg p-4 border-l-4 border-{info.color}-500">
               <h4 class="font-medium text-{info.color}-300 mb-1">{info.name}</h4>
@@ -797,7 +789,7 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
           Resource Management Categories
         </h3>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
           <%= for {resource_type, info} <- @resource_types do %>
             <div class="bg-gray-950 rounded-lg p-4">
               <div class="flex items-center gap-2 mb-2">
@@ -1570,14 +1562,10 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
   end
 
   defp calculate_public_impact(_update_params) do
-    # Calculate impact of public communication using deterministic hash-based selection
-    hash = :erlang.phash2({System.monotonic_time(), self()})
-    deltas = [-10, -5, 0, 5, 10]
-    attentions = [0, 5, 10, 15]
-
+    # Calculate impact of public communication
     %{
-      confidence_delta: Enum.at(deltas, rem(hash, length(deltas))),
-      media_attention: Enum.at(attentions, rem(div(hash, 7), length(attentions)))
+      confidence_delta: Enum.random([-10, -5, 0, 5, 10]),
+      media_attention: Enum.random([0, 5, 10, 15])
     }
   end
 

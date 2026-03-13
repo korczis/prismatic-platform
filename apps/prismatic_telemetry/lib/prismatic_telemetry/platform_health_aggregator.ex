@@ -880,7 +880,6 @@ defmodule PrismaticTelemetry.PlatformHealthAggregator do
       _ -> %{status: :unknown, domains: [], app_count: 0}
     catch
       :exit, _ -> %{status: :unknown, domains: [], app_count: 0}
-      :error, :undef -> %{status: :unknown, domains: [], app_count: 0}
     end
   end
 
@@ -894,7 +893,6 @@ defmodule PrismaticTelemetry.PlatformHealthAggregator do
       _ -> %{connected: false, latency_ms: 9999}
     catch
       :exit, _ -> %{connected: false, latency_ms: 9999}
-      :error, :undef -> %{connected: false, latency_ms: 9999}
     end
   end
 

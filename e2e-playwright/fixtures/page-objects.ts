@@ -1,5 +1,5 @@
 import { Page, expect } from '@playwright/test';
-import { selectors, routes } from './test-data';
+import { selectors, routes, testDriftData } from './test-data';
 
 /**
  * Base page object with common functionality
@@ -213,5 +213,178 @@ export class InvestigationsPage extends BasePage {
 
   async expectResults() {
     await this.expectVisible(selectors.investigations.resultsList);
+  }
+}
+
+/**
+ * AI Drift Analysis page object
+ *
+ * ARCHER SUPREME Mission: Complete E2E coverage for Analysis workflow
+ * Utilizes all 35 data-testid hooks from analysis_live.ex
+ */
+export class AnalysisPage extends BasePage {
+  async goto() {
+    await super.goto(routes.driftAnalysis);
+  }
+
+  async expectPageLoaded() {
+    await this.waitForPageLoad();
+    await expect(this.page.locator(selectors.driftAnalysis.pageHeader)).toBeVisible();
+    await expect(this.page.locator(selectors.driftAnalysis.pageTitle)).toContainText('Drift Analysis');
+  }
+
+  // System selection
+  async selectSystem(systemId: string) {
+    await this.page.selectOption(selectors.driftAnalysis.systemSelect, systemId);
+  }
+
+  async expectSystemSelected(systemId: string) {
+    const value = await this.page.locator(selectors.driftAnalysis.systemSelect).inputValue();
+    expect(value).toBe(systemId);
+  }
+
+  // Baseline selection
+  async selectBaseline(baselineId: string) {
+    await this.page.selectOption(selectors.driftAnalysis.baselineSelect, baselineId);
+  }
+
+  async expectBaselineSelected(baselineId: string) {
+    const value = await this.page.locator(selectors.driftAnalysis.baselineSelect).inputValue();
+    expect(value).toBe(baselineId);
+  }
+
+  async expectBaselineDisabled() {
+    await expect(this.page.locator(selectors.driftAnalysis.baselineSelect)).toBeDisabled();
+  }
+
+  async expectBaselineNoData() {
+    await expect(this.page.locator(selectors.driftAnalysis.baselineNoData)).toBeVisible();
+  }
+
+  // File upload
+  async uploadEventsFile(events: any[]) {
+    const fileContent = JSON.stringify({ events });
+    await this.page.setInputFiles(selectors.driftAnalysis.eventsFileUpload, {
+      name: 'test-events.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(fileContent),
+    });
+  }
+
+  async clickUploadButton() {
+    await this.page.click(selectors.driftAnalysis.uploadButton);
+  }
+
+  async expectUploadButtonLoading() {
+    await expect(this.page.locator(selectors.driftAnalysis.uploadButtonLoading)).toBeVisible();
+  }
+
+  async expectUploadButtonNotLoading() {
+    await expect(this.page.locator(selectors.driftAnalysis.uploadButtonLoading)).not.toBeVisible();
+  }
+
+  // Upload result
+  async expectUploadSuccess() {
+    await expect(this.page.locator(selectors.driftAnalysis.uploadResult)).toBeVisible();
+    await expect(this.page.locator(selectors.driftAnalysis.uploadBatchId)).toBeVisible();
+  }
+
+  async getUploadBatchId(): Promise<string> {
+    const text = await this.page.locator(selectors.driftAnalysis.uploadBatchId).textContent();
+    return (text && text.replace('Batch ID: ', '').trim()) || '';
+  }
+
+  async expectRecordCount(count: number) {
+    await expect(this.page.locator(selectors.driftAnalysis.uploadRecordCount))
+      .toContainText(`${count} record${count !== 1 ? 's' : ''}`);
+  }
+
+  // Analysis
+  async clickAnalyzeButton() {
+    await this.page.click(selectors.driftAnalysis.analysisButton);
+  }
+
+  async expectAnalysisButtonLoading() {
+    await expect(this.page.locator(selectors.driftAnalysis.analysisButtonLoading)).toBeVisible();
+  }
+
+  async expectAnalysisButtonNotLoading() {
+    await expect(this.page.locator(selectors.driftAnalysis.analysisButtonLoading)).not.toBeVisible();
+  }
+
+  // Analysis result
+  async expectAnalysisSuccess() {
+    await expect(this.page.locator(selectors.driftAnalysis.analysisResult)).toBeVisible();
+    await expect(this.page.locator(selectors.driftAnalysis.analysisDriftScore)).toBeVisible();
+  }
+
+  async getDriftScore(): Promise<string> {
+    const text = await this.page.locator(selectors.driftAnalysis.analysisDriftScore).textContent();
+    return (text && text.replace('Drift Score: ', '').trim()) || '';
+  }
+
+  async expectStatusBadge(status: 'no_drift' | 'minor_drift' | 'moderate_drift' | 'severe_drift') {
+    await expect(this.page.locator(selectors.driftAnalysis.analysisStatusBadge))
+      .toBeVisible();
+
+    const statusText = await this.page.locator(selectors.driftAnalysis.analysisStatus).textContent();
+    expect(statusText && statusText.toLowerCase()).toContain(status.replace('_', ' '));
+  }
+
+  // Error handling
+  async expectErrorBanner(message?: string) {
+    await expect(this.page.locator(selectors.driftAnalysis.errorBanner)).toBeVisible();
+
+    if (message) {
+      await expect(this.page.locator(selectors.driftAnalysis.errorMessage))
+        .toContainText(message);
+    }
+  }
+
+  async expectErrorRequestId(requestId?: string) {
+    await expect(this.page.locator(selectors.driftAnalysis.errorRequestId)).toBeVisible();
+
+    if (requestId) {
+      await expect(this.page.locator(selectors.driftAnalysis.errorRequestId))
+        .toContainText(requestId);
+    }
+  }
+
+  async dismissError() {
+    await this.page.click(selectors.driftAnalysis.errorDismiss);
+  }
+
+  async expectNoError() {
+    await expect(this.page.locator(selectors.driftAnalysis.errorBanner)).not.toBeVisible();
+  }
+
+  // Success handling
+  async expectSuccessBanner(message?: string) {
+    await expect(this.page.locator(selectors.driftAnalysis.successBanner)).toBeVisible();
+
+    if (message) {
+      await expect(this.page.locator(selectors.driftAnalysis.successMessage))
+        .toContainText(message);
+    }
+  }
+
+  async dismissSuccess() {
+    await this.page.click(selectors.driftAnalysis.successDismiss);
+  }
+
+  // Complete workflow helpers
+  async completeUploadWorkflow(systemId: string, baselineId: string, events: any[]) {
+    await this.expectPageLoaded();
+    await this.selectSystem(systemId);
+    await this.selectBaseline(baselineId);
+    await this.uploadEventsFile(events);
+    await this.clickUploadButton();
+    await this.expectUploadSuccess();
+  }
+
+  async completeAnalysisWorkflow(systemId: string, baselineId: string, events: any[]) {
+    await this.completeUploadWorkflow(systemId, baselineId, events);
+    await this.clickAnalyzeButton();
+    await this.expectAnalysisSuccess();
   }
 }

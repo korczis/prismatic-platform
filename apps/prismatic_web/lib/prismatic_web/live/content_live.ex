@@ -116,7 +116,6 @@ defmodule PrismaticWeb.ContentLive do
     """
   end
 
-
   # Generate breadcrumb segments from a URL path
   defp breadcrumb_segments("/"), do: []
 
