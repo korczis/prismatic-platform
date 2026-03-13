@@ -22,8 +22,8 @@ defmodule PrismaticStorage.DuckDB.ConnectionPool do
   # Get database path - use :memory: for tests to prevent file lock contention
   defp get_db_path do
     if Application.get_env(:prismatic_storage_duckdb, :use_memory_db, false) do
-      # Generate unique in-memory DB per process for test isolation
-      ":memory:_#{:erlang.unique_integer([:positive])}"
+      # DuckDB only treats exactly ":memory:" as in-memory, any suffix creates a file on disk
+      ":memory:"
     else
       @db_path
     end
