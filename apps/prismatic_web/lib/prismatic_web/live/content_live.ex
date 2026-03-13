@@ -60,7 +60,13 @@ defmodule PrismaticWeb.ContentLive do
   @impl true
   def render(assigns) do
     ~H"""
+    <style>
+      /* Hide the main navbar hamburger since this page has no sidebar */
+      [data-drawer-toggle="sidebar-navigation"] { display: none !important; }
+    </style>
     <div class="min-h-screen bg-gray-950">
+      <%!-- Dummy sidebar for Flowbite to avoid JS error on DOMContentLoaded --%>
+      <div id="sidebar-navigation" class="hidden"></div>
       <%= if @not_found do %>
         <div class="flex flex-col items-center justify-center min-h-[60vh] text-center px-4">
           <div class="w-16 h-16 bg-gray-800 rounded-2xl flex items-center justify-center mb-6">

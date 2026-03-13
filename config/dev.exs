@@ -546,6 +546,7 @@ config :prismatic_api, PrismaticApi.Endpoint,
 # Primary Perimeter endpoint (business logic)
 # DEDICATED PORT 4005 to avoid conflicts with Hawkeye (4001)
 config :prismatic_perimeter, PerimeterWeb.Endpoint,
+  adapter: Bandit.PhoenixAdapter,
   http: [ip: {127, 0, 0, 1}, port: String.to_integer(System.get_env("PERIMETER_PORT") || "4005")],
   check_origin: false,
   debug_errors: true,
@@ -555,6 +556,7 @@ config :prismatic_perimeter, PerimeterWeb.Endpoint,
 # Perimeter Web endpoint (web interface) - dedicated port 4006 to avoid conflicts
 # Uses PERIMETER_WEB_PORT env var (NOT PORT which conflicts with PrismaticWeb.Endpoint)
 config :prismatic_perimeter_web, PrismaticPerimeterWeb.Endpoint,
+  adapter: Bandit.PhoenixAdapter,
   http: [ip: {127, 0, 0, 1}, port: String.to_integer(System.get_env("PERIMETER_WEB_PORT") || "4006")],
   check_origin: false,
   debug_errors: true,
