@@ -564,6 +564,49 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
     GenServer.call(__MODULE__, {:register_agent, agent_id, agent_type, authority_level})
   end
 
+  @doc """
+  Get current safety status for NMND coordination.
+
+  Returns comprehensive status including operational state, threat level,
+  and any active constraints or interventions.
+
+  ## Returns
+
+  - `{:ok, status}` - Current safety status
+  - `{:error, reason}` - Status check failed
+  """
+  @spec get_safety_status() :: {:ok, map()} | {:error, term()}
+  def get_safety_status do
+    try do
+      # Check if GenServer is running
+      case Process.whereis(__MODULE__) do
+        nil ->
+          {:error, :not_started}
+
+        _pid ->
+          # Get current state from GenServer
+          state = GenServer.call(__MODULE__, :get_state, 5_000)
+
+          status = %{
+            module: __MODULE__,
+            status: :operational,
+            level: determine_safety_level(state),
+            active_constraints: get_active_constraints(state),
+            last_check: DateTime.utc_now() |> DateTime.truncate(:second),
+            metrics: extract_safety_metrics(state)
+          }
+
+          {:ok, status}
+      end
+    rescue
+      error ->
+        {:error, {:status_check_failed, error}}
+    catch
+      :exit, reason ->
+        {:error, {:process_exit, reason}}
+    end
+  end
+
   ## GenServer Implementation
 
   @impl true
@@ -836,6 +879,11 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
       {:error, reason} ->
         {:reply, {:error, reason}, state}
     end
+  end
+
+  @impl true
+  def handle_call(:get_state, _from, state) do
+    {:reply, state, state}
   end
 
   @impl true
@@ -1785,6 +1833,91 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
 
   defp generate_approval_ticket_id do
     "ticket_" <> (:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower))
+  end
+
+  # Helper functions for get_safety_status/0
+  defp determine_safety_level(state) do
+    # Analyze current state to determine safety level for agent channel restrictions
+    blocked_count = map_size(state.blocked_agents)
+    active_alerts = length(state.alert_state.active_alerts)
+
+    # Check for critical blocking patterns
+    critical_blocks =
+      state.blocked_agents
+      |> Enum.count(fn {_agent_id, block_info} ->
+        block_info.severity == :critical
+      end)
+
+    cond do
+      critical_blocks > 0 -> :critical
+      blocked_count > 10 -> :warning
+      active_alerts > 5 -> :caution
+      blocked_count > 0 -> :monitoring
+      true -> :safe
+    end
+  end
+
+  defp get_active_constraints(state) do
+    # Return list of currently active safety constraints
+    constraints = []
+
+    # Add agent blocking constraints
+    constraints =
+      if map_size(state.blocked_agents) > 0 do
+        block_constraints =
+          Enum.map(state.blocked_agents, fn {agent_id, block_info} ->
+            %{
+              type: :agent_blocked,
+              agent_id: agent_id,
+              reason: block_info.reason,
+              severity: block_info.severity,
+              expires_at: block_info.expires_at
+            }
+          end)
+        constraints ++ block_constraints
+      else
+        constraints
+      end
+
+    # Add channel restrictions
+    constraints =
+      if map_size(state.active_channels) > 0 do
+        restricted_channels =
+          state.active_channels
+          |> Enum.filter(fn {_agent_id, agent_info} ->
+            agent_info.authority_level == :restricted
+          end)
+          |> Enum.map(fn {agent_id, agent_info} ->
+            %{
+              type: :channel_restricted,
+              agent_id: agent_id,
+              authority_level: agent_info.authority_level
+            }
+          end)
+        constraints ++ restricted_channels
+      else
+        constraints
+      end
+
+    constraints
+  end
+
+  defp extract_safety_metrics(state) do
+    # Return relevant safety metrics for monitoring
+    blocked_agents = map_size(state.blocked_agents)
+    active_channels = map_size(state.active_channels)
+
+    %{
+      constraints_active: length(get_active_constraints(state)),
+      blocked_agents: blocked_agents,
+      active_channels: active_channels,
+      channel_tokens: map_size(state.channel_tokens),
+      messages_processed: state.statistics.messages_processed,
+      authorization_failures: state.statistics.authorization_failures,
+      blocked_attempts: state.statistics.blocked_attempts,
+      active_alerts: length(state.alert_state.active_alerts),
+      audit_entries: length(state.audit_trail)
+    }
   end
 
   # Scheduling functions

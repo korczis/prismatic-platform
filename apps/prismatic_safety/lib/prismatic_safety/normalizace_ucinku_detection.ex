@@ -466,6 +466,49 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
 
   def configure(_), do: {:error, :invalid_configuration_format}
 
+  @doc """
+  Get current safety status for NMND coordination.
+
+  Returns comprehensive status including operational state, threat level,
+  and any active constraints or interventions.
+
+  ## Returns
+
+  - `{:ok, status}` - Current safety status
+  - `{:error, reason}` - Status check failed
+  """
+  @spec get_safety_status() :: {:ok, map()} | {:error, term()}
+  def get_safety_status do
+    try do
+      # Check if GenServer is running
+      case Process.whereis(__MODULE__) do
+        nil ->
+          {:error, :not_started}
+
+        _pid ->
+          # Get current state from GenServer
+          state = GenServer.call(__MODULE__, :get_state, 5_000)
+
+          status = %{
+            module: __MODULE__,
+            status: :operational,
+            level: determine_safety_level(state),
+            active_constraints: get_active_constraints(state),
+            last_check: DateTime.utc_now() |> DateTime.truncate(:second),
+            metrics: extract_safety_metrics(state)
+          }
+
+          {:ok, status}
+      end
+    rescue
+      error ->
+        {:error, {:status_check_failed, error}}
+    catch
+      :exit, reason ->
+        {:error, {:process_exit, reason}}
+    end
+  end
+
   ## GenServer Implementation
 
   @impl true
@@ -716,6 +759,11 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
       {:error, reason} ->
         {:reply, {:error, reason}, state}
     end
+  end
+
+  @impl true
+  def handle_call(:get_state, _from, state) do
+    {:reply, state, state}
   end
 
   @impl true
@@ -1791,6 +1839,75 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
   end
 
   defp deep_merge(_original, override), do: override
+
+  # Helper functions for get_safety_status/0
+  defp determine_safety_level(state) do
+    # Analyze current state to determine safety level for normalization effects
+    critical_scores =
+      state.normalization_scores
+      |> Enum.filter(fn {_domain, score} -> score > @normalization_score_critical end)
+      |> length()
+
+    active_alerts = length(state.drift_alerts)
+
+    cond do
+      critical_scores > 0 -> :critical
+      active_alerts > 5 -> :warning
+      active_alerts > 0 -> :caution
+      true -> :safe
+    end
+  end
+
+  defp get_active_constraints(state) do
+    # Return list of currently active safety constraints
+    constraints = []
+
+    # Add normalization constraints
+    constraints =
+      if map_size(state.normalization_scores) > 0 do
+        normalized_domains =
+          state.normalization_scores
+          |> Enum.filter(fn {_domain, score} -> score > @normalization_score_critical end)
+          |> Enum.map(fn {domain, score} ->
+            %{type: :normalization_constraint, domain: domain, score: score}
+          end)
+        constraints ++ normalized_domains
+      else
+        constraints
+      end
+
+    # Add baseline drift constraints
+    constraints =
+      if length(state.drift_alerts) > 0 do
+        drift_constraints =
+          Enum.map(state.drift_alerts, fn alert ->
+            %{type: :drift_constraint, domain: alert.domain, severity: alert.severity}
+          end)
+        constraints ++ drift_constraints
+      else
+        constraints
+      end
+
+    constraints
+  end
+
+  defp extract_safety_metrics(state) do
+    # Return relevant safety metrics for monitoring
+    %{
+      constraints_active: length(get_active_constraints(state)),
+      baselines_monitored: map_size(state.baselines),
+      drift_alerts: length(state.drift_alerts),
+      normalization_scores: state.normalization_scores,
+      interventions_performed: length(state.intervention_history),
+      domains_at_risk: count_domains_at_risk(state),
+      system_health: assess_system_health(state)
+    }
+  end
+
+  defp count_domains_at_risk(state) do
+    state.normalization_scores
+    |> Enum.count(fn {_domain, score} -> score > (@normalization_score_critical * 0.8) end)
+  end
 
   defp schedule_monitoring do
     Process.send_after(self(), :periodic_monitoring, @observation_window_ms)

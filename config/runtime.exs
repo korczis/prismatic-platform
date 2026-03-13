@@ -860,3 +860,12 @@ config :prismatic_isds,
   timeout: String.to_integer(System.get_env("ISDS_TIMEOUT", "30000")),
   cert_path: System.get_env("ISDS_CERT_PATH"),
   cert_password: System.get_env("ISDS_CERT_PASSWORD")
+
+# ============================================================================
+# PDF GENERATOR CONFIGURATION (UNIVERSAL - ALL ENVIRONMENTS)
+# ============================================================================
+# Suppress wkhtmltopdf warnings during startup when PDF generation not available
+config :pdf_generator,
+  raise_on_missing_wkhtmltopdf_binary: false,
+  prefer_system_executable: true,
+  command_prefix: ""

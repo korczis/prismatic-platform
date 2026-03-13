@@ -349,9 +349,17 @@ defmodule PrismaticDd.Scheduler do
         end
       end)
     rescue
-      _ ->
-        # Fallback if database query fails
-        Logger.warning("[DD.Scheduler] Failed to restore next runs from database")
+      error in Ecto.Query.CompileError ->
+        Logger.debug("[DD.Scheduler] Database schema not ready for next runs restoration: #{inspect(error)}")
+        %{}
+      error in Postgrex.Error ->
+        Logger.debug("[DD.Scheduler] Database connection not available for next runs: #{inspect(error)}")
+        %{}
+      error in DBConnection.ConnectionError ->
+        Logger.debug("[DD.Scheduler] Database not connected for next runs restoration: #{inspect(error)}")
+        %{}
+      error ->
+        Logger.debug("[DD.Scheduler] Database query failed for next runs restoration: #{inspect(error)}")
         %{}
     end
   end
@@ -380,8 +388,17 @@ defmodule PrismaticDd.Scheduler do
 
       last_runs
     rescue
-      _ ->
-        Logger.warning("[DD.Scheduler] Failed to restore last runs from database")
+      error in Ecto.Query.CompileError ->
+        Logger.debug("[DD.Scheduler] Database schema not ready for last runs restoration: #{inspect(error)}")
+        %{}
+      error in Postgrex.Error ->
+        Logger.debug("[DD.Scheduler] Database connection not available for last runs: #{inspect(error)}")
+        %{}
+      error in DBConnection.ConnectionError ->
+        Logger.debug("[DD.Scheduler] Database not connected for last runs restoration: #{inspect(error)}")
+        %{}
+      error ->
+        Logger.debug("[DD.Scheduler] Database query failed for last runs restoration: #{inspect(error)}")
         %{}
     end
   end

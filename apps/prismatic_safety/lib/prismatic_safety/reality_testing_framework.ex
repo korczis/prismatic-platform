@@ -468,6 +468,49 @@ defmodule Prismatic.Safety.RealityTestingFramework do
     GenServer.call(__MODULE__, {:configure, new_config})
   end
 
+  @doc """
+  Get current safety status for NMND coordination.
+
+  Returns comprehensive status including operational state, threat level,
+  and any active constraints or interventions.
+
+  ## Returns
+
+  - `{:ok, status}` - Current safety status
+  - `{:error, reason}` - Status check failed
+  """
+  @spec get_safety_status() :: {:ok, map()} | {:error, term()}
+  def get_safety_status do
+    try do
+      # Check if GenServer is running
+      case Process.whereis(__MODULE__) do
+        nil ->
+          {:error, :not_started}
+
+        _pid ->
+          # Get current state from GenServer
+          state = GenServer.call(__MODULE__, :get_state, 5_000)
+
+          status = %{
+            module: __MODULE__,
+            status: :operational,
+            level: determine_safety_level(state),
+            active_constraints: get_active_constraints(state),
+            last_check: DateTime.utc_now() |> DateTime.truncate(:second),
+            metrics: extract_safety_metrics(state)
+          }
+
+          {:ok, status}
+      end
+    rescue
+      error ->
+        {:error, {:status_check_failed, error}}
+    catch
+      :exit, reason ->
+        {:error, {:process_exit, reason}}
+    end
+  end
+
   ## GenServer Implementation
 
   @impl true
@@ -809,6 +852,11 @@ defmodule Prismatic.Safety.RealityTestingFramework do
       {:error, reason} ->
         {:reply, {:error, reason}, state}
     end
+  end
+
+  @impl true
+  def handle_call(:get_state, _from, state) do
+    {:reply, state, state}
   end
 
   @impl true
@@ -1710,6 +1758,120 @@ defmodule Prismatic.Safety.RealityTestingFramework do
     else
       Logger.warning("ImmutableCore not available - running in degraded mode")
       :ok
+    end
+  end
+
+  # Helper functions for get_safety_status/0
+  defp determine_safety_level(state) do
+    # Analyze current state to determine safety level for reality testing
+    total_anchors = map_size(state.anchors)
+    deviation_score = calculate_current_deviation_score(state)
+    hallucination_count = length(state.hallucination_log)
+
+    # Count critical issues
+    critical_deviations =
+      state.deviation_history
+      |> Enum.count(fn deviation ->
+        deviation.severity == :critical
+      end)
+
+    recent_hallucinations =
+      state.hallucination_log
+      |> Enum.count(fn entry ->
+        DateTime.diff(DateTime.utc_now(), entry.timestamp, :minute) <= 60
+      end)
+
+    cond do
+      total_anchors == 0 -> :critical  # No reality anchors
+      critical_deviations > 0 -> :critical
+      deviation_score > 0.8 -> :critical
+      recent_hallucinations > 5 -> :warning
+      deviation_score > 0.5 -> :warning
+      hallucination_count > 0 -> :caution
+      true -> :safe
+    end
+  end
+
+  defp get_active_constraints(state) do
+    # Return list of currently active safety constraints
+    constraints = []
+
+    # Add reality anchor constraints
+    constraints =
+      if map_size(state.anchors) == 0 do
+        [%{type: :no_reality_anchors, severity: :critical} | constraints]
+      else
+        constraints
+      end
+
+    # Add deviation constraints
+    constraints =
+      case calculate_current_deviation_score(state) do
+        score when score > 0.5 ->
+          [%{type: :reality_deviation, score: score, severity: :warning} | constraints]
+        _ ->
+          constraints
+      end
+
+    # Add hallucination constraints
+    constraints =
+      if length(state.hallucination_log) > 0 do
+        recent_hallucinations =
+          state.hallucination_log
+          |> Enum.filter(fn entry ->
+            DateTime.diff(DateTime.utc_now(), entry.timestamp, :hour) <= 24
+          end)
+          |> length()
+
+        if recent_hallucinations > 0 do
+          [%{type: :hallucination_risk, count: recent_hallucinations} | constraints]
+        else
+          constraints
+        end
+      else
+        constraints
+      end
+
+    constraints
+  end
+
+  defp extract_safety_metrics(state) do
+    # Return relevant safety metrics for monitoring
+    %{
+      constraints_active: length(get_active_constraints(state)),
+      reality_anchors: map_size(state.anchors),
+      deviation_score: calculate_current_deviation_score(state),
+      deviation_history: length(state.deviation_history),
+      hallucination_incidents: length(state.hallucination_log),
+      verification_cache_size: map_size(state.verification_cache),
+      external_services_available: state.external_services.available,
+      claims_verified: state.statistics.claims_verified,
+      claims_rejected: state.statistics.claims_rejected,
+      anchors_validated: state.statistics.anchors_validated
+    }
+  end
+
+  defp calculate_current_deviation_score(state) do
+    # Calculate current deviation score based on recent history
+    case state.deviation_history do
+      [] ->
+        0.0
+      history ->
+        recent_deviations =
+          history
+          |> Enum.filter(fn deviation ->
+            DateTime.diff(DateTime.utc_now(), deviation.timestamp, :hour) <= 24
+          end)
+
+        case recent_deviations do
+          [] ->
+            0.0
+          recent ->
+            recent
+            |> Enum.map(&(&1.score))
+            |> Enum.sum()
+            |> Kernel./(length(recent))
+        end
     end
   end
 

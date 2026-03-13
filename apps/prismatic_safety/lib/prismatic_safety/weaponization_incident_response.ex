@@ -614,6 +614,49 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
     GenServer.call(__MODULE__, {:configure, config})
   end
 
+  @doc """
+  Get current safety status for NMND coordination.
+
+  Returns comprehensive status including operational state, threat level,
+  and any active constraints or interventions.
+
+  ## Returns
+
+  - `{:ok, status}` - Current safety status
+  - `{:error, reason}` - Status check failed
+  """
+  @spec get_safety_status() :: {:ok, map()} | {:error, term()}
+  def get_safety_status do
+    try do
+      # Check if GenServer is running
+      case Process.whereis(__MODULE__) do
+        nil ->
+          {:error, :not_started}
+
+        _pid ->
+          # Get current state from GenServer
+          state = GenServer.call(__MODULE__, :get_state, 5_000)
+
+          status = %{
+            module: __MODULE__,
+            status: :operational,
+            level: determine_safety_level(state),
+            active_constraints: get_active_constraints(state),
+            last_check: DateTime.utc_now() |> DateTime.truncate(:second),
+            metrics: extract_safety_metrics(state)
+          }
+
+          {:ok, status}
+      end
+    rescue
+      error ->
+        {:error, {:status_check_failed, error}}
+    catch
+      :exit, reason ->
+        {:error, {:process_exit, reason}}
+    end
+  end
+
   ## GenServer Implementation
 
   @impl true
@@ -937,6 +980,11 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
       {:error, reason} ->
         {:reply, {:error, reason}, state}
     end
+  end
+
+  @impl true
+  def handle_call(:get_state, _from, state) do
+    {:reply, state, state}
   end
 
   @impl true
@@ -1841,6 +1889,113 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
 
   defp generate_emergency_id do
     "emergency_" <> (:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower))
+  end
+
+  # Helper functions for get_safety_status/0
+  defp determine_safety_level(state) do
+    # Analyze current state to determine safety level for weaponization incidents
+    active_incidents = map_size(state.active_incidents)
+    escalation_queue_size = length(state.escalation_queue)
+
+    # Count critical incidents
+    critical_incidents =
+      state.active_incidents
+      |> Enum.count(fn {_id, incident} ->
+        incident.severity == :critical
+      end)
+
+    # Check for emergency protocols
+    emergency_active = Map.get(state.configuration, :emergency_mode_active, false)
+
+    # Count containments
+    active_containments = map_size(state.containment_status.active_containments)
+
+    cond do
+      emergency_active -> :critical
+      critical_incidents > 0 -> :critical
+      active_incidents > 10 -> :warning
+      escalation_queue_size > 5 -> :warning
+      active_containments > 0 -> :caution
+      active_incidents > 0 -> :monitoring
+      true -> :safe
+    end
+  end
+
+  defp get_active_constraints(state) do
+    # Return list of currently active safety constraints
+    constraints = []
+
+    # Add incident constraints
+    constraints =
+      if map_size(state.active_incidents) > 0 do
+        incident_constraints =
+          Enum.map(state.active_incidents, fn {incident_id, incident} ->
+            %{
+              type: :active_incident,
+              incident_id: incident_id,
+              severity: incident.severity,
+              threat_type: incident.type,
+              status: incident.status
+            }
+          end)
+        constraints ++ incident_constraints
+      else
+        constraints
+      end
+
+    # Add containment constraints
+    constraints =
+      if map_size(state.containment_status.active_containments) > 0 do
+        containment_constraints =
+          Enum.map(state.containment_status.active_containments, fn {incident_id, containment} ->
+            %{
+              type: :active_containment,
+              incident_id: incident_id,
+              strategy: containment.strategy,
+              scope: containment.scope
+            }
+          end)
+        constraints ++ containment_constraints
+      else
+        constraints
+      end
+
+    # Add escalation constraints
+    constraints =
+      if length(state.escalation_queue) > 0 do
+        escalation_constraints =
+          Enum.map(state.escalation_queue, fn escalation ->
+            %{
+              type: :pending_escalation,
+              incident_id: escalation.incident_id,
+              level: escalation.level,
+              reason: escalation.reason
+            }
+          end)
+        constraints ++ escalation_constraints
+      else
+        constraints
+      end
+
+    constraints
+  end
+
+  defp extract_safety_metrics(state) do
+    # Return relevant safety metrics for monitoring
+    %{
+      constraints_active: length(get_active_constraints(state)),
+      active_incidents: map_size(state.active_incidents),
+      incident_history: length(state.incident_history),
+      active_containments: map_size(state.containment_status.active_containments),
+      escalation_queue: length(state.escalation_queue),
+      recovery_queue: length(state.recovery_queue),
+      evidence_entries: map_size(state.evidence_store),
+      incidents_total: state.statistics.incidents_total,
+      incidents_resolved: state.statistics.incidents_resolved,
+      containments_activated: state.statistics.containments_activated,
+      escalations_triggered: state.statistics.escalations_triggered,
+      recoveries_completed: state.statistics.recoveries_completed
+    }
   end
 
   # Scheduling functions
