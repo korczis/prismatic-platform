@@ -3081,7 +3081,14 @@ help:
     @echo "  debt-status     Show QDP status"
     @echo "  debt-scan       Scan for quality debt"
     @echo ""
-    @echo -e "{{BLUE}}🍄 MYCELIAL OPERATIONS:{{NC}}"
+    @echo -e "{{BLUE}}🍄 ENHANCED MYCELIAL ORCHESTRATION:{{NC}}"
+    @echo "  mycelialize-orchestrate     Enhanced consciousness-level orchestration"
+    @echo "  validate-mycelial-integration  Validate enhanced mycelial integration"
+    @echo "  update-docs-mycelial        Update documentation for mycelial enhancements"
+    @echo "  test-mycelial-integration   Test mycelial functionality"
+    @echo "  mycelial-emergency-heal     Emergency network healing protocols"
+    @echo ""
+    @echo -e "{{BLUE}}🍄 LEGACY MYCELIAL OPERATIONS:{{NC}}"
     @echo "  mycelial-status      Show network status"
     @echo "  mycelial-propagate   Propagate patterns across domains"
     @echo "  mycelial-analyze     Detect emergent patterns"
@@ -3172,4 +3179,168 @@ sync-context target="all":
         exit 1
     fi
 
-    echo -e "\n{{GREEN}}✅ Project Synapse context sync complete for '{{target}}'.{{NC}}"
+    echo -e "\n{{GREEN}}✅ Project Synapse context sync complete for '{{target}}'.{{NC}}"[38;2;248;248;242m# M5M Test Performance Optimization Justfile Commands[0m
+[38;2;248;248;242m# Enhanced test execution with M5M discipline compliance[0m
+
+[38;2;248;248;242m# Run optimized test suite with M5M monitoring[0m
+[38;2;248;248;242mtest-m5m:[0m
+[38;2;248;248;242m    @echo "🚀 Running M5M-optimized test suite..."[0m
+[38;2;248;248;242m    MIX_ENV=test mix test.performance --monitor --report[0m
+
+[38;2;248;248;242m# Run tests for specific category with optimization[0m
+[38;2;248;248;242mtest-category CATEGORY:[0m
+[38;2;248;248;242m    @echo "🎯 Running optimized tests for category: {{CATEGORY}}"[0m
+[38;2;248;248;242m    MIX_ENV=test mix test.performance --category {{CATEGORY}} --monitor[0m
+
+[38;2;248;248;242m# Run parallel test execution (experimental)[0m
+[38;2;248;248;242mtest-parallel:[0m
+[38;2;248;248;242m    @echo "⚡ Running parallel test suite..."[0m
+[38;2;248;248;242m    MIX_ENV=test mix test.performance --parallel --monitor --report[0m
+
+[38;2;248;248;242m# Validate M5M compliance[0m
+[38;2;248;248;242mvalidate-m5m:[0m
+[38;2;248;248;242m    @echo "🎯 Validating M5M test performance compliance..."[0m
+[38;2;248;248;242m    ./scripts/validate-m5m-test-performance.sh[0m
+
+[38;2;248;248;242m# Quick unit tests only (fastest execution)[0m
+[38;2;248;248;242mtest-unit:[0m
+[38;2;248;248;242m    @echo "⚡ Running unit tests only..."[0m
+[38;2;248;248;242m    MIX_ENV=test mix test.performance --category unit --timeout 60000[0m
+
+[38;2;248;248;242m# Integration tests with optimized pools[0m
+[38;2;248;248;242mtest-integration:[0m
+[38;2;248;248;242m    @echo "🔄 Running integration tests with optimization..."[0m
+[38;2;248;248;242m    MIX_ENV=test mix test.performance --category integration --timeout 120000[0m
+
+[38;2;248;248;242m# Property-based tests[0m
+[38;2;248;248;242mtest-property:[0m
+[38;2;248;248;242m    @echo "🧪 Running property-based tests..."[0m
+[38;2;248;248;242m    MIX_ENV=test mix test.performance --category property --timeout 180000[0m
+
+[38;2;248;248;242m# End-to-end tests[0m
+[38;2;248;248;242mtest-e2e:[0m
+[38;2;248;248;242m    @echo "🌐 Running end-to-end tests..."[0m
+[38;2;248;248;242m    MIX_ENV=test mix test.performance --category e2e --timeout 300000[0m
+
+[38;2;248;248;242m# Performance monitoring only (no test execution)[0m
+[38;2;248;248;242mtest-report:[0m
+[38;2;248;248;242m    @echo "📊 Generating performance report..."[0m
+[38;2;248;248;242m    MIX_ENV=test mix test.performance --report-only[0m
+
+[38;2;248;248;242m# Setup optimized test environment[0m
+[38;2;248;248;242mtest-setup:[0m
+[38;2;248;248;242m    @echo "🔧 Setting up optimized test environment..."[0m
+[38;2;248;248;242m    MIX_ENV=test mix deps.get[0m
+[38;2;248;248;242m    MIX_ENV=test mix ecto.create[0m
+[38;2;248;248;242m    MIX_ENV=test mix ecto.migrate[0m
+[38;2;248;248;242m    @echo "✅ Test environment ready for M5M optimization"[0m
+
+[38;2;248;248;242m# Clean test artifacts and restart[0m
+[38;2;248;248;242mtest-clean:[0m
+[38;2;248;248;242m    @echo "🧹 Cleaning test environment..."[0m
+[38;2;248;248;242m    MIX_ENV=test mix ecto.drop[0m
+[38;2;248;248;242m    rm -rf reports/test_performance_*[0m
+[38;2;248;248;242m    rm -rf _build/test[0m
+[38;2;248;248;242m    @echo "✅ Test environment cleaned"[0m
+
+[38;2;248;248;242m# Benchmark test performance[0m
+[38;2;248;248;242mtest-benchmark:[0m
+[38;2;248;248;242m    @echo "📈 Benchmarking test performance..."[0m
+[38;2;248;248;242m    MIX_ENV=test mix test.performance --monitor --report --verbose[0m
+
+[38;2;248;248;242m# CI/CD optimized test execution[0m
+[38;2;248;248;242mtest-ci:[0m
+[38;2;248;248;242m    @echo "🏗️ Running CI-optimized test suite..."[0m
+[38;2;248;248;242m    CI=true MIX_ENV=test mix test.performance --config test_optimized --timeout 240000[0m
+
+[38;2;248;248;242m# Development fast feedback loop[0m
+[38;2;248;248;242mtest-fast:[0m
+[38;2;248;248;242m    @echo "🚀 Fast development test loop..."[0m
+[38;2;248;248;242m    MIX_ENV=test mix test.performance --category unit --timeout 30000[0m
+
+[38;2;248;248;242m# Memory usage monitoring during tests[0m
+[38;2;248;248;242mtest-memory:[0m
+[38;2;248;248;242m    @echo "🧠 Running tests with memory monitoring..."[0m
+[38;2;248;248;242m    MIX_ENV=test mix test.performance --monitor --category unit | tee reports/memory_usage.log[0m
+
+[38;2;248;248;242m# CPU usage monitoring during tests[0m
+[38;2;248;248;242mtest-cpu:[0m
+[38;2;248;248;242m    @echo "💻 Running tests with CPU monitoring..."[0m
+[38;2;248;248;242m    MIX_ENV=test mix test.performance --monitor --category integration[0m
+
+[38;2;248;248;242m# Generate comprehensive performance analysis[0m
+[38;2;248;248;242mtest-analyze:[0m
+[38;2;248;248;242m    @echo "🔍 Generating comprehensive performance analysis..."[0m
+[38;2;248;248;242m    MIX_ENV=test mix test.performance --report-only --verbose[0m
+[38;2;248;248;242m    ./scripts/validate-m5m-test-performance.sh[0m
+[38;2;248;248;242m    @echo "📊 Analysis complete - check reports/ directory"[0m
+
+[38;2;248;248;242m# Test specific app with optimization[0m
+[38;2;248;248;242mtest-app APP:[0m
+[38;2;248;248;242m    @echo "📦 Testing app {{APP}} with optimization..."[0m
+[38;2;248;248;242m    MIX_ENV=test mix test apps/{{APP}}/test --max-cases $(nproc --all)[0m
+
+[38;2;248;248;242m# Regression testing for performance[0m
+[38;2;248;248;242mtest-regression:[0m
+[38;2;248;248;242m    @echo "🔄 Running performance regression tests..."[0m
+[38;2;248;248;242m    MIX_ENV=test mix test.performance --category unit --report[0m
+[38;2;248;248;242m    MIX_ENV=test mix test.performance --category integration --report[0m
+[38;2;248;248;242m    ./scripts/validate-m5m-test-performance.sh[0m
+
+[38;2;248;248;242m# Run tests with coverage and performance monitoring[0m
+[38;2;248;248;242mtest-coverage:[0m
+[38;2;248;248;242m    @echo "📊 Running tests with coverage and performance monitoring..."[0m
+[38;2;248;248;242m    MIX_ENV=test mix test.performance --monitor | tee reports/coverage_performance.log[0m
+
+[38;2;248;248;242m# Watch mode for continuous testing[0m
+[38;2;248;248;242mtest-watch:[0m
+[38;2;248;248;242m    @echo "👀 Starting watch mode for continuous testing..."[0m
+[38;2;248;248;242m    find apps/ test/ lib/ -name "*.exs" -o -name "*.ex" | entr -r just test-unit[0m
+
+[38;2;248;248;242m# Stress test the platform[0m
+[38;2;248;248;242mtest-stress:[0m
+[38;2;248;248;242m    @echo "💪 Running stress tests..."[0m
+[38;2;248;248;242m    for i in {1..5}; do \[0m
+[38;2;248;248;242m        echo "Stress test iteration $$i/5"; \[0m
+[38;2;248;248;242m        MIX_ENV=test mix test.performance --category unit --timeout 90000; \[0m
+[38;2;248;248;242m    done[0m
+
+[38;2;248;248;242m# Doctor check for test optimization issues[0m
+[38;2;248;248;242mtest-doctor:[0m
+[38;2;248;248;242m    @echo "🩺 Diagnosing test performance issues..."[0m
+[38;2;248;248;242m    MIX_ENV=test mix deps.get[0m
+[38;2;248;248;242m    MIX_ENV=test mix compile --warnings-as-errors[0m
+[38;2;248;248;242m    MIX_ENV=test mix credo --strict[0m
+[38;2;248;248;242m    MIX_ENV=test mix dialyzer[0m
+[38;2;248;248;242m    ./scripts/validate-m5m-test-performance.sh[0m
+
+[38;2;248;248;242m# Show test performance help[0m
+[38;2;248;248;242mtest-help:[0m
+[38;2;248;248;242m    @echo "📚 M5M Test Performance Commands:"[0m
+[38;2;248;248;242m    @echo ""[0m
+[38;2;248;248;242m    @echo "🚀 Basic Commands:"[0m
+[38;2;248;248;242m    @echo "  test-m5m           - Run complete M5M-optimized test suite"[0m
+[38;2;248;248;242m    @echo "  test-category CAT  - Run specific category (unit/integration/property/e2e)"[0m
+[38;2;248;248;242m    @echo "  test-parallel      - Run parallel test execution"[0m
+[38;2;248;248;242m    @echo "  validate-m5m       - Validate M5M compliance"[0m
+[38;2;248;248;242m    @echo ""[0m
+[38;2;248;248;242m    @echo "⚡ Quick Commands:"[0m
+[38;2;248;248;242m    @echo "  test-unit         - Unit tests only (fastest)"[0m
+[38;2;248;248;242m    @echo "  test-integration  - Integration tests with optimization"[0m
+[38;2;248;248;242m    @echo "  test-fast         - Fast development feedback loop"[0m
+[38;2;248;248;242m    @echo ""[0m
+[38;2;248;248;242m    @echo "📊 Analysis Commands:"[0m
+[38;2;248;248;242m    @echo "  test-report       - Generate performance report"[0m
+[38;2;248;248;242m    @echo "  test-benchmark    - Benchmark test performance"[0m
+[38;2;248;248;242m    @echo "  test-analyze      - Comprehensive performance analysis"[0m
+[38;2;248;248;242m    @echo ""[0m
+[38;2;248;248;242m    @echo "🔧 Utility Commands:"[0m
+[38;2;248;248;242m    @echo "  test-setup        - Setup optimized test environment"[0m
+[38;2;248;248;242m    @echo "  test-clean        - Clean test environment"[0m
+[38;2;248;248;242m    @echo "  test-doctor       - Diagnose performance issues"[0m
+[38;2;248;248;242m    @echo ""[0m
+[38;2;248;248;242m    @echo "📈 Target Performance (M5M Compliance):"[0m
+[38;2;248;248;242m    @echo "  • Complete suite: <3 minutes"[0m
+[38;2;248;248;242m    @echo "  • Individual categories: <5 minutes"[0m
+[38;2;248;248;242m    @echo "  • Memory usage: <2GB peak"[0m
+[38;2;248;248;242m    @echo "  • CPU efficiency: >80%"[0m
