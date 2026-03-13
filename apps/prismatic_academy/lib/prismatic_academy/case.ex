@@ -37,6 +37,7 @@ defmodule PrismaticAcademy.Case do
         title: "Basic WHOIS Domain Analysis",
         description:
           "Learn fundamental WHOIS data interpretation and domain reputation assessment techniques.",
+        category: :osint,
         difficulty: :beginner,
         estimated_duration: 30,
         lab_type: "playbook",
@@ -47,6 +48,7 @@ defmodule PrismaticAcademy.Case do
         title: "Introduction to Security Scanning",
         description:
           "Learn basics of vulnerability scanning with practical examples and tool comparisons.",
+        category: :security,
         difficulty: :beginner,
         estimated_duration: 25,
         lab_type: "blackboard",
@@ -57,6 +59,7 @@ defmodule PrismaticAcademy.Case do
         title: "Code Quality Fundamentals",
         description:
           "Understanding basic quality metrics, linting rules, and testing coverage principles.",
+        category: :engineering,
         difficulty: :beginner,
         estimated_duration: 35,
         lab_type: "playbook",
@@ -69,6 +72,7 @@ defmodule PrismaticAcademy.Case do
         title: "OSINT Signal Synthesis under Uncertainty",
         description:
           "Learn to correlate intelligence signals when sources conflict and evidence is incomplete.",
+        category: :osint,
         difficulty: :intermediate,
         estimated_duration: 45,
         lab_type: "playbook",
@@ -78,6 +82,7 @@ defmodule PrismaticAcademy.Case do
         slug: "security-assessment-partial-data",
         title: "Security Assessment with Partial Data",
         description: "Evaluate security posture when scan results conflict with manual analysis.",
+        category: :security,
         difficulty: :intermediate,
         estimated_duration: 60,
         lab_type: "blackboard",
@@ -88,6 +93,7 @@ defmodule PrismaticAcademy.Case do
         title: "API Security Analysis with OpenAPI Specs",
         description:
           "Analyze REST API security using OpenAPI specifications and automated testing tools.",
+        category: :security,
         difficulty: :intermediate,
         estimated_duration: 55,
         lab_type: "blackboard",
@@ -98,6 +104,7 @@ defmodule PrismaticAcademy.Case do
         title: "Social Media Intelligence Gathering",
         description:
           "Extract and correlate intelligence from multiple social media platforms with privacy awareness.",
+        category: :osint,
         difficulty: :intermediate,
         estimated_duration: 50,
         lab_type: "playbook",
@@ -108,6 +115,7 @@ defmodule PrismaticAcademy.Case do
         title: "Multi-Framework Compliance Mapping",
         description:
           "Map security controls across NIS2, ISO 27001, and NIST frameworks with gap analysis.",
+        category: :compliance,
         difficulty: :intermediate,
         estimated_duration: 75,
         lab_type: "blackboard",
@@ -120,6 +128,7 @@ defmodule PrismaticAcademy.Case do
         title: "Quality Debt vs. Feature Velocity Trade-offs",
         description:
           "Navigate technical debt decisions under business pressure and user demands.",
+        category: :engineering,
         difficulty: :advanced,
         estimated_duration: 90,
         lab_type: "lean4",
@@ -130,6 +139,7 @@ defmodule PrismaticAcademy.Case do
         title: "Advanced Persistent Threat (APT) Hunting",
         description:
           "Hunt sophisticated adversaries using behavioral analysis and machine learning techniques.",
+        category: :security,
         difficulty: :advanced,
         estimated_duration: 120,
         lab_type: "playbook",
@@ -140,6 +150,7 @@ defmodule PrismaticAcademy.Case do
         title: "Formal Security Property Verification",
         description:
           "Use formal methods to prove security properties of cryptographic protocols and systems.",
+        category: :security,
         difficulty: :advanced,
         estimated_duration: 150,
         lab_type: "lean4",
@@ -150,6 +161,7 @@ defmodule PrismaticAcademy.Case do
         title: "Distributed System Security Analysis",
         description:
           "Analyze security properties of distributed systems under network partitions and Byzantine faults.",
+        category: :engineering,
         difficulty: :advanced,
         estimated_duration: 135,
         lab_type: "lean4",
@@ -160,6 +172,7 @@ defmodule PrismaticAcademy.Case do
         title: "AI Model Adversarial Attack Analysis",
         description:
           "Analyze adversarial attacks against machine learning models and develop defense strategies.",
+        category: :ai,
         difficulty: :advanced,
         estimated_duration: 110,
         lab_type: "blackboard",
@@ -178,6 +191,7 @@ defmodule PrismaticAcademy.Case do
     case_config = %{
       slug: "osint-signal-synthesis",
       title: "OSINT Signal Synthesis under Uncertainty",
+      category: :osint,
       description:
         "Learn to correlate intelligence signals when sources conflict and evidence is incomplete.",
       narrative: """
@@ -267,6 +281,7 @@ defmodule PrismaticAcademy.Case do
     case_config = %{
       slug: "security-assessment-partial-data",
       title: "Security Assessment with Partial Data",
+      category: :security,
       description: "Evaluate security posture when scan results conflict with manual analysis.",
       narrative: """
       # Security Assessment with Partial Data
@@ -362,6 +377,7 @@ defmodule PrismaticAcademy.Case do
     case_config = %{
       slug: "quality-velocity-tradeoffs",
       title: "Quality Debt vs. Feature Velocity Trade-offs",
+      category: :engineering,
       description: "Navigate technical debt decisions under business pressure and user demands.",
       narrative: """
       # Quality Debt vs. Feature Velocity Trade-offs
@@ -444,6 +460,7 @@ defmodule PrismaticAcademy.Case do
     case_config = %{
       slug: "basic-whois-analysis",
       title: "Basic WHOIS Domain Analysis",
+      category: :osint,
       description:
         "Learn fundamental WHOIS data interpretation and domain reputation assessment techniques.",
       narrative: """
@@ -507,6 +524,7 @@ defmodule PrismaticAcademy.Case do
     case_config = %{
       slug: "intro-security-scanning",
       title: "Introduction to Security Scanning",
+      category: :security,
       description:
         "Learn basics of vulnerability scanning with practical examples and tool comparisons.",
       narrative: """
@@ -571,6 +589,7 @@ defmodule PrismaticAcademy.Case do
     case_config = %{
       slug: "code-quality-basics",
       title: "Code Quality Fundamentals",
+      category: :engineering,
       description:
         "Understanding basic quality metrics, linting rules, and testing coverage principles.",
       narrative: """
@@ -635,6 +654,7 @@ defmodule PrismaticAcademy.Case do
     case_config = %{
       slug: "api-security-analysis",
       title: "API Security Analysis with OpenAPI Specs",
+      category: :security,
       description:
         "Analyze REST API security using OpenAPI specifications and automated testing tools.",
       narrative: """
@@ -702,6 +722,7 @@ defmodule PrismaticAcademy.Case do
     case_config = %{
       slug: "social-media-osint",
       title: "Social Media Intelligence Gathering",
+      category: :osint,
       description:
         "Extract and correlate intelligence from multiple social media platforms with privacy awareness.",
       narrative: """
@@ -769,6 +790,7 @@ defmodule PrismaticAcademy.Case do
     case_config = %{
       slug: "compliance-framework-mapping",
       title: "Multi-Framework Compliance Mapping",
+      category: :compliance,
       description:
         "Map security controls across NIS2, ISO 27001, and NIST frameworks with gap analysis.",
       narrative: """
@@ -836,6 +858,7 @@ defmodule PrismaticAcademy.Case do
     case_config = %{
       slug: "advanced-threat-hunting",
       title: "Advanced Persistent Threat (APT) Hunting",
+      category: :security,
       description:
         "Hunt sophisticated adversaries using behavioral analysis and machine learning techniques.",
       narrative: """
@@ -903,6 +926,7 @@ defmodule PrismaticAcademy.Case do
     case_config = %{
       slug: "formal-security-proofs",
       title: "Formal Security Property Verification",
+      category: :security,
       description:
         "Use formal methods to prove security properties of cryptographic protocols and systems.",
       narrative: """
@@ -970,6 +994,7 @@ defmodule PrismaticAcademy.Case do
     case_config = %{
       slug: "distributed-system-analysis",
       title: "Distributed System Security Analysis",
+      category: :engineering,
       description:
         "Analyze security properties of distributed systems under network partitions and Byzantine faults.",
       narrative: """
@@ -1041,6 +1066,7 @@ defmodule PrismaticAcademy.Case do
     case_config = %{
       slug: "ai-adversarial-analysis",
       title: "AI Model Adversarial Attack Analysis",
+      category: :ai,
       description:
         "Analyze adversarial attacks against machine learning models and develop defense strategies.",
       narrative: """

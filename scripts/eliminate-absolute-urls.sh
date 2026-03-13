@@ -1,5 +1,7 @@
 #!/bin/bash
 set -euo pipefail
+SCRIPT_DIR="$(cd "$(dirname "")" && pwd)"
+PROJECT_ROOT="$(cd "/.." && pwd)"
 
 # ABSOLUTE URL ELIMINATION SCRIPT
 # Purpose: Eliminate absolute URLs according to doctrine - use relative URLs for internal links
@@ -7,6 +9,8 @@ set -euo pipefail
 # License: GHL v2.0
 
 set -euo pipefail
+SCRIPT_DIR="$(cd "$(dirname "")" && pwd)"
+PROJECT_ROOT="$(cd "/.." && pwd)"
 
 # Colors for output
 RED='\033[0;31m'

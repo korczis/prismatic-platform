@@ -168,6 +168,7 @@ defmodule PrismaticWeb.Academy.CasesLive do
               difficulty: config.difficulty,
               estimated_duration: config.estimated_duration,
               lab_type: config.lab_type,
+              category: config[:category],
               tags: config[:tags] || []
             }
           end)

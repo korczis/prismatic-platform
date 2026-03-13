@@ -1,5 +1,6 @@
-#!/bin/bash
-# 🚀 HOTEL SQUAD: Ultra-fast development server startup
+#!/usr/bin/env bash
+set -euo pipefail
+# HOTEL SQUAD: Ultra-fast development server startup
 # Optimized for <2s hot reload performance
 
 export MIX_ENV=dev

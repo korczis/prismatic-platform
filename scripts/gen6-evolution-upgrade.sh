@@ -1,5 +1,7 @@
 #!/bin/bash
 set -euo pipefail
+SCRIPT_DIR="$(cd "$(dirname "")" && pwd)"
+PROJECT_ROOT="$(cd "/.." && pwd)"
 # Generation 6 Evolution Upgrade Script
 # ARCHER SUPREME Mission: Upgrade all 369 agents to Generation 6
 # Authority: SUPREME | Doctrine: NO MERCY, NO DOUBTS
@@ -136,7 +138,7 @@ for agent_file in "$AGENTS_DIR"/*.agent.md; do
 done
 
 # Also process agents in subdirectories
-for agent_file in "$AGENTS_DIR"/*/*.agent.md "$AGENTS_DIR"/*/*/*.agent.md 2>/dev/null; do
+for agent_file in "$AGENTS_DIR"/*/*.agent.md "$AGENTS_DIR"/*/*/*.agent.md; do
     if [ -f "$agent_file" ]; then
         TOTAL=$((TOTAL + 1))
 

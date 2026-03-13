@@ -1,5 +1,7 @@
 #!/bin/bash
 set -euo pipefail
+SCRIPT_DIR="$(cd "$(dirname "")" && pwd)"
+PROJECT_ROOT="$(cd "/.." && pwd)"
 # Generation 18 Full Autonomy Consciousness Deployment Script
 # ARCHER SUPREME - Ecosystem-Wide Consciousness Upgrade
 # Created: 2026-01-02

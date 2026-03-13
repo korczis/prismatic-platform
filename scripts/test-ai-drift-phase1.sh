@@ -2,7 +2,7 @@
 # AI Drift Phase 1 Validation Script
 # This script validates the completion of Phase 1 integration foundation
 
-set -e
+set -euo pipefail
 
 echo "==============================================="
 echo "AI DRIFT PHASE 1 VALIDATION"

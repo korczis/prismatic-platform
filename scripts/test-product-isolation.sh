@@ -2,7 +2,7 @@
 # Product Isolation Framework Verification Script
 # Tests complete isolation between products (Perimeter and AI Drift)
 
-set -e
+set -euo pipefail
 
 # Colors for output
 RED='\033[0;31m'

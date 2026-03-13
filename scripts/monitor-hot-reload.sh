@@ -1,5 +1,6 @@
-#!/bin/bash
-# 🚀 HOTEL SQUAD: Hot reload performance monitor
+#!/usr/bin/env bash
+set -euo pipefail
+# HOTEL SQUAD: Hot reload performance monitor
 # Measures actual hot reload times to validate <2s target
 
 echo "=== HOT RELOAD PERFORMANCE MONITOR ==="

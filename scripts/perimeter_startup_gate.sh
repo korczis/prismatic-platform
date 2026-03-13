@@ -1,11 +1,15 @@
 #!/bin/bash
 set -euo pipefail
+SCRIPT_DIR="$(cd "$(dirname "")" && pwd)"
+PROJECT_ROOT="$(cd "/.." && pwd)"
 
 # Perimeter Startup Gate - Mechanical Enforcement
 # NO-BYPASS MODE - ABSOLUTE COMPLIANCE
 # Authority: apps/prismatic_perimeter_web/docs/PERIMETER_STARTUP_GUIDE.md
 
 set -euo pipefail
+SCRIPT_DIR="$(cd "$(dirname "")" && pwd)"
+PROJECT_ROOT="$(cd "/.." && pwd)"
 
 # Ensure logging directory exists
 mkdir -p tmp
@@ -191,7 +195,7 @@ echo ""
 echo "STEP 9 — STABILITY VERIFICATION"
 echo "==============================="
 
-# Sleep 180 seconds to prove stability
+# M5M:LONG_OPERATION_OK - Stability soak test requires sustained uptime verification
 echo "Proving stability for 180 seconds..."
 sleep 180
 

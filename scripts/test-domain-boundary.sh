@@ -2,7 +2,7 @@
 # Test script to verify domain boundary closure for Prismatic Perimeter
 # This ensures the web layer doesn't directly access Repo/Ecto.Multi or repositories
 
-set -e
+set -euo pipefail
 
 echo "=== Domain Boundary Regression Test ==="
 echo

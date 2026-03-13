@@ -737,7 +737,7 @@ steroid_validate_input() {
       ;;
     command)
       # No shell metacharacters
-      if [[ "$input" =~ [;\|\&\`\$\(\)\{\}\<\>] ]]; then
+      if [[ "$input" =~ [';''|''&''`''$''('')''{''}''>''<'] ]]; then
         return 1
       fi
       ;;

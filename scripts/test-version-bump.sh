@@ -1,7 +1,7 @@
 #!/bin/bash
 # Test script for version bump functionality
 
-set -e
+set -euo pipefail
 
 echo "🧪 Testing Prismatic Version Management System"
 echo "============================================="

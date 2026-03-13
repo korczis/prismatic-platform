@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
+SCRIPT_DIR="$(cd "$(dirname "")" && pwd)"
+PROJECT_ROOT="$(cd "/.." && pwd)"
 # enhance-agent-crosslinks.sh - Systematic agent cross-linking enhancement
 # Processes all AIAD agents in batches of 50, adding:
 #   1. Enhanced Related Agents sections
@@ -12,6 +14,8 @@ set -euo pipefail
 #   If no batch specified, shows status overview
 
 set -euo pipefail
+SCRIPT_DIR="$(cd "$(dirname "")" && pwd)"
+PROJECT_ROOT="$(cd "/.." && pwd)"
 
 AGENTS_DIR="""/.aiad/agents"
 PROGRESS_FILE="""/.aiad/agents/.crosslink-progress"

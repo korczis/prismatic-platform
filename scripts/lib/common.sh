@@ -24,7 +24,7 @@ SCRIPTS_DIR="$(cd "${COMMON_LIB_DIR}/.." && pwd)"
 PROJECT_ROOT="${PROJECT_ROOT:-$(cd "${SCRIPTS_DIR}/.." && pwd)}"
 
 # Version
-COMMON_LIB_VERSION="1.0.0"
+COMMON_LIB_VERSION="2.0.0"
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Color Support
@@ -528,4 +528,115 @@ finish_script() {
   fi
 
   exit "$exit_code"
+}
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Argument Parsing Helpers (v2.0)
+# ─────────────────────────────────────────────────────────────────────────────
+
+# Standard --help flag detection. Call early in main().
+# Usage: check_help_flag "$@" "script-name" "Brief description" "  --flag  Description"
+check_help_flag() {
+  local args=("$@")
+  # Last 3 args are script_name, description, usage_lines
+  local n=${#args[@]}
+  local usage_extra="${args[$((n-1))]}"
+  local description="${args[$((n-2))]}"
+  local script_name="${args[$((n-3))]}"
+
+  for arg in "${args[@]:0:$((n-3))}"; do
+    if [[ "$arg" == "--help" || "$arg" == "-h" ]]; then
+      echo "Usage: $script_name [OPTIONS]"
+      echo ""
+      echo "$description"
+      echo ""
+      echo "Options:"
+      echo "  -h, --help     Show this help message"
+      echo "  --verbose      Enable verbose output"
+      echo "  --quiet        Suppress non-essential output"
+      if [[ -n "$usage_extra" ]]; then
+        echo "$usage_extra"
+      fi
+      exit 0
+    fi
+  done
+}
+
+# Parse common flags (--verbose, --quiet, --json, --fix)
+# Sets global variables: VERBOSE, QUIET, JSON_OUTPUT, AUTO_FIX
+parse_common_flags() {
+  VERBOSE="${VERBOSE:-0}"
+  QUIET="${QUIET:-0}"
+  JSON_OUTPUT="${JSON_OUTPUT:-0}"
+  AUTO_FIX="${AUTO_FIX:-0}"
+
+  for arg in "$@"; do
+    case "$arg" in
+      --verbose|-v) VERBOSE=1 ;;
+      --quiet|-q) QUIET=1 ;;
+      --json) JSON_OUTPUT=1 ;;
+      --fix) AUTO_FIX=1 ;;
+    esac
+  done
+}
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Safe Directory Operations (v2.0)
+# ─────────────────────────────────────────────────────────────────────────────
+
+# Change directory with error handling
+safe_cd() {
+  local dir="$1"
+  local context="${2:-}"
+  if ! cd "$dir" 2>/dev/null; then
+    if [[ -n "$context" ]]; then
+      log_error "Failed to cd to '$dir' ($context)"
+    else
+      log_error "Failed to cd to '$dir'"
+    fi
+    return 1
+  fi
+}
+
+# ─────────────────────────────────────────────────────────────────────────────
+# JSON Output Helpers (v2.0)
+# ─────────────────────────────────────────────────────────────────────────────
+
+# Output a JSON key-value pair (for --json mode)
+json_kv() {
+  local key="$1"
+  local value="$2"
+  printf '"%s": "%s"' "$key" "$value"
+}
+
+# Output a JSON number
+json_num() {
+  local key="$1"
+  local value="$2"
+  printf '"%s": %s' "$key" "$value"
+}
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Platform Helpers (v2.0)
+# ─────────────────────────────────────────────────────────────────────────────
+
+# Detect OS
+detect_os() {
+  case "$(uname -s)" in
+    Darwin) echo "macos" ;;
+    Linux)  echo "linux" ;;
+    *)      echo "unknown" ;;
+  esac
+}
+
+# Check if running in CI
+is_ci() {
+  [[ -n "${CI:-}" || -n "${GITHUB_ACTIONS:-}" || -n "${GITLAB_CI:-}" ]]
+}
+
+# Count files matching a pattern (safe for large repos)
+count_files() {
+  local pattern="$1"
+  local dir="${2:-.}"
+  find "$dir" -name "$pattern" -type f 2>/dev/null | wc -l | tr -d ' '
 }

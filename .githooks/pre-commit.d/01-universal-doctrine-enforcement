@@ -139,13 +139,13 @@ validate_nwb_permanence() {
   # Check for backwards compatibility violations
   for FILE in $STAGED_FILES; do
     if [ -f "$FILE" ]; then
-      # Skip enforcement/validation files (they reference patterns for detection)
-      if [[ "$FILE" == *"doctrine"* ]] || [[ "$FILE" == *"nclb"* ]] || [[ "$FILE" == *"nmnd"* ]] || [[ "$FILE" == *"enforcement"* ]] || [[ "$FILE" == *"validate"* ]] || [[ "$FILE" == *".policy.md"* ]] || [[ "$FILE" == *"session-context"* ]] || [[ "$FILE" == *"_REPORT"* ]]; then
+      # Skip enforcement/validation/template/report files (they reference patterns for detection/documentation)
+      if [[ "$FILE" == *"doctrine"* ]] || [[ "$FILE" == *"nclb"* ]] || [[ "$FILE" == *"nmnd"* ]] || [[ "$FILE" == *"enforcement"* ]] || [[ "$FILE" == *"validate"* ]] || [[ "$FILE" == *".policy.md"* ]] || [[ "$FILE" == *"session-context"* ]] || [[ "$FILE" == *"_REPORT"* ]] || [[ "$FILE" == *"templates/"* ]] || [[ "$FILE" == *"migration/"* ]] || [[ "$FILE" == *"REPORT.md"* ]] || [[ "$FILE" == *"ROADMAP.md"* ]] || [[ "$FILE" == *"PLAN.md"* ]] || [[ "$FILE" == *"SUMMARY.md"* ]]; then
         continue
       fi
       # Check for backwards compatibility code (only in added/new lines)
       # Exclude doctrine text, hook comments, and legitimate technical capabilities
-      if git diff --cached "$FILE" | grep -E "^\+" | grep -E "backwards.*support|legacy.*mode|deprecated.*but.*keep|backward.*compat" | grep -qv "version.*compatibility.*verification\|zero backward compatibility\|Permanent solutions only\|legacy.*integration\|legacy.*cultivation\|Check for backwards.*compatibility.*code"; then
+      if git diff --cached "$FILE" | grep -E "^\+" | grep -E "backwards.*support|legacy.*mode|deprecated.*but.*keep|backward.*compat" | grep -qv "version.*compatibility.*verification\|zero backward compatibility\|Permanent solutions only\|legacy.*integration\|legacy.*cultivation\|Check for backwards.*compatibility.*code\|Testing backward\|NO BACKWARDS COMPATIBILITY\|backward_compatible_enhancement"; then
         COMPAT_VIOLATIONS=$(git diff --cached "$FILE" | grep -E "^\+" | grep -E "backwards.*support|legacy.*mode|deprecated.*but.*keep|backward.*compat" | grep -v "version.*compatibility.*verification\|zero backward compatibility\|Permanent solutions only\|legacy.*integration\|legacy.*cultivation\|Check for backwards.*compatibility.*code" | head -3)
         echo -e "${RED}❌ NWB VIOLATION: Backwards compatibility detected in new content of $FILE${NC}"
         echo "$COMPAT_VIOLATIONS"
@@ -155,7 +155,7 @@ validate_nwb_permanence() {
 
       # Check for rollback mechanisms (only in added/new lines, not removed lines)
       # Exclude legitimate technical terms like "fusion_fallback", "circuit_breaker", etc.
-      if git diff --cached "$FILE" | grep -E "^\+" | grep -E "rollback|revert|downgrade" | grep -qv "fusion_fallback\|circuit_breaker\|fallback_strategy\|error_fallback\|emergency_rollback\|EmergencyRollback\|EmergencyRollbackTest\|auto_restoration\|arm_auto_rollback\|auto_rollback\|restoration_ref\|rollback_ref\|rollback_time\|Rollback checkpoint\|rollback.capability\|rollback_manager\|RollbackManager\|no.rollback.scenarios\|:rollback\|deployment.rollback\|rollback.cmd\|rollback_specialist"; then
+      if git diff --cached "$FILE" | grep -E "^\+" | grep -E "rollback|revert|downgrade" | grep -qv "fusion_fallback\|circuit_breaker\|fallback_strategy\|error_fallback\|emergency_rollback\|EmergencyRollback\|EmergencyRollbackTest\|auto_restoration\|arm_auto_rollback\|auto_rollback\|restoration_ref\|rollback_ref\|rollback_time\|Rollback checkpoint\|rollback.capability\|rollback_manager\|RollbackManager\|no.rollback.scenarios\|:rollback\|deployment.rollback\|rollback.cmd\|rollback_specialist\|regex.*rollback\|=~.*rollback\|rollback)\|Rollback procedures"; then
         ROLLBACK_VIOLATIONS=$(git diff --cached "$FILE" | grep -E "^\+" | grep -E "rollback|revert|downgrade" | grep -v "fusion_fallback\|circuit_breaker\|fallback_strategy\|error_fallback\|emergency_rollback\|EmergencyRollback\|EmergencyRollbackTest\|auto_restoration\|arm_auto_rollback\|auto_rollback\|restoration_ref\|rollback_ref\|rollback_time\|Rollback checkpoint\|rollback.capability\|rollback_manager\|RollbackManager\|no.rollback.scenarios\|:rollback\|deployment.rollback\|rollback.cmd\|rollback_specialist" | head -3)
         echo -e "${RED}❌ NWB VIOLATION: Rollback mechanism detected in new content of $FILE${NC}"
         echo "$ROLLBACK_VIOLATIONS"

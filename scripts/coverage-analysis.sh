@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
+SCRIPT_DIR="$(cd "$(dirname "")" && pwd)"
+PROJECT_ROOT="$(cd "/.." && pwd)"
 # Comprehensive Test Coverage Analysis for MVP Readiness
 # Target: 90%+ coverage on critical paths (mycelium, billing, cache)
 

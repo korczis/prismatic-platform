@@ -3,11 +3,13 @@
 # Validate Chart.js implementations in glossary terms
 # Usage: ./scripts/validate-chart-implementations.sh
 
-set -e
+set -euo pipefail
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
-echo "🔍 Validating Chart.js implementations in glossary terms..."
+echo "Validating Chart.js implementations in glossary terms..."
 
-GLOSSARY_DIR="/Users/korczis/dev/prismatic-platform/sites/promo/content/glossary"
+GLOSSARY_DIR="$PROJECT_ROOT/sites/promo/content/glossary"
 TARGET_FILES=("mutation-score.md" "entity-graph.md" "performance-testing.md")
 
 validation_passed=true
@@ -69,7 +71,7 @@ for file in "${TARGET_FILES[@]}"; do
 done
 
 # Check for Chart.js CDN in base template
-BASE_TEMPLATE="/Users/korczis/dev/prismatic-platform/sites/promo/templates/base.html"
+BASE_TEMPLATE="$PROJECT_ROOT/sites/promo/templates/base.html"
 if [[ -f "$BASE_TEMPLATE" ]]; then
     echo "📄 Checking Chart.js CDN inclusion..."
     if grep -q "chart\.js" "$BASE_TEMPLATE"; then

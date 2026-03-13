@@ -1,5 +1,7 @@
 #!/bin/bash
 set -euo pipefail
+SCRIPT_DIR="$(cd "$(dirname "")" && pwd)"
+PROJECT_ROOT="$(cd "/.." && pwd)"
 
 # PRISMATIC PERIMETER MVP - GitLab Issues Creation Script using curl
 # Creates all 15 issues for milestones 6240099, 6240100, 6240101, 6250432

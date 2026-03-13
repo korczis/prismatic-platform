@@ -2,7 +2,7 @@
 # Test script for PRISMATIC_PRODUCT framework
 # Tests different product modes to ensure applications start/skip correctly
 
-set -e
+set -euo pipefail
 
 echo "=========================================="
 echo "PRISMATIC_PRODUCT Framework Test"
@@ -49,13 +49,13 @@ test_product_mode "sparkline" "Sparkline (Content Analysis)" "4002"
 test_product_mode "ai_drift" "AI Drift (Drift Detection)" "4003"
 test_product_mode "prismatic_web" "Main Web Interface" "4000"
 
-# Test backward compatibility
-echo -e "${YELLOW}Testing backward compatibility...${NC}"
+# Test standalone mode operation
+echo -e "${YELLOW}Testing standalone mode operation...${NC}"
 echo
 
 unset PRISMATIC_PRODUCT
 export STANDALONE=true
-echo "STANDALONE=true (legacy mode)"
+echo "STANDALONE=true (standalone mode)"
 mix product.test 2>/dev/null | grep "Mode:" || true
 unset STANDALONE
 
