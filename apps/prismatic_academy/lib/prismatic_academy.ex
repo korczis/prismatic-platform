@@ -228,7 +228,39 @@ defmodule PrismaticAcademy do
   """
   @spec get_case(String.t()) :: {:ok, map()} | {:error, :not_found | atom()}
   def get_case(case_slug) when is_binary(case_slug) do
-    Case.get_by_slug(case_slug)
+    case Case.get_by_slug(case_slug) do
+      {:ok, _} = result ->
+        result
+
+      {:error, :not_found} ->
+        # Fall back to TopicRegistry for dynamically registered topics
+        case PrismaticAcademy.TopicRegistry.get_topic(case_slug) do
+          {:ok, {module, config}} ->
+            # Build a case_config from the topic module's callbacks
+            case_data =
+              config
+              |> Map.put(:narrative, get_topic_narrative(module))
+              |> Map.put(:learning_objectives, config[:learning_objectives] || [])
+              |> Map.put(:prerequisites, config[:prerequisites] || [])
+              |> Map.put(:evidence_types, config[:evidence_types] || [])
+              |> Map.put(:success_criteria, config[:success_criteria] || %{})
+
+            {:ok, case_data}
+
+          {:error, _} ->
+            {:error, :not_found}
+        end
+    end
+  end
+
+  @spec get_topic_narrative(module()) :: String.t()
+  defp get_topic_narrative(module) do
+    if function_exported?(module, :get_content, 0) do
+      content = module.get_content()
+      Map.get(content, :narrative, Map.get(content, :overview, ""))
+    else
+      ""
+    end
   end
 
   # User Progress Management

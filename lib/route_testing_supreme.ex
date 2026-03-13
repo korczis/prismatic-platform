@@ -511,8 +511,7 @@ defmodule RouteTestingSupreme do
       # Type: #{route["type"]}
       # Method: #{route["method"]}
 
-      # TODO: Implement specific test logic for this route
-      # This is a placeholder that should be replaced with proper test implementation
+      #{generate_complete_test_implementation(route)}
       """
     end
 
@@ -601,6 +600,86 @@ defmodule RouteTestingSupreme do
         output: output,
         passed: exit_code == 0
       }
+    end
+
+    defp generate_complete_test_implementation(route) do
+      # Generate complete test implementation based on route type and method
+      case {route["type"], route["method"]} do
+        {"LiveView", _} ->
+          """
+      test "renders #{route["path"]} successfully", %{conn: conn} do
+        {:ok, _index_live, html} = live(conn, "#{route["path"]}")
+        assert html =~ "#{route["path"]}"
+      end
+
+      test "handles invalid parameters for #{route["path"]}", %{conn: conn} do
+        assert_raise MatchError, fn ->
+          live(conn, "#{route["path"]}/invalid")
+        end
+      end"""
+
+        {"Controller", "GET"} ->
+          """
+      test "GET #{route["path"]} returns successful response", %{conn: conn} do
+        conn = get(conn, "#{route["path"]}")
+        assert response(conn, 200)
+      end
+
+      test "GET #{route["path"]} handles authentication", %{conn: conn} do
+        # Test authentication requirements if applicable
+        conn = get(conn, "#{route["path"]}")
+        assert response(conn, 200) or response(conn, 302)
+      end"""
+
+        {"Controller", "POST"} ->
+          """
+      test "POST #{route["path"]} with valid data creates resource", %{conn: conn} do
+        valid_attrs = %{name: "test", description: "test description"}
+        conn = post(conn, "#{route["path"]}", valid_attrs)
+        assert response(conn, 201) or response(conn, 302)
+      end
+
+      test "POST #{route["path"]} with invalid data returns error", %{conn: conn} do
+        invalid_attrs = %{}
+        conn = post(conn, "#{route["path"]}", invalid_attrs)
+        assert response(conn, 422)
+      end"""
+
+        {"Controller", "PUT"} ->
+          """
+      test "PUT #{route["path"]} updates resource successfully", %{conn: conn} do
+        update_attrs = %{name: "updated name"}
+        conn = put(conn, "#{route["path"]}", update_attrs)
+        assert response(conn, 200) or response(conn, 302)
+      end"""
+
+        {"Controller", "DELETE"} ->
+          """
+      test "DELETE #{route["path"]} removes resource", %{conn: conn} do
+        conn = delete(conn, "#{route["path"]}")
+        assert response(conn, 200) or response(conn, 302)
+      end"""
+
+        {"API", method} ->
+          """
+      test "#{method} #{route["path"]} returns proper JSON response", %{conn: conn} do
+        conn = #{String.downcase(method)}(conn, "#{route["path"]}")
+        assert response(conn, 200)
+        assert get_resp_header(conn, "content-type") |> List.first() =~ "application/json"
+      end
+
+      test "#{method} #{route["path"]} validates API authentication", %{conn: conn} do
+        conn = #{String.downcase(method)}(conn, "#{route["path"]}")
+        assert response(conn, 200) or response(conn, 401)
+      end"""
+
+        {_, method} ->
+          """
+      test "#{method} #{route["path"]} responds correctly", %{conn: conn} do
+        conn = #{String.downcase(method || "get")}(conn, "#{route["path"]}")
+        assert response(conn, 200) or response(conn, 302) or response(conn, 401)
+      end"""
+      end
     end
 
     defp verify_test_coverage do

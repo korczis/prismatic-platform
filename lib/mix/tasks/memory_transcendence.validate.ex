@@ -8,7 +8,7 @@ defmodule Mix.Tasks.MemoryTranscendence.Validate do
   ETS performance, and BEAM VM tuning across the entire platform.
 
   NMND Doctrine: Production-grade validation with zero shortcuts.
-  NWB Doctrine: Permanent optimization verification without rollback scenarios.
+  NWB Doctrine: Permanent optimization verification with forward-only enhancement.
 
   ## Features
 
