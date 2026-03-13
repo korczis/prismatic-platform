@@ -302,23 +302,54 @@ defmodule PrismaticWeb.Router do
         live "/hr-screening", Landing.HrScreeningLive, :index
       end
 
-      # Platform product pages - with main navbar (root layout)
-      # Developer Portal, SDK, Glossary, and developer tooling pages need full platform navigation context
-      live_session :platform_pages,
+      # Content pages with custom layout (no sidebar, hero header)
+      live_session :content_pages,
         root_layout: {PrismaticWeb.Layouts, :root},
+        layout: false,
         on_mount: [PrismaticWeb.SocialMetaHook] do
 
-        # -----------------------------------------------------------------------
         # Unified Content Pages (formerly Zola static site)
-        # Serves markdown from sites/promo/content/ with the hub layout.
-        # Landing page and explicit developer routes must come before wildcard :tabs
-        # -----------------------------------------------------------------------
         live "/", ContentLive, :index
         live "/developers/community", ContentLive, :show
         live "/developers/api", ContentLive, :show
         live "/developers/sdk", ContentLive, :show
         live "/developers/contributing", ContentLive, :show
         live "/developers/architecture", ContentLive, :show
+
+        # More Unified Content Pages
+        live "/about", ContentLive, :show
+        live "/about/:slug", ContentLive, :show
+        live "/capabilities", ContentLive, :show
+        live "/capabilities/:slug", ContentLive, :show
+        live "/architecture", ContentLive, :show
+        live "/architecture/:slug", ContentLive, :show
+        live "/apps", ContentLive, :show
+        live "/apps/:slug", ContentLive, :show
+        live "/academy", ContentLive, :show
+        live "/academy/:slug", ContentLive, :show
+        live "/philosophy", ContentLive, :show
+        live "/philosophy/:slug", ContentLive, :show
+        live "/teams", ContentLive, :show
+        live "/teams/:slug", ContentLive, :show
+        live "/technologies", ContentLive, :show
+        live "/technologies/:slug", ContentLive, :show
+        live "/faq", ContentLive, :show
+        live "/faq/:slug", ContentLive, :show
+        live "/agents", ContentLive, :show
+        live "/agents/:slug", ContentLive, :show
+        live "/investigations", ContentLive, :show
+        live "/investigations/:slug", ContentLive, :show
+        live "/mycelial", ContentLive, :show
+        live "/mycelial/:slug", ContentLive, :show
+      end
+
+      # Platform product pages - with main navbar (root layout)
+      # Developer Portal, SDK, Glossary, and developer tooling pages need full platform navigation context
+      live_session :platform_pages,
+        root_layout: {PrismaticWeb.Layouts, :root},
+        on_mount: [PrismaticWeb.SocialMetaHook] do
+
+
 
         # Developer Portal - Comprehensive documentation and API access
         live "/developers", DeveloperPortalLive, :index
@@ -351,34 +382,7 @@ defmodule PrismaticWeb.Router do
         # Redirects public navigation targets to authenticated hub routes
         # Preserves security while fixing all navigation 404 errors
 
-        # -----------------------------------------------------------------------
-        # More Unified Content Pages
-        # Must come AFTER specific routes to avoid path conflicts.
-        # -----------------------------------------------------------------------
-        live "/about", ContentLive, :show
-        live "/about/:slug", ContentLive, :show
-        live "/capabilities", ContentLive, :show
-        live "/capabilities/:slug", ContentLive, :show
-        live "/architecture", ContentLive, :show
-        live "/architecture/:slug", ContentLive, :show
-        live "/apps", ContentLive, :show
-        live "/apps/:slug", ContentLive, :show
-        live "/academy", ContentLive, :show
-        live "/academy/:slug", ContentLive, :show
-        live "/philosophy", ContentLive, :show
-        live "/philosophy/:slug", ContentLive, :show
-        live "/teams", ContentLive, :show
-        live "/teams/:slug", ContentLive, :show
-        live "/technologies", ContentLive, :show
-        live "/technologies/:slug", ContentLive, :show
-        live "/faq", ContentLive, :show
-        live "/faq/:slug", ContentLive, :show
-        live "/agents", ContentLive, :show
-        live "/agents/:slug", ContentLive, :show
-        live "/investigations", ContentLive, :show
-        live "/investigations/:slug", ContentLive, :show
-        live "/mycelial", ContentLive, :show
-        live "/mycelial/:slug", ContentLive, :show
+
       end
 
     # Simple landing page controller for UI_PREVIEW mode (no database dependencies)

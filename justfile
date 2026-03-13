@@ -96,7 +96,7 @@ discover:
     echo "  hooks:       hooks-install, hooks-check, hooks-run"
     echo "  dev:         setup, serve, serve-iex, livebook, livebook-remote, compile, clean"
     echo "  livebook:    livebook-templates, livebook-template, livebook-health, livebook-osint, livebook-agents, livebook-security, livebook-data, livebook-admin"
-    echo "  quality:     quality, lint, format, check"
+    echo "  quality:     quality, quality-ultimate, lint, format, check"
     echo "  test:        test, coverage"
     echo "  deploy:      deploy, rollback"
     echo "  archer:      archer, archer-scan, archer-eliminate"
@@ -683,6 +683,46 @@ validate-m5m-tracking:
     @echo -e "{{BLUE}}📊 M5M Progress Tracking Validation{{NC}}"
     @echo "🔍 Validating step completion tracking..."
     @echo -e "{{GREEN}}✅ M5M progress tracking validated{{NC}}"
+
+# ============================================================================
+# 🏛️ ULTIMATE BEST PRACTICES VALIDATION
+# ============================================================================
+
+# Comprehensive Ultimate Best Practices validation
+[group('doctrine')]
+validate-ultimate-best-practices *ARGS:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{PURPLE}}🏛️ ULTIMATE BEST PRACTICES VALIDATION{{NC}}"
+    echo -e "{{PURPLE}}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{{NC}}"
+    ./scripts/validate-ultimate-best-practices.sh {{ARGS}}
+
+# Ultimate Best Practices validation with auto-fix
+[group('doctrine')]
+validate-ultimate-fix:
+    @echo -e "{{YELLOW}}🔧 ULTIMATE BEST PRACTICES AUTO-FIX{{NC}}"
+    ./scripts/validate-ultimate-best-practices.sh --fix --verbose
+
+# Ultimate Best Practices validation in strict mode
+[group('doctrine')]
+validate-ultimate-strict:
+    @echo -e "{{RED}}⚔️ ULTIMATE BEST PRACTICES STRICT MODE{{NC}}"
+    ./scripts/validate-ultimate-best-practices.sh --strict --verbose
+
+# Validate specific app against Ultimate Best Practices
+[group('doctrine')]
+validate-ultimate-app APP:
+    @echo -e "{{CYAN}}🎯 VALIDATING APP: {{APP}}{{NC}}"
+    ./scripts/validate-ultimate-best-practices.sh --app={{APP}} --verbose
+
+# Complete doctrine compliance check (all pillars)
+[group('doctrine')]
+validate-complete-doctrine:
+    @echo -e "{{RED}}🛡️ COMPLETE DOCTRINE COMPLIANCE VALIDATION{{NC}}"
+    @echo -e "{{RED}}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{{NC}}"
+    just validate-doctrine
+    just validate-ultimate-best-practices
+    @echo -e "{{GREEN}}🎉 COMPLETE DOCTRINE COMPLIANCE VALIDATED{{NC}}"
 
 # Setup git hooks for doctrine enforcement
 [group('doctrine')]
@@ -1726,6 +1766,28 @@ quality:
 
     echo -e "{{GREEN}}✅ All quality gates passed!{{NC}}"
 
+# 🏛️ Ultimate quality enforcement (Supreme Level)
+[group('quality')]
+quality-ultimate:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{PURPLE}}🏛️ ULTIMATE QUALITY ENFORCEMENT (SUPREME LEVEL){{NC}}"
+    echo -e "{{PURPLE}}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{{NC}}"
+
+    # Step 1: Complete doctrine validation
+    echo -e "{{CYAN}}1️⃣ Complete Doctrine Validation{{NC}}"
+    just validate-complete-doctrine
+
+    # Step 2: Traditional quality gates
+    echo -e "{{CYAN}}2️⃣ Traditional Quality Gates{{NC}}"
+    just quality
+
+    # Step 3: Ultimate best practices
+    echo -e "{{CYAN}}3️⃣ Ultimate Best Practices{{NC}}"
+    just validate-ultimate-best-practices --strict
+
+    echo -e "{{GREEN}}🎉 ULTIMATE QUALITY ENFORCEMENT COMPLETED{{NC}}"
+
 # 🔧 Automated quality issue resolution
 fix:
     #!/usr/bin/env bash
@@ -2579,6 +2641,8 @@ help:
     @echo ""
     @echo -e "{{BLUE}}🎯 QUALITY:{{NC}}"
     @echo "  quality         Run quality gates"
+    @echo "  quality-ultimate Ultimate quality enforcement (Supreme)"
+    @echo "  validate-ultimate-best-practices Ultimate best practices check"
     @echo "  lint [tool]     Run linters"
     @echo "  format          Format code"
     @echo "  audit           Security audit"

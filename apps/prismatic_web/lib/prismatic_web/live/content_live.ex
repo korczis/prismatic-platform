@@ -58,7 +58,7 @@ defmodule PrismaticWeb.ContentLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen">
+    <div class="min-h-screen bg-gray-950">
       <%= if @not_found do %>
         <div class="flex flex-col items-center justify-center min-h-[60vh] text-center px-4">
           <div class="w-16 h-16 bg-gray-800 rounded-2xl flex items-center justify-center mb-6">
@@ -80,11 +80,11 @@ defmodule PrismaticWeb.ContentLive do
           </div>
         </div>
       <% else %>
-        <%!-- Page header --%>
-        <div class="border-b border-gray-800 bg-gray-950/50 px-6 py-6 mb-6">
-          <div class="max-w-4xl">
+        <%!-- TALL HERO HEADER --%>
+        <div class="w-full border-b border-gray-800 bg-gray-900/40 pt-24 pb-20 px-6 mb-12">
+          <div class="max-w-5xl mx-auto">
             <%!-- Breadcrumb --%>
-            <nav class="flex items-center gap-2 text-sm text-gray-500 mb-4">
+            <nav class="flex items-center gap-2 text-sm text-gray-500 mb-6 font-medium">
               <.link navigate={~p"/"} class="hover:text-gray-300 transition-colors">Home</.link>
               <%= for {segment, path} <- breadcrumb_segments(@page.path) do %>
                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -96,16 +96,16 @@ defmodule PrismaticWeb.ContentLive do
               <% end %>
             </nav>
 
-            <h1 class="text-3xl font-bold text-white">{@page.title}</h1>
+            <h1 class="text-5xl font-extrabold text-white tracking-tight">{@page.title}</h1>
             <%= if @page.description != "" do %>
-              <p class="text-gray-400 mt-2 text-lg">{@page.description}</p>
+              <p class="text-gray-400 mt-6 text-xl max-w-3xl leading-relaxed">{@page.description}</p>
             <% end %>
           </div>
         </div>
 
-        <%!-- Content --%>
-        <div class="px-6">
-          <div class="max-w-4xl">
+        <%!-- CONTENT BODY --%>
+        <div class="px-6 pb-24">
+          <div class="max-w-4xl mx-auto prose prose-invert prose-indigo prose-lg">
             {Phoenix.HTML.raw(Phoenix.HTML.safe_to_string(@page.html))}
           </div>
         </div>
