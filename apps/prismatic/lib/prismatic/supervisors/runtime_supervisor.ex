@@ -220,13 +220,14 @@ defmodule Prismatic.Supervisors.RuntimeSupervisor do
       Prismatic.Agents.Supervisor
     ]
 
-    # Runtime Coordinator (non-test)
+    # Runtime Coordinator and DiskJanitor (non-test)
     children =
       if env != :test do
         children ++
           [
             Prismatic.Runtime.Coordinator,
-            Prismatic.Runtime.ReplayManager
+            Prismatic.Runtime.ReplayManager,
+            Prismatic.DiskJanitor
           ]
       else
         children
