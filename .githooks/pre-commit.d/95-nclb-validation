@@ -1,0 +1,337 @@
+#!/bin/bash
+
+# NCLB (No Claim Left Behind) Validation Pre-Commit Hook
+# Authority: ARCHER SUPREME (COSMIC CLEARANCE)
+# Compliance: ULTRA-MANDATORY
+# Doctrine: 3NL+NMND+NWB+FLLM+M5M+NCLB
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
+
+echo "🔍 NCLB (No Claim Left Behind) Validation - Universal Evidence Verification"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+# Color codes for output
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+NC='\033[0m' # No Color
+
+# Configuration
+NCLB_VALIDATION_TIMEOUT=300  # 5 minutes max for validation
+EVIDENCE_CACHE_TTL=3600      # 1 hour evidence cache TTL
+MIN_CONFIDENCE_SCORE=90      # Minimum confidence score for claims
+
+# Check if this is a documentation change that requires NCLB validation
+documentation_changed=false
+modified_files=$(git diff --cached --name-only)
+
+for file in $modified_files; do
+    case "$file" in
+        CLAUDE.md|AGENTS.md|README.md|*.md)
+            documentation_changed=true
+            break
+            ;;
+    esac
+done
+
+if [ "$documentation_changed" = false ]; then
+    echo "ℹ️  No documentation changes detected - NCLB validation skipped"
+    exit 0
+fi
+
+echo "📋 Documentation changes detected - initiating NCLB validation..."
+
+# Function to check if NCLB system is available
+check_nclb_system() {
+    echo "🔧 Checking NCLB system availability..."
+
+    # Check if Mix is available
+    if ! command -v mix &> /dev/null; then
+        echo -e "${YELLOW}⚠️  Mix not available - NCLB validation limited${NC}"
+        return 1
+    fi
+
+    # Check if application can start
+    if timeout 30 mix app.start &> /dev/null; then
+        echo -e "${GREEN}✅ NCLB system available${NC}"
+        return 0
+    else
+        echo -e "${YELLOW}⚠️  NCLB system not available - validation limited${NC}"
+        return 1
+    fi
+}
+
+# Function to validate claims in documentation
+validate_documentation_claims() {
+    local file="$1"
+    echo "📄 Validating claims in $file..."
+
+    # Pattern matching for common claim types
+    local claim_patterns=(
+        '[0-9,]+ AIAD agents'
+        '[0-9,]+ AIAD commands'
+        '[0-9,]+ apps'
+        '[0-9,.]+ LOC'
+        'Quality [0-9]+/[0-9]+'
+        'Gen [0-9]+ Full Autonomy'
+        '[0-9]+-layer.*[Gg]ate'
+    )
+
+    local claims_found=()
+    local validation_errors=()
+
+    # Scan for claims
+    for pattern in "${claim_patterns[@]}"; do
+        while IFS= read -r line; do
+            if [[ -n "$line" ]]; then
+                claims_found+=("$line")
+                echo "  🔍 Found claim: $line"
+            fi
+        done < <(grep -oE "$pattern" "$file" 2>/dev/null || true)
+    done
+
+    if [ ${#claims_found[@]} -eq 0 ]; then
+        echo "  ℹ️  No statistical claims detected in $file"
+        return 0
+    fi
+
+    echo "  📊 Found ${#claims_found[@]} claims requiring validation"
+
+    # Attempt to validate claims if NCLB system is available
+    if check_nclb_system; then
+        echo "  🔬 Running NCLB claim validation..."
+
+        # Run NCLB validation
+        if timeout $NCLB_VALIDATION_TIMEOUT mix nclb.validate --format json > /tmp/nclb_validation_result 2>/dev/null; then
+            echo -e "  ${GREEN}✅ NCLB validation completed successfully${NC}"
+
+            # Check for validation failures in the result
+            if grep -q '"status":"invalid"' /tmp/nclb_validation_result 2>/dev/null; then
+                validation_errors+=("Claims failed NCLB validation - see mix nclb.validate for details")
+            fi
+        else
+            validation_errors+=("NCLB validation failed to complete within timeout")
+        fi
+
+        # Clean up
+        rm -f /tmp/nclb_validation_result
+    else
+        # Manual validation patterns when NCLB system unavailable
+        echo "  🔍 Performing manual claim pattern validation..."
+
+        # Check for obviously hardcoded values that should be dynamic
+        if grep -q "1,084 AIAD agents\|539 AIAD agents" "$file" 2>/dev/null; then
+            # Try to get current count
+            if agent_count=$(find "$PROJECT_ROOT/.aiad/agents" -name "*.agent.md" 2>/dev/null | wc -l); then
+                if [ "$agent_count" -gt 0 ]; then
+                    expected_pattern="$agent_count AIAD agents"
+                    if ! grep -q "$expected_pattern" "$file"; then
+                        validation_errors+=("Agent count appears outdated - expected ~$agent_count agents")
+                    fi
+                fi
+            fi
+        fi
+
+        # Check for hardcoded app counts
+        if grep -q "140 apps\|139 apps" "$file" 2>/dev/null; then
+            if app_count=$(find "$PROJECT_ROOT/apps" -maxdepth 1 -type d 2>/dev/null | grep -v "^$PROJECT_ROOT/apps$" | wc -l); then
+                if [ "$app_count" -gt 0 ]; then
+                    expected_pattern="$app_count apps"
+                    if ! grep -q "$expected_pattern" "$file"; then
+                        validation_errors+=("App count appears outdated - expected ~$app_count apps")
+                    fi
+                fi
+            fi
+        fi
+    fi
+
+    # Report validation results
+    if [ ${#validation_errors[@]} -gt 0 ]; then
+        echo -e "  ${RED}❌ NCLB validation failures detected:${NC}"
+        for error in "${validation_errors[@]}"; do
+            echo -e "     ${RED}• $error${NC}"
+        done
+        return 1
+    else
+        echo -e "  ${GREEN}✅ All claims validated successfully${NC}"
+        return 0
+    fi
+}
+
+# Function to check cross-platform consistency
+check_cross_platform_consistency() {
+    echo "🔄 Checking cross-platform claim consistency..."
+
+    local has_errors=0
+
+    # Extract statistics from CLAUDE.md
+    local claude_agents=""
+    local claude_commands=""
+    if [ -f "$PROJECT_ROOT/CLAUDE.md" ]; then
+        claude_agents=$(grep -oE '[0-9,]+ AIAD agents' "$PROJECT_ROOT/CLAUDE.md" | head -1 | grep -oE '[0-9,]+' || echo "")
+        claude_commands=$(grep -oE '[0-9,]+ AIAD commands' "$PROJECT_ROOT/CLAUDE.md" | head -1 | grep -oE '[0-9,]+' || echo "")
+    fi
+
+    # Extract statistics from AGENTS.md
+    local agents_agents=""
+    local agents_commands=""
+    if [ -f "$PROJECT_ROOT/AGENTS.md" ]; then
+        agents_agents=$(grep -oE '[0-9,]+ AIAD agents' "$PROJECT_ROOT/AGENTS.md" | head -1 | grep -oE '[0-9,]+' || echo "")
+        agents_commands=$(grep -oE '[0-9,]+ AIAD commands' "$PROJECT_ROOT/AGENTS.md" | head -1 | grep -oE '[0-9,]+' || echo "")
+    fi
+
+    # Check consistency between files
+    if [ -n "$claude_agents" ] && [ -n "$agents_agents" ] && [ "$claude_agents" != "$agents_agents" ]; then
+        echo -e "   ${RED}• Agent count mismatch: CLAUDE.md=$claude_agents, AGENTS.md=$agents_agents${NC}"
+        has_errors=1
+    fi
+
+    if [ -n "$claude_commands" ] && [ -n "$agents_commands" ] && [ "$claude_commands" != "$agents_commands" ]; then
+        echo -e "   ${RED}• Command count mismatch: CLAUDE.md=$claude_commands, AGENTS.md=$agents_commands${NC}"
+        has_errors=1
+    fi
+
+    # Report consistency results
+    if [ $has_errors -eq 1 ]; then
+        echo -e "${RED}❌ Cross-platform consistency violations detected${NC}"
+        return 1
+    else
+        echo -e "${GREEN}✅ Cross-platform consistency verified${NC}"
+        return 0
+    fi
+}
+
+# Function to check evidence freshness
+check_evidence_freshness() {
+    echo "🕒 Checking evidence freshness..."
+
+    # Check if evidence files exist and are recent
+    evidence_stale=false
+
+    if [ -d "$PROJECT_ROOT/.nclb/evidence" ]; then
+        # Check for evidence files older than cache TTL
+        if find "$PROJECT_ROOT/.nclb/evidence" -type f -mtime +$(($EVIDENCE_CACHE_TTL / 3600)) 2>/dev/null | grep -q .; then
+            echo -e "${YELLOW}⚠️  Some evidence files are stale (older than $((EVIDENCE_CACHE_TTL / 3600)) hours)${NC}"
+            evidence_stale=true
+        fi
+    fi
+
+    # Check for template-based dynamic content
+    if grep -q "{{.*}}" CLAUDE.md AGENTS.md 2>/dev/null; then
+        echo -e "${YELLOW}⚠️  Template placeholders detected - may indicate incomplete dynamic generation${NC}"
+        evidence_stale=true
+    fi
+
+    if [ "$evidence_stale" = true ]; then
+        echo -e "${BLUE}ℹ️  Consider running 'mix nclb.pipeline' to refresh evidence${NC}"
+        # Note: We don't fail here, just warn about staleness
+    else
+        echo -e "${GREEN}✅ Evidence freshness acceptable${NC}"
+    fi
+
+    return 0
+}
+
+# Function to validate NCLB compliance in code
+validate_nclb_code_compliance() {
+    echo "💻 Validating NCLB compliance in code changes..."
+
+    # Check for hardcoded statistics in code files
+    local code_violations=()
+
+    while IFS= read -r file; do
+        case "$file" in
+            *.ex|*.exs)
+                # Check for hardcoded agent/command counts in Elixir files
+                if grep -n "1084\|539\|223\|140" "$file" 2>/dev/null; then
+                    if ! grep -q "# NCLB:HARDCODED_OK" "$file" 2>/dev/null; then
+                        code_violations+=("$file: Contains potential hardcoded statistics")
+                    fi
+                fi
+                ;;
+        esac
+    done < <(echo "$modified_files")
+
+    if [ ${#code_violations[@]} -gt 0 ]; then
+        echo -e "${RED}❌ NCLB code compliance violations:${NC}"
+        for violation in "${code_violations[@]}"; do
+            echo -e "   ${RED}• $violation${NC}"
+        done
+        echo -e "${BLUE}ℹ️  Use dynamic queries or add '# NCLB:HARDCODED_OK' comment if hardcoding is intentional${NC}"
+        return 1
+    else
+        echo -e "${GREEN}✅ NCLB code compliance verified${NC}"
+        return 0
+    fi
+}
+
+# Main validation workflow
+main() {
+    local validation_failed=false
+
+    echo "🚀 Starting comprehensive NCLB validation..."
+    echo
+
+    # Step 1: Validate claims in modified documentation
+    for file in $modified_files; do
+        case "$file" in
+            *.md)
+                if [ -f "$PROJECT_ROOT/$file" ]; then
+                    if ! validate_documentation_claims "$PROJECT_ROOT/$file"; then
+                        validation_failed=true
+                    fi
+                    echo
+                fi
+                ;;
+        esac
+    done
+
+    # Step 2: Check cross-platform consistency
+    if ! check_cross_platform_consistency; then
+        validation_failed=true
+    fi
+    echo
+
+    # Step 3: Check evidence freshness
+    if ! check_evidence_freshness; then
+        validation_failed=true
+    fi
+    echo
+
+    # Step 4: Validate NCLB compliance in code
+    if ! validate_nclb_code_compliance; then
+        validation_failed=true
+    fi
+    echo
+
+    # Final result
+    if [ "$validation_failed" = true ]; then
+        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        echo -e "${RED}❌ NCLB VALIDATION FAILED${NC}"
+        echo
+        echo -e "${YELLOW}🔧 REMEDIATION OPTIONS:${NC}"
+        echo -e "   ${BLUE}• Run 'mix nclb.pipeline' to refresh all evidence and update documentation${NC}"
+        echo -e "   ${BLUE}• Run 'mix nclb.validate' to validate specific claims${NC}"
+        echo -e "   ${BLUE}• Run 'mix nclb.update-docs' to synchronize documentation with current metrics${NC}"
+        echo -e "   ${BLUE}• Manual review and correction of identified issues${NC}"
+        echo
+        echo -e "${RED}Commit blocked to maintain platform integrity.${NC}"
+        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        exit 1
+    else
+        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        echo -e "${GREEN}✅ NCLB VALIDATION PASSED${NC}"
+        echo
+        echo -e "${GREEN}All claims validated successfully!${NC}"
+        echo -e "${BLUE}Platform documentation maintains evidence-based integrity.${NC}"
+        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        exit 0
+    fi
+}
+
+# Execute main function
+main "$@"

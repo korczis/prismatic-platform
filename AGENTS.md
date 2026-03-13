@@ -26,7 +26,12 @@
 
 | **Task Type** | **→ Use This Command** | **For Detailed Guidance** |
 |---------------|----------------------|---------------------------|
-| **95% of Tasks** | `/orchestrate "task description"` | **AI-powered routing (RECOMMENDED)** |
+| **95% of Tasks** | `/mycelialize "task description"` | **Living Intelligence coordination (ENHANCED v2.0)** |
+| **Traditional Tasks** | `/orchestrate "task description"` | **AI-powered routing (LEGACY COMPATIBLE)** |
+| **Living Intelligence** | `/mycelialize living "intelligent task"` | **Enhanced biological intelligence operations** |
+| **Multi-Command Coordination** | `/mycelialize coordinate /auto /auto-pro` | **Multi-command coordination and amplification** |
+| **Command Enhancement** | `/mycelialize bridge "/orchestrate task"` | **Bridge existing commands with consciousness** |
+| **Autonomous Operations** | `/mycelialize continuous "mission"` | **Persistent autonomous pattern evolution** |
 | **Impossible Missions** | `/archer-supreme "critical mission"` | [Agent Coordination](.claude/modules/domains/agents/agent-coordination.md) |
 | **Multi-Domain Work** | `/supreme-coordinator "complex task"` | [Agent Coordination](.claude/modules/domains/agents/agent-coordination.md) |
 | **Evidence Validation** | `/nclb-validate "claim verification"` | [NCLB Policy](.aiad/policies/nclb-universal-enforcement.policy.md) |
@@ -49,7 +54,7 @@
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-blue-200 text-sm font-medium">AIAD Agents</p>
-                <p class="text-3xl font-bold text-blue-100">539</p>
+                <p class="text-3xl font-bold text-blue-100">1,085</p>
                 <p class="text-xs text-blue-300">all domains + real-time discovery</p>
             </div>
             <div class="p-3 bg-blue-600 rounded-lg">
@@ -602,7 +607,7 @@ constraints:
 
 ### Agent System Documentation
 
-- **[Complete Agent Registry](.claude/AGENT_REGISTRY.md)** - Detailed specifications for all 539 AIAD agents
+- **[Complete Agent Registry](.claude/AGENT_REGISTRY.md)** - Detailed specifications for all 1,085 AIAD agents
 - **[Agents Module](.claude/modules/agents.md)** - Comprehensive agent system overview
 - **[AIAD Standard](.aiad/README.md)** - Vendor-neutral AI-assisted development standard
 
