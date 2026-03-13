@@ -50,7 +50,7 @@ defmodule PrismaticWeb.Academy.LabLive do
     socket =
       socket
       |> put_flash(:error, "Invalid lab URL")
-      |> push_navigate(to: ~p"/academy")
+      |> push_navigate(to: ~p"/hub/academy")
 
     {:ok, socket}
   end
@@ -168,13 +168,13 @@ defmodule PrismaticWeb.Academy.LabLive do
       <nav class="px-6 py-3 text-sm text-gray-400 border-b border-gray-800">
         <ol class="flex items-center space-x-2">
           <li>
-            <.link navigate={~p"/academy"} class="hover:text-white transition-colors">
+            <.link navigate={~p"/hub/academy"} class="hover:text-white transition-colors">
               Academy
             </.link>
           </li>
           <li class="text-gray-600">/</li>
           <li>
-            <.link navigate={~p"/academy/cases/#{@case_slug}"} class="hover:text-white transition-colors">
+            <.link navigate={~p"/hub/academy/cases/#{@case_slug}"} class="hover:text-white transition-colors">
               {case_title(@case_data)}
             </.link>
           </li>
@@ -227,7 +227,7 @@ defmodule PrismaticWeb.Academy.LabLive do
           </div>
           <div class="flex items-center gap-2">
             <.link
-              navigate={~p"/academy/cases/#{@case_slug}"}
+              navigate={~p"/hub/academy/cases/#{@case_slug}"}
               class="px-4 py-2 text-sm font-medium text-gray-300 bg-gray-800 border border-gray-700 rounded-lg hover:bg-gray-700"
             >
               Back to Case

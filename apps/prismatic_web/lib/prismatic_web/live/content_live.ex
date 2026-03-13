@@ -40,6 +40,7 @@ defmodule PrismaticWeb.ContentLive do
             page: page,
             page_title: "#{page.title} | Prismatic Platform",
             current_page: path_to_page_atom(path),
+            hide_sidebar_hamburger: true,
             not_found: false
           )
 
@@ -48,6 +49,7 @@ defmodule PrismaticWeb.ContentLive do
             page: nil,
             page_title: "Not Found | Prismatic Platform",
             current_page: nil,
+            hide_sidebar_hamburger: true,
             not_found: true
           )
       end
@@ -114,24 +116,6 @@ defmodule PrismaticWeb.ContentLive do
     """
   end
 
-  # Build URL path from live_view params
-  defp build_path(%{"section" => section, "sub" => sub, "slug" => slug}) do
-    "/#{section}/#{sub}/#{slug}"
-  end
-
-  defp build_path(%{"section" => section, "slug" => slug}) do
-    "/#{section}/#{slug}"
-  end
-
-  defp build_path(%{"section" => section}) do
-    "/#{section}"
-  end
-
-  defp build_path(%{"path" => path}) do
-    "/" <> path
-  end
-
-  defp build_path(_), do: "/"
 
   # Generate breadcrumb segments from a URL path
   defp breadcrumb_segments("/"), do: []

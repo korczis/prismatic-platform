@@ -47,7 +47,7 @@ defmodule PrismaticWeb.Academy.IntegrationLive do
 
   @impl true
   def handle_event("change_view", %{"view" => view}, socket) do
-    path = ~p"/academy/integration?view=#{view}"
+    path = ~p"/hub/academy/integration?view=#{view}"
     {:noreply, push_patch(socket, to: path)}
   end
 

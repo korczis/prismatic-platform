@@ -366,7 +366,7 @@ defmodule PrismaticWeb.Academy.DashboardLive do
                 <!-- Action -->
                 <div class="px-6 pb-6">
                   <.link
-                    navigate={~p"/academy/cases/#{academy_case.slug}"}
+                    navigate={~p"/hub/academy/cases/#{academy_case.slug}"}
                     class="inline-flex items-center justify-center w-full gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors"
                   >
                     <svg

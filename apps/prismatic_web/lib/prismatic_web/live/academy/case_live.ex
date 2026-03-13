@@ -57,7 +57,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
         socket =
           socket
           |> put_flash(:error, "Case not found")
-          |> push_navigate(to: ~p"/academy/cases")
+          |> push_navigate(to: ~p"/hub/academy/cases")
 
         {:noreply, socket}
     end
@@ -240,13 +240,13 @@ defmodule PrismaticWeb.Academy.CaseLive do
           </li>
           <li><span class="mx-1">/</span></li>
           <li>
-            <.link navigate={~p"/academy/cases"} class="hover:text-blue-600 hover:text-blue-400">
+            <.link navigate={~p"/hub/academy/cases"} class="hover:text-blue-600 hover:text-blue-400">
               Academy
             </.link>
           </li>
           <li><span class="mx-1">/</span></li>
           <li>
-            <.link navigate={~p"/academy/cases"} class="hover:text-blue-600 hover:text-blue-400">
+            <.link navigate={~p"/hub/academy/cases"} class="hover:text-blue-600 hover:text-blue-400">
               Cases
             </.link>
           </li>
@@ -435,7 +435,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
                 <% end %>
               </button>
               <.link
-                navigate={~p"/academy/cases/#{@case_data.slug}/lab"}
+                navigate={~p"/hub/academy/cases/#{@case_data.slug}/lab"}
                 class="px-5 py-2.5 bg-green-600 text-white rounded-lg hover:bg-green-700 focus:ring-4 focus:ring-green-500/30 font-medium text-sm inline-flex items-center justify-center gap-2"
               >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

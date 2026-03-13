@@ -55,7 +55,7 @@ defmodule PrismaticWeb.Academy.LearnLive do
       socket =
         socket
         |> put_flash(:error, "Invalid learn type: #{type_str}. Valid types: #{Enum.join(valid_type_strings, ", ")}")
-        |> push_navigate(to: ~p"/academy")
+        |> push_navigate(to: ~p"/hub/academy")
 
       {:ok, socket}
     end
@@ -66,7 +66,7 @@ defmodule PrismaticWeb.Academy.LearnLive do
     socket =
       socket
       |> put_flash(:error, "Invalid learn URL. Expected /academy/learn/:type/:slug")
-      |> push_navigate(to: ~p"/academy")
+      |> push_navigate(to: ~p"/hub/academy")
 
     {:ok, socket}
   end
@@ -150,7 +150,7 @@ defmodule PrismaticWeb.Academy.LearnLive do
       <nav class="px-6 py-3 text-sm text-gray-400 border-b border-gray-700">
         <ol class="flex items-center space-x-2">
           <li>
-            <.link navigate={~p"/academy"} class="hover:text-white transition-colors">
+            <.link navigate={~p"/hub/academy"} class="hover:text-white transition-colors">
               Academy
             </.link>
           </li>
@@ -208,7 +208,7 @@ defmodule PrismaticWeb.Academy.LearnLive do
             
     <!-- Back link -->
             <.link
-              navigate={~p"/academy"}
+              navigate={~p"/hub/academy"}
               class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-300 bg-gray-800 border border-gray-600 rounded-lg hover:bg-gray-700 hover:text-white transition-colors"
             >
               Back to Academy
@@ -336,12 +336,12 @@ defmodule PrismaticWeb.Academy.LearnLive do
               </h3>
               <ul class="space-y-2 text-sm">
                 <li>
-                  <.link navigate={~p"/academy"} class="text-blue-400 hover:text-blue-300 transition-colors">
+                  <.link navigate={~p"/hub/academy"} class="text-blue-400 hover:text-blue-300 transition-colors">
                     Academy Dashboard
                   </.link>
                 </li>
                 <li>
-                  <.link navigate={~p"/academy/cases"} class="text-blue-400 hover:text-blue-300 transition-colors">
+                  <.link navigate={~p"/hub/academy/cases"} class="text-blue-400 hover:text-blue-300 transition-colors">
                     All Cases
                   </.link>
                 </li>

@@ -30,7 +30,7 @@ defmodule PrismaticWeb.Academy.CasesLive do
         <ol class="inline-flex items-center space-x-1 md:space-x-3">
           <li class="inline-flex items-center">
             <.link
-              navigate={~p"/academy"}
+              navigate={~p"/hub/academy"}
               class="inline-flex items-center text-sm font-medium text-gray-300 hover:text-blue-600 text-gray-300 hover:text-blue-400"
             >
               <svg
@@ -78,7 +78,7 @@ defmodule PrismaticWeb.Academy.CasesLive do
       <div class="space-y-4">
         <%= for academy_case <- @cases do %>
           <.link
-            navigate={~p"/academy/cases/#{academy_case.slug}"}
+            navigate={~p"/hub/academy/cases/#{academy_case.slug}"}
             class="block bg-white/[0.03] rounded-lg shadow hover:shadow-lg transition-shadow p-6"
           >
             <div class="flex items-start justify-between">
@@ -149,10 +149,40 @@ defmodule PrismaticWeb.Academy.CasesLive do
 
   @spec load_cases() :: [map()]
   defp load_cases do
-    case PrismaticAcademy.list_cases() do
-      {:ok, cases} -> cases
-      {:error, _reason} -> []
-    end
+    # Load hardcoded cases from Case module
+    hardcoded_cases =
+      case PrismaticAcademy.list_cases() do
+        {:ok, cases} -> cases
+        {:error, _reason} -> []
+      end
+
+    # Load dynamically registered topics from TopicRegistry
+    registry_cases =
+      case PrismaticAcademy.list_cases_filtered(%{}, %{per_page: 100}) do
+        {:ok, %{topics: topics}} ->
+          Enum.map(topics, fn {_module, config} ->
+            %{
+              slug: config.slug,
+              title: config.title,
+              description: config.description,
+              difficulty: config.difficulty,
+              estimated_duration: config.estimated_duration,
+              lab_type: config.lab_type,
+              tags: config[:tags] || []
+            }
+          end)
+
+        _ ->
+          []
+      end
+
+    # Merge both sources, deduplicating by slug (registry topics take precedence)
+    hardcoded_slugs = MapSet.new(hardcoded_cases, & &1.slug)
+
+    extra_registry_cases =
+      Enum.reject(registry_cases, fn c -> MapSet.member?(hardcoded_slugs, c.slug) end)
+
+    hardcoded_cases ++ extra_registry_cases
   end
 
   @spec difficulty_badge_class(atom()) :: String.t()
