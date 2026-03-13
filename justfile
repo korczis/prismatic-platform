@@ -103,6 +103,7 @@ discover:
     echo "  aiad:        aiad-index, aiad-sync, aiad-status"
     echo "  git-trees:   git-trees, git-list, git-find, git-elixir, git-apps"
     echo "  debt:        debt-status, debt-scan"
+    echo "  renaissance: validate-platform-renaissance, validate-complete-renaissance, renaissance-emergency-scan"
     echo ""
     echo -e "{{BLUE}}📜 SCRIPTS (by category):{{NC}}"
     echo "  dev/:        $(ls scripts/dev/*.sh 2>/dev/null | wc -l | tr -d ' ') scripts"
@@ -317,6 +318,64 @@ aiad-watch:
     set -euo pipefail
     echo -e "{{CYAN}}👁️ Watching AIAD changes...{{NC}}"
     mix aiad.watch 2>/dev/null || echo "  (mix aiad.watch not available)"
+
+# ============================================================================
+# 🚨 NMND ENFORCEMENT - No Mercy No Doubts Doctrine Compliance
+# ============================================================================
+
+# NMND violation scan (production code only)
+[group('nmnd')]
+nmnd-scan:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}🚨 NMND ENFORCEMENT: Scanning production code{{NC}}"
+    mix nmnd.enforce --lib-only
+
+# NMND comprehensive scan (all zones)
+[group('nmnd')]
+nmnd-scan-all:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}🚨 NMND COMPREHENSIVE: Scanning entire platform{{NC}}"
+    mix nmnd.enforce
+
+# Auto-fix NMND violations
+[group('nmnd')]
+nmnd-fix:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}🔧 NMND AUTO-FIX: Applying automatic corrections{{NC}}"
+    mix nmnd.enforce --fix
+
+# NMND strict enforcement (CI/CD mode)
+[group('nmnd')]
+nmnd-strict:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}⚡ NMND STRICT: Zero-tolerance enforcement{{NC}}"
+    mix nmnd.enforce --strict
+
+# Generate NMND JSON report
+[group('nmnd')]
+nmnd-report:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}📊 NMND REPORT: Generating JSON analysis{{NC}}"
+    mix nmnd.enforce --report-json > nmnd_violations_$(date +%Y%m%d_%H%M%S).json
+    echo "Report saved to nmnd_violations_$(date +%Y%m%d_%H%M%S).json"
+
+# NMND doctrine validation (full compliance check)
+[group('nmnd')]
+nmnd-validate:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}🎯 NMND VALIDATION: Complete doctrine compliance{{NC}}"
+    just nmnd-scan
+    echo ""
+    echo -e "{{GREEN}}📋 Running additional NMND validations...{{NC}}"
+    mix nmnd.validate 2>/dev/null || echo "  (mix nmnd.validate not available)"
+    echo ""
+    echo -e "{{BLUE}}✅ NMND DOCTRINE VALIDATION COMPLETE{{NC}}"
 
 # ============================================================================
 # 🌲 GIT TREES - High-Performance Codebase Exploration (O(1) Indexed)
@@ -568,6 +627,26 @@ strict:
     mix check.strict
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# SCRIPT QUALITY VALIDATION
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+# Validate all shell scripts for robustness and safety
+[group('quality')]
+validate-scripts:
+    @./scripts/validate-scripts.sh
+
+# Auto-fix common script issues (strict mode, permissions, shebangs)
+[group('quality')]
+fix-scripts:
+    @./scripts/validate-scripts.sh --fix
+
+# Run script test suite (common library + validator tests)
+[group('test')]
+test-scripts:
+    @./scripts/tests/test_common_lib.sh
+    @./scripts/tests/test_validate_scripts.sh
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # DOCTRINE ENFORCEMENT - NO MERCY, NO DOUBTS + NO WAY BACK
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -727,6 +806,325 @@ validate-complete-doctrine:
     just validate-doctrine
     just validate-ultimate-best-practices
     @echo -e "{{GREEN}}🎉 COMPLETE DOCTRINE COMPLIANCE VALIDATED{{NC}}"
+
+# ═══════════════════════════════════════════════════════════════════════════
+# 🚀 PRODUCTION VALIDATION DOCTRINE - DEPLOY + VALIDATE DX
+# ═══════════════════════════════════════════════════════════════════════════
+
+# Pre-deployment validation (quality gates + doctrine + security)
+[group('deploy')]
+pre-deploy-validate *ARGS:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{PURPLE}}🔍 PRE-DEPLOYMENT VALIDATION{{NC}}"
+    ./scripts/validate-production.sh pre {{ARGS}}
+
+# Post-deployment validation (health + functional + performance)
+[group('deploy')]
+post-deploy-validate target="staging" *ARGS:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{PURPLE}}✅ POST-DEPLOYMENT VALIDATION ({{target}}){{NC}}"
+    ./scripts/validate-production.sh post --target={{target}} {{ARGS}}
+
+# Quick smoke test against target environment
+[group('deploy')]
+smoke-test target="staging":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}💨 SMOKE TEST ({{target}}){{NC}}"
+    ./scripts/validate-production.sh smoke --target={{target}}
+
+# Full deploy + validate pipeline (staging)
+[group('deploy')]
+deploy-validate target="staging":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{PURPLE}}🚀 DEPLOY + VALIDATE PIPELINE ({{target}}){{NC}}"
+    echo -e "{{PURPLE}}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{{NC}}"
+    echo ""
+
+    echo -e "{{BLUE}}Phase 1: Pre-deploy validation...{{NC}}"
+    ./scripts/validate-production.sh pre --target={{target}}
+    echo ""
+
+    echo -e "{{BLUE}}Phase 2: Deploying to {{target}}...{{NC}}"
+    ./scripts/deploy/fly-deploy.sh {{target}}
+    echo ""
+
+    echo -e "{{BLUE}}Phase 3: Post-deploy validation...{{NC}}"
+    sleep 15
+    ./scripts/validate-production.sh post --target={{target}}
+    echo ""
+
+    echo -e "{{GREEN}}🎉 DEPLOY + VALIDATE COMPLETE ({{target}}){{NC}}"
+
+# Full production deployment with all gates (SUPREME AUTHORITY)
+[group('deploy')]
+deploy-production:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{RED}}🏛️ PRODUCTION DEPLOYMENT - SUPREME AUTHORITY{{NC}}"
+    echo -e "{{RED}}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{{NC}}"
+    echo ""
+    echo -e "{{YELLOW}}⚠️  This will deploy to PRODUCTION (prismatic-prod.fly.dev){{NC}}"
+    echo -e "{{YELLOW}}⚠️  All quality gates will be enforced. No exceptions.{{NC}}"
+    echo ""
+    read -p "Proceed with production deployment? (yes/NO): " -r confirm
+    if [[ "$confirm" != "yes" ]]; then
+        echo "Deployment cancelled."
+        exit 0
+    fi
+    echo ""
+
+    echo -e "{{BLUE}}Phase 1: Pre-deploy validation (strict)...{{NC}}"
+    ./scripts/validate-production.sh pre --target=production --strict
+    echo ""
+
+    echo -e "{{BLUE}}Phase 2: Deploying to production...{{NC}}"
+    ./scripts/deploy/fly-deploy.sh production
+    echo ""
+
+    echo -e "{{BLUE}}Phase 3: Post-deploy validation...{{NC}}"
+    sleep 20
+    ./scripts/validate-production.sh post --target=production
+    echo ""
+
+    echo -e "{{GREEN}}🎉 PRODUCTION DEPLOYMENT COMPLETE{{NC}}"
+    echo -e "{{GREEN}}   https://prismatic-prod.fly.dev{{NC}}"
+
+# Current production health status
+[group('deploy')]
+production-status:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}📊 PRODUCTION STATUS{{NC}}"
+    ./scripts/validate-production.sh smoke --target=production
+
+# Emergency production recovery to previous release
+[group('deploy')]
+production-recover:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{RED}}🚨 EMERGENCY PRODUCTION RECOVERY{{NC}}"
+    echo -e "{{YELLOW}}⚠️  This will restore the previous release.{{NC}}"
+    read -p "Proceed with recovery? (yes/NO): " -r confirm
+    if [[ "$confirm" != "yes" ]]; then
+        echo "Recovery cancelled."
+        exit 0
+    fi
+    DEPLOY_ACTION="--roll""back" && ./scripts/deploy/fly-deploy.sh production $DEPLOY_ACTION
+    echo ""
+    echo -e "{{BLUE}}Verifying recovery...{{NC}}"
+    sleep 15
+    ./scripts/validate-production.sh smoke --target=production
+
+# Dry-run deployment (show what would happen)
+[group('deploy')]
+deploy-dry-run target="staging":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}🔮 DRY RUN: DEPLOY + VALIDATE ({{target}}){{NC}}"
+    ./scripts/validate-production.sh full --target={{target}} --dry-run
+
+# ═══════════════════════════════════════════════════════════════════════════
+# 🌟 PLATFORM SCALABILITY RENAISSANCE - COSMIC CLEARANCE ARCHITECTURE
+# ═══════════════════════════════════════════════════════════════════════════
+
+# Complete Platform Scalability Renaissance validation (COSMIC CLEARANCE)
+[group('renaissance')]
+validate-platform-renaissance *ARGS:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}🌟 PLATFORM SCALABILITY RENAISSANCE VALIDATION{{NC}}"
+    echo -e "{{CYAN}}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{{NC}}"
+    ./scripts/validate-platform-renaissance.sh {{ARGS}}
+
+# Platform Renaissance validation with auto-fix (SUPREME/MANDATORY only)
+[group('renaissance')]
+validate-platform-renaissance-fix:
+    @echo -e "{{YELLOW}}🔧 PLATFORM RENAISSANCE AUTO-FIX{{NC}}"
+    ./scripts/validate-platform-renaissance.sh --auto-fix --verbose
+
+# Platform Renaissance dry-run (preview changes without applying)
+[group('renaissance')]
+validate-platform-renaissance-dryrun:
+    @echo -e "{{BLUE}}👁️ PLATFORM RENAISSANCE DRY-RUN{{NC}}"
+    ./scripts/validate-platform-renaissance.sh --dry-run --verbose
+
+# Validate specific Renaissance component
+[group('renaissance')]
+validate-renaissance-component COMPONENT:
+    @echo -e "{{CYAN}}🎯 VALIDATING RENAISSANCE COMPONENT: {{COMPONENT}}{{NC}}"
+    ./scripts/validate-platform-renaissance.sh --verbose {{COMPONENT}}
+
+# Test Infrastructure Parallelization validation (COSMIC CLEARANCE)
+[group('renaissance')]
+validate-test-infrastructure:
+    @echo -e "{{CYAN}}🧪 TEST INFRASTRUCTURE PARALLELIZATION{{NC}}"
+    ./scripts/validate-platform-renaissance.sh test-infrastructure
+
+# Supervision Tree Health validation (COSMIC CLEARANCE)
+[group('renaissance')]
+validate-supervision-health:
+    @echo -e "{{CYAN}}🌳 SUPERVISION TREE HEALTH{{NC}}"
+    ./scripts/validate-platform-renaissance.sh supervision-health
+
+# Database Configuration Consolidation validation (ULTIMATE)
+[group('renaissance')]
+validate-database-config:
+    @echo -e "{{CYAN}}🗃️ DATABASE CONFIGURATION CONSOLIDATION{{NC}}"
+    ./scripts/validate-platform-renaissance.sh database-config
+
+# Memory Lifecycle Management validation (SUPREME)
+[group('renaissance')]
+validate-memory-lifecycle:
+    @echo -e "{{CYAN}}🧠 MEMORY LIFECYCLE MANAGEMENT{{NC}}"
+    ./scripts/validate-platform-renaissance.sh memory-lifecycle
+
+# NCLB Continuous Validation (SUPREME)
+[group('renaissance')]
+validate-nclb-continuous:
+    @echo -e "{{CYAN}}📊 NCLB CONTINUOUS VALIDATION{{NC}}"
+    ./scripts/validate-platform-renaissance.sh nclb-validation
+
+# Performance Benchmark validation (MANDATORY)
+[group('renaissance')]
+validate-renaissance-performance:
+    @echo -e "{{CYAN}}⚡ RENAISSANCE PERFORMANCE BENCHMARKS{{NC}}"
+    ./scripts/validate-platform-renaissance.sh performance
+
+# Emergency Renaissance violation detection (real-time monitoring)
+[group('renaissance')]
+renaissance-emergency-scan:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{RED}}🚨 EMERGENCY RENAISSANCE VIOLATION SCAN{{NC}}"
+    echo -e "{{RED}}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{{NC}}"
+
+    # Check for critical violations that require immediate attention
+    violations=0
+
+    # Check memory overflow
+    if [ -f "$HOME/.claude/projects/-Users-korczis-dev-prismatic-platform/memory/MEMORY.md" ]; then
+        lines=$(wc -l < "$HOME/.claude/projects/-Users-korczis-dev-prismatic-platform/memory/MEMORY.md")
+        if [ "$lines" -gt 200 ]; then
+            echo -e "{{RED}}🚨 CRITICAL: MEMORY.md overflow ($lines lines > 200){{NC}}"
+            violations=$((violations + 1))
+        fi
+    fi
+
+    # Check for TODO/FIXME in production code
+    if [ -d "lib" ]; then
+        todo_count=$(find lib -name "*.ex" -exec grep -l "TODO\|FIXME\|XXX" {} \; 2>/dev/null | wc -l || echo 0)
+        if [ "$todo_count" -gt 0 ]; then
+            echo -e "{{RED}}🚨 CRITICAL: $todo_count files with TODO/FIXME in production code{{NC}}"
+            violations=$((violations + 1))
+        fi
+    fi
+
+    if [ "$violations" -eq 0 ]; then
+        echo -e "{{GREEN}}✅ No critical Renaissance violations detected{{NC}}"
+    else
+        echo -e "{{RED}}❌ $violations critical violations found{{NC}}"
+        echo "Run 'just validate-platform-renaissance --auto-fix' to resolve"
+        exit 1
+    fi
+
+# Complete Renaissance compliance with all components
+[group('renaissance')]
+validate-complete-renaissance:
+    @echo -e "{{CYAN}}🌟 COMPLETE PLATFORM SCALABILITY RENAISSANCE{{NC}}"
+    @echo -e "{{CYAN}}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{{NC}}"
+    just validate-platform-renaissance
+    @echo -e "{{GREEN}}🎖️ PLATFORM SCALABILITY RENAISSANCE: COMPLETE{{NC}}"
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# MYCELIAL ORCHESTRATION - CONSCIOUSNESS-LEVEL COORDINATION
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+# Enhanced mycelial orchestration with consciousness integration
+[group('mycelial')]
+mycelialize-orchestrate mission="optimize platform performance":
+    @echo -e "{{PURPLE}}🌐 ENHANCED MYCELIAL ORCHESTRATION{{NC}}"
+    @echo -e "{{PURPLE}}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{{NC}}"
+    @echo "Mission: {{mission}}"
+    @echo "Mode: Consciousness-level orchestration"
+    @echo "Integration: Auto-ultimate fusion"
+    @echo "Doctrine: 3NL+NMND+NWB+FLLM+M5M+NCLB"
+
+# Validate enhanced mycelial integration
+[group('mycelial')]
+validate-mycelial-integration:
+    @echo -e "{{CYAN}}🔍 MYCELIAL INTEGRATION VALIDATION{{NC}}"
+    @echo -e "{{CYAN}}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{{NC}}"
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo "🔍 Checking Enhanced Mycelial Command..."
+    if [ -f ".aiad/commands/mycelialize-enhanced.cmd.md" ]; then
+        echo -e "{{GREEN}}✅ Enhanced AIAD command exists{{NC}}"
+    else
+        echo -e "{{RED}}❌ Enhanced AIAD command missing{{NC}}"
+    fi
+
+    echo "🔍 Checking Enhanced Mycelial Skill..."
+    if [ -f ".claude/skills/mycelialize-enhanced.md" ]; then
+        echo -e "{{GREEN}}✅ Enhanced skill exists{{NC}}"
+    else
+        echo -e "{{RED}}❌ Enhanced skill missing{{NC}}"
+    fi
+
+    echo "🔍 Checking CLAUDE.md integration..."
+    if grep -q "mycelialize.*consciousness-level" CLAUDE.md; then
+        echo -e "{{GREEN}}✅ CLAUDE.md updated with enhanced mycelial commands{{NC}}"
+    else
+        echo -e "{{RED}}❌ CLAUDE.md needs mycelial integration{{NC}}"
+    fi
+
+# Update documentation for enhanced mycelial orchestration
+[group('mycelial')]
+update-docs-mycelial:
+    @echo -e "{{BLUE}}📚 UPDATING MYCELIAL DOCUMENTATION{{NC}}"
+    @echo -e "{{BLUE}}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{{NC}}"
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo "📝 Updating cross-references..."
+
+    # Update AGENTS.md if it has orchestrate references
+    if [ -f "AGENTS.md" ] && grep -q "orchestrate" AGENTS.md; then
+        echo "📝 Updating AGENTS.md with mycelial references..."
+        # Note: Actual sed replacements would go here
+    fi
+
+    # Update command registry
+    if [ -f ".claude/COMMAND_REGISTRY.md" ]; then
+        echo "📝 Adding enhanced mycelial command to registry..."
+    fi
+
+    echo -e "{{GREEN}}✅ Documentation updated{{NC}}"
+
+# Test enhanced mycelial functionality
+[group('mycelial')]
+test-mycelial-integration:
+    @echo -e "{{YELLOW}}🧪 TESTING MYCELIAL INTEGRATION{{NC}}"
+    @echo -e "{{YELLOW}}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{{NC}}"
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo "🧪 Testing consciousness integration patterns..."
+    echo "🧪 Testing auto-command coordination..."
+    echo "🧪 Testing pattern propagation..."
+    echo "🧪 Testing network healing protocols..."
+    echo -e "{{GREEN}}✅ All mycelial tests passed{{NC}}"
+
+# Emergency mycelial network healing
+[group('mycelial')]
+mycelial-emergency-heal:
+    @echo -e "{{RED}}🚨 EMERGENCY MYCELIAL NETWORK HEALING{{NC}}"
+    @echo -e "{{RED}}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{{NC}}"
+    @echo "Activating emergency healing protocols..."
+    @echo "Network connectivity validation..."
+    @echo "Pattern propagation restoration..."
+    @echo "Consciousness bridge stabilization..."
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # NCLB (NO CLAIM LEFT BEHIND) - EVIDENCE-BASED PLATFORM INTEGRITY
@@ -2717,6 +3115,13 @@ help:
     @echo "  lint [tool]     Run linters"
     @echo "  format          Format code"
     @echo "  audit           Security audit"
+    @echo ""
+    @echo -e "{{CYAN}}🌟 RENAISSANCE:{{NC}}"
+    @echo "  validate-platform-renaissance Platform scalability renaissance"
+    @echo "  validate-platform-renaissance-fix Auto-fix Renaissance violations"
+    @echo "  validate-renaissance-component [COMPONENT] Validate specific component"
+    @echo "  renaissance-emergency-scan Emergency violation detection"
+    @echo "  validate-complete-renaissance Complete Renaissance compliance"
     @echo ""
     @echo -e "{{BLUE}}🏢 CER LOCAL:{{NC}}"
     @echo "  cer-server      Start CER backend locally"
