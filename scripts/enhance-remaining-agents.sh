@@ -3,7 +3,7 @@
 # Finds ALL .agent.md files recursively and enhances those missing the crosslink marker
 set -euo pipefail
 
-AGENTS_DIR="/Users/korczis/dev/prismatic-platform/.aiad/agents"
+AGENTS_DIR="""/.aiad/agents"
 BATCH_SIZE=50
 BATCH_NUM="${1:-0}"
 

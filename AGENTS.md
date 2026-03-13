@@ -1,7 +1,7 @@
 # AGENTS.md - Agent Navigation Hub
 
-**Version**: 11.0.0 (UNIVERSAL 3NL+NMND+NWB ENFORCEMENT)
-**Last Updated**: 2026-03-12
+**Version**: 11.1.0 (UNIVERSAL 3NL+NMND+NWB+FLLM+M5M+NCLB ENFORCEMENT)
+**Last Updated**: 2026-03-13
 
 <div class="flex p-4 mb-6 text-sm text-red-300 rounded-lg bg-red-900/50 border border-red-700" role="alert">
     <svg class="flex-shrink-0 inline w-4 h-4 me-3 mt-[2px]" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20">
@@ -10,9 +10,10 @@
     <div>
         <span class="font-medium text-red-200">🚨 UNIVERSAL DOCTRINE ENFORCEMENT - ALL SESSIONS 🚨</span>
         <div class="mt-2 space-y-1">
-            <p><strong>3NL + NMND + NWB + FLLM + M5M</strong>: **[Three-Nested-Loops](docs/reports/archive/UNIVERSAL_PROJECT_INSTRUCTIONS_3NL.md)** + **[NO MERCY, NO DOUBTS](.aiad/doctrine/no-mercy-no-doubts.doctrine.md)** + **[NO WAY BACK](CLAUDE.md#no-way-back-nwb---permanent-solution-doctrine)** + **[FLOWBITE LLM](.aiad/policies/flowbite-llm-compliance.policy.md)** + **[MAX 5 MINUTES](.aiad/policies/m5m-universal-enforcement.policy.md)**</p>
+            <p><strong>3NL + NMND + NWB + FLLM + M5M + NCLB</strong>: **[Three-Nested-Loops](docs/reports/archive/UNIVERSAL_PROJECT_INSTRUCTIONS_3NL.md)** + **[NO MERCY, NO DOUBTS](.aiad/doctrine/no-mercy-no-doubts.doctrine.md)** + **[NO WAY BACK](CLAUDE.md#no-way-back-nwb---permanent-solution-doctrine)** + **[FLOWBITE LLM](.aiad/policies/flowbite-llm-compliance.policy.md)** + **[MAX 5 MINUTES](.aiad/policies/m5m-universal-enforcement.policy.md)** + **[NO CLAIM LEFT BEHIND](.aiad/policies/nclb-universal-enforcement.policy.md)**</p>
             <p><strong>🛡️ MANDATORY EVERY SESSION | ALL AI TOOLING BOUND | ZERO EXCEPTIONS</strong></p>
-            <p><strong>⚠️ NO CODE, NO ANALYSIS, NO RESPONSES VIOLATING 3NL+NMND+NWB+FLLM+M5M</strong></p>
+            <p><strong>⚠️ NO CODE, NO ANALYSIS, NO RESPONSES VIOLATING 3NL+NMND+NWB+FLLM+M5M+NCLB</strong></p>
+            <p><strong>🔍 ALL AGENT CLAIMS MUST BE EVIDENCE-BACKED | REAL-TIME VALIDATION ENFORCED</strong></p>
         </div>
     </div>
 </div>
@@ -28,6 +29,8 @@
 | **95% of Tasks** | `/orchestrate "task description"` | **AI-powered routing (RECOMMENDED)** |
 | **Impossible Missions** | `/archer-supreme "critical mission"` | [Agent Coordination](.claude/modules/domains/agents/agent-coordination.md) |
 | **Multi-Domain Work** | `/supreme-coordinator "complex task"` | [Agent Coordination](.claude/modules/domains/agents/agent-coordination.md) |
+| **Evidence Validation** | `/nclb-validate "claim verification"` | [NCLB Policy](.aiad/policies/nclb-universal-enforcement.policy.md) |
+| **Claim Discovery** | `/nclb-discover "documentation scanning"` | [NCLB Policy](.aiad/policies/nclb-universal-enforcement.policy.md) |
 | **Error Analysis** | `/error-analysis "production error investigation"` | [Error Analysis Doctrine](.claude/protocols/ERROR-ANALYSIS-PRODUCTION-DEBUGGING-DOCTRINE.md) |
 | **Browser Compatibility** | `/browser-compat "extension conflict analysis"` | [Browser Compatibility Doctrine](.claude/protocols/BROWSER-COMPATIBILITY-DOCTRINE.md) |
 | **Agent Selection Help** | **See Domain Specialists below** | [Specialized Agents](.claude/modules/domains/agents/specialized-agents.md) |
@@ -46,8 +49,8 @@
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-blue-200 text-sm font-medium">AIAD Agents</p>
-                <p class="text-3xl font-bold text-blue-100">1,084</p>
-                <p class="text-xs text-blue-300">16 specialized domains</p>
+                <p class="text-3xl font-bold text-blue-100">539</p>
+                <p class="text-xs text-blue-300">all domains + real-time discovery</p>
             </div>
             <div class="p-3 bg-blue-600 rounded-lg">
                 <span class="text-2xl">🤖</span>
@@ -60,8 +63,8 @@
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-green-200 text-sm font-medium">Runtime Agents</p>
-                <p class="text-3xl font-bold text-green-100">561</p>
-                <p class="text-xs text-green-300">dynamic registration</p>
+                <p class="text-3xl font-bold text-green-100">223</p>
+                <p class="text-xs text-green-300">consciousness-level automation</p>
             </div>
             <div class="p-3 bg-green-600 rounded-lg">
                 <span class="text-2xl">⚡</span>
@@ -89,7 +92,7 @@
             <div>
                 <p class="text-purple-200 text-sm font-medium">AIAD Commands</p>
                 <p class="text-3xl font-bold text-purple-100">223</p>
-                <p class="text-xs text-purple-300">223 total commands</p>
+                <p class="text-xs text-purple-300">consciousness-level automation</p>
             </div>
             <div class="p-3 bg-purple-600 rounded-lg">
                 <span class="text-2xl">📋</span>
@@ -599,14 +602,14 @@ constraints:
 
 ### Agent System Documentation
 
-- **[Complete Agent Registry](.claude/AGENT_REGISTRY.md)** - Detailed specifications for all 535 AIAD agents
+- **[Complete Agent Registry](.claude/AGENT_REGISTRY.md)** - Detailed specifications for all 539 AIAD agents
 - **[Agents Module](.claude/modules/agents.md)** - Comprehensive agent system overview
 - **[AIAD Standard](.aiad/README.md)** - Vendor-neutral AI-assisted development standard
 
 ### Platform Integration
 
 - **[Platform Documentation](CLAUDE.md)** - Complete platform overview and capabilities
-- **[Command System](.claude/COMMAND_REGISTRY.md)** - 219 AIAD commands with agent integration
+- **[Command System](.claude/COMMAND_REGISTRY.md)** - 223 AIAD commands with agent integration
 - **[Workflow System](.claude/workflows/)** - 83 workflows leveraging agent coordination
 
 ### Operational Documentation

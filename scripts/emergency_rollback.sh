@@ -4,7 +4,7 @@ set -euo pipefail
 # Quickly revert to a known good state when agent changes cause issues
 # Usage: scripts/emergency_rollback.sh [commit-hash]
 
-set -e
+set -euo pipefail
 
 # Colors for output
 RED='\033[0;31m'

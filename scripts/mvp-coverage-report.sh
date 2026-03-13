@@ -12,7 +12,7 @@ RED='\033[0;31m'
 BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
-PROJECT_ROOT="/Users/korczis/dev/prismatic-platform"
+PROJECT_ROOT=""""
 cd "$PROJECT_ROOT"
 
 echo "==========================================================="

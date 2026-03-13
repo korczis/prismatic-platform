@@ -2,7 +2,7 @@
 # EMERGENCY WEBSOCKET FIX SCRIPT
 # Addresses critical WebSocket configuration issues causing "We can't find the internet" errors
 
-set -e
+set -euo pipefail
 
 echo "🚨 EMERGENCY WEBSOCKET FIX SCRIPT"
 echo "=================================="

@@ -574,7 +574,7 @@ strict:
 # Validate NMND + NWB doctrine compliance
 [group('doctrine')]
 validate-doctrine:
-    @echo -e "{{BLUE}}🚨 DOCTRINE VALIDATION: 3NL + NMND + NWB + FLLM + M5M{{NC}}"
+    @echo -e "{{BLUE}}🚨 DOCTRINE VALIDATION: 3NL + NMND + NWB + FLLM + M5M + NCLB{{NC}}"
     @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     @echo "🔍 Checking for NMND violations..."
     @! find lib -name "*.ex" | xargs grep -l "TODO\|FIXME\|PLACEHOLDER" || (echo -e "{{RED}}❌ SHORTCUTS FOUND IN lib/ - NMND VIOLATION{{NC}}" && exit 1)
@@ -582,6 +582,9 @@ validate-doctrine:
     @echo "🔍 Checking for NWB violations..."
     @! find lib -name "*.ex" | xargs grep -l "deprecated\|legacy\|backwards.*compatibility" || (echo -e "{{RED}}❌ BACKWARDS COMPATIBILITY FOUND - NWB VIOLATION{{NC}}" && exit 1)
     @echo -e "{{GREEN}}✅ No backwards compatibility violations{{NC}}"
+    @echo "🔍 Checking NCLB evidence validation..."
+    mix nclb.validate --format table || (echo -e "{{RED}}❌ NCLB EVIDENCE VALIDATION FAILED{{NC}}" && exit 1)
+    @echo -e "{{GREEN}}✅ NCLB evidence validation passed{{NC}}"
     @echo -e "{{GREEN}}🎯 ALL DOCTRINE VALIDATIONS PASSED{{NC}}"
 
 # Enforce complete quality + doctrine compliance
@@ -591,6 +594,7 @@ enforce-quality:
     just validate-doctrine
     just validate-fllm
     just validate-m5m
+    just validate-nclb
     mix compile --warnings-as-errors
     mix credo --strict
     mix test --cover
@@ -723,6 +727,73 @@ validate-complete-doctrine:
     just validate-doctrine
     just validate-ultimate-best-practices
     @echo -e "{{GREEN}}🎉 COMPLETE DOCTRINE COMPLIANCE VALIDATED{{NC}}"
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# NCLB (NO CLAIM LEFT BEHIND) - EVIDENCE-BASED PLATFORM INTEGRITY
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+# Comprehensive NCLB evidence validation
+[group('doctrine')]
+validate-nclb:
+    @echo -e "{{GREEN}}🔍 NCLB: No Claim Left Behind Validation{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    mix nclb.validate --verbose
+    @echo -e "{{GREEN}}✅ NCLB validation completed{{NC}}"
+
+# Validate all platform claims
+[group('doctrine')]
+validate-nclb-claims:
+    @echo -e "{{GREEN}}📊 Validating all platform claims...{{NC}}"
+    mix nclb.validate --report --format table
+    @echo -e "{{GREEN}}✅ Platform claims validated{{NC}}"
+
+# Validate evidence completeness
+[group('doctrine')]
+validate-nclb-evidence:
+    @echo -e "{{GREEN}}🔬 Validating evidence completeness...{{NC}}"
+    mix nclb.discover
+    mix nclb.pipeline
+    @echo -e "{{GREEN}}✅ Evidence validation completed{{NC}}"
+
+# Cross-platform consistency validation
+[group('doctrine')]
+validate-nclb-consistency:
+    @echo -e "{{GREEN}}🔄 Validating cross-platform consistency...{{NC}}"
+    @echo "🔍 Checking CLAUDE.md and AGENTS.md consistency..."
+    @./scripts/validate-cross-platform-claims.sh || (echo -e "{{RED}}❌ Cross-platform inconsistencies detected{{NC}}" && exit 1)
+    @echo -e "{{GREEN}}✅ Cross-platform consistency validated{{NC}}"
+
+# Universal doctrine validation (3NL+NMND+NWB+FLLM+M5M+NCLB)
+[group('doctrine')]
+validate-doctrine-universal:
+    @echo -e "{{RED}}🛡️ UNIVERSAL DOCTRINE VALIDATION (3NL+NMND+NWB+FLLM+M5M+NCLB){{NC}}"
+    @echo -e "{{RED}}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{{NC}}"
+    mix doctrine.validate --verbose
+    @echo -e "{{GREEN}}🎉 UNIVERSAL DOCTRINE COMPLIANCE VALIDATED{{NC}}"
+
+# Auto-fix NCLB violations where possible
+[group('doctrine')]
+fix-nclb:
+    @echo -e "{{YELLOW}}🔧 Attempting auto-fix of NCLB violations...{{NC}}"
+    mix nclb.validate --fix
+    mix nclb.update-docs
+    @echo -e "{{GREEN}}✅ NCLB auto-fix completed{{NC}}"
+
+# Generate comprehensive NCLB compliance report
+[group('doctrine')]
+report-nclb:
+    @echo -e "{{CYAN}}📊 Generating comprehensive NCLB compliance report...{{NC}}"
+    mix nclb.validate --report --format json
+    mix nclb.stats
+    @echo -e "{{GREEN}}✅ NCLB compliance report generated{{NC}}"
+
+# Complete NCLB system refresh
+[group('doctrine')]
+refresh-nclb:
+    @echo -e "{{BLUE}}🔄 Complete NCLB system refresh...{{NC}}"
+    mix nclb.pipeline --force
+    just validate-nclb-consistency
+    @echo -e "{{GREEN}}✅ NCLB system refreshed{{NC}}"
 
 # Setup git hooks for doctrine enforcement
 [group('doctrine')]

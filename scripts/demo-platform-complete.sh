@@ -4,7 +4,7 @@ set -euo pipefail
 # Version: 8.0.0 | Date: 2026-02-25
 # Comprehensive showcase of all platform capabilities
 
-set -e
+set -euo pipefail
 
 # Colors for output
 RED='\033[0;31m'

@@ -142,7 +142,7 @@ defmodule PrismaticWeb.ContentLive do
     segments
     |> Enum.with_index()
     |> Enum.map(fn {segment, i} ->
-      partial_path = "/" <> Enum.take(segments, i + 1) |> Enum.join("/")
+      partial_path = "/" <> Enum.join(Enum.take(segments, i + 1), "/")
       {String.replace(segment, "-", " "), partial_path}
     end)
   end

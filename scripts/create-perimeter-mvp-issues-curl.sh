@@ -7,7 +7,7 @@ set -euo pipefail
 set -Eeuo pipefail
 
 # Source GitLab credentials
-source /Users/linhnguyen/dev/prismatic-platform/.env.gitlab
+source ""/.env.gitlab
 
 # Verify token is set
 if [ -z "$GITLAB_TOKEN" ]; then

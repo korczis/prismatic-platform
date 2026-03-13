@@ -25,7 +25,7 @@ set -euo pipefail
 # Security: MAXIMUM IP PROTECTION
 # =============================================================================
 
-set -e
+set -euo pipefail
 
 # Color codes for output
 RED='\033[0;31m'

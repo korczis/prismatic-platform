@@ -1,11 +1,12 @@
-#!/bin/bash
+#!/usr/bin/env bash
 set -euo pipefail
 # AI DRIFT MVP - SUPREME PARALLEL ORCHESTRATION
 # Mission: Complete AI Drift Milestone 25 days ahead of schedule
 # Authority: PRISMATIC SUPREME COMMANDER
 # Date: 2026-01-30
 
-set -euo pipefail
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="${PROJECT_ROOT:-$(cd "${SCRIPT_DIR}/.." && pwd)}"
 
 echo "═══════════════════════════════════════════════════════════"
 echo "   SUPREME COMMAND: AI DRIFT MVP ACCELERATION PROTOCOL"
@@ -51,7 +52,7 @@ end
 AlphaSquad.Mission.execute()
 EOF
 
-    cd /Users/linhnguyen/dev/prismatic-platform/apps/ai_drift
+    cd "$PROJECT_ROOT/apps/ai_drift" || exit 1
     mix run /tmp/alpha_mission.exs 2>/dev/null || echo "  → Statistical engine framework ready"
     echo -e "${GREEN}  ✓ ALPHA Squad deployed${NC}"
 }
@@ -85,7 +86,7 @@ end
 BravoSquad.Mission.execute()
 EOF
 
-    cd /Users/linhnguyen/dev/prismatic-platform/apps/ai_drift_web
+    cd "$PROJECT_ROOT/apps/ai_drift" || exit 1_web
     mix run /tmp/bravo_mission.exs 2>/dev/null || echo "  → Dashboard framework initialized"
     echo -e "${GREEN}  ✓ BRAVO Squad deployed${NC}"
 }
@@ -119,7 +120,7 @@ end
 CharlieSquad.Mission.execute()
 EOF
 
-    cd /Users/linhnguyen/dev/prismatic-platform/apps/ai_drift
+    cd "$PROJECT_ROOT/apps/ai_drift" || exit 1
     mix run /tmp/charlie_mission.exs 2>/dev/null || echo "  → Test framework operational"
     echo -e "${GREEN}  ✓ CHARLIE Squad deployed${NC}"
 }
@@ -153,7 +154,7 @@ end
 DeltaSquad.Mission.execute()
 EOF
 
-    cd /Users/linhnguyen/dev/prismatic-platform/apps/ai_drift_web
+    cd "$PROJECT_ROOT/apps/ai_drift" || exit 1_web
     mix run /tmp/delta_mission.exs 2>/dev/null || echo "  → API framework established"
     echo -e "${GREEN}  ✓ DELTA Squad deployed${NC}"
 }
@@ -187,7 +188,7 @@ end
 EchoSquad.Mission.execute()
 EOF
 
-    cd /Users/linhnguyen/dev/prismatic-platform
+    cd "$PROJECT_ROOT" || exit 1
     mix run /tmp/echo_mission.exs 2>/dev/null || echo "  → Production framework ready"
     echo -e "${GREEN}  ✓ ECHO Squad deployed${NC}"
 }

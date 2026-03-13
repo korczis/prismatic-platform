@@ -6,8 +6,8 @@ set -euo pipefail
 
 set -Eeuo pipefail
 
-AGENTS_DIR="/Users/korczis/dev/prismatic-platform/.aiad/agents"
-REPORT_DIR="/Users/korczis/dev/prismatic-platform/.claude/reports/evolution"
+AGENTS_DIR="""/.aiad/agents"
+REPORT_DIR="""/.claude/reports/evolution"
 TIMESTAMP=$(date +%Y-%m-%d-%H%M%S)
 REPORT_FILE="${REPORT_DIR}/gen6-evolution-${TIMESTAMP}.md"
 

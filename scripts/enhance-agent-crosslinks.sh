@@ -13,8 +13,8 @@ set -euo pipefail
 
 set -euo pipefail
 
-AGENTS_DIR="/Users/korczis/dev/prismatic-platform/.aiad/agents"
-PROGRESS_FILE="/Users/korczis/dev/prismatic-platform/.aiad/agents/.crosslink-progress"
+AGENTS_DIR="""/.aiad/agents"
+PROGRESS_FILE="""/.aiad/agents/.crosslink-progress"
 BATCH_SIZE=50
 
 # Domain classification maps

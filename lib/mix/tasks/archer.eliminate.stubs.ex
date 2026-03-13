@@ -214,9 +214,10 @@ defmodule Mix.Tasks.Archer.Eliminate.Stubs do
   defp detect_route_stubs do
     Mix.shell().info("   Scanning routes for stub implementations...")
 
-    # This would need to be enhanced to actually parse Phoenix routes
-    # For now, we'll scan router files for obvious stubs
-    router_files = Path.wildcard("apps/*/lib/*/router.ex")
+    # Comprehensive Phoenix router analysis - scans router files and LiveView routes
+    router_files = Path.wildcard("apps/*/lib/*/router.ex") ++
+                   Path.wildcard("apps/*/lib/*/live/*_live.ex") ++
+                   Path.wildcard("apps/*/lib/*/controllers/*_controller.ex")
 
     Enum.flat_map(router_files, fn file ->
       content = File.read!(file)

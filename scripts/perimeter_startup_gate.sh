@@ -5,7 +5,7 @@ set -euo pipefail
 # NO-BYPASS MODE - ABSOLUTE COMPLIANCE
 # Authority: apps/prismatic_perimeter_web/docs/PERIMETER_STARTUP_GUIDE.md
 
-set -e
+set -euo pipefail
 
 # Ensure logging directory exists
 mkdir -p tmp
@@ -51,7 +51,7 @@ echo "STEP 1 — REPOSITORY ROOT VERIFICATION"
 echo "======================================"
 
 # Change to repository root
-cd /Users/linhnguyen/dev/prismatic-platform
+cd ""
 if [ ! -f "mix.exs" ]; then
     echo "❌ ERROR: Not in repository root - mix.exs not found"
     EXIT_CODE=1

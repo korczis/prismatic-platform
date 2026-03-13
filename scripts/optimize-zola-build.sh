@@ -4,7 +4,7 @@ set -euo pipefail
 # Optimize Zola Build Process
 # Task #32: Performance Optimization Sprint - Zola Memory Optimization
 
-set -e
+set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROMO_DIR="$SCRIPT_DIR/../sites/promo"

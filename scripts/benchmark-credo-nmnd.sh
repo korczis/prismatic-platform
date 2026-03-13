@@ -14,7 +14,7 @@ set -euo pipefail
 # Authority: Performance Optimization Delta Agent
 # =============================================================================
 
-set -e
+set -euo pipefail
 
 # Color codes
 RED='\033[0;31m'

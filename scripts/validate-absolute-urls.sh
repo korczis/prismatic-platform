@@ -15,7 +15,7 @@ YELLOW='\033[1;33m'
 NC='\033[0m'
 
 VIOLATIONS=0
-PLATFORM_ROOT="/Users/korczis/dev/prismatic-platform"
+PLATFORM_ROOT=""""
 
 echo -e "${GREEN}🔍 ABSOLUTE URL DOCTRINE VALIDATION${NC}"
 echo

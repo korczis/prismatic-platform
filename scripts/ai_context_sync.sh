@@ -8,7 +8,7 @@ set -euo pipefail
 # It is designed to be extensible for multiple AI providers.
 #
 
-set -e
+set -euo pipefail
 
 # --- Configuration ---
 TARGET_AI=$1

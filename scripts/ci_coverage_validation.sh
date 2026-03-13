@@ -2,7 +2,7 @@
 # CI/CD Coverage Validation Script
 # NMND Doctrine: NO WAY BACK - Prevents deployment with coverage gaps
 
-set -e
+set -euo pipefail
 
 echo "🚀 CI/CD Coverage Validation Starting..."
 echo "⚡ Target: 100% coverage across all apps"

@@ -2,7 +2,7 @@
 
 # Test script for Prismatic Perimeter Phase Architecture
 
-set -e
+set -euo pipefail
 
 echo "=========================================="
 echo "Prismatic Perimeter Phase Architecture Test"

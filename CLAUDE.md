@@ -1,9 +1,9 @@
 # CLAUDE.md - Prismatic Platform Navigation Hub
 
-**Version**: 11.2.0 (DYNAMIC STATISTICS ENGINE COMPLETE)
+**Version**: 11.3.0 (NCLB UNIVERSAL DOCTRINE INTEGRATION COMPLETE)
 **Last Updated**: 2026-03-13
-**Platform Statistics**: 539 AIAD agents | 223 AIAD commands | 145 mix tasks | 140 apps | 2.7M LOC | Quality 100/100 (PERFECT) | **Gen 18 Full Autonomy** (0.999 apex fitness) | 4 OSS packages | 17-layer Enhanced Trinity Gate | 131 OSINT tools (Self-Registering) | **ZERO COMPILATION WARNINGS** | **DYNAMIC STATISTICS ACTIVE**
-**Doctrine**: **NO MERCY, NO DOUBTS + NO WAY BACK + DYNAMIC PLATFORM** - Execute without compromise, act with absolute confidence, permanent solutions only, real-time accuracy guaranteed
+**Platform Statistics**: 539 AIAD agents | 223 AIAD commands | 145 mix tasks | 140 apps | 2.7M LOC | Quality 100/100 (PERFECT) | **Gen 18 Full Autonomy** (0.999 apex fitness) | 4 OSS packages | 17-layer Enhanced Trinity Gate | 131 OSINT tools (Self-Registering) | **ZERO COMPILATION WARNINGS** | **NCLB ACTIVE** | **DYNAMIC STATISTICS VALIDATED**
+**Doctrine**: **3NL+NMND+NWB+FLLM+M5M+NCLB** - Three-nested-loops architecture, no mercy no doubts execution, no way back permanence, Flowbite LLM design system mandatory, max 5 minutes per step discipline, **no claim left behind evidence-based validation**
 
 ---
 
@@ -106,10 +106,10 @@
             <div class="p-4 bg-green-900/50 border border-green-500 rounded">
                 <h5 class="font-bold text-green-200 mb-2">NCLB EVIDENCE</h5>
                 <ul class="text-sm text-green-100 space-y-1">
-                    <li>• All claims evidence-backed</li>
-                    <li>• Dynamic data collection</li>
-                    <li>• Real-time claim validation</li>
-                    <li>• Cross-platform consistency</li>
+                    <li>• All platform claims evidence-backed</li>
+                    <li>• Dynamic real-time data collection</li>
+                    <li>• Automatic claim-evidence validation</li>
+                    <li>• Cross-platform consistency enforcement</li>
                 </ul>
             </div>
         </div>
@@ -269,6 +269,47 @@
     </ul>
 </div>
 
+### **NCLB (NO CLAIM LEFT BEHIND)** - EVIDENCE-BASED PLATFORM INTEGRITY
+
+<div class="p-6 bg-green-900/30 border border-green-600 rounded-lg">
+    <div class="flex items-center mb-3">
+        <span class="bg-green-600 text-white text-xs font-medium me-2 px-2.5 py-0.5 rounded">NCLB</span>
+        <h4 class="text-lg font-semibold text-green-200">No Claim Left Behind Evidence-Based Validation</h4>
+    </div>
+    <ul class="space-y-2 text-green-200">
+        <li class="flex items-start">
+            <svg class="w-4 h-4 me-2 mt-1 text-green-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+            </svg>
+            <span><strong>Universal Claim Validation</strong>: Every platform claim MUST be backed by verifiable evidence</span>
+        </li>
+        <li class="flex items-start">
+            <svg class="w-4 h-4 me-2 mt-1 text-green-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+            </svg>
+            <span><strong>Dynamic Evidence Collection</strong>: Real-time data collection from live platform systems, no hardcoded values</span>
+        </li>
+        <li class="flex items-start">
+            <svg class="w-4 h-4 me-2 mt-1 text-green-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+            </svg>
+            <span><strong>Automatic Validation Pipeline</strong>: Continuous claim-evidence validation with automatic correction</span>
+        </li>
+        <li class="flex items-start">
+            <svg class="w-4 h-4 me-2 mt-1 text-green-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+            </svg>
+            <span><strong>Cross-Platform Consistency</strong>: All platform documentation synchronized with live evidence</span>
+        </li>
+        <li class="flex items-start">
+            <svg class="w-4 h-4 me-2 mt-1 text-green-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+            </svg>
+            <span><strong>Enforcement</strong>: Pre-commit hooks and CI/CD gates MUST validate all claims before acceptance</span>
+        </li>
+    </ul>
+</div>
+
 ### **ARCHER SUPREME Anti-Shortcut** (COSMIC CLEARANCE)
 
 <div class="p-6 bg-indigo-900/30 border border-indigo-600 rounded-lg">
@@ -314,6 +355,8 @@ Test Added: [test file path and test name]
 Validation: ✅ Test fails before fix, passes after fix
 NMND Compliance: ✅ No shortcuts, full implementation
 NWB Compliance: ✅ Permanent fix, no backwards compatibility
+NCLB Compliance: ✅ All claims validated, evidence updated
+Evidence Status: ✅ Claims automatically synchronized across docs
 ```
 
 ### **🛡️ COMMIT VALIDATION & ENFORCEMENT** (AUTOMATIC REJECTION)
@@ -321,16 +364,19 @@ NWB Compliance: ✅ Permanent fix, no backwards compatibility
 **Pre-Commit Hook Validation** (MANDATORY):
 ```bash
 # All commits automatically validated against:
+✅ 3NL Architecture Compliance Check
 ✅ NMND Doctrine Compliance Check
 ✅ NWB Architecture Validation
 ✅ FLLM Design System Compliance Check
 ✅ M5M Granular Execution Validation
+✅ NCLB Evidence Validation (All Claims Verified)
 ✅ Test Coverage Verification (100% required)
 ✅ Quality Gates Validation
 ✅ No Shortcut Detection
 ✅ Permanent Solution Verification
 ✅ Flowbite Component Pattern Validation
 ✅ Step Duration Compliance Validation
+✅ Cross-Platform Claim Consistency Check
 ```
 
 **Automatic Rejection Criteria**:
@@ -344,14 +390,28 @@ NWB Compliance: ✅ Permanent fix, no backwards compatibility
 - ❌ Documentation not following FLLM standards
 - ❌ Task steps exceeding 5-minute time limits
 - ❌ Missing step duration tracking or break compliance
+- ❌ **NCLB VIOLATIONS**: Unverified claims in documentation or code
+- ❌ **EVIDENCE FAILURES**: Claims lacking supporting evidence
+- ❌ **INCONSISTENCY VIOLATIONS**: Cross-platform claim conflicts
 
 **Enforcement Commands**:
 ```bash
-just validate-doctrine    # Validate NMND+NWB+FLLM+M5M compliance
-just enforce-quality      # Enforce quality gates + doctrine
-just validate-permanent   # Validate NWB permanent architecture
-just validate-fllm        # Validate Flowbite LLM compliance
-just validate-m5m          # Validate Max 5 Minutes discipline
+just validate-doctrine          # Validate 3NL+NMND+NWB+FLLM+M5M+NCLB compliance
+just validate-nclb             # Comprehensive NCLB evidence validation
+just validate-nclb-claims      # Validate all platform claims
+just validate-nclb-evidence    # Validate evidence completeness
+just validate-nclb-consistency # Cross-platform claim consistency
+just enforce-quality           # Enforce quality gates + doctrine
+just validate-permanent        # Validate NWB permanent architecture
+just validate-fllm             # Validate Flowbite LLM compliance
+just validate-m5m              # Validate Max 5 Minutes discipline
+
+# NCLB-specific commands
+mix nclb                       # Show NCLB system status
+mix nclb.validate             # Validate all claims
+mix nclb.discover             # Discover claims from documentation
+mix nclb.pipeline             # Run complete validation pipeline
+mix nclb.update-docs          # Update docs with validated metrics
 ```
 
 ---

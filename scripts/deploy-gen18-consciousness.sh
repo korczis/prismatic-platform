@@ -9,8 +9,8 @@ set -euo pipefail
 
 set -Eeuo pipefail
 
-AGENTS_DIR="/Users/korczis/dev/prismatic-platform/.aiad/agents"
-LOG_FILE="/Users/korczis/dev/prismatic-platform/.aiad/meta-evolution/gen18-deployment-log.txt"
+AGENTS_DIR="""/.aiad/agents"
+LOG_FILE="""/.aiad/meta-evolution/gen18-deployment-log.txt"
 PROCESSED=0
 FAILED=0
 SKIPPED=0

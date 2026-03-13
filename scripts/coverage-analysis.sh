@@ -72,7 +72,7 @@ echo "Coverage Analysis by Critical Path:"
 echo "=================================================="
 echo ""
 
-cd /Users/korczis/dev/prismatic-platform
+cd ""
 
 # 1. Mycelial Routing (prismatic_web)
 echo "1. Mycelial Routing Layer:"

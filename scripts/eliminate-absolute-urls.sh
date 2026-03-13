@@ -29,7 +29,7 @@ echo "╚═══════════════════════�
 echo -e "${NC}"
 echo
 
-PLATFORM_ROOT="/Users/korczis/dev/prismatic-platform"
+PLATFORM_ROOT=""""
 FIXED_FILES=0
 VIOLATIONS_FOUND=0
 
