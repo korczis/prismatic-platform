@@ -526,10 +526,29 @@ defmodule Prismatic.UniversalAi.Result do
     base_score + platform_bonus + efficiency_bonus
   end
 
-  defp assess_consistency(%__MODULE__{} = _result) do
-    # Assess consistency with platform standards
-    # Placeholder implementation
-    95.0
+  defp assess_consistency(%__MODULE__{} = result) do
+    # Assess consistency with platform standards based on result attributes
+    base_score = 85.0
+
+    # Platform-specific consistency bonus
+    platform_bonus = case result.platform do
+      :claude_code -> if result.quality_score >= 90, do: 10.0, else: 5.0
+      :gemini -> if Map.has_key?(result.metadata, :fact_check_status), do: 8.0, else: 4.0
+      :chatgpt -> if Map.has_key?(result.metadata, :creativity_level), do: 7.0, else: 3.0
+      :local_llm -> if Map.has_key?(result.metadata, :experimental_features), do: 5.0, else: 2.0
+    end
+
+    # Enhancement consistency bonus
+    enhancement_bonus = if result.enhancement_applied, do: 3.0, else: 0.0
+
+    # Validation consistency bonus
+    validation_bonus = case result.validation_status do
+      :approved -> 2.0
+      :pending -> 1.0
+      _ -> 0.0
+    end
+
+    base_score + platform_bonus + enhancement_bonus + validation_bonus
   end
 
   defp assess_execution_efficiency(%__MODULE__{} = result) do

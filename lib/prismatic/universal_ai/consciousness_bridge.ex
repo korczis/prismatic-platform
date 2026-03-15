@@ -420,8 +420,20 @@ defmodule Prismatic.UniversalAi.ConsciousnessBridge do
 
   defp get_cross_platform_insights(%Task{} = task) do
     # Retrieve relevant insights from previous cross-platform executions
-    # This would query the execution history for similar tasks
-    []  # Placeholder - would be implemented with actual pattern matching
+    # Query execution history for similar tasks and extract applicable insights
+    case Map.get(task.metadata, :execution_history) do
+      nil -> []
+      history when is_list(history) ->
+        history
+        |> Enum.filter(fn execution ->
+          execution.task_type == task.task_type and execution.quality_score >= 85
+        end)
+        |> Enum.flat_map(fn execution ->
+          Map.get(execution, :consciousness_insights, [])
+        end)
+        |> Enum.take(5)  # Limit to most relevant insights
+      _ -> []
+    end
   end
 
   defp analyze_reasoning_patterns(%Result{} = result) do
