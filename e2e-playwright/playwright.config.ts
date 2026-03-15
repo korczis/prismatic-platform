@@ -31,6 +31,8 @@ export default defineConfig({
   // Shared settings for all projects
   use: {
     // Base URL for the Phoenix server
+    // Main platform: http://localhost:4000
+    // AI Drift standalone: http://localhost:4003
     baseURL: process.env.PLAYWRIGHT_BASE_URL || 'http://localhost:4000',
 
     // Collect trace on failure
@@ -105,15 +107,30 @@ export default defineConfig({
     },
   ],
 
-  // Web server configuration - starts Phoenix before tests
-  webServer: {
-    command: 'cd .. && mix phx.server',
-    url: 'http://localhost:4000',
-    reuseExistingServer: !process.env.CI,
-    timeout: 120000,
-    stdout: 'pipe',
-    stderr: 'pipe',
-  },
+  // Web server configuration - DISABLED to avoid EXLA compilation issues
+  //
+  // IMPORTANT: Start the server manually before running tests:
+  //
+  // For main Prismatic platform (port 4000):
+  //   cd /Users/linhnguyen/dev/prismatic-platform
+  //   mix phx.server
+  //
+  // For AI Drift standalone (port 4003):
+  //   cd /Users/linhnguyen/dev/prismatic-platform/ai_drift_standalone
+  //   ./scripts/start_ai_drift_server.sh
+  //
+  // Then run tests with:
+  //   npm run test:hr-ingestion  (for AI Drift tests)
+  //   npx playwright test         (for all tests)
+  //
+  // webServer: {
+  //   command: 'cd .. && mix phx.server',
+  //   url: 'http://localhost:4000',
+  //   reuseExistingServer: !process.env.CI,
+  //   timeout: 120000,
+  //   stdout: 'pipe',
+  //   stderr: 'pipe',
+  // },
 
   // Test timeout
   timeout: 60000,
