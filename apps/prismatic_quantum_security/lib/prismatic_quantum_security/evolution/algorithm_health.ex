@@ -796,7 +796,7 @@ defmodule PrismaticQuantumSecurity.Evolution.AlgorithmHealth do
   end
 
   defp get_benchmark_interval do
-    case Mix.env() do
+    case Application.get_env(:prismatic_quantum_security, :env, :prod) do
       :test -> @test_benchmark_interval_ms
       _ -> @benchmark_interval_ms
     end
