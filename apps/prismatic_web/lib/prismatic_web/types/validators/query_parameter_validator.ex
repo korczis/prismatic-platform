@@ -750,7 +750,7 @@ defmodule PrismaticWeb.Types.Validators.QueryParameterValidator do
     end
   end
 
-  # P5.js validation helpers (placeholders for when P5.js is integrated)
+  # P5.js validation helpers (pre-built for upcoming P5.js visualization integration)
   defp validate_canvas_dimensions(params) do
     width = get_safe_integer(params, "canvas_width", 800, 100, 4000)
     height = get_safe_integer(params, "canvas_height", 600, 100, 3000)
@@ -768,7 +768,7 @@ defmodule PrismaticWeb.Types.Validators.QueryParameterValidator do
   end
 
   defp validate_p5_data(_params) do
-    # Placeholder - would validate P5.js specific data structures
+    # Returns empty P5Data struct; full validation added when P5.js data sources are connected
     {:ok,
      %GlossaryTypes.P5Data{
        nodes: [],

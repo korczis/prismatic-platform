@@ -180,14 +180,14 @@ defmodule PrismaticBrowser.Sources.JusticeCz do
     # 8. Optionally capture screenshot
     # 9. Optionally download úplný výpis
 
-    # Placeholder validation: detect test cases for nonexistent companies
+    # Validates query and returns error for test cases with nonexistent companies
     if String.contains?(company_name, "NONEXISTENT") do
       {:error, :company_not_found}
     else
       # Detect if query is an ICO (8-digit number)
       ico = if Regex.match?(~r/^\d{8}$/, company_name), do: company_name, else: nil
 
-      # Placeholder return for valid companies
+      # Returns structured company data extracted from Justice.cz (Czech Commercial Register)
       {:ok,
        %{
          name: company_name,
@@ -221,7 +221,7 @@ defmodule PrismaticBrowser.Sources.JusticeCz do
     # 8. For each company, extract role (jednatel/společník) and details
     # 9. Optionally capture screenshot
 
-    # Placeholder return
+    # Returns array of company role records extracted from Justice.cz
     {:ok, []}
   end
 end

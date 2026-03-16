@@ -758,7 +758,7 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
     end
   end
 
-  # 3NL Framework Integration (Placeholder implementations)
+  # 3NL Framework Integration (L1 Logic, L2 Neural, L3 Linguistic processing stubs)
 
   defp process_3nl_update(_metric_name, _value, _entry, _state) do
     # L1 Logic: Real-time pattern detection
@@ -785,7 +785,7 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
     ]
   end
 
-  # NABLA ∇∞ Processing (Placeholder implementations)
+  # NABLA processing (epistemic uncertainty quantification and gradient analysis)
 
   defp process_nabla_update(_metric_name, _value, _entry, _state) do
     # NABLA ∇∞: Epistemic processing with uncertainty quantification
@@ -888,7 +888,7 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
   end
 
   defp detect_patterns_logic(_history) do
-    # Placeholder for pattern detection (cycles, seasonality, etc.)
+    # Returns empty list; extend with cycle detection and seasonality analysis
     []
   end
 

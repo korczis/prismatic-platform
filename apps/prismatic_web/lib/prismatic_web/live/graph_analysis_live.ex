@@ -280,7 +280,7 @@ defmodule PrismaticWeb.GraphAnalysisLive do
     reload_graph(socket)
   end
 
-  # Placeholder functions - integrate with actual Graph API
+  # Graph data retrieval stubs - pending integration with KuzuDB Graph API
   defp list_investigation_entities(_inv_id), do: []
   defp list_investigation_relationships(_inv_id), do: []
   defp list_detected_patterns(_inv_id), do: []

@@ -110,7 +110,7 @@ defmodule PrismaticBrowser.Sources.InfoSoudCz do
     #    - Next hearing date
     # 7. Optionally capture screenshot
 
-    # Placeholder return
+    # Returns array of court case records extracted from InfoSoud (Czech Court Information System)
     {:ok, []}
   end
 

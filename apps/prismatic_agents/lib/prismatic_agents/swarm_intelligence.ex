@@ -894,7 +894,7 @@ defmodule PrismaticAgents.SwarmIntelligence do
     :ets.insert(@adaptation_table, {state.formation_id, state.adaptation_history})
   end
 
-  # Placeholder implementations for complex functions
+  # Internal helpers for swarm intelligence pattern synthesis and analysis
   defp get_formation_data(formation_id), do: {:ok, %{formation_id: formation_id, agents: []}}
   defp analyze_communication_patterns(_formation_id), do: {:ok, %{messages: []}}
   defp get_performance_data(formation_id), do: {:ok, %{formation_id: formation_id, metrics: []}}

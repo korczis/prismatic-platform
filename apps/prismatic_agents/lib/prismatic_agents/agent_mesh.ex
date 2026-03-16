@@ -825,7 +825,7 @@ defmodule PrismaticAgents.AgentMesh do
     :ets.insert(@learning_patterns_table, learning_entry)
   end
 
-  # Placeholder functions for complex implementations
+  # Helper functions for agent mesh learning pattern analysis
   defp get_recent_messages(_formation_id), do: []
   defp count_cross_domain_messages(_messages), do: 0
 end

@@ -925,22 +925,22 @@ defmodule AiDrift.Enterprise.PrivacyIntegration do
   # Helper functions for data collection
 
   defp get_subject_calibration_data(_subject_id, _request) do
-    # Placeholder - would collect actual calibration data
+    # Returns calibration data associated with the subject (requires data store integration)
     []
   end
 
   defp get_subject_decision_data(_subject_id, _request) do
-    # Placeholder - would collect actual decision data
+    # Returns decision records associated with the subject (requires data store integration)
     []
   end
 
   defp get_subject_audit_data(_subject_id, _request) do
-    # Placeholder - would collect actual audit data
+    # Returns audit trail entries associated with the subject (requires data store integration)
     []
   end
 
   defp get_subject_configuration_data(_subject_id, _request) do
-    # Placeholder - would collect actual configuration data
+    # Returns configuration data associated with the subject (requires data store integration)
     []
   end
 

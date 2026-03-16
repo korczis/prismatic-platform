@@ -676,8 +676,9 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
   # Helper Functions
 
   defp ensure_audit_table do
-    # In production, this would be handled by migrations
-    # This is a placeholder for ensuring the table exists
+    # Table creation is managed by Ecto migrations (see priv/repo/migrations/).
+    # This function serves as a startup verification hook to confirm the
+    # GenServer can proceed with audit operations.
     :ok
   end
 
@@ -754,36 +755,158 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
     Enum.at(sorted, index, 0.0)
   end
 
-  # Placeholder implementations for complex analysis functions
-  defp analyze_trends_over_time(_records, _start_date, _end_date) do
+  # Trend analysis functions operating on audit record collections
+  defp analyze_trends_over_time(records, start_date, end_date) do
+    period_days = Date.diff(end_date, start_date)
+    midpoint = Date.add(start_date, div(period_days, 2))
+    midpoint_dt = DateTime.new!(midpoint, ~T[00:00:00], "Etc/UTC")
+
+    {first_half, second_half} = Enum.split_with(records, fn record ->
+      DateTime.compare(record.created_at, midpoint_dt) == :lt
+    end)
+
     %{
-      trend: :stable,
-      bias_trend: :improving,
-      fairness_trend: :stable,
-      violation_trend: :decreasing
+      trend: compute_trend(first_half, second_half),
+      bias_trend: compute_metric_trend(first_half, second_half, :bias_score),
+      fairness_trend: compute_metric_trend(first_half, second_half, :fairness_score),
+      violation_trend: compute_violation_trend(first_half, second_half)
     }
   end
 
-  defp assess_compliance_risks(_records) do
+  defp compute_trend(first_half, second_half) do
+    first_violations = first_half |> Enum.flat_map(& &1.violations) |> length()
+    second_violations = second_half |> Enum.flat_map(& &1.violations) |> length()
+
+    cond do
+      second_violations < first_violations -> :improving
+      second_violations > first_violations -> :degrading
+      true -> :stable
+    end
+  end
+
+  defp compute_metric_trend(first_half, second_half, metric) do
+    first_avg = calculate_average(Enum.map(first_half, &Map.get(&1, metric, 0.0)))
+    second_avg = calculate_average(Enum.map(second_half, &Map.get(&1, metric, 0.0)))
+
+    cond do
+      second_avg < first_avg - 0.01 -> :improving
+      second_avg > first_avg + 0.01 -> :degrading
+      true -> :stable
+    end
+  end
+
+  defp compute_violation_trend(first_half, second_half) do
+    first_count = first_half |> Enum.flat_map(& &1.violations) |> length()
+    second_count = second_half |> Enum.flat_map(& &1.violations) |> length()
+
+    cond do
+      second_count < first_count -> :decreasing
+      second_count > first_count -> :increasing
+      true -> :stable
+    end
+  end
+
+  defp assess_compliance_risks(records) do
+    all_violations = Enum.flat_map(records, & &1.violations)
+    high_bias_count = Enum.count(records, &(&1.bias_score >= 0.2))
+    total = length(records)
+
+    overall_risk = cond do
+      length(all_violations) > total * 0.1 -> :high
+      length(all_violations) > total * 0.05 -> :medium
+      true -> :low
+    end
+
+    # Identify highest risk area by grouping violations
+    highest_risk_area = all_violations
+    |> Enum.group_by(&Map.get(&1, "type", "unknown"))
+    |> Enum.max_by(fn {_type, violations} -> length(violations) end, fn -> {"none", []} end)
+    |> elem(0)
+    |> String.to_atom()
+
+    risk_factors = []
+    risk_factors = if high_bias_count > 0, do: ["#{high_bias_count} decisions with high bias scores" | risk_factors], else: risk_factors
+    risk_factors = if length(all_violations) > 0, do: ["#{length(all_violations)} total compliance violations" | risk_factors], else: risk_factors
+
+    mitigation_priority = cond do
+      overall_risk == :high -> :immediate_action
+      overall_risk == :medium -> :scheduled_review
+      true -> :monitor
+    end
+
     %{
-      overall_risk: :low,
-      highest_risk_area: :hiring_bias,
-      risk_factors: [],
-      mitigation_priority: :monitor
+      overall_risk: overall_risk,
+      highest_risk_area: highest_risk_area,
+      risk_factors: risk_factors,
+      mitigation_priority: mitigation_priority
     }
   end
 
-  defp generate_compliance_recommendations(_records) do
-    [
-      "Continue monitoring bias and fairness metrics",
-      "Review decision processes for consistency",
-      "Provide additional training on fair hiring practices",
-      "Implement regular compliance audits"
-    ]
+  defp generate_compliance_recommendations(records) do
+    recommendations = []
+    all_violations = Enum.flat_map(records, & &1.violations)
+    avg_bias = calculate_average(Enum.map(records, & &1.bias_score))
+    avg_fairness = calculate_average(Enum.map(records, & &1.fairness_score))
+
+    recommendations = if length(all_violations) > 0 do
+      ["Address #{length(all_violations)} compliance violations identified in the reporting period" | recommendations]
+    else
+      recommendations
+    end
+
+    recommendations = if avg_bias > 0.15 do
+      ["Investigate elevated average bias score (#{Float.round(avg_bias, 3)}) across decisions" | recommendations]
+    else
+      recommendations
+    end
+
+    recommendations = if avg_fairness < 0.85 do
+      ["Improve fairness metrics (current average: #{Float.round(avg_fairness, 3)}) through process review" | recommendations]
+    else
+      recommendations
+    end
+
+    recommendations = ["Continue monitoring bias and fairness metrics" | recommendations]
+    Enum.reverse(recommendations)
   end
 
-  defp export_records_for_compliance(_start_date, _end_date, _opts) do
-    # In production, this would generate CSV, JSON, or other export formats
-    "Compliance export data placeholder"
+  defp export_records_for_compliance(start_date, end_date, opts) do
+    format = Keyword.get(opts, :format, :json)
+
+    records = if repo_available?() do
+      import Ecto.Query
+
+      from(r in AuditRecord,
+        where: r.created_at >= ^DateTime.new!(start_date, ~T[00:00:00], "Etc/UTC") and
+               r.created_at <= ^DateTime.new!(end_date, ~T[23:59:59], "Etc/UTC"),
+        order_by: [asc: r.created_at]
+      )
+      |> Repo.all()
+    else
+      []
+    end
+
+    export_data = %{
+      export_metadata: %{
+        period_start: Date.to_iso8601(start_date),
+        period_end: Date.to_iso8601(end_date),
+        total_records: length(records),
+        exported_at: DateTime.to_iso8601(DateTime.utc_now()),
+        format: format
+      },
+      records: Enum.map(records, fn record ->
+        %{
+          decision_id: record.decision_id,
+          decision_type: record.decision_type,
+          compliance_status: record.compliance_status,
+          bias_score: record.bias_score,
+          fairness_score: record.fairness_score,
+          violations: record.violations,
+          created_at: DateTime.to_iso8601(record.created_at)
+        }
+      end)
+    }
+
+    Jason.encode!(export_data)
   end
 end

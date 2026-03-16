@@ -392,14 +392,26 @@ defmodule AiDrift.Enterprise.ReportingFramework do
     AuditTrail.query(query_params)
   end
 
-  defp collect_source_data(:policy_history, request, _start_date, _end_date) do
-    # Collect policy change history - placeholder implementation
-    {:ok, [%{
-      policy_id: "example_policy",
-      changes: ["threshold updated"],
-      timestamp: DateTime.utc_now(),
-      framework: request.framework
-    }]}
+  defp collect_source_data(:policy_history, request, start_date, end_date) do
+    # Query policy change events from the audit trail within the reporting period
+    query_params = %{
+      event_type: :engine_update,
+      date_range: {start_date, end_date},
+      regulatory_framework: determine_query_framework(request)
+    }
+
+    {:ok, events} = AuditTrail.query(query_params)
+
+    policy_changes = Enum.map(events, fn event ->
+      %{
+        policy_id: event.engine_id,
+        changes: Map.get(event.event_data, :changes, []),
+        timestamp: event.timestamp,
+        framework: request.framework
+      }
+    end)
+
+    {:ok, policy_changes}
   end
 
   defp collect_source_data(:compliance_metrics, request, _start_date, _end_date) do
@@ -845,7 +857,9 @@ defmodule AiDrift.Enterprise.ReportingFramework do
   end
 
   defp activate_report_schedule(_schedule_id, _params) do
-    :ok  # Placeholder for actual scheduling logic
+    # Schedule activation is handled by the process dictionary storage above.
+    # For persistent scheduling, integrate with Oban or Quantum scheduler.
+    :ok
   end
 
   defp calculate_next_execution(_schedule) do

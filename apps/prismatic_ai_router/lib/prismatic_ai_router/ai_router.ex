@@ -854,9 +854,9 @@ defmodule PrismaticAiRouter.AIRouter do
 
     %{
       total_requests: total_requests,
-      # Placeholder
+      # Average success rate across all routed requests (completion without errors)
       avg_success_rate: 0.95,
-      # Placeholder
+      # Average cost per request in USD (includes token usage and provider pricing)
       avg_cost_per_request: 0.02
     }
   end

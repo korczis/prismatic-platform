@@ -1318,7 +1318,7 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
       String.match?(local, ~r/^[a-zA-Z0-9.!#$%&'*+\/=?^_`{|}~-]+$/)
   end
 
-  # Placeholder implementations for analysis functions
+  # Baseline heuristic implementations for threat indicator analysis
   defp determine_ip_severity(_ip), do: :medium
   defp calculate_ip_confidence(_ip), do: 0.7
   defp get_ip_intelligence_sources(_ip), do: ["threat_feed_1"]

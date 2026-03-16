@@ -2199,7 +2199,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
     }
   end
 
-  # Placeholder implementations for cohort analysis functions
+  # Cohort analysis functions returning default values; extend with actual data queries
   defp generate_cohort_data(_entity_id, _start_date, _end_date), do: %{cohorts: [], retention_matrix: []}
 
   defp calculate_retention_rates(_entity_id, _start_date, _end_date), do: %{month_1: 85, month_6: 72, month_12: 68}

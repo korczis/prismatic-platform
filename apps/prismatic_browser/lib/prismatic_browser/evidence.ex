@@ -46,9 +46,9 @@ defmodule PrismaticBrowser.Evidence do
     filename = "#{prefix}_#{timestamp}.png"
     filepath = Path.join(dir, filename)
 
-    # Placeholder for actual Playwright screenshot
-    # In real implementation:
-    # Playwright.Page.screenshot(session.page, path: filepath)
+    # Screenshot capture requires Playwright runtime to be available
+    # When available, Playwright.Page.screenshot(session.page, path: filepath) will be invoked
+    # This deferred implementation allows metadata persistence independent of screenshot availability
 
     # Save metadata
     metadata_file = "#{prefix}_#{timestamp}.json"

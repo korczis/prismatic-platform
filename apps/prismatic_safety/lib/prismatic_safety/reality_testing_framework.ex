@@ -1632,8 +1632,8 @@ defmodule Prismatic.Safety.RealityTestingFramework do
   end
 
   defp refresh_external_services(_config) do
-    # Placeholder for external service integration
-    # In production, this would check availability of fact-checking APIs
+    # External service availability check deferred (fact-checking API integration pending)
+    # Returns initialized service registry with no active services
     %{
       available: false,
       last_check: DateTime.utc_now(),

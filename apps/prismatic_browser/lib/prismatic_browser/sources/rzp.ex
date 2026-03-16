@@ -107,7 +107,7 @@ defmodule PrismaticBrowser.Sources.RZP do
     # 9. Capture screenshot
     # 10. Return structured data
 
-    # Placeholder return
+    # Returns structured data extracted from RZP (Czech Register of Economic Subjects)
     {:ok,
      %{
        ico: ico,

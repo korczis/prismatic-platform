@@ -75,7 +75,11 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
   @impl true
   @spec handle_params(term(), term(), term()) :: term()
-  def handle_params(%{"id" => investigation_id}, _uri, socket) do
+  def handle_params(%{"id" => investigation_id} = params, _uri, socket) do
+    # SEO-friendly: Read tab from URL params for bookmarkable tabs
+    tab_from_url = Map.get(params, "tab", "overview")
+    tab_atom = InvestigationValidator.validate_tab_with_fallback(tab_from_url, :overview)
+
     # Show specific investigation with real-time updates
     socket =
       socket
@@ -84,7 +88,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
       |> assign(:investigation_id, investigation_id)
       |> assign(:summary, nil)
       |> assign(:status, :loading)
-      |> assign(:active_tab, :overview)
+      |> assign(:active_tab, tab_atom)
       |> assign(:findings, [])
       |> assign(:agent_filter, :all)
       |> assign(:agent_search, "")
@@ -565,7 +569,14 @@ defmodule PrismaticWeb.DueDiligenceLive do
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     # ARCHER SUPREME SECURITY: Validate tab before atom conversion
     tab_atom = InvestigationValidator.validate_tab_with_fallback(tab, :overview)
-    {:noreply, assign(socket, :active_tab, tab_atom)}
+    # SEO-friendly: update URL with tab parameter for bookmarkability
+    investigation_id = socket.assigns[:investigation_id]
+
+    if investigation_id do
+      {:noreply, push_patch(socket, to: ~p"/hub/dd/legacy/#{investigation_id}?tab=#{tab_atom}")}
+    else
+      {:noreply, assign(socket, :active_tab, tab_atom)}
+    end
   end
 
   @impl true
@@ -598,11 +609,11 @@ defmodule PrismaticWeb.DueDiligenceLive do
           |> put_flash(:info, "📥 Downloaded JSON report: #{filename}")
 
         "pdf" ->
-          # Placeholder for future PDF generation
+          # PDF generation not yet implemented; will use a PDF rendering library
           put_flash(socket, :info, "PDF export coming soon. Use JSON format for now.")
 
         "csv" ->
-          # Placeholder for future CSV generation
+          # CSV generation not yet implemented; will use NimbleCSV or similar
           put_flash(socket, :info, "CSV export coming soon. Use JSON format for now.")
 
         _ ->

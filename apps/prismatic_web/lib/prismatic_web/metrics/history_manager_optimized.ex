@@ -739,7 +739,7 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimized do
   end
 
   defp detect_patterns_logic(_history) do
-    # Placeholder for pattern detection
+    # Returns empty list; extend with cycle detection and seasonality analysis
     []
   end
 

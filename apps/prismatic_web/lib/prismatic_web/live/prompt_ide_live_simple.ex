@@ -64,6 +64,7 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
      |> assign(:streaming_active, false)
      |> assign(:fallback_banner, nil)
      |> assign(:selected_model, nil)
+     |> assign(:complexity_levels, %{})
      |> load_recent_runs()}
   end
 
@@ -165,10 +166,10 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
      |> assign(:stream_status, :idle)}
   end
 
-  # K1: LLM Runtime Control Event Handlers (UI Placeholders)
+  # K1: LLM Runtime Control Event Handlers (UI stubs, backend wired in K2)
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_runtime", %{"value" => runtime}, socket) do
-    # K1: Placeholder - Backend integration in K2
+    # K1: Assigns runtime to socket; full model fetching in K2
     runtime_atom = String.to_existing_atom(runtime)
 
     {:noreply,
@@ -179,7 +180,7 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
 
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_model", %{"value" => model_id}, socket) do
-    # K1: Placeholder - Backend integration in K2
+    # K1: Assigns selected model to socket; full model loading in K2
     {:noreply,
      socket
      |> assign(:selected_model, model_id)
@@ -188,7 +189,7 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
 
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("stop_stream", _params, socket) do
-    # K1: Placeholder - Backend integration in K2
+    # K1: Stops streaming flag on client side; actual stream cancellation in K2
     {:noreply,
      socket
      |> assign(:streaming_active, false)
@@ -197,7 +198,7 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
 
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_health", _params, socket) do
-    # K1: Placeholder - Backend integration in K2
+    # K1: Resets health state to unknown; actual health probing in K2
     {:noreply,
      socket
      |> assign(:llm_health, %{ollama: :unknown, llamacpp: :unknown, lmstudio: :unknown})

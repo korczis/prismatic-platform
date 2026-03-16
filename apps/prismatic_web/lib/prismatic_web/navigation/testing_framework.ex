@@ -336,7 +336,7 @@ defmodule PrismaticWeb.Navigation.TestingFramework do
       # This would run the generated route tests
       %{
         status: :passed,
-        # Placeholder
+        # Default values until actual test execution is wired in
         tests_run: 100,
         failures: 0,
         duration_ms: 1500
@@ -358,7 +358,7 @@ defmodule PrismaticWeb.Navigation.TestingFramework do
     try do
       %{
         status: :passed,
-        # Placeholder
+        # Default values until component test execution is wired in
         tests_run: 25,
         failures: 0,
         duration_ms: 800
@@ -380,7 +380,7 @@ defmodule PrismaticWeb.Navigation.TestingFramework do
     try do
       %{
         status: :passed,
-        # Placeholder
+        # Default values until integration test execution is wired in
         tests_run: 15,
         failures: 0,
         duration_ms: 2200
@@ -422,8 +422,7 @@ defmodule PrismaticWeb.Navigation.TestingFramework do
   end
 
   defp run_accessibility_tests(_opts) do
-    # Placeholder for accessibility testing
-    # Would integrate with tools like axe-core for real testing
+    # Accessibility testing stub; production would integrate with axe-core or similar tools
     %{
       status: :passed,
       tests_run: 10,

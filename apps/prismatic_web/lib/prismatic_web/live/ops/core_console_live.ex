@@ -789,14 +789,12 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
   end
 
   defp check_rve_api_health do
-    # Placeholder for RVE API health check
-    # In production, this would make an HTTP request to the health endpoint
+    # Returns :healthy by default; production would make an HTTP request to the RVE health endpoint
     :healthy
   end
 
   defp check_vault_health do
-    # Placeholder for Vault health check
-    # In production, this would check Vault connectivity
+    # Returns :healthy by default; production would verify Vault connectivity and seal status
     :healthy
   end
 

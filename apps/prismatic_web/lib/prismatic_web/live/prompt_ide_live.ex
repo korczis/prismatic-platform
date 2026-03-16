@@ -176,7 +176,7 @@ defmodule PrismaticWeb.PromptIdeLive do
   end
 
   # ============================================================================
-  # Event Handlers - LLM Runtime Control (K1: UI Placeholders)
+  # Event Handlers - LLM Runtime Control (K1: UI event stubs, backend wired in K2)
   # ============================================================================
 
   @spec handle_event(term(), term(), term()) :: term()
@@ -203,7 +203,7 @@ defmodule PrismaticWeb.PromptIdeLive do
 
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_model", %{"value" => model_id}, socket) do
-    # K1: Placeholder - Backend integration in K2
+    # K1: Assigns selected model to socket; full model loading in K2
     {:noreply,
      socket
      |> assign(:selected_model, model_id)
@@ -212,7 +212,7 @@ defmodule PrismaticWeb.PromptIdeLive do
 
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("stop_stream", _params, socket) do
-    # K1: Placeholder - Backend integration in K2
+    # K1: Stops streaming flag on client side; actual stream cancellation in K2
     {:noreply,
      socket
      |> assign(:streaming_active, false)

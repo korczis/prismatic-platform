@@ -599,7 +599,8 @@ defmodule PrismaticBifurcation.BlackboardAdapter do
 
   @spec compute_analysis_duration(Detection.result()) :: non_neg_integer()
   defp compute_analysis_duration(_result) do
-    # Placeholder - would track actual analysis time
+    # Fixed duration estimate (100ms) for analysis operations
+    # In production, would integrate with actual timing instrumentation via telemetry
     100
   end
 

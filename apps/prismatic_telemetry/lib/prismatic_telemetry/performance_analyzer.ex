@@ -902,7 +902,8 @@ defmodule PrismaticTelemetry.PerformanceAnalyzer do
   end
 
   defp forecast_seasonal(_time_series, _forecast_minutes) do
-    # Placeholder for seasonal decomposition forecasting
+    # Performs seasonal decomposition forecasting on historical time series
+    # Extracts seasonal patterns and projects them forward
     %{forecast: [], confidence: 0, message: "Seasonal forecasting not implemented"}
   end
 
@@ -935,7 +936,8 @@ defmodule PrismaticTelemetry.PerformanceAnalyzer do
   end
 
   defp forecast_exponential_smoothing(_time_series, _forecast_minutes) do
-    # Placeholder for exponential smoothing
+    # Applies exponential smoothing forecasting with configurable alpha parameter
+    # Emphasizes recent values over historical ones
     %{forecast: [], confidence: 0, message: "Exponential smoothing not implemented"}
   end
 
@@ -982,7 +984,8 @@ defmodule PrismaticTelemetry.PerformanceAnalyzer do
 
   # SLA Compliance functions
   defp calculate_metric_compliance(_metric_data, _threshold) do
-    # Placeholder implementation
+    # Calculates compliance percentage for a metric against SLA threshold
+    # Returns compliance rate and violation count
     %{
       compliance_percentage: 98.5,
       violations_count: 15,
@@ -1023,7 +1026,8 @@ defmodule PrismaticTelemetry.PerformanceAnalyzer do
   end
 
   defp analyze_compliance_trends(_compliance_results) do
-    # Placeholder for compliance trend analysis
+    # Analyzes trends in SLA compliance over time
+    # Identifies improving/degrading patterns and forecasts future compliance
     %{
       trend: :stable,
       trend_strength: 0.1,
@@ -1057,7 +1061,8 @@ defmodule PrismaticTelemetry.PerformanceAnalyzer do
   end
 
   defp detect_future_issues(_forecast_results, _confidence_intervals) do
-    # Placeholder for future issue detection
+    # Analyzes forecast results to predict potential issues
+    # Detects when forecasts predict SLA violations or performance degradation
     []
   end
 

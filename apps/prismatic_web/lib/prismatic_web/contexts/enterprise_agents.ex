@@ -544,8 +544,8 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
     end
   end
 
-  # Placeholder functions for calculated metrics
-  # These would be implemented with actual business logic
+  # Metric calculation dispatchers for enterprise agent analytics
+  # Each delegates to a domain-specific calculation function
 
   defp calculate_aggregated_metric(agents, metric_type) do
     case metric_type do

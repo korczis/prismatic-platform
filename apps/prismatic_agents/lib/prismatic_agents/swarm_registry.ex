@@ -785,7 +785,7 @@ defmodule PrismaticAgents.SwarmRegistry do
     Process.send_after(self(), :optimize_formations, 30_000)
   end
 
-  # Placeholder implementations for complex functions
+  # Internal implementations for swarm formation lifecycle management
   defp deploy_agents_for_mission(_formation, _execution_id), do: {:ok, :deployed}
   defp analyze_adaptation_needs(_formation, _context), do: {:ok, []}
   defp apply_formation_changes(formation, _changes), do: {:ok, formation}

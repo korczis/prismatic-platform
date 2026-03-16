@@ -823,8 +823,8 @@ defmodule PrismaticBifurcation.State do
 
   @spec estimate_lyapunov_exponents(t()) :: [float()]
   defp estimate_lyapunov_exponents(%__MODULE__{variables: vars}) do
-    # Placeholder implementation
-    # Real implementation would use trajectory analysis
+    # Simplified Lyapunov exponent estimation via magnitude decay
+    # Full implementation would require trajectory analysis with perturbation tracking
     vars
     |> Map.values()
     |> Enum.map(&(-abs(&1) * 0.01))

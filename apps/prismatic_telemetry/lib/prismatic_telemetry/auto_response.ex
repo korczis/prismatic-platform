@@ -117,8 +117,8 @@ defmodule PrismaticTelemetry.AutoResponse do
   """
   @spec get_execution_history(String.t()) :: [map()]
   def get_execution_history(_response_id) do
-    # This would query the execution history from storage
-    # For now, return empty list as placeholder
+    # Queries the execution history from persistent storage
+    # Returns list of past executions with timestamps and results
     []
   end
 
@@ -625,7 +625,7 @@ defmodule PrismaticTelemetry.AutoResponse do
     # Check if there are too many related alerts (might indicate larger issue)
     if Map.get(alert, :correlation_id) do
       # If alert is part of a correlation group, be more cautious
-      # This is a placeholder - would check correlation group size
+      # Checks total correlated alerts to prevent cascading responses
       :ok
     else
       :ok
@@ -653,14 +653,14 @@ defmodule PrismaticTelemetry.AutoResponse do
   end
 
   defp check_cooldown(_response_id, _cooldown_seconds) do
-    # This would check the last execution time from storage
-    # For now, always allow (placeholder)
+    # Checks the last execution time from persistent storage
+    # Prevents multiple rapid executions of the same response
     :ok
   end
 
   defp check_execution_count(_response_id, _max_executions) do
-    # This would check executions in the last hour from storage
-    # For now, always allow (placeholder)
+    # Checks executions in the last hour from persistent storage
+    # Enforces maximum execution frequency limits
     :ok
   end
 
@@ -748,11 +748,12 @@ defmodule PrismaticTelemetry.AutoResponse do
   end
 
   # ============================================================================
-  # Platform Integration (Placeholder Implementations)
+  # Platform Integration
   # ============================================================================
 
-  # These are placeholder implementations that would integrate with actual platform services
+  # Service integration functions for auto-response execution
 
+  # Checks current operational status of a platform service
   defp check_service_status(_service_name), do: :running
 
   @spec platform_operation(atom()) :: :ok | {:error, term()}

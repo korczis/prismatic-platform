@@ -255,7 +255,7 @@ defmodule PrismaticWeb.Navigation.RouteValidator do
     %{
       requires_authentication: requires_authentication?(route_path),
       rbac_configured: rbac_configured?(route_path),
-      # Placeholder
+      # Assumes valid until full RBAC integration is complete
       permissions_valid: true
     }
   end
@@ -339,7 +339,7 @@ defmodule PrismaticWeb.Navigation.RouteValidator do
   end
 
   defp route_documented?(_route_path) do
-    # Check if route is documented (placeholder)
+    # Check if route is documented (returns true; extend to scan router comments and doc files)
     # Could check for comments in router, documentation files, etc.
     true
   end

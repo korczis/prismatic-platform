@@ -323,13 +323,14 @@ defmodule PrismaticBifurcation.Detectors.Hopf do
 
   @spec compute_fft_spectrum([number()], pos_integer()) :: [complex()]
   defp compute_fft_spectrum(time_series, window_size) do
-    # Simplified FFT computation (in production, use proper FFT library)
+    # Simplified FFT approximation using DFT computation
+    # Requires proper FFT library (e.g., Nx.FFT) for production use
     padded_series = pad_to_power_of_two(time_series, window_size)
 
-    # Placeholder for real FFT computation
-    # This would use a proper FFT library like FFTW or similar
+    # Direct DFT computation (O(n²)) approximation
+    # Full FFT would use Cooley-Tukey or similar O(n log n) algorithm
     Enum.map(1..length(padded_series), fn k ->
-      # Simplified DFT computation for demonstration
+      # Phase-based frequency component calculation
       real_part = :math.cos(2 * :math.pi() * k / length(padded_series))
       imag_part = :math.sin(2 * :math.pi() * k / length(padded_series))
       %{real: real_part, imaginary: imag_part}

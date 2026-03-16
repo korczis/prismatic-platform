@@ -1059,8 +1059,8 @@ defmodule Prismatic.Safety.BuildIntelligence do
 
   @spec get_disk_io_stats() :: float()
   defp get_disk_io_stats do
-    # Placeholder for disk I/O statistics
-    # In production, would integrate with system monitoring tools
+    # Returns baseline disk I/O utilization metric
+    # System monitoring tool integration deferred for production deployment
     0.0
   end
 
@@ -1294,8 +1294,8 @@ defmodule Prismatic.Safety.BuildIntelligence do
     # High change frequency apps
     frequently_changed_apps =
       Enum.filter(state.changed_dependencies, fn _app ->
-        # In a real implementation, would track change frequency over time
-        # Placeholder logic
+        # Change frequency tracking deferred (historical frequency metrics not yet collected)
+        # Returns all apps for now
         true
       end)
 

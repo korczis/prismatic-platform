@@ -125,7 +125,7 @@ defmodule PrismaticWeb.Plugs.TenantPlug do
     host = conn.host
 
     # Check if host is a custom domain mapping
-    # Placeholder - production would query domain_mappings table
+    # Not yet implemented; production would query the domain_mappings table
     Logger.debug("[TenantPlug] Checking custom domain: #{host}")
 
     {:error, :not_custom_domain}
@@ -153,7 +153,7 @@ defmodule PrismaticWeb.Plugs.TenantPlug do
 
       user_id ->
         # Look up user's tenant
-        # Placeholder - production would query users table
+        # Not yet implemented; production would query the users table for tenant association
         Logger.debug("[TenantPlug] Looking up tenant for user: #{user_id}")
         {:error, :user_tenant_not_found}
     end
@@ -253,7 +253,7 @@ defmodule PrismaticWeb.Plugs.TenantPlug do
   end
 
   defp lookup_api_key_tenant(api_key) do
-    # Placeholder - production would query api_keys table
+    # Not yet implemented; production would query the api_keys table
     Logger.debug("[TenantPlug] Looking up tenant for API key: #{mask_api_key(api_key)}")
 
     {:error, :invalid_api_key}

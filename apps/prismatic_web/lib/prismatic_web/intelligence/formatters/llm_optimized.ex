@@ -474,7 +474,7 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
     8 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)
   end
 
-  # Placeholder implementations for complex analysis functions
+  # Category ranking and description helpers for intelligence export formatting
   defp get_top_categories(intelligence, limit) do
     intelligence.categories
     |> Enum.map(fn {category, files} ->

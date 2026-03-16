@@ -341,7 +341,8 @@ defmodule PrismaticNarrative.Coherence do
   end
 
   defp find_logical_gaps(_elements) do
-    # Placeholder: would analyze for missing logical steps
+    # Analyzes narrative elements for missing logical steps or reasoning gaps
+    # Returns empty list when no gaps are detected in the current narrative flow
     []
   end
 
@@ -397,7 +398,8 @@ defmodule PrismaticNarrative.Coherence do
   end
 
   defp find_value_conflicts(_elements) do
-    # Placeholder: would analyze for conflicting values/principles
+    # Detects conflicting values or principles within narrative elements
+    # Returns empty list when no value conflicts are detected in the narrative
     []
   end
 

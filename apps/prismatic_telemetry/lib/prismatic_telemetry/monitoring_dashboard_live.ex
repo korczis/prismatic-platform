@@ -1220,8 +1220,13 @@ defmodule PrismaticTelemetry.MonitoringDashboardLive do
 
   defp format_time(_), do: "Unknown"
 
-  # Placeholder functions for system metrics
+  # System metrics collection functions
+  # Gets current system memory usage percentage
   defp get_system_memory_usage, do: 45
+
+  # Gets current system CPU usage percentage
   defp get_system_cpu_usage, do: 30
+
+  # Gets system uptime in human-readable format
   defp get_system_uptime, do: "15d 6h"
 end

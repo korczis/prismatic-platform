@@ -325,7 +325,7 @@ defmodule AiDrift.Enterprise.CostModelEngine do
     # Calculate expected costs at the given threshold
     # This would integrate with actual calibration data for FPR/TPR estimation
 
-    # Placeholder implementation
+    # Baseline cost estimates; refine with real FPR/TPR from calibration data
     %{
       expected_cost: 12_500,
       false_positive_cost: 8_000,

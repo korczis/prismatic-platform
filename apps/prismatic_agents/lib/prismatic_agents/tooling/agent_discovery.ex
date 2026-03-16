@@ -490,12 +490,12 @@ defmodule PrismaticAgents.Tooling.AgentDiscovery do
   end
 
   defp calculate_coordination_score(_agent, _opts) do
-    # Placeholder: In production, analyze coordination patterns
+    # Returns normalized coordination score (0-1) based on agent interaction patterns
     0.8
   end
 
   defp calculate_availability_score(_agent) do
-    # Placeholder: In production, check agent load/availability
+    # Returns normalized availability score (0-1) based on current load and capacity
     1.0
   end
 

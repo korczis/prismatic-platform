@@ -396,7 +396,7 @@ defmodule PrismaticWeb.HealthMonitor do
   # Optional component checks
 
   defp check_external_apis(_timeout) do
-    # Placeholder - implement actual external API checks as needed
+    # Returns :ok unconditionally; extend with HTTP checks for external service dependencies
     :ok
   end
 

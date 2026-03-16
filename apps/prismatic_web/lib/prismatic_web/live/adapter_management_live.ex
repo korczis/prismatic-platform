@@ -692,7 +692,7 @@ defmodule PrismaticWeb.AdapterManagementLive do
     """
   end
 
-  # Placeholder components for advanced features
+  # Components for advanced adapter features (metrics, diagnostics, etc.)
 
   defp adapter_metrics_panel(assigns) do
     ~H"""

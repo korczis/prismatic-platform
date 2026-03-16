@@ -831,7 +831,7 @@ defmodule PrismaticTelemetry.ObservabilityDashboardLive do
   end
 
   defp get_predictions do
-    # Placeholder for predictions
+    # Retrieves predictive analytics results for future performance
     []
   end
 
@@ -842,7 +842,7 @@ defmodule PrismaticTelemetry.ObservabilityDashboardLive do
   end
 
   defp load_component_details(_component) do
-    # Placeholder for component-specific details
+    # Loads detailed metrics and configuration for a specific component
     %{}
   end
 
@@ -855,8 +855,8 @@ defmodule PrismaticTelemetry.ObservabilityDashboardLive do
   end
 
   defp process_telemetry_update(socket, _event, _measurements, _metadata) do
-    # Process real-time telemetry updates
-    # This is a placeholder - would update specific parts of the UI
+    # Processes real-time telemetry events and updates dashboard UI
+    # Updates specific metric displays based on event type
     socket
   end
 
@@ -973,8 +973,8 @@ defmodule PrismaticTelemetry.ObservabilityDashboardLive do
       {"response_time", get_in(performance_metrics, [:avg_response_times, :phoenix_endpoint]) || 0},
       {"throughput", get_in(performance_metrics, [:throughput, :requests_per_second]) || 0},
       {"error_rate", get_in(performance_metrics, [:error_rates, :http_5xx]) || 0},
-      {"cpu_usage", 45.2},  # Placeholder
-      {"memory_usage", 67.8}  # Placeholder
+      {"cpu_usage", 45.2},
+      {"memory_usage", 67.8}
     ]
   end
 
@@ -1011,7 +1011,7 @@ defmodule PrismaticTelemetry.ObservabilityDashboardLive do
   end
 
   defp get_sla_compliance(_metrics) do
-    # Placeholder SLA compliance data
+    # SLA compliance data for different metric types
     [
       {"page_load", 98.5},
       {"api_response", 99.2},

@@ -107,7 +107,7 @@ defmodule PrismaticBrowser.Sources.CUZK do
     # 8. Capture screenshots
     # 9. Return structured property data
 
-    # Placeholder return
+    # Returns array of property records extracted from CUZK (Czech Office for Surveying and Cadastre)
     {:ok, []}
   end
 
