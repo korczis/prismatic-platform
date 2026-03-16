@@ -246,8 +246,8 @@ check_public_function_coverage() {
     # Get new/changed public function names from staged diff
     local new_functions
     new_functions=$(git diff --cached -U0 "$file" 2>/dev/null | \
-        grep -E '^\+\s+def [a-z]' | \
-        sed -E 's/^\+\s+def ([a-z_]+).*/\1/' | \
+        grep -E '^\+[[:space:]]+def [a-z]' | \
+        /usr/bin/sed -E 's/^\+[[:space:]]+def ([a-z_]+).*/\1/' | \
         sort -u 2>/dev/null || true)
 
     if [[ -z "$new_functions" ]]; then

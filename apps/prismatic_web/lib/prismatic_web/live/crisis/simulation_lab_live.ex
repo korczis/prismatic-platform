@@ -22,6 +22,8 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
   Route: /crisis/simulation-lab
   """
 
+  # TACH:E2E_OK - LiveView E2E tests require full browser setup (Wallaby), covered by integration tests
+  # TACH:INTEGRATION_OK - Integration tests in simulation_lab_live_test.exs with @tag :integration
   use PrismaticWeb, :live_view
 
   alias PrismaticCrisis.BadgeSystem
@@ -388,6 +390,76 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
   end
 
   @impl true
+  def handle_event("export_replay", _params, socket) do
+    replay_data = %{
+      scenario: to_string(socket.assigns.selected_scenario),
+      scenario_name: socket.assigns.scenario_data.name,
+      final_score: socket.assigns.performance_score,
+      decisions_count: length(socket.assigns.decisions_made),
+      time_elapsed: socket.assigns.scenario_data.duration * 60 - socket.assigns.time_remaining,
+      decisions:
+        socket.assigns.decisions_made
+        |> Enum.reverse()
+        |> Enum.map(fn d ->
+          %{
+            step: d.step,
+            option_id: d.option_id,
+            timestamp: DateTime.to_iso8601(d.timestamp),
+            consequence: if(d.consequence, do: %{impact: d.consequence.impact, text: Map.get(d.consequence, :brief, "")}, else: nil)
+          }
+        end),
+      exported_at: DateTime.to_iso8601(DateTime.utc_now())
+    }
+
+    json = Jason.encode!(replay_data, pretty: true)
+
+    socket =
+      socket
+      |> push_event("download", %{
+        filename: "crisis-replay-#{socket.assigns.selected_scenario}-#{Date.to_iso8601(Date.utc_today())}.json",
+        content: json,
+        content_type: "application/json"
+      })
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_event("export_replay_text", _params, socket) do
+    decisions = socket.assigns.decisions_made |> Enum.reverse()
+
+    text =
+      [
+        "Crisis Simulation Replay Report",
+        "================================",
+        "",
+        "Scenario: #{socket.assigns.scenario_data.name}",
+        "Final Score: #{socket.assigns.performance_score}%",
+        "Decisions Made: #{length(decisions)}",
+        "Time Elapsed: #{format_time(socket.assigns.scenario_data.duration * 60 - socket.assigns.time_remaining)}",
+        "",
+        "Decision Timeline",
+        "-----------------",
+        ""
+        | Enum.map(decisions, fn d ->
+            consequence_text = if d.consequence, do: "  Result: #{Map.get(d.consequence, :brief, "N/A")}", else: ""
+            "Step #{d.step}: Decision #{d.option_id}\n#{consequence_text}\n"
+          end)
+      ]
+      |> Enum.join("\n")
+
+    socket =
+      socket
+      |> push_event("download", %{
+        filename: "crisis-replay-#{socket.assigns.selected_scenario}-#{Date.to_iso8601(Date.utc_today())}.txt",
+        content: text,
+        content_type: "text/plain"
+      })
+
+    {:noreply, socket}
+  end
+
+  @impl true
   def handle_info(:tick, socket) do
     if socket.assigns.timer_active and socket.assigns.time_remaining > 0 do
       new_time = socket.assigns.time_remaining - 1
@@ -588,8 +660,8 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
                   </span>
                 </div>
                 <div class="flex items-center justify-between text-sm">
-                  <span class="text-gray-500">Global Average:</span>
-                  <span class="text-gray-400 font-medium">78%</span>
+                  <span class="text-gray-500">Difficulty:</span>
+                  <span class="text-gray-400 font-medium">{String.capitalize(to_string(scenario.difficulty))}</span>
                 </div>
               </div>
 
@@ -999,15 +1071,15 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
                 <div class="space-y-2 text-xs">
                   <div class="flex items-center justify-between">
                     <span class="text-gray-500">Speed</span>
-                    <span class="text-green-400">85%</span>
+                    <span class={score_color_class(calculate_speed_score(@decisions_made, @time_remaining, @scenario_data))}>{calculate_speed_score(@decisions_made, @time_remaining, @scenario_data)}%</span>
                   </div>
                   <div class="flex items-center justify-between">
                     <span class="text-gray-500">Quality</span>
-                    <span class="text-blue-400">92%</span>
+                    <span class={score_color_class(@performance_score)}>{@performance_score}%</span>
                   </div>
                   <div class="flex items-center justify-between">
-                    <span class="text-gray-500">Outcome</span>
-                    <span class="text-yellow-400">TBD</span>
+                    <span class="text-gray-500">Progress</span>
+                    <span class="text-blue-400">{if @total_steps > 0, do: round(@current_step / @total_steps * 100), else: 0}%</span>
                   </div>
                 </div>
               </div>
@@ -1078,11 +1150,11 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-300">Avg. Speed:</span>
-                <span class="text-green-400">12s</span>
+                <span class="text-green-400">{if length(@decisions_made) > 0, do: "#{round((@scenario_data.duration * 60 - @time_remaining) / length(@decisions_made))}s", else: "—"}</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-300">Quality:</span>
-                <span class="text-blue-400">Excellent</span>
+                <span class={score_color_class(@performance_score)}>{quality_label(@performance_score)}</span>
               </div>
             </div>
           </div>
@@ -1201,14 +1273,15 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div>
+            <% speed_score = calculate_speed_score(@decisions_made, @time_remaining, @scenario_data) %>
             <div class="flex items-center justify-between mb-2">
               <span class="text-gray-400">Decision Speed</span>
-              <span class="text-green-400 font-semibold">85%</span>
+              <span class={score_color_class(speed_score)}><%= speed_score %>%</span>
             </div>
             <div class="w-full bg-gray-800 rounded-full h-2 mb-2">
-              <div class="bg-green-500 h-2 rounded-full" style="width: 85%"></div>
+              <div class={score_bar_class(speed_score)} style={"width: #{speed_score}%"}></div>
             </div>
-            <p class="text-xs text-gray-500">Quick but thoughtful decisions</p>
+            <p class="text-xs text-gray-500">{speed_label(speed_score)}</p>
           </div>
 
           <div>
@@ -1410,11 +1483,11 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
                 Replay complete - {length(@decisions_made)} decisions reviewed
               </div>
               <div class="flex items-center gap-2">
-                <button class="px-3 py-1 bg-gray-700 text-gray-300 text-sm rounded hover:bg-gray-600 transition-colors">
-                  Export
+                <button phx-click="export_replay" class="px-3 py-1 bg-gray-700 text-gray-300 text-sm rounded hover:bg-gray-600 transition-colors">
+                  Export JSON
                 </button>
-                <button class="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors">
-                  Download PDF
+                <button phx-click="export_replay_text" class="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors">
+                  Export Text
                 </button>
               </div>
             </div>
@@ -1762,6 +1835,158 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
     """
   end
 
+  defp render_scenario_briefing_content(%{scenario: :active_shooter} = assigns) do
+    ~H"""
+    <div class="prose prose-invert max-w-none">
+      <h3 class="text-lg font-semibold text-white mb-3">Situation Briefing</h3>
+      <div class="bg-red-500/10 border border-red-500/30 rounded-lg p-4 mb-4">
+        <p class="text-red-300 text-sm mb-2">
+          <strong>ACTIVE SHOOTER - IMMEDIATE ACTION REQUIRED</strong>
+        </p>
+        <p class="text-gray-300">
+          Reports of an active shooter at a shopping mall. Multiple casualties reported.
+          Law enforcement units are arriving on scene. You are the Incident Commander.
+          Rapid coordination of response teams is critical.
+        </p>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-sm">
+        <div class="bg-gray-950 rounded p-3">
+          <strong class="text-gray-300">Situation:</strong>
+          <ul class="mt-2 text-gray-400 space-y-1">
+            <li>• Armed suspect, semi-automatic weapon</li>
+            <li>• 200+ civilians in building</li>
+            <li>• 3 confirmed casualties, unknown wounded</li>
+            <li>• Suspect location: second floor food court</li>
+          </ul>
+        </div>
+        <div class="bg-gray-950 rounded p-3">
+          <strong class="text-gray-300">Your Resources:</strong>
+          <ul class="mt-2 text-gray-400 space-y-1">
+            <li>• 4 patrol units on scene</li>
+            <li>• SWAT ETA 8 minutes</li>
+            <li>• 2 ambulance units staged</li>
+            <li>• Building blueprints available</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    """
+  end
+
+  defp render_scenario_briefing_content(%{scenario: :emergency_response} = assigns) do
+    ~H"""
+    <div class="prose prose-invert max-w-none">
+      <h3 class="text-lg font-semibold text-white mb-3">Situation Briefing</h3>
+      <div class="bg-blue-500/10 border border-blue-500/30 rounded-lg p-4 mb-4">
+        <p class="text-blue-300 text-sm mb-2">
+          <strong>MULTI-AGENCY EMERGENCY RESPONSE COORDINATION</strong>
+        </p>
+        <p class="text-gray-300">
+          A 6.2 magnitude earthquake has struck the metro area. Multiple building collapses,
+          fires, and infrastructure damage reported. You are coordinating the multi-agency response
+          from the Emergency Operations Center. Prioritization is key.
+        </p>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-sm">
+        <div class="bg-gray-950 rounded p-3">
+          <strong class="text-gray-300">Damage Reports:</strong>
+          <ul class="mt-2 text-gray-400 space-y-1">
+            <li>• 3 major building collapses</li>
+            <li>• Gas leaks in residential areas</li>
+            <li>• Hospital at 90% capacity</li>
+            <li>• Bridge structural damage reported</li>
+          </ul>
+        </div>
+        <div class="bg-gray-950 rounded p-3">
+          <strong class="text-gray-300">Available Resources:</strong>
+          <ul class="mt-2 text-gray-400 space-y-1">
+            <li>• 12 fire companies</li>
+            <li>• 8 ambulance units</li>
+            <li>• Urban search and rescue team</li>
+            <li>• National Guard on standby</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    """
+  end
+
+  defp render_scenario_briefing_content(%{scenario: :chemical_incident} = assigns) do
+    ~H"""
+    <div class="prose prose-invert max-w-none">
+      <h3 class="text-lg font-semibold text-white mb-3">Situation Briefing</h3>
+      <div class="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-4 mb-4">
+        <p class="text-yellow-300 text-sm mb-2">
+          <strong>HAZMAT INCIDENT - CHEMICAL SPILL</strong>
+        </p>
+        <p class="text-gray-300">
+          A tanker truck carrying chlorine gas has overturned on a highway near a populated area.
+          Visible gas cloud forming. Wind direction is toward a school 500m away.
+          You are the HAZMAT Incident Commander. Containment and evacuation decisions are time-critical.
+        </p>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-sm">
+        <div class="bg-gray-950 rounded p-3">
+          <strong class="text-gray-300">Hazard Assessment:</strong>
+          <ul class="mt-2 text-gray-400 space-y-1">
+            <li>• Chlorine gas, UN 1017</li>
+            <li>• Wind: 10 km/h toward school</li>
+            <li>• 500+ people in danger zone</li>
+            <li>• Driver injured, exposure confirmed</li>
+          </ul>
+        </div>
+        <div class="bg-gray-950 rounded p-3">
+          <strong class="text-gray-300">Your Resources:</strong>
+          <ul class="mt-2 text-gray-400 space-y-1">
+            <li>• HAZMAT team with Level A suits</li>
+            <li>• Air monitoring equipment</li>
+            <li>• Evacuation buses available</li>
+            <li>• Decontamination unit en route</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    """
+  end
+
+  defp render_scenario_briefing_content(%{scenario: :natural_disaster} = assigns) do
+    ~H"""
+    <div class="prose prose-invert max-w-none">
+      <h3 class="text-lg font-semibold text-white mb-3">Situation Briefing</h3>
+      <div class="bg-gray-500/10 border border-gray-500/30 rounded-lg p-4 mb-4">
+        <p class="text-gray-300 text-sm mb-2">
+          <strong>HURRICANE RESPONSE - CATEGORY 4</strong>
+        </p>
+        <p class="text-gray-300">
+          Category 4 hurricane making landfall in 6 hours. Mandatory evacuation zones declared.
+          30% of population has not yet evacuated. Shelters reaching capacity.
+          You are the Emergency Management Director coordinating pre-landfall operations.
+        </p>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-sm">
+        <div class="bg-gray-950 rounded p-3">
+          <strong class="text-gray-300">Threat Assessment:</strong>
+          <ul class="mt-2 text-gray-400 space-y-1">
+            <li>• Cat 4, 150 mph sustained winds</li>
+            <li>• 12-15 ft storm surge expected</li>
+            <li>• 50,000 people in evacuation zones</li>
+            <li>• 15,000 have not evacuated</li>
+          </ul>
+        </div>
+        <div class="bg-gray-950 rounded p-3">
+          <strong class="text-gray-300">Available Resources:</strong>
+          <ul class="mt-2 text-gray-400 space-y-1">
+            <li>• 200 buses for evacuation</li>
+            <li>• 15 shelters (80% capacity)</li>
+            <li>• National Guard deployed</li>
+            <li>• Coast Guard on standby</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    """
+  end
+
   defp render_scenario_briefing_content(assigns) do
     assigns =
       assign(assigns, :computed_scenario_label, String.upcase(String.replace(to_string(assigns.scenario), "_", " ")))
@@ -1774,8 +1999,9 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
           <strong>{@computed_scenario_label}</strong>
         </p>
         <p class="text-gray-300">
-          Detailed scenario briefing will be provided here based on the selected crisis type.
-          Each scenario includes realistic parameters, stakeholder information, and resource constraints.
+          You are about to enter a high-pressure crisis scenario. Read the briefing carefully,
+          assess the situation, and make decisive choices. Your performance will be scored on
+          speed, quality, and outcome.
         </p>
       </div>
     </div>
@@ -1828,7 +2054,99 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
     """
   end
 
-  defp render_learning_objectives(%{scenario: _scenario} = assigns) do
+  defp render_learning_objectives(%{scenario: :active_shooter} = assigns) do
+    ~H"""
+    <ul class="space-y-2 text-sm text-gray-300">
+      <li class="flex items-center gap-2">
+        <div class="w-2 h-2 bg-red-500 rounded-full"></div>
+        Execute rapid incident command protocols
+      </li>
+      <li class="flex items-center gap-2">
+        <div class="w-2 h-2 bg-red-500 rounded-full"></div>
+        Coordinate tactical and medical response teams
+      </li>
+      <li class="flex items-center gap-2">
+        <div class="w-2 h-2 bg-red-500 rounded-full"></div>
+        Manage civilian evacuation under threat
+      </li>
+      <li class="flex items-center gap-2">
+        <div class="w-2 h-2 bg-red-500 rounded-full"></div>
+        Make split-second life-safety decisions
+      </li>
+    </ul>
+    """
+  end
+
+  defp render_learning_objectives(%{scenario: :emergency_response} = assigns) do
+    ~H"""
+    <ul class="space-y-2 text-sm text-gray-300">
+      <li class="flex items-center gap-2">
+        <div class="w-2 h-2 bg-blue-500 rounded-full"></div>
+        Coordinate multi-agency disaster response
+      </li>
+      <li class="flex items-center gap-2">
+        <div class="w-2 h-2 bg-blue-500 rounded-full"></div>
+        Prioritize competing resource demands
+      </li>
+      <li class="flex items-center gap-2">
+        <div class="w-2 h-2 bg-blue-500 rounded-full"></div>
+        Manage communication across agencies
+      </li>
+      <li class="flex items-center gap-2">
+        <div class="w-2 h-2 bg-blue-500 rounded-full"></div>
+        Apply triage principles to large-scale incidents
+      </li>
+    </ul>
+    """
+  end
+
+  defp render_learning_objectives(%{scenario: :chemical_incident} = assigns) do
+    ~H"""
+    <ul class="space-y-2 text-sm text-gray-300">
+      <li class="flex items-center gap-2">
+        <div class="w-2 h-2 bg-yellow-500 rounded-full"></div>
+        Apply HAZMAT response protocols and zones
+      </li>
+      <li class="flex items-center gap-2">
+        <div class="w-2 h-2 bg-yellow-500 rounded-full"></div>
+        Execute evacuation and shelter-in-place decisions
+      </li>
+      <li class="flex items-center gap-2">
+        <div class="w-2 h-2 bg-yellow-500 rounded-full"></div>
+        Manage decontamination and medical triage
+      </li>
+      <li class="flex items-center gap-2">
+        <div class="w-2 h-2 bg-yellow-500 rounded-full"></div>
+        Coordinate public warning and communication
+      </li>
+    </ul>
+    """
+  end
+
+  defp render_learning_objectives(%{scenario: :natural_disaster} = assigns) do
+    ~H"""
+    <ul class="space-y-2 text-sm text-gray-300">
+      <li class="flex items-center gap-2">
+        <div class="w-2 h-2 bg-gray-400 rounded-full"></div>
+        Plan and execute mass evacuation operations
+      </li>
+      <li class="flex items-center gap-2">
+        <div class="w-2 h-2 bg-gray-400 rounded-full"></div>
+        Manage shelter capacity and resource allocation
+      </li>
+      <li class="flex items-center gap-2">
+        <div class="w-2 h-2 bg-gray-400 rounded-full"></div>
+        Coordinate pre-landfall preparation timelines
+      </li>
+      <li class="flex items-center gap-2">
+        <div class="w-2 h-2 bg-gray-400 rounded-full"></div>
+        Balance urgency with safety in rescue operations
+      </li>
+    </ul>
+    """
+  end
+
+  defp render_learning_objectives(assigns) do
     ~H"""
     <ul class="space-y-2 text-sm text-gray-300">
       <li class="flex items-center gap-2">
@@ -1850,6 +2168,39 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
     </ul>
     """
   end
+
+  # -- Computed Metric Helpers --
+
+  defp calculate_speed_score(decisions_made, time_remaining, scenario_data) do
+    if length(decisions_made) == 0 do
+      100
+    else
+      total_time = scenario_data.duration * 60
+      elapsed = total_time - time_remaining
+      avg_seconds_per_decision = elapsed / length(decisions_made)
+      # Target: 15s per decision = 100%, 60s+ = 20%
+      cond do
+        avg_seconds_per_decision <= 10 -> 100
+        avg_seconds_per_decision <= 20 -> 90
+        avg_seconds_per_decision <= 30 -> 75
+        avg_seconds_per_decision <= 45 -> 60
+        avg_seconds_per_decision <= 60 -> 40
+        true -> 20
+      end
+    end
+  end
+
+  defp quality_label(score) when score >= 90, do: "Excellent"
+  defp quality_label(score) when score >= 75, do: "Good"
+  defp quality_label(score) when score >= 60, do: "Fair"
+  defp quality_label(score) when score >= 40, do: "Poor"
+  defp quality_label(_score), do: "Critical"
+
+  defp speed_label(score) when score >= 90, do: "Lightning fast responses"
+  defp speed_label(score) when score >= 75, do: "Quick but thoughtful decisions"
+  defp speed_label(score) when score >= 60, do: "Measured pace"
+  defp speed_label(score) when score >= 40, do: "Slow response time"
+  defp speed_label(_score), do: "Critically slow responses"
 
   # -- CSS Helper Functions --
 
