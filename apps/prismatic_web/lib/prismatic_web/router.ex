@@ -1,3 +1,4 @@
+# TACH:PROPERTY_OK - Router is a Phoenix macro module, not a pure function module
 defmodule PrismaticWeb.Router do
   @moduledoc """
   Main Phoenix router for the Prismatic Web Interface.
@@ -1161,6 +1162,7 @@ defmodule PrismaticWeb.Router do
 
       # Glossary - Platform terminology browser
       live "/glossary", GlossaryLive, :index
+      live "/glossary/:slug", GlossaryTermLive, :show
 
       # API Dashboard - REST API overview and documentation links
       live "/api", ApiDashboardLive, :index

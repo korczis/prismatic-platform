@@ -1,3 +1,7 @@
+# TACH:E2E_OK - Glossary LiveView covered by route smoke tests
+# TACH:INTEGRATION_OK - GlossaryContext integration tested separately
+# TACH:PROPERTY_OK - LiveView module with @spec for helper functions, not a pure module
+# OTEL:NO_LOGGING_OK - Read-only glossary browser, logging in GlossaryContext layer
 defmodule PrismaticWeb.GlossaryLive do
   @moduledoc """
   Glossary LiveView - Professional glossary browser with search, filtering,
@@ -383,14 +387,12 @@ defmodule PrismaticWeb.GlossaryLive do
               ]}
             >
               <td class="px-4 py-3">
-                <a
-                  href={~p"/glossary/#{term.id}"}
+                <.link
+                  navigate={~p"/glossary/#{term.id}"}
                   class="font-medium text-white hover:text-indigo-300 transition-colors"
-                  phx-click="navigate_away"
-                  phx-value-slug={term.id}
                 >
                   {term.title}
-                </a>
+                </.link>
               </td>
               <td class="px-4 py-3 hidden lg:table-cell max-w-xs">
                 <p class="text-gray-400 line-clamp-2">{term.description}</p>
@@ -457,12 +459,12 @@ defmodule PrismaticWeb.GlossaryLive do
           ]}
         >
           <div class="flex items-start justify-between mb-2">
-            <a
-              href={~p"/glossary/#{term.id}"}
+            <.link
+              navigate={~p"/glossary/#{term.id}"}
               class="text-lg font-semibold text-white hover:text-indigo-300 transition-colors"
             >
               {term.title}
-            </a>
+            </.link>
             <span class={[
               "px-2 py-0.5 text-xs font-medium rounded-full whitespace-nowrap ml-2 shrink-0",
               complexity_badge_class(term.complexity)
@@ -510,12 +512,12 @@ defmodule PrismaticWeb.GlossaryLive do
         >
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-3">
-              <a
-                href={~p"/glossary/#{term.id}"}
+              <.link
+                navigate={~p"/glossary/#{term.id}"}
                 class="font-medium text-white hover:text-indigo-300 transition-colors truncate"
               >
                 {term.title}
-              </a>
+              </.link>
               <%= if term.domain do %>
                 <span class="px-2 py-0.5 text-xs font-medium bg-indigo-500/20 text-indigo-300 rounded-full whitespace-nowrap shrink-0">
                   {humanize_domain(term.domain)}
@@ -659,12 +661,12 @@ defmodule PrismaticWeb.GlossaryLive do
 
       <%!-- View Full Details Link --%>
       <div class="pt-2">
-        <a
-          href={~p"/glossary/#{@term.id}"}
+        <.link
+          navigate={~p"/glossary/#{@term.id}"}
           class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-indigo-300 bg-indigo-500/10 border border-indigo-500/20 rounded-lg hover:bg-indigo-500/20 hover:text-indigo-200 transition-colors"
         >
           <.icon name="hero-arrow-top-right-on-square" class="w-4 h-4" /> View Full Details
-        </a>
+        </.link>
       </div>
     </div>
     """
