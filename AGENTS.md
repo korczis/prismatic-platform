@@ -1,7 +1,7 @@
 # AGENTS.md - Agent Navigation Hub
 
-**Version**: 11.1.0 (UNIVERSAL 3NL+NMND+NWB+FLLM+M5M+NCLB ENFORCEMENT)
-**Last Updated**: 2026-03-13
+**Version**: 13.0.0 (14-PILLAR DOCTRINE: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL)
+**Last Updated**: 2026-03-16
 
 <div class="flex p-4 mb-6 text-sm text-red-300 rounded-lg bg-red-900/50 border border-red-700" role="alert">
     <svg class="flex-shrink-0 inline w-4 h-4 me-3 mt-[2px]" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20">
@@ -10,9 +10,10 @@
     <div>
         <span class="font-medium text-red-200">🚨 UNIVERSAL DOCTRINE ENFORCEMENT - ALL SESSIONS 🚨</span>
         <div class="mt-2 space-y-1">
-            <p><strong>3NL + NMND + NWB + FLLM + M5M + NCLB</strong>: **[Three-Nested-Loops](docs/reports/archive/UNIVERSAL_PROJECT_INSTRUCTIONS_3NL.md)** + **[NO MERCY, NO DOUBTS](.aiad/doctrine/no-mercy-no-doubts.doctrine.md)** + **[NO WAY BACK](CLAUDE.md#no-way-back-nwb---permanent-solution-doctrine)** + **[FLOWBITE LLM](.aiad/policies/flowbite-llm-compliance.policy.md)** + **[MAX 5 MINUTES](.aiad/policies/m5m-universal-enforcement.policy.md)** + **[NO CLAIM LEFT BEHIND](.aiad/policies/nclb-universal-enforcement.policy.md)**</p>
+            <p><strong>14-PILLAR DOCTRINE</strong>: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL</p>
             <p><strong>🛡️ MANDATORY EVERY SESSION | ALL AI TOOLING BOUND | ZERO EXCEPTIONS</strong></p>
-            <p><strong>⚠️ NO CODE, NO ANALYSIS, NO RESPONSES VIOLATING 3NL+NMND+NWB+FLLM+M5M+NCLB</strong></p>
+            <p><strong>⚠️ NO CODE, NO ANALYSIS, NO RESPONSES VIOLATING 14-PILLAR DOCTRINE</strong></p>
+            <p><strong>🔧 Engineering pillars: [TACH](.aiad/policies/tach-testing-doctrine.policy.md) + [ZERO](.aiad/policies/zero-runtime-error-prevention.policy.md) + [PERF](.aiad/policies/perf-performance-enforcement.policy.md) + [SEAL](.aiad/policies/seal-security-enforcement.policy.md) + [DEPS](.aiad/policies/deps-dependency-hygiene.policy.md) + [DOCS](.aiad/policies/docs-documentation-standard.policy.md) + [OTEL](.aiad/policies/otel-observability-enforcement.policy.md) + [GITL](.aiad/policies/gitl-traceability-doctrine.policy.md)</strong></p>
             <p><strong>🔍 ALL AGENT CLAIMS MUST BE EVIDENCE-BACKED | REAL-TIME VALIDATION ENFORCED</strong></p>
         </div>
     </div>

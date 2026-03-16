@@ -1,7 +1,7 @@
 # FLLM Enforcement Protocols
 
 **Authority**: ARCHER SUPREME (COSMIC CLEARANCE)
-**Doctrine**: 3NL+NMND+NWB+FLLM
+**Doctrine**: 13-PILLAR (3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL)
 **Version**: 2.0.0
 **Last Updated**: 2026-03-13
 
@@ -318,6 +318,6 @@ Any system requiring deviation from FLLM standards:
 **Authority**: ARCHER SUPREME (COSMIC CLEARANCE)
 **Enforcement**: ULTRA-MANDATORY
 **Violations**: SESSION TERMINATION
-**Doctrine**: 3NL+NMND+NWB+FLLM
+**Doctrine**: 13-PILLAR (3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL)
 
 *Precision through compliance. Consistency through FLLM. Excellence through enforcement.*

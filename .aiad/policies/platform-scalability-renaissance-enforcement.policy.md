@@ -4,7 +4,7 @@ version: 1.0.0
 type: architecture-policy
 domain: platform-scalability
 authority_level: cosmic_clearance
-compliance_frameworks: [3nl, nmnd, nwb, fllm, m5m, nclb]
+compliance_frameworks: [3nl, nmnd, nwb, fllm, m5m, nclb, tach, zero, perf, seal, deps, docs, otel]
 created: 2026-03-13
 related_adr: ADR-001-platform-scalability-renaissance
 ---
@@ -405,6 +405,6 @@ config/platform_renaissance_alerts.exs
 
 **Policy Authority**: ARCHER SUPREME
 **Enforcement Level**: COSMIC CLEARANCE
-**Doctrine Compliance**: 3NL+NMND+NWB+FLLM+M5M+NCLB
+**Doctrine Compliance**: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL
 **Review Cycle**: Weekly (first 30 days), Monthly (ongoing)
 **Next Review Date**: 2026-03-20

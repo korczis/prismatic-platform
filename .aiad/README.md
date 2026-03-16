@@ -1,18 +1,19 @@
 # .aiad/ - AI-Assisted Development Standard
 
-> **UNIVERSAL GOVERNING DOCTRINE: 3NL + NMND + NWB** | **COSMIC CLEARANCE** | **ALL SESSIONS MANDATORY** | **ZERO EXCEPTIONS**
+> **UNIVERSAL GOVERNING DOCTRINE: 14-PILLAR ENFORCEMENT** | **COSMIC CLEARANCE** | **ALL SESSIONS MANDATORY** | **ZERO EXCEPTIONS**
 >
-> **3NL (THREE-NESTED-LOOPS)**: [Universal Instructions](../docs/reports/archive/UNIVERSAL_PROJECT_INSTRUCTIONS_3NL.md) - L1 Logic + L2 Neural + L3 Linguistic architecture MANDATORY for all sessions
-> **NMND (NO MERCY, NO DOUBTS)**: [Doctrine](doctrine/no-mercy-no-doubts.doctrine.md) - Zero tolerance + decisive execution ABSOLUTE
-> **NWB (NO WAY BACK)**: [Platform Doctrine](../CLAUDE.md#no-way-back-nwb---permanent-solution-doctrine) - Permanent solutions only, no rollbacks ENFORCED
+> **14 PILLARS**: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL
 >
-> The AIAD standard, all agents, commands, pipelines, policies, and adapters operate under absolute 3NL+NMND+NWB enforcement. These doctrines are unskippable, unavoidable, and non-negotiable. Every component MUST comply or be rejected.
+> **Core**: [3NL](../docs/reports/archive/UNIVERSAL_PROJECT_INSTRUCTIONS_3NL.md) + [NMND](doctrine/no-mercy-no-doubts.doctrine.md) + [NWB](../CLAUDE.md#no-way-back-nwb---permanent-solution-doctrine) + [FLLM](policies/flowbite-llm-compliance.policy.md) + [M5M](policies/m5m-universal-enforcement.policy.md) + [NCLB](policies/nclb-universal-enforcement.policy.md)
+> **Engineering**: [TACH](policies/tach-testing-doctrine.policy.md) + [ZERO](policies/zero-runtime-error-prevention.policy.md) + [PERF](policies/perf-performance-enforcement.policy.md) + [SEAL](policies/seal-security-enforcement.policy.md) + [DEPS](policies/deps-dependency-hygiene.policy.md) + [DOCS](policies/docs-documentation-standard.policy.md) + [OTEL](policies/otel-observability-enforcement.policy.md) + [GITL](policies/gitl-traceability-doctrine.policy.md)
 >
-> **References**: [3NL Architecture](../docs/reports/archive/UNIVERSAL_PROJECT_INSTRUCTIONS_3NL.md) | [NMND Doctrine](doctrine/no-mercy-no-doubts.doctrine.md) | [NWB Implementation](../CLAUDE.md) | [Enforcement Policy](policies/no-mercy-no-doubts-enforcement.policy.md) | [ARCHER SUPREME](doctrine/archer-supreme-anti-shortcut.doctrine.md) | [Platform CLAUDE.md](../CLAUDE.md) | [AGENTS.md](../AGENTS.md)
+> All AIAD components operate under absolute 14-pillar doctrine enforcement. Every component MUST comply or be rejected.
+>
+> **References**: [Platform CLAUDE.md](../CLAUDE.md) | [AGENTS.md](../AGENTS.md) | [ARCHER SUPREME](doctrine/archer-supreme-anti-shortcut.doctrine.md)
 
-**Version**: 4.0.0 (UNIVERSAL DOCTRINE ENFORCEMENT - 3NL + NMND + NWB)
-**Status**: Production Ready (Generation 18 Full Autonomy + NO MERCY, NO DOUBTS v2.0.0 + Trinity Bridge COMPLIANT + Addiction Preservation v1.0.0 + Elixir Standards v2.0.0)
-**Last Updated**: 2026-03-02
+**Version**: 6.0.0 (14-PILLAR DOCTRINE ENFORCEMENT)
+**Status**: Production Ready (Generation 18+ Full Autonomy + 14-Pillar Doctrine + COSMIC CLEARANCE)
+**Last Updated**: 2026-03-16
 **Achievement**: 100/100 Quality Score, 13/13 PERFECT domains, Generation 22 complete, 546 agents, 224 Claude skills, 139 mix tasks, 37 pipelines, 83 workflows, Trinity Bridge: 629 entities verified, 1.0000 cosmic fitness, ZERO compilation warnings, **Production Error Analysis Methodology Complete**
 **Doctrine**: **[NO MERCY, NO DOUBTS v2.0.0](doctrine/no-mercy-no-doubts.doctrine.md)** + **[Addiction Preservation v1.0.0](doctrine/addiction-preservation.doctrine.md)** + **[ARCHER SUPREME Anti-Shortcut](doctrine/archer-supreme-anti-shortcut.doctrine.md)** - Absolute execution with epistemological integrity
 

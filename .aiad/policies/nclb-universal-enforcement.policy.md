@@ -6,7 +6,7 @@ description: "NCLB (No Claim Left Behind) Universal Enforcement - Evidence-Based
 enforcement: ultra-mandatory
 scope: "**/*"
 created: "2026-03-13"
-doctrine: "3NL+NMND+NWB+FLLM+M5M+NCLB"
+doctrine: "3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL"
 compliance: absolute
 authority: "archer-supreme"
 clearance: "cosmic"
@@ -17,11 +17,11 @@ integration: "universal-doctrine"
 
 ## Purpose
 
-Establish **NCLB (No Claim Left Behind)** as the **sixth pillar** of universal platform doctrine alongside **3NL+NMND+NWB+FLLM+M5M**, enforcing absolute evidence-based integrity where every platform claim MUST be validated, tested, and dynamically verified against the actual codebase.
+Establish **NCLB (No Claim Left Behind)** as a core pillar of the **13-pillar** universal platform doctrine **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL**, enforcing absolute evidence-based integrity where every platform claim MUST be validated, tested, and dynamically verified against the actual codebase.
 
 ## Doctrine Integration
 
-### **Universal Doctrine: 3NL+NMND+NWB+FLLM+M5M+NCLB**
+### **Universal Doctrine: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL**
 
 ```yaml
 universal_doctrine:
@@ -309,7 +309,7 @@ just collect-evidence-all       # Complete evidence refresh
 just detect-claim-changes       # Identify new/modified claims
 
 # Integrated validation
-just validate-doctrine          # Full doctrine (3NL+NMND+NWB+FLLM+M5M+NCLB)
+just validate-doctrine          # Full doctrine (3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL)
 just enforce-quality            # Quality + evidence validation
 ```
 
@@ -439,7 +439,7 @@ accuracy_targets:
 
 ### **Implementation Phases**
 - ✅ **Phase 1**: Core documentation NCLB integration (CLAUDE.md, AGENTS.md)
-- ✅ **Phase 2**: Universal doctrine establishment (3NL+NMND+NWB+FLLM+M5M+NCLB)
+- ✅ **Phase 2**: Universal doctrine establishment (3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL)
 - 🔄 **Phase 3**: Dynamic evidence collection infrastructure
 - 📋 **Phase 4**: Automated claim detection and validation pipeline
 - 📋 **Phase 5**: Agent ecosystem NCLB compliance implementation
@@ -564,7 +564,7 @@ authority_hierarchy:
 **Policy Version**: 1.0.0
 **Enforcement**: ULTRA-MANDATORY
 **Authority**: ARCHER SUPREME (COSMIC CLEARANCE)
-**Doctrine**: 3NL + NMND + NWB + FLLM + M5M + NCLB
+**Doctrine**: 3NL + NMND + NWB + FLLM + M5M + NCLB + TACH + ZERO + PERF + SEAL + DEPS + DOCS + OTEL
 **Status**: ACTIVE (Universal NCLB enforcement framework established)
 
 *Precision through evidence. Accuracy through validation. Excellence through NCLB.*

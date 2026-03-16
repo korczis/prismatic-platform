@@ -14,7 +14,7 @@
 
 **Every line of new or changed code in the Prismatic Platform MUST be covered by comprehensive, multi-layer testing. No code reaches production without passing through unit, property-based, functional, integration, end-to-end, and performance validation layers.**
 
-TACH is the 7th doctrine pillar: **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH**
+TACH is the 7th doctrine pillar: **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL**
 
 ---
 

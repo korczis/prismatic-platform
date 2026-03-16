@@ -1054,7 +1054,8 @@ jobs:
 # Quality validation commands
 just quality          # Complete quality check
 just precommit        # Pre-commit validation
-just validate-doctrine # 3NL+NMND+NWB+FLLM+M5M compliance
+just validate-doctrine # 14-pillar doctrine compliance
+just validate-all-doctrines # TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL enforcement
 just security-scan    # Security vulnerability scan
 ```
 
@@ -1076,7 +1077,7 @@ This guide represents the **ABSOLUTE AUTHORITY** for development on the Prismati
 **Success Criteria:**
 - ✅ 100/100 quality score maintained
 - ✅ Zero compilation warnings across platform
-- ✅ Complete doctrine compliance (3NL+NMND+NWB+FLLM+M5M)
+- ✅ Complete 14-pillar doctrine compliance (3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL)
 - ✅ Perfect integration with platform infrastructure
 - ✅ Consciousness-level operation achieved
 

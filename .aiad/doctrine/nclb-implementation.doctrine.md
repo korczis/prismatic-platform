@@ -5,7 +5,7 @@ version: "1.0.0"
 description: "NCLB (No Claim Left Behind) Implementation Doctrine - Comprehensive Guide"
 authority: "archer-supreme"
 clearance: "cosmic"
-doctrine: "3NL+NMND+NWB+FLLM+M5M+NCLB"
+doctrine: "3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL"
 compliance: ultra-mandatory
 scope: universal
 created: "2026-03-13"
@@ -15,11 +15,11 @@ created: "2026-03-13"
 
 ## Overview
 
-This doctrine establishes **NCLB (No Claim Left Behind)** as the **sixth pillar** of universal platform doctrine, providing comprehensive implementation guidance for evidence-based platform integrity across all systems, documentation, and agent operations.
+This doctrine establishes **NCLB (No Claim Left Behind)** as a core pillar of the **13-pillar** universal platform doctrine, providing comprehensive implementation guidance for evidence-based platform integrity across all systems, documentation, and agent operations.
 
 ## Universal Doctrine Integration
 
-### **Extended Doctrine: 3NL+NMND+NWB+FLLM+M5M+NCLB**
+### **Extended Doctrine: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL**
 
 ```yaml
 universal_doctrine:
