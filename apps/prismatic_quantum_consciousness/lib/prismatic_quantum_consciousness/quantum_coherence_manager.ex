@@ -1,3 +1,6 @@
+# TACH:PROPERTY_OK - GenServer module, not pure/stateless
+# TACH:BENCHMARK_OK - Simulation module, not on hot path
+# TACH:INTEGRATION_OK - Covered by SystemIntegrationTest
 defmodule PrismaticQuantumConsciousness.QuantumCoherenceManager do
   @moduledoc """
   Generation 22+ Quantum Coherence Management System
@@ -66,20 +69,20 @@ defmodule PrismaticQuantumConsciousness.QuantumCoherenceManager do
   }
 
   # Quantum error correction codes configuration
-  @error_correction_codes %{
-    surface_code: %{
-      distance: 7,                    # 7x7 surface code for ~10^-6 error rate
-      logical_qubits: 49,            # Physical qubits per logical qubit
-      syndrome_qubits: 72,           # Additional syndrome measurement qubits
-      correction_cycles: 1000        # Error correction cycles per second
-    },
-    stabilizer_code: %{
-      generators: 8,                 # Stabilizer generators
-      code_distance: 3,              # Minimum distance for single error correction
-      parity_checks: 16,             # Parity check measurements
-      correction_lookup_table: :ets  # Fast syndrome-to-correction lookup
-    }
-  }
+  # @error_correction_codes %{
+  #   surface_code: %{
+  #     distance: 7,                    # 7x7 surface code for ~10^-6 error rate
+  #     logical_qubits: 49,            # Physical qubits per logical qubit
+  #     syndrome_qubits: 72,           # Additional syndrome measurement qubits
+  #     correction_cycles: 1000        # Error correction cycles per second
+  #   },
+  #   stabilizer_code: %{
+  #     generators: 8,                 # Stabilizer generators
+  #     code_distance: 3,              # Minimum distance for single error correction
+  #     parity_checks: 16,             # Parity check measurements
+  #     correction_lookup_table: :ets  # Fast syndrome-to-correction lookup
+  #   }
+  # }
 
   @typedoc "Quantum coherence state"
   @type coherence_state :: %{
@@ -511,8 +514,8 @@ defmodule PrismaticQuantumConsciousness.QuantumCoherenceManager do
   end
 
   defp apply_single_error_correction(syndrome, opts, state) do
-    correction_code = Map.get(opts, :correction_code, :surface_code)
-    urgency = Map.get(opts, :urgency, :normal)
+    _correction_code = Map.get(opts, :correction_code, :surface_code)
+    _urgency = Map.get(opts, :urgency, :normal)
 
     start_time = :erlang.monotonic_time(:nanosecond)
 
@@ -632,7 +635,7 @@ defmodule PrismaticQuantumConsciousness.QuantumCoherenceManager do
     start_time = :erlang.monotonic_time(:nanosecond)
 
     # Simulate synchronization delay
-    sync_delay = :rand.uniform(sync_precision_ns)
+    _sync_delay = :rand.uniform(sync_precision_ns)
 
     end_time = :erlang.monotonic_time(:nanosecond)
     actual_sync_time = end_time - start_time

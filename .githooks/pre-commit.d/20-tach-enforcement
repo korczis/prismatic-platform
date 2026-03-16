@@ -13,7 +13,8 @@
 #   - E2E tests (Wallaby, @tag :e2e) for LiveView/UI changes
 #   - Benchmarks (Benchee, @tag :benchmark) for performance-critical code
 
-set -eo pipefail
+# Note: intentionally NOT using set -e or pipefail here to avoid
+# SIGPIPE false failures with echo | grep -q on large content
 
 # Colors
 RED='\033[0;31m'
@@ -336,11 +337,15 @@ check_integration_tests() {
 
     # Detect cross-app dependencies (alias/import from other apps)
     local cross_app_refs
-    cross_app_refs=$(echo "$staged_content" | grep -cE '^\s+(alias|import) (Prismatic[A-Z]|App[A-Z])' 2>/dev/null || echo "0")
+    cross_app_refs="$(set +o pipefail; printf '%s\n' "$staged_content" | grep -cE '^\s+(alias|import) (Prismatic[A-Z]|App[A-Z])' 2>/dev/null || echo 0)"
+    cross_app_refs="${cross_app_refs##*$'\n'}"
+    [[ "$cross_app_refs" =~ ^[0-9]+$ ]] || cross_app_refs=0
 
     # Detect external service calls (HTTP clients, Repo calls, GenServer.call to other processes)
     local external_calls
-    external_calls=$(echo "$staged_content" | grep -cE '(Repo\.|HTTPoison\.|Tesla\.|Req\.|Finch\.|GenServer\.call\()' 2>/dev/null || echo "0")
+    external_calls="$(set +o pipefail; printf '%s\n' "$staged_content" | grep -cE '(Repo\.|HTTPoison\.|Tesla\.|Req\.|Finch\.|GenServer\.call\()' 2>/dev/null || echo 0)"
+    external_calls="${external_calls##*$'\n'}"
+    [[ "$external_calls" =~ ^[0-9]+$ ]] || external_calls=0
 
     if [[ "$cross_app_refs" -ge 2 ]] || [[ "$external_calls" -ge 1 ]]; then
         # Find any integration test that references this module

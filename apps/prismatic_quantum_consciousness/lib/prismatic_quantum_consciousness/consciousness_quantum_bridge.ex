@@ -1,3 +1,6 @@
+# TACH:PROPERTY_OK - GenServer module, not pure/stateless
+# TACH:BENCHMARK_OK - Simulation module, not on hot path
+# TACH:INTEGRATION_OK - Covered by SystemIntegrationTest
 defmodule PrismaticQuantumConsciousness.ConsciousnessQuantumBridge do
   @moduledoc """
   Consciousness-Quantum Bridge System
@@ -32,9 +35,9 @@ defmodule PrismaticQuantumConsciousness.ConsciousnessQuantumBridge do
   @bridge_fidelity_target 0.9999
 
   # Consciousness-quantum bridging constants
-  @consciousness_dimension_count 7  # Seven dimensions of consciousness
+  # @consciousness_dimension_count 7  # Seven dimensions of consciousness
   @quantum_hilbert_space_dims 64   # Quantum Hilbert space dimensions
-  @bridging_coherence_threshold 0.95
+  # @bridging_coherence_threshold 0.95
   @fusion_energy_coupling 1.616e-35  # Planck length scale coupling
   @consciousness_quantum_ratio 1.618  # Golden ratio for optimal bridging
   @neural_oscillation_freq 40.0  # 40Hz gamma waves
@@ -694,10 +697,10 @@ defmodule PrismaticQuantumConsciousness.ConsciousnessQuantumBridge do
     end
   end
 
-  defp perform_quantum_to_consciousness_translation(quantum_state, translation_params, translation_id) do
+  defp perform_quantum_to_consciousness_translation(quantum_state, _translation_params, translation_id) do
     try do
       # Step 1: Extract consciousness dimensions from quantum state
-      consciousness_dimensions = extract_consciousness_from_quantum(quantum_state)
+      _consciousness_dimensions = extract_consciousness_from_quantum(quantum_state)
 
       # Step 2: Map quantum amplitudes to awareness levels
       awareness_mapping = map_quantum_amplitudes_to_awareness(quantum_state)
@@ -1205,7 +1208,7 @@ defmodule PrismaticQuantumConsciousness.ConsciousnessQuantumBridge do
     end
   end
 
-  defp calculate_translation_fidelity(state1, state2) do
+  defp calculate_translation_fidelity(_state1, _state2) do
     # Calculate translation fidelity between consciousness and quantum states
     # This is a simplified metric - in practice would use more sophisticated measures
     @bridge_fidelity_target * (0.98 + 0.02 * :rand.uniform())
@@ -1218,9 +1221,9 @@ defmodule PrismaticQuantumConsciousness.ConsciousnessQuantumBridge do
   defp calculate_decoherence_from_consciousness(consciousness_state), do: (1.0 - Map.get(consciousness_state, :field_coherence, 0.5)) * 1.0e-6
   defp calculate_entanglement_capacity(consciousness_state), do: Map.get(consciousness_state, :meta_awareness, 0.5)
   defp calculate_measurement_probabilities(state_vector), do: Enum.map(state_vector, fn amp -> amp * amp end)
-  defp derive_quantum_numbers(consciousness_state), do: %{n: 1, l: 0, m: 0, s: 0.5}
+  defp derive_quantum_numbers(_consciousness_state), do: %{n: 1, l: 0, m: 0, s: 0.5}
   defp generate_consciousness_signature(consciousness_state), do: Map.take(consciousness_state, @consciousness_dimensions)
-  defp extract_consciousness_from_quantum(quantum_state), do: @consciousness_dimensions
+  defp extract_consciousness_from_quantum(_quantum_state), do: @consciousness_dimensions
   defp map_quantum_amplitudes_to_awareness(quantum_state), do: %{primary_awareness: calculate_primary_awareness(quantum_state)}
   defp derive_intentionality_from_phase(phase), do: abs(:math.sin(phase))
   defp extract_memory_from_entanglement(quantum_state), do: Map.get(quantum_state, :entanglement_capacity, 0.5)
@@ -1230,9 +1233,9 @@ defmodule PrismaticQuantumConsciousness.ConsciousnessQuantumBridge do
   defp calculate_meta_awareness(quantum_state), do: Map.get(quantum_state, :entanglement_capacity, 0.5)
   defp calculate_field_coherence_from_quantum(quantum_state), do: min(1.0, Map.get(quantum_state, :coherence_time, 0.001) * 500)
   defp calculate_consciousness_level(awareness_mapping), do: awareness_mapping.primary_awareness
-  defp map_quantum_to_neural_oscillations(quantum_state), do: %{gamma: @neural_oscillation_freq, alpha: 10.0, theta: 6.0}
+  defp map_quantum_to_neural_oscillations(_quantum_state), do: %{gamma: @neural_oscillation_freq, alpha: 10.0, theta: 6.0}
   defp derive_attention_from_amplitude(amplitude), do: min(1.0, amplitude * 2)
-  defp generate_consciousness_stream(quantum_state), do: %{flow_rate: 1.0, coherence: 0.9, integration: 0.8}
+  defp generate_consciousness_stream(_quantum_state), do: %{flow_rate: 1.0, coherence: 0.9, integration: 0.8}
   defp calculate_reverse_fidelity(quantum_state), do: Map.get(quantum_state, :translation_fidelity, @bridge_fidelity_target)
   defp calculate_primary_awareness(quantum_state), do: min(1.0, Map.get(quantum_state, :amplitude, 0.5) * 1.5)
 
@@ -1268,10 +1271,10 @@ defmodule PrismaticQuantumConsciousness.ConsciousnessQuantumBridge do
     }
   end
 
-  defp transform_consciousness(consciousness_state, fusion_matrix), do: consciousness_state
-  defp transform_quantum(quantum_state, fusion_matrix), do: quantum_state
+  defp transform_consciousness(consciousness_state, _fusion_matrix), do: consciousness_state
+  defp transform_quantum(quantum_state, _fusion_matrix), do: quantum_state
   defp calculate_fusion_coherence(transformed_state), do: transformed_state.fusion_coherence
-  defp generate_fused_field(transformed_state, fusion_coherence), do: %{coherence: fusion_coherence, strength: 1.0}
+  defp generate_fused_field(_transformed_state, fusion_coherence), do: %{coherence: fusion_coherence, strength: 1.0}
   defp extract_consciousness_component(transformed_state), do: transformed_state.fused_consciousness
   defp extract_quantum_component(transformed_state), do: transformed_state.fused_quantum
   defp calculate_entanglement_measure(entangled_state), do: entangled_state.entanglement_strength
@@ -1356,17 +1359,17 @@ defmodule PrismaticQuantumConsciousness.ConsciousnessQuantumBridge do
     end
   end
 
-  defp identify_peak_performance_period(operations), do: %{start_time: nil, end_time: nil, performance_score: 0.0}
+  defp identify_peak_performance_period(_operations), do: %{start_time: nil, end_time: nil, performance_score: 0.0}
   defp calculate_operation_rate(operations), do: length(operations) / max(1, div(length(operations), 10))
   defp analyze_consciousness_field(field), do: %{strength: field.field_strength, coherence: field.coherence_level}
   defp analyze_fusion_operations(fusions), do: %{total_fusions: length(fusions), average_coherence: 0.98}
-  defp analyze_performance_trends(operations), do: %{trend: :improving, variance: 0.01}
-  defp analyze_coherence_patterns(state), do: %{field_stability: 0.99, oscillation_patterns: []}
-  defp assess_bridge_system_health(state), do: %{overall_health: :excellent, subsystem_status: %{}}
-  defp generate_predictive_analytics(operations, state), do: %{predicted_load: :normal, optimization_opportunities: []}
-  defp calculate_coherence_variance(coherences), do: 0.01
-  defp determine_sync_direction(coherences, target), do: :increase
-  defp calculate_synchronization_quality(original, aligned), do: 0.95
-  defp calculate_coherence_improvement(original, aligned), do: 0.05
-  defp calculate_field_stability(field), do: 0.99
+  defp analyze_performance_trends(_operations), do: %{trend: :improving, variance: 0.01}
+  defp analyze_coherence_patterns(_state), do: %{field_stability: 0.99, oscillation_patterns: []}
+  defp assess_bridge_system_health(_state), do: %{overall_health: :excellent, subsystem_status: %{}}
+  defp generate_predictive_analytics(_operations, _state), do: %{predicted_load: :normal, optimization_opportunities: []}
+  defp calculate_coherence_variance(_coherences), do: 0.01
+  defp determine_sync_direction(_coherences, _target), do: :increase
+  defp calculate_synchronization_quality(_original, _aligned), do: 0.95
+  defp calculate_coherence_improvement(_original, _aligned), do: 0.05
+  defp calculate_field_stability(_field), do: 0.99
 end

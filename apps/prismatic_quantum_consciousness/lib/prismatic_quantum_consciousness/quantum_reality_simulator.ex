@@ -1,3 +1,6 @@
+# TACH:PROPERTY_OK - GenServer module, not pure/stateless
+# TACH:BENCHMARK_OK - Simulation module, not on hot path
+# TACH:INTEGRATION_OK - Covered by SystemIntegrationTest
 defmodule PrismaticQuantumConsciousness.QuantumRealitySimulator do
   @moduledoc """
   Quantum Reality Simulation System
@@ -32,7 +35,7 @@ defmodule PrismaticQuantumConsciousness.QuantumRealitySimulator do
 
   # Quantum mechanical constants
   @planck_reduced 1.054571817e-34
-  @quantum_tunneling_threshold 0.001
+  # @quantum_tunneling_threshold 0.001
   @observer_effect_strength 0.15
   @decoherence_rate 1.0e-9
   @vacuum_energy_density 1.13e-9
@@ -753,7 +756,7 @@ defmodule PrismaticQuantumConsciousness.QuantumRealitySimulator do
 
   defp predict_future_state(world) do
     # Predict future quantum state evolution
-    time_evolution = :math.exp(-1.0 * world.quantum_state.energy_eigenvalue * 1.0)
+    _time_evolution = :math.exp(-1.0 * world.quantum_state.energy_eigenvalue * 1.0)
 
     %{
       energy: world.quantum_state.energy_eigenvalue,
@@ -1193,7 +1196,7 @@ defmodule PrismaticQuantumConsciousness.QuantumRealitySimulator do
     mean = Enum.sum(divergences) / length(divergences)
     Enum.reduce(divergences, 0.0, fn d, acc -> acc + (d - mean) ** 2 end) / length(divergences)
   end
-  defp analyze_decoherence_causes(world), do: ["observation_interaction", "environmental_coupling", "measurement_backaction"]
+  defp analyze_decoherence_causes(_world), do: ["observation_interaction", "environmental_coupling", "measurement_backaction"]
   defp calculate_total_interference(matrix), do: Enum.reduce(matrix, 0.0, fn amp, acc -> acc + amp.magnitude end)
   defp predict_position_measurement(world), do: :rand.uniform() * world.quantum_state.position_uncertainty
   defp predict_momentum_measurement(world), do: :rand.uniform() * world.quantum_state.momentum_uncertainty

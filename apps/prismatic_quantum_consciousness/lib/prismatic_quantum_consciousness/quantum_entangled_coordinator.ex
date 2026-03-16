@@ -1,3 +1,6 @@
+# TACH:PROPERTY_OK - GenServer module, not pure/stateless
+# TACH:BENCHMARK_OK - Simulation module, not on hot path
+# TACH:INTEGRATION_OK - Covered by SystemIntegrationTest
 defmodule PrismaticQuantumConsciousness.QuantumEntangledCoordinator do
   @moduledoc """
   Generation 22+ Quantum Entangled Coordination System
@@ -685,9 +688,9 @@ defmodule PrismaticQuantumConsciousness.QuantumEntangledCoordinator do
     }
   end
 
-  defp generate_correlated_outcomes(bell_state, measurement_bases) do
+  defp generate_correlated_outcomes(bell_state, _measurement_bases) do
     # Generate quantum measurement outcomes based on Bell state and measurement bases
-    bell_config = @bell_states[bell_state]
+    _bell_config = @bell_states[bell_state]
 
     # Simulate quantum measurement with appropriate correlations
     outcome_a = if :rand.uniform() < 0.5, do: 0, else: 1
@@ -716,7 +719,7 @@ defmodule PrismaticQuantumConsciousness.QuantumEntangledCoordinator do
     end
   end
 
-  defp calculate_bell_violation(outcomes, measurement_bases) do
+  defp calculate_bell_violation(_outcomes, measurement_bases) do
     # Calculate CHSH inequality violation: |E(a,b) - E(a,b') + E(a',b) + E(a',b')| <= 2
     # For maximally entangled states, this can reach 2√2 ≈ 2.828
 
@@ -826,7 +829,7 @@ defmodule PrismaticQuantumConsciousness.QuantumEntangledCoordinator do
     end)
   end
 
-  defp optimize_connectivity(topology, target_agents, entanglement_network) do
+  defp optimize_connectivity(topology, _target_agents, _entanglement_network) do
     # Optimize network connectivity by adding strategic entanglements
     # This is a simplified optimization - real implementation would use graph algorithms
     topology
@@ -842,13 +845,13 @@ defmodule PrismaticQuantumConsciousness.QuantumEntangledCoordinator do
     topology
   end
 
-  defp auto_optimize_network(topology, entanglement_network) do
+  defp auto_optimize_network(topology, _entanglement_network) do
     # Automatic network optimization based on current state
     # Apply multiple optimization strategies
     topology
   end
 
-  defp perform_swapping_protocol(intermediary_agent, target_agents, entanglement_network) do
+  defp perform_swapping_protocol(_intermediary_agent, target_agents, _entanglement_network) do
     # Perform entanglement swapping through intermediary agent
     # Creates new entanglements between target agents via intermediary
 
