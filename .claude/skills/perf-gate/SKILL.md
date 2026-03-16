@@ -2,7 +2,6 @@
 name: perf-gate
 description: Performance gate enforcement - verify page load <250ms, render <100ms, and event handling <50ms
 argument-hint: [PAGE-PATH] [--baseline] [--ci-mode] [--threshold=250ms]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write
 version: 1.0.0
 category: performance-engineering

@@ -2,7 +2,6 @@
 name: emergency
 description: Emergency response for critical system issues with supreme command authority and immediate crisis resolution protocols for mission-critical incidents
 argument-hint: [CRISIS-TYPE] [SYSTEM-COMPONENT]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, Read, Write, Edit, Grep, Glob, Bash
 version: 1.0.0
 category: crisis-management

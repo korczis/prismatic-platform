@@ -452,8 +452,8 @@ defmodule PrismaticQuantumConsciousness.ConsciousnessQuantumBridgeTest do
       assert sync_result.coherence_improvement >= 0.0
 
       # Aligned coherences should be closer to target than originals
-      avg_original = sync_result.original_coherences |> Map.values() |> Enum.sum() |> div(map_size(sync_result.original_coherences))
-      avg_aligned = sync_result.aligned_coherences |> Map.values() |> Enum.sum() |> div(map_size(sync_result.aligned_coherences))
+      avg_original = sync_result.original_coherences |> Map.values() |> Enum.sum() |> Kernel./(map_size(sync_result.original_coherences))
+      avg_aligned = sync_result.aligned_coherences |> Map.values() |> Enum.sum() |> Kernel./(map_size(sync_result.aligned_coherences))
 
       target_coherence = coherence_params.target_coherence
       assert abs(avg_aligned - target_coherence) <= abs(avg_original - target_coherence)
@@ -575,6 +575,7 @@ defmodule PrismaticQuantumConsciousness.ConsciousnessQuantumBridgeTest do
         Task.async(fn ->
           {:ok, _} = ConsciousnessQuantumBridge.consciousness_to_quantum(consciousness_state)
           {:ok, _} = ConsciousnessQuantumBridge.quantum_to_consciousness(quantum_state)
+          :ok  # Return :ok explicitly
         end)
       end)
 

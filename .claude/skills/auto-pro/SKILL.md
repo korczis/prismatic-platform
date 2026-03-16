@@ -2,7 +2,6 @@
 name: auto-pro
 description: Revolutionary /auto on steroids - genetic optimization, learning system, multi-agent swarms
 argument-hint: [goal] [--scope=local|global|cross-platform] [--intelligence=adaptive|genetic|swarm|quantum] [--learning=enabled] [--predict=true]
-model: claude-opus-4-5-20251101
 allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write, WebFetch, WebSearch
 ---
 

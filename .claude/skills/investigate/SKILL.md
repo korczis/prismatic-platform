@@ -2,7 +2,6 @@
 name: investigate
 description: Comprehensive multi-domain investigation command - Central investigation hub for any subject type
 argument-hint: [SUBJECT] [investigation-depth]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, WebFetch, Read, Write, Edit, Bash, Grep, Glob
 ---
 

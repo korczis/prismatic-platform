@@ -2,7 +2,6 @@
 name: app-scaffold
 description: Scaffold new umbrella apps with full platform standards - mix.exs, CLAUDE.md, quality DNA, tests
 argument-hint: <app-name> [--type=lib|web|storage|osint] [--deps=app1,app2]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write
 version: 1.0.0
 category: dev-workflow

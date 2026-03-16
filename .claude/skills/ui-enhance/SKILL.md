@@ -2,7 +2,6 @@
 name: ui-enhance
 description: UX improvement with Flowbite design system compliance, accessibility standards, and mobile optimization
 argument-hint: [COMPONENT]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, Read, Write, Edit, Grep, Glob, WebFetch
 version: 1.0.0
 category: developer-experience

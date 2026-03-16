@@ -2,7 +2,6 @@
 name: validate
 description: Validation and testing orchestration for complex changes with comprehensive quality assurance and data integrity verification
 argument-hint: [COMPONENT] [VALIDATION-TYPE]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, Read, Write, Edit, Grep, Glob, Bash
 version: 1.0.0
 category: quality-assurance

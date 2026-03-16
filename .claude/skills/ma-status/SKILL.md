@@ -2,7 +2,6 @@
 name: ma-status
 description: Check M&A deal status with progress, milestones, and risk summary
 argument-hint: [DEAL-ID]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, WebFetch, Read, Write, Edit, Bash, Grep, Glob
 ---
 

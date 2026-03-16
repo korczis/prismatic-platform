@@ -2,7 +2,6 @@
 name: code
 description: Intelligent code generation command with agent-based requirement refinement and quality assurance
 argument-hint: [CODE REQUEST or FEATURE]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, WebFetch, Read, Write, Edit, Bash, Grep, Glob
 ---
 

@@ -2,7 +2,6 @@
 name: migrate
 description: Legacy system migration operations and orchestration with comprehensive migration strategies and zero-downtime execution for seamless system transformation
 argument-hint: [SOURCE-SYSTEM] [TARGET-SYSTEM] [OPTIONS]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, Read, Write, Edit, Grep, Glob, Bash
 version: 1.0.0
 category: system-migration

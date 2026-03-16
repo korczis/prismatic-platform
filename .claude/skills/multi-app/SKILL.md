@@ -2,7 +2,6 @@
 name: multi-app
 description: Cross-app coordination for umbrella operations - deploy, test, refactor, and sync across multiple apps
 argument-hint: [OPERATION] [--apps=app1,app2] [--pattern="*osint*"] [--sync-mode=parallel|sequential]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write
 version: 1.0.0
 category: umbrella-coordination

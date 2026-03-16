@@ -2,7 +2,6 @@
 name: docker-ops
 description: Container operations - Docker build, Fly.io deployment, release management, health checks
 argument-hint: [OPERATION] [--env=staging|production] [--build] [--deploy] [--health]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write
 version: 1.0.0
 category: infrastructure

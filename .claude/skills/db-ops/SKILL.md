@@ -2,7 +2,6 @@
 name: db-ops
 description: Database operations - migrations, rollbacks, seeds, health checks, query analysis across PostgreSQL/ETS/KuzuDB
 argument-hint: [OPERATION] [--repo=name] [--step=N] [--seed] [--analyze]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write
 version: 1.0.0
 category: platform-ops

@@ -2,7 +2,6 @@
 name: spec-gen
 description: Generate @spec typespecs for modules - infer types, validate with Dialyzer, batch generation
 argument-hint: <module-or-file> [--all-public] [--validate] [--app=name]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write
 version: 1.0.0
 category: code-quality

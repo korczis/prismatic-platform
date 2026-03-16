@@ -2,7 +2,6 @@
 name: perimeter-ops
 description: EASM operations - security scanning, ratings, asset discovery, NIS2/ZKB compliance checks
 argument-hint: <domain> [--scan] [--rating] [--compliance=nis2|zkb] [--assets]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write
 version: 1.0.0
 category: platform-ops

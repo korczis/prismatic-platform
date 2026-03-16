@@ -2,7 +2,6 @@
 name: explain
 description: Intelligent code explanation with multi-agent pattern analysis and visual diagrams
 argument-hint: [CODE-PATTERN or COMPONENT]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, Read, Grep, Glob, WebFetch, Edit
 ---
 

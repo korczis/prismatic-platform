@@ -2,7 +2,6 @@
 name: ma-report
 description: Generate M&A deal reports with comprehensive findings and recommendations
 argument-hint: [DEAL-ID] [report-type]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, WebFetch, Read, Write, Edit, Bash, Grep, Glob
 ---
 

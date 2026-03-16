@@ -2,7 +2,6 @@
 name: archer-supreme
 description: Ultimate authority intelligence operation for impossible missions
 argument-hint: [impossible-mission] [unlimited-resources]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, WebFetch, Bash, Grep, Glob, Read, Edit, Write
 ---
 

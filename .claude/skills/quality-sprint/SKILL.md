@@ -2,7 +2,6 @@
 name: quality-sprint
 description: Ultra-fast quality gate sprint - comprehensive check, fix, and verify cycle across all apps
 argument-hint: [--apps=specific-apps] [--fix-mode=auto|interactive] [--depth=quick|full]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write
 version: 1.0.0
 category: quality-engineering

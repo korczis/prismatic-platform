@@ -34,10 +34,12 @@ VIOLATIONS_FOUND=0
 # Check for long-running task descriptions
 for file in $STAGED_FILES; do
     if [[ "$file" == *.md ]]; then
-        if git show :"$file" 2>/dev/null | grep -qE "\b(30|45|60|90|120) minutes?\b" 2>/dev/null; then
+        # Only check newly added lines (not pre-existing content)
+        ADDED_LINES=$(git diff --cached -U0 "$file" 2>/dev/null | grep "^+" | grep -v "^+++" || true)
+        if echo "$ADDED_LINES" | grep -qE "\b(30|45|60|90|120) minutes?\b" 2>/dev/null; then
             # Check if they mention M5M decomposition
-            if ! git show :"$file" 2>/dev/null | grep -qE "M5M|5.minute|5-minute|granular.step|step.decomposition" 2>/dev/null; then
-                echo -e "${RED}❌ VIOLATION: $file mentions long-duration tasks without M5M decomposition${NC}"
+            if ! echo "$ADDED_LINES" | grep -qE "M5M|5.minute|5-minute|granular.step|step.decomposition" 2>/dev/null; then
+                echo -e "${RED}❌ VIOLATION: $file adds long-duration tasks without M5M decomposition${NC}"
                 echo -e "${RED}   M5M REQUIREMENT: Tasks >5min must show step decomposition${NC}"
                 VIOLATIONS_FOUND=1
             fi
@@ -56,11 +58,12 @@ for file in $STAGED_FILES; do
         fi
     fi
 
-    # Check CLAUDE.md and session context for M5M compliance
+    # Check CLAUDE.md and session context for M5M compliance (only new lines)
     if [[ "$file" == "CLAUDE.md" || "$file" == *.md ]]; then
-        if git show :"$file" 2>/dev/null | grep -qE "task.*[0-9]+.*hour|operation.*[0-9]+.*hour" 2>/dev/null; then
-            if ! git show :"$file" 2>/dev/null | grep -qE "M5M|5.minute|step.by.step|granular" 2>/dev/null; then
-                echo -e "${RED}❌ VIOLATION: $file mentions hour-long tasks without M5M compliance${NC}"
+        ADDED_MD_LINES=$(git diff --cached -U0 "$file" 2>/dev/null | grep "^+" | grep -v "^+++" || true)
+        if echo "$ADDED_MD_LINES" | grep -qE "task.*[0-9]+.*hour|operation.*[0-9]+.*hour" 2>/dev/null; then
+            if ! echo "$ADDED_MD_LINES" | grep -qE "M5M|5.minute|step.by.step|granular" 2>/dev/null; then
+                echo -e "${RED}❌ VIOLATION: $file adds hour-long tasks without M5M compliance${NC}"
                 echo -e "${RED}   M5M REQUIREMENT: All tasks must show 5-minute granular decomposition${NC}"
                 VIOLATIONS_FOUND=1
             fi

@@ -2,7 +2,6 @@
 name: telemetry-ops
 description: Telemetry and observability - events, metrics, spans, dashboard configuration, alerting
 argument-hint: [OPERATION] [--events] [--metrics] [--app=name] [--dashboard]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write
 version: 1.0.0
 category: infrastructure

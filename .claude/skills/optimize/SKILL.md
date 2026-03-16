@@ -2,7 +2,6 @@
 name: optimize
 description: Performance analysis and optimization recommendations with bottleneck identification and systematic improvement strategies for high-performance system tuning
 argument-hint: [COMPONENT] [OPTIMIZATION-TYPE]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, Read, Write, Edit, Grep, Glob, Bash
 version: 1.0.0
 category: performance-optimization

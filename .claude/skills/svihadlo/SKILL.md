@@ -2,7 +2,6 @@
 name: svihadlo
 description: Rapid visible feature implementation - from concept to working UI in minutes
 argument-hint: [FEATURE-DESCRIPTION]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, WebFetch, Read, Write, Edit, Bash, Grep, Glob
 ---
 

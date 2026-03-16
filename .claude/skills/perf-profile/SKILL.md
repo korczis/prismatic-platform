@@ -2,7 +2,6 @@
 name: perf-profile
 description: Deep performance profiling with bottleneck identification, flame graphs, and actionable optimization recommendations
 argument-hint: [COMPONENT]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, Read, Grep, Glob, Bash
 version: 1.0.0
 category: developer-experience

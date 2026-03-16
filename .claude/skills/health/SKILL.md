@@ -2,7 +2,6 @@
 name: health
 description: System health monitoring and diagnostic analysis with real-time dashboards and comprehensive health checks for proactive system maintenance
 argument-hint: [SYSTEM-COMPONENT] [CHECK-TYPE]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, Read, Write, Edit, Grep, Glob, Bash
 version: 1.0.0
 category: system-monitoring

@@ -30,15 +30,24 @@ defmodule QuantumConsciousnessTestHelper do
   Generate test consciousness state for testing.
   """
   def generate_test_consciousness_state(opts \\ []) do
+    # Handle both keyword lists and maps
+    get_value = fn key, default ->
+      case opts do
+        map when is_map(map) -> Map.get(map, key, default)
+        list when is_list(list) -> Keyword.get(list, key, default)
+        _ -> default
+      end
+    end
+
     %{
-      awareness: Keyword.get(opts, :awareness, 0.8),
-      intentionality: Keyword.get(opts, :intentionality, 0.7),
-      memory_access: Keyword.get(opts, :memory_access, 0.9),
-      perception: Keyword.get(opts, :perception, 0.6),
-      cognition: Keyword.get(opts, :cognition, 0.8),
-      emotion: Keyword.get(opts, :emotion, 0.5),
-      meta_awareness: Keyword.get(opts, :meta_awareness, 0.9),
-      field_coherence: Keyword.get(opts, :field_coherence, 0.95)
+      awareness: get_value.(:awareness, 0.8),
+      intentionality: get_value.(:intentionality, 0.7),
+      memory_access: get_value.(:memory_access, 0.9),
+      perception: get_value.(:perception, 0.6),
+      cognition: get_value.(:cognition, 0.8),
+      emotion: get_value.(:emotion, 0.5),
+      meta_awareness: get_value.(:meta_awareness, 0.9),
+      field_coherence: get_value.(:field_coherence, 0.95)
     }
   end
 

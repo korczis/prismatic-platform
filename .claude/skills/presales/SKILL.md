@@ -2,7 +2,6 @@
 name: presales
 description: Presales intelligence command - Due diligence, competitive analysis, opportunity scoring
 argument-hint: [TARGET] [analysis-type]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, WebFetch, Read, Write, Edit, Bash, Grep, Glob
 ---
 

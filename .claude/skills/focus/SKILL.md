@@ -2,7 +2,6 @@
 name: focus
 description: Strategic focus workflow for complex architectural challenges with deep analysis and decision framework for mission-critical strategic decisions
 argument-hint: [CHALLENGE-DESCRIPTION]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, Read, Write, Edit, Grep, Glob, Bash
 version: 1.0.0
 category: strategic-planning

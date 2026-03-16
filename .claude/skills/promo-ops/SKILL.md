@@ -2,7 +2,6 @@
 name: promo-ops
 description: Promo site operations - content enhancement, build, deploy, and maintenance workflows
 argument-hint: [OPERATION] [--section=agents|apps|architecture] [--mode=enhance|build|deploy|fix]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write
 version: 1.0.0
 category: promo-site-management

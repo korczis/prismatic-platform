@@ -2,7 +2,6 @@
 name: doc
 description: Auto-documentation generation from code analysis with examples, diagrams, and comprehensive API references
 argument-hint: [COMPONENT or MODULE]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, Read, Grep, Glob, Write, Edit
 version: 1.0.0
 category: developer-experience

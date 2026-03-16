@@ -2,7 +2,6 @@
 name: analyze
 description: Deep system analysis with repository archaeology, dependency mapping, and technical debt assessment for legacy system integration
 argument-hint: [REPOSITORY-PATH] [ANALYSIS-TYPE]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, Read, Write, Edit, Grep, Glob, Bash
 version: 1.0.0
 category: strategic-analysis

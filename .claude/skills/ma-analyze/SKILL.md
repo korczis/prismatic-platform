@@ -2,7 +2,6 @@
 name: ma-analyze
 description: Execute comprehensive M&A due diligence analysis across all domains
 argument-hint: [DEAL-ID] [scope]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, WebFetch, Read, Write, Edit, Bash, Grep, Glob
 ---
 

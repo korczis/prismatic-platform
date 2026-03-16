@@ -2,7 +2,6 @@
 name: dep-audit
 description: Dependency health audit - security vulnerabilities, unused deps, version conflicts, update recommendations
 argument-hint: [--security] [--unused] [--outdated] [--app=name] [--fix]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write
 version: 1.0.0
 category: dev-workflow

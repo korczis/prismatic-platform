@@ -2,7 +2,6 @@
 name: dd-run
 description: Due diligence investigation runner - case management, entity analysis, risk scoring, report generation
 argument-hint: <entity> [--type=company|person] [--case=ID] [--report] [--risk-score]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write
 version: 1.0.0
 category: intelligence

@@ -2,7 +2,6 @@
 name: mycelialize
 description: Mycelial pattern propagation and network management for cross-domain coordination
 argument-hint: [ACTION] [SCOPE] [OPTIONS]
-model: claude-opus-4-5-20251101
 allowed-tools: Task, Read, Write, Edit, Bash, Grep, Glob
 ---
 

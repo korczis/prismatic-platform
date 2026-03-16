@@ -2,7 +2,6 @@
 name: type-check
 description: Dialyzer type analysis - PLT management, warning diagnosis, spec generation, auto-fix
 argument-hint: [APP-NAME] [--fix] [--rebuild-plt] [--specs-for=module]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write
 version: 1.0.0
 category: code-quality

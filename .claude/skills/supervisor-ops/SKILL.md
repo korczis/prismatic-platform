@@ -2,7 +2,6 @@
 name: supervisor-ops
 description: OTP supervision management - dependency graphs, domain supervisors, health monitoring, topology visualization
 argument-hint: [OPERATION] [--domain=name] [--deps] [--health] [--discover]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write
 version: 1.0.0
 category: intelligence

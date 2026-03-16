@@ -2,7 +2,6 @@
 name: ma-dashboard
 description: Launch interactive M&A deal dashboard with real-time progress tracking
 argument-hint: [DEAL-ID]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, WebFetch, Read, Write, Edit, Bash, Grep, Glob
 ---
 

@@ -2,7 +2,6 @@
 name: osint-hub
 description: Central OSINT investigation hub - coordinate sources, run investigations, manage intelligence across 8 OSINT apps
 argument-hint: <target> [--type=person|company|domain|email] [--sources=all|specific] [--depth=shallow|deep]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write
 version: 1.0.0
 category: intelligence

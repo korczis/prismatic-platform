@@ -2,7 +2,6 @@
 name: rebrief
 description: Retrospective briefing over time ranges with aggregated session analysis
 argument-hint: [optional: TIME-RANGE or DATE-FROM]
-model: claude-sonnet-4-20250514
 allowed-tools: Read, Bash, Grep, Glob
 ---
 

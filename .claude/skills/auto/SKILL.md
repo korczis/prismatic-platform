@@ -2,7 +2,6 @@
 name: auto
 description: Intelligent autonomous evolution engine - smart whip against laziness
 argument-hint: [goal] [--scope=local|global|module:name] [--iter=N] [--risk=low|medium|high] [--tests=fast|full|none] [--mode=evolve|stabilize|mycelialize]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write
 ---
 

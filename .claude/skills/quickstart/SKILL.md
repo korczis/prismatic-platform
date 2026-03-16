@@ -2,7 +2,6 @@
 name: quickstart
 description: Intelligent feature scaffolding with best practices and complete boilerplate generation
 argument-hint: [FEATURE-TYPE] [NAME]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, Read, Write, Edit, Bash, Grep, Glob
 ---
 

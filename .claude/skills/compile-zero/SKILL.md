@@ -2,7 +2,6 @@
 name: compile-zero
 description: Zero-warning compilation - detect, diagnose, and auto-fix all compilation warnings
 argument-hint: [APP-NAME] [--fix] [--force] [--dialyzer]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write
 version: 1.0.0
 category: dev-workflow

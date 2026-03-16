@@ -2,7 +2,6 @@
 name: gitlab-session
 description: Smart GitLab session management - auto-create issues, sync context, track progress programmatically
 argument-hint: [SESSION-OPERATION] [--issue-template=standard|quality|feature] [--sync-mode=auto|manual]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write, WebFetch
 version: 1.0.0
 category: session-management

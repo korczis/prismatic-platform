@@ -2,7 +2,6 @@
 name: orchestrate
 description: Multi-agent orchestration command for complex cross-domain workflows and system integration
 argument-hint: [COMPLEX WORKFLOW or MISSION]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, WebFetch, Read, Write, Edit, Bash, Grep, Glob
 ---
 

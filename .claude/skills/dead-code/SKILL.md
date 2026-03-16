@@ -2,7 +2,6 @@
 name: dead-code
 description: Dead code detection and safe removal - unused functions, modules, imports, aliases
 argument-hint: [APP-NAME] [--remove] [--report] [--type=functions|modules|imports]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write
 version: 1.0.0
 category: code-quality

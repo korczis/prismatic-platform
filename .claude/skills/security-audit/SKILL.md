@@ -2,7 +2,6 @@
 name: security-audit
 description: Multi-agent security review with OWASP compliance, vulnerability assessment, and comprehensive threat analysis
 argument-hint: [SCOPE]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, Read, Grep, Glob, Bash, WebFetch
 version: 1.0.0
 category: developer-experience

@@ -2,7 +2,6 @@
 name: architect
 description: Strategic architecture decisions and design guidance with multi-agent architectural analysis and ADR generation for complex system design challenges
 argument-hint: [ARCHITECTURAL-CHALLENGE] [SCOPE]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, Read, Write, Edit, Grep, Glob, Bash
 version: 1.0.0
 category: strategic-architecture

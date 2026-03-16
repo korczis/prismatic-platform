@@ -2,7 +2,6 @@
 name: task-finder
 description: Intelligent mix task discovery and execution - search, explore, and run tasks across 344+ mix tasks
 argument-hint: [SEARCH-TERM] [--category=quality|deploy|test] [--app=specific-app] [--dry-run]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write
 version: 1.0.0
 category: task-management

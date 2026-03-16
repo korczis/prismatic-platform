@@ -2,7 +2,6 @@
 name: test
 description: Intelligent test generation with high coverage, edge case detection, and comprehensive test suite creation
 argument-hint: [SCOPE]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, Read, Grep, Glob, Write, Edit, Bash
 version: 1.0.0
 category: developer-experience

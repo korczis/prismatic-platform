@@ -2,7 +2,6 @@
 name: refactor
 description: Safe refactoring with multi-agent analysis, zero-downtime migration, and comprehensive safety guarantees
 argument-hint: [TARGET] [GOAL]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, Read, Write, Edit, MultiEdit, Grep, Glob, Bash
 version: 1.0.0
 category: developer-experience

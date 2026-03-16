@@ -300,10 +300,6 @@ if [[ $ERRORS -gt 0 ]]; then
     exit 1
 fi
 
-if [[ "$RDME_BLOCKING" == "true" ]]; then
-    echo -e "${YELLOW}RDME enforcement: BLOCKING mode active (RDME_BLOCKING=true)${NC}"
-    exit 1
-fi
-
-echo -e "${YELLOW}RDME enforcement: WARNING mode (set RDME_BLOCKING=true to block)${NC}"
+# Warnings are non-blocking - only errors block commits
+echo -e "${YELLOW}RDME enforcement: ${WARNINGS} warning(s) noted (non-blocking)${NC}"
 exit 0

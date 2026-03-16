@@ -2,7 +2,6 @@
 name: debrief
 description: Automatic session debrief with context loading and platform state analysis
 argument-hint: [optional: SESSION-DATE or "latest"]
-model: claude-sonnet-4-20250514
 allowed-tools: Read, Bash, Grep, Glob
 ---
 

@@ -2,7 +2,6 @@
 name: mycelialize-living
 description: Living mycelial intelligence with introspection, live AST, self-evolution, agents, MENDEL genetics, Lean4 proofs, Prolog reasoning
 argument-hint: [action] [--introspect=deep] [--ast=live] [--self-evolve=enabled] [--agents=swarm] [--mendel=genetic] [--lean4=proofs] [--prolog=logic]
-model: claude-opus-4-5-20251101
 allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write
 ---
 

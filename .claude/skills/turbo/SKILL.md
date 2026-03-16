@@ -2,7 +2,6 @@
 name: turbo
 description: Ultra-fast emergent self-improving intelligence engine with real-time trend analysis
 argument-hint: [target] [--speed=flash|rapid|normal] [--trends=live|cached|off] [--learn=on|off] [--chain=auto|evolve|both]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write, WebSearch, WebFetch
 ---
 

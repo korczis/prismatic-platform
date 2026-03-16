@@ -2,7 +2,6 @@
 name: integrate
 description: Integration planning and execution for legacy systems with anti-corruption layers and migration strategies for seamless system modernization
 argument-hint: [LEGACY-COMPONENT] [INTEGRATION-STRATEGY]
-model: claude-sonnet-4-20250514
 allowed-tools: Task, Read, Write, Edit, Grep, Glob, Bash
 version: 1.0.0
 category: system-integration
