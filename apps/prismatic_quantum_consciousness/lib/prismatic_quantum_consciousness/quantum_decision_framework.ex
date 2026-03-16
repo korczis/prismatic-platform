@@ -208,6 +208,123 @@ defmodule PrismaticQuantumConsciousness.QuantumDecisionFramework do
     GenServer.call(__MODULE__, :get_status)
   end
 
+  # Public API Functions for Main Module Interface
+
+  @doc """
+  Initialize the quantum decision framework with specified options.
+
+  This function provides a simplified interface for the main module to initialize
+  the quantum decision framework subsystem.
+
+  ## Parameters
+  - `opts` - Configuration options for initialization
+
+  ## Examples
+      {:ok, :decision_framework_ready} = QuantumDecisionFramework.initialize([])
+  """
+  @spec initialize(keyword()) :: {:ok, :decision_framework_ready} | {:error, term()}
+  def initialize(opts \\ []) do
+    case start_link(opts) do
+      {:ok, _pid} ->
+        Logger.info("[QuantumDecisionFramework] Quantum Decision Framework initialized successfully")
+        {:ok, :decision_framework_ready}
+      {:error, reason} ->
+        Logger.error("[QuantumDecisionFramework] Failed to initialize decision framework: #{inspect(reason)}")
+        {:error, reason}
+    end
+  end
+
+  @doc """
+  Get decision framework status.
+
+  Returns the current operational status of the quantum decision framework.
+
+  ## Examples
+      status = QuantumDecisionFramework.status()
+      # => %{status: :operational, active_decisions: 5, ...}
+  """
+  @spec status() :: map()
+  def status do
+    try do
+      case GenServer.call(__MODULE__, :get_status, 5_000) do
+        {:ok, framework_status} ->
+          Map.merge(framework_status, %{
+            module: :quantum_decision_framework,
+            status: :operational,
+            last_check: DateTime.utc_now()
+          })
+        {:error, reason} ->
+          %{
+            module: :quantum_decision_framework,
+            status: :error,
+            error: reason,
+            last_check: DateTime.utc_now()
+          }
+      end
+    rescue
+      error ->
+        %{
+          module: :quantum_decision_framework,
+          status: :unavailable,
+          error: inspect(error),
+          last_check: DateTime.utc_now()
+        }
+    end
+  end
+
+  @doc """
+  Execute quantum-enhanced decision making.
+
+  This is a simplified interface for making quantum decisions, called from the main module.
+
+  ## Parameters
+  - `problem` - The decision problem to solve
+  - `opts` - Additional options for decision making
+
+  ## Examples
+      {:ok, decision} = QuantumDecisionFramework.make_quantum_decision(
+        %{type: :platform_optimization, options: [...]},
+        %{quantum_advantage: true}
+      )
+  """
+  @spec make_quantum_decision(any(), map()) :: {:ok, any()} | {:error, term()}
+  def make_quantum_decision(problem, opts \\ %{}) do
+    try do
+      # Convert problem and options into a decision process
+      decision_process = %{
+        decision_id: "auto_decision_" <> generate_decision_id(),
+        decision_context: problem,
+        superposition_states: extract_decision_options(problem, opts),
+        measurement_strategy: Map.get(opts, :measurement_strategy, :maximum_utility),
+        collapse_criteria: Map.get(opts, :collapse_criteria, %{utility_threshold: 0.8}),
+        coherence_time_ms: Map.get(opts, :coherence_time_ms, 1000)
+      }
+
+      case process_quantum_decision(decision_process) do
+        {:ok, quantum_decision} ->
+          # Extract the key decision result
+          decision_result = %{
+            selected_option: get_in(quantum_decision, [:measured_outcome, :selected_state]),
+            confidence: quantum_decision.decision_confidence,
+            quantum_advantage: quantum_decision.quantum_advantage,
+            processing_time_ns: get_in(quantum_decision, [:performance_metrics, :total_time_ns]),
+            decision_id: quantum_decision.decision_id
+          }
+
+          Logger.info("[QuantumDecisionFramework] Quantum decision completed with #{Float.round(quantum_decision.quantum_advantage, 2)}x advantage")
+          {:ok, decision_result}
+
+        {:error, reason} ->
+          Logger.error("[QuantumDecisionFramework] Quantum decision failed: #{inspect(reason)}")
+          {:error, reason}
+      end
+    rescue
+      error ->
+        Logger.error("[QuantumDecisionFramework] Exception in make_quantum_decision: #{inspect(error)}")
+        {:error, :quantum_decision_failed}
+    end
+  end
+
   # GenServer Implementation
 
   @impl GenServer
@@ -383,6 +500,24 @@ defmodule PrismaticQuantumConsciousness.QuantumDecisionFramework do
   end
 
   @impl GenServer
+  def handle_call(:get_status, _from, state) do
+    status = %{
+      active_decisions: map_size(state.active_decisions),
+      decision_history_count: length(state.decision_history),
+      performance_metrics: state.performance_metrics,
+      quantum_processor_state: state.quantum_processor_state,
+      coherence_level: state.quantum_processor_state.coherence_level,
+      entanglement_capacity: state.quantum_processor_state.entanglement_capacity,
+      quantum_config: state.quantum_config,
+      performance_targets: state.performance_targets,
+      generation: "22+",
+      last_updated: DateTime.utc_now()
+    }
+
+    {:reply, {:ok, status}, state}
+  end
+
+  @impl GenServer
   def handle_call({:create_decision_superposition, decision_states, _opts}, _from, state) do
     try do
       superposition_id = generate_superposition_id()
@@ -428,22 +563,6 @@ defmodule PrismaticQuantumConsciousness.QuantumDecisionFramework do
         Logger.error("Failed to create decision superposition: #{inspect(error)}")
         {:reply, {:error, :superposition_creation_failed}, state}
     end
-  end
-
-  @impl GenServer
-  def handle_call(:get_status, _from, state) do
-    status = %{
-      active_decisions: map_size(state.active_decisions),
-      decision_history_length: length(state.decision_history),
-      performance_metrics: state.performance_metrics,
-      quantum_processor_state: state.quantum_processor_state,
-      coherence_level: state.quantum_processor_state.coherence_level,
-      quantum_advantage_ratio: state.performance_metrics.quantum_advantage_ratio,
-      average_decision_time_ns: state.performance_metrics.average_decision_time_ns,
-      timestamp: DateTime.utc_now()
-    }
-
-    {:reply, {:ok, status}, state}
   end
 
   @impl GenServer
@@ -798,5 +917,62 @@ defmodule PrismaticQuantumConsciousness.QuantumDecisionFramework do
 
   defp generate_superposition_id do
     "qs_" <> Base.encode16(:crypto.strong_rand_bytes(12), case: :lower)
+  end
+
+  defp extract_decision_options(problem, _opts) do
+    # Extract decision options from the problem context
+    cond do
+      # If options are directly provided
+      Map.has_key?(problem, :options) ->
+        Enum.map(problem.options, fn option ->
+          %{
+            action: option,
+            utility: calculate_option_utility(option, problem),
+            cost: calculate_option_cost(option, problem),
+            parameters: Map.get(option, :parameters, %{})
+          }
+        end)
+
+      # If it's a simple choice between actions
+      Map.has_key?(problem, :actions) ->
+        Enum.map(problem.actions, fn action ->
+          %{
+            action: action,
+            utility: 0.5,  # Default utility
+            cost: 0.3,     # Default cost
+            parameters: %{}
+          }
+        end)
+
+      # Generate default quantum decision states
+      true ->
+        [
+          %{action: :quantum_optimize, utility: 0.85, cost: 0.4, parameters: problem},
+          %{action: :classical_fallback, utility: 0.65, cost: 0.2, parameters: %{}},
+          %{action: :hybrid_approach, utility: 0.75, cost: 0.3, parameters: Map.take(problem, [:type, :priority])}
+        ]
+    end
+  end
+
+  defp calculate_option_utility(option, problem) do
+    # Simple utility calculation based on option and problem context
+    base_utility = Map.get(option, :utility, 0.5)
+
+    # Boost utility for quantum-related options
+    quantum_boost = if Map.get(option, :quantum, false), do: 0.2, else: 0.0
+
+    # Boost utility for high-priority problems
+    priority_boost = case Map.get(problem, :priority) do
+      :critical -> 0.2
+      :high -> 0.1
+      _ -> 0.0
+    end
+
+    min(1.0, base_utility + quantum_boost + priority_boost)
+  end
+
+  defp calculate_option_cost(option, _problem) do
+    # Simple cost calculation
+    Map.get(option, :cost, 0.3)
   end
 end

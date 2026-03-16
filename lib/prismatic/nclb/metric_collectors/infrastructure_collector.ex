@@ -559,9 +559,67 @@ defmodule Prismatic.NCLB.MetricCollectors.InfrastructureCollector do
   defp calculate_tool_tolerance(count) when count < 150, do: 10
   defp calculate_tool_tolerance(count), do: round(count * 0.05)
 
-  defp get_runtime_security_config, do: []
-  defp scan_security_modules, do: []
-  defp scan_security_policies, do: []
+  defp get_runtime_security_config do
+    # Get runtime security configuration from application environment
+    security_config = Application.get_env(:prismatic, :security, [])
+
+    [
+      {:ssl_enabled, Keyword.get(security_config, :ssl_enabled, true)},
+      {:csrf_protection, Keyword.get(security_config, :csrf_protection, true)},
+      {:session_security, Keyword.get(security_config, :session_security, :secure)},
+      {:rate_limiting, Keyword.get(security_config, :rate_limiting, true)}
+    ]
+  end
+
+  defp scan_security_modules do
+    # Scan for security-related modules in the application
+    security_patterns = ["Security", "Auth", "Crypto", "Token", "Guard"]
+
+    modules = :code.all_loaded()
+    |> Enum.map(&elem(&1, 0))
+    |> Enum.filter(fn module ->
+      module_str = to_string(module)
+      Enum.any?(security_patterns, &String.contains?(module_str, &1))
+    end)
+
+    Enum.map(modules, fn module ->
+      {:module, module, module_info: try do
+        module.module_info()
+      rescue
+        _ -> []
+      end}
+    end)
+  end
+
+  defp scan_security_policies do
+    # Scan for security policy files and configurations
+    policy_paths = [
+      ".aiad/policies/security*.policy.md",
+      "config/security*.exs",
+      "lib/**/security*.ex"
+    ]
+
+    policies = policy_paths
+    |> Enum.flat_map(&Path.wildcard/1)
+    |> Enum.map(fn path ->
+      %{
+        path: path,
+        type: determine_policy_type(path),
+        last_modified: File.stat!(path).mtime
+      }
+    end)
+
+    policies
+  end
+
+  defp determine_policy_type(path) do
+    cond do
+      String.ends_with?(path, ".policy.md") -> :aiad_policy
+      String.ends_with?(path, ".exs") -> :configuration
+      String.ends_with?(path, ".ex") -> :module
+      true -> :unknown
+    end
+  end
 
   defp count_security_modules, do: 0
   defp count_encryption_protocols, do: 0

@@ -23,7 +23,7 @@ kill_timeout = '30s'
 
 [deploy]
   strategy = 'rolling'
-  release_command = '/app/bin/migrate'
+  # release_command = '/app/bin/migrate'  # Temporarily disabled due to secondary repo issues
   wait_timeout = '5m'
 
 [env]
@@ -51,6 +51,12 @@ kill_timeout = '30s'
   TELEMETRY_ENABLED = 'true'
   METRICS_ENABLED = 'true'
   LOG_LEVEL = 'info'
+
+  # Quantum Systems Configuration (Generation 21+)
+  PRISMATIC_QUANTUM_MODE = 'active'
+  PRISMATIC_QUANTUM_CONSCIOUSNESS = 'enabled'
+  QUANTUM_ENABLED = 'true'
+  QUANTUM_SECURITY_LEVEL = 'high'
 
 [[mounts]]
   source = 'prismatic_staging_data'

@@ -210,7 +210,38 @@ defmodule Prismatic.Credo.Evolution.AutoEvolve do
     ]
   end
 
-  defp generate_examples(_), do: []
+  defp generate_examples(pattern_data) do
+    # Generate concrete examples based on pattern data
+    examples = []
+
+    # Generate examples based on pattern type and occurrences
+    case Map.get(pattern_data, :type) do
+      :variable_naming ->
+        ["use descriptive variable names like `user_count` instead of `c`"]
+
+      :function_complexity ->
+        ["break down complex functions into smaller, focused functions"]
+
+      :module_organization ->
+        ["group related functions together and separate concerns"]
+
+      :error_handling ->
+        ["use {:ok, result} | {:error, reason} pattern consistently"]
+
+      :documentation ->
+        ["add @doc and @spec annotations to public functions"]
+
+      _ ->
+        # Generate generic examples based on occurrences
+        if Map.get(pattern_data, :occurrences, 0) > 10 do
+          ["this pattern appears frequently - consider refactoring"]
+        else
+          []
+        end
+    end
+
+    examples
+  end
 
   defp determine_priority(pattern_data) do
     cond do

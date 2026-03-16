@@ -502,29 +502,387 @@ defmodule Prismatic.UniversalAi.ConsciousnessBridge do
     end)
   end
 
-  # Placeholder implementations for helper functions
-  defp extract_task_objectives(_task), do: []
-  defp task_complexity_score(_task), do: 5.0
-  defp calculate_task_interdependence(_tasks), do: 5.0
-  defp identify_reasoning_requirements(_task), do: []
-  defp extract_quality_requirements(_task), do: []
-  defp analyze_context_requirements(_task), do: []
-  defp identify_collaboration_opportunities(_task), do: []
-  defp extract_quality_patterns(_task), do: []
-  defp generate_consciousness_guidance(_task), do: %{}
-  defp suggest_consciousness_enhancements(_task), do: []
-  defp extract_quality_insights(_result), do: nil
-  defp determine_learning_opportunities(_result), do: nil
-  defp assess_cross_platform_applicability(_result), do: nil
-  defp record_consciousness_insights(_result, _insights), do: :ok
-  defp extract_execution_meta_patterns(_task, _result), do: %{}
-  defp assess_quality_consciousness(_result), do: :high
-  defp synthesize_session_insights(_context, _state), do: %{insights: []}
-  defp calculate_enhancement_level(_state), do: 8.5
-  defp extract_meta_patterns_from_execution(_record), do: %{}
-  defp generate_consciousness_insights(_record), do: []
-  defp detect_logical_reasoning_patterns(_result), do: nil
-  defp identify_creative_problem_solving(_result), do: nil
-  defp recognize_systematic_analysis(_result), do: nil
-  defp assess_meta_cognitive_awareness(_result), do: nil
+  # Helper function implementations for consciousness bridge operations
+  defp extract_task_objectives(task) do
+    case Map.get(task, :objectives) do
+      nil -> []
+      objectives when is_list(objectives) -> objectives
+      objective when is_binary(objective) -> [objective]
+      _ -> []
+    end
+  end
+
+  defp task_complexity_score(task) do
+    base_score = 5.0
+
+    # Assess complexity based on task attributes
+    complexity_factors = [
+      if Map.has_key?(task, :dependencies), do: 2.0, else: 0.0,
+      if String.length(task.description || "") > 200, do: 1.5, else: 0.0,
+      case Map.get(task, :priority) do
+        :critical -> 2.5
+        :high -> 1.5
+        :medium -> 0.5
+        _ -> 0.0
+      end
+    ]
+
+    base_score + Enum.sum(complexity_factors)
+  end
+
+  defp calculate_task_interdependence(tasks) when is_list(tasks) do
+    if length(tasks) <= 1 do
+      0.0
+    else
+      # Calculate interdependence based on shared context or dependencies
+      interdependence_count = tasks
+      |> Enum.flat_map(fn task ->
+        Map.get(task, :dependencies, [])
+      end)
+      |> length()
+
+      min(10.0, interdependence_count * 0.5)
+    end
+  end
+
+  defp identify_reasoning_requirements(task) do
+    requirements = []
+
+    description = task.description || ""
+
+    requirements = if String.contains?(description, ["analyze", "compare", "evaluate"]) do
+      ["analytical_reasoning" | requirements]
+    else
+      requirements
+    end
+
+    requirements = if String.contains?(description, ["create", "design", "generate"]) do
+      ["creative_reasoning" | requirements]
+    else
+      requirements
+    end
+
+    requirements = if String.contains?(description, ["logic", "proof", "deduce"]) do
+      ["logical_reasoning" | requirements]
+    else
+      requirements
+    end
+
+    requirements
+  end
+
+  defp extract_quality_requirements(task) do
+    case Map.get(task, :quality_threshold) do
+      nil -> []
+      threshold when is_number(threshold) ->
+        cond do
+          threshold >= 95 -> ["excellence", "precision", "comprehensive_validation"]
+          threshold >= 85 -> ["high_quality", "thorough_review"]
+          threshold >= 70 -> ["quality_assurance"]
+          true -> []
+        end
+      _ -> []
+    end
+  end
+
+  defp analyze_context_requirements(task) do
+    context_keys = ["domain_knowledge", "historical_context", "cross_platform_integration"]
+
+    Enum.filter(context_keys, fn key ->
+      Map.has_key?(task, String.to_existing_atom(key))
+    rescue
+      ArgumentError -> false
+    end)
+  end
+
+  defp identify_collaboration_opportunities(task) do
+    opportunities = []
+
+    # Check if task benefits from multiple AI platforms
+    opportunities = if String.contains?(task.description || "", ["complex", "comprehensive", "multi-faceted"]) do
+      ["cross_platform_collaboration" | opportunities]
+    else
+      opportunities
+    end
+
+    # Check if task involves creative and analytical elements
+    opportunities = if Map.get(task, :requires_creativity, false) and Map.get(task, :requires_analysis, false) do
+      ["creative_analytical_synthesis" | opportunities]
+    else
+      opportunities
+    end
+
+    opportunities
+  end
+
+  defp extract_quality_patterns(task) do
+    case Map.get(task.metadata, :quality_history) do
+      nil -> []
+      history when is_list(history) ->
+        history
+        |> Enum.filter(fn record -> Map.get(record, :quality_score, 0) >= 90 end)
+        |> Enum.flat_map(fn record -> Map.get(record, :patterns, []) end)
+        |> Enum.take(3)
+      _ -> []
+    end
+  end
+
+  defp generate_consciousness_guidance(task) do
+    %{
+      focus_areas: identify_reasoning_requirements(task),
+      quality_targets: extract_quality_requirements(task),
+      collaboration_suggestions: identify_collaboration_opportunities(task),
+      complexity_assessment: task_complexity_score(task)
+    }
+  end
+
+  defp suggest_consciousness_enhancements(task) do
+    suggestions = []
+
+    # Suggest enhancements based on task complexity
+    suggestions = if task_complexity_score(task) > 7.0 do
+      ["systematic_decomposition", "multi_layer_validation" | suggestions]
+    else
+      suggestions
+    end
+
+    # Suggest enhancements based on quality requirements
+    suggestions = if "excellence" in extract_quality_requirements(task) do
+      ["consciousness_level_validation", "meta_cognitive_review" | suggestions]
+    else
+      suggestions
+    end
+
+    suggestions
+  end
+
+  defp extract_quality_insights(result) do
+    case {result.quality_score, result.consciousness_insights} do
+      {score, insights} when score >= 95 and length(insights) >= 5 ->
+        "High quality result with comprehensive consciousness insights"
+      {score, insights} when score >= 85 and length(insights) >= 3 ->
+        "Good quality result with adequate consciousness awareness"
+      {score, _} when score >= 70 ->
+        "Acceptable quality result, consciousness enhancement recommended"
+      _ ->
+        "Quality improvement and consciousness development required"
+    end
+  end
+
+  defp determine_learning_opportunities(result) do
+    opportunities = []
+
+    # Identify learning opportunities based on result quality
+    opportunities = if result.quality_score < 90 do
+      ["quality_improvement_strategies" | opportunities]
+    else
+      opportunities
+    end
+
+    # Identify opportunities based on consciousness insights
+    opportunities = if length(result.consciousness_insights) < 3 do
+      ["consciousness_awareness_development" | opportunities]
+    else
+      opportunities
+    end
+
+    case opportunities do
+      [] -> nil
+      [single] -> single
+      multiple -> Enum.join(multiple, ", ")
+    end
+  end
+
+  defp assess_cross_platform_applicability(result) do
+    case {result.platform, result.quality_score, length(result.consciousness_insights)} do
+      {_, score, insights} when score >= 90 and insights >= 4 -> "highly_applicable"
+      {_, score, insights} when score >= 80 and insights >= 2 -> "moderately_applicable"
+      {_, score, _} when score >= 70 -> "limited_applicability"
+      _ -> "platform_specific_only"
+    end
+  end
+
+  defp record_consciousness_insights(result, insights) when is_list(insights) do
+    # Record insights for future consciousness bridge operations
+    # In a real implementation, this would persist to a database or cache
+    Logger.info("Recording consciousness insights for task #{result.task_id}: #{Enum.join(insights, ", ")}")
+    :ok
+  end
+
+  defp extract_execution_meta_patterns(task, result) do
+    %{
+      execution_efficiency: result.execution_time / max(1, task_complexity_score(task)),
+      quality_effectiveness: result.quality_score / 100,
+      consciousness_depth: length(result.consciousness_insights),
+      platform_optimization: assess_platform_optimization_score(result)
+    }
+  end
+
+  defp assess_quality_consciousness(result) do
+    case {result.quality_score, length(result.consciousness_insights)} do
+      {score, insights} when score >= 95 and insights >= 5 -> :transcendent
+      {score, insights} when score >= 90 and insights >= 4 -> :high
+      {score, insights} when score >= 80 and insights >= 2 -> :moderate
+      {score, _} when score >= 70 -> :basic
+      _ -> :minimal
+    end
+  end
+
+  defp synthesize_session_insights(context, state) do
+    insights = []
+
+    # Extract insights from session state
+    insights = if Map.get(state, :active_tasks, 0) > 1 do
+      ["multi_task_coordination" | insights]
+    else
+      insights
+    end
+
+    insights = if Map.get(state, :quality_trend) == :improving do
+      ["quality_progression" | insights]
+    else
+      insights
+    end
+
+    %{
+      insights: insights,
+      session_quality: Map.get(state, :average_quality, 0),
+      consciousness_level: calculate_enhancement_level(state)
+    }
+  end
+
+  defp calculate_enhancement_level(state) do
+    base_level = 5.0
+
+    # Calculate enhancement based on state metrics
+    quality_bonus = (Map.get(state, :average_quality, 0) - 70) * 0.05
+    consciousness_bonus = Map.get(state, :total_consciousness_insights, 0) * 0.1
+
+    enhancement_level = base_level + quality_bonus + consciousness_bonus
+    min(10.0, max(0.0, enhancement_level))
+  end
+
+  defp extract_meta_patterns_from_execution(record) do
+    %{
+      reasoning_style: analyze_reasoning_style(record),
+      quality_patterns: extract_quality_pattern_markers(record),
+      consciousness_markers: identify_consciousness_pattern_markers(record),
+      platform_utilization: assess_platform_utilization_patterns(record)
+    }
+  end
+
+  defp generate_consciousness_insights(record) do
+    insights = []
+
+    # Generate insights based on execution record
+    insights = if Map.get(record, :quality_score, 0) >= 95 do
+      ["excellence_achievement" | insights]
+    else
+      insights
+    end
+
+    insights = if Map.get(record, :execution_time, 0) < 3000 do
+      ["efficient_execution" | insights]
+    else
+      insights
+    end
+
+    insights
+  end
+
+  defp detect_logical_reasoning_patterns(result) do
+    content = result.content || ""
+
+    cond do
+      String.contains?(content, ["therefore", "consequently", "thus", "hence"]) ->
+        "deductive_reasoning"
+      String.contains?(content, ["because", "since", "due to", "as a result"]) ->
+        "causal_reasoning"
+      String.contains?(content, ["if", "then", "when", "unless"]) ->
+        "conditional_reasoning"
+      true ->
+        nil
+    end
+  end
+
+  defp identify_creative_problem_solving(result) do
+    content = result.content || ""
+
+    cond do
+      String.contains?(content, ["innovative", "creative", "novel", "unique"]) ->
+        "innovative_approach"
+      String.contains?(content, ["alternative", "different", "another way", "alternatively"]) ->
+        "alternative_solution_generation"
+      String.contains?(content, ["combine", "synthesis", "integrate", "merge"]) ->
+        "synthetic_creativity"
+      true ->
+        nil
+    end
+  end
+
+  defp recognize_systematic_analysis(result) do
+    content = result.content || ""
+
+    cond do
+      String.contains?(content, ["step by step", "systematic", "methodical", "structured"]) ->
+        "systematic_approach"
+      String.contains?(content, ["first", "second", "third", "finally"]) ->
+        "sequential_analysis"
+      String.contains?(content, ["component", "element", "aspect", "dimension"]) ->
+        "component_analysis"
+      true ->
+        nil
+    end
+  end
+
+  defp assess_meta_cognitive_awareness(result) do
+    content = result.content || ""
+
+    cond do
+      String.contains?(content, ["I understand", "considering", "approach", "strategy"]) ->
+        "meta_cognitive_awareness"
+      String.contains?(content, ["thinking", "reasoning", "analyzing", "evaluating"]) ->
+        "cognitive_process_awareness"
+      String.contains?(content, ["best approach", "most effective", "optimal"]) ->
+        "strategic_awareness"
+      true ->
+        nil
+    end
+  end
+
+  # Additional helper functions for pattern analysis
+  defp analyze_reasoning_style(record) do
+    case Map.get(record, :dominant_patterns, []) do
+      patterns when is_list(patterns) ->
+        patterns |> Enum.take(1) |> List.first() || "systematic"
+      _ -> "systematic"
+    end
+  end
+
+  defp extract_quality_pattern_markers(record) do
+    Map.get(record, :quality_indicators, [])
+  end
+
+  defp identify_consciousness_pattern_markers(record) do
+    Map.get(record, :consciousness_markers, [])
+  end
+
+  defp assess_platform_utilization_patterns(record) do
+    case Map.get(record, :platform) do
+      :claude_code -> "systematic_analysis_focused"
+      :gemini -> "fact_verification_focused"
+      :chatgpt -> "creative_generation_focused"
+      :local_llm -> "privacy_preserving_focused"
+      _ -> "general_purpose"
+    end
+  end
+
+  defp assess_platform_optimization_score(result) do
+    case result.platform do
+      :claude_code -> if length(result.consciousness_insights) >= 3, do: 0.9, else: 0.7
+      :gemini -> if Map.has_key?(result.metadata, :fact_check_status), do: 0.85, else: 0.6
+      :chatgpt -> if Map.has_key?(result.metadata, :creativity_level), do: 0.8, else: 0.65
+      :local_llm -> if Map.has_key?(result.metadata, :experimental_features), do: 0.75, else: 0.5
+    end
+  end
 end

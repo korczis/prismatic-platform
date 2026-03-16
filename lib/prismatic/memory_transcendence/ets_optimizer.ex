@@ -583,10 +583,31 @@ defmodule Prismatic.MemoryTranscendence.EtsOptimizer do
     end)
   end
 
-  defp apply_single_optimization(table, :enable_compression, _table_info) do
-    # Note: ETS compression is set at table creation time
-    # This is a placeholder for compression optimization logic
-    {:ok, %{compression_enabled: true, memory_saved_bytes: 0}}
+  defp apply_single_optimization(table, :enable_compression, table_info) do
+    # ETS compression is set at table creation time, so we analyze potential savings
+    # and recommend table recreation with compression if beneficial
+    current_size = Map.get(table_info, :memory, 0)
+
+    # Estimate compression savings based on table characteristics
+    estimated_savings = cond do
+      current_size > 100_000 ->  # Large tables benefit more from compression
+        trunc(current_size * 0.3)  # Estimate 30% savings
+
+      current_size > 10_000 ->   # Medium tables
+        trunc(current_size * 0.2)  # Estimate 20% savings
+
+      true ->                    # Small tables may not benefit
+        0
+    end
+
+    result = %{
+      compression_enabled: false,  # Cannot enable on existing table
+      memory_saved_bytes: 0,
+      estimated_savings_bytes: estimated_savings,
+      recommendation: if(estimated_savings > 0, do: "recreate_with_compression", else: "no_action_needed")
+    }
+
+    {:ok, result}
   end
 
   defp apply_single_optimization(table, :defragment, table_info) do

@@ -702,9 +702,27 @@ defmodule Prismatic.RealTimeTranscendence do
 
   @spec calculate_overall_error_rate() :: float()
   defp calculate_overall_error_rate do
-    # This would aggregate error rates from all components
-    # For now, return a placeholder
-    0.02  # 2% error rate
+    # Aggregate error rates from all components
+    components = [:liveview, :streaming, :websocket, :validation, :optimization]
+
+    total_errors = components
+    |> Enum.map(fn component ->
+      metrics = get_component_metrics(component)
+      Map.get(metrics, :error_count, 0)
+    end)
+    |> Enum.sum()
+
+    total_requests = components
+    |> Enum.map(fn component ->
+      metrics = get_component_metrics(component)
+      Map.get(metrics, :request_count, 1)  # Avoid division by zero
+    end)
+    |> Enum.sum()
+
+    case total_requests do
+      0 -> 0.0
+      _ -> total_errors / total_requests
+    end
   end
 
   @spec calculate_target_compliance_rate() :: float()
@@ -769,10 +787,20 @@ defmodule Prismatic.RealTimeTranscendence do
   end
 
   @spec get_last_optimization_time(atom()) :: integer()
-  defp get_last_optimization_time(_component) do
-    # This would track last optimization time per component
-    # For now, return current time as placeholder
-    System.monotonic_time(:millisecond)
+  defp get_last_optimization_time(component) do
+    # Track last optimization time per component using persistent_term
+    key = :"real_time_transcendence_#{component}_last_optimization"
+
+    case :persistent_term.get(key, nil) do
+      nil ->
+        # First time - set current time and return it
+        current_time = System.monotonic_time(:millisecond)
+        :persistent_term.put(key, current_time)
+        current_time
+
+      last_time ->
+        last_time
+    end
   end
 
   @spec get_system_uptime() :: integer()

@@ -403,9 +403,26 @@ defmodule Prismatic.UnifiedAgentRegistry do
   # Runtime Agent Discovery
 
   defp discover_runtime_agents do
-    # Discovery for runtime/compiled agents
-    # This would integrate with existing GenServer-based agents
-    0  # Placeholder for now
+    # Discovery for runtime/compiled agents through GenServer registry
+    try do
+      # Discover running GenServers that implement agent behaviors
+      running_agents = Registry.select(Registry.ViaTest, [{{:"$1", :"$2", :"$3"}, [], [:"$1"]}])
+
+      # Filter for agent-like processes
+      agent_processes = running_agents
+      |> Enum.filter(fn pid ->
+        case Process.info(pid, :registered_name) do
+          {:registered_name, name} ->
+            name_str = to_string(name)
+            String.contains?(name_str, "Agent") or String.contains?(name_str, "agent")
+          _ -> false
+        end
+      end)
+
+      length(agent_processes)
+    rescue
+      _ -> 0  # Fallback if registry access fails
+    end
   end
 
   # Registration Helpers
@@ -453,7 +470,50 @@ defmodule Prismatic.UnifiedAgentRegistry do
     |> Enum.uniq()
   end
 
-  defp extract_search_terms(_), do: []
+  defp extract_search_terms(agent_spec) do
+    # Extract searchable terms from agent specification
+    terms = []
+
+    # Extract from agent name
+    terms = case Map.get(agent_spec, :name) do
+      nil -> terms
+      name -> [String.downcase(name) | terms]
+    end
+
+    # Extract from capabilities
+    terms = case Map.get(agent_spec, :capabilities) do
+      nil -> terms
+      capabilities when is_list(capabilities) ->
+        capabilities
+        |> Enum.map(&String.downcase(to_string(&1)))
+        |> Kernel.++(terms)
+      _ -> terms
+    end
+
+    # Extract from description
+    terms = case Map.get(agent_spec, :description) do
+      nil -> terms
+      description when is_binary(description) ->
+        description
+        |> String.downcase()
+        |> String.split(~r/\W+/)
+        |> Enum.reject(&(&1 == ""))
+        |> Kernel.++(terms)
+      _ -> terms
+    end
+
+    # Extract from tags/keywords
+    terms = case Map.get(agent_spec, :tags) do
+      nil -> terms
+      tags when is_list(tags) ->
+        tags
+        |> Enum.map(&String.downcase(to_string(&1)))
+        |> Kernel.++(terms)
+      _ -> terms
+    end
+
+    terms |> Enum.uniq() |> Enum.take(10)  # Limit to prevent excessive memory usage
+  end
 
   defp update_ecosystem_stats(source, _agent_id, :add) do
     case :ets.lookup(@ecosystem_table, source) do

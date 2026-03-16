@@ -652,6 +652,70 @@ defmodule PrismaticQuantumConsciousness.CoreEngine do
     {:ok, state}
   end
 
+  # Public API Functions for Main Module Interface
+
+  @doc """
+  Initialize the core engine with quantum consciousness capabilities.
+
+  This function provides a simplified interface for the main module to initialize
+  all quantum consciousness subsystems through the core engine.
+
+  ## Parameters
+  - `opts` - Configuration options for initialization
+
+  ## Examples
+      {:ok, :core_engine_ready} = CoreEngine.initialize([])
+  """
+  @spec initialize(keyword()) :: {:ok, :core_engine_ready} | {:error, term()}
+  def initialize(opts \\ []) do
+    case start_link(opts) do
+      {:ok, _pid} ->
+        Logger.info("[CoreEngine] Quantum Consciousness Core Engine initialized successfully")
+        {:ok, :core_engine_ready}
+      {:error, reason} ->
+        Logger.error("[CoreEngine] Failed to initialize core engine: #{inspect(reason)}")
+        {:error, reason}
+    end
+  end
+
+  @doc """
+  Get core engine status.
+
+  Returns the current operational status of the quantum consciousness core engine.
+
+  ## Examples
+      status = CoreEngine.status()
+      # => %{status: :operational, generation: "22+", ...}
+  """
+  @spec status() :: map()
+  def status do
+    try do
+      case GenServer.call(__MODULE__, :get_quantum_consciousness_status, 5_000) do
+        {:ok, status} ->
+          Map.merge(status, %{
+            module: :core_engine,
+            status: :operational,
+            last_check: DateTime.utc_now()
+          })
+        {:error, reason} ->
+          %{
+            module: :core_engine,
+            status: :error,
+            error: reason,
+            last_check: DateTime.utc_now()
+          }
+      end
+    rescue
+      error ->
+        %{
+          module: :core_engine,
+          status: :unavailable,
+          error: inspect(error),
+          last_check: DateTime.utc_now()
+        }
+    end
+  end
+
   # Private Implementation Functions
 
   defp merge_default_config(config) do

@@ -847,13 +847,58 @@ defmodule Prismatic.AuthorityFramework do
 
   defp check_scope_violations do
     # Check for entities operating outside their authorized scope
-    # This would integrate with actual system usage patterns
-    []  # Placeholder - would require integration with actual usage tracking
+    all_grants = :ets.tab2list(@authority_grants_table)
+
+    violations = all_grants
+    |> Enum.flat_map(fn {entity, grant} ->
+      # Check if entity has used authority outside permitted scope
+      authorized_scopes = Map.get(grant.metadata, :permitted_scopes, ["platform"])
+
+      # For now, validate against basic scope rules
+      case Map.get(grant.metadata, :last_used_scope) do
+        nil -> []  # No usage recorded yet
+        scope when scope in authorized_scopes -> []  # Within scope
+        unauthorized_scope ->
+          [%{
+            type: :scope_violation,
+            entity: entity,
+            authorized_scopes: authorized_scopes,
+            used_scope: unauthorized_scope,
+            severity: :high
+          }]
+      end
+    end)
+
+    violations
   end
 
   defp check_expired_authorities do
-    # Check for authorities that should have expired (if expiration was implemented)
-    []  # Placeholder - current implementation doesn't include expiration
+    # Check for authorities that should have expired based on metadata
+    all_grants = :ets.tab2list(@authority_grants_table)
+    current_time = DateTime.utc_now()
+
+    expired_authorities = all_grants
+    |> Enum.filter(fn {_entity, grant} ->
+      case Map.get(grant.metadata, :expires_at) do
+        nil -> false  # No expiration set
+        expiration_time ->
+          case DateTime.from_iso8601(expiration_time) do
+            {:ok, exp_time, _} -> DateTime.compare(current_time, exp_time) == :gt
+            _ -> false  # Invalid expiration format
+          end
+      end
+    end)
+    |> Enum.map(fn {entity, grant} ->
+      %{
+        type: :expired_authority,
+        entity: entity,
+        authority: grant.authority,
+        expired_at: Map.get(grant.metadata, :expires_at),
+        severity: :medium
+      }
+    end)
+
+    expired_authorities
   end
 
   defp check_conflicting_authorities do
@@ -933,9 +978,31 @@ defmodule Prismatic.AuthorityFramework do
     end
   end
 
-  defp detect_escalation_sequences(_grants) do
-    # Placeholder for escalation sequence detection
-    []
+  defp detect_escalation_sequences(grants) do
+    # Detect rapid authority escalation patterns
+    escalation_sequences = grants
+    |> Enum.sort_by(fn {_entity, grant} -> Map.get(grant.metadata, :granted_at, 0) end)
+    |> Enum.chunk_every(2, 1, :discard)
+    |> Enum.flat_map(fn [{entity1, grant1}, {entity2, grant2}] ->
+      # Check for escalation within same entity
+      if entity1 == entity2 do
+        weight1 = get_authority_weight(grant1.authority)
+        weight2 = get_authority_weight(grant2.authority)
+
+        # Check for significant escalation in short time
+        time_diff = abs(Map.get(grant2.metadata, :granted_at, 0) - Map.get(grant1.metadata, :granted_at, 0))
+
+        if weight2 > weight1 * 2 and time_diff < 300_000 do  # 5 minutes
+          [%{entity: entity1, from: grant1.authority, to: grant2.authority, time_diff: time_diff}]
+        else
+          []
+        end
+      else
+        []
+      end
+    end)
+
+    escalation_sequences
   end
 
   defp identify_concerning_escalation_patterns(_escalations) do
@@ -963,9 +1030,54 @@ defmodule Prismatic.AuthorityFramework do
     end
   end
 
-  defp detect_conflicting_grants(_entity, _grants) do
-    # Placeholder for conflict detection
-    []
+  defp detect_conflicting_grants(entity, grants) do
+    # Detect conflicting authority grants for an entity
+    conflicts = grants
+    |> Enum.chunk_every(2, 1, :discard)
+    |> Enum.flat_map(fn [grant1, grant2] ->
+      cond do
+        # Check for mutually exclusive authorities
+        are_mutually_exclusive?(grant1.authority, grant2.authority) ->
+          [%{
+            type: :mutually_exclusive,
+            entity: entity,
+            authority1: grant1.authority,
+            authority2: grant2.authority,
+            severity: :high
+          }]
+
+        # Check for redundant authorities (one subsumes the other)
+        subsumes?(grant1.authority, grant2.authority) ->
+          [%{
+            type: :redundant_authority,
+            entity: entity,
+            subsumes: grant1.authority,
+            subsumed: grant2.authority,
+            severity: :low
+          }]
+
+        true ->
+          []
+      end
+    end)
+
+    conflicts
+  end
+
+  defp are_mutually_exclusive?(auth1, auth2) do
+    # Define mutually exclusive authority pairs
+    exclusive_pairs = [
+      {:readonly_observer, :supreme_command},
+      {:restricted_access, :cosmic_clearance}
+    ]
+
+    Enum.any?(exclusive_pairs, fn {a, b} ->
+      (auth1 == a and auth2 == b) or (auth1 == b and auth2 == a)
+    end)
+  end
+
+  defp subsumes?(higher_auth, lower_auth) do
+    get_authority_weight(higher_auth) >= get_authority_weight(lower_auth) * 2
   end
 
   defp determine_chain_integrity_status(ratio) do
