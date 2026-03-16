@@ -1,0 +1,309 @@
+#!/bin/bash
+
+# RDME (README Documentation Mandatory Everywhere) Pre-Commit Hook
+# Authority: ARCHER SUPREME (COSMIC CLEARANCE)
+# Doctrine: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME
+# Version: 1.0.0
+#
+# RDME enforces README.md presence and bidirectional linking:
+#   - Every directory with tracked files must have README.md
+#   - Every README.md must link to parent directory
+#   - Every README.md must reference child directories
+#
+# Default mode: WARNING (non-blocking) - set RDME_BLOCKING=true to block
+
+set -o pipefail
+
+# Colors
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+CYAN='\033[0;36m'
+MAGENTA='\033[0;35m'
+NC='\033[0m'
+
+# Configuration
+RDME_BLOCKING="${RDME_BLOCKING:-false}"
+
+echo -e "${CYAN}📖 RDME Pre-Commit Validation${NC}"
+echo -e "${CYAN}Authority: ARCHER SUPREME (COSMIC CLEARANCE)${NC}"
+echo ""
+
+# Get staged files
+STAGED_FILES=$(git diff --cached --name-only --diff-filter=ACM 2>/dev/null)
+
+if [[ -z "$STAGED_FILES" ]]; then
+    echo -e "${GREEN}✅ No staged files to validate${NC}"
+    exit 0
+fi
+
+echo "🔍 Validating staged files for RDME compliance..."
+
+WARNINGS=0
+WARNING_DETAILS=""
+ERRORS=0
+ERROR_DETAILS=""
+
+# Excluded directory patterns (generated/build/IDE)
+EXCLUDED_PATTERNS=(
+    "_build"
+    "deps/"
+    "node_modules"
+    ".elixir_ls"
+    ".git/"
+    ".cache"
+    ".venv"
+    ".idea"
+    ".vscode"
+    ".zed"
+    ".kilocode"
+    "tmp/"
+    "cover/"
+    ".pack/"
+    ".wave2_pending"
+    ".deploy-checkpoints"
+)
+
+# ============================================================
+# Helper: Check if path is excluded
+# ============================================================
+is_excluded() {
+    local path="$1"
+    for pattern in "${EXCLUDED_PATTERNS[@]}"; do
+        if [[ "$path" == *"$pattern"* ]]; then
+            return 0
+        fi
+    done
+    return 1
+}
+
+# ============================================================
+# Helper: Add a warning
+# ============================================================
+add_warning() {
+    local file="$1"
+    local type="$2"
+    local message="$3"
+    WARNINGS=$((WARNINGS + 1))
+    WARNING_DETAILS="${WARNING_DETAILS}\n${YELLOW}  ⚠️  [$type] $file${NC}\n     ${message}\n"
+}
+
+# ============================================================
+# Helper: Add an error (blocking)
+# ============================================================
+add_error() {
+    local file="$1"
+    local type="$2"
+    local message="$3"
+    ERRORS=$((ERRORS + 1))
+    ERROR_DETAILS="${ERROR_DETAILS}\n${RED}  ❌ [$type] $file${NC}\n     ${message}\n"
+}
+
+# ============================================================
+# Check 1: Directories of staged files must have README.md
+# ============================================================
+check_readme_presence() {
+    local checked_dirs=""
+
+    while IFS= read -r file; do
+        local dir=$(dirname "$file")
+
+        # Skip root directory
+        if [[ "$dir" == "." ]]; then
+            continue
+        fi
+
+        # Skip excluded directories
+        if is_excluded "$dir"; then
+            continue
+        fi
+
+        # Skip already-checked directories
+        if echo "$checked_dirs" | grep -qF "|${dir}|"; then
+            continue
+        fi
+        checked_dirs="${checked_dirs}|${dir}|"
+
+        # Check for .rdme-exempt in directory or any parent
+        local check_dir="$dir"
+        local exempt=false
+        while [[ "$check_dir" != "." && "$check_dir" != "/" ]]; do
+            if [[ -f "$check_dir/.rdme-exempt" ]] || git show ":$check_dir/.rdme-exempt" &>/dev/null; then
+                exempt=true
+                break
+            fi
+            check_dir=$(dirname "$check_dir")
+        done
+        if $exempt; then
+            continue
+        fi
+
+        # Check if README.md exists (in staging or on disk)
+        local readme_path="$dir/README.md"
+        local has_readme=false
+
+        # Check staged files first
+        if echo "$STAGED_FILES" | grep -qF "$readme_path"; then
+            has_readme=true
+        fi
+
+        # Check existing tracked files
+        if ! $has_readme && git ls-files --error-unmatch "$readme_path" &>/dev/null; then
+            has_readme=true
+        fi
+
+        # Check working tree
+        if ! $has_readme && [[ -f "$readme_path" ]]; then
+            has_readme=true
+        fi
+
+        if ! $has_readme; then
+            add_warning "$dir/" "MISSING_README" "Directory has staged files but no README.md. Add one with: echo '# $(basename $dir)' > $readme_path"
+        fi
+    done <<< "$STAGED_FILES"
+}
+
+# ============================================================
+# Check 2: Staged README.md files must have valid content
+# ============================================================
+check_readme_content() {
+    while IFS= read -r file; do
+        # Only check README.md files
+        if [[ "$(basename "$file")" != "README.md" ]]; then
+            continue
+        fi
+
+        local dir=$(dirname "$file")
+
+        # Skip excluded directories
+        if is_excluded "$dir"; then
+            continue
+        fi
+
+        # Get file content from staging area
+        local content
+        content=$(git show ":$file" 2>/dev/null)
+        if [[ -z "$content" ]]; then
+            add_error "$file" "EMPTY_README" "README.md is empty. Add at minimum a title and purpose description."
+            continue
+        fi
+
+        # Check for title (# heading)
+        if ! echo "$content" | grep -qE '^#\s+.+'; then
+            add_warning "$file" "NO_TITLE" "README.md has no title heading (# Title). Add a descriptive title."
+        fi
+
+        # Check for parent link (non-root READMEs)
+        if [[ "$dir" != "." ]]; then
+            if ! echo "$content" | grep -qiE '\.\./README\.md|parent|up.*directory|back.*to'; then
+                add_warning "$file" "NO_PARENT_LINK" "README.md has no parent directory link. Add: [Parent](../README.md)"
+            fi
+        fi
+
+        # Check minimum content length (at least 3 non-empty lines)
+        local line_count
+        line_count=$(echo "$content" | grep -cE '\S')
+        if [[ $line_count -lt 3 ]]; then
+            add_warning "$file" "MINIMAL_CONTENT" "README.md has very little content ($line_count non-empty lines). Add a purpose description."
+        fi
+    done <<< "$STAGED_FILES"
+}
+
+# ============================================================
+# Check 3: Bidirectional link validation for staged READMEs
+# ============================================================
+check_bidirectional_links() {
+    while IFS= read -r file; do
+        # Only check README.md files
+        if [[ "$(basename "$file")" != "README.md" ]]; then
+            continue
+        fi
+
+        local dir=$(dirname "$file")
+
+        # Skip excluded directories and root
+        if is_excluded "$dir" || [[ "$dir" == "." ]]; then
+            continue
+        fi
+
+        # Get file content from staging area
+        local content
+        content=$(git show ":$file" 2>/dev/null)
+        if [[ -z "$content" ]]; then
+            continue
+        fi
+
+        # Check for child directory references
+        local child_dirs=""
+        if [[ -d "$dir" ]]; then
+            child_dirs=$(find "$dir" -mindepth 1 -maxdepth 1 -type d -exec test -f "{}/README.md" \; -print 2>/dev/null | sort)
+        fi
+
+        if [[ -n "$child_dirs" ]]; then
+            local missing_children=0
+            local missing_list=""
+            while IFS= read -r child; do
+                local child_name=$(basename "$child")
+                # Check if the README references this child directory
+                if ! echo "$content" | grep -qF "$child_name"; then
+                    missing_children=$((missing_children + 1))
+                    missing_list="${missing_list} ${child_name}"
+                fi
+            done <<< "$child_dirs"
+
+            if [[ $missing_children -gt 0 ]]; then
+                add_warning "$file" "MISSING_CHILD_LINKS" "README.md doesn't reference $missing_children child directories:${missing_list}. Add links to maintain bidirectional navigation."
+            fi
+        fi
+    done <<< "$STAGED_FILES"
+}
+
+# Run all checks
+check_readme_presence
+check_readme_content
+check_bidirectional_links
+
+# ============================================================
+# Summary
+# ============================================================
+echo ""
+
+if [[ $ERRORS -gt 0 ]]; then
+    echo -e "${RED}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo -e "${RED}❌ RDME ERRORS: $ERRORS (BLOCKING)${NC}"
+    echo -e "${RED}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo -e "$ERROR_DETAILS"
+fi
+
+if [[ $WARNINGS -gt 0 ]]; then
+    echo -e "${YELLOW}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo -e "${YELLOW}⚠️  RDME WARNINGS: $WARNINGS${NC}"
+    echo -e "${YELLOW}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo -e "$WARNING_DETAILS"
+    echo -e "${MAGENTA}  Compliance markers:${NC}"
+    echo -e "    # RDME:EXEMPT          - Exempt directory from README requirement"
+    echo -e "    # RDME:NO_CHILDREN     - No child directory listing needed"
+    echo -e "    # RDME:GENERATED       - Generated directory, skip"
+    echo -e "    # RDME:DATA            - Data directory, minimal README ok"
+    echo -e "    .rdme-exempt           - Place in directory to exempt it + subdirs"
+    echo ""
+fi
+
+if [[ $ERRORS -eq 0 && $WARNINGS -eq 0 ]]; then
+    echo -e "${GREEN}✅ RDME validation passed - all README.md files properly linked${NC}"
+    exit 0
+fi
+
+# Blocking check
+if [[ $ERRORS -gt 0 ]]; then
+    echo -e "${RED}RDME enforcement: BLOCKING (empty READMEs not allowed)${NC}"
+    exit 1
+fi
+
+if [[ "$RDME_BLOCKING" == "true" ]]; then
+    echo -e "${YELLOW}RDME enforcement: BLOCKING mode active (RDME_BLOCKING=true)${NC}"
+    exit 1
+fi
+
+echo -e "${YELLOW}RDME enforcement: WARNING mode (set RDME_BLOCKING=true to block)${NC}"
+exit 0

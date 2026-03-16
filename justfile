@@ -1192,10 +1192,38 @@ know-glossary-gaps:
     echo "  Total gaps: $GAPS"
     echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
-# === All Doctrines (15-Pillar Validation) ===
+# RDME (README Documentation Mandatory Everywhere) validation
 [group('doctrine')]
-validate-all-doctrines: validate-tach validate-zero validate-perf validate-seal validate-deps validate-docs validate-otel validate-gitl validate-know
-    @echo -e "{{GREEN}}✅ All 15-pillar doctrine validation complete{{NC}}"
+validate-rdme:
+    #!/usr/bin/env bash
+    echo -e "{{CYAN}}📖 RDME Doctrine Validation{{NC}}"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    bash scripts/validate-rdme.sh --coverage
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+# Validate RDME bidirectional link integrity
+[group('doctrine')]
+validate-rdme-links:
+    #!/usr/bin/env bash
+    echo -e "{{CYAN}}🔗 RDME Link Validation{{NC}}"
+    bash scripts/validate-rdme.sh --links
+
+# Show README coverage report across repository
+[group('doctrine')]
+rdme-coverage:
+    #!/usr/bin/env bash
+    bash scripts/validate-rdme.sh --coverage
+
+# Generate template READMEs for directories missing them
+[group('doctrine')]
+rdme-generate-missing:
+    #!/usr/bin/env bash
+    bash scripts/validate-rdme.sh --generate
+
+# === All Doctrines (16-Pillar Validation) ===
+[group('doctrine')]
+validate-all-doctrines: validate-tach validate-zero validate-perf validate-seal validate-deps validate-docs validate-otel validate-gitl validate-know validate-rdme
+    @echo -e "{{GREEN}}✅ All 16-pillar doctrine validation complete{{NC}}"
 
 # Fast tests - exclude slow tests (~1-2min)
 [group('canonical')]
