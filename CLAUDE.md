@@ -1,9 +1,9 @@
 # CLAUDE.md - Prismatic Platform Navigation Hub
 
-**Version**: 16.0.0 (14-PILLAR DOCTRINE COMPLETE)
+**Version**: 17.0.0 (15-PILLAR DOCTRINE COMPLETE)
 **Last Updated**: 2026-03-16
-**Platform Statistics**: 1,085 AIAD agents | 225 AIAD commands | 140 apps | ~469K source LOC (.ex) | 6,576 test files | 17 OSS packages | **ALL 14 DOCTRINES ACTIVE** | **ALL STATISTICS DYNAMICALLY VALIDATED**
-**Doctrine**: **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL** - 14-pillar enforcement: architecture, execution, permanence, design system, time discipline, evidence validation, testing assurance, runtime safety, performance gates, security locks, dependency hygiene, documentation completeness, observability enforcement, traceability linkage
+**Platform Statistics**: 1,085 AIAD agents | 225 AIAD commands | 140 apps | ~469K source LOC (.ex) | 6,576 test files | 17 OSS packages | **ALL 15 DOCTRINES ACTIVE** | **ALL STATISTICS DYNAMICALLY VALIDATED**
+**Doctrine**: **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW** - 15-pillar enforcement: architecture, execution, permanence, design system, time discipline, evidence validation, testing assurance, runtime safety, performance gates, security locks, dependency hygiene, documentation completeness, observability enforcement, traceability linkage, knowledge coverage
 
 ---
 
@@ -195,7 +195,17 @@
                 </ul>
             </div>
         </div>
-        <p class="text-center font-bold text-lg border-t border-red-500 pt-4">**14 PILLARS | NO EXCEPTIONS | NO BYPASSES | NO DELAYS**</p>
+            <div class="p-4 bg-violet-900/50 border border-violet-500 rounded">
+                <h5 class="font-bold text-violet-200 mb-2">KNOW KNOWLEDGE</h5>
+                <ul class="text-sm text-violet-100 space-y-1">
+                    <li>• Glossary for domain concepts</li>
+                    <li>• Academy topics for features</li>
+                    <li>• Labs exercises for practice</li>
+                    <li>• Knowledge triad connected</li>
+                </ul>
+            </div>
+        </div>
+        <p class="text-center font-bold text-lg border-t border-red-500 pt-4">**15 PILLARS | NO EXCEPTIONS | NO BYPASSES | NO DELAYS**</p>
     </div>
 </div>
 
@@ -516,6 +526,7 @@ Evidence Status: ✅ Claims automatically synchronized across docs
 ✅ DOCS Documentation Completeness (@moduledoc, @doc, @spec)
 ✅ OTEL Observability Enforcement (telemetry, logging, instrumentation)
 ✅ GITL Traceability Linkage (commit-issue linkage, milestones, labels)
+✅ KNOW Knowledge Coverage (glossary, academy topics, labs exercises)
 ```
 
 **Automatic Rejection Criteria**:
@@ -543,11 +554,12 @@ Evidence Status: ✅ Claims automatically synchronized across docs
 - ❌ **DOCS VIOLATIONS**: Missing @moduledoc, @doc, or @spec on public functions
 - ❌ **OTEL VIOLATIONS**: GenServer/Controller without telemetry, silent rescue blocks
 - ❌ **GITL VIOLATIONS**: Commits without GitLab issue reference, issues without labels/milestones
+- ❌ **KNOW VIOLATIONS**: New features without Academy/Glossary/Labs coverage
 
 **Enforcement Commands**:
 ```bash
 just validate-doctrine          # Validate 14-pillar doctrine compliance
-just validate-all-doctrines    # Run ALL doctrine validations (TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL)
+just validate-all-doctrines    # Run ALL doctrine validations (TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW)
 just validate-nclb             # Comprehensive NCLB evidence validation
 just validate-nclb-claims      # Validate all platform claims
 just validate-nclb-evidence    # Validate evidence completeness
@@ -567,6 +579,8 @@ just validate-docs             # Validate DOCS documentation completeness
 just validate-otel             # Validate OTEL observability enforcement
 just validate-gitl             # Validate GITL traceability linkage
 just gitl-audit                # Audit commit-issue linkage (last 50 commits)
+just validate-know             # Validate KNOW knowledge coverage
+just know-glossary-gaps        # Find modules missing glossary entries
 
 # NCLB-specific commands
 mix nclb                       # Show NCLB system status
