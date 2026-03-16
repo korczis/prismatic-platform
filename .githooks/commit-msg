@@ -268,6 +268,67 @@ case "$HOOK_NAME" in
             fi
         fi
 
+        # ================================================================
+        # GITL ISSUE LINKAGE ENFORCEMENT (commit-msg phase)
+        # ================================================================
+        # Every commit MUST reference a GitLab issue (#NNN).
+        # Exemptions: merge commits, doctrine commits, context updates,
+        # [skip-gitl] marker, GITL:EXEMPT marker.
+        # ================================================================
+        if [[ -n "${1:-}" && -f "${1:-}" ]]; then
+            FULL_MSG=$(cat "$COMMIT_MSG_FILE")
+            FIRST_LINE_GITL=$(head -1 "$COMMIT_MSG_FILE" | sed 's/^[[:space:]]*//')
+
+            # Skip merge commits
+            GITL_SKIP=false
+            if echo "$FIRST_LINE_GITL" | grep -qE "^(Merge |fixup! |squash! |amend! |Revert )"; then
+                GITL_SKIP=true
+            fi
+            # Skip [skip-gitl] marker
+            if echo "$FULL_MSG" | grep -q "\[skip-gitl\]"; then
+                trinity_log "GITL: Issue linkage bypassed with [skip-gitl]"
+                GITL_SKIP=true
+            fi
+            # Skip GITL:EXEMPT / GITL:CONTEXT_UPDATE
+            if echo "$FULL_MSG" | grep -qE "GITL:(EXEMPT|CONTEXT_UPDATE)"; then
+                GITL_SKIP=true
+            fi
+            # Skip automated context updates
+            if echo "$FIRST_LINE_GITL" | grep -qE "^chore(\(.+\))?: update (platform |quality |context)"; then
+                GITL_SKIP=true
+            fi
+            # Skip doctrine creation commits
+            if echo "$FIRST_LINE_GITL" | grep -qE "^(feat|chore)\(doctrine\):"; then
+                GITL_SKIP=true
+            fi
+
+            if [[ "$GITL_SKIP" == "false" ]]; then
+                # Check for issue references
+                GITL_PATTERN='(#[0-9]+|Refs:.*#[0-9]+|Closes.*#[0-9]+|Fixes.*#[0-9]+|Resolves.*#[0-9]+|Related:.*#[0-9]+|Part of.*#[0-9]+|See.*#[0-9]+)'
+                if ! echo "$FULL_MSG" | grep -qE "$GITL_PATTERN"; then
+                    echo ""
+                    echo "❌ GITL: NO GITLAB ISSUE REFERENCE FOUND"
+                    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+                    echo "  Every commit MUST reference a GitLab issue."
+                    echo ""
+                    echo "  Add to your commit message body:"
+                    echo "    Refs: #NNN       - Reference issue"
+                    echo "    Closes #NNN      - Close issue on merge"
+                    echo "    Fixes #NNN       - Fix issue on merge"
+                    echo "    Part of #NNN     - Partial work"
+                    echo ""
+                    echo "  Bypass: Add [skip-gitl] to commit message"
+                    echo "  Create issue: glab issue create --title \"...\""
+                    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+                    trinity_log "BLOCKED: GITL - No issue reference in commit"
+                    exit 1
+                else
+                    GITL_ISSUES=$(echo "$FULL_MSG" | grep -oE '#[0-9]+' | sort -u | tr '\n' ' ')
+                    trinity_log "GITL: Issue references found: $GITL_ISSUES"
+                fi
+            fi
+        fi
+
         # commit-msg should NOT run trinity_coordination as it creates
         # race conditions with auto-commits modifying HEAD during commit
         ;;

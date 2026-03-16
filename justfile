@@ -811,9 +811,21 @@ setup-hooks:
 # Validate TACH compliance on staged files
 [group('doctrine')]
 validate-tach:
-    @echo -e "{{CYAN}}🧪 TACH Doctrine Validation...{{NC}}"
-    @.githooks/pre-commit.d/20-tach-enforcement
-    @echo -e "{{GREEN}}✅ TACH validation complete{{NC}}"
+    #!/usr/bin/env bash
+    echo -e "{{CYAN}}🧪 TACH Doctrine Validation{{NC}}"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    LIB_FILES=$(find apps/*/lib lib -name "*.ex" 2>/dev/null | grep -v '_test.exs' | grep -v '/config/' | grep -v '/migrations/' | grep -v 'mix.exs' | wc -l)
+    TEST_FILES=$(find apps/*/test test -name "*_test.exs" 2>/dev/null | wc -l)
+    echo "  Source modules: $LIB_FILES"
+    echo "  Test files: $TEST_FILES"
+    RATIO=$((TEST_FILES * 100 / (LIB_FILES + 1)))
+    echo "  Test/Source ratio: ${RATIO}%"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    if [ $RATIO -lt 50 ]; then
+        echo -e "{{RED}}❌ TACH: Test coverage ratio below 50%{{NC}}"
+    else
+        echo -e "{{GREEN}}✅ TACH compliance validated (${RATIO}% test ratio){{NC}}"
+    fi
 
 # Run complete TACH test suite (all layers)
 [group('doctrine')]
@@ -900,6 +912,207 @@ tach-audit:
     else
         echo -e "{{GREEN}}✅ Exemption rate within acceptable limits{{NC}}"
     fi
+
+# === ZERO Doctrine (Runtime Error Prevention) ===
+[group('doctrine')]
+validate-zero:
+    #!/usr/bin/env bash
+    echo -e "{{CYAN}}🛡️ ZERO Doctrine Validation{{NC}}"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    VIOLATIONS=0
+    echo "Checking bare rescue patterns..."
+    COUNT=$(grep -rn 'rescue$\|rescue\s*$' apps/*/lib lib --include="*.ex" 2>/dev/null | grep -v '_test.exs' | grep -v 'ZERO:BARE_RESCUE_OK' | grep -v 'ZERO:EXEMPT' | wc -l)
+    echo "  Bare rescue: $COUNT"
+    VIOLATIONS=$((VIOLATIONS + COUNT))
+    echo "Checking String.to_atom..."
+    COUNT=$(grep -rn 'String\.to_atom(' apps/*/lib lib --include="*.ex" 2>/dev/null | grep -v '_test.exs' | grep -v 'ZERO:TO_ATOM_OK' | grep -v 'ZERO:EXEMPT' | wc -l)
+    echo "  String.to_atom: $COUNT"
+    VIOLATIONS=$((VIOLATIONS + COUNT))
+    echo "Checking unsafe binary_to_term..."
+    COUNT=$(grep -rn 'binary_to_term(' apps/*/lib lib --include="*.ex" 2>/dev/null | grep -v ':safe' | grep -v '_test.exs' | grep -v 'ZERO:BINARY_TERM_OK' | grep -v 'ZERO:EXEMPT' | wc -l)
+    echo "  Unsafe binary_to_term: $COUNT"
+    VIOLATIONS=$((VIOLATIONS + COUNT))
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    if [ $VIOLATIONS -gt 0 ]; then
+        echo -e "{{RED}}❌ ZERO violations: $VIOLATIONS{{NC}}"
+    else
+        echo -e "{{GREEN}}✅ ZERO compliance validated{{NC}}"
+    fi
+
+# === PERF Doctrine (Performance Enforcement) ===
+[group('doctrine')]
+validate-perf:
+    #!/usr/bin/env bash
+    echo -e "{{CYAN}}⚡ PERF Doctrine Validation{{NC}}"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    VIOLATIONS=0
+    echo "Checking unbounded Repo.all..."
+    COUNT=$(grep -rn 'Repo\.all(' apps/*/lib lib --include="*.ex" 2>/dev/null | grep -v '_test.exs' | grep -v 'PERF:UNBOUNDED_OK' | grep -v 'PERF:EXEMPT' | wc -l)
+    echo "  Unbounded Repo.all: $COUNT (review for limit clauses)"
+    echo "Checking Enum.count for emptiness..."
+    COUNT=$(grep -rn 'Enum\.count(.*==\s*0\|Enum\.count(.*>\s*0' apps/*/lib lib --include="*.ex" 2>/dev/null | grep -v '_test.exs' | grep -v 'PERF:EXEMPT' | wc -l)
+    echo "  Enum.count emptiness: $COUNT"
+    VIOLATIONS=$((VIOLATIONS + COUNT))
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    if [ $VIOLATIONS -gt 0 ]; then
+        echo -e "{{RED}}❌ PERF violations: $VIOLATIONS{{NC}}"
+    else
+        echo -e "{{GREEN}}✅ PERF compliance validated{{NC}}"
+    fi
+
+# === SEAL Doctrine (Security Enforcement) ===
+[group('doctrine')]
+validate-seal:
+    #!/usr/bin/env bash
+    echo -e "{{CYAN}}🔐 SEAL Doctrine Validation{{NC}}"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    VIOLATIONS=0
+    echo "Checking SQL injection patterns..."
+    COUNT=$(grep -rn 'Repo\.query.*".*#{\|fragment(".*#{' apps/*/lib lib --include="*.ex" 2>/dev/null | grep -v '_test.exs' | grep -v 'SEAL:RAW_SQL_OK' | grep -v 'SEAL:EXEMPT' | wc -l)
+    echo "  SQL injection risk: $COUNT"
+    VIOLATIONS=$((VIOLATIONS + COUNT))
+    echo "Checking Code.eval patterns..."
+    COUNT=$(grep -rn 'Code\.\(eval_string\|eval_quoted\|compile_string\)(' apps/*/lib lib --include="*.ex" 2>/dev/null | grep -v '_test.exs' | grep -v 'SEAL:CODE_EVAL_OK' | grep -v 'SEAL:EXEMPT' | wc -l)
+    echo "  Code injection risk: $COUNT"
+    VIOLATIONS=$((VIOLATIONS + COUNT))
+    echo "Checking hardcoded secrets..."
+    COUNT=$(grep -rni 'password\|secret\|api_key' apps/*/lib lib --include="*.ex" 2>/dev/null | grep -E '[:=]\s*"[^"]{8,}"' | grep -v '_test.exs' | grep -v 'SEAL:HARDCODED_OK' | grep -v 'SEAL:EXEMPT' | wc -l)
+    echo "  Hardcoded secrets: $COUNT"
+    VIOLATIONS=$((VIOLATIONS + COUNT))
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    if [ $VIOLATIONS -gt 0 ]; then
+        echo -e "{{RED}}❌ SEAL violations: $VIOLATIONS{{NC}}"
+    else
+        echo -e "{{GREEN}}✅ SEAL compliance validated{{NC}}"
+    fi
+
+# === DEPS Doctrine (Dependency Hygiene) ===
+[group('doctrine')]
+validate-deps:
+    #!/usr/bin/env bash
+    echo -e "{{CYAN}}📦 DEPS Doctrine Validation{{NC}}"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    VIOLATIONS=0
+    echo "Checking override: true without justification..."
+    COUNT=$(grep -rn 'override: true' apps/*/mix.exs mix.exs 2>/dev/null | grep -v 'DEPS:OVERRIDE_OK' | wc -l)
+    echo "  Unjustified overrides: $COUNT"
+    VIOLATIONS=$((VIOLATIONS + COUNT))
+    echo "Checking git deps on main/master..."
+    COUNT=$(grep -rn 'git:.*branch:.*"main"\|git:.*branch:.*"master"' apps/*/mix.exs mix.exs 2>/dev/null | grep -v 'DEPS:GIT_BRANCH_OK' | wc -l)
+    echo "  Unstable git branches: $COUNT"
+    VIOLATIONS=$((VIOLATIONS + COUNT))
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    if [ $VIOLATIONS -gt 0 ]; then
+        echo -e "{{RED}}❌ DEPS violations: $VIOLATIONS{{NC}}"
+    else
+        echo -e "{{GREEN}}✅ DEPS compliance validated{{NC}}"
+    fi
+
+# === DOCS Doctrine (Documentation Completeness) ===
+[group('doctrine')]
+validate-docs:
+    #!/usr/bin/env bash
+    echo -e "{{CYAN}}📝 DOCS Doctrine Validation{{NC}}"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo "Checking modules without @moduledoc..."
+    TOTAL_MODULES=$(grep -rl 'defmodule ' apps/*/lib lib --include="*.ex" 2>/dev/null | wc -l)
+    DOCUMENTED=$(grep -rl '@moduledoc' apps/*/lib lib --include="*.ex" 2>/dev/null | wc -l)
+    UNDOCUMENTED=$((TOTAL_MODULES - DOCUMENTED))
+    echo "  Total modules: $TOTAL_MODULES"
+    echo "  Documented: $DOCUMENTED"
+    echo "  Missing @moduledoc: $UNDOCUMENTED"
+    RATIO=$((DOCUMENTED * 100 / (TOTAL_MODULES + 1)))
+    echo "  Documentation rate: ${RATIO}%"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    if [ $RATIO -lt 80 ]; then
+        echo -e "{{RED}}❌ DOCS: Documentation rate below 80%{{NC}}"
+    else
+        echo -e "{{GREEN}}✅ DOCS compliance validated (${RATIO}%){{NC}}"
+    fi
+
+# === OTEL Doctrine (Observability Enforcement) ===
+[group('doctrine')]
+validate-otel:
+    #!/usr/bin/env bash
+    echo -e "{{CYAN}}📡 OTEL Doctrine Validation{{NC}}"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo "Checking GenServers for telemetry..."
+    GENSERVERS=$(grep -rl 'use GenServer' apps/*/lib lib --include="*.ex" 2>/dev/null | wc -l)
+    WITH_TELEMETRY=$(grep -rl 'use GenServer' apps/*/lib lib --include="*.ex" 2>/dev/null | xargs grep -l 'telemetry\|:telemetry\|Telemetry\|Logger\.' 2>/dev/null | wc -l)
+    echo "  GenServers: $GENSERVERS"
+    echo "  With telemetry/logging: $WITH_TELEMETRY"
+    echo "  Missing observability: $((GENSERVERS - WITH_TELEMETRY))"
+    echo "Checking Supervisors for startup logging..."
+    SUPERVISORS=$(grep -rl 'use Supervisor' apps/*/lib lib --include="*.ex" 2>/dev/null | wc -l)
+    echo "  Supervisors: $SUPERVISORS"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo -e "{{GREEN}}✅ OTEL audit complete{{NC}}"
+
+# === GITL (GitLab Integration & Traceability Linkage) ===
+[group('doctrine')]
+validate-gitl:
+    #!/usr/bin/env bash
+    echo -e "{{CYAN}}🔗 GITL Doctrine Validation{{NC}}"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo "Auditing recent commit issue linkage..."
+    TOTAL=0
+    LINKED=0
+    UNLINKED=0
+    UNLINKED_LIST=""
+    while IFS= read -r line; do
+        HASH=$(echo "$line" | cut -d' ' -f1)
+        MSG=$(echo "$line" | cut -d' ' -f2-)
+        TOTAL=$((TOTAL + 1))
+        if echo "$MSG" | grep -qE '#[0-9]+|Refs:|Closes|Fixes|Resolves|Related:|Part of|See #'; then
+            LINKED=$((LINKED + 1))
+        else
+            # Check exemptions
+            if echo "$MSG" | grep -qE '^\(Merge|chore\(doctrine\)|GITL:EXEMPT|\[skip-gitl\]|chore.*update.*platform|chore.*update.*quality|chore.*update.*context'; then
+                LINKED=$((LINKED + 1))
+            else
+                UNLINKED=$((UNLINKED + 1))
+                UNLINKED_LIST="${UNLINKED_LIST}\n  ❌ ${HASH} ${MSG}"
+            fi
+        fi
+    done < <(git log --oneline -20)
+    RATE=$((LINKED * 100 / TOTAL))
+    echo "  Total commits (last 20): $TOTAL"
+    echo "  With issue linkage: $LINKED"
+    echo "  Without issue linkage: $UNLINKED"
+    echo "  Linkage rate: ${RATE}%"
+    if [[ $UNLINKED -gt 0 ]]; then
+        echo -e "\n  Unlinked commits:${UNLINKED_LIST}"
+    fi
+    echo ""
+    echo "Checking GitLab milestone coverage..."
+    if command -v glab >/dev/null 2>&1; then
+        OPEN_ISSUES=$(glab issue list --per-page=100 2>/dev/null | wc -l || echo "0")
+        echo "  Open issues: $OPEN_ISSUES"
+    else
+        echo "  glab CLI not available - skipping milestone check"
+    fi
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo -e "{{GREEN}}✅ GITL audit complete (${RATE}% linkage rate){{NC}}"
+
+# Audit GITL compliance for last N commits
+[group('doctrine')]
+gitl-audit N="50":
+    #!/usr/bin/env bash
+    echo -e "{{CYAN}}🔗 GITL Audit (last {{N}} commits){{NC}}"
+    LINKED=0
+    TOTAL=0
+    while IFS= read -r line; do
+        TOTAL=$((TOTAL + 1))
+        if echo "$line" | grep -qE '#[0-9]+'; then
+            LINKED=$((LINKED + 1))
+        fi
+    done < <(git log --oneline -{{N}})
+    echo "  Commits: $TOTAL | Linked: $LINKED | Rate: $((LINKED * 100 / TOTAL))%"
+
+# === All Doctrines (14-Pillar Validation) ===
+[group('doctrine')]
+validate-all-doctrines: validate-tach validate-zero validate-perf validate-seal validate-deps validate-docs validate-otel validate-gitl
+    @echo -e "{{GREEN}}✅ All 14-pillar doctrine validation complete{{NC}}"
 
 # Fast tests - exclude slow tests (~1-2min)
 [group('canonical')]

@@ -1,0 +1,98 @@
+#!/bin/bash
+
+# GITL (GitLab Integration & Traceability Linkage) Commit-Msg Hook
+# Authority: ARCHER SUPREME (COSMIC CLEARANCE)
+# Version: 1.0.0
+#
+# Validates that commit messages contain GitLab issue references.
+# BLOCKS commits without issue linkage (unless exempt).
+
+set -o pipefail
+
+COMMIT_MSG_FILE="$1"
+COMMIT_MSG=$(cat "$COMMIT_MSG_FILE")
+
+# Colors
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+# ============================================================
+# Exemption patterns
+# ============================================================
+
+# Skip GITL for merge commits
+if echo "$COMMIT_MSG" | head -1 | grep -qE "^Merge (branch|remote)"; then
+    exit 0
+fi
+
+# Skip for [skip-gitl] marker
+if echo "$COMMIT_MSG" | grep -q "\[skip-gitl\]"; then
+    echo -e "${YELLOW}⚠️  GITL: Issue linkage bypassed with [skip-gitl]${NC}"
+    echo -e "${YELLOW}   Remember: Create a GitLab issue post-hoc!${NC}"
+    exit 0
+fi
+
+# Skip for GITL:EXEMPT marker
+if echo "$COMMIT_MSG" | grep -q "GITL:EXEMPT"; then
+    exit 0
+fi
+
+# Skip for GITL:CONTEXT_UPDATE marker
+if echo "$COMMIT_MSG" | grep -q "GITL:CONTEXT_UPDATE"; then
+    exit 0
+fi
+
+# Skip for automated context updates (chore: update platform context)
+if echo "$COMMIT_MSG" | head -1 | grep -qE "^chore(\(.+\))?: update (platform |quality |context)"; then
+    exit 0
+fi
+
+# Skip for doctrine creation commits
+if echo "$COMMIT_MSG" | head -1 | grep -qE "^(feat|chore)\(doctrine\):"; then
+    exit 0
+fi
+
+# ============================================================
+# Issue reference validation
+# ============================================================
+
+# Check for issue references: #NNN, Refs: #NNN, Closes #NNN, etc.
+ISSUE_PATTERN='(#[0-9]+|Refs:.*#[0-9]+|Closes.*#[0-9]+|Fixes.*#[0-9]+|Resolves.*#[0-9]+|Related:.*#[0-9]+|Part of.*#[0-9]+|See.*#[0-9]+)'
+
+if echo "$COMMIT_MSG" | grep -qE "$ISSUE_PATTERN"; then
+    # Extract issue numbers for display
+    ISSUES=$(echo "$COMMIT_MSG" | grep -oE '#[0-9]+' | sort -u | tr '\n' ' ')
+    echo -e "${GREEN}✅ GITL: Issue reference found: ${ISSUES}${NC}"
+    exit 0
+fi
+
+# ============================================================
+# VIOLATION: No issue reference found
+# ============================================================
+echo ""
+echo -e "${RED}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+echo -e "${RED}🚨 GITL DOCTRINE VIOLATION: No GitLab issue reference found${NC}"
+echo -e "${RED}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+echo ""
+echo -e "${YELLOW}Every commit MUST reference a GitLab issue.${NC}"
+echo ""
+echo -e "${CYAN}Add one of these to your commit message:${NC}"
+echo -e "  ${GREEN}Refs: #NNN${NC}          - Reference issue (keeps open)"
+echo -e "  ${GREEN}Closes #NNN${NC}         - Close issue on merge"
+echo -e "  ${GREEN}Fixes #NNN${NC}          - Fix issue on merge"
+echo -e "  ${GREEN}Part of #NNN${NC}        - Partial work toward issue"
+echo ""
+echo -e "${CYAN}Exemptions (add to commit message):${NC}"
+echo -e "  ${YELLOW}[skip-gitl]${NC}         - Emergency bypass"
+echo -e "  ${YELLOW}# GITL:EXEMPT${NC}       - Justified exemption"
+echo -e "  ${YELLOW}# GITL:CONTEXT_UPDATE${NC} - Automated update"
+echo ""
+echo -e "${CYAN}Create an issue first:${NC}"
+echo -e "  ${GREEN}glab issue create --title \"...\" --label \"type/feat\"${NC}"
+echo ""
+echo -e "${RED}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+
+exit 1

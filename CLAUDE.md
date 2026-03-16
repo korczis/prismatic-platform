@@ -1,9 +1,9 @@
 # CLAUDE.md - Prismatic Platform Navigation Hub
 
-**Version**: 14.0.0 (TACH DOCTRINE COMPLETE)
+**Version**: 16.0.0 (14-PILLAR DOCTRINE COMPLETE)
 **Last Updated**: 2026-03-16
-**Platform Statistics**: 1,085 AIAD agents | 225 AIAD commands | 140 apps | ~469K source LOC (.ex) | 6,576 test files | 17 OSS packages | **NCLB ACTIVE** | **TACH ACTIVE** | **ALL STATISTICS DYNAMICALLY VALIDATED**
-**Doctrine**: **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH** - Three-nested-loops architecture, no mercy no doubts execution, no way back permanence, Flowbite LLM design system mandatory, max 5 minutes per step discipline, no claim left behind evidence-based validation, **total assurance through comprehensive hardened testing**
+**Platform Statistics**: 1,085 AIAD agents | 225 AIAD commands | 140 apps | ~469K source LOC (.ex) | 6,576 test files | 17 OSS packages | **ALL 14 DOCTRINES ACTIVE** | **ALL STATISTICS DYNAMICALLY VALIDATED**
+**Doctrine**: **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL** - 14-pillar enforcement: architecture, execution, permanence, design system, time discipline, evidence validation, testing assurance, runtime safety, performance gates, security locks, dependency hygiene, documentation completeness, observability enforcement, traceability linkage
 
 ---
 
@@ -33,7 +33,7 @@
         <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
     </svg>
     <div>
-        <span class="font-medium text-red-200">🚨 CRITICAL: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH MANDATORY EVERY SESSION</span>
+        <span class="font-medium text-red-200">🚨 CRITICAL: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL - 14 PILLARS MANDATORY EVERY SESSION</span>
         <ul class="mt-1 list-disc list-inside text-red-300">
             <li>**3NL (THREE-NESTED-LOOPS)**: ALL SESSIONS MUST OPERATE L1+L2+L3 SIMULTANEOUSLY</li>
             <li>**NMND (NO MERCY, NO DOUBTS)**: ZERO TOLERANCE + DECISIVE EXECUTION MANDATORY</li>
@@ -42,6 +42,13 @@
             <li>**M5M (MAX 5 MINUTES)**: ALL TASKS MUST BE BROKEN INTO ≤5-MINUTE STEPS WITH MANDATORY BREAKS</li>
             <li>**NCLB (NO CLAIM LEFT BEHIND)**: ALL PLATFORM CLAIMS MUST BE EVIDENCE-BACKED AND DYNAMICALLY VALIDATED</li>
             <li>**TACH (TOTAL ASSURANCE COMPREHENSIVE HARDENED)**: ALL CODE MUST HAVE UNIT+PROPERTY+INTEGRATION+E2E+BENCHMARK TESTS</li>
+            <li>**ZERO (ZERO ERROR RUNTIME OPERATIONS)**: NO BARE RESCUE, NO STRING.TO_ATOM, STRUCTURED ERROR HANDLING</li>
+            <li>**PERF (PERFORMANCE ENGINEERING RUNTIME FENCE)**: NO N+1 QUERIES, NO UNBOUNDED QUERIES, NO BLOCKING ASYNC</li>
+            <li>**SEAL (SECURITY ENFORCEMENT ABSOLUTE LOCK)**: NO SQL INJECTION, NO HARDCODED SECRETS, NO CODE EVAL</li>
+            <li>**DEPS (DEPENDENCY ENGINEERING PROTECTION STANDARD)**: VERSION CONSTRAINTS, NO UNSTABLE GIT, OVERRIDE JUSTIFICATION</li>
+            <li>**DOCS (DOCUMENTATION OMNIPRESENT COMPREHENSIVE STANDARD)**: @MODULEDOC + @DOC + @SPEC MANDATORY</li>
+            <li>**OTEL (OBSERVABILITY TELEMETRY ENFORCEMENT LAYER)**: GENSERVER TELEMETRY, CONTROLLER LOGGING, API INSTRUMENTATION</li>
+            <li>**GITL (GITLAB INTEGRATION & TRACEABILITY LINKAGE)**: COMMIT-ISSUE LINKAGE, MILESTONE TRACKING, FULL TRACEABILITY</li>
             <li>NO CODE, NO ANALYSIS, NO RESPONSES VIOLATING THESE PRINCIPLES</li>
             <li>ALL AI TOOLING MUST ENFORCE DOCTRINE COMPLIANCE AUTOMATICALLY</li>
             <li>VIOLATIONS RESULT IN IMMEDIATE SESSION TERMINATION</li>
@@ -49,7 +56,8 @@
     </div>
 </div>
 
-### **3NL + NMND + NWB + FLLM + M5M + NCLB + TACH INTEGRATION MANDATE** (COSMIC CLEARANCE)
+### **14-PILLAR DOCTRINE INTEGRATION MANDATE** (COSMIC CLEARANCE)
+### 3NL + NMND + NWB + FLLM + M5M + NCLB + TACH + ZERO + PERF + SEAL + DEPS + DOCS + OTEL + GITL
 
 <div class="p-6 bg-red-900/50 border-2 border-red-500 rounded-lg mb-6">
     <div class="flex items-center mb-4">
@@ -122,8 +130,72 @@
                     <li>• Pre-commit enforcement active</li>
                 </ul>
             </div>
+            <div class="p-4 bg-red-900/50 border border-red-500 rounded">
+                <h5 class="font-bold text-red-200 mb-2">ZERO SAFETY</h5>
+                <ul class="text-sm text-red-100 space-y-1">
+                    <li>• No bare rescue blocks</li>
+                    <li>• No String.to_atom</li>
+                    <li>• Structured error handling</li>
+                    <li>• Runtime crash prevention</li>
+                </ul>
+            </div>
+            <div class="p-4 bg-amber-900/50 border border-amber-500 rounded">
+                <h5 class="font-bold text-amber-200 mb-2">PERF GATES</h5>
+                <ul class="text-sm text-amber-100 space-y-1">
+                    <li>• N+1 query detection</li>
+                    <li>• Unbounded query prevention</li>
+                    <li>• Efficient data structures</li>
+                    <li>• Async handler protection</li>
+                </ul>
+            </div>
+            <div class="p-4 bg-pink-900/50 border border-pink-500 rounded">
+                <h5 class="font-bold text-pink-200 mb-2">SEAL SECURITY</h5>
+                <ul class="text-sm text-pink-100 space-y-1">
+                    <li>• SQL injection prevention</li>
+                    <li>• No hardcoded secrets</li>
+                    <li>• Code/command injection blocks</li>
+                    <li>• OWASP compliance</li>
+                </ul>
+            </div>
+            <div class="p-4 bg-teal-900/50 border border-teal-500 rounded">
+                <h5 class="font-bold text-teal-200 mb-2">DEPS HYGIENE</h5>
+                <ul class="text-sm text-teal-100 space-y-1">
+                    <li>• Version constraints mandatory</li>
+                    <li>• No unstable git branches</li>
+                    <li>• Runtime/compile separation</li>
+                    <li>• Override justification</li>
+                </ul>
+            </div>
+            <div class="p-4 bg-emerald-900/50 border border-emerald-500 rounded">
+                <h5 class="font-bold text-emerald-200 mb-2">DOCS STANDARD</h5>
+                <ul class="text-sm text-emerald-100 space-y-1">
+                    <li>• @moduledoc mandatory</li>
+                    <li>• @doc for public functions</li>
+                    <li>• @spec for public functions</li>
+                    <li>• Complete API documentation</li>
+                </ul>
+            </div>
+            <div class="p-4 bg-sky-900/50 border border-sky-500 rounded">
+                <h5 class="font-bold text-sky-200 mb-2">OTEL OBSERVABILITY</h5>
+                <ul class="text-sm text-sky-100 space-y-1">
+                    <li>• GenServer telemetry mandatory</li>
+                    <li>• Controller/LiveView logging</li>
+                    <li>• Rescue block logging</li>
+                    <li>• API call instrumentation</li>
+                </ul>
+            </div>
         </div>
-        <p class="text-center font-bold text-lg border-t border-red-500 pt-4">**NO EXCEPTIONS | NO BYPASSES | NO DELAYS**</p>
+            <div class="p-4 bg-indigo-900/50 border border-indigo-500 rounded">
+                <h5 class="font-bold text-indigo-200 mb-2">GITL TRACEABILITY</h5>
+                <ul class="text-sm text-indigo-100 space-y-1">
+                    <li>• Commit-issue linkage mandatory</li>
+                    <li>• Milestone assignment required</li>
+                    <li>• Label taxonomy enforced</li>
+                    <li>• Full audit trail</li>
+                </ul>
+            </div>
+        </div>
+        <p class="text-center font-bold text-lg border-t border-red-500 pt-4">**14 PILLARS | NO EXCEPTIONS | NO BYPASSES | NO DELAYS**</p>
     </div>
 </div>
 
@@ -437,6 +509,13 @@ Evidence Status: ✅ Claims automatically synchronized across docs
 ✅ TACH Test Coverage Enforcement (Unit+Property+Integration+E2E+Benchmark)
 ✅ TACH Public Function Coverage Validation
 ✅ TACH Test Quality Assertion Density Check
+✅ ZERO Runtime Error Prevention (bare rescue, String.to_atom, unsafe binary)
+✅ PERF Performance Anti-Pattern Detection (N+1, unbounded, blocking)
+✅ SEAL Security Enforcement (SQL injection, secrets, code eval)
+✅ DEPS Dependency Hygiene (overrides, versions, git branches)
+✅ DOCS Documentation Completeness (@moduledoc, @doc, @spec)
+✅ OTEL Observability Enforcement (telemetry, logging, instrumentation)
+✅ GITL Traceability Linkage (commit-issue linkage, milestones, labels)
 ```
 
 **Automatic Rejection Criteria**:
@@ -457,10 +536,18 @@ Evidence Status: ✅ Claims automatically synchronized across docs
 - ❌ **TACH COVERAGE GAPS**: New public functions not referenced in test files
 - ❌ **TACH PROPERTY GAPS**: Pure modules without ExUnitProperties tests
 - ❌ **TACH E2E GAPS**: LiveView/Controller changes without E2E test coverage
+- ❌ **ZERO VIOLATIONS**: Bare rescue, String.to_atom, unsafe binary_to_term
+- ❌ **PERF VIOLATIONS**: N+1 queries, unbounded Repo.all, sync in async handlers
+- ❌ **SEAL VIOLATIONS**: SQL injection, hardcoded secrets, Code.eval, command injection
+- ❌ **DEPS VIOLATIONS**: Override without justification, unstable git deps, missing versions
+- ❌ **DOCS VIOLATIONS**: Missing @moduledoc, @doc, or @spec on public functions
+- ❌ **OTEL VIOLATIONS**: GenServer/Controller without telemetry, silent rescue blocks
+- ❌ **GITL VIOLATIONS**: Commits without GitLab issue reference, issues without labels/milestones
 
 **Enforcement Commands**:
 ```bash
-just validate-doctrine          # Validate 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH compliance
+just validate-doctrine          # Validate 14-pillar doctrine compliance
+just validate-all-doctrines    # Run ALL doctrine validations (TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL)
 just validate-nclb             # Comprehensive NCLB evidence validation
 just validate-nclb-claims      # Validate all platform claims
 just validate-nclb-evidence    # Validate evidence completeness
@@ -472,6 +559,14 @@ just validate-m5m              # Validate Max 5 Minutes discipline
 just validate-tach             # Validate TACH testing doctrine compliance
 just test-tach                 # Run complete TACH test suite (all 6 layers)
 just tach-audit                # Audit TACH compliance markers across codebase
+just validate-zero             # Validate ZERO runtime error prevention
+just validate-perf             # Validate PERF performance anti-patterns
+just validate-seal             # Validate SEAL security enforcement
+just validate-deps             # Validate DEPS dependency hygiene
+just validate-docs             # Validate DOCS documentation completeness
+just validate-otel             # Validate OTEL observability enforcement
+just validate-gitl             # Validate GITL traceability linkage
+just gitl-audit                # Audit commit-issue linkage (last 50 commits)
 
 # NCLB-specific commands
 mix nclb                       # Show NCLB system status

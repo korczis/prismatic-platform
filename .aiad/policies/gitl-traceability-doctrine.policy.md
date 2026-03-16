@@ -1,0 +1,261 @@
+# GITL Traceability Doctrine Policy
+
+**Full Name**: GitLab Integration & Traceability Linkage
+**Acronym**: GITL
+**Authority Level**: ARCHER SUPREME (COSMIC CLEARANCE)
+**Enforcement**: MANDATORY - Pre-commit hook blocking
+**Version**: 1.0.0
+**Created**: 2026-03-16
+**Author**: Tomas Korcak (korczis)
+
+---
+
+## Doctrine Statement
+
+**Every commit, branch, and code change in the Prismatic Platform MUST be linked to a GitLab issue. Every issue MUST belong to a milestone, carry appropriate labels, and maintain full traceability from requirement to implementation to verification. No unlinked work reaches the codebase.**
+
+GITL is the 14th doctrine pillar: **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL**
+
+---
+
+## Core Principles
+
+### 1. COMMIT-ISSUE LINKAGE (MANDATORY)
+
+Every commit message MUST reference at least one GitLab issue.
+
+**Accepted Formats**:
+```
+feat(scope): description
+
+Refs: #123
+Co-Authored-By: Claude Opus 4.6 (1M context) <noreply@anthropic.com>
+```
+
+```
+fix(scope): description
+
+Closes #456
+Co-Authored-By: Claude Opus 4.6 (1M context) <noreply@anthropic.com>
+```
+
+**Valid Issue Reference Keywords**:
+- `Refs: #NNN` - References issue (keeps open)
+- `Closes #NNN` - Closes issue on merge
+- `Fixes #NNN` - Fixes issue on merge
+- `Resolves #NNN` - Resolves issue on merge
+- `Related: #NNN` - Related issue reference
+- `Part of #NNN` - Partial work toward issue
+- `See #NNN` - Cross-reference
+
+**Multiple Issue References**:
+```
+feat(quantum): implement decision framework
+
+Refs: #1409, #1410
+Closes #1408
+```
+
+### 2. ISSUE STRUCTURE (MANDATORY)
+
+Every GitLab issue MUST have:
+
+| Field | Requirement | Example |
+|-------|-------------|---------|
+| **Title** | Clear, actionable, <100 chars | `fix(quantum-tests): align test API with implementation` |
+| **Labels** | >=1 type label + >=1 scope label | `fix`, `quantum-consciousness` |
+| **Milestone** | MUST be assigned to active milestone | `v1.0.0-rc1` |
+| **Description** | Summary + Acceptance Criteria | See template below |
+| **Assignee** | MUST have at least one assignee | `@korczis` |
+
+**Issue Description Template**:
+```markdown
+## Summary
+[1-3 sentences describing the issue]
+
+## Acceptance Criteria
+- [ ] [Specific, verifiable criterion 1]
+- [ ] [Specific, verifiable criterion 2]
+- [ ] [Tests pass / coverage maintained]
+
+## Technical Notes
+[Optional: architecture decisions, constraints, dependencies]
+
+## Labels
+`type/fix`, `scope/quantum`, `priority/P1`
+```
+
+### 3. LABEL TAXONOMY (MANDATORY)
+
+All issues MUST use the standardized label taxonomy:
+
+**Type Labels** (exactly 1 required):
+| Label | Description |
+|-------|-------------|
+| `type/feat` | New feature |
+| `type/fix` | Bug fix |
+| `type/refactor` | Code refactoring |
+| `type/docs` | Documentation |
+| `type/test` | Test additions/fixes |
+| `type/chore` | Maintenance/tooling |
+| `type/perf` | Performance improvement |
+| `type/security` | Security fix |
+| `type/doctrine` | Doctrine implementation |
+
+**Scope Labels** (>=1 required):
+| Label | Description |
+|-------|-------------|
+| `scope/quantum` | Quantum consciousness modules |
+| `scope/web` | Web/LiveView/API |
+| `scope/osint` | OSINT tools and adapters |
+| `scope/infrastructure` | CI/CD, deployment, hooks |
+| `scope/testing` | Test infrastructure |
+| `scope/security` | Security systems |
+| `scope/academy` | Academy/learning |
+| `scope/storage` | Storage backends |
+| `scope/core` | Core platform |
+| `scope/doctrine` | Doctrine enforcement |
+
+**Priority Labels** (exactly 1 required):
+| Label | Description |
+|-------|-------------|
+| `priority/P0` | Critical - blocks release |
+| `priority/P1` | High - must fix this sprint |
+| `priority/P2` | Medium - should fix soon |
+| `priority/P3` | Low - nice to have |
+
+**Status Labels** (managed automatically):
+| Label | Description |
+|-------|-------------|
+| `status/todo` | Not started |
+| `status/in-progress` | Work ongoing |
+| `status/review` | In review |
+| `status/done` | Completed |
+
+### 4. MILESTONE MANAGEMENT (MANDATORY)
+
+Every issue MUST belong to an active milestone:
+
+**Milestone Structure**:
+```
+v1.0.0-rc1  (Current sprint)
+v1.0.0-rc2  (Next sprint)
+v1.0.0      (Release target)
+backlog     (Future work, no deadline)
+```
+
+**Rules**:
+- Active milestones have due dates
+- Issues without milestones are REJECTED
+- Closed milestones cannot receive new issues
+- Milestone descriptions contain release criteria
+
+### 5. BRANCH-ISSUE LINKAGE (RECOMMENDED)
+
+Branch names SHOULD reference the issue number:
+
+**Format**: `{type}/{issue-number}-{short-description}`
+
+**Examples**:
+```
+feature/1409-quantum-test-alignment
+fix/1410-api-long-context-error
+refactor/1411-supervision-tree
+doctrine/1412-gitl-enforcement
+```
+
+### 6. MERGE REQUEST LINKAGE (MANDATORY)
+
+Every merge request MUST:
+- Reference the issue(s) it addresses
+- Include `Closes #NNN` or `Refs #NNN` in description
+- Have at least one approval before merge
+- Pass all CI/CD checks
+- Have appropriate labels matching the issue
+
+---
+
+## Exemptions
+
+The following commit types are EXEMPT from issue linkage:
+
+| Exempt Pattern | Reason |
+|----------------|--------|
+| `chore: update platform context` | Automated context updates |
+| `chore: update quality state` | Automated quality DNA updates |
+| Commits with `[skip-gitl]` in message | Emergency bypass (requires justification) |
+| Initial project setup commits | Bootstrapping only |
+
+**GITL Compliance Markers** (add to commit message for exemptions):
+```
+# GITL:EXEMPT - File/commit exempt from GITL checks (justified)
+# GITL:CONTEXT_UPDATE - Automated context update (no issue needed)
+# GITL:EMERGENCY - Emergency commit with post-hoc issue creation required
+```
+
+---
+
+## Enforcement Mechanism
+
+### Pre-Commit Hook Validation
+
+The `34-gitl-enforcement` pre-commit hook validates:
+
+1. **Commit message contains issue reference** (`#NNN` pattern)
+2. **Issue reference format is valid** (keyword + number)
+3. **Exemption markers checked** (if present, validated)
+
+### Pre-Push Hook Validation
+
+The pre-push hook validates:
+1. **All commits in push have issue references**
+2. **Branch name follows convention** (warning only)
+
+### CI/CD Validation
+
+GitLab CI validates:
+1. **Referenced issues exist and are open**
+2. **Issues have required labels**
+3. **Issues belong to active milestones**
+4. **MR links to issues correctly**
+
+---
+
+## Compliance Commands
+
+```bash
+just validate-gitl              # Validate GITL doctrine compliance
+just gitl-audit                 # Audit recent commits for issue linkage
+just gitl-create-issue          # Create properly structured issue
+just gitl-check-milestone       # Check milestone coverage
+just gitl-label-audit           # Audit label compliance across issues
+```
+
+---
+
+## Integration with Other Doctrines
+
+| Doctrine | GITL Integration |
+|----------|-----------------|
+| **NMND** | Zero tolerance for unlinked commits |
+| **NWB** | Issues document permanent architectural decisions |
+| **TACH** | Test issues link to implementation issues |
+| **NCLB** | Claims validated through linked issue evidence |
+| **DOCS** | Documentation issues tracked and linked |
+| **OTEL** | Observability changes tracked in issues |
+
+---
+
+## Metrics & Reporting
+
+**GITL Health Metrics**:
+- Commit linkage rate (target: 100%)
+- Issue label compliance rate (target: 100%)
+- Milestone coverage rate (target: 100%)
+- Average time from issue creation to close
+- Issue-to-commit traceability score
+
+---
+
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | Prismatic Platform
+**Doctrine**: GITL v1.0.0 | ARCHER SUPREME COSMIC CLEARANCE
