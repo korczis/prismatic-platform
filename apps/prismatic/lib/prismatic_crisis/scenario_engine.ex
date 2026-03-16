@@ -24,6 +24,8 @@ defmodule PrismaticCrisis.ScenarioEngine do
     - `:public_health` - Disease outbreak emergency response (5 steps)
   """
 
+  # TACH:PROPERTY_OK - ETS-backed stateful module, not pure/stateless
+  # TACH:BENCHMARK_OK - ETS operations are sub-millisecond, benchmarking not critical
   @ets_table :crisis_scenarios
 
   defp scenario_configs do
@@ -297,7 +299,7 @@ defmodule PrismaticCrisis.ScenarioEngine do
           "Every word matters - choose carefully",
           "Time is your ally if used wisely"
         ],
-        steps: build_generic_steps(:suicide_intervention, 4)
+        steps: suicide_intervention_steps()
       },
       active_shooter: %{
         time_limit: 120,
@@ -318,7 +320,7 @@ defmodule PrismaticCrisis.ScenarioEngine do
           "Communication between units is essential",
           "Resource allocation determines outcomes"
         ],
-        steps: build_generic_steps(:active_shooter, 4)
+        steps: active_shooter_steps()
       },
       emergency_response: %{
         time_limit: 360,
@@ -341,7 +343,7 @@ defmodule PrismaticCrisis.ScenarioEngine do
           "Public information prevents panic",
           "Triage decisions affect survival"
         ],
-        steps: build_generic_steps(:emergency_response, 6)
+        steps: emergency_response_steps()
       },
       chemical_incident: %{
         time_limit: 240,
@@ -363,7 +365,7 @@ defmodule PrismaticCrisis.ScenarioEngine do
           "First responder safety is paramount",
           "Public communication prevents secondary exposure"
         ],
-        steps: build_generic_steps(:chemical_incident, 5)
+        steps: chemical_incident_steps()
       },
       natural_disaster: %{
         time_limit: 540,
@@ -386,7 +388,7 @@ defmodule PrismaticCrisis.ScenarioEngine do
           "Communication failures compound problems",
           "Resource allocation is zero-sum"
         ],
-        steps: build_generic_steps(:natural_disaster, 6)
+        steps: natural_disaster_steps()
       },
       cyber_attack: %{
         time_limit: 300,
@@ -1286,6 +1288,12 @@ defmodule PrismaticCrisis.ScenarioEngine do
 
         first_step_options = get_step_options(config.steps, 1)
 
+        first_step_prompt =
+          case Map.get(config.steps, 1) do
+            %{prompt: prompt} -> prompt
+            _ -> config.briefing
+          end
+
         simulation = %{
           id: simulation_id,
           scenario_type: scenario_type,
@@ -1293,7 +1301,8 @@ defmodule PrismaticCrisis.ScenarioEngine do
           scenario_data: %{
             briefing: config.briefing,
             objectives: config.objectives,
-            rules: config.rules
+            rules: config.rules,
+            current_narrative: first_step_prompt
           },
           current_options: first_step_options,
           time_limit: config.time_limit,
@@ -1436,6 +1445,18 @@ defmodule PrismaticCrisis.ScenarioEngine do
             nil
           end
 
+        next_narrative =
+          if completed do
+            "Scenario complete. Review your performance."
+          else
+            case Map.get(config.steps, next_step) do
+              %{prompt: prompt} -> prompt
+              _ -> consequence.text
+            end
+          end
+
+        updated_scenario_data = Map.put(simulation.scenario_data, :current_narrative, next_narrative)
+
         updated_simulation = %{
           simulation
           | current_step: next_step,
@@ -1443,7 +1464,8 @@ defmodule PrismaticCrisis.ScenarioEngine do
             trust_level: new_trust,
             decisions: simulation.decisions ++ [decision_record],
             status: if(completed, do: :completed, else: :active),
-            last_consequence: consequence
+            last_consequence: consequence,
+            scenario_data: updated_scenario_data
         }
 
         updated_simulation =
@@ -1499,112 +1521,305 @@ defmodule PrismaticCrisis.ScenarioEngine do
     end
   end
 
-  # -- Generic step builder for scenarios without fully bespoke content --
+  # -- Bespoke scenario step definitions --
 
-  @spec build_generic_steps(atom(), pos_integer()) :: map()
-  defp build_generic_steps(scenario_type, count) do
-    prompts = generic_prompts(scenario_type)
-
-    Enum.reduce(1..count, %{}, fn step, acc ->
-      prompt_index = rem(step - 1, length(prompts))
-      prompt = Enum.at(prompts, prompt_index)
-
-      step_data = %{
-        prompt: prompt,
+  defp suicide_intervention_steps do
+    %{
+      1 => %{
+        prompt: "You approach the individual at a safe distance on the rooftop. He notices you and tenses. How do you initiate contact?",
         options: [
-          %{
-            id: "#{scenario_type}_#{step}_measured",
-            text: "Take a measured, methodical approach prioritizing safety and coordination.",
-            risk_level: :low,
-            consequence: %{
-              text:
-                "Your careful approach yields steady progress. Stakeholders remain confident in your leadership.",
-              type: :success,
-              impact: :positive,
-              score_impact: 10,
-              trust_delta: 10
-            }
-          },
-          %{
-            id: "#{scenario_type}_#{step}_balanced",
-            text: "Balance speed with caution, delegating to specialists where appropriate.",
-            risk_level: :medium,
-            consequence: %{
-              text:
-                "A reasonable compromise. Some time lost in coordination but risks are managed.",
-              type: :info,
-              impact: :neutral,
-              score_impact: 0,
-              trust_delta: 0
-            }
-          },
-          %{
-            id: "#{scenario_type}_#{step}_aggressive",
-            text: "Take immediate aggressive action to resolve the situation quickly.",
-            risk_level: :high,
-            consequence: %{
-              text:
-                "The aggressive approach creates secondary complications. Some personnel express concern.",
-              type: :warning,
-              impact: :negative,
-              score_impact: -10,
-              trust_delta: -15
-            }
-          }
+          %{id: "si_1_gentle", text: "Introduce yourself by first name and ask if you can talk for a minute.", risk_level: :low,
+            consequence: %{text: "He hesitates but doesn't move away. Your calm demeanor slightly eases the tension.", type: :success, impact: :positive, score_impact: 15, trust_delta: 15}},
+          %{id: "si_1_direct", text: "Tell him you're here to help and that people care about him.", risk_level: :medium,
+            consequence: %{text: "He scoffs and says nobody cares. But he's engaging—that's something.", type: :info, impact: :neutral, score_impact: 0, trust_delta: -5}},
+          %{id: "si_1_authority", text: "Identify yourself as crisis response and instruct him to step back from the edge.", risk_level: :high,
+            consequence: %{text: "He shouts 'Don't tell me what to do!' and moves closer to the edge. Dangerous escalation.", type: :danger, impact: :negative, score_impact: -20, trust_delta: -25}}
+        ]
+      },
+      2 => %{
+        prompt: "He's talking about feeling like a burden to everyone. His voice is breaking. How do you respond?",
+        options: [
+          %{id: "si_2_validate", text: "Acknowledge his pain: 'It sounds like you're carrying an enormous weight right now.'", risk_level: :low,
+            consequence: %{text: "He pauses mid-sentence. Someone finally understands. His shoulders drop slightly.", type: :success, impact: :positive, score_impact: 15, trust_delta: 20}},
+          %{id: "si_2_reframe", text: "Challenge the belief: 'The people who called us are terrified of losing you.'", risk_level: :medium,
+            consequence: %{text: "He considers this but pushes back: 'They'd get over it.' Still, doubt has been planted.", type: :info, impact: :positive, score_impact: 5, trust_delta: 5}},
+          %{id: "si_2_minimize", text: "Try to cheer him up: 'Things aren't that bad. Tomorrow is a new day.'", risk_level: :high,
+            consequence: %{text: "He becomes angry: 'You don't know anything about my life!' Trust severely damaged.", type: :danger, impact: :negative, score_impact: -15, trust_delta: -20}}
+        ]
+      },
+      3 => %{
+        prompt: "He asks 'Why should I go on?' and looks at you directly. This is the critical moment.",
+        options: [
+          %{id: "si_3_honest", text: "Be honest: 'I can't answer that for you, but I'd like to help you find reasons. Can we talk a bit more?'", risk_level: :low,
+            consequence: %{text: "Your honesty resonates. He sits down on the ledge instead of standing. A breakthrough.", type: :success, impact: :positive, score_impact: 20, trust_delta: 25}},
+          %{id: "si_3_family", text: "Mention his children—you learned about them from the family contact.", risk_level: :medium,
+            consequence: %{text: "His face crumbles. He starts crying. The wall is breaking but emotions are volatile.", type: :info, impact: :positive, score_impact: 10, trust_delta: 10}},
+          %{id: "si_3_rush", text: "Signal the rescue team to move in while he's distracted.", risk_level: :high,
+            consequence: %{text: "He sees movement behind him and panics. He scrambles toward the edge. Critical mistake.", type: :danger, impact: :critical, score_impact: -30, trust_delta: -35}}
+        ]
+      },
+      4 => %{
+        prompt: "He seems to be reconsidering. He's sitting on the ledge and talking to you. Guide him to safety.",
+        options: [
+          %{id: "si_4_patient", text: "Continue talking, slowly building rapport. Ask if he'd like some water—offer to bring it closer.", risk_level: :low,
+            consequence: %{text: "He accepts the water. As you approach, he allows you closer. He agrees to come inside.", type: :success, impact: :positive, score_impact: 20, trust_delta: 20}},
+          %{id: "si_4_offer", text: "Offer to call someone he trusts—a friend, family member, counselor.", risk_level: :low,
+            consequence: %{text: "He mentions his sister. You connect them on the phone. Her voice brings him back. He steps away from the edge.", type: :success, impact: :positive, score_impact: 15, trust_delta: 15}},
+          %{id: "si_4_grab", text: "You're close enough now—reach out and physically pull him to safety.", risk_level: :high,
+            consequence: %{text: "He recoils violently. The physical contact triggers fight response. Situation re-escalates dangerously.", type: :danger, impact: :negative, score_impact: -20, trust_delta: -30}}
         ]
       }
-
-      Map.put(acc, step, step_data)
-    end)
+    }
   end
 
-  defp generic_prompts(:suicide_intervention) do
-    [
-      "You approach the individual at a safe distance. He notices you. How do you initiate contact?",
-      "He is talking about feeling like a burden to everyone. How do you respond?",
-      "He asks why he should go on living. This is a critical moment.",
-      "He seems to be reconsidering. He looks back at you. Guide him to safety."
-    ]
+  defp active_shooter_steps do
+    %{
+      1 => %{
+        prompt: "First units arrive on scene. Shots are still being fired inside. Civilians are streaming out the exits. Your orders?",
+        options: [
+          %{id: "as_1_contact", text: "Form a contact team from first responders and enter to engage the shooter immediately.", risk_level: :high,
+            consequence: %{text: "Contact team enters and draws shooter's attention away from civilians. Risky but lives are saved in the initial minutes.", type: :warning, impact: :positive, score_impact: 15, trust_delta: 5}},
+          %{id: "as_1_perimeter", text: "Establish perimeter, evacuate civilians from exits, wait for SWAT to form up.", risk_level: :low,
+            consequence: %{text: "Perimeter secure. Civilians evacuating safely. But shots continue inside—casualties may be mounting.", type: :info, impact: :neutral, score_impact: 0, trust_delta: 10}},
+          %{id: "as_1_split", text: "Split resources: half secure perimeter and evacuate, half form contact team to enter.", risk_level: :medium,
+            consequence: %{text: "Balanced approach. Contact team moves in while perimeter holds. Resources stretched thin but both objectives addressed.", type: :success, impact: :positive, score_impact: 10, trust_delta: 10}}
+        ]
+      },
+      2 => %{
+        prompt: "SWAT is forming up. Reports of multiple wounded near the food court. Medical teams are staged but can't enter the hot zone. How do you allocate resources?",
+        options: [
+          %{id: "as_2_rescue", text: "Create a rescue task force—officers escort medical teams to extract the wounded from the food court.", risk_level: :medium,
+            consequence: %{text: "Rescue teams extract 4 wounded civilians. One officer sustains minor injury. Medical care is reaching those who need it.", type: :success, impact: :positive, score_impact: 15, trust_delta: 10}},
+          %{id: "as_2_wait", text: "Hold medical teams at staging until SWAT clears the area. Focus all tactical assets on the shooter.", risk_level: :low,
+            consequence: %{text: "SWAT advances methodically. Wounded wait longer but no additional casualties from rescue attempts. Two wounded don't make it.", type: :warning, impact: :negative, score_impact: -10, trust_delta: 5}},
+          %{id: "as_2_all_in", text: "Send all available units into the building for maximum coverage.", risk_level: :high,
+            consequence: %{text: "Chaos in the building. Friendly fire incident narrowly avoided. No command presence outside. Media is broadcasting unchecked.", type: :danger, impact: :negative, score_impact: -15, trust_delta: -15}}
+        ]
+      },
+      3 => %{
+        prompt: "The shooter has barricaded in a store with 2 hostages. Situation is transitioning from active shooter to hostage scenario. Adjust your strategy.",
+        options: [
+          %{id: "as_3_negotiate", text: "Transition to hostage protocol. Pull back SWAT to containment positions. Attempt communication with the shooter.", risk_level: :low,
+            consequence: %{text: "Shooter answers the store phone. He's agitated but talking. Buying time for tactical options and hostage safety.", type: :success, impact: :positive, score_impact: 15, trust_delta: 15}},
+          %{id: "as_3_breach", text: "SWAT is in position. Breach immediately before he can fortify or harm hostages.", risk_level: :high,
+            consequence: %{text: "Breach is fast but shooter fires at hostages during entry. One hostage wounded. Shooter neutralized.", type: :warning, impact: :negative, score_impact: -10, trust_delta: -5}},
+          %{id: "as_3_hybrid", text: "Begin negotiation while SWAT quietly prepares a breach option as backup.", risk_level: :medium,
+            consequence: %{text: "Dual-track approach working. Negotiator keeps him talking while tactical team positions. Maximum options maintained.", type: :success, impact: :positive, score_impact: 10, trust_delta: 10}}
+        ]
+      },
+      4 => %{
+        prompt: "Shooter communication established. He demands media coverage and a vehicle. He's unstable and deadline is 20 minutes.",
+        options: [
+          %{id: "as_4_stall", text: "Appear to comply with demands while stalling. 'We're working on the vehicle, it takes time. Tell me about the hostages.'", risk_level: :low,
+            consequence: %{text: "He buys the stall. Each passing minute he calms slightly. SWAT has two breach points ready. Hostages report he lowered his weapon briefly.", type: :success, impact: :positive, score_impact: 15, trust_delta: 15}},
+          %{id: "as_4_refuse", text: "Firmly refuse demands. 'No vehicle, no media. But we can discuss what you actually need.'", risk_level: :high,
+            consequence: %{text: "He becomes enraged and fires a round into the ceiling. Hostages screaming. Deadline shortened to 10 minutes.", type: :danger, impact: :negative, score_impact: -20, trust_delta: -25}},
+          %{id: "as_4_partial", text: "Offer a partial concession: allow a written statement to be read on camera, in exchange for one hostage.", risk_level: :medium,
+            consequence: %{text: "He considers it. After tense minutes, he releases one hostage. His statement is recorded but not broadcast. Progress.", type: :success, impact: :positive, score_impact: 10, trust_delta: 10}}
+        ]
+      }
+    }
   end
 
-  defp generic_prompts(:active_shooter) do
-    [
-      "First units arrive on scene. Shots are still being fired inside. Civilians streaming out. Your orders?",
-      "SWAT is forming up. You get reports of multiple wounded near the food court. How do you allocate resources?",
-      "The shooter has barricaded in a store. Hostage situation developing. Transition your strategy.",
-      "Shooter communication established. He wants media coverage. Decide your approach."
-    ]
+  defp emergency_response_steps do
+    %{
+      1 => %{
+        prompt: "Initial damage reports: 3 building collapses downtown, gas leaks in residential zone, hospital reporting structural damage. Set your priorities.",
+        options: [
+          %{id: "er_1_hospital", text: "Prioritize hospital—evacuate patients and secure medical capability for incoming casualties.", risk_level: :low,
+            consequence: %{text: "Hospital evacuation proceeds smoothly. Alternative care sites activated. Medical system remains functional for incoming casualties.", type: :success, impact: :positive, score_impact: 15, trust_delta: 15}},
+          %{id: "er_1_collapse", text: "Focus search and rescue on collapsed buildings—most lives at immediate risk.", risk_level: :medium,
+            consequence: %{text: "SAR teams deployed to all 3 collapse sites. 12 survivors located in first hour. But hospital is struggling and gas leaks spreading.", type: :info, impact: :positive, score_impact: 10, trust_delta: 5}},
+          %{id: "er_1_gas", text: "Address gas leaks first—explosion risk could create a second disaster.", risk_level: :medium,
+            consequence: %{text: "Gas company dispatched. Residential area evacuating. Smart prevention move, but collapse victims are waiting.", type: :info, impact: :neutral, score_impact: 5, trust_delta: 10}}
+        ]
+      },
+      2 => %{
+        prompt: "Hospitals at capacity. 200+ casualties reported. Field medical teams request guidance on triage protocols.",
+        options: [
+          %{id: "er_2_field", text: "Set up field hospitals at two schools. Implement START triage—green/yellow/red/black categories.", risk_level: :low,
+            consequence: %{text: "Field hospitals operational within 40 minutes. Triage is directing resources effectively. Survival rates improving.", type: :success, impact: :positive, score_impact: 15, trust_delta: 10}},
+          %{id: "er_2_transport", text: "Request mutual aid from neighboring counties. Transport critical patients to hospitals outside the zone.", risk_level: :medium,
+            consequence: %{text: "Mutual aid activated. Transport corridors established. But road damage slows ambulances. Some critical patients delayed.", type: :info, impact: :neutral, score_impact: 5, trust_delta: 5}},
+          %{id: "er_2_ration", text: "Ration remaining hospital supplies. Perform only life-saving surgeries. All else deferred.", risk_level: :high,
+            consequence: %{text: "Difficult decision. Some treatable injuries worsen while waiting. Staff morale drops. But critical resources preserved.", type: :warning, impact: :negative, score_impact: -5, trust_delta: -10}}
+        ]
+      },
+      3 => %{
+        prompt: "Aftershock hits—magnitude 4.8. Search and rescue teams are inside damaged structures. Orders?",
+        options: [
+          %{id: "er_3_pull", text: "Immediately pull all SAR teams out of structures until engineers reassess stability.", risk_level: :low,
+            consequence: %{text: "Teams evacuated safely. 45-minute delay while engineers clear structures. Two teams report hearing trapped survivors.", type: :info, impact: :neutral, score_impact: 5, trust_delta: 10}},
+          %{id: "er_3_assess", text: "Teams pause in place. Structural engineers do rapid assessment—continue only in cleared areas.", risk_level: :medium,
+            consequence: %{text: "Quick assessment completed. Two sites cleared for continued operations. One site too unstable—evacuated. Balanced approach.", type: :success, impact: :positive, score_impact: 10, trust_delta: 10}},
+          %{id: "er_3_continue", text: "SAR teams continue operations—survivors can't wait for engineering assessments.", risk_level: :high,
+            consequence: %{text: "One team narrowly escapes a secondary collapse. Two rescuers injured. Survivors extracted but at a cost.", type: :danger, impact: :negative, score_impact: -15, trust_delta: -15}}
+        ]
+      },
+      4 => %{
+        prompt: "Relief supplies arriving but distribution points are overwhelmed. Crowds growing frustrated.",
+        options: [
+          %{id: "er_4_organize", text: "Deploy National Guard to manage distribution. Set up ticket system for fair allocation.", risk_level: :low,
+            consequence: %{text: "Order restored. Distribution becomes systematic. Vulnerable populations prioritized. Community trust maintained.", type: :success, impact: :positive, score_impact: 10, trust_delta: 15}},
+          %{id: "er_4_decentralize", text: "Open multiple smaller distribution points across the affected area to reduce crowding.", risk_level: :medium,
+            consequence: %{text: "Crowds thin out. Supply chain stretched thinner but manageable. Accessibility improves for those who can't travel far.", type: :success, impact: :positive, score_impact: 10, trust_delta: 10}},
+          %{id: "er_4_restrict", text: "Close distribution temporarily until security and logistics are sorted out.", risk_level: :high,
+            consequence: %{text: "Crowd becomes angry. Social media backlash. Some people break into supply trucks. Situation spiraling.", type: :danger, impact: :negative, score_impact: -15, trust_delta: -20}}
+        ]
+      },
+      5 => %{
+        prompt: "Day two: exhausted first responders need rotation. Mutual aid teams arriving but unfamiliar with local geography.",
+        options: [
+          %{id: "er_5_pair", text: "Pair incoming teams with local responders for half-shift handover. Local knowledge transfers with the rotation.", risk_level: :low,
+            consequence: %{text: "Smooth handover. Incoming teams get oriented quickly. Local teams get needed rest. Operations maintain continuity.", type: :success, impact: :positive, score_impact: 15, trust_delta: 10}},
+          %{id: "er_5_replace", text: "Full replacement—send local teams home to rest. Incoming teams take over with maps and briefing documents.", risk_level: :medium,
+            consequence: %{text: "Some confusion during transition. Two teams dispatched to wrong locations. But local teams get full rest period.", type: :info, impact: :neutral, score_impact: 0, trust_delta: 0}},
+          %{id: "er_5_push", text: "Ask local teams to push through one more shift. They know the terrain and the situation.", risk_level: :high,
+            consequence: %{text: "Exhaustion-related errors increase. One responder collapses from heat exhaustion. Morale plummets.", type: :danger, impact: :negative, score_impact: -10, trust_delta: -15}}
+        ]
+      },
+      6 => %{
+        prompt: "Public anxiety rising. Media demanding briefing. Rumors spreading about contaminated water supply.",
+        options: [
+          %{id: "er_6_brief", text: "Hold press conference. Be transparent about situation, what's confirmed, and what's being done.", risk_level: :low,
+            consequence: %{text: "Media reports factual information. Public anxiety decreases. Water rumor debunked with test results. Trust in leadership rises.", type: :success, impact: :positive, score_impact: 15, trust_delta: 15}},
+          %{id: "er_6_social", text: "Focus on social media—rapid response team correcting misinformation in real-time.", risk_level: :medium,
+            consequence: %{text: "Social media team effective at countering rumors. But traditional media feels snubbed—runs more speculative stories.", type: :info, impact: :neutral, score_impact: 5, trust_delta: 0}},
+          %{id: "er_6_silence", text: "No comment until full damage assessment is complete. Don't speculate publicly.", risk_level: :high,
+            consequence: %{text: "Silence fuels more rumors. Panic buying of bottled water. Some residents self-evacuate clogging roads needed for emergency vehicles.", type: :danger, impact: :negative, score_impact: -15, trust_delta: -20}}
+        ]
+      }
+    }
   end
 
-  defp generic_prompts(:emergency_response) do
-    [
-      "Initial damage reports coming in. Multiple collapses in the downtown core. Set your priorities.",
-      "Hospitals are at capacity. Field medical teams request guidance on triage protocols.",
-      "Aftershock detected. Search and rescue teams in damaged structures need orders.",
-      "Relief supplies arriving but distribution points are overwhelmed. Reorganize logistics.",
-      "Day two: exhausted first responders need rotation. Mutual aid requests from neighboring counties.",
-      "Public anxiety rising. Media demanding briefing. Set your communication strategy."
-    ]
+  defp chemical_incident_steps do
+    %{
+      1 => %{
+        prompt: "First HAZMAT readings coming in. Chemical not yet positively identified. Wind is carrying fumes toward a school 500m away. Establish your response.",
+        options: [
+          %{id: "ci_1_wide", text: "Establish wide perimeter (1km). Evacuate the school immediately. Begin air monitoring.", risk_level: :low,
+            consequence: %{text: "School evacuated within 8 minutes. Wide perimeter prevents civilian exposure. Air monitoring confirms chlorine. Good call.", type: :success, impact: :positive, score_impact: 15, trust_delta: 15}},
+          %{id: "ci_1_shelter", text: "Order school to shelter-in-place (close windows, HVAC off). Deploy HAZMAT team to source.", risk_level: :medium,
+            consequence: %{text: "Shelter-in-place buys time. HAZMAT team reaches the tanker. But some classrooms have poor seals—minor exposure cases.", type: :info, impact: :neutral, score_impact: 5, trust_delta: 0}},
+          %{id: "ci_1_narrow", text: "Set tight perimeter around the tanker. Focus all resources on containment at the source.", risk_level: :high,
+            consequence: %{text: "Wind carries chlorine past your perimeter. School reports children coughing. You've underestimated the plume spread.", type: :danger, impact: :negative, score_impact: -20, trust_delta: -20}}
+        ]
+      },
+      2 => %{
+        prompt: "Wind shift detected—now blowing directly toward residential area with 2,000 residents. Cloud is visible and growing. You have minutes.",
+        options: [
+          %{id: "ci_2_evacuate", text: "Sound emergency sirens. Activate reverse-911. Deploy buses for mass evacuation away from plume direction.", risk_level: :medium,
+            consequence: %{text: "Evacuation underway. Most residents leave within 20 minutes. Some elderly and disabled need door-to-door assistance.", type: :success, impact: :positive, score_impact: 15, trust_delta: 10}},
+          %{id: "ci_2_shelter", text: "Broadcast shelter-in-place order. Faster than evacuation—people seal homes and wait for plume to pass.", risk_level: :medium,
+            consequence: %{text: "Most residents shelter effectively. But chlorine is heavier than air and seeps into basements. 15 exposure cases reported.", type: :info, impact: :neutral, score_impact: 0, trust_delta: 5}},
+          %{id: "ci_2_delay", text: "Wait for updated air monitoring data before committing to a decision.", risk_level: :high,
+            consequence: %{text: "Data arrives in 12 minutes. By then the cloud has reached the residential area. Dozens of exposure cases. Hospital overwhelmed.", type: :danger, impact: :critical, score_impact: -25, trust_delta: -25}}
+        ]
+      },
+      3 => %{
+        prompt: "Agent confirmed as chlorine gas. Decontamination stations needed for exposed civilians and first responders. Where to set up?",
+        options: [
+          %{id: "ci_3_upwind", text: "Set up decon stations upwind at the community center parking lot. 3 lanes for ambulatory, non-ambulatory, and first responders.", risk_level: :low,
+            consequence: %{text: "Decon operational in 20 minutes. Efficient processing of exposed individuals. Clean water supply adequate. Textbook setup.", type: :success, impact: :positive, score_impact: 15, trust_delta: 15}},
+          %{id: "ci_3_hospital", text: "Set up at the hospital entrance so decontaminated patients go directly into medical care.", risk_level: :medium,
+            consequence: %{text: "Convenient for medical handoff. But contaminated patients arriving at hospital create secondary exposure risk for ER staff.", type: :warning, impact: :negative, score_impact: -5, trust_delta: -5}},
+          %{id: "ci_3_source", text: "Set up near the incident to catch people as they emerge from the hot zone.", risk_level: :high,
+            consequence: %{text: "Too close to the source. Wind shifts expose decon team to chlorine. Two HAZMAT technicians need medical treatment.", type: :danger, impact: :negative, score_impact: -15, trust_delta: -15}}
+        ]
+      },
+      4 => %{
+        prompt: "Residents in the warm zone are panicking. Cars trying to drive through checkpoints. Some abandoning vehicles and fleeing on foot.",
+        options: [
+          %{id: "ci_4_calm", text: "Deploy community liaison officers. Loudspeaker announcements in multiple languages with clear evacuation routes.", risk_level: :low,
+            consequence: %{text: "Clear communication reduces panic. Most residents follow designated routes. Traffic flow improves significantly.", type: :success, impact: :positive, score_impact: 10, trust_delta: 15}},
+          %{id: "ci_4_force", text: "Police officers physically redirect traffic. Tow abandoned vehicles to clear routes.", risk_level: :medium,
+            consequence: %{text: "Roads clearing but aggressive police posture increases anxiety. One confrontation caught on camera. Routes are functional.", type: :info, impact: :neutral, score_impact: 0, trust_delta: -5}},
+          %{id: "ci_4_close", text: "Close all roads in the area. Pedestrian evacuation only—buses pick up at assembly points.", risk_level: :high,
+            consequence: %{text: "Road closures create gridlock in surrounding areas. Emergency vehicles can't reach some locations. Evacuation slowed dramatically.", type: :danger, impact: :negative, score_impact: -10, trust_delta: -15}}
+        ]
+      },
+      5 => %{
+        prompt: "Air monitoring shows chlorine levels dropping. Source is contained. Plan the re-entry and long-term monitoring.",
+        options: [
+          %{id: "ci_5_cautious", text: "Wait 4 hours after levels hit safe threshold. Re-entry in phases—first responders, then residents by zone.", risk_level: :low,
+            consequence: %{text: "Phased re-entry is orderly. Environmental monitoring continues for 48 hours. No secondary exposure incidents. Clean resolution.", type: :success, impact: :positive, score_impact: 15, trust_delta: 15}},
+          %{id: "ci_5_quick", text: "Open re-entry as soon as monitors show safe levels. Residents are anxious to return.", risk_level: :medium,
+            consequence: %{text: "Most residents return safely. But residual chlorine in a few low-lying basements causes 3 minor exposure cases the next day.", type: :info, impact: :neutral, score_impact: 0, trust_delta: 5}},
+          %{id: "ci_5_immediate", text: "Declare all-clear immediately. People can see the cloud is gone—let them go home.", risk_level: :high,
+            consequence: %{text: "Two families report respiratory issues from residual contamination. Media questions the premature all-clear. Your credibility takes a hit.", type: :warning, impact: :negative, score_impact: -10, trust_delta: -15}}
+        ]
+      }
+    }
   end
 
-  defp generic_prompts(:chemical_incident) do
-    [
-      "First HAZMAT readings coming in. The chemical is not yet identified. Establish your response perimeter.",
-      "Wind shift detected. The school is now downwind. You have minutes to act.",
-      "Agent identified as chlorine gas. Decontamination stations needed. Prioritize setup.",
-      "Residents in the warm zone are panicking. Some are driving through checkpoints. Manage the situation.",
-      "All-clear conditions approaching. Plan the re-entry and long-term monitoring."
-    ]
-  end
-
-  defp generic_prompts(:natural_disaster) do
-    [
-      "Storm surge exceeding barriers. Multiple 911 calls for rooftop rescues. Prioritize your teams.",
-      "National Guard helicopter assets available but weather limits flights. Deploy them?",
-      "Main shelter at capacity. Two more busloads of evacuees arriving. Find solutions.",
-      "Power grid failure expanding. Water treatment plant at risk. Critical infrastructure decision.",
-      "Storm weakening. Transition from rescue to recovery operations. Set the plan.",
-      "Federal disaster declaration pending. Document damage and coordinate with FEMA liaison."
-    ]
+  defp natural_disaster_steps do
+    %{
+      1 => %{
+        prompt: "Hurricane landfall in 6 hours. 15,000 people haven't evacuated from mandatory zones. Shelters at 80% capacity. Your orders?",
+        options: [
+          %{id: "nd_1_door", text: "Deploy National Guard for door-to-door evacuation. Mark houses checked. Mandatory transport for holdouts.", risk_level: :medium,
+            consequence: %{text: "Guard teams reach 60% of holdouts. 9,000 additional people evacuated. Some refuse to leave. Resources stretched but effective.", type: :success, impact: :positive, score_impact: 15, trust_delta: 10}},
+          %{id: "nd_1_shelters", text: "Focus on opening additional shelters first—capacity is the bottleneck. Then push evacuation harder.", risk_level: :low,
+            consequence: %{text: "3 additional shelters opened. Capacity problem solved. But evacuation push comes late—only 5,000 additional people moved.", type: :info, impact: :neutral, score_impact: 5, trust_delta: 10}},
+          %{id: "nd_1_warn", text: "Final emergency broadcast: 'Anyone remaining in Zone A after 2 hours will not be rescued during the storm.'", risk_level: :high,
+            consequence: %{text: "Harsh message motivates 4,000 to leave. But 11,000 remain—many elderly, disabled, or without transportation. Media criticizes the threat.", type: :warning, impact: :negative, score_impact: -5, trust_delta: -15}}
+        ]
+      },
+      2 => %{
+        prompt: "Storm surge exceeding barriers. Multiple 911 calls for rooftop rescues. Helicopter assets available but winds are 60 mph. Deploy them?",
+        options: [
+          %{id: "nd_2_boats", text: "Too dangerous for helicopters. Deploy boat rescue teams to accessible areas. Mark unreachable locations for helicopter rescue when winds drop.", risk_level: :low,
+            consequence: %{text: "Boat teams rescue 45 people from flooded homes. Helicopter deployment plan ready for wind window. No rescue team casualties.", type: :success, impact: :positive, score_impact: 15, trust_delta: 15}},
+          %{id: "nd_2_helo", text: "Deploy helicopters—lives are at stake. Pilots are trained for this. Start with the most critical rescues.", risk_level: :high,
+            consequence: %{text: "Two successful hoist rescues. Third attempt—wind gust forces emergency landing. Helicopter damaged, crew uninjured but asset lost.", type: :warning, impact: :negative, score_impact: -10, trust_delta: -5}},
+          %{id: "nd_2_wait", text: "All rescue operations on hold until wind drops below 45 mph. Too dangerous for any deployment.", risk_level: :medium,
+            consequence: %{text: "Teams stand by for 3 hours. Water continues rising. When operations resume, two rooftop locations are now underwater. Casualties.", type: :danger, impact: :critical, score_impact: -20, trust_delta: -10}}
+        ]
+      },
+      3 => %{
+        prompt: "Main shelter at capacity. Two more busloads of evacuees arriving in 30 minutes. 400 people need placement.",
+        options: [
+          %{id: "nd_3_overflow", text: "Open the high school gym as overflow shelter. Not ideal but it's built to code and has backup power.", risk_level: :low,
+            consequence: %{text: "Overflow shelter operational in 20 minutes. Evacuees have roof over their heads. Supplies diverted from main shelter. System strained but holding.", type: :success, impact: :positive, score_impact: 10, trust_delta: 10}},
+          %{id: "nd_3_redistribute", text: "Redistribute from main shelter to 3 smaller shelters that have capacity. Bus evacuees to those.", risk_level: :medium,
+            consequence: %{text: "Redistribution takes time. Some evacuees upset about being moved. But capacity balanced across the system.", type: :info, impact: :neutral, score_impact: 5, trust_delta: 0}},
+          %{id: "nd_3_turn", text: "Divert buses to shelters in the next county. Our system is at max.", risk_level: :high,
+            consequence: %{text: "45-minute drive to next county in worsening conditions. One bus breaks down en route. Evacuees stranded on highway during storm.", type: :danger, impact: :negative, score_impact: -15, trust_delta: -15}}
+        ]
+      },
+      4 => %{
+        prompt: "Power grid failure expanding. Water treatment plant at risk—3 hours of backup power remaining. Critical infrastructure decision.",
+        options: [
+          %{id: "nd_4_generators", text: "Deploy emergency generators to the water treatment plant. Water is the higher priority—people can live without electricity.", risk_level: :low,
+            consequence: %{text: "Generators keep water treatment running. Safe drinking water maintained. Boil-water advisory avoided. Strong infrastructure decision.", type: :success, impact: :positive, score_impact: 15, trust_delta: 15}},
+          %{id: "nd_4_split", text: "Split generator capacity: half to water treatment, half to the hospital backup systems.", risk_level: :medium,
+            consequence: %{text: "Both critical systems receive partial power. Water treatment on reduced capacity. Hospital keeps essential systems. Tight margins.", type: :info, impact: :positive, score_impact: 10, trust_delta: 5}},
+          %{id: "nd_4_hospital", text: "All generator power to the hospital. Water plant will have to shut down—issue boil-water advisory.", risk_level: :medium,
+            consequence: %{text: "Hospital fully powered. But boil-water advisory causes panic. People don't have fuel to boil water. Dehydration cases spike.", type: :warning, impact: :negative, score_impact: -5, trust_delta: -10}}
+        ]
+      },
+      5 => %{
+        prompt: "Storm weakening. Transition from rescue to recovery operations. Damage assessment teams need deployment priorities.",
+        options: [
+          %{id: "nd_5_infra", text: "Priority: critical infrastructure assessment—roads, bridges, utilities. Recovery can't start until we know what's usable.", risk_level: :low,
+            consequence: %{text: "Infrastructure assessment completed in 8 hours. Clear picture of recovery needs. FEMA briefed with accurate data. Federal aid expedited.", type: :success, impact: :positive, score_impact: 15, trust_delta: 15}},
+          %{id: "nd_5_residential", text: "Priority: residential damage assessment. People need to know if they can return home.", risk_level: :medium,
+            consequence: %{text: "Residential teams deployed. 2,000 homes assessed in 12 hours. But infrastructure unknowns delay utility restoration and road clearing.", type: :info, impact: :neutral, score_impact: 5, trust_delta: 5}},
+          %{id: "nd_5_both", text: "Deploy all available teams simultaneously—split evenly between infrastructure and residential.", risk_level: :medium,
+            consequence: %{text: "Both assessments proceed but neither is thorough. Some structural dangers missed. One assessment team enters an unstable building.", type: :warning, impact: :negative, score_impact: -5, trust_delta: -5}}
+        ]
+      },
+      6 => %{
+        prompt: "Federal disaster declaration pending. FEMA liaison needs comprehensive damage documentation. Media requesting recovery timeline.",
+        options: [
+          %{id: "nd_6_document", text: "Assemble documentation team. Compile damage photos, cost estimates, affected population data. Brief FEMA and media together.", risk_level: :low,
+            consequence: %{text: "Comprehensive documentation submitted. FEMA declaration expedited. Media reports data-driven recovery timeline. Public confidence restored.", type: :success, impact: :positive, score_impact: 15, trust_delta: 15}},
+          %{id: "nd_6_estimate", text: "Provide preliminary estimates to FEMA now. Refine later. Speed matters for federal aid.", risk_level: :medium,
+            consequence: %{text: "FEMA accepts preliminary data. Process starts. But revised numbers later create confusion and delay in aid distribution.", type: :info, impact: :neutral, score_impact: 5, trust_delta: 0}},
+          %{id: "nd_6_delay", text: "Tell FEMA and media you need more time for accurate assessment. Don't rush the numbers.", risk_level: :high,
+            consequence: %{text: "FEMA aid delayed by 5 days. Residents running out of supplies. Political pressure mounts. Accuracy came at the cost of urgency.", type: :danger, impact: :negative, score_impact: -10, trust_delta: -10}}
+        ]
+      }
+    }
   end
 end

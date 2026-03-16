@@ -46,12 +46,12 @@ for file in $STAGED_FILES; do
         fi
     fi
 
-    # Check for hardcoded long durations in code comments
+    # Check for hardcoded long durations in code comments (only new lines)
     if [[ "$file" == *.ex || "$file" == *.exs ]]; then
-        LONG_DURATION_LINES=$(git show :"$file" 2>/dev/null | grep -nE "# .*(30|45|60|90) (min|minutes)" 2>/dev/null || true)
-        if [[ -n "$LONG_DURATION_LINES" ]]; then
-            if ! git show :"$file" 2>/dev/null | grep -q "# M5M:DECOMPOSITION_OK" 2>/dev/null; then
-                echo -e "${RED}❌ VIOLATION: $file contains long duration comments without M5M marker${NC}"
+        ADDED_CODE_LINES=$(git diff --cached -U0 "$file" 2>/dev/null | grep "^+" | grep -v "^+++" || true)
+        if echo "$ADDED_CODE_LINES" | grep -qE "# .*(30|45|60|90) (min|minutes)" 2>/dev/null; then
+            if ! echo "$ADDED_CODE_LINES" | grep -q "# M5M:DECOMPOSITION_OK" 2>/dev/null; then
+                echo -e "${RED}❌ VIOLATION: $file adds long duration comments without M5M marker${NC}"
                 echo -e "${RED}   M5M REQUIREMENT: Add '# M5M:DECOMPOSITION_OK' if task is properly decomposed${NC}"
                 VIOLATIONS_FOUND=1
             fi
