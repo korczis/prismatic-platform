@@ -1,0 +1,154 @@
+#!/bin/bash
+
+# SEAL (Security Enforcement Absolute Lock) Pre-Commit Hook
+# Authority: ARCHER SUPREME (COSMIC CLEARANCE)
+# Version: 1.0.0
+#
+# Enforces security best practices: no raw SQL, parameterized queries,
+# input validation at boundaries, no hardcoded secrets.
+
+set -eo pipefail
+
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+echo -e "${CYAN}🔐 SEAL Pre-Commit Validation${NC}"
+echo -e "${CYAN}Authority: ARCHER SUPREME (COSMIC CLEARANCE)${NC}"
+echo ""
+
+STAGED_FILES=$(git diff --cached --name-only --diff-filter=ACM 2>/dev/null)
+
+if [[ -z "$STAGED_FILES" ]]; then
+    echo -e "${GREEN}✅ No staged files to validate${NC}"
+    exit 0
+fi
+
+echo "🔍 Validating staged files for SEAL compliance..."
+
+VIOLATIONS=0
+VIOLATION_DETAILS=""
+
+add_violation() {
+    local file="$1" type="$2" message="$3"
+    VIOLATIONS=$((VIOLATIONS + 1))
+    VIOLATION_DETAILS="${VIOLATION_DETAILS}\n${RED}  ❌ [$type] $file${NC}\n     ${message}\n"
+}
+
+is_seal_exempt() {
+    local file="$1"
+    [[ "$file" != *.ex ]] && return 0
+    [[ "$file" == *_test.exs ]] && return 0
+    [[ "$file" == test/* ]] && return 0
+    [[ "$file" == */test/* ]] && return 0
+    [[ "$file" == config/* ]] && return 0
+    [[ "$file" == */config/* ]] && return 0
+    [[ "$file" == mix.exs ]] && return 0
+    [[ "$file" == */mix.exs ]] && return 0
+    [[ "$file" == */migrations/* ]] && return 0
+    [[ "$file" == *seal* ]] && return 0
+    [[ "$file" == *enforcement* ]] && return 0
+    [[ "$file" == *security* ]] && return 0
+    if git show :"$file" 2>/dev/null | grep -q "# SEAL:EXEMPT" 2>/dev/null; then
+        return 0
+    fi
+    return 1
+}
+
+for file in $STAGED_FILES; do
+    [[ ! -f "$file" ]] && continue
+    [[ "$file" != */lib/*.ex ]] && continue
+    is_seal_exempt "$file" && continue
+
+    staged_content=$(git show :"$file" 2>/dev/null || true)
+    new_lines=$(git diff --cached -U0 "$file" 2>/dev/null | grep '^\+' | grep -v '^\+\+\+' || true)
+
+    # CHECK 1: Raw SQL string interpolation (SQL injection risk)
+    raw_sql=$(echo "$new_lines" | grep -cE '^\+.*Repo\.query.*".*#\{' 2>/dev/null || echo "0")
+    raw_sql2=$(echo "$new_lines" | grep -cE '^\+.*fragment\(".*#\{' 2>/dev/null || echo "0")
+    raw_sql3=$(echo "$new_lines" | grep -cE '^\+.*Ecto\.Adapters\.SQL\.query.*".*#\{' 2>/dev/null || echo "0")
+    if [[ $((raw_sql + raw_sql2 + raw_sql3)) -gt 0 ]]; then
+        if ! echo "$staged_content" | grep -q "# SEAL:RAW_SQL_OK" 2>/dev/null; then
+            add_violation "$file" "SQL_INJECTION" \
+                "String interpolation in SQL query detected. Use parameterized queries: fragment(\"?\", ^value)."
+        fi
+    fi
+
+    # CHECK 2: Hardcoded secrets/credentials
+    secrets=$(echo "$new_lines" | grep -ciE '^\+.*(password|secret|api_key|token|credential)\s*[:=]\s*"[^"]{8,}"' 2>/dev/null || echo "0")
+    if [[ "$secrets" -gt 0 ]]; then
+        if ! echo "$staged_content" | grep -q "# SEAL:HARDCODED_OK" 2>/dev/null; then
+            add_violation "$file" "HARDCODED_SECRET" \
+                "Hardcoded secret/credential detected. Use System.get_env/1 or Application.get_env/2."
+        fi
+    fi
+
+    # CHECK 3: Unsafe external input usage (user input directly in operations)
+    unsafe_input=$(echo "$new_lines" | grep -cE '^\+.*conn\.params\[.*\]\s*\|>' 2>/dev/null || echo "0")
+    unsafe_input2=$(echo "$new_lines" | grep -cE '^\+.*params\[".*"\]\s*\|>\s*(File|System|Code|:os)' 2>/dev/null || echo "0")
+    if [[ $((unsafe_input2)) -gt 0 ]]; then
+        if ! echo "$staged_content" | grep -q "# SEAL:UNSAFE_INPUT_OK" 2>/dev/null; then
+            add_violation "$file" "UNSAFE_INPUT" \
+                "User input piped directly to system operation. Validate and sanitize input first."
+        fi
+    fi
+
+    # CHECK 4: Code.eval_string / Code.eval_quoted (code injection)
+    code_eval=$(echo "$new_lines" | grep -cE '^\+.*Code\.(eval_string|eval_quoted|compile_string)\(' 2>/dev/null || echo "0")
+    if [[ "$code_eval" -gt 0 ]]; then
+        if ! echo "$staged_content" | grep -q "# SEAL:CODE_EVAL_OK" 2>/dev/null; then
+            add_violation "$file" "CODE_INJECTION" \
+                "Code.eval_string/eval_quoted detected (code injection risk). Use compile-time macros instead."
+        fi
+    fi
+
+    # CHECK 5: System.cmd / :os.cmd with interpolated input
+    system_cmd=$(echo "$new_lines" | grep -cE '^\+.*(System\.cmd|:os\.cmd)\(.*#\{' 2>/dev/null || echo "0")
+    if [[ "$system_cmd" -gt 0 ]]; then
+        if ! echo "$staged_content" | grep -q "# SEAL:SYSTEM_CMD_OK" 2>/dev/null; then
+            add_violation "$file" "COMMAND_INJECTION" \
+                "System.cmd with interpolated input (command injection). Use System.cmd with explicit arg list."
+        fi
+    fi
+
+    # CHECK 6: Sending sensitive data in logs
+    log_sensitive=$(echo "$new_lines" | grep -cE '^\+.*Logger\.(info|debug|warn)\(.*password|secret|token|api_key' 2>/dev/null || echo "0")
+    if [[ "$log_sensitive" -gt 0 ]]; then
+        if ! echo "$staged_content" | grep -q "# SEAL:LOG_SENSITIVE_OK" 2>/dev/null; then
+            add_violation "$file" "LOG_SENSITIVE" \
+                "Sensitive data in log output. Redact passwords/tokens/secrets before logging."
+        fi
+    fi
+
+    # CHECK 7: Unsafe redirect (open redirect vulnerability)
+    unsafe_redirect=$(echo "$new_lines" | grep -cE '^\+.*redirect\(.*conn\.params\[|redirect\(.*params\["' 2>/dev/null || echo "0")
+    if [[ "$unsafe_redirect" -gt 0 ]]; then
+        if ! echo "$staged_content" | grep -q "# SEAL:REDIRECT_OK" 2>/dev/null; then
+            add_violation "$file" "OPEN_REDIRECT" \
+                "Redirect using user-supplied URL (open redirect). Validate against allowed paths."
+        fi
+    fi
+done
+
+if [[ $VIOLATIONS -gt 0 ]]; then
+    echo ""
+    echo -e "${RED}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo -e "${RED}🚨 SEAL DOCTRINE VIOLATIONS: $VIOLATIONS issue(s)${NC}"
+    echo -e "${RED}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo -e "$VIOLATION_DETAILS"
+    echo -e "${YELLOW}🔧 SEAL Compliance Markers:${NC}"
+    echo -e "   # SEAL:EXEMPT          - Exempt from all SEAL checks"
+    echo -e "   # SEAL:RAW_SQL_OK      - Allow raw SQL (sanitized manually)"
+    echo -e "   # SEAL:HARDCODED_OK    - Allow hardcoded value (not a real secret)"
+    echo -e "   # SEAL:CODE_EVAL_OK    - Allow Code.eval (sandboxed/trusted input)"
+    echo -e "   # SEAL:SYSTEM_CMD_OK   - Allow System.cmd (input validated)"
+    echo -e "   # SEAL:LOG_SENSITIVE_OK - Allow sensitive data in logs (redacted)"
+    echo ""
+    exit 1
+fi
+
+echo -e "${GREEN}✅ SEAL compliance validated - no security anti-patterns detected${NC}"
+echo -e "${GREEN}🔐 ARCHER SUPREME COSMIC CLEARANCE APPROVED${NC}"
+exit 0

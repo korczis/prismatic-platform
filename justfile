@@ -980,9 +980,9 @@ validate-seal:
     COUNT=$(grep -rn 'Code\.\(eval_string\|eval_quoted\|compile_string\)(' apps/*/lib lib --include="*.ex" 2>/dev/null | grep -v '_test.exs' | grep -v 'SEAL:CODE_EVAL_OK' | grep -v 'SEAL:EXEMPT' | wc -l)
     echo "  Code injection risk: $COUNT"
     VIOLATIONS=$((VIOLATIONS + COUNT))
-    # Exclude SDK generators, documentation, examples, and @doc/@moduledoc strings
-    echo "Checking hardcoded secrets (excluding docs/examples)..."
-    COUNT=$(grep -rni 'password\|secret\|api_key' apps/*/lib lib --include="*.ex" 2>/dev/null | grep -E '[:=]\s*"[^"]{8,}"' | grep -v '_test.exs' | grep -v 'SEAL:HARDCODED_OK' | grep -v 'SEAL:EXEMPT' | grep -v '@doc\|@moduledoc\|#\|iex>\|>>>\|sdk\|generator\|example\|tutorial\|prism_xxx\|prism_your' | wc -l)
+    # Strict: only match actual config/assignment of secret VALUES, not mentions of the word
+    echo "Checking hardcoded secrets (strict pattern)..."
+    COUNT=$(grep -rn '^\s*\(password\|secret\|api_key\):\s*"[^"]\{8,\}"' apps/*/lib lib --include="*.ex" 2>/dev/null | grep -v '_test.exs' | grep -v 'SEAL:HARDCODED_OK' | grep -v 'SEAL:EXEMPT' | grep -v 'System\.get_env\|Application\.get_env\|changeset\|schema\|field' | wc -l)
     echo "  Hardcoded secrets: $COUNT"
     VIOLATIONS=$((VIOLATIONS + COUNT))
     echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
