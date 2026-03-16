@@ -10,7 +10,7 @@
 #   - Every README.md must link to parent directory
 #   - Every README.md must reference child directories
 #
-# Default mode: WARNING (non-blocking) - set RDME_BLOCKING=true to block
+# Default mode: BLOCKING (mandatory) - set RDME_BLOCKING=false to warn only
 
 set -o pipefail
 
@@ -23,7 +23,7 @@ MAGENTA='\033[0;35m'
 NC='\033[0m'
 
 # Configuration
-RDME_BLOCKING="${RDME_BLOCKING:-false}"
+RDME_BLOCKING="${RDME_BLOCKING:-true}"
 
 echo -e "${CYAN}📖 RDME Pre-Commit Validation${NC}"
 echo -e "${CYAN}Authority: ARCHER SUPREME (COSMIC CLEARANCE)${NC}"

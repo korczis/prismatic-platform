@@ -10,7 +10,7 @@
 #   - Academy topics for significant features
 #   - Labs exercises for interactive capabilities
 #
-# Default mode: WARNING (non-blocking) - set KNOW_BLOCKING=true to block
+# Default mode: BLOCKING (mandatory) - set KNOW_BLOCKING=false to warn only
 
 set -o pipefail
 
@@ -23,7 +23,7 @@ MAGENTA='\033[0;35m'
 NC='\033[0m'
 
 # Configuration
-KNOW_BLOCKING="${KNOW_BLOCKING:-false}"
+KNOW_BLOCKING="${KNOW_BLOCKING:-true}"
 GLOSSARY_DIR="apps/prismatic_web/priv/content/glossary"
 ACADEMY_DIR="apps/prismatic_academy/lib/prismatic_academy/topics"
 
