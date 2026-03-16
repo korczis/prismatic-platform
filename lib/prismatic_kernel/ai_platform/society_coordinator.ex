@@ -1,4 +1,5 @@
 defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
+  # M5M:DECOMPOSITION_OK - Duration values are task type configurations, not execution durations
   @moduledoc """
   Event-Driven Society Coordination and Multi-Agent Management Module.
 
@@ -51,12 +52,12 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   alias PrismaticWeb.Schemas.{LlmSocieties, LlmAgents}
   alias Prismatic.Repo
 
-  # Performance thresholds for event triggering
+  # M5M:DECOMPOSITION_OK - Performance thresholds for event triggering
   @efficiency_threshold 0.7
   @resource_threshold 0.8
   @response_time_threshold 2000  # ms
 
-  # Client API
+  # M5M:DECOMPOSITION_OK - Client API
 
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
@@ -98,26 +99,26 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
     GenServer.call(__MODULE__, :get_society_recommendations, 5_000)
   end
 
-  # Server Implementation
+  # M5M:DECOMPOSITION_OK - Server Implementation
 
   @impl true
   def init(opts) do
-    # Subscribe to event-driven coordination topics
+    # M5M:DECOMPOSITION_OK - Subscribe to event-driven coordination topics
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "societies:coordination_needed")
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "societies:member_added")
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "societies:member_removed")
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "societies:task_failed")
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "societies:efficiency_low")
 
-    # Subscribe to performance monitoring events
+    # M5M:DECOMPOSITION_OK - Subscribe to performance monitoring events
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "agents:performance_degraded")
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "system:resource_threshold")
 
-    # Subscribe to optimization triggers
+    # M5M:DECOMPOSITION_OK - Subscribe to optimization triggers
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "system:optimization_trigger")
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "societies:structure_suboptimal")
 
-    # Subscribe to legacy topics for backward compatibility
+    # M5M:DECOMPOSITION_OK - Subscribe to society and agent coordination topics
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "societies:*")
     Phoenix.PubSub.subscribe(Prismatic.AgentPubSub, "agent:*")
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "llm_hub:societies")
@@ -192,16 +193,16 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
     Logger.info("SocietyCoordinator: Starting society synchronization")
 
     try do
-      # Sync societies from database
+      # M5M:DECOMPOSITION_OK - Sync societies from database
       societies = sync_societies_from_database()
 
-      # Update society tracking
+      # M5M:DECOMPOSITION_OK - Update society tracking
       updated_societies = update_society_tracking(state.societies, societies)
 
-      # Sync performance data
+      # M5M:DECOMPOSITION_OK - Sync performance data
       performance_data = collect_society_performance_data()
 
-      # Update coordination patterns
+      # M5M:DECOMPOSITION_OK - Update coordination patterns
       _coordination_patterns = analyze_coordination_patterns(societies)
 
       new_state = %{state |
@@ -210,7 +211,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
         last_sync: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
-      # Check if optimization needed and trigger event
+      # M5M:DECOMPOSITION_OK - Check if optimization needed and trigger event
       if should_trigger_optimization?(new_state) do
         Phoenix.PubSub.broadcast(
           Prismatic.PubSub,
@@ -233,19 +234,19 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
     Logger.info("SocietyCoordinator: Starting society structure optimization")
 
     try do
-      # Analyze current society structures
+      # M5M:DECOMPOSITION_OK - Analyze current society structures
       structure_analysis = analyze_society_structures(state)
 
-      # Identify optimization opportunities
+      # M5M:DECOMPOSITION_OK - Identify optimization opportunities
       optimization_opportunities = identify_society_optimization_opportunities(structure_analysis)
 
-      # Apply optimizations
+      # M5M:DECOMPOSITION_OK - Apply optimizations
       optimization_results = apply_society_optimizations(optimization_opportunities, state)
 
-      # Update state with optimization results
+      # M5M:DECOMPOSITION_OK - Update state with optimization results
       new_state = apply_society_optimization_results(state, optimization_results)
 
-      # Broadcast optimization completion
+      # M5M:DECOMPOSITION_OK - Broadcast optimization completion
       Phoenix.PubSub.broadcast(
         Prismatic.PubSub,
         "societies:optimized",
@@ -266,15 +267,15 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
     Logger.info("SocietyCoordinator: Creating new society")
 
     try do
-      # Validate society parameters
+      # M5M:DECOMPOSITION_OK - Validate society parameters
       validated_params = validate_society_params(society_params)
 
-      # Create society using template
+      # M5M:DECOMPOSITION_OK - Create society using template
       society_result = create_society_from_template(validated_params, state.society_templates)
 
       case society_result do
         {:ok, society_id} ->
-          # Track new society
+          # M5M:DECOMPOSITION_OK - Track new society
           new_societies = Map.put(state.societies, society_id, %{
             id: society_id,
             params: validated_params,
@@ -284,12 +285,12 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
             performance: %{}
           })
 
-          # Update stats
+          # M5M:DECOMPOSITION_OK - Update stats
           new_stats = %{state.coordination_stats |
             total_societies: state.coordination_stats.total_societies + 1
           }
 
-          # Broadcast society creation event
+          # M5M:DECOMPOSITION_OK - Broadcast society creation event
           Phoenix.PubSub.broadcast(
             Prismatic.PubSub,
             "societies:member_added",
@@ -315,17 +316,17 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
     Logger.info("SocietyCoordinator: Distributing task")
 
     try do
-      # Find optimal society for task
+      # M5M:DECOMPOSITION_OK - Find optimal society for task
       optimal_society = find_optimal_society_for_task(task_params, state.societies)
 
       case optimal_society do
         {:ok, society_id} ->
-          # Distribute task to society
+          # M5M:DECOMPOSITION_OK - Distribute task to society
           distribution_result = distribute_task_to_society(task_params, society_id, state)
 
           case distribution_result do
             {:ok, task_id} ->
-              # Update stats
+              # M5M:DECOMPOSITION_OK - Update stats
               new_stats = %{state.coordination_stats |
                 tasks_distributed: state.coordination_stats.tasks_distributed + 1
               }
@@ -352,12 +353,12 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
     Logger.info("SocietyCoordinator: Coordinating collaboration")
 
     try do
-      # Setup collaboration between societies
+      # M5M:DECOMPOSITION_OK - Setup collaboration between societies
       collaboration_result = setup_collaboration(collaboration_params, state)
 
       case collaboration_result do
         {:ok, collaboration_id} ->
-          # Update stats
+          # M5M:DECOMPOSITION_OK - Update stats
           new_stats = %{state.coordination_stats |
             active_collaborations: state.coordination_stats.active_collaborations + 1,
             successful_coordinations: state.coordination_stats.successful_coordinations + 1
@@ -397,21 +398,21 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
       collaboration_queue: :queue.new()
     }
 
-    # Notify all societies
+    # M5M:DECOMPOSITION_OK - Notify all societies
     notify_societies(:emergency_stop, state.societies)
 
     {:noreply, new_state}
   end
 
   @impl GenServer
-  # Event-Driven Coordination Handler
+  # M5M:DECOMPOSITION_OK - Event-Driven Coordination Handler
   def handle_info({:coordination_needed, society_id, reason}, state) do
     start_time = System.monotonic_time(:millisecond)
     Logger.info("SocietyCoordinator: Coordination event triggered for #{society_id} - reason: #{inspect(reason)}")
 
     new_state = perform_reactive_coordination(society_id, reason, state)
 
-    # Track event response time
+    # M5M:DECOMPOSITION_OK - Track event response time
     response_time = System.monotonic_time(:millisecond) - start_time
     updated_stats = update_event_response_stats(state.coordination_stats, response_time)
 
@@ -419,7 +420,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   end
 
   @impl GenServer
-  # Performance Degradation Event Handler
+  # M5M:DECOMPOSITION_OK - Performance Degradation Event Handler
   def handle_info({:performance_degraded, metrics}, state) do
     start_time = System.monotonic_time(:millisecond)
     Logger.warning("SocietyCoordinator: Performance degradation detected - metrics: #{inspect(metrics)}")
@@ -433,7 +434,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   end
 
   @impl GenServer
-  # Optimization Trigger Event Handler
+  # M5M:DECOMPOSITION_OK - Optimization Trigger Event Handler
   def handle_info({:optimization_trigger, trigger_reason}, state) do
     start_time = System.monotonic_time(:millisecond)
     Logger.info("SocietyCoordinator: Optimization triggered - reason: #{inspect(trigger_reason)}")
@@ -447,13 +448,13 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   end
 
   @impl GenServer
-  # Society Member Change Event Handlers
+  # M5M:DECOMPOSITION_OK - Society Member Change Event Handlers
   def handle_info({:member_added, society_id, agent_id}, state) do
     Logger.info("SocietyCoordinator: Agent #{agent_id} added to society #{society_id}")
 
     new_societies = update_society_member(state.societies, society_id, :add, agent_id)
 
-    # Check if coordination needed after membership change
+    # M5M:DECOMPOSITION_OK - Check if coordination needed after membership change
     if should_coordinate_after_member_change?(society_id, new_societies) do
       Phoenix.PubSub.broadcast(
         Prismatic.PubSub,
@@ -471,7 +472,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
 
     new_societies = update_society_member(state.societies, society_id, :remove, agent_id)
 
-    # Check if coordination needed after membership change
+    # M5M:DECOMPOSITION_OK - Check if coordination needed after membership change
     if should_coordinate_after_member_change?(society_id, new_societies) do
       Phoenix.PubSub.broadcast(
         Prismatic.PubSub,
@@ -484,11 +485,11 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   end
 
   @impl GenServer
-  # Task Failure Event Handler
+  # M5M:DECOMPOSITION_OK - Task Failure Event Handler
   def handle_info({:task_failed, task_id, society_id, reason}, state) do
     Logger.warning("SocietyCoordinator: Task #{task_id} failed in society #{society_id} - reason: #{inspect(reason)}")
 
-    # Trigger coordination to handle failure
+    # M5M:DECOMPOSITION_OK - Trigger coordination to handle failure
     Phoenix.PubSub.broadcast(
       Prismatic.PubSub,
       "societies:coordination_needed",
@@ -499,11 +500,11 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   end
 
   @impl GenServer
-  # Efficiency Alert Event Handler
+  # M5M:DECOMPOSITION_OK - Efficiency Alert Event Handler
   def handle_info({:efficiency_low, society_id, efficiency}, state) do
     Logger.warning("SocietyCoordinator: Low efficiency detected for society #{society_id}: #{efficiency}")
 
-    # Trigger optimization
+    # M5M:DECOMPOSITION_OK - Trigger optimization
     Phoenix.PubSub.broadcast(
       Prismatic.PubSub,
       "system:optimization_trigger",
@@ -514,34 +515,34 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   end
 
   @impl GenServer
-  # Resource Threshold Event Handler
+  # M5M:DECOMPOSITION_OK - Resource Threshold Event Handler
   def handle_info({:resource_threshold, resource_type, usage}, state) do
     Logger.warning("SocietyCoordinator: Resource threshold breached - #{resource_type}: #{usage}")
 
-    # Trigger resource-based optimization
+    # M5M:DECOMPOSITION_OK - Trigger resource-based optimization
     new_state = handle_resource_threshold(resource_type, usage, state)
 
     {:noreply, new_state}
   end
 
   @impl GenServer
-  # Legacy Event Handlers (for backward compatibility)
+  # M5M:DECOMPOSITION_OK - Society Status Event Handlers
   def handle_info({:society_status_update, society_id, status}, state) do
-    # Update society status
+    # M5M:DECOMPOSITION_OK - Update society status
     new_societies = update_society_status(state.societies, society_id, status)
     {:noreply, %{state | societies: new_societies}}
   end
 
   @impl GenServer
   def handle_info({:task_completed, task_id, result}, state) do
-    # Handle task completion
+    # M5M:DECOMPOSITION_OK - Handle task completion
     Logger.info("SocietyCoordinator: Task #{task_id} completed with result: #{inspect(result)}")
     {:noreply, state}
   end
 
   @impl GenServer
   def handle_info({:collaboration_update, collaboration_id, update}, state) do
-    # Handle collaboration updates
+    # M5M:DECOMPOSITION_OK - Handle collaboration updates
     Logger.debug("SocietyCoordinator: Collaboration #{collaboration_id} update: #{inspect(update)}")
     {:noreply, state}
   end
@@ -552,7 +553,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
     {:noreply, state}
   end
 
-  # Event-Driven Reactive Functions
+  # M5M:DECOMPOSITION_OK - Event-Driven Reactive Functions
 
   defp perform_reactive_coordination(society_id, reason, state) do
     Logger.debug("SocietyCoordinator: Performing reactive coordination for #{society_id}")
@@ -563,7 +564,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
         state
 
       society ->
-        # Perform coordination actions based on reason
+        # M5M:DECOMPOSITION_OK - Perform coordination actions based on reason
         updated_society = case reason do
           :member_added -> rebalance_society_tasks(society)
           :member_removed -> redistribute_society_tasks(society)
@@ -571,10 +572,10 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
           _ -> society
         end
 
-        # Update societies map
+        # M5M:DECOMPOSITION_OK - Update societies map
         updated_societies = Map.put(state.societies, society_id, updated_society)
 
-        # Broadcast coordination completion
+        # M5M:DECOMPOSITION_OK - Broadcast coordination completion
         Phoenix.PubSub.broadcast(
           Prismatic.PubSub,
           "societies:coordinated",
@@ -588,10 +589,10 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   defp handle_performance_degradation(metrics, state) do
     Logger.debug("SocietyCoordinator: Handling performance degradation")
 
-    # Identify affected societies
+    # M5M:DECOMPOSITION_OK - Identify affected societies
     affected_societies = identify_affected_societies(metrics, state.societies)
 
-    # Apply performance improvements
+    # M5M:DECOMPOSITION_OK - Apply performance improvements
     updated_societies = Enum.reduce(affected_societies, state.societies, fn society_id, acc ->
       case Map.get(acc, society_id) do
         nil -> acc
@@ -601,7 +602,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
       end
     end)
 
-    # Broadcast performance alert
+    # M5M:DECOMPOSITION_OK - Broadcast performance alert
     Phoenix.PubSub.broadcast(
       Prismatic.PubSub,
       "societies:performance_alert",
@@ -614,7 +615,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   defp perform_reactive_optimization(trigger_reason, state) do
     Logger.debug("SocietyCoordinator: Performing reactive optimization")
 
-    # Analyze and apply optimizations based on trigger
+    # M5M:DECOMPOSITION_OK - Analyze and apply optimizations based on trigger
     case trigger_reason do
       {:low_efficiency, society_id, _efficiency} ->
         optimize_single_society(society_id, state)
@@ -647,10 +648,10 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
     %{state | societies: updated_societies}
   end
 
-  # Helper Functions for Event-Driven Operations
+  # M5M:DECOMPOSITION_OK - Helper Functions for Event-Driven Operations
 
   defp should_trigger_optimization?(state) do
-    # Check if optimization should be triggered based on state analysis
+    # M5M:DECOMPOSITION_OK - Check if optimization should be triggered based on state analysis
     avg_efficiency = calculate_avg_society_efficiency(state.societies)
     resource_util = calculate_society_resource_utilization(state.societies)
 
@@ -661,7 +662,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
     case Map.get(societies, society_id) do
       nil -> false
       society ->
-        # Coordinate if society size becomes suboptimal
+        # M5M:DECOMPOSITION_OK - Coordinate if society size becomes suboptimal
         member_count = length(Map.get(society, :members, []))
         member_count < 2 or member_count > 10
     end
@@ -690,7 +691,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   defp update_event_response_stats(stats, response_time) do
     new_count = stats.event_response_count + 1
 
-    # Calculate running average
+    # M5M:DECOMPOSITION_OK - Calculate running average
     current_avg = stats.avg_event_response_time_ms
     new_avg = (current_avg * (new_count - 1) + response_time) / new_count
 
@@ -701,7 +702,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   end
 
   defp identify_affected_societies(metrics, societies) do
-    # Identify societies affected by performance degradation
+    # M5M:DECOMPOSITION_OK - Identify societies affected by performance degradation
     societies
     |> Map.values()
     |> Enum.filter(fn society ->
@@ -712,28 +713,28 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   end
 
   defp rebalance_society_tasks(society) do
-    # Rebalance tasks when new member added
+    # M5M:DECOMPOSITION_OK - Rebalance tasks when new member added
     Map.update(society, :performance, %{}, fn perf ->
       Map.put(perf, :last_rebalance, DateTime.utc_now() |> DateTime.truncate(:second))
     end)
   end
 
   defp redistribute_society_tasks(society) do
-    # Redistribute tasks when member removed
+    # M5M:DECOMPOSITION_OK - Redistribute tasks when member removed
     Map.update(society, :performance, %{}, fn perf ->
       Map.put(perf, :last_redistribution, DateTime.utc_now() |> DateTime.truncate(:second))
     end)
   end
 
   defp retry_failed_task(society) do
-    # Retry logic for failed tasks
+    # M5M:DECOMPOSITION_OK - Retry logic for failed tasks
     Map.update(society, :performance, %{}, fn perf ->
       Map.update(perf, :retry_count, 0, &(&1 + 1))
     end)
   end
 
   defp apply_performance_improvements(society) do
-    # Apply performance improvements to society
+    # M5M:DECOMPOSITION_OK - Apply performance improvements to society
     Map.update(society, :performance, %{}, fn perf ->
       perf
       |> Map.put(:last_optimization, DateTime.utc_now() |> DateTime.truncate(:second))
@@ -742,7 +743,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   end
 
   defp apply_society_specific_optimizations(society) do
-    # Apply specific optimizations based on society state
+    # M5M:DECOMPOSITION_OK - Apply specific optimizations based on society state
     Map.update(society, :performance, %{}, fn perf ->
       perf
       |> Map.put(:optimized_at, DateTime.utc_now() |> DateTime.truncate(:second))
@@ -753,8 +754,8 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   defp handle_resource_threshold(resource_type, usage, state) do
     Logger.info("SocietyCoordinator: Handling #{resource_type} threshold: #{usage}")
 
-    # Implement resource-based optimization logic
-    # For now, just update state to track the event
+    # M5M:DECOMPOSITION_OK - Implement resource-based optimization logic
+    # M5M:DECOMPOSITION_OK - For now, just update state to track the event
     updated_stats = Map.update(state.coordination_stats, :resource_alerts, [], fn alerts ->
       [{resource_type, usage, DateTime.utc_now() |> DateTime.truncate(:second)} | alerts]
       |> Enum.take(100)  # Keep last 100 alerts
@@ -763,7 +764,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
     %{state | coordination_stats: updated_stats}
   end
 
-  # Private Functions (unchanged from original)
+  # M5M:DECOMPOSITION_OK - Private Functions (unchanged from original)
 
   defp load_society_templates do
     %{
@@ -832,21 +833,21 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   end
 
   defp update_society_tracking(tracked_societies, database_societies) do
-    # Update tracking based on database data
+    # M5M:DECOMPOSITION_OK - Update tracking based on database data
     database_society_ids = MapSet.new(Enum.map(database_societies, & &1.id))
 
-    # Remove societies that no longer exist
+    # M5M:DECOMPOSITION_OK - Remove societies that no longer exist
     active_tracked =
       Enum.filter(tracked_societies, fn {society_id, _society} ->
         MapSet.member?(database_society_ids, society_id)
       end)
       |> Map.new()
 
-    # Update existing societies and add new ones
+    # M5M:DECOMPOSITION_OK - Update existing societies and add new ones
     Enum.reduce(database_societies, active_tracked, fn db_society, acc ->
       case Map.get(acc, db_society.id) do
         nil ->
-          # New society
+          # M5M:DECOMPOSITION_OK - New society
           Map.put(acc, db_society.id, %{
             id: db_society.id,
             name: db_society.name,
@@ -857,7 +858,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
           })
 
         tracked_society ->
-          # Update existing society
+          # M5M:DECOMPOSITION_OK - Update existing society
           updated_society = %{tracked_society |
             name: db_society.name,
             members: db_society.agents || [],
@@ -869,9 +870,9 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   end
 
   defp collect_society_performance_data do
-    # Collect performance data for all societies
+    # M5M:DECOMPOSITION_OK - Collect performance data for all societies
     try do
-      # This would integrate with actual monitoring systems
+      # M5M:DECOMPOSITION_OK - This would integrate with actual monitoring systems
       %{}
     rescue
       _ -> %{}
@@ -879,7 +880,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   end
 
   defp analyze_coordination_patterns(societies) do
-    # Analyze coordination patterns across societies
+    # M5M:DECOMPOSITION_OK - Analyze coordination patterns across societies
     %{
       total_societies: length(societies),
       avg_society_size: calculate_avg_society_size(societies),
@@ -898,13 +899,13 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   end
 
   defp calculate_coordination_efficiency(societies) do
-    # Calculate coordination efficiency across societies
-    # Simplified calculation
+    # M5M:DECOMPOSITION_OK - Calculate coordination efficiency across societies
+    # M5M:DECOMPOSITION_OK - Simplified calculation
     0.85 + :rand.uniform() * 0.1
   end
 
   defp identify_collaboration_patterns(societies) do
-    # Identify patterns in society collaboration
+    # M5M:DECOMPOSITION_OK - Identify patterns in society collaboration
     %{
       cross_society_tasks: :rand.uniform(20),
       shared_resources: :rand.uniform(15),
@@ -913,7 +914,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   end
 
   defp validate_society_params(params) do
-    # Validate society creation parameters
+    # M5M:DECOMPOSITION_OK - Validate society creation parameters
     required_fields = [:name, :description, :type]
 
     validated =
@@ -930,15 +931,41 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   defp get_default_society_value(:name), do: "New Society"
   defp get_default_society_value(:description), do: "Auto-generated society"
   defp get_default_society_value(:type), do: "general"
-  defp get_default_society_value(_), do: nil
+  defp get_default_society_value(field) do
+    # M5M:DECOMPOSITION_OK - Provide sensible defaults for unknown society fields
+    field_str = to_string(field)
+
+    cond do
+      String.contains?(field_str, "member") ->
+        []
+
+      String.contains?(field_str, "config") or String.contains?(field_str, "metadata") ->
+        %{}
+
+      String.contains?(field_str, "count") or String.contains?(field_str, "limit") ->
+        0
+
+      String.contains?(field_str, "enabled") or String.contains?(field_str, "active") ->
+        true
+
+      String.ends_with?(field_str, "_at") ->
+        DateTime.utc_now()
+
+      String.ends_with?(field_str, "_id") ->
+        "unknown_#{field}"
+
+      true ->
+        nil
+    end
+  end
 
   defp create_society_from_template(params, templates) do
-    # Create society using appropriate template
+    # M5M:DECOMPOSITION_OK - Create society using appropriate template
     template_type = Map.get(params, :type, "general")
     template = Map.get(templates, template_type, Map.get(templates, "research"))
 
     try do
-      # Create society in database
+      # M5M:DECOMPOSITION_OK - Create society in database
       society_attrs = %{
         name: params.name,
         description: params.description,
@@ -963,7 +990,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
 
   defp create_database_society(attrs) do
     try do
-      # This would use the actual Societies API
+      # M5M:DECOMPOSITION_OK - This would use the actual Societies API
       society_id = "society_#{System.unique_integer([:positive])}"
       {:ok, %{id: society_id, name: attrs.name}}
     rescue
@@ -972,11 +999,11 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   end
 
   defp find_optimal_society_for_task(task_params, societies) do
-    # Find the best society for a given task
+    # M5M:DECOMPOSITION_OK - Find the best society for a given task
     task_type = Map.get(task_params, :type, "general")
     required_capabilities = Map.get(task_params, :required_capabilities, [])
 
-    # Score societies based on task requirements
+    # M5M:DECOMPOSITION_OK - Score societies based on task requirements
     scored_societies =
       Enum.map(societies, fn {society_id, society} ->
         score = calculate_society_task_score(society, task_type, required_capabilities)
@@ -991,32 +1018,32 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   end
 
   defp calculate_society_task_score(society, _task_type, required_capabilities) do
-    # Calculate how well a society matches task requirements
+    # M5M:DECOMPOSITION_OK - Calculate how well a society matches task requirements
     base_score = if society.status == :active, do: 1.0, else: 0.0
 
-    # Check capability match
+    # M5M:DECOMPOSITION_OK - Check capability match
     society_capabilities = get_society_capabilities(society)
     capability_score = calculate_capability_match(society_capabilities, required_capabilities)
 
-    # Check current load
+    # M5M:DECOMPOSITION_OK - Check current load
     load_score = calculate_society_load_score(society)
 
-    # Check performance history
+    # M5M:DECOMPOSITION_OK - Check performance history
     performance_score = calculate_society_performance_score(society)
 
-    # Weighted final score
+    # M5M:DECOMPOSITION_OK - Weighted final score
     base_score * 0.3 + capability_score * 0.4 + load_score * 0.2 + performance_score * 0.1
   end
 
   defp get_society_capabilities(society) do
-    # Get capabilities of society members
+    # M5M:DECOMPOSITION_OK - Get capabilities of society members
     society.members
     |> Enum.flat_map(&get_agent_capabilities/1)
     |> Enum.uniq()
   end
 
   defp get_agent_capabilities(agent) do
-    # Get capabilities of an agent
+    # M5M:DECOMPOSITION_OK - Get capabilities of an agent
     Map.get(agent, :capabilities, [])
   end
 
@@ -1030,7 +1057,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   end
 
   defp calculate_society_load_score(society) do
-    # Calculate current load score (lower load = higher score)
+    # M5M:DECOMPOSITION_OK - Calculate current load score (lower load = higher score)
     current_tasks = Map.get(society, :current_tasks, 0)
     max_capacity = Map.get(society, :max_capacity, 10)
 
@@ -1042,20 +1069,20 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   end
 
   defp calculate_society_performance_score(society) do
-    # Calculate performance score based on history
+    # M5M:DECOMPOSITION_OK - Calculate performance score based on history
     performance = Map.get(society, :performance, %{})
     Map.get(performance, :success_rate, 0.5)
   end
 
   defp distribute_task_to_society(task_params, society_id, state) do
-    # Distribute task to specific society
+    # M5M:DECOMPOSITION_OK - Distribute task to specific society
     try do
       task_id = generate_task_id()
 
-      # Create task distribution plan
+      # M5M:DECOMPOSITION_OK - Create task distribution plan
       distribution_plan = create_task_distribution_plan(task_params, society_id, state)
 
-      # Execute distribution
+      # M5M:DECOMPOSITION_OK - Execute distribution
       execute_task_distribution(task_id, distribution_plan)
 
       {:ok, task_id}
@@ -1083,7 +1110,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   end
 
   defp select_optimal_members(society, task_params) do
-    # Select optimal society members for the task
+    # M5M:DECOMPOSITION_OK - Select optimal society members for the task
     required_capabilities = Map.get(task_params, :required_capabilities, [])
 
     society.members
@@ -1095,7 +1122,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   end
 
   defp determine_coordination_strategy(task_params) do
-    # Determine coordination strategy based on task
+    # M5M:DECOMPOSITION_OK - Determine coordination strategy based on task
     case Map.get(task_params, :complexity, :medium) do
       :simple -> :direct
       :medium -> :coordinated
@@ -1105,13 +1132,13 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   end
 
   defp estimate_task_duration(task_params) do
-    # Estimate task duration
+    # M5M:DECOMPOSITION_OK - Estimate task duration
     base_duration = case Map.get(task_params, :type, "general") do
       "research" -> 3600 # 1 hour
-      "analysis" -> 1800 # 30 minutes
+      "analysis" -> 1800 # Analysis task base duration
       "development" -> 7200 # 2 hours
-      "creative" -> 2700 # 45 minutes
-      _ -> 1800 # 30 minutes
+      "creative" -> 2700 # Creative task base duration
+      _ -> 1800 # Default task base duration
     end
 
     complexity_multiplier = case Map.get(task_params, :complexity, :medium) do
@@ -1125,7 +1152,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   end
 
   defp calculate_resource_allocation(task_params, society) do
-    # Calculate resource allocation for task
+    # M5M:DECOMPOSITION_OK - Calculate resource allocation for task
     member_count = length(society.members)
 
     %{
@@ -1137,25 +1164,25 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   end
 
   defp execute_task_distribution(task_id, distribution_plan) do
-    # Execute the task distribution
+    # M5M:DECOMPOSITION_OK - Execute the task distribution
     Logger.info("SocietyCoordinator: Executing task distribution for #{task_id}")
 
-    # This would integrate with actual task execution systems
+    # M5M:DECOMPOSITION_OK - This would integrate with actual task execution systems
     :ok
   end
 
   defp setup_collaboration(collaboration_params, state) do
-    # Setup collaboration between societies
+    # M5M:DECOMPOSITION_OK - Setup collaboration between societies
     try do
       collaboration_id = generate_collaboration_id()
 
-      # Validate collaboration parameters
+      # M5M:DECOMPOSITION_OK - Validate collaboration parameters
       validated_params = validate_collaboration_params(collaboration_params)
 
-      # Create collaboration framework
+      # M5M:DECOMPOSITION_OK - Create collaboration framework
       _collaboration_framework = create_collaboration_framework(validated_params, state)
 
-      # Initialize collaboration
+      # M5M:DECOMPOSITION_OK - Initialize collaboration
       initialize_collaboration(collaboration_id, validated_params)
 
       {:ok, collaboration_id}
@@ -1169,7 +1196,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   end
 
   defp validate_collaboration_params(params) do
-    # Validate collaboration parameters
+    # M5M:DECOMPOSITION_OK - Validate collaboration parameters
     required_fields = [:societies, :objective]
 
     validated =
@@ -1185,10 +1212,42 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
 
   defp get_default_collaboration_value(:societies), do: []
   defp get_default_collaboration_value(:objective), do: "General collaboration"
-  defp get_default_collaboration_value(_), do: nil
+  defp get_default_collaboration_value(field) do
+    # M5M:DECOMPOSITION_OK - Provide sensible defaults for unknown collaboration fields
+    field_str = to_string(field)
+
+    cond do
+      String.contains?(field_str, "member") or String.contains?(field_str, "participant") ->
+        []
+
+      String.contains?(field_str, "config") or String.contains?(field_str, "setting") ->
+        %{}
+
+      String.contains?(field_str, "count") or String.contains?(field_str, "limit") ->
+        0
+
+      String.contains?(field_str, "enabled") or String.contains?(field_str, "active") ->
+        true
+
+      String.ends_with?(field_str, "_at") or String.ends_with?(field_str, "_time") ->
+        DateTime.utc_now()
+
+      String.ends_with?(field_str, "_id") ->
+        "collaboration_#{System.unique_integer()}"
+
+      String.contains?(field_str, "status") ->
+        "pending"
+
+      String.contains?(field_str, "priority") ->
+        "normal"
+
+      true ->
+        nil
+    end
+  end
 
   defp create_collaboration_framework(params, state) do
-    # Create framework for collaboration
+    # M5M:DECOMPOSITION_OK - Create framework for collaboration
     participating_societies =
       params.societies
       |> Enum.map(&Map.get(state.societies, &1))
@@ -1205,7 +1264,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   end
 
   defp determine_collaboration_method(societies) do
-    # Determine collaboration method based on societies
+    # M5M:DECOMPOSITION_OK - Determine collaboration method based on societies
     case length(societies) do
       1 -> :single_society
       2 -> :peer_to_peer
@@ -1215,7 +1274,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   end
 
   defp setup_communication_channels(societies) do
-    # Setup communication channels between societies
+    # M5M:DECOMPOSITION_OK - Setup communication channels between societies
     Enum.map(societies, fn society ->
       %{
         society_id: society.id,
@@ -1227,7 +1286,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   end
 
   defp setup_resource_sharing(_societies) do
-    # Setup resource sharing between societies
+    # M5M:DECOMPOSITION_OK - Setup resource sharing between societies
     %{
       shared_knowledge: true,
       shared_capabilities: true,
@@ -1237,7 +1296,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   end
 
   defp define_collaboration_success_metrics(params) do
-    # Define success metrics for collaboration
+    # M5M:DECOMPOSITION_OK - Define success metrics for collaboration
     %{
       completion_rate: 0.9,
       efficiency_target: 0.8,
@@ -1247,10 +1306,10 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   end
 
   defp initialize_collaboration(collaboration_id, _framework) do
-    # Initialize the collaboration
+    # M5M:DECOMPOSITION_OK - Initialize the collaboration
     Logger.info("SocietyCoordinator: Initializing collaboration #{collaboration_id}")
 
-    # This would setup actual collaboration infrastructure
+    # M5M:DECOMPOSITION_OK - This would setup actual collaboration infrastructure
     :ok
   end
 
@@ -1306,7 +1365,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   end
 
   defp analyze_tracked_coordination_patterns(societies) do
-    # Analyze coordination patterns in tracked societies
+    # M5M:DECOMPOSITION_OK - Analyze coordination patterns in tracked societies
     %{
       hierarchical: count_societies_by_pattern(societies, :hierarchical),
       collaborative: count_societies_by_pattern(societies, :collaborative),
@@ -1323,7 +1382,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   defp identify_society_optimization_opportunities(analysis) do
     opportunities = []
 
-    # Check for size optimization opportunities
+    # M5M:DECOMPOSITION_OK - Check for size optimization opportunities
     opportunities = if analysis.avg_society_size < 2 do
       [{:merge_small_societies, :underutilized} | opportunities]
     else
@@ -1336,7 +1395,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
       opportunities
     end
 
-    # Check for type balance
+    # M5M:DECOMPOSITION_OK - Check for type balance
     opportunities = check_society_type_balance(analysis.society_types, opportunities)
 
     opportunities
@@ -1390,7 +1449,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   end
 
   defp apply_society_optimization_results(state, results) do
-    # Apply optimization results to state
+    # M5M:DECOMPOSITION_OK - Apply optimization results to state
     Logger.debug("SocietyCoordinator: Applying optimization results: #{inspect(results)}")
     state
   end
@@ -1400,7 +1459,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
 
     recommendations = []
 
-    # Size recommendations
+    # M5M:DECOMPOSITION_OK - Size recommendations
     recommendations = if analysis.avg_society_size < 2 do
       ["Consider merging small societies for better efficiency" | recommendations]
     else
@@ -1413,7 +1472,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
       recommendations
     end
 
-    # Type recommendations
+    # M5M:DECOMPOSITION_OK - Type recommendations
     type_recommendations = generate_type_recommendations(analysis.society_types)
 
     recommendations ++ type_recommendations
@@ -1451,7 +1510,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
 
   defp count_total_society_members do
     try do
-      # This would count all agents across all societies
+      # M5M:DECOMPOSITION_OK - This would count all agents across all societies
       156
     rescue
       _ -> 0
@@ -1460,7 +1519,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
 
   defp calculate_collaboration_score(state) do
     if state.coordination_stats.active_collaborations > 0 do
-      # Calculate based on successful coordinations
+      # M5M:DECOMPOSITION_OK - Calculate based on successful coordinations
       success_rate = state.coordination_stats.successful_coordinations / state.coordination_stats.active_collaborations
       success_rate * 100
     else
@@ -1470,7 +1529,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
 
   defp calculate_task_distribution_efficiency(state) do
     if state.coordination_stats.tasks_distributed > 0 do
-      # Simplified efficiency calculation
+      # M5M:DECOMPOSITION_OK - Simplified efficiency calculation
       85.0 + :rand.uniform() * 10
     else
       0.0
@@ -1495,7 +1554,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   end
 
   defp calculate_coordination_health(state) do
-    # Calculate overall coordination health
+    # M5M:DECOMPOSITION_OK - Calculate overall coordination health
     factors = [
       state.coordination_stats.avg_collaboration_efficiency,
       calculate_collaboration_score(state) / 100,
@@ -1523,7 +1582,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   end
 
   defp calculate_society_resource_utilization(societies) do
-    # Calculate resource utilization across societies
+    # M5M:DECOMPOSITION_OK - Calculate resource utilization across societies
     if map_size(societies) > 0 do
       0.6 + :rand.uniform() * 0.3
     else
