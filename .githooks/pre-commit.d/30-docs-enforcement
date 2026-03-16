@@ -78,9 +78,11 @@ for file in $STAGED_FILES; do
     fi
 
     # CHECK 2: New public functions must have @doc
+    # Extract function names: only match 'def name(' at start of line (with indentation)
+    # Require opening paren immediately after name to avoid matching 'do', keywords, etc.
     new_public_fns=$(git diff --cached -U0 "$file" 2>/dev/null | \
-        grep -E '^\+\s+def [a-z]' | \
-        sed -E 's/^\+\s+def ([a-z_]+).*/\1/' | \
+        grep -oE '^\+[[:space:]]+def [a-z][a-z0-9_?!]*\(' | \
+        sed -E 's/^\+[[:space:]]+def ([a-z][a-z0-9_?!]*)\(/\1/' | \
         sort -u 2>/dev/null || true)
 
     if [[ -n "$new_public_fns" ]]; then
@@ -95,9 +97,13 @@ for file in $STAGED_FILES; do
             [[ "$func" == "__"* ]] && continue
 
             # Check if @doc exists before this function definition
-            has_doc=$(echo "$staged_content" | grep -B3 "def ${func}(" | grep -cE '@doc' 2>/dev/null || echo "0")
+            has_doc=$(echo "$staged_content" | grep -B3 "def ${func}(" 2>/dev/null | grep -c '@doc' 2>/dev/null || echo "0")
+            has_doc="${has_doc##*$'\n'}"
+            has_doc="${has_doc:-0}"
             if [[ "$has_doc" -eq 0 ]]; then
-                has_doc2=$(echo "$staged_content" | grep -B3 "def ${func}\b" | grep -cE '@doc' 2>/dev/null || echo "0")
+                has_doc2=$(echo "$staged_content" | grep -B3 "def ${func}" 2>/dev/null | grep -c '@doc' 2>/dev/null || echo "0")
+                has_doc2="${has_doc2##*$'\n'}"
+                has_doc2="${has_doc2:-0}"
                 if [[ "$has_doc2" -eq 0 ]]; then
                     if ! echo "$staged_content" | grep -q "# DOCS:NO_DOC_OK" 2>/dev/null; then
                         add_violation "$file" "DOC" \
@@ -119,7 +125,10 @@ for file in $STAGED_FILES; do
             [[ "$func" == "changeset" ]] && continue
             [[ "$func" == "__"* ]] && continue
 
-            has_spec=$(echo "$staged_content" | grep -cE "@spec ${func}\(" 2>/dev/null || echo "0")
+            has_spec=$(echo "$staged_content" | grep -c "@spec ${func}(" 2>/dev/null || echo "0")
+            has_spec="${has_spec##*$'\n'}"
+            has_spec="${has_spec//[^0-9]/}"
+            has_spec="${has_spec:-0}"
             if [[ "$has_spec" -eq 0 ]]; then
                 if ! echo "$staged_content" | grep -q "# DOCS:NO_SPEC_OK" 2>/dev/null; then
                     add_violation "$file" "SPEC" \
