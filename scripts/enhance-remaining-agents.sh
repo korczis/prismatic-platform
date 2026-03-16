@@ -2,8 +2,8 @@
 # enhance-remaining-agents.sh - Process all remaining unenhanced agent files
 # Finds ALL .agent.md files recursively and enhances those missing the crosslink marker
 set -euo pipefail
-SCRIPT_DIR="$(cd "$(dirname "")" && pwd)"
-PROJECT_ROOT="$(cd "/.." && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 AGENTS_DIR="""/.aiad/agents"
 BATCH_SIZE=50

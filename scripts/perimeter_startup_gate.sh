@@ -1,15 +1,15 @@
 #!/bin/bash
 set -euo pipefail
-SCRIPT_DIR="$(cd "$(dirname "")" && pwd)"
-PROJECT_ROOT="$(cd "/.." && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 # Perimeter Startup Gate - Mechanical Enforcement
 # NO-BYPASS MODE - ABSOLUTE COMPLIANCE
 # Authority: apps/prismatic_perimeter_web/docs/PERIMETER_STARTUP_GUIDE.md
 
 set -euo pipefail
-SCRIPT_DIR="$(cd "$(dirname "")" && pwd)"
-PROJECT_ROOT="$(cd "/.." && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 # Ensure logging directory exists
 mkdir -p tmp
