@@ -1,0 +1,634 @@
+#!/bin/bash
+
+# TACH (Total Assurance through Comprehensive Hardened testing) Pre-Commit Hook
+# Authority: ARCHER SUPREME (COSMIC CLEARANCE)
+# Doctrine: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH
+# Version: 1.0.0
+#
+# TACH enforces that ALL new and changed code has comprehensive test coverage:
+#   - Unit tests (ExUnit)
+#   - Property-based tests (StreamData/ExUnitProperties)
+#   - Integration tests (@tag :integration)
+#   - Functional tests (complete workflow coverage)
+#   - E2E tests (Wallaby, @tag :e2e) for LiveView/UI changes
+#   - Benchmarks (Benchee, @tag :benchmark) for performance-critical code
+
+set -eo pipefail
+
+# Colors
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+CYAN='\033[0;36m'
+MAGENTA='\033[0;35m'
+NC='\033[0m'
+
+echo -e "${CYAN}🧪 TACH Pre-Commit Validation${NC}"
+echo -e "${CYAN}Authority: ARCHER SUPREME (COSMIC CLEARANCE)${NC}"
+echo ""
+
+# Get list of staged files (Added, Copied, Modified)
+STAGED_FILES=$(git diff --cached --name-only --diff-filter=ACM 2>/dev/null)
+
+if [[ -z "$STAGED_FILES" ]]; then
+    echo -e "${GREEN}✅ No staged files to validate${NC}"
+    exit 0
+fi
+
+echo "🔍 Validating staged files for TACH compliance..."
+
+VIOLATIONS=0
+VIOLATION_DETAILS=""
+
+# ============================================================
+# Helper: Add a violation
+# ============================================================
+add_violation() {
+    local file="$1"
+    local type="$2"
+    local message="$3"
+    VIOLATIONS=$((VIOLATIONS + 1))
+    VIOLATION_DETAILS="${VIOLATION_DETAILS}\n${RED}  ❌ [$type] $file${NC}\n     ${message}\n"
+}
+
+# ============================================================
+# Helper: Check if a matching test file exists for a source file
+# ============================================================
+find_test_file() {
+    local src_file="$1"
+    local base_name
+    local app_name
+    local relative_path
+
+    # Extract app name from apps/APP_NAME/lib/...
+    if [[ "$src_file" =~ ^apps/([^/]+)/lib/(.+)\.ex$ ]]; then
+        app_name="${BASH_REMATCH[1]}"
+        relative_path="${BASH_REMATCH[2]}"
+        base_name=$(basename "$relative_path" .ex)
+
+        # Check standard test locations
+        local test_candidates=(
+            "apps/${app_name}/test/${relative_path}_test.exs"
+            "apps/${app_name}/test/${base_name}_test.exs"
+            "test/${relative_path}_test.exs"
+            "test/${base_name}_test.exs"
+        )
+
+        for candidate in "${test_candidates[@]}"; do
+            if [[ -f "$candidate" ]]; then
+                echo "$candidate"
+                return 0
+            fi
+        done
+
+        # Glob search: any test file matching the module name
+        local found
+        found=$(find "apps/${app_name}/test" -name "${base_name}_test.exs" 2>/dev/null | head -1)
+        if [[ -n "$found" ]]; then
+            echo "$found"
+            return 0
+        fi
+
+    # Root lib/ files
+    elif [[ "$src_file" =~ ^lib/(.+)\.ex$ ]]; then
+        relative_path="${BASH_REMATCH[1]}"
+        base_name=$(basename "$relative_path" .ex)
+
+        local test_candidates=(
+            "test/${relative_path}_test.exs"
+            "test/${base_name}_test.exs"
+        )
+
+        for candidate in "${test_candidates[@]}"; do
+            if [[ -f "$candidate" ]]; then
+                echo "$candidate"
+                return 0
+            fi
+        done
+
+        local found
+        found=$(find test -name "${base_name}_test.exs" 2>/dev/null | head -1)
+        if [[ -n "$found" ]]; then
+            echo "$found"
+            return 0
+        fi
+    fi
+
+    return 1
+}
+
+# ============================================================
+# TACH EXCLUSION PATTERNS
+# Files that are exempt from TACH enforcement
+# ============================================================
+is_tach_exempt() {
+    local file="$1"
+
+    # Test files themselves are exempt
+    [[ "$file" == *_test.exs ]] && return 0
+    [[ "$file" == *_test.ex ]] && return 0
+    [[ "$file" == test/* ]] && return 0
+
+    # Test support/fixtures
+    [[ "$file" == */test/support/* ]] && return 0
+    [[ "$file" == */test/fixtures/* ]] && return 0
+
+    # Configuration files
+    [[ "$file" == config/*.exs ]] && return 0
+    [[ "$file" == */config/*.exs ]] && return 0
+
+    # Mix project files
+    [[ "$file" == mix.exs ]] && return 0
+    [[ "$file" == */mix.exs ]] && return 0
+    [[ "$file" == mix.lock ]] && return 0
+
+    # Migration files
+    [[ "$file" == */migrations/*.exs ]] && return 0
+    [[ "$file" == */priv/repo/migrations/* ]] && return 0
+
+    # Release configuration
+    [[ "$file" == rel/* ]] && return 0
+
+    # Application startup (thin wrappers)
+    [[ "$file" == */application.ex ]] && return 0
+
+    # Repo modules (generated)
+    [[ "$file" == */repo.ex ]] && return 0
+
+    # Endpoint modules (Phoenix boilerplate)
+    [[ "$file" == */endpoint.ex ]] && return 0
+
+    # Documentation
+    [[ "$file" == *.md ]] && return 0
+
+    # Non-Elixir files
+    [[ "$file" != *.ex ]] && return 0
+
+    # Enforcement/doctrine/hook files (self-referential)
+    [[ "$file" == *tach* ]] && return 0
+    [[ "$file" == *enforcement* ]] && return 0
+    [[ "$file" == *doctrine* ]] && return 0
+    [[ "$file" == *validation* ]] && return 0
+
+    # TACH:EXEMPT marker in file
+    if git show :"$file" 2>/dev/null | grep -q "# TACH:EXEMPT" 2>/dev/null; then
+        return 0
+    fi
+
+    return 1
+}
+
+# ============================================================
+# CHECK 1: Every changed lib/ .ex file must have a test file
+# ============================================================
+check_test_file_exists() {
+    local file="$1"
+
+    # Only check lib/ source files
+    [[ "$file" != */lib/*.ex ]] && return 0
+    [[ "$file" != *.ex ]] && return 0
+
+    is_tach_exempt "$file" && return 0
+
+    local test_file
+    test_file=$(find_test_file "$file" 2>/dev/null)
+
+    if [[ -z "$test_file" ]]; then
+        add_violation "$file" "UNIT" \
+            "No test file found. Create a corresponding _test.exs file."
+        return 1
+    fi
+    return 0
+}
+
+# ============================================================
+# CHECK 2: Test file must contain actual test cases (not empty)
+# ============================================================
+check_test_not_empty() {
+    local file="$1"
+
+    [[ "$file" != */lib/*.ex ]] && return 0
+    [[ "$file" != *.ex ]] && return 0
+    is_tach_exempt "$file" && return 0
+
+    local test_file
+    test_file=$(find_test_file "$file" 2>/dev/null)
+
+    if [[ -n "$test_file" ]]; then
+        local test_count
+        test_count=$(grep -cE '^\s*(test |describe |property )' "$test_file" 2>/dev/null || echo "0")
+
+        if [[ "$test_count" -eq 0 ]]; then
+            add_violation "$file" "UNIT" \
+                "Test file $test_file exists but contains no test/describe/property blocks."
+            return 1
+        fi
+    fi
+    return 0
+}
+
+# ============================================================
+# CHECK 3: Public functions in changed modules must have test coverage
+# ============================================================
+check_public_function_coverage() {
+    local file="$1"
+
+    [[ "$file" != */lib/*.ex ]] && return 0
+    [[ "$file" != *.ex ]] && return 0
+    is_tach_exempt "$file" && return 0
+
+    local test_file
+    test_file=$(find_test_file "$file" 2>/dev/null)
+    [[ -z "$test_file" ]] && return 0  # Already caught by check 1
+
+    # Get new/changed public function names from staged diff
+    local new_functions
+    new_functions=$(git diff --cached -U0 "$file" 2>/dev/null | \
+        grep -E '^\+\s+def [a-z]' | \
+        sed -E 's/^\+\s+def ([a-z_]+).*/\1/' | \
+        sort -u 2>/dev/null || true)
+
+    if [[ -z "$new_functions" ]]; then
+        return 0
+    fi
+
+    local untested=""
+    for func in $new_functions; do
+        # Skip private-ish functions and callbacks
+        [[ "$func" == "init" ]] && continue
+        [[ "$func" == "handle_"* ]] && continue
+        [[ "$func" == "terminate" ]] && continue
+        [[ "$func" == "child_spec" ]] && continue
+        [[ "$func" == "start_link" ]] && continue
+
+        # Check if function name appears in test file
+        if ! grep -qE "(${func}|:${func})" "$test_file" 2>/dev/null; then
+            untested="${untested} ${func}"
+        fi
+    done
+
+    if [[ -n "$untested" ]]; then
+        add_violation "$file" "COVERAGE" \
+            "New public functions lack test coverage:${untested}"
+        return 1
+    fi
+    return 0
+}
+
+# ============================================================
+# CHECK 4: Property-based tests for pure/stateless modules
+# ============================================================
+check_property_tests() {
+    local file="$1"
+
+    [[ "$file" != */lib/*.ex ]] && return 0
+    [[ "$file" != *.ex ]] && return 0
+    is_tach_exempt "$file" && return 0
+
+    # Detect pure/calculation modules that should have property tests
+    local staged_content
+    staged_content=$(git show :"$file" 2>/dev/null || true)
+
+    # Check if module has @moduledoc with "calculator", "validator", "parser", "encoder", "decoder", "serializer"
+    local is_pure_module=false
+    if echo "$staged_content" | grep -qiE '(calculator|validator|parser|encoder|decoder|serializer|converter|formatter|transformer)' 2>/dev/null; then
+        is_pure_module=true
+    fi
+
+    # Check if module defines typespec-heavy pure functions (multiple @spec)
+    local spec_count
+    spec_count=$(echo "$staged_content" | grep -cE '^\s+@spec ' 2>/dev/null || echo "0")
+    if [[ "$spec_count" -ge 3 ]]; then
+        is_pure_module=true
+    fi
+
+    if [[ "$is_pure_module" == "true" ]]; then
+        local test_file
+        test_file=$(find_test_file "$file" 2>/dev/null)
+
+        if [[ -n "$test_file" ]]; then
+            if ! grep -qE '(use ExUnitProperties|property |StreamData|check all)' "$test_file" 2>/dev/null; then
+                # Check for TACH:PROPERTY_OK marker
+                if ! echo "$staged_content" | grep -q "# TACH:PROPERTY_OK" 2>/dev/null; then
+                    add_violation "$file" "PROPERTY" \
+                        "Pure/stateless module detected (${spec_count} @spec). Add property-based tests (use ExUnitProperties)."
+                    return 1
+                fi
+            fi
+        fi
+    fi
+    return 0
+}
+
+# ============================================================
+# CHECK 5: Integration tests for cross-module/cross-app code
+# ============================================================
+check_integration_tests() {
+    local file="$1"
+
+    [[ "$file" != */lib/*.ex ]] && return 0
+    [[ "$file" != *.ex ]] && return 0
+    is_tach_exempt "$file" && return 0
+
+    local staged_content
+    staged_content=$(git show :"$file" 2>/dev/null || true)
+
+    # Detect cross-app dependencies (alias/import from other apps)
+    local cross_app_refs
+    cross_app_refs=$(echo "$staged_content" | grep -cE '^\s+(alias|import) (Prismatic[A-Z]|App[A-Z])' 2>/dev/null || echo "0")
+
+    # Detect external service calls (HTTP clients, Repo calls, GenServer.call to other processes)
+    local external_calls
+    external_calls=$(echo "$staged_content" | grep -cE '(Repo\.|HTTPoison\.|Tesla\.|Req\.|Finch\.|GenServer\.call\()' 2>/dev/null || echo "0")
+
+    if [[ "$cross_app_refs" -ge 2 ]] || [[ "$external_calls" -ge 1 ]]; then
+        # Find any integration test that references this module
+        local module_name
+        module_name=$(echo "$staged_content" | grep -oE 'defmodule ([A-Za-z.]+)' | head -1 | sed 's/defmodule //')
+        local short_name
+        short_name=$(echo "$module_name" | rev | cut -d. -f1 | rev)
+
+        local has_integration=false
+
+        # Check staged test files for integration tag
+        if echo "$STAGED_FILES" | grep -qE '_test\.exs$'; then
+            for tf in $(echo "$STAGED_FILES" | grep -E '_test\.exs$'); do
+                if git show :"$tf" 2>/dev/null | grep -qE '@(module)?tag.*:integration' 2>/dev/null; then
+                    if git show :"$tf" 2>/dev/null | grep -qE "$short_name" 2>/dev/null; then
+                        has_integration=true
+                        break
+                    fi
+                fi
+            done
+        fi
+
+        # Check existing integration tests
+        if [[ "$has_integration" == "false" ]]; then
+            local found_integration
+            found_integration=$(grep -rlE "@(module)?tag.*:integration" test/integration/ 2>/dev/null | \
+                xargs grep -l "$short_name" 2>/dev/null | head -1 || true)
+            if [[ -n "$found_integration" ]]; then
+                has_integration=true
+            fi
+        fi
+
+        if [[ "$has_integration" == "false" ]]; then
+            # Check for TACH:INTEGRATION_OK marker
+            if ! echo "$staged_content" | grep -q "# TACH:INTEGRATION_OK" 2>/dev/null; then
+                add_violation "$file" "INTEGRATION" \
+                    "Cross-app module (${cross_app_refs} cross-refs, ${external_calls} external calls). Add integration test with @tag :integration."
+                return 1
+            fi
+        fi
+    fi
+    return 0
+}
+
+# ============================================================
+# CHECK 6: E2E tests for LiveView changes
+# ============================================================
+check_e2e_tests() {
+    local file="$1"
+
+    [[ "$file" != */lib/*.ex ]] && return 0
+    [[ "$file" != *.ex ]] && return 0
+    is_tach_exempt "$file" && return 0
+
+    local staged_content
+    staged_content=$(git show :"$file" 2>/dev/null || true)
+
+    # Detect LiveView modules
+    local is_liveview=false
+    if echo "$staged_content" | grep -qE 'use.*Phoenix\.LiveView|use.*PrismaticWeb.*Live' 2>/dev/null; then
+        is_liveview=true
+    fi
+
+    # Detect LiveComponent
+    if echo "$staged_content" | grep -qE 'use.*Phoenix\.LiveComponent' 2>/dev/null; then
+        is_liveview=true
+    fi
+
+    # Detect Controller with HTML rendering
+    if echo "$staged_content" | grep -qE 'use.*PrismaticWeb.*:controller' 2>/dev/null; then
+        if echo "$staged_content" | grep -qE 'render\(|redirect\(|live_render\(' 2>/dev/null; then
+            is_liveview=true
+        fi
+    fi
+
+    if [[ "$is_liveview" == "true" ]]; then
+        local module_name
+        module_name=$(echo "$staged_content" | grep -oE 'defmodule ([A-Za-z.]+)' | head -1 | sed 's/defmodule //')
+        local short_name
+        short_name=$(echo "$module_name" | rev | cut -d. -f1 | rev)
+
+        # Check for E2E test coverage
+        local has_e2e=false
+
+        # Search in staged test files
+        if echo "$STAGED_FILES" | grep -qE '_test\.exs$'; then
+            for tf in $(echo "$STAGED_FILES" | grep -E '_test\.exs$'); do
+                if git show :"$tf" 2>/dev/null | grep -qE '@(module)?tag.*:e2e|use.*E2ECase|use.*Wallaby' 2>/dev/null; then
+                    has_e2e=true
+                    break
+                fi
+            done
+        fi
+
+        # Search existing E2E tests
+        if [[ "$has_e2e" == "false" ]]; then
+            local found_e2e
+            found_e2e=$(grep -rlE "@(module)?tag.*:e2e|use.*E2ECase" test/e2e/ 2>/dev/null | \
+                xargs grep -l "$short_name" 2>/dev/null | head -1 || true)
+            if [[ -n "$found_e2e" ]]; then
+                has_e2e=true
+            fi
+        fi
+
+        if [[ "$has_e2e" == "false" ]]; then
+            if ! echo "$staged_content" | grep -q "# TACH:E2E_OK" 2>/dev/null; then
+                add_violation "$file" "E2E" \
+                    "LiveView/Controller module requires E2E test coverage (@tag :e2e or use E2ECase)."
+                return 1
+            fi
+        fi
+    fi
+    return 0
+}
+
+# ============================================================
+# CHECK 7: Benchmark tests for performance-critical code
+# ============================================================
+check_benchmark_tests() {
+    local file="$1"
+
+    [[ "$file" != */lib/*.ex ]] && return 0
+    [[ "$file" != *.ex ]] && return 0
+    is_tach_exempt "$file" && return 0
+
+    local staged_content
+    staged_content=$(git show :"$file" 2>/dev/null || true)
+
+    # Detect performance-critical modules
+    local is_perf_critical=false
+
+    # GenServer with high-frequency operations
+    if echo "$staged_content" | grep -qE 'use GenServer' 2>/dev/null; then
+        if echo "$staged_content" | grep -qE '(handle_cast|handle_info).*(:tick|:poll|:sweep|:check|:process|:batch)' 2>/dev/null; then
+            is_perf_critical=true
+        fi
+    fi
+
+    # ETS operations (cache, registry, hot-path)
+    if echo "$staged_content" | grep -qE ':ets\.(insert|lookup|select|match|foldl)' 2>/dev/null; then
+        local ets_ops
+        ets_ops=$(echo "$staged_content" | grep -cE ':ets\.' 2>/dev/null || echo "0")
+        if [[ "$ets_ops" -ge 3 ]]; then
+            is_perf_critical=true
+        fi
+    fi
+
+    # Modules with @performance or @benchmark annotations
+    if echo "$staged_content" | grep -qE '@(moduledoc|doc).*performance|@benchmark' 2>/dev/null; then
+        is_perf_critical=true
+    fi
+
+    # Explicit performance markers
+    if echo "$staged_content" | grep -qE '# TACH:PERF_CRITICAL' 2>/dev/null; then
+        is_perf_critical=true
+    fi
+
+    if [[ "$is_perf_critical" == "true" ]]; then
+        local short_name
+        short_name=$(echo "$staged_content" | grep -oE 'defmodule ([A-Za-z.]+)' | head -1 | sed 's/defmodule //' | rev | cut -d. -f1 | rev)
+
+        # Check for benchmark test
+        local has_benchmark=false
+
+        # Staged benchmark files
+        if echo "$STAGED_FILES" | grep -qE '(bench|benchmark).*\.(exs|ex)$'; then
+            has_benchmark=true
+        fi
+
+        # Existing benchmark files
+        if [[ "$has_benchmark" == "false" ]]; then
+            local found
+            found=$(find test/benchmarks -name "*${short_name,,}*" -o -name "*benchmark*" 2>/dev/null | head -1)
+            if [[ -n "$found" ]] && grep -q "$short_name" "$found" 2>/dev/null; then
+                has_benchmark=true
+            fi
+        fi
+
+        # Search for Benchee.run referencing this module
+        if [[ "$has_benchmark" == "false" ]]; then
+            found=$(grep -rl "Benchee.run" test/benchmarks/ 2>/dev/null | \
+                xargs grep -l "$short_name" 2>/dev/null | head -1 || true)
+            if [[ -n "$found" ]]; then
+                has_benchmark=true
+            fi
+        fi
+
+        if [[ "$has_benchmark" == "false" ]]; then
+            if ! echo "$staged_content" | grep -q "# TACH:BENCHMARK_OK" 2>/dev/null; then
+                add_violation "$file" "BENCHMARK" \
+                    "Performance-critical module detected. Add Benchee benchmark in test/benchmarks/."
+                return 1
+            fi
+        fi
+    fi
+    return 0
+}
+
+# ============================================================
+# CHECK 8: Changed test files must actually test something meaningful
+# ============================================================
+check_test_quality() {
+    local file="$1"
+
+    # Only check staged test files
+    [[ "$file" != *_test.exs ]] && return 0
+
+    local staged_content
+    staged_content=$(git show :"$file" 2>/dev/null || true)
+
+    # Check for assertion presence (not just describe blocks)
+    local assertion_count
+    assertion_count=$(echo "$staged_content" | grep -cE '(assert |refute |assert_receive|assert_raise|assert_in_delta|catch_error|catch_exit)' 2>/dev/null || echo "0")
+
+    local test_count
+    test_count=$(echo "$staged_content" | grep -cE '^\s+test ' 2>/dev/null || echo "0")
+
+    if [[ "$test_count" -gt 0 ]] && [[ "$assertion_count" -eq 0 ]]; then
+        add_violation "$file" "QUALITY" \
+            "Test file has ${test_count} test(s) but zero assertions. Tests must assert behavior."
+        return 1
+    fi
+
+    # Check for assertion density (at least 1 assertion per test on average)
+    if [[ "$test_count" -gt 0 ]] && [[ "$assertion_count" -lt "$test_count" ]]; then
+        # Only warn, don't block - some tests use pattern matching
+        echo -e "${YELLOW}  ⚠️  [QUALITY] $file: ${assertion_count} assertions for ${test_count} tests (low density)${NC}"
+    fi
+
+    return 0
+}
+
+# ============================================================
+# RUN ALL CHECKS
+# ============================================================
+for file in $STAGED_FILES; do
+    # Skip non-existent files (deleted)
+    [[ ! -f "$file" ]] && continue
+
+    check_test_file_exists "$file"
+    check_test_not_empty "$file"
+    check_public_function_coverage "$file"
+    check_property_tests "$file"
+    check_integration_tests "$file"
+    check_e2e_tests "$file"
+    check_benchmark_tests "$file"
+    check_test_quality "$file"
+done
+
+# ============================================================
+# VERDICT
+# ============================================================
+if [[ $VIOLATIONS -gt 0 ]]; then
+    echo ""
+    echo -e "${RED}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo -e "${RED}🚨 TACH DOCTRINE VIOLATIONS DETECTED: $VIOLATIONS issue(s)${NC}"
+    echo -e "${RED}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo -e "$VIOLATION_DETAILS"
+    echo -e "${RED}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo -e "${MAGENTA}🧪 TACH (Total Assurance through Comprehensive Hardened testing)${NC}"
+    echo -e "${MAGENTA}   Authority: ARCHER SUPREME (COSMIC CLEARANCE)${NC}"
+    echo ""
+    echo -e "${YELLOW}📚 Test Type Requirements:${NC}"
+    echo -e "   ${CYAN}UNIT${NC}        Every lib/*.ex module must have a _test.exs file"
+    echo -e "   ${CYAN}COVERAGE${NC}    New public functions must appear in test file"
+    echo -e "   ${CYAN}PROPERTY${NC}    Pure/stateless modules need ExUnitProperties tests"
+    echo -e "   ${CYAN}INTEGRATION${NC} Cross-app modules need @tag :integration tests"
+    echo -e "   ${CYAN}E2E${NC}         LiveView/Controller changes need @tag :e2e tests"
+    echo -e "   ${CYAN}BENCHMARK${NC}   Performance-critical code needs Benchee benchmarks"
+    echo -e "   ${CYAN}QUALITY${NC}     Tests must contain meaningful assertions"
+    echo ""
+    echo -e "${YELLOW}🔧 TACH Compliance Markers (add to source file):${NC}"
+    echo -e "   # TACH:EXEMPT           - Exempt file from all TACH checks"
+    echo -e "   # TACH:PROPERTY_OK      - Pure module without property tests (justified)"
+    echo -e "   # TACH:INTEGRATION_OK   - Cross-app module without integration tests"
+    echo -e "   # TACH:E2E_OK           - LiveView without E2E tests (justified)"
+    echo -e "   # TACH:BENCHMARK_OK     - Perf-critical without benchmarks (justified)"
+    echo -e "   # TACH:PERF_CRITICAL    - Mark module as performance-critical"
+    echo ""
+    echo -e "${YELLOW}📋 Quick Reference:${NC}"
+    echo -e "   Policy:     .aiad/policies/tach-testing-doctrine.policy.md"
+    echo -e "   Validate:   just validate-tach"
+    echo -e "   Run tests:  just test-tach"
+    echo ""
+    exit 1
+fi
+
+echo -e "${GREEN}✅ TACH compliance validated - all staged files have comprehensive test coverage${NC}"
+echo -e "${GREEN}🧪 ARCHER SUPREME COSMIC CLEARANCE APPROVED${NC}"
+
+exit 0

@@ -1,9 +1,9 @@
 # CLAUDE.md - Prismatic Platform Navigation Hub
 
-**Version**: 13.0.0 (MEGA-EVOLVE NCLB COMPLETE)
-**Last Updated**: 2026-03-13
-**Platform Statistics**: 1,085 AIAD agents | 225 AIAD commands | 140 apps | ~469K source LOC (.ex) | 6,576 test files | 17 OSS packages | **NCLB ACTIVE** | **ALL STATISTICS DYNAMICALLY VALIDATED**
-**Doctrine**: **3NL+NMND+NWB+FLLM+M5M+NCLB** - Three-nested-loops architecture, no mercy no doubts execution, no way back permanence, Flowbite LLM design system mandatory, max 5 minutes per step discipline, **no claim left behind evidence-based validation**
+**Version**: 14.0.0 (TACH DOCTRINE COMPLETE)
+**Last Updated**: 2026-03-16
+**Platform Statistics**: 1,085 AIAD agents | 225 AIAD commands | 140 apps | ~469K source LOC (.ex) | 6,576 test files | 17 OSS packages | **NCLB ACTIVE** | **TACH ACTIVE** | **ALL STATISTICS DYNAMICALLY VALIDATED**
+**Doctrine**: **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH** - Three-nested-loops architecture, no mercy no doubts execution, no way back permanence, Flowbite LLM design system mandatory, max 5 minutes per step discipline, no claim left behind evidence-based validation, **total assurance through comprehensive hardened testing**
 
 ---
 
@@ -33,7 +33,7 @@
         <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
     </svg>
     <div>
-        <span class="font-medium text-red-200">🚨 CRITICAL: 3NL+NMND+NWB+FLLM+M5M+NCLB MANDATORY EVERY SESSION</span>
+        <span class="font-medium text-red-200">🚨 CRITICAL: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH MANDATORY EVERY SESSION</span>
         <ul class="mt-1 list-disc list-inside text-red-300">
             <li>**3NL (THREE-NESTED-LOOPS)**: ALL SESSIONS MUST OPERATE L1+L2+L3 SIMULTANEOUSLY</li>
             <li>**NMND (NO MERCY, NO DOUBTS)**: ZERO TOLERANCE + DECISIVE EXECUTION MANDATORY</li>
@@ -41,6 +41,7 @@
             <li>**FLLM (FLOWBITE LLM)**: ALL UI/UX/DOCS MUST USE FLOWBITE DESIGN SYSTEM EXCLUSIVELY</li>
             <li>**M5M (MAX 5 MINUTES)**: ALL TASKS MUST BE BROKEN INTO ≤5-MINUTE STEPS WITH MANDATORY BREAKS</li>
             <li>**NCLB (NO CLAIM LEFT BEHIND)**: ALL PLATFORM CLAIMS MUST BE EVIDENCE-BACKED AND DYNAMICALLY VALIDATED</li>
+            <li>**TACH (TOTAL ASSURANCE COMPREHENSIVE HARDENED)**: ALL CODE MUST HAVE UNIT+PROPERTY+INTEGRATION+E2E+BENCHMARK TESTS</li>
             <li>NO CODE, NO ANALYSIS, NO RESPONSES VIOLATING THESE PRINCIPLES</li>
             <li>ALL AI TOOLING MUST ENFORCE DOCTRINE COMPLIANCE AUTOMATICALLY</li>
             <li>VIOLATIONS RESULT IN IMMEDIATE SESSION TERMINATION</li>
@@ -48,7 +49,7 @@
     </div>
 </div>
 
-### **3NL + NMND + NWB + FLLM + M5M + NCLB INTEGRATION MANDATE** (COSMIC CLEARANCE)
+### **3NL + NMND + NWB + FLLM + M5M + NCLB + TACH INTEGRATION MANDATE** (COSMIC CLEARANCE)
 
 <div class="p-6 bg-red-900/50 border-2 border-red-500 rounded-lg mb-6">
     <div class="flex items-center mb-4">
@@ -110,6 +111,15 @@
                     <li>• Dynamic real-time data collection</li>
                     <li>• Automatic claim-evidence validation</li>
                     <li>• Cross-platform consistency enforcement</li>
+                </ul>
+            </div>
+            <div class="p-4 bg-rose-900/50 border border-rose-500 rounded">
+                <h5 class="font-bold text-rose-200 mb-2">TACH TESTING</h5>
+                <ul class="text-sm text-rose-100 space-y-1">
+                    <li>• Unit + Property + Integration tests</li>
+                    <li>• E2E (Wallaby) + Benchee benchmarks</li>
+                    <li>• All new/changed code covered</li>
+                    <li>• Pre-commit enforcement active</li>
                 </ul>
             </div>
         </div>
@@ -310,6 +320,53 @@
     </ul>
 </div>
 
+### **TACH (TOTAL ASSURANCE COMPREHENSIVE HARDENED)** - TESTING DOCTRINE
+
+<div class="p-6 bg-rose-900/30 border border-rose-600 rounded-lg">
+    <div class="flex items-center mb-3">
+        <span class="bg-rose-600 text-white text-xs font-medium me-2 px-2.5 py-0.5 rounded">TACH</span>
+        <h4 class="text-lg font-semibold text-rose-200">Total Assurance through Comprehensive Hardened Testing</h4>
+    </div>
+    <ul class="space-y-2 text-rose-200">
+        <li class="flex items-start">
+            <svg class="w-4 h-4 me-2 mt-1 text-rose-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+            </svg>
+            <span><strong>Unit Tests</strong>: Every lib/*.ex module MUST have a corresponding _test.exs with assertions</span>
+        </li>
+        <li class="flex items-start">
+            <svg class="w-4 h-4 me-2 mt-1 text-rose-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+            </svg>
+            <span><strong>Property Tests</strong>: Pure/stateless modules (validators, parsers, encoders) MUST use ExUnitProperties</span>
+        </li>
+        <li class="flex items-start">
+            <svg class="w-4 h-4 me-2 mt-1 text-rose-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+            </svg>
+            <span><strong>Integration Tests</strong>: Cross-app modules MUST have @tag :integration tests</span>
+        </li>
+        <li class="flex items-start">
+            <svg class="w-4 h-4 me-2 mt-1 text-rose-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+            </svg>
+            <span><strong>E2E Tests</strong>: LiveView/Controller changes MUST have Wallaby @tag :e2e tests</span>
+        </li>
+        <li class="flex items-start">
+            <svg class="w-4 h-4 me-2 mt-1 text-rose-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+            </svg>
+            <span><strong>Benchmarks</strong>: Performance-critical code (GenServer/ETS-heavy) MUST have Benchee benchmarks</span>
+        </li>
+        <li class="flex items-start">
+            <svg class="w-4 h-4 me-2 mt-1 text-rose-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+            </svg>
+            <span><strong>Enforcement</strong>: Pre-commit hook 20-tach-enforcement BLOCKS commits missing test coverage</span>
+        </li>
+    </ul>
+</div>
+
 ### **ARCHER SUPREME Anti-Shortcut** (COSMIC CLEARANCE)
 
 <div class="p-6 bg-indigo-900/30 border border-indigo-600 rounded-lg">
@@ -377,6 +434,9 @@ Evidence Status: ✅ Claims automatically synchronized across docs
 ✅ Flowbite Component Pattern Validation
 ✅ Step Duration Compliance Validation
 ✅ Cross-Platform Claim Consistency Check
+✅ TACH Test Coverage Enforcement (Unit+Property+Integration+E2E+Benchmark)
+✅ TACH Public Function Coverage Validation
+✅ TACH Test Quality Assertion Density Check
 ```
 
 **Automatic Rejection Criteria**:
@@ -393,10 +453,14 @@ Evidence Status: ✅ Claims automatically synchronized across docs
 - ❌ **NCLB VIOLATIONS**: Unverified claims in documentation or code
 - ❌ **EVIDENCE FAILURES**: Claims lacking supporting evidence
 - ❌ **INCONSISTENCY VIOLATIONS**: Cross-platform claim conflicts
+- ❌ **TACH VIOLATIONS**: New/changed lib/*.ex without corresponding test file
+- ❌ **TACH COVERAGE GAPS**: New public functions not referenced in test files
+- ❌ **TACH PROPERTY GAPS**: Pure modules without ExUnitProperties tests
+- ❌ **TACH E2E GAPS**: LiveView/Controller changes without E2E test coverage
 
 **Enforcement Commands**:
 ```bash
-just validate-doctrine          # Validate 3NL+NMND+NWB+FLLM+M5M+NCLB compliance
+just validate-doctrine          # Validate 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH compliance
 just validate-nclb             # Comprehensive NCLB evidence validation
 just validate-nclb-claims      # Validate all platform claims
 just validate-nclb-evidence    # Validate evidence completeness
@@ -405,6 +469,9 @@ just enforce-quality           # Enforce quality gates + doctrine
 just validate-permanent        # Validate NWB permanent architecture
 just validate-fllm             # Validate Flowbite LLM compliance
 just validate-m5m              # Validate Max 5 Minutes discipline
+just validate-tach             # Validate TACH testing doctrine compliance
+just test-tach                 # Run complete TACH test suite (all 6 layers)
+just tach-audit                # Audit TACH compliance markers across codebase
 
 # NCLB-specific commands
 mix nclb                       # Show NCLB system status

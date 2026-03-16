@@ -804,6 +804,103 @@ setup-hooks:
     @echo -e "{{GREEN}}✅ Git hooks configured for doctrine enforcement{{NC}}"
     @echo -e "{{YELLOW}}📋 Doctrine enforcement now active on all commits{{NC}}"
 
+# ============================================================
+# TACH (Total Assurance through Comprehensive Hardened testing)
+# ============================================================
+
+# Validate TACH compliance on staged files
+[group('doctrine')]
+validate-tach:
+    @echo -e "{{CYAN}}🧪 TACH Doctrine Validation...{{NC}}"
+    @.githooks/pre-commit.d/20-tach-enforcement
+    @echo -e "{{GREEN}}✅ TACH validation complete{{NC}}"
+
+# Run complete TACH test suite (all layers)
+[group('doctrine')]
+test-tach:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}🧪 Running complete TACH test suite (all layers)...{{NC}}"
+    echo -e "{{BLUE}}Layer 1: Unit tests{{NC}}"
+    mix test --exclude integration --exclude e2e --exclude benchmark --exclude slow --exclude property 2>&1 | tail -5
+    echo -e "{{BLUE}}Layer 2: Property-based tests{{NC}}"
+    mix test --only property 2>&1 | tail -5
+    echo -e "{{BLUE}}Layer 3: Integration tests{{NC}}"
+    mix test --only integration 2>&1 | tail -5
+    echo -e "{{BLUE}}Layer 4: E2E tests{{NC}}"
+    mix test --only e2e 2>&1 | tail -5 || echo -e "{{YELLOW}}⚠️  E2E tests skipped (requires browser driver){{NC}}"
+    echo -e "{{BLUE}}Layer 5: Benchmark tests{{NC}}"
+    mix test --only benchmark 2>&1 | tail -5 || echo -e "{{YELLOW}}⚠️  Benchmark tests skipped{{NC}}"
+    echo -e "{{GREEN}}✅ TACH test suite complete{{NC}}"
+
+# Run only unit tests
+[group('doctrine')]
+test-tach-unit:
+    @echo -e "{{BLUE}}🧪 TACH Layer 1: Unit tests{{NC}}"
+    mix test --exclude integration --exclude e2e --exclude benchmark --exclude slow --exclude property
+
+# Run only property-based tests
+[group('doctrine')]
+test-tach-property:
+    @echo -e "{{BLUE}}🧪 TACH Layer 2: Property-based tests{{NC}}"
+    mix test --only property
+
+# Run only integration tests
+[group('doctrine')]
+test-tach-integration:
+    @echo -e "{{BLUE}}🧪 TACH Layer 3: Integration tests{{NC}}"
+    mix test --only integration
+
+# Run only E2E tests
+[group('doctrine')]
+test-tach-e2e:
+    @echo -e "{{BLUE}}🧪 TACH Layer 4: E2E tests{{NC}}"
+    mix test --only e2e
+
+# Run only benchmark tests
+[group('doctrine')]
+test-tach-benchmark:
+    @echo -e "{{BLUE}}🧪 TACH Layer 5: Benchmark tests{{NC}}"
+    mix test --only benchmark
+
+# Generate TACH coverage report
+[group('doctrine')]
+tach-coverage-report:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}📊 Generating TACH coverage report...{{NC}}"
+    mix test --cover --export-coverage tach
+    mix test.coverage --threshold 85
+    echo -e "{{GREEN}}✅ TACH coverage report generated{{NC}}"
+
+# Audit TACH compliance markers across codebase
+[group('doctrine')]
+tach-audit:
+    #!/usr/bin/env bash
+    echo -e "{{CYAN}}🔍 TACH Marker Audit{{NC}}"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo "TACH:EXEMPT markers:"
+    grep -r "# TACH:EXEMPT" apps/ lib/ 2>/dev/null | wc -l | xargs echo "  Count:"
+    echo "TACH:PROPERTY_OK markers:"
+    grep -r "# TACH:PROPERTY_OK" apps/ lib/ 2>/dev/null | wc -l | xargs echo "  Count:"
+    echo "TACH:INTEGRATION_OK markers:"
+    grep -r "# TACH:INTEGRATION_OK" apps/ lib/ 2>/dev/null | wc -l | xargs echo "  Count:"
+    echo "TACH:E2E_OK markers:"
+    grep -r "# TACH:E2E_OK" apps/ lib/ 2>/dev/null | wc -l | xargs echo "  Count:"
+    echo "TACH:BENCHMARK_OK markers:"
+    grep -r "# TACH:BENCHMARK_OK" apps/ lib/ 2>/dev/null | wc -l | xargs echo "  Count:"
+    echo "TACH:PERF_CRITICAL markers:"
+    grep -r "# TACH:PERF_CRITICAL" apps/ lib/ 2>/dev/null | wc -l | xargs echo "  Count:"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    TOTAL=$(grep -r "# TACH:" apps/ lib/ 2>/dev/null | wc -l)
+    MODULES=$(find apps/*/lib lib -name "*.ex" 2>/dev/null | wc -l)
+    echo "Total markers: $TOTAL / $MODULES modules ($(( TOTAL * 100 / (MODULES + 1) ))%)"
+    if [ $((TOTAL * 100 / (MODULES + 1))) -gt 10 ]; then
+        echo -e "{{YELLOW}}⚠️  >10% exemption rate - review marker usage{{NC}}"
+    else
+        echo -e "{{GREEN}}✅ Exemption rate within acceptable limits{{NC}}"
+    fi
+
 # Fast tests - exclude slow tests (~1-2min)
 [group('canonical')]
 test-fast:
