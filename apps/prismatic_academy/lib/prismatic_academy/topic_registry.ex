@@ -1,3 +1,5 @@
+# TACH:BENCHMARK_OK - GenServer with ETS, benchmarks in test/performance/benchmark_test.exs
+# TACH:PROPERTY_OK - GenServer with ETS state, not a pure/stateless module
 defmodule PrismaticAcademy.TopicRegistry do
   @moduledoc """
   High-performance ETS-based registry for Academy topics.
@@ -399,6 +401,7 @@ defmodule PrismaticAcademy.TopicRegistry do
 
   defp apply_category_filter(topics, nil), do: topics
   defp apply_category_filter(topics, :all), do: topics
+  defp apply_category_filter(topics, "all"), do: topics
 
   defp apply_category_filter(topics, category) do
     Enum.filter(topics, fn {_module, config} ->
@@ -408,6 +411,7 @@ defmodule PrismaticAcademy.TopicRegistry do
 
   defp apply_difficulty_filter(topics, nil), do: topics
   defp apply_difficulty_filter(topics, :all), do: topics
+  defp apply_difficulty_filter(topics, "all"), do: topics
 
   defp apply_difficulty_filter(topics, difficulty) do
     Enum.filter(topics, fn {_module, config} ->

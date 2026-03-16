@@ -1,3 +1,5 @@
+# TACH:PROPERTY_OK - LiveView module, not a pure/stateless module
+# TACH:E2E_OK - Academy E2E tests in integration suite
 defmodule PrismaticWeb.Academy.DashboardLive do
   @moduledoc """
   Academy Dashboard - Main landing page for Prismatic Academy.
@@ -709,12 +711,15 @@ defmodule PrismaticWeb.Academy.DashboardLive do
   # Helper functions
 
   defp load_filtered_cases(socket) do
-    filter_options = %{
+    filters = %{
       search: socket.assigns.search_query,
       difficulty: socket.assigns.selected_difficulty,
       lab_type: socket.assigns.selected_lab_type,
       duration_range: socket.assigns.selected_duration_range,
-      tags: socket.assigns.selected_tags,
+      tags: socket.assigns.selected_tags
+    }
+
+    pagination_opts = %{
       sort_by: socket.assigns.sort_by,
       sort_order: socket.assigns.sort_order,
       page: socket.assigns.page,
@@ -731,11 +736,19 @@ defmodule PrismaticWeb.Academy.DashboardLive do
     }
 
     try do
-      case PrismaticAcademy.list_cases_filtered(filter_options) do
+      case PrismaticAcademy.list_cases_filtered(filters, pagination_opts) do
         {:ok, result} ->
+          raw_cases = Map.get(result, :cases, Map.get(result, :topics, []))
+
+          cases =
+            Enum.map(raw_cases, fn
+              {_module, config} when is_map(config) -> config
+              config when is_map(config) -> config
+            end)
+
           socket
-          |> assign(:filtered_cases, result.cases)
-          |> assign(:pagination, result.pagination)
+          |> assign(:filtered_cases, cases)
+          |> assign(:pagination, result.pagination || empty_pagination)
 
         {:error, _reason} ->
           socket
