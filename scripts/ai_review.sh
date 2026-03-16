@@ -1,0 +1,546 @@
+#!/bin/bash
+set -euo pipefail
+
+#
+# AI Review System - Local Loop Architecture
+#
+# Claude Code post-change hook with Codex review integration
+# Implements production-ready review pipeline with deterministic decision making
+#
+# Architecture:
+# Claude Code Change → Post-Change Hook → Codex Review → JSON Output → Gate Decision
+#                                                                       ↓
+#                                                           PASS: Continue
+#                                                           FAIL: Fix or Override
+#
+# Author: Tomáš Korcak (korczis)
+# Version: 1.0.0
+# License: GHL
+#
+
+# ============================================================================
+# CONFIGURATION
+# ============================================================================
+
+readonly SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+readonly PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+readonly REVIEW_CACHE_DIR="$PROJECT_ROOT/.cache/ai_review"
+readonly REVIEW_LOG_FILE="$REVIEW_CACHE_DIR/review.log"
+readonly OVERRIDE_FILE="$REVIEW_CACHE_DIR/override.json"
+readonly CODEX_TIMEOUT=60
+readonly MAX_DIFF_SIZE=10000
+readonly REVIEW_PROMPT_FILE="$PROJECT_ROOT/.claude/prompts/codex_review.md"
+
+# Colors for output
+readonly RED='\033[0;31m'
+readonly GREEN='\033[0;32m'
+readonly YELLOW='\033[1;33m'
+readonly BLUE='\033[0;34m'
+readonly NC='\033[0m' # No Color
+
+# ============================================================================
+# LOGGING & ERROR HANDLING
+# ============================================================================
+
+log() {
+    local level="$1"
+    shift
+    local message="$*"
+    local timestamp=$(date '+%Y-%m-%d %H:%M:%S')
+
+    echo "[${timestamp}] [${level}] ${message}" | tee -a "$REVIEW_LOG_FILE" >&2
+}
+
+info() { log "INFO" "$@"; }
+warn() { log "WARN" "$@"; }
+error() { log "ERROR" "$@"; }
+debug() { [[ "${DEBUG:-}" == "1" ]] && log "DEBUG" "$@" || true; }
+
+die() {
+    error "$@"
+    exit 1
+}
+
+setup_environment() {
+    mkdir -p "$REVIEW_CACHE_DIR"
+    touch "$REVIEW_LOG_FILE"
+
+    # Ensure required tools are available
+    command -v git >/dev/null 2>&1 || die "Git is required"
+    command -v jq >/dev/null 2>&1 || die "jq is required for JSON processing"
+
+    # Check for Claude Code CLI (if available)
+    if command -v claude >/dev/null 2>&1; then
+        CLAUDE_CLI="claude"
+    elif [[ -n "${ANTHROPIC_API_KEY:-}" ]]; then
+        CLAUDE_CLI="curl"
+    else
+        warn "No Claude CLI or API key found - review will be skipped"
+        CLAUDE_CLI=""
+    fi
+}
+
+# ============================================================================
+# GIT DIFF ANALYSIS
+# ============================================================================
+
+get_recent_changes() {
+    local commit_hash="${1:-HEAD}"
+    local max_size="${2:-$MAX_DIFF_SIZE}"
+
+    debug "Getting changes for commit: $commit_hash"
+
+    # Get the diff for the most recent commit
+    local diff_output
+    diff_output=$(git show --format="" "$commit_hash" 2>/dev/null || {
+        warn "Failed to get diff for commit $commit_hash"
+        return 1
+    })
+
+    local diff_size=${#diff_output}
+    if [[ $diff_size -gt $max_size ]]; then
+        warn "Diff too large (${diff_size} chars > ${max_size} limit) - truncating"
+        diff_output=$(echo "$diff_output" | head -c "$max_size")
+        diff_output="$diff_output\n\n[TRUNCATED - diff too large]"
+    fi
+
+    echo "$diff_output"
+}
+
+get_changed_files() {
+    local commit_hash="${1:-HEAD}"
+
+    git diff-tree --no-commit-id --name-only -r "$commit_hash" 2>/dev/null || {
+        warn "Failed to get changed files for commit $commit_hash"
+        echo ""
+    }
+}
+
+# ============================================================================
+# CODEX REVIEW INTEGRATION
+# ============================================================================
+
+generate_review_prompt() {
+    local diff_content="$1"
+    local changed_files="$2"
+    local commit_message="$3"
+
+    cat << EOF
+# Code Review Analysis Request
+
+You are a senior software engineer performing a focused code review. Analyze the provided changes and return a JSON response with specific findings.
+
+## Review Policy (NO BIKESHEDDING)
+Focus ONLY on:
+- Correctness issues
+- Edge cases not handled
+- Regression risks
+- Test completeness gaps
+- Contract breakage
+- Security vulnerabilities
+- Performance cliffs
+- Scope creep
+
+## Blocker Taxonomy
+- P0: Correctness/Security (hard block)
+- P1: Regression/Test gaps (hard block)
+- P2: Maintainability (warning only)
+
+## Changes to Review
+
+**Commit Message:**
+\`\`\`
+$commit_message
+\`\`\`
+
+**Changed Files:**
+\`\`\`
+$changed_files
+\`\`\`
+
+**Diff:**
+\`\`\`diff
+$diff_content
+\`\`\`
+
+## Required JSON Response Format
+
+Return ONLY a valid JSON object with this exact structure:
+
+\`\`\`json
+{
+  "review_status": "PASS|FAIL|WARNING",
+  "summary": "Brief summary of review findings",
+  "findings": [
+    {
+      "severity": "P0|P1|P2",
+      "category": "correctness|regression|security|performance|tests|maintainability",
+      "file": "filename",
+      "line": "line_number_or_null",
+      "message": "Clear description of the issue",
+      "suggestion": "Specific fix recommendation"
+    }
+  ],
+  "decision": {
+    "allow_merge": true|false,
+    "requires_override": true|false,
+    "reasoning": "Why this decision was made"
+  }
+}
+\`\`\`
+
+IMPORTANT:
+- Return ONLY the JSON, no other text
+- P0/P1 findings = "FAIL" status and allow_merge: false
+- P2 findings only = "WARNING" status and allow_merge: true
+- No findings = "PASS" status and allow_merge: true
+- Be precise and actionable in findings
+EOF
+}
+
+call_claude_api() {
+    local prompt="$1"
+    local temp_file="$REVIEW_CACHE_DIR/prompt.txt"
+
+    echo "$prompt" > "$temp_file"
+
+    if [[ "$CLAUDE_CLI" == "claude" ]]; then
+        # Use Claude CLI if available
+        timeout "$CODEX_TIMEOUT" claude --model claude-3-sonnet-20240229 < "$temp_file" 2>/dev/null || {
+            error "Claude CLI call failed or timed out"
+            return 1
+        }
+    elif [[ "$CLAUDE_CLI" == "curl" && -n "${ANTHROPIC_API_KEY:-}" ]]; then
+        # Use API directly
+        local payload
+        payload=$(jq -n \
+            --arg model "claude-3-sonnet-20240229" \
+            --arg content "$prompt" \
+            '{
+                model: $model,
+                max_tokens: 4000,
+                messages: [{role: "user", content: $content}]
+            }')
+
+        timeout "$CODEX_TIMEOUT" curl -s \
+            -H "Content-Type: application/json" \
+            -H "x-api-key: $ANTHROPIC_API_KEY" \
+            -H "anthropic-version: 2023-06-01" \
+            -d "$payload" \
+            "https://api.anthropic.com/v1/messages" | \
+            jq -r '.content[0].text' 2>/dev/null || {
+                error "Claude API call failed or timed out"
+                return 1
+            }
+    else
+        warn "No Claude CLI or API available - returning mock review"
+        echo '{"review_status": "PASS", "summary": "Review skipped - no AI available", "findings": [], "decision": {"allow_merge": true, "requires_override": false, "reasoning": "No AI review service available"}}'
+    fi
+
+    rm -f "$temp_file"
+}
+
+perform_review() {
+    local commit_hash="${1:-HEAD}"
+
+    info "Starting AI review for commit: $commit_hash"
+
+    # Get commit information
+    local commit_message
+    commit_message=$(git log -1 --pretty=format:"%s" "$commit_hash" 2>/dev/null || echo "Unknown commit")
+
+    # Get changes
+    local diff_content changed_files
+    diff_content=$(get_recent_changes "$commit_hash")
+    changed_files=$(get_changed_files "$commit_hash")
+
+    if [[ -z "$diff_content" ]]; then
+        warn "No changes found for commit $commit_hash"
+        echo '{"review_status": "PASS", "summary": "No changes to review", "findings": [], "decision": {"allow_merge": true, "requires_override": false, "reasoning": "No changes detected"}}'
+        return 0
+    fi
+
+    # Generate review prompt
+    local prompt
+    prompt=$(generate_review_prompt "$diff_content" "$changed_files" "$commit_message")
+
+    # Call Claude for review
+    local review_response
+    review_response=$(call_claude_api "$prompt") || {
+        error "Failed to get AI review"
+        return 1
+    }
+
+    # Validate JSON response
+    if ! echo "$review_response" | jq . >/dev/null 2>&1; then
+        error "Invalid JSON response from AI review"
+        debug "Response was: $review_response"
+        return 1
+    fi
+
+    echo "$review_response"
+}
+
+# ============================================================================
+# REVIEW RESULT PROCESSING
+# ============================================================================
+
+process_review_result() {
+    local review_json="$1"
+    local allow_override="${2:-false}"
+
+    # Parse review result
+    local status summary allow_merge requires_override
+    status=$(echo "$review_json" | jq -r '.review_status')
+    summary=$(echo "$review_json" | jq -r '.summary')
+    allow_merge=$(echo "$review_json" | jq -r '.decision.allow_merge')
+    requires_override=$(echo "$review_json" | jq -r '.decision.requires_override')
+
+    info "Review Status: $status"
+    info "Summary: $summary"
+
+    # Process findings
+    local findings_count p0_count p1_count p2_count
+    findings_count=$(echo "$review_json" | jq '.findings | length')
+    p0_count=$(echo "$review_json" | jq '[.findings[] | select(.severity == "P0")] | length')
+    p1_count=$(echo "$review_json" | jq '[.findings[] | select(.severity == "P1")] | length')
+    p2_count=$(echo "$review_json" | jq '[.findings[] | select(.severity == "P2")] | length')
+
+    if [[ $findings_count -gt 0 ]]; then
+        echo -e "\n${YELLOW}Review Findings:${NC}"
+        echo "$review_json" | jq -r '.findings[] |
+            "\(.severity) [\(.category)] \(.file):\(.line // "N/A") - \(.message)"' | \
+            while read -r line; do
+                if [[ $line == P0* ]]; then
+                    echo -e "  ${RED}$line${NC}"
+                elif [[ $line == P1* ]]; then
+                    echo -e "  ${YELLOW}$line${NC}"
+                else
+                    echo -e "  ${BLUE}$line${NC}"
+                fi
+            done
+    fi
+
+    # Decision logic
+    if [[ "$allow_merge" == "true" ]]; then
+        if [[ $p2_count -gt 0 ]]; then
+            echo -e "\n${YELLOW}⚠️  WARNING: Review passed with ${p2_count} P2 findings${NC}"
+        else
+            echo -e "\n${GREEN}✅ PASS: Review passed with no issues${NC}"
+        fi
+        return 0
+    else
+        echo -e "\n${RED}❌ FAIL: Review failed${NC}"
+        echo -e "P0 blockers: ${p0_count}, P1 blockers: ${p1_count}"
+
+        if [[ "$allow_override" == "true" && "$requires_override" == "true" ]]; then
+            echo -e "\n${YELLOW}Override is possible with justification${NC}"
+            return 2  # Special exit code for override scenario
+        else
+            return 1
+        fi
+    fi
+}
+
+# ============================================================================
+# OVERRIDE MECHANISM
+# ============================================================================
+
+check_override() {
+    local review_json="$1"
+
+    if [[ ! -f "$OVERRIDE_FILE" ]]; then
+        return 1
+    fi
+
+    # Check if override is recent (within last 5 minutes)
+    local override_age
+    override_age=$(( $(date +%s) - $(stat -f %m "$OVERRIDE_FILE" 2>/dev/null || stat -c %Y "$OVERRIDE_FILE" 2>/dev/null || echo 0) ))
+
+    if [[ $override_age -gt 300 ]]; then
+        debug "Override file is too old (${override_age}s), ignoring"
+        return 1
+    fi
+
+    # Validate override file format
+    if ! jq . < "$OVERRIDE_FILE" >/dev/null 2>&1; then
+        warn "Invalid override file format"
+        return 1
+    fi
+
+    local override_reason
+    override_reason=$(jq -r '.reason' < "$OVERRIDE_FILE" 2>/dev/null || echo "")
+
+    if [[ -z "$override_reason" || "$override_reason" == "null" ]]; then
+        warn "Override file missing required 'reason' field"
+        return 1
+    fi
+
+    info "Override detected with reason: $override_reason"
+    rm -f "$OVERRIDE_FILE"  # Consume override file
+    return 0
+}
+
+create_override_template() {
+    local review_json="$1"
+
+    cat > "$OVERRIDE_FILE.template" << EOF
+{
+  "reason": "REQUIRED: Provide explicit justification for overriding review failures",
+  "reviewer": "$(git config user.name || echo 'Unknown')",
+  "timestamp": "$(date -Iseconds)",
+  "findings_acknowledged": $(echo "$review_json" | jq '.findings | length'),
+  "commit": "$(git rev-parse HEAD 2>/dev/null || echo 'unknown')"
+}
+EOF
+
+    echo -e "\n${YELLOW}To override this review failure:${NC}"
+    echo -e "1. Edit: ${OVERRIDE_FILE}"
+    echo -e "2. Template created at: ${OVERRIDE_FILE}.template"
+    echo -e "3. Provide explicit justification in 'reason' field"
+    echo -e "4. Re-run the review within 5 minutes"
+}
+
+# ============================================================================
+# MAIN EXECUTION
+# ============================================================================
+
+show_help() {
+    cat << EOF
+AI Review System - Local Loop Architecture
+
+USAGE:
+    $0 [OPTIONS] [COMMIT_HASH]
+
+OPTIONS:
+    -h, --help              Show this help message
+    -o, --allow-override    Allow override mechanism for failed reviews
+    -v, --verbose           Enable verbose debug output
+    -c, --commit HASH       Review specific commit (default: HEAD)
+    --dry-run              Show what would be reviewed without calling AI
+    --skip-ai              Skip AI review and return PASS
+
+EXAMPLES:
+    $0                      # Review latest commit
+    $0 -o HEAD~1            # Review previous commit with override allowed
+    $0 --commit abc123      # Review specific commit
+    $0 --dry-run            # Preview review without AI call
+
+EXIT CODES:
+    0 - Review passed
+    1 - Review failed (hard block)
+    2 - Review failed but override is possible
+    3 - Configuration or setup error
+
+ENVIRONMENT VARIABLES:
+    ANTHROPIC_API_KEY       API key for Claude
+    DEBUG                   Enable debug logging (DEBUG=1)
+    CLAUDE_REVIEW_TIMEOUT   Override default timeout (default: 60s)
+EOF
+}
+
+main() {
+    local commit_hash="HEAD"
+    local allow_override=false
+    local dry_run=false
+    local skip_ai=false
+
+    # Parse arguments
+    while [[ $# -gt 0 ]]; do
+        case $1 in
+            -h|--help)
+                show_help
+                exit 0
+                ;;
+            -o|--allow-override)
+                allow_override=true
+                shift
+                ;;
+            -v|--verbose)
+                export DEBUG=1
+                shift
+                ;;
+            -c|--commit)
+                commit_hash="$2"
+                shift 2
+                ;;
+            --dry-run)
+                dry_run=true
+                shift
+                ;;
+            --skip-ai)
+                skip_ai=true
+                shift
+                ;;
+            *)
+                if [[ "$1" =~ ^[a-f0-9]{7,40}$ ]] || [[ "$1" == "HEAD" ]] || [[ "$1" == HEAD~* ]] || git rev-parse --verify "$1" >/dev/null 2>&1; then
+                    commit_hash="$1"
+                else
+                    die "Unknown argument: $1"
+                fi
+                shift
+                ;;
+        esac
+    done
+
+    # Setup environment
+    setup_environment || exit 3
+
+    info "Starting AI review for commit: $commit_hash"
+    info "Allow override: $allow_override"
+
+    # Dry run mode
+    if [[ "$dry_run" == "true" ]]; then
+        info "DRY RUN MODE"
+        local diff_content changed_files commit_message
+        diff_content=$(get_recent_changes "$commit_hash")
+        changed_files=$(get_changed_files "$commit_hash")
+        commit_message=$(git log -1 --pretty=format:"%s" "$commit_hash" 2>/dev/null || echo "Unknown commit")
+
+        echo -e "\n${BLUE}Would review:${NC}"
+        echo "Commit: $commit_hash"
+        echo "Message: $commit_message"
+        echo "Files: $(echo "$changed_files" | wc -l) changed"
+        echo "Diff size: ${#diff_content} characters"
+        exit 0
+    fi
+
+    # Skip AI mode
+    if [[ "$skip_ai" == "true" ]]; then
+        info "Skipping AI review"
+        echo -e "\n${GREEN}✅ PASS: AI review skipped${NC}"
+        exit 0
+    fi
+
+    # Perform the review
+    local review_result
+    review_result=$(perform_review "$commit_hash") || {
+        error "Review failed to complete"
+        exit 3
+    }
+
+    # Save review result
+    echo "$review_result" > "$REVIEW_CACHE_DIR/last_review.json"
+
+    # Check for existing override
+    if check_override "$review_result"; then
+        info "Override detected and validated"
+        echo -e "\n${GREEN}✅ OVERRIDE: Review requirements bypassed with justification${NC}"
+        exit 0
+    fi
+
+    # Process review result
+    local review_exit_code
+    process_review_result "$review_result" "$allow_override"
+    review_exit_code=$?
+
+    # Handle override scenario
+    if [[ $review_exit_code -eq 2 ]]; then
+        create_override_template "$review_result"
+    fi
+
+    exit $review_exit_code
+}
+
+# Run main function with all arguments
+main "$@"

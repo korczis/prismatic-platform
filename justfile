@@ -1957,6 +1957,155 @@ quality:
 
     echo -e "{{GREEN}}✅ All quality gates passed!{{NC}}"
 
+# ============================================================================
+# 🤖 AI REVIEW SYSTEM - Local Loop Architecture
+# ============================================================================
+
+# Run AI review for specific commit
+[group('ai-review')]
+ai-review commit="HEAD":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{BLUE}}🤖 Running AI Review for commit: {{commit}}{{NC}}"
+    scripts/ai_review.sh --commit "{{commit}}"
+
+# Run AI review simulation (skip AI call)
+[group('ai-review')]
+ai-review-mock commit="HEAD":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{BLUE}}🤖 Running AI Review (mock mode) for commit: {{commit}}{{NC}}"
+    scripts/ai_review.sh --skip-ai --commit "{{commit}}"
+
+# Run AI review with override capability
+[group('ai-review')]
+ai-review-override commit="HEAD":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{BLUE}}🤖 Running AI Review (with override) for commit: {{commit}}{{NC}}"
+    scripts/ai_review.sh --allow-override --commit "{{commit}}"
+
+# Show last AI review results
+[group('ai-review')]
+ai-review-show:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    REVIEW_FILE=".cache/ai_review/last_review.json"
+    if [[ -f "$REVIEW_FILE" ]]; then
+        echo -e "{{BLUE}}🤖 Last AI Review Results{{NC}}"
+        scripts/ai_review_parser.sh "$REVIEW_FILE"
+    else
+        echo -e "{{YELLOW}}No previous AI review results found{{NC}}"
+    fi
+
+# Export AI review findings to CSV
+[group('ai-review')]
+ai-review-export format="csv" output="ai_review_findings.csv":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    REVIEW_FILE=".cache/ai_review/last_review.json"
+    if [[ -f "$REVIEW_FILE" ]]; then
+        echo -e "{{BLUE}}📊 Exporting AI Review findings to {{format}}{{NC}}"
+        scripts/ai_review_parser.sh --export "{{format}}" --output "{{output}}" "$REVIEW_FILE"
+    else
+        echo -e "{{RED}}❌ No review results found to export{{NC}}"
+        exit 1
+    fi
+
+# Validate AI review system configuration
+[group('ai-review')]
+ai-review-validate:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{BLUE}}🔧 Validating AI Review System{{NC}}"
+
+    # Check required tools
+    echo "Checking dependencies..."
+    command -v jq >/dev/null || { echo "❌ jq not found"; exit 1; }
+    command -v git >/dev/null || { echo "❌ git not found"; exit 1; }
+
+    # Check scripts
+    echo "Checking scripts..."
+    [[ -x scripts/ai_review.sh ]] || { echo "❌ ai_review.sh not executable"; exit 1; }
+    [[ -x scripts/ai_review_parser.sh ]] || { echo "❌ ai_review_parser.sh not executable"; exit 1; }
+
+    # Check hooks
+    echo "Checking git hooks..."
+    [[ -x .githooks/post-commit-ai-review ]] || { echo "⚠️  post-commit-ai-review not found"; }
+    [[ -x .githooks/pre-push-ai-review ]] || { echo "⚠️  pre-push-ai-review not found"; }
+
+    # Check API configuration
+    if [[ -n "${ANTHROPIC_API_KEY:-}" ]]; then
+        echo "✅ Anthropic API key configured"
+    elif command -v claude >/dev/null; then
+        echo "✅ Claude CLI available"
+    else
+        echo "⚠️  No Claude API configuration found (reviews will be mocked)"
+    fi
+
+    echo -e "{{GREEN}}✅ AI Review System validation completed{{NC}}"
+
+# Test AI review system with dry run
+[group('ai-review')]
+ai-review-test:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{BLUE}}🧪 Testing AI Review System{{NC}}"
+    scripts/ai_review.sh --dry-run
+
+# Create override for current review
+[group('ai-review')]
+ai-review-override-create reason:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    OVERRIDE_FILE=".cache/ai_review/override.json"
+    mkdir -p "$(dirname "$OVERRIDE_FILE")"
+
+    echo '{' > "$OVERRIDE_FILE"
+    echo "  \"reason\": \"{{reason}}\"," >> "$OVERRIDE_FILE"
+    echo "  \"reviewer\": \"$(git config user.name || echo 'Unknown')\"," >> "$OVERRIDE_FILE"
+    echo "  \"timestamp\": \"$(date -Iseconds)\"," >> "$OVERRIDE_FILE"
+    echo "  \"commit\": \"$(git rev-parse HEAD 2>/dev/null || echo 'unknown')\"" >> "$OVERRIDE_FILE"
+    echo '}' >> "$OVERRIDE_FILE"
+
+    echo -e "{{GREEN}}✅ Override created: $OVERRIDE_FILE{{NC}}"
+    echo -e "{{YELLOW}}⚠️  Override is valid for 5 minutes{{NC}}"
+
+# Show AI review statistics
+[group('ai-review')]
+ai-review-stats:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{BLUE}}📊 AI Review System Statistics{{NC}}"
+
+    CACHE_DIR=".cache/ai_review"
+    if [[ -d "$CACHE_DIR" ]]; then
+        echo "Cache directory: $CACHE_DIR"
+        echo "Review log entries: $(wc -l < "$CACHE_DIR/review.log" 2>/dev/null || echo "0")"
+        echo "Last review: $(stat -f %Sm -t '%Y-%m-%d %H:%M:%S' "$CACHE_DIR/last_review.json" 2>/dev/null || echo "Never")"
+
+        # Show recent review statuses
+        if [[ -f "$CACHE_DIR/review.log" ]]; then
+            echo ""
+            echo "Recent review results:"
+            grep -E "(PASS|FAIL|WARNING)" "$CACHE_DIR/review.log" | tail -5 | while read -r line; do
+                if [[ $line == *"PASS"* ]]; then
+                    echo -e "  {{GREEN}}$line{{NC}}"
+                elif [[ $line == *"FAIL"* ]]; then
+                    echo -e "  {{RED}}$line{{NC}}"
+                else
+                    echo -e "  {{YELLOW}}$line{{NC}}"
+                fi
+            done
+        fi
+    else
+        echo "No AI review cache found"
+    fi
+
+# ============================================================================
+# 🏛️ QUALITY GATES & ENFORCEMENT
+# ============================================================================
+
 # 🏛️ Ultimate quality enforcement (Supreme Level)
 [group('quality')]
 quality-ultimate:

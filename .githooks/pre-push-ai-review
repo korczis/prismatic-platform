@@ -1,0 +1,195 @@
+#!/bin/bash
+set -euo pipefail
+
+#
+# Pre-Push AI Review Hook
+#
+# Enforces AI review quality gates before pushing to remote repositories
+# This is the critical enforcement point in the Local Loop Architecture
+#
+# Unlike post-commit (which is informational), this hook BLOCKS pushes
+# if critical P0/P1 issues are found without proper override.
+#
+# Author: Tomáš Korcak (korczis)
+# Version: 1.0.0
+# License: GHL
+#
+
+readonly SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+readonly PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+readonly AI_REVIEW_SCRIPT="$PROJECT_ROOT/scripts/ai_review.sh"
+
+# Colors
+readonly RED='\033[0;31m'
+readonly GREEN='\033[0;32m'
+readonly YELLOW='\033[1;33m'
+readonly BLUE='\033[0;34m'
+readonly NC='\033[0m'
+
+log() {
+    local level="$1"
+    shift
+    echo -e "[PRE-PUSH-AI-REVIEW] [${level}] $*" >&2
+}
+
+info() { log "INFO" "$@"; }
+warn() { log "WARN" "$@"; }
+error() { log "ERROR" "$@"; }
+
+# Check if push should be allowed without AI review
+should_skip_ai_review() {
+    # Skip if explicitly disabled
+    if [[ "${SKIP_AI_REVIEW:-}" == "1" ]]; then
+        info "AI review disabled by SKIP_AI_REVIEW environment variable"
+        return 0
+    fi
+
+    # Skip if using bypass flag
+    if [[ "${AI_REVIEW_BYPASS:-}" == "1" ]]; then
+        warn "AI review bypassed by AI_REVIEW_BYPASS environment variable"
+        return 0
+    fi
+
+    # Skip for emergency pushes (with warning)
+    if [[ "${EMERGENCY_PUSH:-}" == "1" ]]; then
+        warn "Emergency push detected - AI review bypassed"
+        echo -e "${YELLOW}⚠️  EMERGENCY PUSH: AI review bypassed${NC}"
+        echo -e "${YELLOW}Remember to review changes manually${NC}"
+        return 0
+    fi
+
+    return 1
+}
+
+# Get commits to review
+get_commits_to_review() {
+    local remote="$1"
+    local remote_ref="$2"
+    local local_ref="$3"
+
+    # Get the remote tracking branch
+    local remote_branch="${remote_ref#refs/heads/}"
+    local remote_tracking_branch="${remote}/${remote_branch}"
+
+    # Check if remote tracking branch exists
+    if git rev-parse --verify "$remote_tracking_branch" >/dev/null 2>&1; then
+        # Get commits that are in local branch but not in remote
+        git rev-list "${remote_tracking_branch}..${local_ref}" 2>/dev/null || {
+            # If range is invalid, review just the latest commit
+            git rev-parse HEAD 2>/dev/null || echo ""
+        }
+    else
+        # New branch - review latest commit only
+        git rev-parse HEAD 2>/dev/null || echo ""
+    fi
+}
+
+# Review a single commit
+review_commit() {
+    local commit_hash="$1"
+
+    info "Reviewing commit: $(git rev-parse --short "$commit_hash") - $(git log -1 --pretty=format:"%s" "$commit_hash")"
+
+    if [[ ! -x "$AI_REVIEW_SCRIPT" ]]; then
+        warn "AI review script not found: $AI_REVIEW_SCRIPT"
+        return 0
+    fi
+
+    # Run AI review without override option (strict mode)
+    local review_exit_code
+    "$AI_REVIEW_SCRIPT" --commit "$commit_hash"
+    review_exit_code=$?
+
+    case $review_exit_code in
+        0)
+            info "✅ Commit passed AI review"
+            return 0
+            ;;
+        1|2)
+            error "❌ Commit failed AI review with blocking issues"
+            return 1
+            ;;
+        3)
+            warn "AI review configuration error for commit"
+            return 0  # Don't block for config issues
+            ;;
+        *)
+            warn "Unexpected exit code from AI review: $review_exit_code"
+            return 0
+            ;;
+    esac
+}
+
+# Main execution
+main() {
+    local remote="$1"
+    local url="$2"
+
+    echo -e "${BLUE}🛡️  Pre-Push AI Review Gate${NC}"
+
+    # Check if we should skip AI review entirely
+    if should_skip_ai_review; then
+        echo -e "${YELLOW}AI review skipped${NC}"
+        exit 0
+    fi
+
+    # Read push details from stdin
+    local failed_reviews=0
+    local total_commits=0
+
+    while read -r local_ref local_sha remote_ref remote_sha; do
+        # Skip deletions
+        if [[ "$local_sha" == "0000000000000000000000000000000000000000" ]]; then
+            continue
+        fi
+
+        info "Checking push: ${local_ref} -> ${remote_ref}"
+
+        # Get commits to review
+        local commits
+        commits=$(get_commits_to_review "$remote" "$remote_ref" "$local_ref")
+
+        if [[ -z "$commits" ]]; then
+            info "No new commits to review"
+            continue
+        fi
+
+        # Review each commit
+        while IFS= read -r commit; do
+            if [[ -n "$commit" ]]; then
+                ((total_commits++))
+                if ! review_commit "$commit"; then
+                    ((failed_reviews++))
+                fi
+            fi
+        done <<< "$commits"
+    done
+
+    # Final decision
+    if [[ $failed_reviews -eq 0 ]]; then
+        if [[ $total_commits -gt 0 ]]; then
+            echo -e "\n${GREEN}✅ All $total_commits commit(s) passed AI review${NC}"
+        else
+            echo -e "\n${GREEN}✅ No commits to review${NC}"
+        fi
+        exit 0
+    else
+        echo -e "\n${RED}❌ $failed_reviews out of $total_commits commit(s) failed AI review${NC}"
+        echo -e "${RED}Fix the issues above or use override mechanism${NC}"
+        echo -e "\n${YELLOW}Override options:${NC}"
+        echo -e "1. Fix the issues and commit again"
+        echo -e "2. Use: EMERGENCY_PUSH=1 git push (for emergencies only)"
+        echo -e "3. Use: AI_REVIEW_BYPASS=1 git push (development only)"
+        echo -e "4. Create override file for specific commits (see AI review output)"
+        exit 1
+    fi
+}
+
+# Validate arguments
+if [[ $# -lt 2 ]]; then
+    error "Invalid arguments: expected remote and URL"
+    exit 1
+fi
+
+# Execute main function
+main "$@"

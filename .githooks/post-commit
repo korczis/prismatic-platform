@@ -62,4 +62,16 @@ if command -v mix &> /dev/null; then
     disown 2>/dev/null
 fi
 
+# AI Code Review: Run post-commit AI review if available
+# This provides immediate feedback on code quality and potential issues
+AI_REVIEW_HOOK="$(dirname "$0")/post-commit-ai-review"
+if [[ -x "$AI_REVIEW_HOOK" ]]; then
+    echo "[Project Synapse Hook] Running AI code review..."
+    "$AI_REVIEW_HOOK" || {
+        echo "[Project Synapse Hook] AI review completed with warnings (see above)"
+    }
+else
+    echo "[Project Synapse Hook] AI review hook not available"
+fi
+
 exit 0

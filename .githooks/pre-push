@@ -7,6 +7,8 @@ set -euo pipefail
 HOOK_NAME="$(basename "$0")"
 PROJECT_ROOT="$(git rev-parse --show-toplevel)"
 TRINITY_ORCHESTRATOR="$PROJECT_ROOT/apps/prismatic/lib/prismatic/integration/trinity_orchestrator.ex"
+remote_name="${1:-origin}"
+remote_url="${2:-}"
 
 # Trinity Hook Logger
 trinity_log() {
@@ -209,13 +211,34 @@ case "$HOOK_NAME" in
                 PUSH_VIOLATIONS=$((PUSH_VIOLATIONS + 1))
             fi
 
+            # AI Review Quality Gate (added to Local Loop Architecture)
+            trinity_log "Running AI review quality gate..."
+            AI_REVIEW_HOOK="$PROJECT_ROOT/.githooks/pre-push-ai-review"
+            if [[ -x "$AI_REVIEW_HOOK" ]]; then
+                set +e
+                "$AI_REVIEW_HOOK" "$remote_name" "$remote_url"
+                AI_REVIEW_EXIT=$?
+                set -e
+                if [ "$AI_REVIEW_EXIT" -ne 0 ]; then
+                    trinity_log "BLOCKED: AI review failed"
+                    echo ""
+                    echo "[TRINITY-pre-push] ❌ BLOCKED: AI review failed"
+                    echo "  Address AI review findings or use override mechanism"
+                    echo "  See AI review output above for details"
+                    echo ""
+                    PUSH_VIOLATIONS=$((PUSH_VIOLATIONS + 1))
+                fi
+            else
+                trinity_log "AI review hook not available"
+            fi
+
             # Final decision
             if [ "$PUSH_VIOLATIONS" -gt 0 ]; then
                 echo ""
                 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
                 echo "  ❌ PUSH BLOCKED: $PUSH_VIOLATIONS violation(s) detected"
                 echo "  Fix all issues before pushing to remote."
-                echo "  Authority: NO MERCY, NO DOUBTS"
+                echo "  Authority: NO MERCY, NO DOUBTS + AI Review Gate"
                 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
                 exit 1
             fi
