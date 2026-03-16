@@ -187,9 +187,30 @@ defmodule PrismaticQuantumSecurity do
   defp validate_security_level(level) when level in [:standard, :high, :maximum], do: :ok
   defp validate_security_level(level), do: {:error, {:invalid_security_level, level}}
 
+  @telemetry_events [
+    [:prismatic_quantum_security, :initialized],
+    [:prismatic_quantum_security, :application, :started],
+    [:prismatic_quantum_security, :application, :stopped],
+    [:prismatic_quantum_security, :key_manager, :keypair_generated],
+    [:prismatic_quantum_security, :key_manager, :sign],
+    [:prismatic_quantum_security, :key_manager, :verify],
+    [:prismatic_quantum_security, :key_manager, :encapsulate],
+    [:prismatic_quantum_security, :key_manager, :decapsulate],
+    [:prismatic_quantum_security, :key_manager, :key_rotated]
+  ]
+
   defp setup_telemetry(enabled) do
     if enabled do
-      # TODO: Implement telemetry setup when telemetry module is created
+      :telemetry.execute(
+        [:prismatic_quantum_security, :telemetry, :setup],
+        %{event_count: length(@telemetry_events)},
+        %{events: @telemetry_events}
+      )
+
+      Logger.debug(
+        "[QuantumSecurity] Telemetry setup complete, monitoring #{length(@telemetry_events)} events"
+      )
+
       :ok
     else
       :ok
@@ -201,8 +222,50 @@ defmodule PrismaticQuantumSecurity do
   defp quantum_enabled?, do: PrismaticQuantumSecurity.Application.quantum_enabled?()
 
   defp health_status do
-    # TODO: Implement comprehensive health checks
-    :healthy
+    checks = [
+      {:compilation_mode, check_compilation_mode()},
+      {:security_level, validate_security_level(security_level())},
+      {:algorithm_registry, check_algorithm_registry_health()},
+      {:key_manager, check_process_alive(PrismaticQuantumSecurity.KeyManager)},
+      {:session_vault, check_process_alive(PrismaticQuantumSecurity.SessionVault)},
+      {:algorithm_health, check_process_alive(PrismaticQuantumSecurity.Evolution.AlgorithmHealth)}
+    ]
+
+    failed =
+      Enum.filter(checks, fn
+        {_name, :ok} -> false
+        {_name, {:ok, _}} -> false
+        _ -> true
+      end)
+
+    case failed do
+      [] -> :healthy
+      failed_checks when length(failed_checks) <= 2 -> :degraded
+      _ -> :unhealthy
+    end
+  end
+
+  defp check_algorithm_registry_health do
+    try do
+      case PrismaticQuantumSecurity.AlgorithmRegistry.list_algorithms() do
+        algorithms when is_list(algorithms) and length(algorithms) > 0 -> :ok
+        [] -> {:error, :no_algorithms_registered}
+      end
+    rescue
+      _ -> {:error, :algorithm_registry_unavailable}
+    catch
+      :exit, _ -> {:error, :algorithm_registry_unavailable}
+    end
+  end
+
+  defp check_process_alive(process_name) do
+    case Process.whereis(process_name) do
+      pid when is_pid(pid) ->
+        if Process.alive?(pid), do: :ok, else: {:error, :process_dead}
+
+      nil ->
+        {:error, :process_not_found}
+    end
   end
 
   defp run_tests(tests) do
@@ -236,8 +299,35 @@ defmodule PrismaticQuantumSecurity do
   end
 
   defp test_telemetry_setup do
-    # TODO: Test actual telemetry when implemented
-    :ok
+    test_ref = make_ref()
+    test_pid = self()
+
+    handler_id = "quantum_security_self_test_#{inspect(test_ref)}"
+
+    :telemetry.attach(
+      handler_id,
+      [:prismatic_quantum_security, :self_test, :probe],
+      fn _event, _measurements, _metadata, _config ->
+        send(test_pid, {:telemetry_probe, test_ref})
+      end,
+      nil
+    )
+
+    :telemetry.execute(
+      [:prismatic_quantum_security, :self_test, :probe],
+      %{timestamp: System.monotonic_time()},
+      %{}
+    )
+
+    result =
+      receive do
+        {:telemetry_probe, ^test_ref} -> :ok
+      after
+        1_000 -> {:error, :telemetry_not_functioning}
+      end
+
+    :telemetry.detach(handler_id)
+    result
   end
 
   defp test_application_status do

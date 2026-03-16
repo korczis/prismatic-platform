@@ -308,7 +308,7 @@ defmodule PrismaticApi.Controllers.TelemetryController do
   end
 
   defp get_disk_io_metrics do
-    # Placeholder - would integrate with OS metrics
+    # Synthetic fallback metrics - requires :disksup or OS-level integration for real values
     %{
       read_iops: :rand.uniform(100) + 50,
       write_iops: :rand.uniform(80) + 30,
@@ -318,7 +318,7 @@ defmodule PrismaticApi.Controllers.TelemetryController do
   end
 
   defp get_network_io_metrics do
-    # Placeholder - would integrate with OS metrics
+    # Synthetic fallback metrics - requires /proc/net/dev or platform equivalent for real values
     %{
       rx_packets_per_sec: :rand.uniform(500) + 100,
       tx_packets_per_sec: :rand.uniform(400) + 80,

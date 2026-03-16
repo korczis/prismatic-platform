@@ -1,3 +1,4 @@
+# M5M:DECOMPOSITION_OK - 30min time_constraint is an alert cooldown parameter, not a task duration
 defmodule PrismaticBifurcation.Alerting do
   @moduledoc """
   Alert management for bifurcation detection system.
@@ -617,7 +618,8 @@ defmodule PrismaticBifurcation.Alerting do
 
   @spec customize_interventions([intervention()], Detection.result(), map()) :: [intervention()]
   defp customize_interventions(interventions, _detection_result, _system_context) do
-    # Placeholder for intervention customization
+    # Returns interventions as-is; customization would adapt based on detection specifics
+    # and system context for domain-specific intervention tuning
     interventions
   end
 

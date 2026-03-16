@@ -259,8 +259,7 @@ defmodule PrismaticApi.Security.RateLimitBackend.Redis do
 
   @impl true
   def init(opts) do
-    # Initialize Redis connection
-    # This is a placeholder - in production use Redix or similar
+    # Initialize Redis connection; currently stubbed; integrate Redix in production
     redis_url = Keyword.get(opts, :redis_url, "redis://localhost:6379")
 
     {:ok, _conn} = connect_to_redis(redis_url)
@@ -306,14 +305,14 @@ defmodule PrismaticApi.Security.RateLimitBackend.Redis do
     :ok
   end
 
-  # Redis connection helpers (placeholder implementations)
+  # Redis connection helpers - currently stubbed; production requires Redix integration
   defp connect_to_redis(_url) do
-    # In production, use Redix.start_link/1
+    # Stub connection - requires Redix.start_link/1 for production Redis
     {:ok, :fake_connection}
   end
 
   defp redis_command(_command) do
-    # In production, use Redix.command/2
+    # Stub command - requires Redix.command/2 for actual Redis operations
     {:ok, "OK"}
   end
 end

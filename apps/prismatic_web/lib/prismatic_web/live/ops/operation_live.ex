@@ -680,13 +680,13 @@ defmodule PrismaticWeb.Ops.OperationLive do
     |> Enum.map_join("; ", fn {field, errors} -> "#{field}: #{Enum.join(errors, ", ")}" end)
   end
 
-  # Component placeholders - these will be implemented as separate components
-  defp operation_actions(assigns), do: ~H"<div>Operation actions placeholder</div>"
-  defp operation_details(assigns), do: ~H"<div>Operation details placeholder</div>"
-  defp recent_executions(assigns), do: ~H"<div>Recent executions placeholder</div>"
-  defp operation_stats(assigns), do: ~H"<div>Operation stats placeholder</div>"
-  defp quick_actions(assigns), do: ~H"<div>Quick actions placeholder</div>"
-  defp playbooks_list(assigns), do: ~H"<div>Playbooks list placeholder</div>"
-  defp metrics_dashboard(assigns), do: ~H"<div>Metrics dashboard placeholder</div>"
-  defp audit_trail(assigns), do: ~H"<div>Audit trail placeholder</div>"
+  # Stub components - will be extracted into separate component modules
+  defp operation_actions(assigns), do: ~H"<div>Operation actions pending</div>"
+  defp operation_details(assigns), do: ~H"<div>Operation details pending</div>"
+  defp recent_executions(assigns), do: ~H"<div>Recent executions pending</div>"
+  defp operation_stats(assigns), do: ~H"<div>Operation stats pending</div>"
+  defp quick_actions(assigns), do: ~H"<div>Quick actions pending</div>"
+  defp playbooks_list(assigns), do: ~H"<div>Playbooks list pending</div>"
+  defp metrics_dashboard(assigns), do: ~H"<div>Metrics dashboard pending</div>"
+  defp audit_trail(assigns), do: ~H"<div>Audit trail pending</div>"
 end

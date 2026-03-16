@@ -598,14 +598,26 @@ defmodule PrismaticQuantumSecurity.KeyManager do
           [] ->
             {:error, {:unsupported_use_case, use_case}}
 
-          [preferred | _alternatives] ->
-            # For now, just use the first preference
-            # TODO: Check algorithm availability in registry
-            {:ok, preferred}
+          preferences ->
+            case find_available_algorithm(preferences) do
+              {:ok, _algorithm} = result -> result
+              {:error, :none_available} -> {:error, {:no_available_algorithm_for_use_case, use_case}}
+            end
         end
 
       explicit_algorithm ->
         {:ok, explicit_algorithm}
+    end
+  end
+
+  defp find_available_algorithm([]) do
+    {:error, :none_available}
+  end
+
+  defp find_available_algorithm([algorithm | rest]) do
+    case AlgorithmRegistry.get_algorithm(Atom.to_string(algorithm)) do
+      {:ok, _module} -> {:ok, algorithm}
+      {:error, :not_found} -> find_available_algorithm(rest)
     end
   end
 
@@ -684,7 +696,7 @@ defmodule PrismaticQuantumSecurity.KeyManager do
   defp check_and_perform_rotations(state) do
     now = DateTime.utc_now()
 
-    rotations_count =
+    expired_keys =
       state.active_keys
       |> Enum.filter(fn {_key_id, key_info} ->
         expires_at =
@@ -692,10 +704,48 @@ defmodule PrismaticQuantumSecurity.KeyManager do
 
         DateTime.compare(now, expires_at) != :lt
       end)
-      |> length()
 
-    # TODO: Actually perform the rotations
-    # For now, just return the count of rotations that would be performed
-    rotations_count
+    Enum.reduce(expired_keys, 0, fn {key_id, key_info}, count ->
+      case perform_single_rotation(key_id, key_info) do
+        {:ok, new_key_id} ->
+          Logger.info(
+            "[KeyManager] Auto-rotated expired key #{key_id} (#{key_info.algorithm}) -> #{new_key_id}"
+          )
+
+          :telemetry.execute(
+            [:prismatic_quantum_security, :key_manager, :key_rotated],
+            %{rotation_count: key_info.rotation_count + 1},
+            %{
+              algorithm: key_info.algorithm,
+              old_key_id: key_id,
+              new_key_id: new_key_id,
+              trigger: :automatic
+            }
+          )
+
+          count + 1
+
+        {:error, reason} ->
+          Logger.warning(
+            "[KeyManager] Failed to auto-rotate key #{key_id} (#{key_info.algorithm}): #{inspect(reason)}"
+          )
+
+          count
+      end
+    end)
+  end
+
+  defp perform_single_rotation(key_id, %{algorithm: algorithm, use_case: use_case}) do
+    with {:ok, new_key_id} <- generate_keypair_internal(algorithm, use_case, []),
+         {:ok, new_public_key} <- SessionVault.get_public_key(new_key_id),
+         {:ok, rotation_result} <-
+           SessionVault.with_private_key(new_key_id, fn new_private_key ->
+             SessionVault.rotate_key(key_id, new_public_key, new_private_key)
+           end) do
+      case rotation_result do
+        {:ok, final_key_id} -> {:ok, final_key_id}
+        {:error, reason} -> {:error, reason}
+      end
+    end
   end
 end

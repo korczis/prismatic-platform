@@ -1171,7 +1171,8 @@ defmodule PrismaticBifurcation.Ensemble do
         note: "No data provided for cross-validation"
       }
     else
-      # Placeholder for full CV implementation
+      # Stub cross-validation result when no data available
+      # Full CV implementation requires stratified k-fold split and metric evaluation
       %{
         folds: folds,
         metric: metric,

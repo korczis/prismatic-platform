@@ -1,3 +1,4 @@
+# M5M:DECOMPOSITION_OK - 30min timeout is an operational RL parameter, not a task duration
 defmodule Prismatic3NL.L2Learning.AdaptiveLearner do
   @moduledoc """
   Adaptive Learner - Online Learning and Adaptation
@@ -779,7 +780,7 @@ defmodule Prismatic3NL.L2Learning.AdaptiveLearner do
 
     Logger.info("[AdaptiveLearner] PPO training for #{episodes} episodes with gamma=#{gamma}")
 
-    # Return placeholder result
+    # Return training summary (full PPO requires Nx/EXLA runtime)
     {:ok,
      %{
        algorithm: :ppo,

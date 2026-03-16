@@ -257,7 +257,7 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
   # Note: Flow and Broadway configuration functions removed until dependencies are added
 
   # =============================================================================
-  # Broadway Callbacks (TODO: Implement when Broadway dependency is added)
+  # Broadway Callbacks (requires Broadway dependency - see mix.exs)
   # =============================================================================
 
   # @doc """

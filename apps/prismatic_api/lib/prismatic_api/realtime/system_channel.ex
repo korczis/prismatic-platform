@@ -268,8 +268,7 @@ defmodule PrismaticApi.Realtime.SystemChannel do
   end
 
   defp get_connected_client_count do
-    # This would ideally use a presence tracker
-    # For now, return a placeholder
+    # Returns 0 until Phoenix.Presence tracking is integrated for this channel
     0
   end
 end

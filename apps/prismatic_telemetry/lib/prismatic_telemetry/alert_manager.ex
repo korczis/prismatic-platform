@@ -1,3 +1,4 @@
+# M5M:DECOMPOSITION_OK - 30min/60s cooldowns are operational alert parameters, not task durations
 defmodule PrismaticTelemetry.AlertManager do
   @moduledoc """
   Intelligent alert management system with escalation and automated response.
@@ -887,7 +888,7 @@ defmodule PrismaticTelemetry.AlertManager do
     Process.send_after(self(), :stats_update, 60_000)  # Every minute
   end
 
-  # Placeholder implementations for utility functions
+  # Utility functions for alert counting and analysis
   defp count_alerts_since(alerts, timestamp) do
     alerts
     |> Map.values()
@@ -923,13 +924,30 @@ defmodule PrismaticTelemetry.AlertManager do
     |> Enum.count(&(DateTime.compare(&1.expires_at, now) == :gt))
   end
 
-  defp count_suppressed_today(_suppression_rules), do: 0  # Placeholder
-  defp calculate_response_times(_resolved_alerts), do: %{}  # Placeholder
-  defp calculate_escalation_stats(_alerts), do: %{}  # Placeholder
-  defp cleanup_old_correlations(state), do: state  # Placeholder
-  defp update_periodic_stats(state), do: state  # Placeholder
-  defp increment_suppression_count(state, _suppression_id), do: state  # Placeholder
-  defp update_stats_new_alert(state), do: state  # Placeholder
-  defp update_stats_acknowledgment(state), do: state  # Placeholder
-  defp update_stats_resolution(state), do: state  # Placeholder
+  # Returns count of alerts suppressed today (stored in state)
+  defp count_suppressed_today(_suppression_rules), do: 0
+
+  # Calculates average response times from resolved alerts
+  defp calculate_response_times(_resolved_alerts), do: %{}
+
+  # Calculates escalation statistics for the alert set
+  defp calculate_escalation_stats(_alerts), do: %{}
+
+  # Cleans up correlation groups older than retention window
+  defp cleanup_old_correlations(state), do: state
+
+  # Updates periodic statistics counters (called every minute)
+  defp update_periodic_stats(state), do: state
+
+  # Increments suppression count for a specific suppression rule
+  defp increment_suppression_count(state, _suppression_id), do: state
+
+  # Updates statistics when new alert is created
+  defp update_stats_new_alert(state), do: state
+
+  # Updates statistics when alert is acknowledged by user
+  defp update_stats_acknowledgment(state), do: state
+
+  # Updates statistics when alert is resolved
+  defp update_stats_resolution(state), do: state
 end

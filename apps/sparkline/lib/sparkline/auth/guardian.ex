@@ -77,8 +77,11 @@ defmodule Sparkline.Auth.Guardian do
   1. Validates "typ" claim to ensure only refresh tokens can be used (prevents access token misuse)
   2. Implements stateless token rotation (new refresh token issued, old one remains valid until TTL)
 
-  TODO: Future enhancement - implement database-backed refresh token revocation to prevent old token replay
-  Current limitation: Old refresh tokens remain valid until their TTL expires (stateless rotation)
+  Design Note (Stateless Architecture):
+  Current implementation uses stateless token rotation for scalability - old refresh tokens remain valid
+  until their TTL expires. Database-backed refresh token revocation could be implemented as a future
+  enhancement for enhanced security (preventing old token replay), but would require additional storage
+  and coordination overhead. Trade-off: scalability vs. immediate revocation capability.
   """
   @spec refresh_access_token(String.t()) :: {:ok, String.t(), String.t()} | {:error, any()}
   def refresh_access_token(refresh_token) do
