@@ -56,9 +56,9 @@ for file in $MIX_FILES; do
     if [[ "$file" == *mix.exs ]]; then
 
         # CHECK 1: override: true without justification comment
-        overrides=$(echo "$new_lines" | grep -cE '^\+.*override:\s*true' 2>/dev/null || echo "0")
+        overrides=$(echo "$new_lines" | grep -cE '^\+.*override:\s*true' 2>/dev/null || true)
         if [[ "$overrides" -gt 0 ]]; then
-            has_comment=$(echo "$staged_content" | grep -B1 'override: true' | grep -cE '# DEPS:OVERRIDE_OK' 2>/dev/null || echo "0")
+            has_comment=$(echo "$staged_content" | grep -B1 'override: true' | grep -cE '# DEPS:OVERRIDE_OK' 2>/dev/null || true)
             if [[ "$has_comment" -eq 0 ]]; then
                 if ! echo "$staged_content" | grep -q "# DEPS:OVERRIDE_OK" 2>/dev/null; then
                     add_violation "$file" "OVERRIDE" \
@@ -68,7 +68,7 @@ for file in $MIX_FILES; do
         fi
 
         # CHECK 2: Git dependencies pointing to master/main (unstable)
-        git_main=$(echo "$new_lines" | grep -cE '^\+.*git:.*branch:\s*"(main|master)"' 2>/dev/null || echo "0")
+        git_main=$(echo "$new_lines" | grep -cE '^\+.*git:.*branch:\s*"(main|master)"' 2>/dev/null || true)
         if [[ "$git_main" -gt 0 ]]; then
             if ! echo "$staged_content" | grep -q "# DEPS:GIT_BRANCH_OK" 2>/dev/null; then
                 add_violation "$file" "GIT_UNSTABLE" \
@@ -77,10 +77,10 @@ for file in $MIX_FILES; do
         fi
 
         # CHECK 3: Path dependencies in non-umbrella context
-        path_deps=$(echo "$new_lines" | grep -cE '^\+.*path:\s*"\.\.' 2>/dev/null || echo "0")
+        path_deps=$(echo "$new_lines" | grep -cE '^\+.*path:\s*"\.\.' 2>/dev/null || true)
         if [[ "$path_deps" -gt 0 ]]; then
             # Allow in_umbrella path deps
-            umbrella_deps=$(echo "$new_lines" | grep -cE 'in_umbrella:\s*true' 2>/dev/null || echo "0")
+            umbrella_deps=$(echo "$new_lines" | grep -cE 'in_umbrella:\s*true' 2>/dev/null || true)
             non_umbrella=$((path_deps - umbrella_deps))
             if [[ "$non_umbrella" -gt 0 ]]; then
                 if ! echo "$staged_content" | grep -q "# DEPS:PATH_OK" 2>/dev/null; then
@@ -91,7 +91,7 @@ for file in $MIX_FILES; do
         fi
 
         # CHECK 4: Dependency without version constraint
-        no_version=$(echo "$new_lines" | grep -E '^\+\s+\{:[a-z_]+\}' 2>/dev/null | grep -cvE '"~>|">|"<|"==' 2>/dev/null || echo "0")
+        no_version=$(echo "$new_lines" | grep -E '^\+\s+\{:[a-z_]+\}' 2>/dev/null | grep -cvE '"~>|">|"<|"==' 2>/dev/null || true)
         if [[ "$no_version" -gt 0 ]]; then
             if ! echo "$staged_content" | grep -q "# DEPS:NO_VERSION_OK" 2>/dev/null; then
                 add_violation "$file" "NO_VERSION" \
@@ -100,9 +100,9 @@ for file in $MIX_FILES; do
         fi
 
         # CHECK 5: Compile-time dependency in runtime (missing runtime: false)
-        compile_deps=$(echo "$new_lines" | grep -cE '^\+.*\{:(credo|dialyxir|ex_doc|excoveralls|mix_test_watch)' 2>/dev/null || echo "0")
+        compile_deps=$(echo "$new_lines" | grep -cE '^\+.*\{:(credo|dialyxir|ex_doc|excoveralls|mix_test_watch)' 2>/dev/null || true)
         if [[ "$compile_deps" -gt 0 ]]; then
-            has_runtime_false=$(echo "$new_lines" | grep -E '(credo|dialyxir|ex_doc|excoveralls|mix_test_watch)' | grep -cE 'runtime: false' 2>/dev/null || echo "0")
+            has_runtime_false=$(echo "$new_lines" | grep -E '(credo|dialyxir|ex_doc|excoveralls|mix_test_watch)' | grep -cE 'runtime: false' 2>/dev/null || true)
             if [[ "$has_runtime_false" -lt "$compile_deps" ]]; then
                 if ! echo "$staged_content" | grep -q "# DEPS:RUNTIME_OK" 2>/dev/null; then
                     add_violation "$file" "RUNTIME_DEV_DEP" \

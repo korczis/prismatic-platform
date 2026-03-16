@@ -70,8 +70,8 @@ for file in $STAGED_FILES; do
     new_lines=$(echo "$diff_content" | grep '^\+' | grep -v '^\+\+\+' || true)
 
     # CHECK 1: Bare rescue without specific exception type
-    bare_rescues=$(echo "$new_lines" | grep -cE '^\+.*rescue\s*$' 2>/dev/null || echo "0")
-    bare_rescues2=$(echo "$new_lines" | grep -cE '^\+\s+rescue\s+_\s*->' 2>/dev/null || echo "0")
+    bare_rescues=$(echo "$new_lines" | grep -cE '^\+.*rescue\s*$' 2>/dev/null || true)
+    bare_rescues2=$(echo "$new_lines" | grep -cE '^\+\s+rescue\s+_\s*->' 2>/dev/null || true)
     if [[ "$bare_rescues" -gt 0 ]] || [[ "$bare_rescues2" -gt 0 ]]; then
         if ! echo "$staged_content" | grep -q "# ZERO:BARE_RESCUE_OK" 2>/dev/null; then
             add_violation "$file" "BARE_RESCUE" \
@@ -80,7 +80,7 @@ for file in $STAGED_FILES; do
     fi
 
     # CHECK 2: catch :exit without explicit handling
-    catch_exits=$(echo "$new_lines" | grep -cE '^\+.*catch\s+:exit' 2>/dev/null || echo "0")
+    catch_exits=$(echo "$new_lines" | grep -cE '^\+.*catch\s+:exit' 2>/dev/null || true)
     if [[ "$catch_exits" -gt 0 ]]; then
         if ! echo "$staged_content" | grep -q "# ZERO:CATCH_EXIT_OK" 2>/dev/null; then
             add_violation "$file" "CATCH_EXIT" \
@@ -89,7 +89,7 @@ for file in $STAGED_FILES; do
     fi
 
     # CHECK 3: Silenced errors (rescue _ -> :ok, rescue _ -> nil, rescue _ -> :error)
-    silenced=$(echo "$new_lines" | grep -cE '^\+.*rescue.*->.*(:ok|nil|:error)\s*$' 2>/dev/null || echo "0")
+    silenced=$(echo "$new_lines" | grep -cE '^\+.*rescue.*->.*(:ok|nil|:error)\s*$' 2>/dev/null || true)
     if [[ "$silenced" -gt 0 ]]; then
         if ! echo "$staged_content" | grep -q "# ZERO:SILENCE_OK" 2>/dev/null; then
             add_violation "$file" "SILENCED_ERROR" \
@@ -98,7 +98,7 @@ for file in $STAGED_FILES; do
     fi
 
     # CHECK 4: Process.exit/2 usage (dangerous, prefer GenServer.stop or supervision)
-    process_exits=$(echo "$new_lines" | grep -cE '^\+.*Process\.exit\(' 2>/dev/null || echo "0")
+    process_exits=$(echo "$new_lines" | grep -cE '^\+.*Process\.exit\(' 2>/dev/null || true)
     if [[ "$process_exits" -gt 0 ]]; then
         if ! echo "$staged_content" | grep -q "# ZERO:PROCESS_EXIT_OK" 2>/dev/null; then
             add_violation "$file" "PROCESS_EXIT" \
@@ -107,7 +107,7 @@ for file in $STAGED_FILES; do
     fi
 
     # CHECK 5: String.to_atom (memory leak risk, unbounded atom table)
-    to_atom=$(echo "$new_lines" | grep -cE '^\+.*String\.to_atom\(' 2>/dev/null || echo "0")
+    to_atom=$(echo "$new_lines" | grep -cE '^\+.*String\.to_atom\(' 2>/dev/null || true)
     if [[ "$to_atom" -gt 0 ]]; then
         if ! echo "$staged_content" | grep -q "# ZERO:TO_ATOM_OK" 2>/dev/null; then
             add_violation "$file" "STRING_TO_ATOM" \
@@ -116,7 +116,7 @@ for file in $STAGED_FILES; do
     fi
 
     # CHECK 6: raise with bare string (should use structured exceptions)
-    bare_raise=$(echo "$new_lines" | grep -cE '^\+\s+raise\s+"[^"]*"\s*$' 2>/dev/null || echo "0")
+    bare_raise=$(echo "$new_lines" | grep -cE '^\+\s+raise\s+"[^"]*"\s*$' 2>/dev/null || true)
     if [[ "$bare_raise" -gt 0 ]]; then
         if ! echo "$staged_content" | grep -q "# ZERO:BARE_RAISE_OK" 2>/dev/null; then
             add_violation "$file" "BARE_RAISE" \
@@ -125,7 +125,7 @@ for file in $STAGED_FILES; do
     fi
 
     # CHECK 7: Unsafe :erlang.binary_to_term (deserialization attack vector)
-    binary_to_term=$(echo "$new_lines" | grep -cE '^\+.*:erlang\.binary_to_term\(' 2>/dev/null || echo "0")
+    binary_to_term=$(echo "$new_lines" | grep -cE '^\+.*:erlang\.binary_to_term\(' 2>/dev/null || true)
     if [[ "$binary_to_term" -gt 0 ]]; then
         if ! echo "$new_lines" | grep -qE 'binary_to_term\(.*\[:safe\]' 2>/dev/null; then
             if ! echo "$staged_content" | grep -q "# ZERO:BINARY_TERM_OK" 2>/dev/null; then

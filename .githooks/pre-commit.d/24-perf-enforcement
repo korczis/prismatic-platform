@@ -67,11 +67,11 @@ for file in $STAGED_FILES; do
 
     # CHECK 1: N+1 Query Detection - Repo call inside Enum.each/map/reduce
     # Pattern: Enum.each/map containing Repo.get/one/all/insert/update
-    n_plus_one=$(echo "$staged_content" | grep -cE 'Enum\.(each|map|reduce|flat_map)\(.*fn.*->' 2>/dev/null || echo "0")
+    n_plus_one=$(echo "$staged_content" | grep -cE 'Enum\.(each|map|reduce|flat_map)\(.*fn.*->' 2>/dev/null || true)
     if [[ "$n_plus_one" -gt 0 ]]; then
         repo_in_enum=$(echo "$staged_content" | \
             sed -n '/Enum\.\(each\|map\|reduce\|flat_map\)/,/end)/p' | \
-            grep -cE 'Repo\.(get|one|all|insert|update|delete)' 2>/dev/null || echo "0")
+            grep -cE 'Repo\.(get|one|all|insert|update|delete)' 2>/dev/null || true)
         if [[ "$repo_in_enum" -gt 0 ]]; then
             if ! echo "$staged_content" | grep -q "# PERF:N_PLUS_ONE_OK" 2>/dev/null; then
                 add_violation "$file" "N+1_QUERY" \
@@ -81,10 +81,10 @@ for file in $STAGED_FILES; do
     fi
 
     # CHECK 2: Unbounded Repo.all without limit
-    unbounded_all=$(echo "$new_lines" | grep -cE '^\+.*Repo\.all\(' 2>/dev/null || echo "0")
+    unbounded_all=$(echo "$new_lines" | grep -cE '^\+.*Repo\.all\(' 2>/dev/null || true)
     if [[ "$unbounded_all" -gt 0 ]]; then
         # Check if there's a limit in the query
-        has_limit=$(echo "$staged_content" | grep -B5 'Repo\.all(' | grep -cE 'limit|take|first|last|Scrivener' 2>/dev/null || echo "0")
+        has_limit=$(echo "$staged_content" | grep -B5 'Repo\.all(' | grep -cE 'limit|take|first|last|Scrivener' 2>/dev/null || true)
         if [[ "$has_limit" -eq 0 ]]; then
             if ! echo "$staged_content" | grep -q "# PERF:UNBOUNDED_OK" 2>/dev/null; then
                 add_violation "$file" "UNBOUNDED_QUERY" \
@@ -96,7 +96,7 @@ for file in $STAGED_FILES; do
     # CHECK 3: String concatenation in loops (binary copying)
     string_concat_loop=$(echo "$staged_content" | \
         sed -n '/Enum\.\(each\|map\|reduce\)/,/end)/p' | \
-        grep -cE '<>' 2>/dev/null || echo "0")
+        grep -cE '<>' 2>/dev/null || true)
     if [[ "$string_concat_loop" -gt 0 ]]; then
         if ! echo "$staged_content" | grep -q "# PERF:STRING_CONCAT_OK" 2>/dev/null; then
             add_violation "$file" "STRING_CONCAT_LOOP" \
@@ -105,7 +105,7 @@ for file in $STAGED_FILES; do
     fi
 
     # CHECK 4: Large list building with ++ in recursion
-    list_append=$(echo "$new_lines" | grep -cE '^\+.*\+\+\s*\[' 2>/dev/null || echo "0")
+    list_append=$(echo "$new_lines" | grep -cE '^\+.*\+\+\s*\[' 2>/dev/null || true)
     if [[ "$list_append" -gt 2 ]]; then
         if ! echo "$staged_content" | grep -q "# PERF:LIST_APPEND_OK" 2>/dev/null; then
             add_violation "$file" "LIST_APPEND" \
@@ -117,7 +117,7 @@ for file in $STAGED_FILES; do
     if echo "$staged_content" | grep -qE 'def handle_(info|cast)' 2>/dev/null; then
         sync_in_async=$(echo "$staged_content" | \
             sed -n '/def handle_\(info\|cast\)/,/^  def \|^end/p' | \
-            grep -cE 'GenServer\.call\(' 2>/dev/null || echo "0")
+            grep -cE 'GenServer\.call\(' 2>/dev/null || true)
         if [[ "$sync_in_async" -gt 0 ]]; then
             if ! echo "$staged_content" | grep -q "# PERF:SYNC_IN_ASYNC_OK" 2>/dev/null; then
                 add_violation "$file" "SYNC_IN_ASYNC" \
@@ -127,7 +127,7 @@ for file in $STAGED_FILES; do
     fi
 
     # CHECK 6: Enum.count for checking emptiness (traverses entire list)
-    enum_count_zero=$(echo "$new_lines" | grep -cE '^\+.*Enum\.count\(.*==\s*0|Enum\.count\(.*>\s*0' 2>/dev/null || echo "0")
+    enum_count_zero=$(echo "$new_lines" | grep -cE '^\+.*Enum\.count\(.*==\s*0|Enum\.count\(.*>\s*0' 2>/dev/null || true)
     if [[ "$enum_count_zero" -gt 0 ]]; then
         add_violation "$file" "ENUM_COUNT_EMPTY" \
             "Enum.count for emptiness check. Use Enum.empty?/1 or match on [] instead."

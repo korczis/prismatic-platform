@@ -66,9 +66,9 @@ for file in $STAGED_FILES; do
     staged_content=$(git show :"$file" 2>/dev/null || true)
 
     # CHECK 1: @moduledoc must be present (not @moduledoc false)
-    has_moduledoc=$(echo "$staged_content" | grep -cE '^\s+@moduledoc\s+("""|\~S)' 2>/dev/null || echo "0")
-    has_moduledoc_false=$(echo "$staged_content" | grep -cE '@moduledoc false' 2>/dev/null || echo "0")
-    has_defmodule=$(echo "$staged_content" | grep -cE '^defmodule ' 2>/dev/null || echo "0")
+    has_moduledoc=$(echo "$staged_content" | grep -cE '^\s+@moduledoc\s+("""|\~S)' 2>/dev/null || true)
+    has_moduledoc_false=$(echo "$staged_content" | grep -cE '@moduledoc false' 2>/dev/null || true)
+    has_defmodule=$(echo "$staged_content" | grep -cE '^defmodule ' 2>/dev/null || true)
 
     if [[ "$has_defmodule" -gt 0 ]] && [[ "$has_moduledoc" -eq 0 ]] && [[ "$has_moduledoc_false" -eq 0 ]]; then
         if ! echo "$staged_content" | grep -q "# DOCS:NO_MODULEDOC_OK" 2>/dev/null; then
@@ -97,11 +97,11 @@ for file in $STAGED_FILES; do
             [[ "$func" == "__"* ]] && continue
 
             # Check if @doc exists before this function definition
-            has_doc=$(echo "$staged_content" | grep -B3 "def ${func}(" 2>/dev/null | grep -c '@doc' 2>/dev/null || echo "0")
+            has_doc=$(echo "$staged_content" | grep -B3 "def ${func}(" 2>/dev/null | grep -c '@doc' 2>/dev/null || true)
             has_doc="${has_doc##*$'\n'}"
             has_doc="${has_doc:-0}"
             if [[ "$has_doc" -eq 0 ]]; then
-                has_doc2=$(echo "$staged_content" | grep -B3 "def ${func}" 2>/dev/null | grep -c '@doc' 2>/dev/null || echo "0")
+                has_doc2=$(echo "$staged_content" | grep -B3 "def ${func}" 2>/dev/null | grep -c '@doc' 2>/dev/null || true)
                 has_doc2="${has_doc2##*$'\n'}"
                 has_doc2="${has_doc2:-0}"
                 if [[ "$has_doc2" -eq 0 ]]; then
@@ -125,7 +125,7 @@ for file in $STAGED_FILES; do
             [[ "$func" == "changeset" ]] && continue
             [[ "$func" == "__"* ]] && continue
 
-            has_spec=$(echo "$staged_content" | grep -c "@spec ${func}(" 2>/dev/null || echo "0")
+            has_spec=$(echo "$staged_content" | grep -c "@spec ${func}(" 2>/dev/null || true)
             has_spec="${has_spec##*$'\n'}"
             has_spec="${has_spec//[^0-9]/}"
             has_spec="${has_spec:-0}"

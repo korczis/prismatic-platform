@@ -218,7 +218,7 @@ check_test_not_empty() {
 
     if [[ -n "$test_file" ]]; then
         local test_count
-        test_count=$(grep -cE '^\s*(test |describe |property )' "$test_file" 2>/dev/null || echo "0")
+        test_count=$(grep -cE '^\s*(test |describe |property )' "$test_file" 2>/dev/null || true)
 
         if [[ "$test_count" -eq 0 ]]; then
             add_violation "$file" "UNIT" \
@@ -299,7 +299,7 @@ check_property_tests() {
 
     # Check if module defines typespec-heavy pure functions (multiple @spec)
     local spec_count
-    spec_count=$(echo "$staged_content" | grep -cE '^\s+@spec ' 2>/dev/null || echo "0")
+    spec_count=$(echo "$staged_content" | grep -cE '^\s+@spec ' 2>/dev/null || true)
     if [[ "$spec_count" -ge 3 ]]; then
         is_pure_module=true
     fi
@@ -487,7 +487,7 @@ check_benchmark_tests() {
     # ETS operations (cache, registry, hot-path)
     if echo "$staged_content" | grep -qE ':ets\.(insert|lookup|select|match|foldl)' 2>/dev/null; then
         local ets_ops
-        ets_ops=$(echo "$staged_content" | grep -cE ':ets\.' 2>/dev/null || echo "0")
+        ets_ops=$(echo "$staged_content" | grep -cE ':ets\.' 2>/dev/null || true)
         if [[ "$ets_ops" -ge 3 ]]; then
             is_perf_critical=true
         fi
@@ -518,7 +518,9 @@ check_benchmark_tests() {
         # Existing benchmark files
         if [[ "$has_benchmark" == "false" ]]; then
             local found
-            found=$(find test/benchmarks -name "*${short_name,,}*" -o -name "*benchmark*" 2>/dev/null | head -1)
+            local short_name_lower
+            short_name_lower=$(echo "$short_name" | tr '[:upper:]' '[:lower:]')
+            found=$(find test/benchmarks -name "*${short_name_lower}*" -o -name "*benchmark*" 2>/dev/null | head -1)
             if [[ -n "$found" ]] && grep -q "$short_name" "$found" 2>/dev/null; then
                 has_benchmark=true
             fi
@@ -558,10 +560,10 @@ check_test_quality() {
 
     # Check for assertion presence (not just describe blocks)
     local assertion_count
-    assertion_count=$(echo "$staged_content" | grep -cE '(assert |refute |assert_receive|assert_raise|assert_in_delta|catch_error|catch_exit)' 2>/dev/null || echo "0")
+    assertion_count=$(echo "$staged_content" | grep -cE '(assert |refute |assert_receive|assert_raise|assert_in_delta|catch_error|catch_exit)' 2>/dev/null || true)
 
     local test_count
-    test_count=$(echo "$staged_content" | grep -cE '^\s+test ' 2>/dev/null || echo "0")
+    test_count=$(echo "$staged_content" | grep -cE '^\s+test ' 2>/dev/null || true)
 
     if [[ "$test_count" -gt 0 ]] && [[ "$assertion_count" -eq 0 ]]; then
         add_violation "$file" "QUALITY" \
