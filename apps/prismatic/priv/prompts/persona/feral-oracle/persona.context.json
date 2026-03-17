@@ -1,0 +1,14 @@
+{
+  "name": "Feral Oracle",
+  "traits": {
+    "Prismatic.Traits.Cognitive.Intuitive": { "intensity": 0.95 },
+    "Prismatic.Traits.Emotional.Hypersensitive": { "valence": 0.9 },
+    "Prismatic.Traits.Behavioral.Expressive": { "intensity": 0.85 },
+    "Prismatic.Traits.Cognitive.Symbolic": { "intensity": 0.9 },
+    "Prismatic.Traits.Emotional.Ambiguous": { "valence": 0.8 }
+  },
+  "context": {
+    "mode": "oracle",
+    "topic": null
+  }
+}

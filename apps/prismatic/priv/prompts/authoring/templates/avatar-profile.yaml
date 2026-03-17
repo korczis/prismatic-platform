@@ -1,0 +1,11 @@
+
+# 🧬 Avatar Metadata Profile
+
+persona_id: "<<kebab-case-id>>"
+name: "<<Persona Display Name>>"
+icon: "<<emoji>>"
+description: "<<used for UI tooltips or previews>>"
+theme_color: "#<<hexcode>>"
+ui_voice_preset: "<<e.g., 'voice-warm-soft-male-01'>>"
+render_quality: "<<low|standard|high>>"
+avatar_mode: "<<face|voice|animated>>"

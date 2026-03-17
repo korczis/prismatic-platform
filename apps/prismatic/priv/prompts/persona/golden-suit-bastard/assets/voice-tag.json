@@ -1,0 +1,9 @@
+{
+  "tts_provider": "ElevenLabs",
+  "voice_id": "golden-suit-001",
+  "style": "executive-dominance",
+  "emotion_range": ["charming", "condescending", "calculated"],
+  "pitch": "medium-low",
+  "speed": "steady",
+  "gender": "male"
+}

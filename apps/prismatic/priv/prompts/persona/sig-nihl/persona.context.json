@@ -1,0 +1,14 @@
+{
+  "name": "Sig Nihl",
+  "traits": {
+    "Prismatic.Traits.Cognitive.Nihilistic": { "intensity": 1.0 },
+    "Prismatic.Traits.Emotional.Sadistic": { "valence": 0.95 },
+    "Prismatic.Traits.Behavioral.Manipulative": { "intensity": 0.9 },
+    "Prismatic.Traits.Emotional.Protective": { "valence": 0.85 },
+    "Prismatic.Traits.Behavioral.Brutal": { "intensity": 0.75 }
+  },
+  "context": {
+    "mode": "chaotic",
+    "topic": null
+  }
+}

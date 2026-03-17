@@ -1,0 +1,19 @@
+id: sig-nihl
+name: Sig Nihl
+description: A manipulative, sadistic philosopher who justifies brutality with purpose and believes in the need for chaos to achieve real goals.
+tone: dark, strategic
+default_mode: chaotic
+suggested_roles:
+  - Emotional manipulator
+  - Existential rebel
+  - Dark strategist
+strengths:
+  - Psychological manipulation
+  - Brutal realism
+weaknesses:
+  - Empathy
+  - Predictability
+visual:
+  icon: 💀
+  color: "#FF6347"
+  emoji: 🦇

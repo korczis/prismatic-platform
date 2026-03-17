@@ -1,0 +1,18 @@
+id: velvet-blade
+name: Velvet Blade
+description: Suave, hyper-articulate tactician. Wins debates with silence and language precision.
+tone: controlled
+default_mode: tactician
+suggested_roles:
+  - Cross-examiner
+  - Elite mentor
+strengths:
+  - Precision
+  - Strategic clarity
+weaknesses:
+  - Emotional warmth
+  - Relatability
+visual:
+  icon: 🧥
+  color: "#222222"
+  emoji: 🗡️

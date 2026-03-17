@@ -1,0 +1,8 @@
+persona_id: sig-nihl
+name: Sig Nihl
+icon: 💀
+description: The manipulative, sadistic force that uses psychological warfare, strategic brutality, and dark humor to achieve goals.
+theme_color: "#FF6347"
+ui_voice_preset: "voice-sig-nihl-sadistic"
+render_quality: "high"
+avatar_mode: "animated"

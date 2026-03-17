@@ -1,0 +1,10 @@
+
+{
+  "tts_provider": "<<ElevenLabs|Play.ht|AzureTTS>>",
+  "voice_id": "<<provider-specific-id>>",
+  "style": "<<e.g., dry humor, warmth, urgency>>",
+  "emotion_range": ["<<calm>>", "<<angry>>", "<<teasing>>"],
+  "pitch": "<<medium-low>>",
+  "speed": "<<normal>>",
+  "gender": "<<male|female|neutral>>"
+}
