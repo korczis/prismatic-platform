@@ -57,6 +57,14 @@ is_otel_exempt() {
     if git show :"$file" 2>/dev/null | grep -q "# OTEL:EXEMPT" 2>/dev/null; then
         return 0
     fi
+    # Comment-only changes: exempt from OTEL requirements
+    local code_changes
+    code_changes=$(git diff --cached -U0 "$file" 2>/dev/null | \
+        grep '^[+-]' | grep -v '^[+-][+-][+-]' | \
+        grep -cvE '^\+\s*#|^-\s*#|^\+\s*$|^-\s*$|^\+\s*@(doc|moduledoc|spec)|^-\s*@(doc|moduledoc|spec)' 2>/dev/null || true)
+    if [[ "$code_changes" -eq 0 ]]; then
+        return 0
+    fi
     return 1
 }
 
