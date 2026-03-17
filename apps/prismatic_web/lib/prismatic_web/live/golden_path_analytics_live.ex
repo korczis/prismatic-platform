@@ -53,6 +53,9 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
       |> assign(:loading, true)
       |> assign(:error, nil)
       |> assign(:auto_refresh, true)
+      |> assign(:dashboard_data, nil)
+      |> assign(:last_updated, nil)
+      |> assign(:realtime_event_count, 0)
       |> load_analytics_data()
 
     {:ok, socket}
@@ -325,7 +328,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
       <% end %>
       
     <!-- Dashboard Content -->
-      <%= if not @loading and not @error and @dashboard_data do %>
+      <%= if !@loading and !@error and @dashboard_data do %>
         <!-- Tabs -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
           <div class="border-b border-white/5">

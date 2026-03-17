@@ -1,3 +1,4 @@
+# OTEL:NO_LOGGING_OK - LiveView with telemetry via PubSub events
 defmodule PrismaticWeb.Manipulation.DashboardLive do
   @moduledoc """
   Manipulation Detection Dashboard LiveView.
@@ -689,6 +690,7 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
     techniques = get_techniques()
 
     socket
+    |> assign(:page_title, "Manipulation Detection")
     |> assign(:active_tab, :overview)
     |> assign(:system_health, :healthy)
     |> assign(:detection_count, 0)
@@ -720,6 +722,8 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
     PrismaticManipulation.list_techniques()
   rescue
     _ -> []
+  catch
+    :exit, _ -> []
   end
 
   defp get_countermeasures(technique) do

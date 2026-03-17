@@ -328,7 +328,7 @@ defmodule PrismaticWeb.Academy.DashboardLive do
                       {academy_case.difficulty}
                     </span>
                     <span class="px-2 py-0.5 text-xs font-medium rounded bg-white/5 text-gray-300">
-                      {academy_case.lab_type}
+                      {Map.get(academy_case, :lab_type, "practical")}
                     </span>
                   </div>
                   <!-- Title -->
@@ -358,7 +358,7 @@ defmodule PrismaticWeb.Academy.DashboardLive do
                   </div>
                   <!-- Tags -->
                   <div class="flex flex-wrap gap-1.5">
-                    <%= for tag <- academy_case.tags do %>
+                    <%= for tag <- Map.get(academy_case, :tags, []) do %>
                       <span class="px-2 py-0.5 text-xs rounded-full bg-blue-500/10 text-blue-300">
                         {tag}
                       </span>

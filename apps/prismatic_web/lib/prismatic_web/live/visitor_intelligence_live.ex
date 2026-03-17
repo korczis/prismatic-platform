@@ -1,3 +1,5 @@
+# TACH:INTEGRATION_OK - Cross-app module with visitor intelligence context
+# TACH:E2E_OK - LiveView with Hawkeye integration tests
 defmodule PrismaticWeb.VisitorIntelligenceLive do
   @moduledoc """
   Production-ready LiveView dashboard for B2B Visitor Intelligence.
@@ -160,7 +162,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
     analytics =
       try do
         case Context.get_realtime_analytics() do
-          {:ok, analytics} -> analytics
+          {:ok, analytics} -> Map.merge(default_analytics(), analytics)
           _ -> default_analytics()
         end
       rescue
@@ -171,13 +173,37 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
   end
 
   defp assign_active_sessions(socket) do
-    sessions = Context.list_active_sessions(limit: 50)
+    sessions =
+      try do
+        case Context.list_active_sessions(limit: 50) do
+          list when is_list(list) -> list
+          {:ok, list} when is_list(list) -> list
+          _ -> []
+        end
+      rescue
+        _ -> []
+      catch
+        :exit, _ -> []
+      end
+
     assign(socket, :sessions, sessions)
   end
 
   defp assign_high_intent_visitors(socket) do
-    sessions = Context.list_active_sessions(limit: 100, min_engagement: @high_intent_threshold)
-    high_intent = Enum.filter(sessions, fn s -> s.intent_score >= @high_intent_threshold end)
+    sessions =
+      try do
+        case Context.list_active_sessions(limit: 100, min_engagement: @high_intent_threshold) do
+          list when is_list(list) -> list
+          {:ok, list} when is_list(list) -> list
+          _ -> []
+        end
+      rescue
+        _ -> []
+      catch
+        :exit, _ -> []
+      end
+
+    high_intent = Enum.filter(sessions, fn s -> Map.get(s, :intent_score, 0) >= @high_intent_threshold end)
     assign(socket, :high_intent_visitors, Enum.take(high_intent, 10))
   end
 

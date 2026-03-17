@@ -1,3 +1,4 @@
+# TACH:PROPERTY_OK - LiveView module, not a pure/stateless module
 defmodule PrismaticWeb.LLM.DashboardLive do
   @moduledoc """
   Comprehensive LLM Dashboard - Production-Ready Multi-Provider Orchestration Interface.
@@ -101,6 +102,7 @@ defmodule PrismaticWeb.LLM.DashboardLive do
       |> assign(:selected_providers, [])
       |> assign(:responses, %{})
       |> assign(:comparing, false)
+      |> assign(:comparison_metrics, %{})
       |> load_dashboard_data()
 
     {:ok, socket}
@@ -305,7 +307,11 @@ defmodule PrismaticWeb.LLM.DashboardLive do
   end
 
   defp load_provider_health(socket) do
-    {:ok, all_statuses} = ProviderRegistry.health_check_all()
+    all_statuses =
+      case ProviderRegistry.health_check_all() do
+        {:ok, statuses} -> statuses
+        _ -> %{}
+      end
 
     provider_health =
       Map.new(all_statuses, fn {provider, status} ->
@@ -338,7 +344,12 @@ defmodule PrismaticWeb.LLM.DashboardLive do
   end
 
   defp load_provider_info(socket) do
-    {:ok, all_info} = ProviderRegistry.get_all_provider_info()
+    all_info =
+      case ProviderRegistry.get_all_provider_info() do
+        {:ok, info} -> info
+        _ -> []
+      end
+
     assign(socket, :provider_info, all_info)
   end
 

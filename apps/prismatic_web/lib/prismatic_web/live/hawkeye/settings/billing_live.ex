@@ -55,8 +55,24 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
   def handle_info(:load_billing_data, socket) do
     workspace_id = socket.assigns.workspace_id
 
-    case Billing.summary(workspace_id) do
+    result =
+      try do
+        Billing.summary(workspace_id)
+      rescue
+        e -> {:error, Exception.message(e)}
+      catch
+        :exit, reason -> {:error, inspect(reason)}
+      end
+
+    case result do
       {:ok, billing_summary} ->
+        # Ensure all required keys exist with safe defaults
+        billing_summary =
+          Map.merge(
+            %{warnings: [], year_month: "#{Date.utc_today().year}-#{Date.utc_today().month}", updated_at: DateTime.utc_now()},
+            billing_summary
+          )
+
         Logger.debug("[BillingLive] Billing summary loaded successfully",
           workspace_id: workspace_id,
           plan: billing_summary.plan,

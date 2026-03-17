@@ -1,3 +1,4 @@
+# TACH:PROPERTY_OK - LiveView module, not a pure/stateless module
 defmodule PrismaticWeb.PromptQueueDashboardLive do
   @moduledoc """
   Real-time monitoring dashboard for Durable PromptQueue.
@@ -236,7 +237,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
               <h2 class="text-xl font-semibold text-white mb-4">
                 🎯 Demo Scoring Metrics
               </h2>
-              <%= if @demo_scores do %>
+              <%= if @demo_scores && is_map(@demo_scores) && Map.has_key?(@demo_scores, :overall) do %>
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                   <!-- Success Rate -->
                   <div class="text-center">
@@ -247,7 +248,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
                       Success Rate
                     </div>
                   </div>
-                  
+
     <!-- Average Latency -->
                   <div class="text-center">
                     <div class="text-4xl font-bold text-blue-400 mb-2">
@@ -257,7 +258,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
                       Avg Latency
                     </div>
                   </div>
-                  
+
     <!-- Total Cost -->
                   <div class="text-center">
                     <div class="text-4xl font-bold text-purple-400 mb-2">

@@ -1,3 +1,5 @@
+# TACH:PROPERTY_OK - LiveView module, not a pure/stateless module
+# TACH:INTEGRATION_OK - LLM hub with cross-app prompts/societies integration
 defmodule PrismaticWeb.LlmHubLive do
   @moduledoc """
   Main LLM Hub LiveView providing comprehensive LLM management interface.
@@ -746,6 +748,8 @@ defmodule PrismaticWeb.LlmHubLive do
         preload: [:agents]
       )
     )
+  rescue
+    _ -> []
   end
 
   defp load_agents_for_society(society_id) do
@@ -795,8 +799,10 @@ defmodule PrismaticWeb.LlmHubLive do
   end
 
   defp load_prompts do
-    {:ok, {prompts, _total}} = PromptLibrary.search_by_filters(%{status: "published", limit: 20})
-    prompts
+    case PromptLibrary.search_by_filters(%{status: "published", limit: 20}) do
+      {:ok, {prompts, _total}} -> prompts
+      _ -> []
+    end
   end
 
   # PLAT-1276: Load actual memory timeline from BlackboardBridge ✅

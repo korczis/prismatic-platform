@@ -49,7 +49,7 @@
           <div class="flex items-center justify-between text-xs text-gray-400">
             <span class="flex items-center">
               <.icon name="hero-cog-6-tooth" class="w-4 h-4 mr-1" />
-              {length(scenario.steps)} steps
+              {length(Map.get(scenario, :steps, Map.get(scenario, :prompts, [])))} steps
             </span>
             <span class="flex items-center">
               <.icon name="hero-clock" class="w-4 h-4 mr-1" /> ~{div(scenario.expected_duration_ms, 1000)}s
