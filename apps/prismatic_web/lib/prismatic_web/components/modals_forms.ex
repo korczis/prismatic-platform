@@ -667,7 +667,7 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
     JS.hide(js, to: "##{id}")
   end
 
-  # Error translation (placeholder)
+  # Simple error message passthrough; extend with Gettext for i18n support
   defp flowbite_translate_error({msg, _opts}), do: msg
   defp flowbite_translate_error(msg), do: msg
 end

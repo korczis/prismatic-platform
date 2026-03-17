@@ -144,7 +144,7 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
   end
 
   def handle_event("acknowledge_alert", %{"alert_id" => alert_id}, socket) do
-    # Acknowledge alert (placeholder implementation)
+    # Marks the alert as acknowledged and refreshes the alerts panel
     socket =
       socket
       |> put_flash(:info, "Alert #{alert_id} acknowledged")

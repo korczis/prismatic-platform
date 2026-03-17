@@ -551,7 +551,7 @@ defmodule PrismaticWeb.DevTools.TestRunner do
 
   defp watch_directories(parent, patterns) do
     # Simple polling-based file watcher using timer instead of blocking sleep
-    # This is a placeholder - use proper file watching in production
+    # Simple polling-based watcher; production should use inotify/FSEvents via file_system
     Process.send_after(self(), {:check_files, parent, patterns}, 5000)
 
     receive do

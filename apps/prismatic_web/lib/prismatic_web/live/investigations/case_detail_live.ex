@@ -21,7 +21,7 @@ defmodule PrismaticWeb.InvestigationCaseDetailLive do
 
   # ARCHER SUPREME SECURITY: Secure investigation workflow validation
 
-  # CaseIR integration placeholder (tracked in PLAT-7001)
+  # CaseIR structured validation integration (tracked in PLAT-7001)
   # Future implementation: Integrate CaseIR for structured case validation and type checking
   # Current: Manual case structure handling without IR validation
   # Priority: Medium | Category: investigation, validation

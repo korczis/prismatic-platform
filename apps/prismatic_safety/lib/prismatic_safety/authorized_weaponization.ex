@@ -433,8 +433,7 @@ defmodule Prismatic.Safety.AuthorizedWeaponization do
   defp execute_with_safety_monitoring(authorization, operation_details, _state) do
     Logger.info("Executing authorized capability: #{authorization.capability}")
 
-    # Real implementation would execute the actual capability
-    # This is a safe placeholder that logs the operation
+    # Simulated execution with active monitoring (actual capability implementation deferred)
 
     execution_result = %{
       capability: authorization.capability,

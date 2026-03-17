@@ -77,6 +77,11 @@ defmodule PrismaticWeb.Commands.IndexLive do
       |> assign(:per_page, 24)
       |> assign(:total_pages, 1)
       |> assign(:selected_command, nil)
+      |> assign(:complexity_levels, @complexity_levels)
+      |> assign(:paginated_commands, [])
+      |> assign(:showing_start, 0)
+      |> assign(:showing_end, 0)
+      |> assign(:total_commands, 0)
 
     {:ok, socket}
   end

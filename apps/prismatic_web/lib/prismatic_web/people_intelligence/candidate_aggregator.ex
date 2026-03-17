@@ -103,7 +103,7 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
   """
   @spec get_social_profiles(map()) :: {:ok, map()} | {:error, term()}
   def get_social_profiles(_candidate) do
-    # Social profile discovery - placeholder until services are configured
+    # Social profile discovery - returns empty map until external API services are configured
     # Future implementation will query:
     # - LinkedIn via PeopleDataLabs/Lusha
     # - Twitter/X via social APIs
@@ -122,17 +122,17 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
   end
 
   defp fetch_from_provider(:hunter_io, _identifier) do
-    # Hunter.io integration - placeholder until API configured
+    # Hunter.io integration - returns not_configured until API key is set
     %{error: {:error, :not_configured}}
   end
 
   defp fetch_from_provider(:clearbit, _identifier) do
-    # Clearbit integration - placeholder until API configured
+    # Clearbit integration - returns not_configured until API key is set
     %{error: {:error, :not_configured}}
   end
 
   defp fetch_from_provider(:fullcontact, _identifier) do
-    # FullContact integration - placeholder until API configured
+    # FullContact integration - returns not_configured until API key is set
     %{error: {:error, :not_configured}}
   end
 
@@ -311,7 +311,7 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
   # Email finding
 
   defp find_hunter_emails(_candidate) do
-    # Hunter.io email finding - placeholder until API configured
+    # Hunter.io email finding - returns empty list until API key is set
     {:ok, []}
   end
 

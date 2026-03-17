@@ -103,7 +103,7 @@ defmodule PrismaticWeb.OsintReportsLive do
   @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("export_report", %{"id" => id, "format" => format}, socket) do
     # PLAT-340: Implement export functionality ✅
-    # Note: This is a placeholder implementation showing the export flow structure
+    # Demonstrates the export flow; production integrates with file generation and download systems
     # In production, this would integrate with file generation and download systems
 
     report = get_report(id)

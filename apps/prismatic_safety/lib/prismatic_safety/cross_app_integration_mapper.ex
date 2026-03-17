@@ -1003,7 +1003,7 @@ defmodule PrismaticSafety.CrossAppIntegrationMapper do
       :ets.tab2list(@dependency_graph_table)
       |> Enum.map(fn {_key, dep} -> dep end)
 
-    # Calculate integration failure rate (placeholder - would need telemetry)
+    # Initialize integration failure rate to baseline (telemetry collection required for accurate metrics)
     failure_rate = 0.0
 
     overall_health =

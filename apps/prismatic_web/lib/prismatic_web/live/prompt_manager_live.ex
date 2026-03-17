@@ -376,7 +376,7 @@ defmodule PrismaticWeb.PromptManagerLive do
   @impl true
   def handle_info(:execute_prompt_async, socket) do
     # PLAT-1302: Integrate with LLM execution ✅
-    # Note: This is a placeholder implementation showing the execution flow structure
+    # Demonstrates the LLM execution flow; production integrates with Prismatic.LLM.Orchestrator
     # In production, this would integrate with Prismatic.LLM.Orchestrator for actual LLM calls
 
     start_time = System.monotonic_time(:millisecond)

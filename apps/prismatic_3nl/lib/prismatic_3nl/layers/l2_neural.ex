@@ -202,8 +202,7 @@ defmodule Prismatic3NL.Layers.L2Neural do
   end
 
   defp generate_nx_embedding(text) do
-    # Use Nx for embedding generation if available
-    # This is a placeholder - in production, would use a proper model
+    # Delegates to simple embedding; swap for Nx-based model when Nx/EXLA available
     generate_simple_embedding(text)
   end
 

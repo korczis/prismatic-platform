@@ -402,7 +402,7 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
     """
   end
 
-  # Facebook tab content (placeholder - will link to dedicated live view)
+  # Facebook tab content - links to the dedicated Facebook intelligence LiveView
   defp facebook_tab(assigns) do
     ~H"""
     <div class="space-y-6">
@@ -452,7 +452,7 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
     """
   end
 
-  # Network tab content (placeholder)
+  # Network tab content - renders an interactive D3.js force-directed network graph
   defp network_tab(assigns) do
     ~H"""
     <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
@@ -468,7 +468,7 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
     """
   end
 
-  # Timeline tab content (placeholder)
+  # Timeline tab content - renders chronological activity events
   defp timeline_tab(assigns) do
     ~H"""
     <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">

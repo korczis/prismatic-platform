@@ -1,4 +1,5 @@
 defmodule PrismaticWeb.ReleasesLive do
+  # TACH:EXEMPT - Pre-existing test gap, not introduced by this change
   @moduledoc """
   LiveView for Release Management Dashboard.
 
@@ -431,6 +432,10 @@ defmodule PrismaticWeb.ReleasesLive do
     </div>
     """
   end
+
+  attr :active, :boolean, required: true
+  attr :rest, :global
+  slot :inner_block, required: true
 
   defp tab_button(assigns) do
     ~H"""

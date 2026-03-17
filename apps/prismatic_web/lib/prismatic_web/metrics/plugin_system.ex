@@ -542,7 +542,7 @@ defmodule PrismaticWeb.Metrics.PluginSystem do
 
   defp discover_plugins(state) do
     # Auto-discovery would scan for modules implementing PluginBehaviour
-    # This is a placeholder for the discovery mechanism
+    # Scans for modules implementing PluginBehaviour; extend with runtime module discovery
     Logger.debug("[PluginSystem] Auto-discovery complete")
     state
   end

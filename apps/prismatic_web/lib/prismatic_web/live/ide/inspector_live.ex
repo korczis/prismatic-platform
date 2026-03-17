@@ -313,7 +313,7 @@ defmodule PrismaticWeb.IdeLive.Inspector do
             agent
 
           {:error, :not_found} ->
-            # Create placeholder agent in database for tracking
+            # Create a minimal agent record in the database for inspection tracking
             case create_placeholder_agent(agent_id) do
               {:ok, agent} -> agent
               {:error, _reason} -> get_error_agent(agent_id)
@@ -336,7 +336,7 @@ defmodule PrismaticWeb.IdeLive.Inspector do
   end
 
   defp load_agent_from_registry(agent_id) do
-    # Agent registry integration placeholder (tracked in PLAT-2091)
+    # Agent registry integration (tracked in PLAT-2091)
     # Future implementation: Full PrismaticAgents.Registry.get_agent/1 with complete agent metadata
     # Current: Conditional loading with graceful fallback using get_agent_metadata/1
     # Priority: Medium | Category: feature, agents
@@ -662,7 +662,7 @@ defmodule PrismaticWeb.IdeLive.Inspector do
   end
 
   defp load_prompt_version_from_library(version_id) do
-    # Version-specific prompt retrieval placeholder (tracked in PLAT-2095)
+    # Version-specific prompt retrieval (tracked in PLAT-2095)
     # Future enhancement: Implement semantic versioning support for prompt retrieval
     # Current: Load base prompt from Prismatic.Prompts registry
     # Priority: Low | Category: feature, prompts
@@ -1253,7 +1253,7 @@ defmodule PrismaticWeb.IdeLive.Inspector do
       {:error, :database_error}
   end
 
-  # Helper: Create placeholder agent in database
+  # Helper: Create a minimal agent record in database for unregistered agent tracking
   defp create_placeholder_agent(agent_id) do
     alias PrismaticWeb.Schemas.LlmAgents
 

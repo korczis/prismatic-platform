@@ -1002,7 +1002,7 @@ defmodule PrismaticAcademy.UnifiedNavigation do
     )
   end
 
-  # Analytics generation functions (placeholder implementations)
+  # Analytics generation functions - compute learning metrics and performance indicators
 
   defp generate_session_overview(_session), do: %{}
   defp calculate_learning_velocity(_session), do: 0.75

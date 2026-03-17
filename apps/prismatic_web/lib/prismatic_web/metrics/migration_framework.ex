@@ -455,7 +455,7 @@ defmodule PrismaticWeb.Metrics.MigrationFramework do
       {:ok, 0, []}
     else
       # Apply transformation to all metrics data
-      # This is a placeholder - in production, this would iterate through ETS/DB
+      # Validates and applies transformation; production would iterate through ETS/DB entries
       try do
         :ok = transformer.(:validate)
         Logger.info("[MigrationFramework] Migrated to version #{target_version}")

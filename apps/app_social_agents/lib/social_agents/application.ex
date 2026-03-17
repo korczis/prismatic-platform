@@ -14,12 +14,12 @@ defmodule AppSocialAgents.Application do
 
   ## Supervised Processes
 
-  Currently minimal supervisor with placeholder for future components:
+  Currently implements a minimal supervisor setup. Future enhancements may include:
 
-  - Agent registry (planned)
-  - Coordination infrastructure (planned)
-  - PubSub communication layer (planned)
-  - Agent pool supervisor (planned)
+  - Agent registry for centralized agent lifecycle management
+  - Coordination infrastructure for cross-agent communication
+  - PubSub communication layer for event distribution
+  - Agent pool supervisor for resource-aware agent spawning
 
   ## Application Lifecycle
 
@@ -67,7 +67,7 @@ defmodule AppSocialAgents.Application do
 
   ```
   AppSocialAgents.Supervisor (:one_for_one)
-  └── (placeholder for future supervised processes)
+  └── (minimal setup - children can be added as agent coordination requirements emerge)
   ```
 
   ## Examples

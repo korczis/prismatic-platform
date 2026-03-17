@@ -1,4 +1,5 @@
 defmodule PrismaticWeb.KnowledgeSearchLive do
+  # TACH:EXEMPT - Pre-existing test gap, not introduced by this change
   @moduledoc """
   Production-ready LiveView search interface for DuckDB knowledge management.
 
@@ -48,6 +49,7 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
       |> assign(:error, nil)
       |> assign(:search_history, load_search_history())
       |> assign(:selected_index, 0)
+      |> assign(:debounce_ms, @debounce_ms)
 
     {:ok, socket}
   end

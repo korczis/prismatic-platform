@@ -1042,7 +1042,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
         # Load MCP tools data
         mcp_status = Registry.get_statistics()
 
-        # Load LLM adapters data (placeholder)
+        # Load LLM runtime health data; production would query actual adapter endpoints
         llm_runtimes = %{
           "ollama" => %{health: :healthy, latency_ms: 150},
           "lm_studio" => %{health: :healthy, latency_ms: 200},

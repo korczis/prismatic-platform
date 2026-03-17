@@ -911,7 +911,7 @@ defmodule PrismaticWeb.LLM.Orchestrator do
         new_active = Map.put(state.active_requests, request_id, request_info)
         new_state = %{state | active_requests: new_active}
 
-        # For immediate processing, we'll return a placeholder and send the real result later
+        # Return an async acknowledgment with request_id; the actual LLM result arrives via message passing
         # In a real implementation, this would be handled with proper async patterns
         {:ok, %{request_id: request_id, status: :processing}, new_state}
 

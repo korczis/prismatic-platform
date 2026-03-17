@@ -704,7 +704,7 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
       {:error, :redis_connection_failed}
     else
       if is_binary(cache_key) and cache_key != [] do
-        # Return miss for now (placeholder for actual Redis implementation)
+        # Returns cache miss; will return cached value when Redis backend is connected
         {:ok, nil}
       else
         {:error, :invalid_cache_key}
@@ -733,7 +733,7 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
         {:error, :invalid_data}
 
       true ->
-        # Return success for now (placeholder for actual Redis implementation)
+        # Returns success; will persist to Redis when backend is connected
         {:ok, "OK"}
     end
   rescue

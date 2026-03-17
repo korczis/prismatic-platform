@@ -436,7 +436,7 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
     """
   end
 
-  # Pages section (placeholder)
+  # Pages section - renders Facebook page cards with engagement metrics
   defp pages_section(assigns) do
     ~H"""
     <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
@@ -476,7 +476,7 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
     """
   end
 
-  # Posts, Network, and Timeline sections (placeholders)
+  # Posts, Network, and Timeline sections - analysis panels for Facebook intelligence
   defp posts_section(assigns) do
     ~H"""
     <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">

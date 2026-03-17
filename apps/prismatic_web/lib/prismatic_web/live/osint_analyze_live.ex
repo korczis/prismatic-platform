@@ -288,9 +288,9 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
 
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("load_session", _params, socket) do
-    # Session selector modal placeholder (tracked in PLAT-1294)
+    # Session selector modal (tracked in PLAT-1294)
     # Future enhancement: Add modal UI component for session selection/loading
-    # Current: Flash message placeholder indicating feature activation
+    # Current: Flash message indicating feature activation
     # Priority: Low | Category: ui, osint
     # Implementation: Create SessionSelectorComponent with LiveView modal pattern
     socket = put_flash(socket, :info, "📂 Session loader opened")

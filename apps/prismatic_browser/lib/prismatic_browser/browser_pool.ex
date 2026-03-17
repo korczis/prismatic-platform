@@ -257,9 +257,9 @@ defmodule PrismaticBrowser.BrowserPool do
 
     Logger.debug("Creating browser session: #{session_id}")
 
-    # Initialize Playwright browser
-    # Note: This is a placeholder - actual Playwright initialization will be done
-    # when the playwright library is properly installed
+    # Initialize browser session with empty browser context
+    # Browser, context, and page will be populated when Playwright runtime becomes available
+    # This deferred initialization allows session creation independent of runtime availability
     %{
       browser: nil,
       context: nil,

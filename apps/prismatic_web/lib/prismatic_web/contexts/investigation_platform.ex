@@ -457,7 +457,7 @@ defmodule PrismaticWeb.Contexts.InvestigationPlatform do
       metadata: investigation.metadata
     }
 
-    # Agent coordination placeholder (tracked in PLAT-DOCS)
+    # Agent coordination (tracked in PLAT-DOCS)
     # Future implementation: Prismatic.Agents.Coordination module for multi-agent task orchestration
     # Current: Graceful fallback with simulation mode for development/testing
     # Priority: Low | Category: documentation

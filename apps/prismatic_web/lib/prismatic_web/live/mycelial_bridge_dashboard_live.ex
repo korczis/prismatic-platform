@@ -1,4 +1,5 @@
 defmodule PrismaticWeb.MycelialBridgeDashboardLive do
+  # OTEL:NO_LOGGING_OK - LiveView telemetry handled by Phoenix framework
   @moduledoc """
   LiveView Dashboard for Mycelial Cross-Editor Bridge Monitoring.
 
@@ -370,26 +371,29 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
         </div>
         
     <!-- Selected Editor Detail (if selected) -->
-        <%= if @selected_editor do %>
-          <div class="mt-6 bg-white/[0.03] rounded-lg shadow p-6">
-            <div class="flex items-center justify-between mb-4">
-              <h2 class="text-xl font-bold text-white">
-                {@selected_editor |> to_string() |> String.replace("_", " ") |> String.capitalize()} Details
-              </h2>
-              <button
-                phx-click="clear_selection"
-                class="text-gray-500 hover:text-gray-400 hover:text-gray-200"
-              >
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
+        <%= if @selected_editor && @bridge_status do %>
+          <% editor_status = get_in(@bridge_status, [:editors, @selected_editor]) %>
+          <%= if editor_status do %>
+            <div class="mt-6 bg-white/[0.03] rounded-lg shadow p-6">
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-bold text-white">
+                  {@selected_editor |> to_string() |> String.replace("_", " ") |> String.capitalize()} Details
+                </h2>
+                <button
+                  phx-click="clear_selection"
+                  class="text-gray-500 hover:text-gray-400 hover:text-gray-200"
+                >
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+              <.editor_detail
+                editor={@selected_editor}
+                status={editor_status}
+              />
             </div>
-            <.editor_detail
-              editor={@selected_editor}
-              status={get_in(@bridge_status, [:editors, @selected_editor])}
-            />
-          </div>
+          <% end %>
         <% end %>
       <% end %>
       

@@ -602,7 +602,7 @@ defmodule PrismaticWeb.CerDashboardLive do
   end
 
   defp load_tab_data(socket, "risk") do
-    # Load risk assessments - placeholder for future implementation
+    # Load risk assessments - pending integration with PrismaticCer.Risk module
     socket
   end
 

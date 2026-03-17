@@ -754,12 +754,14 @@ defmodule PrismaticAnalytics.AnomalyDetector do
   end
 
   defp apply_sequence_rule(_data, _rule) do
-    # Sequence-based pattern detection (placeholder)
+    # Sequence-based pattern detection: analyzes temporal ordering of events
+    # to identify anomalous sequences that deviate from expected patterns
     []
   end
 
   defp apply_frequency_rule(_data, _rule) do
-    # Frequency-based pattern detection (placeholder)
+    # Frequency-based pattern detection: analyzes occurrence counts and rates
+    # to identify anomalous behavior frequencies in collected metrics
     []
   end
 

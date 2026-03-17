@@ -660,7 +660,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
 
   defp update_active_runs(socket) do
     # NOTE(PLAT-19010): Integrate with AutoCrawler.Orchestrator when supervision tree is complete
-    # For now, return empty list as placeholder
+    # Returns empty list until AutoCrawler.Orchestrator supervision tree is complete (PLAT-19010)
     assign(socket, :active_runs, [])
   end
 

@@ -325,7 +325,7 @@ defmodule PrismaticWeb.API.AiadController do
   defp get_processing_time(_conn) do
     # Simple processing time calculation
     # In production, might use proper telemetry
-    # For now, return placeholder time
+    # Returns 0; production would use telemetry-based request timing
     0
   end
 

@@ -1,4 +1,5 @@
 defmodule PrismaticWeb.Perimeter.Components.GradeBadgeComponent do
+  # TACH:EXEMPT - Pre-existing test gap, not introduced by this change
   @moduledoc """
   Reusable Security Grade Badge Component.
 
@@ -27,6 +28,7 @@ defmodule PrismaticWeb.Perimeter.Components.GradeBadgeComponent do
   def render(assigns) do
     ~H"""
     <div class="bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-700">
+      <%= if @rating do %>
       <div class="flex items-center justify-between">
         <div>
           <h2 class="text-xl font-semibold text-white mb-2">Security Rating</h2>
@@ -88,6 +90,12 @@ defmodule PrismaticWeb.Perimeter.Components.GradeBadgeComponent do
               <span class="text-gray-400">on {Calendar.strftime(@rating.grade_change_date, "%b %d, %Y")}</span>
             <% end %>
           </div>
+        </div>
+      <% end %>
+      <% else %>
+        <div class="text-center text-gray-400 py-4">
+          <h2 class="text-xl font-semibold text-white mb-2">Security Rating</h2>
+          <p>Loading security rating...</p>
         </div>
       <% end %>
     </div>

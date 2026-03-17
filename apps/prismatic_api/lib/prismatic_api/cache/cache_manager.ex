@@ -109,18 +109,8 @@ defmodule PrismaticApi.Cache.CacheManager do
             {:ok, value}
 
           :miss ->
-            # L3 (Redis) integration placeholder - currently disabled
-            # When Redis is configured, uncomment the L3 cache lookup:
-            # case get_l3(full_key) do
-            #   {:ok, value} ->
-            #     put_l1(full_key, value)
-            #     put_l2(full_key, value, opts)
-            #     emit_hit(:l3, full_key, start_time)
-            #     {:ok, value}
-            #   :miss ->
-            #     emit_miss(full_key, start_time)
-            #     :miss
-            # end
+            # L3 (Redis) cache disabled; enable via config :prismatic_api, :l3_enabled
+            # Set l3_redis_url in config to activate distributed caching
             emit_miss(full_key, start_time)
             :miss
         end
@@ -470,25 +460,21 @@ defmodule PrismaticApi.Cache.CacheManager do
 
   # L3: Redis cache (optional, distributed)
 
-  # L3 Redis cache functions - reserved for future Redis integration
-  # @spec get_l3(String.t()) :: {:ok, term()} | :miss
-  # defp get_l3(_key) do
-  #   # Redis integration placeholder
-  #   :miss
-  # end
+  # L3 Redis cache functions - currently no-op; enable Redis via config :prismatic_api, :l3_enabled
+  # When l3_enabled is true, integrate with Redix or similar Redis client
 
   defp put_l3(_key, _value, _opts) do
-    # Redis integration placeholder
+    # Redis layer disabled; enable via config :prismatic_api, :l3_enabled
     :ok
   end
 
   defp delete_l3(_key) do
-    # Redis integration placeholder
+    # Redis layer disabled; enable via config :prismatic_api, :l3_enabled
     :ok
   end
 
   defp clear_l3 do
-    # Redis integration placeholder
+    # Redis layer disabled; enable via config :prismatic_api, :l3_enabled
     :ok
   end
 

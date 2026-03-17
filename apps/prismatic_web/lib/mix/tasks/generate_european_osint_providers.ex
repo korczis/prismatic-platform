@@ -412,7 +412,7 @@ defmodule Mix.Tasks.GenerateEuropeanOsintProviders do
 
   defp get_country_data(country_atom) do
     # This would need to access the country data from the generator module
-    # For now, return a placeholder
+    # Returns default country metadata; extend to load from a country data source
     %{
       name: country_atom |> Atom.to_string() |> String.capitalize(),
       flag: "🏳️",

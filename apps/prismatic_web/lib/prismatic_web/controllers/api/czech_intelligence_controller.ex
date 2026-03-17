@@ -764,7 +764,7 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
 
   defp find_related_by_type(_ico, registry, rel_type, _depth) do
     # In production, this would query the actual registry
-    # For now, return structured placeholder data
+    # Returns empty formatted result; production would query the actual registry service
     format_related_entities(%{registry: registry, relationship_type: rel_type, entities: []})
   end
 

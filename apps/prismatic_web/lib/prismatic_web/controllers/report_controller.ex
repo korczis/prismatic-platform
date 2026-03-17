@@ -57,7 +57,7 @@ defmodule PrismaticWeb.ReportController do
   # Private functions
 
   defp generate_pdf_content(report_data) do
-    # For demo purposes, create a simple text-based PDF placeholder
+    # Generates a basic text-based PDF; production would use a library like PuppeteerPdf
     # In production, this would use a proper PDF generation library like PuppeteerPdf
     generate_demo_pdf(report_data)
   end
