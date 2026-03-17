@@ -26,7 +26,7 @@ date_updated = "2026-02-22"
 
 This fragment provides comprehensive deployment strategies for the Prismatic Platform umbrella
 application. It covers production deployment patterns, health check implementations, monitoring
-setup, configuration management, and rollback procedures across storage, web, and analytics domains.
+setup, configuration management, and recovery procedures across storage, web, and analytics domains.
 
 ## Production Deployment Architecture
 
@@ -38,7 +38,7 @@ Coordinated deployment approach for the multi-domain umbrella application.
 defmodule PrismaticPlatform.Deployment do
   @moduledoc """
   Coordinated deployment management for the Prismatic Platform umbrella application.
-  Handles deployment sequencing, health validation, and rollback coordination.
+  Handles deployment sequencing, health validation, and recovery coordination.
   """
 
   require Logger
@@ -113,12 +113,12 @@ defmodule PrismaticPlatform.Deployment do
           %{deployment_id: deployment_id, release_version: release_version, error: error, correlation_id: correlation_id}
         )
 
-        # Attempt rollback
-        case rollback_deployment(deployment_id, correlation_id) do
+        # Attempt recovery
+        case restore_deployment(deployment_id, correlation_id) do
           :ok ->
             {:error, {:deployment_failed_rolled_back, error}}
-          {:error, rollback_error} ->
-            {:error, {:deployment_failed_rollback_failed, error, rollback_error}}
+          {:error, restore_error} ->
+            {:error, {:deployment_failed_restore_failed, error, restore_error}}
         end
     end
   end
@@ -501,8 +501,8 @@ defmodule PrismaticPlatform.Deployment do
     :ok
   end
 
-  defp rollback_deployment(deployment_id, correlation_id) do
-    Logger.error("Initiating deployment rollback",
+  defp restore_deployment(deployment_id, correlation_id) do
+    Logger.error("Initiating deployment recovery",
       deployment_id: deployment_id,
       correlation_id: correlation_id
     )
@@ -512,18 +512,18 @@ defmodule PrismaticPlatform.Deployment do
       previous_version = get_previous_deployment_version(deployment_id)
 
       if previous_version do
-        # Rollback each domain in reverse order (web -> analytics -> storage)
-        rollback_web_domain(previous_version, correlation_id)
-        rollback_analytics_domain(previous_version, correlation_id)
-        rollback_storage_domain(previous_version, correlation_id)
+        # Recovery each domain in reverse order (web -> analytics -> storage)
+        restore_web_domain(previous_version, correlation_id)
+        restore_analytics_domain(previous_version, correlation_id)
+        restore_storage_domain(previous_version, correlation_id)
 
-        # Validate rollback
-        validate_rollback_health(correlation_id)
+        # Validate recovery
+        validate_restore_health(correlation_id)
 
-        # Record rollback
+        # Record recovery
         record_deployment_rollback(deployment_id, previous_version, correlation_id)
 
-        Logger.info("Deployment rollback completed successfully",
+        Logger.info("Deployment recovery completed successfully",
           deployment_id: deployment_id,
           previous_version: previous_version,
           correlation_id: correlation_id
@@ -531,7 +531,7 @@ defmodule PrismaticPlatform.Deployment do
 
         :ok
       else
-        Logger.error("No previous version found for rollback",
+        Logger.error("No previous version found for recovery",
           deployment_id: deployment_id,
           correlation_id: correlation_id
         )
@@ -540,13 +540,13 @@ defmodule PrismaticPlatform.Deployment do
       end
     rescue
       error ->
-        Logger.error("Rollback failed",
+        Logger.error("Recovery failed",
           deployment_id: deployment_id,
           error: inspect(error),
           correlation_id: correlation_id
         )
 
-        {:error, {:rollback_failed, error}}
+        {:error, {:restore_failed, error}}
     end
   end
 
@@ -648,17 +648,17 @@ defmodule PrismaticPlatform.Deployment do
     "v1.2.3"
   end
 
-  defp rollback_web_domain(_version, _correlation_id), do: :ok
-  defp rollback_analytics_domain(_version, _correlation_id), do: :ok
-  defp rollback_storage_domain(_version, _correlation_id), do: :ok
+  defp restore_web_domain(_version, _correlation_id), do: :ok
+  defp restore_analytics_domain(_version, _correlation_id), do: :ok
+  defp restore_storage_domain(_version, _correlation_id), do: :ok
 
-  defp validate_rollback_health(_correlation_id) do
-    # Validate system health after rollback
+  defp validate_restore_health(_correlation_id) do
+    # Validate system health after recovery
     :ok
   end
 
   defp record_deployment_rollback(_deployment_id, _version, _correlation_id) do
-    # Record rollback in deployment log
+    # Record recovery in deployment log
     :ok
   end
 
@@ -1608,7 +1608,7 @@ defmodule PrismaticPlatform.Config do
         strategy: :rolling,
         batch_size: 2,
         health_check_timeout: 60_000,
-        rollback_on_failure: true,
+        restore_on_failure: true,
         canary: %{
           enabled: false,
           percentage: 10,
@@ -2344,19 +2344,19 @@ main() {
 main "$@"
 ```
 
-### 5. **Rollback and Recovery Procedures**
+### 5. **Recovery and Recovery Procedures**
 
-Automated rollback procedures for failed deployments.
+Automated recovery procedures for failed deployments.
 
 ```bash
 #!/bin/bash
-# rollback-deployment.sh - Automated rollback procedures
+# recovery-deployment.sh - Automated recovery procedures
 
 set -euo pipefail
 
 DEPLOYMENT_ID="${1:-}"
 TARGET_VERSION="${2:-}"
-CORRELATION_ID="rollback-$(date +%s)"
+CORRELATION_ID="recovery-$(date +%s)"
 
 if [[ -z "$DEPLOYMENT_ID" ]]; then
     echo "Usage: $0 <deployment_id> [target_version]"
@@ -2391,13 +2391,13 @@ get_deployment_info() {
         TARGET_VERSION=$(get_previous_successful_version "$DEPLOYMENT_ID")
 
         if [[ -z "$TARGET_VERSION" ]]; then
-            log "✗ No previous successful version found for rollback"
+            log "✗ No previous successful version found for recovery"
             exit 1
         fi
     fi
 
     log "Current version: $CURRENT_VERSION"
-    log "Target rollback version: $TARGET_VERSION"
+    log "Target recovery version: $TARGET_VERSION"
 }
 
 # Get previous successful version
@@ -2409,9 +2409,9 @@ get_previous_successful_version() {
     echo "v1.2.3" # Placeholder
 }
 
-# Validate rollback version
-validate_rollback_version() {
-    log "Validating rollback version: $TARGET_VERSION"
+# Validate recovery version
+validate_restore_version() {
+    log "Validating recovery version: $TARGET_VERSION"
 
     # Check if the target version exists
     if ! kubectl get deployment prismatic-platform --dry-run=client -o yaml | grep -q "image.*:$TARGET_VERSION"; then
@@ -2422,26 +2422,26 @@ validate_rollback_version() {
         fi
     fi
 
-    check_success "Rollback version validation"
+    check_success "Recovery version validation"
 }
 
-# Create rollback checkpoint
-create_rollback_checkpoint() {
-    log "Creating rollback checkpoint"
+# Create recovery checkpoint
+create_restore_checkpoint() {
+    log "Creating recovery checkpoint"
 
     # Backup current configuration
-    mkdir -p "/var/backups/prismatic/rollback-$CORRELATION_ID"
+    mkdir -p "/var/backups/prismatic/recovery-$CORRELATION_ID"
 
     # Export current Kubernetes configuration
-    kubectl get all -n prismatic -o yaml > "/var/backups/prismatic/rollback-$CORRELATION_ID/current-k8s-config.yaml"
+    kubectl get all -n prismatic -o yaml > "/var/backups/prismatic/recovery-$CORRELATION_ID/current-k8s-config.yaml"
 
     # Backup current environment variables
-    kubectl get configmap prismatic-config -o yaml > "/var/backups/prismatic/rollback-$CORRELATION_ID/current-config.yaml"
+    kubectl get configmap prismatic-config -o yaml > "/var/backups/prismatic/recovery-$CORRELATION_ID/current-config.yaml"
 
     # Backup current secrets (metadata only for security)
-    kubectl get secrets -n prismatic -o name > "/var/backups/prismatic/rollback-$CORRELATION_ID/current-secrets-list.txt"
+    kubectl get secrets -n prismatic -o name > "/var/backups/prismatic/recovery-$CORRELATION_ID/current-secrets-list.txt"
 
-    check_success "Rollback checkpoint creation"
+    check_success "Recovery checkpoint creation"
 }
 
 # Stop traffic to current version
@@ -2458,11 +2458,11 @@ stop_traffic() {
     check_success "Traffic stopping"
 }
 
-# Rollback storage domain
-rollback_storage_domain() {
+# Recovery storage domain
+restore_storage_domain() {
     log "Rolling back storage domain to version: $TARGET_VERSION"
 
-    # Rollback storage adapters in reverse dependency order
+    # Recovery storage adapters in reverse dependency order
     local adapters=("kuzudb" "meilisearch" "redis" "ecto" "ets" "core")
 
     for adapter in "${adapters[@]}"; do
@@ -2477,14 +2477,14 @@ rollback_storage_domain() {
         # Verify adapter health
         check_adapter_health "storage-$adapter"
 
-        check_success "Storage adapter $adapter rollback"
+        check_success "Storage adapter $adapter recovery"
     done
 
-    check_success "Storage domain rollback"
+    check_success "Storage domain recovery"
 }
 
-# Rollback analytics domain
-rollback_analytics_domain() {
+# Recovery analytics domain
+restore_analytics_domain() {
     log "Rolling back analytics domain to version: $TARGET_VERSION"
 
     # Analytics is part of storage but may need separate handling
@@ -2497,31 +2497,31 @@ rollback_analytics_domain() {
     # Verify analytics health
     check_analytics_health
 
-    check_success "Analytics domain rollback"
+    check_success "Analytics domain recovery"
 }
 
-# Rollback web domain
-rollback_web_domain() {
+# Recovery web domain
+restore_web_domain() {
     log "Rolling back web domain to version: $TARGET_VERSION"
 
-    # Rollback web application
+    # Recovery web application
     kubectl set image deployment/prismatic-web \
         prismatic-web=prismatic-web:$TARGET_VERSION
 
     # Wait for rollout
     kubectl rollout status deployment/prismatic-web --timeout=300s
 
-    # Rollback web assets
-    rollback_web_assets
+    # Recovery web assets
+    restore_web_assets
 
     # Verify web health
     check_web_health
 
-    check_success "Web domain rollback"
+    check_success "Web domain recovery"
 }
 
-# Rollback web assets
-rollback_web_assets() {
+# Recovery web assets
+restore_web_assets() {
     log "Rolling back web assets"
 
     # Get asset version for target release
@@ -2533,34 +2533,34 @@ rollback_web_assets() {
     # Invalidate CDN cache
     aws cloudfront create-invalidation --distribution-id E1234567890 --paths "/*"
 
-    check_success "Web assets rollback"
+    check_success "Web assets recovery"
 }
 
-# Database rollback (if needed)
-rollback_database() {
-    log "Checking if database rollback is needed"
+# Database recovery (if needed)
+restore_database() {
+    log "Checking if database recovery is needed"
 
-    # Check if there are schema changes between versions that need rollback
+    # Check if there are schema changes between versions that need recovery
     local schema_diff=$(check_schema_differences "$CURRENT_VERSION" "$TARGET_VERSION")
 
     if [[ -n "$schema_diff" ]]; then
-        log "Database schema changes detected, performing rollback"
+        log "Database schema changes detected, performing recovery"
 
-        # Create database backup before rollback
+        # Create database backup before recovery
         create_database_backup
 
-        # Run migration rollback
-        kubectl exec -it deployment/prismatic-storage -- mix ecto.rollback --to "$TARGET_VERSION"
+        # Run migration recovery
+        kubectl exec -it deployment/prismatic-storage -- mix ecto.recovery --to "$TARGET_VERSION"
 
-        check_success "Database rollback"
+        check_success "Database recovery"
     else
-        log "No database rollback needed"
+        log "No database recovery needed"
     fi
 }
 
-# Verify rollback health
-verify_rollback_health() {
-    log "Verifying rollback health"
+# Verify recovery health
+verify_restore_health() {
+    log "Verifying recovery health"
 
     local max_attempts=12
     local attempt=1
@@ -2569,12 +2569,12 @@ verify_rollback_health() {
         log "Health check attempt $attempt/$max_attempts"
 
         if check_overall_health; then
-            log "✓ Rollback health verification successful"
+            log "✓ Recovery health verification successful"
             return 0
         fi
 
         if [[ $attempt -eq $max_attempts ]]; then
-            log "✗ Rollback health verification failed after $max_attempts attempts"
+            log "✗ Recovery health verification failed after $max_attempts attempts"
             return 1
         fi
 
@@ -2679,7 +2679,7 @@ check_schema_differences() {
 create_database_backup() {
     log "Creating database backup"
 
-    local backup_name="rollback-backup-$CORRELATION_ID"
+    local backup_name="recovery-backup-$CORRELATION_ID"
     kubectl exec -it deployment/prismatic-storage -- pg_dump prismatic > "/var/backups/prismatic/$backup_name.sql"
 
     check_success "Database backup creation"
@@ -2687,7 +2687,7 @@ create_database_backup() {
 
 # Cleanup function
 cleanup_rollback() {
-    log "Cleaning up rollback artifacts"
+    log "Cleaning up recovery artifacts"
 
     # Remove old deployments
     kubectl delete replicaset -l app=prismatic-platform,version="$CURRENT_VERSION"
@@ -2695,16 +2695,16 @@ cleanup_rollback() {
     # Clean up old images (keep last 3 versions)
     # This would be implemented based on your registry
 
-    check_success "Rollback cleanup"
+    check_success "Recovery cleanup"
 }
 
-# Record rollback
+# Record recovery
 record_rollback() {
-    log "Recording rollback in deployment history"
+    log "Recording recovery in deployment history"
 
     # This would update your deployment tracking system
-    local rollback_record="{
-        \"rollback_id\": \"$CORRELATION_ID\",
+    local restore_record="{
+        \"restore_id\": \"$CORRELATION_ID\",
         \"original_deployment_id\": \"$DEPLOYMENT_ID\",
         \"from_version\": \"$CURRENT_VERSION\",
         \"to_version\": \"$TARGET_VERSION\",
@@ -2712,16 +2712,16 @@ record_rollback() {
         \"status\": \"completed\"
     }"
 
-    echo "$rollback_record" > "/var/log/prismatic/rollbacks/$CORRELATION_ID.json"
+    echo "$restore_record" > "/var/log/prismatic/recoveries/$CORRELATION_ID.json"
 
-    check_success "Rollback recording"
+    check_success "Recovery recording"
 }
 
 # Send notifications
-send_rollback_notifications() {
-    log "Sending rollback notifications"
+send_restore_notifications() {
+    log "Sending recovery notifications"
 
-    local message="Prismatic Platform rollback completed successfully.
+    local message="Prismatic Platform recovery completed successfully.
 Deployment ID: $DEPLOYMENT_ID
 From Version: $CURRENT_VERSION
 To Version: $TARGET_VERSION
@@ -2737,34 +2737,34 @@ Time: $(date)"
 
     # Send email notification
     if [[ -n "${NOTIFICATION_EMAIL:-}" ]]; then
-        echo "$message" | mail -s "Prismatic Platform Rollback Completed" "$NOTIFICATION_EMAIL"
+        echo "$message" | mail -s "Prismatic Platform Recovery Completed" "$NOTIFICATION_EMAIL"
     fi
 
-    check_success "Rollback notifications"
+    check_success "Recovery notifications"
 }
 
-# Main rollback procedure
+# Main recovery procedure
 main() {
-    log "Starting rollback procedure for deployment: $DEPLOYMENT_ID"
+    log "Starting recovery procedure for deployment: $DEPLOYMENT_ID"
 
     # Phase 1: Preparation
     get_deployment_info
-    validate_rollback_version
-    create_rollback_checkpoint
+    validate_restore_version
+    create_restore_checkpoint
 
     # Phase 2: Traffic management
     stop_traffic
 
-    # Phase 3: Rollback domains (reverse order of deployment)
-    rollback_web_domain
-    rollback_analytics_domain
-    rollback_storage_domain
+    # Phase 3: Recovery domains (reverse order of deployment)
+    restore_web_domain
+    restore_analytics_domain
+    restore_storage_domain
 
-    # Phase 4: Database rollback (if needed)
-    rollback_database
+    # Phase 4: Database recovery (if needed)
+    restore_database
 
     # Phase 5: Verification
-    verify_rollback_health
+    verify_restore_health
 
     # Phase 6: Traffic restoration
     restore_traffic
@@ -2772,9 +2772,9 @@ main() {
     # Phase 7: Cleanup and notification
     cleanup_rollback
     record_rollback
-    send_rollback_notifications
+    send_restore_notifications
 
-    log "✓ Rollback completed successfully"
+    log "✓ Recovery completed successfully"
     log "Platform rolled back from $CURRENT_VERSION to $TARGET_VERSION"
     log "Correlation ID: $CORRELATION_ID"
 }
@@ -2785,7 +2785,7 @@ main "$@"
 
 These deployment patterns provide a comprehensive foundation for production deployment of the
 Prismatic Platform, ensuring reliable, monitored, and recoverable deployments across all domains
-with proper health checking, configuration management, and rollback capabilities.
+with proper health checking, configuration management, and recovery capabilities.
 
 ---
 

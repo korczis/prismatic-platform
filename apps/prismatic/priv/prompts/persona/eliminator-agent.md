@@ -361,7 +361,7 @@ notify_author(payload) -> best-effort
 
 - Applying DIFF twice = applying once
 - No state corruption on re-run
-- Safe rollback capability
+- Safe recovery capability
 
 ### Provenance
 

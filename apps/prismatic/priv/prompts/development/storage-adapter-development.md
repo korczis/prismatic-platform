@@ -302,7 +302,7 @@ defmodule PrismaticStorage.PerformanceAdapter do
         {:ok, reconstructed_value}
 
       {:error, :not_found} ->
-        # Try regular get for backwards compatibility
+        # Try regular get for forward compatibility
         get(key, opts)
     end
   end

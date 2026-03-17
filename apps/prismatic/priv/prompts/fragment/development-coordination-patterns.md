@@ -183,10 +183,10 @@ defmodule PrismaticPlatform.FeatureDevelopment do
           :staging_deployment,
           :production_deployment,
           :monitoring_setup,
-          :rollback_preparation
+          :restore_preparation
         ],
         prerequisites: [:integration],
-        deliverables: [:deployment_artifacts, :monitoring_dashboards, :rollback_procedures]
+        deliverables: [:deployment_artifacts, :monitoring_dashboards, :restore_procedures]
       }
     ]
 

@@ -179,7 +179,7 @@ mutation_analysis:
 
   failed_mutations:
     count: {count}
-    rollback_count: {count}
+    restore_count: {count}
     patterns:
       - mutation_type: "{type}"
         failure_rate: {percentage}

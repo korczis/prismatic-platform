@@ -121,7 +121,7 @@ failed_patterns:
       failed_domains:
         - domain: "{domain}"
           reason: "{reason}"
-      rollback_status: "completed | pending | failed"
+      restore_status: "completed | pending | failed"
       recovery_suggestion: "{suggestion}"
 ```
 
@@ -296,7 +296,7 @@ patterns_to_watch:
   - pattern_id: "{id}"
     reason: "Low confidence after propagation"
     current_confidence: {score}
-    recommendation: "Monitor for 24h, consider rollback if degradation"
+    recommendation: "Monitor for 24h, consider recovery if degradation"
 
   - pattern_id: "{id}"
     reason: "High adaptation rate"
