@@ -9,6 +9,12 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: './tests',
 
+  // Exclude obsolete control-tower specs that test non-existent routes
+  testIgnore: [
+    '**/tests/control-tower/ui_visual_proof_batch1.spec.ts',
+    '**/tests/control-tower/complete_ui_validation.spec.ts',
+  ],
+
   // Run tests in parallel for speed
   fullyParallel: true,
 
