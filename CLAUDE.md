@@ -2,7 +2,7 @@
 
 **Version**: 17.0.0 (15-PILLAR DOCTRINE COMPLETE)
 **Last Updated**: 2026-03-16
-**Platform Statistics**: 1,085 AIAD agents | 225 AIAD commands | 140 apps | ~469K source LOC (.ex) | 6,576 test files | 17 OSS packages | **ALL 15 DOCTRINES ACTIVE** | **ALL STATISTICS DYNAMICALLY VALIDATED**
+**Platform Statistics**: 1085 AIAD agents | 225 AIAD commands | 140 apps | ~469K source LOC (.ex) | 6,576 test files | 17 OSS packages | **ALL 15 DOCTRINES ACTIVE** | **ALL STATISTICS DYNAMICALLY VALIDATED**
 **Doctrine**: **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW** - 15-pillar enforcement: architecture, execution, permanence, design system, time discipline, evidence validation, testing assurance, runtime safety, performance gates, security locks, dependency hygiene, documentation completeness, observability enforcement, traceability linkage, knowledge coverage
 
 ---
@@ -33,7 +33,7 @@
         <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
     </svg>
     <div>
-        <span class="font-medium text-red-200">🚨 CRITICAL: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL - 14 PILLARS MANDATORY EVERY SESSION</span>
+        <span class="font-medium text-red-200">🚨 CRITICAL: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW - 14 PILLARS MANDATORY EVERY SESSION</span>
         <ul class="mt-1 list-disc list-inside text-red-300">
             <li>**3NL (THREE-NESTED-LOOPS)**: ALL SESSIONS MUST OPERATE L1+L2+L3 SIMULTANEOUSLY</li>
             <li>**NMND (NO MERCY, NO DOUBTS)**: ZERO TOLERANCE + DECISIVE EXECUTION MANDATORY</li>

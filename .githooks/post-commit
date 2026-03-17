@@ -40,16 +40,12 @@ CHANGED_FILES=$(git diff-tree --no-commit-id --name-only -r HEAD)
 NEEDS_SYNC=$(echo "$CHANGED_FILES" | grep -E "$WATCH_PATTERN" || true)
 
 if [ -n "$NEEDS_SYNC" ]; then
-    echo "[Project Synapse Hook]  Detected changes in relevant files:"
+    echo "[Project Synapse Hook] Detected changes in relevant files:"
     echo "$NEEDS_SYNC"
-    echo "[Project Synapse Hook] Triggering automatic context synchronization..."
-    
-    # Run the sync command.
-    # We export the path to ensure `just` can be found if not in the default path for hooks.
-    export PATH=$PATH:/usr/local/bin:~/.cargo/bin
-    just sync-context all
-    
-    echo "[Project Synapse Hook] ✅ AI Context automatically updated."
+    # Report changes but do NOT auto-run sync-context
+    # Auto-syncing from post-commit hooks causes staging area corruption and commit collisions
+    # Run manually: just sync-context all
+    echo "[Project Synapse Hook] Context-relevant files changed (sync manually with: just sync-context all)"
 else
     echo "[Project Synapse Hook] No relevant changes detected. Skipping sync."
 fi
