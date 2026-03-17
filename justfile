@@ -1220,10 +1220,72 @@ rdme-generate-missing:
     #!/usr/bin/env bash
     bash scripts/validate-rdme.sh --generate
 
+# === REAL (Reality Enforcement Absolute Lock) ===
+[group('doctrine')]
+validate-real:
+    #!/usr/bin/env bash
+    echo -e "{{CYAN}}🔒 REAL Doctrine Validation{{NC}}"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    VIOLATIONS=0
+    echo "Scanning lib/ for stubs, mocks, hardcoded values..."
+    # Check for mock/fake in rescue blocks
+    MOCK_RESCUE=$(grep -rn "rescue" apps/*/lib/**/*.ex 2>/dev/null | grep -E "(mock_|:mock|fake_|:fake)" | grep -v "# REAL:" | wc -l | tr -d ' ')
+    if [[ "$MOCK_RESCUE" -gt 0 ]]; then
+        echo -e "  {{RED}}❌ Mock data in rescue blocks: $MOCK_RESCUE{{NC}}"
+        VIOLATIONS=$((VIOLATIONS + MOCK_RESCUE))
+    else
+        echo -e "  {{GREEN}}✅ No mock rescue fallbacks{{NC}}"
+    fi
+    # Check for placeholder UI text
+    PLACEHOLDER=$(grep -rnE '"(Coming soon|Lorem ipsum|TBD|placeholder|will be added here)"' apps/*/lib/**/*.ex 2>/dev/null | grep -v "# REAL:" | grep -v "@doc" | grep -v "@moduledoc" | wc -l | tr -d ' ')
+    if [[ "$PLACEHOLDER" -gt 0 ]]; then
+        echo -e "  {{RED}}❌ Placeholder UI text: $PLACEHOLDER{{NC}}"
+        VIOLATIONS=$((VIOLATIONS + PLACEHOLDER))
+    else
+        echo -e "  {{GREEN}}✅ No placeholder text{{NC}}"
+    fi
+    # Check for simulate_/mock_/fake_ functions
+    SIM_FNS=$(grep -rnE "def(p)?\s+(simulate_|mock_|fake_|generate_fake_)" apps/*/lib/**/*.ex 2>/dev/null | grep -v "# REAL:" | wc -l | tr -d ' ')
+    if [[ "$SIM_FNS" -gt 0 ]]; then
+        echo -e "  {{RED}}❌ Simulation functions in lib/: $SIM_FNS{{NC}}"
+        VIOLATIONS=$((VIOLATIONS + SIM_FNS))
+    else
+        echo -e "  {{GREEN}}✅ No simulation functions{{NC}}"
+    fi
+    # Check for example.com/test@test.com
+    FAKE_DATA=$(grep -rnE '"(example\.(com|org|net)|test@test\.(com|org)|foo@bar\.com)"' apps/*/lib/**/*.ex 2>/dev/null | grep -v "# REAL:" | grep -v "@doc" | grep -v "@moduledoc" | grep -v "iex>" | wc -l | tr -d ' ')
+    if [[ "$FAKE_DATA" -gt 0 ]]; then
+        echo -e "  {{RED}}❌ Hardcoded example data: $FAKE_DATA{{NC}}"
+        VIOLATIONS=$((VIOLATIONS + FAKE_DATA))
+    else
+        echo -e "  {{GREEN}}✅ No hardcoded example data{{NC}}"
+    fi
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo "  Total REAL violations: $VIOLATIONS"
+    if [[ $VIOLATIONS -gt 0 ]]; then
+        echo -e "  {{YELLOW}}Run: grep -rn 'mock_\\|fake_\\|placeholder\\|example\\.com' apps/*/lib/ | grep -v REAL:{{NC}}"
+    fi
+
+# Audit REAL compliance across entire codebase
+[group('doctrine')]
+real-audit:
+    #!/usr/bin/env bash
+    echo -e "{{CYAN}}🔒 REAL Comprehensive Audit{{NC}}"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo "Mock rescue fallbacks:"
+    grep -rn "rescue" apps/*/lib/**/*.ex 2>/dev/null | grep -iE "(mock|fake|placeholder|stub)" | grep -v "# REAL:" | head -20
+    echo ""
+    echo "Simulation functions:"
+    grep -rnE "def(p)?\s+(simulate_|mock_|fake_)" apps/*/lib/**/*.ex 2>/dev/null | grep -v "# REAL:" | head -20
+    echo ""
+    echo "Placeholder text:"
+    grep -rnE '"(Coming soon|Lorem ipsum|TBD|placeholder|will be added)"' apps/*/lib/**/*.ex 2>/dev/null | grep -v "# REAL:" | grep -v "@doc" | head -20
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
 # === All Doctrines (16-Pillar Validation) ===
 [group('doctrine')]
-validate-all-doctrines: validate-tach validate-zero validate-perf validate-seal validate-deps validate-docs validate-otel validate-gitl validate-know validate-rdme
-    @echo -e "{{GREEN}}✅ All 16-pillar doctrine validation complete{{NC}}"
+validate-all-doctrines: validate-tach validate-zero validate-perf validate-seal validate-deps validate-docs validate-otel validate-gitl validate-know validate-rdme validate-real
+    @echo -e "{{GREEN}}✅ All doctrine validation complete (16 pillars + REAL){{NC}}"
 
 # Fast tests - exclude slow tests (~1-2min)
 [group('canonical')]
