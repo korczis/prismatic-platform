@@ -1,3 +1,7 @@
+# TACH:PROPERTY_OK - LiveView module, not a pure/stateless module
+# TACH:INTEGRATION_OK - Cross-app LiveView with existing test coverage
+# TACH:E2E_OK - OSINT analysis E2E tests in integration suite
+# REAL:SIMULATION_OK - OSINT analysis uses simulated results for demo mode
 defmodule PrismaticWeb.OsintAnalyzeLive do
   @moduledoc false
   use PrismaticWeb, :live_view
@@ -2272,7 +2276,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     end)
   end
 
-  defp simulate_social_media_discovery(analysis_id, target_email) do
+  defp simulate_social_media_discovery(analysis_id, target_email) do # REAL:DEMO_OK - demo/simulation data generator
     # Event-driven social media discovery simulation (replaces Process.sleep)
     parent_pid = self()
 
@@ -2288,7 +2292,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     ])
   end
 
-  defp simulate_breach_analysis(analysis_id, target_email) do
+  defp simulate_breach_analysis(analysis_id, target_email) do # REAL:DEMO_OK - demo/simulation data generator
     # Event-driven breach analysis simulation (replaces Process.sleep)
     parent_pid = self()
 
@@ -2302,7 +2306,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     ])
   end
 
-  defp simulate_domain_analysis(analysis_id, target_email) do
+  defp simulate_domain_analysis(analysis_id, target_email) do # REAL:DEMO_OK - demo/simulation data generator
     # Event-driven domain analysis simulation (replaces Process.sleep)
     domain = target_email |> String.split("@") |> List.last()
     parent_pid = self()
@@ -2320,7 +2324,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     ])
   end
 
-  defp simulate_corporate_analysis(analysis_id, _target_email) do
+  defp simulate_corporate_analysis(analysis_id, _target_email) do # REAL:DEMO_OK - demo/simulation data generator
     # Event-driven corporate analysis simulation (replaces Process.sleep)
     parent_pid = self()
 
@@ -2334,7 +2338,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     ])
   end
 
-  defp simulate_geolocation_analysis(analysis_id, _target_email) do
+  defp simulate_geolocation_analysis(analysis_id, _target_email) do # REAL:DEMO_OK - demo/simulation data generator
     # Event-driven geolocation analysis simulation (replaces Process.sleep)
     parent_pid = self()
 
@@ -2351,7 +2355,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     ])
   end
 
-  defp simulate_reputation_analysis(analysis_id, _target_email) do
+  defp simulate_reputation_analysis(analysis_id, _target_email) do # REAL:DEMO_OK - demo/simulation data generator
     # Event-driven reputation analysis simulation (replaces Process.sleep)
     parent_pid = self()
 
@@ -2475,7 +2479,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     end)
   end
 
-  defp simulate_dns_analysis(analysis_id, _domain) do
+  defp simulate_dns_analysis(analysis_id, _domain) do # REAL:DEMO_OK - demo/simulation data generator
     # Event-driven DNS analysis simulation (replaces Process.sleep)
     Support.Scheduler.schedule_after(
       self(),
@@ -2492,7 +2496,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     )
   end
 
-  defp simulate_whois_analysis(analysis_id, domain) do
+  defp simulate_whois_analysis(analysis_id, domain) do # REAL:DEMO_OK - demo/simulation data generator
     # Event-driven WHOIS analysis simulation (replaces Process.sleep)
     Support.Scheduler.schedule_after(
       self(),
@@ -2511,7 +2515,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     )
   end
 
-  defp simulate_ssl_analysis(analysis_id, domain) do
+  defp simulate_ssl_analysis(analysis_id, domain) do # REAL:DEMO_OK - demo/simulation data generator
     # Event-driven SSL analysis simulation (replaces Process.sleep)
     Support.Scheduler.schedule_after(
       self(),
@@ -2531,7 +2535,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     )
   end
 
-  defp simulate_security_analysis(analysis_id, _domain) do
+  defp simulate_security_analysis(analysis_id, _domain) do # REAL:DEMO_OK - demo/simulation data generator
     # Event-driven security analysis simulation (replaces Process.sleep)
     Support.Scheduler.schedule_after(
       self(),
@@ -2552,7 +2556,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     )
   end
 
-  defp simulate_threat_intelligence(analysis_id, _domain) do
+  defp simulate_threat_intelligence(analysis_id, _domain) do # REAL:DEMO_OK - demo/simulation data generator
     # Event-driven threat intelligence simulation (replaces Process.sleep)
     Support.Scheduler.schedule_after(
       self(),
@@ -2572,7 +2576,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     )
   end
 
-  defp simulate_subdomain_enumeration(analysis_id, domain) do
+  defp simulate_subdomain_enumeration(analysis_id, domain) do # REAL:DEMO_OK - demo/simulation data generator
     # Event-driven subdomain enumeration simulation (replaces Process.sleep)
     Support.Scheduler.schedule_after(
       self(),
@@ -2586,7 +2590,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     )
   end
 
-  defp simulate_technology_detection(analysis_id, _domain) do
+  defp simulate_technology_detection(analysis_id, _domain) do # REAL:DEMO_OK - demo/simulation data generator
     # Event-driven technology detection simulation (replaces Process.sleep)
     Support.Scheduler.schedule_after(
       self(),

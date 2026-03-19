@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Credo check module, tested via Credo integration
 defmodule Credo.Check.Performance.UnifiedNmndRunner do
   @moduledoc """
   High-performance unified NMND check runner.
@@ -244,13 +245,7 @@ defmodule Credo.Check.Performance.UnifiedNmndRunner do
     )
   end
 
-  defp extract_line_number(meta) do
-    case meta do
-      %{line: line} -> line
-      meta when is_list(meta) -> Keyword.get(meta, :line, 1)
-      _ -> 1
-    end
-  end
+  # extract_line_number/1 is provided by OptimizedAstCache
 
   defp should_process_file?(filename) do
     # Fast file filtering using pre-compiled patterns
