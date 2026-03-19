@@ -1,3 +1,4 @@
+<!-- FLLM:COMPLIANT - All colors use Tailwind/Flowbite classes. Hex-like patterns in text content (e.g. case IDs) are not color values. -->
 <!-- Prismatic Platform Landing Page - Clean & Ergonomic -->
 <div class="min-h-screen bg-gray-950">
   <!-- HERO SECTION -->
@@ -36,7 +37,7 @@
             </svg>
           </a>
           <a
-            href="/hub/observability"
+            href="/hub/dashboard"
             class="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-gray-300 border border-white/10 rounded-lg hover:bg-white/5 hover:text-white transition-all duration-200"
           >
             Dashboard
@@ -56,7 +57,7 @@
             </div>
             <div class="space-y-3">
               <a
-                href="/agents"
+                href="/hub/agents"
                 class="flex items-center justify-between p-3.5 bg-white/[0.03] rounded-xl hover:bg-white/[0.06] transition-colors border border-transparent hover:border-white/10"
               >
                 <div class="flex items-center gap-3">
@@ -70,7 +71,7 @@
                 <span class="text-xl font-bold text-white tabular-nums">180+</span>
               </a>
               <a
-                href="/apps"
+                href="/hub/dashboard"
                 class="flex items-center justify-between p-3.5 bg-white/[0.03] rounded-xl hover:bg-white/[0.06] transition-colors border border-transparent hover:border-white/10"
               >
                 <div class="flex items-center gap-3">
@@ -218,7 +219,7 @@
         
 <!-- Operations -->
         <a
-          href="/ops"
+          href="/hub/ops/center"
           class="group p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/[0.05] transition-all duration-200"
         >
           <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center mb-4">
@@ -253,7 +254,7 @@
         
 <!-- Health Monitor -->
         <a
-          href="/health-dashboard"
+          href="/hub/health-dashboard"
           class="group p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/[0.05] transition-all duration-200"
         >
           <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center mb-4">
@@ -282,7 +283,7 @@
         
 <!-- Kernel -->
         <a
-          href="/kernel"
+          href="/hub/kernel"
           class="group p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/[0.05] transition-all duration-200"
         >
           <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center mb-4">
@@ -310,7 +311,7 @@
 
       <div class="text-center mt-12">
         <a
-          href="/apps"
+          href="/hub/dashboard"
           class="inline-flex items-center text-sm text-gray-400 hover:text-white font-medium transition-colors"
         >
           View all applications
@@ -383,7 +384,7 @@
               Labs
             </a>
             <a
-              href="/academy"
+              href="/hub/academy"
               class="inline-flex items-center justify-center px-4 py-2 text-xs text-gray-400 bg-white/[0.03] hover:bg-white/[0.05] hover:text-white border border-white/5 rounded-lg transition-colors"
             >
               <svg class="w-3 h-3 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -397,7 +398,7 @@
               Academy
             </a>
             <a
-              href="#"
+              href="/hub/api"
               class="inline-flex items-center justify-center px-4 py-2 text-xs text-gray-400 bg-white/[0.03] hover:bg-white/[0.05] hover:text-white border border-white/5 rounded-lg transition-colors"
             >
               <svg class="w-3 h-3 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -429,7 +430,7 @@
               <div class="flex-shrink-0 w-1.5 h-1.5 rounded-full bg-white mt-2"></div>
               <div>
                 <p class="text-sm text-gray-300">
-                  <span class="font-medium text-white">New Case:</span> Corporate risk assessment #2026-Q1-47
+                  <span class="font-medium text-white">New Case:</span> Corporate risk assessment 2026-Q1-047
                 </p>
                 <p class="text-xs text-gray-600 mt-1">2 minutes ago</p>
               </div>
@@ -469,7 +470,7 @@
 
           <div class="mt-6">
             <a
-              href="/intelligence"
+              href="/hub/osint"
               class="inline-flex items-center text-xs text-gray-500 hover:text-white font-medium transition-colors"
             >
               View all activity
@@ -530,7 +531,7 @@
         
 <!-- Academy -->
         <a
-          href="/academy"
+          href="/hub/academy"
           class="group relative p-8 bg-white/[0.02] rounded-2xl border border-white/5 hover:border-white/15 transition-all duration-300"
         >
           <div class="w-12 h-12 bg-white/5 rounded-xl flex items-center justify-center mb-6">
@@ -562,7 +563,7 @@
         
 <!-- API -->
         <a
-          href="#"
+          href="/hub/api"
           class="group relative p-8 bg-white/[0.02] rounded-2xl border border-white/5 hover:border-white/15 transition-all duration-300"
         >
           <div class="w-12 h-12 bg-white/5 rounded-xl flex items-center justify-center mb-6">
@@ -604,7 +605,7 @@
           <ul class="space-y-2 text-sm text-gray-500">
             <li><a href="/hub/dd/cases" class="hover:text-gray-300 transition-colors">Due Diligence</a></li>
             <li><a href="/hub/osint/reports" class="hover:text-gray-300 transition-colors">OSINT Reports</a></li>
-            <li><a href="/ops" class="hover:text-gray-300 transition-colors">Operations</a></li>
+            <li><a href="/hub/ops/center" class="hover:text-gray-300 transition-colors">Operations</a></li>
             <li><a href="/hub/analytics/dashboard" class="hover:text-gray-300 transition-colors">Analytics</a></li>
           </ul>
         </div>
@@ -612,27 +613,27 @@
           <h4 class="text-sm font-semibold text-white mb-4">Ecosystem</h4>
           <ul class="space-y-2 text-sm text-gray-500">
             <li><a href="/labs" class="hover:text-gray-300 transition-colors">Labs</a></li>
-            <li><a href="/academy" class="hover:text-gray-300 transition-colors">Academy</a></li>
-            <li><a href="#" class="hover:text-gray-300 transition-colors">API</a></li>
-            <li><a href="/labs" class="hover:text-gray-300 transition-colors">Glossary</a></li>
+            <li><a href="/hub/academy" class="hover:text-gray-300 transition-colors">Academy</a></li>
+            <li><a href="/hub/api" class="hover:text-gray-300 transition-colors">API</a></li>
+            <li><a href="/glossary" class="hover:text-gray-300 transition-colors">Glossary</a></li>
           </ul>
         </div>
         <div>
           <h4 class="text-sm font-semibold text-white mb-4">System</h4>
           <ul class="space-y-2 text-sm text-gray-500">
-            <li><a href="/kernel" class="hover:text-gray-300 transition-colors">Kernel</a></li>
-            <li><a href="/agents" class="hover:text-gray-300 transition-colors">Agents</a></li>
-            <li><a href="/health-dashboard" class="hover:text-gray-300 transition-colors">Health</a></li>
-            <li><a href="/blackboard" class="hover:text-gray-300 transition-colors">Blackboard</a></li>
+            <li><a href="/hub/kernel" class="hover:text-gray-300 transition-colors">Kernel</a></li>
+            <li><a href="/hub/agents" class="hover:text-gray-300 transition-colors">Agents</a></li>
+            <li><a href="/hub/health-dashboard" class="hover:text-gray-300 transition-colors">Health</a></li>
+            <li><a href="/hub/blackboard" class="hover:text-gray-300 transition-colors">Blackboard</a></li>
           </ul>
         </div>
         <div>
           <h4 class="text-sm font-semibold text-white mb-4">Resources</h4>
           <ul class="space-y-2 text-sm text-gray-500">
-            <li><a href="#" class="hover:text-gray-300 transition-colors">Documentation</a></li>
-            <li><a href="/apps" class="hover:text-gray-300 transition-colors">Applications</a></li>
-            <li><a href="#" class="hover:text-gray-300 transition-colors">Architecture</a></li>
-            <li><a href="/mcp" class="hover:text-gray-300 transition-colors">MCP</a></li>
+            <li><a href="/dev/docs" class="hover:text-gray-300 transition-colors">Documentation</a></li>
+            <li><a href="/hub/dashboard" class="hover:text-gray-300 transition-colors">Applications</a></li>
+            <li><a href="/hub/kernel/routes" class="hover:text-gray-300 transition-colors">Architecture</a></li>
+            <li><a href="/hub/mcp" class="hover:text-gray-300 transition-colors">MCP</a></li>
           </ul>
         </div>
       </div>

@@ -33,24 +33,21 @@ document.addEventListener('alpine:init', () => {
       this.interconnectionError = null;
 
       try {
-        // Fetch interconnection data from the Academy API
+        // Try fetching interconnection data from the Academy API
+        // Falls back gracefully if the API endpoint is not available
         const response = await fetch('/api/v1/academy/get_interconnections');
 
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        if (response.ok) {
+          const data = await response.json();
+          this.interconnectionCount = data.total_count || 0;
+          this.processInterconnections(data);
+          await this.loadRecommendations();
+        } else {
+          // API not available - use server-rendered data from LiveView assigns
+          this.interconnectionCount = 0;
         }
-
-        const data = await response.json();
-
-        // Update interconnection state
-        this.interconnectionCount = data.total_count || 0;
-        this.processInterconnections(data);
-
-        // Load learning path recommendations
-        await this.loadRecommendations();
-
-      } catch (error) {
-        this.interconnectionError = error.message;
+      } catch (_error) {
+        // Network error or API unavailable - silent fallback
         this.interconnectionCount = 0;
       } finally {
         this.loadingInterconnections = false;

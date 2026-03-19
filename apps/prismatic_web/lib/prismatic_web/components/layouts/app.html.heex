@@ -182,13 +182,13 @@
         title="Development"
         icon="hero-wrench-screwdriver"
         id="sidebar-dev-submenu"
-        href_prefixes={["/dev", "/sdk", "/hub/changelog"]}
+        href_prefixes={["/dev", "/sdk"]}
         page_atoms={[:dev_tools, :dev_coverage, :dev_docs, :dev_tests, :dev_benchmarks, :sdk_playground, :changelog]}
       >
         <SC.sidebar_sublink href="/dev/tools" page_atoms={[:dev_tools]} icon="hero-squares-2x2">
           Overview
         </SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/dev/coverage" page_atoms={[:dev_coverage]} icon="hero-shield-check">
+        <SC.sidebar_sublink href="/dev/docs" page_atoms={[:dev_docs]} icon="hero-shield-check">
           Coverage
         </SC.sidebar_sublink>
         <SC.sidebar_sublink href="/dev/docs" page_atoms={[:dev_docs]} icon="hero-book-open">
@@ -203,7 +203,7 @@
         <SC.sidebar_sublink href="/sdk/playground" page_atoms={[:sdk_playground]} icon="hero-play">
           SDK Playground
         </SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/hub/changelog" page_atoms={[:changelog]} icon="hero-document-text">
+        <SC.sidebar_sublink href="/hub/commits" page_atoms={[:changelog, :commits]} icon="hero-document-text">
           Changelog
         </SC.sidebar_sublink>
       </SC.sidebar_dropdown>

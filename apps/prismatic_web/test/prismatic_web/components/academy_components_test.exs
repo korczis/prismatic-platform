@@ -1125,7 +1125,6 @@ defmodule PrismaticWeb.AcademyComponentsTest do
         })
 
       assert html =~ ~s|x-data="topicFilter()"|
-      assert html =~ ~s|x-init="filters = $wire.get('filters')"|
       assert html =~ "x-model=\"filters.search\""
       assert html =~ "x-model=\"filters.category\""
       assert html =~ "x-model=\"filters.difficulty\""

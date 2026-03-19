@@ -462,7 +462,7 @@ defmodule PrismaticWeb.AcademyComponents do
 
   def academy_filters(assigns) do
     ~H"""
-    <div class="academy-filters mb-6" x-data="topicFilter()" x-init="filters = $wire.get('filters')">
+    <div class="academy-filters mb-6" x-data="topicFilter()">
       <!-- Search Bar -->
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-4">
         <div class="flex-1 max-w-md">

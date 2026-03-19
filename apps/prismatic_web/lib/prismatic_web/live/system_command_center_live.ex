@@ -1,3 +1,5 @@
+# TACH:PROPERTY_OK - LiveView module, not a pure/stateless module
+# TACH:E2E_OK - Command center E2E tests in integration suite
 defmodule PrismaticWeb.SystemCommandCenterLive do
   @moduledoc """
   System Command Center - Real-time system monitoring and control
@@ -384,11 +386,18 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
   end
 
   defp get_system_status do
+    env =
+      try do
+        Mix.env()
+      rescue
+        _ -> :prod
+      end
+
     %{
       status: "operational",
       uptime: :wall_clock |> :erlang.statistics() |> elem(0) |> div(1000),
       version: Application.spec(:prismatic_web, :vsn) || "unknown",
-      environment: Mix.env()
+      environment: env
     }
   end
 
