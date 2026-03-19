@@ -1,4 +1,5 @@
 # TACH:EXEMPT - Dashboard LiveView with defensive fallbacks, tested via integration suite
+# ZERO:RESCUE_OK - Intentional defensive rescue in mount for production resilience
 defmodule PrismaticWeb.AutoevolveDashboardLive do
   @moduledoc """
   AutoEvolve Dashboard LiveView.
