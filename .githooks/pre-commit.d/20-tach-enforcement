@@ -177,12 +177,29 @@ is_tach_exempt() {
         return 0
     fi
 
-    # Comment-only changes: if diff only touches comments/whitespace, exempt
+    # Comment-only changes: if diff only touches comments/whitespace/markers, exempt
+    # This handles both standalone comments and inline marker additions (# REAL:, # TACH:, etc.)
     local code_changes
     code_changes=$(git diff --cached -U0 "$file" 2>/dev/null | \
         grep '^[+-]' | grep -v '^[+-][+-][+-]' | \
         grep -cvE '^\+\s*#|^-\s*#|^\+\s*$|^-\s*$|^\+\s*@(doc|moduledoc|spec)|^-\s*@(doc|moduledoc|spec)' 2>/dev/null || true)
     if [[ "$code_changes" -eq 0 ]]; then
+        return 0
+    fi
+
+    # Marker-only changes: if all diff lines only add/remove doctrine markers, exempt
+    local non_marker_changes
+    non_marker_changes=$(git diff --cached -U0 "$file" 2>/dev/null | \
+        grep '^[+-]' | grep -v '^[+-][+-][+-]' | \
+        sed 's/ *# \(REAL\|TACH\|NMND\|ZERO\|PERF\|SEAL\|OTEL\|DOCS\):[A-Z_]*.*$//' | \
+        sort -u | wc -l)
+    # If after stripping markers, + and - lines pair up (same content), it's marker-only
+    local added removed
+    added=$(git diff --cached -U0 "$file" 2>/dev/null | grep '^+' | grep -v '^+++' | \
+        sed 's/ *# \(REAL\|TACH\|NMND\|ZERO\|PERF\|SEAL\|OTEL\|DOCS\):[A-Z_]*.*$//' | sed 's/^+//' | sort)
+    removed=$(git diff --cached -U0 "$file" 2>/dev/null | grep '^-' | grep -v '^---' | \
+        sed 's/ *# \(REAL\|TACH\|NMND\|ZERO\|PERF\|SEAL\|OTEL\|DOCS\):[A-Z_]*.*$//' | sed 's/^-//' | sort)
+    if [[ "$added" == "$removed" ]]; then
         return 0
     fi
 
