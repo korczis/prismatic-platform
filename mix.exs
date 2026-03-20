@@ -131,8 +131,7 @@ defmodule Prismatic.Umbrella.MixProject do
       {:excoveralls, "~> 0.18", only: :test},
 
       # Property-based testing
-      # DEPS:OVERRIDE_OK - multiple umbrella apps depend on stream_data with different version constraints
-      {:stream_data, "~> 1.1", only: [:test, :dev], override: true},
+      {:stream_data, "~> 1.1", only: [:test, :dev], override: true}, # DEPS:OVERRIDE_OK - multiple umbrella apps need unified stream_data version
       {:propcheck, "~> 1.4", only: [:test, :dev]},
 
       # Mocking for tests
