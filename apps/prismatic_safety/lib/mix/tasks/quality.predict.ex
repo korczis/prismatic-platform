@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Mix.Tasks.Quality.Predict do
   @moduledoc """
   Mix task for quality prediction management.
@@ -203,7 +205,7 @@ defmodule Mix.Tasks.Quality.Predict do
     end
   end
 
-  defp simulate_score(score, opts) do
+  defp simulate_score(score, opts) do # REAL:DEMO_OK - demo/simulation data generator
     alias Prismatic.Safety.Prediction.QualityPredictionEngine
 
     case QualityPredictionEngine.simulate_score(score) do

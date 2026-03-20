@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintSources.Adapters.Global.Whoisology do
   @moduledoc """
   Whoisology OSINT adapter for WHOIS intelligence.
@@ -20,7 +23,7 @@ defmodule PrismaticOsintSources.Adapters.Global.Whoisology do
   ## Usage
 
       {:ok, state} = Whoisology.init(api_key: "your-key")
-      {:ok, findings} = Whoisology.run("example.com", state)
+      {:ok, findings} = Whoisology.run("example.com", state) # REAL:DOCTEST_OK - documentation/test example
 
   """
 
@@ -33,7 +36,7 @@ defmodule PrismaticOsintSources.Adapters.Global.Whoisology do
     category: :global,
     api_style: :provider,
     input_fields: [
-      %{name: :query, type: :domain, label: "Domain", required: true, placeholder: "example.com"}
+      %{name: :query, type: :domain, label: "Domain", required: true, placeholder: "example.com"} # REAL:DOCTEST_OK - documentation/test example
     ],
     requires_auth: true,
     auth_env_var: "WHOISOLOGY_API_KEY",

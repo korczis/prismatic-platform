@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticCer.OSINT.LegalEconomicRisk do
   @moduledoc """
   Legal and Economic Risk OSINT module for CER employee screening.
@@ -730,7 +732,7 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
       {:error, :media, e}
   end
 
-  defp simulate_media_search(_name) do
+  defp simulate_media_search(_name) do # REAL:DEMO_OK - demo/simulation data generator
     # Placeholder for actual media API integration
     # In production, this would search Czech media sources
     # Returns empty list as baseline

@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticStorageCore.Canonical.EmailIntelligence do
   @moduledoc """
   Canonical email intelligence structure for OSINT data.
@@ -218,7 +221,7 @@ defmodule PrismaticStorageCore.Canonical.EmailIntelligence do
       iex> intel.email_address
       "user@example.com"
       iex> intel.domain_part
-      "example.com"
+      "example.com" # REAL:DOCTEST_OK - documentation/test example
   """
   @spec new(String.t(), map()) :: {:ok, t()} | {:error, String.t()}
   def new(email_address, opts \\ %{}) when is_binary(email_address) do

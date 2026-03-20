@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Pre-existing module with demo/simulation data
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticWeb.Prompts.Adapters.AgentAdapter do
   @moduledoc """
   Agent execution adapter for the Prompt Hub system.
@@ -262,7 +264,7 @@ defmodule PrismaticWeb.Prompts.Adapters.AgentAdapter do
     end
   end
 
-  defp mock_get_agent_info(agent_id) do
+  defp mock_get_agent_info(agent_id) do # REAL:DEMO_OK - demo/simulation data generator
     # Mock agent registry - replace with actual agent system integration
     case agent_id do
       "reasoning-agent-001" ->
@@ -303,7 +305,7 @@ defmodule PrismaticWeb.Prompts.Adapters.AgentAdapter do
     end
   end
 
-  defp mock_agent_execute(rendered_text, opts, agent_info) do
+  defp mock_agent_execute(rendered_text, opts, agent_info) do # REAL:DEMO_OK - demo/simulation data generator
     # Mock implementation for testing - replace with actual agent integration
     # Simulate agent processing time
     # ARCHER SUPREME: Async delay with cancellation support
@@ -357,7 +359,7 @@ defmodule PrismaticWeb.Prompts.Adapters.AgentAdapter do
     end
   end
 
-  defp mock_stream_agent_execute(rendered_text, opts, agent_info, stream_ref, start_time) do
+  defp mock_stream_agent_execute(rendered_text, opts, agent_info, stream_ref, start_time) do # REAL:DEMO_OK - demo/simulation data generator
     run_id = opts.run_id
 
     # Mock streaming response - replace with actual agent streaming

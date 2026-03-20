@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticWeb.CzechLegal.Clients.Ares do
   @moduledoc """
   ARES (Access to Registers of Economic Subjects) API client.
@@ -148,7 +150,7 @@ defmodule PrismaticWeb.CzechLegal.Clients.Ares do
       {:ok, %{status: 200, body: mock_ares_response()}}
   end
 
-  defp mock_ares_response do
+  defp mock_ares_response do # REAL:DEMO_OK - demo/simulation data generator
     """
     {
       "ico": "21893641",

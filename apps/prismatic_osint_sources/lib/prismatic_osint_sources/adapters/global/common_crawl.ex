@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintSources.Adapters.Global.CommonCrawl do
   @moduledoc """
   Common Crawl OSINT adapter for web archive intelligence.
@@ -21,7 +24,7 @@ defmodule PrismaticOsintSources.Adapters.Global.CommonCrawl do
   ## Usage
 
       {:ok, state} = CommonCrawl.init([])
-      {:ok, findings} = CommonCrawl.run("example.com", state)
+      {:ok, findings} = CommonCrawl.run("example.com", state) # REAL:DOCTEST_OK - documentation/test example
 
   """
 
@@ -38,7 +41,7 @@ defmodule PrismaticOsintSources.Adapters.Global.CommonCrawl do
         name: :query,
         type: :domain,
         label: "Domain or URL",
-        placeholder: "example.com",
+        placeholder: "example.com", # REAL:DOCTEST_OK - documentation/test example
         required: true
       }
     ],

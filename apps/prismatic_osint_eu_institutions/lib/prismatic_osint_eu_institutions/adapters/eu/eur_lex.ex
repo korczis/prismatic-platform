@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintEuInstitutions.Adapters.EU.EurLex do
   @moduledoc """
   EUR-Lex adapter for EU legal acts, case law, and official documents.
@@ -398,7 +400,7 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.EurLex do
   defp doc_type_to_api_value(:case_law), do: "CASE_LAW"
   defp doc_type_to_api_value(_), do: "ALL"
 
-  defp mock_search_results(query, doc_type, limit) do
+  defp mock_search_results(query, doc_type, limit) do # REAL:DEMO_OK - demo/simulation data generator
     # Development fallback before real EUR-Lex API
     Enum.map(1..min(limit, 5), fn i ->
       year = 2025

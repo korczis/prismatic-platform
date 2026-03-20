@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticDisasterRecovery.PointInTimeRecovery do
   @moduledoc """
   Point-in-Time Recovery system for precise data restoration.
@@ -509,7 +511,7 @@ defmodule PrismaticDisasterRecovery.PointInTimeRecovery do
     :ok
   end
 
-  defp simulate_restore_count(target) do
+  defp simulate_restore_count(target) do # REAL:DEMO_OK - demo/simulation data generator
     # Simulate different restore counts based on target type
     case String.contains?(target, "database") do
       true -> :rand.uniform(10000) + 1000
@@ -517,7 +519,7 @@ defmodule PrismaticDisasterRecovery.PointInTimeRecovery do
     end
   end
 
-  defp simulate_incremental_restore(targets, logs) do
+  defp simulate_incremental_restore(targets, logs) do # REAL:DEMO_OK - demo/simulation data generator
     base_count = Enum.reduce(targets, 0, fn target, acc ->
       acc + simulate_restore_count(target)
     end)

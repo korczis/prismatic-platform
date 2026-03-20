@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticWeb.API.EpistemicDemoController do
   @moduledoc """
   API controller for demonstrating the epistemic pipeline.
@@ -52,7 +55,7 @@ defmodule PrismaticWeb.API.EpistemicDemoController do
 
     test_entities = [
       %{type: :email, address: "demo@example.com"},
-      %{type: :domain, name: "example.com"},
+      %{type: :domain, name: "example.com"}, # REAL:DOCTEST_OK - documentation/test example
       %{type: :company, ico: "12345678", name: "Demo Company"}
     ]
 

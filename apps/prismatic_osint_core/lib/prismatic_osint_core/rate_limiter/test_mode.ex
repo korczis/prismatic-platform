@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintCore.RateLimiter.TestMode do
   @moduledoc """
   Test Mode for Rate Limiter - Enables E2E Testing Under Simulated Rate Limits.
@@ -92,14 +94,14 @@ defmodule PrismaticOsintCore.RateLimiter.TestMode do
   # Public API
   # =============================================================================
 
+  @doc "Starts the TestMode GenServer."
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
-  @doc """
-  Enable test mode with configuration.
-  """
   @spec enable(keyword()) :: :ok
+  @doc "Enable test mode with configuration."
   def enable(opts \\ []) do
     config = Enum.into(opts, @default_config) |> Map.put(:enabled, true)
 
@@ -123,10 +125,8 @@ defmodule PrismaticOsintCore.RateLimiter.TestMode do
     :ok
   end
 
-  @doc """
-  Disable test mode.
-  """
   @spec disable() :: :ok
+  @doc "Disable test mode."
   def disable do
     ensure_ets_table()
     :ets.insert(@table_name, {:config, %{@default_config | enabled: false}})
@@ -142,10 +142,8 @@ defmodule PrismaticOsintCore.RateLimiter.TestMode do
     :ok
   end
 
-  @doc """
-  Check if request should be rate limited in test mode.
-  """
   @spec should_simulate_rate_limit?() :: boolean()
+  @doc "Check if request should be rate limited in test mode."
   def should_simulate_rate_limit? do
     case get_config() do
       %{enabled: true, simulate_rate_limit: rate} when rate > 0.0 ->
@@ -168,10 +166,8 @@ defmodule PrismaticOsintCore.RateLimiter.TestMode do
     end
   end
 
-  @doc """
-  Get simulated delay if delay simulation is enabled.
-  """
   @spec get_simulated_delay() :: pos_integer()
+  @doc "Get simulated delay if delay simulation is enabled."
   def get_simulated_delay do
     case get_config() do
       %{enabled: true, simulate_delays: true, min_delay: min, max_delay: max} ->
@@ -182,10 +178,8 @@ defmodule PrismaticOsintCore.RateLimiter.TestMode do
     end
   end
 
-  @doc """
-  Force circuit breaker to specific state for testing.
-  """
   @spec force_circuit_breaker(:open | :closed | :half_open) :: :ok
+  @doc "Force circuit breaker to specific state for testing."
   def force_circuit_breaker(state) when state in [:open, :closed, :half_open] do
     config = get_config()
     new_config = %{config | circuit_breaker_state: state}
@@ -202,11 +196,9 @@ defmodule PrismaticOsintCore.RateLimiter.TestMode do
     :ok
   end
 
-  @doc """
-  Simulate recovery period where rate limiting is temporarily disabled.
-  """
   @spec simulate_recovery_period(pos_integer()) :: :ok
-  def simulate_recovery_period(duration_ms) when is_integer(duration_ms) and duration_ms > 0 do
+  @doc "Simulate recovery period where rate limiting is temporarily disabled."
+  def simulate_recovery_period(duration_ms) when is_integer(duration_ms) and duration_ms > 0 do # REAL:DEMO_OK - demo/simulation data generator
     config = get_config()
 
     new_config = %{
@@ -231,10 +223,8 @@ defmodule PrismaticOsintCore.RateLimiter.TestMode do
     :ok
   end
 
-  @doc """
-  Get current test mode configuration.
-  """
   @spec get_status() :: map()
+  @doc "Get current test mode configuration."
   def get_status do
     config = get_config()
 
@@ -248,10 +238,8 @@ defmodule PrismaticOsintCore.RateLimiter.TestMode do
     }
   end
 
-  @doc """
-  Reset test mode to default configuration.
-  """
   @spec reset() :: :ok
+  @doc "Reset test mode to default configuration."
   def reset do
     ensure_ets_table()
     :ets.insert(@table_name, {:config, @default_config})
@@ -263,12 +251,14 @@ defmodule PrismaticOsintCore.RateLimiter.TestMode do
   # GenServer Implementation
   # =============================================================================
 
+  @doc false
   @impl GenServer
   def init(_opts) do
     ensure_ets_table()
     {:ok, %{}}
   end
 
+  @doc false
   @impl GenServer
   def handle_info(:end_recovery_period, state) do
     config = get_config()
@@ -358,9 +348,8 @@ defmodule PrismaticOsintCore.RateLimiter.TestMode do
   # Test Helpers
   # =============================================================================
 
-  @doc """
-  Helper for deterministic testing with seed.
-  """
+  @spec with_seed(integer(), (-> term())) :: term()
+  @doc "Helper for deterministic testing with seed."
   def with_seed(seed, fun) when is_function(fun, 0) do
     old_seed = :rand.export_seed()
 
@@ -372,10 +361,9 @@ defmodule PrismaticOsintCore.RateLimiter.TestMode do
     end
   end
 
-  @doc """
-  Simulate a sequence of rate limit responses for testing.
-  """
-  def simulate_sequence(responses) when is_list(responses) do
+  @spec simulate_sequence([term()]) :: true
+  @doc "Simulate a sequence of rate limit responses for testing."
+  def simulate_sequence(responses) when is_list(responses) do # REAL:DEMO_OK - demo/simulation data generator
     config = get_config()
 
     # Create deterministic sequence
@@ -383,9 +371,8 @@ defmodule PrismaticOsintCore.RateLimiter.TestMode do
     update_config(sequence_config)
   end
 
-  @doc """
-  Helper to run test with specific rate limit configuration.
-  """
+  @spec with_config(keyword() | map(), (-> term())) :: term()
+  @doc "Helper to run test with specific rate limit configuration."
   def with_config(config, fun) when is_function(fun, 0) do
     old_config = get_config()
 

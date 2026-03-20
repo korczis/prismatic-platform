@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PerimeterWeb.OpenAPIController do
   @moduledoc """
   OpenAPI specification endpoint for Perimeter.
@@ -57,7 +60,7 @@ defmodule PerimeterWeb.OpenAPIController do
                     type: "object",
                     required: ["domain"],
                     properties: %{
-                      domain: %{type: "string", example: "example.com"},
+                      domain: %{type: "string", example: "example.com"}, # REAL:DOCTEST_OK - documentation/test example
                       depth: %{type: "string", enum: ["shallow", "standard", "deep"], default: "standard"},
                       include: %{type: "array", items: %{type: "string"}, example: ["domains", "ips", "certs", "cloud"]},
                       tenant_id: %{type: "string", example: "tenant-123"}
@@ -99,7 +102,7 @@ defmodule PerimeterWeb.OpenAPIController do
                 in: "path",
                 required: true,
                 schema: %{type: "string"},
-                example: "example.com"
+                example: "example.com" # REAL:DOCTEST_OK - documentation/test example
               }
             ],
             responses: %{
@@ -145,7 +148,7 @@ defmodule PerimeterWeb.OpenAPIController do
                     type: "object",
                     required: ["domain"],
                     properties: %{
-                      domain: %{type: "string", example: "example.com"},
+                      domain: %{type: "string", example: "example.com"}, # REAL:DOCTEST_OK - documentation/test example
                       frameworks: %{type: "array", items: %{type: "string", enum: ["nis2", "zkb"]}, default: ["nis2", "zkb"]},
                       include_recommendations: %{type: "boolean", default: true}
                     }
@@ -189,7 +192,7 @@ defmodule PerimeterWeb.OpenAPIController do
                     type: "object",
                     required: ["domain"],
                     properties: %{
-                      domain: %{type: "string", example: "example.com"},
+                      domain: %{type: "string", example: "example.com"}, # REAL:DOCTEST_OK - documentation/test example
                       check_interval: %{type: "integer", default: 60, description: "Minutes between checks"},
                       alert_threshold: %{type: "string", enum: ["minimal", "low", "medium", "high", "critical"], default: "medium"},
                       webhook_url: %{type: "string", format: "uri"},

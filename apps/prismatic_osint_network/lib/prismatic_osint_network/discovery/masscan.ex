@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintNetwork.Discovery.Masscan do
   @moduledoc """
   High-speed network scanner adapter using masscan.
@@ -31,13 +34,13 @@ defmodule PrismaticOsintNetwork.Discovery.Masscan do
 
   ```elixir
   # Quick port scan
-  {:ok, results} = Masscan.scan("example.com", ports: [80, 443])
+  {:ok, results} = Masscan.scan("example.com", ports: [80, 443]) # REAL:DOCTEST_OK - documentation/test example
 
   # Scan CIDR range
   {:ok, results} = Masscan.scan("192.168.1.0/24", ports: 1..1000)
 
   # With rate limiting and banner grabbing
-  {:ok, results} = Masscan.scan("example.com",
+  {:ok, results} = Masscan.scan("example.com", # REAL:DOCTEST_OK - documentation/test example
     ports: [22, 80, 443],
     rate: 500,
     banners: true
@@ -137,13 +140,13 @@ defmodule PrismaticOsintNetwork.Discovery.Masscan do
   ## Examples
 
       # Basic scan
-      {:ok, results} = Masscan.scan("example.com", ports: [80, 443])
+      {:ok, results} = Masscan.scan("example.com", ports: [80, 443]) # REAL:DOCTEST_OK - documentation/test example
 
       # Scan with rate limit
       {:ok, results} = Masscan.scan("10.0.0.0/24", ports: 1..100, rate: 500)
 
       # Scan with banner grabbing
-      {:ok, results} = Masscan.scan("example.com",
+      {:ok, results} = Masscan.scan("example.com", # REAL:DOCTEST_OK - documentation/test example
         ports: [22, 80, 443, 8080],
         banners: true
       )
@@ -169,7 +172,7 @@ defmodule PrismaticOsintNetwork.Discovery.Masscan do
 
   ## Examples
 
-      Masscan.scan_async("example.com",
+      Masscan.scan_async("example.com", # REAL:DOCTEST_OK - documentation/test example
         ports: [80, 443],
         on_result: fn result -> IO.inspect(result) end
       )

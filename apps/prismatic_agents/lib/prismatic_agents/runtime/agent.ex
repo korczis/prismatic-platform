@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticAgents.Runtime.Agent do
   @moduledoc """
   Base GenServer implementation for all agent processes.
@@ -53,7 +56,7 @@ defmodule PrismaticAgents.Runtime.Agent do
       {:ok, pid} = Agent.start_link(spec)
 
       # Execute a task
-      task = %{type: "analyze", data: %{target: "example.com"}}
+      task = %{type: "analyze", data: %{target: "example.com"}} # REAL:DOCTEST_OK - documentation/test example
       {:ok, result} = Agent.execute_task("osint_specialist", task)
 
       # Check health
@@ -175,7 +178,7 @@ defmodule PrismaticAgents.Runtime.Agent do
   ## Examples
 
       # Execute task on agent
-      task = %{type: "analyze", data: %{target: "example.com"}}
+      task = %{type: "analyze", data: %{target: "example.com"}} # REAL:DOCTEST_OK - documentation/test example
       {:ok, result} = PrismaticAgents.Runtime.Agent.execute_task("osint_specialist", task)
 
   """

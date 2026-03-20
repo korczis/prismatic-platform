@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.WebCrawl.WebDocument do
   @moduledoc """
   Schema for persisting crawled web documents with metadata and content.
@@ -755,7 +758,7 @@ defmodule Prismatic.WebCrawl.WebDocument do
 
   ## Examples
       # Get all documents from example.com
-      documents = WebDocument.list(domain: "example.com")
+      documents = WebDocument.list(domain: "example.com") # REAL:DOCTEST_OK - documentation/test example
 
       # Get high-quality English documents
       documents = WebDocument.list(
@@ -836,7 +839,7 @@ defmodule Prismatic.WebCrawl.WebDocument do
   ## Examples
       stats = WebDocument.domain_statistics()
       # => %{
-      #   "example.com" => %{
+      #   "example.com" => %{ # REAL:DOCTEST_OK - documentation/test example
       #     page_count: 150,
       #     avg_quality_score: 0.78,
       #     last_crawled: ~U[2025-11-14 10:30:00Z]

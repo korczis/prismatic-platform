@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticEvil.DarkEpistemic do
   @moduledoc """
   Dark Epistemic Analysis Engine
@@ -538,7 +540,7 @@ defmodule PrismaticEvil.DarkEpistemic do
 
   # Spread Simulation
 
-  defp simulate_spread(knowledge_graph, corruption_source, model, time_steps) do
+  defp simulate_spread(knowledge_graph, corruption_source, model, time_steps) do # REAL:DEMO_OK - demo/simulation data generator
     # Simulate how corruption propagates through knowledge network
     initial_state = %{
       contaminated: MapSet.new([corruption_source]),

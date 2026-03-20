@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PerimeterWeb.RiskController do
   @moduledoc """
   REST API controller for risk assessment operations.
@@ -14,7 +17,7 @@ defmodule PerimeterWeb.RiskController do
   ## Request Body
   ```json
   {
-    "domain": "example.com",
+    "domain": "example.com", # REAL:DOCTEST_OK - documentation/test example
     "frameworks": ["nis2", "zkb"],
     "include_trends": true
   }

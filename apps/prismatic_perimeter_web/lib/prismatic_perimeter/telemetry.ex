@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticPerimeterWeb.Telemetry do
   @moduledoc """
   Telemetry event definitions and handlers for Prismatic Perimeter.
@@ -52,7 +55,7 @@ defmodule PrismaticPerimeterWeb.Telemetry do
       :telemetry.execute(
         [:prismatic_perimeter, :discovery, :start],
         %{system_time: System.system_time()},
-        %{domain: "example.com", depth: :standard}
+        %{domain: "example.com", depth: :standard} # REAL:DOCTEST_OK - documentation/test example
       )
   """
 

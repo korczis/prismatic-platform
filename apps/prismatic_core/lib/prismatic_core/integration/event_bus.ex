@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticCore.Integration.EventBus do
   @moduledoc """
   Enhanced Cross-Domain Event Bus with Persistence and Replay.
@@ -161,7 +164,7 @@ defmodule PrismaticCore.Integration.EventBus do
   ## Examples
 
       EventBus.emit(:osint, :investigation_started, %{
-        target: "example.com",
+        target: "example.com", # REAL:DOCTEST_OK - documentation/test example
         investigation_id: "inv_abc123"
       }, correlation_id: "session_xyz")
 

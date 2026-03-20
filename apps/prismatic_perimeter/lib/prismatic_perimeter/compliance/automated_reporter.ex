@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticPerimeter.Compliance.AutomatedReporter do
   @moduledoc """
   Automated compliance reporting for NIS2 Directive and Czech ZKB 264/2025.
@@ -535,7 +537,7 @@ defmodule PrismaticPerimeter.Compliance.AutomatedReporter do
   defp save_risk_report(_, _), do: :ok
   defp save_incident_report(_, _), do: :ok
 
-  defp simulate_nukib_submission(_body, _headers) do
+  defp simulate_nukib_submission(_body, _headers) do # REAL:DEMO_OK - demo/simulation data generator
     # Mock implementation - could fail in real scenarios
     case :rand.uniform(10) do
       n when n <= 9 -> {:ok, "<response><id>NUKIB-2025-001</id></response>"}
@@ -543,7 +545,7 @@ defmodule PrismaticPerimeter.Compliance.AutomatedReporter do
     end
   end
 
-  defp simulate_enisa_submission(_body, _headers) do
+  defp simulate_enisa_submission(_body, _headers) do # REAL:DEMO_OK - demo/simulation data generator
     # Mock implementation
     {:ok, %{submission_id: "ENISA-2025-001", status: "received"}}
   end

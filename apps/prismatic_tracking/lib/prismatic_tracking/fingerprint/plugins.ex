@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticTracking.Fingerprint.Plugins do
   @moduledoc """
   Browser plugin fingerprinting implementation.
@@ -104,7 +106,7 @@ defmodule PrismaticTracking.Fingerprint.Plugins do
   ## Private Functions
 
   @spec simulate_plugin_fingerprint(map()) :: plugins_data()
-  defp simulate_plugin_fingerprint(browser_data) do
+  defp simulate_plugin_fingerprint(browser_data) do # REAL:DEMO_OK - demo/simulation data generator
     user_agent = Map.get(browser_data, :user_agent, "")
     browser = detect_browser(user_agent)
     plugins = simulate_plugins(browser, user_agent)
@@ -139,7 +141,7 @@ defmodule PrismaticTracking.Fingerprint.Plugins do
   end
 
   @spec simulate_plugins(atom(), String.t()) :: [map()]
-  defp simulate_plugins(browser, _user_agent) do
+  defp simulate_plugins(browser, _user_agent) do # REAL:DEMO_OK - demo/simulation data generator
     # Modern browsers expose very limited plugin information
     case browser do
       :chrome ->
@@ -172,7 +174,7 @@ defmodule PrismaticTracking.Fingerprint.Plugins do
   end
 
   @spec simulate_mime_types(atom()) :: [String.t()]
-  defp simulate_mime_types(browser) do
+  defp simulate_mime_types(browser) do # REAL:DEMO_OK - demo/simulation data generator
     base_types = [
       "application/pdf",
       "text/pdf"

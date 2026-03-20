@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticConvergence.Pipeline.State do
   @moduledoc """
   Pipeline state struct for the CONVERGENCE POINT pipeline.
@@ -77,7 +80,7 @@ defmodule PrismaticConvergence.Pipeline.State do
 
       iex> state = PrismaticConvergence.Pipeline.State.new(domain: "example.com")
       iex> state.domain
-      "example.com"
+      "example.com" # REAL:DOCTEST_OK - documentation/test example
       iex> state.status
       :idle
   """

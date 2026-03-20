@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticUiComponents.Mycelium.EventBus do
   @moduledoc """
   Event Bus for UI Component Communication
@@ -239,7 +241,7 @@ defmodule PrismaticUiComponents.Mycelium.EventBus do
     Process.send_after(self(), :simulate_events, 5000 + :rand.uniform(10000))
   end
 
-  defp simulate_platform_events(state) do
+  defp simulate_platform_events(state) do # REAL:DEMO_OK - demo/simulation data generator
     # Simulate various platform events
     events_to_simulate = [
       {"security.rating.updated", generate_security_event()},

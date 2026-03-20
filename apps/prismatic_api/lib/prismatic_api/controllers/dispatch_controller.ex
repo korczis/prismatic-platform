@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticApi.Controllers.DispatchController do
   @moduledoc """
   Generic controller that dispatches API requests to discovered module functions.
@@ -145,8 +148,8 @@ defmodule PrismaticApi.Controllers.DispatchController do
       # -> PrismaticStorage.get("ets", "user_123", [])
 
       # POST /api/v1/perimeter/discover
-      # Body: {"domain": "example.com", "depth": 3}
-      # -> PrismaticPerimeter.discover("example.com", [depth: 3])
+      # Body: {"domain": "example.com", "depth": 3} # REAL:DOCTEST_OK - documentation/test example
+      # -> PrismaticPerimeter.discover("example.com", [depth: 3]) # REAL:DOCTEST_OK - documentation/test example
 
   """
   @spec dispatch(Plug.Conn.t(), map()) :: Plug.Conn.t()

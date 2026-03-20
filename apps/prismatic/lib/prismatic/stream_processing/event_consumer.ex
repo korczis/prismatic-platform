@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.StreamProcessing.EventConsumer do
   @moduledoc """
   GenStage Event Consumer for Phase 2 Stream Processing.
@@ -514,7 +516,7 @@ defmodule Prismatic.StreamProcessing.EventConsumer do
 
   # Simulation helper functions (replace with real implementations)
 
-  defp simulate_coordination_action(action, society_id) do
+  defp simulate_coordination_action(action, society_id) do # REAL:DEMO_OK - demo/simulation data generator
     Logger.debug(
       "[EventConsumer] Simulating coordination action: #{action} for society #{society_id}"
     )
@@ -529,7 +531,7 @@ defmodule Prismatic.StreamProcessing.EventConsumer do
     end
   end
 
-  defp simulate_integration_step(step, society_id, _member) do
+  defp simulate_integration_step(step, society_id, _member) do # REAL:DEMO_OK - demo/simulation data generator
     Logger.debug("[EventConsumer] Simulating integration step: #{step} for society #{society_id}")
 
     # Async delay with cancellation support
@@ -542,7 +544,7 @@ defmodule Prismatic.StreamProcessing.EventConsumer do
     end
   end
 
-  defp simulate_cleanup_step(step, society_id, _member_id) do
+  defp simulate_cleanup_step(step, society_id, _member_id) do # REAL:DEMO_OK - demo/simulation data generator
     Logger.debug("[EventConsumer] Simulating cleanup step: #{step} for society #{society_id}")
 
     # Async delay with cancellation support
@@ -555,7 +557,7 @@ defmodule Prismatic.StreamProcessing.EventConsumer do
     end
   end
 
-  defp simulate_task_retry(task_info) do
+  defp simulate_task_retry(task_info) do # REAL:DEMO_OK - demo/simulation data generator
     Logger.debug("[EventConsumer] Simulating task retry: #{inspect(task_info)}")
 
     # Async delay with cancellation support
@@ -568,7 +570,7 @@ defmodule Prismatic.StreamProcessing.EventConsumer do
     end
   end
 
-  defp simulate_failure_analysis(task_info) do
+  defp simulate_failure_analysis(task_info) do # REAL:DEMO_OK - demo/simulation data generator
     Logger.debug("[EventConsumer] Simulating failure analysis: #{inspect(task_info)}")
 
     # Async delay with cancellation support
@@ -581,7 +583,7 @@ defmodule Prismatic.StreamProcessing.EventConsumer do
     end
   end
 
-  defp simulate_optimization_step(step, _metrics) do
+  defp simulate_optimization_step(step, _metrics) do # REAL:DEMO_OK - demo/simulation data generator
     Logger.debug("[EventConsumer] Simulating optimization step: #{step}")
 
     # Async delay with cancellation support
@@ -594,7 +596,7 @@ defmodule Prismatic.StreamProcessing.EventConsumer do
     end
   end
 
-  defp simulate_restructuring_step(step, _analysis) do
+  defp simulate_restructuring_step(step, _analysis) do # REAL:DEMO_OK - demo/simulation data generator
     Logger.debug("[EventConsumer] Simulating restructuring step: #{step}")
 
     # Async delay with cancellation support
@@ -607,7 +609,7 @@ defmodule Prismatic.StreamProcessing.EventConsumer do
     end
   end
 
-  defp simulate_agent_restart(_metrics) do
+  defp simulate_agent_restart(_metrics) do # REAL:DEMO_OK - demo/simulation data generator
     Logger.debug("[EventConsumer] Simulating agent restart")
 
     # Async delay with cancellation support
@@ -620,7 +622,7 @@ defmodule Prismatic.StreamProcessing.EventConsumer do
     end
   end
 
-  defp simulate_resource_reallocation(_metrics) do
+  defp simulate_resource_reallocation(_metrics) do # REAL:DEMO_OK - demo/simulation data generator
     Logger.debug("[EventConsumer] Simulating resource reallocation")
 
     # Async delay with cancellation support
@@ -633,7 +635,7 @@ defmodule Prismatic.StreamProcessing.EventConsumer do
     end
   end
 
-  defp simulate_capacity_scaling(_metrics) do
+  defp simulate_capacity_scaling(_metrics) do # REAL:DEMO_OK - demo/simulation data generator
     Logger.debug("[EventConsumer] Simulating capacity scaling")
 
     # Async delay with cancellation support
@@ -646,7 +648,7 @@ defmodule Prismatic.StreamProcessing.EventConsumer do
     end
   end
 
-  defp simulate_cpu_optimization_step(step, _allocation) do
+  defp simulate_cpu_optimization_step(step, _allocation) do # REAL:DEMO_OK - demo/simulation data generator
     Logger.debug("[EventConsumer] Simulating CPU optimization step: #{step}")
 
     # Async delay with cancellation support

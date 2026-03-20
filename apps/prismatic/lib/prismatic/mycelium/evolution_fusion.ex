@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.Mycelium.EvolutionFusion do
   @moduledoc """
   Evolution-Mycelial Fusion Engine - Revolutionary Integration Module
@@ -564,7 +566,7 @@ defmodule Prismatic.Mycelium.EvolutionFusion do
 
   @spec simulate_fusion_cycle(fusion_mode(), fusion_scope(), pos_integer()) ::
           {:ok, fusion_result()}
-  defp simulate_fusion_cycle(mode, scope, intelligence_level) do
+  defp simulate_fusion_cycle(mode, scope, intelligence_level) do # REAL:DEMO_OK - demo/simulation data generator
     {:ok,
      %{
        evolution: %{

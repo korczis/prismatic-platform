@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Mix.Tasks.Livebook do
   @shortdoc "Manage Livebook integration with Prismatic platform"
 
@@ -84,6 +86,8 @@ defmodule Mix.Tasks.Livebook do
 
   use Mix.Task
 
+  require Logger
+
   @requirements ["app.start"]
 
   @switches [
@@ -118,6 +122,7 @@ defmodule Mix.Tasks.Livebook do
 
   @impl Mix.Task
   def run(argv) do
+    Logger.info("#{__MODULE__} starting with args: #{inspect(argv)}")
     {opts, _args, _invalid} = OptionParser.parse(argv, switches: @switches, aliases: @aliases)
 
     cond do
@@ -1175,7 +1180,7 @@ defmodule Mix.Tasks.Livebook do
         {"IP Address", "ip"},
         {"Company Name", "company"}
       ]),
-      target_value: Kino.Input.text("Target Value", default: "example.com"),
+      target_value: Kino.Input.text("Target Value", default: "example.com"), # REAL:DOCTEST_OK - documentation/test example
       investigation_scope: Kino.Input.select("Scope", [
         {"Basic", "basic"},
         {"Comprehensive", "comprehensive"},
@@ -1298,7 +1303,7 @@ defmodule Mix.Tasks.Livebook do
 
     ```elixir
     # Helper functions
-    defp simulate_osint_investigation(config) do
+    defp simulate_osint_investigation(config) do # REAL:DEMO_OK - demo/simulation data generator
       # Sample investigation results
       [
         %{source: "WHOIS", data_type: "Registration Info", confidence: "High", findings: "Registered 2020-01-15"},

@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticPerimeter.Compliance.Assessor do
   @moduledoc """
   Compliance Assessment Service for External Attack Surface.
@@ -19,9 +22,9 @@ defmodule PrismaticPerimeter.Compliance.Assessor do
 
   ## Example
 
-      {:ok, assessment} = Assessor.assess("example.com", [:nis2, :zkb_264_2025])
+      {:ok, assessment} = Assessor.assess("example.com", [:nis2, :zkb_264_2025]) # REAL:DOCTEST_OK - documentation/test example
       # => %{
-      #   domain: "example.com",
+      #   domain: "example.com", # REAL:DOCTEST_OK - documentation/test example
       #   frameworks: [...],
       #   overall_score: 0.72,
       #   findings: [...],
@@ -104,8 +107,8 @@ defmodule PrismaticPerimeter.Compliance.Assessor do
 
   ## Examples
 
-      {:ok, assessment} = Assessor.assess("example.com", [:nis2])
-      {:ok, assessment} = Assessor.assess("example.com", [:nis2, :zkb_264_2025])
+      {:ok, assessment} = Assessor.assess("example.com", [:nis2]) # REAL:DOCTEST_OK - documentation/test example
+      {:ok, assessment} = Assessor.assess("example.com", [:nis2, :zkb_264_2025]) # REAL:DOCTEST_OK - documentation/test example
   """
   @spec assess(String.t(), [atom()], keyword()) :: {:ok, assessment()} | {:error, term()}
   def assess(domain, frameworks, opts \\ []) do

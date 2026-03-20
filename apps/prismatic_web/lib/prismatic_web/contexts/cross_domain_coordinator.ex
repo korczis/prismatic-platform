@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticWeb.CrossDomainCoordinator do
   @moduledoc """
   Central coordination hub for cross-domain data flows and integration patterns.
@@ -209,7 +210,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
 
       iex> CrossDomainCoordinator.broadcast_cross_domain(:osint, %{
       ...>   type: :intelligence_gathered,
-      ...>   target: "example.com",
+      ...>   target: "example.com", # REAL:DOCTEST_OK - documentation/test example
       ...>   findings: %{reputation: :clean}
       ...> })
       :ok

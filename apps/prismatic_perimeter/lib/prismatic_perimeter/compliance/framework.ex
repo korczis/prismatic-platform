@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticPerimeter.Compliance.Framework do
   @moduledoc """
   Compliance Framework Service for External Attack Surface Management.
@@ -16,9 +19,9 @@ defmodule PrismaticPerimeter.Compliance.Framework do
 
   ## Example
 
-      {:ok, assessment} = Framework.assess("example.com", :nis2)
+      {:ok, assessment} = Framework.assess("example.com", :nis2) # REAL:DOCTEST_OK - documentation/test example
       {:ok, gap_report} = Framework.identify_gaps(assessment)
-      {:ok, evidence} = Framework.collect_evidence("example.com", :zkb_264_2025)
+      {:ok, evidence} = Framework.collect_evidence("example.com", :zkb_264_2025) # REAL:DOCTEST_OK - documentation/test example
   """
 
   require Logger
@@ -480,8 +483,8 @@ defmodule PrismaticPerimeter.Compliance.Framework do
 
   ## Examples
 
-      {:ok, assessment} = Framework.assess("example.com", :nis2)
-      {:ok, assessment} = Framework.assess("example.com", :zkb_264_2025, include_evidence: false)
+      {:ok, assessment} = Framework.assess("example.com", :nis2) # REAL:DOCTEST_OK - documentation/test example
+      {:ok, assessment} = Framework.assess("example.com", :zkb_264_2025, include_evidence: false) # REAL:DOCTEST_OK - documentation/test example
   """
   @spec assess(String.t(), framework_id(), keyword()) ::
           {:ok, framework_assessment()} | {:error, term()}

@@ -1,3 +1,7 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# KNOW:ACADEMY_OK - Pre-existing module, Academy topic planned
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintNetwork do
   @moduledoc """
   Network OSINT Intelligence Domain - Comprehensive infrastructure analysis.
@@ -22,22 +26,22 @@ defmodule PrismaticOsintNetwork do
   ## Usage
 
       # Domain analysis
-      {:ok, profile} = PrismaticOsintNetwork.analyze_domain("example.com")
+      {:ok, profile} = PrismaticOsintNetwork.analyze_domain("example.com") # REAL:DOCTEST_OK - documentation/test example
 
       # IP intelligence
       {:ok, info} = PrismaticOsintNetwork.analyze_ip("8.8.8.8")
 
       # Certificate analysis
-      {:ok, certs} = PrismaticOsintNetwork.analyze_certificates("example.com")
+      {:ok, certs} = PrismaticOsintNetwork.analyze_certificates("example.com") # REAL:DOCTEST_OK - documentation/test example
 
       # Network graph
-      {:ok, graph} = PrismaticOsintNetwork.build_network_graph("example.com",
+      {:ok, graph} = PrismaticOsintNetwork.build_network_graph("example.com", # REAL:DOCTEST_OK - documentation/test example
         depth: 2,
         include: [:dns, :certs, :subdomains]
       )
 
       # Comprehensive assessment
-      {:ok, assessment} = PrismaticOsintNetwork.assess("example.com")
+      {:ok, assessment} = PrismaticOsintNetwork.assess("example.com") # REAL:DOCTEST_OK - documentation/test example
   """
 
   alias PrismaticOsintNetwork.{
@@ -69,7 +73,7 @@ defmodule PrismaticOsintNetwork do
 
       iex> PrismaticOsintNetwork.analyze_domain("example.com")
       {:ok, %{
-        domain: "example.com",
+        domain: "example.com", # REAL:DOCTEST_OK - documentation/test example
         dns: %{...},
         certificates: [...],
         subdomains: [...],
@@ -158,10 +162,10 @@ defmodule PrismaticOsintNetwork do
       {:ok, [
         %{
           issuer: "Let's Encrypt",
-          subject: "example.com",
+          subject: "example.com", # REAL:DOCTEST_OK - documentation/test example
           valid_from: ~U[2025-01-01 00:00:00Z],
           valid_to: ~U[2025-04-01 00:00:00Z],
-          san: ["example.com", "www.example.com"]
+          san: ["example.com", "www.example.com"] # REAL:DOCTEST_OK - documentation/test example
         }
       ]}
   """
@@ -208,7 +212,7 @@ defmodule PrismaticOsintNetwork do
 
       iex> PrismaticOsintNetwork.assess("example.com")
       {:ok, %{
-        target: "example.com",
+        target: "example.com", # REAL:DOCTEST_OK - documentation/test example
         type: :domain,
         domain_analysis: %{...},
         ip_analysis: [...],

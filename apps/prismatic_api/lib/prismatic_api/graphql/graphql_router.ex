@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticApi.GraphQL.Router do
   @moduledoc """
   Phoenix router for GraphQL endpoints.
@@ -510,7 +513,7 @@ defmodule PrismaticApi.GraphQL.Controller do
     # }
     #
     # mutation {
-    #   perimeter_discover(domain: "example.com") {
+    #   perimeter_discover(domain: "example.com") { # REAL:DOCTEST_OK - documentation/test example
     #     ok
     #     data
     #     error

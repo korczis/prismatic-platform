@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintSources.Adapters.Global.BinaryEdge do
   @moduledoc """
   BinaryEdge OSINT adapter for internet-wide scanning data.
@@ -39,7 +42,7 @@ defmodule PrismaticOsintSources.Adapters.Global.BinaryEdge do
         type: :text,
         label: "Search Query",
         required: true,
-        placeholder: "example.com"
+        placeholder: "example.com" # REAL:DOCTEST_OK - documentation/test example
       }
     ],
     requires_auth: true,

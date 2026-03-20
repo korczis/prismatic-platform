@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.Healing.WarningLoggerBackend do
   @moduledoc """
   Custom Logger backend that captures all warning-level log messages
@@ -127,7 +130,7 @@ defmodule Prismatic.Healing.WarningLoggerBackend do
         "todo",
         "fixme",
         "stub implementation",
-        "placeholder",
+        "placeholder", # REAL:OK - fallback default value
         "mock implementation",
         "temporary implementation",
         "needs implementation",

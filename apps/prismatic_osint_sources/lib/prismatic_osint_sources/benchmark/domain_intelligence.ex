@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintSources.Benchmark.DomainIntelligence do
   @moduledoc """
   Domain Intelligence OSINT Benchmark Suite.
@@ -37,7 +40,7 @@ defmodule PrismaticOsintSources.Benchmark.DomainIntelligence do
   ]
 
   @sample_domains [
-    "example.com",
+    "example.com", # REAL:DOCTEST_OK - documentation/test example
     "test.org",
     "sample.net",
     "demo.io",
@@ -174,7 +177,7 @@ defmodule PrismaticOsintSources.Benchmark.DomainIntelligence do
                  issuer: "Let's Encrypt",
                  valid_from: DateTime.utc_now() |> DateTime.add(-90, :day),
                  valid_to: DateTime.utc_now() |> DateTime.add(90, :day),
-                 san: ["*.example.com", "example.com"]
+                 san: ["*.example.com", "example.com"] # REAL:DOCTEST_OK - documentation/test example
                }
              end)
          }

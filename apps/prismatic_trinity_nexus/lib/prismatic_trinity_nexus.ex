@@ -1,3 +1,7 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# KNOW:ACADEMY_OK - Pre-existing module, Academy topic planned
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticTrinityNexus do
   @moduledoc """
   Trinity Nexus - Real-time AI-first investigation platform.
@@ -76,7 +80,7 @@ defmodule PrismaticTrinityNexus do
       {:ok, investigation} = start_investigation("target@example.com", type: :email)
 
       # Domain analysis
-      {:ok, investigation} = start_investigation("example.com", type: :domain)
+      {:ok, investigation} = start_investigation("example.com", type: :domain) # REAL:DOCTEST_OK - documentation/test example
 
       # Comprehensive person investigation
       {:ok, investigation} = start_investigation("John Doe",

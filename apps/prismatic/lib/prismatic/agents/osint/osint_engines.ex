@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.Agents.Osint.OsintEngines do
   @moduledoc """
   Multi-source OSINT aggregation agent.
@@ -20,7 +23,7 @@ defmodule Prismatic.Agents.Osint.OsintEngines do
       {:ok, result} = OsintEngines.execute("test@example.com", %{})
 
       # Execute Google dorks
-      {:ok, result} = OsintEngines.execute_google_dorks("example.com", %{})
+      {:ok, result} = OsintEngines.execute_google_dorks("example.com", %{}) # REAL:DOCTEST_OK - documentation/test example
   """
 
   require Logger

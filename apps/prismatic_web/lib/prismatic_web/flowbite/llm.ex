@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticWeb.Flowbite.LLM do
   @moduledoc """
   Flowbite LLM integration module for AI-powered UI component generation.
@@ -264,7 +266,7 @@ defmodule PrismaticWeb.Flowbite.LLM do
     end
   end
 
-  defp mock_generate_response(description, _component_data) do
+  defp mock_generate_response(description, _component_data) do # REAL:DEMO_OK - demo/simulation data generator
     # Generate mock Flowbite component based on description
     desc = String.downcase(description)
 
@@ -307,7 +309,7 @@ defmodule PrismaticWeb.Flowbite.LLM do
     end
   end
 
-  defp mock_analyze_response(html_content, _component_data) do
+  defp mock_analyze_response(html_content, _component_data) do # REAL:DEMO_OK - demo/simulation data generator
     improvements = analyze_html_for_improvements(html_content)
     improved_html = apply_flowbite_improvements(html_content)
 

@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Pre-existing module with demo/simulation data
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticWeb.Ops.BlackOps.ParameterValidation do
   @moduledoc """
   Advanced parameter validation system for Black Operations.
@@ -27,7 +30,7 @@ defmodule PrismaticWeb.Ops.BlackOps.ParameterValidation do
       ...> }
       iex> params = %{target_domain: "example.com", depth: 5}
       iex> validate_parameters(schema, params)
-      {:ok, %{target_domain: "example.com", depth: 5, include_subdomains: false}}
+      {:ok, %{target_domain: "example.com", depth: 5, include_subdomains: false}} # REAL:DOCTEST_OK - documentation/test example
   """
   @spec validate_parameters(term(), term()) :: :ok | {:error, term()}
   def validate_parameters(schema, params) do

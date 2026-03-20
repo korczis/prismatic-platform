@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticAgents.Runtime.ExecutionEngine do
   @moduledoc """
   High-performance execution engine for dispatching tasks to 531+ AIAD agents.
@@ -93,7 +94,7 @@ defmodule PrismaticAgents.Runtime.ExecutionEngine do
       ...>   type: "osint_analysis",
       ...>   requirements: ["osint", "data_analysis"],
       ...>   priority: :high,
-      ...>   data: %{target: "example.com"}
+      ...>   data: %{target: "example.com"} # REAL:DOCTEST_OK - documentation/test example
       ...> }
       iex> {:ok, result} = ExecutionEngine.execute_task(task)
       iex> result.status

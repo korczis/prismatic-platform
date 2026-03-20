@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintNetwork.Discovery.HardcoreScanner do
   @moduledoc """
   Unified hardcore network scanning facade combining masscan and nmap.
@@ -26,16 +29,16 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScanner do
 
   ```elixir
   # Comprehensive scan (two-phase)
-  {:ok, results} = HardcoreScanner.comprehensive_scan("example.com")
+  {:ok, results} = HardcoreScanner.comprehensive_scan("example.com") # REAL:DOCTEST_OK - documentation/test example
 
   # Fast discovery only
   {:ok, results} = HardcoreScanner.fast_discovery("10.0.0.0/24")
 
   # Deep analysis of known ports
-  {:ok, results} = HardcoreScanner.deep_analysis("example.com", ports: [22, 80, 443])
+  {:ok, results} = HardcoreScanner.deep_analysis("example.com", ports: [22, 80, 443]) # REAL:DOCTEST_OK - documentation/test example
 
   # Full assessment with vulnerabilities
-  {:ok, results} = HardcoreScanner.full_assessment("example.com")
+  {:ok, results} = HardcoreScanner.full_assessment("example.com") # REAL:DOCTEST_OK - documentation/test example
   ```
   """
 
@@ -143,7 +146,7 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScanner do
 
   ## Examples
 
-      {:ok, results} = HardcoreScanner.comprehensive_scan("example.com")
+      {:ok, results} = HardcoreScanner.comprehensive_scan("example.com") # REAL:DOCTEST_OK - documentation/test example
 
       {:ok, results} = HardcoreScanner.comprehensive_scan("10.0.0.0/24",
         phase1_rate: 500,
@@ -259,9 +262,9 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScanner do
 
   ## Examples
 
-      {:ok, results} = HardcoreScanner.deep_analysis("example.com", ports: [80, 443])
+      {:ok, results} = HardcoreScanner.deep_analysis("example.com", ports: [80, 443]) # REAL:DOCTEST_OK - documentation/test example
 
-      {:ok, results} = HardcoreScanner.deep_analysis("example.com",
+      {:ok, results} = HardcoreScanner.deep_analysis("example.com", # REAL:DOCTEST_OK - documentation/test example
         ports: [22, 80, 443],
         os_detection: true,
         vulnerability_scan: true
@@ -307,7 +310,7 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScanner do
 
   ## Examples
 
-      {:ok, results} = HardcoreScanner.full_assessment("example.com")
+      {:ok, results} = HardcoreScanner.full_assessment("example.com") # REAL:DOCTEST_OK - documentation/test example
   """
   @spec full_assessment(String.t(), keyword()) :: {:ok, unified_result()} | {:error, term()}
   def full_assessment(target, opts \\ []) do
@@ -346,7 +349,7 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScanner do
 
   ## Examples
 
-      {:ok, results} = HardcoreScanner.vulnerability_scan("example.com", [:ssl, :web])
+      {:ok, results} = HardcoreScanner.vulnerability_scan("example.com", [:ssl, :web]) # REAL:DOCTEST_OK - documentation/test example
   """
   @spec vulnerability_scan(String.t(), [atom()], keyword()) ::
           {:ok, [Nmap.host_result()]} | {:error, term()}

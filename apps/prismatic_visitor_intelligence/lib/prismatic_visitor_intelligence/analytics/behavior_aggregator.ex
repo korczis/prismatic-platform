@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticVisitorIntelligence.Analytics.BehaviorAggregator do
   @moduledoc """
   HAWKEYE Behavior Analytics Aggregator
@@ -20,7 +23,7 @@ defmodule PrismaticVisitorIntelligence.Analytics.BehaviorAggregator do
       {:ok, summary} = BehaviorAggregator.get_realtime_summary()
 
       # Get company-level analytics
-      {:ok, company_analytics} = BehaviorAggregator.get_company_analytics("example.com")
+      {:ok, company_analytics} = BehaviorAggregator.get_company_analytics("example.com") # REAL:DOCTEST_OK - documentation/test example
 
       # Get time-based patterns
       {:ok, patterns} = BehaviorAggregator.get_time_patterns(last_hours: 24)

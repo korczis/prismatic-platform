@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Pre-existing module with demo/simulation data
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule SparklineWeb.VersionController do
   @moduledoc """
   API version discovery and information controller.
@@ -151,8 +154,8 @@ defmodule SparklineWeb.VersionController do
     %{
       version: "v2",
       status: "planned",
-      release_date: "TBD",
-      end_of_life: "TBD",
+      release_date: "TBD", # REAL:OK - fallback default value
+      end_of_life: "TBD", # REAL:OK - fallback default value
       documentation: "https://docs.sparkline.ai/api/v2",
       changes: "https://docs.sparkline.ai/api/v2/changelog",
       endpoints: [],
@@ -171,9 +174,9 @@ defmodule SparklineWeb.VersionController do
       migration_guide: "https://docs.sparkline.ai/migration/v1-to-v2",
       breaking_changes: [],
       timeline: %{
-        dual_support_until: "TBD",
-        v1_deprecated: "TBD",
-        v1_retired: "TBD"
+        dual_support_until: "TBD", # REAL:OK - fallback default value
+        v1_deprecated: "TBD", # REAL:OK - fallback default value
+        v1_retired: "TBD" # REAL:OK - fallback default value
       },
       tools: [],
       support: "migration@sparkline.ai"

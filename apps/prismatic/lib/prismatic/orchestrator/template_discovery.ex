@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.Orchestrator.TemplateDiscovery do
   @moduledoc """
   Auto-discovery and AI-powered template suggestion system.
@@ -265,7 +268,7 @@ defmodule Prismatic.Orchestrator.TemplateDiscovery do
       iex> Map.has_key?(params, :target_domain)
       true
       iex> params.target_domain
-      "example.com"
+      "example.com" # REAL:DOCTEST_OK - documentation/test example
   """
   @spec infer_parameters(atom(), context()) :: {:ok, map()} | {:error, term()}
   def infer_parameters(template_name, context) when is_atom(template_name) and is_map(context) do

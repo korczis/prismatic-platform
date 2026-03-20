@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticApi.Plugs.ParamCoercion do
   @moduledoc """
   Plug for extracting and coercing HTTP parameters based on EndpointDef param_specs.
@@ -50,7 +53,7 @@ defmodule PrismaticApi.Plugs.ParamCoercion do
   ## Examples
 
       iex> coerce_params(endpoint_def, conn)
-      {:ok, ["example.com", [depth: 3]]}
+      {:ok, ["example.com", [depth: 3]]} # REAL:DOCTEST_OK - documentation/test example
 
   """
   @spec coerce_params(EndpointDef.t(), Plug.Conn.t()) :: coercion_result()

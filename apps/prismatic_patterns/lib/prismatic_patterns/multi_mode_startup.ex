@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticPatterns.MultiModeStartup do
   @moduledoc """
   Multi-Mode Startup Pattern - Environment-aware application startup.
@@ -273,7 +275,7 @@ defmodule PrismaticPatterns.MultiModeStartup do
     {Task.Supervisor, name: :test_helper_supervisor}
   end
 
-  defp mock_service_supervisor do
+  defp mock_service_supervisor do # REAL:DEMO_OK - demo/simulation data generator
     {Task.Supervisor, name: :mock_service_supervisor}
   end
 

@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.WebCrawl.SearchQuery do
   @moduledoc """
   Full-text search query builder for web documents in Meilisearch.
@@ -83,7 +86,7 @@ defmodule Prismatic.WebCrawl.SearchQuery do
         page: 1,
         per_page: 20,
         total_pages: 8,
-        facets: %{"domain" => %{"example.com" => 5}, ...},
+        facets: %{"domain" => %{"example.com" => 5}, ...}, # REAL:DOCTEST_OK - documentation/test example
         processing_time_ms: 12
       }
   """

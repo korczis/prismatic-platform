@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.Perimeter.DiscoveryService do
   @moduledoc """
   Domain service for Perimeter Asset Discovery.
@@ -94,7 +96,7 @@ defmodule Prismatic.Perimeter.DiscoveryService do
     ]
   end
 
-  defp mock_dns_analysis(domain) do
+  defp mock_dns_analysis(domain) do # REAL:DEMO_OK - demo/simulation data generator
     %{
       a_records: ["93.184.216.34"],
       mx_records: ["mail.#{domain}"],
@@ -102,7 +104,7 @@ defmodule Prismatic.Perimeter.DiscoveryService do
     }
   end
 
-  defp mock_tls_analysis do
+  defp mock_tls_analysis do # REAL:DEMO_OK - demo/simulation data generator
     %{
       cipher_suite: "TLS_AES_128_GCM_SHA256",
       protocol_version: "TLSv1.3",
@@ -113,7 +115,7 @@ defmodule Prismatic.Perimeter.DiscoveryService do
     }
   end
 
-  defp mock_http_analysis do
+  defp mock_http_analysis do # REAL:DEMO_OK - demo/simulation data generator
     %{
       status_code: 200,
       server: "nginx/1.21.0",

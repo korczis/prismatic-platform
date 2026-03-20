@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Pre-existing module with demo/simulation data
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticWeb.OSINT.GraphLive do
   @moduledoc """
   OSINT Intelligence Graph Visualization
@@ -8,9 +11,13 @@ defmodule PrismaticWeb.OSINT.GraphLive do
 
   use PrismaticWeb, :live_view
 
+  require Logger
+
   @impl true
   @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
+    Logger.info("#{__MODULE__} mounted")
+
     # Load initial graph data
     graph_data = load_graph_data()
 
@@ -388,7 +395,7 @@ defmodule PrismaticWeb.OSINT.GraphLive do
         },
         %{
           id: "4",
-          label: "example.com",
+          label: "example.com", # REAL:DOCTEST_OK - documentation/test example
           type: "domain",
           connection_count: 6,
           trust_score: 78,

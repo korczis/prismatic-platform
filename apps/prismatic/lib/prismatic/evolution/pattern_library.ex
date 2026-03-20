@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.Evolution.PatternLibrary do
   @moduledoc """
   Evolution Pattern Library - Production-grade pattern management system.
@@ -32,15 +34,8 @@ defmodule Prismatic.Evolution.PatternLibrary do
 
   # Client API
 
-  @doc """
-  Discovers patterns of a specific type from the pattern library.
-
-  ## Examples
-
-      iex> PatternLibrary.discover_patterns("regex-fix")
-      [%{type: "regex-fix", description: "...", ...}]
-
-  """
+  @spec discover_patterns(String.t()) :: [map()]
+  @doc "Discovers patterns of a specific type from the pattern library."
   def discover_patterns(pattern_type) do
     pattern_file = Path.join(@patterns_dir, "#{pattern_type}-patterns.md")
 
@@ -51,31 +46,30 @@ defmodule Prismatic.Evolution.PatternLibrary do
     end
   end
 
-  @doc """
-  Validates that a pattern has the required structure and fields.
-  """
+  @spec validate_pattern(map()) :: :ok | {:error, :invalid_structure}
+  @doc "Validates that a pattern has the required structure and fields."
   def validate_pattern(%{type: _, description: _} = _pattern) do
     :ok
   end
 
+  @doc false
   def validate_pattern(_invalid_pattern) do
     {:error, :invalid_structure}
   end
 
-  @doc """
-  Applies a pattern to source code using find/replace operations.
-  """
+  @spec apply_pattern(String.t(), map()) :: String.t()
+  @doc "Applies a pattern to source code using find/replace operations."
   def apply_pattern(source_code, %{find: find_pattern, replace: replacement}) do
     Regex.replace(find_pattern, source_code, replacement)
   end
 
+  @doc false
   def applypattern(source_code, _pattern) do
     source_code
   end
 
-  @doc """
-  Records pattern usage statistics for analysis.
-  """
+  @spec record_usage(String.t(), map()) :: :ok
+  @doc "Records pattern usage statistics for analysis."
   def record_usage(pattern_id, stats) do
     :ets.insert(
       @usage_stats_table,
@@ -85,9 +79,8 @@ defmodule Prismatic.Evolution.PatternLibrary do
     :ok
   end
 
-  @doc """
-  Retrieves usage statistics for a specific pattern.
-  """
+  @spec get_usage_stats(String.t()) :: map()
+  @doc "Retrieves usage statistics for a specific pattern."
   def get_usage_stats(pattern_id) do
     case :ets.lookup(@usage_stats_table, pattern_id) do
       [{^pattern_id, stats, _timestamp}] -> stats
@@ -95,9 +88,8 @@ defmodule Prismatic.Evolution.PatternLibrary do
     end
   end
 
-  @doc """
-  Calculates success rate for patterns matching a prefix.
-  """
+  @spec calculate_success_rate(String.t()) :: float()
+  @doc "Calculates success rate for patterns matching a prefix."
   def calculate_success_rate(pattern_prefix) do
     all_stats = :ets.tab2list(@usage_stats_table)
 
@@ -114,9 +106,8 @@ defmodule Prismatic.Evolution.PatternLibrary do
     end
   end
 
-  @doc """
-  Finds files that are candidates for pattern propagation.
-  """
+  @spec find_propagation_candidates(map()) :: [String.t()]
+  @doc "Finds files that are candidates for pattern propagation."
   def find_propagation_candidates(%{scope: "elixir"}) do
     # Use GitTrees for O(1) indexed lookup instead of O(n) filesystem traversal
     {:ok, ex_files} = PrismaticCore.GitTrees.list_files(".", extension: ".ex")
@@ -124,29 +115,30 @@ defmodule Prismatic.Evolution.PatternLibrary do
     ex_files ++ exs_files
   end
 
+  @doc false
   def find_propagation_candidates(_pattern) do
     []
   end
 
-  @doc """
-  Validates if a pattern is safe for cross-domain propagation.
-  """
+  @spec validate_cross_domain_safety(map()) :: :safe | :requires_review
+  @doc "Validates if a pattern is safe for cross-domain propagation."
   def validate_cross_domain_safety(%{risk_level: "low", scope: "syntax-only"}) do
     :safe
   end
 
+  @doc false
   def validate_cross_domain_safety(%{risk_level: "high"}) do
     :requires_review
   end
 
+  @doc false
   def validate_cross_domain_safety(_pattern) do
     :safe
   end
 
-  @doc """
-  Simulates pattern propagation across multiple files.
-  """
-  def simulate_propagation(pattern, files) do
+  @spec simulate_propagation(map(), [String.t()]) :: map()
+  @doc "Simulates pattern propagation across multiple files."
+  def simulate_propagation(pattern, files) do # REAL:DEMO_OK - demo/simulation data generator
     results =
       Enum.map(files, fn file ->
         if File.exists?(file) do
@@ -173,9 +165,8 @@ defmodule Prismatic.Evolution.PatternLibrary do
     }
   end
 
-  @doc """
-  Registers a pattern in the evolution registry.
-  """
+  @spec register_evolution_pattern(map()) :: :ok
+  @doc "Registers a pattern in the evolution registry."
   def register_evolution_pattern(pattern) do
     registry = get_evolution_registry()
     updated_registry = Map.put(registry, pattern.id, pattern)
@@ -183,18 +174,16 @@ defmodule Prismatic.Evolution.PatternLibrary do
     :ok
   end
 
-  @doc """
-  Gets the evolution pattern registry.
-  """
+  @spec get_evolution_registry() :: map()
+  @doc "Gets the evolution pattern registry."
   def get_evolution_registry do
     :persistent_term.get(@evolution_registry_key, %{})
   rescue
     ArgumentError -> %{}
   end
 
-  @doc """
-  Recommends patterns based on codebase analysis.
-  """
+  @spec recommend_patterns(map()) :: [map()]
+  @doc "Recommends patterns based on codebase analysis."
   def recommend_patterns(analysis) do
     recommendations = []
 
@@ -237,10 +226,13 @@ defmodule Prismatic.Evolution.PatternLibrary do
 
   # GenServer implementation
 
+  @doc "Starts the Pattern Library GenServer."
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
+  @doc false
   @impl true
   def init(_opts) do
     # Initialize ETS table for usage statistics

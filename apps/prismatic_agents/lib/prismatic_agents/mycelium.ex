@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticAgents.Mycelium do
   @moduledoc """
   Mycelial network coordination for Prismatic Agents.
@@ -35,7 +36,7 @@ defmodule PrismaticAgents.Mycelium do
 
       # Coordinate multi-agent task
       {:ok, result} = Mycelium.coordinate_task([
-        {:osint, "osint-specialist", %{target: "example.com"}},
+        {:osint, "osint-specialist", %{target: "example.com"}}, # REAL:DOCTEST_OK - documentation/test example
         {:correlate, "correlation-agent", %{sources: :previous}}
       ])
 
@@ -153,7 +154,7 @@ defmodule PrismaticAgents.Mycelium do
   ## Examples
 
       iex> Mycelium.coordinate_task([
-      ...>   {:gather, "osint-specialist", %{target: "example.com"}},
+      ...>   {:gather, "osint-specialist", %{target: "example.com"}}, # REAL:DOCTEST_OK - documentation/test example
       ...>   {:analyze, "correlation-agent", %{data: :previous}}
       ...> ])
       {:ok, %{status: :completed, results: [...]}}

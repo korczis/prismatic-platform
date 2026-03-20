@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.Mycelium.PatternEncoder do
   @moduledoc """
   Pattern encoding and normalization for mycelial propagation.
@@ -49,7 +52,7 @@ defmodule Prismatic.Mycelium.PatternEncoder do
         },
         context: %{
           investigation_type: :email_breach,
-          target_domain: "example.com",
+          target_domain: "example.com", # REAL:DOCTEST_OK - documentation/test example
           data_sources: ["haveibeenpwned", "hunter.io"]
         }
       }
@@ -147,7 +150,7 @@ defmodule Prismatic.Mycelium.PatternEncoder do
         },
         context: %{
           investigation_type: :email_breach,
-          target_domain: "example.com",
+          target_domain: "example.com", # REAL:DOCTEST_OK - documentation/test example
           data_sources: ["haveibeenpwned", "hunter.io"],
           breach_count: 3
         }

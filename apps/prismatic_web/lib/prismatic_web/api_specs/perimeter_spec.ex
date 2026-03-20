@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticWeb.ApiSpecs.PerimeterSpec do
   @moduledoc """
   OpenAPI 3.0 specification for Prismatic Perimeter API.
@@ -95,7 +98,7 @@ defmodule PrismaticWeb.ApiSpecs.PerimeterSpec do
         {
           "event": "finding_detected",
           "severity": "high",
-          "domain": "example.com",
+          "domain": "example.com", # REAL:DOCTEST_OK - documentation/test example
           "finding": {
             "type": "exposed_service",
             "details": "..."

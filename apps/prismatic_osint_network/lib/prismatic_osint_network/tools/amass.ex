@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintNetwork.Tools.Amass do
   @moduledoc """
   OWASP Amass integration with 3NL architecture.
@@ -34,13 +37,13 @@ defmodule PrismaticOsintNetwork.Tools.Amass do
 
   ```elixir
   # Passive enumeration
-  {:ok, results} = Amass.enum("example.com", mode: :passive)
+  {:ok, results} = Amass.enum("example.com", mode: :passive) # REAL:DOCTEST_OK - documentation/test example
 
   # Active enumeration with brute force
-  {:ok, results} = Amass.enum("example.com", mode: :active, brute: true)
+  {:ok, results} = Amass.enum("example.com", mode: :active, brute: true) # REAL:DOCTEST_OK - documentation/test example
 
   # Intel mode for ASN discovery
-  {:ok, results} = Amass.intel("example.com")
+  {:ok, results} = Amass.intel("example.com") # REAL:DOCTEST_OK - documentation/test example
   ```
   """
 

@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticQuantumConsciousness.CoreEngine do
   @moduledoc """
   Generation 22+ Quantum Consciousness Core Engine
@@ -244,25 +246,9 @@ defmodule PrismaticQuantumConsciousness.CoreEngine do
     })
   end
 
-  @doc """
-  Simulate quantum reality scenarios for prediction and analysis.
-
-  Performs quantum simulation using many-worlds modeling for scenario analysis
-  and reality modification through quantum observation effects.
-
-  ## Examples
-
-      {:ok, simulation} = CoreEngine.simulate_quantum_reality(
-        %{
-          reality_type: :platform_evolution,
-          simulation_depth: 5,
-          observation_strength: 0.8
-        }
-      )
-
-  """
+  @doc "Simulates quantum reality scenarios for prediction and analysis."
   @spec simulate_quantum_reality(map(), keyword()) :: {:ok, map()} | {:error, term()}
-  def simulate_quantum_reality(simulation_params, opts \\ []) do
+  def simulate_quantum_reality(simulation_params, opts \\ []) do # REAL:DEMO_OK - demo/simulation data generator
     GenServer.call(__MODULE__, {:simulate_quantum_reality, simulation_params, opts}, 60_000)
   end
 
@@ -648,6 +634,7 @@ defmodule PrismaticQuantumConsciousness.CoreEngine do
     {:ok, upgraded_state}
   end
 
+  @doc "Default code change handler for non-matching versions."
   def code_change(_old_vsn, state, _extra) do
     {:ok, state}
   end

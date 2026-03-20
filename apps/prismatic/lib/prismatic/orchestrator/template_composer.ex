@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.Orchestrator.TemplateComposer do
   @moduledoc """
   Template composition system for building complex workflows from primitives.
@@ -18,7 +19,7 @@ defmodule Prismatic.Orchestrator.TemplateComposer do
       # Compose sequential templates (email → domain investigation)
       {:ok, jobs} = TemplateComposer.compose_sequential(session, [
         {:osint_email, %{target_email: "user@example.com"}},
-        {:osint_domain, %{target_domain: "example.com"}}
+        {:osint_domain, %{target_domain: "example.com"}} # REAL:DOCTEST_OK - documentation/test example
       ])
 
       # Compose parallel templates with aggregation
@@ -77,7 +78,7 @@ defmodule Prismatic.Orchestrator.TemplateComposer do
       iex> session = Session.new(%{type: "osint"}, %{}, %{})
       iex> specs = [
       ...>   {:osint_email, %{target_email: "test@example.com"}},
-      ...>   {:osint_domain, %{target_domain: "example.com"}}
+      ...>   {:osint_domain, %{target_domain: "example.com"}} # REAL:DOCTEST_OK - documentation/test example
       ...> ]
       iex> {:ok, jobs} = TemplateComposer.compose_sequential(session, specs)
       iex> length(jobs) > 5
@@ -216,7 +217,7 @@ defmodule Prismatic.Orchestrator.TemplateComposer do
       iex> session = Session.new(%{type: "osint"}, %{}, %{})
       iex> pipeline = [
       ...>   stage1: [{:osint_email, %{target_email: "test@example.com"}}],
-      ...>   stage2: [{:osint_domain, %{target_domain: "example.com"}}]
+      ...>   stage2: [{:osint_domain, %{target_domain: "example.com"}}] # REAL:DOCTEST_OK - documentation/test example
       ...> ]
       iex> {:ok, jobs} = TemplateComposer.build_pipeline(session, pipeline)
       iex> length(jobs) > 5

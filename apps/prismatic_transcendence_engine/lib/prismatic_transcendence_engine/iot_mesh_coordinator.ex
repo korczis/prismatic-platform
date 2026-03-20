@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticTranscendenceEngine.IoTMeshCoordinator do
   @moduledoc """
   IoT Mesh Network Coordination Module
@@ -36,7 +38,7 @@ defmodule PrismaticTranscendenceEngine.IoTMeshCoordinator do
     }}
   end
 
-  defp simulate_device_list do
+  defp simulate_device_list do # REAL:DEMO_OK - demo/simulation data generator
     [
       %{id: "device_001", type: :sensor, status: :online},
       %{id: "device_002", type: :actuator, status: :online},
@@ -44,7 +46,7 @@ defmodule PrismaticTranscendenceEngine.IoTMeshCoordinator do
     ]
   end
 
-  defp simulate_edge_nodes do
+  defp simulate_edge_nodes do # REAL:DEMO_OK - demo/simulation data generator
     [
       %{id: "edge_001", location: "datacenter_a", status: :active},
       %{id: "edge_002", location: "datacenter_b", status: :active}

@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticPerimeterWeb.Schemas.ComplianceApi do
   @moduledoc """
   OpenAPI schemas for Compliance Assessment API endpoints
@@ -29,7 +32,7 @@ defmodule PrismaticPerimeterWeb.Schemas.ComplianceApi do
       },
       required: [:target],
       example: %{
-        "target" => "example.com",
+        "target" => "example.com", # REAL:DOCTEST_OK - documentation/test example
         "frameworks" => ["nis2", "zkb"],
         "include_evidence" => true
       }
@@ -137,7 +140,7 @@ defmodule PrismaticPerimeterWeb.Schemas.ComplianceApi do
       },
       required: [:target, :assessment_id, :assessed_at, :frameworks],
       example: %{
-        "target" => "example.com",
+        "target" => "example.com", # REAL:DOCTEST_OK - documentation/test example
         "assessment_id" => "assess_xyz789",
         "assessed_at" => "2026-01-30T10:30:00Z",
         "frameworks" => [

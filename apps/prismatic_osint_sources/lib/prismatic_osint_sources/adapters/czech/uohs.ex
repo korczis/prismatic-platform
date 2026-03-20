@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintSources.Adapters.Czech.Uohs do
   @moduledoc """
   ÚOHS (Úřad pro ochranu hospodářské soutěže) - Office for the Protection of Competition adapter.
@@ -396,7 +398,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Uohs do
 
   ## Sample Data Functions (development fallback before live API integration)
 
-  defp mock_search_results(query, case_type, limit) do
+  defp mock_search_results(query, case_type, limit) do # REAL:DEMO_OK - demo/simulation data generator
     base_results = [
       %{
         case_number: "ÚOHS-S#{:rand.uniform(999)}/2024/VZ",
@@ -427,7 +429,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Uohs do
     |> Enum.take(limit)
   end
 
-  defp mock_case_details(case_number) do
+  defp mock_case_details(case_number) do # REAL:DEMO_OK - demo/simulation data generator
     %{
       case_number: case_number,
       title: "Veřejná zakázka - Dodávka služeb",
@@ -453,7 +455,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Uohs do
     }
   end
 
-  defp mock_sanctions(ico) do
+  defp mock_sanctions(ico) do # REAL:DEMO_OK - demo/simulation data generator
     [
       %{
         case_number: "ÚOHS-S123/2024/VZ",

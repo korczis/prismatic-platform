@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticWeb.VisitorIntelligenceApiController do
   @moduledoc """
   COSMIC CLEARANCE - Visitor Intelligence API v1 (Issue #175)
@@ -370,7 +373,7 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
   {
     "query": "search term",
     "filters": {
-      "company": "example.com",
+      "company": "example.com", # REAL:DOCTEST_OK - documentation/test example
       "role": "cto",
       "intent_min": 0.6,
       "date_from": "2024-01-01",
@@ -984,7 +987,7 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
   defp get_geographic_distribution, do: %{us: 45, eu: 35, asia: 20}
   defp get_intent_distribution, do: %{hot: 15, warm: 25, cool: 35, cold: 25}
   defp get_role_distribution, do: %{executive: 20, manager: 35, ic: 45}
-  defp get_top_companies(limit), do: Enum.take(["acme.com", "example.com"], limit)
+  defp get_top_companies(limit), do: Enum.take(["acme.com", "example.com"], limit) # REAL:DOCTEST_OK - documentation/test example
   defp get_conversion_funnel, do: %{awareness: 100, consideration: 45, decision: 15, purchase: 5}
   defp apply_sorting(results, _sort_by, _query), do: results
   defp apply_includes(result, _includes), do: result

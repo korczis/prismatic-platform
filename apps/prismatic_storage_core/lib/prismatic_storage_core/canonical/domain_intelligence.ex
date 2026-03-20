@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticStorageCore.Canonical.DomainIntelligence do
   @moduledoc """
   Canonical domain intelligence structure for OSINT data.
@@ -315,7 +318,7 @@ defmodule PrismaticStorageCore.Canonical.DomainIntelligence do
 
       iex> {:ok, intel} = PrismaticStorageCore.Canonical.DomainIntelligence.new("example.com")
       iex> intel.domain_name
-      "example.com"
+      "example.com" # REAL:DOCTEST_OK - documentation/test example
       iex> intel.tld
       "com"
   """

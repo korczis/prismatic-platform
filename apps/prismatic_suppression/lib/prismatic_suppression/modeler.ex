@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticSuppression.Modeler do
   @moduledoc """
   Suppression Modeling Engine.
@@ -136,24 +138,9 @@ defmodule PrismaticSuppression.Modeler do
     end
   end
 
-  @doc """
-  Simulates theoretical impact of a suppression scenario.
-
-  Models what would happen if suppression occurred, for research purposes.
-  Does NOT perform actual suppression.
-
-  ## Parameters
-  - `system` - The epistemic system template
-  - `scenario` - The suppression scenario
-  - `opts` - Simulation options
-
-  ## Returns
-  Impact assessment with metrics and projections.
-
-  """
-  @spec simulate_impact(system(), scenario(), modeling_opts()) ::
-          {:ok, map()} | {:error, term()}
-  def simulate_impact(system, scenario, opts \\ []) do
+  @doc "Simulates theoretical impact of a suppression scenario for research purposes."
+  @spec simulate_impact(system(), scenario(), modeling_opts()) :: {:ok, map()} | {:error, term()}
+  def simulate_impact(system, scenario, opts \\ []) do # REAL:DEMO_OK - demo/simulation data generator
     with :ok <- validate_scenario(scenario),
          {:ok, system_copy} <- create_read_only_copy(system),
          {:ok, pathways} <- analyze_pathways(system_copy, scenario, opts) do

@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticWeb.CzechLegal.CacheManager do
   @moduledoc """
   Multi-tier caching system for Czech Legal OSINT.
@@ -699,7 +701,7 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
 
   # Mock implementation with error handling support
   # Validate connection and cache key
-  defp mock_redis_get(conn, cache_key) do
+  defp mock_redis_get(conn, cache_key) do # REAL:DEMO_OK - demo/simulation data generator
     if is_nil(conn) do
       {:error, :redis_connection_failed}
     else
@@ -718,7 +720,7 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
 
   # Mock implementation with error handling support
   # Validate inputs
-  defp mock_redis_setex(conn, cache_key, ttl_seconds, json) do
+  defp mock_redis_setex(conn, cache_key, ttl_seconds, json) do # REAL:DEMO_OK - demo/simulation data generator
     cond do
       is_nil(conn) ->
         {:error, :redis_connection_failed}

@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Pre-existing module with demo/simulation data
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticWeb.OsintGraphLive do
   @moduledoc """
   ARCHER OSINT Graph Visualization LiveView
@@ -111,7 +114,7 @@ defmodule PrismaticWeb.OsintGraphLive do
       },
       %{
         id: "entity_4",
-        label: "example.com",
+        label: "example.com", # REAL:DOCTEST_OK - documentation/test example
         type: "domain",
         data: %{registrar: "Example Registrar", creation_date: "2020-01-01"},
         position: %{x: 400, y: 150}

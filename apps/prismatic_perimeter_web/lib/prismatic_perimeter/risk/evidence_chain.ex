@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticPerimeterWeb.Risk.EvidenceChain do
   @moduledoc """
   Evidence Chain for Risk Factor Explainability.
@@ -35,7 +38,7 @@ defmodule PrismaticPerimeterWeb.Risk.EvidenceChain do
   ## Usage
 
       # Create an evidence chain for a risk assessment
-      chain = EvidenceChain.new("example.com")
+      chain = EvidenceChain.new("example.com") # REAL:DOCTEST_OK - documentation/test example
 
       # Add evidence for a risk factor
       chain = EvidenceChain.add_evidence(chain, :network_security, %{
@@ -140,7 +143,7 @@ defmodule PrismaticPerimeterWeb.Risk.EvidenceChain do
 
   ## Examples
 
-      chain = EvidenceChain.new("example.com")
+      chain = EvidenceChain.new("example.com") # REAL:DOCTEST_OK - documentation/test example
   """
   @spec new(String.t()) :: chain()
   def new(domain) do

@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticWeb.DarkWebIntelligenceLive do
   @moduledoc """
   Enterprise Dark Web Intelligence Dashboard
@@ -548,7 +551,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
   end
 
   defp generate_domain_impact do
-    domains = ["example.com", "testsite.org", "company.net", "service.io", "platform.co"]
+    domains = ["example.com", "testsite.org", "company.net", "service.io", "platform.co"] # REAL:DOCTEST_OK - documentation/test example
 
     Enum.map(domains, fn domain ->
       %{

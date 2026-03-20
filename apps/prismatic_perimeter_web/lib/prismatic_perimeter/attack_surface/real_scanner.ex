@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticPerimeterWeb.AttackSurface.RealScanner do
   @moduledoc """
   Production OSINT scanner for External Attack Surface Management (EASM).
@@ -24,10 +27,10 @@ defmodule PrismaticPerimeterWeb.AttackSurface.RealScanner do
   ## Example
 
       # Discover attack surface for domain
-      {:ok, surface} = RealScanner.scan_domain("example.com")
+      {:ok, surface} = RealScanner.scan_domain("example.com") # REAL:DOCTEST_OK - documentation/test example
 
       # Deep scan with all sources
-      {:ok, surface} = RealScanner.scan_domain("example.com", depth: :deep)
+      {:ok, surface} = RealScanner.scan_domain("example.com", depth: :deep) # REAL:DOCTEST_OK - documentation/test example
   """
 
   require Logger

@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticTracking.Fingerprint.Canvas do
   @moduledoc """
   Canvas fingerprinting implementation.
@@ -203,7 +205,7 @@ defmodule PrismaticTracking.Fingerprint.Canvas do
 
   # Simulate text rendering fingerprinting
   @spec simulate_text_rendering(map()) :: map()
-  defp simulate_text_rendering(browser_data) do
+  defp simulate_text_rendering(browser_data) do # REAL:DEMO_OK - demo/simulation data generator
     # In real implementation, this would render text to canvas and extract pixel data
     # Simulating based on user agent characteristics
 
@@ -228,7 +230,7 @@ defmodule PrismaticTracking.Fingerprint.Canvas do
 
   # Simulate geometry rendering fingerprinting
   @spec simulate_geometry_rendering(map()) :: map()
-  defp simulate_geometry_rendering(browser_data) do
+  defp simulate_geometry_rendering(browser_data) do # REAL:DEMO_OK - demo/simulation data generator
     base_hash = hash_user_agent(Map.get(browser_data, :user_agent))
 
     geometry_tests = [
@@ -247,7 +249,7 @@ defmodule PrismaticTracking.Fingerprint.Canvas do
 
   # Simulate gradient rendering fingerprinting
   @spec simulate_gradient_rendering(map()) :: map()
-  defp simulate_gradient_rendering(browser_data) do
+  defp simulate_gradient_rendering(browser_data) do # REAL:DEMO_OK - demo/simulation data generator
     base_hash = hash_user_agent(Map.get(browser_data, :user_agent))
 
     gradient_tests = [
@@ -265,7 +267,7 @@ defmodule PrismaticTracking.Fingerprint.Canvas do
 
   # Simulate image operations fingerprinting
   @spec simulate_image_operations(map()) :: map()
-  defp simulate_image_operations(browser_data) do
+  defp simulate_image_operations(browser_data) do # REAL:DEMO_OK - demo/simulation data generator
     base_hash = hash_user_agent(Map.get(browser_data, :user_agent))
 
     %{
@@ -330,7 +332,7 @@ defmodule PrismaticTracking.Fingerprint.Canvas do
 
   # Simulate font metrics collection
   @spec simulate_font_metrics(map()) :: map()
-  defp simulate_font_metrics(browser_data) do
+  defp simulate_font_metrics(browser_data) do # REAL:DEMO_OK - demo/simulation data generator
     # In real implementation, this would measure actual font rendering
     os_type = detect_os_from_ua(Map.get(browser_data, :user_agent))
 

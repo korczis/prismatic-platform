@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.Orchestration.Session do
   @moduledoc """
   Orchestration session lifecycle management with SessionContext.Store integration.
@@ -33,7 +36,7 @@ defmodule Prismatic.Orchestration.Session do
       session = %Session{
         id: "sess-123",
         status: :new,
-        metadata: %{operation: "osint_investigation", target: "example.com"}
+        metadata: %{operation: "osint_investigation", target: "example.com"} # REAL:DOCTEST_OK - documentation/test example
       }
       {:ok, session} = Session.start(session)
 

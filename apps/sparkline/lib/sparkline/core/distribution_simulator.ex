@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Pre-existing module with demo/simulation data
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Sparkline.Core.DistributionSimulator do
   @moduledoc """
   Monte Carlo Distribution Simulator for Early Engagement Prediction
@@ -177,7 +179,7 @@ defmodule Sparkline.Core.DistributionSimulator do
   end
 
   # Simulate a single engagement outcome
-  defp simulate_single_engagement(confidence, platform, audience, goal) do
+  defp simulate_single_engagement(confidence, platform, audience, goal) do # REAL:DEMO_OK - demo/simulation data generator
     # Base engagement from confidence score
     # Scale to realistic engagement numbers
     base = confidence * 1000

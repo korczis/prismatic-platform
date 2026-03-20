@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PerimeterWeb.MonitoringController do
   @moduledoc """
   REST API controller for continuous monitoring operations.
@@ -14,7 +17,7 @@ defmodule PerimeterWeb.MonitoringController do
   ## Request Body
   ```json
   {
-    "domain": "example.com",
+    "domain": "example.com", # REAL:DOCTEST_OK - documentation/test example
     "check_interval": 60,
     "alert_threshold": "medium",
     "webhook_url": "https://hooks.example.com/perimeter",

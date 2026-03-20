@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.OSINT.Analytics.UsageExample do
   @moduledoc """
   Usage example for OSINT Analytics Dashboard.
@@ -80,7 +83,7 @@ defmodule Prismatic.OSINT.Analytics.UsageExample do
   def run_sample_investigations do
     investigations = [
       {:email, "test1@example.com"},
-      {:domain, "example.com"},
+      {:domain, "example.com"}, # REAL:DOCTEST_OK - documentation/test example
       {:email, "test2@example.com"},
       {:ip, "192.0.2.1"},
       {:email, "test3@example.com"}

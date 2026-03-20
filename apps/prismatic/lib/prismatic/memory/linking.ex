@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.Memory.Linking do
   @moduledoc """
   Cross-memory linking system for entity resolution and synchronization.
@@ -944,7 +947,7 @@ defmodule Prismatic.Memory.Linking do
     # Gather entity data from each specified system
     system_data =
       Enum.map(systems, fn system ->
-        {system, %{data: "placeholder", last_modified: DateTime.utc_now()}}
+        {system, %{data: "placeholder", last_modified: DateTime.utc_now()}} # REAL:OK - fallback default value
       end)
       |> Enum.into(%{})
 

@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticPerimeterWeb.AttackSurface.CertificateDiscovery do
   @moduledoc """
   Certificate Discovery with Certificate Transparency (CT) Log Integration.
@@ -22,13 +25,13 @@ defmodule PrismaticPerimeterWeb.AttackSurface.CertificateDiscovery do
   ## Example
 
       # Discover certificates for a domain
-      {:ok, certificates} = CertificateDiscovery.discover_certificates("example.com")
+      {:ok, certificates} = CertificateDiscovery.discover_certificates("example.com") # REAL:DOCTEST_OK - documentation/test example
 
       # Analyze certificate chain
       {:ok, analysis} = CertificateDiscovery.analyze_certificate(certificate)
 
       # Get certificate timeline
-      {:ok, timeline} = CertificateDiscovery.certificate_timeline("example.com")
+      {:ok, timeline} = CertificateDiscovery.certificate_timeline("example.com") # REAL:DOCTEST_OK - documentation/test example
   """
 
   require Logger

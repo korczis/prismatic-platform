@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticPerimeterWeb.Schemas.RiskScoringApi do
   @moduledoc """
   OpenAPI schemas for Risk Scoring API endpoints
@@ -23,7 +26,7 @@ defmodule PrismaticPerimeterWeb.Schemas.RiskScoringApi do
       },
       required: [:target],
       example: %{
-        "target" => "example.com",
+        "target" => "example.com", # REAL:DOCTEST_OK - documentation/test example
         "include_factors" => true
       }
     })
@@ -116,7 +119,7 @@ defmodule PrismaticPerimeterWeb.Schemas.RiskScoringApi do
       },
       required: [:target, :risk_score],
       example: %{
-        "target" => "example.com",
+        "target" => "example.com", # REAL:DOCTEST_OK - documentation/test example
         "risk_score" => %{
           "overall_score" => 68,
           "risk_level" => "medium",

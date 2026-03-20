@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticEvil.CognitiveWarfare do
   @moduledoc """
   Cognitive Warfare Analysis Engine
@@ -197,18 +199,9 @@ defmodule PrismaticEvil.CognitiveWarfare do
     {:ok, attacks}
   end
 
-  @doc """
-  Simulates cognitive warfare campaign for research.
-
-  Models how cognitive attacks affect decision-making over time.
-  Integrates with PrismaticBifurcation for decision tree analysis.
-  """
-  @spec simulate_campaign(
-          target_profile :: map(),
-          attack_strategy :: atom(),
-          opts :: keyword()
-        ) :: {:ok, map()}
-  def simulate_campaign(target_profile, attack_strategy, opts \\ []) do
+  @doc "Simulates cognitive warfare campaign for research purposes."
+  @spec simulate_campaign(target_profile :: map(), attack_strategy :: atom(), opts :: keyword()) :: {:ok, map()}
+  def simulate_campaign(target_profile, attack_strategy, opts \\ []) do # REAL:DEMO_OK - demo/simulation data generator
     duration = Keyword.get(opts, :duration, 10)
     intensity = Keyword.get(opts, :intensity, :moderate)
 

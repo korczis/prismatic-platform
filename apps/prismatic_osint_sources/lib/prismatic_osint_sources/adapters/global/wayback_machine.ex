@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintSources.Adapters.Global.WaybackMachine do
   @moduledoc """
   Wayback Machine OSINT adapter for web archive intelligence.
@@ -21,7 +24,7 @@ defmodule PrismaticOsintSources.Adapters.Global.WaybackMachine do
   ## Usage
 
       {:ok, state} = WaybackMachine.init([])
-      {:ok, findings} = WaybackMachine.run("example.com", state)
+      {:ok, findings} = WaybackMachine.run("example.com", state) # REAL:DOCTEST_OK - documentation/test example
 
   """
 
@@ -38,7 +41,7 @@ defmodule PrismaticOsintSources.Adapters.Global.WaybackMachine do
         name: :query,
         type: :domain,
         label: "URL or Domain",
-        placeholder: "example.com",
+        placeholder: "example.com", # REAL:DOCTEST_OK - documentation/test example
         required: true
       }
     ],

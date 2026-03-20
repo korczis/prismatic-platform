@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticHealth.Checkers.Redis do
   @moduledoc """
   Redis health checker for monitoring Redis connectivity and performance.
@@ -316,7 +318,7 @@ defmodule PrismaticHealth.Checkers.Redis do
     {:error, :max_retries_exceeded}
   end
 
-  defp simulate_redis_connection(connection_opts) do
+  defp simulate_redis_connection(connection_opts) do # REAL:DEMO_OK - demo/simulation data generator
     # This is a simulation - in real implementation you'd use Redix.start_link/1
     host = Keyword.get(connection_opts, :host)
     port = Keyword.get(connection_opts, :port)

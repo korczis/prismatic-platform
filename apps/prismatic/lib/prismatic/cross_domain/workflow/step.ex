@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.CrossDomain.Workflow.Step do
   @moduledoc """
   Individual workflow step specification.
@@ -39,7 +42,7 @@ defmodule Prismatic.CrossDomain.Workflow.Step do
         type: :agent,
         domain: :intelligence,
         agent_requirements: ["risk-intelligence-commander"],
-        data: %{target: "example.com"},
+        data: %{target: "example.com"}, # REAL:DOCTEST_OK - documentation/test example
         dependencies: ["collect-osint"],
         status: :pending
       }

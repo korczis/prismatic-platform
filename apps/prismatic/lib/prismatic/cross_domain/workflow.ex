@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.CrossDomain.Workflow do
   @moduledoc """
   Unified workflow specification for cross-domain operations.
@@ -35,7 +38,7 @@ defmodule Prismatic.CrossDomain.Workflow do
             type: :agent,
             domain: :osint,
             agent_requirements: ["osint-dns-specialist"],
-            data: %{domain: "example.com"},
+            data: %{domain: "example.com"}, # REAL:DOCTEST_OK - documentation/test example
             dependencies: [],
             status: :pending
           },

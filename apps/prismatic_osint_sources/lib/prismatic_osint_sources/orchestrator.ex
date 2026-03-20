@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintSources.Orchestrator do
   @moduledoc """
   Unified OSINT Orchestrator for coordinating multiple intelligence sources.
@@ -15,7 +18,7 @@ defmodule PrismaticOsintSources.Orchestrator do
       {:ok, findings} = Orchestrator.run(:shodan, "192.168.1.1", opts)
 
       # Run multiple providers in parallel
-      {:ok, all_findings} = Orchestrator.run_all("example.com", [:shodan, :censys, :securitytrails])
+      {:ok, all_findings} = Orchestrator.run_all("example.com", [:shodan, :censys, :securitytrails]) # REAL:DOCTEST_OK - documentation/test example
 
       # Run best providers for subject type
       {:ok, findings} = Orchestrator.auto_run("test@example.com")

@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintSources.Adapters.Global.BuiltWith do
   @moduledoc """
   BuiltWith OSINT adapter for technology profiling.
@@ -20,7 +23,7 @@ defmodule PrismaticOsintSources.Adapters.Global.BuiltWith do
   ## Usage
 
       {:ok, state} = BuiltWith.init(api_key: "***REMOVED***")
-      {:ok, findings} = BuiltWith.run("example.com", state)
+      {:ok, findings} = BuiltWith.run("example.com", state) # REAL:DOCTEST_OK - documentation/test example
 
   """
 
@@ -33,7 +36,7 @@ defmodule PrismaticOsintSources.Adapters.Global.BuiltWith do
     category: :global,
     api_style: :provider,
     input_fields: [
-      %{name: :query, type: :domain, label: "Domain", placeholder: "example.com", required: true}
+      %{name: :query, type: :domain, label: "Domain", placeholder: "example.com", required: true} # REAL:DOCTEST_OK - documentation/test example
     ],
     requires_auth: true,
     auth_env_var: "BUILTWITH_API_KEY",

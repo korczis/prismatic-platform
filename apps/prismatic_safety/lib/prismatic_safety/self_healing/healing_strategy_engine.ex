@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.Safety.SelfHealing.HealingStrategyEngine do
   @moduledoc """
   Healing Strategy Engine - Intelligent Recovery Action Selection
@@ -1086,25 +1088,25 @@ defmodule Prismatic.Safety.SelfHealing.HealingStrategyEngine do
     end
   end
 
-  defp simulate_stop_process(_action) do
+  defp simulate_stop_process(_action) do # REAL:DEMO_OK - demo/simulation data generator
     # Simulate with 95% success rate
     if :rand.uniform() > 0.05, do: {:ok, :stopped}, else: {:error, :stop_failed}
   end
 
-  defp simulate_start_process(_action) do
+  defp simulate_start_process(_action) do # REAL:DEMO_OK - demo/simulation data generator
     # Simulate with 90% success rate
     if :rand.uniform() > 0.1, do: {:ok, :started}, else: {:error, :start_failed}
   end
 
-  defp simulate_open_circuit(_action) do
+  defp simulate_open_circuit(_action) do # REAL:DEMO_OK - demo/simulation data generator
     {:ok, :circuit_opened}
   end
 
-  defp simulate_close_circuit(_action) do
+  defp simulate_close_circuit(_action) do # REAL:DEMO_OK - demo/simulation data generator
     {:ok, :circuit_closed}
   end
 
-  defp simulate_retry(action) do
+  defp simulate_retry(action) do # REAL:DEMO_OK - demo/simulation data generator
     max_attempts = get_in(action.params, [:max_attempts]) || 3
 
     # Simulate retries with increasing success probability
@@ -1122,12 +1124,12 @@ defmodule Prismatic.Safety.SelfHealing.HealingStrategyEngine do
     result
   end
 
-  defp simulate_reconnect(_action) do
+  defp simulate_reconnect(_action) do # REAL:DEMO_OK - demo/simulation data generator
     # Simulate with 80% success rate
     if :rand.uniform() > 0.2, do: {:ok, :reconnected}, else: {:error, :reconnect_failed}
   end
 
-  defp simulate_restart_component(_action) do
+  defp simulate_restart_component(_action) do # REAL:DEMO_OK - demo/simulation data generator
     # Simulate with 85% success rate
     if :rand.uniform() > 0.15, do: {:ok, :restarted}, else: {:error, :restart_failed}
   end

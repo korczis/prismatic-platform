@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintCore.Mycelial.NetworkCoordinator do
   @moduledoc """
   Mycelial Network OSINT Coordinator.
@@ -188,7 +191,7 @@ defmodule PrismaticOsintCore.Mycelial.NetworkCoordinator do
   ## Examples
 
       targets = [
-        %{host: "example.com", ip: "93.184.216.34", ports: nil, protocol: :tcp, metadata: %{}},
+        %{host: "example.com", ip: "93.184.216.34", ports: nil, protocol: :tcp, metadata: %{}}, # REAL:DOCTEST_OK - documentation/test example
         %{host: "test.example.com", ip: "93.184.216.35", ports: [80, 443], protocol: :tcp, metadata: %{}}
       ]
 

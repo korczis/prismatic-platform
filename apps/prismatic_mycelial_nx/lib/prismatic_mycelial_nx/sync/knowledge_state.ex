@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticMycelialNx.Sync.KnowledgeState do
   @moduledoc """
   Knowledge state container for mycelial network synchronization.
@@ -142,7 +145,7 @@ defmodule PrismaticMycelialNx.Sync.KnowledgeState do
   ## Examples
 
       state = KnowledgeState.new("node-1", :osint,
-        data: %{target: "example.com", intel: []}
+        data: %{target: "example.com", intel: []} # REAL:DOCTEST_OK - documentation/test example
       )
   """
   @spec new(node_id(), domain(), keyword()) :: t()

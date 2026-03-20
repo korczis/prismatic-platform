@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticCompliance.Behaviours.IRContext.Mock do
   @moduledoc """
   Mock implementation of IRContext for testing compliance controls.
@@ -218,7 +221,7 @@ defmodule PrismaticCompliance.Behaviours.IRContext.Mock do
             %{name: "app-server-01", type: :server, owner: "dev-team", category: :application}
           ],
           domains: [
-            %{name: "example.com", owner: "it-team"},
+            %{name: "example.com", owner: "it-team"}, # REAL:DOCTEST_OK - documentation/test example
             %{name: "api.example.com", owner: "dev-team"}
           ],
           systems: [
@@ -307,7 +310,7 @@ defmodule PrismaticCompliance.Behaviours.IRContext.Mock do
           threat_detection: true,
           encryption: true,
           certificates: [
-            %{domain: "example.com", valid: true, expires: Date.add(Date.utc_today(), 180)},
+            %{domain: "example.com", valid: true, expires: Date.add(Date.utc_today(), 180)}, # REAL:DOCTEST_OK - documentation/test example
             %{domain: "api.example.com", valid: true, expires: Date.add(Date.utc_today(), 180)}
           ],
           tls_config: %{version: "1.3", grade: "A+"},
@@ -369,7 +372,7 @@ defmodule PrismaticCompliance.Behaviours.IRContext.Mock do
         confidence: 0.72,
         timestamp: timestamp,
         data: %{
-          domains: ["example.com"],
+          domains: ["example.com"], # REAL:DOCTEST_OK - documentation/test example
           assets: [%{name: "server-01"}]
           # Missing: classification, ownership, critical assets
         },
@@ -402,7 +405,7 @@ defmodule PrismaticCompliance.Behaviours.IRContext.Mock do
         data: %{
           firewall: true,
           ssl_grade: "B",
-          certificates: [%{domain: "example.com", valid: true}]
+          certificates: [%{domain: "example.com", valid: true}] # REAL:DOCTEST_OK - documentation/test example
           # Missing: segmentation, IDS/IPS, MFA
         },
         metadata: %{}

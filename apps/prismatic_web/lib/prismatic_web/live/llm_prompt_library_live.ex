@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticWeb.LlmPromptLibraryLive do
   @moduledoc """
   LLM Prompt Library LiveView - Browse, search, and execute prompts with real-time streaming.
@@ -801,7 +803,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
     ["01", "02", "03", "04", "05", "06"]
   end
 
-  defp simulate_streaming_response(prompt, provider, model) do
+  defp simulate_streaming_response(prompt, provider, model) do # REAL:DEMO_OK - demo/simulation data generator
     # Simulate streaming (replace with actual provider call)
     response_text = """
     This is a simulated response for your prompt.

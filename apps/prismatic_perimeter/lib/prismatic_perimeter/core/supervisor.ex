@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticPerimeter.Core.Supervisor do
   @moduledoc """
   Domain Supervisor for Core EASM Services.
@@ -46,7 +49,7 @@ defmodule PrismaticPerimeter.Core.Supervisor do
       PrismaticPerimeter.Core.Supervisor.health_check()
 
       # Network discovery
-      PrismaticPerimeter.Discovery.NetworkPipeline.discover("example.com")
+      PrismaticPerimeter.Discovery.NetworkPipeline.discover("example.com") # REAL:DOCTEST_OK - documentation/test example
   """
 
   use Supervisor

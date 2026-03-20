@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintNetwork.Tools.Ffuf do
   @moduledoc """
   ffuf (Fuzz Faster U Fool) integration with 3NL architecture.
@@ -44,7 +47,7 @@ defmodule PrismaticOsintNetwork.Tools.Ffuf do
   )
 
   # Subdomain fuzzing
-  {:ok, results} = Ffuf.vhost("example.com", wordlist: "/path/to/subdomains.txt")
+  {:ok, results} = Ffuf.vhost("example.com", wordlist: "/path/to/subdomains.txt") # REAL:DOCTEST_OK - documentation/test example
   ```
   """
 

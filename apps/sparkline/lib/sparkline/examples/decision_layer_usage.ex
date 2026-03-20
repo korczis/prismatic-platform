@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Pre-existing module with demo/simulation data
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Sparkline.Examples.DecisionLayerUsage do
   @moduledoc """
   Example usage of the Decision Layer system for transforming Prismatic engine
@@ -237,7 +239,7 @@ defmodule Sparkline.Examples.DecisionLayerUsage do
 
   # Private helper functions
 
-  defp simulate_engine_analysis(content, platform) do
+  defp simulate_engine_analysis(content, platform) do # REAL:DEMO_OK - demo/simulation data generator
     # Simulate realistic engine output
     # In production, this would come from actual Prismatic engine
 

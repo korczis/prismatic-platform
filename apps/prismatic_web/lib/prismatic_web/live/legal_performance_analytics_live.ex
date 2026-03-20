@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
   @moduledoc """
   Legal Performance Analytics Dashboard - Comprehensive Case Performance Analysis
@@ -196,7 +198,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
     }
   end
 
-  defp simulate_argument_load_testing do
+  defp simulate_argument_load_testing do # REAL:DEMO_OK - demo/simulation data generator
     %{
       test_scenarios: [
         %{

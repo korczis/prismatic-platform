@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticAgents.Protocol.Message do
   @moduledoc """
   Standardized message format for agent communication protocol.
@@ -28,7 +31,7 @@ defmodule PrismaticAgents.Protocol.Message do
   ## Usage
 
       # Create a command message
-      msg = Message.command("agent-123", :analyze_data, %{target: "example.com"})
+      msg = Message.command("agent-123", :analyze_data, %{target: "example.com"}) # REAL:DOCTEST_OK - documentation/test example
 
       # Create a response
       resp = Message.response(msg.id, :ok, %{findings: [...]})

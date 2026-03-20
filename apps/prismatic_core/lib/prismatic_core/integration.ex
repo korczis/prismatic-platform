@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticCore.Integration do
   @moduledoc """
   Facade module for the Prismatic Integration Layer.
@@ -77,7 +80,7 @@ defmodule PrismaticCore.Integration do
 
       {:ok, result} = PrismaticCore.Integration.call(
         :osint,
-        {PrismaticOsintCore, :investigate, ["example.com", [depth: 3]]}
+        {PrismaticOsintCore, :investigate, ["example.com", [depth: 3]]} # REAL:DOCTEST_OK - documentation/test example
       )
 
       # With retry and fallback

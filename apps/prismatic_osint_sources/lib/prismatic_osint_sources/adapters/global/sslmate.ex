@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintSources.Adapters.Global.SSLMate do
   @moduledoc """
   SSLMate OSINT adapter for Certificate Transparency intelligence.
@@ -21,7 +24,7 @@ defmodule PrismaticOsintSources.Adapters.Global.SSLMate do
   ## Usage
 
       {:ok, state} = SSLMate.init(api_key: "your-key")
-      {:ok, findings} = SSLMate.run("example.com", state)
+      {:ok, findings} = SSLMate.run("example.com", state) # REAL:DOCTEST_OK - documentation/test example
 
   """
 
@@ -34,7 +37,7 @@ defmodule PrismaticOsintSources.Adapters.Global.SSLMate do
     description: "SSL certificate monitoring and transparency log search",
     api_style: :provider,
     input_fields: [
-      %{name: :query, type: :domain, label: "Domain", placeholder: "example.com", required: true}
+      %{name: :query, type: :domain, label: "Domain", placeholder: "example.com", required: true} # REAL:DOCTEST_OK - documentation/test example
     ],
     requires_auth: true,
     auth_env_var: "SSLMATE_API_KEY",

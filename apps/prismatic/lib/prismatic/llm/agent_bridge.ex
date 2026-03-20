@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.LLM.AgentBridge do
   @moduledoc """
   Bridge between LLM responses and Agent invocation system.
@@ -48,7 +51,7 @@ defmodule Prismatic.LLM.AgentBridge do
       {:ok, commands} = AgentBridge.parse_commands(llm_response.content)
 
       # Execute specific agent
-      {:ok, result} = AgentBridge.invoke_agent("osint-specialist", %{target: "example.com"})
+      {:ok, result} = AgentBridge.invoke_agent("osint-specialist", %{target: "example.com"}) # REAL:DOCTEST_OK - documentation/test example
 
   ## Security
 

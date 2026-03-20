@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticApi.AI.ExampleGenerator do
   @moduledoc """
   AI-powered request/response example generator for API documentation.
@@ -37,7 +40,7 @@ defmodule PrismaticApi.AI.ExampleGenerator do
         }
 
   # Domain-specific example data patterns
-  @email_domains ["example.com", "test.org", "demo.io", "sample.net"]
+  @email_domains ["example.com", "test.org", "demo.io", "sample.net"] # REAL:DOCTEST_OK - documentation/test example
   @first_names ["Alice", "Bob", "Carol", "David", "Emma", "Frank", "Grace", "Henry"]
   @last_names ["Smith", "Johnson", "Williams", "Brown", "Jones", "Garcia", "Miller", "Davis"]
   @companies ["Acme Corp", "TechStart Inc", "DataFlow LLC", "CloudBase Ltd"]

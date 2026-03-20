@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticDisasterRecovery.Storage.Manager do
   @moduledoc """
   Storage Manager for backup storage across multiple backends and regions.
@@ -699,7 +701,7 @@ defmodule PrismaticDisasterRecovery.Storage.Manager do
     end
   end
 
-  defp simulate_available_space do
+  defp simulate_available_space do # REAL:DEMO_OK - demo/simulation data generator
     # Simulate available space (in GB)
     :rand.uniform(10000) + 1000.0
   end

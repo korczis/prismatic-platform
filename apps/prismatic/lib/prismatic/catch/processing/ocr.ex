@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.Catch.Processing.OCR do
   @moduledoc """
   OCR (Optical Character Recognition) processing for evidence images.
@@ -250,7 +252,7 @@ defmodule Prismatic.Catch.Processing.OCR do
     end
   end
 
-  defp mock_extract_from_file(file_path, opts) do
+  defp mock_extract_from_file(file_path, opts) do # REAL:DEMO_OK - demo/simulation data generator
     # Mock implementation for when Tesseract is not available
     # Useful for development/testing without OCR infrastructure
 

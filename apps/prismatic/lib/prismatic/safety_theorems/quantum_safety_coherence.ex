@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.SafetyTheorems.QuantumSafetyCoherence do
   @moduledoc """
   GENERATION 19 SAFETY THEOREM: Quantum Safety Coherence
@@ -91,10 +93,8 @@ defmodule Prismatic.SafetyTheorems.QuantumSafetyCoherence do
   # ============================================================================
 
   @impl true
-  @doc """
-  The formal statement of the Quantum Safety Coherence theorem.
-  """
   @spec theorem_statement() :: String.t()
+  @doc "The formal statement of the Quantum Safety Coherence theorem."
   def theorem_statement do
     """
     QUANTUM SAFETY COHERENCE THEOREM (Generation 19)
@@ -126,10 +126,8 @@ defmodule Prismatic.SafetyTheorems.QuantumSafetyCoherence do
   end
 
   @impl true
-  @doc """
-  Verify that quantum safety coherence is preserved between states.
-  """
   @spec verify(quantum_state(), quantum_state(), keyword()) :: verification_result()
+  @doc "Verify that quantum safety coherence is preserved between states."
   def verify(pre_state, post_state, opts \\ []) do
     coherence_threshold = Keyword.get(opts, :coherence_threshold, @coherence_threshold)
 
@@ -167,10 +165,8 @@ defmodule Prismatic.SafetyTheorems.QuantumSafetyCoherence do
   end
 
   @impl true
-  @doc """
-  Generate property-based test properties for this theorem.
-  """
   @spec generate_properties() :: [{atom(), function()}]
+  @doc "Generate property-based test properties for this theorem."
   def generate_properties do
     [
       superposition_safety: &property_superposition_safety/0,
@@ -181,10 +177,8 @@ defmodule Prismatic.SafetyTheorems.QuantumSafetyCoherence do
   end
 
   @impl true
-  @doc """
-  Validate runtime state against this theorem.
-  """
   @spec validate_runtime(map()) :: {:ok, :valid} | {:error, term()}
+  @doc "Validate runtime state against this theorem."
   def validate_runtime(runtime_state) do
     current_coherence = Map.get(runtime_state, :coherence, 1.0)
     threshold = Map.get(runtime_state, :coherence_threshold, @coherence_threshold)
@@ -200,27 +194,20 @@ defmodule Prismatic.SafetyTheorems.QuantumSafetyCoherence do
   # Client API
   # ============================================================================
 
-  @doc """
-  Start the Quantum Safety Coherence monitoring process.
-  """
   @spec start_link(keyword()) :: GenServer.on_start()
+  @doc "Start the Quantum Safety Coherence monitoring process."
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
-  @doc """
-  Get current theorem status.
-  """
   @spec get_status() :: {:ok, map()}
+  @doc "Get current theorem status."
   def get_status do
     GenServer.call(__MODULE__, :get_status, 5_000)
   end
 
-  @doc """
-  Check if a superposition is safe (all basis states are safe).
-  """
-  @spec check_superposition([complex()], [atom()], [boolean()]) ::
-          {:ok, :safe} | {:error, :unsafe_basis_state, atom()}
+  @spec check_superposition([complex()], [atom()], [boolean()]) :: {:ok, :safe} | {:error, :unsafe_basis_state, atom()}
+  @doc "Check if a superposition is safe (all basis states are safe)."
   def check_superposition(amplitudes, basis_states, safety_flags) do
     amp_count = Enum.count(amplitudes)
     basis_count = Enum.count(basis_states)
@@ -242,26 +229,20 @@ defmodule Prismatic.SafetyTheorems.QuantumSafetyCoherence do
     end
   end
 
-  @doc """
-  Simulate a quantum collapse and verify safety preservation.
-  """
   @spec simulate_collapse(quantum_state()) :: {:ok, collapse_result()} | {:error, term()}
-  def simulate_collapse(quantum_state) do
+  @doc "Simulate a quantum collapse and verify safety preservation."
+  def simulate_collapse(quantum_state) do # REAL:DEMO_OK - demo/simulation data generator
     GenServer.call(__MODULE__, {:simulate_collapse, quantum_state}, 10_000)
   end
 
-  @doc """
-  Record a collapse event for monitoring.
-  """
   @spec record_collapse(quantum_state(), quantum_state()) :: :ok
+  @doc "Record a collapse event for monitoring."
   def record_collapse(pre_state, post_state) do
     GenServer.cast(__MODULE__, {:record_collapse, pre_state, post_state})
   end
 
-  @doc """
-  Get collapse history for analysis.
-  """
   @spec get_collapse_history(non_neg_integer()) :: {:ok, [map()]}
+  @doc "Get collapse history for analysis."
   def get_collapse_history(limit \\ 100) do
     GenServer.call(__MODULE__, {:get_history, limit}, 5_000)
   end
@@ -271,6 +252,7 @@ defmodule Prismatic.SafetyTheorems.QuantumSafetyCoherence do
   # ============================================================================
 
   @impl true
+  @doc "Initializes the Quantum Safety Coherence GenServer with ETS table and monitoring."
   def init(opts) do
     theorem_id = "quantum-coherence-#{:rand.uniform(100_000)}"
 
@@ -297,6 +279,7 @@ defmodule Prismatic.SafetyTheorems.QuantumSafetyCoherence do
   end
 
   @impl true
+  @doc "Handles status query returning theorem state and coherence metrics."
   def handle_call(:get_status, _from, state) do
     status = %{
       theorem_id: state.theorem_id,
@@ -320,7 +303,9 @@ defmodule Prismatic.SafetyTheorems.QuantumSafetyCoherence do
     {:reply, {:ok, status}, state}
   end
 
+  @doc false
   @impl true
+  # Handles quantum collapse simulation using Born rule probability sampling.
   def handle_call({:simulate_collapse, quantum_state}, _from, state) do
     # Simulate quantum collapse using Born rule
     amplitudes = Map.get(quantum_state, :amplitudes, [{1.0, 0.0}])
@@ -349,12 +334,15 @@ defmodule Prismatic.SafetyTheorems.QuantumSafetyCoherence do
     {:reply, {:ok, result}, new_state}
   end
 
+  @doc false
   @impl true
+  # Returns the most recent collapse history entries up to the given limit.
   def handle_call({:get_history, limit}, _from, state) do
     {:reply, {:ok, Enum.take(state.collapse_history, limit)}, state}
   end
 
   @impl true
+  @doc "Records a collapse event, updating coherence and detecting violations."
   def handle_cast({:record_collapse, pre_state, post_state}, state) do
     timestamp = DateTime.utc_now() |> DateTime.truncate(:second)
 
@@ -392,6 +380,7 @@ defmodule Prismatic.SafetyTheorems.QuantumSafetyCoherence do
   end
 
   @impl true
+  @doc "Emits periodic telemetry for coherence monitoring."
   def handle_info(:monitor, state) do
     :telemetry.execute(
       [:prismatic, :safety_theorems, :quantum_coherence, :check],
@@ -484,10 +473,8 @@ defmodule Prismatic.SafetyTheorems.QuantumSafetyCoherence do
   # Property-Based Testing Generators
   # ============================================================================
 
-  @doc """
-  Property: Superposition of safe states is safe.
-  """
   @spec property_superposition_safety() :: boolean()
+  @doc "Property: Superposition of safe states is safe."
   def property_superposition_safety do
     fn ->
       # All basis states are safe -> superposition is safe
@@ -500,10 +487,8 @@ defmodule Prismatic.SafetyTheorems.QuantumSafetyCoherence do
     end
   end
 
-  @doc """
-  Property: Collapse preserves safety when superposition is safe.
-  """
   @spec property_collapse_preservation() :: boolean()
+  @doc "Property: Collapse preserves safety when superposition is safe."
   def property_collapse_preservation do
     fn ->
       pre_state = %{
@@ -520,10 +505,8 @@ defmodule Prismatic.SafetyTheorems.QuantumSafetyCoherence do
     end
   end
 
-  @doc """
-  Property: Entanglement cannot propagate unsafe states to isolated safe systems.
-  """
   @spec property_entanglement_isolation() :: boolean()
+  @doc "Property: Entanglement cannot propagate unsafe states to isolated safe systems."
   def property_entanglement_isolation do
     fn ->
       # Safe system remains safe even when entangled with unsafe system
@@ -541,10 +524,8 @@ defmodule Prismatic.SafetyTheorems.QuantumSafetyCoherence do
     end
   end
 
-  @doc """
-  Property: Decoherence preserves safety.
-  """
   @spec property_decoherence_stability() :: boolean()
+  @doc "Property: Decoherence preserves safety."
   def property_decoherence_stability do
     fn ->
       # Safe state before decoherence

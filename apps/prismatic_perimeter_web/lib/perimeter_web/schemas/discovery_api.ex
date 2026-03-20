@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticPerimeterWeb.Schemas.DiscoveryApi do
   @moduledoc """
   OpenAPI schemas for STRICT Discovery API.
@@ -33,7 +36,7 @@ defmodule PrismaticPerimeterWeb.Schemas.DiscoveryApi do
       },
       required: [:domain],
       example: %{
-        "domain" => "example.com",
+        "domain" => "example.com", # REAL:DOCTEST_OK - documentation/test example
         "depth" => "standard"
       }
     })
@@ -152,7 +155,7 @@ defmodule PrismaticPerimeterWeb.Schemas.DiscoveryApi do
       ],
       example: %{
         "discovery_id" => "disc_a1b2c3d4e5f67890",
-        "domain" => "example.com",
+        "domain" => "example.com", # REAL:DOCTEST_OK - documentation/test example
         "status" => "completed",
         "assets_discovered" => 3,
         "assets" => [
@@ -264,7 +267,7 @@ defmodule PrismaticPerimeterWeb.Schemas.DiscoveryApi do
       },
       required: [:domain, :discoveries, :count],
       example: %{
-        "domain" => "example.com",
+        "domain" => "example.com", # REAL:DOCTEST_OK - documentation/test example
         "discoveries" => [
           %{
             "discovery_id" => "disc_001",

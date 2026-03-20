@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintCore.RateLimiter.GenStageCoordinator do
   @moduledoc """
   GenStage Coordinator for Rate Limiting with Backpressure Management.
@@ -38,7 +41,7 @@ defmodule PrismaticOsintCore.RateLimiter.GenStageCoordinator do
       # Process with automatic backpressure
       GenStageCoordinator.process_items(coordinator, [
         %{type: :email, data: "test@example.com"},
-        %{type: :domain, data: "example.com"},
+        %{type: :domain, data: "example.com"}, # REAL:DOCTEST_OK - documentation/test example
         %{type: :social, data: "twitter.com/user"}
       ])
   """

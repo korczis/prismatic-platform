@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticTrinityNexus.Investigation do
   @moduledoc """
   Investigation entity and state management for real-time intelligence operations.
@@ -67,7 +70,7 @@ defmodule PrismaticTrinityNexus.Investigation do
 
       {:ok, investigation} = Investigation.create("target@example.com")
 
-      {:ok, investigation} = Investigation.create("example.com",
+      {:ok, investigation} = Investigation.create("example.com", # REAL:DOCTEST_OK - documentation/test example
         type: :domain,
         priority: :high,
         sources: ["whois", "dns", "certificate_transparency"],

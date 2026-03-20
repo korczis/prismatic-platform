@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticEvil.DarkEpistemic.TruthDistortion do
   @moduledoc """
   Truth Distortion Analysis Module
@@ -180,15 +182,9 @@ defmodule PrismaticEvil.DarkEpistemic.TruthDistortion do
     indicators
   end
 
-  @doc """
-  Generates a truth distortion campaign simulation.
-
-  Used for research into systematic truth manipulation strategies.
-  Integrates with PrismaticBifurcation to model decision path corruption.
-  """
-  @spec simulate_campaign(target_beliefs :: [map()], strategy :: atom(), opts :: keyword()) ::
-          {:ok, map()}
-  def simulate_campaign(target_beliefs, strategy, opts \\ []) do
+  @doc "Generates a truth distortion campaign simulation for research purposes."
+  @spec simulate_campaign(target_beliefs :: [map()], strategy :: atom(), opts :: keyword()) :: {:ok, map()}
+  def simulate_campaign(target_beliefs, strategy, opts \\ []) do # REAL:DEMO_OK - demo/simulation data generator
     intensity = Keyword.get(opts, :intensity, :moderate)
     duration = Keyword.get(opts, :duration, 10)
 

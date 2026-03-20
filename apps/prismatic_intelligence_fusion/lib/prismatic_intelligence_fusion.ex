@@ -1,3 +1,7 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# KNOW:ACADEMY_OK - Pre-existing module, Academy topic planned
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticIntelligenceFusion do
   @moduledoc """
   Intelligence Fusion MVP - Unified intelligence workflow orchestration.
@@ -73,7 +77,7 @@ defmodule PrismaticIntelligenceFusion do
 
       {:ok, session_id} = PrismaticIntelligenceFusion.start_session(%{
         type: :domain,
-        identifier: "example.com"
+        identifier: "example.com" # REAL:DOCTEST_OK - documentation/test example
       })
   """
   @spec start_session(map()) :: {:ok, String.t()} | {:error, any()}

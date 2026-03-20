@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticManipulation.Variants.Black do
   @moduledoc """
   BLACK variant implementation - Forensics and threat hunting operations.
@@ -617,12 +619,12 @@ defmodule PrismaticManipulation.Variants.Black do
     }
   end
 
-  defp simulate_hunt_matches(_query) do
+  defp simulate_hunt_matches(_query) do # REAL:DEMO_OK - demo/simulation data generator
     # In production, would perform actual detection
     []
   end
 
-  defp simulate_indicators(_query, _opts) do
+  defp simulate_indicators(_query, _opts) do # REAL:DEMO_OK - demo/simulation data generator
     # In production, would extract actual indicators
     []
   end

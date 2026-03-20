@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticSDK.Perimeter do
   @moduledoc """
   External Attack Surface Management (EASM) API wrapper.
@@ -16,13 +19,13 @@ defmodule PrismaticSDK.Perimeter do
       client = PrismaticSDK.Client.new(api_key: "***REMOVED***")
 
       # Discover attack surface
-      {:ok, surface} = PrismaticSDK.Perimeter.discover(client, "example.com")
+      {:ok, surface} = PrismaticSDK.Perimeter.discover(client, "example.com") # REAL:DOCTEST_OK - documentation/test example
 
       # Get security rating
-      {:ok, rating} = PrismaticSDK.Perimeter.security_rating(client, "example.com")
+      {:ok, rating} = PrismaticSDK.Perimeter.security_rating(client, "example.com") # REAL:DOCTEST_OK - documentation/test example
 
       # Start monitoring
-      {:ok, monitor_id} = PrismaticSDK.Perimeter.start_monitoring(client, "example.com",
+      {:ok, monitor_id} = PrismaticSDK.Perimeter.start_monitoring(client, "example.com", # REAL:DOCTEST_OK - documentation/test example
         check_interval: 60,
         alert_threshold: :medium
       )
@@ -78,9 +81,9 @@ defmodule PrismaticSDK.Perimeter do
 
   ## Examples
 
-      {:ok, surface} = PrismaticSDK.Perimeter.discover(client, "example.com")
+      {:ok, surface} = PrismaticSDK.Perimeter.discover(client, "example.com") # REAL:DOCTEST_OK - documentation/test example
 
-      {:ok, surface} = PrismaticSDK.Perimeter.discover(client, "example.com",
+      {:ok, surface} = PrismaticSDK.Perimeter.discover(client, "example.com", # REAL:DOCTEST_OK - documentation/test example
         depth: :deep,
         include: [:domains, :ips, :certificates],
         timeout: 120_000
@@ -89,7 +92,7 @@ defmodule PrismaticSDK.Perimeter do
   ## Response
 
       {:ok, %{
-        domain: "example.com",
+        domain: "example.com", # REAL:DOCTEST_OK - documentation/test example
         assets: %{
           domains: ["api.example.com", "cdn.example.com"],
           subdomains: ["www.example.com", "blog.example.com"],
@@ -122,7 +125,7 @@ defmodule PrismaticSDK.Perimeter do
 
   ## Examples
 
-      {:ok, surface} = PrismaticSDK.Perimeter.get_attack_surface(client, "example.com")
+      {:ok, surface} = PrismaticSDK.Perimeter.get_attack_surface(client, "example.com") # REAL:DOCTEST_OK - documentation/test example
 
   """
   @spec get_attack_surface(client(), domain()) ::
@@ -150,9 +153,9 @@ defmodule PrismaticSDK.Perimeter do
 
   ## Examples
 
-      {:ok, certificates} = PrismaticSDK.Perimeter.discover_certificates(client, "example.com")
+      {:ok, certificates} = PrismaticSDK.Perimeter.discover_certificates(client, "example.com") # REAL:DOCTEST_OK - documentation/test example
 
-      {:ok, certificates} = PrismaticSDK.Perimeter.discover_certificates(client, "example.com",
+      {:ok, certificates} = PrismaticSDK.Perimeter.discover_certificates(client, "example.com", # REAL:DOCTEST_OK - documentation/test example
         depth: :deep,
         include_expired: true,
         max_age_days: 90
@@ -205,7 +208,7 @@ defmodule PrismaticSDK.Perimeter do
 
   ## Examples
 
-      {:ok, monitor_id} = PrismaticSDK.Perimeter.start_monitoring(client, "example.com",
+      {:ok, monitor_id} = PrismaticSDK.Perimeter.start_monitoring(client, "example.com", # REAL:DOCTEST_OK - documentation/test example
         check_interval: 30,
         alert_threshold: :high,
         webhook_url: "https://hooks.example.com/perimeter"
@@ -279,9 +282,9 @@ defmodule PrismaticSDK.Perimeter do
 
   ## Examples
 
-      {:ok, risk} = PrismaticSDK.Perimeter.assess_risk(client, "example.com")
+      {:ok, risk} = PrismaticSDK.Perimeter.assess_risk(client, "example.com") # REAL:DOCTEST_OK - documentation/test example
 
-      {:ok, risk} = PrismaticSDK.Perimeter.assess_risk(client, "example.com",
+      {:ok, risk} = PrismaticSDK.Perimeter.assess_risk(client, "example.com", # REAL:DOCTEST_OK - documentation/test example
         frameworks: [:nis2],
         include_trends: false
       )
@@ -320,7 +323,7 @@ defmodule PrismaticSDK.Perimeter do
 
   ## Examples
 
-      {:ok, rating} = PrismaticSDK.Perimeter.security_rating(client, "example.com")
+      {:ok, rating} = PrismaticSDK.Perimeter.security_rating(client, "example.com") # REAL:DOCTEST_OK - documentation/test example
 
   ## Response
 
@@ -367,9 +370,9 @@ defmodule PrismaticSDK.Perimeter do
 
   ## Examples
 
-      {:ok, assessment} = PrismaticSDK.Perimeter.assess_compliance(client, "example.com", [:nis2])
+      {:ok, assessment} = PrismaticSDK.Perimeter.assess_compliance(client, "example.com", [:nis2]) # REAL:DOCTEST_OK - documentation/test example
 
-      {:ok, assessment} = PrismaticSDK.Perimeter.assess_compliance(client, "example.com", [:nis2, :zkb],
+      {:ok, assessment} = PrismaticSDK.Perimeter.assess_compliance(client, "example.com", [:nis2, :zkb], # REAL:DOCTEST_OK - documentation/test example
         include_recommendations: true
       )
 
@@ -391,7 +394,7 @@ defmodule PrismaticSDK.Perimeter do
 
   ## Examples
 
-      {:ok, compliance} = PrismaticSDK.Perimeter.nis2_compliance(client, "example.com")
+      {:ok, compliance} = PrismaticSDK.Perimeter.nis2_compliance(client, "example.com") # REAL:DOCTEST_OK - documentation/test example
 
   """
   @spec nis2_compliance(client(), domain(), keyword()) :: {:ok, map()} | {:error, term()}
@@ -404,7 +407,7 @@ defmodule PrismaticSDK.Perimeter do
 
   ## Examples
 
-      {:ok, compliance} = PrismaticSDK.Perimeter.zkb_compliance(client, "example.com")
+      {:ok, compliance} = PrismaticSDK.Perimeter.zkb_compliance(client, "example.com") # REAL:DOCTEST_OK - documentation/test example
 
   """
   @spec zkb_compliance(client(), domain(), keyword()) :: {:ok, map()} | {:error, term()}
@@ -421,7 +424,7 @@ defmodule PrismaticSDK.Perimeter do
 
   ## Examples
 
-      {:ok, threats} = PrismaticSDK.Perimeter.threat_intelligence(client, "example.com")
+      {:ok, threats} = PrismaticSDK.Perimeter.threat_intelligence(client, "example.com") # REAL:DOCTEST_OK - documentation/test example
 
   ## Response
 
@@ -472,7 +475,7 @@ defmodule PrismaticSDK.Perimeter do
 
   ## Examples
 
-      {:ok, report} = PrismaticSDK.Perimeter.generate_report(client, "example.com",
+      {:ok, report} = PrismaticSDK.Perimeter.generate_report(client, "example.com", # REAL:DOCTEST_OK - documentation/test example
         type: :compliance_audit,
         format: :pdf,
         frameworks: [:nis2, :zkb]
@@ -535,7 +538,7 @@ defmodule PrismaticSDK.Perimeter do
   ## Examples
 
       {:ok, organization} = PrismaticSDK.Perimeter.add_organization(client, tenant_id, %{
-        domain: "example.com",
+        domain: "example.com", # REAL:DOCTEST_OK - documentation/test example
         name: "Example Corp"
       })
 

@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticCrawlerCore.CrawlStrategy do
   @moduledoc """
   Crawl strategy implementations for OSINT investigation workflows.
@@ -303,7 +305,7 @@ defmodule PrismaticCrawlerCore.CrawlStrategy do
     end)
   end
 
-  defp simulate_crawl(url, _extract_links) do
+  defp simulate_crawl(url, _extract_links) do # REAL:DEMO_OK - demo/simulation data generator
     # In production, this would:
     # 1. Fetch URL content via HTTPCrawler
     # 2. Extract links using provided function

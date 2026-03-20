@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintNetwork.InfrastructureMapper do
   @moduledoc """
   Advanced Infrastructure Mapping and Attack Surface Analysis.
@@ -26,8 +29,8 @@ defmodule PrismaticOsintNetwork.InfrastructureMapper do
 
   ## Usage
 
-      {:ok, map} = InfrastructureMapper.map_infrastructure("example.com")
-      {:ok, tech} = InfrastructureMapper.detect_technology_stack("example.com")
+      {:ok, map} = InfrastructureMapper.map_infrastructure("example.com") # REAL:DOCTEST_OK - documentation/test example
+      {:ok, tech} = InfrastructureMapper.detect_technology_stack("example.com") # REAL:DOCTEST_OK - documentation/test example
       {:ok, score} = InfrastructureMapper.infrastructure_score(map)
   """
 
@@ -216,7 +219,7 @@ defmodule PrismaticOsintNetwork.InfrastructureMapper do
 
   ## Examples
 
-      {:ok, map} = InfrastructureMapper.map_infrastructure("example.com")
+      {:ok, map} = InfrastructureMapper.map_infrastructure("example.com") # REAL:DOCTEST_OK - documentation/test example
       map.cloud_providers  # => [%{provider: :cloudflare, confidence: 0.95, ...}]
       map.score.overall    # => 0.72
   """
@@ -291,7 +294,7 @@ defmodule PrismaticOsintNetwork.InfrastructureMapper do
 
   ## Examples
 
-      {:ok, stack} = InfrastructureMapper.detect_technology_stack("example.com")
+      {:ok, stack} = InfrastructureMapper.detect_technology_stack("example.com") # REAL:DOCTEST_OK - documentation/test example
       stack.web_server  # => "nginx/1.24"
       stack.cms         # => "WordPress"
   """
@@ -319,7 +322,7 @@ defmodule PrismaticOsintNetwork.InfrastructureMapper do
 
   ## Examples
 
-      {:ok, map} = InfrastructureMapper.map_infrastructure("example.com")
+      {:ok, map} = InfrastructureMapper.map_infrastructure("example.com") # REAL:DOCTEST_OK - documentation/test example
       {:ok, score} = InfrastructureMapper.infrastructure_score(map)
       score.overall  # => 0.72
       score.grade    # => "B-"
@@ -342,7 +345,7 @@ defmodule PrismaticOsintNetwork.InfrastructureMapper do
   ## Examples
 
       ips = [%{ip: "104.16.50.111", ...}]
-      domains = [%{domain: "example.com", ...}]
+      domains = [%{domain: "example.com", ...}] # REAL:DOCTEST_OK - documentation/test example
       providers = InfrastructureMapper.detect_cloud_providers(ips, domains)
   """
   @spec detect_cloud_providers([ip_info()], [domain_info()]) :: [cloud_info()]

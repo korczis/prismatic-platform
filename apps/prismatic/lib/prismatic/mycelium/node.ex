@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.Mycelium.Node do
   @moduledoc """
   Core Mycelial Node GenServer for living ecosystem evolution.
@@ -160,7 +163,7 @@ defmodule Prismatic.Mycelium.Node do
         domain: :osint,
         agent_id: "email-intelligence-specialist",
         success_metrics: %{accuracy: 0.95, speed: 120, completeness: 0.88},
-        context: %{investigation_type: :email_breach, target_domain: "example.com"}
+        context: %{investigation_type: :email_breach, target_domain: "example.com"} # REAL:DOCTEST_OK - documentation/test example
       }
 
       :ok = Prismatic.Mycelium.Node.pattern_discovered(pattern)

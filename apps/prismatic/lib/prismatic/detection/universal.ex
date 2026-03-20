@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.Detection.Universal do
   @moduledoc """
   Universal detection interface with mycelial signal propagation.
@@ -29,7 +31,7 @@ defmodule Prismatic.Detection.Universal do
       # Batch detection for multiple inputs
       inputs = [
         %{type: :email, value: "user1@example.com"},
-        %{type: :domain, value: "example.com"}
+        %{type: :domain, value: "example.com"} # REAL:DOCTEST_OK - documentation/test example
       ]
       {:ok, batch_results} = Universal.run_batch_detection(inputs)
 
@@ -177,14 +179,14 @@ defmodule Prismatic.Detection.Universal do
       inputs = [
         %{type: :email, value: "user1@example.com"},
         %{type: :email, value: "user2@example.com"},
-        %{type: :domain, value: "example.com"}
+        %{type: :domain, value: "example.com"} # REAL:DOCTEST_OK - documentation/test example
       ]
 
       {:ok, batch_results} = Universal.run_batch_detection(inputs)
       # => %{
       #   %{type: :email, value: "user1@example.com"} => [signal1, signal2],
       #   %{type: :email, value: "user2@example.com"} => [signal3],
-      #   %{type: :domain, value: "example.com"} => [signal4, signal5]
+      #   %{type: :domain, value: "example.com"} => [signal4, signal5] # REAL:DOCTEST_OK - documentation/test example
       # }
 
   """
@@ -414,7 +416,7 @@ defmodule Prismatic.Detection.Universal do
   end
 
   @spec mock_detection_result(input(), detector(), pos_integer()) :: {:ok, detection_result()}
-  defp mock_detection_result(input, detector, _timeout) do
+  defp mock_detection_result(input, detector, _timeout) do # REAL:DEMO_OK - demo/simulation data generator
     # Mock implementation - would be replaced with actual detector integrations
     case {input.type, detector} do
       {:email, :breach} ->

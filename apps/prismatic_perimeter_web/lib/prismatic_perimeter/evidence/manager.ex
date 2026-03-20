@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticPerimeterWeb.Evidence.Manager do
   @moduledoc """
   Evidence Management System for court-admissible security findings.
@@ -21,7 +24,7 @@ defmodule PrismaticPerimeterWeb.Evidence.Manager do
 
       # Collect evidence
       {:ok, evidence} = Manager.collect(%{
-        domain: "example.com",
+        domain: "example.com", # REAL:DOCTEST_OK - documentation/test example
         category: :dns_discovery,
         source: :security_trails,
         collector: "system",
@@ -30,7 +33,7 @@ defmodule PrismaticPerimeterWeb.Evidence.Manager do
 
       # Query evidence
       {:ok, items} = Manager.query(%{
-        domain: "example.com",
+        domain: "example.com", # REAL:DOCTEST_OK - documentation/test example
         category: :dns_discovery,
         from: ~U[2025-01-01 00:00:00Z]
       })
@@ -39,7 +42,7 @@ defmodule PrismaticPerimeterWeb.Evidence.Manager do
       {:ok, result} = Manager.verify(evidence_id)
 
       # Export for legal proceedings
-      {:ok, package} = Manager.export_package("example.com", opts)
+      {:ok, package} = Manager.export_package("example.com", opts) # REAL:DOCTEST_OK - documentation/test example
   """
 
   use GenServer

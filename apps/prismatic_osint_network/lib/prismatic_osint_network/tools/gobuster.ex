@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintNetwork.Tools.Gobuster do
   @moduledoc """
   Gobuster integration with 3NL architecture.
@@ -37,10 +40,10 @@ defmodule PrismaticOsintNetwork.Tools.Gobuster do
   {:ok, results} = Gobuster.dir("https://example.com", wordlist: "/path/to/wordlist.txt")
 
   # DNS subdomain enumeration
-  {:ok, results} = Gobuster.dns("example.com", wordlist: "/path/to/subdomains.txt")
+  {:ok, results} = Gobuster.dns("example.com", wordlist: "/path/to/subdomains.txt") # REAL:DOCTEST_OK - documentation/test example
 
   # Virtual host discovery
-  {:ok, results} = Gobuster.vhost("example.com", wordlist: "/path/to/vhosts.txt")
+  {:ok, results} = Gobuster.vhost("example.com", wordlist: "/path/to/vhosts.txt") # REAL:DOCTEST_OK - documentation/test example
   ```
   """
 

@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintNetwork.DNS do
   @moduledoc """
   DNS Analysis Module - Comprehensive DNS intelligence gathering.
@@ -14,9 +17,9 @@ defmodule PrismaticOsintNetwork.DNS do
 
   ## Usage
 
-      {:ok, analysis} = DNS.analyze("example.com")
-      {:ok, subdomains} = DNS.discover_subdomains("example.com")
-      {:ok, history} = DNS.get_history("example.com", type: "a")
+      {:ok, analysis} = DNS.analyze("example.com") # REAL:DOCTEST_OK - documentation/test example
+      {:ok, subdomains} = DNS.discover_subdomains("example.com") # REAL:DOCTEST_OK - documentation/test example
+      {:ok, history} = DNS.get_history("example.com", type: "a") # REAL:DOCTEST_OK - documentation/test example
   """
 
   require Logger
@@ -58,7 +61,7 @@ defmodule PrismaticOsintNetwork.DNS do
 
       iex> DNS.analyze("example.com")
       {:ok, %{
-        domain: "example.com",
+        domain: "example.com", # REAL:DOCTEST_OK - documentation/test example
         a_records: ["93.184.216.34"],
         mx_records: [...],
         subdomains: ["www", "mail"],

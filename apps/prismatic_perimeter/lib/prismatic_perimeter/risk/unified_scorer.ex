@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticPerimeter.Risk.UnifiedScorer do
   @moduledoc """
   Unified Risk Scoring Engine for External Attack Surface.
@@ -28,7 +31,7 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
 
   ## Example
 
-      {:ok, assessment} = UnifiedScorer.assess("example.com")
+      {:ok, assessment} = UnifiedScorer.assess("example.com") # REAL:DOCTEST_OK - documentation/test example
       # => %{
       #   score: 0.35,
       #   level: :medium,
@@ -162,8 +165,8 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
 
   ## Examples
 
-      {:ok, assessment} = UnifiedScorer.assess("example.com")
-      {:ok, assessment} = UnifiedScorer.assess("example.com", depth: :comprehensive)
+      {:ok, assessment} = UnifiedScorer.assess("example.com") # REAL:DOCTEST_OK - documentation/test example
+      {:ok, assessment} = UnifiedScorer.assess("example.com", depth: :comprehensive) # REAL:DOCTEST_OK - documentation/test example
   """
   @spec assess(String.t(), keyword()) :: {:ok, assessment()} | {:error, term()}
   def assess(domain, opts \\ []) do
@@ -180,8 +183,8 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
 
   ## Examples
 
-      {:ok, trend} = UnifiedScorer.get_trend("example.com")
-      {:ok, trend} = UnifiedScorer.get_trend("example.com", limit: 5)
+      {:ok, trend} = UnifiedScorer.get_trend("example.com") # REAL:DOCTEST_OK - documentation/test example
+      {:ok, trend} = UnifiedScorer.get_trend("example.com", limit: 5) # REAL:DOCTEST_OK - documentation/test example
   """
   @spec get_trend(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def get_trend(domain, opts \\ []) do
@@ -212,10 +215,10 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
 
   ## Examples
 
-      {:ok, result} = UnifiedScorer.calculate_risk("example.com")
+      {:ok, result} = UnifiedScorer.calculate_risk("example.com") # REAL:DOCTEST_OK - documentation/test example
       # => %{score: 0.35, grade: :C, level: :medium, ...}
 
-      {:ok, result} = UnifiedScorer.calculate_risk("example.com", include_evidence: false)
+      {:ok, result} = UnifiedScorer.calculate_risk("example.com", include_evidence: false) # REAL:DOCTEST_OK - documentation/test example
   """
   @spec calculate_risk(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def calculate_risk(domain, opts \\ []) do

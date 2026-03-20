@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticPerimeterWeb.Discovery.NetworkPipeline do
   @moduledoc """
   Comprehensive Network Discovery Pipeline for External Attack Surface Management.
@@ -51,10 +54,10 @@ defmodule PrismaticPerimeterWeb.Discovery.NetworkPipeline do
       {:ok, pid} = NetworkPipeline.start_link()
 
       # Discover network for a domain
-      {:ok, result} = NetworkPipeline.discover("example.com", depth: :standard)
+      {:ok, result} = NetworkPipeline.discover("example.com", depth: :standard) # REAL:DOCTEST_OK - documentation/test example
 
       # Stream-based discovery for large targets
-      NetworkPipeline.discover_stream("example.com", callback: &handle_finding/1)
+      NetworkPipeline.discover_stream("example.com", callback: &handle_finding/1) # REAL:DOCTEST_OK - documentation/test example
   """
 
   use GenServer
@@ -211,7 +214,7 @@ defmodule PrismaticPerimeterWeb.Discovery.NetworkPipeline do
   ## Examples
 
       iex> NetworkPipeline.discover("example.com")
-      {:ok, %{domain: "example.com", ports: %{...}, services: [...]}}
+      {:ok, %{domain: "example.com", ports: %{...}, services: [...]}} # REAL:DOCTEST_OK - documentation/test example
 
       iex> NetworkPipeline.discover("example.com", depth: :deep, ports: :extended)
       {:ok, %{...}}
@@ -233,7 +236,7 @@ defmodule PrismaticPerimeterWeb.Discovery.NetworkPipeline do
 
   ## Examples
 
-      NetworkPipeline.discover_stream("example.com",
+      NetworkPipeline.discover_stream("example.com", # REAL:DOCTEST_OK - documentation/test example
         callback: fn finding -> IO.inspect(finding) end
       )
   """

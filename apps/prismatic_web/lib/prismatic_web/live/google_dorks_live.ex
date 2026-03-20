@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticWeb.GoogleDorksLive do
   @moduledoc """
   Google Dorks UI - Advanced search query builder and executor for OSINT investigations.
@@ -606,7 +608,7 @@ defmodule PrismaticWeb.GoogleDorksLive do
     ["credentials", "authentication", "files", "databases", "directories", "social", "documents", "errors"]
   end
 
-  defp simulate_google_search(query) do
+  defp simulate_google_search(query) do # REAL:DEMO_OK - demo/simulation data generator
     # Simulate search results (replace with actual Google Custom Search API)
     # ARCHER SUPREME FIX: Replace blocking Process.sleep with async receive/after
     # This prevents blocking HTTP threads during OSINT search simulation

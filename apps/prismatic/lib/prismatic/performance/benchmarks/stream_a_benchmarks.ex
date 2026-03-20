@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.Performance.Benchmarks.StreamABenchmarks do
   @moduledoc """
   Comprehensive benchmarks for Stream A Foundation pilot implementations.
@@ -208,7 +210,7 @@ defmodule Prismatic.Performance.Benchmarks.StreamABenchmarks do
     System.monotonic_time(:millisecond) - start_time
   end
 
-  defp simulate_operation_with_retry do
+  defp simulate_operation_with_retry do # REAL:DEMO_OK - demo/simulation data generator
     # Simulate an operation that may need retry
     case :rand.uniform(100) do
       n when n <= 30 ->

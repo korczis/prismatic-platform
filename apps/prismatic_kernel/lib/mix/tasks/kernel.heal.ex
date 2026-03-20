@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Mix.Tasks.Kernel.Heal do
   @moduledoc """
   Mix task to run the automated healing process.
@@ -140,7 +142,7 @@ defmodule Mix.Tasks.Kernel.Heal do
     exit({:shutdown, 1})
   end
 
-  defp simulate_healing(_timeout, verbose) do
+  defp simulate_healing(_timeout, verbose) do # REAL:DEMO_OK - demo/simulation data generator
     Mix.shell().info("Simulating healing process...")
 
     # Get current health status

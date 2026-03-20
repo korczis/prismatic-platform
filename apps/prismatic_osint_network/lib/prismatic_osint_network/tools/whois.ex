@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintNetwork.Tools.Whois do
   @moduledoc """
   Whois integration with 3NL architecture.
@@ -34,7 +37,7 @@ defmodule PrismaticOsintNetwork.Tools.Whois do
 
   ```elixir
   # Domain whois
-  {:ok, result} = Whois.run("example.com")
+  {:ok, result} = Whois.run("example.com") # REAL:DOCTEST_OK - documentation/test example
 
   # IP whois
   {:ok, result} = Whois.query_ip("8.8.8.8")
@@ -158,7 +161,7 @@ defmodule PrismaticOsintNetwork.Tools.Whois do
 
   ## Examples
 
-      {:ok, result} = Whois.run("example.com")
+      {:ok, result} = Whois.run("example.com") # REAL:DOCTEST_OK - documentation/test example
       {:ok, result} = Whois.run("8.8.8.8")
       {:ok, result} = Whois.run("AS15169")
   """
@@ -206,7 +209,7 @@ defmodule PrismaticOsintNetwork.Tools.Whois do
 
   ## Examples
 
-      {:ok, result} = Whois.query_domain("example.com")
+      {:ok, result} = Whois.query_domain("example.com") # REAL:DOCTEST_OK - documentation/test example
   """
   @spec query_domain(String.t(), query_options()) :: {:ok, whois_result()} | {:error, term()}
   def query_domain(domain, opts \\ []) do
@@ -282,7 +285,7 @@ defmodule PrismaticOsintNetwork.Tools.Whois do
 
   ## Examples
 
-      {:ok, status} = Whois.check_registration("example.com")
+      {:ok, status} = Whois.check_registration("example.com") # REAL:DOCTEST_OK - documentation/test example
       # Returns %{registered: true, expires_in_days: 365, ...}
   """
   @spec check_registration(String.t(), query_options()) :: {:ok, map()} | {:error, term()}

@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintSources.Adapters.Global.VirusTotal do
   @moduledoc """
   VirusTotal OSINT provider for malware, URL, domain, and IP analysis.
@@ -34,7 +37,7 @@ defmodule PrismaticOsintSources.Adapters.Global.VirusTotal do
       {:ok, state} = VirusTotal.init(api_key: "***REMOVED***")
       {:ok, findings} = VirusTotal.run("44d88612fea8a8f36de82e1278abb02f", state)
       {:ok, findings} = VirusTotal.run(%{url: "http://example.com"}, state)
-      {:ok, findings} = VirusTotal.run(%{domain: "example.com"}, state)
+      {:ok, findings} = VirusTotal.run(%{domain: "example.com"}, state) # REAL:DOCTEST_OK - documentation/test example
       {:ok, findings} = VirusTotal.run(%{ip: "1.2.3.4"}, state)
 
   ## AIAD Compliance

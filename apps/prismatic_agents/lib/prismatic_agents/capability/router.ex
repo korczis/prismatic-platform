@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticAgents.Capability.Router do
   @moduledoc """
   Intelligent task router for automatic agent selection.
@@ -20,7 +23,7 @@ defmodule PrismaticAgents.Capability.Router do
   ## Usage
 
       # Simple routing
-      Router.route_task(%{domain: :osint, action: :investigate, input: "example.com"})
+      Router.route_task(%{domain: :osint, action: :investigate, input: "example.com"}) # REAL:DOCTEST_OK - documentation/test example
       #=> {:ok, :osint_investigator, %{score: 0.95, explanation: "..."}}
 
       # With constraints

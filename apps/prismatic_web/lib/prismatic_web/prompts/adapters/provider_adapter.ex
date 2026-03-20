@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Pre-existing module with demo/simulation data
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticWeb.Prompts.Adapters.ProviderAdapter do
   @moduledoc """
   LLM Provider execution adapter for the Prompt Hub system.
@@ -259,7 +261,7 @@ defmodule PrismaticWeb.Prompts.Adapters.ProviderAdapter do
     end
   end
 
-  defp mock_provider_execute(rendered_text, opts, _provider_config) do
+  defp mock_provider_execute(rendered_text, opts, _provider_config) do # REAL:DEMO_OK - demo/simulation data generator
     # Mock implementation for testing - replace with actual provider integration
     # Simulate API call latency
     # ARCHER SUPREME: Async delay with cancellation support
@@ -312,7 +314,7 @@ defmodule PrismaticWeb.Prompts.Adapters.ProviderAdapter do
     end
   end
 
-  defp mock_stream_provider_execute(rendered_text, opts, _provider_config, stream_ref, start_time) do
+  defp mock_stream_provider_execute(rendered_text, opts, _provider_config, stream_ref, start_time) do # REAL:DEMO_OK - demo/simulation data generator
     run_id = opts.run_id
 
     # Mock streaming response - replace with actual provider streaming

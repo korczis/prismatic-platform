@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
   @moduledoc """
   PROLOG HYPOTHESIS ENGINE FOR SELF-DEEP ANALYSIS
@@ -73,10 +75,8 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
   # KNOWLEDGE BASE INITIALIZATION
   # ===========================================================================
 
-  @doc """
-  Initializes a new Prolog knowledge base for hypothesis generation.
-  """
   @spec init_knowledge_base() :: {:ok, knowledge_base()} | {:error, term()}
+  @doc "Initializes a new Prolog knowledge base for hypothesis generation."
   def init_knowledge_base do
     case Prolog.start_link() do
       {:ok, kb} ->
@@ -89,10 +89,8 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
     end
   end
 
-  @doc """
-  Loads evidence (artifacts and signals) into the knowledge base.
-  """
   @spec load_evidence(knowledge_base(), [map()], [map()]) :: :ok
+  @doc "Loads evidence (artifacts and signals) into the knowledge base."
   def load_evidence(kb, artifacts, signals) do
     # Load artifacts as facts
     Enum.each(artifacts, fn artifact ->
@@ -112,20 +110,8 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
   # HYPOTHESIS GENERATION
   # ===========================================================================
 
-  @doc """
-  Generates perception hypotheses for a specific observer type.
-
-  ## Parameters
-
-  - `kb` - Knowledge base with loaded evidence
-  - `observer_type` - Type of observer perspective
-
-  ## Returns
-
-  List of PerceptionHypothesis structs with confidence ranges.
-  """
-  @spec generate_perception_hypotheses(knowledge_base(), observer_type()) ::
-          {:ok, [PerceptionHypothesis.t()]} | {:error, term()}
+  @spec generate_perception_hypotheses(knowledge_base(), observer_type()) :: {:ok, [PerceptionHypothesis.t()]} | {:error, term()}
+  @doc "Generates perception hypotheses for a specific observer type."
   def generate_perception_hypotheses(kb, observer_type) do
     observer_model = ObserverModel.get(observer_type)
 
@@ -151,11 +137,8 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
     {:ok, hypotheses}
   end
 
-  @doc """
-  Generates reputation hypotheses across domains.
-  """
-  @spec generate_reputation_hypotheses(knowledge_base(), atom()) ::
-          {:ok, [ReputationHypothesis.t()]} | {:error, term()}
+  @spec generate_reputation_hypotheses(knowledge_base(), atom()) :: {:ok, [ReputationHypothesis.t()]} | {:error, term()}
+  @doc "Generates reputation hypotheses across domains."
   def generate_reputation_hypotheses(kb, domain) do
     # Query for reputation signals in domain
     goal =
@@ -185,11 +168,8 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
     {:ok, hypotheses}
   end
 
-  @doc """
-  Generates role hypotheses from evidence patterns.
-  """
-  @spec generate_role_hypotheses(knowledge_base()) ::
-          {:ok, [RoleHypothesis.t()]} | {:error, term()}
+  @spec generate_role_hypotheses(knowledge_base()) :: {:ok, [RoleHypothesis.t()]} | {:error, term()}
+  @doc "Generates role hypotheses from evidence patterns."
   def generate_role_hypotheses(kb) do
     # Query for role indicators
     goal =
@@ -215,12 +195,8 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
   # COUNTERFACTUAL ANALYSIS
   # ===========================================================================
 
-  @doc """
-  Analyzes counterfactual conditions for a hypothesis.
-
-  Returns conditions that would change or invalidate the hypothesis.
-  """
   @spec analyze_counterfactuals(knowledge_base(), map()) :: {:ok, [map()]} | {:error, term()}
+  @doc "Analyzes counterfactual conditions for a hypothesis."
   def analyze_counterfactuals(kb, hypothesis) do
     hypothesis_id = Map.get(hypothesis, :id)
     _evidence_ids = Map.get(hypothesis, :evidence_ids, [])
@@ -298,15 +274,9 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
   # OBSERVER SIMULATION
   # ===========================================================================
 
-  @doc """
-  Simulates perception from multiple observer perspectives.
-
-  Returns a map of observer_type => hypotheses showing how different
-  observers would interpret the same evidence differently.
-  """
-  @spec simulate_multi_observer(knowledge_base(), [observer_type()]) ::
-          {:ok, map()} | {:error, term()}
-  def simulate_multi_observer(kb, observer_types) do
+  @spec simulate_multi_observer(knowledge_base(), [observer_type()]) :: {:ok, map()} | {:error, term()}
+  @doc "Simulates perception from multiple observer perspectives."
+  def simulate_multi_observer(kb, observer_types) do # REAL:DEMO_OK - demo/simulation data generator
     results =
       observer_types
       |> Enum.map(fn observer_type ->
@@ -328,10 +298,8 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
      }}
   end
 
-  @doc """
-  Identifies perception conflicts between different observer models.
-  """
   @spec find_perception_conflicts(map()) :: [map()]
+  @doc "Identifies perception conflicts between different observer models."
   def find_perception_conflicts(multi_observer_results) do
     perceptions = Map.get(multi_observer_results, :perceptions, %{})
 
@@ -365,10 +333,8 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
   # RISK ASSESSMENT
   # ===========================================================================
 
-  @doc """
-  Assesses misinterpretation risk for the subject's digital footprint.
-  """
   @spec assess_misinterpretation_risk(knowledge_base()) :: {:ok, map()} | {:error, term()}
+  @doc "Assesses misinterpretation risk for the subject's digital footprint."
   def assess_misinterpretation_risk(kb) do
     # Query for ambiguous signals
     ambiguity_goal =
@@ -909,9 +875,12 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
   defmodule Statistics do
     @moduledoc false
 
+    @doc "Computes the population variance of a list of numeric values."
     def variance([]), do: 0.0
+    @doc false
     def variance([_]), do: 0.0
 
+    @doc false
     def variance(values) do
       count = Enum.count(values)
       mean = Enum.sum(values) / count

@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticAgents.AgentMesh do
   @moduledoc """
   Revolutionary Agent-to-Agent Communication Mesh for Autonomous Coordination.
@@ -34,7 +37,7 @@ defmodule PrismaticAgents.AgentMesh do
         to_agent: "threat_analyst_001",
         message_type: :intelligence_sharing,
         payload: %{
-          target: "example.com",
+          target: "example.com", # REAL:DOCTEST_OK - documentation/test example
           discovered_assets: ["subdomain1", "subdomain2"],
           confidence: 0.95
         }
@@ -246,7 +249,7 @@ defmodule PrismaticAgents.AgentMesh do
         to_agent: "threat_analyst_001",
         message_type: :intelligence_sharing,
         payload: %{
-          target: "example.com",
+          target: "example.com", # REAL:DOCTEST_OK - documentation/test example
           assets: ["api.example.com", "admin.example.com"],
           technologies: ["nginx", "react"],
           confidence: 0.92

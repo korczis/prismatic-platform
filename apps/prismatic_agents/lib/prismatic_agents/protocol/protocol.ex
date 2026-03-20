@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticAgents.Protocol do
   @moduledoc """
   Standardized agent communication protocol for the Prismatic Platform.
@@ -35,7 +38,7 @@ defmodule PrismaticAgents.Protocol do
       alias PrismaticAgents.Protocol
 
       # Create a command
-      cmd = Protocol.command("agent-123", :analyze, %{target: "example.com"})
+      cmd = Protocol.command("agent-123", :analyze, %{target: "example.com"}) # REAL:DOCTEST_OK - documentation/test example
 
       # Encode for transport
       {:ok, json} = Protocol.encode(cmd)

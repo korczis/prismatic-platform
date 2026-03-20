@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticPerimeterWeb.ThreatIntelligence.Aggregator do
   @moduledoc """
   MVP-05 Threat Intelligence Correlation Layer for Prismatic Perimeter EASM.
@@ -62,7 +65,7 @@ defmodule PrismaticPerimeterWeb.ThreatIntelligence.Aggregator do
 
       # Bulk correlation for multiple assets
       {:ok, results} = Aggregator.bulk_correlate([
-        {"example.com", :domain},
+        {"example.com", :domain}, # REAL:DOCTEST_OK - documentation/test example
         {"192.0.2.100", :ip_address}
       ], workspace_id: "tenant-123")
 
@@ -150,8 +153,8 @@ defmodule PrismaticPerimeterWeb.ThreatIntelligence.Aggregator do
 
   ## Examples
 
-      {:ok, intel} = Aggregator.query("example.com")
-      {:ok, intel} = Aggregator.query("example.com", sources: [:virustotal, :shodan])
+      {:ok, intel} = Aggregator.query("example.com") # REAL:DOCTEST_OK - documentation/test example
+      {:ok, intel} = Aggregator.query("example.com", sources: [:virustotal, :shodan]) # REAL:DOCTEST_OK - documentation/test example
   """
   @spec query(String.t(), keyword()) :: {:ok, intelligence()} | {:error, term()}
   def query(domain, opts \\ []) do

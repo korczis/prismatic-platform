@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.CrossDomain.WorkflowEngine do
   @moduledoc """
   Unified workflow orchestration engine for cross-domain operations.
@@ -87,14 +90,14 @@ defmodule Prismatic.CrossDomain.WorkflowEngine do
             id: "dns-lookup",
             type: :agent,
             agent_requirements: ["osint-dns-specialist"],
-            data: %{domain: "example.com"},
+            data: %{domain: "example.com"}, # REAL:DOCTEST_OK - documentation/test example
             dependencies: []
           },
           %Step{
             id: "whois-query",
             type: :agent,
             agent_requirements: ["domain-intelligence-specialist"],
-            data: %{domain: "example.com"},
+            data: %{domain: "example.com"}, # REAL:DOCTEST_OK - documentation/test example
             dependencies: []
           },
           # Phase 2: Storage (depends on Phase 1)

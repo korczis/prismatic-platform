@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
   @moduledoc """
   🚀 ARCHER SUPREME - Self-Evolving Czech Registry Autocrawler with ML Intelligence
@@ -1535,7 +1537,7 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
     end)
   end
 
-  defp simulate_candidate_test(_candidate, _state) do
+  defp simulate_candidate_test(_candidate, _state) do # REAL:DEMO_OK - demo/simulation data generator
     # Simulate testing a candidate evolution
     # In production, this would run actual tests with the proposed changes
     %{

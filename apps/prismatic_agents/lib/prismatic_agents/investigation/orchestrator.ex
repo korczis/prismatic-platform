@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticAgents.Investigation.Orchestrator do
   @moduledoc """
   Central GenServer managing investigation lifecycle.
@@ -289,7 +291,7 @@ defmodule PrismaticAgents.Investigation.Orchestrator do
     Process.send_after(self(), {:execute_investigation, investigation_id}, 1_000)
   end
 
-  defp simulate_investigation_progress(investigation) do
+  defp simulate_investigation_progress(investigation) do # REAL:DEMO_OK - demo/simulation data generator
     new_progress = min(investigation.progress + 0.15 + :rand.uniform() * 0.1, 1.0)
 
     tasks_total = max(investigation.tasks_total, length(investigation.domains) * 5)

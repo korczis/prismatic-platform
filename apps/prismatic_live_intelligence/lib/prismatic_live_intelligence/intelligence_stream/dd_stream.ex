@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticLiveIntelligence.IntelligenceStream.DDStream do
   @moduledoc """
   Real-time DD (Due Diligence) data stream monitoring.
@@ -269,7 +271,7 @@ defmodule PrismaticLiveIntelligence.IntelligenceStream.DDStream do
   end
 
   # Simulation functions
-  defp simulate_company_dd_processing(identifier, session_id) do
+  defp simulate_company_dd_processing(identifier, session_id) do # REAL:DEMO_OK - demo/simulation data generator
     :timer.sleep(:rand.uniform(3000) + 2000)  # 2-5 seconds
 
     entity_id = "entity_#{:rand.uniform(1000000)}"
@@ -289,7 +291,7 @@ defmodule PrismaticLiveIntelligence.IntelligenceStream.DDStream do
     )
   end
 
-  defp simulate_person_dd_processing(identifier, session_id) do
+  defp simulate_person_dd_processing(identifier, session_id) do # REAL:DEMO_OK - demo/simulation data generator
     :timer.sleep(:rand.uniform(2000) + 1000)  # 1-3 seconds
 
     entity_id = "person_#{:rand.uniform(1000000)}"
@@ -309,7 +311,7 @@ defmodule PrismaticLiveIntelligence.IntelligenceStream.DDStream do
     )
   end
 
-  defp simulate_generic_dd_processing(entity, session_id) do
+  defp simulate_generic_dd_processing(entity, session_id) do # REAL:DEMO_OK - demo/simulation data generator
     :timer.sleep(:rand.uniform(1500) + 500)  # 0.5-2 seconds
 
     entity_id = "generic_#{:rand.uniform(1000000)}"

@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.Autonomous.AIADOrchestrator do
   @moduledoc """
   AIAD Orchestrator for Autonomous Coordinator.
@@ -434,7 +436,7 @@ defmodule Prismatic.Autonomous.AIADOrchestrator do
     end
   end
 
-  defp simulate_command_execution(command, args) do
+  defp simulate_command_execution(command, args) do # REAL:DEMO_OK - demo/simulation data generator
     # Simulate command execution results
     %{
       command: command,

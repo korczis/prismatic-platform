@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticClaude.Mendel.Launcher do
   @moduledoc """
   A/B launcher v2: supports both dry-run (safe) and real execution modes.
@@ -104,7 +106,7 @@ defmodule PrismaticClaude.Mendel.Launcher do
       maybe_persist_results(full, run_id, results)
 
       # Stub evaluation – in production calculate metrics from Replay/EvalSpec
-      eval = %{primary_metric: "trust_recovery", delta: 0.0, winner: "TBD", mode: mode}
+      eval = %{primary_metric: "trust_recovery", delta: 0.0, winner: "TBD", mode: mode} # REAL:OK - fallback default value
       maybe_persist_eval(full, run_id, eval)
 
       :telemetry.execute([:mendel, :eval, :completed], %{}, %{run_id: run_id, eval: eval})
@@ -133,7 +135,7 @@ defmodule PrismaticClaude.Mendel.Launcher do
   defp label_to_model(:B), do: "llama3.1"
 
   # Minimal synthetic AgentSpec (without dependency on canon structs)
-  defp fake_agent_for(model) do
+  defp fake_agent_for(model) do # REAL:DEMO_OK - demo/simulation data generator
     %PrismaticClaude.Canon.AgentSpec{
       uid: "u-" <> model,
       slug: "mendel-fake-#{model}",

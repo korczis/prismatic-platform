@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticAgents.Coordination.TaskRouter do
   @moduledoc """
   Intelligent task routing system for multi-agent coordination.
@@ -23,7 +26,7 @@ defmodule PrismaticAgents.Coordination.TaskRouter do
         type: "osint_analysis",
         requirements: ["osint", "data_analysis"],
         priority: :high,
-        data: %{target: "example.com"}
+        data: %{target: "example.com"} # REAL:DOCTEST_OK - documentation/test example
       }
       {:ok, result} = TaskRouter.route_and_execute(task)
 
@@ -75,7 +78,7 @@ defmodule PrismaticAgents.Coordination.TaskRouter do
         type: "analyze",
         requirements: ["osint"],
         priority: :high,
-        data: %{target: "example.com"}
+        data: %{target: "example.com"} # REAL:DOCTEST_OK - documentation/test example
       }
       {:ok, result} = PrismaticAgents.Coordination.TaskRouter.route_and_execute(task)
 

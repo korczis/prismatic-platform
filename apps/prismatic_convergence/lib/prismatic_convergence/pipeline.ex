@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticConvergence.Pipeline do
   @moduledoc """
   CONVERGENCE POINT Pipeline GenServer.
@@ -37,12 +40,12 @@ defmodule PrismaticConvergence.Pipeline do
 
   ## Usage
 
-      {:ok, pid} = PrismaticConvergence.Pipeline.start_link(domain: "example.com")
+      {:ok, pid} = PrismaticConvergence.Pipeline.start_link(domain: "example.com") # REAL:DOCTEST_OK - documentation/test example
       {:ok, result} = PrismaticConvergence.Pipeline.execute(pid)
 
   Or via the facade:
 
-      {:ok, result} = PrismaticConvergence.run("example.com")
+      {:ok, result} = PrismaticConvergence.run("example.com") # REAL:DOCTEST_OK - documentation/test example
   """
 
   use GenServer
@@ -77,8 +80,8 @@ defmodule PrismaticConvergence.Pipeline do
 
   ## Examples
 
-      {:ok, pid} = Pipeline.start_link(domain: "example.com")
-      {:ok, pid} = Pipeline.start_link(domain: "example.com", frameworks: [:nis2])
+      {:ok, pid} = Pipeline.start_link(domain: "example.com") # REAL:DOCTEST_OK - documentation/test example
+      {:ok, pid} = Pipeline.start_link(domain: "example.com", frameworks: [:nis2]) # REAL:DOCTEST_OK - documentation/test example
   """
   @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts) do
@@ -98,7 +101,7 @@ defmodule PrismaticConvergence.Pipeline do
 
   ## Examples
 
-      {:ok, pid} = Pipeline.start_link(domain: "example.com")
+      {:ok, pid} = Pipeline.start_link(domain: "example.com") # REAL:DOCTEST_OK - documentation/test example
       {:ok, result} = Pipeline.execute(pid)
   """
   @spec execute(GenServer.server(), timeout()) :: {:ok, State.t()} | {:error, term()}

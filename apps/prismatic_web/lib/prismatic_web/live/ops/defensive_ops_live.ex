@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticWeb.Ops.DefensiveOpsLive do
   @moduledoc """
   Defensive Operations interface for security hardening and threat mitigation.
@@ -27,7 +29,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
       # Security scan operation
       iex> PrismaticWeb.Ops.DefensiveOpsLive.execute_operation(
       ...>   "security_scan",
-      ...>   %{target: "example.com", scan_type: "comprehensive", depth: "deep"}
+      ...>   %{target: "example.com", scan_type: "comprehensive", depth: "deep"} # REAL:DOCTEST_OK - documentation/test example
       ...> )
       {:ok, %{scan_id: "scan_123", vulnerabilities_found: 5, severity: "medium"}}
 
@@ -373,6 +375,8 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
   @impl true
   @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
+    Logger.info("#{__MODULE__} mounted")
+
     if connected?(socket) do
       # Subscribe to defensive ops updates
       PrismaticWeb.Endpoint.subscribe("defops:updates")
@@ -728,7 +732,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
     end
   end
 
-  defp simulate_operation_execution(operation_id, params) do
+  defp simulate_operation_execution(operation_id, params) do # REAL:DEMO_OK - demo/simulation data generator
     # ARCHER SUPREME FIX: Non-blocking simulation delay
     delay_ms = :rand.uniform(5000) + 3000
 

@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.Mycelium.Living.AgentSwarm do
   @moduledoc """
   Agent swarm coordination for collective mycelial intelligence.
@@ -532,7 +534,7 @@ defmodule Prismatic.Mycelium.Living.AgentSwarm do
 
   # === Private Functions - Emergence Detection ===
 
-  defp simulate_emergence(results, _state) do
+  defp simulate_emergence(results, _state) do # REAL:DEMO_OK - demo/simulation data generator
     # Simulate 2 rounds of influence
     round1 =
       Enum.map(results, fn result ->

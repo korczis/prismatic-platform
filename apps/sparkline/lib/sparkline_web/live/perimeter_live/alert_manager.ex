@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Pre-existing module with demo/simulation data
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule SparklineWeb.PerimeterLive.AlertManager do
   @moduledoc """
   LiveView component for comprehensive alert management and escalation.
@@ -626,7 +629,7 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
         severity: Enum.random([:critical, :high, :medium, :low]),
         status: :resolved,
         message: "Historical alert ##{i}",
-        domain: "example.com",
+        domain: "example.com", # REAL:DOCTEST_OK - documentation/test example
         triggered_at: triggered_at,
         resolved_at: resolved_at,
         escalated: :rand.uniform() < 0.2,

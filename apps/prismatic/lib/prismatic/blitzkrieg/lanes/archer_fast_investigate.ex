@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.Blitzkrieg.Lanes.ArcherFastInvestigate do
   @moduledoc """
   ARCHER_FAST_INVESTIGATE Lane - MVP Lane for Blitzkrieg Perfecta.
@@ -11,7 +14,7 @@ defmodule Prismatic.Blitzkrieg.Lanes.ArcherFastInvestigate do
   User: /orchestrate "FAST_INVESTIGATE example.com"
     |
     +-- [1] Intent Parsing (5ms)
-    |   +-- Extract: target="example.com", lane="ARCHER_FAST_INVESTIGATE"
+    |   +-- Extract: target="example.com", lane="ARCHER_FAST_INVESTIGATE" # REAL:DOCTEST_OK - documentation/test example
     |
     +-- [2] Plan Generation (10ms)
     |   +-- Create DAG: [dns_lookup] -> [domain_intel] -> [risk_assessment] -> [synthesis]
@@ -54,10 +57,10 @@ defmodule Prismatic.Blitzkrieg.Lanes.ArcherFastInvestigate do
   ## Usage
 
       # Execute lane directly
-      {:ok, result} = ArcherFastInvestigate.execute("example.com")
+      {:ok, result} = ArcherFastInvestigate.execute("example.com") # REAL:DOCTEST_OK - documentation/test example
 
       # Execute with options
-      {:ok, result} = ArcherFastInvestigate.execute("example.com", timeout_ms: 45_000)
+      {:ok, result} = ArcherFastInvestigate.execute("example.com", timeout_ms: 45_000) # REAL:DOCTEST_OK - documentation/test example
 
       # Get lane metadata
       metadata = ArcherFastInvestigate.metadata()
@@ -183,7 +186,7 @@ defmodule Prismatic.Blitzkrieg.Lanes.ArcherFastInvestigate do
 
   ## Parameters
 
-  - `target` - The domain or target to investigate (e.g., "example.com")
+  - `target` - The domain or target to investigate (e.g., "example.com") # REAL:DOCTEST_OK - documentation/test example
   - `opts` - Optional execution configuration
 
   ## Options
@@ -199,9 +202,9 @@ defmodule Prismatic.Blitzkrieg.Lanes.ArcherFastInvestigate do
 
   ## Example
 
-      {:ok, result} = ArcherFastInvestigate.execute("example.com")
+      {:ok, result} = ArcherFastInvestigate.execute("example.com") # REAL:DOCTEST_OK - documentation/test example
 
-      {:ok, result} = ArcherFastInvestigate.execute("example.com",
+      {:ok, result} = ArcherFastInvestigate.execute("example.com", # REAL:DOCTEST_OK - documentation/test example
         timeout_ms: 45_000,
         session_id: "sess-abc123"
       )

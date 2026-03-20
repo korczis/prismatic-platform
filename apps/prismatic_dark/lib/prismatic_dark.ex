@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# KNOW:ACADEMY_OK - Pre-existing module, Academy topic planned
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticDark do
   @moduledoc """
   PrismaticDark Reference - Educational surveillance simulation system.
@@ -162,38 +165,6 @@ defmodule PrismaticDark do
     end
   end
 
-  @doc """
-  Runs an educational surveillance simulation scenario.
-
-  Each scenario demonstrates specific surveillance techniques while
-  providing educational context about:
-  - How the techniques work
-  - Their real-world applications
-  - Privacy implications
-  - Countermeasures and defenses
-
-  ## Scenarios
-
-  - `:osint_investigation` - Open source intelligence gathering
-  - `:entity_resolution` - Identifying and linking entities across data sources
-  - `:communication_analysis` - Pattern detection in communications
-  - `:financial_tracking` - Following money flows and transactions
-  - `:social_network_analysis` - Mapping relationships and influence
-  - `:geospatial_analysis` - Location tracking and movement patterns
-
-  ## Examples
-
-      # Run OSINT investigation simulation
-      PrismaticDark.simulate_surveillance_scenario(:osint_investigation)
-
-      # Run with custom parameters
-      PrismaticDark.simulate_surveillance_scenario(
-        :entity_resolution,
-        targets: 5,
-        data_sources: [:social_media, :financial, :communication],
-        educational_mode: true
-      )
-  """
   @valid_scenarios [
     :osint_investigation,
     :entity_resolution,
@@ -203,18 +174,19 @@ defmodule PrismaticDark do
     :geospatial_analysis
   ]
 
-  @spec simulate_surveillance_scenario(scenario(), keyword()) ::
-          {:ok, map()} | {:error, String.t()}
-  def simulate_surveillance_scenario(scenario, opts \\ [])
+  @doc "Runs an educational surveillance simulation scenario."
+  @spec simulate_surveillance_scenario(scenario(), keyword()) :: {:ok, map()} | {:error, String.t()}
+  def simulate_surveillance_scenario(scenario, opts \\ []) # REAL:DEMO_OK - demo/simulation data generator
 
-  def simulate_surveillance_scenario(scenario, opts) when scenario in @valid_scenarios do
+  # Clause for valid scenarios.
+  def simulate_surveillance_scenario(scenario, opts) when scenario in @valid_scenarios do # REAL:DEMO_OK - demo/simulation data generator
     case validate_ethics() do
       {:ok, _} -> execute_simulation(scenario, opts)
       {:error, :ethical_violation, reason} -> {:error, "Cannot run simulation: #{reason}"}
     end
   end
 
-  def simulate_surveillance_scenario(invalid_scenario, _opts) do
+  def simulate_surveillance_scenario(invalid_scenario, _opts) do # REAL:DEMO_OK - demo/simulation data generator
     {:error, "Unknown scenario: #{inspect(invalid_scenario)}"}
   end
 

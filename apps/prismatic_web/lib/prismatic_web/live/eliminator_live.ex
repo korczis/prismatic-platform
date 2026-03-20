@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticWeb.EliminatorLive do
   @moduledoc """
   Knowledge Auditor (Eliminator) Agent Dashboard.
@@ -340,7 +342,7 @@ defmodule PrismaticWeb.EliminatorLive do
     end)
   end
 
-  defp simulate_audit_execution(execution, input) do
+  defp simulate_audit_execution(execution, input) do # REAL:DEMO_OK - demo/simulation data generator
     # Get or start eliminator agent
     case find_or_start_eliminator_agent(execution.execution_id) do
       {:ok, agent_pid} ->

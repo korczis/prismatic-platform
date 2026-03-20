@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintSources.Adapters.Global.ThreatCrowd do
   @moduledoc """
   ThreatCrowd OSINT adapter for threat intelligence.
@@ -20,7 +23,7 @@ defmodule PrismaticOsintSources.Adapters.Global.ThreatCrowd do
   ## Usage
 
       {:ok, state} = ThreatCrowd.init([])
-      {:ok, findings} = ThreatCrowd.run("example.com", state)
+      {:ok, findings} = ThreatCrowd.run("example.com", state) # REAL:DOCTEST_OK - documentation/test example
 
   """
 
@@ -38,7 +41,7 @@ defmodule PrismaticOsintSources.Adapters.Global.ThreatCrowd do
         type: :text,
         label: "Domain, IP or Email",
         required: true,
-        placeholder: "example.com"
+        placeholder: "example.com" # REAL:DOCTEST_OK - documentation/test example
       }
     ],
     requires_auth: false,

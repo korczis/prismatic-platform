@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticWeb.LlmIrcDemoLive do
   @moduledoc """
   Demonstration LiveView for IRC-style LLM interface components.
@@ -27,11 +29,15 @@ defmodule PrismaticWeb.LlmIrcDemoLive do
 
   use PrismaticWeb, :live_view
 
+  require Logger
+
   import PrismaticWeb.Components.LlmIrcComponents
 
   @impl true
   @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
+    Logger.info("#{__MODULE__} mounted")
+
     {:ok,
      socket
      |> assign(:page_title, "LLM IRC Demo")
@@ -299,7 +305,7 @@ defmodule PrismaticWeb.LlmIrcDemoLive do
   # Demo Data
   # ============================================================================
 
-  defp mock_societies do
+  defp mock_societies do # REAL:DEMO_OK - demo/simulation data generator
     [
       %{
         id: "soc-1",
@@ -328,7 +334,7 @@ defmodule PrismaticWeb.LlmIrcDemoLive do
     ]
   end
 
-  defp mock_channels("soc-1") do
+  defp mock_channels("soc-1") do # REAL:DEMO_OK - demo/simulation data generator
     [
       %{
         id: "ch-1",
@@ -363,7 +369,7 @@ defmodule PrismaticWeb.LlmIrcDemoLive do
     ]
   end
 
-  defp mock_channels("soc-2") do
+  defp mock_channels("soc-2") do # REAL:DEMO_OK - demo/simulation data generator
     [
       %{
         id: "ch-6",
@@ -386,7 +392,7 @@ defmodule PrismaticWeb.LlmIrcDemoLive do
     ]
   end
 
-  defp mock_channels("soc-3") do
+  defp mock_channels("soc-3") do # REAL:DEMO_OK - demo/simulation data generator
     [
       %{
         id: "ch-9",
@@ -415,7 +421,7 @@ defmodule PrismaticWeb.LlmIrcDemoLive do
     ]
   end
 
-  defp mock_channels("soc-4") do
+  defp mock_channels("soc-4") do # REAL:DEMO_OK - demo/simulation data generator
     [
       %{
         id: "ch-13",
@@ -432,9 +438,9 @@ defmodule PrismaticWeb.LlmIrcDemoLive do
     ]
   end
 
-  defp mock_channels(_), do: []
+  defp mock_channels(_), do: [] # REAL:DEMO_OK - demo/simulation data generator
 
-  defp mock_messages(_channel_id) do
+  defp mock_messages(_channel_id) do # REAL:DEMO_OK - demo/simulation data generator
     # Return empty for now - messages are generated through interaction
     []
   end

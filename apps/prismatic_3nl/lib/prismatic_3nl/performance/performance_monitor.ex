@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic3NL.PerformanceMonitor do
   @moduledoc """
   Real-time Performance Tracking for the 3NL System.
@@ -575,21 +577,21 @@ defmodule Prismatic3NL.PerformanceMonitor do
   end
 
   # Simulate layer processing using non-blocking receive/after pattern
-  defp simulate_layer_processing(:l1) do
+  defp simulate_layer_processing(:l1) do # REAL:DEMO_OK - demo/simulation data generator
     receive do
     after
       1 -> :ok
     end
   end
 
-  defp simulate_layer_processing(:l2) do
+  defp simulate_layer_processing(:l2) do # REAL:DEMO_OK - demo/simulation data generator
     receive do
     after
       2 -> :ok
     end
   end
 
-  defp simulate_layer_processing(:l3) do
+  defp simulate_layer_processing(:l3) do # REAL:DEMO_OK - demo/simulation data generator
     receive do
     after
       1 -> :ok

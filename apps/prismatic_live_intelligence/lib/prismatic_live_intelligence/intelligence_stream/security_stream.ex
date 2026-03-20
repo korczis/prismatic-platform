@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticLiveIntelligence.IntelligenceStream.SecurityStream do
   @moduledoc """
   Real-time Security data stream monitoring.
@@ -330,7 +332,7 @@ defmodule PrismaticLiveIntelligence.IntelligenceStream.SecurityStream do
   end
 
   # Simulation functions
-  defp simulate_domain_security_monitoring(domain, session_id) do
+  defp simulate_domain_security_monitoring(domain, session_id) do # REAL:DEMO_OK - demo/simulation data generator
     :timer.sleep(2000)
 
     threat_data = %{
@@ -349,7 +351,7 @@ defmodule PrismaticLiveIntelligence.IntelligenceStream.SecurityStream do
     )
   end
 
-  defp simulate_company_security_monitoring(company, session_id) do
+  defp simulate_company_security_monitoring(company, session_id) do # REAL:DEMO_OK - demo/simulation data generator
     :timer.sleep(1500)
 
     threat_data = %{
@@ -368,7 +370,7 @@ defmodule PrismaticLiveIntelligence.IntelligenceStream.SecurityStream do
     )
   end
 
-  defp simulate_email_security_monitoring(email, session_id) do
+  defp simulate_email_security_monitoring(email, session_id) do # REAL:DEMO_OK - demo/simulation data generator
     :timer.sleep(1000)
 
     threat_data = %{
@@ -387,7 +389,7 @@ defmodule PrismaticLiveIntelligence.IntelligenceStream.SecurityStream do
     )
   end
 
-  defp simulate_generic_security_monitoring(entity, session_id) do
+  defp simulate_generic_security_monitoring(entity, session_id) do # REAL:DEMO_OK - demo/simulation data generator
     :timer.sleep(1200)
 
     threat_data = %{

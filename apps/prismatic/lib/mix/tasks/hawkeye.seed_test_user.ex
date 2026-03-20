@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Mix.Tasks.Hawkeye.SeedTestUser do
   @moduledoc """
   Creates a deterministic test user for HAWKEYE development and testing.
@@ -30,7 +33,7 @@ defmodule Mix.Tasks.Hawkeye.SeedTestUser do
 
   @shortdoc "Creates or resets deterministic test user for HAWKEYE"
 
-  @test_email "test@test.com"
+  @test_email "test@test.com" # REAL:DOCTEST_OK - documentation/test example
   @test_password "Test123!"
   @test_name "Test User"
 

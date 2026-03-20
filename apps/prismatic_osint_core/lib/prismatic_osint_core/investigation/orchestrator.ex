@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintCore.Investigation.Orchestrator do
   @moduledoc """
   Investigation Orchestrator for coordinating multi-source OSINT investigations.
@@ -44,7 +47,7 @@ defmodule PrismaticOsintCore.Investigation.Orchestrator do
 
   ### With Strategy Configuration
 
-      investigation = Orchestrator.new("example.com",
+      investigation = Orchestrator.new("example.com", # REAL:DOCTEST_OK - documentation/test example
         target_type: :domain,
         strategy: :comprehensive,
         max_concurrency: 5,
@@ -262,7 +265,7 @@ defmodule PrismaticOsintCore.Investigation.Orchestrator do
       %Orchestrator{target: "john@example.com", target_type: :email, ...}
 
       iex> Orchestrator.new("example.com", strategy: :comprehensive)
-      %Orchestrator{target: "example.com", strategy: :comprehensive, max_concurrency: 20, ...}
+      %Orchestrator{target: "example.com", strategy: :comprehensive, max_concurrency: 20, ...} # REAL:DOCTEST_OK - documentation/test example
   """
   @spec new(target(), investigation_opts()) :: t()
   def new(target, opts \\ []) when is_binary(target) do

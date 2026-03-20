@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticWeb.API.PerimeterController do
   @moduledoc """
   REST API for Prismatic Perimeter - External Attack Surface Management.
@@ -26,7 +29,7 @@ defmodule PrismaticWeb.API.PerimeterController do
       curl -X POST https://api.example.com/api/perimeter/discover \\
         -H "X-API-Key: ***REMOVED***" \\
         -H "Content-Type: application/json" \\
-        -d '{"domain": "example.com", "depth": "deep"}'
+        -d '{"domain": "example.com", "depth": "deep"}' # REAL:DOCTEST_OK - documentation/test example
 
       # Get security rating
       curl https://api.example.com/api/perimeter/rating/example.com \\
@@ -111,7 +114,7 @@ defmodule PrismaticWeb.API.PerimeterController do
   - `500` - Internal server error
   """
   @doc parameters: [
-         domain: [in: :path, description: "Target domain", type: :string, example: "example.com"]
+         domain: [in: :path, description: "Target domain", type: :string, example: "example.com"] # REAL:DOCTEST_OK - documentation/test example
        ],
        request_body: {"Discovery parameters", "application/json", DiscoverRequest},
        responses: [
@@ -163,7 +166,7 @@ defmodule PrismaticWeb.API.PerimeterController do
   - `429` - Rate limit exceeded
   """
   @doc parameters: [
-         domain: [in: :path, description: "Target domain", type: :string, example: "example.com"]
+         domain: [in: :path, description: "Target domain", type: :string, example: "example.com"] # REAL:DOCTEST_OK - documentation/test example
        ],
        responses: [
          ok: {"Security rating", "application/json", RatingResponse},
@@ -202,7 +205,7 @@ defmodule PrismaticWeb.API.PerimeterController do
   - `404` - Domain not found
   """
   @doc parameters: [
-         domain: [in: :path, description: "Target domain", type: :string, example: "example.com"]
+         domain: [in: :path, description: "Target domain", type: :string, example: "example.com"] # REAL:DOCTEST_OK - documentation/test example
        ],
        responses: [
          ok: {"Risk assessment", "application/json", RiskAssessmentResponse},
@@ -247,7 +250,7 @@ defmodule PrismaticWeb.API.PerimeterController do
   - `401` - Invalid or missing API key
   """
   @doc parameters: [
-         domain: [in: :path, description: "Target domain", type: :string, example: "example.com"]
+         domain: [in: :path, description: "Target domain", type: :string, example: "example.com"] # REAL:DOCTEST_OK - documentation/test example
        ],
        request_body: {"Compliance frameworks", "application/json", ComplianceRequest},
        responses: [
@@ -293,7 +296,7 @@ defmodule PrismaticWeb.API.PerimeterController do
   - `401` - Invalid or missing API key
   """
   @doc parameters: [
-         domain: [in: :path, description: "Target domain", type: :string, example: "example.com"]
+         domain: [in: :path, description: "Target domain", type: :string, example: "example.com"] # REAL:DOCTEST_OK - documentation/test example
        ],
        request_body: {"Monitoring configuration", "application/json", MonitoringRequest},
        responses: [
@@ -381,7 +384,7 @@ defmodule PrismaticWeb.API.PerimeterController do
   - Cloud misconfigurations
   """
   @doc parameters: [
-         domain: [in: :path, description: "Target domain", type: :string, example: "example.com"]
+         domain: [in: :path, description: "Target domain", type: :string, example: "example.com"] # REAL:DOCTEST_OK - documentation/test example
        ],
        responses: [
          ok: {"Exposure analysis", "application/json", ExposureResponse}
@@ -413,7 +416,7 @@ defmodule PrismaticWeb.API.PerimeterController do
   - KEV catalog matches
   """
   @doc parameters: [
-         domain: [in: :path, description: "Target domain", type: :string, example: "example.com"]
+         domain: [in: :path, description: "Target domain", type: :string, example: "example.com"] # REAL:DOCTEST_OK - documentation/test example
        ],
        responses: [
          ok: {"CVE inference result", "application/json", CVEInferenceResponse}
@@ -444,7 +447,7 @@ defmodule PrismaticWeb.API.PerimeterController do
   - NO password handling
   """
   @doc parameters: [
-         domain: [in: :path, description: "Target domain", type: :string, example: "example.com"]
+         domain: [in: :path, description: "Target domain", type: :string, example: "example.com"] # REAL:DOCTEST_OK - documentation/test example
        ],
        responses: [
          ok: {"Breach detection result", "application/json", BreachDetectionResponse}
@@ -486,7 +489,7 @@ defmodule PrismaticWeb.API.PerimeterController do
   - `404` - Domain not found
   """
   @doc parameters: [
-         domain: [in: :path, description: "Target domain", type: :string, example: "example.com"]
+         domain: [in: :path, description: "Target domain", type: :string, example: "example.com"] # REAL:DOCTEST_OK - documentation/test example
        ],
        responses: [
          ok: {"Remediation recommendations", "application/json", RemediationResponse},
@@ -543,7 +546,7 @@ defmodule PrismaticWeb.API.PerimeterController do
   - `404` - Domain not found
   """
   @doc parameters: [
-         domain: [in: :path, description: "Target domain", type: :string, example: "example.com"]
+         domain: [in: :path, description: "Target domain", type: :string, example: "example.com"] # REAL:DOCTEST_OK - documentation/test example
        ],
        responses: [
          ok: {"Audit export", "application/json", AuditExportResponse},
@@ -582,7 +585,7 @@ defmodule PrismaticWeb.API.PerimeterController do
   Create a point-in-time snapshot for deterministic replay.
   """
   @doc parameters: [
-         domain: [in: :path, description: "Target domain", type: :string, example: "example.com"]
+         domain: [in: :path, description: "Target domain", type: :string, example: "example.com"] # REAL:DOCTEST_OK - documentation/test example
        ],
        responses: [
          created: {"Snapshot created", "application/json", SnapshotResponse},

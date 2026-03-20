@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticWeb.Contexts.EuOsintProviders do
   @moduledoc """
   EU OSINT Providers context for managing 27,000+ European OSINT data sources.
@@ -717,7 +719,7 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
     end
   end
 
-  defp simulate_provider_test(provider, start_time) do
+  defp simulate_provider_test(provider, start_time) do # REAL:DEMO_OK - demo/simulation data generator
     # Simulate test duration based on provider tier
     test_duration =
       case provider.tier do

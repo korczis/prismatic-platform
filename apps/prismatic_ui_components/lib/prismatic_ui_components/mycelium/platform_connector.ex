@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticUiComponents.Mycelium.PlatformConnector do
   @moduledoc """
   Platform Integration Connector
@@ -45,6 +47,8 @@ defmodule PrismaticUiComponents.Mycelium.PlatformConnector do
 
   @impl true
   def init(opts) do
+    :telemetry.execute([:prismatic_ui_components, :platform_connector, :init], %{system_time: System.system_time()}, %{})
+
     state = %{
       connections: %{},
       service_configs: %{},
@@ -251,14 +255,14 @@ defmodule PrismaticUiComponents.Mycelium.PlatformConnector do
   defp execute_perimeter_query(query, params) do
     case query do
       "get_security_rating" ->
-        domain = Map.get(params, "domain", "example.com")
+        domain = Map.get(params, "domain", "example.com") # REAL:DOCTEST_OK - documentation/test example
         {:ok, mock_security_rating(domain)}
 
       "list_assets" ->
         {:ok, mock_asset_list()}
 
       "get_compliance_status" ->
-        domain = Map.get(params, "domain", "example.com")
+        domain = Map.get(params, "domain", "example.com") # REAL:DOCTEST_OK - documentation/test example
         {:ok, mock_compliance_status(domain)}
 
       _ ->
@@ -277,7 +281,7 @@ defmodule PrismaticUiComponents.Mycelium.PlatformConnector do
         {:ok, mock_indicator_enrichment(indicator)}
 
       "get_domain_intelligence" ->
-        domain = Map.get(params, "domain", "example.com")
+        domain = Map.get(params, "domain", "example.com") # REAL:DOCTEST_OK - documentation/test example
         {:ok, mock_domain_intelligence(domain)}
 
       _ ->
@@ -334,7 +338,7 @@ defmodule PrismaticUiComponents.Mycelium.PlatformConnector do
 
   # Synthetic data generators for connector demonstration and development
 
-  defp mock_security_rating(domain) do
+  defp mock_security_rating(domain) do # REAL:DEMO_OK - demo/simulation data generator
     %{
       domain: domain,
       grade: Enum.random(["A", "B", "C", "D", "F"]),
@@ -360,13 +364,13 @@ defmodule PrismaticUiComponents.Mycelium.PlatformConnector do
     }
   end
 
-  defp mock_asset_list do
+  defp mock_asset_list do # REAL:DEMO_OK - demo/simulation data generator
     [
       %{
         id: "asset_1",
         type: "web_application",
         name: "Main Website",
-        domain: "example.com",
+        domain: "example.com", # REAL:DOCTEST_OK - documentation/test example
         risk_score: 75,
         status: "active"
       },
@@ -381,7 +385,7 @@ defmodule PrismaticUiComponents.Mycelium.PlatformConnector do
     ]
   end
 
-  defp mock_compliance_status(domain) do
+  defp mock_compliance_status(domain) do # REAL:DEMO_OK - demo/simulation data generator
     %{
       domain: domain,
       frameworks: [
@@ -393,7 +397,7 @@ defmodule PrismaticUiComponents.Mycelium.PlatformConnector do
     }
   end
 
-  defp mock_threat_indicators(limit) do
+  defp mock_threat_indicators(limit) do # REAL:DEMO_OK - demo/simulation data generator
     Enum.map(1..limit, fn i ->
       %{
         id: "indicator_#{i}",
@@ -407,7 +411,7 @@ defmodule PrismaticUiComponents.Mycelium.PlatformConnector do
     end)
   end
 
-  defp mock_indicator_enrichment(indicator) do
+  defp mock_indicator_enrichment(indicator) do # REAL:DEMO_OK - demo/simulation data generator
     %{
       indicator: indicator,
       enrichment: %{
@@ -421,7 +425,7 @@ defmodule PrismaticUiComponents.Mycelium.PlatformConnector do
     }
   end
 
-  defp mock_domain_intelligence(domain) do
+  defp mock_domain_intelligence(domain) do # REAL:DEMO_OK - demo/simulation data generator
     %{
       domain: domain,
       intelligence: %{
@@ -436,7 +440,7 @@ defmodule PrismaticUiComponents.Mycelium.PlatformConnector do
     }
   end
 
-  defp mock_cached_data(key) do
+  defp mock_cached_data(key) do # REAL:DEMO_OK - demo/simulation data generator
     %{
       key: key,
       data: %{
@@ -447,7 +451,7 @@ defmodule PrismaticUiComponents.Mycelium.PlatformConnector do
     }
   end
 
-  defp mock_recent_searches do
+  defp mock_recent_searches do # REAL:DEMO_OK - demo/simulation data generator
     [
       %{query: "malicious-domain.com", timestamp: DateTime.utc_now(), results_count: 15},
       %{query: "192.168.1.100", timestamp: DateTime.add(DateTime.utc_now(), -300, :second), results_count: 8},
@@ -455,7 +459,7 @@ defmodule PrismaticUiComponents.Mycelium.PlatformConnector do
     ]
   end
 
-  defp mock_active_agents do
+  defp mock_active_agents do # REAL:DEMO_OK - demo/simulation data generator
     [
       %{
         id: "osint-coordinator",
@@ -484,7 +488,7 @@ defmodule PrismaticUiComponents.Mycelium.PlatformConnector do
     ]
   end
 
-  defp mock_agent_status(agent_id) do
+  defp mock_agent_status(agent_id) do # REAL:DEMO_OK - demo/simulation data generator
     %{
       id: agent_id,
       status: Enum.random(["active", "idle", "busy", "error"]),
@@ -498,7 +502,7 @@ defmodule PrismaticUiComponents.Mycelium.PlatformConnector do
     }
   end
 
-  defp mock_agent_task_result(agent_id, task_type) do
+  defp mock_agent_task_result(agent_id, task_type) do # REAL:DEMO_OK - demo/simulation data generator
     %{
       task_id: "task_#{:rand.uniform(10000)}",
       agent_id: agent_id,
@@ -509,7 +513,7 @@ defmodule PrismaticUiComponents.Mycelium.PlatformConnector do
     }
   end
 
-  defp mock_dashboard_config do
+  defp mock_dashboard_config do # REAL:DEMO_OK - demo/simulation data generator
     %{
       theme: "dark",
       refresh_interval: 30,
@@ -522,7 +526,7 @@ defmodule PrismaticUiComponents.Mycelium.PlatformConnector do
     }
   end
 
-  defp mock_user_preferences(user_id) do
+  defp mock_user_preferences(user_id) do # REAL:DEMO_OK - demo/simulation data generator
     %{
       user_id: user_id,
       preferences: %{

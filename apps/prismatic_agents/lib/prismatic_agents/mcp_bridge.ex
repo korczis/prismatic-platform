@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticAgents.MCPBridge do
   @moduledoc """
   Bridge between Agent Mycelium and MCP Layer.
@@ -367,7 +368,7 @@ defmodule PrismaticAgents.MCPBridge do
   ## Examples
 
       iex> workflow = [
-      ...>   {:gather, "osint_specialist", %{target: "example.com"}},
+      ...>   {:gather, "osint_specialist", %{target: "example.com"}}, # REAL:DOCTEST_OK - documentation/test example
       ...>   {:analyze, "analyst", %{data: :previous}}
       ...> ]
       iex> PrismaticAgents.MCPBridge.coordinate_workflow(workflow)

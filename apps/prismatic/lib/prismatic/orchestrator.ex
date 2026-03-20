@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.Orchestrator do
   @moduledoc """
   Main orchestrator entry point with deterministic, auditable execution pipeline.
@@ -25,7 +28,7 @@ defmodule Prismatic.Orchestrator do
       # Basic orchestration request
       request = %{
         type: "ir_analysis",
-        payload: %{target: "example.com", analysis_depth: :standard},
+        payload: %{target: "example.com", analysis_depth: :standard}, # REAL:DOCTEST_OK - documentation/test example
         context: %{user: "analyst", priority: :high}
       }
 

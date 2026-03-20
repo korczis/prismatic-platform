@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintSources.Adapters.Global.DNSDumpster do
   @moduledoc """
   DNSDumpster OSINT adapter for DNS reconnaissance.
@@ -21,7 +24,7 @@ defmodule PrismaticOsintSources.Adapters.Global.DNSDumpster do
   ## Usage
 
       {:ok, state} = DNSDumpster.init([])
-      {:ok, findings} = DNSDumpster.run("example.com", state)
+      {:ok, findings} = DNSDumpster.run("example.com", state) # REAL:DOCTEST_OK - documentation/test example
 
   """
 
@@ -34,7 +37,7 @@ defmodule PrismaticOsintSources.Adapters.Global.DNSDumpster do
     category: :global,
     api_style: :provider,
     input_fields: [
-      %{name: :query, type: :domain, label: "Domain", placeholder: "example.com", required: true}
+      %{name: :query, type: :domain, label: "Domain", placeholder: "example.com", required: true} # REAL:DOCTEST_OK - documentation/test example
     ],
     requires_auth: false,
     auth_env_var: nil,

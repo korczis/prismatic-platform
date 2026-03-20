@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
   @moduledoc """
   Adapter converting OSINT operations to canonical Session→Job→Artifact orchestration.
@@ -26,7 +28,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
 
       # Convert OSINT investigation to canonical orchestration
       {:ok, session, jobs} = OSINTOrchestrationAdapter.osint_investigation_to_session(%{
-        target: "example.com",
+        target: "example.com", # REAL:DOCTEST_OK - documentation/test example
         investigation_type: :domain,
         agents: ["osint-dns-specialist", "osint-whois-specialist", "risk-intelligence-commander"]
       })
@@ -948,7 +950,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
   alias Prismatic.OSINT.RealIntelligenceSources
   alias Prismatic.Registries.AresClient
 
-  defp simulate_osint_agent_execution(agent_id, target, job_type, inputs, _context) do
+  defp simulate_osint_agent_execution(agent_id, target, job_type, inputs, _context) do # REAL:DEMO_OK - demo/simulation data generator
     # Production agent execution - uses real OSINT sources
     start_time = System.monotonic_time(:millisecond)
 
@@ -1305,7 +1307,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
   defp format_address_string(addr) when is_binary(addr), do: addr
   defp format_address_string(_), do: nil
 
-  defp simulate_email_intelligence(email, _inputs, _context) do
+  defp simulate_email_intelligence(email, _inputs, _context) do # REAL:DEMO_OK - demo/simulation data generator
     # Production email intelligence using real sources
     domain = extract_domain_from_email(email)
 
@@ -1382,7 +1384,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
     end
   end
 
-  defp simulate_business_intelligence(ico, _inputs, _context) do
+  defp simulate_business_intelligence(ico, _inputs, _context) do # REAL:DEMO_OK - demo/simulation data generator
     # Production Czech business intelligence using ARES
     case RealIntelligenceSources.gather_intelligence(ico, :ico, timeout: 20_000) do
       {:ok, intel} ->

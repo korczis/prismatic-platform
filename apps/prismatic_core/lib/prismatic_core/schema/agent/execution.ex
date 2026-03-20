@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticCore.Schema.Agent.Execution do
   @moduledoc """
   Core schema for Agent Execution shared across the Prismatic Platform.
@@ -37,7 +40,7 @@ defmodule PrismaticCore.Schema.Agent.Execution do
         task_type: "osint_analysis",
         status: :running,
         input_data: %{
-          target: "example.com",
+          target: "example.com", # REAL:DOCTEST_OK - documentation/test example
           analysis_type: "domain_intel"
         },
         started_at: DateTime.utc_now() |> DateTime.truncate(:second)

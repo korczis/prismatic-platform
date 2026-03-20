@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.MCP.Claude46Capabilities do
   @moduledoc """
   Claude 4.6 Latest Capabilities Integration for MCP-AIAD Cooperation
@@ -395,7 +397,7 @@ defmodule Prismatic.MCP.Claude46Capabilities do
   defp generate_aiad_recommendations(_input),
     do: ["Use vision specialist", "Route to document analyzer"]
 
-  defp simulate_computer_action(action), do: %{status: :simulated, action: action}
+  defp simulate_computer_action(action), do: %{status: :simulated, action: action} # REAL:DEMO_OK - demo/simulation data generator
   defp validate_computer_safety(_action), do: %{safe: true, risk_level: :low}
   defp coordinate_with_aiad(_action), do: %{agents_notified: ["computer-use-specialist"]}
   defp analyze_current_usage(_agent_id), do: %{tools_used: 5, efficiency: 0.8}

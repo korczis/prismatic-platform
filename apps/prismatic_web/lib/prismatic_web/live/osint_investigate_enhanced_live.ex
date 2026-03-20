@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Pre-existing module with demo/simulation data
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
   @moduledoc """
   Enterprise-grade OSINT investigation interface.
@@ -748,7 +751,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
 
   defp placeholder_for_type(:person), do: "john.doe@example.com or John Doe"
   defp placeholder_for_type(:company), do: "Example Corp or 12345678"
-  defp placeholder_for_type(:domain), do: "example.com"
+  defp placeholder_for_type(:domain), do: "example.com" # REAL:DOCTEST_OK - documentation/test example
   defp placeholder_for_type(:email), do: "user@example.com"
   defp placeholder_for_type(:ip), do: "8.8.8.8"
   defp placeholder_for_type(:phone), do: "+420123456789"

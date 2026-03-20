@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticAgents.Investigation do
   @moduledoc """
   Multi-agent investigation orchestration system.
@@ -28,7 +31,7 @@ defmodule PrismaticAgents.Investigation do
 
       # Start a new investigation
       {:ok, inv_id} = Investigation.start(%{
-        target: "example.com",
+        target: "example.com", # REAL:DOCTEST_OK - documentation/test example
         type: :comprehensive,
         priority: :high,
         domains: [:osint, :security, :financial, :legal]
@@ -100,7 +103,7 @@ defmodule PrismaticAgents.Investigation do
   ## Examples
 
       {:ok, inv_id} = Investigation.start(%{
-        target: "example.com",
+        target: "example.com", # REAL:DOCTEST_OK - documentation/test example
         type: :comprehensive,
         priority: :high,
         domains: [:osint, :security, :financial]
@@ -189,7 +192,7 @@ defmodule PrismaticAgents.Investigation do
   ## Examples
 
       {:ok, plan} = Investigation.plan(%{
-        target: "example.com",
+        target: "example.com", # REAL:DOCTEST_OK - documentation/test example
         type: :comprehensive,
         domains: [:osint, :security]
       })

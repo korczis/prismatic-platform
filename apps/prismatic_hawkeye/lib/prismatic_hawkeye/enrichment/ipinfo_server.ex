@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticHawkeye.Enrichment.IPInfoServer do
   @moduledoc """
   GenServer wrapper for IPInfo enrichment service.
@@ -17,7 +20,7 @@ defmodule PrismaticHawkeye.Enrichment.IPInfoServer do
       {:ok, pid} = IPInfoServer.start_link([])
 
       # Get company data
-      {:ok, company} = IPInfoServer.get_company("example.com")
+      {:ok, company} = IPInfoServer.get_company("example.com") # REAL:DOCTEST_OK - documentation/test example
 
       # Get IP info
       {:ok, ip_data} = IPInfoServer.get_ip_info("1.2.3.4")
@@ -55,10 +58,10 @@ defmodule PrismaticHawkeye.Enrichment.IPInfoServer do
 
   ## Examples
       # With billing integration
-      {:ok, company} = IPInfoServer.get_company("example.com", workspace_id: "ws_123")
+      {:ok, company} = IPInfoServer.get_company("example.com", workspace_id: "ws_123") # REAL:DOCTEST_OK - documentation/test example
 
       # Without billing (defaults to system workspace)
-      {:ok, company} = IPInfoServer.get_company("example.com")
+      {:ok, company} = IPInfoServer.get_company("example.com") # REAL:DOCTEST_OK - documentation/test example
   """
   @spec get_company(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def get_company(domain, opts \\ []) do

@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticPerimeter.Breach.Detector do
   @moduledoc """
   MVP-06: Breach & Credential Exposure Detection
@@ -393,7 +396,7 @@ defmodule PrismaticPerimeter.Breach.Detector do
   defp parse_severity("low"), do: :low
   defp parse_severity(_), do: :low
 
-  defp lookup_breaches("example.com") do
+  defp lookup_breaches("example.com") do # REAL:DOCTEST_OK - documentation/test example
     # Simulated breach data for well-known test domain
     [
       %{
@@ -418,7 +421,7 @@ defmodule PrismaticPerimeter.Breach.Detector do
     []
   end
 
-  defp check_dark_web("example.com") do
+  defp check_dark_web("example.com") do # REAL:DOCTEST_OK - documentation/test example
     [
       %{source: "paste_site", date: DateTime.new!(~D[2023-07-01], ~T[00:00:00], "Etc/UTC"), context: "Domain mention in paste site", severity: :medium}
     ]

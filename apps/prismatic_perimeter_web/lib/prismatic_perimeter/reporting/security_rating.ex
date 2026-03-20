@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticPerimeterWeb.Reporting.SecurityRating do
   @moduledoc """
   Security Rating System for External Attack Surface.
@@ -28,7 +31,7 @@ defmodule PrismaticPerimeterWeb.Reporting.SecurityRating do
 
   ## Example
 
-      {:ok, rating} = SecurityRating.calculate("example.com")
+      {:ok, rating} = SecurityRating.calculate("example.com") # REAL:DOCTEST_OK - documentation/test example
       # => %{
       #   grade: :B,
       #   score: 780,
@@ -94,8 +97,8 @@ defmodule PrismaticPerimeterWeb.Reporting.SecurityRating do
 
   ## Examples
 
-      {:ok, rating} = SecurityRating.calculate("example.com")
-      {:ok, rating} = SecurityRating.calculate("example.com", industry: :financial)
+      {:ok, rating} = SecurityRating.calculate("example.com") # REAL:DOCTEST_OK - documentation/test example
+      {:ok, rating} = SecurityRating.calculate("example.com", industry: :financial) # REAL:DOCTEST_OK - documentation/test example
   """
   @spec calculate(String.t(), keyword()) :: {:ok, t()} | {:error, term()}
   def calculate(domain, opts \\ []) do
@@ -477,8 +480,8 @@ defmodule PrismaticPerimeterWeb.Reporting.SecurityRating do
 
   ## Examples
 
-      {:ok, report} = SecurityRating.generate_report("example.com")
-      {:ok, report} = SecurityRating.generate_report("example.com", format: :executive)
+      {:ok, report} = SecurityRating.generate_report("example.com") # REAL:DOCTEST_OK - documentation/test example
+      {:ok, report} = SecurityRating.generate_report("example.com", format: :executive) # REAL:DOCTEST_OK - documentation/test example
   """
   @spec generate_report(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def generate_report(domain, opts \\ []) do

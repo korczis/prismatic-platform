@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticWeb.EvoStatsLive do
   @moduledoc """
   LiveView dashboard for EvoStats evolutionary optimization.
@@ -688,13 +690,13 @@ defmodule PrismaticWeb.EvoStatsLive do
     }
   end
 
-  defp simulate_fitness_improvement(current_fitness) do
+  defp simulate_fitness_improvement(current_fitness) do # REAL:DEMO_OK - demo/simulation data generator
     improvement = 0.01 * :rand.uniform() + 0.005
     trend = if current_fitness > 0.9, do: -0.002, else: 0.002
     max(0.0, min(1.0, current_fitness + improvement + trend + :rand.normal() * 0.005))
   end
 
-  defp simulate_diversity_change do
+  defp simulate_diversity_change do # REAL:DEMO_OK - demo/simulation data generator
     0.3 + 0.4 * :rand.uniform() + 0.2 * :math.sin(:rand.uniform() * 2 * :math.pi())
   end
 end

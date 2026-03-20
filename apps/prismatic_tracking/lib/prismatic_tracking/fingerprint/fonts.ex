@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticTracking.Fingerprint.Fonts do
   @moduledoc """
   Font enumeration fingerprinting implementation.
@@ -130,7 +132,7 @@ defmodule PrismaticTracking.Fingerprint.Fonts do
   ## Private Functions
 
   @spec simulate_font_fingerprint(map()) :: fonts_data()
-  defp simulate_font_fingerprint(browser_data) do
+  defp simulate_font_fingerprint(browser_data) do # REAL:DEMO_OK - demo/simulation data generator
     user_agent = Map.get(browser_data, :user_agent, "")
     os = detect_os(user_agent)
     installed = simulate_installed_fonts(os, user_agent)
@@ -164,7 +166,7 @@ defmodule PrismaticTracking.Fingerprint.Fonts do
   end
 
   @spec simulate_installed_fonts(atom(), String.t()) :: [String.t()]
-  defp simulate_installed_fonts(os, user_agent) do
+  defp simulate_installed_fonts(os, user_agent) do # REAL:DEMO_OK - demo/simulation data generator
     ua_hash = :erlang.phash2(user_agent)
     system_fonts = get_system_fonts(os)
 

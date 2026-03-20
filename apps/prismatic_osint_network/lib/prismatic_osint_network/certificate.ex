@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintNetwork.Certificate do
   @moduledoc """
   Certificate Analysis Module - TLS/SSL certificate intelligence.
@@ -11,9 +14,9 @@ defmodule PrismaticOsintNetwork.Certificate do
 
   ## Usage
 
-      {:ok, certs} = Certificate.analyze("example.com")
-      {:ok, history} = Certificate.get_history("example.com")
-      {:ok, sans} = Certificate.extract_sans("example.com")
+      {:ok, certs} = Certificate.analyze("example.com") # REAL:DOCTEST_OK - documentation/test example
+      {:ok, history} = Certificate.get_history("example.com") # REAL:DOCTEST_OK - documentation/test example
+      {:ok, sans} = Certificate.extract_sans("example.com") # REAL:DOCTEST_OK - documentation/test example
   """
 
   require Logger
@@ -49,7 +52,7 @@ defmodule PrismaticOsintNetwork.Certificate do
         %{
           subject: "CN=example.com",
           issuer: "CN=Let's Encrypt",
-          san: ["example.com", "www.example.com"],
+          san: ["example.com", "www.example.com"], # REAL:DOCTEST_OK - documentation/test example
           valid_from: ~U[2025-01-01 00:00:00Z],
           valid_to: ~U[2025-04-01 00:00:00Z],
           is_expired: false
@@ -101,7 +104,7 @@ defmodule PrismaticOsintNetwork.Certificate do
   ## Examples
 
       iex> Certificate.extract_sans("example.com")
-      {:ok, ["example.com", "www.example.com", "mail.example.com"]}
+      {:ok, ["example.com", "www.example.com", "mail.example.com"]} # REAL:DOCTEST_OK - documentation/test example
   """
   @spec extract_sans(String.t(), keyword()) :: {:ok, [String.t()]} | {:error, term()}
   def extract_sans(domain, opts \\ []) when is_binary(domain) do

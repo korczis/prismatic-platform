@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticTracking.Fingerprint.Audio do
   @moduledoc """
   Audio context fingerprinting implementation.
@@ -106,7 +108,7 @@ defmodule PrismaticTracking.Fingerprint.Audio do
   ## Private Functions
 
   @spec simulate_audio_fingerprint(map()) :: audio_data()
-  defp simulate_audio_fingerprint(browser_data) do
+  defp simulate_audio_fingerprint(browser_data) do # REAL:DEMO_OK - demo/simulation data generator
     user_agent = Map.get(browser_data, :user_agent, "")
     os = detect_os(user_agent)
     audio_profile = simulate_audio_profile(os, user_agent)
@@ -147,7 +149,7 @@ defmodule PrismaticTracking.Fingerprint.Audio do
   end
 
   @spec simulate_audio_profile(atom(), String.t()) :: map()
-  defp simulate_audio_profile(os, user_agent) do
+  defp simulate_audio_profile(os, user_agent) do # REAL:DEMO_OK - demo/simulation data generator
     ua_hash = :erlang.phash2(user_agent)
 
     base_profile = %{

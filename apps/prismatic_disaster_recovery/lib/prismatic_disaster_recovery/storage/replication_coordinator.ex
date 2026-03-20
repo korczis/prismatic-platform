@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticDisasterRecovery.Storage.ReplicationCoordinator do
   @moduledoc """
   Replication Coordinator for cross-region backup replication.
@@ -510,17 +512,17 @@ defmodule PrismaticDisasterRecovery.Storage.ReplicationCoordinator do
     }
   end
 
-  defp simulate_replication_lag do
+  defp simulate_replication_lag do # REAL:DEMO_OK - demo/simulation data generator
     # Simulate lag between 0 and 600 seconds (10 minutes)
     :rand.uniform(600)
   end
 
-  defp simulate_pending_bytes do
+  defp simulate_pending_bytes do # REAL:DEMO_OK - demo/simulation data generator
     # Simulate pending bytes
     :rand.uniform(10000000)
   end
 
-  defp simulate_sync_rate do
+  defp simulate_sync_rate do # REAL:DEMO_OK - demo/simulation data generator
     # Simulate sync rate in Mbps
     :rand.uniform(1000) / 10.0
   end

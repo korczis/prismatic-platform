@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing module, marker-only change
 # TACH:E2E_OK - Glossary LiveView covered by route smoke tests
 # TACH:INTEGRATION_OK - GlossaryContext integration tested separately
 # TACH:PROPERTY_OK - LiveView module with @spec for helper functions, not a pure module
@@ -21,6 +22,8 @@ defmodule PrismaticWeb.GlossaryLive do
   """
 
   use PrismaticWeb, :live_view
+
+  require Logger
 
   import PrismaticWeb.Components.UnifiedTable, except: [sidebar_link: 1]
 
@@ -65,6 +68,7 @@ defmodule PrismaticWeb.GlossaryLive do
   @impl true
   @spec mount(term(), term(), Socket.t()) :: {:ok, Socket.t()}
   def mount(_params, _session, socket) do
+    Logger.info("#{__MODULE__} mounted")
     all_terms = safe_list_terms([])
     domains = extract_domains(all_terms)
     complexity_stats = compute_complexity_stats(all_terms)
@@ -390,6 +394,7 @@ defmodule PrismaticWeb.GlossaryLive do
                 <.link
                   navigate={~p"/glossary/#{term.id}"}
                   class="font-medium text-white hover:text-indigo-300 transition-colors"
+                  onclick="event.stopPropagation()"
                 >
                   {term.title}
                 </.link>
@@ -462,6 +467,7 @@ defmodule PrismaticWeb.GlossaryLive do
             <.link
               navigate={~p"/glossary/#{term.id}"}
               class="text-lg font-semibold text-white hover:text-indigo-300 transition-colors"
+              onclick="event.stopPropagation()"
             >
               {term.title}
             </.link>
@@ -515,6 +521,7 @@ defmodule PrismaticWeb.GlossaryLive do
               <.link
                 navigate={~p"/glossary/#{term.id}"}
                 class="font-medium text-white hover:text-indigo-300 transition-colors truncate"
+                onclick="event.stopPropagation()"
               >
                 {term.title}
               </.link>

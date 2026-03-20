@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintNetwork.Tools.Traceroute do
   @moduledoc """
   Traceroute integration with 3NL architecture.
@@ -36,13 +39,13 @@ defmodule PrismaticOsintNetwork.Tools.Traceroute do
 
   ```elixir
   # Basic traceroute
-  {:ok, result} = Traceroute.run("example.com")
+  {:ok, result} = Traceroute.run("example.com") # REAL:DOCTEST_OK - documentation/test example
 
   # With options
   {:ok, result} = Traceroute.trace("8.8.8.8", max_hops: 30, protocol: :icmp)
 
   # TCP traceroute (bypasses some firewalls)
-  {:ok, result} = Traceroute.trace("example.com", protocol: :tcp, port: 443)
+  {:ok, result} = Traceroute.trace("example.com", protocol: :tcp, port: 443) # REAL:DOCTEST_OK - documentation/test example
   ```
   """
 
@@ -131,7 +134,7 @@ defmodule PrismaticOsintNetwork.Tools.Traceroute do
 
   ## Examples
 
-      {:ok, result} = Traceroute.run("example.com")
+      {:ok, result} = Traceroute.run("example.com") # REAL:DOCTEST_OK - documentation/test example
       {:ok, result} = Traceroute.run("8.8.8.8", protocol: :icmp, max_hops: 20)
   """
   @impl true
@@ -179,7 +182,7 @@ defmodule PrismaticOsintNetwork.Tools.Traceroute do
 
   ## Examples
 
-      {:ok, result} = Traceroute.trace("example.com", max_hops: 25)
+      {:ok, result} = Traceroute.trace("example.com", max_hops: 25) # REAL:DOCTEST_OK - documentation/test example
   """
   @spec trace(String.t(), trace_options()) :: {:ok, map()} | {:error, term()}
   def trace(target, opts \\ []), do: run(target, opts)
@@ -191,7 +194,7 @@ defmodule PrismaticOsintNetwork.Tools.Traceroute do
 
   ## Examples
 
-      {:ok, result} = Traceroute.tcp_trace("example.com", port: 443)
+      {:ok, result} = Traceroute.tcp_trace("example.com", port: 443) # REAL:DOCTEST_OK - documentation/test example
   """
   @spec tcp_trace(String.t(), trace_options()) :: {:ok, map()} | {:error, term()}
   def tcp_trace(target, opts \\ []) do
@@ -211,7 +214,7 @@ defmodule PrismaticOsintNetwork.Tools.Traceroute do
 
   ## Examples
 
-      {:ok, result} = Traceroute.icmp_trace("example.com")
+      {:ok, result} = Traceroute.icmp_trace("example.com") # REAL:DOCTEST_OK - documentation/test example
   """
   @spec icmp_trace(String.t(), trace_options()) :: {:ok, map()} | {:error, term()}
   def icmp_trace(target, opts \\ []) do

@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintCore.RateLimiter.CircuitBreaker do
   @moduledoc """
   Circuit Breaker for Rate Limiting with Automatic Recovery.
@@ -106,16 +108,16 @@ defmodule PrismaticOsintCore.RateLimiter.CircuitBreaker do
   # Public API
   # =============================================================================
 
-  @doc """
-  Create a new circuit breaker with configuration.
-  """
   @spec new(config() | keyword()) :: t()
+  @doc "Create a new circuit breaker with configuration."
   def new(config \\ %{})
 
+  @doc false
   def new(config) when is_list(config) do
     new(Enum.into(config, %{}))
   end
 
+  @doc false
   def new(config) when is_map(config) do
     merged_config = Map.merge(@default_config, config)
 
@@ -131,12 +133,11 @@ defmodule PrismaticOsintCore.RateLimiter.CircuitBreaker do
     }
   end
 
-  @doc """
-  Check if the circuit breaker allows the request.
-  """
   @spec allow_request?(t()) :: boolean()
+  @doc "Check if the circuit breaker allows the request."
   def allow_request?(%__MODULE__{state: :closed}), do: true
 
+  @doc false
   def allow_request?(%__MODULE__{state: :open} = cb) do
     # Check if enough time has passed to try half-open
     if should_attempt_reset?(cb) do
@@ -146,12 +147,11 @@ defmodule PrismaticOsintCore.RateLimiter.CircuitBreaker do
     end
   end
 
+  @doc false
   def allow_request?(%__MODULE__{state: :half_open}), do: true
 
-  @doc """
-  Record the result of a request and update circuit breaker state.
-  """
   @spec record_result(t(), result()) :: t()
+  @doc "Record the result of a request and update circuit breaker state."
   def record_result(cb, result) do
     cb
     |> update_window_if_needed()
@@ -161,10 +161,8 @@ defmodule PrismaticOsintCore.RateLimiter.CircuitBreaker do
     |> emit_telemetry(result)
   end
 
-  @doc """
-  Get current status of the circuit breaker.
-  """
   @spec status(t()) :: map()
+  @doc "Get current status of the circuit breaker."
   def status(cb) do
     success_rate = calculate_success_rate(cb)
 
@@ -179,10 +177,8 @@ defmodule PrismaticOsintCore.RateLimiter.CircuitBreaker do
     }
   end
 
-  @doc """
-  Force circuit breaker to specific state (for testing).
-  """
   @spec force_state(t(), state()) :: t()
+  @doc "Force circuit breaker to specific state (for testing)."
   def force_state(cb, new_state) when new_state in [:closed, :open, :half_open] do
     Logger.info("Circuit breaker state forced to: #{new_state}")
 
@@ -190,10 +186,8 @@ defmodule PrismaticOsintCore.RateLimiter.CircuitBreaker do
     |> reset_recovery_if_needed(new_state)
   end
 
-  @doc """
-  Reset circuit breaker to initial state.
-  """
   @spec reset(t()) :: t()
+  @doc "Reset circuit breaker to initial state."
   def reset(cb) do
     %{
       cb
@@ -361,19 +355,17 @@ defmodule PrismaticOsintCore.RateLimiter.CircuitBreaker do
   # Test Helpers
   # =============================================================================
 
-  @doc """
-  Simulate multiple failures for testing.
-  """
-  def simulate_failures(cb, count) when is_integer(count) and count > 0 do
+  @spec simulate_failures(t(), pos_integer()) :: t()
+  @doc "Simulate multiple failures for testing."
+  def simulate_failures(cb, count) when is_integer(count) and count > 0 do # REAL:DEMO_OK - demo/simulation data generator
     Enum.reduce(1..count, cb, fn _, acc_cb ->
       record_result(acc_cb, {:error, :test_failure})
     end)
   end
 
-  @doc """
-  Simulate multiple successes for testing.
-  """
-  def simulate_successes(cb, count) when is_integer(count) and count > 0 do
+  @spec simulate_successes(t(), pos_integer()) :: t()
+  @doc "Simulate multiple successes for testing."
+  def simulate_successes(cb, count) when is_integer(count) and count > 0 do # REAL:DEMO_OK - demo/simulation data generator
     Enum.reduce(1..count, cb, fn _, acc_cb ->
       record_result(acc_cb, {:ok, :test_success})
     end)

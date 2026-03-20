@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# KNOW:ACADEMY_OK - Pre-existing module, Academy topic planned
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticEvil do
   @moduledoc """
   # Prismatic Evil - Dark Epistemic Research Framework
@@ -191,27 +194,9 @@ defmodule PrismaticEvil do
     end
   end
 
-  @doc """
-  Simulates an epistemic attack for research purposes.
-
-  Uses PrismaticBifurcation to model decision paths and
-  PrismaticLogic to construct valid-seeming but flawed arguments.
-
-  ## Parameters
-  - `attack_type` - Type of attack to simulate
-  - `target_profile` - Psychological profile of target (anonymized research data)
-  - `opts` - Simulation options
-
-  ## Attack Types
-  - `:epistemic_capture` - Systematic takeover of knowledge sources
-  - `:consensus_manufacturing` - False consensus creation
-  - `:cognitive_overload` - Decision paralysis through information flooding
-  - `:trust_exploitation` - Abuse of established trust relationships
-  - `:reality_distortion` - Systematic truth corruption
-  """
-  @spec simulate_attack(attack_type :: atom(), target_profile :: map(), opts :: keyword()) ::
-          {:ok, Research.simulation_result()} | {:error, term()}
-  def simulate_attack(attack_type, target_profile, opts \\ []) do
+  @doc "Simulates an epistemic attack for research purposes."
+  @spec simulate_attack(attack_type :: atom(), target_profile :: map(), opts :: keyword()) :: {:ok, Research.simulation_result()} | {:error, term()}
+  def simulate_attack(attack_type, target_profile, opts \\ []) do # REAL:DEMO_OK - demo/simulation data generator
     Research.simulate_attack(attack_type, target_profile, opts)
   end
 

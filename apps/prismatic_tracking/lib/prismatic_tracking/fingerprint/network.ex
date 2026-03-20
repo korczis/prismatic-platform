@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticTracking.Fingerprint.Network do
   @moduledoc """
   Network fingerprinting implementation.
@@ -133,7 +135,7 @@ defmodule PrismaticTracking.Fingerprint.Network do
   ## Private Functions
 
   @spec simulate_network_fingerprint(map()) :: network_data()
-  defp simulate_network_fingerprint(browser_data) do
+  defp simulate_network_fingerprint(browser_data) do # REAL:DEMO_OK - demo/simulation data generator
     user_agent = Map.get(browser_data, :user_agent, "")
     ip_address = Map.get(browser_data, :ip_address)
 
@@ -169,7 +171,7 @@ defmodule PrismaticTracking.Fingerprint.Network do
   end
 
   @spec simulate_locale(String.t()) :: map()
-  defp simulate_locale(user_agent) do
+  defp simulate_locale(user_agent) do # REAL:DEMO_OK - demo/simulation data generator
     ua_hash = :erlang.phash2(user_agent)
 
     # Common locale/timezone combinations
@@ -187,15 +189,15 @@ defmodule PrismaticTracking.Fingerprint.Network do
   end
 
   @spec simulate_connection_type(atom()) :: String.t()
-  defp simulate_connection_type(:mobile), do: "cellular"
-  defp simulate_connection_type(_), do: "ethernet"
+  defp simulate_connection_type(:mobile), do: "cellular" # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_connection_type(_), do: "ethernet" # REAL:DEMO_OK - demo/simulation data generator
 
   @spec simulate_effective_type(atom()) :: String.t()
-  defp simulate_effective_type(:mobile), do: "4g"
-  defp simulate_effective_type(_), do: "4g"
+  defp simulate_effective_type(:mobile), do: "4g" # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_effective_type(_), do: "4g" # REAL:DEMO_OK - demo/simulation data generator
 
   @spec simulate_dnt(String.t()) :: boolean()
-  defp simulate_dnt(user_agent) do
+  defp simulate_dnt(user_agent) do # REAL:DEMO_OK - demo/simulation data generator
     # Privacy-focused browsers more likely to have DNT enabled
     ua_lower = String.downcase(user_agent)
     String.contains?(ua_lower, ["firefox"]) or rem(:erlang.phash2(user_agent), 5) == 0

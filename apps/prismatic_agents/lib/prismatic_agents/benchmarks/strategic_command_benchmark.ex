@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticAgents.Benchmarks.StrategicCommandBenchmark do
   @moduledoc """
   Benchmark for StrategicCommand wait_for_task_completion optimization.
@@ -138,7 +140,7 @@ defmodule PrismaticAgents.Benchmarks.StrategicCommandBenchmark do
   end
 
   # Simulate fast task that completes immediately
-  defp simulate_fast_task_completion do
+  defp simulate_fast_task_completion do # REAL:DEMO_OK - demo/simulation data generator
     # Simulate checking status (immediate success)
     receive do
       :test -> :ok
@@ -148,7 +150,7 @@ defmodule PrismaticAgents.Benchmarks.StrategicCommandBenchmark do
   end
 
   # Simulate task with moderate delay (3 attempts)
-  defp simulate_moderate_delay_completion do
+  defp simulate_moderate_delay_completion do # REAL:DEMO_OK - demo/simulation data generator
     # Simulate exponential backoff: 100ms, 200ms, 400ms
     delays = [100, 200, 400]
 

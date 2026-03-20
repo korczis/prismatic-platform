@@ -703,6 +703,9 @@ config :prismatic_web, api_swagger_url: "http://localhost:4004/api/v1/swagger"
 # Enable dev routes for dashboard and mailbox
 config :prismatic_web, dev_routes: true
 
+# Enable dev-only chaos dashboard options (social/ethical scenarios)
+config :prismatic_web, show_dev_chaos_options: true
+
 # Configure LLM default model for providers
 config :prismatic_web,
   llm_default_model: "llama3.2"

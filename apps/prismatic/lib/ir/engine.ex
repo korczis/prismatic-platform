@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule IR.Engine do
   @moduledoc """
   Information Reasoning (IR) Engine for orchestrator workflows.
@@ -448,7 +451,7 @@ defmodule IR.Engine do
       :osint_investigation ->
         [
           %{id: "entity-1", type: :email, value: "target@example.com", confidence: 0.95},
-          %{id: "entity-2", type: :domain, value: "example.com", confidence: 0.88},
+          %{id: "entity-2", type: :domain, value: "example.com", confidence: 0.88}, # REAL:DOCTEST_OK - documentation/test example
           %{id: "entity-3", type: :person, value: "John Doe", confidence: 0.72}
         ]
 

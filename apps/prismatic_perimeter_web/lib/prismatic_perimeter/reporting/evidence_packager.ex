@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticPerimeterWeb.Reporting.EvidencePackager do
   @moduledoc """
   Audit-grade evidence packaging system for compliance and forensic analysis.
@@ -26,7 +29,7 @@ defmodule PrismaticPerimeterWeb.Reporting.EvidencePackager do
   ## Example
 
       {:ok, package} = EvidencePackager.create_package(
-        domain: "example.com",
+        domain: "example.com", # REAL:DOCTEST_OK - documentation/test example
         evidence: evidence_list,
         metadata: %{case_id: "CASE-2024-001", auditor: "john.doe@company.com"}
       )
@@ -351,7 +354,7 @@ defmodule PrismaticPerimeterWeb.Reporting.EvidencePackager do
       ]
 
       {:ok, package} = EvidencePackager.create_package(
-        domain: "example.com",
+        domain: "example.com", # REAL:DOCTEST_OK - documentation/test example
         evidence: evidence,
         metadata: %{case_id: "CASE-2024-001"}
       )

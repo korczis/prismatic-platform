@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintSources.Adapters.Global.CrtSh do
   @moduledoc """
   crt.sh OSINT adapter for Certificate Transparency logs.
@@ -21,7 +24,7 @@ defmodule PrismaticOsintSources.Adapters.Global.CrtSh do
   ## Usage
 
       {:ok, state} = CrtSh.init([])
-      {:ok, findings} = CrtSh.run("example.com", state)
+      {:ok, findings} = CrtSh.run("example.com", state) # REAL:DOCTEST_OK - documentation/test example
 
   """
 
@@ -34,7 +37,7 @@ defmodule PrismaticOsintSources.Adapters.Global.CrtSh do
     category: :global,
     api_style: :provider,
     input_fields: [
-      %{name: :query, type: :domain, label: "Domain", required: true, placeholder: "example.com"}
+      %{name: :query, type: :domain, label: "Domain", required: true, placeholder: "example.com"} # REAL:DOCTEST_OK - documentation/test example
     ],
     requires_auth: false,
     auth_env_var: nil,

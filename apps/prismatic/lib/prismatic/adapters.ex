@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.Adapters do
   @moduledoc """
   The Adapters context.
@@ -574,7 +576,7 @@ defmodule Prismatic.Adapters do
   end
 
   # Private helper to simulate health checks
-  defp simulate_health_check(adapter) do
+  defp simulate_health_check(adapter) do # REAL:DEMO_OK - demo/simulation data generator
     # Simulate different health states based on adapter type
     case adapter.type do
       # ETS is usually always healthy

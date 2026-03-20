@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticTracking.Fingerprint.WebGL do
   @moduledoc """
   WebGL fingerprinting implementation.
@@ -139,7 +141,7 @@ defmodule PrismaticTracking.Fingerprint.WebGL do
   ## Private Functions
 
   @spec simulate_webgl_fingerprint(map()) :: webgl_data()
-  defp simulate_webgl_fingerprint(browser_data) do
+  defp simulate_webgl_fingerprint(browser_data) do # REAL:DEMO_OK - demo/simulation data generator
     user_agent = Map.get(browser_data, :user_agent, "")
     os = detect_os(user_agent)
     gpu_profile = simulate_gpu_profile(os, user_agent)
@@ -182,7 +184,7 @@ defmodule PrismaticTracking.Fingerprint.WebGL do
   end
 
   @spec simulate_gpu_profile(atom(), String.t()) :: map()
-  defp simulate_gpu_profile(os, user_agent) do
+  defp simulate_gpu_profile(os, user_agent) do # REAL:DEMO_OK - demo/simulation data generator
     ua_hash = :erlang.phash2(user_agent)
 
     case os do
@@ -229,7 +231,7 @@ defmodule PrismaticTracking.Fingerprint.WebGL do
   end
 
   @spec simulate_extensions(String.t()) :: [String.t()]
-  defp simulate_extensions(vendor) do
+  defp simulate_extensions(vendor) do # REAL:DEMO_OK - demo/simulation data generator
     base_extensions = [
       "ANGLE_instanced_arrays",
       "EXT_blend_minmax",
@@ -265,7 +267,7 @@ defmodule PrismaticTracking.Fingerprint.WebGL do
   end
 
   @spec simulate_capabilities(map()) :: map()
-  defp simulate_capabilities(gpu_profile) do
+  defp simulate_capabilities(gpu_profile) do # REAL:DEMO_OK - demo/simulation data generator
     vendor = extract_vendor(gpu_profile.vendor)
 
     base_caps = %{

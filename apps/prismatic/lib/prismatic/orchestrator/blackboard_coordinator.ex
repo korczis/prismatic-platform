@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.Orchestrator.BlackboardCoordinator do
   @moduledoc """
   Blackboard coordination for canonical orchestration frames.
@@ -167,7 +170,7 @@ defmodule Prismatic.Orchestrator.BlackboardCoordinator do
         %{
           job_id: "job-789",
           type: :ir_execution,
-          payload: %{target: "example.com"}
+          payload: %{target: "example.com"} # REAL:DOCTEST_OK - documentation/test example
         },
         sequence: 1
       )

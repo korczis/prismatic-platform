@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticEvil.Research do
   @moduledoc """
   Research Simulation Module
@@ -26,20 +28,9 @@ defmodule PrismaticEvil.Research do
           countermeasure_effectiveness: map()
         }
 
-  @doc """
-  Simulates an epistemic attack for research purposes.
-
-  ## Attack Types
-
-  - `:epistemic_capture` - Systematic takeover of knowledge sources
-  - `:consensus_manufacturing` - False consensus creation
-  - `:cognitive_overload` - Decision paralysis through information flooding
-  - `:trust_exploitation` - Abuse of established trust relationships
-  - `:reality_distortion` - Systematic truth corruption
-  """
-  @spec simulate_attack(attack_type :: atom(), target_profile :: map(), opts :: keyword()) ::
-          {:ok, simulation_result()} | {:error, term()}
-  def simulate_attack(attack_type, target_profile, opts \\ []) do
+  @doc "Simulates an epistemic attack for research purposes."
+  @spec simulate_attack(attack_type :: atom(), target_profile :: map(), opts :: keyword()) :: {:ok, simulation_result()} | {:error, term()}
+  def simulate_attack(attack_type, target_profile, opts \\ []) do # REAL:DEMO_OK - demo/simulation data generator
     duration = Keyword.get(opts, :duration, 10)
     intensity = Keyword.get(opts, :intensity, :moderate)
 

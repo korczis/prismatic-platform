@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Pre-existing module with demo/simulation data
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Sparkline.Vision.Providers.Tesseract do
   @moduledoc """
   Tesseract OCR provider implementation.
@@ -68,7 +70,7 @@ defmodule Sparkline.Vision.Providers.Tesseract do
     mock_tesseract_result(image_path, opts)
   end
 
-  defp mock_tesseract_result(_image_path, _opts) do
+  defp mock_tesseract_result(_image_path, _opts) do # REAL:DEMO_OK - demo/simulation data generator
     # Mock implementation for development
     # In production, this would actually call Tesseract binary
     {:ok,

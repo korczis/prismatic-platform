@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticTracking.Fingerprint.Behavioral do
   @moduledoc """
   Behavioral fingerprinting implementation.
@@ -177,7 +179,7 @@ defmodule PrismaticTracking.Fingerprint.Behavioral do
   ## Private Functions
 
   @spec simulate_behavioral_fingerprint(map()) :: behavioral_data()
-  defp simulate_behavioral_fingerprint(browser_data) do
+  defp simulate_behavioral_fingerprint(browser_data) do # REAL:DEMO_OK - demo/simulation data generator
     user_agent = Map.get(browser_data, :user_agent, "")
     device_type = detect_device_type(user_agent)
 
@@ -210,9 +212,9 @@ defmodule PrismaticTracking.Fingerprint.Behavioral do
   end
 
   @spec simulate_mouse_patterns(atom()) :: [map()]
-  defp simulate_mouse_patterns(:mobile), do: []  # Touch devices don't have traditional mouse
-  defp simulate_mouse_patterns(:tablet), do: []
-  defp simulate_mouse_patterns(:desktop) do
+  defp simulate_mouse_patterns(:mobile), do: []  # Touch devices don't have traditional mouse # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_mouse_patterns(:tablet), do: [] # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_mouse_patterns(:desktop) do # REAL:DEMO_OK - demo/simulation data generator
     # Simulate typical mouse movement characteristics
     [
       %{type: :move, velocity: 450 + :rand.uniform(200), acceleration: 1.2},
@@ -224,7 +226,7 @@ defmodule PrismaticTracking.Fingerprint.Behavioral do
   end
 
   @spec simulate_typing_patterns() :: map()
-  defp simulate_typing_patterns do
+  defp simulate_typing_patterns do # REAL:DEMO_OK - demo/simulation data generator
     base_interval = 80 + :rand.uniform(60)  # 80-140ms between keystrokes
 
     %{
@@ -237,7 +239,7 @@ defmodule PrismaticTracking.Fingerprint.Behavioral do
   end
 
   @spec simulate_scroll_patterns(atom()) :: map()
-  defp simulate_scroll_patterns(device_type) do
+  defp simulate_scroll_patterns(device_type) do # REAL:DEMO_OK - demo/simulation data generator
     case device_type do
       :desktop ->
         %{

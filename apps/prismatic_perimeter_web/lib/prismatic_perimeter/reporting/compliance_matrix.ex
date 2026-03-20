@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticPerimeterWeb.Reporting.ComplianceMatrix do
   @moduledoc """
   Compliance Matrix Report Generation for External Attack Surface.
@@ -31,9 +34,9 @@ defmodule PrismaticPerimeterWeb.Reporting.ComplianceMatrix do
 
   ## Example
 
-      {:ok, matrix} = ComplianceMatrix.generate("example.com", [:nis2, :zkb_264_2025])
-      {:ok, gaps} = ComplianceMatrix.gap_analysis("example.com")
-      {:ok, roadmap} = ComplianceMatrix.remediation_roadmap("example.com")
+      {:ok, matrix} = ComplianceMatrix.generate("example.com", [:nis2, :zkb_264_2025]) # REAL:DOCTEST_OK - documentation/test example
+      {:ok, gaps} = ComplianceMatrix.gap_analysis("example.com") # REAL:DOCTEST_OK - documentation/test example
+      {:ok, roadmap} = ComplianceMatrix.remediation_roadmap("example.com") # REAL:DOCTEST_OK - documentation/test example
   """
 
   require Logger
@@ -107,7 +110,7 @@ defmodule PrismaticPerimeterWeb.Reporting.ComplianceMatrix do
 
   ## Examples
 
-      {:ok, report} = ComplianceMatrix.generate("example.com", [:nis2, :zkb_264_2025])
+      {:ok, report} = ComplianceMatrix.generate("example.com", [:nis2, :zkb_264_2025]) # REAL:DOCTEST_OK - documentation/test example
   """
   @spec generate(String.t(), [atom()], keyword()) :: {:ok, matrix_report()} | {:error, term()}
   def generate(domain, frameworks, opts \\ []) do

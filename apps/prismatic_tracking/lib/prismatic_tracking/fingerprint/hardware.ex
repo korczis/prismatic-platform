@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticTracking.Fingerprint.Hardware do
   @moduledoc """
   Hardware fingerprinting implementation.
@@ -115,7 +117,7 @@ defmodule PrismaticTracking.Fingerprint.Hardware do
   ## Private Functions
 
   @spec simulate_hardware_fingerprint(map()) :: hardware_data()
-  defp simulate_hardware_fingerprint(browser_data) do
+  defp simulate_hardware_fingerprint(browser_data) do # REAL:DEMO_OK - demo/simulation data generator
     user_agent = Map.get(browser_data, :user_agent, "")
     os = detect_os(user_agent)
     device_type = detect_device_type(user_agent)
@@ -156,7 +158,7 @@ defmodule PrismaticTracking.Fingerprint.Hardware do
   end
 
   @spec simulate_hardware_profile(atom(), atom(), String.t()) :: map()
-  defp simulate_hardware_profile(os, device_type, user_agent) do
+  defp simulate_hardware_profile(os, device_type, user_agent) do # REAL:DEMO_OK - demo/simulation data generator
     ua_hash = :erlang.phash2(user_agent)
 
     base_profile = case {os, device_type} do

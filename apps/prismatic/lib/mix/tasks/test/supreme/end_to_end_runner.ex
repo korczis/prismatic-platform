@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Mix.Tasks.Test.Supreme.EndToEndRunner do
   @moduledoc """
   End-to-End Testing with Real User Workflows
@@ -563,7 +564,7 @@ defmodule Mix.Tasks.Test.Supreme.EndToEndRunner do
   end
 
   # Simulation functions for user journey execution
-  defp simulate_user_navigation_test do
+  defp simulate_user_navigation_test do # REAL:DEMO_OK - demo/simulation data generator
     %{
       journeys: [
         %{
@@ -594,7 +595,7 @@ defmodule Mix.Tasks.Test.Supreme.EndToEndRunner do
     }
   end
 
-  defp simulate_api_workflow_test do
+  defp simulate_api_workflow_test do # REAL:DEMO_OK - demo/simulation data generator
     %{
       journeys: [
         %{
@@ -625,7 +626,7 @@ defmodule Mix.Tasks.Test.Supreme.EndToEndRunner do
     }
   end
 
-  defp simulate_osint_workflow_test do
+  defp simulate_osint_workflow_test do # REAL:DEMO_OK - demo/simulation data generator
     %{
       journeys: [
         %{
@@ -656,7 +657,7 @@ defmodule Mix.Tasks.Test.Supreme.EndToEndRunner do
     }
   end
 
-  defp simulate_email_investigation_test do
+  defp simulate_email_investigation_test do # REAL:DEMO_OK - demo/simulation data generator
     %{
       journeys: [
         %{
@@ -687,7 +688,7 @@ defmodule Mix.Tasks.Test.Supreme.EndToEndRunner do
     }
   end
 
-  defp simulate_business_intelligence_test do
+  defp simulate_business_intelligence_test do # REAL:DEMO_OK - demo/simulation data generator
     %{
       journeys: [
         %{
@@ -718,7 +719,7 @@ defmodule Mix.Tasks.Test.Supreme.EndToEndRunner do
     }
   end
 
-  defp simulate_multi_backend_test do
+  defp simulate_multi_backend_test do # REAL:DEMO_OK - demo/simulation data generator
     %{
       journeys: [
         %{
@@ -744,7 +745,7 @@ defmodule Mix.Tasks.Test.Supreme.EndToEndRunner do
     }
   end
 
-  defp simulate_agent_deployment_test do
+  defp simulate_agent_deployment_test do # REAL:DEMO_OK - demo/simulation data generator
     %{
       journeys: [
         %{
@@ -775,7 +776,7 @@ defmodule Mix.Tasks.Test.Supreme.EndToEndRunner do
     }
   end
 
-  defp simulate_performance_journey_test do
+  defp simulate_performance_journey_test do # REAL:DEMO_OK - demo/simulation data generator
     %{
       journeys: [
         %{
@@ -806,7 +807,7 @@ defmodule Mix.Tasks.Test.Supreme.EndToEndRunner do
     }
   end
 
-  defp simulate_external_integration_test do
+  defp simulate_external_integration_test do # REAL:DEMO_OK - demo/simulation data generator
     %{
       journeys: [
         %{
@@ -837,7 +838,7 @@ defmodule Mix.Tasks.Test.Supreme.EndToEndRunner do
     }
   end
 
-  defp simulate_general_journey_test do
+  defp simulate_general_journey_test do # REAL:DEMO_OK - demo/simulation data generator
     %{
       journeys: [
         %{

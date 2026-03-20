@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticAgents.MissionOrchestrator do
   @moduledoc """
   Master Mission Orchestrator for Impossible Mission Execution.
@@ -19,7 +22,7 @@ defmodule PrismaticAgents.MissionOrchestrator do
       {:ok, execution_id} = MissionOrchestrator.execute_impossible_mission(
         %{
           mission_type: "comprehensive_intelligence_gathering",
-          target: "example.com",
+          target: "example.com", # REAL:DOCTEST_OK - documentation/test example
           complexity_level: :impossible,
           constraints: [:real_time_requirements, :incomplete_information],
           success_criteria: %{coverage: 0.95, confidence: 0.90}

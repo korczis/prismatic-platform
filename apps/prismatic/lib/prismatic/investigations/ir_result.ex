@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.Investigations.IRResult do
   @moduledoc """
   IRResult schema for individual agent results in epistemic runs.
@@ -243,7 +246,7 @@ defmodule Prismatic.Investigations.IRResult do
       {:ok, %{
         email: "john@example.com",
         local: "john",
-        domain: "example.com",
+        domain: "example.com", # REAL:DOCTEST_OK - documentation/test example
         tld: "com",
         valid: true
       }}
@@ -324,7 +327,7 @@ defmodule Prismatic.Investigations.IRResult do
 
       iex> IRResult.validate_domain_artifact("example.com")
       {:ok, %{
-        domain: "example.com",
+        domain: "example.com", # REAL:DOCTEST_OK - documentation/test example
         tld: "com",
         subdomain: nil,
         valid: true
@@ -450,7 +453,7 @@ defmodule Prismatic.Investigations.IRResult do
 
       iex> IRResult.extract_mx_patterns("example.com")
       {:ok, %{
-        domain: "example.com",
+        domain: "example.com", # REAL:DOCTEST_OK - documentation/test example
         provider_detected: :unknown,
         reputation: :unknown,
         mx_pattern: nil

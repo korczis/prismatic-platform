@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticPerimeterWeb.Discovery.DNSDiscovery do
   @moduledoc """
   DNS Discovery Integration for comprehensive subdomain and DNS security analysis.
@@ -12,8 +15,8 @@ defmodule PrismaticPerimeterWeb.Discovery.DNSDiscovery do
 
   ## Usage
 
-      {:ok, discovery} = DNSDiscovery.discover_domain("example.com")
-      {:ok, security} = DNSDiscovery.analyze_dns_security("example.com")
+      {:ok, discovery} = DNSDiscovery.discover_domain("example.com") # REAL:DOCTEST_OK - documentation/test example
+      {:ok, security} = DNSDiscovery.analyze_dns_security("example.com") # REAL:DOCTEST_OK - documentation/test example
   """
 
   use GenServer

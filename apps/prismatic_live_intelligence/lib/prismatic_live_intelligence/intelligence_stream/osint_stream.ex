@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticLiveIntelligence.IntelligenceStream.OSINTStream do
   @moduledoc """
   Real-time OSINT data stream monitoring.
@@ -224,7 +226,7 @@ defmodule PrismaticLiveIntelligence.IntelligenceStream.OSINTStream do
   end
 
   # Simulation functions for demo purposes
-  defp simulate_osint_tool_execution(tool_slug, identifier, _session_id) do
+  defp simulate_osint_tool_execution(tool_slug, identifier, _session_id) do # REAL:DEMO_OK - demo/simulation data generator
     :timer.sleep(:rand.uniform(2000) + 1000)  # 1-3 seconds
 
     result = %{

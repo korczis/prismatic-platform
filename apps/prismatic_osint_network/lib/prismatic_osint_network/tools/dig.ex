@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintNetwork.Tools.Dig do
   @moduledoc """
   Dig (Domain Information Groper) integration with 3NL architecture.
@@ -36,19 +39,19 @@ defmodule PrismaticOsintNetwork.Tools.Dig do
 
   ```elixir
   # Basic A record lookup
-  {:ok, results} = Dig.run("example.com")
+  {:ok, results} = Dig.run("example.com") # REAL:DOCTEST_OK - documentation/test example
 
   # Multiple record types
-  {:ok, results} = Dig.lookup("example.com", record_types: [:a, :mx, :txt])
+  {:ok, results} = Dig.lookup("example.com", record_types: [:a, :mx, :txt]) # REAL:DOCTEST_OK - documentation/test example
 
   # Query specific nameserver
-  {:ok, results} = Dig.lookup("example.com", nameserver: "8.8.8.8")
+  {:ok, results} = Dig.lookup("example.com", nameserver: "8.8.8.8") # REAL:DOCTEST_OK - documentation/test example
 
   # Reverse DNS lookup
   {:ok, results} = Dig.reverse("8.8.8.8")
 
   # Zone transfer attempt
-  {:ok, results} = Dig.zone_transfer("example.com")
+  {:ok, results} = Dig.zone_transfer("example.com") # REAL:DOCTEST_OK - documentation/test example
   ```
   """
 
@@ -139,9 +142,9 @@ defmodule PrismaticOsintNetwork.Tools.Dig do
 
   ## Examples
 
-      {:ok, result} = Dig.run("example.com")
-      {:ok, result} = Dig.run("example.com", record_types: [:mx, :txt])
-      {:ok, result} = Dig.run("example.com", nameserver: "1.1.1.1")
+      {:ok, result} = Dig.run("example.com") # REAL:DOCTEST_OK - documentation/test example
+      {:ok, result} = Dig.run("example.com", record_types: [:mx, :txt]) # REAL:DOCTEST_OK - documentation/test example
+      {:ok, result} = Dig.run("example.com", nameserver: "1.1.1.1") # REAL:DOCTEST_OK - documentation/test example
   """
   @impl true
   @spec run(String.t(), lookup_options()) :: {:ok, map()} | {:error, term()}
@@ -190,7 +193,7 @@ defmodule PrismaticOsintNetwork.Tools.Dig do
 
   ## Examples
 
-      {:ok, result} = Dig.lookup("example.com", record_types: [:a, :aaaa, :mx])
+      {:ok, result} = Dig.lookup("example.com", record_types: [:a, :aaaa, :mx]) # REAL:DOCTEST_OK - documentation/test example
   """
   @spec lookup(String.t(), lookup_options()) :: {:ok, map()} | {:error, term()}
   def lookup(target, opts \\ []) do
@@ -227,7 +230,7 @@ defmodule PrismaticOsintNetwork.Tools.Dig do
 
   ## Examples
 
-      {:ok, result} = Dig.zone_transfer("example.com")
+      {:ok, result} = Dig.zone_transfer("example.com") # REAL:DOCTEST_OK - documentation/test example
   """
   @spec zone_transfer(String.t(), lookup_options()) :: {:ok, map()} | {:error, term()}
   def zone_transfer(domain, opts \\ []) do
@@ -281,7 +284,7 @@ defmodule PrismaticOsintNetwork.Tools.Dig do
 
   ## Examples
 
-      {:ok, result} = Dig.check_dnssec("example.com")
+      {:ok, result} = Dig.check_dnssec("example.com") # REAL:DOCTEST_OK - documentation/test example
   """
   @spec check_dnssec(String.t(), lookup_options()) :: {:ok, map()} | {:error, term()}
   def check_dnssec(domain, opts \\ []) do
@@ -315,7 +318,7 @@ defmodule PrismaticOsintNetwork.Tools.Dig do
 
   ## Examples
 
-      {:ok, result} = Dig.trace("example.com")
+      {:ok, result} = Dig.trace("example.com") # REAL:DOCTEST_OK - documentation/test example
   """
   @spec trace(String.t(), lookup_options()) :: {:ok, map()} | {:error, term()}
   def trace(domain, opts \\ []) do

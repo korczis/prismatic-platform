@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.OrchestrationDemo do
   @moduledoc """
   Demonstration module for P0 Orchestration Skeleton.
@@ -46,7 +49,7 @@ defmodule Prismatic.OrchestrationDemo do
       started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       metadata: %{
         operation: "osint_investigation",
-        target: "example.com",
+        target: "example.com", # REAL:DOCTEST_OK - documentation/test example
         priority: :high,
         investigator: "archer-supreme"
       }
@@ -365,7 +368,7 @@ defmodule Prismatic.OrchestrationDemo do
               issuer: "DigiCert Inc",
               valid_from: "2024-01-15",
               valid_until: "2025-01-14",
-              san: ["example.com", "www.example.com"]
+              san: ["example.com", "www.example.com"] # REAL:DOCTEST_OK - documentation/test example
             },
             ["ssl", "high-confidence"]
           ),

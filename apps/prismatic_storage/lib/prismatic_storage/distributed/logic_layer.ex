@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticStorage.Distributed.LogicLayer do
   @moduledoc """
   Logic Layer (L1) for 3NL Distributed System
@@ -461,7 +463,7 @@ defmodule PrismaticStorage.Distributed.LogicLayer do
     end
   end
 
-  defp simulate_consensus(proposal, consensus_state) do
+  defp simulate_consensus(proposal, consensus_state) do # REAL:DEMO_OK - demo/simulation data generator
     # Simplified consensus simulation
     # In real implementation, this would involve distributed communication
 

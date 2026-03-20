@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintSources.Adapters.Global.Onyphe do
   @moduledoc """
   Onyphe OSINT adapter for cyber threat intelligence.
@@ -38,7 +41,7 @@ defmodule PrismaticOsintSources.Adapters.Global.Onyphe do
         name: :query,
         type: :text,
         label: "Search Query",
-        placeholder: "example.com",
+        placeholder: "example.com", # REAL:DOCTEST_OK - documentation/test example
         required: true
       }
     ],

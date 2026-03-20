@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintCore.DistributedAgentCoordinator do
   @moduledoc """
   Distributed agent coordination system for complex OSINT operations.
@@ -53,7 +56,7 @@ defmodule PrismaticOsintCore.DistributedAgentCoordinator do
       # Coordinate a complex investigation
       {:ok, coordination_id} = DistributedAgentCoordinator.coordinate_investigation(%{
         investigation_id: "inv-12345",
-        target: "example.com",
+        target: "example.com", # REAL:DOCTEST_OK - documentation/test example
         depth: 3,
         required_sources: ["whois", "dns", "certificates"]
       })

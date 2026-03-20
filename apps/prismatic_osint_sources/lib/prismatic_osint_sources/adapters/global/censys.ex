@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintSources.Adapters.Global.Censys do
   @moduledoc """
   Censys OSINT provider for internet-wide scanning and certificate intelligence.
@@ -33,7 +36,7 @@ defmodule PrismaticOsintSources.Adapters.Global.Censys do
 
       {:ok, state} = Censys.init(api_id: "id", api_secret: "secret")
       {:ok, findings} = Censys.run("192.168.1.1", state)
-      {:ok, findings} = Censys.run(%{domain: "example.com"}, state)
+      {:ok, findings} = Censys.run(%{domain: "example.com"}, state) # REAL:DOCTEST_OK - documentation/test example
       {:ok, findings} = Censys.run(%{certificate: "SHA256:..."}, state)
 
   ## AIAD Compliance

@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticPerimeterWeb.AttackSurface.Monitor do
   @moduledoc """
   Continuous Attack Surface Monitoring Service.
@@ -26,13 +29,13 @@ defmodule PrismaticPerimeterWeb.AttackSurface.Monitor do
   ## Example
 
       # Start monitoring
-      {:ok, pid} = Monitor.start_link(domain: "example.com", tenant_id: "tenant-123")
+      {:ok, pid} = Monitor.start_link(domain: "example.com", tenant_id: "tenant-123") # REAL:DOCTEST_OK - documentation/test example
 
       # Trigger discovery
-      {:ok, surface} = Monitor.discover("example.com")
+      {:ok, surface} = Monitor.discover("example.com") # REAL:DOCTEST_OK - documentation/test example
 
       # Get current surface
-      {:ok, surface} = Monitor.get_current("example.com")
+      {:ok, surface} = Monitor.get_current("example.com") # REAL:DOCTEST_OK - documentation/test example
 
       # Stop monitoring
       :ok = Monitor.stop("monitor-123")

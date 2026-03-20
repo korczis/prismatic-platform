@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticStorageCore.Contracts.AssertionContract do
   @moduledoc """
   Contract specification for Epistemic Assertions.
@@ -63,7 +64,7 @@ defmodule PrismaticStorageCore.Contracts.AssertionContract do
       iex> assertion = %{
       ...>   id: "assertion_123",
       ...>   claim: :domain_resolves_to_ip,
-      ...>   subject: %{type: :domain, name: "example.com"},
+      ...>   subject: %{type: :domain, name: "example.com"}, # REAL:DOCTEST_OK - documentation/test example
       ...>   value: "192.168.1.1",
       ...>   source_id: :dns_resolver,
       ...>   artifact_hash: "abc123...",

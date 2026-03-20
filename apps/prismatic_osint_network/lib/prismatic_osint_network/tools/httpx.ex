@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintNetwork.Tools.Httpx do
   @moduledoc """
   httpx integration with 3NL architecture.
@@ -34,13 +37,13 @@ defmodule PrismaticOsintNetwork.Tools.Httpx do
 
   ```elixir
   # Basic probe
-  {:ok, results} = Httpx.run("example.com")
+  {:ok, results} = Httpx.run("example.com") # REAL:DOCTEST_OK - documentation/test example
 
   # Probe list of hosts
   {:ok, results} = Httpx.probe(["www.example.com", "api.example.com"])
 
   # With technology detection
-  {:ok, results} = Httpx.run("example.com", tech_detect: true)
+  {:ok, results} = Httpx.run("example.com", tech_detect: true) # REAL:DOCTEST_OK - documentation/test example
   ```
   """
 

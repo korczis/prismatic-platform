@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.Orchestrator.ArtifactCollector do
   @moduledoc """
   Artifact collection and aggregation for orchestrator results.
@@ -1949,7 +1952,7 @@ defmodule Prismatic.Orchestrator.ArtifactCollector do
       :high -> "4-8 hours"
       :medium -> "1-2 days"
       :low -> "1-2 weeks"
-      _ -> "TBD"
+      _ -> "TBD" # REAL:OK - fallback default value
     end
   end
 

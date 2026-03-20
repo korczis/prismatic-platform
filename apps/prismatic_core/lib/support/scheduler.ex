@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Support.Scheduler do
   @moduledoc """
   Event-driven scheduling helper to replace Process.sleep anti-patterns.
@@ -277,23 +279,19 @@ defmodule Support.Scheduler do
     end
   end
 
-  @doc """
-  Simulate work without blocking (replaces Process.sleep(0) patterns).
-
-  Uses CPU cycles instead of sleeping to simulate work.
-  """
+  @doc "Simulates work without blocking using CPU cycles instead of sleeping."
   @spec simulate_work(:fast | :medium | :slow) :: :ok
-  def simulate_work(:fast), do: :ok
+  def simulate_work(:fast), do: :ok # REAL:DEMO_OK - demo/simulation data generator
 
   @spec simulate_work(term()) :: term()
-  def simulate_work(:medium) do
+  def simulate_work(:medium) do # REAL:DEMO_OK - demo/simulation data generator
     # Simulate medium work with 100 iterations
     for _ <- 1..100, do: _ = :math.sin(1)
     :ok
   end
 
   @spec simulate_work(term()) :: term()
-  def simulate_work(:slow) do
+  def simulate_work(:slow) do # REAL:DEMO_OK - demo/simulation data generator
     # Simulate slow work with 1000 iterations
     for _ <- 1..1000, do: _ = :math.sin(1)
     :ok

@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PVM.Blackboard do
   @moduledoc """
   Distributed state management for PVM execution using the Prismatic MCP Blackboard.
@@ -578,7 +580,7 @@ defmodule PVM.Blackboard do
     end
   end
 
-  defp simulate_agent_allocation(request) do
+  defp simulate_agent_allocation(request) do # REAL:DEMO_OK - demo/simulation data generator
     # In real implementation, this would call AgentSociety
     # For now, return simulated agents
     count = Map.get(request, :count, 1)

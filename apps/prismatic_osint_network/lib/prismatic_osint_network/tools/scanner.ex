@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintNetwork.Tools.Scanner do
   @moduledoc """
   Unified Network Scanner Interface with 3NL architecture.
@@ -36,7 +39,7 @@ defmodule PrismaticOsintNetwork.Tools.Scanner do
 
   ```elixir
   # Unified scan
-  {:ok, result} = Scanner.scan("example.com", tools: [:dns, :http, :ports])
+  {:ok, result} = Scanner.scan("example.com", tools: [:dns, :http, :ports]) # REAL:DOCTEST_OK - documentation/test example
 
   # Check tool availability
   Scanner.available_tools()
@@ -188,8 +191,8 @@ defmodule PrismaticOsintNetwork.Tools.Scanner do
 
   ## Examples
 
-      {:ok, result} = Scanner.scan("example.com")
-      {:ok, result} = Scanner.scan("example.com", tools: [:dns, :http_probe])
+      {:ok, result} = Scanner.scan("example.com") # REAL:DOCTEST_OK - documentation/test example
+      {:ok, result} = Scanner.scan("example.com", tools: [:dns, :http_probe]) # REAL:DOCTEST_OK - documentation/test example
   """
   @spec scan(String.t(), scan_options()) :: {:ok, scan_result()} | {:error, term()}
   def scan(target, opts \\ []) do
@@ -245,7 +248,7 @@ defmodule PrismaticOsintNetwork.Tools.Scanner do
 
   ## Examples
 
-      {:ok, result} = Scanner.port_scan("example.com", ports: [80, 443, 8080])
+      {:ok, result} = Scanner.port_scan("example.com", ports: [80, 443, 8080]) # REAL:DOCTEST_OK - documentation/test example
   """
   @spec port_scan(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def port_scan(target, opts \\ []) do
@@ -269,7 +272,7 @@ defmodule PrismaticOsintNetwork.Tools.Scanner do
 
   ## Examples
 
-      {:ok, result} = Scanner.dns_enum("example.com")
+      {:ok, result} = Scanner.dns_enum("example.com") # REAL:DOCTEST_OK - documentation/test example
   """
   @spec dns_enum(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def dns_enum(target, opts \\ []) do
@@ -286,7 +289,7 @@ defmodule PrismaticOsintNetwork.Tools.Scanner do
 
   ## Examples
 
-      {:ok, result} = Scanner.whois_lookup("example.com")
+      {:ok, result} = Scanner.whois_lookup("example.com") # REAL:DOCTEST_OK - documentation/test example
   """
   @spec whois_lookup(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def whois_lookup(target, opts \\ []) do
@@ -318,7 +321,7 @@ defmodule PrismaticOsintNetwork.Tools.Scanner do
 
   ## Examples
 
-      {:ok, result} = Scanner.http_probe("example.com")
+      {:ok, result} = Scanner.http_probe("example.com") # REAL:DOCTEST_OK - documentation/test example
   """
   @spec http_probe(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def http_probe(target, opts \\ []) do
@@ -373,7 +376,7 @@ defmodule PrismaticOsintNetwork.Tools.Scanner do
 
   ## Examples
 
-      :ok = Scanner.validate_target("example.com")
+      :ok = Scanner.validate_target("example.com") # REAL:DOCTEST_OK - documentation/test example
       {:error, :private_ip} = Scanner.validate_target("192.168.1.1")
   """
   @spec validate_target(String.t()) :: :ok | {:error, term()}

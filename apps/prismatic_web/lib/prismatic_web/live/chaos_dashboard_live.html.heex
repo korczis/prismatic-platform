@@ -113,7 +113,7 @@
               <option value="process">Process Kill</option>
               <option value="data">Data Corruption</option>
               <option value="semantic">Semantic Deform</option>
-              <%= if Mix.env() != :prod do %>
+              <%= if Application.get_env(:prismatic_web, :show_dev_chaos_options, false) do %>
                 <option value="social">Social Disguise (DEV ONLY)</option>
                 <option value="ethical">Ethical Dilemma (DEV ONLY)</option>
               <% end %>

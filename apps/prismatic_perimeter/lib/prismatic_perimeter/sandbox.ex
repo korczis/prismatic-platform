@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticPerimeter.Sandbox do
   @moduledoc """
   Comprehensive sandboxing and isolation system for PrismaticPerimeter EASM operations.
@@ -31,11 +34,11 @@ defmodule PrismaticPerimeter.Sandbox do
       PrismaticPerimeter.Sandbox.initialize()
 
       # Verify discovery is allowed
-      PrismaticPerimeter.Sandbox.verify_discovery_allowed("example.com", :standard)
+      PrismaticPerimeter.Sandbox.verify_discovery_allowed("example.com", :standard) # REAL:DOCTEST_OK - documentation/test example
 
       # Execute with isolation
       PrismaticPerimeter.Sandbox.with_isolated_discovery(fn ->
-        do_discovery("example.com")
+        do_discovery("example.com") # REAL:DOCTEST_OK - documentation/test example
       end, timeout: 60_000)
 
       # Get isolation status
@@ -195,7 +198,7 @@ defmodule PrismaticPerimeter.Sandbox do
   ## Examples
 
       PrismaticPerimeter.Sandbox.with_isolated_discovery(fn ->
-        discover_assets("example.com")
+        discover_assets("example.com") # REAL:DOCTEST_OK - documentation/test example
       end, timeout: 30_000)
   """
   @spec with_isolated_discovery((-> term()), keyword()) :: {:ok, term()} | {:error, term()}

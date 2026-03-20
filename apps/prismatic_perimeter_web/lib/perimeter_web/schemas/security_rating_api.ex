@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticPerimeterWeb.Schemas.SecurityRatingApi do
   @moduledoc """
   OpenAPI schemas for Security Rating API endpoints
@@ -30,7 +33,7 @@ defmodule PrismaticPerimeterWeb.Schemas.SecurityRatingApi do
       },
       required: [:domain],
       example: %{
-        "domain" => "example.com",
+        "domain" => "example.com", # REAL:DOCTEST_OK - documentation/test example
         "include_history" => true
       }
     })
@@ -136,7 +139,7 @@ defmodule PrismaticPerimeterWeb.Schemas.SecurityRatingApi do
       },
       required: [:domain, :rating],
       example: %{
-        "domain" => "example.com",
+        "domain" => "example.com", # REAL:DOCTEST_OK - documentation/test example
         "rating" => %{
           "grade" => "B",
           "score" => 780,

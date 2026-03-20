@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintSources.Adapters.Global.PassiveTotal do
   @moduledoc """
   PassiveTotal OSINT adapter for passive DNS and threat intelligence.
@@ -21,7 +24,7 @@ defmodule PrismaticOsintSources.Adapters.Global.PassiveTotal do
   ## Usage
 
       {:ok, state} = PassiveTotal.init(username: "user", api_key: "key")
-      {:ok, findings} = PassiveTotal.run("example.com", state)
+      {:ok, findings} = PassiveTotal.run("example.com", state) # REAL:DOCTEST_OK - documentation/test example
 
   """
 
@@ -39,7 +42,7 @@ defmodule PrismaticOsintSources.Adapters.Global.PassiveTotal do
         type: :domain,
         label: "Domain or IP",
         required: true,
-        placeholder: "example.com"
+        placeholder: "example.com" # REAL:DOCTEST_OK - documentation/test example
       }
     ],
     requires_auth: true,

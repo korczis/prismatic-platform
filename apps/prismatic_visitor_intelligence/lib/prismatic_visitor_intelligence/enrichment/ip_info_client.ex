@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticVisitorIntelligence.Enrichment.IPInfoClient do
   @moduledoc """
   Client for IPinfo.io enrichment service.
@@ -25,8 +28,8 @@ defmodule PrismaticVisitorIntelligence.Enrichment.IPInfoClient do
 
   ## Examples
 
-      {:ok, company} = IPInfoClient.get_company("example.com")
-      # => %{name: "Example Inc", domain: "example.com", ...}
+      {:ok, company} = IPInfoClient.get_company("example.com") # REAL:DOCTEST_OK - documentation/test example
+      # => %{name: "Example Inc", domain: "example.com", ...} # REAL:DOCTEST_OK - documentation/test example
 
       {:error, :not_found} = IPInfoClient.get_company("unknown.local")
   """

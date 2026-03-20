@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.Epistemic.SelfDeep.Pipeline do
   @moduledoc """
   SELF-EPISTEMIC LAB PIPELINE
@@ -89,38 +91,8 @@ defmodule Prismatic.Epistemic.SelfDeep.Pipeline do
   # PUBLIC API - FULL PIPELINE
   # ===========================================================================
 
-  @doc """
-  Executes the full Self-Deep Digital Footprint Analysis pipeline.
-
-  ## Parameters
-
-  - `subject_data` - Raw digital footprint data containing:
-    - `:artifacts` - List of digital content items
-    - `:platform_data` - Platform-specific data (LinkedIn, Twitter, etc.)
-    - `:metadata` - Additional metadata
-  - `opts` - Pipeline options (see type spec)
-
-  ## Returns
-
-  Complete pipeline result including:
-  - Evidence graph from KUZU layer
-  - Generated hypotheses from PROLOG layer
-  - Validated hypotheses from LEAN layer
-  - Final epistemic report
-
-  ## Examples
-
-      subject_data = %{
-        artifacts: [
-          %{platform: :linkedin, content_type: :profile, raw_content: %{title: "CEO"}},
-          %{platform: :twitter, content_type: :post, raw_content: %{text: "Excited about AI"}}
-        ],
-        metadata: %{subject_id: "person_123"}
-      }
-
-      {:ok, report} = Pipeline.analyze_digital_footprint(subject_data)
-  """
   @spec analyze_digital_footprint(map(), keyword()) :: {:ok, pipeline_result()} | {:error, term()}
+  @doc "Executes the full Self-Deep Digital Footprint Analysis pipeline."
   def analyze_digital_footprint(subject_data, opts \\ []) do
     opts = Keyword.merge(@default_options, opts)
     start_time = System.monotonic_time(:millisecond)
@@ -165,47 +137,27 @@ defmodule Prismatic.Epistemic.SelfDeep.Pipeline do
   # PUBLIC API - INDIVIDUAL STAGES
   # ===========================================================================
 
-  @doc """
-  Stage 1: Extract evidence from raw digital footprint data.
-
-  Processes raw data into observable artifacts, metadata, and weak signals.
-  All outputs are pure OBSERVATION - no interpretation.
-  """
   @spec extract_evidence(map()) :: {:ok, map()} | {:error, term()}
+  @doc "Stage 1: Extract evidence from raw digital footprint data."
   def extract_evidence(subject_data) do
     stage_1_extract_evidence(subject_data)
   end
 
-  @doc """
-  Stage 2: Generate hypotheses from evidence graph.
-
-  Uses PROLOG layer to generate perception, reputation, and role hypotheses
-  from multiple observer perspectives.
-  """
   @spec generate_hypotheses(map(), keyword()) :: {:ok, [map()]} | {:error, term()}
+  @doc "Stage 2: Generate hypotheses from evidence graph."
   def generate_hypotheses(evidence_graph, opts \\ []) do
     opts = Keyword.merge(@default_options, opts)
     stage_2_generate_hypotheses(evidence_graph, opts)
   end
 
-  @doc """
-  Stage 3: Validate hypotheses against epistemic invariants.
-
-  Uses LEAN layer to enforce all epistemic invariants and filter
-  out hypotheses that violate constraints.
-  """
   @spec validate_hypotheses([map()], map()) :: {:ok, map()} | {:error, term()}
+  @doc "Stage 3: Validate hypotheses against epistemic invariants."
   def validate_hypotheses(hypotheses, evidence_graph) do
     stage_3_validate_hypotheses(hypotheses, evidence_graph)
   end
 
-  @doc """
-  Stage 4: Synthesize final report from validated hypotheses.
-
-  Creates structured report with hypotheses, counterfactuals, and
-  confidence assessments.
-  """
   @spec synthesize_report(map(), map(), keyword()) :: {:ok, map()} | {:error, term()}
+  @doc "Stage 4: Synthesize final report from validated hypotheses."
   def synthesize_report(evidence_graph, validation_result, opts \\ []) do
     opts = Keyword.merge(@default_options, opts)
     stage_4_synthesize_report(evidence_graph, validation_result, opts)
@@ -215,12 +167,8 @@ defmodule Prismatic.Epistemic.SelfDeep.Pipeline do
   # PUBLIC API - INCREMENTAL ANALYSIS
   # ===========================================================================
 
-  @doc """
-  Adds new evidence to existing analysis and updates hypotheses.
-
-  Useful for streaming or incremental analysis where new data arrives over time.
-  """
   @spec add_evidence(map(), map(), keyword()) :: {:ok, map()} | {:error, term()}
+  @doc "Adds new evidence to existing analysis and updates hypotheses."
   def add_evidence(existing_result, new_data, opts \\ []) do
     opts = Keyword.merge(@default_options, opts)
 
@@ -247,14 +195,9 @@ defmodule Prismatic.Epistemic.SelfDeep.Pipeline do
     end
   end
 
-  @doc """
-  Simulates how a specific observer type would perceive the subject.
-
-  Useful for targeted analysis of reputation in specific contexts.
-  """
-  @spec simulate_observer_perception(map(), Types.observer_model()) ::
-          {:ok, map()} | {:error, term()}
-  def simulate_observer_perception(evidence_graph, observer_type) do
+  @spec simulate_observer_perception(map(), Types.observer_model()) :: {:ok, map()} | {:error, term()}
+  @doc "Simulates how a specific observer type would perceive the subject."
+  def simulate_observer_perception(evidence_graph, observer_type) do # REAL:DEMO_OK - demo/simulation data generator
     observer_model = ObserverModel.get(observer_type)
 
     with {:ok, kb} <- PrologLayer.init_knowledge_base(),

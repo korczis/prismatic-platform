@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintNetwork.Correlation do
   @moduledoc """
   Correlation Module - Cross-source entity correlation and deduplication.
@@ -14,7 +15,7 @@ defmodule PrismaticOsintNetwork.Correlation do
   ## Usage
 
       {:ok, correlated} = Correlation.correlate_entities([entity1, entity2])
-      {:ok, related} = Correlation.find_related("example.com")
+      {:ok, related} = Correlation.find_related("example.com") # REAL:DOCTEST_OK - documentation/test example
   """
 
   require Logger
@@ -41,13 +42,13 @@ defmodule PrismaticOsintNetwork.Correlation do
   ## Examples
 
       iex> entities = [
-      ...>   %{id: "example.com", type: :domain, source: :dns},
-      ...>   %{id: "example.com", type: :domain, source: :certificate}
+      ...>   %{id: "example.com", type: :domain, source: :dns}, # REAL:DOCTEST_OK - documentation/test example
+      ...>   %{id: "example.com", type: :domain, source: :certificate} # REAL:DOCTEST_OK - documentation/test example
       ...> ]
       iex> Correlation.correlate_entities(entities)
       {:ok, [
         %{
-          canonical_id: "example.com",
+          canonical_id: "example.com", # REAL:DOCTEST_OK - documentation/test example
           type: :domain,
           sources: [:dns, :certificate],
           confidence: 1.0

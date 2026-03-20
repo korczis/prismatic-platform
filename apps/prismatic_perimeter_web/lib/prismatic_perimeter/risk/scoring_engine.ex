@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticPerimeterWeb.Risk.ScoringEngine do
   @moduledoc """
   Evidence-Based Risk Scoring Engine for Prismatic Perimeter MVP.
@@ -41,7 +44,7 @@ defmodule PrismaticPerimeterWeb.Risk.ScoringEngine do
   ## Usage
 
       # Calculate risk score for a domain
-      {:ok, score} = ScoringEngine.calculate("example.com", assessment_data)
+      {:ok, score} = ScoringEngine.calculate("example.com", assessment_data) # REAL:DOCTEST_OK - documentation/test example
 
       # Get detailed breakdown
       {:ok, breakdown} = ScoringEngine.explain_score(score)
@@ -133,7 +136,7 @@ defmodule PrismaticPerimeterWeb.Risk.ScoringEngine do
 
   ## Examples
 
-      {:ok, score} = ScoringEngine.calculate("example.com", %{
+      {:ok, score} = ScoringEngine.calculate("example.com", %{ # REAL:DOCTEST_OK - documentation/test example
         vulnerabilities: [%{cve: "CVE-2024-1234", cvss: 9.8}],
         services: [%{port: 22, state: :open}],
         dns: %{dnssec_enabled: false, spf_valid: true}

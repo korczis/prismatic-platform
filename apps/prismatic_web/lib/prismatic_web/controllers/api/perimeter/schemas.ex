@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticWeb.API.Perimeter.Schemas do
   @moduledoc """
   OpenAPI 3.0 schemas for Prismatic Perimeter API.
@@ -16,7 +19,7 @@ defmodule PrismaticWeb.API.Perimeter.Schemas do
       description: "Attack surface discovery request",
       type: :object,
       properties: %{
-        domain: %Schema{type: :string, description: "Target domain", example: "example.com"},
+        domain: %Schema{type: :string, description: "Target domain", example: "example.com"}, # REAL:DOCTEST_OK - documentation/test example
         depth: %Schema{
           type: :string,
           description: "Discovery depth",
@@ -33,7 +36,7 @@ defmodule PrismaticWeb.API.Perimeter.Schemas do
       },
       required: [:domain],
       example: %{
-        "domain" => "example.com",
+        "domain" => "example.com", # REAL:DOCTEST_OK - documentation/test example
         "depth" => "deep",
         "include" => ["domains", "ips", "certs"],
         "timeout" => 120
@@ -610,7 +613,7 @@ defmodule PrismaticWeb.API.Perimeter.Schemas do
       example: %{
         "success" => true,
         "data" => %{
-          "domain" => "example.com",
+          "domain" => "example.com", # REAL:DOCTEST_OK - documentation/test example
           "recommendations" => [
             %{
               "id" => "REM-SSL-001",
@@ -659,7 +662,7 @@ defmodule PrismaticWeb.API.Perimeter.Schemas do
       example: %{
         "success" => true,
         "data" => %{
-          "domain" => "example.com",
+          "domain" => "example.com", # REAL:DOCTEST_OK - documentation/test example
           "format" => "json",
           "integrity_hash" => "a3f2b8c9d4e5f6...",
           "replay_id" => "snap-20251231-abc123"

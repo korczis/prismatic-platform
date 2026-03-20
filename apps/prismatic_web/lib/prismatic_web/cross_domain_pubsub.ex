@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticWeb.CrossDomainPubSub do
   @moduledoc """
   Enhanced PubSub coordination for cross-domain real-time events.
@@ -29,7 +32,7 @@ defmodule PrismaticWeb.CrossDomainPubSub do
       # Broadcast intelligence gathering event
       PrismaticWeb.CrossDomainPubSub.broadcast_intelligence(%{
         type: :target_analyzed,
-        target: "example.com",
+        target: "example.com", # REAL:DOCTEST_OK - documentation/test example
         findings: %{reputation: :clean, threats: []}
       })
 

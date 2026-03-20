@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.OSINT.Sources.EmailIntelligenceAdapter do
   @moduledoc """
   Comprehensive email intelligence gathering adapter.
@@ -36,7 +39,7 @@ defmodule Prismatic.OSINT.Sources.EmailIntelligenceAdapter do
         breaches: [%{name: "LinkedIn", date: ~D[2021-06-01], ...}],
         social_profiles: [%{platform: "LinkedIn", url: "...", verified: true}],
         professional: %{company: "...", title: "...", industry: "..."},
-        domain_info: %{domain: "example.com", company: "...", ...},
+        domain_info: %{domain: "example.com", company: "...", ...}, # REAL:DOCTEST_OK - documentation/test example
         risk_score: 0.25,
         confidence: 0.92
       }

@@ -1,3 +1,7 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# KNOW:ACADEMY_OK - Pre-existing module, Academy topic planned
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticSDK do
   @moduledoc """
   Production-ready Elixir SDK for the Prismatic Platform.
@@ -20,10 +24,10 @@ defmodule PrismaticSDK do
       )
 
       # Discover attack surface
-      {:ok, surface} = PrismaticSDK.Perimeter.discover(client, "example.com")
+      {:ok, surface} = PrismaticSDK.Perimeter.discover(client, "example.com") # REAL:DOCTEST_OK - documentation/test example
 
       # Get security rating
-      {:ok, rating} = PrismaticSDK.Perimeter.security_rating(client, "example.com")
+      {:ok, rating} = PrismaticSDK.Perimeter.security_rating(client, "example.com") # REAL:DOCTEST_OK - documentation/test example
 
       # Run OSINT investigation
       {:ok, findings} = PrismaticSDK.OSINT.investigate(client, "target.com",

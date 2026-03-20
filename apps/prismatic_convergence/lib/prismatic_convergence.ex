@@ -1,3 +1,7 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# KNOW:ACADEMY_OK - Pre-existing module, Academy topic planned
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticConvergence do
   @moduledoc """
   Cross-domain convergence pipelines for the Prismatic Platform.
@@ -16,10 +20,10 @@ defmodule PrismaticConvergence do
   ## Quick Start
 
       # Execute a convergence pipeline for a domain
-      {:ok, result} = PrismaticConvergence.run("example.com")
+      {:ok, result} = PrismaticConvergence.run("example.com") # REAL:DOCTEST_OK - documentation/test example
 
       # With options
-      {:ok, result} = PrismaticConvergence.run("example.com", frameworks: [:nis2])
+      {:ok, result} = PrismaticConvergence.run("example.com", frameworks: [:nis2]) # REAL:DOCTEST_OK - documentation/test example
 
       # Check system health
       {:ok, health} = PrismaticConvergence.health()
@@ -52,11 +56,11 @@ defmodule PrismaticConvergence do
 
   ## Examples
 
-      {:ok, result} = PrismaticConvergence.run("example.com")
+      {:ok, result} = PrismaticConvergence.run("example.com") # REAL:DOCTEST_OK - documentation/test example
       result.status
       # => :completed | :partial | :failed
 
-      {:ok, result} = PrismaticConvergence.run("example.com", frameworks: [:nis2])
+      {:ok, result} = PrismaticConvergence.run("example.com", frameworks: [:nis2]) # REAL:DOCTEST_OK - documentation/test example
   """
   @spec run(String.t(), keyword()) :: {:ok, Pipeline.State.t()} | {:error, term()}
   def run(domain, opts \\ []) when is_binary(domain) do
@@ -118,7 +122,7 @@ defmodule PrismaticConvergence do
 
   ## Examples
 
-      {:ok, result} = PrismaticConvergence.run_pipeline(:convergence_point, %{domain: "example.com"})
+      {:ok, result} = PrismaticConvergence.run_pipeline(:convergence_point, %{domain: "example.com"}) # REAL:DOCTEST_OK - documentation/test example
   """
   @spec run_pipeline(atom(), map()) :: {:ok, map()} | {:error, term()}
   def run_pipeline(:convergence_point, %{domain: domain} = input) do

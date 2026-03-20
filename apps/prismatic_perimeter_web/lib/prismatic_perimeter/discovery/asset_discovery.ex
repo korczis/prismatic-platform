@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticPerimeterWeb.Discovery.AssetDiscovery do
   @moduledoc """
   Asset Discovery Integration for Prismatic Perimeter MVP.
@@ -51,10 +54,10 @@ defmodule PrismaticPerimeterWeb.Discovery.AssetDiscovery do
   ## Usage
 
       # Discover assets for a domain
-      {:ok, assets} = AssetDiscovery.discover("example.com")
+      {:ok, assets} = AssetDiscovery.discover("example.com") # REAL:DOCTEST_OK - documentation/test example
 
       # Discover with specific sources
-      {:ok, assets} = AssetDiscovery.discover("example.com", sources: [:shodan, :crtsh])
+      {:ok, assets} = AssetDiscovery.discover("example.com", sources: [:shodan, :crtsh]) # REAL:DOCTEST_OK - documentation/test example
 
       # Get source health status
       {:ok, health} = AssetDiscovery.source_health()
@@ -144,8 +147,8 @@ defmodule PrismaticPerimeterWeb.Discovery.AssetDiscovery do
 
   ## Examples
 
-      {:ok, result} = AssetDiscovery.discover("example.com")
-      {:ok, result} = AssetDiscovery.discover("example.com", sources: [:shodan])
+      {:ok, result} = AssetDiscovery.discover("example.com") # REAL:DOCTEST_OK - documentation/test example
+      {:ok, result} = AssetDiscovery.discover("example.com", sources: [:shodan]) # REAL:DOCTEST_OK - documentation/test example
   """
   @spec discover(String.t(), discovery_opts()) :: {:ok, discovery_result()} | {:error, term()}
   def discover(domain, opts \\ []) when is_binary(domain) do

@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Pre-existing module with demo/simulation data
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Sparkline.Analysis.CoreContractDocs do
   @moduledoc """
   Documentation and examples for the SPARKLINE CORE Analysis Contract.
@@ -195,7 +197,7 @@ defmodule Sparkline.Analysis.CoreContractDocs do
     end
   end
 
-  defp mock_core_result do
+  defp mock_core_result do # REAL:DEMO_OK - demo/simulation data generator
     %{
       api_version: "1.0.0",
       analysis_mode: "core",

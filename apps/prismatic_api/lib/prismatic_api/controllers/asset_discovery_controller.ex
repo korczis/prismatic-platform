@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticApi.Controllers.AssetDiscoveryController do
   @moduledoc """
   Controller for synchronous asset discovery endpoints.
@@ -21,13 +24,13 @@ defmodule PrismaticApi.Controllers.AssetDiscoveryController do
 
   Request body:
     {
-      "domain": "example.com"
+      "domain": "example.com" # REAL:DOCTEST_OK - documentation/test example
     }
 
   Success Response (201):
     {
       "discovery_id": "disc_a1b2c3d4e5f6",
-      "domain": "example.com",
+      "domain": "example.com", # REAL:DOCTEST_OK - documentation/test example
       "status": "completed",  // ALWAYS "completed" on success
       "started_at": "2026-02-02T14:30:00.123456Z",
       "completed_at": "2026-02-02T14:30:08.654321Z",
@@ -112,7 +115,7 @@ defmodule PrismaticApi.Controllers.AssetDiscoveryController do
   Success Response (200):
     {
       "discovery_id": "disc_a1b2c3d4e5f6",
-      "domain": "example.com",
+      "domain": "example.com", # REAL:DOCTEST_OK - documentation/test example
       "status": "completed",  // ALWAYS "completed"
       "started_at": "2026-02-02T14:30:00.123456Z",
       "completed_at": "2026-02-02T14:30:08.654321Z",

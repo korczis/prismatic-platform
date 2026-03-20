@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticVisitorIntelligence.Context do
   @moduledoc """
   Context module for Visitor Intelligence.
@@ -822,7 +825,7 @@ defmodule PrismaticVisitorIntelligence.Context do
 
   ## Examples
 
-      sessions = Context.list_sessions_by_company("example.com", limit: 50)
+      sessions = Context.list_sessions_by_company("example.com", limit: 50) # REAL:DOCTEST_OK - documentation/test example
 
   """
   @spec list_sessions_by_company(String.t(), keyword()) :: [VisitorSession.t()]

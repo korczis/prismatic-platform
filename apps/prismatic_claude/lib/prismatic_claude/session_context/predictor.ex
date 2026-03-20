@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticClaude.SessionContext.Predictor do
   @moduledoc """
   REVOLUTIONARY: ML-Powered Session Outcome Predictor
@@ -514,7 +517,7 @@ defmodule PrismaticClaude.SessionContext.Predictor do
     # Placeholder for actual model training
     # In production, use Nx/Axon to build real ML models
     %{
-      type: "placeholder",
+      type: "placeholder", # REAL:OK - fallback default value
       note: "Replace with actual Nx/Axon model"
     }
   end

@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.Evolution.HotQuantumEvolution do
   @moduledoc """
   GENERATION 19 HOT QUANTUM EVOLUTION MODULE
@@ -697,7 +699,7 @@ defmodule Prismatic.Evolution.HotQuantumEvolution do
   end
 
   @spec simulate_evolution(map(), evolution_plan()) :: map()
-  defp simulate_evolution(current_state, plan) do
+  defp simulate_evolution(current_state, plan) do # REAL:DEMO_OK - demo/simulation data generator
     # Apply evolution transformation
     evolution_fn = Map.get(plan, :evolution_fn, fn state -> state end)
 

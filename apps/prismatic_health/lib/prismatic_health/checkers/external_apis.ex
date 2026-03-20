@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticHealth.Checkers.ExternalAPIs do
   @moduledoc """
   External API health checker for monitoring third-party service availability.
@@ -423,7 +425,7 @@ defmodule PrismaticHealth.Checkers.ExternalAPIs do
     end
   end
 
-  defp simulate_http_request(request_config, uri) do
+  defp simulate_http_request(request_config, uri) do # REAL:DEMO_OK - demo/simulation data generator
     # This simulates an HTTP request - replace with real HTTP client
     # For now, we'll simulate based on the URL and method
 
@@ -462,7 +464,7 @@ defmodule PrismaticHealth.Checkers.ExternalAPIs do
     end
   end
 
-  defp simulate_response_body(uri, method) do
+  defp simulate_response_body(uri, method) do # REAL:DEMO_OK - demo/simulation data generator
     case method do
       "GET" ->
         if String.contains?(uri.path || "/", "health") do

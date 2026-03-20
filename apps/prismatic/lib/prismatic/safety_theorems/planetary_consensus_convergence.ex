@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.SafetyTheorems.PlanetaryConsensusConvergence do
   @moduledoc """
   GENERATION 19 SAFETY THEOREM: Planetary Consensus Convergence
@@ -553,7 +555,7 @@ defmodule Prismatic.SafetyTheorems.PlanetaryConsensusConvergence do
     |> Enum.uniq()
   end
 
-  defp simulate_consensus_rounds(agents, _proposal, max_rounds) do
+  defp simulate_consensus_rounds(agents, _proposal, max_rounds) do # REAL:DEMO_OK - demo/simulation data generator
     # Simulate Byzantine consensus convergence
     honest_fraction = 1.0 - byzantine_fraction(agents)
 

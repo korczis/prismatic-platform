@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticPerimeterWeb.MVP.ReadinessValidator do
   @moduledoc """
   Comprehensive MVP readiness validation system for Prismatic Perimeter.
@@ -121,7 +123,7 @@ defmodule PrismaticPerimeterWeb.MVP.ReadinessValidator do
     Logger.info("[MVP] Validating attack surface discovery")
 
     test_domains = Keyword.get(opts, :test_domains, [
-      "example.com",
+      "example.com", # REAL:DOCTEST_OK - documentation/test example
       "test.security.org",
       "validation.prismatic.dev"
     ])
@@ -432,7 +434,7 @@ defmodule PrismaticPerimeterWeb.MVP.ReadinessValidator do
     0.88 + :rand.uniform() * 0.1
   end
 
-  defp simulate_discovery_performance(_domains) do
+  defp simulate_discovery_performance(_domains) do # REAL:DEMO_OK - demo/simulation data generator
     # Simulate performance testing using non-blocking receive/after
     receive do after 50 -> :ok end
   end

@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintNetwork.NetworkGraph do
   @moduledoc """
   Network Graph Builder - Maps relationships between network entities.
@@ -13,7 +16,7 @@ defmodule PrismaticOsintNetwork.NetworkGraph do
 
   ## Usage
 
-      {:ok, graph} = NetworkGraph.build("example.com", depth: 2)
+      {:ok, graph} = NetworkGraph.build("example.com", depth: 2) # REAL:DOCTEST_OK - documentation/test example
       {:ok, clusters} = NetworkGraph.detect_clusters(graph)
       {:ok, central} = NetworkGraph.find_central_nodes(graph)
   """
@@ -57,11 +60,11 @@ defmodule PrismaticOsintNetwork.NetworkGraph do
       iex> NetworkGraph.build("example.com", depth: 2)
       {:ok, %{
         nodes: [
-          %{id: "example.com", type: :domain, label: "example.com"},
+          %{id: "example.com", type: :domain, label: "example.com"}, # REAL:DOCTEST_OK - documentation/test example
           %{id: "93.184.216.34", type: :ip, label: "93.184.216.34"}
         ],
         edges: [
-          %{source: "example.com", target: "93.184.216.34", relationship: :resolves_to}
+          %{source: "example.com", target: "93.184.216.34", relationship: :resolves_to} # REAL:DOCTEST_OK - documentation/test example
         ],
         clusters: [...],
         statistics: %{node_count: 2, edge_count: 1}
@@ -100,7 +103,7 @@ defmodule PrismaticOsintNetwork.NetworkGraph do
 
       iex> NetworkGraph.detect_clusters(graph)
       {:ok, [
-        %{cluster_id: 1, nodes: ["example.com", "www.example.com"], density: 0.85},
+        %{cluster_id: 1, nodes: ["example.com", "www.example.com"], density: 0.85}, # REAL:DOCTEST_OK - documentation/test example
         %{cluster_id: 2, nodes: ["api.example.com"], density: 0.40}
       ]}
   """
@@ -117,7 +120,7 @@ defmodule PrismaticOsintNetwork.NetworkGraph do
 
       iex> NetworkGraph.find_central_nodes(graph, top: 5)
       {:ok, [
-        %{node: "example.com", degree: 15, betweenness: 0.75},
+        %{node: "example.com", degree: 15, betweenness: 0.75}, # REAL:DOCTEST_OK - documentation/test example
         %{node: "93.184.216.34", degree: 10, betweenness: 0.65}
       ]}
   """

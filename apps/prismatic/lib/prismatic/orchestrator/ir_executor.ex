@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.Orchestrator.IRExecutor do
   @moduledoc """
   IR Engine execution interface for orchestrator.
@@ -523,7 +525,7 @@ defmodule Prismatic.Orchestrator.IRExecutor do
 
   @doc false
   @spec simulate_source_availability(atom() | String.t()) :: boolean()
-  defp simulate_source_availability(source) do
+  defp simulate_source_availability(source) do # REAL:DEMO_OK - demo/simulation data generator
     # Simulate source availability based on source type
     # In fallback mode, we simulate that most sources are available
     case source do

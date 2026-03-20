@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticPerimeter.DashboardAPI do
   @moduledoc """
   Public API for accessing the MVP Dashboard functionality.
@@ -97,13 +100,13 @@ defmodule PrismaticPerimeter.DashboardAPI do
   ## Examples
 
       # JSON export
-      {:ok, json} = PrismaticPerimeter.DashboardAPI.export("example.com", :json)
+      {:ok, json} = PrismaticPerimeter.DashboardAPI.export("example.com", :json) # REAL:DOCTEST_OK - documentation/test example
 
       # PDF report
-      {:ok, pdf_binary} = PrismaticPerimeter.DashboardAPI.export("example.com", :pdf)
+      {:ok, pdf_binary} = PrismaticPerimeter.DashboardAPI.export("example.com", :pdf) # REAL:DOCTEST_OK - documentation/test example
 
       # CSV metrics
-      {:ok, csv_text} = PrismaticPerimeter.DashboardAPI.export("example.com", :csv)
+      {:ok, csv_text} = PrismaticPerimeter.DashboardAPI.export("example.com", :csv) # REAL:DOCTEST_OK - documentation/test example
   """
   @spec export(String.t(), :json | :pdf | :csv, Keyword.t()) :: {:ok, binary()} | {:error, term()}
   def export(domain, format, opts \\ []) do

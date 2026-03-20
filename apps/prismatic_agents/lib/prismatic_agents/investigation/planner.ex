@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticAgents.Investigation.Planner do
   @moduledoc """
   Decomposes investigation targets into parallelizable agent tasks.
@@ -120,7 +123,7 @@ defmodule PrismaticAgents.Investigation.Planner do
   ## Examples
 
       {:ok, plan} = Planner.create_plan(%{
-        target: "example.com",
+        target: "example.com", # REAL:DOCTEST_OK - documentation/test example
         type: :comprehensive,
         domains: [:osint, :security]
       })

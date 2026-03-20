@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticApi.Guides.IntelligenceFusionGuide do
   @moduledoc """
   Comprehensive Integration Guide for Intelligence Fusion API.
@@ -115,7 +118,7 @@ defmodule PrismaticApi.Guides.IntelligenceFusionGuide do
     |------|-------------|---------------------|-------------------|
     | `company` | Business entity | Czech ARES, Commercial Register, Justice.cz | "Navigara s.r.o." |
     | `person` | Individual person | Social media OSINT, Email intelligence | "John Smith" |
-    | `domain` | Internet domain | Domain analysis, WHOIS, Shodan | "example.com" |
+    | `domain` | Internet domain | Domain analysis, WHOIS, Shodan | "example.com" | # REAL:DOCTEST_OK - documentation/test example
 
     ## API Endpoints
 

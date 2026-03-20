@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticPerimeterWeb.Exposure.Analyzer do
   @moduledoc """
   MVP-03: Exposure & Configuration Analysis
@@ -208,7 +210,7 @@ defmodule PrismaticPerimeterWeb.Exposure.Analyzer do
 
   # Separate function with runtime value to prevent Dialyzer constant folding
   @spec simulate_ssl_grade() :: ssl_grade()
-  defp simulate_ssl_grade do
+  defp simulate_ssl_grade do # REAL:DEMO_OK - demo/simulation data generator
     # In production this would analyze actual SSL configuration
     # Use Application.get_env to prevent compile-time constant folding
     Application.get_env(:prismatic_perimeter, :default_ssl_grade, :b)

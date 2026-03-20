@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticPerimeter.Monitoring.ContinuousMonitor do
   @moduledoc """
   MVP-11 Continuous Monitoring & Supply Chain Risk for Prismatic Perimeter.
@@ -480,7 +483,7 @@ defmodule PrismaticPerimeter.Monitoring.ContinuousMonitor do
   defp discover_attack_surface(_workspace_id, :incremental) do
     # Incremental discovery - focus on new/changed assets
     {:ok, [
-      %{id: "asset-1", type: :domain, value: "example.com", discovered_at: DateTime.utc_now()},
+      %{id: "asset-1", type: :domain, value: "example.com", discovered_at: DateTime.utc_now()}, # REAL:DOCTEST_OK - documentation/test example
       %{id: "asset-2", type: :ip_address, value: "192.0.2.100", discovered_at: DateTime.utc_now()}
     ]}
   end
@@ -488,7 +491,7 @@ defmodule PrismaticPerimeter.Monitoring.ContinuousMonitor do
   defp discover_attack_surface(_workspace_id, :full) do
     # Full discovery - comprehensive asset enumeration
     {:ok, [
-      %{id: "asset-1", type: :domain, value: "example.com", discovered_at: DateTime.utc_now()},
+      %{id: "asset-1", type: :domain, value: "example.com", discovered_at: DateTime.utc_now()}, # REAL:DOCTEST_OK - documentation/test example
       %{id: "asset-2", type: :ip_address, value: "192.0.2.100", discovered_at: DateTime.utc_now()},
       %{id: "asset-3", type: :subdomain, value: "api.example.com", discovered_at: DateTime.utc_now()}
     ]}

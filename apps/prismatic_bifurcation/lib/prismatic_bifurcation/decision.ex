@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticBifurcation.Decision do
   @moduledoc """
   Decision trajectory analysis for bifurcation detection.
@@ -488,7 +490,7 @@ defmodule PrismaticBifurcation.Decision do
   end
 
   @spec simulate_scenario_probability(scenario(), pos_integer(), pos_integer()) :: float()
-  defp simulate_scenario_probability(scenario, samples, horizon) do
+  defp simulate_scenario_probability(scenario, samples, horizon) do # REAL:DEMO_OK - demo/simulation data generator
     # Monte Carlo simulation of scenario probability
     if monte_carlo_available?() and samples > 0 and horizon > 0 do
       try do
@@ -655,7 +657,7 @@ defmodule PrismaticBifurcation.Decision do
   end
 
   @spec simulate_single_run(scenario(), pos_integer()) :: float()
-  defp simulate_single_run(scenario, mini_samples) do
+  defp simulate_single_run(scenario, mini_samples) do # REAL:DEMO_OK - demo/simulation data generator
     # Single simulation run for uncertainty estimation
     simulation_params = %{
       initial_conditions: scenario.initial_conditions || %{},

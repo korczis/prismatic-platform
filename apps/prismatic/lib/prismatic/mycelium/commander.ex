@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.Mycelium.Commander do
   @moduledoc """
   Central command module for mycelial network operations.
@@ -682,7 +684,7 @@ defmodule Prismatic.Mycelium.Commander do
   end
 
   @spec simulate_propagation([atom()], [atom()], keyword()) :: {:ok, map()}
-  defp simulate_propagation(source_domains, target_domains, _opts) do
+  defp simulate_propagation(source_domains, target_domains, _opts) do # REAL:DEMO_OK - demo/simulation data generator
     # Simulate pattern discovery and propagation
     patterns_per_domain = 5 + :rand.uniform(10)
     total_patterns = length(source_domains) * patterns_per_domain

@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticBifurcation.DIL.OrchestrateIntegration do
   @moduledoc """
   Decision Integrity Layer - Orchestrate Command Integration.
@@ -42,7 +44,7 @@ defmodule PrismaticBifurcation.DIL.OrchestrateIntegration do
       # Wrap orchestrator dispatch with DIL
       {:ok, result} = OrchestrateIntegration.dispatch_with_dil(%{
         type: "ir_analysis",
-        payload: %{target: "example.com"},
+        payload: %{target: "example.com"}, # REAL:DOCTEST_OK - documentation/test example
         context: %{user: "analyst"}
       })
 
@@ -508,7 +510,7 @@ defmodule PrismaticBifurcation.DIL.OrchestrateIntegration do
     end, opts)
   end
 
-  defp mock_orchestration_result(command) do
+  defp mock_orchestration_result(command) do # REAL:DEMO_OK - demo/simulation data generator
     {:ok, %{
       session: %{id: "mock_session_#{:rand.uniform(10000)}"},
       jobs: [],

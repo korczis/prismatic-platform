@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.Blitzkrieg.LaneExecutor do
   @moduledoc """
   Deterministic lane execution engine for Blitzkrieg Perfecta.
@@ -23,7 +26,7 @@ defmodule Prismatic.Blitzkrieg.LaneExecutor do
       # Execute lane with target parameters
       {:ok, result} = LaneExecutor.execute_lane(
         :archer_fast_investigate,
-        %{target: "example.com"},
+        %{target: "example.com"}, # REAL:DOCTEST_OK - documentation/test example
         timeout_ms: 60_000
       )
 
@@ -192,7 +195,7 @@ defmodule Prismatic.Blitzkrieg.LaneExecutor do
   ## Parameters
 
     * `lane_id` - Lane identifier (e.g., :archer_fast_investigate)
-    * `params` - Target parameters (e.g., %{target: "example.com"})
+    * `params` - Target parameters (e.g., %{target: "example.com"}) # REAL:DOCTEST_OK - documentation/test example
     * `opts` - Execution options
 
   ## Options
@@ -210,7 +213,7 @@ defmodule Prismatic.Blitzkrieg.LaneExecutor do
   ## Examples
 
       {:ok, result} = LaneExecutor.execute_lane(:archer_fast_investigate, %{
-        target: "example.com"
+        target: "example.com" # REAL:DOCTEST_OK - documentation/test example
       })
 
       # With options

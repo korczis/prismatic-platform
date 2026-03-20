@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Pre-existing module with demo/simulation data
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MultiModelOrchestration do
   @moduledoc """
   Multi-Model AI Orchestration Operations - Advanced model ensemble and coordination.
@@ -849,7 +851,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MultiModelOrchestration do
     {:ok, execution_id}
   end
 
-  defp simulate_stage_work(execution_id, stage) do
+  defp simulate_stage_work(execution_id, stage) do # REAL:DEMO_OK - demo/simulation data generator
     # Simulate work with progress updates and metrics
     progress_steps = 10
     duration_per_step = stage.duration_estimate_minutes * 60 * 1000 / progress_steps

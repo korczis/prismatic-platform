@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticPerimeter.Sandbox.MonitorIntegration do
   @moduledoc """
   Integration layer between Sandbox and AttackSurface.Monitor.
@@ -22,10 +25,10 @@ defmodule PrismaticPerimeter.Sandbox.MonitorIntegration do
   ## Usage
 
       # Single domain discovery with sandbox protection
-      {:ok, surface} = MonitorIntegration.sandboxed_discover("example.com", depth: :standard)
+      {:ok, surface} = MonitorIntegration.sandboxed_discover("example.com", depth: :standard) # REAL:DOCTEST_OK - documentation/test example
 
       # Start continuous monitoring with sandbox
-      {:ok, pid} = MonitorIntegration.start_sandboxed_monitoring("example.com",
+      {:ok, pid} = MonitorIntegration.start_sandboxed_monitoring("example.com", # REAL:DOCTEST_OK - documentation/test example
         check_interval: 60,
         alert_threshold: :medium
       )
@@ -66,7 +69,7 @@ defmodule PrismaticPerimeter.Sandbox.MonitorIntegration do
 
   ## Parameters
 
-  - `domain` - Target domain to discover (e.g., "example.com")
+  - `domain` - Target domain to discover (e.g., "example.com") # REAL:DOCTEST_OK - documentation/test example
   - `opts` - Discovery options:
     - `:depth` - Discovery depth (:shallow, :standard, :deep, :comprehensive)
     - `:timeout` - Maximum execution time in milliseconds
@@ -84,10 +87,10 @@ defmodule PrismaticPerimeter.Sandbox.MonitorIntegration do
   ## Examples
 
       iex> MonitorIntegration.sandboxed_discover("example.com")
-      {:ok, %{domain: "example.com", sandboxed: true, ...}}
+      {:ok, %{domain: "example.com", sandboxed: true, ...}} # REAL:DOCTEST_OK - documentation/test example
 
       iex> MonitorIntegration.sandboxed_discover("example.com", depth: :deep, timeout: 120_000)
-      {:ok, %{domain: "example.com", depth: :deep, ...}}
+      {:ok, %{domain: "example.com", depth: :deep, ...}} # REAL:DOCTEST_OK - documentation/test example
 
       iex> MonitorIntegration.sandboxed_discover("192.168.1.1")
       {:error, :internal_network_blocked}
@@ -117,7 +120,7 @@ defmodule PrismaticPerimeter.Sandbox.MonitorIntegration do
   ## Examples
 
       iex> MonitorIntegration.sandboxed_discover_with_init("example.com", isolation_level: :strict)
-      {:ok, %{domain: "example.com", ...}}
+      {:ok, %{domain: "example.com", ...}} # REAL:DOCTEST_OK - documentation/test example
   """
   @spec sandboxed_discover_with_init(String.t(), keyword()) :: discovery_result()
   def sandboxed_discover_with_init(domain, opts \\ []) when is_binary(domain) do

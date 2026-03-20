@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticLiveIntelligence.IntelligenceStream.MarketStream do
   @moduledoc """
   Real-time Market Intelligence stream monitoring.
@@ -314,7 +316,7 @@ defmodule PrismaticLiveIntelligence.IntelligenceStream.MarketStream do
   end
 
   # Simulation functions
-  defp simulate_company_market_monitoring(company, session_id) do
+  defp simulate_company_market_monitoring(company, session_id) do # REAL:DEMO_OK - demo/simulation data generator
     :timer.sleep(3000)
 
     intel_data = %{
@@ -333,7 +335,7 @@ defmodule PrismaticLiveIntelligence.IntelligenceStream.MarketStream do
     )
   end
 
-  defp simulate_domain_market_monitoring(domain, session_id) do
+  defp simulate_domain_market_monitoring(domain, session_id) do # REAL:DEMO_OK - demo/simulation data generator
     :timer.sleep(2000)
 
     trend_data = %{
@@ -351,7 +353,7 @@ defmodule PrismaticLiveIntelligence.IntelligenceStream.MarketStream do
     )
   end
 
-  defp simulate_generic_market_monitoring(entity, session_id) do
+  defp simulate_generic_market_monitoring(entity, session_id) do # REAL:DEMO_OK - demo/simulation data generator
     :timer.sleep(1500)
 
     market_data = %{

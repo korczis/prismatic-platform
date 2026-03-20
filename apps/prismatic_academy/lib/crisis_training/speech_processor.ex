@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule CrisisTraining.SpeechProcessor do
   @moduledoc """
   Real-time speech processing and analysis pipeline for voice negotiation training.
@@ -312,7 +314,7 @@ defmodule CrisisTraining.SpeechProcessor do
     end
   end
 
-  defp mock_transcribe(audio_data, format) do
+  defp mock_transcribe(audio_data, format) do # REAL:DEMO_OK - demo/simulation data generator
     # Mock transcription for development
     # In production, this would call external speech recognition API
 

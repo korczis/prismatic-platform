@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.Orchestration.Job do
   @moduledoc """
   Orchestration job management with lifecycle tracking and ETS-based persistence.
@@ -36,7 +39,7 @@ defmodule Prismatic.Orchestration.Job do
       # Enqueue a new job
       {:ok, job} = Job.enqueue("sess-123", :agent_execution, %{
         agent_id: "osint-specialist",
-        target: "example.com"
+        target: "example.com" # REAL:DOCTEST_OK - documentation/test example
       })
 
       # Start job execution

@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticReleaseManagement.GitOperations do
   @moduledoc """
   Safe Git operations for release management with rollback capabilities.
@@ -627,7 +629,7 @@ defmodule PrismaticReleaseManagement.GitOperations do
   end
 
   @spec simulate_commit_result(String.t(), String.t()) :: {:ok, map()}
-  defp simulate_commit_result(version, message) do
+  defp simulate_commit_result(version, message) do # REAL:DEMO_OK - demo/simulation data generator
     {:ok, %{
       commit_sha: "simulated_" <> Base.encode16(:crypto.strong_rand_bytes(4), case: :lower),
       message: message,

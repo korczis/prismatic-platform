@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Mix.Tasks.Darwinize do
   @moduledoc """
   Darwinian Evolution Command - Natural Selection for IR/PVM Optimization
@@ -435,7 +437,7 @@ defmodule Mix.Tasks.Darwinize do
   # Simulation Functions (Integrate with actual engines when available)
   # ============================================================================
 
-  defp simulate_evolution(task_type, generations, config) do
+  defp simulate_evolution(task_type, generations, config) do # REAL:DEMO_OK - demo/simulation data generator
     # Simulate evolution progress
     initial_fitness = 0.5 + :rand.uniform() * 0.2
 
@@ -472,7 +474,7 @@ defmodule Mix.Tasks.Darwinize do
     }
   end
 
-  defp simulate_island_evolution(task_type, config, island_config) do
+  defp simulate_island_evolution(task_type, config, island_config) do # REAL:DEMO_OK - demo/simulation data generator
     islands =
       Enum.map(0..(config.islands - 1), fn id ->
         base_fitness = 0.5 + :rand.uniform() * 0.3
@@ -501,7 +503,7 @@ defmodule Mix.Tasks.Darwinize do
     }
   end
 
-  defp simulate_mutations(task_type, config) do
+  defp simulate_mutations(task_type, config) do # REAL:DEMO_OK - demo/simulation data generator
     mutations_applied = config.population * 3
     successful = round(mutations_applied * 0.6)
     neutral = round(mutations_applied * 0.25)
@@ -520,7 +522,7 @@ defmodule Mix.Tasks.Darwinize do
     }
   end
 
-  defp simulate_convergence_evolution(task_type, config) do
+  defp simulate_convergence_evolution(task_type, config) do # REAL:DEMO_OK - demo/simulation data generator
     initial_fitness = 0.5 + :rand.uniform() * 0.2
     target = config.fitness_target
 
@@ -557,7 +559,7 @@ defmodule Mix.Tasks.Darwinize do
     }
   end
 
-  defp simulate_coevolution(task_type, config) do
+  defp simulate_coevolution(task_type, config) do # REAL:DEMO_OK - demo/simulation data generator
     specializations = [:latency, :quality, :cost, :throughput]
 
     islands =

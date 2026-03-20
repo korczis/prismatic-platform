@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticPerimeterWeb.Schemas.AssetDiscoveryApi do
   @moduledoc """
   OpenAPI schemas for Asset Discovery API endpoints
@@ -36,7 +39,7 @@ defmodule PrismaticPerimeterWeb.Schemas.AssetDiscoveryApi do
       },
       required: [:target],
       example: %{
-        "target" => "example.com",
+        "target" => "example.com", # REAL:DOCTEST_OK - documentation/test example
         "asset_types" => ["domain", "ip", "service"],
         "depth" => "standard"
       }
@@ -82,7 +85,7 @@ defmodule PrismaticPerimeterWeb.Schemas.AssetDiscoveryApi do
         "confidence" => 0.98,
         "metadata" => %{
           "dns_records" => ["A", "AAAA", "MX"],
-          "parent_domain" => "example.com"
+          "parent_domain" => "example.com" # REAL:DOCTEST_OK - documentation/test example
         },
         "risk_score" => 45
       }
@@ -199,7 +202,7 @@ defmodule PrismaticPerimeterWeb.Schemas.AssetDiscoveryApi do
       },
       required: [:target, :discovery_id, :status, :started_at],
       example: %{
-        "target" => "example.com",
+        "target" => "example.com", # REAL:DOCTEST_OK - documentation/test example
         "discovery_id" => "disc_abc123",
         "status" => "completed",
         "assets_found" => 15,

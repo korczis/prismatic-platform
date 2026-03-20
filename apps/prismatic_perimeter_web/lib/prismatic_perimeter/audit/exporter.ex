@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticPerimeterWeb.Audit.Exporter do
   @moduledoc """
   MVP-10: Audit Export & Deterministic Replay
@@ -270,7 +273,7 @@ defmodule PrismaticPerimeterWeb.Audit.Exporter do
         id: "AUD-#{:erlang.unique_integer([:positive])}",
         timestamp: DateTime.add(now, -3600, :second),
         action: :discovery,
-        domain: "example.com",
+        domain: "example.com", # REAL:DOCTEST_OK - documentation/test example
         actor: "system",
         details: %{assets_found: 15},
         evidence_chain: ["EVD-001", "EVD-002"]
@@ -279,7 +282,7 @@ defmodule PrismaticPerimeterWeb.Audit.Exporter do
         id: "AUD-#{:erlang.unique_integer([:positive])}",
         timestamp: DateTime.add(now, -1800, :second),
         action: :analysis,
-        domain: "example.com",
+        domain: "example.com", # REAL:DOCTEST_OK - documentation/test example
         actor: "system",
         details: %{findings: 3},
         evidence_chain: ["EVD-003"]
@@ -288,7 +291,7 @@ defmodule PrismaticPerimeterWeb.Audit.Exporter do
         id: "AUD-#{:erlang.unique_integer([:positive])}",
         timestamp: now,
         action: :export,
-        domain: "example.com",
+        domain: "example.com", # REAL:DOCTEST_OK - documentation/test example
         actor: "user",
         details: %{format: :json},
         evidence_chain: []

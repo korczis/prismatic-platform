@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Pre-existing module with demo/simulation data
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticWeb.Perimeter.AssetsLive do
   @moduledoc """
   Prismatic Perimeter Assets Page - Asset Discovery and Inventory.
@@ -201,7 +204,7 @@ defmodule PrismaticWeb.Perimeter.AssetsLive do
       %{
         id: "demo-domain-1",
         type: :domain,
-        value: "example.com",
+        value: "example.com", # REAL:DOCTEST_OK - documentation/test example
         risk_level: :low,
         discovered_at: DateTime.utc_now(),
         status: :monitored

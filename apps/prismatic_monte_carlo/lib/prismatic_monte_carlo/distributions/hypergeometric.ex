@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticMonteCarlo.Distributions.Hypergeometric do
   @moduledoc """
   Hypergeometric distribution implementation.
@@ -156,9 +158,9 @@ defmodule PrismaticMonteCarlo.Distributions.Hypergeometric do
     simulate_draws(n_total, k_success, n_draws, 0)
   end
 
-  defp simulate_draws(_n_total, _k_success, 0, successes), do: successes
+  defp simulate_draws(_n_total, _k_success, 0, successes), do: successes # REAL:DEMO_OK - demo/simulation data generator
 
-  defp simulate_draws(n_total, k_success, n_remaining, successes) when n_total > 0 do
+  defp simulate_draws(n_total, k_success, n_remaining, successes) when n_total > 0 do # REAL:DEMO_OK - demo/simulation data generator
     # Probability of drawing a success
     prob = k_success / n_total
     drawn_success = :rand.uniform() < prob
@@ -170,7 +172,7 @@ defmodule PrismaticMonteCarlo.Distributions.Hypergeometric do
     end
   end
 
-  defp simulate_draws(_, _, _, successes), do: successes
+  defp simulate_draws(_, _, _, successes), do: successes # REAL:DEMO_OK - demo/simulation data generator
 
   # ============================================================================
   # Statistical Behaviour Implementation

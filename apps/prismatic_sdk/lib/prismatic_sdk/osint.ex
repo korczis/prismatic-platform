@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticSDK.OSINT do
   @moduledoc """
   Open Source Intelligence (OSINT) API wrapper.
@@ -16,7 +19,7 @@ defmodule PrismaticSDK.OSINT do
       client = PrismaticSDK.Client.new(api_key: "***REMOVED***")
 
       # Run investigation across multiple sources
-      {:ok, findings} = PrismaticSDK.OSINT.investigate(client, "example.com",
+      {:ok, findings} = PrismaticSDK.OSINT.investigate(client, "example.com", # REAL:DOCTEST_OK - documentation/test example
         sources: [:whois, :dns, :certificates, :shodan]
       )
 
@@ -79,10 +82,10 @@ defmodule PrismaticSDK.OSINT do
   ## Examples
 
       # Full investigation with automatic source selection
-      {:ok, results} = PrismaticSDK.OSINT.investigate(client, "example.com")
+      {:ok, results} = PrismaticSDK.OSINT.investigate(client, "example.com") # REAL:DOCTEST_OK - documentation/test example
 
       # Targeted investigation with specific sources
-      {:ok, results} = PrismaticSDK.OSINT.investigate(client, "example.com",
+      {:ok, results} = PrismaticSDK.OSINT.investigate(client, "example.com", # REAL:DOCTEST_OK - documentation/test example
         sources: [:whois, :dns, :certificates, :shodan, :virustotal],
         timeout: 60_000,
         min_confidence: 0.7
@@ -98,7 +101,7 @@ defmodule PrismaticSDK.OSINT do
 
       {:ok, %{
         id: "inv_1234567890",
-        target: "example.com",
+        target: "example.com", # REAL:DOCTEST_OK - documentation/test example
         findings: [
           %{
             id: "find_001",
@@ -419,7 +422,7 @@ defmodule PrismaticSDK.OSINT do
   ## Examples
 
       # Find email addresses for a domain
-      {:ok, emails} = PrismaticSDK.OSINT.hunter_io(client, "example.com")
+      {:ok, emails} = PrismaticSDK.OSINT.hunter_io(client, "example.com") # REAL:DOCTEST_OK - documentation/test example
 
   """
   @spec hunter_io(client(), String.t()) :: {:ok, map()} | {:error, term()}
@@ -438,7 +441,7 @@ defmodule PrismaticSDK.OSINT do
 
   ## Examples
 
-      {:ok, :domain} = PrismaticSDK.OSINT.validate_target(client, "example.com")
+      {:ok, :domain} = PrismaticSDK.OSINT.validate_target(client, "example.com") # REAL:DOCTEST_OK - documentation/test example
       {:ok, :ip} = PrismaticSDK.OSINT.validate_target(client, "192.168.1.1")
       {:ok, :email} = PrismaticSDK.OSINT.validate_target(client, "user@example.com")
       {:error, :invalid_format} = PrismaticSDK.OSINT.validate_target(client, "not-valid")

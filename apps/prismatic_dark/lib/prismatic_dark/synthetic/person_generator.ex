@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticDark.Synthetic.PersonGenerator do
   @moduledoc """
   Generates synthetic person profiles for educational surveillance simulations.
@@ -54,7 +57,7 @@ defmodule PrismaticDark.Synthetic.PersonGenerator do
   ]
 
   @educational_domains [
-    "example.com", "synthetic.edu", "educational.org", "privacy-demo.net",
+    "example.com", "synthetic.edu", "educational.org", "privacy-demo.net", # REAL:DOCTEST_OK - documentation/test example
     "learning-sim.edu", "digital-literacy.org", "surveillance-education.com"
   ]
 

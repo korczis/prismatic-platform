@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintSources.Adapters.Global.URLScan do
   @moduledoc """
   URLScan.io OSINT provider for website scanning and analysis.
@@ -34,7 +37,7 @@ defmodule PrismaticOsintSources.Adapters.Global.URLScan do
       {:ok, state} = URLScan.init(api_key: "***REMOVED***")
       {:ok, findings} = URLScan.run("https://example.com", state)
       {:ok, findings} = URLScan.run(%{url: "https://example.com"}, state)
-      {:ok, findings} = URLScan.run(%{domain: "example.com"}, state)
+      {:ok, findings} = URLScan.run(%{domain: "example.com"}, state) # REAL:DOCTEST_OK - documentation/test example
       {:ok, findings} = URLScan.run(%{uuid: "result-uuid"}, state)
 
   ## AIAD Compliance

@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticAnalytics.AnomalyDetector do
   @moduledoc """
   Advanced Anomaly Detection Engine
@@ -548,7 +550,7 @@ defmodule PrismaticAnalytics.AnomalyDetector do
 
   # Simulated ML-based Detection Methods
 
-  defp simulate_isolation_forest_detection(data, parameters) do
+  defp simulate_isolation_forest_detection(data, parameters) do # REAL:DEMO_OK - demo/simulation data generator
     # Simplified simulation of isolation forest
     contamination_rate = parameters.contamination
     anomaly_count = max(1, round(length(data) * contamination_rate))
@@ -574,7 +576,7 @@ defmodule PrismaticAnalytics.AnomalyDetector do
     end)
   end
 
-  defp simulate_lstm_detection(data, parameters) do
+  defp simulate_lstm_detection(data, parameters) do # REAL:DEMO_OK - demo/simulation data generator
     # Simplified LSTM-based time series anomaly detection
     sequence_length = parameters.sequence_length
 
@@ -606,7 +608,7 @@ defmodule PrismaticAnalytics.AnomalyDetector do
     end
   end
 
-  defp simulate_clustering_detection(data, parameters, sensitivity) do
+  defp simulate_clustering_detection(data, parameters, sensitivity) do # REAL:DEMO_OK - demo/simulation data generator
     # Simplified clustering-based anomaly detection
     threshold_percentile = case sensitivity do
       :low -> 99

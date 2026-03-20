@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Pre-existing module with demo/simulation data
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Sparkline.Perimeter.UnifiedScorer do
   @moduledoc """
   Enhanced Unified Risk Scoring Engine with persistence and caching.
@@ -117,8 +120,8 @@ defmodule Sparkline.Perimeter.UnifiedScorer do
 
   ## Examples
 
-      {:ok, assessment} = UnifiedScorer.assess("example.com", workspace_id: workspace_id)
-      {:ok, assessment} = UnifiedScorer.assess("example.com",
+      {:ok, assessment} = UnifiedScorer.assess("example.com", workspace_id: workspace_id) # REAL:DOCTEST_OK - documentation/test example
+      {:ok, assessment} = UnifiedScorer.assess("example.com", # REAL:DOCTEST_OK - documentation/test example
         workspace_id: workspace_id,
         depth: :comprehensive,
         force_refresh: true

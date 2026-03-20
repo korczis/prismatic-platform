@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.PVM.Engine do
   @moduledoc """
   PVM (Process Virtual Machine) execution engine with step-by-step control.
@@ -710,7 +712,7 @@ defmodule Prismatic.PVM.Engine do
   end
 
   @spec simulate_osint_data(String.t()) :: map()
-  defp simulate_osint_data(operation) do
+  defp simulate_osint_data(operation) do # REAL:DEMO_OK - demo/simulation data generator
     %{
       operation: operation,
       sources: ["haveibeenpwned", "shodan", "virustotal"],
@@ -720,7 +722,7 @@ defmodule Prismatic.PVM.Engine do
   end
 
   @spec simulate_analysis(String.t(), [term()]) :: map()
-  defp simulate_analysis(operation, _inputs) do
+  defp simulate_analysis(operation, _inputs) do # REAL:DEMO_OK - demo/simulation data generator
     %{
       operation: operation,
       risk_level: :medium,

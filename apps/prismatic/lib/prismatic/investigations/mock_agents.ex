@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.Investigations.MockAgents do
   @moduledoc """
   Mock agent response generator for epistemic investigation testing.
@@ -530,7 +533,7 @@ defmodule Prismatic.Investigations.MockAgents do
   defp extract_domain(email) do
     case String.split(email, "@") do
       [_user, domain] -> domain
-      _ -> "example.com"
+      _ -> "example.com" # REAL:DOCTEST_OK - documentation/test example
     end
   end
 

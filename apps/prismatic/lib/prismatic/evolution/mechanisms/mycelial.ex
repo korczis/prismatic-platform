@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.Evolution.Mechanisms.Mycelial do
   @moduledoc """
   Mycelial Evolution Mechanism - Network-based pattern propagation.
@@ -468,7 +470,7 @@ defmodule Prismatic.Evolution.Mechanisms.Mycelial do
     end
   end
 
-  defp simulate_propagation(population, _state) do
+  defp simulate_propagation(population, _state) do # REAL:DEMO_OK - demo/simulation data generator
     %{
       patterns_discovered: Enum.count(population),
       success_rate: 0.92 + :rand.uniform() * 0.08,

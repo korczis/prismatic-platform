@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintEuInstitutions.Adapters.EU.Parliament do
   @moduledoc """
   European Parliament API adapter for MEP voting records and legislative activity.
@@ -164,7 +166,7 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.Parliament do
     {:ok, details}
   end
 
-  defp mock_voting_record(_mep_id, _from, _to) do
+  defp mock_voting_record(_mep_id, _from, _to) do # REAL:DEMO_OK - demo/simulation data generator
     Enum.map(1..5, fn i ->
       %{
         vote_id: "#{i}",

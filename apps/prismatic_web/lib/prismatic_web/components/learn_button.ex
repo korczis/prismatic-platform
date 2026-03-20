@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticWeb.Components.LearnButton do
   @moduledoc """
   Universal Learn Button Component
@@ -13,7 +16,7 @@ defmodule PrismaticWeb.Components.LearnButton do
 
       <.learn_button
         target="glossary:bifurcation"
-        context={%{source: "perimeter_dashboard", domain: "example.com"}}
+        context={%{source: "perimeter_dashboard", domain: "example.com"}} # REAL:DOCTEST_OK - documentation/test example
         mode="auto"
       />
 

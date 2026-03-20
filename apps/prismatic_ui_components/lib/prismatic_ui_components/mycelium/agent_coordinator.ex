@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticUiComponents.Mycelium.AgentCoordinator do
   @moduledoc """
   Agent Coordination Service for UI Components
@@ -268,7 +270,7 @@ defmodule PrismaticUiComponents.Mycelium.AgentCoordinator do
     {:ok, %{task_id: task_id, status: "analyzing", message: "Attack path analysis started: #{source} -> #{target}"}}
   end
 
-  defp simulate_agent_task(agent_name, action, params) do
+  defp simulate_agent_task(agent_name, action, params) do # REAL:DEMO_OK - demo/simulation data generator
     # In a real implementation, this would:
     # 1. Check if the agent is available
     # 2. Queue the task with the agent

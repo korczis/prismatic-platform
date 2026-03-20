@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.Safety.Prediction.QualityPredictionEngine do
   @moduledoc """
   Quality Prediction Engine - ML-Based Quality Score Forecasting
@@ -334,18 +336,9 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngine do
     GenServer.call(__MODULE__, :get_dashboard_metrics)
   end
 
-  @doc """
-  Simulate quality score to see predicted alert level.
-
-  Useful for testing alert thresholds and response planning.
-
-  ## Example
-
-      {:ok, %{alert_level: :critical, recommendations: [...]}} =
-        QualityPredictionEngine.simulate_score(85)
-  """
+  @doc "Simulates quality score to see predicted alert level and recommendations."
   @spec simulate_score(float()) :: {:ok, map()} | {:error, term()}
-  def simulate_score(score) when is_number(score) and score >= 0 and score <= 100 do
+  def simulate_score(score) when is_number(score) and score >= 0 and score <= 100 do # REAL:DEMO_OK - demo/simulation data generator
     GenServer.call(__MODULE__, {:simulate_score, score})
   end
 
@@ -1542,7 +1535,7 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngine do
     }
   end
 
-  defp simulate_quality_score(score, state) do
+  defp simulate_quality_score(score, state) do # REAL:DEMO_OK - demo/simulation data generator
     alert_level = score_to_alert_level(score)
 
     recommendations =

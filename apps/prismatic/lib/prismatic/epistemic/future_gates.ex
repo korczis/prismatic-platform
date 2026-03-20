@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.Epistemic.FutureGates do
   @moduledoc """
   FUTURE GATES - PHASE 7 ALPINE TASK GRAPH
@@ -58,16 +60,8 @@ defmodule Prismatic.Epistemic.FutureGates do
   # CAPABILITY STATUS
   # ============================================================================
 
-  @doc """
-  Returns status of a future capability.
-
-  Each capability has:
-  - `:status` - :not_started, :prepared, :active, :deprecated
-  - `:readiness` - 0.0 to 1.0 readiness score
-  - `:blockers` - List of blocking issues
-  - `:next_steps` - What's needed to activate
-  """
   @spec capability_status(atom()) :: map()
+  @doc "Returns status of a future capability including readiness score, blockers, and next steps."
   def capability_status(:proof_carrying) do
     %{
       name: "Proof-Carrying Inference",
@@ -93,6 +87,7 @@ defmodule Prismatic.Epistemic.FutureGates do
     }
   end
 
+  @doc false
   def capability_status(:ai_audits_ai) do
     %{
       name: "AI-Audits-AI Framework",
@@ -118,6 +113,7 @@ defmodule Prismatic.Epistemic.FutureGates do
     }
   end
 
+  @doc false
   def capability_status(:regulator_mode) do
     %{
       name: "Regulator Read-Only Mode",
@@ -144,6 +140,7 @@ defmodule Prismatic.Epistemic.FutureGates do
     }
   end
 
+  @doc false
   def capability_status(:enterprise_explainability) do
     %{
       name: "Enterprise Explainability Export",
@@ -170,6 +167,7 @@ defmodule Prismatic.Epistemic.FutureGates do
     }
   end
 
+  @doc false
   def capability_status(capability) do
     %{
       name: to_string(capability),
@@ -181,10 +179,8 @@ defmodule Prismatic.Epistemic.FutureGates do
     }
   end
 
-  @doc """
-  Returns status of all future capabilities.
-  """
   @spec all_capabilities_status() :: [map()]
+  @doc "Returns status of all future capabilities."
   def all_capabilities_status do
     [:proof_carrying, :ai_audits_ai, :regulator_mode, :enterprise_explainability]
     |> Enum.map(&capability_status/1)
@@ -194,13 +190,8 @@ defmodule Prismatic.Epistemic.FutureGates do
   # PROOF-CARRYING INFERENCE (POC)
   # ============================================================================
 
-  @doc """
-  Generates a proof obligation for a hypothesis.
-
-  This is a POC - it generates the structure that would be sent
-  to Lean4 for formal verification.
-  """
   @spec generate_proof_obligation(Hypothesis.t()) :: {:ok, map()}
+  @doc "Generates a proof obligation for a hypothesis (POC for Lean4 formal verification)."
   def generate_proof_obligation(%Hypothesis{} = hypothesis) do
     obligation = %{
       id: "po_#{hypothesis.id}",
@@ -259,11 +250,9 @@ defmodule Prismatic.Epistemic.FutureGates do
     {:ok, obligation}
   end
 
-  @doc """
-  Simulates proof verification (POC - actual verification requires Lean4).
-  """
   @spec simulate_proof_verification(map()) :: {:ok, map()} | {:error, map()}
-  def simulate_proof_verification(obligation) do
+  @doc "Simulates proof verification (POC - actual verification requires Lean4)."
+  def simulate_proof_verification(obligation) do # REAL:DEMO_OK - demo/simulation data generator
     # Simulate verification based on hypothesis properties
     results =
       Enum.map(obligation.propositions, fn prop ->
@@ -317,13 +306,8 @@ defmodule Prismatic.Epistemic.FutureGates do
   # AI-AUDITS-AI HOOKS
   # ============================================================================
 
-  @doc """
-  Prepares an audit request for cross-AI validation.
-
-  This creates a structured request that could be sent to another
-  AI system for independent verification.
-  """
   @spec prepare_audit_request(Hypothesis.t(), keyword()) :: {:ok, map()}
+  @doc "Prepares an audit request for cross-AI validation."
   def prepare_audit_request(%Hypothesis{} = hypothesis, opts \\ []) do
     audit_type = Keyword.get(opts, :audit_type, :full)
 
@@ -372,10 +356,8 @@ defmodule Prismatic.Epistemic.FutureGates do
     {:ok, request}
   end
 
-  @doc """
-  Processes an audit response (simulated for POC).
-  """
   @spec process_audit_response(map(), map()) :: {:ok, map()}
+  @doc "Processes an audit response (simulated for POC)."
   def process_audit_response(request, response) do
     # In real implementation, this would validate and process
     # the response from another AI system
@@ -397,12 +379,8 @@ defmodule Prismatic.Epistemic.FutureGates do
   # REGULATOR READ-ONLY MODE
   # ============================================================================
 
-  @doc """
-  Exports data in regulator-friendly read-only format.
-
-  Creates an immutable, auditable export of epistemic decisions.
-  """
   @spec regulator_export(EpistemicOutputs.Report.t(), atom()) :: {:ok, map()}
+  @doc "Exports data in regulator-friendly read-only format."
   def regulator_export(%EpistemicOutputs.Report{} = report, mode \\ :read_only) do
     export = %{
       export_id: "reg_export_#{System.system_time(:millisecond)}",
@@ -460,10 +438,8 @@ defmodule Prismatic.Epistemic.FutureGates do
     {:ok, export}
   end
 
-  @doc """
-  Generates compliance attestation document.
-  """
   @spec generate_compliance_attestation(map()) :: {:ok, String.t()}
+  @doc "Generates compliance attestation document."
   def generate_compliance_attestation(export) do
     attestation = """
     COMPLIANCE ATTESTATION
@@ -515,13 +491,8 @@ defmodule Prismatic.Epistemic.FutureGates do
   # ENTERPRISE EXPLAINABILITY
   # ============================================================================
 
-  @doc """
-  Generates enterprise-ready explanation of a decision.
-
-  Creates a structured explanation suitable for stakeholders,
-  auditors, and enterprise dashboards.
-  """
   @spec enterprise_explanation(Hypothesis.t(), keyword()) :: {:ok, map()}
+  @doc "Generates enterprise-ready explanation of a decision."
   def enterprise_explanation(%Hypothesis{} = hypothesis, opts \\ []) do
     audience = Keyword.get(opts, :audience, :general)
     detail_level = Keyword.get(opts, :detail_level, :standard)
@@ -642,10 +613,8 @@ defmodule Prismatic.Epistemic.FutureGates do
     end
   end
 
-  @doc """
-  Generates enterprise report in multiple formats.
-  """
   @spec export_enterprise_report(map(), atom()) :: {:ok, String.t()}
+  @doc "Generates enterprise report in multiple formats."
   def export_enterprise_report(explanation, :html) do
     html = """
     <!DOCTYPE html>
@@ -700,10 +669,12 @@ defmodule Prismatic.Epistemic.FutureGates do
     {:ok, html}
   end
 
+  @doc false
   def export_enterprise_report(explanation, :json) do
     {:ok, Jason.encode!(explanation, pretty: true)}
   end
 
+  @doc false
   def export_enterprise_report(explanation, _format) do
     {:ok, inspect(explanation, pretty: true)}
   end

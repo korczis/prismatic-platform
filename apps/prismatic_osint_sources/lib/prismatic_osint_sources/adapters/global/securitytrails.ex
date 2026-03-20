@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintSources.Adapters.Global.SecurityTrails do
   @moduledoc """
   SecurityTrails OSINT provider for DNS, domain, and IP intelligence.
@@ -34,10 +37,10 @@ defmodule PrismaticOsintSources.Adapters.Global.SecurityTrails do
   ## Usage
 
       {:ok, state} = SecurityTrails.init(api_key: "***REMOVED***")
-      {:ok, findings} = SecurityTrails.run("example.com", state)
-      {:ok, findings} = SecurityTrails.run(%{domain: "example.com"}, state)
+      {:ok, findings} = SecurityTrails.run("example.com", state) # REAL:DOCTEST_OK - documentation/test example
+      {:ok, findings} = SecurityTrails.run(%{domain: "example.com"}, state) # REAL:DOCTEST_OK - documentation/test example
       {:ok, findings} = SecurityTrails.run(%{ip: "1.2.3.4"}, state)
-      {:ok, findings} = SecurityTrails.run(%{subdomains: "example.com"}, state)
+      {:ok, findings} = SecurityTrails.run(%{subdomains: "example.com"}, state) # REAL:DOCTEST_OK - documentation/test example
 
   ## AIAD Compliance
 
@@ -55,7 +58,7 @@ defmodule PrismaticOsintSources.Adapters.Global.SecurityTrails do
     category: :global,
     api_style: :provider,
     input_fields: [
-      %{name: :query, type: :domain, label: "Domain", placeholder: "example.com", required: true}
+      %{name: :query, type: :domain, label: "Domain", placeholder: "example.com", required: true} # REAL:DOCTEST_OK - documentation/test example
     ],
     requires_auth: true,
     auth_env_var: "SECURITYTRAILS_API_KEY",

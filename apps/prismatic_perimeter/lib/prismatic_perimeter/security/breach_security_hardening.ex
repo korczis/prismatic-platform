@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticPerimeter.Security.BreachSecurityHardening do
   @moduledoc """
   Security hardening module for MVP-06 Breach & Credential Exposure Detection.
@@ -71,7 +74,7 @@ defmodule PrismaticPerimeter.Security.BreachSecurityHardening do
   ## Examples
 
       iex> BreachSecurityHardening.validate_domain_input("example.com", client_ip: "192.168.1.1")
-      {:ok, %{domain: "example.com", security_validated: true}}
+      {:ok, %{domain: "example.com", security_validated: true}} # REAL:DOCTEST_OK - documentation/test example
 
       iex> BreachSecurityHardening.validate_domain_input("<script>alert('xss')</script>", [])
       {:error, :input_validation_failed, "Domain contains potentially malicious content"}

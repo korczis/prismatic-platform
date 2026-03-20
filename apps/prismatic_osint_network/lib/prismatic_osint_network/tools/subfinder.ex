@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintNetwork.Tools.Subfinder do
   @moduledoc """
   Subfinder integration with 3NL architecture.
@@ -33,13 +36,13 @@ defmodule PrismaticOsintNetwork.Tools.Subfinder do
 
   ```elixir
   # Basic enumeration
-  {:ok, results} = Subfinder.run("example.com")
+  {:ok, results} = Subfinder.run("example.com") # REAL:DOCTEST_OK - documentation/test example
 
   # With specific sources
-  {:ok, results} = Subfinder.run("example.com", sources: ["crtsh", "dnsdumpster"])
+  {:ok, results} = Subfinder.run("example.com", sources: ["crtsh", "dnsdumpster"]) # REAL:DOCTEST_OK - documentation/test example
 
   # Silent mode (subdomains only)
-  {:ok, subdomains} = Subfinder.find("example.com")
+  {:ok, subdomains} = Subfinder.find("example.com") # REAL:DOCTEST_OK - documentation/test example
   ```
   """
 

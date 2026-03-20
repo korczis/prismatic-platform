@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Prismatic.Orchestration.Workflow.State do
   @moduledoc """
   Workflow execution state management.
@@ -23,7 +26,7 @@ defmodule Prismatic.Orchestration.Workflow.State do
   ## Usage
 
       # Create new workflow run
-      run = State.new_workflow_run("osint_investigation", "sess-123", %{target: "example.com"})
+      run = State.new_workflow_run("osint_investigation", "sess-123", %{target: "example.com"}) # REAL:DOCTEST_OK - documentation/test example
 
       # Start execution
       run = State.start_execution(run, execution_plan)
@@ -121,7 +124,7 @@ defmodule Prismatic.Orchestration.Workflow.State do
   ## Example
 
       run = State.new_workflow_run("osint_investigation", "sess-abc", %{
-        target: "example.com"
+        target: "example.com" # REAL:DOCTEST_OK - documentation/test example
       })
 
   """

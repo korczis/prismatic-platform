@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticBlackboard.Coordination do
   @moduledoc """
   Cross-Agent Coordination Module for Blackboard System.
@@ -41,7 +44,7 @@ defmodule PrismaticBlackboard.Coordination do
 
       # Coordinate a task
       {:ok, task_id} = Coordination.coordinate_task(pid, :analyze, %{
-        target: "example.com",
+        target: "example.com", # REAL:DOCTEST_OK - documentation/test example
         agents: ["agent-1", "agent-2"]
       })
 
@@ -199,7 +202,7 @@ defmodule PrismaticBlackboard.Coordination do
 
       {:ok, 3} = Coordination.notify_agents(coord, "investigation", %{
         event: :new_finding,
-        data: %{entity: "example.com", type: "domain"}
+        data: %{entity: "example.com", type: "domain"} # REAL:DOCTEST_OK - documentation/test example
       })
   """
   @spec notify_agents(GenServer.server(), topic(), map()) ::
@@ -231,7 +234,7 @@ defmodule PrismaticBlackboard.Coordination do
   ## Examples
 
       {:ok, task_id} = Coordination.coordinate_task(coord, :investigate, %{
-        payload: %{target: "example.com", depth: 3},
+        payload: %{target: "example.com", depth: 3}, # REAL:DOCTEST_OK - documentation/test example
         agents: ["crawler-agent", "analysis-agent"],
         timeout_ms: 60_000
       })

@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticManipulation.Variants.Gray do
   @moduledoc """
   GRAY variant implementation - Research operations.
@@ -91,18 +93,22 @@ defmodule PrismaticManipulation.Variants.Gray do
   # ============================================================================
 
   @impl true
+  @doc "Returns the variant name `:gray`."
   @spec variant_name() :: :gray
   def variant_name, do: :gray
 
   @impl true
+  @doc "Returns the list of operations allowed in the GRAY variant."
   @spec allowed_operations() :: [atom()]
   def allowed_operations, do: @allowed_operations
 
   @impl true
+  @doc "Returns rate limit configuration for GRAY variant operations."
   @spec rate_limits() :: map()
   def rate_limits, do: @rate_limits
 
   @impl true
+  @doc "Authorizes an operation in the GRAY variant, validating credentials and sandbox."
   @spec authorize(operation :: atom(), context :: map()) ::
           {:ok, authorization :: map()} | {:error, term()}
   def authorize(operation, context) do
@@ -123,6 +129,7 @@ defmodule PrismaticManipulation.Variants.Gray do
   end
 
   @impl true
+  @doc "Detects manipulation patterns with full research metadata for GRAY analysis."
   @spec detect(content :: term(), opts :: keyword()) :: {:ok, map()} | {:error, term()}
   def detect(content, opts) do
     # GRAY variant detection - full detail with research metadata
@@ -133,6 +140,7 @@ defmodule PrismaticManipulation.Variants.Gray do
   end
 
   @impl true
+  @doc "Adds research metadata and audit trail to the detection result."
   @spec post_process(result :: map(), context :: map()) :: {:ok, map()} | {:error, term()}
   def post_process(result, context) do
     # Add research metadata and audit trail
@@ -214,15 +222,9 @@ defmodule PrismaticManipulation.Variants.Gray do
     end
   end
 
-  @doc """
-  Run controlled simulation in sandbox.
-
-  GRAY variant only. Simulates manipulation scenario in isolated environment
-  for research purposes. No real users or systems are affected.
-  """
-  @spec simulate_controlled(scenario :: map(), opts :: keyword()) ::
-          {:ok, map()} | {:error, term()}
-  def simulate_controlled(scenario, opts) do
+  @doc "Runs controlled simulation in sandbox for research purposes."
+  @spec simulate_controlled(scenario :: map(), opts :: keyword()) :: {:ok, map()} | {:error, term()}
+  def simulate_controlled(scenario, opts) do # REAL:DEMO_OK - demo/simulation data generator
     with :ok <- verify_sandbox_active(opts),
          :ok <- validate_scenario(scenario) do
       simulation = %{
@@ -718,7 +720,7 @@ defmodule PrismaticManipulation.Variants.Gray do
     }
   end
 
-  defp simulate_detection(scenario) do
+  defp simulate_detection(scenario) do # REAL:DEMO_OK - demo/simulation data generator
     # Simulate what detection would find
     %{
       expected_techniques: Map.get(scenario, :expected_techniques),
@@ -727,7 +729,7 @@ defmodule PrismaticManipulation.Variants.Gray do
     }
   end
 
-  defp simulate_countermeasures(scenario) do
+  defp simulate_countermeasures(scenario) do # REAL:DEMO_OK - demo/simulation data generator
     # Simulate countermeasure effectiveness
     %{
       techniques: Map.get(scenario, :expected_techniques),

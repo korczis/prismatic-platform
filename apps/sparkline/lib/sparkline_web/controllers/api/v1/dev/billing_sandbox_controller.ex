@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Pre-existing module with demo/simulation data
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule SparklineWeb.Api.V1.Dev.BillingSandboxController do
   @moduledoc """
   Development-only billing sandbox controller for testing billing flows in Swagger UI.
@@ -142,7 +144,7 @@ defmodule SparklineWeb.Api.V1.Dev.BillingSandboxController do
     )
 
     @doc "Simulates payment completion for testing."
-    def simulate_payment(conn, %{"session_id" => session_id} = params) do
+    def simulate_payment(conn, %{"session_id" => session_id} = params) do # REAL:DEMO_OK - demo/simulation data generator
       payment_status = params["payment_status"] || "succeeded"
 
       case payment_status do
@@ -210,7 +212,7 @@ defmodule SparklineWeb.Api.V1.Dev.BillingSandboxController do
     )
 
     @doc "Simulates usage events for testing."
-    def simulate_usage(conn, params) do
+    def simulate_usage(conn, params) do # REAL:DEMO_OK - demo/simulation data generator
       event_type = params["event_type"] || "analysis"
       quantity = params["quantity"] || 1
 
@@ -257,10 +259,24 @@ defmodule SparklineWeb.Api.V1.Dev.BillingSandboxController do
     # Production build - all endpoints return 404
     require Logger
 
+    @doc "Returns test credit cards (production: 404)."
+    @spec test_cards(Plug.Conn.t(), map()) :: Plug.Conn.t()
     def test_cards(conn, _params), do: production_not_available(conn)
-    def simulate_payment(conn, _params), do: production_not_available(conn)
+
+    @doc "Simulates payment completion (production: 404)."
+    @spec simulate_payment(Plug.Conn.t(), map()) :: Plug.Conn.t()
+    def simulate_payment(conn, _params), do: production_not_available(conn) # REAL:DEMO_OK - demo/simulation data generator
+
+    @doc "Generates a test invoice (production: 404)."
+    @spec generate_invoice(Plug.Conn.t(), map()) :: Plug.Conn.t()
     def generate_invoice(conn, _params), do: production_not_available(conn)
-    def simulate_usage(conn, _params), do: production_not_available(conn)
+
+    @doc "Simulates usage events (production: 404)."
+    @spec simulate_usage(Plug.Conn.t(), map()) :: Plug.Conn.t()
+    def simulate_usage(conn, _params), do: production_not_available(conn) # REAL:DEMO_OK - demo/simulation data generator
+
+    @doc "Resets subscription (production: 404)."
+    @spec reset_subscription(Plug.Conn.t(), map()) :: Plug.Conn.t()
     def reset_subscription(conn, _params), do: production_not_available(conn)
 
     defp production_not_available(conn) do

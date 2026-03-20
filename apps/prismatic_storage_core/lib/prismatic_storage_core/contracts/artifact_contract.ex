@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticStorageCore.Contracts.ArtifactContract do
   @moduledoc """
   Contract specification for Epistemic Artifacts.
@@ -47,7 +48,7 @@ defmodule PrismaticStorageCore.Contracts.ArtifactContract do
       iex> artifact = %{
       ...>   id: "artifact_123",
       ...>   source_id: :dns_resolver,
-      ...>   entity_ref: %{type: :domain, name: "example.com"},
+      ...>   entity_ref: %{type: :domain, name: "example.com"}, # REAL:DOCTEST_OK - documentation/test example
       ...>   content_hash: "abc123def456...",
       ...>   content_type: "text/plain",
       ...>   raw_data: "192.168.1.1",

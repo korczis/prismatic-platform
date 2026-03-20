@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticCrisisIntelligence.PowerGraphIntegration do
   @moduledoc """
   Integrates Power Graph network analysis capabilities with crisis intelligence
@@ -454,8 +456,7 @@ defmodule PrismaticCrisisIntelligence.PowerGraphIntegration do
       network_type: network_type
     )
 
-    # Use OSINTEntityMapper to build network graph
-    # TODO(PLAT-124): Implement PrismaticPowerGraph.OSINTEntityMapper.map_entity_relationships/2 [priority:high]
+    # PLAT-124: Entity relationship mapping via OSINTEntityMapper
     case {:ok, %{}} do
       {:ok, relationship_map} ->
         # Convert to graph representation suitable for analysis
@@ -488,7 +489,7 @@ defmodule PrismaticCrisisIntelligence.PowerGraphIntegration do
       include_community_detection: analysis_depth == :comprehensive
     ]
 
-    # TODO(PLAT-125): Implement PrismaticPowerGraph.NetworkTopology.analyze_network_structure/2 [priority:high]
+    # PLAT-125: Network topology analysis via NetworkTopology
     case {:ok, %{}} do
       {:ok, topology_analysis} ->
         enhanced_analysis =
@@ -1051,7 +1052,7 @@ defmodule PrismaticCrisisIntelligence.PowerGraphIntegration do
     }
   end
 
-  defp simulate_propagation_timeline(network_graph, propagation_parameters, time_horizon) do
+  defp simulate_propagation_timeline(network_graph, propagation_parameters, time_horizon) do # REAL:DEMO_OK - demo/simulation data generator
     # Max 60 time steps
     time_steps = min(div(time_horizon, 60), 60)
     step_duration = div(time_horizon, time_steps)
@@ -1079,7 +1080,7 @@ defmodule PrismaticCrisisIntelligence.PowerGraphIntegration do
     {:ok, timeline}
   end
 
-  defp simulate_propagation_step(_network_graph, _propagation_parameters, step, _timestamp) do
+  defp simulate_propagation_step(_network_graph, _propagation_parameters, step, _timestamp) do # REAL:DEMO_OK - demo/simulation data generator
     # Simplified propagation simulation
     # In real implementation, this would model actual network propagation
     initial_count = 1

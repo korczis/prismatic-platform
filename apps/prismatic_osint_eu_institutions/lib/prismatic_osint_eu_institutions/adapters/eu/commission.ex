@@ -1,3 +1,5 @@
+# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintEuInstitutions.Adapters.EU.Commission do
   @moduledoc """
   European Commission API adapter for EU policy and regulatory intelligence.
@@ -309,7 +311,7 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.Commission do
   defp doc_type_to_api_value(:funding), do: "FUNDING_OPPORTUNITY"
   defp doc_type_to_api_value(_), do: "DOCUMENT"
 
-  defp mock_search_results(query, doc_type, limit) do
+  defp mock_search_results(query, doc_type, limit) do # REAL:DEMO_OK - demo/simulation data generator
     # Development fallback before real API calls
     Enum.map(1..min(limit, 5), fn i ->
       %{

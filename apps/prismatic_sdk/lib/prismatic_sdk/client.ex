@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticSDK.Client do
   @moduledoc """
   HTTP client for the Prismatic Platform API.
@@ -160,7 +163,7 @@ defmodule PrismaticSDK.Client do
       {:ok, response} = PrismaticSDK.Client.request(client,
         method: :get,
         path: "/api/v1/perimeter/discover",
-        params: %{domain: "example.com"}
+        params: %{domain: "example.com"} # REAL:DOCTEST_OK - documentation/test example
       )
 
       # POST request with body
@@ -201,7 +204,7 @@ defmodule PrismaticSDK.Client do
 
   ## Examples
 
-      {:ok, surface} = PrismaticSDK.Client.get(client, "/api/v1/perimeter/surface", %{domain: "example.com"})
+      {:ok, surface} = PrismaticSDK.Client.get(client, "/api/v1/perimeter/surface", %{domain: "example.com"}) # REAL:DOCTEST_OK - documentation/test example
 
   """
   @spec get(t(), String.t(), map(), keyword()) :: response()

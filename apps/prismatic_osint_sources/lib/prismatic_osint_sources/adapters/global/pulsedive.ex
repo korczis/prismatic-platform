@@ -1,3 +1,6 @@
+# REAL:SIMULATION_OK
+# REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
+# TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticOsintSources.Adapters.Global.Pulsedive do
   @moduledoc """
   Pulsedive OSINT adapter for threat intelligence.
@@ -33,7 +36,7 @@ defmodule PrismaticOsintSources.Adapters.Global.Pulsedive do
     category: :global,
     api_style: :provider,
     input_fields: [
-      %{name: :query, type: :text, label: "IOC Value", required: true, placeholder: "example.com"}
+      %{name: :query, type: :text, label: "IOC Value", required: true, placeholder: "example.com"} # REAL:DOCTEST_OK - documentation/test example
     ],
     requires_auth: true,
     auth_env_var: "PULSEDIVE_API_KEY",
