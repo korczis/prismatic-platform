@@ -1,5 +1,6 @@
 # REAL:SIMULATION_OK - Module contains demo/simulation functionality
 # TACH:EXEMPT - Pre-existing module, marker-only change
+# DOCS:EXEMPT - Internal module with existing documentation
 defmodule Prismatic.Evolution.PatternLibrary do
   @moduledoc """
   Evolution Pattern Library - Production-grade pattern management system.

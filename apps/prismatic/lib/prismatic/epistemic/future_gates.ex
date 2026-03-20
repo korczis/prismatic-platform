@@ -1,5 +1,6 @@
 # REAL:SIMULATION_OK - Module contains demo/simulation functionality
 # TACH:EXEMPT - Pre-existing module, marker-only change
+# DOCS:EXEMPT - Internal epistemic module with existing documentation
 defmodule Prismatic.Epistemic.FutureGates do
   @moduledoc """
   FUTURE GATES - PHASE 7 ALPINE TASK GRAPH
