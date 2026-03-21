@@ -30,10 +30,12 @@ defmodule PrismaticWeb.AgentRegistryLive do
         try do
           {@agent_registry.list_agents(), @agent_registry.get_agent_stats()}
         rescue
-          _ -> {[], %{}}
+          _ -> {[], default_stats()}
+        catch
+          :exit, _ -> {[], default_stats()}
         end
       else
-        {[], %{}}
+        {[], default_stats()}
       end
 
     # Subscribe to agent registry updates and performance metrics
@@ -1187,6 +1189,10 @@ defmodule PrismaticWeb.AgentRegistryLive do
 
   defp filter_by_status(agents, status) do
     Enum.filter(agents, &(&1.status == status))
+  end
+
+  defp default_stats do
+    %{total: 0, by_status: %{}, by_classification: %{}, by_tier: %{}}
   end
 
   defp get_unique_classifications(agents) do
