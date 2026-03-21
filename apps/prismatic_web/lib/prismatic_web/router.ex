@@ -1543,6 +1543,17 @@ defmodule PrismaticWeb.Router do
     get "/visitors/:session_id", VisitorsController, :show
   end
 
+  # DD Cases REST API (public, port 4000)
+  scope "/api/v1/dd", PrismaticWeb do
+    pipe_through :api
+
+    get "/cases", DdCasesApiController, :index
+    post "/cases", DdCasesApiController, :create
+    get "/cases/:id", DdCasesApiController, :show
+    put "/cases/:id", DdCasesApiController, :update
+    delete "/cases/:id", DdCasesApiController, :delete
+  end
+
   # Authenticated Visitor API - Workspace-scoped data retrieval
   scope "/api/visitors", PrismaticWeb.API do
     pipe_through :authenticated_api
