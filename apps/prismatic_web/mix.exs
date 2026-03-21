@@ -80,6 +80,7 @@ defmodule PrismaticWeb.MixProject do
       {:prismatic_agents, in_umbrella: true},
       {:prismatic_kernel, in_umbrella: true},
       {:prismatic_storage_duckdb, in_umbrella: true},
+      {:prismatic_browser_orchestrator, in_umbrella: true},
       {:prismatic_cer, in_umbrella: true},
       {:prismatic_tracking, in_umbrella: true},
       {:prismatic_visitor_intelligence, in_umbrella: true},
