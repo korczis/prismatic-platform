@@ -162,6 +162,21 @@ defmodule PrismaticWeb.SocialMeta do
         "Secure authentication for Prismatic Platform. Access your cyber risk dashboard, " <>
           "OSINT tools, and compliance reports.",
       type: "website"
+    },
+    "/investigate" => %{
+      title: "Investigation Platform - OSINT Due Diligence - Prismatic",
+      description:
+        "Run instant OSINT investigations with multi-source intelligence gathering, " <>
+          "triple-verification workflow, and evidence-based risk scoring. " <>
+          "Email, company, and individual investigations.",
+      type: "website"
+    },
+    "/cer" => %{
+      title: "CER Employee Screening - Critical Entity Resilience - Prismatic",
+      description:
+        "Czech Critical Entity Resilience compliance screening per Law 266/2025. " <>
+          "Automated employee vetting, supplier due diligence, and compliance reporting.",
+      type: "website"
     }
   }
 

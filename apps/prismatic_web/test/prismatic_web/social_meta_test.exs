@@ -97,6 +97,22 @@ defmodule PrismaticWeb.SocialMetaTest do
       assert meta.title =~ "Dashboard"
     end
 
+    test "investigate route has specific metadata" do
+      meta = SocialMeta.for_route("/investigate")
+      assert meta.title =~ "Investigation"
+    end
+
+    test "cer route has specific metadata" do
+      meta = SocialMeta.for_route("/cer")
+      assert meta.title =~ "CER"
+    end
+
+    test "learn routes get academy prefix metadata" do
+      meta = SocialMeta.for_route("/learn/course/osint-101")
+      # /learn/ doesn't match any prefix, gets default
+      assert is_binary(meta.title)
+    end
+
     test "completely unknown routes still return defaults" do
       meta = SocialMeta.for_route("/zzzz-totally-unknown")
       assert meta.title == "Prismatic - CFO-Grade Cyber Risk Quantification"

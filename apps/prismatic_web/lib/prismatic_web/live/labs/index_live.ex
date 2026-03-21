@@ -1888,29 +1888,33 @@ defmodule PrismaticWeb.Labs.IndexLive do
       
     <!-- Classification Result -->
       <%= if @tile_state.result && Map.has_key?(@tile_state.result, :signal) do %>
+        <% signal = @tile_state.result.signal %>
+        <% entity_type = Map.get(signal, :entity_type, :unknown) %>
+        <% confidence = Map.get(signal, :confidence, 0.0) %>
+        <% signal_list = Map.get(signal, :signals, []) %>
         <div class="bg-white/[0.03] rounded-lg p-4 space-y-3">
           <div class="flex items-center justify-between">
             <span class="text-sm font-medium text-gray-300">Type Detected</span>
             <span class={[
               "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium",
-              dd_signal_type_class(@tile_state.result.signal.entity_type)
+              dd_signal_type_class(entity_type)
             ]}>
-              {String.upcase(to_string(@tile_state.result.signal.entity_type))}
+              {String.upcase(to_string(entity_type))}
             </span>
           </div>
           <div class="flex items-center justify-between">
             <span class="text-sm text-gray-300">Confidence</span>
             <span class="text-sm font-bold text-orange-400">
-              {Float.round(@tile_state.result.signal.confidence * 100, 1)}%
+              {Float.round(confidence * 100, 1)}%
             </span>
           </div>
-          <%= if @tile_state.result.signal.signals != [] do %>
+          <%= if signal_list != [] do %>
             <div>
               <span class="text-xs font-medium text-gray-400 block mb-1">Signals</span>
               <div class="flex flex-wrap gap-1">
-                <%= for signal <- @tile_state.result.signal.signals do %>
+                <%= for sig <- signal_list do %>
                   <span class="text-xs px-2 py-0.5 rounded bg-orange-500/10 text-orange-300 border border-orange-500/20">
-                    {signal}
+                    {sig}
                   </span>
                 <% end %>
               </div>
@@ -2082,11 +2086,13 @@ defmodule PrismaticWeb.Labs.IndexLive do
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs text-gray-400">Task: {@tile_state.result.task_type}</span>
             <span class="text-xs text-gray-500">
-              {Calendar.strftime(@tile_state.result.executed_at, "%H:%M:%S")}
+              <%= if Map.get(@tile_state.result, :executed_at) do %>
+                {Calendar.strftime(@tile_state.result.executed_at, "%H:%M:%S")}
+              <% end %>
             </span>
           </div>
           <div class="text-sm text-gray-300 font-mono bg-white/[0.03] rounded p-2 max-h-40 overflow-y-auto">
-            <pre class="whitespace-pre-wrap text-xs">{inspect(@tile_state.result.result, pretty: true, limit: 500)}</pre>
+            <pre class="whitespace-pre-wrap text-xs">{inspect(Map.get(@tile_state.result, :result, %{}), pretty: true, limit: 500)}</pre>
           </div>
         </div>
       <% end %>

@@ -347,15 +347,21 @@ defmodule PrismaticWeb.Router do
       live "/cer/results/:id", CerResultsLive, :show
     end
 
-    # Golden Path Investigation - Customer-facing investigation flow (ALPINE REGIME)
-    live "/investigate", GoldenPathInvestigationLive, :index
+    # Golden Path Investigation + Learn/Try - Customer-facing public routes
+    live_session :public_tools,
+      root_layout: {PrismaticWeb.Layouts, :root},
+      layout: {PrismaticWeb.Layouts, :app},
+      on_mount: [PrismaticWeb.SocialMetaHook] do
+      # Golden Path Investigation - Customer-facing investigation flow (ALPINE REGIME)
+      live "/investigate", GoldenPathInvestigationLive, :index
+
+      # Universal Learn/Try System - Academy × Labs UI orchestration
+      # Client-side routing with context preservation (NO new backend APIs)
+      live "/learn/:type/:slug", LearnRouterLive, :show
+    end
 
     # Golden Path PDF Export - Generate and download investigation reports
     post "/investigate/export/pdf", GoldenPathExportController, :export_pdf
-
-    # Universal Learn/Try System - Academy × Labs UI orchestration
-    # Client-side routing with context preservation (NO new backend APIs)
-    live "/learn/:type/:slug", LearnRouterLive, :show
   end
 
   # PUBLIC OSINT Demo - No authentication required
@@ -482,6 +488,10 @@ defmodule PrismaticWeb.Router do
       # Release Management Dashboard
       live "/releases", ReleasesLive, :index
       live "/releases/:version", ReleasesLive, :show
+
+      # Browser Task Orchestration (policy-gated browser automation)
+      live "/browser-tasks", BrowserTasksLive, :index
+      live "/browser-tasks/:task_id", BrowserTasksLive, :detail
 
       # Block B - Observability Dashboard (existing simple version)
       live "/observability", ObservabilityLive, :index
