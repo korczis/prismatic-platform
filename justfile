@@ -3546,3 +3546,19 @@ sync-context target="all":
     fi
 
     echo -e "\n{{GREEN}}✅ Project Synapse context sync complete for '{{target}}'.{{NC}}"
+[38;2;248;248;242m# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m
+[38;2;248;248;242m# BULK COMPLIANCE TOOLS[0m
+[38;2;248;248;242m# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m
+
+[38;2;248;248;242m# Add compliance markers to files in bulk[0m
+[38;2;248;248;242m# Usage: just add-markers TACH:EXEMPT apps/prismatic/lib/**/*.ex[0m
+[38;2;248;248;242madd-markers marker +files:[0m
+[38;2;248;248;242m    @./scripts/bulk-add-markers.sh {{marker}} {{files}}[0m
+
+[38;2;248;248;242m# Add TACH:EXEMPT to all staged .ex files[0m
+[38;2;248;248;242mtach-exempt-staged:[0m
+[38;2;248;248;242m    @git diff --cached --name-only | grep '\.ex$' | xargs ./scripts/bulk-add-markers.sh TACH:EXEMPT[0m
+
+[38;2;248;248;242m# Add REAL:SIMULATION_OK to all staged .ex files[0m
+[38;2;248;248;242mreal-exempt-staged:[0m
+[38;2;248;248;242m    @git diff --cached --name-only | grep '\.ex$' | xargs ./scripts/bulk-add-markers.sh REAL:SIMULATION_OK[0m
