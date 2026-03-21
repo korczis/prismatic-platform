@@ -251,11 +251,17 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
         # Start the timer
         :timer.send_interval(1000, self(), :tick)
 
+        # Merge original scenario config (icon, color, name, duration) with
+        # simulation scenario_data (current_narrative, briefing, objectives, rules)
+        # so the active simulation template has all fields it needs.
+        original_config = socket.assigns.scenario_data
+        merged_scenario_data = Map.merge(original_config, simulation.scenario_data)
+
         socket =
           socket
           |> assign(:current_simulation, simulation)
           |> assign(:simulation_state, :active)
-          |> assign(:scenario_data, simulation.scenario_data)
+          |> assign(:scenario_data, merged_scenario_data)
           |> assign(:decision_options, simulation.current_options)
           |> assign(:time_remaining, simulation.time_limit)
           |> assign(:timer_active, true)
@@ -300,10 +306,17 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
         score_delta = calculate_score_delta(updated_simulation.last_consequence)
         new_score = max(0, score + score_delta)
 
+        # Merge updated narrative into existing scenario_data (preserving icon, color, name, duration)
+        updated_scenario_data =
+          Map.merge(
+            socket.assigns.scenario_data,
+            Map.get(updated_simulation, :scenario_data, %{})
+          )
+
         socket =
           socket
           |> assign(:current_simulation, updated_simulation)
-          |> assign(:scenario_data, Map.get(updated_simulation, :scenario_data, socket.assigns.scenario_data))
+          |> assign(:scenario_data, updated_scenario_data)
           |> assign(:decision_options, updated_simulation.current_options)
           |> assign(:decisions_made, new_decisions)
           |> assign(:performance_score, new_score)
@@ -405,7 +418,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
             step: d.step,
             option_id: d.option_id,
             timestamp: DateTime.to_iso8601(d.timestamp),
-            consequence: if(d.consequence, do: %{impact: d.consequence.impact, text: Map.get(d.consequence, :brief, "")}, else: nil)
+            consequence: if(d.consequence, do: %{impact: d.consequence.impact, text: Map.get(d.consequence, :brief) || Map.get(d.consequence, :text, "")}, else: nil)
           }
         end),
       exported_at: DateTime.to_iso8601(DateTime.utc_now())
@@ -442,7 +455,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
         "-----------------",
         ""
         | Enum.map(decisions, fn d ->
-            consequence_text = if d.consequence, do: "  Result: #{Map.get(d.consequence, :brief, "N/A")}", else: ""
+            consequence_text = if d.consequence, do: "  Result: #{Map.get(d.consequence, :brief) || Map.get(d.consequence, :text, "N/A")}", else: ""
             "Step #{d.step}: Decision #{d.option_id}\n#{consequence_text}\n"
           end)
       ]
@@ -623,10 +636,10 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
         </p>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8" role="list" aria-label="Crisis simulation scenarios">
         <%= for {scenario_type, scenario} <- @scenario_types do %>
-          <div class="bg-gray-900 rounded-xl border border-gray-800 hover:border-gray-700 transition-all duration-200 overflow-hidden group">
-            <div class={scenario_header_class(scenario.color)}>
+          <article class="bg-gray-900 rounded-xl border border-gray-800 hover:border-gray-700 transition-all duration-200 overflow-hidden group" role="listitem" aria-label={scenario.name}>
+            <header class={scenario_header_class(scenario.color)}>
               <div class="flex items-center justify-between p-6">
                 <div class="flex items-center gap-3">
                   <.scenario_icon icon={scenario.icon} color={scenario.color} />
@@ -636,39 +649,40 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
                   </div>
                 </div>
                 <div class="text-right text-sm text-gray-400">
-                  <div class="font-medium">{scenario.duration} min</div>
+                  <time class="font-medium">{scenario.duration} min</time>
                   <div class="text-xs">duration</div>
                 </div>
               </div>
-            </div>
+            </header>
 
             <div class="p-6">
               <p class="text-gray-400 mb-4">{scenario.description}</p>
-              
+
     <!-- Scenario Stats -->
-              <div class="space-y-2 mb-4">
+              <dl class="space-y-2 mb-4">
                 <div class="flex items-center justify-between text-sm">
-                  <span class="text-gray-500">Your Best Score:</span>
-                  <span class="text-white font-medium">
+                  <dt class="text-gray-500">Your Best Score:</dt>
+                  <dd class="text-white font-medium">
                     {get_best_score(@user_progress, scenario_type)}%
-                  </span>
+                  </dd>
                 </div>
                 <div class="flex items-center justify-between text-sm">
-                  <span class="text-gray-500">Attempts:</span>
-                  <span class="text-white font-medium">
+                  <dt class="text-gray-500">Attempts:</dt>
+                  <dd class="text-white font-medium">
                     {get_attempt_count(@user_progress, scenario_type)}
-                  </span>
+                  </dd>
                 </div>
                 <div class="flex items-center justify-between text-sm">
-                  <span class="text-gray-500">Difficulty:</span>
-                  <span class="text-gray-400 font-medium">{String.capitalize(to_string(scenario.difficulty))}</span>
+                  <dt class="text-gray-500">Difficulty:</dt>
+                  <dd class="text-gray-400 font-medium">{String.capitalize(to_string(scenario.difficulty))}</dd>
                 </div>
-              </div>
+              </dl>
 
               <button
                 phx-click="select_scenario"
                 phx-value-scenario_type={scenario_type}
                 class={scenario_button_class(scenario.color)}
+                aria-label={"Start #{scenario.name} scenario"}
               >
                 Start Scenario
                 <svg
@@ -676,12 +690,13 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
+                  aria-hidden="true"
                 >
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
                 </svg>
               </button>
             </div>
-          </div>
+          </article>
         <% end %>
       </div>
       
@@ -986,10 +1001,10 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
                         <p class="text-gray-200 group-hover:text-white transition-colors">
                           {option.text}
                         </p>
-                        <%= if option.risk_level do %>
+                        <%= if Map.get(option, :risk_level) do %>
                           <div class="mt-2 flex items-center gap-2">
                             <.risk_badge level={option.risk_level} />
-                            <%= if option.time_cost do %>
+                            <%= if Map.get(option, :time_cost) do %>
                               <span class="text-xs text-gray-500">~{option.time_cost}s</span>
                             <% end %>
                           </div>
@@ -1031,7 +1046,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
                       </p>
                       <%= if decision.consequence do %>
                         <p class="text-gray-500 mt-1 line-clamp-2">
-                          {decision.consequence.brief}
+                          {Map.get(decision.consequence, :brief) || Map.get(decision.consequence, :text, "")}
                         </p>
                       <% end %>
                     </div>
@@ -1333,13 +1348,14 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
                   </div>
                   <%= if decision.consequence do %>
                     <p class="text-gray-300 text-sm">
-                      {decision.consequence.description}
+                      {Map.get(decision.consequence, :description) || Map.get(decision.consequence, :text, "")}
                     </p>
                     <div class="mt-1 flex items-center gap-2">
-                      <.consequence_badge impact={decision.consequence.impact} />
-                      <%= if decision.consequence.score_delta do %>
-                        <span class={score_delta_class(decision.consequence.score_delta)}>
-                          {score_delta_text(decision.consequence.score_delta)}
+                      <.consequence_badge impact={Map.get(decision.consequence, :impact, :neutral)} />
+                      <% delta = Map.get(decision.consequence, :score_delta) || Map.get(decision.consequence, :score_impact) %>
+                      <%= if delta do %>
+                        <span class={score_delta_class(delta)}>
+                          {score_delta_text(delta)}
                         </span>
                       <% end %>
                     </div>
@@ -1535,7 +1551,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
       scenario_type: scenario_type,
       final_score: score,
       decisions_count: length(decisions),
-      outcome: simulation.outcome,
+      outcome: Map.get(simulation, :outcome, if(score >= 70, do: :success, else: :partial)),
       shareable: score >= 70
     }
 

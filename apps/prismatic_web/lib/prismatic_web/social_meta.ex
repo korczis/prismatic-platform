@@ -392,6 +392,35 @@ defmodule PrismaticWeb.SocialMeta do
           type: "website"
         }
 
+      # Crisis Simulation Pages
+      "/crisis/simulation-lab" ->
+        %{
+          title: "Crisis Simulation Lab - Interactive Training - Prismatic",
+          description:
+            "Immersive crisis management training with 6 realistic scenarios: hostage negotiation, " <>
+              "suicide intervention, active shooter response, emergency coordination, chemical incidents, " <>
+              "and natural disaster management. Branching narratives, real-time scoring, and achievement badges.",
+          type: "website"
+        }
+
+      "/crisis/negotiation-trainer" ->
+        %{
+          title: "Negotiation Trainer - Crisis Skills Development - Prismatic",
+          description:
+            "Advanced negotiation skills training with AI-powered opponents, psychological profiling, " <>
+              "and communication analysis. Build critical crisis negotiation capabilities.",
+          type: "website"
+        }
+
+      "/crisis/emergency-response" ->
+        %{
+          title: "Emergency Response Simulator - Multi-Agency Coordination - Prismatic",
+          description:
+            "Multi-agency emergency coordination simulation with resource allocation, ICS structure, " <>
+              "and real-time decision-making under pressure. Train for large-scale incident management.",
+          type: "website"
+        }
+
       # Default fallback
       _ ->
         %{}
