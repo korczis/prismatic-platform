@@ -421,8 +421,180 @@ defmodule PrismaticWeb.SocialMeta do
           type: "website"
         }
 
-      # Default fallback
+      # Prefix-based fallback routing for uncovered routes
+      # Covers 500+ routes with family-level metadata
       _ ->
+        get_prefix_route_metadata(route)
+    end
+  end
+
+  # Prefix-based metadata covers route families without hardcoding every path.
+  # Ordered from most specific prefix to least specific.
+  defp get_prefix_route_metadata(route) do
+    cond do
+      String.starts_with?(route, "/crisis/") ->
+        %{
+          title: "Crisis Management Training - Prismatic",
+          description:
+            "Interactive crisis management training with realistic scenarios, " <>
+              "branching narratives, and performance scoring. Build critical decision-making skills.",
+          type: "website"
+        }
+
+      String.starts_with?(route, "/osint/") ->
+        %{
+          title: "OSINT Intelligence Tools - Prismatic",
+          description:
+            "Open-source intelligence toolkit with 127 adapters across Czech, Global, " <>
+              "Sanctions, and EU registries. Real-time API execution with audit trails.",
+          type: "website"
+        }
+
+      String.starts_with?(route, "/ops/") ->
+        %{
+          title: "Operations Center - Prismatic",
+          description:
+            "Centralized operations management with real-time monitoring, task coordination, " <>
+              "and multi-domain oversight for tactical command and incident response.",
+          type: "website"
+        }
+
+      String.starts_with?(route, "/enterprise/") ->
+        %{
+          title: "Enterprise Intelligence - Prismatic",
+          description:
+            "Enterprise intelligence platform with market analysis, financial due diligence, " <>
+              "and competitive monitoring. Multi-source data aggregation and risk assessment.",
+          type: "website"
+        }
+
+      String.starts_with?(route, "/llm/") ->
+        %{
+          title: "AI & LLM Operations - Prismatic",
+          description:
+            "AI orchestration with multi-provider LLM management, conversation sessions, " <>
+              "memory management, and real-time performance monitoring.",
+          type: "website"
+        }
+
+      String.starts_with?(route, "/ai/") ->
+        %{
+          title: "AI Intelligence Dashboard - Prismatic",
+          description:
+            "AI-powered intelligence dashboard with agent coordination, quality monitoring, " <>
+              "and autonomous evolution capabilities.",
+          type: "website"
+        }
+
+      String.starts_with?(route, "/academy/") ->
+        %{
+          title: "Academy - Interactive Learning - Prismatic",
+          description:
+            "Interactive security courses across OSINT, data science, and AI/ML. " <>
+              "Evidence-based learning with real-time confidence tracking.",
+          type: "website"
+        }
+
+      String.starts_with?(route, "/docs/") ->
+        %{
+          title: "Documentation - Prismatic",
+          description:
+            "Comprehensive platform documentation with API references, architectural guides, " <>
+              "and module specifications. Search across all platform documentation.",
+          type: "website"
+        }
+
+      String.starts_with?(route, "/settings/") ->
+        %{
+          title: "Settings - Prismatic Platform",
+          description:
+            "Platform configuration and settings management for security, " <>
+              "LLM providers, system preferences, and user management.",
+          type: "website"
+        }
+
+      String.starts_with?(route, "/system/") ->
+        %{
+          title: "System Monitoring - Prismatic",
+          description:
+            "Real-time system health monitoring with CPU, memory, storage, and " <>
+              "performance analytics. Interactive dashboards with historical trends.",
+          type: "website"
+        }
+
+      String.starts_with?(route, "/analytics/") ->
+        %{
+          title: "Analytics Dashboard - Prismatic",
+          description:
+            "Performance analytics with throughput metrics, latency distribution, " <>
+              "and BI-pattern dashboards for operational intelligence.",
+          type: "website"
+        }
+
+      String.starts_with?(route, "/kernel/") ->
+        %{
+          title: "Kernel Operations - Prismatic",
+          description:
+            "Platform kernel management with agent coordination, blackboard patterns, " <>
+              "LLM integration, and system oversight capabilities.",
+          type: "website"
+        }
+
+      String.starts_with?(route, "/hub/") ->
+        %{
+          title: "Platform Hub - Prismatic",
+          description:
+            "Central platform hub with due diligence, crisis management, and " <>
+              "intelligence operations. Unified access to all platform capabilities.",
+          type: "website"
+        }
+
+      String.starts_with?(route, "/mycelial/") ->
+        %{
+          title: "Mycelial Intelligence - Prismatic",
+          description:
+            "Living intelligence system with consciousness monitoring, self-evolution, " <>
+              "subsystem coordination, and autonomous pattern propagation.",
+          type: "website"
+        }
+
+      String.starts_with?(route, "/validation/") ->
+        %{
+          title: "Validation Engine - Prismatic",
+          description:
+            "Multi-engine validation with Lean4, Prolog, and Nabla engines. " <>
+              "Real-time validation status and comprehensive quality metrics.",
+          type: "website"
+        }
+
+      String.starts_with?(route, "/czech-legal/") ->
+        %{
+          title: "Czech Legal Intelligence - Prismatic",
+          description:
+            "Czech company verification with ARES, Justice.cz, and ISIR integration. " <>
+              "Complete legal due diligence with ownership structures and court cases.",
+          type: "website"
+        }
+
+      String.starts_with?(route, "/agents/") ->
+        %{
+          title: "Agent Registry - Prismatic",
+          description:
+            "Comprehensive agent registry with hierarchical organization, capability mapping, " <>
+              "execution monitoring, and performance analytics.",
+          type: "website"
+        }
+
+      String.starts_with?(route, "/dashboard") ->
+        %{
+          title: "Dashboard - Prismatic Platform",
+          description:
+            "Real-time business intelligence dashboard with operations monitoring, " <>
+              "system health, and performance analytics with Chart.js visualizations.",
+          type: "website"
+        }
+
+      true ->
         %{}
     end
   end

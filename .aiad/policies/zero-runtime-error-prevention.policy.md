@@ -22,6 +22,35 @@ Prevent runtime errors through static analysis of code patterns known to cause r
 | 5 | **UNSAFE_ATOM** | `String.to_atom/1` (unbounded) | Atom table exhaustion |
 | 6 | **BARE_RAISE** | `raise` with string (not exception) | Unstructured errors |
 | 7 | **UNSAFE_BINARY** | `:erlang.binary_to_term` without `:safe` | Arbitrary code execution |
+| 8 | **UNSAFE_MAP_DOT** | `map.key` on plain maps in HEEx templates | KeyError crash at render time |
+
+## Banned Pattern: Unsafe Map Dot Access in HEEx (CHECK 8)
+
+**Root Cause**: In HEEx templates, `option.field` on a plain map raises `KeyError` if the key doesn't exist. This is different from assigns (`@field`) which use `Access`. Maps from external sources (e.g., ScenarioEngine, API responses) may not contain all expected keys.
+
+**Banned**:
+```elixir
+# In HEEx templates - CRASHES if map doesn't have :time_cost key
+<%= if option.time_cost do %>
+```
+
+**Required**:
+```elixir
+# Safe access - returns nil for missing keys
+<%= if Map.get(option, :time_cost) do %>
+```
+
+**Also Banned**: Dot access on consequence/result maps from external modules:
+```elixir
+# BANNED - field name mismatch causes KeyError
+{decision.consequence.brief}           # ScenarioEngine uses :text
+{decision.consequence.score_delta}     # ScenarioEngine uses :score_impact
+
+# REQUIRED - fallback chain for field name variants
+{Map.get(decision.consequence, :brief) || Map.get(decision.consequence, :text, "")}
+```
+
+**When to Apply**: Any time a map comes from a different module (ScenarioEngine, API client, external data), use `Map.get/2` or `Map.get/3` instead of dot access in templates.
 
 ## Compliance Markers
 

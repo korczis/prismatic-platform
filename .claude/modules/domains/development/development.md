@@ -36,6 +36,7 @@ just test      # Full test suite + coverage
 - `rescue _` → `rescue e in [SpecificError]` (silent error swallowing)
 - `:erlang.binary_to_term(data)` → `binary_to_term(data, [:safe])` (code execution)
 - `Process.sleep` in GenServers → `receive do after N -> :ok end` (message blocking)
+- `map.key` on plain maps in HEEx → `Map.get(map, :key)` (KeyError on missing keys)
 
 **Performance (PERF)**:
 - `length(list) == 0` → `list == []` (O(n) vs O(1))

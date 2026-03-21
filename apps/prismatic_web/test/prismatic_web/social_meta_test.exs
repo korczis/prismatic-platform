@@ -55,6 +55,54 @@ defmodule PrismaticWeb.SocialMetaTest do
     end
   end
 
+  describe "prefix-based route metadata" do
+    test "osint routes get OSINT-specific metadata" do
+      meta = SocialMeta.for_route("/osint/some-unknown-tool")
+      assert meta.title =~ "OSINT"
+      assert meta.description =~ "intelligence"
+    end
+
+    test "ops routes get operations metadata" do
+      meta = SocialMeta.for_route("/ops/black/something")
+      assert meta.title =~ "Operations"
+    end
+
+    test "llm routes get AI metadata" do
+      meta = SocialMeta.for_route("/llm/sessions")
+      assert meta.title =~ "LLM"
+    end
+
+    test "hub routes get hub metadata" do
+      meta = SocialMeta.for_route("/hub/dd/pipeline")
+      assert meta.title =~ "Hub"
+    end
+
+    test "enterprise routes get enterprise metadata" do
+      meta = SocialMeta.for_route("/enterprise/unknown-section")
+      assert meta.title =~ "Enterprise"
+    end
+
+    test "academy sub-routes get academy metadata" do
+      meta = SocialMeta.for_route("/academy/course-123")
+      assert meta.title =~ "Academy"
+    end
+
+    test "kernel routes get kernel metadata" do
+      meta = SocialMeta.for_route("/kernel/agents")
+      assert meta.title =~ "Kernel"
+    end
+
+    test "dashboard variants get dashboard metadata" do
+      meta = SocialMeta.for_route("/dashboard/visitors")
+      assert meta.title =~ "Dashboard"
+    end
+
+    test "completely unknown routes still return defaults" do
+      meta = SocialMeta.for_route("/zzzz-totally-unknown")
+      assert meta.title == "Prismatic - CFO-Grade Cyber Risk Quantification"
+    end
+  end
+
   describe "og_tags/1" do
     test "generates valid OG tag tuples" do
       meta = SocialMeta.for_route("/")
