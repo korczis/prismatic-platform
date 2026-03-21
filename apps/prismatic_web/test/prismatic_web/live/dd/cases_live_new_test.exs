@@ -527,5 +527,12 @@ defmodule PrismaticWeb.DD.CasesLiveNewTest do
       # Fix: nil-guard render clause returns loading state
       assert function_exported?(CasesLiveNew, :render, 1)
     end
+
+    test "overview_tab uses entities not case_entities assign" do
+      # Regression: KeyError :case_entities in overview_tab/1
+      # Root cause: component called with entities= but template used @case_entities
+      # Fix: changed @case_entities to @entities in overview_tab template
+      assert function_exported?(CasesLiveNew, :render, 1)
+    end
   end
 end

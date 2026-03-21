@@ -2133,20 +2133,20 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           <div class="flex items-center justify-between mb-3">
             <span class="text-xs text-gray-400">Analysis Progress</span>
             <span class="text-xs bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded-full">
-              {calculate_footprint_progress(@case_entities, @digital_footprint_aggregate)}% complete
+              {calculate_footprint_progress(@entities, @digital_footprint_aggregate)}% complete
             </span>
           </div>
           <div class="space-y-2">
             <div class="w-full bg-white/5 rounded-full h-2">
               <div
                 class="bg-amber-500 h-2 rounded-full transition-all"
-                style={"width: #{calculate_footprint_progress(@case_entities, @digital_footprint_aggregate)}%"}
+                style={"width: #{calculate_footprint_progress(@entities, @digital_footprint_aggregate)}%"}
               >
               </div>
             </div>
             <div class="flex justify-between text-xs text-gray-400">
               <span>Analyzed: {length(@digital_footprint_aggregate.contributing_entities || [])}</span>
-              <span>Total: {length(@case_entities)}</span>
+              <span>Total: {length(@entities)}</span>
             </div>
           </div>
         </div>
@@ -3827,12 +3827,12 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                         <div class="w-full bg-gray-700 rounded-full h-3">
                           <div
                             class="bg-amber-500 h-3 rounded-full transition-all"
-                            style={"width: #{calculate_footprint_progress(@case_entities, @digital_footprint_aggregate)}%"}
+                            style={"width: #{calculate_footprint_progress(@entities, @digital_footprint_aggregate)}%"}
                           >
                           </div>
                         </div>
                         <div class="text-center text-gray-400 text-sm">
-                          {calculate_footprint_progress(@case_entities, @digital_footprint_aggregate)}% Complete
+                          {calculate_footprint_progress(@entities, @digital_footprint_aggregate)}% Complete
                         </div>
                       </div>
                     </div>
