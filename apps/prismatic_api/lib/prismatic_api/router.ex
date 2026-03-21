@@ -116,6 +116,13 @@ defmodule PrismaticApi.Router do
     get "/dd/pipeline_status", PrismaticApi.Controllers.DdController, :pipeline_status
     get "/dd/search_entities", PrismaticApi.Controllers.DdController, :search_entities
 
+    # DD Cases CRUD
+    get "/dd/cases", PrismaticApi.Controllers.DdController, :list_cases
+    post "/dd/cases", PrismaticApi.Controllers.DdController, :create_case
+    get "/dd/cases/:id", PrismaticApi.Controllers.DdController, :show_case
+    put "/dd/cases/:id", PrismaticApi.Controllers.DdController, :update_case
+    delete "/dd/cases/:id", PrismaticApi.Controllers.DdController, :delete_case
+
     # Telemetry performance endpoints for real-time metrics
     get "/telemetry/performance_live",
         PrismaticApi.Controllers.TelemetryController,
