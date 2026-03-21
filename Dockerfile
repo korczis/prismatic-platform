@@ -154,6 +154,8 @@ RUN --mount=type=cache,id=build-prod,sharing=locked,target=/app/_build \
   rm -rf "_build/prod/lib/$app/ebin"; \
   rm -rf "_build/prod/lib/$app/consolidated"; \
   done && \
+  echo "=== Phase 2b: Force clean prismatic_web BEAM ===" && \
+  rm -rf _build/prod/lib/prismatic_web && \
   echo "=== Phase 3: Compile ===" && \
   mix compile --force --no-debug-info && \
   if [ -d _build/prod/lib/exla ]; then echo "FATAL: exla recompiled!" && exit 1; fi && \
