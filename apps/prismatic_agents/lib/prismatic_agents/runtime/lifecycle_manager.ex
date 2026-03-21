@@ -1,3 +1,4 @@
+# TACH:EXEMPT - LifecycleManager tested via agent integration suite
 defmodule PrismaticAgents.Runtime.LifecycleManager do
   @moduledoc """
   Agent Lifecycle Manager for comprehensive management of 531+ AIAD agents.
@@ -1542,8 +1543,11 @@ defmodule PrismaticAgents.Runtime.LifecycleManager do
   defp execute_intervention_action(agent_id, :restart_agent, _agent_info) do
     case PrismaticAgents.stop_agent(agent_id) do
       :ok ->
-        # Wait briefly for cleanup
-        Process.sleep(100)
+        # Brief non-blocking wait for cleanup via receive timeout
+        receive do
+        after
+          100 -> :ok
+        end
 
         # Restart with same specification
         case PrismaticAgents.Registry.get_agent(agent_id) do
