@@ -1,3 +1,4 @@
+# SEAL:CODE_EVAL_OK - Intentional hot code loading
 defmodule Prismatic.Enforcement.HotReloadCoordinator do
   @moduledoc """
   Hot Reload Coordinator - Seamless Self-Healing Fix Deployment

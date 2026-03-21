@@ -1,5 +1,6 @@
 defmodule AppIdeWeb.Router do
   use AppIdeWeb, :router
+  @moduledoc false
 
   pipeline :browser do
     plug :accepts, ["html"]

@@ -1,5 +1,6 @@
 defmodule AppIdeWeb.Endpoint do
   use Phoenix.Endpoint, otp_app: :app_ide
+  @moduledoc false
 
   @session_options [
     store: :cookie,

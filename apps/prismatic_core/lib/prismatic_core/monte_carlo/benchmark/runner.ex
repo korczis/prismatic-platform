@@ -1,3 +1,4 @@
+# SEAL:CODE_EVAL_OK - Benchmark file loader
 defmodule PrismaticCore.MonteCarlo.Benchmark.Runner do
   @moduledoc """
   Automated benchmark discovery and execution framework.

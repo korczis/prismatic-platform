@@ -1,3 +1,4 @@
+# SEAL:CODE_EVAL_OK - SEADF self-modification by design
 defmodule Prismatic.SEADF.SelfModification.CodeGenerator do
   @moduledoc """
   SEADF Safe Code Generation Engine - AST-Level Code Synthesis

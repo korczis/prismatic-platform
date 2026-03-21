@@ -1,3 +1,4 @@
+# SEAL:CODE_EVAL_OK - Standard Phoenix release seed execution
 defmodule Prismatic.Release do
   @moduledoc """
   Used for executing DB release tasks when run in production without Mix installed.
