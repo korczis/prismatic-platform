@@ -15,6 +15,8 @@
             <p><strong>⚠️ NO CODE, NO ANALYSIS, NO RESPONSES VIOLATING 15-PILLAR DOCTRINE</strong></p>
             <p><strong>🔧 Engineering pillars: [TACH](.aiad/policies/tach-testing-doctrine.policy.md) + [ZERO](.aiad/policies/zero-runtime-error-prevention.policy.md) + [PERF](.aiad/policies/perf-performance-enforcement.policy.md) + [SEAL](.aiad/policies/seal-security-enforcement.policy.md) + [DEPS](.aiad/policies/deps-dependency-hygiene.policy.md) + [DOCS](.aiad/policies/docs-documentation-standard.policy.md) + [OTEL](.aiad/policies/otel-observability-enforcement.policy.md) + [GITL](.aiad/policies/gitl-traceability-doctrine.policy.md)</strong></p>
             <p><strong>🔍 ALL AGENT CLAIMS MUST BE EVIDENCE-BACKED | REAL-TIME VALIDATION ENFORCED</strong></p>
+            <p><strong>⛔ BANNED: String.to_atom/1, bare rescue, Process.sleep in GenServers, length(x)==0, unbounded Repo.all, hardcoded secrets, Code.eval with user input</strong></p>
+            <p><strong>✅ USE: String.to_existing_atom/1, specific rescue clauses, receive/after, x==[], Repo.all+limit, System.get_env, parameterized queries</strong></p>
         </div>
     </div>
 </div>

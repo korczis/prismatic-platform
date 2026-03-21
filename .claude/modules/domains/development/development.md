@@ -29,6 +29,25 @@ just test      # Full test suite + coverage
 - **E2E Tests**: LiveView/Controller changes need Wallaby @tag :e2e tests
 - **Benchmarks**: Performance-critical code needs Benchee benchmarks
 
+## Banned Code Patterns (ZERO+PERF+SEAL)
+
+**Runtime Safety (ZERO)**:
+- `String.to_atom/1` → `String.to_existing_atom/1` (atom table exhaustion)
+- `rescue _` → `rescue e in [SpecificError]` (silent error swallowing)
+- `:erlang.binary_to_term(data)` → `binary_to_term(data, [:safe])` (code execution)
+- `Process.sleep` in GenServers → `receive do after N -> :ok end` (message blocking)
+
+**Performance (PERF)**:
+- `length(list) == 0` → `list == []` (O(n) vs O(1))
+- `length(list) > 0` → `list != []` (O(n) vs O(1))
+- `Repo.all(query)` without limit → always `|> limit(N)` (memory explosion)
+- `Enum.map(items, &Repo.get/1)` → batch query with `where: id in ^ids` (N+1)
+
+**Security (SEAL)**:
+- `fragment("col = '#{val}'")` → `fragment("col = ?", ^val)` (SQL injection)
+- Hardcoded secrets → `System.get_env/1` (credential exposure)
+- `Code.eval_string(user_input)` → controlled execution (code injection)
+
 ## Architecture Patterns
 - Umbrella app structure: 140 apps in apps/
 - Feature-grouped organization (not file-type grouped)

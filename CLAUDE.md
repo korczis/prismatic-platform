@@ -209,6 +209,61 @@
     </div>
 </div>
 
+### **CODE PATTERN ENFORCEMENT** (MANDATORY - EVERY CODE CHANGE)
+
+**ZERO - Banned Patterns** (runtime crash prevention):
+```elixir
+# BANNED: String.to_atom/1 — causes atom table exhaustion
+String.to_atom(user_input)           # ❌ NEVER
+String.to_existing_atom(user_input)  # ✅ ALWAYS (or use allowlist)
+
+# BANNED: Bare rescue — swallows errors silently
+rescue _ -> :error                   # ❌ NEVER
+rescue e in [SpecificError] -> ...   # ✅ ALWAYS catch specific exceptions
+
+# BANNED: Unsafe binary_to_term
+:erlang.binary_to_term(data)         # ❌ NEVER
+:erlang.binary_to_term(data, [:safe]) # ✅ ALWAYS use :safe option
+
+# BANNED: Process.sleep in GenServer handlers
+Process.sleep(100)                   # ❌ Blocks message handling
+receive do after 100 -> :ok end      # ✅ Non-blocking alternative
+```
+
+**PERF - Banned Patterns** (performance anti-patterns):
+```elixir
+# BANNED: length/1 for emptiness checks (O(n) instead of O(1))
+if length(list) == 0, do: ...        # ❌ Traverses entire list
+if list == [], do: ...               # ✅ O(1) pattern match
+if Enum.empty?(list), do: ...        # ✅ O(1) check
+
+if length(list) > 0, do: ...         # ❌ Traverses entire list
+if list != [], do: ...               # ✅ O(1) pattern match
+
+# BANNED: Unbounded Repo.all without limit
+Repo.all(query)                      # ❌ Can return millions of rows
+Repo.all(query |> limit(1000))       # ✅ Always limit results
+
+# BANNED: N+1 queries (Enum.map with Repo calls)
+Enum.map(users, fn u -> Repo.get(Profile, u.id) end)  # ❌ N+1
+Repo.all(from p in Profile, where: p.user_id in ^ids)  # ✅ Single query
+```
+
+**SEAL - Banned Patterns** (security enforcement):
+```elixir
+# BANNED: SQL injection via string interpolation
+fragment("column = '#{value}'")      # ❌ SQL injection
+fragment("column = ?", ^value)       # ✅ Parameterized query
+
+# BANNED: Hardcoded secrets
+api_key = "***REMOVED***"      # ❌ Hardcoded secret
+api_key = System.get_env("API_KEY")  # ✅ Environment variable
+
+# BANNED: Code.eval with user input
+Code.eval_string(user_code)          # ❌ Arbitrary code execution
+# Use allowlisted operations instead  # ✅ Controlled execution
+```
+
 ### **NO MERCY, NO DOUBTS (NMND)** - ABSOLUTE COMPLIANCE REQUIRED
 
 <div class="p-6 bg-orange-900/30 border border-orange-600 rounded-lg">

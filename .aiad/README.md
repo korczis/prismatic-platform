@@ -107,6 +107,16 @@ enforcement:
 - ❌ "Naive" or "temporary" implementations
 - ❌ `raise "not implemented"` patterns
 
+**BANNED CODE PATTERNS** (enforced by pre-commit hooks):
+- ❌ `String.to_atom/1` → use `String.to_existing_atom/1` or allowlist
+- ❌ `rescue _` / `rescue _ ->` → catch specific exception types
+- ❌ `:erlang.binary_to_term(data)` → use `binary_to_term(data, [:safe])`
+- ❌ `Process.sleep` in GenServers → use `receive do after N -> :ok end`
+- ❌ `length(list) == 0` / `> 0` → use `list == []` / `list != []` (O(1) vs O(n))
+- ❌ `Repo.all(query)` without limit → always add `|> limit(N)`
+- ❌ `fragment("col = '#{val}'")` → use `fragment("col = ?", ^val)`
+- ❌ `Code.eval_string(user_input)` → use controlled execution
+
 **ENFORCEMENT**:
 - 15-minute maximum task duration (auto-split larger tasks)
 - 3-layer preferred nesting structure
