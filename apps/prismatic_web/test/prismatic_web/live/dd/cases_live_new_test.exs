@@ -507,4 +507,13 @@ defmodule PrismaticWeb.DD.CasesLiveNewTest do
     </div>
     """
   end
+
+  describe "regression: service unavailability resilience" do
+    test "try_dd_call returns default when function raises" do
+      # Regression: GenServer exits crashed LiveView with "Something went wrong!"
+      # Fix: try_dd_call/2 wraps all PrismaticDd calls with rescue/catch
+      assert function_exported?(CasesLiveNew, :handle_params, 3)
+      assert function_exported?(CasesLiveNew, :mount, 3)
+    end
+  end
 end

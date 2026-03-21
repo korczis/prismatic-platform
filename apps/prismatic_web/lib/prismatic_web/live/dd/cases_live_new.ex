@@ -43,40 +43,49 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
 
   @impl true
   def handle_params(%{"id" => case_id} = params, _uri, socket) do
-    case PrismaticDd.get_case(case_id) do
+    result =
+      try do
+        PrismaticDd.get_case(case_id)
+      rescue
+        _ -> {:error, :service_unavailable}
+      catch
+        :exit, _ -> {:error, :service_unavailable}
+      end
+
+    case result do
       {:ok, case_data} ->
-        {:ok, raw_entities} = PrismaticDd.case_entities(case_id)
+        raw_entities =
+          case try_dd_call(fn -> PrismaticDd.case_entities(case_id) end) do
+            {:ok, entities} -> entities
+            _ -> []
+          end
+
         entities = Enum.map(raw_entities, &normalize_entity/1)
-        {:ok, graph} = PrismaticDd.case_graph(case_id)
+
+        graph =
+          case try_dd_call(fn -> PrismaticDd.case_graph(case_id) end) do
+            {:ok, g} -> g
+            _ -> []
+          end
 
         readme =
-          case PrismaticDd.get_case_readme(case_id) do
+          case try_dd_call(fn -> PrismaticDd.get_case_readme(case_id) end) do
             {:ok, content} -> content
             _ -> ""
           end
 
         agents_md =
-          case PrismaticDd.get_case_agents(case_id) do
+          case try_dd_call(fn -> PrismaticDd.get_case_agents(case_id) end) do
             {:ok, content} -> content
             _ -> ""
           end
 
-        # Pre-populate timeline entries on mount (enhancement)
         timeline_entries = build_timeline(case_data)
-
-        # Calculate digital footprint aggregation (enhancement)
         digital_footprint_aggregate = calculate_digital_footprint_aggregate(entities)
-
-        # Calculate case progress percentage (enhancement)
         progress_percentage = calculate_case_progress(case_data, entities, graph)
-
-        # Parse tab from URL query params for bookmarkable tabs
         active_tab = parse_tab_param(Map.get(params, "tab", "overview"))
-
-        # Build SEO-friendly page title based on tab
         page_title = case_page_title(case_data, active_tab)
 
-        # Context-specific OG/social meta tags
         social_meta = %{
           title: page_title,
           description: case_og_description(case_data, entities, active_tab),
@@ -99,7 +108,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           |> assign(:active_tab, active_tab)
           |> assign(:timeline_entries, timeline_entries)
           |> assign(:show_add_entity, false)
-          |> assign(:available_entities, PrismaticDd.list_entities())
+          |> assign(:available_entities, try_dd_call(fn -> PrismaticDd.list_entities() end, []))
           |> assign(:editing_notes, false)
           |> assign(:editing_description, false)
           |> assign(:editing_tags, false)
@@ -110,10 +119,10 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
 
         {:noreply, socket}
 
-      {:error, :not_found} ->
+      {:error, _reason} ->
         socket =
           socket
-          |> put_flash(:error, "Case not found")
+          |> put_flash(:error, "Case not found or service unavailable")
           |> push_navigate(to: ~p"/hub/dd/cases")
 
         {:noreply, socket}
@@ -662,6 +671,17 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   defp parse_case_status("review"), do: :review
   defp parse_case_status("closed"), do: :closed
   defp parse_case_status(_), do: nil
+
+  @spec try_dd_call((() -> term()), term()) :: term()
+  defp try_dd_call(fun, default \\ nil) do
+    try do
+      fun.()
+    rescue
+      _ -> default
+    catch
+      :exit, _ -> default
+    end
+  end
 
   defp load_cases(socket) do
     cases =
