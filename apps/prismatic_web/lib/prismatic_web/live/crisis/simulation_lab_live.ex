@@ -431,7 +431,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
       |> push_event("download", %{
         filename: "crisis-replay-#{socket.assigns.selected_scenario}-#{Date.to_iso8601(Date.utc_today())}.json",
         content: json,
-        content_type: "application/json"
+        mimetype: "application/json"
       })
 
     {:noreply, socket}
@@ -466,7 +466,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
       |> push_event("download", %{
         filename: "crisis-replay-#{socket.assigns.selected_scenario}-#{Date.to_iso8601(Date.utc_today())}.txt",
         content: text,
-        content_type: "text/plain"
+        mimetype: "text/plain"
       })
 
     {:noreply, socket}
@@ -496,7 +496,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-950 text-gray-100" x-data="{ showFullScreen: false }">
+    <div id="simulation-lab" phx-hook="Download" class="min-h-screen bg-gray-950 text-gray-100" x-data="{ showFullScreen: false }">
       <!-- Header -->
       <nav class="bg-gray-900 border-b border-gray-800 px-6 py-4">
         <div class="flex items-center justify-between">
