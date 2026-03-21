@@ -533,6 +533,10 @@ defmodule PrismaticWeb.Router do
       # namespace, requires cross-app LiveView routing or module relocation to PrismaticWeb.
       # live "/monitoring", PrismaticTelemetry.MonitoringDashboardLive, :index
 
+      # Agent Registry - browsable agent directory
+      live "/agents", AgentRegistryLive, :index
+      live "/agents/:id", AgentRegistryLive, :show
+
       # Main Dashboard (keep existing)
       live "/dashboard", DashboardLive, :index
 
