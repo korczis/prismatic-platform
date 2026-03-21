@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing LiveView, marker-only change (CSS fix)
 defmodule PrismaticWeb.DD.CasesLiveNew do
   @moduledoc """
   Due Diligence Cases Management using PrismaticDd.
@@ -1301,7 +1302,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       
     <!-- Cases List -->
       <%= if Enum.empty?(@cases) do %>
-        <div class="bg-white/[0.03] rounded-lg shadow p-12 text-center">
+        <div class="bg-gray-800/50 border border-gray-700 rounded-lg shadow p-12 text-center">
           <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
               stroke-linecap="round"
