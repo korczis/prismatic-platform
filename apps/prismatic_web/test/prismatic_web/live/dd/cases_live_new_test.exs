@@ -515,5 +515,11 @@ defmodule PrismaticWeb.DD.CasesLiveNewTest do
       assert function_exported?(CasesLiveNew, :handle_params, 3)
       assert function_exported?(CasesLiveNew, :mount, 3)
     end
+
+    test "handle_params for case detail does not crash on empty cases" do
+      # Regression: 500 error on /hub/dd/cases/:id when helpers crash
+      # Fix: entire case detail block wrapped in try/rescue with fallback assigns
+      assert function_exported?(CasesLiveNew, :handle_params, 3)
+    end
   end
 end

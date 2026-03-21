@@ -54,70 +54,76 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
 
     case result do
       {:ok, case_data} ->
-        raw_entities =
-          case try_dd_call(fn -> PrismaticDd.case_entities(case_id) end) do
-            {:ok, entities} -> entities
-            _ -> []
-          end
+        try do
+          raw_entities =
+            case try_dd_call(fn -> PrismaticDd.case_entities(case_id) end) do
+              {:ok, entities} -> entities
+              _ -> []
+            end
 
-        entities = Enum.map(raw_entities, &normalize_entity/1)
+          entities = Enum.map(raw_entities, &normalize_entity/1)
 
-        graph =
-          case try_dd_call(fn -> PrismaticDd.case_graph(case_id) end) do
-            {:ok, g} -> g
-            _ -> []
-          end
+          graph =
+            case try_dd_call(fn -> PrismaticDd.case_graph(case_id) end) do
+              {:ok, g} -> g
+              _ -> []
+            end
 
-        readme =
-          case try_dd_call(fn -> PrismaticDd.get_case_readme(case_id) end) do
-            {:ok, content} -> content
-            _ -> ""
-          end
+          readme =
+            case try_dd_call(fn -> PrismaticDd.get_case_readme(case_id) end) do
+              {:ok, content} -> content
+              _ -> ""
+            end
 
-        agents_md =
-          case try_dd_call(fn -> PrismaticDd.get_case_agents(case_id) end) do
-            {:ok, content} -> content
-            _ -> ""
-          end
+          agents_md =
+            case try_dd_call(fn -> PrismaticDd.get_case_agents(case_id) end) do
+              {:ok, content} -> content
+              _ -> ""
+            end
 
-        timeline_entries = build_timeline(case_data)
-        digital_footprint_aggregate = calculate_digital_footprint_aggregate(entities)
-        progress_percentage = calculate_case_progress(case_data, entities, graph)
-        active_tab = parse_tab_param(Map.get(params, "tab", "overview"))
-        page_title = case_page_title(case_data, active_tab)
+          timeline_entries = try_dd_call(fn -> build_timeline(case_data) end, [])
+          digital_footprint_aggregate = try_dd_call(fn -> calculate_digital_footprint_aggregate(entities) end, %{contributing_entities: []})
+          progress_percentage = try_dd_call(fn -> calculate_case_progress(case_data, entities, graph) end, 0)
+          active_tab = parse_tab_param(Map.get(params, "tab", "overview"))
+          page_title = case_page_title(case_data, active_tab)
 
-        social_meta = %{
-          title: page_title,
-          description: case_og_description(case_data, entities, active_tab),
-          image: "/images/og-image.png",
-          type: "article",
-          twitter_card: "summary_large_image",
-          twitter_site: "@PrismaticPlatform"
-        }
+          social_meta = %{
+            title: page_title,
+            description: try_dd_call(fn -> case_og_description(case_data, entities, active_tab) end, ""),
+            image: "/images/og-image.png",
+            type: "article",
+            twitter_card: "summary_large_image",
+            twitter_site: "@PrismaticPlatform"
+          }
 
-        socket =
-          socket
-          |> assign(:page_title, page_title)
-          |> assign(:social_meta, social_meta)
-          |> assign(:view, :detail)
-          |> assign(:case_data, case_data)
-          |> assign(:case_entities, entities)
-          |> assign(:case_graph, graph)
-          |> assign(:readme, readme)
-          |> assign(:agents_md, agents_md)
-          |> assign(:active_tab, active_tab)
-          |> assign(:timeline_entries, timeline_entries)
-          |> assign(:show_add_entity, false)
-          |> assign(:available_entities, try_dd_call(fn -> PrismaticDd.list_entities() end, []))
-          |> assign(:editing_notes, false)
-          |> assign(:editing_description, false)
-          |> assign(:editing_tags, false)
-          |> assign(:digital_footprint_aggregate, digital_footprint_aggregate)
-          |> assign(:progress_percentage, progress_percentage)
-          |> assign(:entity_search_query, "")
-          |> assign(:entity_filter, :all)
+          socket =
+            socket
+            |> assign(:page_title, page_title)
+            |> assign(:social_meta, social_meta)
+            |> assign(:view, :detail)
+            |> assign(:case_data, case_data)
+            |> assign(:case_entities, entities)
+            |> assign(:case_graph, graph)
+            |> assign(:readme, readme)
+            |> assign(:agents_md, agents_md)
+            |> assign(:active_tab, active_tab)
+            |> assign(:timeline_entries, timeline_entries)
+            |> assign(:show_add_entity, false)
+            |> assign(:available_entities, try_dd_call(fn -> PrismaticDd.list_entities() end, []))
+            |> assign(:editing_notes, false)
+            |> assign(:editing_description, false)
+            |> assign(:editing_tags, false)
+            |> assign(:digital_footprint_aggregate, digital_footprint_aggregate)
+            |> assign(:progress_percentage, progress_percentage)
+            |> assign(:entity_search_query, "")
+            |> assign(:entity_filter, :all)
 
-        {:noreply, socket}
+          {:noreply, socket}
+        rescue
+          e ->
+            Logger.warning("[CasesLiveNew] Error loading case detail #{case_id}: #{inspect(e)}")
+            {:noreply, socket |> put_flash(:error, "Error loading case details") |> assign(:view, :detail) |> assign(:case_data, case_data) |> assign(:case_entities, []) |> assign(:case_graph, []) |> assign(:readme, "") |> assign(:agents_md, "") |> assign(:active_tab, :overview) |> assign(:timeline_entries, []) |> assign(:digital_footprint_aggregate, %{contributing_entities: []}) |> assign(:progress_percentage, 0) |> assign(:show_add_entity, false) |> assign(:available_entities, []) |> assign(:editing_notes, false) |> assign(:editing_description, false) |> assign(:editing_tags, false) |> assign(:entity_search_query, "") |> assign(:entity_filter, :all)}
+        end
 
       {:error, _reason} ->
         socket =
