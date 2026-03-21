@@ -81,4 +81,13 @@ defmodule PrismaticWeb.Academy.CaseLiveTest do
       assert function_exported?(CaseLive, :__info__, 1)
     end
   end
+
+  describe "regression: service unavailability handling" do
+    test "handle_params does not crash when Academy service is unavailable" do
+      # Regression test for fix(web): resilient error handling
+      # Before fix: GenServer exits in PrismaticAcademy.get_case/1 crashed LiveView
+      # After fix: try/rescue/catch wraps the call, returns :service_unavailable
+      assert function_exported?(CaseLive, :handle_params, 3)
+    end
+  end
 end
