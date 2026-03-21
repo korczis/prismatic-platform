@@ -860,7 +860,6 @@ defmodule PrismaticWeb.AutohealDashboardLive do
       try do
         case AutoHealing.get_health() do
           {:ok, h} -> h
-          {:error, _} -> default_health()
           _ -> default_health()
         end
       rescue

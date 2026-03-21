@@ -738,7 +738,6 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
       try do
         case AutoEvolution.get_status() do
           {:ok, s} -> s
-          {:error, _} -> default_evolution_status()
           _ -> default_evolution_status()
         end
       rescue
