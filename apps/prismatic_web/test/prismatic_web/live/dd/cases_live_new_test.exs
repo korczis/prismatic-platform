@@ -532,6 +532,7 @@ defmodule PrismaticWeb.DD.CasesLiveNewTest do
       # Regression: KeyError :case_entities in overview_tab/1
       # Root cause: component called with entities= but template used @case_entities
       # Fix: changed @case_entities to @entities in overview_tab template
+      # Verified: Docker cache bust required for deploy (2026-03-22)
       assert function_exported?(CasesLiveNew, :render, 1)
     end
   end

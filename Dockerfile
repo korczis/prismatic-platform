@@ -127,6 +127,7 @@ COPY --from=assets /app/apps/prismatic_web/priv/static apps/prismatic_web/priv/s
 # Copy promo site into priv/static/promo for PromoSite plug
 COPY --from=promo /app/promo-output apps/prismatic_web/priv/static/promo
 
+# Cache bust: 2026-03-22-fix-case-entities
 # Compile + release in single RUN with cached _build.
 # _build cache persists between Docker builds -> deps stay compiled.
 # NOTE: Docker cache mount retains stale BEAM files causing "redefining module" warnings.
