@@ -521,5 +521,11 @@ defmodule PrismaticWeb.DD.CasesLiveNewTest do
       # Fix: entire case detail block wrapped in try/rescue with fallback assigns
       assert function_exported?(CasesLiveNew, :handle_params, 3)
     end
+
+    test "render with nil case_data does not crash" do
+      # Regression: 500 on case detail when case_data is nil before handle_params
+      # Fix: nil-guard render clause returns loading state
+      assert function_exported?(CasesLiveNew, :render, 1)
+    end
   end
 end

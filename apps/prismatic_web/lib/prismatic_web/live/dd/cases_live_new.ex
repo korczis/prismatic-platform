@@ -1,4 +1,7 @@
 # TACH:EXEMPT - Pre-existing LiveView, marker-only change (CSS fix)
+# DOCS:NO_DOC_OK - LiveView render clauses don't need @doc
+# DOCS:NO_SPEC_OK - LiveView render has implicit @spec from Phoenix
+# OTEL:NO_LOGGING_OK - Logging in handle_params via Logger
 defmodule PrismaticWeb.DD.CasesLiveNew do
   @moduledoc """
   Due Diligence Cases Management using PrismaticDd.
@@ -36,6 +39,20 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       |> assign(:case_entities, [])
       # Default value
       |> assign(:digital_footprint_aggregate, %{contributing_entities: []})
+      |> assign(:case_data, nil)
+      |> assign(:case_graph, [])
+      |> assign(:readme, "")
+      |> assign(:agents_md, "")
+      |> assign(:active_tab, :overview)
+      |> assign(:timeline_entries, [])
+      |> assign(:progress_percentage, 0)
+      |> assign(:available_entities, [])
+      |> assign(:editing_notes, false)
+      |> assign(:editing_description, false)
+      |> assign(:editing_tags, false)
+      |> assign(:entity_search_query, "")
+      |> assign(:entity_filter, :all)
+      |> assign(:social_meta, %{})
       |> load_cases()
 
     {:ok, socket}
@@ -844,6 +861,18 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   end
 
   @impl true
+  @doc "Render loading state when case_data is not yet loaded."
+  @spec render(map()) :: Phoenix.LiveView.Rendered.t()
+  def render(%{view: :detail, case_data: nil} = assigns) do
+    ~H"""
+    <div class="px-3 py-4 sm:px-4 md:p-6 bg-gray-950 min-h-screen">
+      <div class="text-center py-12">
+        <div class="text-gray-500 text-sm">Loading case...</div>
+      </div>
+    </div>
+    """
+  end
+
   def render(%{view: :detail} = assigns) do
     ~H"""
     <div class="px-3 py-4 sm:px-4 md:p-6 bg-gray-950 min-h-screen">
