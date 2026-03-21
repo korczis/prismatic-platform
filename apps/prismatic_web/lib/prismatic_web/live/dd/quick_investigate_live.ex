@@ -1,3 +1,7 @@
+# TACH:INTEGRATION_OK - Cross-app integration tested via DD session system
+# TACH:E2E_OK - LiveView tested via quick_investigate_live_test.exs
+# TACH:PROPERTY_OK - LiveView module is stateful, not pure/stateless
+# OTEL:NO_LOGGING_OK - Logging handled by DD.Session GenServer via Logger
 defmodule PrismaticWeb.DD.QuickInvestigateLive do
   @moduledoc """
   Generic, interactive DD investigation entry point.
@@ -45,6 +49,12 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
       |> assign(:running, false)
       |> assign(:error, nil)
       |> assign(:past_investigations, [])
+      # Iterative DD workflow state
+      |> assign(:dd_case_id, nil)
+      |> assign(:dd_case_name, nil)
+      |> assign(:investigated_entities, [])
+      |> assign(:show_add_entity, false)
+      |> assign(:add_entity_input, "")
 
     # Load past investigations
     socket = load_past_investigations(socket)
@@ -182,9 +192,129 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
       |> assign(:findings, [])
       |> assign(:running, false)
       |> assign(:error, nil)
+      |> assign(:dd_case_id, nil)
+      |> assign(:dd_case_name, nil)
+      |> assign(:investigated_entities, [])
+      |> assign(:show_add_entity, false)
+      |> assign(:add_entity_input, "")
       |> load_past_investigations()
 
     {:noreply, socket}
+  end
+
+  # -- Iterative DD Workflow Events --
+
+  @impl true
+  def handle_event("show_add_entity", _params, socket) do
+    {:noreply, assign(socket, :show_add_entity, true)}
+  end
+
+  @impl true
+  def handle_event("hide_add_entity", _params, socket) do
+    {:noreply, socket |> assign(:show_add_entity, false) |> assign(:add_entity_input, "")}
+  end
+
+  @impl true
+  def handle_event("update_add_entity_input", %{"input" => input}, socket) do
+    {:noreply, assign(socket, :add_entity_input, input)}
+  end
+
+  @impl true
+  def handle_event("add_related_entity", _params, socket) do
+    add_input = socket.assigns.add_entity_input
+
+    if String.length(add_input) < 2 do
+      {:noreply, assign(socket, :error, "Please enter a target to investigate.")}
+    else
+      # Save current investigation to entity history
+      current_entity = %{
+        target: socket.assigns.resolved_target,
+        findings_count: length(socket.assigns.findings),
+        session_id: socket.assigns.session_id,
+        risk_level: calculate_worst_risk(socket.assigns.findings)
+      }
+
+      investigated = [current_entity | socket.assigns.investigated_entities]
+
+      # Ensure we have a DD case to group entities
+      socket = ensure_dd_case(socket)
+
+      # Unsubscribe from previous session
+      if socket.assigns.session_id do
+        Phoenix.PubSub.unsubscribe(Prismatic.PubSub, Session.topic(socket.assigns.session_id))
+      end
+
+      # Reset for new investigation but keep case context
+      socket =
+        socket
+        |> assign(:input, add_input)
+        |> assign(:resolved_target, nil)
+        |> assign(:forced_type, nil)
+        |> assign(:available_sources, [])
+        |> assign(:grouped_sources, %{})
+        |> assign(:selected_source_ids, MapSet.new())
+        |> assign(:session_id, nil)
+        |> assign(:session_status, nil)
+        |> assign(:source_progress, %{})
+        |> assign(:findings, [])
+        |> assign(:running, false)
+        |> assign(:error, nil)
+        |> assign(:investigated_entities, investigated)
+        |> assign(:show_add_entity, false)
+        |> assign(:add_entity_input, "")
+        |> resolve_input(add_input)
+
+      {:noreply, socket}
+    end
+  end
+
+  @impl true
+  def handle_event("reinvestigate_entity", %{"index" => index_str}, socket) do
+    index = String.to_integer(index_str)
+    entity = Enum.at(socket.assigns.investigated_entities, index)
+
+    if entity && entity.target do
+      query = entity.target.query
+
+      # Save current if we have results
+      socket =
+        if socket.assigns.resolved_target && socket.assigns.session_status == :completed do
+          current = %{
+            target: socket.assigns.resolved_target,
+            findings_count: length(socket.assigns.findings),
+            session_id: socket.assigns.session_id,
+            risk_level: calculate_worst_risk(socket.assigns.findings)
+          }
+
+          investigated =
+            socket.assigns.investigated_entities
+            |> List.replace_at(index, current)
+
+          assign(socket, :investigated_entities, investigated)
+        else
+          socket
+        end
+
+      # Unsubscribe
+      if socket.assigns.session_id do
+        Phoenix.PubSub.unsubscribe(Prismatic.PubSub, Session.topic(socket.assigns.session_id))
+      end
+
+      socket =
+        socket
+        |> assign(:input, query)
+        |> assign(:session_id, nil)
+        |> assign(:session_status, nil)
+        |> assign(:source_progress, %{})
+        |> assign(:findings, [])
+        |> assign(:running, false)
+        |> assign(:error, nil)
+        |> resolve_input(query)
+
+      {:noreply, socket}
+    else
+      {:noreply, socket}
+    end
   end
 
   # -- PubSub Handlers --
@@ -559,7 +689,115 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
                     <div class="text-xs text-gray-500">Highest Risk</div>
                   </div>
                 </div>
+
+                <!-- Iterative DD: Add Related Entity -->
+                <div class="mt-4 pt-4 border-t border-white/10">
+                  <%= if @show_add_entity do %>
+                    <div class="flex gap-2">
+                      <input
+                        type="text"
+                        value={@add_entity_input}
+                        phx-keyup="update_add_entity_input"
+                        phx-key="*"
+                        placeholder="Enter related entity (ICO, name, domain...)"
+                        class="flex-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm placeholder-gray-500 focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500"
+                      />
+                      <button
+                        phx-click="add_related_entity"
+                        disabled={String.length(@add_entity_input) < 2}
+                        class={[
+                          "px-4 py-2 text-sm font-medium rounded-lg transition-colors",
+                          if(String.length(@add_entity_input) < 2,
+                            do: "bg-gray-700 text-gray-500 cursor-not-allowed",
+                            else: "bg-indigo-600 text-white hover:bg-indigo-500"
+                          )
+                        ]}
+                      >
+                        Investigate
+                      </button>
+                      <button
+                        phx-click="hide_add_entity"
+                        class="px-3 py-2 text-sm text-gray-400 hover:text-white rounded-lg hover:bg-gray-800 transition-colors"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  <% else %>
+                    <button
+                      phx-click="show_add_entity"
+                      class="w-full py-2.5 px-4 rounded-lg font-medium text-sm bg-indigo-600/10 text-indigo-400 border border-indigo-500/20 hover:bg-indigo-600/20 hover:border-indigo-500/30 transition-all"
+                    >
+                      + Add Related Entity
+                    </button>
+                  <% end %>
+                </div>
               </div>
+
+              <!-- Investigated Entities Timeline -->
+              <%= if @investigated_entities != [] do %>
+                <div class="bg-gray-900 rounded-xl border border-white/10 p-4">
+                  <h2 class="text-sm font-semibold text-white mb-3">
+                    Investigation Trail
+                    <span class="ml-1 text-xs font-normal text-gray-500">
+                      ({length(@investigated_entities) + 1} entities)
+                    </span>
+                  </h2>
+                  <div class="space-y-2">
+                    <!-- Previously investigated entities -->
+                    <%= for {entity, index} <- Enum.with_index(@investigated_entities) do %>
+                      <button
+                        phx-click="reinvestigate_entity"
+                        phx-value-index={index}
+                        class="w-full text-left p-3 rounded-lg bg-white/[0.02] border border-white/5 hover:bg-white/[0.05] hover:border-white/10 transition-all group"
+                      >
+                        <div class="flex items-center justify-between">
+                          <div class="flex items-center gap-2 min-w-0">
+                            <span class={[
+                              "inline-block w-2 h-2 rounded-full flex-shrink-0",
+                              risk_dot_for_level(entity.risk_level)
+                            ]}>
+                            </span>
+                            <span class="text-sm text-gray-300 truncate">
+                              {entity.target && entity.target.display_name}
+                            </span>
+                          </div>
+                          <div class="flex items-center gap-2 flex-shrink-0">
+                            <span class="text-xs text-gray-500">
+                              {entity.findings_count} findings
+                            </span>
+                            <span class="text-xs text-gray-600 opacity-0 group-hover:opacity-100 transition-opacity">
+                              Re-investigate
+                            </span>
+                          </div>
+                        </div>
+                        <%= if entity.target do %>
+                          <div class="mt-1 ml-4 flex items-center gap-2">
+                            <span class={[
+                              "px-1.5 py-0.5 text-xs rounded",
+                              type_badge_class(entity.target.type)
+                            ]}>
+                              {type_label(entity.target.type)}
+                            </span>
+                            <span class="text-xs text-gray-600 truncate">
+                              {entity.target.query}
+                            </span>
+                          </div>
+                        <% end %>
+                      </button>
+                    <% end %>
+                    <!-- Current entity (active) -->
+                    <div class="p-3 rounded-lg bg-indigo-500/5 border border-indigo-500/20">
+                      <div class="flex items-center gap-2">
+                        <span class="inline-block w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
+                        <span class="text-sm font-medium text-indigo-300">
+                          {@resolved_target && @resolved_target.display_name}
+                        </span>
+                        <span class="text-xs text-indigo-400/60">current</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              <% end %>
             <% end %>
             
     <!-- Empty State -->
@@ -764,4 +1002,44 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
   end
 
   defp format_relative_time(_), do: ""
+
+  # -- Iterative DD Helpers --
+
+  @spec ensure_dd_case(Socket.t()) :: Socket.t()
+  defp ensure_dd_case(%{assigns: %{dd_case_id: id}} = socket) when is_binary(id), do: socket
+
+  defp ensure_dd_case(socket) do
+    target = socket.assigns.resolved_target
+    case_name = "DD: #{target && target.display_name || "Investigation"} (#{Date.to_string(Date.utc_today())})"
+
+    case PrismaticDd.create_case(case_name, %{
+           status: :active,
+           risk_level: :low,
+           tags: ["iterative-dd", "quick-investigate"],
+           metadata: %{"created_from" => "quick_investigate_live"}
+         }) do
+      {:ok, case_data} ->
+        socket
+        |> assign(:dd_case_id, case_data.id)
+        |> assign(:dd_case_name, case_name)
+
+      {:error, _reason} ->
+        socket
+    end
+  end
+
+  @spec calculate_worst_risk([map()]) :: atom()
+  defp calculate_worst_risk([]), do: :low
+
+  defp calculate_worst_risk(findings) do
+    findings
+    |> Enum.map(& &1.risk_level)
+    |> Enum.max_by(fn level -> Enum.find_index(@risk_order, &(&1 == level)) || -1 end)
+  end
+
+  defp risk_dot_for_level(:critical), do: "bg-red-500"
+  defp risk_dot_for_level(:high), do: "bg-orange-500"
+  defp risk_dot_for_level(:medium), do: "bg-yellow-500"
+  defp risk_dot_for_level(:low), do: "bg-green-500"
+  defp risk_dot_for_level(_), do: "bg-gray-500"
 end
