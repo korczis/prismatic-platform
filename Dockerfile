@@ -159,7 +159,8 @@ RUN --mount=type=cache,id=build-prod,sharing=locked,target=/app/_build \
   echo "=== Phase 3: Compile ===" && \
   mix compile --force --no-debug-info && \
   if [ -d _build/prod/lib/exla ]; then echo "FATAL: exla recompiled!" && exit 1; fi && \
-  echo "=== Phase 3b: ExDoc skipped (umbrella root, generate locally via mix docs) ===" && \
+  echo "=== Phase 3b: Generate ExDoc ===" && \
+  (mix docs 2>/dev/null || true) && mkdir -p /app/doc && \
   echo "=== Phase 4: Digest + Compress + Release ===" && \
   mix phx.digest && \
   echo "=== Phase 4b: Pre-compress assets (gzip + brotli) ===" && \

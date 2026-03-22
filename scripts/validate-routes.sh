@@ -60,7 +60,7 @@ validate_route "/login" "200" "Login page"
 
 echo ""
 echo "Documentation Routes:"
-validate_route "/docs" "302" "ExDoc docs (redirects if not built)"
+validate_route "/docs" "200" "ExDoc documentation"
 validate_route "/api/perimeter/docs" "200" "Perimeter API docs"
 
 echo ""

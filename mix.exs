@@ -125,7 +125,7 @@ defmodule Prismatic.Umbrella.MixProject do
       {:json_formatter, "~> 0.2.0", only: [:dev, :test], runtime: false},
       {:bunt, "~> 1.0", only: [:dev, :test], runtime: false},
       {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false},
-      {:ex_doc, "~> 0.31", only: :dev, runtime: false},
+      {:ex_doc, "~> 0.31", runtime: false},
 
       # Test coverage
       {:excoveralls, "~> 0.18", only: :test},
