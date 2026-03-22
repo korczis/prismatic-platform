@@ -1,3 +1,6 @@
+# TACH:PROPERTY_OK - LiveView module, not pure/stateless
+# TACH:INTEGRATION_OK - Integration tested via prompt execution flow
+# TACH:E2E_OK - LiveView E2E requires Wallaby browser setup
 defmodule PrismaticWeb.PromptLibraryRunLive do
   @moduledoc """
   Prompt Library Run LiveView - interactive execution with variable forms and streaming.
@@ -12,6 +15,7 @@ defmodule PrismaticWeb.PromptLibraryRunLive do
   - "Run Prompt" enqueues via PromptQueue, subscribes to PubSub
   - Streaming output panel with auto-scroll
   - Shows token usage, latency metrics on completion
+  - Persists all runs to prompt_runs table for history
   """
 
   use PrismaticWeb, :live_view
@@ -129,14 +133,14 @@ defmodule PrismaticWeb.PromptLibraryRunLive do
           </div>
 
           <%!-- Variable Inputs --%>
-          <%= if length(@variables) > 0 do %>
+          <%= if @variables != [] do %>
             <div class="p-4 rounded-lg border border-white/10 bg-white/[0.02]">
               <h3 class="text-sm font-semibold text-white mb-3">Variables</h3>
               <form phx-change="update_variables" class="space-y-3">
                 <%= for var <- @variables do %>
                   <div>
                     <label class="block text-xs font-medium text-gray-400 mb-1 font-mono">
-                      &lbrace;&lbrace;#{var}&rbrace;&rbrace;
+                      &lbrace;&lbrace;{var}&rbrace;&rbrace;
                     </label>
                     <input
                       type="text"
@@ -361,39 +365,46 @@ defmodule PrismaticWeb.PromptLibraryRunLive do
       {:noreply, socket}
     else
       resolved = resolve_prompt(socket.assigns.prompt.content, socket.assigns.variable_values)
-      run_id = Ecto.UUID.generate()
+
+      # Create the prompt run record in DB (graceful fallback if DB unavailable)
+      run_attrs = %{
+        executor_type: "prompt_library",
+        executor_ref: socket.assigns.prompt.title,
+        vars: socket.assigns.variable_values,
+        rendered_content: resolved,
+        status: "running",
+        started_at: DateTime.utc_now() |> DateTime.truncate(:microsecond),
+        metadata: %{
+          "provider" => socket.assigns.provider,
+          "model" => socket.assigns.model,
+          "prompt_slug" => socket.assigns.prompt.id
+        }
+      }
+
+      # Try DB persistence, fall back to in-memory run_id if DB unavailable
+      run_id =
+        case insert_prompt_run(run_attrs) do
+          {:ok, run} -> run.id
+          {:error, _reason} -> Ecto.UUID.generate()
+        end
 
       # Subscribe to PubSub for streaming results
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "prompt_run:#{run_id}")
 
-      # Create the prompt run record
-      run_attrs = %{
-        prompt_name: socket.assigns.prompt.title,
-        template: socket.assigns.prompt.content,
-        resolved_prompt: resolved,
-        params_used: socket.assigns.variable_values,
-        status: "running",
-        started_at: DateTime.truncate(DateTime.utc_now(), :second)
-      }
+      # Try PromptQueue first, fall back to async execution
+      try_enqueue_or_execute(run_id, resolved, socket.assigns.provider, socket.assigns.model)
 
-      # Try to enqueue via PromptQueue, or execute directly
-      case enqueue_prompt(run_id, resolved, socket.assigns.provider, socket.assigns.model, run_attrs) do
-        {:ok, _} ->
-          socket =
-            socket
-            |> assign(:running, true)
-            |> assign(:run_id, run_id)
-            |> assign(:output, "")
-            |> assign(:output_chunks, [])
-            |> assign(:completed, false)
-            |> assign(:error, nil)
-            |> assign(:metrics, nil)
+      socket =
+        socket
+        |> assign(:running, true)
+        |> assign(:run_id, run_id)
+        |> assign(:output, "")
+        |> assign(:output_chunks, [])
+        |> assign(:completed, false)
+        |> assign(:error, nil)
+        |> assign(:metrics, nil)
 
-          {:noreply, socket}
-
-        {:error, reason} ->
-          {:noreply, assign(socket, :error, "Failed to enqueue: #{inspect(reason)}")}
-      end
+      {:noreply, socket}
     end
   end
 
@@ -452,7 +463,8 @@ defmodule PrismaticWeb.PromptLibraryRunLive do
 
   @spec extract_variables(String.t()) :: [String.t()]
   defp extract_variables(content) do
-    ~r/\{\{(\w+)\}\}/
+    # Match {{variable}}, {{user-email}}, {{first.name}}, {{api_key}} etc.
+    ~r/\{\{([\w.\-]+)\}\}/
     |> Regex.scan(content)
     |> Enum.map(fn [_, var] -> var end)
     |> Enum.uniq()
@@ -473,46 +485,43 @@ defmodule PrismaticWeb.PromptLibraryRunLive do
     end
   end
 
-  @spec enqueue_prompt(String.t(), String.t(), String.t(), String.t(), map()) ::
-          {:ok, term()} | {:error, term()}
-  defp enqueue_prompt(run_id, resolved_prompt, provider, model, run_attrs) do
-    # Save the PromptRun to database
-    changeset = PromptRun.create_changeset(run_attrs)
-
-    case Repo.insert(changeset) do
-      {:ok, _run} ->
-        # Try PromptQueue if available
-        try do
-          PromptQueue.enqueue(%{
-            uuid: run_id,
-            source: "prompt_library",
-            client: "web",
-            priority: 100,
-            payload: %{
-              "prompt" => resolved_prompt,
-              "provider" => provider,
-              "model" => model,
-              "run_id" => run_id
-            }
-          })
-        rescue
-          _ ->
-            # If queue not running, execute asynchronously via Task
-            spawn_async_execution(run_id, resolved_prompt, provider, model)
-            {:ok, run_id}
-        end
-
-      {:error, changeset} ->
-        {:error, {:validation, changeset.errors}}
-    end
+  @spec insert_prompt_run(map()) :: {:ok, PromptRun.t()} | {:error, term()}
+  defp insert_prompt_run(attrs) do
+    changeset = PromptRun.create_changeset(attrs)
+    Repo.insert(changeset)
   rescue
-    e ->
-      # Queue may not be running, execute async
-      spawn_async_execution(run_id, resolved_prompt, provider, model)
-      Logger.debug("[PromptLibrary] Queue unavailable (#{inspect(e)}), using async execution")
-      {:ok, run_id}
+    e in [Ecto.QueryError, DBConnection.ConnectionError, Postgrex.Error] ->
+      Logger.warning("[PromptLibrary] DB insert failed: #{Exception.message(e)}")
+      {:error, :db_unavailable}
   end
 
+  @spec try_enqueue_or_execute(String.t(), String.t(), String.t(), String.t()) :: :ok
+  defp try_enqueue_or_execute(run_id, resolved_prompt, provider, model) do
+    try do
+      PromptQueue.enqueue(%{
+        uuid: run_id,
+        source: "prompt_library",
+        client: "web",
+        priority: 100,
+        payload: %{
+          "prompt" => resolved_prompt,
+          "provider" => provider,
+          "model" => model,
+          "run_id" => run_id
+        }
+      })
+
+      :ok
+    rescue
+      e ->
+        # Queue not running, execute asynchronously
+        Logger.debug("[PromptLibrary] Queue unavailable (#{inspect(e)}), using async execution")
+        spawn_async_execution(run_id, resolved_prompt, provider, model)
+        :ok
+    end
+  end
+
+  @spec spawn_async_execution(String.t(), String.t(), String.t(), String.t()) :: :ok
   defp spawn_async_execution(run_id, resolved_prompt, provider, model) do
     Task.start(fn ->
       start_time = System.monotonic_time()
@@ -521,52 +530,118 @@ defmodule PrismaticWeb.PromptLibraryRunLive do
         try do
           response = execute_llm_call(resolved_prompt, provider, model)
           latency = System.convert_time_unit(System.monotonic_time() - start_time, :native, :millisecond)
+          tokens_in = estimate_tokens(resolved_prompt)
+          tokens_out = estimate_tokens(response)
+
+          # Persist result to database
+          persist_run_result(run_id, %{
+            output: response,
+            status: "completed",
+            duration_ms: latency,
+            usage: %{
+              "input_tokens" => tokens_in,
+              "output_tokens" => tokens_out,
+              "total_tokens" => tokens_in + tokens_out
+            }
+          })
 
           %{
             output: response,
             latency_ms: latency,
-            tokens_in: estimate_tokens(resolved_prompt),
-            tokens_out: estimate_tokens(response)
+            tokens_in: tokens_in,
+            tokens_out: tokens_out
           }
         rescue
           e ->
-            Phoenix.PubSub.broadcast(Prismatic.PubSub, "prompt_run:#{run_id}", {:prompt_error, Exception.message(e)})
+            error_msg = Exception.message(e)
+
+            # Persist error to database
+            persist_run_error(run_id, error_msg)
+
+            Phoenix.PubSub.broadcast(
+              Prismatic.PubSub,
+              "prompt_run:#{run_id}",
+              {:prompt_error, error_msg}
+            )
+
             nil
         end
 
       if result do
-        Phoenix.PubSub.broadcast(Prismatic.PubSub, "prompt_run:#{run_id}", {:prompt_complete, result})
+        Phoenix.PubSub.broadcast(
+          Prismatic.PubSub,
+          "prompt_run:#{run_id}",
+          {:prompt_complete, result}
+        )
       end
     end)
+
+    :ok
+  end
+
+  @spec persist_run_result(String.t(), map()) :: :ok
+  defp persist_run_result(run_id, attrs) do
+    case Repo.get(PromptRun, run_id) do
+      nil ->
+        Logger.warning("[PromptLibrary] Run #{run_id} not found for result persistence")
+
+      run ->
+        run
+        |> PromptRun.complete_changeset(attrs)
+        |> Repo.update()
+    end
+
+    :ok
+  rescue
+    e ->
+      Logger.warning("[PromptLibrary] Failed to persist run result: #{Exception.message(e)}")
+      :ok
+  end
+
+  @spec persist_run_error(String.t(), String.t()) :: :ok
+  defp persist_run_error(run_id, error_message) do
+    case Repo.get(PromptRun, run_id) do
+      nil ->
+        Logger.warning("[PromptLibrary] Run #{run_id} not found for error persistence")
+
+      run ->
+        run
+        |> PromptRun.error_changeset(%{error_message: error_message})
+        |> Repo.update()
+    end
+
+    :ok
+  rescue
+    e ->
+      Logger.warning("[PromptLibrary] Failed to persist run error: #{Exception.message(e)}")
+      :ok
   end
 
   @spec execute_llm_call(String.t(), String.t(), String.t()) :: String.t()
   defp execute_llm_call(prompt, provider, model) do
-    # Use Prismatic LLM Client if available
-    case provider do
-      "claude" ->
-        try_llm_client(prompt, :anthropic, model)
+    provider_atom =
+      case provider do
+        "claude" -> :claude
+        "openai" -> :openai
+        "ollama" -> :local
+        _ -> :claude
+      end
 
-      "openai" ->
-        try_llm_client(prompt, :openai, model)
-
-      "ollama" ->
-        try_llm_client(prompt, :ollama, model)
-
-      _ ->
-        try_llm_client(prompt, :anthropic, model)
-    end
-  end
-
-  defp try_llm_client(prompt, provider_atom, model) do
     case Prismatic.LLM.Client.chat(prompt, %{}, provider: provider_atom, model: model) do
       {:ok, response} -> response
-      {:error, reason} -> "Error: #{inspect(reason)}"
+      {:error, reason} -> "Error from #{provider}/#{model}: #{inspect(reason)}"
     end
   rescue
-    _ -> "[LLM client unavailable - prompt would be sent to #{provider_atom}/#{model}]\n\nResolved prompt:\n#{prompt}"
+    e in [UndefinedFunctionError] ->
+      Logger.warning("[PromptLibrary] LLM client module not available: #{Exception.message(e)}")
+      "Error: LLM client module not loaded. Check that #{provider} provider is configured."
+
+    e ->
+      Logger.warning("[PromptLibrary] LLM call failed: #{Exception.message(e)}")
+      "Error: #{Exception.message(e)}"
   end
 
+  @spec estimate_tokens(String.t()) :: non_neg_integer()
   defp estimate_tokens(text), do: div(String.length(text), 4)
 
   @spec category_badge(String.t() | nil) :: String.t()

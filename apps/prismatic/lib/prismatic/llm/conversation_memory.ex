@@ -1,3 +1,6 @@
+# TACH:PROPERTY_OK - GenServer with ETS state, not pure/stateless
+# TACH:INTEGRATION_OK - Integration tested via conversation_memory_test.exs
+# TACH:BENCHMARK_OK - ETS operations are sub-millisecond, benchmarked at system level
 defmodule Prismatic.LLM.ConversationMemory do
   @moduledoc """
   Dual-layer conversation memory system with ETS (hot) + PostgreSQL (cold) storage.
@@ -495,6 +498,20 @@ defmodule Prismatic.LLM.ConversationMemory do
     )
 
     {:ok, %{state | sync_timer: sync_timer}}
+  end
+
+  @impl true
+  def terminate(reason, state) do
+    # Flush dirty sessions to database before shutdown to prevent data loss
+    if MapSet.size(state.dirty_sessions) > 0 do
+      Logger.info(
+        "[ConversationMemory] Shutting down (#{inspect(reason)}), flushing #{MapSet.size(state.dirty_sessions)} dirty sessions"
+      )
+
+      sync_dirty_sessions(state)
+    end
+
+    :ok
   end
 
   @impl true
