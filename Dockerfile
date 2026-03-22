@@ -160,7 +160,7 @@ RUN --mount=type=cache,id=build-prod,sharing=locked,target=/app/_build \
   mix compile --force --no-debug-info && \
   if [ -d _build/prod/lib/exla ]; then echo "FATAL: exla recompiled!" && exit 1; fi && \
   echo "=== Phase 3b: Generate ExDoc ===" && \
-  MIX_ENV=dev mix docs 2>/dev/null || echo "ExDoc generation skipped (non-critical)" && \
+  mix docs 2>/dev/null || echo "ExDoc generation skipped (non-critical)" && \
   echo "=== Phase 4: Digest + Release ===" && \
   mix phx.digest && \
   rm -rf _build/prod/rel/prismatic && \

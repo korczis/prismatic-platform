@@ -37,8 +37,17 @@ defmodule PrismaticWeb.Plugs.ExDocStatic do
 
       full_path = Path.join(root, file_path)
 
+      # Try with .html extension for ExDoc module pages (e.g., /docs/Prismatic -> Prismatic.html)
+      full_path =
+        if File.exists?(full_path) do
+          full_path
+        else
+          html_path = full_path <> ".html"
+          if File.exists?(html_path), do: html_path, else: full_path
+        end
+
       if File.exists?(full_path) do
-        content_type = MIME.type(Path.extname(file_path))
+        content_type = MIME.type(Path.extname(full_path))
 
         conn
         |> Plug.Conn.put_resp_content_type(content_type)
