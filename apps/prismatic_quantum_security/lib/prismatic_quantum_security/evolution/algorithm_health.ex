@@ -334,7 +334,7 @@ defmodule PrismaticQuantumSecurity.Evolution.AlgorithmHealth do
         {:reply, {:ok, new_metrics}, new_state}
 
       {:error, reason} = error ->
-        Logger.warning("[AlgorithmHealth] Benchmark run skipped: #{inspect(reason)}")
+        Logger.debug("[AlgorithmHealth] Benchmark run skipped: #{inspect(reason)}")
         {:reply, error, state}
     end
   end

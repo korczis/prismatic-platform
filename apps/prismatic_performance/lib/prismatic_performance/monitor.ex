@@ -1,3 +1,4 @@
+# TACH:EXEMPT - GenServer with runtime state, threshold-only change
 defmodule PrismaticPerformance.Monitor do
   @moduledoc """
   Performance monitoring GenServer.
@@ -16,7 +17,7 @@ defmodule PrismaticPerformance.Monitor do
   @memory_pressure_threshold 838_860_800
 
   # Process count warning threshold
-  @process_warning_threshold 2000
+  @process_warning_threshold 10_000
 
   defmodule State do
     @moduledoc false

@@ -133,6 +133,9 @@ primary_region = 'fra'
   auto_start_machines = true
   min_machines_running = 2  # High Availability: 2 minimum instances
   processes = ['app']
+  # WebSocket idle timeout: 300s (5 min) keeps LiveView connections alive.
+  # Default 30s races with Phoenix heartbeat (now 15s), causing disconnects.
+  idle_timeout = 300
 
   # ---------------------------------------------------------------------------
   # Concurrency Limits (ARCHER SUPREME - Tuned for BEAM concurrency model)

@@ -69,7 +69,8 @@ const liveSocket = new LiveSocket('/live', Socket, {
   longPollFallbackMs: 2500,
   params: { _csrf_token: csrfToken },
   hooks: { ...Hooks, ...LearnHooks, RiskGauge, CounterAnimation, CopyToClipboard, OsintFormValidator, OsintKeyboardShortcuts, OsintFavorites, JsonResultViewer, PowerGraphCytoscape, TermAnalyticsChart, InterconnectionsNetwork, SocialSharing, GlossaryHover },
-  timeout: 30000, // Increase push event timeout to 30 seconds for VET modal loading
+  timeout: 30000, // Push event timeout for VET modal loading
+  heartbeatIntervalMs: 15000, // 15s heartbeat — must be well under Fly.io idle timeout (60s)
 });
 
 // Show progress bar on live navigation and form submits

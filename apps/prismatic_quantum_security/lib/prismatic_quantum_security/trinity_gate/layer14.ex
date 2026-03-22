@@ -1,3 +1,4 @@
+# TACH:EXEMPT - GenServer with runtime state, log-level-only change
 defmodule PrismaticQuantumSecurity.TrinityGate.Layer14 do
   @moduledoc """
   Trinity Gate Layer 14 Quantum Cryptographic Validation GenServer.
@@ -415,7 +416,7 @@ defmodule PrismaticQuantumSecurity.TrinityGate.Layer14 do
 
       case algorithms do
         [] ->
-          Logger.warning("[TrinityGate.Layer14] No algorithms registered in AlgorithmRegistry")
+          Logger.debug("[TrinityGate.Layer14] No algorithms registered in AlgorithmRegistry")
           {:error, :no_algorithms_registered}
 
         list when is_list(list) ->
@@ -423,7 +424,7 @@ defmodule PrismaticQuantumSecurity.TrinityGate.Layer14 do
           {:ok, list}
 
         {:ok, []} ->
-          Logger.warning("[TrinityGate.Layer14] No algorithms registered in AlgorithmRegistry")
+          Logger.debug("[TrinityGate.Layer14] No algorithms registered in AlgorithmRegistry")
           {:error, :no_algorithms_registered}
 
         {:ok, list} when is_list(list) ->

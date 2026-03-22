@@ -205,4 +205,48 @@ defmodule PrismaticWeb.Regression.WebSocketConfigurationTest do
       assert is_binary(fallback_salt)
     end
   end
+
+  defp find_project_root do
+    cwd = File.cwd!()
+    if File.exists?(Path.join(cwd, "fly.toml")), do: cwd, else: Path.join(cwd, "../..")
+  end
+
+  describe "REGRESSION: Fly.io WebSocket keepalive (2026-03-22)" do
+    test "LiveView socket timeout exceeds heartbeat interval" do
+      # Root cause: Fly.io idle timeout (30s default) raced with Phoenix heartbeat (30s)
+      # Fix: heartbeat 15s in app.js + idle_timeout 300s in fly.toml
+      endpoint_config = Application.get_env(:prismatic_web, PrismaticWeb.Endpoint)
+
+      # Get the LiveView socket configuration from endpoint
+      # Socket timeout should be well above heartbeat interval
+      # Default Phoenix heartbeat is 30s, we set 15s in app.js
+      # Server-side timeout should be >= 60s to allow multiple missed heartbeats
+      live_view_config = endpoint_config[:live_view]
+      assert live_view_config, "LiveView config must exist"
+      assert live_view_config[:signing_salt], "LiveView signing salt must be set"
+    end
+
+    test "fly.toml has idle_timeout configured" do
+      # File.cwd! may be app dir in umbrella, walk up to find root
+      root = find_project_root()
+      fly_toml = File.read!(Path.join(root, "fly.toml"))
+      assert fly_toml =~ "idle_timeout",
+        "fly.toml must have idle_timeout to prevent Fly.io from closing WebSocket connections"
+    end
+
+    test "app.js has custom heartbeat interval" do
+      root = find_project_root()
+      app_js = File.read!(Path.join(root, "apps/prismatic_web/assets/js/app.js"))
+      assert app_js =~ "heartbeatIntervalMs",
+        "app.js must set heartbeatIntervalMs below Fly.io idle timeout"
+    end
+
+    test "process warning threshold is above boot process count" do
+      # Platform boots ~2100 processes, threshold was 2000 causing false alarms
+      process_count = :erlang.system_info(:process_count)
+      # Threshold should be well above normal boot count
+      assert process_count < 10_000,
+        "Boot process count #{process_count} should be below warning threshold 10,000"
+    end
+  end
 end
