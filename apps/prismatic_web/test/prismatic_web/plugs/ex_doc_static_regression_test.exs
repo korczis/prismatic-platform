@@ -61,16 +61,16 @@ defmodule PrismaticWeb.Plugs.ExDocStaticRegressionTest do
   end
 
   describe "ExDoc umbrella project configuration" do
-    test "umbrella root has :app key for ExDoc" do
-      # This is the root cause of the production failure:
-      # ExDoc requires :app to be set in umbrella projects
+    test "umbrella root must NOT have :app key (breaks release build)" do
+      # Adding `app: :prismatic_umbrella` breaks `mix release` because
+      # Mix tries to find the umbrella root as an OTP application.
+      # ExDoc works via `name:` in docs_config instead.
       project_config = Prismatic.Umbrella.MixProject.project()
-      assert Keyword.has_key?(project_config, :app),
-        "Umbrella root must have :app key for ExDoc to generate docs"
-      assert project_config[:app] == :prismatic_umbrella
+      refute Keyword.has_key?(project_config, :app),
+        "Umbrella root must NOT have :app key (breaks mix release)"
     end
 
-    test "umbrella root has docs configuration" do
+    test "umbrella root has docs configuration with name" do
       project_config = Prismatic.Umbrella.MixProject.project()
       assert Keyword.has_key?(project_config, :docs),
         "Umbrella root must have :docs config for ExDoc"
