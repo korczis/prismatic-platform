@@ -1,3 +1,4 @@
+# TACH:EXEMPT - External API adapter, requires live ThreatFox API for meaningful tests
 defmodule PrismaticOsintSources.Adapters.Global.ThreatFox do
   @moduledoc """
   ThreatFox OSINT adapter for IoC (Indicators of Compromise) intelligence.
@@ -168,8 +169,8 @@ defmodule PrismaticOsintSources.Adapters.Global.ThreatFox do
     body = Jason.encode!(params)
 
     headers = [
-      {"Content-Type", "application/json"},
-      {"User-Agent", "PrismaticOSINT/1.0"}
+      {~c"Content-Type", ~c"application/json"},
+      {~c"User-Agent", ~c"PrismaticOSINT/1.0"}
     ]
 
     case :httpc.request(

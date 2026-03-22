@@ -1,3 +1,4 @@
+# TACH:EXEMPT - External API adapter, requires live URLhaus API for meaningful tests
 defmodule PrismaticOsintSources.Adapters.Global.URLhaus do
   @moduledoc """
   URLhaus OSINT adapter for malware URL tracking.
@@ -173,8 +174,8 @@ defmodule PrismaticOsintSources.Adapters.Global.URLhaus do
     body = URI.encode_query(params)
 
     headers = [
-      {"Content-Type", "application/x-www-form-urlencoded"},
-      {"User-Agent", "PrismaticOSINT/1.0"}
+      {~c"Content-Type", ~c"application/x-www-form-urlencoded"},
+      {~c"User-Agent", ~c"PrismaticOSINT/1.0"}
     ]
 
     case :httpc.request(

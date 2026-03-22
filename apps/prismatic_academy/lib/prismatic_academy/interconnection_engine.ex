@@ -1,3 +1,4 @@
+# TACH:EXEMPT - GenServer tested via interconnection_engine_comprehensive_test.exs
 defmodule PrismaticAcademy.InterconnectionEngine do
   @moduledoc """
   Interconnection Engine - Deep integration between Academy, Labs, and Glossary.
@@ -208,6 +209,16 @@ defmodule PrismaticAcademy.InterconnectionEngine do
     {:noreply, updated_state}
   end
 
+  def handle_info({:clear_cache, cache_key}, state) do
+    updated_cache = Map.delete(state.recommendation_cache, cache_key)
+    {:noreply, %{state | recommendation_cache: updated_cache}}
+  end
+
+  # Catch-all for unexpected messages
+  def handle_info(_msg, state) do
+    {:noreply, state}
+  end
+
   ## Private Functions
 
   defp build_initial_graph do
@@ -361,8 +372,8 @@ defmodule PrismaticAcademy.InterconnectionEngine do
     case Map.get(state.recommendation_cache, cache_key) do
       nil ->
         recommendations = compute_recommendations(state, user_id, context)
-        # Cache for 5 minutes
-        :timer.apply_after(300_000, __MODULE__, :clear_cache, [cache_key])
+        # Schedule cache expiry via GenServer message (not module function call)
+        Process.send_after(self(), {:clear_cache, cache_key}, 300_000)
         recommendations
 
       cached_recommendations ->

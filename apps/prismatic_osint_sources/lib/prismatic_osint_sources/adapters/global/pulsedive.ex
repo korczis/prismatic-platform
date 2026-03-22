@@ -202,8 +202,8 @@ defmodule PrismaticOsintSources.Adapters.Global.Pulsedive do
   @spec make_request(String.t(), state()) :: {:ok, map()} | {:error, term()}
   defp make_request(url, state) do
     headers = [
-      {"Accept", "application/json"},
-      {"User-Agent", "PrismaticOSINT/1.0"}
+      {~c"Accept", ~c"application/json"},
+      {~c"User-Agent", ~c"PrismaticOSINT/1.0"}
     ]
 
     case :httpc.request(:get, {String.to_charlist(url), headers}, [timeout: state.timeout], []) do
