@@ -544,8 +544,13 @@ Prismatic Web Interface
 │   ├── Consciousness Monitor - Real-time consciousness state and metrics
 │   ├── Subsystems Panel - Individual subsystem status and control
 │   └── Execution Controls - Execute cycles, continuous mode toggle
-├── Due Diligence (/hub/dd) - Entity loading pipeline
-│   ├── Dashboard (/hub/dd) - DD overview with entity stats
+├── Due Diligence (/hub/dd) - Investigation case management
+│   ├── Cases (/hub/dd/cases) - Case list with filtering, sorting
+│   ├── Case Detail (/hub/dd/cases/:id) - Tabs: overview, entities, graph, timeline
+│   ├── Investigate (/hub/dd/cases/:id/investigate) - Iterative investigation workflow
+│   ├── Quick Investigate (/hub/dd/investigate) - Generic investigation entry
+│   ├── Entities (/hub/dd/entities) - Entity management (person, company, domain)
+│   ├── Graph (/hub/dd/graph) - Interactive relationship explorer
 │   ├── Pipeline (/hub/dd/pipeline) - Client/Loader pipeline dashboard
 │   │   ├── Source Group Grid - 10 groups with entity counts, color-coded
 │   │   ├── Pipeline Controls - Fetch/Load/Full pipeline per group or all

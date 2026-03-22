@@ -266,10 +266,27 @@ Dense real-time dashboard with:
 - Real-time PubSub updates via "dd:pipeline" topic
 - Selected group detail panel
 
-**Other DD routes**:
+**All DD routes** (under `/hub` scope):
 - `/hub/dd` - DD Dashboard (overview)
+- `/hub/dd/cases` - Case list with filtering and sorting
+- `/hub/dd/cases/new` - Create new investigation case
+- `/hub/dd/cases/:id` - Case detail with tabs (overview, entities, graph, timeline)
+- `/hub/dd/cases/:case_id/investigate` - Iterative investigation workflow
+- `/hub/dd/entities` - Entity management
+- `/hub/dd/graph` - Interactive relationship explorer
+- `/hub/dd/investigate` - Quick investigation entry point
 - `/hub/dd/pipeline` - Pipeline dashboard
+- `/hub/dd/capital` - Capital DD intake
 - `/hub/dd/bulk` - Legacy bulk processing
+
+**REST API** (port 4004):
+- `GET /api/v1/dd/cases` - List all cases
+- `POST /api/v1/dd/cases` - Create case
+- `GET /api/v1/dd/cases/:id` - Get case
+- `PUT /api/v1/dd/cases/:id` - Update case
+- `DELETE /api/v1/dd/cases/:id` - Delete case
+- `GET /api/v1/dd/entities` - List entities
+- `GET /api/v1/dd/relationships` - List relationships
 
 ## Configuration
 
