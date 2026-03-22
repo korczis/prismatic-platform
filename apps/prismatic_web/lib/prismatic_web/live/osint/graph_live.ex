@@ -221,8 +221,7 @@ defmodule PrismaticWeb.OSINT.GraphLive do
               data-graph={Jason.encode!(@graph_data)}
               data-layout={@layout_type}
               data-zoom={@zoom_level}
-              class="w-full"
-              style="height: 600px;"
+              class="w-full h-64 sm:h-80 md:h-96 lg:h-[500px] xl:h-[600px]"
             >
               <!-- Graph will be rendered here by JavaScript hook -->
               <div class="flex items-center justify-center h-full">

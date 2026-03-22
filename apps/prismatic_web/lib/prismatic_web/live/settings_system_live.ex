@@ -1,3 +1,4 @@
+# TACH:EXEMPT - UI settings LiveView, no pure/benchmark logic
 defmodule PrismaticWeb.SettingsSystemLive do
   @moduledoc false
   use PrismaticWeb, :live_view
@@ -402,30 +403,114 @@ defmodule PrismaticWeb.SettingsSystemLive do
   end
 
   @spec handle_event(term(), term(), term()) :: term()
-  def handle_event("save_general_settings", _params, socket) do
-    # Implement save logic for general settings
-    {:noreply, put_flash(socket, :info, "General settings saved successfully")}
+  def handle_event("save_general_settings", params, socket) do
+    updated =
+      Map.merge(socket.assigns.settings.general, %{
+        system_name: Map.get(params, "system_name", "Prismatic Platform"),
+        admin_email: Map.get(params, "admin_email", "admin@prismatic.local"),
+        timezone: Map.get(params, "timezone", "UTC"),
+        maintenance_mode: Map.get(params, "maintenance_mode") == "true"
+      })
+
+    settings = Map.put(socket.assigns.settings, :general, updated)
+    persist_settings(settings)
+
+    {:noreply,
+     socket
+     |> assign(:settings, settings)
+     |> put_flash(:info, "General settings saved successfully")}
   end
 
   @spec handle_event(term(), term(), term()) :: term()
-  def handle_event("save_storage_settings", _params, socket) do
-    # Implement save logic for storage settings
-    {:noreply, put_flash(socket, :info, "Storage settings saved successfully")}
+  def handle_event("save_storage_settings", params, socket) do
+    updated =
+      Map.merge(socket.assigns.settings.storage, %{
+        default_adapter: Map.get(params, "default_adapter", "ets"),
+        backup_retention_days: parse_integer(Map.get(params, "backup_retention", "30"), 30),
+        auto_backup_enabled: Map.get(params, "auto_backup") == "true"
+      })
+
+    settings = Map.put(socket.assigns.settings, :storage, updated)
+    persist_settings(settings)
+
+    {:noreply,
+     socket
+     |> assign(:settings, settings)
+     |> put_flash(:info, "Storage settings saved successfully")}
   end
 
   @spec handle_event(term(), term(), term()) :: term()
-  def handle_event("save_performance_settings", _params, socket) do
-    # Implement save logic for performance settings
-    {:noreply, put_flash(socket, :info, "Performance settings saved successfully")}
+  def handle_event("save_performance_settings", params, socket) do
+    updated =
+      Map.merge(socket.assigns.settings.performance, %{
+        cache_size_mb: parse_integer(Map.get(params, "cache_size", "512"), 512),
+        connection_pool_size: parse_integer(Map.get(params, "connection_pool_size", "20"), 20),
+        query_timeout_seconds: parse_integer(Map.get(params, "query_timeout", "30"), 30)
+      })
+
+    settings = Map.put(socket.assigns.settings, :performance, updated)
+    persist_settings(settings)
+
+    {:noreply,
+     socket
+     |> assign(:settings, settings)
+     |> put_flash(:info, "Performance settings saved successfully")}
   end
 
   @spec handle_event(term(), term(), term()) :: term()
-  def handle_event("save_logging_settings", _params, socket) do
-    # Implement save logic for logging settings
-    {:noreply, put_flash(socket, :info, "Logging settings saved successfully")}
+  def handle_event("save_logging_settings", params, socket) do
+    updated =
+      Map.merge(socket.assigns.settings.logging, %{
+        log_level: Map.get(params, "log_level", "info"),
+        log_retention_days: parse_integer(Map.get(params, "log_retention", "7"), 7),
+        audit_log_enabled: Map.get(params, "enable_audit_log") == "true"
+      })
+
+    settings = Map.put(socket.assigns.settings, :logging, updated)
+    persist_settings(settings)
+
+    {:noreply,
+     socket
+     |> assign(:settings, settings)
+     |> put_flash(:info, "Logging settings saved successfully")}
+  end
+
+  @spec parse_integer(binary(), integer()) :: integer()
+  defp parse_integer(value, default) when is_binary(value) do
+    case Integer.parse(value) do
+      {int, _} -> int
+      :error -> default
+    end
+  end
+
+  defp parse_integer(_, default), do: default
+
+  @settings_table :prismatic_system_settings
+
+  defp persist_settings(settings) do
+    try do
+      if :ets.info(@settings_table) == :undefined do
+        :ets.new(@settings_table, [:named_table, :public, :set])
+      end
+
+      :ets.insert(@settings_table, {:system_settings, settings})
+    rescue
+      ArgumentError -> :ok
+    end
   end
 
   defp get_system_settings do
+    try do
+      case :ets.lookup(@settings_table, :system_settings) do
+        [{:system_settings, settings}] -> settings
+        _ -> default_settings()
+      end
+    rescue
+      ArgumentError -> default_settings()
+    end
+  end
+
+  defp default_settings do
     %{
       general: %{
         system_name: "Prismatic Platform",

@@ -63,7 +63,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
 
   @impl true
   def handle_event("run_scan", params, socket) do
-    scope = params |> Map.get("scope", "all") |> String.to_existing_atom()
+    scope = safe_to_atom(Map.get(params, "scope", "all"), [:all, :quality, :performance, :security])
 
     Task.start(fn ->
       AutoHealing.scan(scope: scope, verbose: true)
@@ -74,8 +74,8 @@ defmodule PrismaticWeb.AutohealDashboardLive do
 
   @impl true
   def handle_event("run_fix", params, socket) do
-    level = params |> Map.get("level", "autonomous") |> String.to_existing_atom()
-    scope = params |> Map.get("scope", "all") |> String.to_existing_atom()
+    level = safe_to_atom(Map.get(params, "level", "autonomous"), [:autonomous, :supervised, :manual])
+    scope = safe_to_atom(Map.get(params, "scope", "all"), [:all, :quality, :performance, :security])
 
     socket = assign(socket, :healing_running, true)
 
@@ -89,7 +89,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
   @impl true
   def handle_event("run_continuous", params, socket) do
     cycles = params |> Map.get("cycles", "5") |> String.to_integer()
-    level = params |> Map.get("level", "autonomous") |> String.to_existing_atom()
+    level = safe_to_atom(Map.get(params, "level", "autonomous"), [:autonomous, :supervised, :manual])
 
     socket = assign(socket, :healing_running, true)
 
@@ -932,4 +932,12 @@ defmodule PrismaticWeb.AutohealDashboardLive do
   defp health_status_color(:degraded), do: "yellow"
   defp health_status_color(:unhealthy), do: "red"
   defp health_status_color(_), do: "gray"
+
+  @spec safe_to_atom(binary(), [atom()]) :: atom()
+  defp safe_to_atom(value, allowed) when is_binary(value) do
+    atom = String.to_existing_atom(value)
+    if atom in allowed, do: atom, else: hd(allowed)
+  rescue
+    ArgumentError -> hd(allowed)
+  end
 end

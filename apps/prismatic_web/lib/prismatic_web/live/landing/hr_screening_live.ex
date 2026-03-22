@@ -132,7 +132,7 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
         <div class="absolute bottom-20 left-20 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl"></div>
 
         <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-          <div class="grid lg:grid-cols-2 gap-12 items-center">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
             <!-- Left column - Copy -->
             <div>
               <div class="flex items-center gap-3 mb-6">
@@ -376,7 +376,7 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
     <!-- Problem/Solution Section -->
       <section class="py-20 bg-white">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="grid lg:grid-cols-2 gap-16">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16">
             <!-- Problem -->
             <div>
               <div class="inline-flex items-center px-3 py-1 rounded-full bg-red-500/10 text-red-300 text-sm mb-6">
@@ -515,7 +515,7 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
             </p>
           </div>
 
-          <div class="grid lg:grid-cols-3 gap-8">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
             <!-- Feature 1 -->
             <div class="bg-white/[0.03] rounded-xl p-8 shadow-sm hover:shadow-lg transition-shadow">
               <div class="w-14 h-14 bg-violet-100 rounded-xl flex items-center justify-center mb-6">
@@ -822,8 +822,8 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
             <div class="flex space-x-6 text-sm">
               <a href="/" class="text-slate-500 hover:text-white transition-colors">Domu</a>
               <a href="/contact" class="text-slate-500 hover:text-white transition-colors">Kontakt</a>
-              <a href="#" class="text-slate-500 hover:text-white transition-colors">Privacy</a>
-              <a href="#" class="text-slate-500 hover:text-white transition-colors">Terms</a>
+              <a href="/contact" class="text-slate-500 hover:text-white transition-colors">Privacy</a>
+              <a href="/contact" class="text-slate-500 hover:text-white transition-colors">Terms</a>
             </div>
           </div>
         </div>

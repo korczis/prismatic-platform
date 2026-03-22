@@ -64,7 +64,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
   @impl true
   def handle_event("run_evolve", params, socket) do
     cycles = params |> Map.get("cycles", "5") |> String.to_integer()
-    scope = params |> Map.get("scope", "all") |> String.to_existing_atom()
+    scope = params |> Map.get("scope", "all") |> safe_to_atom([:all, :quality, :performance, :security])
 
     socket = assign(socket, :evolution_running, true)
 
@@ -794,5 +794,13 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
       diff < 86_400 -> "#{div(diff, 3600)}h ago"
       true -> DateTime.to_string(datetime)
     end
+  end
+
+  @spec safe_to_atom(binary(), [atom()]) :: atom()
+  defp safe_to_atom(value, allowed) when is_binary(value) do
+    atom = String.to_existing_atom(value)
+    if atom in allowed, do: atom, else: hd(allowed)
+  rescue
+    ArgumentError -> hd(allowed)
   end
 end

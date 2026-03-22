@@ -428,9 +428,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   @impl true
   def handle_event("set_risk", %{"risk" => risk}, socket) do
     case_id = socket.assigns.case_data.id
-    valid_risks = ~w(unknown low medium high critical)a
-    risk_atom = String.to_atom(risk)
-    risk_atom = if risk_atom in valid_risks, do: risk_atom, else: :unknown
+    valid_risks = %{"unknown" => :unknown, "low" => :low, "medium" => :medium, "high" => :high, "critical" => :critical}
+    risk_atom = Map.get(valid_risks, risk, :unknown)
 
     case PrismaticDd.set_case_risk(case_id, risk_atom) do
       {:ok, updated} ->
@@ -1208,7 +1207,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
               />
             </svg>
             README
-            <%= if String.length(@readme || "") > 0 do %>
+            <%= if (@readme || "") != "" do %>
               <span class="ml-1 w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
             <% end %>
           </button>
@@ -1228,7 +1227,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
               />
             </svg>
             AGENTS
-            <%= if String.length(@agents_md || "") > 0 do %>
+            <%= if (@agents_md || "") != "" do %>
               <span class="ml-1 w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
             <% end %>
           </button>
@@ -2235,7 +2234,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
         <!-- Entity Breakdown -->
         <div class="bg-gray-950 rounded-lg p-3 sm:p-5 border border-white/5">
           <h3 class="text-sm font-semibold text-white mb-4">Entity Breakdown</h3>
-          <%= if length(@entities) > 0 do %>
+          <%= if @entities != [] do %>
             <div class="space-y-3">
               <%= if @persons > 0 do %>
                 <div class="flex items-center justify-between">
@@ -2247,7 +2246,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                     <div class="w-16 sm:w-32 bg-white/10 rounded-full h-2">
                       <div
                         class="bg-purple-500 h-2 rounded-full"
-                        style={"width: #{if length(@entities) > 0, do: round(@persons / length(@entities) * 100), else: 0}%"}
+                        style={"width: #{if @entities != [], do: round(@persons / length(@entities) * 100), else: 0}%"}
                       >
                       </div>
                     </div>
@@ -2265,7 +2264,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                     <div class="w-16 sm:w-32 bg-white/10 rounded-full h-2">
                       <div
                         class="bg-blue-500 h-2 rounded-full"
-                        style={"width: #{if length(@entities) > 0, do: round(@companies / length(@entities) * 100), else: 0}%"}
+                        style={"width: #{if @entities != [], do: round(@companies / length(@entities) * 100), else: 0}%"}
                       >
                       </div>
                     </div>
@@ -2283,7 +2282,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                     <div class="w-16 sm:w-32 bg-white/10 rounded-full h-2">
                       <div
                         class="bg-green-500 h-2 rounded-full"
-                        style={"width: #{if length(@entities) > 0, do: round(@domains / length(@entities) * 100), else: 0}%"}
+                        style={"width: #{if @entities != [], do: round(@domains / length(@entities) * 100), else: 0}%"}
                       >
                       </div>
                     </div>
@@ -2301,7 +2300,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                     <div class="w-16 sm:w-32 bg-white/10 rounded-full h-2">
                       <div
                         class="bg-yellow-500 h-2 rounded-full"
-                        style={"width: #{if length(@entities) > 0, do: round(@assets / length(@entities) * 100), else: 0}%"}
+                        style={"width: #{if @entities != [], do: round(@assets / length(@entities) * 100), else: 0}%"}
                       >
                       </div>
                     </div>
@@ -2324,7 +2323,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
         </div>
         
     <!-- Top Entities Preview -->
-        <%= if length(@entities) > 0 do %>
+        <%= if @entities != [] do %>
           <div class="bg-gray-950 rounded-lg p-3 sm:p-5 border border-white/5">
             <div class="flex items-center justify-between mb-3 sm:mb-4">
               <h3 class="text-sm font-semibold text-white">Entities</h3>
@@ -2483,7 +2482,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
         <% end %>
         
     <!-- Relationship Types -->
-        <%= if length(@rel_types) > 0 do %>
+        <%= if @rel_types != [] do %>
           <div class="bg-gray-950 rounded-lg p-3 sm:p-5 border border-white/5">
             <div class="flex items-center justify-between mb-3 sm:mb-4">
               <h3 class="text-sm font-semibold text-white">Relationship Types</h3>
@@ -2606,7 +2605,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     <!-- Tags -->
         <div class="bg-gray-950 rounded-lg p-3 sm:p-5 border border-white/5">
           <h3 class="text-sm font-semibold text-white mb-3">Tags</h3>
-          <%= if length(@case_data.tags) > 0 do %>
+          <%= if @case_data.tags != [] do %>
             <div class="flex flex-wrap gap-2">
               <%= for tag <- @case_data.tags do %>
                 <span class="px-2.5 py-1 text-xs font-medium bg-white/10 text-gray-300 rounded-lg">
@@ -2715,7 +2714,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                   </span>
                   <div class="min-w-0 flex-1">
                     <div class="text-xs font-medium text-white truncate">{entity.name}</div>
-                    <%= if length(Map.get(entity, :platforms, [])) > 0 do %>
+                    <%= if Map.get(entity, :platforms, []) != [] do %>
                       <div class="flex flex-wrap gap-0.5 mt-0.5">
                         <%= for platform <- Enum.take(entity.platforms, 4) do %>
                           <span class={[
@@ -2960,7 +2959,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
               <% end %>
               
     <!-- OSINT Sources -->
-              <%= if is_list(@case_data.metadata["osint_sources_used"]) and length(@case_data.metadata["osint_sources_used"]) > 0 do %>
+              <%= if is_list(@case_data.metadata["osint_sources_used"]) and @case_data.metadata["osint_sources_used"] != [] do %>
                 <div>
                   <div class="flex items-center justify-between mb-2">
                     <span class="text-[10px] font-medium text-gray-500 uppercase tracking-wider">OSINT Sources</span>
@@ -2986,7 +2985,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
         <% end %>
         
     <!-- Entity Identifiers & Links -->
-        <%= if length(@entities) > 0 do %>
+        <%= if @entities != [] do %>
           <div class="bg-gray-950 rounded-lg border border-white/5 overflow-hidden">
             <div class="px-4 py-3 border-b border-white/5">
               <div class="flex items-center gap-2">
@@ -3526,13 +3525,9 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
         <!-- Graph container -->
         <div
           data-graph-container
-          class="w-full rounded-lg border border-white/10 bg-gray-950"
-          style="height: 350px; min-height: 300px;"
+          class="w-full rounded-lg border border-white/10 bg-gray-950 h-64 sm:h-80 md:h-96 lg:h-[500px] min-h-[300px]"
         >
         </div>
-        <style>
-          @media (min-width: 640px) { [data-graph-container] { height: 500px !important; } }
-        </style>
         <!-- Relationship list (fallback/detail) -->
         <details class="mt-4">
           <summary class="text-sm font-medium text-gray-400 cursor-pointer hover:text-gray-300">
@@ -3605,7 +3600,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           </div>
         </div>
       </div>
-      <%= if String.length(@rendered_html) > 0 do %>
+      <%= if @rendered_html != "" do %>
         <div
           id={"dd-markdown-#{@tab}"}
           phx-hook="DDMarkdownContent"
@@ -4318,7 +4313,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       |> Enum.sort_by(& &1.footprint_score, :desc)
 
     total_score =
-      if length(contributing_entities) > 0 do
+      if contributing_entities != [] do
         contributing_entities
         |> Enum.map(& &1.footprint_score)
         |> Enum.sum()
@@ -4384,14 +4379,14 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     progress_factors = [
       # Basic case setup (20%)
       {case_data.description != "", 5},
-      {length(case_data.tags) > 0, 5},
+      {case_data.tags != [], 5},
       {case_data.notes != "", 5},
       {case_data.status != :draft, 5},
 
       # Entity and relationship data (40%)
-      {length(entities) > 0, 10},
+      {entities != [], 10},
       {length(entities) >= 3, 10},
-      {length(graph) > 0, 10},
+      {graph != [], 10},
       {length(graph) >= 3, 10},
 
       # Analysis completion (30%)
@@ -4623,7 +4618,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     end
   end
 
-  defp avg_entity_score(entities) when length(entities) == 0, do: 0.0
+  defp avg_entity_score([]), do: 0.0
 
   defp avg_entity_score(entities) do
     total_score = entities |> Enum.map(&(&1.footprint_score || 0)) |> Enum.sum()

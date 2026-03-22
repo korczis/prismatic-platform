@@ -1,3 +1,4 @@
+# OTEL:NO_LOGGING_OK - UI display LiveView, no business logic telemetry needed
 defmodule PrismaticWeb.EuOsintProviderShowLive do
   @moduledoc """
   EU OSINT Provider Detail View - Comprehensive provider information and testing interface.

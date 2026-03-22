@@ -475,31 +475,47 @@
             
 <!-- Detailed Results Tabs -->
             <div class="border-b border-white/5">
-              <nav class="-mb-px flex space-x-8">
-                <a
-                  href="#"
-                  class="border-blue-500 text-blue-600 whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm"
+              <nav class="-mb-px flex flex-wrap gap-2 sm:flex-nowrap sm:space-x-8" role="tablist">
+                <button
+                  type="button"
+                  phx-click="switch_tab"
+                  phx-value-tab="social"
+                  role="tab"
+                  aria-selected={Map.get(assigns, :active_tab, "social") == "social"}
+                  class={"whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm #{if Map.get(assigns, :active_tab, "social") == "social", do: "border-blue-500 text-blue-400", else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"}"}
                 >
                   Social Intelligence
-                </a>
-                <a
-                  href="#"
-                  class="border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm"
+                </button>
+                <button
+                  type="button"
+                  phx-click="switch_tab"
+                  phx-value-tab="business"
+                  role="tab"
+                  aria-selected={Map.get(assigns, :active_tab, "social") == "business"}
+                  class={"whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm #{if Map.get(assigns, :active_tab, "social") == "business", do: "border-blue-500 text-blue-400", else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"}"}
                 >
                   Business Intelligence
-                </a>
-                <a
-                  href="#"
-                  class="border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm"
+                </button>
+                <button
+                  type="button"
+                  phx-click="switch_tab"
+                  phx-value-tab="security"
+                  role="tab"
+                  aria-selected={Map.get(assigns, :active_tab, "social") == "security"}
+                  class={"whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm #{if Map.get(assigns, :active_tab, "social") == "security", do: "border-blue-500 text-blue-400", else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"}"}
                 >
                   Security Intelligence
-                </a>
-                <a
-                  href="#"
-                  class="border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm"
+                </button>
+                <button
+                  type="button"
+                  phx-click="switch_tab"
+                  phx-value-tab="geospatial"
+                  role="tab"
+                  aria-selected={Map.get(assigns, :active_tab, "social") == "geospatial"}
+                  class={"whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm #{if Map.get(assigns, :active_tab, "social") == "geospatial", do: "border-blue-500 text-blue-400", else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"}"}
                 >
                   Geospatial Intelligence
-                </a>
+                </button>
               </nav>
             </div>
             

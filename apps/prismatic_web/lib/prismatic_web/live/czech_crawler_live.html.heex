@@ -373,7 +373,7 @@
             id="entity-timeline-chart"
             phx-hook="EntityTimelineChart"
             data-chart-data={Jason.encode!(@chart_data.timeline)}
-            style="height: 300px;"
+            class="h-48 sm:h-56 md:h-64 lg:h-72"
           >
           </canvas>
         </div>
@@ -394,7 +394,7 @@
             id="source-activity-chart"
             phx-hook="SourceActivityChart"
             data-chart-data={Jason.encode!(@chart_data.activity)}
-            style="height: 300px;"
+            class="h-48 sm:h-56 md:h-64 lg:h-72"
           >
           </canvas>
         </div>
@@ -405,7 +405,7 @@
             id="rate-limit-gauge-chart"
             phx-hook="RateLimitGaugeChart"
             data-chart-data={Jason.encode!(@chart_data.gauge)}
-            style="height: 300px;"
+            class="h-48 sm:h-56 md:h-64 lg:h-72"
           >
           </canvas>
         </div>
@@ -416,7 +416,7 @@
             id="processing-performance-chart"
             phx-hook="ProcessingPerformanceChart"
             data-chart-data={Jason.encode!(@chart_data.performance)}
-            style="height: 300px;"
+            class="h-48 sm:h-56 md:h-64 lg:h-72"
           >
           </canvas>
         </div>

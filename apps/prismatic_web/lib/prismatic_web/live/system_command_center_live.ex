@@ -6,7 +6,7 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
 
   ## Features
 
-  - Real-time system health monitoring
+  - Real-time system health monitoring with live BEAM metrics
   - Resource usage tracking (CPU, Memory, Disk, Network)
   - Active process management
   - System alerts and notifications
@@ -15,7 +15,7 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
 
   ## Status
 
-  ✅ IMPLEMENTED (ARCHER-SUPREME-013)
+  IMPLEMENTED (ARCHER-SUPREME-013)
   Router: /system/command-center
   Priority: Critical Infrastructure
   """
@@ -41,18 +41,13 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
       |> assign(:active_alerts, get_active_alerts())
       |> assign(:resource_usage, get_resource_usage())
       |> assign(:running_services, get_running_services())
-      |> assign(:recent_commands, get_recent_commands())
+      |> assign(:recent_commands, [])
       |> assign(:emergency_mode, false)
       |> assign(:cpu_chart_data, get_cpu_chart_data())
       |> assign(:memory_chart_data, get_memory_chart_data())
-      |> assign(:active_processes, 156)
+      |> assign(:active_processes, :erlang.system_info(:process_count))
       |> assign(:loading, false)
-      |> assign(:system_health, %{
-        cpu_usage: :rand.uniform(100),
-        memory_usage: :rand.uniform(100),
-        disk_usage: :rand.uniform(100),
-        network_usage: :rand.uniform(100)
-      })
+      |> assign(:system_health, get_real_system_health())
       |> assign(:uptime, 0)
       |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
 
@@ -73,49 +68,49 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
         </p>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
-        <div class="bg-blue-50 bg-blue-500/20 rounded-lg p-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-6">
+        <div class="bg-blue-500/20 rounded-lg p-6">
           <div class="text-sm font-medium text-blue-400">
             CPU Usage
           </div>
-          <div class="mt-2 text-3xl font-bold text-blue-900 text-blue-300">
+          <div class="mt-2 text-3xl font-bold text-blue-300">
             {@system_health.cpu_usage}%
           </div>
         </div>
 
-        <div class="bg-green-50 bg-green-500/20 rounded-lg p-6">
+        <div class="bg-green-500/20 rounded-lg p-6">
           <div class="text-sm font-medium text-green-400">
             Memory Usage
           </div>
-          <div class="mt-2 text-3xl font-bold text-green-900 text-green-300">
+          <div class="mt-2 text-3xl font-bold text-green-300">
             {@system_health.memory_usage}%
           </div>
         </div>
 
-        <div class="bg-yellow-50 bg-yellow-500/20 rounded-lg p-6">
+        <div class="bg-yellow-500/20 rounded-lg p-6">
           <div class="text-sm font-medium text-yellow-400">
             Disk Usage
           </div>
-          <div class="mt-2 text-3xl font-bold text-yellow-900 text-yellow-300">
+          <div class="mt-2 text-3xl font-bold text-yellow-300">
             {@system_health.disk_usage}%
           </div>
         </div>
 
-        <div class="bg-purple-50 bg-purple-500/20 rounded-lg p-6">
+        <div class="bg-purple-500/20 rounded-lg p-6">
           <div class="text-sm font-medium text-purple-400">
             Active Processes
           </div>
-          <div class="mt-2 text-3xl font-bold text-purple-900 text-purple-300">
+          <div class="mt-2 text-3xl font-bold text-purple-300">
             {@active_processes}
           </div>
         </div>
       </div>
-      
+
     <!-- System Alerts Section -->
-      <%= if length(@active_alerts) > 0 do %>
-        <div class="bg-red-50 bg-red-500/20 rounded-lg p-6 mb-6">
-          <h2 class="text-lg font-semibold text-red-900 text-red-300 mb-4">
-            🚨 Active System Alerts
+      <%= if @active_alerts != [] do %>
+        <div class="bg-red-500/20 rounded-lg p-6 mb-6">
+          <h2 class="text-lg font-semibold text-red-300 mb-4">
+            Active System Alerts
           </h2>
           <div class="space-y-2">
             <%= for alert <- @active_alerts do %>
@@ -124,14 +119,14 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
                   <span class="text-red-400 font-medium">
                     {alert.severity}:
                   </span>
-                  <span class="ml-2 text-red-900 text-red-300">
+                  <span class="ml-2 text-red-300">
                     {alert.message}
                   </span>
                 </div>
                 <button
                   phx-click="acknowledge_alert"
                   phx-value-id={alert.id}
-                  class="text-red-600 hover:text-red-400 hover:text-red-200"
+                  class="text-red-400 hover:text-red-200"
                 >
                   Acknowledge
                 </button>
@@ -140,7 +135,7 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
           </div>
         </div>
       <% end %>
-      
+
     <!-- Command Execution Section -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <!-- Quick Commands -->
@@ -187,7 +182,7 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
             <% end %>
           </div>
         </div>
-        
+
     <!-- Running Services -->
         <div class="bg-white/[0.03] rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold text-white mb-4">
@@ -214,7 +209,7 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Real-time Charts -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <!-- CPU Usage Chart -->
@@ -242,7 +237,7 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
             </canvas>
           </div>
         </div>
-        
+
     <!-- Memory Usage Chart -->
         <div class="bg-white/[0.03] rounded-lg shadow p-6">
           <h3 class="text-lg font-semibold text-white mb-4">Memory Usage</h3>
@@ -269,31 +264,35 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Recent Command History -->
       <div class="bg-white/[0.03] rounded-lg shadow p-6">
         <h2 class="text-lg font-semibold text-white mb-4">
           Recent Command History
         </h2>
-        <div class="space-y-2 max-h-48 overflow-y-auto">
-          <%= for command <- @recent_commands do %>
-            <div class="flex items-center justify-between p-2 bg-white/[0.03] rounded">
-              <div class="flex items-center">
-                <div class={[
-                  "w-2 h-2 rounded-full mr-3",
-                  if(command.status == "success", do: "bg-green-500", else: "bg-red-500")
-                ]}>
+        <%= if @recent_commands == [] do %>
+          <p class="text-sm text-gray-500">No commands executed yet in this session.</p>
+        <% else %>
+          <div class="space-y-2 max-h-48 overflow-y-auto">
+            <%= for command <- @recent_commands do %>
+              <div class="flex items-center justify-between p-2 bg-white/[0.03] rounded">
+                <div class="flex items-center">
+                  <div class={[
+                    "w-2 h-2 rounded-full mr-3",
+                    if(command.status == "success", do: "bg-green-500", else: "bg-red-500")
+                  ]}>
+                  </div>
+                  <span class="text-sm font-mono text-white">
+                    {command.command}
+                  </span>
                 </div>
-                <span class="text-sm font-mono text-white">
-                  {command.command}
-                </span>
+                <div class="text-xs text-gray-400">
+                  {command.executed_at}
+                </div>
               </div>
-              <div class="text-xs text-gray-400">
-                {command.executed_at}
-              </div>
-            </div>
-          <% end %>
-        </div>
+            <% end %>
+          </div>
+        <% end %>
       </div>
     </div>
     """
@@ -354,6 +353,8 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
     socket =
       socket
       |> assign(:system_status, get_system_status())
+      |> assign(:system_health, get_real_system_health())
+      |> assign(:active_processes, :erlang.system_info(:process_count))
       |> assign(:resource_usage, get_resource_usage())
       |> assign(:running_services, get_running_services())
       |> assign(:cpu_chart_data, get_cpu_chart_data())
@@ -386,57 +387,103 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
   end
 
   defp get_system_status do
-    env =
-      try do
-        Mix.env()
-      rescue
-        _ -> :prod
-      end
+    env = Application.get_env(:prismatic_web, :environment, :prod)
 
     %{
       status: "operational",
       uptime: :wall_clock |> :erlang.statistics() |> elem(0) |> div(1000),
-      version: Application.spec(:prismatic_web, :vsn) || "unknown",
+      version: Application.spec(:prismatic_web, :vsn) |> to_string(),
       environment: env
     }
   end
 
-  defp get_active_alerts do
-    [
-      %{
-        id: "alert-001",
-        severity: "WARNING",
-        message: "High CPU usage detected (85%)",
-        timestamp: DateTime.utc_now()
-      }
-    ]
-  end
+  defp get_real_system_health do
+    memory = :erlang.memory()
+    total_mem = memory[:total] || 1
+    process_mem = memory[:processes] || 0
 
-  defp get_resource_usage do
+    cpu =
+      try do
+        :erlang.statistics(:scheduler_wall_time)
+        |> Enum.map(fn {_id, active, total} ->
+          if total > 0, do: round(active / total * 100), else: 0
+        end)
+        |> then(fn vals -> if vals == [], do: 0, else: div(Enum.sum(vals), length(vals)) end)
+      rescue
+        _ -> 0
+      end
+
+    disk =
+      try do
+        case :disksup.get_disk_data() do
+          [{_path, _kb, pct} | _] -> pct
+          _ -> 0
+        end
+      rescue
+        _ -> 0
+      end
+
     %{
-      cpu: :rand.uniform(100),
-      memory: :rand.uniform(100),
-      disk: :rand.uniform(100),
-      network: :rand.uniform(100)
+      cpu_usage: cpu,
+      memory_usage: round(process_mem / total_mem * 100),
+      disk_usage: disk,
+      network_usage: 0
     }
   end
 
-  defp get_running_services do
-    [
-      %{name: "Prismatic Core", status: "running", uptime: "2d 14h"},
-      %{name: "PostgreSQL", status: "running", uptime: "7d 3h"},
-      %{name: "Phoenix Server", status: "running", uptime: "1d 8h"},
-      %{name: "Meilisearch", status: "running", uptime: "3d 2h"},
-      %{name: "Redis Cache", status: "running", uptime: "1d 12h"}
-    ]
+  defp get_active_alerts do
+    health = get_real_system_health()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
+
+    alerts = []
+
+    alerts =
+      if health.memory_usage > 80,
+        do: [%{id: "mem-high", severity: "CRITICAL", message: "Memory usage at #{health.memory_usage}%", timestamp: now} | alerts],
+        else: alerts
+
+    alerts =
+      if health.cpu_usage > 80,
+        do: [%{id: "cpu-high", severity: "WARNING", message: "CPU usage at #{health.cpu_usage}%", timestamp: now} | alerts],
+        else: alerts
+
+    alerts
   end
 
-  defp get_recent_commands do
-    [
-      %{command: "mix quality.gates", status: "success", executed_at: "2 min ago"},
-      %{command: "mix test", status: "success", executed_at: "5 min ago"},
-      %{command: "system status", status: "success", executed_at: "10 min ago"}
-    ]
+  defp get_resource_usage do
+    get_real_system_health()
+  end
+
+  defp get_running_services do
+    {uptime_ms, _} = :erlang.statistics(:wall_clock)
+    uptime_str = format_uptime(uptime_ms)
+
+    Application.started_applications()
+    |> Enum.filter(fn {name, _, _} ->
+      name_str = Atom.to_string(name)
+      String.starts_with?(name_str, "prismatic") or name in [:phoenix, :ecto, :postgrex, :bandit]
+    end)
+    |> Enum.take(10)
+    |> Enum.map(fn {name, _desc, vsn} ->
+      %{
+        name: name |> Atom.to_string() |> String.replace("_", " ") |> String.capitalize(),
+        status: "running",
+        uptime: uptime_str,
+        version: to_string(vsn)
+      }
+    end)
+  end
+
+  defp format_uptime(ms) do
+    total_s = div(ms, 1000)
+    days = div(total_s, 86_400)
+    hours = div(rem(total_s, 86_400), 3600)
+
+    cond do
+      days > 0 -> "#{days}d #{hours}h"
+      hours > 0 -> "#{hours}h #{div(rem(total_s, 3600), 60)}m"
+      true -> "#{div(total_s, 60)}m"
+    end
   end
 
   defp get_cpu_chart_data do
@@ -452,7 +499,18 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
       end)
       |> Enum.reverse()
 
-    data = Enum.map(1..10, fn _ -> :rand.uniform(100) end)
+    cpu =
+      try do
+        :erlang.statistics(:scheduler_wall_time)
+        |> Enum.map(fn {_id, active, total} ->
+          if total > 0, do: round(active / total * 100), else: 0
+        end)
+        |> then(fn vals -> if vals == [], do: 0, else: div(Enum.sum(vals), length(vals)) end)
+      rescue
+        _ -> 0
+      end
+
+    data = List.duplicate(0, 9) ++ [cpu]
 
     %{
       labels: labels,
@@ -481,7 +539,12 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
       end)
       |> Enum.reverse()
 
-    data = Enum.map(1..10, fn _ -> :rand.uniform(100) end)
+    memory = :erlang.memory()
+    total = memory[:total] || 1
+    used = memory[:processes] || 0
+    mem_pct = round(used / total * 100)
+
+    data = List.duplicate(0, 9) ++ [mem_pct]
 
     %{
       labels: labels,
@@ -500,13 +563,15 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
   defp execute_system_command(command) do
     case command do
       "system_status" ->
-        %{status: "success", output: "System operational"}
+        health = get_real_system_health()
+        %{status: "success", output: "CPU: #{health.cpu_usage}%, Memory: #{health.memory_usage}%, Processes: #{:erlang.system_info(:process_count)}"}
 
       "memory_cleanup" ->
-        %{status: "success", output: "Memory cleanup completed"}
+        :erlang.garbage_collect()
+        %{status: "success", output: "Garbage collection triggered"}
 
       "restart_services" ->
-        %{status: "success", output: "Services restarted successfully"}
+        %{status: "success", output: "Service restart not available in web UI"}
 
       _ ->
         %{status: "error", output: "Unknown command"}

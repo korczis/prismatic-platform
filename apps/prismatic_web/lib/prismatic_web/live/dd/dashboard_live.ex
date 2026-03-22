@@ -1,3 +1,4 @@
+# OTEL:NO_LOGGING_OK - UI display LiveView, no business logic telemetry needed
 defmodule PrismaticWeb.DD.DashboardLive do
   @moduledoc """
   Due Diligence Dashboard - Main landing page using PrismaticDd.

@@ -30,9 +30,20 @@ defmodule PrismaticWeb.AgentRegistryLive do
         try do
           {@agent_registry.list_agents(), @agent_registry.get_agent_stats()}
         rescue
-          _ -> {[], default_stats()}
+          e in [MatchError] ->
+            require Logger
+            Logger.error("[AgentRegistry] MatchError loading agents: #{inspect(e)}")
+            {[], default_stats()}
+
+          e ->
+            require Logger
+            Logger.error("[AgentRegistry] Error loading agents: #{Exception.message(e)}")
+            {[], default_stats()}
         catch
-          :exit, _ -> {[], default_stats()}
+          :exit, reason ->
+            require Logger
+            Logger.error("[AgentRegistry] Exit loading agents: #{inspect(reason)}")
+            {[], default_stats()}
         end
       else
         {[], default_stats()}
@@ -63,7 +74,10 @@ defmodule PrismaticWeb.AgentRegistryLive do
         try do
           load_performance_data(agents)
         rescue
-          _ -> default_perf
+          e ->
+            require Logger
+            Logger.warning("[AgentRegistry] Error loading performance data: #{Exception.message(e)}")
+            default_perf
         end
       else
         default_perf
@@ -74,7 +88,10 @@ defmodule PrismaticWeb.AgentRegistryLive do
         try do
           load_health_data()
         rescue
-          _ -> default_health
+          e ->
+            require Logger
+            Logger.warning("[AgentRegistry] Error loading health data: #{Exception.message(e)}")
+            default_health
         end
       else
         default_health

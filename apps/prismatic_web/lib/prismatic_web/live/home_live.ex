@@ -1,3 +1,4 @@
+# OTEL:NO_LOGGING_OK - UI display LiveView, no business logic telemetry needed
 defmodule PrismaticWeb.HomeLive do
   @moduledoc """
   Landing page for Prismatic Platform.

@@ -41,7 +41,7 @@ test_coverage: [
   defp deps do
     [
       # Browser automation - Using Wallaby (mature, production-ready)
-      {:wallaby, "~> 0.30", runtime: false},
+      {:wallaby, "~> 0.30", runtime: false, only: :test},
       {:web_driver_client, "~> 0.2.0"},
 
       # HTTP client for direct API access
