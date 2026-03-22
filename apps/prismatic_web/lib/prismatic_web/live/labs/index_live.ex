@@ -15,6 +15,8 @@ defmodule PrismaticWeb.Labs.IndexLive do
 
   use PrismaticWeb, :live_view
 
+  import PrismaticWeb.Components.HeroSection
+
   alias Prismatic.Labs
 
   require Logger
@@ -809,62 +811,37 @@ defmodule PrismaticWeb.Labs.IndexLive do
         mobile_expanded={@mobile_controls_expanded}
       />
       
-    <!-- Hero Section -->
-      <div class="relative overflow-hidden bg-gradient-to-br from-blue-600 via-indigo-700 to-purple-800 from-blue-900 via-indigo-900 to-purple-900">
-        <div class="absolute inset-0 bg-grid-white/[0.05] bg-[size:20px_20px]"></div>
-        <div class="absolute inset-0 bg-gradient-to-t from-gray-900/50 to-transparent"></div>
-        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
-          <div class="text-center">
-            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight">
-              <span class="block">Prismatic</span>
-              <span class="block text-blue-200">Concept Labs</span>
-            </h1>
-            <p class="mt-6 max-w-2xl mx-auto text-lg sm:text-xl text-blue-100">
-              Interactive environment for platform exploration. Test features, explore capabilities, and interact with live backend systems through a unified control interface.
-            </p>
-            <div class="mt-10 flex flex-col sm:flex-row justify-center gap-4">
-              <.link
-                navigate="/labs/new"
-                class="inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-lg text-indigo-700 bg-white hover:bg-white/[0.03]-lg hover:shadow-xl transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-white"
-              >
-                <.icon name="hero-plus-circle" class="w-5 h-5 mr-2" /> Create New Lab
-              </.link>
-              <.link
-                href="#concepts"
-                class="inline-flex items-center justify-center px-6 py-3 border-2 border-white/30 text-base font-medium rounded-lg text-white hover:bg-white/10 transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-white"
-              >
-                <.icon name="hero-beaker" class="w-5 h-5 mr-2" /> Explore Concepts
-              </.link>
-              <.link
-                navigate="/ide"
-                class="inline-flex items-center justify-center px-6 py-3 border-2 border-blue-400/50 text-base font-medium rounded-lg text-white bg-blue-900/30 hover:bg-blue-800/50 transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-400"
-              >
-                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"
-                  />
-                </svg>
-                Launch IDE
-              </.link>
-            </div>
-          </div>
-        </div>
-        <!-- Decorative wave -->
-        <div class="absolute bottom-0 left-0 right-0">
-          <svg
-            class="w-full h-12 sm:h-16 text-gray-50 text-white"
-            viewBox="0 0 1440 54"
-            fill="currentColor"
-            preserveAspectRatio="none"
+    <!-- Hero Section (Unified Platform Component) -->
+      <.hero_section
+        title="Prismatic Concept Labs"
+        subtitle="Interactive environment for platform exploration. Test features, explore capabilities, and interact with live backend systems through a unified control interface."
+        gradient="from-blue-900 via-indigo-900 to-purple-900"
+        min_height="min-h-[50vh]"
+      >
+        <:badge>
+          <.icon name="hero-beaker" class="w-3.5 h-3.5" /> Interactive Lab Environment
+        </:badge>
+        <:cta>
+          <.link
+            navigate="/labs/new"
+            class="inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-lg text-indigo-700 bg-white hover:bg-gray-100 shadow-lg hover:shadow-xl transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-white"
           >
-            <path d="M0 22L60 16.7C120 11 240 1.00001 360 0.700012C480 1.00001 600 11 720 16.7C840 22 960 22 1080 22C1200 22 1320 22 1380 22H1440V54H1380C1320 54 1200 54 1080 54C960 54 840 54 720 54C600 54 480 54 360 54C240 54 120 54 60 54H0V22Z">
-            </path>
-          </svg>
-        </div>
-      </div>
+            <.icon name="hero-plus-circle" class="w-5 h-5 mr-2" /> Create New Lab
+          </.link>
+          <.link
+            href="#concepts"
+            class="inline-flex items-center justify-center px-6 py-3 border-2 border-white/30 text-base font-medium rounded-lg text-white hover:bg-white/10 transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-white"
+          >
+            <.icon name="hero-beaker" class="w-5 h-5 mr-2" /> Explore Concepts
+          </.link>
+          <.link
+            navigate="/ide"
+            class="inline-flex items-center justify-center px-6 py-3 border-2 border-blue-400/50 text-base font-medium rounded-lg text-white bg-blue-900/30 hover:bg-blue-800/50 transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-400"
+          >
+            <.icon name="hero-code-bracket" class="w-5 h-5 mr-2" /> Launch IDE
+          </.link>
+        </:cta>
+      </.hero_section>
       
     <!-- Statistics Cards -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 sm:-mt-12 relative z-10">
