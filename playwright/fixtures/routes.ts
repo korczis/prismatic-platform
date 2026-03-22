@@ -193,6 +193,9 @@ export const adminRoutes: RouteDefinition[] = [
 // ============================================================================
 
 export const apiRoutes: RouteDefinition[] = [
+  // OpenAPI / Swagger
+  { method: 'GET', path: '/api/openapi', category: 'api', authRequired: false, adminRequired: false, description: 'OpenAPI 3.0 spec', expectedStatus: [200], type: 'api' },
+  { method: 'GET', path: '/swaggerui', category: 'public', authRequired: false, adminRequired: false, description: 'Swagger UI', expectedStatus: [200], type: 'page' },
   // API versioning
   { method: 'GET', path: '/api/v1', category: 'api', authRequired: false, adminRequired: false, description: 'API v1 root', expectedStatus: [200], type: 'api' },
   { method: 'GET', path: '/api/v1/health', category: 'api', authRequired: false, adminRequired: false, description: 'API health check', expectedStatus: [200, 503], type: 'api' },

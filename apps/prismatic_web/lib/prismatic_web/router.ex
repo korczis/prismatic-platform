@@ -1420,9 +1420,9 @@ defmodule PrismaticWeb.Router do
     live "/intelligence-export/preview/:export_id", IntelligenceExportLive, :preview
   end
 
-  # OpenAPI Documentation routes
+  # OpenAPI Documentation routes (public - no auth/validation needed for spec)
   scope "/api" do
-    pipe_through :secure_api
+    pipe_through :api
     get "/openapi", RenderSpec, []
   end
 
