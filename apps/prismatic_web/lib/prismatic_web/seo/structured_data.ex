@@ -52,18 +52,31 @@ defmodule PrismaticWeb.SEO.StructuredData do
     })
   end
 
-  @doc "Generate JSON-LD structured data for breadcrumb navigation"
+  @doc """
+  Generate JSON-LD structured data for breadcrumb navigation.
+
+  Accepts items as either tuples `{name, url}` or maps `%{name: name, url: url}`.
+  """
   def breadcrumbs(items) when is_list(items) do
     list_items =
       items
       |> Enum.with_index(1)
-      |> Enum.map(fn {item, position} ->
-        %{
-          "@type" => "ListItem",
-          "position" => position,
-          "name" => Map.get(item, :name),
-          "item" => Map.get(item, :url)
-        }
+      |> Enum.map(fn
+        {{name, url}, position} ->
+          %{
+            "@type" => "ListItem",
+            "position" => position,
+            "name" => name,
+            "item" => url
+          }
+
+        {item, position} when is_map(item) ->
+          %{
+            "@type" => "ListItem",
+            "position" => position,
+            "name" => Map.get(item, :name),
+            "item" => Map.get(item, :url)
+          }
       end)
 
     %{
