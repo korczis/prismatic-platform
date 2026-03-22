@@ -2,7 +2,7 @@
 name: fix
 description: Smart debugging with multi-agent root cause analysis, solution generation, and implementation guidance
 argument-hint: [ERROR or ISSUE]
-allowed-tools: Task, Read, Grep, Glob, Bash, Edit, Write
+allowed-tools: Agent, Task, Read, Grep, Glob, Bash, Edit, Write
 version: 1.0.0
 category: developer-experience
 classification: DEBUGGING & TROUBLESHOOTING

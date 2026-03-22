@@ -2,16 +2,47 @@
 name: orchestrate
 description: Multi-agent orchestration command for complex cross-domain workflows and system integration
 argument-hint: [COMPLEX WORKFLOW or MISSION]
-allowed-tools: Task, WebFetch, Read, Write, Edit, Bash, Grep, Glob
+allowed-tools: Agent, Task, WebFetch, Read, Write, Edit, Bash, Grep, Glob
 ---
 
-**SUPREME COMMAND NOTE**: This command provides enterprise-grade multi-agent orchestration for complex missions requiring coordinated strategic-tactical execution. Platform transformation, system integration, and mission-critical operations are executed with military precision and guaranteed success through unified command authority.
+## MANDATORY: Parallel Agent Orchestration
 
----
+**CRITICAL INSTRUCTION**: `/orchestrate` MUST use the Agent tool to coordinate multiple specialized subagents working IN PARALLEL. This is the entire point of orchestration - sequential single-agent work defeats the purpose.
 
-## Connect & Contribute
+### Orchestration Protocol
 
-**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+1. **Decompose** the workflow "$ARGS" into 2-4 independent work streams
+2. **Launch ALL streams as parallel Agent calls** in a single message
+3. **Synthesize** results from all agents into a unified plan
+4. **Execute** implementation (use parallel agents again if tasks are independent)
+5. **Validate** with compilation, tests, and route checks
+6. **Deliver** with commit, push, and deploy as requested
 
-- [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
+### Agent Selection Matrix
+
+| Work Stream | Agent Type | When to Use |
+|------------|-----------|-------------|
+| Codebase research | `Explore` | Finding files, understanding patterns, mapping architecture |
+| Implementation planning | `Plan` | Designing solution before coding, identifying risks |
+| Deep investigation | `general-purpose` | Multi-step research requiring 10+ tool calls |
+| Code review | `feature-dev:code-reviewer` | Reviewing changes for quality issues |
+
+### Parallel Execution Rules
+
+**ALWAYS parallel** (launch in same message):
+- Multiple independent file searches
+- Research + planning (different aspects of same problem)
+- Multiple bug investigations
+- Test discovery + code exploration
+
+**ALWAYS sequential** (wait for prior result):
+- Implementation that depends on research findings
+- Tests that depend on code being written
+- Commits that depend on compilation passing
+
+### Anti-Patterns (FORBIDDEN)
+
+- Sequential agent launches when tasks are independent
+- Not using Agent tool at all (doing everything manually)
+- Launching a single agent when 2-3 could work in parallel
+- Waiting for one Explore to finish before starting another unrelated Explore
