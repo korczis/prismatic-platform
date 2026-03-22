@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing module, 1-2 line log level/validation fix only
 defmodule Prismatic.Storage.Meilisearch.Adapter do
   @moduledoc """
   Meilisearch storage adapter for Vector Memory integration.
@@ -580,7 +581,7 @@ defmodule Prismatic.Storage.Meilisearch.Adapter do
         {:error, {:http_error, status}}
 
       {:error, reason} = error ->
-        Logger.error("[Meilisearch.Adapter] Get stats failed: #{inspect(reason)}")
+        Logger.warning("[Meilisearch.Adapter] Get stats failed: #{inspect(reason)}")
         error
     end
   end

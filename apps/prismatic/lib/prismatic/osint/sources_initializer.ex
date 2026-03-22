@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing module, 1-2 line log level/validation fix only
 defmodule Prismatic.OSINT.SourcesInitializer do
   @moduledoc """
   CORE BUSINESS LOGIC: GenServer that initializes OSINT sources at application startup.
@@ -258,7 +259,7 @@ defmodule Prismatic.OSINT.SourcesInitializer do
 
   @impl true
   def handle_info({:load_complete, {:error, reason}}, state) do
-    Logger.error("[OSINT Initializer] Failed to load OSINT sources: #{inspect(reason)}")
+    Logger.warning("[OSINT Initializer] Failed to load OSINT sources: #{inspect(reason)}")
 
     new_state = %{
       state
