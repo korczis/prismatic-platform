@@ -1,4 +1,4 @@
-# TACH:PROPERTY_OK - LiveView module, not a pure/stateless module
+# TACH:PROPERTY_OK - LiveView dashboard module, not a pure function
 defmodule PrismaticWeb.LLM.DashboardLive do
   @moduledoc """
   Comprehensive LLM Dashboard - Production-Ready Multi-Provider Orchestration Interface.
@@ -296,14 +296,28 @@ defmodule PrismaticWeb.LLM.DashboardLive do
   # Private Functions - Data Loading
 
   defp load_dashboard_data(socket) do
-    socket
-    |> load_provider_health()
-    |> load_orchestrator_status()
-    |> load_provider_info()
-    |> load_cost_metrics()
-    |> load_cache_metrics()
-    |> load_routing_metrics()
-    |> load_society_status()
+    try do
+      socket
+      |> load_provider_health()
+      |> load_orchestrator_status()
+      |> load_provider_info()
+      |> load_cost_metrics()
+      |> load_cache_metrics()
+      |> load_routing_metrics()
+      |> load_society_status()
+    rescue
+      e ->
+        Logger.warning("LLM.DashboardLive load_dashboard_data failed: #{inspect(e)}")
+
+        socket
+        |> assign(:provider_health, %{})
+        |> assign(:orchestrator_status, %{})
+        |> assign(:provider_info, [])
+        |> assign(:cost_metrics, %{})
+        |> assign(:cache_metrics, %{})
+        |> assign(:routing_metrics, %{})
+        |> assign(:society_status, %{})
+    end
   end
 
   defp load_provider_health(socket) do

@@ -31,15 +31,23 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
       Process.send_after(self(), :refresh_data, @update_interval)
     end
 
-    # Load initial data
-    {:ok, script_status} = VisitorIntelligence.get_script_status(workspace_id)
-    recent_companies = VisitorIntelligence.list_recent_company_visits(workspace_id, limit: 15)
-    recent_persons = VisitorIntelligence.list_recent_identified_persons(workspace_id, limit: 10)
+    # Load initial data with safe defaults
+    {script_status, recent_companies, recent_persons, visitor_timeline} =
+      try do
+        {:ok, ss} = VisitorIntelligence.get_script_status(workspace_id)
+        rc = VisitorIntelligence.list_recent_company_visits(workspace_id, limit: 15)
+        rp = VisitorIntelligence.list_recent_identified_persons(workspace_id, limit: 10)
 
-    # Get visitor activity for past 24 hours
-    to = DateTime.utc_now()
-    from = DateTime.add(to, -86_400, :second)
-    {:ok, visitor_timeline} = VisitorIntelligence.get_visitors_over_time(workspace_id, from, to, "hour")
+        to = DateTime.utc_now()
+        from = DateTime.add(to, -86_400, :second)
+        {:ok, vt} = VisitorIntelligence.get_visitors_over_time(workspace_id, from, to, "hour")
+
+        {ss, rc, rp, vt}
+      rescue
+        e ->
+          Logger.warning("Visitor intelligence data loading failed: #{inspect(e)}")
+          {%{status: "inactive", total_sessions: 0, recent_sessions: 0}, [], [], []}
+      end
 
     socket =
       socket
@@ -104,23 +112,27 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
   def handle_info(:refresh_data, socket) do
     workspace_id = socket.assigns.workspace_id
 
-    # Refresh data
-    {:ok, script_status} = VisitorIntelligence.get_script_status(workspace_id)
-    recent_companies = VisitorIntelligence.list_recent_company_visits(workspace_id, limit: 15)
-    recent_persons = VisitorIntelligence.list_recent_identified_persons(workspace_id, limit: 10)
-
-    to = DateTime.utc_now()
-    from = DateTime.add(to, -86_400, :second)
-    {:ok, visitor_timeline} = VisitorIntelligence.get_visitors_over_time(workspace_id, from, to, "hour")
-
     socket =
-      socket
-      |> assign(:script_status, script_status)
-      |> assign(:recent_companies, recent_companies)
-      |> assign(:recent_persons, recent_persons)
-      |> assign(:visitor_timeline, visitor_timeline)
+      try do
+        {:ok, script_status} = VisitorIntelligence.get_script_status(workspace_id)
+        recent_companies = VisitorIntelligence.list_recent_company_visits(workspace_id, limit: 15)
+        recent_persons = VisitorIntelligence.list_recent_identified_persons(workspace_id, limit: 10)
 
-    # Schedule next refresh
+        to = DateTime.utc_now()
+        from = DateTime.add(to, -86_400, :second)
+        {:ok, visitor_timeline} = VisitorIntelligence.get_visitors_over_time(workspace_id, from, to, "hour")
+
+        socket
+        |> assign(:script_status, script_status)
+        |> assign(:recent_companies, recent_companies)
+        |> assign(:recent_persons, recent_persons)
+        |> assign(:visitor_timeline, visitor_timeline)
+      rescue
+        e ->
+          Logger.warning("Visitor intelligence refresh failed: #{inspect(e)}")
+          socket
+      end
+
     Process.send_after(self(), :refresh_data, @update_interval)
 
     {:noreply, socket}

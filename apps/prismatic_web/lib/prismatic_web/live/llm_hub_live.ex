@@ -1,5 +1,5 @@
-# TACH:PROPERTY_OK - LiveView module, not a pure/stateless module
 # TACH:INTEGRATION_OK - LLM hub with cross-app prompts/societies integration
+# TACH:PROPERTY_OK - LiveView module, not a pure function
 defmodule PrismaticWeb.LlmHubLive do
   @moduledoc """
   Main LLM Hub LiveView providing comprehensive LLM management interface.
@@ -733,12 +733,21 @@ defmodule PrismaticWeb.LlmHubLive do
   # Private functions
 
   defp load_initial_data(socket) do
-    societies = load_societies()
-    prompts = load_prompts()
+    try do
+      societies = load_societies()
+      prompts = load_prompts()
 
-    socket
-    |> assign(:societies, societies)
-    |> assign(:prompts, prompts)
+      socket
+      |> assign(:societies, societies)
+      |> assign(:prompts, prompts)
+    rescue
+      e ->
+        Logger.warning("LlmHubLive load_initial_data failed: #{inspect(e)}")
+
+        socket
+        |> assign(:societies, [])
+        |> assign(:prompts, [])
+    end
   end
 
   defp load_societies do

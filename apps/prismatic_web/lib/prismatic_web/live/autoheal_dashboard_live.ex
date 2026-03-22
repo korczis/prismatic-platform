@@ -1,5 +1,5 @@
-# TACH:EXEMPT - Dashboard LiveView with defensive fallbacks, tested via integration suite
 # ZERO:RESCUE_OK - Intentional defensive rescue in mount for production resilience
+# TACH:EXEMPT - LiveView dashboard module, defensive mount fix only
 defmodule PrismaticWeb.AutohealDashboardLive do
   @moduledoc """
   AutoHeal Dashboard LiveView.
@@ -45,8 +45,23 @@ defmodule PrismaticWeb.AutohealDashboardLive do
       |> assign(:loading, true)
       |> assign(:healing_running, false)
       |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
-      |> fetch_healing_data()
-      |> assign(:loading, false)
+
+    socket =
+      try do
+        socket
+        |> fetch_healing_data()
+        |> assign(:loading, false)
+      rescue
+        e ->
+          Logger.warning("AutoHeal mount data load failed: #{inspect(e)}")
+
+          socket
+          |> assign(:loading, false)
+          |> assign(:health, %{status: :unavailable, score: 0, issues: [], last_check: nil})
+          |> assign(:seadf, %{status: :unavailable, coordinator: nil})
+          |> assign(:scan_results, %{compilation: 0, tests: 0, quality: 0, network: 0})
+          |> assign_new(:event_log, fn -> [] end)
+      end
 
     {:ok, socket}
   end

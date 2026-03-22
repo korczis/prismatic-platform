@@ -23,6 +23,8 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
 
   use PrismaticWeb, :live_view
 
+  require Logger
+
   import PrismaticWeb.CoreComponents
 
   # NOTE(PLAT-19007): AutoCrawler modules (Orchestrator, EvidenceLedger) pending
@@ -58,16 +60,26 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
       Process.send_after(self(), :update_metrics, @update_interval)
     end
 
-    {:ok,
-     socket
-     |> assign(:page_title, "AutoCrawler Dashboard")
-     |> assign(:active_runs, [])
-     |> assign(:system_stats, %{})
-     |> assign(:ml_performance, %{})
-     |> assign(:evidence_stats, %{})
-     |> assign(:alerts, [])
-     |> assign(:loading, true)
-     |> load_initial_data()}
+    socket =
+      socket
+      |> assign(:page_title, "AutoCrawler Dashboard")
+      |> assign(:active_runs, [])
+      |> assign(:system_stats, %{})
+      |> assign(:ml_performance, %{})
+      |> assign(:evidence_stats, %{})
+      |> assign(:alerts, [])
+      |> assign(:loading, true)
+
+    socket =
+      try do
+        load_initial_data(socket)
+      rescue
+        e ->
+          Logger.warning("AutoCrawler mount data load failed: #{inspect(e)}")
+          socket
+      end
+
+    {:ok, socket}
   end
 
   @impl true

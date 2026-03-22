@@ -30,19 +30,29 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
       schedule_refresh()
     end
 
-    {:ok,
-     socket
-     |> assign(
-       bridge_status: nil,
-       bridge_health: nil,
-       emergent_patterns: [],
-       propagation_history: [],
-       selected_editor: nil,
-       loading: true,
-       error: nil,
-       last_refresh: DateTime.truncate(DateTime.utc_now(), :second)
-     )
-     |> fetch_bridge_data()}
+    socket =
+      socket
+      |> assign(
+        bridge_status: nil,
+        bridge_health: nil,
+        emergent_patterns: [],
+        propagation_history: [],
+        selected_editor: nil,
+        loading: true,
+        error: nil,
+        last_refresh: DateTime.truncate(DateTime.utc_now(), :second)
+      )
+
+    socket =
+      try do
+        fetch_bridge_data(socket)
+      rescue
+        e ->
+          Logger.warning("fetch_bridge_data failed in mount: #{inspect(e)}")
+          assign(socket, loading: false)
+      end
+
+    {:ok, socket}
   end
 
   @impl true

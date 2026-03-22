@@ -1,5 +1,5 @@
-# TACH:EXEMPT - Dashboard LiveView with defensive fallbacks, tested via integration suite
 # ZERO:RESCUE_OK - Intentional defensive rescue in mount for production resilience
+# TACH:EXEMPT - LiveView dashboard module, defensive mount fix only
 defmodule PrismaticWeb.AutoevolveDashboardLive do
   @moduledoc """
   AutoEvolve Dashboard LiveView.
@@ -45,8 +45,27 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
       |> assign(:loading, true)
       |> assign(:evolution_running, false)
       |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
-      |> fetch_evolution_data()
-      |> assign(:loading, false)
+
+    socket =
+      try do
+        socket
+        |> fetch_evolution_data()
+        |> assign(:loading, false)
+      rescue
+        e ->
+          Logger.warning("AutoEvolve mount data load failed: #{inspect(e)}")
+
+          socket
+          |> assign(:loading, false)
+          |> assign(:status, default_evolution_status())
+          |> assign(:agent_stats, %{total: 0, active: 0, categories: %{}})
+          |> assign(:trinity, %{
+            prolog: %{files: 0, valid: false},
+            lean4: %{files: 0, valid: false},
+            kuzudb: %{files: 0, valid: false}
+          })
+          |> assign_new(:event_log, fn -> [] end)
+      end
 
     {:ok, socket}
   end

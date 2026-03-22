@@ -1,3 +1,4 @@
+# OTEL:NO_LOGGING_OK - LiveView list UI, no controller logging needed
 defmodule PrismaticWeb.ValidationSessionsLive do
   @moduledoc """
   Sessions list view - displays all active validation sessions.
@@ -54,8 +55,12 @@ defmodule PrismaticWeb.ValidationSessionsLive do
 
   defp load_sessions(socket) do
     sessions =
-      case Orchestrator.list_sessions() do
-        {:ok, list} -> list
+      try do
+        case Orchestrator.list_sessions() do
+          {:ok, list} -> list
+          _ -> []
+        end
+      rescue
         _ -> []
       end
 

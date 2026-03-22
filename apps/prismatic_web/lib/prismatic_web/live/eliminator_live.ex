@@ -49,8 +49,22 @@ defmodule PrismaticWeb.EliminatorLive do
       |> assign(:filter_status, "all")
       |> assign(:page, 1)
       |> assign(:per_page, 10)
-      |> load_eliminator_agent()
-      |> load_executions()
+
+    socket =
+      try do
+        socket
+        |> load_eliminator_agent()
+        |> load_executions()
+      rescue
+        e ->
+          Logger.warning("Eliminator mount data load failed: #{inspect(e)}")
+
+          socket
+          |> assign(:agent, nil)
+          |> assign(:executions, [])
+          |> assign(:total_count, 0)
+          |> assign(:total_pages, 0)
+      end
 
     {:ok, socket}
   end

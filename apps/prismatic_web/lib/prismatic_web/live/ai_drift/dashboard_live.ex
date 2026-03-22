@@ -32,6 +32,8 @@ defmodule PrismaticWeb.AiDrift.DashboardLive do
 
   alias AiDrift.Enterprise
 
+  require Logger
+
   # Define local card function to use AiDriftComponents.card (must be public for HEEx component syntax)
   def ai_drift_card(assigns) do
     PrismaticWeb.Components.AiDriftComponents.card(assigns)
@@ -279,12 +281,28 @@ defmodule PrismaticWeb.AiDrift.DashboardLive do
     environment = socket.assigns[:environment] || "production"
     time_range = socket.assigns[:time_range] || "24h"
 
-    dashboard_data = load_dashboard_data(environment, time_range)
+    try do
+      dashboard_data = load_dashboard_data(environment, time_range)
 
-    socket
-    |> assign(:dashboard_data, dashboard_data)
-    |> assign(:real_time_detections, dashboard_data.recent_detections)
-    |> assign(:loading, false)
+      socket
+      |> assign(:dashboard_data, dashboard_data)
+      |> assign(:real_time_detections, dashboard_data.recent_detections)
+      |> assign(:loading, false)
+    rescue
+      e ->
+        Logger.warning("AI Drift dashboard data load failed: #{inspect(e)}")
+        empty_data = %{
+          detection_accuracy: 0, false_positive_rate: 0, policy_compliance: 0,
+          overall_health: 0, accuracy_trend: :stable, fp_rate_trend: :stable,
+          compliance_trend: :stable, health_trend: :stable, active_policies: [],
+          recent_deployments: [], calibration_metrics: %{},
+          recent_detections: [], active_alerts: []
+        }
+        socket
+        |> assign(:dashboard_data, empty_data)
+        |> assign(:real_time_detections, [])
+        |> assign(:loading, false)
+    end
   end
 
   defp load_dashboard_data(environment, time_range) do

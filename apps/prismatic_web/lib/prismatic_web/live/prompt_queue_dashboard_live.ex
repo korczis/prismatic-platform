@@ -1,4 +1,4 @@
-# TACH:PROPERTY_OK - LiveView module, not a pure/stateless module
+# TACH:PROPERTY_OK - LiveView dashboard module, not a pure function
 defmodule PrismaticWeb.PromptQueueDashboardLive do
   @moduledoc """
   Real-time monitoring dashboard for Durable PromptQueue.
@@ -44,12 +44,23 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
       :timer.send_interval(2000, self(), :update_queue_dashboard)
     end
 
+    require Logger
+
+    {queue_stats, execution_history} =
+      try do
+        {get_queue_stats(), get_execution_history()}
+      rescue
+        e ->
+          Logger.warning("Prompt queue data loading failed: #{inspect(e)}")
+          {%{}, []}
+      end
+
     socket =
       socket
       |> assign(:page_title, "Prompt Queue Dashboard")
       |> assign(:current_page, :queue_dashboard)
-      |> assign(:queue_stats, get_queue_stats())
-      |> assign(:execution_history, get_execution_history())
+      |> assign(:queue_stats, queue_stats)
+      |> assign(:execution_history, execution_history)
       |> assign(:chart_data, initialize_chart_data())
       |> assign(:selected_execution, nil)
       |> assign(:demo_running, false)
