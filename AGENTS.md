@@ -2,7 +2,7 @@
 
 **Version**: 14.0.0 (15-PILLAR DOCTRINE: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW)
 **Last Updated**: 2026-03-21
-**Stats**: 1,089 agents | 226 commands | 141 apps | 22 pre-commit hooks
+**Stats**: 1,085 agents | 225 commands | 141 apps | 22 pre-commit hooks
 
 <div class="flex p-4 mb-6 text-sm text-red-300 rounded-lg bg-red-900/50 border border-red-700" role="alert">
     <svg class="flex-shrink-0 inline w-4 h-4 me-3 mt-[2px]" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20">

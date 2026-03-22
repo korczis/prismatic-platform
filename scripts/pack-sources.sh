@@ -342,7 +342,7 @@ fi
 
 # Aggressive exclusion filter applied to the final file list
 FILTERED_LIST="$TEMP_DIR/filtered.txt"
-grep -v -E '(_build/|deps/|node_modules/|\.git/|\.aiad/|\.claude/|/vendor/|/benchmarks?/|/cover/|/doc/|/\.elixir_ls/|/\.lexical/|/\.pack/|/\.zed/|erl_crash\.dump|\.enc$|\.pem$|\.key$|\.beam$|\.plt$|\.ez$|\.duckdb|\.sqlite|\.dump$|\.log$|\.DS_Store|/sites/|/garden/|/data/|/bin/|/e2e-playwright/|cascade_violations\.json|\.aiad-backup|\.aiad\.backup|package-lock\.json|\.html$)' "$FILE_LIST" > "$FILTERED_LIST" 2>/dev/null || true
+grep -v -E '(_build/|deps/|node_modules/|\.git/|\.aiad/|\.claude/|/vendor/|/benchmarks?/|/cover/|/doc/|/\.elixir_ls/|/\.lexical/|/\.pack/|/\.zed/|erl_crash\.dump|\.enc$|\.pem$|\.key$|\.beam$|\.plt$|\.ez$|\.duckdb|\.sqlite|\.dump$|\.log$|\.DS_Store|/\._|\.AppleDouble|/sites/|/garden/|/data/|/bin/|/e2e-playwright/|cascade_violations\.json|\.aiad-backup|\.aiad\.backup|package-lock\.json|\.html$)' "$FILE_LIST" > "$FILTERED_LIST" 2>/dev/null || true
 
 # Deduplicate and sort
 sort -u "$FILTERED_LIST" > "$FILE_LIST"
