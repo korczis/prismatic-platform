@@ -179,4 +179,15 @@ defmodule PrismaticWeb.LayoutsTest do
       assert result =~ "text-sm"
     end
   end
+
+  # ---------------------------------------------------------------------------
+  # dev_routes?/0
+  # ---------------------------------------------------------------------------
+
+  describe "dev_routes?/0" do
+    test "returns a boolean value" do
+      result = Layouts.dev_routes?()
+      assert is_boolean(result)
+    end
+  end
 end

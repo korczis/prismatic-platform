@@ -185,21 +185,20 @@
         href_prefixes={["/dev", "/sdk"]}
         page_atoms={[:dev_tools, :dev_coverage, :dev_docs, :dev_tests, :dev_benchmarks, :sdk_playground, :changelog]}
       >
-        <SC.sidebar_sublink href="/dev/tools" page_atoms={[:dev_tools]} icon="hero-squares-2x2">
-          Overview
-        </SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/dev/docs" page_atoms={[:dev_docs]} icon="hero-shield-check">
-          Coverage
-        </SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/dev/docs" page_atoms={[:dev_docs]} icon="hero-book-open">
-          Documentation
-        </SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/dev/tests" page_atoms={[:dev_tests]} icon="hero-beaker">
-          Test Dashboard
-        </SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/dev/benchmarks" page_atoms={[:dev_benchmarks]} icon="hero-chart-bar">
-          Performance
-        </SC.sidebar_sublink>
+        <%= if PrismaticWeb.Layouts.dev_routes?() do %>
+          <SC.sidebar_sublink href="/dev/tools" page_atoms={[:dev_tools]} icon="hero-squares-2x2">
+            Overview
+          </SC.sidebar_sublink>
+          <SC.sidebar_sublink href="/dev/docs" page_atoms={[:dev_docs]} icon="hero-book-open">
+            Documentation
+          </SC.sidebar_sublink>
+          <SC.sidebar_sublink href="/dev/tests" page_atoms={[:dev_tests]} icon="hero-beaker">
+            Test Dashboard
+          </SC.sidebar_sublink>
+          <SC.sidebar_sublink href="/dev/benchmarks" page_atoms={[:dev_benchmarks]} icon="hero-chart-bar">
+            Performance
+          </SC.sidebar_sublink>
+        <% end %>
         <SC.sidebar_sublink href="/sdk/playground" page_atoms={[:sdk_playground]} icon="hero-play">
           SDK Playground
         </SC.sidebar_sublink>

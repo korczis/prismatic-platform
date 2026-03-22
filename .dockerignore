@@ -208,15 +208,17 @@ scripts/
 # ==============================================================================
 # NOTE: These MUST come AFTER the exclusions they override
 
-# AIAD directory - EXCLUDED to reduce context size (~50MB)
-# Runtime creates empty placeholders instead
-# !.aiad/
-# !.aiad/**
+# AIAD agents - include for Agent Registry (550 files, ~4.3MB)
+!.aiad/agents/
+!.aiad/agents/**
 
-# Claude directory - EXCLUDED to reduce context size (~108MB)
-# Runtime creates empty placeholders instead
-# !.claude/
-# !.claude/**
+# Claude agents/coordinators/squads - include for Agent Registry (~69 files)
+!.claude/agents/
+!.claude/agents/**
+!.claude/coordinators/
+!.claude/coordinators/**
+!.claude/squads/
+!.claude/squads/**
 
 # Config files needed for build
 !config/config.exs

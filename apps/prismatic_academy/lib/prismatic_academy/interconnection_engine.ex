@@ -81,14 +81,14 @@ defmodule PrismaticAcademy.InterconnectionEngine do
   """
   def get_connections(content_type, content_id)
       when is_atom(content_type) and is_binary(content_id) do
-    GenServer.call(__MODULE__, {:get_connections, content_type, content_id})
+    GenServer.call(__MODULE__, {:get_connections, content_type, content_id}, 5_000)
   end
 
   @doc """
   Get contextual recommendations based on current activity.
   """
   def get_recommendations(user_id, context \\ %{}) do
-    GenServer.call(__MODULE__, {:get_recommendations, user_id, context})
+    GenServer.call(__MODULE__, {:get_recommendations, user_id, context}, 5_000)
   end
 
   @doc """
@@ -102,7 +102,7 @@ defmodule PrismaticAcademy.InterconnectionEngine do
   Get learning path between two pieces of content.
   """
   def get_learning_path(from, to) do
-    GenServer.call(__MODULE__, {:get_learning_path, from, to})
+    GenServer.call(__MODULE__, {:get_learning_path, from, to}, 5_000)
   end
 
   @doc """
@@ -116,7 +116,7 @@ defmodule PrismaticAcademy.InterconnectionEngine do
   Get semantic clusters of related content.
   """
   def get_semantic_clusters(content_type, limit \\ 10) do
-    GenServer.call(__MODULE__, {:get_semantic_clusters, content_type, limit})
+    GenServer.call(__MODULE__, {:get_semantic_clusters, content_type, limit}, 5_000)
   end
 
   ## GenServer Implementation
@@ -153,8 +153,8 @@ defmodule PrismaticAcademy.InterconnectionEngine do
   end
 
   @impl true
-  def handle_call({:get_learning_path, from, to}, from, state) do
-    path = find_learning_path(state.connection_graph, from, to)
+  def handle_call({:get_learning_path, path_from, path_to}, _from, state) do
+    path = find_learning_path(state.connection_graph, path_from, path_to)
     {:reply, {:ok, path}, state}
   end
 

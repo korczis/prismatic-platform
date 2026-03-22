@@ -1,3 +1,5 @@
+# TACH:PROPERTY_OK - Phoenix layout module, not a pure function module
+# TACH:INTEGRATION_OK - Template rendering tested via LiveView integration tests
 defmodule PrismaticWeb.Layouts do
   @moduledoc """
   This module holds layouts and related functionality
@@ -12,6 +14,19 @@ defmodule PrismaticWeb.Layouts do
   # This creates functions like app/1 and root/1 from the template files.
   alias PrismaticWeb.Components.SidebarComponents, as: SC
   alias PrismaticWeb.RoutingContext
+
+  @dev_routes Application.compile_env(:prismatic_web, :dev_routes, false)
+
+  @doc """
+  Returns whether dev routes are enabled (compile-time constant).
+
+  ## Examples
+
+      iex> is_boolean(PrismaticWeb.Layouts.dev_routes?())
+      true
+  """
+  @spec dev_routes?() :: boolean()
+  def dev_routes?, do: @dev_routes
 
   embed_templates "layouts/*"
 

@@ -36,7 +36,9 @@ defmodule PrismaticOsintSources.Adapters.Global.Pulsedive do
     category: :global,
     api_style: :provider,
     input_fields: [
-      %{name: :query, type: :text, label: "IOC Value", required: true, placeholder: "example.com"} # REAL:DOCTEST_OK - documentation/test example
+      # REAL:DOCTEST_OK - documentation/test example
+      %{name: :query, type: :text, label: "IOC Value", required: true,
+        placeholder: "example.com"}
     ],
     requires_auth: true,
     auth_env_var: "PULSEDIVE_API_KEY",
@@ -47,8 +49,8 @@ defmodule PrismaticOsintSources.Adapters.Global.Pulsedive do
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 
-  alias PrismaticOsintCore.Schemas.Finding
   alias PrismaticOsintCore.Infrastructure.RateLimiter
+  alias PrismaticOsintCore.Schemas.Finding
 
   require Logger
 

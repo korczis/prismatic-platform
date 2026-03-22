@@ -117,7 +117,12 @@ FROM deps AS builder
 
 # Copy full source
 COPY apps apps
-RUN mkdir -p .aiad .claude
+# Copy AIAD/Claude agent definitions (needed for AgentRegistry at compile time)
+COPY .aiad/agents/ .aiad/agents/
+RUN rm -rf .aiad/agents/backups
+COPY .claude/agents/ .claude/agents/
+COPY .claude/coordinators/ .claude/coordinators/
+COPY .claude/squads/ .claude/squads/
 COPY rel rel
 RUN rm -rf apps/prismatic_property_intelligence
 
@@ -197,8 +202,14 @@ COPY --from=builder --chown=prismatic:prismatic /app/_release ./
 
 # ExDoc not generated in Docker build - ExDocStatic plug redirects /docs to /api/perimeter/docs
 
-# Create empty AIAD/Claude dirs (full content excluded from context to reduce build size)
-RUN mkdir -p .aiad .claude && chown prismatic:prismatic .aiad .claude
+# Copy AIAD agent definitions for Agent Registry (550 agents, ~4.3MB)
+# Excludes backups/ to minimize image size
+COPY --chown=prismatic:prismatic .aiad/agents/ .aiad/agents/
+RUN rm -rf .aiad/agents/backups
+# Copy Claude agent definitions (69 agents, coordinators, squads)
+COPY --chown=prismatic:prismatic .claude/agents/ .claude/agents/
+COPY --chown=prismatic:prismatic .claude/coordinators/ .claude/coordinators/
+COPY --chown=prismatic:prismatic .claude/squads/ .claude/squads/
 
 RUN mkdir -p /app/data /app/tmp /app/log && \
   chown -R prismatic:prismatic /app
