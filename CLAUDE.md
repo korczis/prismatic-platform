@@ -170,9 +170,9 @@
                 <h5 class="font-bold text-emerald-200 mb-2">DOCS STANDARD</h5>
                 <ul class="text-sm text-emerald-100 space-y-1">
                     <li>• @moduledoc mandatory</li>
-                    <li>• @doc for public functions</li>
+                    <li>• @doc + iex> doctests mandatory</li>
                     <li>• @spec for public functions</li>
-                    <li>• Complete API documentation</li>
+                    <li>• Executable documentation (NMND)</li>
                 </ul>
             </div>
             <div class="p-4 bg-sky-900/50 border border-sky-500 rounded">
@@ -578,7 +578,7 @@ Evidence Status: ✅ Claims automatically synchronized across docs
 ✅ PERF Performance Anti-Pattern Detection (N+1, unbounded, blocking)
 ✅ SEAL Security Enforcement (SQL injection, secrets, code eval)
 ✅ DEPS Dependency Hygiene (overrides, versions, git branches)
-✅ DOCS Documentation Completeness (@moduledoc, @doc, @spec)
+✅ DOCS Documentation Completeness (@moduledoc, @doc + iex> doctests, @spec)
 ✅ OTEL Observability Enforcement (telemetry, logging, instrumentation)
 ✅ GITL Traceability Linkage (commit-issue linkage, milestones, labels)
 ✅ KNOW Knowledge Coverage (glossary, academy topics, labs exercises)
@@ -606,7 +606,7 @@ Evidence Status: ✅ Claims automatically synchronized across docs
 - ❌ **PERF VIOLATIONS**: N+1 queries, unbounded Repo.all, sync in async handlers
 - ❌ **SEAL VIOLATIONS**: SQL injection, hardcoded secrets, Code.eval, command injection
 - ❌ **DEPS VIOLATIONS**: Override without justification, unstable git deps, missing versions
-- ❌ **DOCS VIOLATIONS**: Missing @moduledoc, @doc, or @spec on public functions
+- ❌ **DOCS VIOLATIONS**: Missing @moduledoc, @doc, @spec, or iex> doctest on public functions
 - ❌ **OTEL VIOLATIONS**: GenServer/Controller without telemetry, silent rescue blocks
 - ❌ **GITL VIOLATIONS**: Commits without GitLab issue reference, issues without labels/milestones
 - ❌ **KNOW VIOLATIONS**: New features without Academy/Glossary/Labs coverage

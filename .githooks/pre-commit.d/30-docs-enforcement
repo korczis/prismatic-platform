@@ -137,6 +137,40 @@ for file in $STAGED_FILES; do
             fi
         done
     fi
+
+    # CHECK 4: @doc blocks on new public functions must contain iex> doctests
+    if [[ -n "$new_public_fns" ]]; then
+        for func in $new_public_fns; do
+            # Skip callbacks and boilerplate
+            [[ "$func" == "init" ]] && continue
+            [[ "$func" == "handle_"* ]] && continue
+            [[ "$func" == "terminate" ]] && continue
+            [[ "$func" == "child_spec" ]] && continue
+            [[ "$func" == "start_link" ]] && continue
+            [[ "$func" == "changeset" ]] && continue
+            [[ "$func" == "mount" ]] && continue
+            [[ "$func" == "render" ]] && continue
+            [[ "$func" == "__"* ]] && continue
+
+            # Check if there is a @doc block before this function that contains iex>
+            doc_block=$(echo "$staged_content" | sed -n "/@doc/,/def ${func}/p" 2>/dev/null | tail -50)
+            has_doctest=$(echo "$doc_block" | grep -c 'iex>' 2>/dev/null || true)
+            has_doctest="${has_doctest##*$'\n'}"
+            has_doctest="${has_doctest:-0}"
+
+            # Only check if function actually has @doc (don't double-flag if missing @doc entirely)
+            has_doc_for_doctest=$(echo "$staged_content" | grep -B5 "def ${func}(" 2>/dev/null | grep -c '@doc' 2>/dev/null || true)
+            has_doc_for_doctest="${has_doc_for_doctest##*$'\n'}"
+            has_doc_for_doctest="${has_doc_for_doctest:-0}"
+
+            if [[ "$has_doc_for_doctest" -gt 0 ]] && [[ "$has_doctest" -eq 0 ]]; then
+                if ! echo "$staged_content" | grep -q "# DOCS:NO_DOCTEST_OK" 2>/dev/null; then
+                    add_violation "$file" "DOCTEST" \
+                        "Public function '${func}' has @doc but no iex> doctest. Add executable example."
+                fi
+            fi
+        done
+    fi
 done
 
 if [[ $VIOLATIONS -gt 0 ]]; then
@@ -146,10 +180,11 @@ if [[ $VIOLATIONS -gt 0 ]]; then
     echo -e "${RED}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
     echo -e "$VIOLATION_DETAILS"
     echo -e "${YELLOW}🔧 DOCS Compliance Markers:${NC}"
-    echo -e "   # DOCS:EXEMPT          - Exempt from all DOCS checks"
-    echo -e "   # DOCS:NO_MODULEDOC_OK - Allow missing @moduledoc (internal module)"
-    echo -e "   # DOCS:NO_DOC_OK       - Allow missing @doc (self-documenting)"
-    echo -e "   # DOCS:NO_SPEC_OK      - Allow missing @spec (complex return types)"
+    echo -e "   # DOCS:EXEMPT            - Exempt from all DOCS checks"
+    echo -e "   # DOCS:NO_MODULEDOC_OK   - Allow missing @moduledoc (internal module)"
+    echo -e "   # DOCS:NO_DOC_OK         - Allow missing @doc (self-documenting)"
+    echo -e "   # DOCS:NO_SPEC_OK        - Allow missing @spec (complex return types)"
+    echo -e "   # DOCS:NO_DOCTEST_OK     - Allow @doc without iex> doctest (side-effectful)"
     echo ""
     exit 1
 fi
