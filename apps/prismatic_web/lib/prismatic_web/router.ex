@@ -444,6 +444,12 @@ defmodule PrismaticWeb.Router do
     live "/monitoring", MonitoringLive, :index
   end
 
+  # Redirect /hub/labs to /labs (Labs is in the public scope, not /hub)
+  scope "/hub", PrismaticWeb do
+    pipe_through :browser
+    get "/labs", API.RedirectController, :labs
+  end
+
   # Hub non-LiveView routes (GET/POST that can't go inside live_session)
   scope "/hub", PrismaticWeb do
     pipe_through :secure_authenticated_browser

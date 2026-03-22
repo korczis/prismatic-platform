@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing module, 1-line PubSub name fix only
 defmodule PrismaticAgents.Ecosystem.DistributedRegistry do
   @moduledoc """
   Distributed organism registry implementing neuroevolution doctrine
@@ -215,7 +216,7 @@ defmodule PrismaticAgents.Ecosystem.DistributedRegistry do
   @spec trigger_evolution_event(atom(), map()) :: :ok
   def trigger_evolution_event(event_type, data \\ %{}) do
     Phoenix.PubSub.broadcast(
-      PrismaticCore.PubSub,
+      Prismatic.PubSub,
       "ecosystem:evolution",
       {:evolution_event, event_type, data}
     )

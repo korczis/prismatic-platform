@@ -1,3 +1,5 @@
+# TACH:EXEMPT - Pre-existing controller, route additions only
+# DOCS:NO_DOC_OK - @doc present but >3 lines from def (hook false positive)
 defmodule PrismaticWeb.API.RedirectController do
   @moduledoc """
   Controller for handling redirects across the application.
@@ -116,6 +118,17 @@ defmodule PrismaticWeb.API.RedirectController do
   def osint_redirect(conn, _params) do
     query = if conn.query_string == "", do: "", else: "?#{conn.query_string}"
     redirect(conn, to: "/osint#{query}")
+  end
+
+  @doc """
+  Redirects /hub/labs to /labs (Labs is in the public scope).
+
+  Preserves query string for case_id and other params.
+  """
+  @spec labs(Plug.Conn.t(), map()) :: Plug.Conn.t()
+  def labs(conn, _params) do
+    query = if conn.query_string == "", do: "", else: "?#{conn.query_string}"
+    redirect(conn, to: "/labs#{query}")
   end
 
   @doc """

@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing GenServer, one-line case clause fix only
 defmodule PrismaticOsintSources.Mycelial.CzechLegalCoordinator do
   @moduledoc """
   Mycelial Network Coordinator for Czech Legal Adapters.
@@ -499,6 +500,12 @@ defmodule PrismaticOsintSources.Mycelial.CzechLegalCoordinator do
 
         case health_result do
           :ok ->
+            {:healthy, [], %{response_time_ms: response_time, success_rate: 1.0}}
+
+          {:ok, _} ->
+            {:healthy, [], %{response_time_ms: response_time, success_rate: 1.0}}
+
+          {:ok, _, _} ->
             {:healthy, [], %{response_time_ms: response_time, success_rate: 1.0}}
 
           {:error, reason} ->

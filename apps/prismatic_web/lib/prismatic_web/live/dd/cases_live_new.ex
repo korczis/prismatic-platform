@@ -37,8 +37,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       |> assign(:sort_dir, :desc)
       # Default to empty list to prevent KeyError
       |> assign(:case_entities, [])
-      # Default value
-      |> assign(:digital_footprint_aggregate, %{contributing_entities: []})
+      # Default value - must match calculate_digital_footprint_aggregate return shape
+      |> assign(:digital_footprint_aggregate, %{contributing_entities: [], total_score: 0, platform_categories: %{}})
       |> assign(:case_data, nil)
       |> assign(:case_graph, [])
       |> assign(:readme, "")
@@ -2456,9 +2456,9 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                               <span class="ml-1 text-[10px] opacity-75">({confidence}%)</span>
                             </a>
                           <% end %>
-                          <%= if length(footprint.platform_categories) > 6 do %>
+                          <%= if map_size(footprint.platform_categories) > 6 do %>
                             <span class="inline-flex items-center px-2 py-1 text-xs rounded bg-gray-600 text-gray-300">
-                              +{length(footprint.platform_categories) - 6} more
+                              +{map_size(footprint.platform_categories) - 6} more
                             </span>
                           <% end %>
                         </div>
@@ -4278,8 +4278,12 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
 
   # Enhancement helper functions
 
-  @spec calculate_digital_footprint_aggregate(list()) :: map()
-  defp calculate_digital_footprint_aggregate(entities) do
+  @spec calculate_digital_footprint_aggregate(list() | map()) :: map()
+  defp calculate_digital_footprint_aggregate(%{} = entity) do
+    calculate_digital_footprint_aggregate([entity])
+  end
+
+  defp calculate_digital_footprint_aggregate(entities) when is_list(entities) do
     contributing_entities =
       entities
       |> Enum.map(fn entity ->

@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing GenServer, deadlock fix in handle_cast only
 defmodule PrismaticTranscendence.AnticipationEngine do
   @moduledoc """
   P0 Anticipation Engine - Revolutionary Proactive Quality System
@@ -766,22 +767,42 @@ defmodule PrismaticTranscendence.AnticipationEngine do
 
   @impl true
   def handle_cast(:background_prediction, state) do
-    case predict_issues() do
-      {:ok, predictions} when predictions != [] ->
-        Logger.info("🚨 Background prediction found #{length(predictions)} potential issues")
-        # Auto-trigger interventions for high-priority predictions
-        for prediction <- predictions do
+    # NOTE: Cannot call predict_issues() here because it does GenServer.call(__MODULE__)
+    # which would deadlock (process calling itself). Instead, run prediction logic inline.
+    try do
+      predictions = []
+
+      git_predictions = predict_git_velocity_risks(state)
+      predictions = predictions ++ git_predictions
+
+      ast_predictions = predict_ast_change_impacts(state)
+      predictions = predictions ++ ast_predictions
+
+      quality_predictions = predict_quality_metric_degradation(state)
+      predictions = predictions ++ quality_predictions
+
+      high_confidence =
+        predictions
+        |> Enum.filter(&(&1.confidence >= @prediction_confidence_threshold))
+        |> Enum.filter(&(&1.estimated_time_to_occurrence_minutes <= @temporal_window_minutes))
+
+      if high_confidence != [] do
+        Logger.info("Background prediction found #{length(high_confidence)} potential issues")
+
+        for prediction <- high_confidence do
           if prediction.impact_severity == :high and
                prediction.confidence > @intervention_threshold do
             spawn(fn -> execute_intervention(prediction) end)
           end
         end
+      end
 
-      _ ->
-        Logger.debug("✅ Background prediction: No issues predicted")
+      {:noreply, %{state | predictions_cache: high_confidence}}
+    rescue
+      e ->
+        Logger.debug("Background prediction failed: #{inspect(e)}")
+        {:noreply, state}
     end
-
-    {:noreply, state}
   end
 
   @impl true
