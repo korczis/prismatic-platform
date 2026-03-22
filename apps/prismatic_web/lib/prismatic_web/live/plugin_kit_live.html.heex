@@ -125,14 +125,14 @@
                 </h3>
                 <button
                   phx-click="copy_command"
-                  phx-value-command={example.init_command}
+                  phx-value-command={Map.get(example, :init_command, "")}
                   class="px-3 py-1 text-xs bg-emerald-600 text-white rounded hover:bg-emerald-700 transition-colors"
                 >
                   Copy Init Command
                 </button>
               </div>
               <code class="text-sm text-emerald-400 mt-2 block">
-                {example.init_command}
+                {Map.get(example, :init_command, "")}
               </code>
             </div>
 
@@ -141,7 +141,7 @@
               <div class="lg:col-span-2 p-6">
                 <h4 class="text-sm font-medium text-gray-300 mb-3">Main Adapter Code</h4>
                 <div class="bg-gray-950 rounded border border-gray-800">
-                  <pre class="p-4 text-sm text-gray-300 overflow-x-auto"><code>{example.code}</code></pre>
+                  <pre class="p-4 text-sm text-gray-300 overflow-x-auto"><code>{Map.get(example, :code, "")}</code></pre>
                 </div>
               </div>
               
@@ -150,14 +150,14 @@
                 <div>
                   <h4 class="text-sm font-medium text-gray-300 mb-3">Configuration</h4>
                   <div class="bg-gray-950 rounded border border-gray-800">
-                    <pre class="p-3 text-xs text-gray-300 overflow-x-auto"><code>{example.config}</code></pre>
+                    <pre class="p-3 text-xs text-gray-300 overflow-x-auto"><code>{Map.get(example, :config, "")}</code></pre>
                   </div>
                 </div>
 
                 <div>
                   <h4 class="text-sm font-medium text-gray-300 mb-3">Test Example</h4>
                   <div class="bg-gray-950 rounded border border-gray-800">
-                    <pre class="p-3 text-xs text-gray-300 overflow-x-auto"><code>{example.test}</code></pre>
+                    <pre class="p-3 text-xs text-gray-300 overflow-x-auto"><code>{Map.get(example, :test, "")}</code></pre>
                   </div>
                 </div>
               </div>
