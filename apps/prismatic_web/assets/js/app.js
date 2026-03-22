@@ -1,6 +1,7 @@
 // Include phoenix_html to handle method=PUT/DELETE in forms and buttons.
 import 'phoenix_html';
-import 'flowbite';
+import { initFlowbite } from 'flowbite';
+window.initFlowbite = initFlowbite;
 // Chart.js loaded dynamically to reduce initial bundle (~450KB savings)
 let Chart = null;
 import('chart.js/auto').then((m) => {
@@ -75,6 +76,14 @@ const liveSocket = new LiveSocket('/live', Socket, {
 topbar.config({ barColors: { 0: '#29d' }, shadowColor: 'rgba(0, 0, 0, .3)' });
 window.addEventListener('phx:page-loading-start', (_info) => topbar.show(300));
 window.addEventListener('phx:page-loading-stop', (_info) => topbar.hide());
+
+// Re-initialize Flowbite after LiveView navigation (fixes mobile hamburger, dropdowns, modals)
+// Flowbite scans for data-* attributes on DOMContentLoaded, but LiveView patches DOM without it
+window.addEventListener('phx:page-loading-stop', () => {
+  if (typeof window.initFlowbite === 'function') {
+    window.initFlowbite();
+  }
+});
 
 // Enhanced error handling for VET modal crashes
 liveSocket.on('phx:error', (error) => {
