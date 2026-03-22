@@ -9,9 +9,12 @@ defmodule PrismaticWeb.Academy.CasesLive do
 
   use PrismaticWeb, :live_view
 
+  require Logger
+
   @impl true
   def mount(_params, _session, socket) do
     cases = load_cases()
+    Logger.debug("[Academy] CasesLive mounted, loaded #{length(cases)} cases")
 
     socket =
       socket
@@ -74,70 +77,59 @@ defmodule PrismaticWeb.Academy.CasesLive do
           Browse and start interactive learning cases
         </p>
       </div>
-      <!-- Cases List -->
-      <div class="space-y-4">
+      <!-- Cases Grid (Flowbite Cards) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
         <%= for academy_case <- @cases do %>
           <.link
             navigate={~p"/hub/academy/cases/#{academy_case.slug}"}
-            class="block bg-white/[0.03] rounded-lg shadow hover:shadow-lg transition-shadow p-6"
+            class="block p-6 bg-white border border-gray-200 rounded-lg shadow-sm hover:bg-gray-100 dark:bg-gray-800 dark:border-gray-700 dark:hover:bg-gray-700 transition-colors cursor-pointer"
           >
-            <div class="flex items-start justify-between">
-              <div class="flex-1 min-w-0">
-                <div class="flex items-center gap-2 mb-2">
-                  <h3 class="text-lg font-semibold text-white">
-                    {academy_case.title}
-                  </h3>
-                  <span class={difficulty_badge_class(academy_case.difficulty)}>
-                    {academy_case.difficulty}
-                  </span>
-                </div>
-                <p class="text-sm text-gray-400 mb-3">
-                  {academy_case.description}
-                </p>
-                <div class="flex items-center gap-4 text-sm text-gray-400">
-                  <span class="inline-flex items-center gap-1">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                      />
-                    </svg>
-                    {academy_case.estimated_duration} min
-                  </span>
-                  <span class="inline-flex items-center gap-1">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"
-                      />
-                    </svg>
-                    {academy_case.lab_type}
-                  </span>
-                </div>
-                <div class="flex flex-wrap gap-1.5 mt-3">
-                  <%= for tag <- academy_case.tags do %>
-                    <span class="px-2 py-0.5 text-xs rounded-full bg-blue-50 text-blue-700 bg-blue-500/30 text-blue-300">
-                      {tag}
-                    </span>
-                  <% end %>
-                </div>
-              </div>
-              <svg
-                class="w-5 h-5 text-gray-400 ml-4 flex-shrink-0"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M9 5l7 7-7 7"
-                />
+            <div class="flex items-center justify-between mb-3">
+              <h5 class="text-lg font-bold tracking-tight text-gray-900 dark:text-white">
+                {academy_case.title}
+              </h5>
+              <span class={difficulty_badge_class(academy_case.difficulty)}>
+                {academy_case.difficulty}
+              </span>
+            </div>
+            <p class="mb-4 font-normal text-gray-700 dark:text-gray-400">
+              {academy_case.description}
+            </p>
+            <div class="flex items-center gap-4 mb-4 text-sm text-gray-500 dark:text-gray-400">
+              <span class="inline-flex items-center gap-1">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
+                </svg>
+                {academy_case.estimated_duration} min
+              </span>
+              <span class="inline-flex items-center gap-1">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"
+                  />
+                </svg>
+                {academy_case.lab_type}
+              </span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <%= for tag <- academy_case.tags do %>
+                <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded dark:bg-blue-900 dark:text-blue-300">
+                  {tag}
+                </span>
+              <% end %>
+            </div>
+            <div class="mt-4 inline-flex items-center text-sm font-medium text-blue-600 dark:text-blue-500">
+              Start Case
+              <svg class="w-3.5 h-3.5 ms-2 rtl:rotate-180" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 10">
+                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M1 5h12m0 0L9 1m4 4L9 9" />
               </svg>
             </div>
           </.link>
@@ -188,20 +180,20 @@ defmodule PrismaticWeb.Academy.CasesLive do
 
   @spec difficulty_badge_class(atom()) :: String.t()
   defp difficulty_badge_class(difficulty) do
-    base = "px-2 py-0.5 text-xs font-medium rounded"
+    base = "text-xs font-medium px-2.5 py-0.5 rounded"
 
     case difficulty do
       :beginner ->
-        "#{base} bg-green-500/10 text-green-300"
+        "#{base} bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
 
       :intermediate ->
-        "#{base} bg-yellow-500/10 text-yellow-300"
+        "#{base} bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
 
       :advanced ->
-        "#{base} bg-red-500/10 text-red-300"
+        "#{base} bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
 
       _ ->
-        "#{base} bg-white/5 text-gray-300"
+        "#{base} bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
     end
   end
 end
