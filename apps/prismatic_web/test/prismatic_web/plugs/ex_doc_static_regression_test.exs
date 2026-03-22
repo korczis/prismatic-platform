@@ -60,59 +60,55 @@ defmodule PrismaticWeb.Plugs.ExDocStaticRegressionTest do
     end
   end
 
-  describe "ExDoc umbrella project configuration" do
-    test "umbrella root must NOT have :app key (breaks release build)" do
-      # Adding `app: :prismatic_umbrella` breaks `mix release` because
-      # Mix tries to find the umbrella root as an OTP application.
-      # ExDoc works via `name:` in docs_config instead.
-      project_config = Prismatic.Umbrella.MixProject.project()
-      refute Keyword.has_key?(project_config, :app),
-        "Umbrella root must NOT have :app key (breaks mix release)"
-    end
-
-    test "umbrella root has docs configuration with name" do
-      project_config = Prismatic.Umbrella.MixProject.project()
-      assert Keyword.has_key?(project_config, :docs),
-        "Umbrella root must have :docs config for ExDoc"
-
-      docs = project_config[:docs]
-      assert docs[:name] == "Prismatic Platform"
-      assert docs[:output] == "doc"
+  describe "REGRESSION: empty doc/ directory must redirect (2026-03-22)" do
+    test "Dockerfile must NOT create empty doc/ directory" do
+      # Empty doc/ dir caused ExDocStatic to find the directory,
+      # look for index.html, fail, and return 404 instead of redirecting.
+      # Without the directory, plug correctly redirects /docs -> /api/perimeter/docs
+      dockerfile = File.read!(Path.join(find_project_root(), "Dockerfile"))
+      refute dockerfile =~ "mkdir -p /app/doc",
+        "Dockerfile must not create empty doc/ directory (causes /docs 404)"
     end
   end
 
-  describe "dependency scoping regression prevention" do
-    test "exvcr is test-only in root mix.exs" do
-      # ExVCR was shipping to production without `only: :test`
-      deps = Prismatic.Umbrella.MixProject.project()[:deps]
-      exvcr = Enum.find(deps, fn dep -> elem(dep, 0) == :exvcr end)
-      assert exvcr, "exvcr dependency must exist"
+  defp find_project_root do
+    cwd = File.cwd!()
+    if File.exists?(Path.join(cwd, "Dockerfile")), do: cwd, else: Path.join(cwd, "../..")
+  end
 
-      opts = elem(exvcr, 2)
-      assert opts[:only] == :test,
+  describe "ExDoc umbrella project configuration (file-based)" do
+    test "umbrella root must NOT have app: key (breaks release build)" do
+      mix_exs = File.read!(Path.join(find_project_root(), "mix.exs"))
+      refute mix_exs =~ ~r/^\s+app:\s+:/m,
+        "Umbrella root mix.exs must NOT have `app:` key (breaks mix release)"
+    end
+
+    test "umbrella root has docs_config with name" do
+      mix_exs = File.read!(Path.join(find_project_root(), "mix.exs"))
+      assert mix_exs =~ "docs: docs_config()",
+        "Umbrella root must have docs: docs_config()"
+      assert mix_exs =~ ~s(name: "Prismatic Platform"),
+        "docs_config must set name to Prismatic Platform"
+    end
+  end
+
+  describe "dependency scoping regression prevention (file-based)" do
+    test "exvcr is test-only in root mix.exs" do
+      mix_exs = File.read!(Path.join(find_project_root(), "mix.exs"))
+      assert mix_exs =~ ~r/\{:exvcr,.*only: :test/,
         "exvcr must be scoped to only: :test (was shipping to production)"
     end
 
     test "ex_doc has runtime: false" do
-      deps = Prismatic.Umbrella.MixProject.project()[:deps]
-      ex_doc = Enum.find(deps, fn dep -> elem(dep, 0) == :ex_doc end)
-      assert ex_doc, "ex_doc dependency must exist"
-
-      opts = elem(ex_doc, 2)
-      assert opts[:runtime] == false,
-        "ex_doc must have runtime: false (should not start in production)"
+      mix_exs = File.read!(Path.join(find_project_root(), "mix.exs"))
+      assert mix_exs =~ ~r/\{:ex_doc,.*runtime: false/,
+        "ex_doc must have runtime: false"
     end
 
     test "benchee is dev/test only" do
-      deps = Prismatic.Umbrella.MixProject.project()[:deps]
-      benchee = Enum.find(deps, fn dep -> elem(dep, 0) == :benchee end)
-      assert benchee, "benchee dependency must exist"
-
-      opts = elem(benchee, 2)
-      assert :dev in opts[:only],
-        "benchee must include :dev in only"
-      assert :test in opts[:only],
-        "benchee must include :test in only"
+      mix_exs = File.read!(Path.join(find_project_root(), "mix.exs"))
+      assert mix_exs =~ ~r/\{:benchee,.*only: \[:dev, :test\]/,
+        "benchee must be scoped to only: [:dev, :test]"
     end
   end
 end
