@@ -394,7 +394,7 @@ defmodule PrismaticWeb.GlossaryLive do
                 <.link
                   navigate={~p"/glossary/#{term.id}"}
                   class="font-medium text-white hover:text-indigo-300 transition-colors"
-                  onclick="event.stopPropagation()"
+
                 >
                   {term.title}
                 </.link>
