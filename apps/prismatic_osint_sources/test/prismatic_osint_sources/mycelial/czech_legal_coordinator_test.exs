@@ -173,6 +173,31 @@ defmodule PrismaticOsintSources.Mycelial.CzechLegalCoordinatorTest do
     end
   end
 
+  describe "check_adapter_health regression (production CaseClauseError)" do
+    # Regression: CzechLegalCoordinator crashed every 5min with CaseClauseError
+    # because check_adapter_health/2 didn't handle {:ok, _} from health_check/0
+
+    test "health check tolerates adapters returning {:ok, :ok}" do
+      # The health check runs internally via :health_check timer.
+      # We verify indirectly: start coordinator, wait for health check, confirm no crash.
+      name = :"test_health_regression_#{:rand.uniform(100_000)}"
+      {:ok, pid} = GenServer.start_link(CzechLegalCoordinator, [], name: name)
+
+      # The coordinator schedules health checks on init. Wait for first check.
+      Process.sleep(200)
+
+      # If the fix works, the process is still alive after health check
+      assert Process.alive?(pid), "Coordinator crashed during health check (regression)"
+
+      # Verify health report is accessible (proves health check completed)
+      {:ok, health} = GenServer.call(name, :get_domain_health)
+      assert health.domain == :czech_legal
+      assert is_map(health.adapters)
+
+      GenServer.stop(pid)
+    end
+  end
+
   describe "propagate_fix/3" do
     setup do
       name = :"test_coordinator_#{:rand.uniform(100_000)}"

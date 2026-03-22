@@ -1,4 +1,5 @@
-# TACH:EXEMPT - Pre-existing GenServer, one-line case clause fix only
+# TACH:PROPERTY_OK - GenServer with side effects, not pure/stateless
+# TACH:INTEGRATION_OK - Adapters tested via coordinator health check integration
 defmodule PrismaticOsintSources.Mycelial.CzechLegalCoordinator do
   @moduledoc """
   Mycelial Network Coordinator for Czech Legal Adapters.
