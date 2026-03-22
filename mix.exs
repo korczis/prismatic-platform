@@ -6,6 +6,7 @@ defmodule Prismatic.Umbrella.MixProject do
 
   def project do
     [
+      app: :prismatic_umbrella,
       apps_path: "apps",
       version: "0.6.0",
       elixir: ">= 1.17.0",
@@ -267,22 +268,158 @@ defmodule Prismatic.Umbrella.MixProject do
     [
       main: "readme",
       name: "Prismatic Platform",
-      source_url: "https://github.com/your-org/prismatic-platform",
-      homepage_url: "https://github.com/your-org/prismatic-platform",
-      extras: [
-        "README.md",
-        "CLAUDE.md",
-        "CHANGELOG.md"
+      source_url: "https://github.com/korczis/prismatic-platform",
+      homepage_url: "https://prismatic-reality.com",
+      source_ref: "main",
+      logo: "apps/prismatic_web/priv/static/images/favicon-32x32.png",
+      output: "doc",
+      formatters: ["html"],
+      language: "en",
+      authors: ["Tomas Korcak"],
+      api_reference: true,
+      # Dark theme to match platform aesthetic
+      before_closing_head_tag: &docs_head_tag/1,
+      # Extras organized into groups
+      extras: docs_extras(),
+      groups_for_extras: docs_extra_groups(),
+      groups_for_modules: docs_module_groups(),
+      # Nest modules under their app namespace
+      nest_modules_by_prefix: [
+        PrismaticWeb,
+        Prismatic,
+        PrismaticDd,
+        PrismaticApi,
+        PrismaticStorageCore,
+        PrismaticStorageEts,
+        PrismaticStorageEcto,
+        PrismaticOsintCore,
+        PrismaticOsintSources,
+        PrismaticAgents,
+        PrismaticPerimeter,
+        PrismaticAcademy,
+        PrismaticAuth,
+        PrismaticClaude,
+        PrismaticTelemetry,
+        PrismaticSupervisor
       ],
-      groups_for_modules: [
-        "Storage Core": ~r/PrismaticStorageCore/,
-        "Storage Adapters": ~r/PrismaticStorage(Ets|Ecto|Meilisearch|Redis|KuzuDB)/,
-        "LLM & Agents": ~r/Prismatic(Agents|LLM)/,
-        "OSINT Intelligence": ~r/Prismatic.*OSINT/,
-        "Web Interface": ~r/PrismaticWeb/,
-        "Czech Legal": ~r/Prismatic.*Czech/,
-        "Property Intelligence": ~r/PrismaticProperty/
-      ]
+      # Skip generating docs for internal modules
+      filter_modules: fn mod, _meta ->
+        mod_name = Atom.to_string(mod)
+        not String.contains?(mod_name, ".Migrations.") and
+          not String.contains?(mod_name, ".Seeds.") and
+          not String.ends_with?(mod_name, ".Repo")
+      end
+    ]
+  end
+
+  # Dark theme CSS injected into ExDoc HTML to match platform aesthetic
+  defp docs_head_tag(:html) do
+    """
+    <style>
+      :root {
+        --background: #0f172a;
+        --text: #e2e8f0;
+        --link: #818cf8;
+        --sidebar-bg: #1e293b;
+        --code-bg: #1e293b;
+      }
+      /* Dark mode override */
+      body { background: var(--background) !important; color: var(--text) !important; }
+      .sidebar { background: var(--sidebar-bg) !important; }
+      pre code { background: var(--code-bg) !important; }
+      a { color: var(--link) !important; }
+      .content h1, .content h2, .content h3 { color: #f1f5f9 !important; }
+      .top-bar { background: #1e293b !important; border-bottom: 1px solid #334155 !important; }
+      .search-bar input { background: #0f172a !important; color: #e2e8f0 !important; border-color: #475569 !important; }
+    </style>
+    """
+  end
+
+  defp docs_head_tag(_), do: ""
+
+  defp docs_extras do
+    [
+      # Overview
+      "README.md",
+      "CLAUDE.md",
+      "AGENTS.md",
+      # Guides
+      "docs/guides/api.md",
+      "docs/guides/deployment.md",
+      "docs/guides/backends.md",
+      # Development
+      "docs/development/ULTIMATE_BEST_PRACTICES_GUIDE.md",
+      # Architecture
+      "docs/agent_coordination_architecture.md",
+      # Policies
+      ".aiad/policies/tach-testing-doctrine.policy.md",
+      ".aiad/policies/docs-documentation-standard.policy.md"
+    ]
+    |> Enum.filter(&File.exists?/1)
+  end
+
+  defp docs_extra_groups do
+    [
+      Overview: ~r/(README|CLAUDE|AGENTS)/,
+      Guides: ~r/docs\/guides\//,
+      Development: ~r/docs\/development\//,
+      Architecture: ~r/docs\/(agent_|architecture|adr)/,
+      Policies: ~r/\.aiad\/policies\//
+    ]
+  end
+
+  defp docs_module_groups do
+    [
+      # Core Platform
+      "Core Platform": ~r/^Prismatic$/,
+      "Core Types & Structs": ~r/^Prismatic\.(Entity|Case|Graph)/,
+      # Web & API
+      "Web Interface": ~r/^PrismaticWeb\./,
+      "REST API": ~r/^PrismaticApi\./,
+      # Storage Layer
+      "Storage Core": ~r/^PrismaticStorageCore/,
+      "Storage ETS": ~r/^PrismaticStorageEts/,
+      "Storage Ecto": ~r/^PrismaticStorageEcto/,
+      "Storage Meilisearch": ~r/^PrismaticStorageMeilisearch/,
+      "Storage KuzuDB": ~r/^PrismaticStorageKuzudb/,
+      "Storage DuckDB": ~r/^PrismaticStorageDuckdb/,
+      "Storage Redis": ~r/^PrismaticStorageRedis/,
+      # Intelligence
+      "OSINT Core": ~r/^PrismaticOsintCore/,
+      "OSINT Sources": ~r/^PrismaticOsintSources/,
+      "OSINT Czech Legal": ~r/^PrismaticOsintCzechLegal/,
+      "OSINT Monitoring": ~r/^PrismaticOsintMonitoring/,
+      # Due Diligence
+      "Due Diligence": ~r/^PrismaticDd/,
+      "Power Graph": ~r/^PrismaticPowerGraph/,
+      # Security & Compliance
+      "Authentication": ~r/^PrismaticAuth/,
+      "Security": ~r/^PrismaticSecurity/,
+      "Perimeter (EASM)": ~r/^PrismaticPerimeter/,
+      "Compliance": ~r/^PrismaticCompliance/,
+      # AI & Agents
+      "Agent Framework": ~r/^PrismaticAgents/,
+      "Claude Integration": ~r/^PrismaticClaude/,
+      "MCP Protocol": ~r/^PrismaticMcp/,
+      "Ollama": ~r/^PrismaticOllama/,
+      # Education
+      "Academy": ~r/^PrismaticAcademy/,
+      "Labs": ~r/^PrismaticLabs/,
+      # Infrastructure
+      "Supervisor": ~r/^PrismaticSupervisor/,
+      "Telemetry": ~r/^PrismaticTelemetry/,
+      "Health": ~r/^PrismaticHealth/,
+      "Performance": ~r/^PrismaticPerformance/,
+      # AI Safety & Evolution
+      "AI Safety": ~r/^(AppAiSafety|PrismaticSafety)/,
+      "AI Evolution": ~r/^PrismaticAiEvolution/,
+      "Transcendence": ~r/^PrismaticTranscendence/,
+      # Analytics
+      "Analytics": ~r/^PrismaticAnalytics/,
+      "Hawkeye Intelligence": ~r/^PrismaticHawkeye/,
+      "Visitor Intelligence": ~r/^PrismaticVisitorIntelligence/,
+      # Other
+      "Sparkline SaaS": ~r/^Sparkline/
     ]
   end
 
@@ -404,10 +541,9 @@ defmodule Prismatic.Umbrella.MixProject do
       # DOCUMENTATION
       # ========================================================================
 
-      docs: ["docs", "cmd mix docs"],
+      docs: ["docs"],
       "docs.serve": ["docs", "cmd --app prismatic_web mix phx.server"],
       "docs.local": ["docs", "cmd open doc/index.html"],
-      "docs.all": ["docs", "cmd --app prismatic_web mix docs"],
 
       # ========================================================================
       # ARCHIVE & DEPLOYMENT

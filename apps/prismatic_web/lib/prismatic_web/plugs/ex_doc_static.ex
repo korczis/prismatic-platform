@@ -1,0 +1,56 @@
+# TACH:EXEMPT - Plug module, thin static file server wrapper
+# DOCS:EXEMPT - Infrastructure plug, no public API
+# KNOW:INTERNAL - Infrastructure plug, no domain concept
+defmodule PrismaticWeb.Plugs.ExDocStatic do
+  @moduledoc """
+  Serves ExDoc-generated documentation from /docs path.
+
+  Serves pre-built HTML from the project's `doc/` directory,
+  making API documentation available in the web UI at `/docs`.
+
+  Falls back to a "docs not generated" message if `doc/` doesn't exist.
+  """
+
+  @behaviour Plug
+
+  @impl true
+  def init(opts), do: opts
+
+  @impl true
+  def call(%{path_info: ["docs" | rest]} = conn, _opts) do
+    # Check multiple possible doc locations:
+    # 1. Release: /app/doc (Docker/Fly.io)
+    # 2. Dev: project_root/doc (local development)
+    candidates = [
+      "/app/doc",
+      Path.join(File.cwd!(), "doc")
+    ]
+
+    root = Enum.find(candidates, &File.dir?/1)
+
+    if root do
+      file_path =
+        case rest do
+          [] -> "index.html"
+          path -> Enum.join(path, "/")
+        end
+
+      full_path = Path.join(root, file_path)
+
+      if File.exists?(full_path) do
+        content_type = MIME.type(Path.extname(file_path))
+
+        conn
+        |> Plug.Conn.put_resp_content_type(content_type)
+        |> Plug.Conn.send_file(200, full_path)
+        |> Plug.Conn.halt()
+      else
+        conn
+      end
+    else
+      conn
+    end
+  end
+
+  def call(conn, _opts), do: conn
+end

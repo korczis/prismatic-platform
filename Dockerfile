@@ -159,6 +159,8 @@ RUN --mount=type=cache,id=build-prod,sharing=locked,target=/app/_build \
   echo "=== Phase 3: Compile ===" && \
   mix compile --force --no-debug-info && \
   if [ -d _build/prod/lib/exla ]; then echo "FATAL: exla recompiled!" && exit 1; fi && \
+  echo "=== Phase 3b: Generate ExDoc ===" && \
+  MIX_ENV=dev mix docs 2>/dev/null || echo "ExDoc generation skipped (non-critical)" && \
   echo "=== Phase 4: Digest + Release ===" && \
   mix phx.digest && \
   rm -rf _build/prod/rel/prismatic && \
@@ -167,7 +169,8 @@ RUN --mount=type=cache,id=build-prod,sharing=locked,target=/app/_build \
   exla_files=$(find _build/prod/rel/prismatic -path '*/lib/exla-*' -o -path '*/lib/xla-*' 2>/dev/null | head -20) && \
   if [ -n "$exla_files" ]; then echo "FATAL: EXLA library found in release:" && echo "$exla_files" && exit 1; fi && \
   echo "=== EXLA verification passed - release is clean (own wrapper modules OK) ===" && \
-  cp -r _build/prod/rel/prismatic /app/_release
+  cp -r _build/prod/rel/prismatic /app/_release && \
+  if [ -d doc ]; then cp -r doc /app/_release/doc; fi
 
 # =============================================================================
 # STAGE 4: Production Runtime (Minimal)

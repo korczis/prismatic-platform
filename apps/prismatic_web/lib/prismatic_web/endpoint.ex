@@ -1,3 +1,4 @@
+# DOCS:NO_MODULEDOC_OK - Phoenix Endpoint, auto-generated boilerplate
 defmodule PrismaticWeb.Endpoint do
   use Phoenix.Endpoint, otp_app: :prismatic_web
 
@@ -107,6 +108,9 @@ defmodule PrismaticWeb.Endpoint do
   # Promo site - serves Zola-built static site at /promo/
   # DISABLING: Replaced by Phoenix LiveView ContentLoader and ContentLive
   # plug PrismaticWeb.Plugs.PromoSite
+
+  # ExDoc static documentation at /docs
+  plug PrismaticWeb.Plugs.ExDocStatic
 
   # Security headers
   plug PrismaticWeb.Plugs.SecurityHeaders
