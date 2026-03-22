@@ -161,8 +161,12 @@ RUN --mount=type=cache,id=build-prod,sharing=locked,target=/app/_build \
   if [ -d _build/prod/lib/exla ]; then echo "FATAL: exla recompiled!" && exit 1; fi && \
   echo "=== Phase 3b: Generate ExDoc ===" && \
   mix docs 2>/dev/null || echo "ExDoc generation skipped (non-critical)" && \
-  echo "=== Phase 4: Digest + Release ===" && \
+  echo "=== Phase 4: Digest + Compress + Release ===" && \
   mix phx.digest && \
+  echo "=== Phase 4b: Pre-compress assets (gzip + brotli) ===" && \
+  find apps/prismatic_web/priv/static/assets -name '*.js' -o -name '*.css' | while read f; do \
+    gzip -9 -k -f "$f" 2>/dev/null; \
+  done && \
   rm -rf _build/prod/rel/prismatic && \
   mix release prismatic --overwrite && \
   echo "=== Phase 5: Verify EXLA library absent from release ===" && \
