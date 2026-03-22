@@ -800,7 +800,7 @@ export const hubMiscRoutes: RouteDefinition[] = [
 // ============================================================================
 
 export const adminExtendedRoutes: RouteDefinition[] = [
-  { method: 'GET', path: '/admin', category: 'admin', authRequired: true, adminRequired: true, description: 'Admin console', expectedStatus: [200, 302, 403], type: 'liveview' },
+  // NOTE: /admin already in adminRoutes
   { method: 'GET', path: '/admin/console', category: 'admin', authRequired: true, adminRequired: true, description: 'Unified console', expectedStatus: [200, 302, 403], type: 'liveview' },
   { method: 'GET', path: '/admin/deploy', category: 'admin', authRequired: true, adminRequired: true, description: 'Deploy management', expectedStatus: [200, 302, 403], type: 'liveview' },
   { method: 'GET', path: '/admin/traits', category: 'admin', authRequired: true, adminRequired: true, description: 'Admin traits', expectedStatus: [200, 302, 403], type: 'liveview' },
@@ -832,20 +832,30 @@ export const monitoringRoutes: RouteDefinition[] = [
 // ============================================================================
 
 export const healthExtendedRoutes: RouteDefinition[] = [
-  { method: 'GET', path: '/health', category: 'health', authRequired: false, adminRequired: false, description: 'Health check', expectedStatus: [200], type: 'api' },
+  // NOTE: /health, /health/live, /health/ready already in healthRoutes
   { method: 'GET', path: '/health.json', category: 'health', authRequired: false, adminRequired: false, description: 'Health JSON', expectedStatus: [200], type: 'api' },
-  { method: 'GET', path: '/health/live', category: 'health', authRequired: false, adminRequired: false, description: 'Liveness probe', expectedStatus: [200], type: 'api' },
-  { method: 'GET', path: '/health/ready', category: 'health', authRequired: false, adminRequired: false, description: 'Readiness probe', expectedStatus: [200], type: 'api' },
   { method: 'GET', path: '/metrics', category: 'health', authRequired: false, adminRequired: false, description: 'Prometheus metrics', expectedStatus: [200], type: 'api' },
-  { method: 'GET', path: '/login', category: 'auth', authRequired: false, adminRequired: false, description: 'Login page', expectedStatus: [200], type: 'liveview' },
   { method: 'GET', path: '/auth/mfa/verify', category: 'auth', authRequired: false, adminRequired: false, description: 'MFA verify', expectedStatus: [200], type: 'liveview' },
+  { method: 'GET', path: '/sitemap.xml', category: 'health', authRequired: false, adminRequired: false, description: 'Sitemap XML', expectedStatus: [200], type: 'api' },
+  { method: 'GET', path: '/api/version', category: 'api', authRequired: false, adminRequired: false, description: 'API version', expectedStatus: [200], type: 'api' },
 ];
 
 // ============================================================================
 // ALL ROUTES COMBINED
 // ============================================================================
 
-export const allRoutes: RouteDefinition[] = [
+// Deduplicate routes by method+path (keep first occurrence)
+function deduplicateRoutes(routes: RouteDefinition[]): RouteDefinition[] {
+  const seen = new Set<string>();
+  return routes.filter((route) => {
+    const key = `${route.method}:${route.path}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+export const allRoutes: RouteDefinition[] = deduplicateRoutes([
   ...publicRoutes,
   ...publicLandingRoutes,
   ...authRoutes,
@@ -871,7 +881,7 @@ export const allRoutes: RouteDefinition[] = [
   ...hubOpsRoutes,
   ...hubMiscRoutes,
   ...monitoringRoutes,
-];
+]);
 
 // ============================================================================
 // ROUTE UTILITIES
