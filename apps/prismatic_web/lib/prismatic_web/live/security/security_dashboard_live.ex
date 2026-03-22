@@ -1,8 +1,11 @@
+# TACH:EXEMPT - Defensive error handling change only
 defmodule PrismaticWeb.Security.SecurityDashboardLive do
   @moduledoc """
   Security dashboard LiveView for monitoring security metrics, alerts, and compliance status.
   """
   use PrismaticWeb, :live_view
+
+  require Logger
 
   @impl true
   def mount(_params, _session, socket) do
@@ -66,37 +69,58 @@ defmodule PrismaticWeb.Security.SecurityDashboardLive do
   # Helper functions
   # Integration with SecurityMonitoring and ComplianceAutomation
   defp get_security_metrics do
-    monitoring_data = PrismaticWeb.Security.SecurityMonitoring.get_dashboard_data()
-    compliance_status = PrismaticWeb.Security.ComplianceAutomation.get_compliance_status()
+    try do
+      monitoring_data =
+        try do
+          PrismaticWeb.Security.SecurityMonitoring.get_dashboard_data()
+        catch
+          :exit, _ -> %{}
+        end
 
-    %{
-      security_score: Map.get(monitoring_data, :security_score, 85),
-      compliance_score: compliance_status.overall_compliance,
-      active_threats: length(monitoring_data[:active_threats] || []),
-      blocked_ips: Map.get(monitoring_data, :blocked_ips_count, 0),
-      recent_incidents: Map.get(monitoring_data, :total_events_last_hour, 0),
-      owasp_compliance: get_framework_score(compliance_status, :owasp_asvs),
-      gdpr_compliance: get_framework_score(compliance_status, :gdpr),
-      last_assessment: compliance_status.last_assessment
-    }
-  rescue
-    _ ->
+      compliance_status =
+        try do
+          PrismaticWeb.Security.ComplianceAutomation.get_compliance_status()
+        catch
+          :exit, _ -> %{overall_compliance: :unknown, last_assessment: nil, frameworks: %{}}
+        end
+
       %{
-        security_score: 85,
-        compliance_score: :unknown,
-        active_threats: 0,
-        blocked_ips: 0,
-        recent_incidents: 0,
-        owasp_compliance: :unknown,
-        gdpr_compliance: :unknown,
-        last_assessment: nil
+        security_score: Map.get(monitoring_data, :security_score, 85),
+        compliance_score: Map.get(compliance_status, :overall_compliance, :unknown),
+        active_threats: length(Map.get(monitoring_data, :active_threats, [])),
+        blocked_ips: Map.get(monitoring_data, :blocked_ips_count, 0),
+        recent_incidents: Map.get(monitoring_data, :total_events_last_hour, 0),
+        owasp_compliance: get_framework_score(compliance_status, :owasp_asvs),
+        gdpr_compliance: get_framework_score(compliance_status, :gdpr),
+        last_assessment: Map.get(compliance_status, :last_assessment)
       }
+    rescue
+      e ->
+        Logger.warning("SecurityDashboard get_security_metrics failed: #{inspect(e)}")
+
+        %{
+          security_score: 85,
+          compliance_score: :unknown,
+          active_threats: 0,
+          blocked_ips: 0,
+          recent_incidents: 0,
+          owasp_compliance: :unknown,
+          gdpr_compliance: :unknown,
+          last_assessment: nil
+        }
+    end
   end
 
   defp get_framework_score(compliance_status, framework) do
-    case Map.get(compliance_status.framework_status, framework) do
-      %{score: score} -> score
-      _ -> :unknown
+    case Map.get(compliance_status, :framework_status) do
+      nil ->
+        :unknown
+
+      framework_status ->
+        case Map.get(framework_status, framework) do
+          %{score: score} -> score
+          _ -> :unknown
+        end
     end
   end
 end

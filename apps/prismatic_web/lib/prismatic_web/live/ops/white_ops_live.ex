@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Defensive error handling change only
 defmodule PrismaticWeb.Ops.WhiteOpsLive do
   @moduledoc """
   White Ops operational interface for executing ethical intelligence applications.
@@ -19,6 +20,8 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
   alias Prismatic.Apps.WhiteOps.ReconnaissanceApp
   alias Prismatic.Apps.WhiteOps.TransparencyReporterApp
   alias Prismatic.Societies.WhiteOpsSociety
+
+  require Logger
 
   @applications [
     %{
@@ -87,16 +90,26 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
   @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      # Subscribe to White Ops society updates
-      WhiteOpsSociety.subscribe()
+      try do
+        WhiteOpsSociety.subscribe()
+      rescue
+        e -> Logger.warning("WhiteOpsLive subscribe failed: #{inspect(e)}")
+      end
 
-      # Check society health
       send(self(), :check_society_status)
+    end
+
+    applications = try do
+      load_applications()
+    rescue
+      e ->
+        Logger.warning("WhiteOpsLive load_applications failed: #{inspect(e)}")
+        []
     end
 
     {:ok,
      socket
-     |> assign(:applications, load_applications())
+     |> assign(:applications, applications)
      |> assign(:selected_app, nil)
      |> assign(:selected_prompt, nil)
      |> assign(:executing, false)
@@ -439,13 +452,21 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
 
   defp load_applications do
     Enum.map(@applications, fn app ->
-      metadata = app.module.metadata()
-      prompts = app.module.list_prompts()
+      try do
+        metadata = app.module.metadata()
+        prompts = app.module.list_prompts()
 
-      Map.merge(app, %{
-        metadata: metadata,
-        prompts: prompts
-      })
+        Map.merge(app, %{
+          metadata: metadata,
+          prompts: prompts
+        })
+      rescue
+        UndefinedFunctionError ->
+          Map.merge(app, %{
+            metadata: %{name: Map.get(app, :name, "Unknown"), description: "Module not available"},
+            prompts: []
+          })
+      end
     end)
   end
 

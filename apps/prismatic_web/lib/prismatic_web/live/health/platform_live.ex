@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Defensive error handling change only
 defmodule PrismaticWeb.Health.PlatformLive do
   @moduledoc """
   Platform Health Monitoring LiveView Dashboard.
@@ -128,8 +129,8 @@ defmodule PrismaticWeb.Health.PlatformLive do
   end
 
   def handle_event("recover_app", %{"app" => app, "issue" => issue}, socket) when is_binary(app) do
-    app_atom = String.to_atom(app)
-    issue_atom = String.to_atom(issue)
+    app_atom = String.to_existing_atom(app)
+    issue_atom = String.to_existing_atom(issue)
 
     # Track recovery in progress
     socket = update(socket, :recovery_in_progress, &MapSet.put(&1, app_atom))
@@ -293,12 +294,18 @@ defmodule PrismaticWeb.Health.PlatformLive do
   end
 
   @spec update_critical_alerts(Socket.t(), map()) :: Socket.t()
+  defp update_critical_alerts(socket, health_data) when not is_map(health_data) do
+    socket
+  end
+
   defp update_critical_alerts(socket, health_data) do
     alerts = []
 
-    # Check Tier 1 critical failures
+    # Check Tier 1 critical failures (safe access for nested maps)
+    tier_1_unhealthy = get_in(health_data, [:tier_1, :unhealthy]) || 0
+
     alerts =
-      if health_data[:tier_1][:unhealthy] > 0 do
+      if tier_1_unhealthy > 0 do
         [
           %{
             type: :critical,
@@ -313,13 +320,15 @@ defmodule PrismaticWeb.Health.PlatformLive do
       end
 
     # Check overall platform score
+    overall_score = Map.get(health_data, :overall_score, 1.0)
+
     alerts =
-      if Map.get(health_data, :overall_score) < 0.8 do
+      if is_number(overall_score) and overall_score < 0.8 do
         [
           %{
             type: :warning,
             tier: :all,
-            message: "Platform health score below threshold: #{Float.round(health_data[:overall_score], 2)}",
+            message: "Platform health score below threshold: #{Float.round(overall_score, 2)}",
             timestamp: DateTime.utc_now()
           }
           | alerts
