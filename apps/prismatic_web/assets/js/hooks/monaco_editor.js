@@ -1,8 +1,20 @@
-import * as Monaco from 'monaco-editor';
+// Monaco Editor loaded dynamically to reduce initial bundle size (~8MB savings)
+// Only loads when a MonacoEditor hook is actually mounted on a page
 
 export const MonacoEditor = {
     mounted() {
-        this.initEditor();
+        this.el.textContent = 'Loading editor...';
+        this.el.className = (this.el.className || '') + ' flex items-center justify-center text-gray-400';
+
+        import('monaco-editor').then((Monaco) => {
+            this.Monaco = Monaco;
+            this.el.textContent = '';
+            this.el.className = this.el.className.replace(/flex items-center justify-center text-gray-400/g, '');
+            this.initEditor();
+        }).catch(() => {
+            this.el.textContent = 'Editor unavailable';
+            this.el.className = 'text-center p-4 text-gray-400';
+        });
     },
 
     destroyed() {
@@ -24,16 +36,15 @@ export const MonacoEditor = {
             this.currentPath = path;
             const language = this.getLanguage(path);
             const model = this.editor.getModel();
-            Monaco.editor.setModelLanguage(model, language);
+            this.Monaco.editor.setModelLanguage(model, language);
             this.editor.setValue(content || '');
         } else if (content !== this.editor.getValue()) {
-            // Check if content from server is different (e.g. reload or external change)
-            // Only update if it allows us to stay in sync with server
             this.editor.setValue(content || '');
         }
     },
 
     initEditor() {
+        const Monaco = this.Monaco;
         const container = this.el;
         const path = this.el.dataset.path;
         const content = this.el.dataset.content;
@@ -60,8 +71,7 @@ export const MonacoEditor = {
         // Event listeners
         this.editor.onDidChangeModelContent(() => {
             const value = this.editor.getValue();
-            // Debounce or push immediately based on requirements
-            this.pushEvent('editor_content_changed', { value: value, path: path }); // Send to server but maybe not save immediately
+            this.pushEvent('editor_content_changed', { value: value, path: path });
         });
 
         // Handle Ctrl+S / Cmd+S

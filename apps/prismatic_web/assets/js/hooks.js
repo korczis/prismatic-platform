@@ -78,12 +78,16 @@ import {
   MarkdownRenderer,
 } from './llm-hooks.js';
 import ThemeManagementHooks from './theme-management.js';
-import OSINTGraph from './osint-graph.js';
-import { EntityTypes } from './osint-graph.js';
+// OSINTGraph loaded dynamically to reduce initial bundle (~1.5MB Cytoscape savings)
+let OSINTGraph = null;
+let EntityTypes = null;
+const loadOSINTGraph = () => import('./osint-graph.js').then(m => { OSINTGraph = m.default; EntityTypes = m.EntityTypes; return m; });
 import { VoiceIO } from './voice_io_hook.js';
 import VoiceTestHook from './voice_test_hook.js';
 import LiveTranscriptionHook from './live_transcription_hook.js';
-import { DDEntityGraph } from './hooks/dd-entity-graph.js';
+// DDEntityGraph loaded dynamically to reduce initial bundle (~500KB Cytoscape savings)
+let DDEntityGraph = null;
+const loadDDEntityGraph = () => import('./hooks/dd-entity-graph.js').then(m => { DDEntityGraph = m.DDEntityGraph; return m; });
 import { DDChart } from './hooks/dd-charts.js';
 import KernelHooks from './kernel-hooks.js';
 import MCPHooks from './mcp-hooks.js';
@@ -450,29 +454,32 @@ const Hooks = {
     }
   },
 
-  // OSINT Graph Visualization Hook (Cytoscape.js)
+  // OSINT Graph Visualization Hook (Cytoscape.js) - lazy loaded
   OSINTGraph: {
     mounted() {
+      this.el.textContent = 'Loading graph...';
 
-      // Parse data from LiveView
-      const nodes = JSON.parse(this.el.dataset.nodes || '[]');
-      const edges = JSON.parse(this.el.dataset.edges || '[]');
-      const layout = this.el.dataset.layout || 'cola';
-      const performanceMode = this.el.dataset.performanceMode === 'true';
-      const accessibilityMode = this.el.dataset.accessibilityMode === 'true';
+      loadOSINTGraph().then(() => {
+        this.el.textContent = '';
 
+        // Parse data from LiveView
+        const nodes = JSON.parse(this.el.dataset.nodes || '[]');
+        const edges = JSON.parse(this.el.dataset.edges || '[]');
+        const layout = this.el.dataset.layout || 'cola';
+        const performanceMode = this.el.dataset.performanceMode === 'true';
+        const accessibilityMode = this.el.dataset.accessibilityMode === 'true';
 
-      // Initialize OSINT Graph
-      this.graph = new OSINTGraph(this.el, {
-        performanceMode: performanceMode,
-        accessibilityMode: accessibilityMode
-      });
+        // Initialize OSINT Graph
+        this.graph = new OSINTGraph(this.el, {
+          performanceMode: performanceMode,
+          accessibilityMode: accessibilityMode
+        });
 
-      // Load initial data
-      this.graph.loadData(nodes, edges);
+        // Load initial data
+        this.graph.loadData(nodes, edges);
 
-      // Apply layout
-      this.graph.applyLayout(layout);
+        // Apply layout
+        this.graph.applyLayout(layout);
 
       // Event bridges to LiveView
       this.graph.on('nodeSelect', ({ nodeId, position }) => {
@@ -523,6 +530,10 @@ const Hooks = {
         this.graph.clearSelection();
       });
 
+      }).catch(() => {
+        this.el.textContent = 'Graph visualization unavailable';
+        this.el.className = 'text-center p-4 text-gray-400';
+      });
     },
 
     updated() {
@@ -4491,8 +4502,30 @@ const D3Heatmap = {
 // Add D3Heatmap hook to exports
 Hooks.D3Heatmap = D3Heatmap;
 
-// DD Entity Graph - Interactive Cytoscape.js visualization
-Hooks.DDEntityGraph = DDEntityGraph;
+// DD Entity Graph - Interactive Cytoscape.js visualization (lazy loaded)
+Hooks.DDEntityGraph = {
+  mounted() {
+    this.el.textContent = 'Loading graph...';
+    loadDDEntityGraph().then(() => {
+      if (DDEntityGraph && DDEntityGraph.mounted) {
+        DDEntityGraph.mounted.call(this);
+      }
+    }).catch(() => {
+      this.el.textContent = 'Graph unavailable';
+      this.el.className = 'text-center p-4 text-gray-400';
+    });
+  },
+  updated() {
+    if (DDEntityGraph && DDEntityGraph.updated) {
+      DDEntityGraph.updated.call(this);
+    }
+  },
+  destroyed() {
+    if (DDEntityGraph && DDEntityGraph.destroyed) {
+      DDEntityGraph.destroyed.call(this);
+    }
+  }
+};
 
 // DD Markdown Content - Mermaid diagrams + syntax highlighting
 import { DDMarkdownContent } from './hooks/dd-markdown.js';

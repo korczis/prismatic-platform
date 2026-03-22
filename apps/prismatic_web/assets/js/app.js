@@ -1,7 +1,15 @@
 // Include phoenix_html to handle method=PUT/DELETE in forms and buttons.
 import 'phoenix_html';
 import 'flowbite';
-import Chart from 'chart.js/auto';
+// Chart.js loaded dynamically to reduce initial bundle (~450KB savings)
+let Chart = null;
+import('chart.js/auto').then((m) => {
+  Chart = m.default;
+  window.Chart = Chart;
+  window.dispatchEvent(new CustomEvent('chartjs:loaded'));
+}).catch(() => {
+  window.Chart = null;
+});
 // d3 loaded dynamically below to prevent SES lockdown crashes (MetaMask extension)
 let d3 = null;
 import Alpine from 'alpinejs';
@@ -10,12 +18,8 @@ import { Socket } from 'phoenix';
 import { LiveSocket } from 'phoenix_live_view';
 import topbar from '../vendor/topbar';
 
-// Expose Chart.js and D3.js globally BEFORE importing hooks that depend on them
-if (typeof Chart !== 'undefined') {
-  window.Chart = Chart;
-} else {
-  window.Chart = null;
-}
+// Chart.js and D3.js are loaded dynamically above
+// Hooks that need Chart.js should check window.Chart at mount time
 
 // Load D3.js dynamically to prevent SES lockdown crashes (MetaMask browser extension).
 // MetaMask's lockdown-install.js freezes Object prototypes, causing d3 to throw
