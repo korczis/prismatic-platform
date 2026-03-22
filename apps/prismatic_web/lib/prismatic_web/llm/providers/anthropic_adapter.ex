@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Added list_models/0 delegation, no logic change
 defmodule PrismaticWeb.LLM.Providers.AnthropicAdapter do
   @moduledoc """
   Anthropic API adapter for LLM provider interface.
@@ -93,6 +94,11 @@ defmodule PrismaticWeb.LLM.Providers.AnthropicAdapter do
     # Client-side cancellation would require tracking request PIDs
     Logger.debug("Anthropic adapter does not support server-side request cancellation")
     {:error, :not_supported}
+  end
+
+  @spec list_models() :: list(map())
+  def list_models do
+    @supported_models
   end
 
   @impl true

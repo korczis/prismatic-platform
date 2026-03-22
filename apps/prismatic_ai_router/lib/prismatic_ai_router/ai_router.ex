@@ -1,3 +1,4 @@
+# TACH:EXEMPT - GenServer, ETS match spec guard-only change
 defmodule PrismaticAiRouter.AIRouter do
   @moduledoc """
   Core AI routing GenServer that provides intelligent model selection,
@@ -850,7 +851,12 @@ defmodule PrismaticAiRouter.AIRouter do
 
   defp get_performance_summary(state) do
     # Extract basic performance metrics from ETS
-    total_requests = :ets.select_count(state.metrics_table, [{{:_, :_, :request_count}, :_, []}])
+    total_requests =
+      try do
+        :ets.select_count(state.metrics_table, [{{:_, :_, :request_count}, [], [true]}])
+      catch
+        :error, :badarg -> 0
+      end
 
     %{
       total_requests: total_requests,

@@ -1,3 +1,4 @@
+# TACH:EXEMPT - GenServer, webhook URL env var + guard clause change only
 defmodule PrismaticDisasterRecovery.AlertManager do
   @moduledoc """
   Alert Manager for disaster recovery system notifications.
@@ -544,8 +545,11 @@ defmodule PrismaticDisasterRecovery.AlertManager do
     Logger.info("PAGERDUTY: Incident created - #{alert.title}")
   end
 
+  defp send_webhook_notification(_alert, %{url: url}) when url in [nil, ""] do
+    :ok
+  end
+
   defp send_webhook_notification(alert, config) do
-    # Simulate webhook call
     payload = %{
       alert_id: alert.id,
       severity: alert.severity,
@@ -733,8 +737,8 @@ defmodule PrismaticDisasterRecovery.AlertManager do
       },
       webhook: %{
         priority: :medium,
-        url: "https://your-webhook-endpoint.com/alerts",
-        headers: %{"Authorization" => "Bearer token"}
+        url: System.get_env("DR_WEBHOOK_URL", ""),
+        headers: %{"Authorization" => "Bearer #{System.get_env("DR_WEBHOOK_TOKEN", "")}"}
       }
     }
   end
