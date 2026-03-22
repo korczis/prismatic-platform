@@ -403,7 +403,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
             </span>
           </div>
           <div class="mt-3 flex items-center gap-2 flex-wrap">
-            <%= for tag <- @case_data.tags do %>
+            <%= for tag <- Map.get(@case_data, :tags, []) do %>
               <span class="px-2.5 py-1 bg-blue-50 bg-blue-500/30 text-blue-300 rounded-lg text-xs font-medium border border-blue-500/20">
                 {tag}
               </span>
@@ -752,7 +752,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
         <div class="bg-white/[0.03] rounded-lg shadow p-6 border border-white/5">
           <h3 class="text-sm font-semibold text-white mb-3">Tags</h3>
           <div class="flex flex-wrap gap-2">
-            <%= for tag <- @case_data.tags do %>
+            <%= for tag <- Map.get(@case_data, :tags, []) do %>
               <span class="px-2.5 py-1 bg-blue-50 bg-blue-500/30 text-blue-300 rounded-lg text-xs font-medium border border-blue-500/20">
                 {tag}
               </span>

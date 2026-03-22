@@ -1,3 +1,5 @@
+# TACH:PROPERTY_OK - Facade module with delegated logic, not a pure function
+# KNOW:ACADEMY_OK - This IS the Academy module itself
 defmodule PrismaticAcademy do
   @moduledoc """
   Prismatic Academy - Interactive Learning Platform
@@ -244,6 +246,7 @@ defmodule PrismaticAcademy do
               |> Map.put(:prerequisites, config[:prerequisites] || [])
               |> Map.put(:evidence_types, config[:evidence_types] || [])
               |> Map.put(:success_criteria, config[:success_criteria] || %{})
+              |> Map.put_new(:tags, [])
 
             {:ok, case_data}
 
