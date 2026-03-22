@@ -489,6 +489,12 @@ defmodule PrismaticWeb.AgentRegistryLive do
     {:noreply, update_agent_health(socket, agent_id, status)}
   end
 
+  # Catch-all for PubSub messages echoed back from agent_registry:updates
+  # (search_performed, filter_applied, agent_viewed) - no action needed
+  def handle_info(_msg, socket) do
+    {:noreply, socket}
+  end
+
   @impl true
   @spec render(term()) :: term()
   def render(assigns) do

@@ -52,9 +52,12 @@ defmodule PrismaticWeb.Academy.CaseLive do
 
     case result do
       {:ok, case_data} ->
+        # Ensure case_data is a plain map (get_case may return a struct)
+        case_data = if is_struct(case_data), do: Map.from_struct(case_data), else: case_data
+
         socket =
           socket
-          |> assign(:page_title, "Case: #{case_data.title}")
+          |> assign(:page_title, "Case: #{Map.get(case_data, :title, slug)}")
           |> assign(:case_data, case_data)
           |> assign(:active_tab, :overview)
           |> assign(:generated_content, nil)

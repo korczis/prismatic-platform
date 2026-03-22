@@ -167,6 +167,24 @@ defmodule PrismaticWeb.AgentRegistryLiveTest do
     end
   end
 
+  # REGRESSION: PubSub messages from agent_registry:updates echoed back
+  # and crashed the LiveView with FunctionClauseError in handle_info/2.
+  # Fix: added catch-all handle_info clause.
+  describe "regression: catch-all handle_info prevents crash" do
+    test "unknown PubSub messages don't crash the LiveView", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/hub/agents")
+
+      # These are the exact message types that caused production crashes
+      PubSub.broadcast(Prismatic.PubSub, "agent_registry:updates", {:search_performed, %{query: "test"}})
+      PubSub.broadcast(Prismatic.PubSub, "agent_registry:updates", {:filter_applied, %{filter: "all"}})
+      PubSub.broadcast(Prismatic.PubSub, "agent_registry:updates", {:agent_viewed, %{id: "test"}})
+
+      # LiveView should still be alive and rendering
+      html = render(view)
+      assert html =~ "Agent"
+    end
+  end
+
   describe "Error Handling & Edge Cases" do
     test "handles malformed parameters gracefully", %{conn: conn} do
       # Test with invalid/malformed parameters
