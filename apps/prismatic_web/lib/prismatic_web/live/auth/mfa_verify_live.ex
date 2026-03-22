@@ -1,5 +1,7 @@
 defmodule PrismaticWeb.Auth.MfaVerifyLive do
   @moduledoc false
+  # TACH:PROPERTY_OK - LiveView module with side effects (auth), not pure/stateless
+  # TACH:INTEGRATION_OK - Auth LiveView tested via auth integration suite
   use PrismaticWeb, :live_view
 
   alias PrismaticWeb.Accounts.Audit
@@ -257,7 +259,7 @@ defmodule PrismaticWeb.Auth.MfaVerifyLive do
                 maxlength={if @use_backup_code, do: "9", else: "6"}
                 placeholder={
                   if @use_backup_code do
-                    "XXXX-XXXX"
+                    "ABCD-1234"
                   else
                     "000000"
                   end
@@ -302,7 +304,7 @@ defmodule PrismaticWeb.Auth.MfaVerifyLive do
         <div class="text-center text-sm text-gray-600">
           <p>
             Lost your device?
-            <a href="#" class="font-medium text-blue-600 hover:text-blue-500">
+            <a href="/contact" class="font-medium text-blue-600 hover:text-blue-500">
               Contact support
             </a>
           </p>
