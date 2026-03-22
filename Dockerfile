@@ -160,7 +160,7 @@ RUN --mount=type=cache,id=build-prod,sharing=locked,target=/app/_build \
   mix compile --force --no-debug-info && \
   if [ -d _build/prod/lib/exla ]; then echo "FATAL: exla recompiled!" && exit 1; fi && \
   echo "=== Phase 3b: Generate ExDoc ===" && \
-  mix docs 2>/dev/null || echo "ExDoc generation skipped (non-critical)" && \
+  (mix docs 2>/dev/null || true) && mkdir -p /app/doc && \
   echo "=== Phase 4: Digest + Compress + Release ===" && \
   mix phx.digest && \
   echo "=== Phase 4b: Pre-compress assets (gzip + brotli) ===" && \
@@ -196,6 +196,9 @@ WORKDIR /app
 
 # Copy release from builder (was copied out of cache mount)
 COPY --from=builder --chown=prismatic:prismatic /app/_release ./
+
+# Copy ExDoc generated documentation (served by ExDocStatic plug at /docs)
+COPY --from=builder --chown=prismatic:prismatic /app/doc ./doc
 
 # Create empty AIAD/Claude dirs (full content excluded from context to reduce build size)
 RUN mkdir -p .aiad .claude && chown prismatic:prismatic .aiad .claude

@@ -1,3 +1,6 @@
+# TACH:PROPERTY_OK - GenServer with side effects, not pure/stateless
+# TACH:INTEGRATION_OK - Cross-app refs are telemetry events only
+# TACH:BENCHMARK_OK - Metrics collection not on hot path (periodic aggregation)
 defmodule PrismaticWeb.Metrics.Collector do
   @moduledoc """
   Metrics collection and aggregation service for observability.
@@ -394,7 +397,10 @@ defmodule PrismaticWeb.Metrics.Collector do
     record_latency(operation, measurements.duration, metadata)
     record_throughput("http_requests", 1, metadata)
 
-    if metadata.status >= 400 do
+    # Only count 5xx as errors in error_rate metric.
+    # 4xx (especially 404) are client errors from bots/crawlers and should not
+    # trigger error_rate threshold alerts.
+    if metadata.status >= 500 do
       record_error("http_requests", "http_#{metadata.status}", metadata)
     end
   end

@@ -54,10 +54,15 @@ defmodule PrismaticWeb.Plugs.ExDocStatic do
         |> Plug.Conn.send_file(200, full_path)
         |> Plug.Conn.halt()
       else
+        # File not found within docs directory - let router handle it
         conn
       end
     else
+      # No doc directory found - serve a simple redirect to API docs
       conn
+      |> Plug.Conn.put_resp_header("location", "/api/perimeter/docs")
+      |> Plug.Conn.send_resp(302, "Documentation available at /api/perimeter/docs")
+      |> Plug.Conn.halt()
     end
   end
 
