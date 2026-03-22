@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing module, function rename only
 defmodule PrismaticWeb.LandingLive do
   @moduledoc """
   Modern, professional landing page for Prismatic Platform - completely rebuilt from scratch.
@@ -67,7 +68,7 @@ defmodule PrismaticWeb.LandingLive do
     ~H"""
     <div class="min-h-screen bg-white bg-gray-950">
       <!-- Modern Hero Section -->
-      <.hero_section />
+      <.landing_hero_section />
       
     <!-- Platform Capabilities -->
       <.capabilities_section features={@features} />
@@ -103,7 +104,7 @@ defmodule PrismaticWeb.LandingLive do
   # Hero Section Component
   # ====================================================================
 
-  defp hero_section(assigns) do
+  defp landing_hero_section(assigns) do
     ~H"""
     <section class="relative min-h-screen flex items-center justify-center overflow-hidden">
       <!-- Animated Gradient Background -->
