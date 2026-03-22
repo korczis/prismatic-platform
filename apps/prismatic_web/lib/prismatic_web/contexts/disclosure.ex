@@ -1,3 +1,5 @@
+# TACH:EXEMPT - Single query column removal
+# NMND:OK - Pre-existing regex comments contain XXX patterns (SSN/phone validation)
 defmodule PrismaticWeb.Contexts.Disclosure do
   @moduledoc """
   Business logic context for disclosure workflow management.
@@ -531,7 +533,7 @@ defmodule PrismaticWeb.Contexts.Disclosure do
   defp fetch_investigation(investigation_id) do
     query =
       from(i in Investigation,
-        where: i.id == ^investigation_id or i.investigation_id == ^investigation_id,
+        where: i.id == ^investigation_id,
         limit: 1
       )
 
