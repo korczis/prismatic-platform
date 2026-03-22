@@ -122,6 +122,90 @@ defmodule PrismaticWeb.DdCasesApiController do
     :exit, _ -> conn |> put_status(503) |> json(%{ok: false, error: "service unavailable"})
   end
 
+  # -- Entity & Investigation Endpoints --
+
+  @doc "Create entity and optionally attach to case."
+  @spec create_entity(Plug.Conn.t(), map()) :: Plug.Conn.t()
+  def create_entity(conn, params) do
+    type = safe_atom(params["type"], ~w(person company domain asset document)a, :company)
+    name = params["name"] || ""
+
+    if String.trim(name) == "" do
+      conn |> put_status(:bad_request) |> json(%{ok: false, error: "name required"})
+    else
+      identifiers = params["identifiers"] || %{}
+      attrs = %{identifiers: identifiers, metadata: params["metadata"] || %{}}
+
+      case PrismaticDd.create_entity(type, name, attrs) do
+        {:ok, entity} ->
+          # Attach to case if case_id provided
+          if case_id = params["case_id"] do
+            PrismaticDd.add_entity_to_case(case_id, entity.id)
+          end
+
+          conn |> put_status(:created) |> json(%{ok: true, data: entity_json(entity)})
+
+        {:error, r} ->
+          conn |> put_status(500) |> json(%{ok: false, error: inspect(r)})
+      end
+    end
+  rescue
+    e -> conn |> put_status(500) |> json(%{ok: false, error: Exception.message(e)})
+  catch
+    :exit, _ -> conn |> put_status(503) |> json(%{ok: false, error: "service unavailable"})
+  end
+
+  @doc "List entities, optionally filtered by type."
+  @spec list_entities(Plug.Conn.t(), map()) :: Plug.Conn.t()
+  def list_entities(conn, params) do
+    type = if params["type"], do: safe_atom(params["type"], ~w(person company domain asset)a, nil), else: nil
+
+    entities =
+      try do
+        if q = params["q"], do: PrismaticDd.search_entities(q), else: PrismaticDd.list_entities(type)
+      rescue
+        _ -> []
+      catch
+        :exit, _ -> []
+      end
+
+    json(conn, %{ok: true, data: Enum.map(entities, &entity_json/1), count: length(entities)})
+  end
+
+  @doc "Add entity to case."
+  @spec add_entity_to_case(Plug.Conn.t(), map()) :: Plug.Conn.t()
+  def add_entity_to_case(conn, %{"case_id" => case_id, "entity_id" => entity_id}) do
+    case PrismaticDd.add_entity_to_case(case_id, entity_id) do
+      {:ok, c} -> json(conn, %{ok: true, data: case_json(c)})
+      {:error, r} -> conn |> put_status(404) |> json(%{ok: false, error: inspect(r)})
+    end
+  rescue
+    _ -> conn |> put_status(503) |> json(%{ok: false, error: "service unavailable"})
+  catch
+    :exit, _ -> conn |> put_status(503) |> json(%{ok: false, error: "service unavailable"})
+  end
+
+  @doc "Create relationship between entities."
+  @spec create_relationship(Plug.Conn.t(), map()) :: Plug.Conn.t()
+  def create_relationship(conn, params) do
+    from_id = params["from_id"]
+    to_id = params["to_id"]
+    type = safe_atom(params["type"], ~w(owns director_of shareholder_of employee_of related_to associated_with partner_with founded family_of)a, :related_to)
+    attrs = params["attributes"] || %{}
+
+    case PrismaticDd.create_relationship(from_id, to_id, type, attrs) do
+      {:ok, rel} ->
+        conn |> put_status(:created) |> json(%{ok: true, data: %{id: rel.id, from_id: rel.from_id, to_id: rel.to_id, type: to_string(rel.type)}})
+
+      {:error, r} ->
+        conn |> put_status(500) |> json(%{ok: false, error: inspect(r)})
+    end
+  rescue
+    _ -> conn |> put_status(500) |> json(%{ok: false, error: "create failed"})
+  catch
+    :exit, _ -> conn |> put_status(503) |> json(%{ok: false, error: "service unavailable"})
+  end
+
   # -- Helpers --
 
   defp case_json(%PrismaticDd.Case{} = c) do
@@ -135,6 +219,18 @@ defmodule PrismaticWeb.DdCasesApiController do
   end
 
   defp case_json(other), do: other
+
+  defp entity_json(%PrismaticDd.Entity{} = e) do
+    %{
+      id: e.id, name: e.name, type: to_string(e.type),
+      identifiers: Map.get(e, :identifiers, %{}),
+      metadata: Map.get(e, :metadata, %{}),
+      created_at: dt(Map.get(e, :created_at)),
+      updated_at: dt(Map.get(e, :updated_at))
+    }
+  end
+
+  defp entity_json(other), do: other
 
   defp dt(nil), do: nil
   defp dt(%DateTime{} = d), do: DateTime.to_iso8601(d)

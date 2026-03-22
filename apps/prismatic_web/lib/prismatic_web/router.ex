@@ -1552,6 +1552,16 @@ defmodule PrismaticWeb.Router do
     get "/cases/:id", DdCasesApiController, :show
     put "/cases/:id", DdCasesApiController, :update
     delete "/cases/:id", DdCasesApiController, :delete
+
+    # Entities
+    get "/entities", DdCasesApiController, :list_entities
+    post "/entities", DdCasesApiController, :create_entity
+
+    # Case-Entity linking
+    post "/cases/:case_id/entities/:entity_id", DdCasesApiController, :add_entity_to_case
+
+    # Relationships
+    post "/relationships", DdCasesApiController, :create_relationship
   end
 
   # Authenticated Visitor API - Workspace-scoped data retrieval
