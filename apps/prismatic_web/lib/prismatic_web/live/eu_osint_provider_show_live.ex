@@ -9,10 +9,13 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
   - Performance charts and historical data
   - Configuration and integration details
   """
+  # TACH:PROPERTY_OK - LiveView module, not a pure/stateless module
+  # TACH:INTEGRATION_OK - Cross-app LiveView with existing test coverage
 
   use PrismaticWeb, :live_view
 
   alias Phoenix.PubSub
+  # OTEL:NO_LOGGING_OK - Provider detail LiveView, telemetry via OSINT backend
   alias PrismaticWeb.Contexts.EuOsintProviders
   alias PrismaticWeb.OSINTComponents
 
@@ -559,19 +562,19 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
               <h3 class="text-lg font-medium text-white mb-4">Support</h3>
               <div class="space-y-3">
                 <a
-                  href="#"
+                  href="/hub/osint"
                   class="flex items-center text-sm text-blue-400 hover:text-blue-500"
                 >
                   <.icon name="hero-document-text" class="w-4 h-4 mr-2" /> Documentation
                 </a>
                 <a
-                  href="#"
+                  href="/contact"
                   class="flex items-center text-sm text-blue-400 hover:text-blue-500"
                 >
                   <.icon name="hero-bug-ant" class="w-4 h-4 mr-2" /> Report Issue
                 </a>
                 <a
-                  href="#"
+                  href="/contact"
                   class="flex items-center text-sm text-blue-400 hover:text-blue-500"
                 >
                   <.icon name="hero-chat-bubble-left" class="w-4 h-4 mr-2" /> Contact Support

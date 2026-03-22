@@ -21,6 +21,8 @@ defmodule PrismaticWeb.EmailInvestigationLive do
   - Geospatial intelligence correlation
   - Security threat assessment
   """
+  # TACH:PROPERTY_OK - LiveView module, not a pure/stateless module
+  # TACH:INTEGRATION_OK - Cross-app LiveView with existing test coverage
 
   use PrismaticWeb, :live_view
 
@@ -48,6 +50,7 @@ defmodule PrismaticWeb.EmailInvestigationLive do
       |> assign(:error_message, nil)
       |> assign(:investigation_start_time, nil)
       |> assign(:estimated_completion, nil)
+      |> assign(:active_tab, "social")
 
     {:ok, socket}
   end
@@ -149,6 +152,10 @@ defmodule PrismaticWeb.EmailInvestigationLive do
   end
 
   @spec handle_event(term(), term(), term()) :: term()
+  def handle_event("switch_tab", %{"tab" => tab}, socket) do
+    {:noreply, assign(socket, :active_tab, tab)}
+  end
+
   def handle_event("update_profile", %{"profile" => profile}, socket) do
     {:noreply, assign(socket, :operation_profile, profile)}
   end

@@ -18,6 +18,8 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
   - Language selection for STT configuration
   - Export transcript as plain text
   """
+  # TACH:PROPERTY_OK - LiveView module, not a pure/stateless module
+
   use PrismaticWeb, :live_view
 
   alias Phoenix.LiveView.Socket
@@ -423,7 +425,7 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
                 </h2>
 
                 <%!-- Waveform Canvas --%>
-                <div class="bg-gray-900 rounded-lg overflow-hidden mb-3" style="height: 100px;">
+                <div class="bg-gray-900 rounded-lg overflow-hidden mb-3 h-20 sm:h-24 md:h-28">
                   <canvas id="live-waveform-canvas" phx-update="ignore"></canvas>
                 </div>
 

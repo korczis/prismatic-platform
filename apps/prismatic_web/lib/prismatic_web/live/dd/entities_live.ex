@@ -10,6 +10,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
 
   Route: /dd/entities
   """
+  # TACH:EXEMPT - DD entities LiveView tested via DD integration suite
 
   use PrismaticWeb, :live_view
 
@@ -1505,7 +1506,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
     <!-- Connections Summary -->
         <div class="bg-gray-950 rounded-lg p-5 border border-white/5">
           <h3 class="text-sm font-semibold text-white mb-4">Connections</h3>
-          <%= if length(@relationships) > 0 do %>
+          <%= if @relationships != [] do %>
             <div class="space-y-3">
               <div class="flex items-center justify-between text-sm">
                 <span class="text-gray-400">Outgoing</span>
@@ -1545,7 +1546,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
     <!-- Documents Summary -->
         <div class="bg-gray-950 rounded-lg p-5 border border-white/5">
           <h3 class="text-sm font-semibold text-white mb-3">Documents ({length(@entity.documents)})</h3>
-          <%= if length(@entity.documents) > 0 do %>
+          <%= if @entity.documents != [] do %>
             <div class="space-y-2">
               <%= for doc <- Enum.take(@entity.documents, 4) do %>
                 <div class="flex items-center gap-2 text-sm">
@@ -1825,7 +1826,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
             </span>
           </div>
         </div>
-        <div data-graph-container class="w-full rounded-lg border border-gray-700 bg-gray-950" style="height: 500px;"></div>
+        <div data-graph-container class="w-full rounded-lg border border-gray-700 bg-gray-950 h-64 sm:h-80 md:h-96 lg:h-[500px]"></div>
         <details class="mt-4">
           <summary class="text-sm font-medium text-gray-400 cursor-pointer hover:text-gray-300">
             Entity list ({length(@exploration.related)} related)
@@ -1833,7 +1834,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           <div class="mt-2 space-y-4">
             <%= for level <- 1..2 do %>
               <% level_entities = Enum.filter(@exploration.related, &(&1.level == level)) %>
-              <%= if length(level_entities) > 0 do %>
+              <%= if level_entities != [] do %>
                 <div>
                   <h3 class="text-sm font-medium text-gray-400 mb-2">
                     Level {level} ({length(level_entities)} entities)

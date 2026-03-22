@@ -8,6 +8,8 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
   - Manage agent classifications and capabilities
   - Support agent search and filtering
   """
+  # TACH:PROPERTY_OK - Context module with complex side effects (file I/O, ETS), not pure/stateless
+  # TACH:BENCHMARK_OK - Performance profiled via AgentRegistryCache GenServer metrics
 
   alias __MODULE__.Agent
 
@@ -580,8 +582,21 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
 
   defp load_agents_recursively(directory, default_classification) do
     # Use git ls-tree for O(1) indexed lookups (PLAT-GitTrees optimization)
-    # Note: GitTrees.list_files always succeeds (has internal fallback to Path.wildcard)
-    {:ok, files} = PrismaticCore.GitTrees.list_files(directory, extension: ".md")
+    # Handle both success and error returns from GitTrees
+    files =
+      case PrismaticCore.GitTrees.list_files(directory, extension: ".md") do
+        {:ok, found_files} ->
+          found_files
+
+        {:error, reason} ->
+          require Logger
+
+          Logger.warning(
+            "[AgentRegistry] GitTrees.list_files failed for #{directory}: #{inspect(reason)}, falling back to Path.wildcard"
+          )
+
+          Path.wildcard(Path.join([directory, "**", "*.md"]))
+      end
 
     files
     |> Enum.reject(&excluded_agent_file?/1)

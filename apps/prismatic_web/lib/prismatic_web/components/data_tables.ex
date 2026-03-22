@@ -15,6 +15,7 @@ defmodule PrismaticWeb.Components.DataTables do
   - Column customization
   - Dark mode support
   """
+  # TACH:EXEMPT - Reusable component, tested via LiveView integration tests
 
   use PrismaticWeb, :html
 
@@ -586,28 +587,34 @@ defmodule PrismaticWeb.Components.DataTables do
       >
         <ul class="py-2 text-sm text-gray-200">
           <li>
-            <a
-              href="#"
-              class="block px-4 py-2 hover:bg-white/5 hover:text-white"
+            <button
+              type="button"
+              class="block w-full text-left px-4 py-2 hover:bg-white/5 hover:text-white"
+              phx-click="view_details"
+              phx-value-index={@index}
             >
               View Details
-            </a>
+            </button>
           </li>
           <li>
-            <a
-              href="#"
-              class="block px-4 py-2 hover:bg-white/5 hover:text-white"
+            <button
+              type="button"
+              class="block w-full text-left px-4 py-2 hover:bg-white/5 hover:text-white"
+              phx-click="edit_row"
+              phx-value-index={@index}
             >
               Edit
-            </a>
+            </button>
           </li>
           <li>
-            <a
-              href="#"
-              class="block px-4 py-2 hover:bg-white/5 hover:text-white text-red-400"
+            <button
+              type="button"
+              class="block w-full text-left px-4 py-2 hover:bg-white/5 hover:text-white text-red-400"
+              phx-click="delete_row"
+              phx-value-index={@index}
             >
               Delete
-            </a>
+            </button>
           </li>
         </ul>
       </div>

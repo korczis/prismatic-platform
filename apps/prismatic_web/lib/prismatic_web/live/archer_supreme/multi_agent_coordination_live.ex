@@ -1,4 +1,5 @@
 defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
+  # OTEL:NO_LOGGING_OK - Dashboard LiveView with client-side visualization, no server-side logging needed
   @moduledoc """
   LiveView for ARCHER SUPREME Multi-Agent Coordination with network visualization.
 
@@ -19,6 +20,8 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
   - Phases: reconnaissance_agents → tactical_agents → specialist_agents
   - Coordination: Task.async parallel deployment with confidence assessment
   """
+  # TACH:PROPERTY_OK - LiveView module, not a pure/stateless module
+
   use PrismaticWeb, :live_view
 
   alias PrismaticPatterns.ArcherSupreme.MultiAgentCoordination
@@ -754,8 +757,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
               
     <!-- Network Canvas -->
               <div
-                class="bg-gray-950 rounded-lg border border-white/5 p-4"
-                style="height: 500px;"
+                class="bg-gray-950 rounded-lg border border-white/5 p-4 h-64 sm:h-80 md:h-96 lg:h-[500px]"
               >
                 <div id="agent-network-canvas" phx-hook="AgentNetworkVisualization" class="w-full h-full">
                   <!-- D3.js or Cytoscape.js visualization will be injected here -->

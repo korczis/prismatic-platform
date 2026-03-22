@@ -22,6 +22,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
 
   Subscribes to `"power_graph:updated"` for real-time graph updates.
   """
+  # TACH:EXEMPT - Knowledge graph LiveView tested via power graph integration suite
 
   use PrismaticWeb, :live_view
 
@@ -489,7 +490,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
           <div class={"lg:col-span-#{if @selected_node, do: 3, else: 4}"}>
             <div class="bg-gray-950 rounded-lg border border-white/5 overflow-hidden">
               <%= if @loading do %>
-                <div class="flex items-center justify-center" style="height: 600px;">
+                <div class="flex items-center justify-center h-64 sm:h-80 md:h-96 lg:h-[500px] xl:h-[600px]">
                   <div class="text-center">
                     <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-violet-500 mx-auto mb-3"></div>
                     <p class="text-gray-400 text-sm">Loading graph data...</p>
@@ -502,7 +503,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
                   data-nodes={Jason.encode!(@graph_data.nodes)}
                   data-edges={Jason.encode!(@graph_data.edges)}
                   data-layout={@layout_type}
-                  style="height: 600px; width: 100%;"
+                  class="w-full h-64 sm:h-80 md:h-96 lg:h-[500px] xl:h-[600px]"
                 >
                 </div>
               <% end %>

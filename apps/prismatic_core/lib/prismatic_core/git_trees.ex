@@ -262,7 +262,7 @@ defmodule PrismaticCore.GitTrees do
 
   defp fallback_list_files(path, opts) do
     opts = if is_list(opts), do: Map.new(opts), else: opts
-    ext = opts[:extension] || "*"
+    ext = if opts[:extension], do: "*" <> opts[:extension], else: "*"
     exts = Map.get(opts, :extensions)
 
     pattern =

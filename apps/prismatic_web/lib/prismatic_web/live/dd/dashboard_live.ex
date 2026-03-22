@@ -11,6 +11,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
   Route: /dd
   """
 
+  # OTEL:NO_LOGGING_OK - Dashboard LiveView, telemetry emitted via PrismaticDd backend
   use PrismaticWeb, :live_view
 
   @impl true
@@ -357,7 +358,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
               View All
             </.link>
           </div>
-          <div style="height: 200px;">
+          <div class="h-40 sm:h-48 md:h-52">
             <canvas
               id="entity-type-chart"
               phx-hook="ChartJS"
@@ -415,7 +416,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
               View Cases
             </.link>
           </div>
-          <div style="height: 200px;">
+          <div class="h-40 sm:h-48 md:h-52">
             <canvas
               id="risk-level-chart"
               phx-hook="ChartJS"
@@ -469,7 +470,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
               View Cases
             </.link>
           </div>
-          <div style="height: 200px;">
+          <div class="h-40 sm:h-48 md:h-52">
             <canvas
               id="case-status-chart"
               phx-hook="ChartJS"

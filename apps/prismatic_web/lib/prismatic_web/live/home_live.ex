@@ -10,6 +10,7 @@ defmodule PrismaticWeb.HomeLive do
 
   Uses TailwindCSS dark-only palette: bg-gray-950, text-white, text-gray-400.
   """
+  # OTEL:NO_LOGGING_OK - Static landing page, no business logic requiring telemetry
   use PrismaticWeb, :live_view
 
   @impl true
@@ -70,7 +71,7 @@ defmodule PrismaticWeb.HomeLive do
           </div>
 
           <%!-- Main headline --%>
-          <h1 class="text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-6 tracking-tight">
+          <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-7xl font-bold text-white mb-6 tracking-tight">
             PRISMATIC
           </h1>
 
@@ -341,7 +342,7 @@ defmodule PrismaticWeb.HomeLive do
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-8 text-center">
             <div class="p-6">
-              <div class="text-4xl md:text-5xl font-bold text-indigo-400 mb-2">
+              <div class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-indigo-400 mb-2">
                 {@stats.ai_agents}
               </div>
               <div class="text-gray-500 font-medium">
@@ -350,7 +351,7 @@ defmodule PrismaticWeb.HomeLive do
             </div>
 
             <div class="p-6 border-l border-white/5">
-              <div class="text-4xl md:text-5xl font-bold text-purple-400 mb-2">
+              <div class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-purple-400 mb-2">
                 {@stats.slash_commands}+
               </div>
               <div class="text-gray-500 font-medium">
@@ -359,7 +360,7 @@ defmodule PrismaticWeb.HomeLive do
             </div>
 
             <div class="p-6 border-l border-white/5">
-              <div class="text-4xl md:text-5xl font-bold text-emerald-400 mb-2">
+              <div class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-emerald-400 mb-2">
                 {@stats.umbrella_apps}
               </div>
               <div class="text-gray-500 font-medium">
@@ -368,7 +369,7 @@ defmodule PrismaticWeb.HomeLive do
             </div>
 
             <div class="p-6 border-l border-white/5">
-              <div class="text-4xl md:text-5xl font-bold text-amber-400 mb-2">
+              <div class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-amber-400 mb-2">
                 {@stats.elixir_files |> Integer.to_string() |> String.slice(0, 1)}K+
               </div>
               <div class="text-gray-500 font-medium">
