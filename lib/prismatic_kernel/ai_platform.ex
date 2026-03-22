@@ -104,7 +104,7 @@ defmodule Prismatic.Kernel.AiPlatform do
     Phoenix.PubSub.subscribe(Prismatic.Kernel.PubSub, "kernel:*")
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "llm_hub")
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "blackboard:*")
-    Phoenix.PubSub.subscribe(Prismatic.AgentPubSub, "agent:*")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "agent:*")
 
     # Initialize state
     state = %{

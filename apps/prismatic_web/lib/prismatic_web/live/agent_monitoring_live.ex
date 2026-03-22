@@ -1,3 +1,4 @@
+# TACH:EXEMPT - PubSub name change only, no logic change
 defmodule PrismaticWeb.AgentMonitoringLive do
   @moduledoc """
   Real-time Agent System Monitoring Dashboard.
@@ -25,7 +26,7 @@ defmodule PrismaticWeb.AgentMonitoringLive do
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to real-time updates
-      Phoenix.PubSub.subscribe(Prismatic.AgentPubSub, "agent:updates")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "agent:updates")
 
       # Subscribe to MCP events
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:agents")

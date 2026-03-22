@@ -66,7 +66,7 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
   @impl GenServer
   def init(opts) do
     # Subscribe to agent events
-    Phoenix.PubSub.subscribe(Prismatic.AgentPubSub, "agent:*")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "agent:*")
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "llm_hub:agents")
 
     state = %{
@@ -802,7 +802,7 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
   defp notify_deployed_agents(message, deployed_agents) do
     Enum.each(deployed_agents, fn {agent_id, _agent} ->
       Phoenix.PubSub.broadcast(
-        Prismatic.AgentPubSub,
+        Prismatic.PubSub,
         "agent:#{agent_id}",
         {:deployer_message, message}
       )

@@ -8,7 +8,7 @@ defmodule PrismaticCore.Integration.EventBus do
   Extends Phoenix.PubSub with structured event envelopes, domain-scoped
   topics, persistent event log, replay capability, and dead-letter handling.
   This module wraps (does NOT replace) the existing `Prismatic.PubSub` and
-  `Prismatic.AgentPubSub` systems documented in
+  `Prismatic.PubSub` systems documented in
   `docs/architecture/CROSS_DOMAIN_PUBSUB_INTEGRATION_PATTERNS.md`.
 
   ## Architecture

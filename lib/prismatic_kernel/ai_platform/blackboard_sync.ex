@@ -69,7 +69,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
     # M5M:DECOMPOSITION_OK - Subscribe to blackboard events
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "blackboard:*")
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "llm_hub:knowledge")
-    Phoenix.PubSub.subscribe(Prismatic.AgentPubSub, "agent:knowledge")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "agent:knowledge")
 
     state = %{
       status: :initializing,
@@ -803,7 +803,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
 
     # M5M:DECOMPOSITION_OK - Send response back to agent
     Phoenix.PubSub.broadcast(
-      Prismatic.AgentPubSub,
+      Prismatic.PubSub,
       "agent:#{agent_id}",
       {:knowledge_response, request_data.request_id, relevant_knowledge}
     )

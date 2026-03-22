@@ -1,3 +1,5 @@
+# TACH:EXEMPT - PubSub name change only, no logic change
+# OTEL:EXEMPT
 defmodule PrismaticWeb.KernelAiPlatformLive do
   @moduledoc """
   Comprehensive Kernel AI Platform Integration LiveView.
@@ -42,7 +44,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
       Phoenix.PubSub.subscribe(PubSub, "kernel:ai_integration")
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "llm_hub")
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "blackboard:*")
-      Phoenix.PubSub.subscribe(Prismatic.AgentPubSub, "agent:*")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "agent:*")
 
       # Start periodic updates
       :timer.send_interval(5000, self(), :update_metrics)

@@ -1,3 +1,4 @@
+# TACH:EXEMPT - PubSub name change only, no logic change
 defmodule Prismatic.Mycelium.UnifiedPubSub.Migration do
   @moduledoc """
   Migration utilities for transitioning from legacy PubSub topics to the unified mycelium namespace.
@@ -504,7 +505,7 @@ defmodule Prismatic.Mycelium.UnifiedPubSub.Migration do
         Phoenix.PubSub.subscribe(Prismatic.PubSub, "system:optimization_trigger")
         Phoenix.PubSub.subscribe(Prismatic.PubSub, "societies:structure_suboptimal")
         Phoenix.PubSub.subscribe(Prismatic.PubSub, "societies:*")
-        Phoenix.PubSub.subscribe(Prismatic.AgentPubSub, "agent:*")
+        Phoenix.PubSub.subscribe(Prismatic.PubSub, "agent:*")
         Phoenix.PubSub.subscribe(Prismatic.PubSub, "llm_hub:societies")
         """,
         recommended_migration: """

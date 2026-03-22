@@ -120,7 +120,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
 
     # M5M:DECOMPOSITION_OK - Subscribe to society and agent coordination topics
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "societies:*")
-    Phoenix.PubSub.subscribe(Prismatic.AgentPubSub, "agent:*")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "agent:*")
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "llm_hub:societies")
 
     state = %{

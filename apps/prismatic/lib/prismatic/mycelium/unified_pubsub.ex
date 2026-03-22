@@ -332,7 +332,7 @@ defmodule Prismatic.Mycelium.UnifiedPubSub do
     "kernel:*" => {:kernel, :all},
 
     # ========================================================================
-    # Agent PubSub Topics (Prismatic.AgentPubSub namespace)
+    # Agent PubSub Topics (Prismatic.PubSub namespace)
     # ========================================================================
     "agent:*" => {:agent, :all},
     "agent:knowledge" => {:agent, :knowledge},

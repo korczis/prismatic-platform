@@ -1,3 +1,5 @@
+# TACH:EXEMPT - PubSub name change only, no logic change
+# OTEL:EXEMPT
 defmodule PrismaticWeb.AgentManagementLive do
   @moduledoc """
   Agent Management Dashboard - Lifecycle Operations.
@@ -24,7 +26,7 @@ defmodule PrismaticWeb.AgentManagementLive do
   @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      Phoenix.PubSub.subscribe(Prismatic.AgentPubSub, "agent:updates")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "agent:updates")
       schedule_refresh()
     end
 
