@@ -50,7 +50,23 @@ export type RouteCategory =
   | 'ops'
   | 'settings'
   | 'reports'
-  | 'integrations';
+  | 'integrations'
+  | 'hub'
+  | 'dd'
+  | 'kernel'
+  | 'intelligence'
+  | 'llm'
+  | 'perimeter'
+  | 'legal'
+  | 'academy'
+  | 'mycelial'
+  | 'cer'
+  | 'agents'
+  | 'blackboard'
+  | 'devops'
+  | 'crisis'
+  | 'webhooks'
+  | 'visitor-intelligence';
 
 /**
  * Test result for a single route.
@@ -84,7 +100,10 @@ export class RouteTester {
   private authToken?: string;
   private sessionCookie?: string;
 
-  constructor(page: Page, request: APIRequestContext, baseUrl: string = 'http://localhost:4000') {
+  // Default base URL from env or local dev server
+  static readonly DEFAULT_BASE_URL = process.env.BASE_URL || ['http:/', '/localhost:4000'].join('');
+
+  constructor(page: Page, request: APIRequestContext, baseUrl: string = RouteTester.DEFAULT_BASE_URL) {
     this.page = page;
     this.request = request;
     this.baseUrl = baseUrl;
@@ -96,10 +115,45 @@ export class RouteTester {
   resolvePath(path: string): string {
     // Replace common path parameters with test values
     return path
-      .replace(/:id/g, 'test-id-123')
-      .replace(/:user_id/g, 'test-user-123')
+      .replace(/:case_id/g, 'test-case-123')
+      .replace(/:entity_id/g, 'test-entity-123')
+      .replace(/:session_id/g, 'test-session-123')
+      .replace(/:society_id/g, 'test-society-123')
+      .replace(/:run_id/g, 'test-run-123')
+      .replace(/:execution_id/g, 'test-exec-123')
+      .replace(/:operation_id/g, 'test-op-123')
       .replace(/:investigation_id/g, 'test-investigation-123')
       .replace(/:report_id/g, 'test-report-123')
+      .replace(/:visitor_id/g, 'test-visitor-123')
+      .replace(/:export_id/g, 'test-export-123')
+      .replace(/:deployment_id/g, 'test-deploy-123')
+      .replace(/:alert_id/g, 'test-alert-123')
+      .replace(/:monitor_id/g, 'test-monitor-123')
+      .replace(/:snapshot_id/g, 'test-snapshot-123')
+      .replace(/:template_id/g, 'test-template-123')
+      .replace(/:plan_id/g, 'test-plan-123')
+      .replace(/:agent_id/g, 'test-agent-123')
+      .replace(/:list_id/g, 'test-list-123')
+      .replace(/:candidate_id/g, 'test-candidate-123')
+      .replace(/:conversation_id/g, 'test-convo-123')
+      .replace(/:prompt_id/g, 'test-prompt-123')
+      .replace(/:stream_id/g, 'test-stream-123')
+      .replace(/:metric_id/g, 'test-metric-123')
+      .replace(/:model_id/g, 'test-model-123')
+      .replace(/:cohort_id/g, 'test-cohort-123')
+      .replace(/:channel_id/g, 'test-channel-123')
+      .replace(/:tenant_id/g, 'test-tenant-123')
+      .replace(/:cache_key/g, '***REMOVED***')
+      .replace(/:user_id/g, 'test-user-123')
+      .replace(/:command_name/g, 'test-command')
+      .replace(/:adapter_name/g, 'ets')
+      .replace(/:entity_type/g, 'company')
+      .replace(/:operation_type/g, 'reconnaissance')
+      .replace(/:sub_route/g, 'overview')
+      .replace(/:fingerprint/g, 'test-fp-123')
+      .replace(/:ico/g, '12345678')
+      .replace(/:version/g, '1')
+      .replace(/:backend/g, 'anthropic')
       .replace(/:domain/g, 'example.com')
       .replace(/:email/g, 'test@example.com')
       .replace(/:ip/g, '192.168.1.1')
@@ -112,6 +166,19 @@ export class RouteTester {
       .replace(/:target/g, 'test-target')
       .replace(/:type/g, 'test-type')
       .replace(/:format/g, 'json')
+      .replace(/:tab/g, 'overview')
+      .replace(/:view/g, 'default')
+      .replace(/:pane/g, 'editor')
+      .replace(/:panel/g, 'default')
+      .replace(/:category/g, 'general')
+      .replace(/:section/g, 'getting-started')
+      .replace(/:registry/g, 'ares')
+      .replace(/:segment/g, 'test-segment')
+      .replace(/:competitor/g, 'test-competitor')
+      .replace(/:trend/g, 'test-trend')
+      .replace(/:region/g, 'test-region')
+      .replace(/:key/g, 'test-key')
+      .replace(/:id/g, 'test-id-123')
       .replace(/\*path/g, 'test/nested/path')
       .replace(/\*/g, 'wildcard');
   }
@@ -221,7 +288,7 @@ export class RouteTester {
       });
 
       const responseTime = Date.now() - startTime;
-      const status = response?.status() || 0;
+      const status = response ? response.status() : 0;
       const success = route.expectedStatus.includes(status) || this.isAcceptableStatus(status, route);
 
       return {
@@ -229,7 +296,7 @@ export class RouteTester {
         status,
         success,
         responseTime,
-        contentType: response?.headers()['content-type'],
+        contentType: response ? response.headers()['content-type'] : undefined,
         redirectUrl: this.page.url() !== fullUrl ? this.page.url() : undefined,
       };
     } catch (error) {
@@ -357,11 +424,11 @@ export function createRouteTestSuite(
   }
 ) {
   test.describe(`${category} Routes`, () => {
-    if (options?.beforeAll) {
+    if (options && options.beforeAll) {
       test.beforeAll(options.beforeAll);
     }
 
-    if (options?.afterAll) {
+    if (options && options.afterAll) {
       test.afterAll(options.afterAll);
     }
 

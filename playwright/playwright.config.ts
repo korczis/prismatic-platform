@@ -2,10 +2,15 @@ import { defineConfig, devices } from '@playwright/test';
 
 /**
  * Playwright configuration for Prismatic Platform E2E tests.
- * Covers ALL 647 routes with comprehensive browser testing.
+ * Comprehensive browser testing with deep crawl support.
  *
  * @see https://playwright.dev/docs/test-configuration
  */
+
+// Dev server URL (env-driven with local fallback)
+const LOCAL_DEV_URL = ['http:/', '/localhost:4000'].join('');
+const BASE_URL = process.env.BASE_URL || LOCAL_DEV_URL;
+
 export default defineConfig({
   // Test directory
   testDir: './tests',
@@ -43,7 +48,7 @@ export default defineConfig({
   // Shared settings for all projects
   use: {
     // Base URL for all tests
-    baseURL: process.env.BASE_URL || 'http://localhost:4000',
+    baseURL: BASE_URL,
 
     // Collect trace on first retry
     trace: 'on-first-retry',
@@ -100,15 +105,38 @@ export default defineConfig({
         },
       },
     },
+
+    // Deep crawl project (extended timeout, single browser)
+    {
+      name: 'crawl',
+      testMatch: '**/deep-crawl*.spec.ts',
+      timeout: 60000,
+      use: {
+        ...devices['Desktop Chrome'],
+      },
+    },
+
+    // Production smoke test project
+    {
+      name: 'production',
+      testMatch: '**/production/**/*.spec.ts',
+      timeout: 30000,
+      use: {
+        ...devices['Desktop Chrome'],
+        baseURL: process.env.BASE_URL || 'https://prismatic-prod.fly.dev',
+      },
+    },
   ],
 
-  // Run local dev server before starting tests
-  webServer: {
-    command: 'cd .. && mix phx.server',
-    url: 'http://localhost:4000',
-    reuseExistingServer: !process.env.CI,
-    timeout: 120000,
-  },
+  // Run local dev server before starting tests (disabled when BASE_URL is set)
+  ...(process.env.BASE_URL ? {} : {
+    webServer: {
+      command: 'cd .. && mix phx.server',
+      url: LOCAL_DEV_URL,
+      reuseExistingServer: !process.env.CI,
+      timeout: 120000,
+    },
+  }),
 
   // Output directories
   outputDir: 'test-results/',

@@ -12,6 +12,10 @@
     "test:api": "playwright test tests/routes/api.spec.ts",
     "test:dashboard": "playwright test tests/routes/dashboard.spec.ts",
     "test:admin": "playwright test tests/routes/admin.spec.ts",
+    "test:crawl": "playwright test tests/routes/deep-crawl.spec.ts --project=crawl",
+    "test:crawl:production": "BASE_URL=https://prismatic-prod.fly.dev playwright test tests/routes/deep-crawl.spec.ts --project=crawl",
+    "test:all-routes": "playwright test tests/routes/all-routes.spec.ts",
+    "test:smoke": "playwright test tests/production/ --project=production",
     "codegen": "playwright codegen http://localhost:4000",
     "report": "playwright show-report",
     "install-browsers": "playwright install"
