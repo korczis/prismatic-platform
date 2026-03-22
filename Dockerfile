@@ -123,8 +123,6 @@ RUN rm -rf apps/prismatic_property_intelligence
 
 # Copy compiled assets from assets stage
 COPY --from=assets /app/apps/prismatic_web/priv/static apps/prismatic_web/priv/static
-# Restore images/fonts that the assets stage doesn't build (needed for ExDoc logo)
-COPY apps/prismatic_web/priv/static/images apps/prismatic_web/priv/static/images
 
 # Copy promo site into priv/static/promo for PromoSite plug
 COPY --from=promo /app/promo-output apps/prismatic_web/priv/static/promo
