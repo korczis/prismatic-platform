@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing module, rescue/security fix only
 defmodule PrismaticApi.Health do
   @moduledoc """
   Comprehensive health check integration for PrismaticAPI.
@@ -285,7 +286,9 @@ defmodule PrismaticApi.Health do
     try do
       SupervisorCoordinator.platform_health_score()
     rescue
-      _error ->
+      e in [RuntimeError, ArgumentError, UndefinedFunctionError, ErlangError] ->
+        Logger.debug("[Health] SupervisorCoordinator unavailable: #{inspect(e)}")
+
         %{
           error: "supervisor_coordinator_unavailable",
           overall_score: 0.0,

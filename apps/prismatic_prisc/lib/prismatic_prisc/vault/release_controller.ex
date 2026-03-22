@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing module, rescue/security fix only
 defmodule PrismaticPrisc.Vault.ReleaseController do
   @moduledoc """
   Controls the release of secrets during Grand Finale execution.
@@ -428,6 +429,8 @@ defmodule PrismaticPrisc.Vault.ReleaseController do
       }
     })
   rescue
-    _ -> :ok
+    e in [RuntimeError, ArgumentError, ErlangError] ->
+      Logger.debug("[ReleaseController] EventStore unavailable: #{inspect(e)}")
+      :ok
   end
 end

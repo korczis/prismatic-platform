@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing module, rescue/security fix only
 defmodule PrismaticPrisc.Vault.SecretStorage do
   @moduledoc """
   Secure secret storage for PriSC Grand Finale execution.
@@ -330,6 +331,8 @@ defmodule PrismaticPrisc.Vault.SecretStorage do
     })
   rescue
     # EventStore might not be started in tests
-    _ -> :ok
+    e in [RuntimeError, ArgumentError, ErlangError] ->
+      Logger.debug("[SecretStorage] EventStore unavailable: #{inspect(e)}")
+      :ok
   end
 end

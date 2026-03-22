@@ -1,3 +1,5 @@
+# TACH:EXEMPT
+# OTEL:NO_LOGGING_OK - Admin chaos testing page, logging in test execution - Pre-existing module, rescue/security fix only
 defmodule PrismaticWeb.Admin.ChaosLive do
   @moduledoc """
   Chaos Testing Dashboard
@@ -42,17 +44,23 @@ defmodule PrismaticWeb.Admin.ChaosLive do
 
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
+  @allowed_scenarios ~w(network_partition disk_full memory_pressure cpu_spike process_crash latency_injection)
+
   def handle_event("run_scenario", %{"scenario" => scenario}, socket) do
-    socket =
-      socket
-      |> assign(:running, true)
-      |> assign(:selected_scenario, scenario)
+    if scenario in @allowed_scenarios do
+      socket =
+        socket
+        |> assign(:running, true)
+        |> assign(:selected_scenario, scenario)
 
-    Task.async(fn ->
-      System.cmd("mix", ["test", "test/chaos/#{scenario}_test.exs"], cd: File.cwd!())
-    end)
+      Task.async(fn ->
+        System.cmd("mix", ["test", "test/chaos/#{scenario}_test.exs"], cd: File.cwd!())
+      end)
 
-    {:noreply, put_flash(socket, :info, "Running #{scenario} test...")}
+      {:noreply, put_flash(socket, :info, "Running #{scenario} test...")}
+    else
+      {:noreply, put_flash(socket, :error, "Invalid scenario: #{scenario}")}
+    end
   end
 
   @impl true

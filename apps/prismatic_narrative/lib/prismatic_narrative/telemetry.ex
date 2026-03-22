@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing module, rescue/security fix only
 defmodule PrismaticNarrative.Telemetry do
   @moduledoc """
   Telemetry integration for the Narrative Layer.
@@ -55,7 +56,9 @@ defmodule PrismaticNarrative.Telemetry do
 
     :ok
   rescue
-    _ -> :ok
+    e in [ArgumentError, ErlangError] ->
+      Logger.debug("[NarrativeTelemetry] Registry not available: #{inspect(e)}")
+      :ok
   end
 
   @doc """
