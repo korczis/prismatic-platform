@@ -64,9 +64,9 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       try do
         PrismaticDd.get_case(case_id)
       rescue
-        _ -> {:error, :service_unavailable}
+        e in [MatchError, ArgumentError, RuntimeError] -> {:error, :service_unavailable}
       catch
-        :exit, _ -> {:error, :service_unavailable}
+        :exit, _reason -> {:error, :service_unavailable}
       end
 
     case result do
@@ -699,9 +699,13 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     try do
       fun.()
     rescue
-      _ -> default
+      e in [MatchError, ArgumentError, RuntimeError, ErlangError] ->
+        Logger.warning("[DD] Service call failed: #{Exception.message(e)}")
+        default
     catch
-      :exit, _ -> default
+      :exit, reason ->
+        Logger.warning("[DD] Service call exited: #{inspect(reason)}")
+        default
     end
   end
 
@@ -714,7 +718,9 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           PrismaticDd.search_cases(socket.assigns.search_query)
         end
       rescue
-        _error -> []
+        e in [MatchError, ArgumentError, RuntimeError, ErlangError] ->
+          Logger.warning("[DD] Failed to load cases: #{Exception.message(e)}")
+          []
       end
 
     sort_by = socket.assigns.sort_by
@@ -2021,8 +2027,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     <div class="mb-6" x-data="{ showDetails: false }">
       <div class="flex items-center justify-between mb-4">
         <h2 class="text-lg font-semibold text-white">Digital Footprint Analysis</h2>
-        <button phx-click="switch_tab" phx-value-tab="digital_footprint" class="text-sm text-blue-400 hover:underline">
-          View detailed analysis →
+        <button phx-click="switch_tab" phx-value-tab="timeline" class="text-sm text-blue-400 hover:underline">
+          View timeline →
         </button>
       </div>
 
@@ -4128,23 +4134,23 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   defp render_markdown_safe(""), do: Phoenix.HTML.raw("")
 
   defp render_markdown_safe(content) do
-    # First render markdown to HTML using existing function
     html = render_markdown(content)
 
-    # Then sanitize the HTML to prevent XSS attacks
-    # For now, trust the markdown renderer (Phoenix.HTML.raw will handle safety)
-    safe_html = html
+    # Strip dangerous HTML tags to prevent XSS via stored markdown.
+    # Allow safe formatting tags only; remove script, iframe, style, etc.
+    safe_html =
+      html
+      |> String.replace(~r/<script[^>]*>.*?<\/script>/is, "")
+      |> String.replace(~r/<iframe[^>]*>.*?<\/iframe>/is, "")
+      |> String.replace(~r/<style[^>]*>.*?<\/style>/is, "")
+      |> String.replace(~r/<link[^>]*\/?>/is, "")
+      |> String.replace(~r/\bon\w+\s*=/i, "data-blocked=")
 
-    # Return as safe HTML (Phoenix won't double-escape)
     Phoenix.HTML.raw(safe_html)
   rescue
-    error ->
-      Logger.error("Markdown sanitization failed: #{inspect(error)}")
-      # Fallback to plain text if sanitization fails
-      content
-      |> Phoenix.HTML.html_escape()
-      |> Phoenix.HTML.safe_to_string()
-      |> Phoenix.HTML.raw()
+    e in [ArgumentError, RuntimeError] ->
+      Logger.error("Markdown rendering failed: #{Exception.message(e)}")
+      content |> Phoenix.HTML.html_escape() |> Phoenix.HTML.safe_to_string() |> Phoenix.HTML.raw()
   end
 
   @valid_tabs ~w(overview entities graph readme agents timeline)a
