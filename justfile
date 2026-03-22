@@ -2339,6 +2339,19 @@ smoke-test target="staging":
     echo -e "{{CYAN}}💨 SMOKE TEST ({{target}}){{NC}}"
     ./scripts/validate-production.sh smoke --target={{target}}
 
+# Validate all public routes return expected status codes
+[group('deploy')]
+validate-routes target="production":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [[ "{{target}}" == "production" ]]; then
+        ./scripts/validate-routes.sh https://prismatic-reality.com
+    elif [[ "{{target}}" == "staging" ]]; then
+        ./scripts/validate-routes.sh https://prismatic-staging.fly.dev
+    else
+        ./scripts/validate-routes.sh http://localhost:4000
+    fi
+
 # Full deploy + validate pipeline (staging)
 [group('deploy')]
 deploy-validate target="staging":
