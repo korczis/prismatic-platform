@@ -1,3 +1,4 @@
+# OTEL:NO_LOGGING_OK - Graph visualization LiveView, logging in PrismaticDd context layer
 defmodule PrismaticWeb.DD.GraphLive do
   @moduledoc """
   Due Diligence Graph Explorer using PrismaticDd.
@@ -365,8 +366,7 @@ defmodule PrismaticWeb.DD.GraphLive do
         </div>
         <div
           data-graph-container
-          class="w-full rounded-lg border border-gray-700 bg-gray-950"
-          style="height: 500px;"
+          class="w-full rounded-lg border border-gray-700 bg-gray-950 h-64 sm:h-80 md:h-96 lg:h-[500px]"
         >
         </div>
       </div>
@@ -407,7 +407,7 @@ defmodule PrismaticWeb.DD.GraphLive do
     <!-- Related by level -->
           <%= for level <- 1..@depth do %>
             <% level_entities = Enum.filter(@exploration.related, &(&1.level == level)) %>
-            <%= if length(level_entities) > 0 do %>
+            <%= if level_entities != [] do %>
               <div>
                 <h3 class="text-sm font-semibold text-gray-400 mb-3 flex items-center gap-2">
                   <span class={"w-6 h-6 flex items-center justify-center rounded-full text-xs text-white #{level_color(level)}"}>
@@ -448,7 +448,7 @@ defmodule PrismaticWeb.DD.GraphLive do
           <% end %>
           
     <!-- Relationships -->
-          <%= if length(@exploration.relationships) > 0 do %>
+          <%= if @exploration.relationships != [] do %>
             <div class="pt-4 border-t border-white/5">
               <h3 class="text-lg font-semibold text-white mb-4">
                 All Relationships ({length(@exploration.relationships)})

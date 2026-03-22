@@ -74,7 +74,7 @@ defmodule PrismaticOsintSources.MixProject do
       # Testing dependencies
       {:stream_data, "~> 1.1", only: [:test, :dev]},
       {:excoveralls, "~> 0.18", only: :test},
-      {:exvcr, "~> 0.13.0"},
+      {:exvcr, "~> 0.13.0", only: :test},
       {:httpoison, "~> 2.2"},
 
       # Benchmarking (3NL Refined Performance Analysis)

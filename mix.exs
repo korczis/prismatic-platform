@@ -6,6 +6,7 @@ defmodule Prismatic.Umbrella.MixProject do
 
   def project do
     [
+      app: :prismatic_umbrella,
       apps_path: "apps",
       version: "0.6.0",
       elixir: ">= 1.17.0",
@@ -136,7 +137,7 @@ defmodule Prismatic.Umbrella.MixProject do
 
       # Mocking for tests
       {:mock, "~> 0.3.8", only: :test},
-      {:exvcr, "~> 0.13.0"},
+      {:exvcr, "~> 0.13.0", only: :test},
       {:httpoison, "~> 2.2"},
 
       # ✨ NEW: Real backend integration testing (ARCHER SUPREME)
@@ -218,9 +219,7 @@ defmodule Prismatic.Umbrella.MixProject do
       # Strip debug info for smaller BEAM files (20-30% smaller)
       debug_info: false,
       columns: false,
-      relative_paths: false,
-      # No documentation in production builds
-      docs: false
+      relative_paths: false
     ]
   end
 
