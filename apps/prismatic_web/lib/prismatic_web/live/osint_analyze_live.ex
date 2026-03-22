@@ -12,6 +12,8 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   alias PrismaticWeb.Contexts.Osint
   alias PrismaticWeb.Security.AnalysisTypeValidator
 
+  require Logger
+
   @compile {:no_warn_undefined, PrismaticCrawler.StateManager}
 
   # ARCHER SUPREME SECURITY: Import analysis type validator for secure OSINT operations
@@ -40,7 +42,9 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
       try do
         Investigations.list_investigations(limit: 10)
       rescue
-        _ -> []
+        e in [Postgrex.Error, DBConnection.ConnectionError, Ecto.QueryError] ->
+          Logger.warning("[OsintAnalyzeLive] Failed to load recent investigations: #{Exception.message(e)}")
+          []
       end
 
     socket
@@ -580,7 +584,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
             <%= if @investigation_result.results do %>
               <div class="bg-gray-900 rounded-xl border border-gray-800 p-6">
                 <h2 class="text-lg font-semibold text-white mb-4">Analysis Results</h2>
-                <pre class="bg-gray-950 rounded-lg p-4 text-sm text-gray-300 overflow-x-auto"><%= Jason.encode!(@investigation_result.results, pretty: true) %></pre>
+                <pre class="bg-gray-950 rounded-lg p-4 text-sm text-gray-300 overflow-x-auto"><%= Jason.encode!(Map.get(@investigation_result, :results, %{}), pretty: true) %></pre>
               </div>
             <% end %>
             
@@ -2212,19 +2216,25 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
       error -> {:error, error}
     end
   rescue
-    _ -> {:ok, "mock_session_#{System.unique_integer([:positive])}"}
+    e in [UndefinedFunctionError, RuntimeError] ->
+      Logger.debug("[OsintAnalyzeLive] Crawler not available, using mock session: #{Exception.message(e)}")
+      {:ok, "mock_session_#{System.unique_integer([:positive])}"}
   end
 
   defp stop_crawler_session(session_id) do
     PrismaticCrawler.StateManager.update_progress(session_id, %{status: :stopped})
   rescue
-    _ -> :ok
+    e in [UndefinedFunctionError, RuntimeError] ->
+      Logger.debug("[OsintAnalyzeLive] Crawler not available for stop: #{Exception.message(e)}")
+      :ok
   end
 
   defp pause_crawler_session(session_id) do
     PrismaticCrawler.StateManager.update_progress(session_id, %{status: :paused})
   rescue
-    _ -> :ok
+    e in [UndefinedFunctionError, RuntimeError] ->
+      Logger.debug("[OsintAnalyzeLive] Crawler not available for pause: #{Exception.message(e)}")
+      :ok
   end
 
   # Initialize MeiliSearch adapter for real-time indexing
@@ -2241,7 +2251,9 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
 
     {:ok, adapter}
   rescue
-    _ -> {:ok, :mock_adapter}
+    e in [UndefinedFunctionError, RuntimeError] ->
+      Logger.debug("[OsintAnalyzeLive] Meilisearch not available, using mock adapter: #{Exception.message(e)}")
+      {:ok, :mock_adapter}
   end
 
   defp coordinate_archer_agents(analysis_id, target_email, operation_profile, _modules) do
