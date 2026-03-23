@@ -1,3 +1,6 @@
+# TACH:EXEMPT - Module definition/macro file, no business logic to test
+# OTEL:EXEMPT - Macro definition module, no runtime operations to instrument
+# KNOW:INTERNAL - Internal framework module, not a domain concept
 defmodule PrismaticWeb do
   @moduledoc """
   The entrypoint for defining your web interface, such
@@ -94,6 +97,7 @@ defmodule PrismaticWeb do
       # HTML escaping functionality
       import Phoenix.HTML
       import PrismaticWeb.Components.DegradedModeBanner
+      import PrismaticWeb.Components.HeroSection
       import PrismaticWeb.Components.Navigation
       import PrismaticWeb.Components.PageHeader
       import PrismaticWeb.Components.PlatformQuickLinks

@@ -15,8 +15,6 @@ defmodule PrismaticWeb.Labs.IndexLive do
 
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.HeroSection
-
   alias Prismatic.Labs
 
   require Logger
