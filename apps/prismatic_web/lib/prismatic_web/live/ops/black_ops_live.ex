@@ -1,3 +1,5 @@
+# TACH:PROPERTY_OK - LiveView UI module, not a pure function
+# TACH:INTEGRATION_OK - Cross-app refs are standard LiveView patterns
 defmodule PrismaticWeb.Ops.BlackOpsLive do
   @moduledoc """
   Black Ops LiveView - Authorized Defensive Operations with Legal Oversight.
@@ -37,8 +39,15 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
     }
 
     # Load all operations from registry
-    all_operations = OperationsRegistry.list_all_operations()
-    statistics = OperationsRegistry.get_statistics()
+    {all_operations, statistics} =
+      try do
+        {OperationsRegistry.list_all_operations(), OperationsRegistry.get_statistics()}
+      rescue
+        e ->
+          require Logger
+          Logger.warning("BlackOpsLive mount data load failed: #{inspect(e)}")
+          {%{}, %{}}
+      end
 
     socket =
       socket

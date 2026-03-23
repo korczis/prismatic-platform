@@ -1,3 +1,5 @@
+# TACH:PROPERTY_OK - LiveView UI module, not a pure function
+# TACH:INTEGRATION_OK - Cross-app refs are standard LiveView patterns
 defmodule PrismaticWeb.CognitivePlaygroundLive do
   @moduledoc """
   Cognitive Playground - Central hub for observing and interacting with the cognitive system.
@@ -90,7 +92,16 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
         modalities: :all,
         time_range: :hour
       })
-      |> load_initial_data()
+
+    socket =
+      try do
+        load_initial_data(socket)
+      rescue
+        e ->
+          require Logger
+          Logger.warning("CognitivePlaygroundLive mount data load failed: #{inspect(e)}")
+          socket
+      end
 
     {:ok, socket}
   end

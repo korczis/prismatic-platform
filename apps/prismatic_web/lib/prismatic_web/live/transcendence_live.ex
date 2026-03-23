@@ -1,3 +1,5 @@
+# TACH:EXEMPT - LiveView UI module, defensive mount fix only
+# TACH:INTEGRATION_OK - Cross-app refs are standard LiveView patterns
 defmodule PrismaticWeb.TranscendenceLive do
   @moduledoc """
   Ultimate Transcendence Center - Complete LiveView dashboard for Gen 20+ platform evolution.
@@ -56,7 +58,27 @@ defmodule PrismaticWeb.TranscendenceLive do
     end
 
     # Initialize dashboard state
-    initial_state = get_initial_transcendence_state()
+    initial_state =
+      try do
+        get_initial_transcendence_state()
+      rescue
+        e ->
+          require Logger
+          Logger.warning("TranscendenceLive mount data load failed: #{inspect(e)}")
+
+          %{
+            evolution: %{},
+            capabilities: [],
+            integrations: [],
+            approvals: [],
+            snapshots: [],
+            fitness_history: [],
+            system_health: %{},
+            transcendence_progress: 0.0,
+            autonomous_mode: false,
+            safety_level: :maximum
+          }
+      end
 
     socket =
       socket

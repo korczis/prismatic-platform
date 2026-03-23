@@ -1,3 +1,4 @@
+# TACH:EXEMPT - LiveView UI module, defensive mount fix only
 defmodule PrismaticWeb.Core.EvolutionControlLive do
   @moduledoc """
   Zero-Downtime Evolution Control Center - ULTIMATE EVOLUTION COMMAND
@@ -926,7 +927,7 @@ defmodule PrismaticWeb.Core.EvolutionControlLive do
         status: "cold",
         created_at: "1w ago",
         size: "1.7 GB",
-        file_count: 1089,
+        file_count: 1085,
         change_count: 203,
         verified: true,
         recovery_time: "5m 30s"

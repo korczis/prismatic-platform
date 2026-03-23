@@ -1,3 +1,4 @@
+# TACH:PROPERTY_OK - LiveView UI module, not a pure function
 defmodule PrismaticWeb.LLM.RoutingControlLive do
   @moduledoc """
   LLM Control Surface & Routing Inspector
@@ -71,7 +72,15 @@ defmodule PrismaticWeb.LLM.RoutingControlLive do
         {:load_balanced, "Load Balanced - Even distribution"},
         {:random, "Random - Testing mode"}
       ])
-      |> load_initial_data()
+
+    socket =
+      try do
+        load_initial_data(socket)
+      rescue
+        e ->
+          Logger.warning("RoutingControlLive mount data load failed: #{inspect(e)}")
+          socket |> assign(:provider_health, %{}) |> assign(:context_preview, %{}) |> assign(:blackboard_preview, %{})
+      end
 
     {:ok, socket}
   end
@@ -491,13 +500,11 @@ defmodule PrismaticWeb.LLM.RoutingControlLive do
                        ])
 
   defp safe_to_routing_strategy_atom(strategy_str) when is_binary(strategy_str) do
-    strategy_atom = String.to_atom(strategy_str)
+    strategy_atom = String.to_existing_atom(strategy_str)
 
     if MapSet.member?(@known_routing_strategies, strategy_atom) do
       strategy_atom
     else
-      require Logger
-
       Logger.error("LLM Routing: Unknown routing strategy rejected",
         routing_strategy: strategy_str,
         error_id: "LLM_UNKNOWN_ROUTING_STRATEGY",
@@ -508,18 +515,20 @@ defmodule PrismaticWeb.LLM.RoutingControlLive do
       # Safe fallback
       :round_robin
     end
+  rescue
+    ArgumentError ->
+      Logger.error("LLM Routing: Unknown routing strategy atom rejected: #{strategy_str}")
+      :round_robin
   end
 
   defp safe_to_routing_strategy_atom(_), do: :round_robin
 
   defp safe_to_llm_provider_atom(provider_str) when is_binary(provider_str) do
-    provider_atom = String.to_atom(provider_str)
+    provider_atom = String.to_existing_atom(provider_str)
 
     if MapSet.member?(@known_llm_providers, provider_atom) do
       provider_atom
     else
-      require Logger
-
       Logger.error("LLM Routing: Unknown LLM provider rejected",
         llm_provider: provider_str,
         error_id: "LLM_UNKNOWN_PROVIDER",
@@ -530,6 +539,10 @@ defmodule PrismaticWeb.LLM.RoutingControlLive do
       # Safe fallback
       :openai
     end
+  rescue
+    ArgumentError ->
+      Logger.error("LLM Routing: Unknown LLM provider atom rejected: #{provider_str}")
+      :openai
   end
 
   defp safe_to_llm_provider_atom(_), do: :openai

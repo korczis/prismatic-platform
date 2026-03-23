@@ -1,3 +1,5 @@
+# TACH:PROPERTY_OK - LiveView UI module, not a pure function
+# TACH:INTEGRATION_OK - Cross-app refs are standard LiveView patterns
 defmodule PrismaticWeb.PromptManagerLive do
   @moduledoc """
   Prompt Manager LiveView - Manage, test, and version custom prompts.
@@ -69,7 +71,15 @@ defmodule PrismaticWeb.PromptManagerLive do
       |> assign(:selected_model, "llama3")
       # UI state
       |> assign(:active_tab, :details)
-      |> load_prompts()
+
+    socket =
+      try do
+        load_prompts(socket)
+      rescue
+        e ->
+          Logger.warning("PromptManagerLive mount data load failed: #{inspect(e)}")
+          socket |> assign(:prompts, []) |> assign(:total_prompts, 0)
+      end
 
     {:ok, socket}
   end

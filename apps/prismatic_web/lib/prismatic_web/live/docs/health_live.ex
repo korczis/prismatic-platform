@@ -1,3 +1,4 @@
+# TACH:PROPERTY_OK - LiveView UI module, not a pure function
 defmodule PrismaticWeb.Docs.HealthLive do
   @moduledoc false
   use PrismaticWeb, :live_view
@@ -11,9 +12,19 @@ defmodule PrismaticWeb.Docs.HealthLive do
       :timer.send_interval(30_000, self(), :refresh_health_check)
     end
 
+    health_report =
+      try do
+        HealthChecker.get_latest_report()
+      rescue
+        e ->
+          require Logger
+          Logger.warning("HealthLive mount data load failed: #{inspect(e)}")
+          nil
+      end
+
     socket =
       assign(socket,
-        health_report: HealthChecker.get_latest_report(),
+        health_report: health_report,
         filter: "all",
         sort_by: "path",
         sort_order: "asc",

@@ -9,7 +9,16 @@ defmodule PrismaticWeb.Security.SecurityDashboardLive do
 
   @impl true
   def mount(_params, _session, socket) do
-    {:ok, assign(socket, :security_metrics, get_security_metrics())}
+    security_metrics =
+      try do
+        get_security_metrics()
+      rescue
+        e ->
+          Logger.warning("SecurityDashboardLive mount data load failed: #{inspect(e)}")
+          %{security_score: 0, threats_detected: 0, compliance_status: :unknown}
+      end
+
+    {:ok, assign(socket, :security_metrics, security_metrics)}
   end
 
   @impl true

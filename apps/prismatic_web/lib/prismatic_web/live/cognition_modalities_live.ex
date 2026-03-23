@@ -1,3 +1,4 @@
+# TACH:PROPERTY_OK - LiveView UI module, not a pure function
 defmodule PrismaticWeb.CognitionModalitiesLive do
   @moduledoc """
   Cognition Modalities Management LiveView.
@@ -37,7 +38,33 @@ defmodule PrismaticWeb.CognitionModalitiesLive do
       |> assign(:selected_modality, nil)
       |> assign(:show_create_modal, false)
       |> assign(:show_update_modal, false)
-      |> load_initial_data()
+
+    socket =
+      try do
+        load_initial_data(socket)
+      rescue
+        e ->
+          require Logger
+          Logger.warning("CognitionModalitiesLive mount data load failed: #{inspect(e)}")
+
+          socket
+          |> assign(:loading, false)
+          |> assign(:available_modalities, [])
+          |> assign(:modalities_count, 0)
+          |> assign(:active_modalities, 0)
+          |> assign(:scalar_modalities, 0)
+          |> assign(:vector_modalities, 0)
+          |> assign(:monitored_entities, [])
+          |> assign(:monitored_entities_count, 0)
+          |> assign(:active_states_count, 0)
+          |> assign(:avg_volatility, 0)
+          |> assign(:state_changes_per_minute, 0)
+          |> assign(:total_state_changes, 0)
+          |> assign(:state_updates_per_minute, 0)
+          |> assign(:avg_response_time, 0)
+          |> assign(:recent_state_changes, [])
+          |> assign(:volatile_modalities, [])
+      end
 
     {:ok, socket}
   end

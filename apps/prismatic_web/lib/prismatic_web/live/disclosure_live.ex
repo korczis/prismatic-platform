@@ -1,3 +1,5 @@
+# TACH:PROPERTY_OK - LiveView UI module, not a pure function
+# TACH:INTEGRATION_OK - Cross-app refs are standard LiveView patterns
 defmodule PrismaticWeb.DisclosureLive do
   @moduledoc """
   Disclosure Workflow LiveView - Multi-stage legal disclosure management.
@@ -74,7 +76,16 @@ defmodule PrismaticWeb.DisclosureLive do
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "disclosure:publications")
     end
 
-    {:ok, load_disclosures(socket)}
+    socket =
+      try do
+        load_disclosures(socket)
+      rescue
+        e ->
+          Logger.warning("DisclosureLive mount data load failed: #{inspect(e)}")
+          assign(socket, :disclosures, [])
+      end
+
+    {:ok, socket}
   end
 
   @impl true

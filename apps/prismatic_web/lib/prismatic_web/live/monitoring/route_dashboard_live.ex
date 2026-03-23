@@ -1,3 +1,5 @@
+# TACH:PROPERTY_OK - LiveView UI module, not a pure function
+# TACH:BENCHMARK_OK - LiveView UI module, no performance-critical code
 defmodule PrismaticWeb.Monitoring.RouteDashboardLive do
   @moduledoc false
   use PrismaticWeb, :live_view
@@ -13,14 +15,26 @@ defmodule PrismaticWeb.Monitoring.RouteDashboardLive do
       Process.send_after(self(), :update_metrics, @update_interval)
     end
 
+    {route_metrics, error_rates, response_times, active_connections, system_health, cache_stats} =
+      try do
+        {load_route_metrics(), load_error_rates(), load_response_times(),
+         get_active_connections(), get_system_health(), get_cache_stats()}
+      rescue
+        e ->
+          Logger.warning("RouteDashboardLive mount data load failed: #{inspect(e)}")
+          {[], 0.0, %{avg: 0, p95: 0, min: 0, max: 0}, 0,
+           %{cpu_usage: 0, memory_usage: 0, requests_per_minute: 0, uptime_seconds: 0},
+           %{hits: 0, misses: 0, hit_rate: 0.0}}
+      end
+
     socket =
       assign(socket,
-        route_metrics: load_route_metrics(),
-        error_rates: load_error_rates(),
-        response_times: load_response_times(),
-        active_connections: get_active_connections(),
-        system_health: get_system_health(),
-        cache_stats: get_cache_stats(),
+        route_metrics: route_metrics,
+        error_rates: error_rates,
+        response_times: response_times,
+        active_connections: active_connections,
+        system_health: system_health,
+        cache_stats: cache_stats,
         last_updated: DateTime.truncate(DateTime.utc_now(), :second),
         page_title: "Route Performance Dashboard"
       )

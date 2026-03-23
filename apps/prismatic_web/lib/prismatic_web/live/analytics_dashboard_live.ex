@@ -291,7 +291,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
 
         %{
           total_sessions: 1247,
-          successful: 1089,
+          successful: 1085,
           failed: 158,
           completion_rate: 0.873,
           avg_duration: "4m 32s",

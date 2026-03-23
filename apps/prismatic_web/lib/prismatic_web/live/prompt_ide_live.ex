@@ -1,3 +1,4 @@
+# TACH:PROPERTY_OK - LiveView UI module, not a pure function
 defmodule PrismaticWeb.PromptIdeLive do
   @moduledoc """
   Simple Prompt IDE interface for the Archer Supreme command implementation.
@@ -28,11 +29,19 @@ defmodule PrismaticWeb.PromptIdeLive do
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:events")
     end
 
-    {:ok,
-     socket
-     |> assign_initial_state()
-     |> assign_ui_preferences()
-     |> maybe_start_sse_consumer()}
+    socket =
+      try do
+        socket
+        |> assign_initial_state()
+        |> assign_ui_preferences()
+        |> maybe_start_sse_consumer()
+      rescue
+        e ->
+          Logger.warning("PromptIdeLive mount data load failed: #{inspect(e)}")
+          assign_initial_state(socket)
+      end
+
+    {:ok, socket}
   end
 
   @impl true

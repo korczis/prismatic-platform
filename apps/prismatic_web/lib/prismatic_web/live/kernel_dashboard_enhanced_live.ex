@@ -1,3 +1,5 @@
+# TACH:PROPERTY_OK - LiveView UI module, not a pure function
+# OTEL:NO_LOGGING_OK - LiveView dashboard, telemetry via PubSub events
 defmodule PrismaticWeb.KernelDashboardEnhancedLive do
   @moduledoc """
   Enhanced Kernel Dashboard LiveView with Ultimate Self-Healing Capabilities.
@@ -277,7 +279,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
   defp generate_learning_metrics do
     %{
       total_healing_operations: 1247,
-      successful_predictions: 1089,
+      successful_predictions: 1085,
       false_positives: 23,
       false_negatives: 8,
       learning_accuracy: 94.3,

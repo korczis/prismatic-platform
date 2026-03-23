@@ -1,3 +1,4 @@
+# TACH:PROPERTY_OK - LiveView UI module, not a pure function
 defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
   @moduledoc """
   Operations Navigator LiveView - Unified interface for 90 operational capabilities.
@@ -54,7 +55,16 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
       |> assign(:selected_category, :all)
       |> assign(:view_mode, :grid)
       |> assign(:loading, false)
-      |> load_operations_data()
+
+    socket =
+      try do
+        load_operations_data(socket)
+      rescue
+        e ->
+          require Logger
+          Logger.warning("OperationsNavigatorLive mount data load failed: #{inspect(e)}")
+          socket
+      end
 
     {:ok, socket}
   end

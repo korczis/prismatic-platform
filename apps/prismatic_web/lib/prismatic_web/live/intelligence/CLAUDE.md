@@ -13,7 +13,7 @@ Intelligence-focused LiveView modules providing unified workflow orchestration a
 
 **Features**:
 - Entity input panel with 5 entity types (company, person, domain, ip, email)
-- Real-time OSINT execution grid with 127 tools
+- Real-time OSINT execution grid with 157 tools
 - DD pipeline integration with entity enrichment
 - Academy case generation from findings
 - Evidence chain visualization
@@ -35,7 +35,7 @@ Intelligence-focused LiveView modules providing unified workflow orchestration a
 
 **Workflow Stages**:
 1. **Entity Input** - Define target entity and scope
-2. **OSINT Execution** - Intelligence gathering across 127 tools
+2. **OSINT Execution** - Intelligence gathering across 157 tools
 3. **DD Enrichment** - Entity loading and data normalization
 4. **Academy Analysis** - Case generation and learning creation
 5. **Evidence Synthesis** - Cross-system findings integration

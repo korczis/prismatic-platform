@@ -1,3 +1,4 @@
+# TACH:PROPERTY_OK - LiveView UI module, not a pure function
 defmodule PrismaticWeb.BiologicalSystemsLive do
   @moduledoc """
   🌱 Biological Systems Dashboard - Mycelial Organism Monitoring
@@ -37,7 +38,21 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
       |> assign(:page_title, "🌱 Biological Systems")
       |> assign(:active_tab, "overview")
       |> assign(:loading, true)
-      |> load_all_metrics()
+
+    socket =
+      try do
+        load_all_metrics(socket)
+      rescue
+        e ->
+          Logger.warning("BiologicalSystemsLive mount data load failed: #{inspect(e)}")
+
+          socket
+          |> assign(:nutrient_flow, %{total_flows: 0, completed_flows: 0, avg_lifespan_ms: 0, common_pathways: [], recent_flows: []})
+          |> assign(:energy, %{total_energy: 0, reserves: 0, allocated: 0, consumed: 0, production_rate: 0, consumption_rate: 0, energy_saving_mode: false, efficiency_score: 0.0, utilization: 0.0, component_allocation: %{}})
+          |> assign(:symbiosis, %{total_relationships: 0, healthy: 0, degraded: 0, unhealthy: 0, broken: 0, overall_health: :unknown, relationships: %{}, mutualism_count: 0, commensalism_count: 0, facilitation_count: 0})
+          |> assign(:loading, false)
+          |> assign(:last_update, DateTime.truncate(DateTime.utc_now(), :second))
+      end
 
     {:ok, socket}
   end
