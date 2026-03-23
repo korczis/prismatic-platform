@@ -719,6 +719,8 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
   defp health_status_text(:healthy), do: "Healthy"
   defp health_status_text(:degraded), do: "Degraded"
   defp health_status_text(:critical), do: "Critical"
+  defp health_status_text(:unknown), do: "Unknown"
+  defp health_status_text(_other), do: "Unknown"
 
   defp format_duration(ms) when is_number(ms) do
     cond do

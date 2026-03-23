@@ -327,4 +327,16 @@ defmodule PrismaticWeb.AnalyticsDashboardLiveTest do
     :timer.sleep(10)
     render(view)
   end
+
+  # Regression: health_status_text/1 must handle :unknown status
+  # Root cause: DataAggregator GenServer :noproc -> fallback data has status: :unknown
+  # FunctionClauseError crash on line 719 when rendering overview tab
+  describe "regression: :unknown health status (FunctionClauseError fix)" do
+    test "dashboard mounts without crash when GenServers unavailable", %{conn: conn} do
+      # When DataAggregator is :noproc, fallback data sets status: :unknown
+      # This must not cause FunctionClauseError in health_status_text/1
+      conn = get(conn, ~p"/hub/analytics/dashboard")
+      assert html_response(conn, 200) =~ "Analytics Dashboard"
+    end
+  end
 end
