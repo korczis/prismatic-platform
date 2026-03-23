@@ -488,7 +488,18 @@ defmodule PrismaticWeb.DisclosureLive do
       |> maybe_add_status_filter(socket.assigns.filter_status)
       |> maybe_add_stage_filter(socket.assigns.filter_stage)
 
-    disclosures = Disclosure.list_disclosures(filters)
+    disclosures =
+      try do
+        Disclosure.list_disclosures(filters)
+      rescue
+        e in [Postgrex.Error, DBConnection.ConnectionError] ->
+          Logger.warning("DisclosureLive load_disclosures DB error: #{inspect(e)}")
+          []
+
+        e ->
+          Logger.warning("DisclosureLive load_disclosures failed: #{inspect(e)}")
+          []
+      end
 
     assign(socket, :disclosures, disclosures)
   end

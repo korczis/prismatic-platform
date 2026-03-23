@@ -171,7 +171,7 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
   end
 
   defp call_bridge(request) do
-    if Code.ensure_loaded?(MycelialBridge) do
+    if Code.ensure_loaded?(MycelialBridge) and Process.whereis(MycelialBridge) != nil do
       case request do
         :get_status -> MycelialBridge.get_status()
         :get_health -> MycelialBridge.get_health()
@@ -182,10 +182,14 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
         _ -> {:error, :unknown_request}
       end
     else
-      {:error, :bridge_not_loaded}
+      {:error, :bridge_not_available}
     end
   rescue
     e -> {:error, e}
+  catch
+    :exit, reason ->
+      Logger.warning("MycelialBridge call exited: #{inspect(reason)}")
+      {:error, :bridge_exit}
   end
 
   defp elem_or_nil({:ok, value}, _), do: value

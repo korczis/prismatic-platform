@@ -298,6 +298,6 @@
   <%!-- Platform Quick Links - unified cross-section navigation --%>
   <.platform_quick_links active={active_quick_link(assigns)} />
   <div class="p-4 bg-gray-950 min-h-screen">
-    {@inner_content}
+    {Map.get(assigns, :inner_content, "")}
   </div>
 </div>

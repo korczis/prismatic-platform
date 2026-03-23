@@ -90,7 +90,7 @@
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-400">Correlation Rate</span>
-                <span class="text-white font-medium">{Float.round(Map.get(@correlator_stats, :correlation_rate, 0) * 100, 1)}%</span>
+                <span class="text-white font-medium">{PrismaticWeb.Intelligence.LiveCommandCenterLive.safe_percent(Map.get(@correlator_stats, :correlation_rate, 0))}%</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-400">Active Sessions</span>
@@ -118,7 +118,7 @@
               <div class="flex justify-between">
                 <span class="text-gray-400">Effectiveness</span>
                 <span class="text-white font-medium">
-                  {Float.round(Map.get(@workflow_stats, :average_adaptation_effectiveness, 0) * 100, 1)}%
+                  {PrismaticWeb.Intelligence.LiveCommandCenterLive.safe_percent(Map.get(@workflow_stats, :average_adaptation_effectiveness, 0))}%
                 </span>
               </div>
             </div>
@@ -138,7 +138,7 @@
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-400">Avg Confidence</span>
-                <span class="text-white font-medium">{Float.round(Map.get(@threat_stats, :average_confidence, 0) * 100, 1)}%</span>
+                <span class="text-white font-medium">{PrismaticWeb.Intelligence.LiveCommandCenterLive.safe_percent(Map.get(@threat_stats, :average_confidence, 0))}%</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-400">Active Sessions</span>

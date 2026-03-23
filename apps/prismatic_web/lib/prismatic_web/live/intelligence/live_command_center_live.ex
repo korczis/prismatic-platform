@@ -409,9 +409,18 @@ defmodule PrismaticWeb.Intelligence.LiveCommandCenterLive do
       socket
   end
 
-  defp format_duration(ms) when is_number(ms) do
+  defp format_duration(ms) when is_integer(ms) do
     cond do
       ms < 1000 -> "#{ms}ms"
+      ms < 60_000 -> "#{Float.round(ms / 1000, 1)}s"
+      ms < 3_600_000 -> "#{Float.round(ms / 60_000, 1)}m"
+      true -> "#{Float.round(ms / 3_600_000, 1)}h"
+    end
+  end
+
+  defp format_duration(ms) when is_float(ms) do
+    cond do
+      ms < 1000 -> "#{Float.round(ms, 0)}ms"
       ms < 60_000 -> "#{Float.round(ms / 1000, 1)}s"
       ms < 3_600_000 -> "#{Float.round(ms / 60_000, 1)}m"
       true -> "#{Float.round(ms / 3_600_000, 1)}h"
@@ -446,4 +455,9 @@ defmodule PrismaticWeb.Intelligence.LiveCommandCenterLive do
   end
 
   defp format_confidence(_), do: "N/A"
+
+  defp safe_percent(value) do
+    val = value || 0
+    Float.round((val + 0.0) * 100, 1)
+  end
 end

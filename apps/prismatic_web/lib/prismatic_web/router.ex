@@ -433,8 +433,12 @@ defmodule PrismaticWeb.Router do
   scope "/monitoring", PrismaticWeb.Monitoring do
     pipe_through :secure_authenticated_browser
 
-    live "/dashboard", RouteDashboardLive, :index
-    live "/performance", PerformanceDashboardLive, :index
+    live_session :monitoring,
+      layout: {PrismaticWeb.Layouts, :app},
+      on_mount: [PrismaticWeb.SocialMetaHook] do
+      live "/dashboard", RouteDashboardLive, :index
+      live "/performance", PerformanceDashboardLive, :index
+    end
   end
 
   # System monitoring routes
