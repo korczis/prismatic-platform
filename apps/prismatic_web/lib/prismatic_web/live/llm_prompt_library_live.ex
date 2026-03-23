@@ -722,7 +722,8 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
   end
 
   defp load_fallback_prompts(socket) do
-    fallback =
+    # Try PromptLibraryContext first (also uses Meilisearch but different index)
+    context_prompts =
       try do
         PrismaticWeb.Contexts.PromptLibraryContext.list_prompts(limit: socket.assigns.per_page)
       rescue
@@ -730,23 +731,93 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
       end
 
     prompts =
-      Enum.map(fallback, fn p ->
-        %{
-          "id" => Map.get(p, :id, ""),
-          "title" => Map.get(p, :title, "Untitled"),
-          "description" => Map.get(p, :description, ""),
-          "category" => Map.get(p, :category, "general"),
-          "content" => Map.get(p, :content, ""),
-          "tags" => Map.get(p, :tags, []),
-          "prompt_type" => Map.get(p, :prompt_type, "system"),
-          "complexity" => Map.get(p, :complexity, "basic")
-        }
-      end)
+      if context_prompts != [] do
+        Enum.map(context_prompts, fn p ->
+          %{
+            "id" => Map.get(p, :id, ""),
+            "title" => Map.get(p, :title, "Untitled"),
+            "description" => Map.get(p, :description, ""),
+            "category" => Map.get(p, :category, "general"),
+            "content" => Map.get(p, :content, ""),
+            "tags" => Map.get(p, :tags, []),
+            "prompt_type" => Map.get(p, :prompt_type, "system"),
+            "complexity" => Map.get(p, :complexity, "basic")
+          }
+        end)
+      else
+        # Final fallback: built-in demo prompts (no external dependency)
+        builtin_demo_prompts()
+      end
 
     socket
     |> assign(:prompts, prompts)
     |> assign(:total_prompts, length(prompts))
     |> assign(:loading, false)
+  end
+
+  defp builtin_demo_prompts do
+    [
+      %{
+        "id" => "system-intelligence-persona",
+        "title" => "System Intelligence Persona",
+        "description" => "Advanced system prompt for AI-powered intelligence analysis with structured reasoning and evidence-based conclusions.",
+        "category" => "system",
+        "content" => "You are an expert intelligence analyst. Analyze the provided information using structured analytical techniques. Present findings with confidence levels and supporting evidence.",
+        "tags" => ["system", "intelligence", "analysis"],
+        "prompt_type" => "system",
+        "complexity" => "advanced"
+      },
+      %{
+        "id" => "osint-signal-synthesis",
+        "title" => "OSINT Signal Synthesis",
+        "description" => "Multi-source OSINT signal correlation and synthesis for threat intelligence and due diligence.",
+        "category" => "osint",
+        "content" => "Analyze the following OSINT signals from multiple sources. Correlate findings, identify patterns, assess reliability of each source, and produce a synthesized intelligence brief with confidence ratings.",
+        "tags" => ["osint", "intelligence", "correlation"],
+        "prompt_type" => "template",
+        "complexity" => "advanced"
+      },
+      %{
+        "id" => "due-diligence-entity-profile",
+        "title" => "Due Diligence Entity Profile",
+        "description" => "Comprehensive entity profiling for M&A due diligence with risk assessment and red flag detection.",
+        "category" => "investigation",
+        "content" => "Create a comprehensive due diligence profile for {{entity_name}}. Include: ownership structure, financial indicators, legal history, regulatory compliance, media presence, and risk assessment with red flag indicators.",
+        "tags" => ["dd", "investigation", "risk", "compliance"],
+        "prompt_type" => "template",
+        "complexity" => "advanced"
+      },
+      %{
+        "id" => "code-review-security",
+        "title" => "Security-Focused Code Review",
+        "description" => "Systematic security review of code changes with OWASP Top 10 and Elixir-specific vulnerability detection.",
+        "category" => "development",
+        "content" => "Review the following code for security vulnerabilities. Check for: SQL injection, XSS, CSRF, insecure deserialization, broken authentication, sensitive data exposure, and Elixir-specific issues (atom exhaustion, unsafe binary_to_term, bare rescue).",
+        "tags" => ["security", "code-review", "owasp"],
+        "prompt_type" => "template",
+        "complexity" => "intermediate"
+      },
+      %{
+        "id" => "threat-hunting-playbook",
+        "title" => "Advanced Threat Hunting",
+        "description" => "Structured threat hunting methodology with hypothesis-driven investigation and IOC correlation.",
+        "category" => "investigation",
+        "content" => "Execute a threat hunting investigation for {{threat_type}}. Follow the hypothesis-driven approach: 1) Form hypothesis based on threat intelligence, 2) Collect and analyze relevant data, 3) Test hypothesis against evidence, 4) Document findings and IOCs, 5) Recommend mitigations.",
+        "tags" => ["threat-hunting", "security", "investigation"],
+        "prompt_type" => "template",
+        "complexity" => "advanced"
+      },
+      %{
+        "id" => "social-media-collection",
+        "title" => "Social Media OSINT Collection",
+        "description" => "Systematic social media intelligence collection with platform-specific techniques and ethical guidelines.",
+        "category" => "osint",
+        "content" => "Conduct social media OSINT collection for {{target}}. Cover: LinkedIn professional profile, Twitter/X activity patterns, Facebook public data, GitHub repositories and contributions. Apply ethical collection guidelines and document all sources.",
+        "tags" => ["osint", "social-media", "collection"],
+        "prompt_type" => "template",
+        "complexity" => "intermediate"
+      }
+    ]
   end
 
   defp build_query_params(socket) do
