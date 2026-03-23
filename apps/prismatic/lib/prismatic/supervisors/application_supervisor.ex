@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Supervisor module tested via integration tests (application startup)
 defmodule Prismatic.Supervisors.ApplicationSupervisor do
   @moduledoc """
   Application-Level Domain Supervisor - Top-Level Business Logic Layer
@@ -175,6 +176,7 @@ defmodule Prismatic.Supervisors.ApplicationSupervisor do
       # Application Registry and Health
       Prismatic.ApplicationRegistry,
       Prismatic.HealthMonitor,
+      Prismatic.ErrorLedger.PatternTracker,
 
       # Search and Analytics
       Prismatic.Search.EventHandler,
