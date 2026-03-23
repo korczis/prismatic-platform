@@ -156,7 +156,7 @@
               <h3 class="text-lg font-semibold text-white">Recent Events</h3>
             </div>
             <div class="p-6 max-h-96 overflow-y-auto">
-              <%= if length(@recent_events) > 0 do %>
+              <%= if @recent_events != [] do %>
                 <div class="space-y-3">
                   <%= for event <- Enum.take(@recent_events, 10) do %>
                     <div class="flex items-center justify-between p-3 bg-gray-800 rounded-lg">
@@ -199,7 +199,7 @@
               <h3 class="text-lg font-semibold text-white">Threat Level Distribution</h3>
             </div>
             <div class="p-6">
-              <%= if map_size(Map.get(@threat_stats, :threat_level_distribution, %{})) > 0 do %>
+              <%= if Map.get(@threat_stats, :threat_level_distribution, %{}) != %{} do %>
                 <div class="space-y-3">
                   <%= for {level, count} <- Map.get(@threat_stats, :threat_level_distribution, %{}) do %>
                     <div class="flex items-center justify-between">
@@ -326,7 +326,7 @@
 <!-- Event History -->
                   <div>
                     <h4 class="text-white font-medium mb-3">Recent Events</h4>
-                    <%= if length(Map.get(@session_details, :event_history, [])) > 0 do %>
+                    <%= if Map.get(@session_details, :event_history, []) != [] do %>
                       <div class="space-y-2 max-h-48 overflow-y-auto">
                         <%= for event <- Enum.take(Map.get(@session_details, :event_history, []), 10) do %>
                           <div class="flex items-center justify-between p-3 bg-gray-800 rounded">
@@ -364,7 +364,7 @@
             <h3 class="text-lg font-semibold text-white">Event Correlations</h3>
           </div>
           <div class="p-6">
-            <%= if length(@correlations) > 0 do %>
+            <%= if @correlations != [] do %>
               <div class="space-y-4">
                 <%= for correlation <- Enum.take(@correlations, 20) do %>
                   <div class="p-4 bg-gray-800 rounded-lg">
@@ -377,7 +377,7 @@
                     <p class="text-gray-300 text-sm mb-3">{Map.get(correlation, :description, "")}</p>
                     <div class="flex items-center justify-between text-sm">
                       <span class="text-gray-400">
-                        Events: {length(Map.get(correlation, :correlating_events, [])) + 1}
+                        Events: {Enum.count(Map.get(correlation, :correlating_events, [])) + 1}
                       </span>
                       <span class="text-gray-400">
                         Window: {format_duration(Map.get(correlation, :correlation_window_ms))}
@@ -401,7 +401,7 @@
             <h3 class="text-lg font-semibold text-white">Active Workflows</h3>
           </div>
           <div class="p-6">
-            <%= if length(@active_workflows) > 0 do %>
+            <%= if @active_workflows != [] do %>
               <div class="space-y-4">
                 <%= for workflow_data <- Enum.take(@active_workflows, 20) do %>
                   <div class="p-4 bg-gray-800 rounded-lg">
@@ -414,7 +414,7 @@
                     <p class="text-gray-300 text-sm mb-3">{get_in(workflow_data, [:workflow, :description]) || ""}</p>
                     <div class="flex items-center justify-between text-sm">
                       <span class="text-gray-400">
-                        Steps: {length(get_in(workflow_data, [:workflow, :workflow_steps]) || [])}
+                        Steps: {Enum.count(get_in(workflow_data, [:workflow, :workflow_steps]) || [])}
                       </span>
                       <span class="text-gray-400">
                         Duration: {format_duration(get_in(workflow_data, [:workflow, :estimated_duration_ms]))}

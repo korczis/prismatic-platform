@@ -42,11 +42,12 @@ defmodule PrismaticWeb.Intelligence.LiveCommandCenterLive do
     # Initialize state (modules may not be available yet)
     {orchestrator_stats, correlator_stats, workflow_stats, threat_stats} =
       try do
-        {:ok, o} = safe_call(PrismaticLiveIntelligence.LiveOrchestrator, :get_statistics, [], {:ok, %{}})
-        {:ok, c} = safe_call(PrismaticLiveIntelligence.EventCorrelator, :get_statistics, [], {:ok, %{}})
-        {:ok, w} = safe_call(PrismaticLiveIntelligence.AdaptiveWorkflow, :get_statistics, [], {:ok, %{}})
-        {:ok, t} = safe_call(PrismaticLiveIntelligence.ThreatAssessment, :get_statistics, [], {:ok, %{}})
-        {o, c, w, t}
+        {
+          safe_stats(PrismaticLiveIntelligence.LiveOrchestrator),
+          safe_stats(PrismaticLiveIntelligence.EventCorrelator),
+          safe_stats(PrismaticLiveIntelligence.AdaptiveWorkflow),
+          safe_stats(PrismaticLiveIntelligence.ThreatAssessment)
+        }
       rescue
         e ->
           Logger.warning("LiveCommandCenterLive mount data load failed: #{inspect(e)}")
@@ -393,10 +394,10 @@ defmodule PrismaticWeb.Intelligence.LiveCommandCenterLive do
 
   # Private functions
   defp refresh_statistics(socket) do
-    {:ok, orchestrator_stats} = safe_call(PrismaticLiveIntelligence.LiveOrchestrator, :get_statistics, [], {:ok, %{}})
-    {:ok, correlator_stats} = safe_call(PrismaticLiveIntelligence.EventCorrelator, :get_statistics, [], {:ok, %{}})
-    {:ok, workflow_stats} = safe_call(PrismaticLiveIntelligence.AdaptiveWorkflow, :get_statistics, [], {:ok, %{}})
-    {:ok, threat_stats} = safe_call(PrismaticLiveIntelligence.ThreatAssessment, :get_statistics, [], {:ok, %{}})
+    orchestrator_stats = safe_stats(PrismaticLiveIntelligence.LiveOrchestrator)
+    correlator_stats = safe_stats(PrismaticLiveIntelligence.EventCorrelator)
+    workflow_stats = safe_stats(PrismaticLiveIntelligence.AdaptiveWorkflow)
+    threat_stats = safe_stats(PrismaticLiveIntelligence.ThreatAssessment)
 
     socket
     |> assign(:orchestrator_stats, orchestrator_stats)
@@ -409,18 +410,18 @@ defmodule PrismaticWeb.Intelligence.LiveCommandCenterLive do
       socket
   end
 
-  defp format_duration(ms) when is_integer(ms) do
-    cond do
-      ms < 1000 -> "#{ms}ms"
-      ms < 60_000 -> "#{Float.round(ms / 1000, 1)}s"
-      ms < 3_600_000 -> "#{Float.round(ms / 60_000, 1)}m"
-      true -> "#{Float.round(ms / 3_600_000, 1)}h"
+  defp safe_stats(module) do
+    case safe_call(module, :get_statistics, [], {:ok, %{}}) do
+      {:ok, stats} when is_map(stats) -> stats
+      _ -> %{}
     end
   end
 
-  defp format_duration(ms) when is_float(ms) do
+  defp format_duration(nil), do: "N/A"
+
+  defp format_duration(ms) when is_number(ms) do
     cond do
-      ms < 1000 -> "#{Float.round(ms, 0)}ms"
+      ms < 1000 -> "#{round(ms)}ms"
       ms < 60_000 -> "#{Float.round(ms / 1000, 1)}s"
       ms < 3_600_000 -> "#{Float.round(ms / 60_000, 1)}m"
       true -> "#{Float.round(ms / 3_600_000, 1)}h"
@@ -429,9 +430,13 @@ defmodule PrismaticWeb.Intelligence.LiveCommandCenterLive do
 
   defp format_duration(_), do: "N/A"
 
+  defp format_timestamp(nil), do: "N/A"
+
   defp format_timestamp(timestamp) when is_number(timestamp) do
     datetime = DateTime.from_unix!(timestamp, :millisecond)
     Calendar.strftime(datetime, "%H:%M:%S")
+  rescue
+    _ -> "N/A"
   end
 
   defp format_timestamp(_), do: "N/A"
@@ -456,8 +461,9 @@ defmodule PrismaticWeb.Intelligence.LiveCommandCenterLive do
 
   defp format_confidence(_), do: "N/A"
 
-  defp safe_percent(value) do
-    val = value || 0
-    Float.round((val + 0.0) * 100, 1)
-  end
+  # DOCS:NO_DOCTEST_OK - LiveView helper, not suitable for doctest
+  @doc "Safely converts a ratio (0.0-1.0) to a percentage."
+  @spec safe_percent(term()) :: float()
+  def safe_percent(value) when is_number(value), do: Float.round(value * 100.0, 1)
+  def safe_percent(_), do: 0.0
 end

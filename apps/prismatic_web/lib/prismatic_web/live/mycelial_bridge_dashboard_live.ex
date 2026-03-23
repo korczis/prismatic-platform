@@ -82,9 +82,15 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
           prepend_emergent_pattern(socket, data)
 
         :full_sync_completed ->
-          socket
-          |> put_flash(:info, "Full synchronization completed")
-          |> fetch_bridge_data()
+          try do
+            socket
+            |> put_flash(:info, "Full synchronization completed")
+            |> fetch_bridge_data()
+          rescue
+            e ->
+              Logger.warning("fetch_bridge_data failed in full_sync_completed: #{inspect(e)}")
+              put_flash(socket, :info, "Full synchronization completed")
+          end
 
         :health_check ->
           assign(socket, bridge_health: data)
@@ -171,25 +177,31 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
   end
 
   defp call_bridge(request) do
-    if Code.ensure_loaded?(MycelialBridge) and Process.whereis(MycelialBridge) != nil do
-      case request do
-        :get_status -> MycelialBridge.get_status()
-        :get_health -> MycelialBridge.get_health()
-        :get_emergent_patterns -> MycelialBridge.get_emergent_patterns()
-        :sync_all_editors -> MycelialBridge.sync_all_editors()
-        :heal -> MycelialBridge.heal()
-        {:propagate_pattern, type, data, opts} -> MycelialBridge.propagate_pattern(type, data, opts)
-        _ -> {:error, :unknown_request}
-      end
-    else
-      {:error, :bridge_not_available}
+    case Process.whereis(MycelialBridge) do
+      nil ->
+        {:error, :bridge_not_available}
+
+      _pid ->
+        try do
+          case request do
+            :get_status -> MycelialBridge.get_status()
+            :get_health -> MycelialBridge.get_health()
+            :get_emergent_patterns -> MycelialBridge.get_emergent_patterns()
+            :sync_all_editors -> MycelialBridge.sync_all_editors()
+            :heal -> MycelialBridge.heal()
+            {:propagate_pattern, type, data, opts} -> MycelialBridge.propagate_pattern(type, data, opts)
+            _ -> {:error, :unknown_request}
+          end
+        rescue
+          e ->
+            Logger.warning("MycelialBridge call failed: #{inspect(e)}")
+            {:error, e}
+        catch
+          :exit, reason ->
+            Logger.warning("MycelialBridge call exited: #{inspect(reason)}")
+            {:error, :bridge_exit}
+        end
     end
-  rescue
-    e -> {:error, e}
-  catch
-    :exit, reason ->
-      Logger.warning("MycelialBridge call exited: #{inspect(reason)}")
-      {:error, :bridge_exit}
   end
 
   defp elem_or_nil({:ok, value}, _), do: value
@@ -319,7 +331,7 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
           />
           <.metric_card
             title="Avg Latency"
-            value={"#{round(get_in(@bridge_status, [:metrics, :avg_propagation_latency_ms]) || 0)}ms"}
+            value={"#{safe_round(get_in(@bridge_status, [:metrics, :avg_propagation_latency_ms]))}ms"}
             color="purple"
           />
         </div>
@@ -710,6 +722,9 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
 
     "#{successful}/#{total}"
   end
+
+  defp safe_round(value) when is_number(value), do: round(value)
+  defp safe_round(_), do: 0
 
   defp format_confidence(nil), do: "N/A"
   defp format_confidence(conf) when is_number(conf), do: "#{round(conf * 100)}%"
