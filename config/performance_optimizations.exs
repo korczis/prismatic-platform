@@ -13,7 +13,7 @@ config :logger,
   truncate: 4096,
   # Increase minimum flush timeout to batch writes
   handle_otp_reports: true,
-  handle_sasl_reports: false,
+  handle_sasl_reports: true,
   # Optimize logger disk writes
   discard_threshold: 1000
 
