@@ -699,25 +699,54 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
   # Private Functions
 
   defp load_prompts(socket) do
-    # Load prompts from Meilisearch osint_sources index
     query_params = build_query_params(socket)
 
     case search_meilisearch(query_params) do
       {:ok, results} ->
-        socket
-        |> assign(:prompts, results["hits"] || [])
-        |> assign(:total_prompts, results["estimatedTotalHits"] || 0)
-        |> assign(:loading, false)
+        hits = results["hits"] || []
+        total = results["estimatedTotalHits"] || length(hits)
+
+        if hits == [] do
+          load_fallback_prompts(socket)
+        else
+          socket
+          |> assign(:prompts, hits)
+          |> assign(:total_prompts, total)
+          |> assign(:loading, false)
+        end
 
       {:error, reason} ->
-        Logger.error("Failed to load prompts: #{inspect(reason)}")
-
-        socket
-        |> assign(:prompts, [])
-        |> assign(:total_prompts, 0)
-        |> assign(:loading, false)
-        |> put_flash(:error, "Failed to load prompts")
+        Logger.warning("[LlmPromptLibrary] Meilisearch load failed: #{inspect(reason)}, using fallback")
+        load_fallback_prompts(socket)
     end
+  end
+
+  defp load_fallback_prompts(socket) do
+    fallback =
+      try do
+        PrismaticWeb.Contexts.PromptLibraryContext.list_prompts(limit: socket.assigns.per_page)
+      rescue
+        _ -> []
+      end
+
+    prompts =
+      Enum.map(fallback, fn p ->
+        %{
+          "id" => Map.get(p, :id, ""),
+          "title" => Map.get(p, :title, "Untitled"),
+          "description" => Map.get(p, :description, ""),
+          "category" => Map.get(p, :category, "general"),
+          "content" => Map.get(p, :content, ""),
+          "tags" => Map.get(p, :tags, []),
+          "prompt_type" => Map.get(p, :prompt_type, "system"),
+          "complexity" => Map.get(p, :complexity, "basic")
+        }
+      end)
+
+    socket
+    |> assign(:prompts, prompts)
+    |> assign(:total_prompts, length(prompts))
+    |> assign(:loading, false)
   end
 
   defp build_query_params(socket) do
@@ -748,11 +777,13 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
   end
 
   defp search_meilisearch(params) do
-    # Call Meilisearch API
+    config = Application.get_env(:prismatic, :meilisearch, [])
+
     adapter =
       PrismaticStorageMeilisearch.new(
-        host: "http://localhost:7700",
-        index_name: "osint_sources"
+        host: Keyword.get(config, :host, "http://localhost:7700"),
+        api_key: Keyword.get(config, :api_key),
+        index_name: "prompt_library"
       )
 
     PrismaticStorageMeilisearch.search(adapter, params.q || "",
