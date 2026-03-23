@@ -1,6 +1,7 @@
+# TACH:EXEMPT - Statistics update only
 defmodule PrismaticAgents.Runtime.Factory do
   @moduledoc """
-  Agent Factory for spawning and managing 531+ AIAD agents.
+  Agent Factory for spawning and managing 1,085+ AIAD agents.
 
   Provides centralized agent instantiation from AIAD specifications with:
   - Bulk agent spawning from .aiad/agents/*.agent.md definitions
@@ -13,7 +14,7 @@ defmodule PrismaticAgents.Runtime.Factory do
   ## Architecture
 
   The factory implements a three-layer spawning strategy:
-  1. **Bulk Spawn**: Load all 531 AIAD agents on system start
+  1. **Bulk Spawn**: Load all 1,085 AIAD agents on system start
   2. **Dynamic Spawn**: Create agents on-demand for new specifications
   3. **Pool Management**: Maintain optimal agent pools based on demand
 
@@ -71,7 +72,7 @@ defmodule PrismaticAgents.Runtime.Factory do
   ## Examples
 
       iex> {:ok, count} = PrismaticAgents.Runtime.Factory.spawn_all_agents()
-      iex> count >= 531
+      iex> count >= 1_085
       true
 
   ## Returns
@@ -150,7 +151,7 @@ defmodule PrismaticAgents.Runtime.Factory do
 
   @impl true
   def init(opts) do
-    Logger.info("Starting Agent Factory for 531+ AIAD agents")
+    Logger.info("Starting Agent Factory for 1,085+ AIAD agents")
 
     state = %__MODULE__{
       spawned_agents: %{},

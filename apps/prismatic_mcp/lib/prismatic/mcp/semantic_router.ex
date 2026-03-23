@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Statistics update only
 defmodule Prismatic.MCP.SemanticRouter do
   @moduledoc """
   Semantic Agent Routing for Intelligent Task Distribution
@@ -6,7 +7,7 @@ defmodule Prismatic.MCP.SemanticRouter do
   tasks to the most appropriate AIAD agents based on:
 
   - **Semantic Similarity**: NLP-based task-capability matching
-  - **Agent Specialization**: Deep analysis of 531 AIAD agent capabilities
+  - **Agent Specialization**: Deep analysis of 1,085 AIAD agent capabilities
   - **Workload Balancing**: Real-time load distribution
   - **Performance History**: Learning from past routing decisions
   - **Context Awareness**: Session-based routing optimization

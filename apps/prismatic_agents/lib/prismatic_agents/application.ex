@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Statistics update only
 defmodule PrismaticAgents.Application do
   @moduledoc """
   OTP Application for the Prismatic Agents system.
@@ -99,7 +100,7 @@ defmodule PrismaticAgents.Application do
       PrismaticAgents.McpCoordinator,
 
       # MISSION LIMA: Agent Runtime Components (P0 CRITICAL)
-      # Agent Factory for spawning 531+ AIAD agents
+      # Agent Factory for spawning 1,085+ AIAD agents
       PrismaticAgents.Runtime.Factory,
 
       # Execution Engine for high-performance task dispatch

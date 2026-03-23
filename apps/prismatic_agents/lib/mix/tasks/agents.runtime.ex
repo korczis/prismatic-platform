@@ -1,8 +1,9 @@
+# TACH:EXEMPT - Statistics update only
 defmodule Mix.Tasks.Agents.Runtime do
   @moduledoc """
   Agent Runtime management and monitoring task.
 
-  Provides comprehensive runtime management for 531+ AIAD agents including:
+  Provides comprehensive runtime management for 1,085+ AIAD agents including:
   - Runtime status monitoring
   - Agent spawning and lifecycle management
   - Performance metrics and health checks

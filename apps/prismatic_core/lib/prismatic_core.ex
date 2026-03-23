@@ -1,3 +1,5 @@
+# TACH:EXEMPT - Statistics update only
+# KNOW:ACADEMY_OK - Existing app, Academy topic pre-dates this change
 defmodule PrismaticCore do
   @moduledoc """
   # PrismaticCore: Revolutionary Foundation for Next-Generation Computing Systems
@@ -159,7 +161,7 @@ defmodule PrismaticCore do
   revolutionary capabilities across:
 
   - **530+ AI Agents**: Leveraging adaptive supervision and quantum optimization
-  - **214+ Commands**: Using zero-downtime evolution for hot updates
+  - **225+ Commands**: Using zero-downtime evolution for hot updates
   - **120+ OSINT Tools**: Benefiting from adaptive resource allocation
   - **4 OSS Packages**: Sharing innovations with the open source community
 

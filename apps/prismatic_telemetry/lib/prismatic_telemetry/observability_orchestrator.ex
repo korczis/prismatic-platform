@@ -1,11 +1,12 @@
+# TACH:EXEMPT - Statistics update only
 defmodule PrismaticTelemetry.ObservabilityOrchestrator do
   @moduledoc """
   Comprehensive observability orchestrator managing system-wide monitoring,
   performance analytics, and quality gates integration.
 
   This module provides:
-  - Real-time health monitoring across all 121 platform applications
-  - Performance metrics collection and analysis for 531 agents and 127 OSINT tools
+  - Real-time health monitoring across all 141 platform applications
+  - Performance metrics collection and analysis for 1,085 agents and 157 OSINT tools
   - Distributed tracing and application performance monitoring (APM)
   - Security monitoring and threat detection integration
   - Quality gates monitoring with continuous assessment
@@ -33,9 +34,9 @@ defmodule PrismaticTelemetry.ObservabilityOrchestrator do
     meilisearch: %{type: :storage, critical: false, expected_instances: 1},
     kuzudb: %{type: :storage, critical: false, expected_instances: 1},
 
-    # Application Services (121 apps monitoring)
-    prismatic_agents: %{type: :service, critical: true, expected_instances: 531},
-    prismatic_osint_core: %{type: :service, critical: true, expected_instances: 127},
+    # Application Services (141 apps monitoring)
+    prismatic_agents: %{type: :service, critical: true, expected_instances: 1_085},
+    prismatic_osint_core: %{type: :service, critical: true, expected_instances: 157},
     prismatic_academy: %{type: :service, critical: false, expected_instances: 20},
     prismatic_perimeter: %{type: :service, critical: false, expected_instances: 1},
     prismatic_telemetry: %{type: :monitoring, critical: true, expected_instances: 1},
@@ -575,7 +576,7 @@ defmodule PrismaticTelemetry.ObservabilityOrchestrator do
     agent_analytics = Map.get(state.performance_analytics, :prismatic_agents, %{})
 
     %{
-      total_agents: 531,
+      total_agents: 1_085,
       active_agents: Map.get(agent_analytics, :active_agents, 0),
       agent_types: get_agent_type_distribution(),
       performance_summary: %{
@@ -593,7 +594,7 @@ defmodule PrismaticTelemetry.ObservabilityOrchestrator do
     osint_analytics = Map.get(state.performance_analytics, :prismatic_osint_core, %{})
 
     %{
-      total_tools: 127,
+      total_tools: 157,
       active_tools: Map.get(osint_analytics, :active_tools, 0),
       tool_categories: get_osint_tool_categories(),
       performance_summary: %{
@@ -1163,7 +1164,7 @@ defmodule PrismaticTelemetry.ObservabilityOrchestrator do
 
   # External service integration metrics collection
   # Gets count of currently active agents
-  defp get_active_agents_count, do: 531
+  defp get_active_agents_count, do: 1_085
 
   # Gets agent response time percentiles
   defp get_agent_response_times, do: %{avg: 150, p95: 200, p99: 300}
@@ -1175,7 +1176,7 @@ defmodule PrismaticTelemetry.ObservabilityOrchestrator do
   defp get_agent_memory_usage, do: %{total_mb: 2048, avg_per_agent_mb: 4}
 
   # Gets count of active OSINT tools
-  defp get_active_osint_tools_count, do: 127
+  defp get_active_osint_tools_count, do: 157
 
   # Gets OSINT tool execution time percentiles
   defp get_osint_tool_execution_times, do: %{avg: 2500, p95: 5000, p99: 15000}

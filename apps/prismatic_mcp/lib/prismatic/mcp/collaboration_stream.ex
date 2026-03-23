@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Statistics update only
 defmodule Prismatic.MCP.CollaborationStream do
   @moduledoc """
   Real-Time Streaming Coordination for MCP-AIAD Agent Collaboration
@@ -10,7 +11,7 @@ defmodule Prismatic.MCP.CollaborationStream do
 
   - **Real-time Agent Coordination**: Sub-100ms latency between agent handoffs
   - **Distributed OTP Architecture**: Fault-tolerant across multiple nodes
-  - **Streaming AIAD Integration**: Live integration with 531 AIAD agents
+  - **Streaming AIAD Integration**: Live integration with 1,085 AIAD agents
   - **Parallel Processing Pipelines**: Multiple concurrent agent streams
   - **Blackboard Synchronization**: Real-time shared memory coordination
   - **Event Sourcing**: Complete audit trail of all coordination events

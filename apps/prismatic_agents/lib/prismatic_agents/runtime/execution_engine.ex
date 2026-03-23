@@ -1,7 +1,7 @@
 # TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticAgents.Runtime.ExecutionEngine do
   @moduledoc """
-  High-performance execution engine for dispatching tasks to 531+ AIAD agents.
+  High-performance execution engine for dispatching tasks to 1,085+ AIAD agents.
 
   Provides enterprise-grade task execution with:
   - Intelligent task routing and load balancing
@@ -188,7 +188,7 @@ defmodule PrismaticAgents.Runtime.ExecutionEngine do
 
   @impl true
   def init(opts) do
-    Logger.info("Starting Execution Engine for 531+ AIAD agents")
+    Logger.info("Starting Execution Engine for 1,085+ AIAD agents")
 
     config = %{
       max_concurrent: Keyword.get(opts, :max_concurrent, @default_max_concurrent),

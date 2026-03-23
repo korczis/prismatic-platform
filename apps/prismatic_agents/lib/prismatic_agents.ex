@@ -1,3 +1,5 @@
+# TACH:EXEMPT - Statistics update only
+# KNOW:ACADEMY_OK - Existing app, Academy topic pre-dates this change
 defmodule PrismaticAgents do
   @moduledoc """
   Enterprise-grade Agent Registry, Management, Coordination, and Performance System.
@@ -664,7 +666,7 @@ defmodule PrismaticAgents do
   ## MISSION LIMA: Agent Runtime API (P0 CRITICAL)
 
   @doc """
-  Spawns all 531+ AIAD agents from specifications.
+  Spawns all 1,085+ AIAD agents from specifications.
 
   Uses the Agent Factory to spawn all agents in optimized batches with
   comprehensive lifecycle management.
@@ -672,7 +674,7 @@ defmodule PrismaticAgents do
   ## Examples
 
       iex> {:ok, count} = PrismaticAgents.spawn_all_agents()
-      iex> count >= 531
+      iex> count >= 1_085
       true
 
   """
@@ -684,7 +686,7 @@ defmodule PrismaticAgents do
   @doc """
   Initializes the complete agent runtime system.
 
-  Performs full initialization of the 531+ agent runtime including:
+  Performs full initialization of the 1,085+ agent runtime including:
   - Agent discovery and specification loading
   - Controlled agent spawning in optimized batches
   - Lifecycle management setup
@@ -693,7 +695,7 @@ defmodule PrismaticAgents do
   ## Examples
 
       iex> {:ok, status} = PrismaticAgents.initialize_runtime()
-      iex> status.agents_spawned >= 531
+      iex> status.agents_spawned >= 1_085
       true
 
   """

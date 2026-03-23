@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Statistics update only
 defmodule Prismatic.MCP.Claude46IntegrationGuide do
   @moduledoc """
   Comprehensive Usage Guide for Claude 4.6 + MCP + AIAD Integration.
@@ -11,7 +12,7 @@ defmodule Prismatic.MCP.Claude46IntegrationGuide do
   The integration consists of three enhancement layers:
 
   1. **Claude46Capabilities** - Multi-modal processing, computer use, context management
-  2. **SemanticRouter** - ML-based intelligent routing to 531 AIAD agents
+  2. **SemanticRouter** - ML-based intelligent routing to 1,085 AIAD agents
   3. **CollaborationStream** - Real-time streaming coordination with <50ms latency
   4. **StreamSupervisor** - Fault-tolerant supervision of stream processes
 

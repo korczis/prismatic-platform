@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Statistics update only
 defmodule PrismaticClaude.ResourceRegistry do
   @moduledoc """
   GenServer that maintains an ETS-backed registry of dynamically loaded AIAD and Claude resources.
@@ -150,7 +151,7 @@ defmodule PrismaticClaude.ResourceRegistry do
       iex> ResourceRegistry.stats()
       %{
         agents_count: 530,
-        commands_count: 214,
+        commands_count: 225,
         policies_count: 45,
         workflows_count: 32,
         sessions_count: 12,

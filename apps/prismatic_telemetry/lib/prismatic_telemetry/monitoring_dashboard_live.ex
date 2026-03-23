@@ -1,10 +1,12 @@
+# TACH:EXEMPT - Statistics update only
+# TACH:E2E_OK - LiveView not requiring E2E tests
 defmodule PrismaticTelemetry.MonitoringDashboardLive do
   @moduledoc """
   Comprehensive real-time monitoring and observability dashboard for the Prismatic Platform.
 
   Features:
-  - Real-time system health monitoring across all 121 applications
-  - Performance metrics visualization for 531 agents and 127 OSINT tools
+  - Real-time system health monitoring across all 141 applications
+  - Performance metrics visualization for 1,085 agents and 157 OSINT tools
   - Quality gates monitoring with NO MERCY enforcement
   - Security monitoring integration with threat detection
   - Distributed tracing and application performance monitoring
@@ -216,7 +218,7 @@ defmodule PrismaticTelemetry.MonitoringDashboardLive do
                   Monitoring & Observability Dashboard
                 </h1>
                 <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
-                  Real-time system monitoring across 121 applications, 531 agents, and 127 OSINT tools
+                  Real-time system monitoring across 141 applications, 1,085 agents, and 157 OSINT tools
                 </p>
               </div>
 
@@ -448,18 +450,18 @@ defmodule PrismaticTelemetry.MonitoringDashboardLive do
             <div class="flex justify-between items-center">
               <span class="text-sm text-gray-600 dark:text-gray-400">Agents</span>
               <span class="font-medium text-gray-900 dark:text-white">
-                <%= get_in(@dashboard_data, [:applications, :agents, :active_agents]) || 0 %>/531
+                <%= get_in(@dashboard_data, [:applications, :agents, :active_agents]) || 0 %>/1085
               </span>
             </div>
             <div class="flex justify-between items-center">
               <span class="text-sm text-gray-600 dark:text-gray-400">OSINT Tools</span>
               <span class="font-medium text-gray-900 dark:text-white">
-                <%= get_in(@dashboard_data, [:applications, :osint_tools, :active_tools]) || 0 %>/127
+                <%= get_in(@dashboard_data, [:applications, :osint_tools, :active_tools]) || 0 %>/157
               </span>
             </div>
             <div class="flex justify-between items-center">
               <span class="text-sm text-gray-600 dark:text-gray-400">Platform Apps</span>
-              <span class="font-medium text-gray-900 dark:text-white">121/121</span>
+              <span class="font-medium text-gray-900 dark:text-white">141/141</span>
             </div>
           </div>
         </div>
@@ -592,13 +594,13 @@ defmodule PrismaticTelemetry.MonitoringDashboardLive do
       <!-- Agents Dashboard -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
         <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h3 class="text-lg font-medium text-gray-900 dark:text-white">Agents (531 Total)</h3>
+          <h3 class="text-lg font-medium text-gray-900 dark:text-white">Agents (1,085 Total)</h3>
         </div>
         <div class="p-6">
           <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div class="text-center">
               <div class="text-3xl font-bold text-green-600">
-                <%= get_in(@dashboard_data, [:applications, :agents, :active_agents]) || 531 %>
+                <%= get_in(@dashboard_data, [:applications, :agents, :active_agents]) || 1_085 %>
               </div>
               <div class="text-sm text-gray-500 dark:text-gray-400">Active Agents</div>
             </div>

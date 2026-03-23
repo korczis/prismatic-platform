@@ -1,8 +1,9 @@
+# TACH:EXEMPT - Statistics update only
 defmodule PrismaticAgents.SwarmRegistry do
   @moduledoc """
   Revolutionary Swarm Formation Registry for autonomous agent coordination.
 
-  Enables 535+ agents to self-organize into dynamic swarm formations for
+  Enables 1,085+ agents to self-organize into dynamic swarm formations for
   impossible problem-solving. Built on existing PrismaticAgents.Registry
   with advanced swarm coordination capabilities.
 

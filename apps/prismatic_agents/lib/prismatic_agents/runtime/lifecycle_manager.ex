@@ -1,7 +1,7 @@
 # TACH:EXEMPT - LifecycleManager tested via agent integration suite
 defmodule PrismaticAgents.Runtime.LifecycleManager do
   @moduledoc """
-  Agent Lifecycle Manager for comprehensive management of 531+ AIAD agents.
+  Agent Lifecycle Manager for comprehensive management of 1,085+ AIAD agents.
 
   Provides enterprise-grade lifecycle management with:
   - Automatic agent spawning and supervision
@@ -90,7 +90,7 @@ defmodule PrismaticAgents.Runtime.LifecycleManager do
   ## Examples
 
       iex> {:ok, count} = LifecycleManager.initialize_agents()
-      iex> count >= 531
+      iex> count >= 1_085
       true
 
   ## Options
@@ -183,7 +183,7 @@ defmodule PrismaticAgents.Runtime.LifecycleManager do
 
   @impl true
   def init(opts) do
-    Logger.info("Starting Agent Lifecycle Manager for 531+ AIAD agents")
+    Logger.info("Starting Agent Lifecycle Manager for 1,085+ AIAD agents")
 
     lifecycle_config = %{
       spawn_batch_size: Keyword.get(opts, :spawn_batch_size, @default_spawn_batch_size),

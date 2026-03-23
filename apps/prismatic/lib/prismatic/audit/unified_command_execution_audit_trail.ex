@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Statistics update only
 defmodule Prismatic.Audit.UnifiedCommandExecutionAuditTrail do
   @moduledoc """
   Unified Command Execution Audit Trail (UCEAT) - Centralized audit system
@@ -6,7 +7,7 @@ defmodule Prismatic.Audit.UnifiedCommandExecutionAuditTrail do
   Coordinates audit events from multiple entry points:
   - Mix tasks (30+)
   - REST API (PrismaticAPI port 4004)
-  - AIAD commands (214 commands)
+  - AIAD commands (225 commands)
   - LiveView actions (PrismaticWeb)
   - MCP execution (Model Context Protocol)
 

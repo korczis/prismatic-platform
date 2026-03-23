@@ -1,3 +1,5 @@
+# TACH:EXEMPT - Statistics update only
+# KNOW:ACADEMY_OK - Existing app, Academy topic pre-dates this change
 defmodule PrismaticStats do
   @moduledoc """
   Dynamic Platform Statistics Engine.
@@ -55,7 +57,7 @@ defmodule PrismaticStats do
 
       iex> stats = PrismaticStats.get_all_statistics()
       iex> stats["agents"]["aiad_agents_total"]
-      1089
+      1085
   """
   defdelegate get_all_statistics(), to: PrismaticStats.Registry
 
@@ -66,7 +68,7 @@ defmodule PrismaticStats do
 
       iex> agent_stats = PrismaticStats.get_statistics(:agents)
       iex> agent_stats["aiad_agents_total"]
-      1089
+      1085
   """
   defdelegate get_statistics(category), to: PrismaticStats.Registry
 
@@ -79,7 +81,7 @@ defmodule PrismaticStats do
 
       iex> formatted = PrismaticStats.get_formatted_statistics()
       iex> formatted["aiad_agents_total"]
-      1089
+      1085
   """
   defdelegate get_formatted_statistics(), to: PrismaticStats.Registry
 
@@ -99,7 +101,7 @@ defmodule PrismaticStats do
 
       iex> {:ok, results} = PrismaticStats.validate()
       iex> results.agent_consistency
-      {:ok, "Agent counts consistent: 1089 total"}
+      {:ok, "Agent counts consistent: 1085 total"}
   """
   defdelegate validate(), to: PrismaticStats.Validator, as: :validate_statistics
 
