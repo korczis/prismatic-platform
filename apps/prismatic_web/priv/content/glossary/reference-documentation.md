@@ -171,7 +171,7 @@ The Prismatic Platform enforces documentation standards for all public functions
 
 ## ExDoc: Generating Reference Documentation
 
-Elixir's ExDoc tool generates HTML reference documentation from code annotations. The Prismatic Platform uses ExDoc to produce navigable, searchable documentation for all 115 umbrella applications:
+Elixir's ExDoc tool generates HTML reference documentation from code annotations. The Prismatic Platform uses ExDoc to produce navigable, searchable documentation for all 141 umbrella applications:
 
 ```elixir
 # In mix.exs of each umbrella application
@@ -264,7 +264,7 @@ The generated OpenAPI spec is served at `/api/openapi` as JSON and rendered thro
 
 ## CLAUDE.md as Reference Documentation
 
-Each of the 115 umbrella applications in the Prismatic Platform has a `CLAUDE.md` file that serves as both human-readable reference documentation and machine-readable context for AI-assisted development:
+Each of the 141 umbrella applications in the Prismatic Platform has a `CLAUDE.md` file that serves as both human-readable reference documentation and machine-readable context for AI-assisted development:
 
 | Section | Purpose | Content |
 |---------|---------|---------|

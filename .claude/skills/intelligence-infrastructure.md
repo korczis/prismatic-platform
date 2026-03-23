@@ -6,8 +6,8 @@ Comprehensive skill for managing the platform's intelligence systems: Power Grap
 
 The platform operates multiple intelligence subsystems:
 - **Power Graph**: Entity-relationship intelligence system (KuzuDB graph database)
-- **OSINT Toolbox**: 127 self-registering intelligence tools across 7 categories
-- **Agent Runtime**: 535 autonomous agents across 16 specialized domains
+- **OSINT Toolbox**: 157 self-registering intelligence tools across 7 categories
+- **Agent Runtime**: 1,085 autonomous agents across 16 specialized domains
 - **Investigation Engine**: Coordinated OSINT and DD investigations
 - **Intelligence Fusion**: Cross-system pattern analysis and synthesis
 
@@ -93,7 +93,7 @@ mix osint.adapter.run --provider shodan --params '{"ip": "target_ip"}'
 
 ### Agent Ecosystem Management
 ```bash
-# Agent runtime status (535 agents across 16 domains)
+# Agent runtime status (1,085 agents across 16 domains)
 mix agents.status --count --domains --health
 
 # Agent deployment by domain
@@ -232,7 +232,7 @@ mix kuzu.setup --entities --relationships --indexes
 # Current intelligence infrastructure status:
 # Power Graph: 20 entities, 17 relationships (populated)
 # OSINT Tools: 127 registered, 7 categories (active)
-# Agent Runtime: 535 agents, 16 domains (operational)
+# Agent Runtime: 1,085 agents, 16 domains (operational)
 # Investigation Engine: Multi-source coordination (ready)
 ```
 

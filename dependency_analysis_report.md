@@ -2,7 +2,7 @@
 
 **Datum analýzy**: 2026-03-11
 **Platform verze**: 0.6.0
-**Celkový počet apps**: 135 apps (~2.8M LOC)
+**Celkový počet apps**: 141 apps (~2.8M LOC)
 **Mix.exs files**: 172 soubory
 
 ---
@@ -223,7 +223,7 @@ prismatic_web                     # Web interface (LiveView)
 
 #### Intelligence & OSINT
 ```elixir
-prismatic_osint_sources          # 127 self-registering OSINT tools
+prismatic_osint_sources          # 157 self-registering OSINT tools
 ├── prismatic_osint_core         # OSINT framework
 ├── prismatic_osint_monitoring   # Continuous monitoring
 ├── prismatic_compliance         # NIS2/ZKB compliance
@@ -289,7 +289,7 @@ Agent-based apps pattern:
 ```
 
 #### Universal Quality Standard Compliance
-Z dokumentace: **106 umbrella apps, 55.5/60 avg quality score**
+Z dokumentace: **141 umbrella apps, 55.5/60 avg quality score**
 - ✅ **99/99 apps** mají standardní quality checks
 - ✅ **321 transformations** aplikováno (elixir versions, warnings_as_errors, dialyzer)
 - ⚠️ **Quality alias gap**: 10/99 apps nemají `quality` alias v mix.exs
@@ -487,7 +487,7 @@ end
 
 #### Microservice Extraction
 Kandidáti pro samostatné služby:
-1. **OSINT Tools**: 127 tools could be separate service
+1. **OSINT Tools**: 157 tools could be separate service
 2. **Report Generation**: PDF/document generation
 3. **Background Processing**: Oban workers
 4. **Metrics Collection**: Telemetry aggregation

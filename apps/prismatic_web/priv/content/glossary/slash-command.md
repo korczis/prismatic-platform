@@ -23,7 +23,7 @@ image_alt = "Slash Command - Prismatic Platform"
 
 ## Definition and Overview
 
-A Slash Command is a structured command interface, prefixed with a forward slash (`/`), that triggers specific agent behaviors, platform operations, or workflow automations within the Prismatic Platform. Slash commands provide a uniform, discoverable interface for interacting with the platform's 530+ [AIAD agents](@/glossary/aiad.md), 214 registered commands, and numerous automated workflows. They serve as the primary human-to-platform interaction layer, translating high-level intent (e.g., `/orchestrate`, `/fix`, `/investigate`) into coordinated multi-agent operations.
+A Slash Command is a structured command interface, prefixed with a forward slash (`/`), that triggers specific agent behaviors, platform operations, or workflow automations within the Prismatic Platform. Slash commands provide a uniform, discoverable interface for interacting with the platform's 530+ [AIAD agents](@/glossary/aiad.md), 225 registered commands, and numerous automated workflows. They serve as the primary human-to-platform interaction layer, translating high-level intent (e.g., `/orchestrate`, `/fix`, `/investigate`) into coordinated multi-agent operations.
 
 The slash command pattern originates from IRC (Internet Relay Chat) in the late 1980s, where commands prefixed with `/` were distinguished from regular chat messages. The pattern was subsequently adopted by Slack, Discord, and numerous other platforms due to its intuitive affordance: the `/` prefix unambiguously signals "this is a command, not content." The Prismatic Platform adopts this proven interaction pattern and extends it with a type-safe, schema-validated, agent-backed execution model that goes far beyond simple command dispatch.
 
@@ -88,7 +88,7 @@ The platform maintains a centralized command registry that indexes all available
 defmodule PrismaticAIAD.CommandRegistry do
   @moduledoc """
   Central registry for all AIAD slash commands. Provides discovery,
-  validation, and dispatch for the platform's 214 registered commands.
+  validation, and dispatch for the platform's 225 registered commands.
   Backed by ETS for O(1) lookup performance.
   """
 
@@ -268,7 +268,7 @@ end
 
 ## Command Categories
 
-The platform's 214 slash commands are organized into functional categories:
+The platform's 225 slash commands are organized into functional categories:
 
 ### Development Commands
 

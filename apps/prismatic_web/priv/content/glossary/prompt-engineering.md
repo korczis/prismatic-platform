@@ -419,7 +419,7 @@ Prompt engineering permeates the entire Prismatic Platform, from the CLAUDE.md s
 | Category | Count | Purpose |
 |----------|-------|---------|
 | **Agent prompt templates** | 530 | Define behavior for each AIAD agent |
-| **Command prompts** | 214 | Structure CLI command execution |
+| **Command prompts** | 225 | Structure CLI command execution |
 | **CLAUDE.md hierarchy** | 3 levels | Global, project, and session context |
 | **Ollama optimized prompts** | 15+ | Local model task templates |
 | **Quality gate prompts** | 13 | Domain-specific quality assessment |

@@ -403,7 +403,7 @@ The promo site at `sites/promo/` includes code examples in glossary entries, tec
 
 ### AIAD Agent and Command Documentation
 
-Each of the 530+ AIAD agents and 214 commands includes usage examples in their specification files. These examples document both the invocation syntax and expected outputs, serving as informal contracts for agent behavior.
+Each of the 530+ AIAD agents and 225 commands includes usage examples in their specification files. These examples document both the invocation syntax and expected outputs, serving as informal contracts for agent behavior.
 
 ### Developer Portal
 

@@ -318,7 +318,7 @@ This document describes the production-grade Elixir API endpoints implemented fo
 | coverage_real | ExCoveralls JSON + Quality DNA files | App-by-app Quality DNA analysis |
 | entities_graph_live | KuzuDB + SourceRegistry | Generated sample entities with realistic relationships |
 | performance_live | Phoenix telemetry + system metrics | Time-series simulation based on real patterns |
-| fitness_current | `mix seadf status` + Quality DNA | Known SEADF Gen 19 values (0.9995 fitness) |
+| fitness_current | `mix seadf status` + Quality DNA | Known SEADF Gen 19 values (0.999 fitness) |
 
 ### Error Handling & Resilience
 

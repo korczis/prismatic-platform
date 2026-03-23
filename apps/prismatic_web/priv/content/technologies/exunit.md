@@ -24,7 +24,7 @@ image_alt = "ExUnit - Prismatic Platform"
 
 ## Overview
 
-ExUnit is [Elixir](@/technologies/elixir.md)'s built-in testing framework and the foundation of the Prismatic Platform's comprehensive test suite spanning 5,532 test files. ExUnit provides async test execution, rich assertions, setup/teardown callbacks, test tagging, and doctest support -- all the tools needed for the platform's rigorous quality mandate. As a built-in framework, ExUnit is deeply integrated with the Mix build tool and the Elixir compiler, enabling features like automatic test discovery and compile-time test validation that external frameworks cannot provide.
+ExUnit is [Elixir](@/technologies/elixir.md)'s built-in testing framework and the foundation of the Prismatic Platform's comprehensive test suite spanning 5,883 test files. ExUnit provides async test execution, rich assertions, setup/teardown callbacks, test tagging, and doctest support -- all the tools needed for the platform's rigorous quality mandate. As a built-in framework, ExUnit is deeply integrated with the Mix build tool and the Elixir compiler, enabling features like automatic test discovery and compile-time test validation that external frameworks cannot provide.
 
 The Prismatic Platform uses ExUnit for unit tests, integration tests, property-based tests, and contract tests across all 90 applications. The platform's test suite runs in parallel by default, leveraging the [BEAM](@/technologies/beam.md)'s concurrency to execute thousands of tests in seconds. Database tests use [Ecto](@/technologies/ecto.md)'s SQL Sandbox for isolation, enabling concurrent database tests without data leaks between test cases. This parallel execution capability is essential for maintaining fast feedback loops in a codebase with thousands of tests.
 
@@ -191,7 +191,7 @@ ExUnit's async test execution leverages the BEAM's process model to run tests in
 
 | Metric | Value | Notes |
 |--------|-------|-------|
-| Test files | 5,532 | Across 90 umbrella applications |
+| Test files | 5,883 | Across 90 umbrella applications |
 | Parallel execution | Per-CPU-core | `async: true` tests run concurrently |
 | Typical test time | 1-10ms per test | Unit tests without I/O |
 | Database test time | 5-50ms per test | With Ecto SQL Sandbox |

@@ -250,7 +250,7 @@ defmodule PrismaticPerimeter.Compliance.SOC2.EvidenceCollector do
         domains_passing: 13,
         domains_total: 13,
         qdp_count: 0,
-        test_count: 5532,
+        test_count: 5883,
         warnings_count: 0,
         dialyzer_violations: 0,
         credo_violations: 0

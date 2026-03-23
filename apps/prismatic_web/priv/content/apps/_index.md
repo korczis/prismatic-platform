@@ -65,7 +65,7 @@ The 93 applications collectively comprise:
 |--------|-------|
 | **OTP Applications** | 93 |
 | **Elixir Source Files (.ex)** | 6,652 |
-| **Elixir Test Files (.exs)** | 5,532 |
+| **Elixir Test Files (.exs)** | 5,883 |
 | **Total Elixir Files** | 13,223 |
 | **Documentation Files** | 11,308 |
 | **Total Lines of Code** | ~2.8 million |
@@ -303,7 +303,7 @@ end
 |-----------|------|---------|
 | Full compilation (`mix compile`) | ~45s | All 93 apps from scratch |
 | Incremental compilation | ~2-5s | Single file change |
-| Full test suite (`mix test`) | ~90s | 5,532 test files |
+| Full test suite (`mix test`) | ~90s | 5,883 test files |
 | Single app tests | ~3-8s | Isolated app test suite |
 | [Dialyzer](@/glossary/dialyzer.md) analysis | ~120s | Full type analysis |
 

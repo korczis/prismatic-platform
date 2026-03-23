@@ -5,7 +5,7 @@
 
 ## Overview
 
-The Prismatic Platform consists of 115 umbrella applications, each implementing specific domain functionality:
+The Prismatic Platform consists of 141 umbrella applications, each implementing specific domain functionality:
 
 | Application | Description |
 |-------------|-------------|

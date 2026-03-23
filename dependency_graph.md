@@ -9,12 +9,12 @@
 30x  prismatic_storage_core      - Storage trait system
 20x  prismatic                   - Core business logic
 19x  prismatic_osint_core        - OSINT framework
-13x  prismatic_osint_sources     - 127 OSINT adapters
+13x  prismatic_osint_sources     - 157 OSINT adapters
 13x  prismatic_blackboard        - Blackboard pattern implementation
  9x  prismatic_storage           - Storage coordinator
  9x  prismatic_safety            - Quality floor guardian
  8x  prismatic_dd               - Due diligence pipeline
- 8x  prismatic_agents           - Agent system (535 agents)
+ 8x  prismatic_agents           - Agent system (1,085 agents)
  8x  prismatic_academy          - Interactive learning
  7x  prismatic_storage_ets      - In-memory storage
  7x  prismatic_bifurcation      - Decision branching
@@ -219,7 +219,7 @@ Many specialized tools and utilities maintain minimal dependencies for isolation
 4. **Testing**: Consolidate test helper patterns
 
 ### Microservice Extraction Candidates
-1. **OSINT Tools** (127 adapters) - Could be separate service
+1. **OSINT Tools** (157 adapters) - Could be separate service
 2. **Report Generation** - PDF/document processing
 3. **Background Jobs** - Oban worker processing
 4. **Metrics Collection** - Telemetry aggregation

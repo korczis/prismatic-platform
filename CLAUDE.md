@@ -1,8 +1,8 @@
 # CLAUDE.md - Prismatic Platform Navigation Hub
 
 **Version**: 18.0.0 (15-PILLAR DOCTRINE COMPLETE)
-**Last Updated**: 2026-03-21
-**Platform Statistics**: 1,085 AIAD agents | 225 AIAD commands | 141 apps | 17,096 source files | 5,884 test files | **ALL 15 DOCTRINES ACTIVE** | **ZERO COMPILATION WARNINGS**
+**Last Updated**: 2026-03-23
+**Platform Statistics**: 1,085 AIAD agents | 225 AIAD commands | 141 apps | 16,294 source files | 5,883 test files | **ALL 15 DOCTRINES ACTIVE** | **ZERO COMPILATION WARNINGS**
 **Doctrine**: **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW** - 15-pillar enforcement: architecture, execution, permanence, design system, time discipline, evidence validation, testing assurance, runtime safety, performance gates, security locks, dependency hygiene, documentation completeness, observability enforcement, traceability linkage, knowledge coverage
 
 ---
@@ -717,7 +717,7 @@ just deploy-dry-run production           # Preview deployment pipeline without e
 /perimeter                              # External Attack Surface with quantum security
 /academy                                # Interactive learning with consciousness integration
 /api/v1/health                          # Auto-introspecting API with transcendent capabilities
-/osint/toolbox                          # 131 self-registering tools with consciousness awareness
+/osint/toolbox                          # 157 self-registering tools with consciousness awareness
 ```
 
 ---
@@ -748,7 +748,7 @@ just deploy-dry-run production           # Preview deployment pipeline without e
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-green-200 text-sm font-medium">AIAD Commands</p>
-                <p class="text-3xl font-bold text-green-100">224</p>
+                <p class="text-3xl font-bold text-green-100">225</p>
                 <p class="text-xs text-green-300">verified AIAD commands</p>
             </div>
             <div class="p-3 bg-green-600 rounded-lg">
@@ -762,7 +762,7 @@ just deploy-dry-run production           # Preview deployment pipeline without e
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-purple-200 text-sm font-medium">Umbrella Apps</p>
-                <p class="text-3xl font-bold text-purple-100">140</p>
+                <p class="text-3xl font-bold text-purple-100">141</p>
                 <p class="text-xs text-purple-300">~1.4M source LOC</p>
             </div>
             <div class="p-3 bg-purple-600 rounded-lg">
@@ -899,7 +899,7 @@ just deploy-dry-run production           # Preview deployment pipeline without e
 ### **📊 Dynamic Statistics Engine Features**
 - ✅ **Real-Time Agent Discovery**: Live scanning of .aiad/agents/ directory (1,085 agents monitored)
 - ✅ **Automatic Code Metrics**: Dynamic LOC estimation across all .ex/.exs files (~1.4M source LOC)
-- ✅ **Live Command Counting**: Auto-discovery of AIAD commands and Mix tasks (224 commands)
+- ✅ **Live Command Counting**: Auto-discovery of AIAD commands and Mix tasks (225 commands)
 - ✅ **ETS-Based Registry**: Sub-millisecond access to all platform metrics
 - ✅ **Template-Based Documentation**: Auto-generated docs from live data
 
@@ -1022,13 +1022,13 @@ try {
 |-------------|-------------|--------------|
 | **[🤖 Agent Hub](AGENTS.md)** | Complete agent ecosystem navigation | Root |
 | **[📋 Agent Registry](.claude/AGENT_REGISTRY.md)** | 1,085-agent catalog with search | `.claude/` |
-| **[⚡ Command Registry](.claude/COMMAND_REGISTRY.md)** | 224 Claude skills + 139 mix tasks | `.claude/` |
+| **[⚡ Command Registry](.claude/COMMAND_REGISTRY.md)** | 225 AIAD commands + mix tasks | `.claude/` |
 | **[🔍 Knowledge Index](.claude/KNOWLEDGE_INDEX.md)** | 21,001+ document cross-reference | `.claude/` |
 | **[📊 Architecture Graphs](.claude/graphs/)** | AIAD/Claude infrastructure visualizations | `.claude/graphs/` |
 | **🔧 Type System Guide** | Comprehensive type safety architecture | **[Quality Policy](.aiad/policies/quality.md#type-system-stability-achievement)** |
 | **[📋 AIAD Standard](.aiad/README.md)** | AI-Assisted Development protocols | `.aiad/` |
 | **[📝 Session Context](.claude/session-context/)** | Complete operational history | `.claude/session-context/` |
-| **[🔄 Workflows](.claude/workflows/)** | 83 workflows (46 Claude + 37 AIAD) | `.claude/workflows/` |
+| **[🔄 Workflows](.claude/workflows/)** | 79 workflows (43 Claude + 36 AIAD) | `.claude/workflows/` |
 | **[🚀 Production Validation](.aiad/policies/production-validation-doctrine.policy.md)** | Three-phase deploy pipeline doctrine | `.aiad/policies/` |
 | **[📋 Best Practices](docs/development/ULTIMATE_BEST_PRACTICES_GUIDE.md)** | Rock-solid Elixir/Phoenix/LiveView guide | `docs/development/` |
 

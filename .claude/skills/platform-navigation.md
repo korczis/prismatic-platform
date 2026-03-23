@@ -6,7 +6,7 @@ Quick reference for navigating the Prismatic Platform codebase.
 
 ```
 prismatic-platform/
-├── apps/                    # 106 umbrella applications
+├── apps/                    # 141 umbrella applications
 ├── config/                  # Shared configuration
 ├── priv/                    # Static assets and data
 ├── sites/promo/             # Zola promotional website

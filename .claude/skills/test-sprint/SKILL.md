@@ -9,7 +9,7 @@ category: dev-workflow
 
 ## Smart Test Execution for Prismatic Platform
 
-Intelligent test runner optimized for the 99+ umbrella app architecture with 5,532 test files.
+Intelligent test runner optimized for the 99+ umbrella app architecture with 5,883 test files.
 
 ## Core Operations
 

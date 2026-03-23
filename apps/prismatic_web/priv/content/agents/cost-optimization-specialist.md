@@ -138,7 +138,7 @@ The specialist analyzes CI/CD pipeline execution to identify waste and optimizat
 | Parallel test execution | 12 min sequential | 4 min parallel | 67% time reduction |
 | Early exit on failure | Full pipeline runs | Fail-fast termination | Variable |
 | Incremental compilation | Full rebuild per run | Incremental via `_build` cache | 60-80% reduction |
-| Selective test execution | All 5,532 tests | Changed-module tests only | 70-90% reduction |
+| Selective test execution | All 5,883 tests | Changed-module tests only | 70-90% reduction |
 
 ## Key Capabilities
 

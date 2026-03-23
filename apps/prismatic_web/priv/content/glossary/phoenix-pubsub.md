@@ -38,7 +38,7 @@ image_alt = "Phoenix PubSub - Prismatic Platform"
 
 Phoenix PubSub operates as a message router that maintains topic subscriptions and delivers published messages to all interested subscribers. It supports multiple adapters including PG2 (process groups), Redis, and custom implementations, allowing developers to choose the appropriate backend based on scalability and distribution requirements. The system integrates seamlessly with Phoenix Channels and LiveView for WebSocket communication with browser clients.
 
-In the [Prismatic Platform](@/glossary/aiad.md), Phoenix PubSub powers real-time features across all 115 umbrella applications, handling over 50,000 messages per second during peak loads. The platform uses PubSub for OSINT tool progress updates, security perimeter alerts, agent coordination messages, and LiveView UI synchronization across the distributed AIAD ecosystem.
+In the [Prismatic Platform](@/glossary/aiad.md), Phoenix PubSub powers real-time features across all 141 umbrella applications, handling over 50,000 messages per second during peak loads. The platform uses PubSub for OSINT tool progress updates, security perimeter alerts, agent coordination messages, and LiveView UI synchronization across the distributed AIAD ecosystem.
 
 ## Core Architecture
 
@@ -247,7 +247,7 @@ end
 
 ### Agent Coordination
 
-PubSub enables coordination across the 530-agent AIAD ecosystem:
+PubSub enables coordination across the 1,085-agent AIAD ecosystem:
 
 ```elixir
 defmodule PrismaticAgents.CoordinationHub do
@@ -635,10 +635,10 @@ Phoenix PubSub serves as the backbone for real-time communication across the Pri
 
 | Component | Topics | Message Volume | Purpose |
 |-----------|--------|----------------|---------|
-| **OSINT Toolbox** | 127 tool topics | ~5,000/hour | Progress updates, results |
+| **OSINT Toolbox** | 157 tool topics | ~5,000/hour | Progress updates, results |
 | **Security Perimeter** | 15 alert topics | ~1,200/hour | Threat alerts, ratings |
 | **Quality Guardian** | 8 quality topics | ~800/hour | Quality score updates |
-| **Agent Coordination** | 530+ agent topics | ~15,000/hour | Task distribution, results |
+| **Agent Coordination** | 1,085 agent topics | ~15,000/hour | Task distribution, results |
 | **LiveView UI** | 200+ UI topics | ~25,000/hour | Real-time UI updates |
 
 The platform handles peak loads of over 50,000 PubSub messages per second during intensive operations, with sub-millisecond message delivery latency across distributed nodes.

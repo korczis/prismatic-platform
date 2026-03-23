@@ -242,7 +242,7 @@ The platform repository is organized to maximize accessibility for external cont
 prismatic-platform/
 ├── .aiad/                    # Agent/command definitions (open standard)
 │   ├── agents/               # 530+ agent specifications
-│   ├── commands/             # 214 command definitions
+│   ├── commands/             # 225 command definitions
 │   ├── doctrine/             # Platform doctrines (publicly documented)
 │   └── policies/             # Enforcement policies
 ├── .claude/                  # Session contexts and knowledge
@@ -339,7 +339,7 @@ The [Prismatic Promo Site](https://korczis.github.io/prismatic-promo) is the mos
 - **600+ glossary terms** explaining every concept in the platform
 - **Architecture documentation** describing system design decisions
 - **Agent specifications** for all 530+ AIAD agents
-- **Command documentation** for all 214 platform commands
+- **Command documentation** for all 225 platform commands
 - **OSINT tool descriptions** for all 120 integrated intelligence tools
 - **Team descriptions** explaining the Color Team methodology
 

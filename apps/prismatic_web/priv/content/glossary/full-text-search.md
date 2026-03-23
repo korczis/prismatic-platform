@@ -268,7 +268,7 @@ Where:
 The Prismatic Platform maintains separate search indexes for different document types, each with optimized settings:
 
 - **agents**: 530+ agent definitions with filterable attributes (tier, domain, status)
-- **commands**: 214 command definitions with filterable attributes (category, authority)
+- **commands**: 225 command definitions with filterable attributes (category, authority)
 - **glossary**: 500+ glossary entries with filterable attributes (category, difficulty)
 - **osint_reports**: Intelligence reports with filterable attributes (source, confidence, date)
 - **knowledge_graph**: Entity and relationship descriptions with filterable attributes (type, domain)
@@ -369,7 +369,7 @@ The platform's 500+ glossary entries form a knowledge base that users navigate t
 
 ### Command Lookup
 
-The 214 AIAD commands need to be discoverable by both exact name and natural language description. Full text search enables queries like "how to check quality" to find the `mix quality.gates` command, even though the query terms do not appear in the command name.
+The 225 AIAD commands need to be discoverable by both exact name and natural language description. Full text search enables queries like "how to check quality" to find the `mix quality.gates` command, even though the query terms do not appear in the command name.
 
 ### Knowledge Graph Querying
 

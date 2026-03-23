@@ -4,7 +4,7 @@ weight = 3
 [extra]
 icon = "cpu-chip"
 color = "purple"
-description = "Foundation library providing core abstractions, Monte Carlo simulation, bifurcation analysis, quantum-inspired optimization, mycelial coordination, zero-downtime evolution, and epistemic reasoning primitives for 115 umbrella applications"
+description = "Foundation library providing core abstractions, Monte Carlo simulation, bifurcation analysis, quantum-inspired optimization, mycelial coordination, zero-downtime evolution, and epistemic reasoning primitives for 141 umbrella applications"
 category = "Foundation"
 files = "180"
 status = "Production"
@@ -23,7 +23,7 @@ image_alt = "Prismatic Core - Prismatic Platform"
 
 ## Overview
 
-Prismatic Core is the foundational library of the Prismatic Platform -- the single dependency shared by all 115 umbrella applications. Far beyond a simple utilities package, it provides a comprehensive computational and coordination substrate: [Monte Carlo](@/glossary/monte-carlo-verification.md) simulation with 25 probability distributions, bifurcation analysis for detecting regime changes in complex systems, quantum-inspired optimization for combinatorial problems, bio-inspired mycelial coordination networks, zero-downtime evolution infrastructure, JWT/RBAC authentication, and epistemic reasoning primitives.
+Prismatic Core is the foundational library of the Prismatic Platform -- the single dependency shared by all 141 umbrella applications. Far beyond a simple utilities package, it provides a comprehensive computational and coordination substrate: [Monte Carlo](@/glossary/monte-carlo-verification.md) simulation with 25 probability distributions, bifurcation analysis for detecting regime changes in complex systems, quantum-inspired optimization for combinatorial problems, bio-inspired mycelial coordination networks, zero-downtime evolution infrastructure, JWT/RBAC authentication, and epistemic reasoning primitives.
 
 A platform comprising 115 [OTP](@/glossary/otp.md) applications requires a shared foundation of types, protocols, utilities, and computational engines. Without centralization, each application would define its own entity representations, error types, simulation engines, and coordination mechanisms -- leading to incompatible interfaces, duplicated implementations, and inconsistent behavior. Cross-application communication requires agreed-upon data structures, protocols, and shared computational infrastructure. Prismatic Core provides this foundation, ensuring all applications speak the same language for entities, errors, configuration, mathematical computation, and cross-domain coordination.
 
@@ -32,7 +32,7 @@ The library establishes the platform's type system through entity protocols for 
 ## Architecture
 
 ```
-Every Prismatic Application (115 apps)
+Every Prismatic Application (141 apps)
        |
   depends on
        |
@@ -195,7 +195,7 @@ Problem --> Hamiltonian --> Quantum Annealing --> Measurement --> Solution
 | Problem | How Quantum Optimizer Helps |
 |---------|---------------------------|
 | **Agent Task Assignment** | Optimal allocation of 530+ agents to concurrent tasks (combinatorial) |
-| **OSINT Source Selection** | Best combination of 127 OSINT tools for a given query (subset selection) |
+| **OSINT Source Selection** | Best combination of 157 OSINT tools for a given query (subset selection) |
 | **Risk Portfolio Optimization** | Optimal risk-return tradeoffs in multi-objective space |
 | **Decision Threshold Calibration** | Escaping local optima in FPR/TPR optimization landscape |
 | **Security Rating Composition** | Optimal weighting of security factors for rating computation |

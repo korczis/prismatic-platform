@@ -158,7 +158,7 @@ mix supply_chain.update [package] [--minor-only] [--security-only] [--dry-run]
 ### Platform Components
 - **Prismatic Web**: Frontend dependency monitoring (package-lock.json)
 - **Prismatic Academy**: Learning module asset security
-- **All Apps**: Elixir dependency validation across 135 umbrella apps
+- **All Apps**: Elixir dependency validation across 141 umbrella apps
 - **CI/CD Pipeline**: GitLab security gate integration
 
 ### External Services

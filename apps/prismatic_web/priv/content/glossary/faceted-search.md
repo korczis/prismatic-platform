@@ -76,7 +76,7 @@ The query layer processes a combined query consisting of a text query (optional)
 
 ## Usage in Prismatic Platform
 
-The Prismatic Platform implements faceted search for the OSINT toolbox (filtering 127 tools by category, API style, authentication requirements), the DD entity browser, and the Academy topic dashboard.
+The Prismatic Platform implements faceted search for the OSINT toolbox (filtering 157 tools by category, API style, authentication requirements), the DD entity browser, and the Academy topic dashboard.
 
 ```elixir
 defmodule Prismatic.Search.FacetedQuery do

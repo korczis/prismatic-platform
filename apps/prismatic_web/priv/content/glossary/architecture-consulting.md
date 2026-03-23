@@ -210,7 +210,7 @@ The Prismatic Platform itself serves as a reference architecture that demonstrat
 
 **Quality gates as fitness functions**: The platform's pre-commit hooks, `mix quality.gates`, Dialyzer, and Credo enforcement serve as automated architecture fitness functions. They continuously validate that the codebase maintains its architectural properties -- zero warnings, complete type coverage, no forbidden patterns, and full test coverage.
 
-**AIAD as governance framework**: The `.aiad/` directory contains 530+ agent specifications, 214 command definitions, policies, and doctrines. This is effectively an architecture governance framework expressed as executable specifications rather than static documents.
+**AIAD as governance framework**: The `.aiad/` directory contains 530+ agent specifications, 225 command definitions, policies, and doctrines. This is effectively an architecture governance framework expressed as executable specifications rather than static documents.
 
 ### Architecture Review Process
 

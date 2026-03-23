@@ -38,7 +38,7 @@ image_alt = "Developer Experience - Prismatic Platform"
 
 Developer Experience (DX) encompasses the totality of a developer's interactions with the tools, APIs, documentation, workflows, libraries, frameworks, and development environments they use to build software. It is the developer-facing analog of User Experience (UX) -- where UX optimizes for end users, DX optimizes for the developers who build, maintain, extend, and operate software systems. DX spans the entire software development lifecycle: from initial onboarding and environment setup, through code authoring and debugging, to testing, deployment, monitoring, and maintenance.
 
-A platform with excellent developer experience reduces cognitive load, minimizes friction, provides clear and actionable error messages, maintains comprehensive and accurate documentation, offers consistent and predictable APIs, and automates repetitive tasks. The Prismatic Platform treats developer experience as a first-class architectural concern, with dedicated infrastructure including comprehensive [CLAUDE.md](@/glossary/claude-code.md) documentation, 214 [AIAD commands](@/glossary/command.md), Mix task ergonomics, quality tooling, and deep Claude Code integration.
+A platform with excellent developer experience reduces cognitive load, minimizes friction, provides clear and actionable error messages, maintains comprehensive and accurate documentation, offers consistent and predictable APIs, and automates repetitive tasks. The Prismatic Platform treats developer experience as a first-class architectural concern, with dedicated infrastructure including comprehensive [CLAUDE.md](@/glossary/claude-code.md) documentation, 225 [AIAD commands](@/glossary/command.md), Mix task ergonomics, quality tooling, and deep Claude Code integration.
 
 ## Overview
 
@@ -299,7 +299,7 @@ The Prismatic Platform implements developer experience as a systematic architect
 
 ### AIAD Command System
 
-The platform provides 214 [AIAD commands](@/glossary/command.md) that encapsulate complex operations behind simple, discoverable interfaces. Commands follow consistent naming conventions (`/orchestrate`, `/investigate`, `/quality.gates`), provide built-in help text, and integrate with the [agent](@/glossary/agent.md) system for intelligent execution.
+The platform provides 225 [AIAD commands](@/glossary/command.md) that encapsulate complex operations behind simple, discoverable interfaces. Commands follow consistent naming conventions (`/orchestrate`, `/investigate`, `/quality.gates`), provide built-in help text, and integrate with the [agent](@/glossary/agent.md) system for intelligent execution.
 
 ### Claude Code Integration
 
@@ -331,7 +331,7 @@ Developer context persists across sessions through the `.claude/session-context/
 | **Next.js** | File-based routing, zero-config | Fast startup, excellent defaults, TypeScript support | Lock-in to Vercel patterns, complex at scale |
 | **Spring Boot** | Auto-configuration, starters | Enterprise ecosystem, comprehensive | Verbose, slow startup, annotation complexity |
 | **Phoenix/Elixir** | Explicit over implicit, generators | Fast, clear conventions, LiveView productivity | Smaller ecosystem, FP learning curve |
-| **Prismatic Platform** | AI-assisted, quality-enforced, documented | 214 commands, CLAUDE.md integration, quality gates | Complex ecosystem (115 apps), steep initial learning |
+| **Prismatic Platform** | AI-assisted, quality-enforced, documented | 225 commands, CLAUDE.md integration, quality gates | Complex ecosystem (115 apps), steep initial learning |
 
 ## Best Practices
 
@@ -371,7 +371,7 @@ Developer context persists across sessions through the `.claude/session-context/
 
 ### Platform Onboarding
 
-New developers joining the Prismatic Platform are guided by the CLAUDE.md documentation hierarchy -- from the root-level platform overview through application-specific guides. The session context system allows them to build on work from previous sessions, and the 214 AIAD commands provide discoverable entry points for common operations.
+New developers joining the Prismatic Platform are guided by the CLAUDE.md documentation hierarchy -- from the root-level platform overview through application-specific guides. The session context system allows them to build on work from previous sessions, and the 225 AIAD commands provide discoverable entry points for common operations.
 
 ### AI-Assisted Development
 

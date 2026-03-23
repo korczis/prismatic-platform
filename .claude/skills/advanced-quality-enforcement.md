@@ -81,7 +81,7 @@ mix quality.emergency --recover --perfect-score --zero-violations
 ### Quality DNA Management
 ```bash
 # Quality DNA status across all apps
-find apps/ -name "current-state.json" | wc -l  # Should be 106+ apps
+find apps/ -name "current-state.json" | wc -l  # Should be 141+ apps
 
 # Quality DNA analysis and tracking
 mix quality.dna --analyze --trends --enforcement-level

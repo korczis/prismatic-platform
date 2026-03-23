@@ -14,7 +14,7 @@ stability = "stable"
 since_version = "1.0.0"
 app_count = 115
 source_files = 6652
-test_files = 5532
+test_files = 5883
 dependency_model = "DAG"
 build_tool = "Mix"
 deployment_model = "single OTP release"
@@ -40,7 +40,7 @@ In an umbrella project, each child application is a first-class OTP application 
 
 The deployment model for umbrella applications differs fundamentally from microservices. All child applications are compiled into a single OTP release and run within a single [BEAM](@/glossary/beam.md) virtual machine instance. This means inter-application communication uses direct function calls (microsecond latency) rather than network requests (millisecond latency), applications share the same [ETS](@/glossary/ets.md) tables and process registry, and a single deployment unit contains the entire system. The trade-off is that all applications must be deployed together, but the benefit is dramatically simpler operations and orders-of-magnitude lower communication latency.
 
-The Prismatic Platform uses an umbrella structure containing 115 OTP applications, from foundational layers (`prismatic_storage_core`, `prismatic`) to domain-specific systems (`prismatic_perimeter`, `prismatic_agents`, `prismatic_web`) to specialized adapters (`prismatic_storage_ets`, `prismatic_storage_ecto`, `prismatic_storage_meilisearch`). This structure supports the platform's 6,652 Elixir source files, 5,532 test files, and enables teams of agents to work on isolated domains without creating conflicts across the codebase.
+The Prismatic Platform uses an umbrella structure containing 115 OTP applications, from foundational layers (`prismatic_storage_core`, `prismatic`) to domain-specific systems (`prismatic_perimeter`, `prismatic_agents`, `prismatic_web`) to specialized adapters (`prismatic_storage_ets`, `prismatic_storage_ecto`, `prismatic_storage_meilisearch`). This structure supports the platform's 6,652 Elixir source files, 5,883 test files, and enables teams of agents to work on isolated domains without creating conflicts across the codebase.
 
 ## Historical Context and Motivation
 

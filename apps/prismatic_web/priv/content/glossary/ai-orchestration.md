@@ -465,7 +465,7 @@ Session End
 
 ### Command Dispatch
 
-The 214 AIAD commands are dispatched through the orchestration engine, which selects the appropriate agent hierarchy for each command type.
+The 225 AIAD commands are dispatched through the orchestration engine, which selects the appropriate agent hierarchy for each command type.
 
 ## Comparison with Alternatives
 

@@ -415,7 +415,7 @@ Every development session generates a context file (`.claude/session-context/YYY
 
 ### AIAD Specification Transparency
 
-All 530+ agent specifications, 214 command definitions, and governance policies are documented in standardized formats under `.aiad/`. The entire governance structure of the platform is inspectable through these specifications.
+All 530+ agent specifications, 225 command definitions, and governance policies are documented in standardized formats under `.aiad/`. The entire governance structure of the platform is inspectable through these specifications.
 
 ### Commit History as Transparency
 

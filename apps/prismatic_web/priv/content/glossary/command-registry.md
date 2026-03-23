@@ -25,7 +25,7 @@ A command registry is a centralized catalog that indexes all available commands 
 
 In distributed and agent-based systems, command registries solve the coordination problem of "who can do what." Without a registry, each agent or user would need to know the full API surface of the platform -- an impossibility as systems grow. The registry provides a single source of truth that can be queried at runtime, enabling dynamic command discovery and invocation.
 
-The Prismatic Platform's AIAD Command Registry indexes 214 commands across all platform domains, from development commands (`/code`, `/test`, `/refactor`) to intelligence commands (`/investigate`, `/ghost-recon`, `/navy-seal`) to evolution commands (`/autoheal.cycle`, `/autoevolve.mega`). Every command is defined in a structured `.cmd.md` file within the `.aiad/commands/` directory, and the registry is automatically rebuilt via `./.aiad/bin/aiad index`. The registry is exposed as both a human-readable document (`.claude/COMMAND_REGISTRY.md`) and machine-readable data for agent consumption.
+The Prismatic Platform's AIAD Command Registry indexes 225 commands across all platform domains, from development commands (`/code`, `/test`, `/refactor`) to intelligence commands (`/investigate`, `/ghost-recon`, `/navy-seal`) to evolution commands (`/autoheal.cycle`, `/autoevolve.mega`). Every command is defined in a structured `.cmd.md` file within the `.aiad/commands/` directory, and the registry is automatically rebuilt via `./.aiad/bin/aiad index`. The registry is exposed as both a human-readable document (`.claude/COMMAND_REGISTRY.md`) and machine-readable data for agent consumption.
 
 ## Technical Deep Dive
 
@@ -161,7 +161,7 @@ end
 
 The Command Registry follows the same self-registering pattern used by the OSINT ToolRegistry, Academy TopicRegistry, and DD SourceRegistry. Command definitions are stored as structured Markdown files (`.cmd.md`) that serve dual purposes: human-readable documentation and machine-parseable specifications. The `aiad index` command scans the `.aiad/commands/` directory, parses each file's frontmatter, and rebuilds the registry.
 
-The registry is materialized in two forms. The human-readable form is `.claude/COMMAND_REGISTRY.md`, which lists all 214 commands with their descriptions, categories, and usage examples. The machine-readable form is an ETS table populated at application boot, enabling sub-millisecond command lookups during agent operations. This dual materialization ensures that both humans (reading documentation) and agents (performing runtime lookups) have efficient access to command metadata.
+The registry is materialized in two forms. The human-readable form is `.claude/COMMAND_REGISTRY.md`, which lists all 225 commands with their descriptions, categories, and usage examples. The machine-readable form is an ETS table populated at application boot, enabling sub-millisecond command lookups during agent operations. This dual materialization ensures that both humans (reading documentation) and agents (performing runtime lookups) have efficient access to command metadata.
 
 Authority levels enforce a hierarchy of access. Universal commands can be executed by any agent or user. Agent-level commands require an active AIAD agent context. Supreme commands require elevated authority (typically reserved for orchestrators). Cosmic commands are reserved for emergency and crisis operations with the highest clearance level.
 
@@ -169,7 +169,7 @@ Authority levels enforce a hierarchy of access. Universal commands can be execut
 
 The `/orchestrate` command (Supreme authority) queries the Command Registry to determine which specialist commands to delegate to when coordinating complex multi-agent operations. Rather than hardcoding agent-command mappings, the orchestrator dynamically discovers available commands and selects the optimal execution plan based on the current registry state.
 
-The promo site's command section (`sites/promo/content/commands/`) renders all 214 commands as browsable pages with Alpine.js filtering. The data is generated from the Command Registry and exported as `sites/promo/static/js/command-registry-data.js` for client-side search and filtering.
+The promo site's command section (`sites/promo/content/commands/`) renders all 225 commands as browsable pages with Alpine.js filtering. The data is generated from the Command Registry and exported as `sites/promo/static/js/command-registry-data.js` for client-side search and filtering.
 
 The API gateway (`prismatic_api`) uses the Command Registry as one of its endpoint discovery sources, potentially exposing commands as RESTful endpoints at `/api/v1/:command_slug`. This bridges the command-oriented AIAD interface with standard HTTP API consumption patterns.
 

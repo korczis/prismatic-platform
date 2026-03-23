@@ -9,9 +9,9 @@
 | Link | Description |
 |------|-------------|
 | [Main CLAUDE.md](../../CLAUDE.md) | Platform overview, doctrine, quality gates |
-| [AGENTS.md](../../AGENTS.md) | Full agent registry (434 agents) |
+| [AGENTS.md](../../AGENTS.md) | Full agent registry (1,085 agents) |
 | [Agent Registry](../../.claude/AGENT_REGISTRY.md) | Searchable agent index |
-| [Command Registry](../../.claude/COMMAND_REGISTRY.md) | All 213 commands |
+| [Command Registry](../../.claude/COMMAND_REGISTRY.md) | All 225 commands |
 | [Knowledge Index](../../.claude/KNOWLEDGE_INDEX.md) | Platform knowledge base |
 | [AIAD Standard](../../.aiad/README.md) | AI-Augmented Development standard |
 
@@ -28,7 +28,7 @@
 | **prismatic_storage_kuzudb** | [CLAUDE.md](../prismatic_storage_kuzudb/CLAUDE.md) | Graph database |
 | **prismatic_auth** | [CLAUDE.md](../prismatic_auth/CLAUDE.md) | Authentication/authorization |
 | **prismatic_telemetry** | [CLAUDE.md](../prismatic_telemetry/CLAUDE.md) | Metrics, telemetry events |
-| **prismatic_agents** | [CLAUDE.md](../prismatic_agents/CLAUDE.md) | Agent runtime (370 agents) |
+| **prismatic_agents** | [CLAUDE.md](../prismatic_agents/CLAUDE.md) | Agent runtime (1,085 agents) |
 | **prismatic_claude** | [CLAUDE.md](../prismatic_claude/CLAUDE.md) | Claude integration |
 | **prismatic_mcp** | [CLAUDE.md](../prismatic_mcp/CLAUDE.md) | Model Context Protocol |
 | **prismatic_ollama** | [CLAUDE.md](../prismatic_ollama/CLAUDE.md) | Local AI integration |
@@ -51,7 +51,7 @@
 | App | Link | Domain |
 |-----|------|--------|
 | **prismatic_osint_core** | [CLAUDE.md](../prismatic_osint_core/CLAUDE.md) | OSINT framework |
-| **prismatic_osint_sources** | [CLAUDE.md](../prismatic_osint_sources/CLAUDE.md) | 127 OSINT adapters (Self-Registering) |
+| **prismatic_osint_sources** | [CLAUDE.md](../prismatic_osint_sources/CLAUDE.md) | 157 OSINT adapters (Self-Registering) |
 | **prismatic_osint_monitoring** | [CLAUDE.md](../prismatic_osint_monitoring/CLAUDE.md) | Continuous monitoring |
 | **prismatic_compliance** | [CLAUDE.md](../prismatic_compliance/CLAUDE.md) | NIS2/ZKB compliance |
 | **prismatic_nabla** | [CLAUDE.md](../prismatic_nabla/CLAUDE.md) | Epistemic framework |
@@ -175,7 +175,7 @@ Secure access control:
 
 Self-Registering Intelligence Tool System with dynamic UI generation:
 
-- **ToolboxLive** (`/osint/toolbox`) - Interactive tool catalog with 127 self-registering OSINT adapters
+- **ToolboxLive** (`/osint/toolbox`) - Interactive tool catalog with 157 self-registering OSINT adapters
   - Real-time search across tool names and descriptions
   - Category-based filtering (Czech, Global, Sanctions, EU, UK, US, Universal)
   - Authentication status indicators and tool statistics
@@ -434,7 +434,7 @@ POST /api/mycelial/living/continuous     # Start/stop continuous operation mode
 
 ### OSINT Tool API (PrismaticAPI Auto-Exposure)
 
-All 127 self-registering OSINT tools are automatically exposed via PrismaticAPI at port 4004:
+All 157 self-registering OSINT tools are automatically exposed via PrismaticAPI at port 4004:
 
 ```http
 GET /api/v1/osint/list_tools             # List all registered OSINT tools with metadata
@@ -767,12 +767,12 @@ config :prismatic_web, :telemetry,
 | Category | Link | Description |
 |----------|------|-------------|
 | **Platform** | [Main CLAUDE.md](../../CLAUDE.md) | Overall platform architecture |
-| **Platform** | [AGENTS.md](../../AGENTS.md) | Agent registry (434 agents) |
-| **Platform** | [Command Registry](../../.claude/COMMAND_REGISTRY.md) | 213 commands |
+| **Platform** | [AGENTS.md](../../AGENTS.md) | Agent registry (1,085 agents) |
+| **Platform** | [Command Registry](../../.claude/COMMAND_REGISTRY.md) | 225 commands |
 | **Backend** | [Core](../prismatic/CLAUDE.md) | Core business logic, storage API |
 | **Backend** | [REST API](../prismatic_api/CLAUDE.md) | Auto-introspecting API (port 4004) |
 | **Backend** | [Auth](../prismatic_auth/CLAUDE.md) | Authentication/authorization |
-| **Backend** | [Agents](../prismatic_agents/CLAUDE.md) | Agent runtime (370 agents) |
+| **Backend** | [Agents](../prismatic_agents/CLAUDE.md) | Agent runtime (1,085 agents) |
 | **Storage** | [Storage Core](../prismatic_storage_core/CLAUDE.md) | Trait system foundation |
 | **Storage** | [Storage ETS](../prismatic_storage_ets/CLAUDE.md) | In-memory adapter |
 | **Storage** | [Storage Ecto](../prismatic_storage_ecto/CLAUDE.md) | PostgreSQL adapter |
@@ -782,7 +782,7 @@ config :prismatic_web, :telemetry,
 | **Features** | [Hawkeye](../prismatic_hawkeye/CLAUDE.md) | Visitor intelligence at `/hawkeye` |
 | **Features** | [IR/PVM](../prismatic_ir_pvm/CLAUDE.md) | Investigation reports |
 | **Features** | [Sparkline](../sparkline/CLAUDE.md) | Content analysis SaaS (port 4002) |
-| **OSINT** | [OSINT Sources](../prismatic_osint_sources/CLAUDE.md) | 120+ OSINT adapters |
+| **OSINT** | [OSINT Sources](../prismatic_osint_sources/CLAUDE.md) | 157 OSINT adapters |
 | **OSINT** | [Compliance](../prismatic_compliance/CLAUDE.md) | NIS2/ZKB frameworks |
 | **AIAD** | [Archer Supreme](../../.aiad/agents/archer-supreme.agent.md) | Supreme orchestrator |
 | **AIAD** | [NM/ND Doctrine](../../.aiad/doctrine/no-mercy-no-doubts.doctrine.md) | Core doctrine |

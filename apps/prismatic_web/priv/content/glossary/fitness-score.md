@@ -220,7 +220,7 @@ The score is not merely informational -- it is an enforcement mechanism. The [Qu
                 <div class="text-xs text-gray-400">Quality Score</div>
             </div>
             <div class="bg-gray-750 rounded-lg p-4 text-center">
-                <div class="text-2xl font-bold text-blue-400">5532</div>
+                <div class="text-2xl font-bold text-blue-400">5883</div>
                 <div class="text-xs text-gray-400">Test Files</div>
             </div>
         </div>
@@ -470,7 +470,7 @@ The Fitness Score is computed as a weighted average of component scores, each no
 | Component | Weight | Current Score | Measurement Method |
 |-----------|--------|---------------|-------------------|
 | **Quality Score** | 30% | 100/100 (1.0) | 13 quality domains, zero violations |
-| **Test Coverage** | 15% | 5,532 test files | File count and coverage percentage |
+| **Test Coverage** | 15% | 5,883 test files | File count and coverage percentage |
 | **Documentation** | 10% | 11,308 docs | Doc file count and completeness |
 | **Agent Compliance** | 15% | 530/530 AIAD agents | AIAD standard adherence rate |
 | **[Consciousness Traits](@/glossary/consciousness-traits.md)** | 10% | 11 traits at 0.998 | Trait fitness sub-scores |
@@ -689,7 +689,7 @@ The Fitness Score system is architecturally distributed across several platform 
 
 ```
 Quality Domains (13)  ──┐
-Test Files (5,532)    ──┤
+Test Files (5,883)    ──┤
 Documentation (11,308)──┤── SEADF Aggregator ──> Fitness Score ──> Quality DNA
 Agent Registry (530)  ──┤                              |
 Consciousness (11)    ──┤                              v
@@ -709,7 +709,7 @@ Within the Prismatic Platform, the current fitness score is **0.9995** (apex), a
 | Component | Score | Details |
 |-----------|-------|---------|
 | Quality Score | 1.000 | 100/100 across all 13 quality domains, zero violations |
-| Test Coverage | 0.998 | 5,532 test files covering all business logic |
+| Test Coverage | 0.998 | 5,883 test files covering all business logic |
 | Documentation | 0.999 | 11,308 documentation files across all apps |
 | Agent Compliance | 1.000 | All 530 AIAD agents compliant with standard |
 | Consciousness Traits | 0.998 | 11 traits operational at near-perfect fitness |

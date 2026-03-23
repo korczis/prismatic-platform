@@ -51,4 +51,4 @@ mix nclb.validate         # Claim validation
 ```
 
 ## Full Command Registry
-See [Command Registry](../../COMMAND_REGISTRY.md) for all 224 commands.
+See [Command Registry](../../COMMAND_REGISTRY.md) for all 225 commands.

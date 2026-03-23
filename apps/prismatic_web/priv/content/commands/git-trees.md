@@ -194,7 +194,7 @@ The Mix task exposes a public API for programmatic use within Elixir application
 ```elixir
 # Get repository statistics
 {:ok, stats} = Mix.Tasks.GitTrees.stats()
-# => %{total_files: 37486, elixir_files: 13223, test_files: 5532}
+# => %{total_files: 37486, elixir_files: 13223, test_files: 5883}
 
 # Find files by pattern
 {:ok, files} = Mix.Tasks.GitTrees.find(~r/router\.ex$/)

@@ -126,7 +126,7 @@ Choosing the right window size is a bias-variance tradeoff. For performance moni
 
 The platform's telemetry system integrates moving averages at the collection layer. Telemetry handlers compute running EMAs for key performance metrics (response times, queue depths, error rates) and store them alongside raw values. This avoids the need to recompute moving averages from historical data for dashboard rendering, enabling real-time visualization with sub-second update latency.
 
-The EMA implementation's O(1) memory footprint makes it suitable for high-cardinality metrics. Each OSINT tool can have its own EMA tracker without significant memory overhead, enabling per-tool performance trend analysis across all 127 registered tools simultaneously. The SMA variant is reserved for batch analysis workflows where the full history is available in memory or database.
+The EMA implementation's O(1) memory footprint makes it suitable for high-cardinality metrics. Each OSINT tool can have its own EMA tracker without significant memory overhead, enabling per-tool performance trend analysis across all 157 registered tools simultaneously. The SMA variant is reserved for batch analysis workflows where the full history is available in memory or database.
 
 Anomaly detection combines moving averages with standard deviation bands. When a metric deviates from its EMA by more than a configurable number of standard deviations (typically 2-3), an anomaly alert is triggered. This approach adapts automatically to the metric's natural variability, reducing false positives compared to static thresholds.
 
@@ -210,7 +210,7 @@ defmodule PrismaticMonitoring.PerformanceTrend do
 end
 ```
 
-The EMA-based approach provides lightweight, adaptive monitoring that tracks trends across all 127 OSINT tools with minimal memory overhead, alerting operators to performance degradation before it impacts user experience.
+The EMA-based approach provides lightweight, adaptive monitoring that tracks trends across all 157 OSINT tools with minimal memory overhead, alerting operators to performance degradation before it impacts user experience.
 
 ## Cross-References
 

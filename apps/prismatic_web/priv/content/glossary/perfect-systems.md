@@ -386,7 +386,7 @@ Chaos engineering (pioneered by Netflix) deliberately injects failures to test s
 
 ### Mission-Critical Platform Operations
 
-The Prismatic Platform's 530 agents, 214 commands, and 120 OSINT tools must operate reliably under varying load conditions. The perfect systems architecture ensures that individual tool or agent failures do not compromise platform-wide operations.
+The Prismatic Platform's 530 agents, 225 commands, and 120 OSINT tools must operate reliably under varying load conditions. The perfect systems architecture ensures that individual tool or agent failures do not compromise platform-wide operations.
 
 ### Financial Compliance Infrastructure
 

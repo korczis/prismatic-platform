@@ -1,6 +1,6 @@
 # Elixir Umbrella App Patterns
 
-This skill encodes the Prismatic Platform's Elixir umbrella conventions for creating, modifying, and maintaining apps within the 106-app umbrella.
+This skill encodes the Prismatic Platform's Elixir umbrella conventions for creating, modifying, and maintaining apps within the 141-app umbrella.
 
 ## App Creation Pattern
 

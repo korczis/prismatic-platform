@@ -309,7 +309,7 @@ defmodule PrismaticStorage.ETS do
   This adapter implements the PrismaticStorageCore.Adapter behaviour
   and serves as the primary caching layer for:
   - Agent registry entries (531 agents)
-  - Command metadata (214 commands)
+  - Command metadata (225 commands)
   - Quality metrics snapshots
   - Session frame storage
   - API endpoint registrations

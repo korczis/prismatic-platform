@@ -3,8 +3,7 @@
 ## Platform Features
 
 ### OSINT Toolbox
-- 127 self-registering OSINT adapters across 7 categories
-- Czech (28), Global (84), Sanctions (3), EU (1), UK (1), US (1), Universal (2)
+- 157 self-registering OSINT adapters across 7 categories
 - LiveView UI at `/osint/toolbox` with real-time search and execution
 - API at `/api/v1/osint/*` via PrismaticAPI auto-discovery
 

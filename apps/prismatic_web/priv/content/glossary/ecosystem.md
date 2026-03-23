@@ -282,7 +282,7 @@ The Prismatic Platform ecosystem is one of the most comprehensive examples of an
 |-----------|-------|-------------|
 | **Umbrella Applications** | 115 | Domain-specific apps under `apps/` |
 | **AIAD Agents** | 530+ | Autonomous operational agents across 16 domains |
-| **AIAD Commands** | 214 | Registered command specifications |
+| **AIAD Commands** | 225 | Registered command specifications |
 | **Lines of Code** | ~2.8M | Across all applications and configurations |
 | **OSS Packages** | 4 | SDK, Plugin Kit, Security, UI |
 | **Quality Domains** | 13 | All at 100% compliance |

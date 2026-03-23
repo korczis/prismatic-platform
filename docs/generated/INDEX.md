@@ -23,7 +23,7 @@ This documentation was automatically generated from the Prismatic Platform codeb
 
 ### Platform Components
 - **[OSINT Documentation](osint/)** - 127+ intelligence tools documentation
-- **[Agent Documentation](agents/)** - 530+ AI agents reference
+- **[Agent Documentation](agents/)** - 1,085+ AI agents reference
 - **[Examples](examples/)** - Code examples and integration patterns
 
 ## Statistics

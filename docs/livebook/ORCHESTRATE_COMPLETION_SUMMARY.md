@@ -85,7 +85,7 @@
 
 #### Platform Integration Points
 - **127 OSINT Tools**: Direct access to self-registering intelligence tools
-- **530+ Agents**: Integration with autonomous agent runtime
+- **1,085+ Agents**: Integration with autonomous agent runtime
 - **Storage Adapters**: Connection to ETS, PostgreSQL, Meilisearch, KuzuDB
 - **Telemetry System**: Real-time metrics and performance monitoring
 - **Authentication**: Secure access with proper authorization controls

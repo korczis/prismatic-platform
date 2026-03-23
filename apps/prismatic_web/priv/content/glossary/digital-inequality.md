@@ -210,7 +210,7 @@ The Prismatic Platform's documentation strategy directly addresses knowledge gat
 - **Application CLAUDE.md**: Every one of 115 umbrella applications has its own documentation
 - **Promo Site**: 1,873 markdown files across 18 sections providing public documentation
 - **Glossary**: 200+ terms with cross-references, code examples, and learning paths
-- **AIAD Specifications**: 530 agent definitions and 214 command specifications are publicly documented
+- **AIAD Specifications**: 530 agent definitions and 225 command specifications are publicly documented
 
 ## Implementation in Prismatic Platform
 
@@ -228,7 +228,7 @@ The platform provides capabilities that typically require expensive commercial l
 - **OSINT Intelligence**: 120 data source adapters comparable to Maltego, SpiderFoot ($5K-50K/year)
 - **Compliance Assessment**: NIS2, ZKB, SOC 2 mapping comparable to Vanta, Drata ($10K-100K/year)
 - **Attack Surface Management**: Comparable to Censys, Shodan Enterprise ($10K-100K/year)
-- **Quality Infrastructure**: 214 automated commands comparable to SonarQube Enterprise ($15K-150K/year)
+- **Quality Infrastructure**: 225 automated commands comparable to SonarQube Enterprise ($15K-150K/year)
 
 ### Self-Hosting First
 

@@ -18,9 +18,9 @@ Prismatic is a monorepo intelligence platform with **141 OTP applications** in a
 | Metric | Value |
 |--------|-------|
 | **Umbrella Apps** | 141 |
-| **Source Files** | 17,096 `.ex`/`.exs` files |
+| **Source Files** | 16,294 `.ex`/`.exs` files |
 | **Lines of Code** | ~470K (lib only) |
-| **Test Files** | 5,884 |
+| **Test Files** | 5,883 |
 | **AIAD Agents** | 1,085 |
 | **Commands** | 225 (AIAD) + 340+ mix tasks |
 | **Pre-commit Hooks** | 22 (15-pillar doctrine) |
@@ -77,7 +77,7 @@ DevOps   : GitLab CI/CD, GitHub Actions, Fly.io, Docker
 
 ### Umbrella Structure
 
-The platform is organized as an Elixir umbrella with 140 applications grouped by domain:
+The platform is organized as an Elixir umbrella with 141 applications grouped by domain:
 
 ```
 apps/
@@ -275,7 +275,7 @@ The platform uses [AIAD (AI-Assisted Development)](.aiad/README.md) — a vendor
 ├── commands/   # 225 command definitions (.cmd.md)
 ├── doctrine/   # Enforcement doctrines
 ├── policies/   # Quality and compliance policies
-├── workflows/  # 83 workflow definitions
+├── workflows/  # 79 workflow definitions
 └── README.md   # AIAD standard documentation
 ```
 
@@ -341,7 +341,7 @@ docker run -p 4000:4000 prismatic
 
 ```
 prismatic-platform/
-├── apps/                       # 140 umbrella applications
+├── apps/                       # 141 umbrella applications
 ├── config/                     # Shared configuration
 ├── priv/                       # Static assets and migrations
 ├── .aiad/                      # AIAD agent ecosystem
@@ -352,7 +352,7 @@ prismatic-platform/
 ├── .claude/                    # Claude Code integration
 │   ├── modules/                # Modular documentation
 │   ├── skills/                 # 340+ slash commands
-│   ├── workflows/              # 83 workflows
+│   ├── workflows/              # 79 workflows
 │   └── AGENT_REGISTRY.md       # Agent catalog
 ├── .githooks/                  # 22 pre-commit hooks
 │   └── pre-commit.d/           # Hook scripts

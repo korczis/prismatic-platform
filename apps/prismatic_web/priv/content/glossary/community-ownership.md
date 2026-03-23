@@ -377,7 +377,7 @@ Each of the 115 umbrella applications in the Prismatic Platform has identifiable
 
 ### AIAD Specification Ownership
 
-The 530+ AIAD agents and 214 commands are community-owned specifications. Any contributor can propose new agents, modify existing specifications, or challenge architectural decisions. The AIAD standard itself is community-governed, with changes requiring transparent review.
+The 530+ AIAD agents and 225 commands are community-owned specifications. Any contributor can propose new agents, modify existing specifications, or challenge architectural decisions. The AIAD standard itself is community-governed, with changes requiring transparent review.
 
 ### Quality System Stewardship
 

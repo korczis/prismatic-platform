@@ -275,7 +275,7 @@ The Prismatic Platform evaluates and applies fine-tuning for domain-specific mod
 | Data Source | Volume | Quality Filter | Use Case |
 |-------------|--------|----------------|----------|
 | Source files (`.ex`) | 6,652 files | Quality score 90+ | Code generation |
-| Test files (`.exs`) | 5,532 files | Passing tests only | Test generation |
+| Test files (`.exs`) | 5,883 files | Passing tests only | Test generation |
 | Quality gate results | Continuous | All results | Quality prediction |
 | Agent definitions | 434 agents | AIAD-compliant only | Agent design |
 | Documentation | 11,308 docs | Structured only | Doc generation |

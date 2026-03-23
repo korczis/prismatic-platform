@@ -79,7 +79,7 @@ mix xref graph --format dot
 ## Key Paths
 
 - **Source files**: `apps/*/lib/**/*.ex` (6,652 files)
-- **Test files**: `apps/*/test/**/*_test.exs` (5,532 files)
+- **Test files**: `apps/*/test/**/*_test.exs` (5,883 files)
 - **Cross-ref data**: `mix xref` (built from compilation)
 
 ---

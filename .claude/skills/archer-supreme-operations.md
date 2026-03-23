@@ -87,8 +87,8 @@ mix archer.fusion --steroids --amplification 5x
 ## Key Infrastructure Targets
 
 - **Power Graph**: Entity/relationship intelligence system
-- **OSINT Toolbox**: 127 self-registering intelligence tools
-- **Agent Runtime**: 535 autonomous agents across 16 domains
+- **OSINT Toolbox**: 157 self-registering intelligence tools
+- **Agent Runtime**: 1,085 autonomous agents across 16 domains
 - **Quality Gates**: 13-domain perfect quality enforcement
 - **Session Context**: Automatic hygiene and compression
 

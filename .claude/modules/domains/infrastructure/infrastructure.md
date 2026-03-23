@@ -1,7 +1,7 @@
 # Infrastructure Module
 
 ## Architecture
-- 140 umbrella apps under `apps/`
+- 141 umbrella apps under `apps/`
 - Phoenix web server on port 4000
 - PrismaticAPI REST gateway on port 4004
 - PostgreSQL + ETS + Meilisearch + KuzuDB storage backends

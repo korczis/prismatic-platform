@@ -17,7 +17,7 @@ This policy enforces the **5 Critical Architectural Interventions** outlined in 
 
 ## Scope
 
-**Universal Application**: All 140 umbrella apps, 546 agents, 224 commands, test infrastructure, database configurations, memory management, and NCLB validation systems.
+**Universal Application**: All 141 umbrella apps, 546 agents, 225 commands, test infrastructure, database configurations, memory management, and NCLB validation systems.
 
 ## Enforcement Levels
 
@@ -217,7 +217,7 @@ timeout 300 ./scripts/archive-memory.sh  # Must complete without timeout
 # Required evidence collection for each claim:
 claims_evidence_mapping = %{
   "546 agents" => &Prismatic.EvidenceEngine.count_aiad_agents/0,
-  "224 commands" => &Prismatic.EvidenceEngine.count_aiad_commands/0,
+  "225 commands" => &Prismatic.EvidenceEngine.count_aiad_commands/0,
   "140 apps" => &Prismatic.EvidenceEngine.count_umbrella_apps/0,
   "2.7M LOC" => &Prismatic.EvidenceEngine.count_lines_of_code/0,
   "100/100 Quality" => &Prismatic.EvidenceEngine.calculate_quality_score/0

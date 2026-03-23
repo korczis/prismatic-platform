@@ -25,7 +25,7 @@ Chain of Thought (CoT) is a reasoning technique used with large language models 
 
 The technique was formally introduced by Wei et al. (2022) at Google Research, demonstrating that simply adding "Let's think step by step" to prompts could dramatically improve performance on arithmetic, commonsense, and symbolic reasoning tasks. Since then, CoT has evolved into several variants: zero-shot CoT (no examples needed), few-shot CoT (reasoning examples provided), and self-consistency CoT (multiple reasoning paths sampled and aggregated).
 
-In the Prismatic Platform, Chain of Thought is fundamental to how the 530+ AIAD agents reason about complex OSINT investigations, security assessments, and due diligence operations. The NABLA Infinity framework's requirement for provenance-traceable beliefs effectively mandates CoT -- every conclusion must carry its full derivation chain. This aligns CoT with the platform's epistemic axiom of Provenance Mandatory, where all beliefs must be traceable to their origins.
+In the Prismatic Platform, Chain of Thought is fundamental to how the 1,085 AIAD agents reason about complex OSINT investigations, security assessments, and due diligence operations. The NABLA Infinity framework's requirement for provenance-traceable beliefs effectively mandates CoT -- every conclusion must carry its full derivation chain. This aligns CoT with the platform's epistemic axiom of Provenance Mandatory, where all beliefs must be traceable to their origins.
 
 ## Technical Deep Dive
 
@@ -136,7 +136,7 @@ Self-consistency is implemented through the Purple Team's synthesis process. Whe
 
 ## Usage in Prismatic Platform
 
-The OSINT toolbox's 127 tools generate raw intelligence signals, but it is the CoT reasoning pipeline that transforms these signals into actionable intelligence. When an operator initiates a comprehensive investigation, multiple agents run concurrent CoT chains against different data sources. The `blue-signal-aggregator` then cross-correlates the intermediate steps across chains, identifying convergent and divergent reasoning paths.
+The OSINT toolbox's 157 tools generate raw intelligence signals, but it is the CoT reasoning pipeline that transforms these signals into actionable intelligence. When an operator initiates a comprehensive investigation, multiple agents run concurrent CoT chains against different data sources. The `blue-signal-aggregator` then cross-correlates the intermediate steps across chains, identifying convergent and divergent reasoning paths.
 
 The Academy's learning system teaches CoT methodology through the OSINT Signal Synthesis topic (GRACE framework) and the Advanced Threat Hunting topic (HUNTER framework). Learners practice constructing multi-step reasoning chains using real (anonymized) case data, with the platform automatically evaluating chain quality against expert-constructed reference chains.
 

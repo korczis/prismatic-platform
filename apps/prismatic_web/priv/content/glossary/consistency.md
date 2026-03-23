@@ -25,7 +25,7 @@ Consistency is a multi-dimensional quality attribute in data management and dist
 
 Data consistency operates at several levels: format consistency (dates always in ISO 8601), referential consistency (foreign keys point to existing records), cross-source consistency (the same entity has the same attributes across different databases), temporal consistency (data states are valid for their respective time periods), and semantic consistency (values make logical sense given domain rules).
 
-The Prismatic Platform manages consistency challenges across its heterogeneous storage backends (PostgreSQL, ETS, Redis, Meilisearch, KuzuDB) and multiple data sources (127 OSINT tools, 4 DD sources, external APIs). The platform embraces eventual consistency for read-heavy OSINT operations while maintaining strong consistency for critical state (quality DNA, audit trails, compliance records). The NABLA Infinity framework's Contradiction Preservation axiom provides a unique approach to consistency -- rather than forcing consistency at all costs, it preserves inconsistencies as information.
+The Prismatic Platform manages consistency challenges across its heterogeneous storage backends (PostgreSQL, ETS, Redis, Meilisearch, KuzuDB) and multiple data sources (157 OSINT tools, 4 DD sources, external APIs). The platform embraces eventual consistency for read-heavy OSINT operations while maintaining strong consistency for critical state (quality DNA, audit trails, compliance records). The NABLA Infinity framework's Contradiction Preservation axiom provides a unique approach to consistency -- rather than forcing consistency at all costs, it preserves inconsistencies as information.
 
 ## Technical Deep Dive
 

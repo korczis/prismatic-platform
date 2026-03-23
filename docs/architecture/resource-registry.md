@@ -254,7 +254,7 @@ Complete observability through structured events:
 :telemetry.execute(
   [:prismatic_claude, :resource_registry, :scan_complete],
   %{duration_ms: 234, total_loaded: 922, total_errors: 0},
-  %{agents_count: 530, commands_count: 214, ...}
+  %{agents_count: 1085, commands_count: 214, ...}
 )
 
 # Hook examples:

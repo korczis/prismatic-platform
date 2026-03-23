@@ -402,7 +402,7 @@ The [color team](@/glossary/color-teams.md) structure creates a community of pra
 - [Architecture](@/architecture/_index.md) -- Platform architecture enabling community contribution
 - [Capabilities](@/capabilities/_index.md) -- Platform capabilities built through community effort
 - [Agents](@/agents/_index.md) -- 530+ community-contributed AIAD agents
-- [Commands](@/commands/_index.md) -- 214+ community-contributed AIAD commands
+- [Commands](@/commands/_index.md) -- 225+ community-contributed AIAD commands
 - [OSINT](@/osint/_index.md) -- 120 OSINT tools developed through community collaboration
 
 ---

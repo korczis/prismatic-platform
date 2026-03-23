@@ -16,7 +16,7 @@ This policy defines zero-tolerance quality enforcement for the OSINT (Open Sourc
 
 **Applies to all changes affecting**:
 - `apps/prismatic_osint_core/` - Core OSINT framework
-- `apps/prismatic_osint_sources/` - 127+ self-registering tool adapters
+- `apps/prismatic_osint_sources/` - 157+ self-registering tool adapters
 - `apps/prismatic_web/lib/prismatic_web/live/osint/` - OSINT LiveView components
 - Any file containing `register_tool` or `use PrismaticOsintCore.Tool`
 - OSINT-related routes, controllers, and API endpoints
@@ -68,7 +68,7 @@ This policy defines zero-tolerance quality enforcement for the OSINT (Open Sourc
 
 | Check | Requirement | Violation Response |
 |-------|-------------|-------------------|
-| **Tool Registration** | All 127+ tools self-register correctly | ❌ BLOCK COMMIT |
+| **Tool Registration** | All 157+ tools self-register correctly | ❌ BLOCK COMMIT |
 | **API Exposure** | Tools auto-exposed via PrismaticAPI | ❌ BLOCK COMMIT |
 | **UI Generation** | Dynamic forms render from configs | ❌ BLOCK COMMIT |
 | **Health Checks** | System-wide OSINT health validation | ❌ BLOCK COMMIT |
@@ -187,7 +187,7 @@ mix quality.osint --layer 1 --verbose
 
 ### Registry Performance
 - **Tool lookup**: <1ms (sub-millisecond ETS access)
-- **Tool listing**: <10ms (all 127+ tools)
+- **Tool listing**: <10ms (all 157+ tools)
 - **Search operations**: <50ms (complex queries)
 - **Statistics generation**: <5ms (category counts, auth stats)
 

@@ -464,7 +464,7 @@ Each of the 530+ AIAD agents has a corresponding learning resource that describe
 
 ### Command Reference
 
-The 214 AIAD commands are documented as learning resources with consistent structure: synopsis, description, options, examples, and related commands. This consistency enables both human browsing and programmatic tool integration.
+The 225 AIAD commands are documented as learning resources with consistent structure: synopsis, description, options, examples, and related commands. This consistency enables both human browsing and programmatic tool integration.
 
 ### OSINT Tool Guides
 

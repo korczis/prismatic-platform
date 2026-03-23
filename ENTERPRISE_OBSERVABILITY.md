@@ -4,7 +4,7 @@
 
 ## Overview
 
-This document outlines the comprehensive enterprise telemetry and observability deployment for the Prismatic Platform, providing 360° visibility across all 135 applications, 535 agents, and 127 OSINT tools with advanced monitoring, alerting, and business intelligence capabilities.
+This document outlines the comprehensive enterprise telemetry and observability deployment for the Prismatic Platform, providing 360° visibility across all 141 applications, 1,085 agents, and 157 OSINT tools with advanced monitoring, alerting, and business intelligence capabilities.
 
 ## Architecture
 

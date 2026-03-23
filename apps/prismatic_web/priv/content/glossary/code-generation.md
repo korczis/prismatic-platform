@@ -51,7 +51,7 @@ The code generation spectrum includes:
 
 ### Why Code Generation Matters
 
-In a platform with 115 umbrella applications, code generation is not a luxury -- it is a necessity. Without it, maintaining consistency across applications would require heroic manual effort and would inevitably fail as the codebase grows. Key benefits include:
+In a platform with 141 umbrella applications, code generation is not a luxury -- it is a necessity. Without it, maintaining consistency across applications would require heroic manual effort and would inevitably fail as the codebase grows. Key benefits include:
 
 1. **Consistency**: Generated code follows the same patterns everywhere, eliminating the "many ways to do the same thing" problem
 2. **Correctness**: A validated generator produces correct code every time, while manual implementation introduces variation and errors
@@ -501,7 +501,7 @@ The Prismatic API module uses [introspection](@/glossary/introspection.md) and r
 
 ### Quality Infrastructure Standardization
 
-With 115 umbrella applications, maintaining consistent quality infrastructure (mix.exs configuration, quality DNA, CLAUDE.md documentation) requires automation. Mix generators produce standardized infrastructure files, and validation tasks verify compliance across all apps.
+With 141 umbrella applications, maintaining consistent quality infrastructure (mix.exs configuration, quality DNA, CLAUDE.md documentation) requires automation. Mix generators produce standardized infrastructure files, and validation tasks verify compliance across all apps.
 
 ### Test Scaffold Generation
 

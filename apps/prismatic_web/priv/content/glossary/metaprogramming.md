@@ -42,7 +42,7 @@ Module attributes (`@attr value`) store compile-time metadata that macros can re
 
 Metaprogramming is the architectural foundation of three core Prismatic subsystems, all using the same pattern: `use Behaviour` + `register_macro` + `@after_compile` -> ETS.
 
-**OSINT ToolRegistry**: `use PrismaticOsintCore.Tool` injects the `register_tool/1` macro. When an OSINT adapter calls `register_tool(%{slug: "ares", ...})`, the macro stores the configuration as a module attribute. The `@after_compile` hook extracts this configuration via `:beam_lib.chunks/2` and inserts it into the ToolRegistry ETS table. This enables 127 OSINT tools to self-register without any central configuration file.
+**OSINT ToolRegistry**: `use PrismaticOsintCore.Tool` injects the `register_tool/1` macro. When an OSINT adapter calls `register_tool(%{slug: "ares", ...})`, the macro stores the configuration as a module attribute. The `@after_compile` hook extracts this configuration via `:beam_lib.chunks/2` and inserts it into the ToolRegistry ETS table. This enables 157 OSINT tools to self-register without any central configuration file.
 
 **Academy TopicRegistry**: `use PrismaticAcademy.Topic` provides `register_topic/1` with the identical pattern. Four topic modules self-register with category, difficulty, duration, and framework metadata.
 

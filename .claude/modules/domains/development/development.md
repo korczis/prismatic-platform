@@ -50,7 +50,7 @@ just test      # Full test suite + coverage
 - `Code.eval_string(user_input)` → controlled execution (code injection)
 
 ## Architecture Patterns
-- Umbrella app structure: 140 apps in apps/
+- Umbrella app structure: 141 apps in apps/
 - Feature-grouped organization (not file-type grouped)
 - Composition over inheritance
 - Behaviour-based abstractions for pluggable backends

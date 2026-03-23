@@ -39,7 +39,7 @@ The **Agent Registry Hub** provides real-time access to all 530+ AIAD agents in 
 
 - **530+ AIAD Agents** across 16 operational domains
 - **Real-time Status** - Active/Idle/Busy states with live updates
-- **Command Coverage** - 214+ commands mapped to responsible agents
+- **Command Coverage** - 225+ commands mapped to responsible agents
 - **Domain Classification** - Color-coded by specialization (Intelligence, Development, Quality, etc.)
 - **Authority Levels** - L1-L5 clearance levels with capability matrices
 
