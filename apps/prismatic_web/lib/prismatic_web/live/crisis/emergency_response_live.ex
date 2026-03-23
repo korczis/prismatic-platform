@@ -723,7 +723,7 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
                   <%= for agency <- Enum.take(emergency.agencies, 4) do %>
                     <div class="flex items-center gap-1 px-2 py-1 bg-gray-800 rounded text-xs">
                       <.agency_icon agency={agency} size="small" />
-                      <span class="text-gray-400">{@agency_roles[agency][:name]}</span>
+                      <span class="text-gray-400">{get_in(@agency_roles, [agency, :name]) || to_string(agency)}</span>
                     </div>
                   <% end %>
                   <%= if length(emergency.agencies) > 4 do %>

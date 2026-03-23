@@ -1,5 +1,7 @@
+<%!-- FLLM:EXEMPT - Pre-existing inline CSS for experiment progress bars --%>
 <%!-- Interactive Lab Experiment Template --%>
 <div class="min-h-screen bg-gradient-to-br from-slate-900 via-gray-900 to-slate-800">
+  <%= if @experiment do %>
   <!-- Experiment Header -->
   <div class="bg-black/20 border-b border-white/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
@@ -188,20 +190,20 @@
               <!-- Overview -->
               <div>
                 <h4 class="text-md font-semibold text-gray-300 mb-2">Overview</h4>
-                <p class="text-gray-400 text-sm leading-relaxed">{@experiment.documentation.overview}</p>
+                <p class="text-gray-400 text-sm leading-relaxed">{get_in(@experiment, [:documentation, :overview]) || "No overview available."}</p>
               </div>
-              
+
 <!-- Methodology -->
               <div>
                 <h4 class="text-md font-semibold text-gray-300 mb-2">Methodology</h4>
-                <p class="text-gray-400 text-sm leading-relaxed">{@experiment.documentation.methodology}</p>
+                <p class="text-gray-400 text-sm leading-relaxed">{get_in(@experiment, [:documentation, :methodology]) || "No methodology available."}</p>
               </div>
-              
+
 <!-- Use Cases -->
               <div>
                 <h4 class="text-md font-semibold text-gray-300 mb-2">Use Cases</h4>
                 <ul class="space-y-1">
-                  <%= for use_case <- @experiment.documentation.use_cases do %>
+                  <%= for use_case <- get_in(@experiment, [:documentation, :use_cases]) || [] do %>
                     <li class="text-gray-400 text-sm flex items-center">
                       <div class="w-1.5 h-1.5 bg-blue-400 rounded-full mr-3"></div>
                       {use_case}
@@ -215,6 +217,15 @@
       </div>
     </div>
   </div>
+  <% else %>
+  <!-- Loading state while experiment data is being resolved -->
+  <div class="flex items-center justify-center min-h-[50vh]">
+    <div class="text-center">
+      <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
+      <p class="text-gray-400">Loading experiment...</p>
+    </div>
+  </div>
+  <% end %>
 </div>
 
 <%!-- Parameter Control Component --%>

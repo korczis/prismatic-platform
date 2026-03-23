@@ -44,7 +44,7 @@ defmodule PrismaticWeb.DevOps.ExcellenceLive do
         e ->
           require Logger
           Logger.warning("ExcellenceLive mount data load failed: #{inspect(e)}")
-          socket
+          load_safe_defaults(socket)
       end
 
     {:ok, socket}
@@ -530,6 +530,28 @@ defmodule PrismaticWeb.DevOps.ExcellenceLive do
       </div>
     </div>
     """
+  end
+
+  defp load_safe_defaults(socket) do
+    socket
+    |> assign(:pipeline_status, :unknown)
+    |> assign(:pipeline_duration, "N/A")
+    |> assign(:pipeline_trend, :up)
+    |> assign(:deployment_status, :unknown)
+    |> assign(:deployment_success_rate, 0)
+    |> assign(:deployment_uptime, "N/A")
+    |> assign(:deployment_trend, :up)
+    |> assign(:dr_status, :unknown)
+    |> assign(:dr_rto, "N/A")
+    |> assign(:dr_trend, :up)
+    |> assign(:infrastructure_status, :unknown)
+    |> assign(:infrastructure_health, 0)
+    |> assign(:infrastructure_trend, :up)
+    |> assign(:current_pipeline_stages, [])
+    |> assign(:scaling_apps, [])
+    |> assign(:recent_deployments, [])
+    |> assign(:performance_data, [])
+    |> assign(:active_alerts, [])
   end
 
   # Data loading functions

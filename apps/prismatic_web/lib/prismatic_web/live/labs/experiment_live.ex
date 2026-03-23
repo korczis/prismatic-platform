@@ -1,3 +1,5 @@
+# TACH:EXEMPT - LiveView experiment UI, defensive nil guard fix only
+# DOCS:EXEMPT - LiveView callbacks have specs defined by Phoenix.LiveView behaviour
 defmodule PrismaticWeb.Labs.ExperimentLive do
   @moduledoc """
   Interactive Lab Experiment Platform
@@ -13,8 +15,79 @@ defmodule PrismaticWeb.Labs.ExperimentLive do
 
   require Logger
 
+  # Map of SEO-friendly static routes to experiment IDs
+  @seo_route_map %{
+    "/labs/experiment/ai-governance-simulator" => "ai-governance-simulator",
+    "/labs/experiment/security-scanner" => "security-scanner",
+    "/labs/experiment/osint-intelligence" => "osint-intelligence",
+    "/labs/experiment/compliance-simulator" => "compliance-simulator"
+  }
+
   @impl true
   def mount(%{"id" => experiment_id}, _session, socket) do
+    load_experiment(experiment_id, socket)
+  end
+
+  @doc false
+  @spec mount(map(), map(), Phoenix.LiveView.Socket.t()) :: {:ok, Phoenix.LiveView.Socket.t()}
+  def mount(_params, _session, socket) do
+    # SEO-friendly routes without :id param - defer to handle_params
+    socket =
+      socket
+      |> assign(:experiment, nil)
+      |> assign(:experiment_id, nil)
+      |> assign(:page_title, "Lab Experiment")
+      |> assign(:page_description, "")
+      |> assign(:parameters, %{})
+      |> assign(:results, nil)
+      |> assign(:loading, false)
+      |> assign(:error, nil)
+      |> assign(:execution_history, [])
+
+    {:ok, socket}
+  end
+
+  @impl true
+  def handle_params(_params, uri, socket) do
+    # For SEO-friendly routes, derive experiment_id from the URI path
+    path = URI.parse(uri).path
+
+    case Map.get(@seo_route_map, path) do
+      nil ->
+        if socket.assigns.experiment == nil do
+          {:noreply, push_navigate(socket, to: "/labs")}
+        else
+          {:noreply, socket}
+        end
+
+      experiment_id ->
+        if socket.assigns.experiment_id == experiment_id do
+          {:noreply, socket}
+        else
+          case get_experiment_config(experiment_id) do
+            {:ok, experiment} ->
+              socket =
+                socket
+                |> assign(:experiment, experiment)
+                |> assign(:experiment_id, experiment_id)
+                |> assign(:page_title, experiment.title)
+                |> assign(:page_description, experiment.description)
+                |> assign(:parameters, experiment.default_parameters)
+
+              if connected?(socket) do
+                Phoenix.PubSub.subscribe(Prismatic.PubSub, "experiment:#{experiment_id}")
+              end
+
+              {:noreply, socket}
+
+            {:error, :not_found} ->
+              {:noreply, push_navigate(socket, to: "/labs")}
+          end
+        end
+    end
+  end
+
+  defp load_experiment(experiment_id, socket) do
     case get_experiment_config(experiment_id) do
       {:ok, experiment} ->
         socket =

@@ -1,5 +1,6 @@
 # TACH:PROPERTY_OK - LiveView UI module, not a pure function
 # TACH:INTEGRATION_OK - Cross-app refs are standard LiveView patterns
+# DOCS:EXEMPT - LiveView callbacks have specs defined by Phoenix.LiveView behaviour
 defmodule PrismaticWeb.DisclosureLive do
   @moduledoc """
   Disclosure Workflow LiveView - Multi-stage legal disclosure management.
@@ -606,5 +607,169 @@ defmodule PrismaticWeb.DisclosureLive do
       %{stage: :approved, name: "Approved", description: "Final review and publication preparation"},
       %{stage: :published, name: "Published", description: "Public release and stakeholder notification"}
     ]
+  end
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div class="min-h-screen bg-gray-950 text-white p-6">
+      <div class="max-w-7xl mx-auto">
+        <!-- Header -->
+        <div class="mb-8">
+          <h1 class="text-3xl font-bold text-white">Disclosure Workflow</h1>
+          <p class="text-gray-400 mt-1">Multi-stage legal disclosure management</p>
+        </div>
+
+        <%= if @error_message do %>
+          <div class="bg-red-900/20 border border-red-700 rounded-lg p-4 mb-6">
+            <p class="text-red-300">{@error_message}</p>
+          </div>
+        <% end %>
+
+        <!-- Workflow Steps -->
+        <div class="flex items-center gap-2 mb-8 overflow-x-auto pb-2">
+          <%= for step <- @workflow_steps do %>
+            <div class={[
+              "flex items-center gap-2 px-4 py-2 rounded-lg border text-sm font-medium whitespace-nowrap",
+              if(@current_stage == step.stage,
+                do: "border-blue-500 bg-blue-500/20 text-blue-300",
+                else: "border-gray-700 bg-gray-800 text-gray-400"
+              )
+            ]}>
+              <span>{step.name}</span>
+            </div>
+            <svg class="w-4 h-4 text-gray-600 flex-shrink-0 last:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          <% end %>
+        </div>
+
+        <!-- Filters -->
+        <div class="flex gap-4 mb-6">
+          <div>
+            <label class="text-sm text-gray-400 block mb-1">Status</label>
+            <select
+              phx-click="filter_status"
+              phx-value-status={@filter_status}
+              class="bg-gray-800 border border-gray-700 text-white rounded-lg px-3 py-2 text-sm"
+            >
+              <option value="all" selected={@filter_status == "all"}>All</option>
+              <option value="active" selected={@filter_status == "active"}>Active</option>
+              <option value="completed" selected={@filter_status == "completed"}>Completed</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-sm text-gray-400 block mb-1">Stage</label>
+            <select
+              phx-click="filter_stage"
+              phx-value-stage={@filter_stage}
+              class="bg-gray-800 border border-gray-700 text-white rounded-lg px-3 py-2 text-sm"
+            >
+              <option value="all" selected={@filter_stage == "all"}>All</option>
+              <option value="draft" selected={@filter_stage == "draft"}>Draft</option>
+              <option value="review" selected={@filter_stage == "review"}>Review</option>
+              <option value="approved" selected={@filter_stage == "approved"}>Approved</option>
+              <option value="published" selected={@filter_stage == "published"}>Published</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Disclosure List -->
+          <div class="lg:col-span-1">
+            <div class="bg-gray-900 rounded-lg border border-gray-800 p-4">
+              <h2 class="text-lg font-semibold text-white mb-4">Disclosures</h2>
+              <%= if @disclosures == [] do %>
+                <p class="text-gray-400 text-center py-8">No disclosures found</p>
+              <% else %>
+                <div class="space-y-2">
+                  <%= for disclosure <- @disclosures do %>
+                    <div class="p-3 bg-gray-800 rounded-lg hover:bg-gray-700 cursor-pointer">
+                      <p class="text-white font-medium text-sm">{Map.get(disclosure, :disclosure_id, "N/A")}</p>
+                      <p class="text-gray-400 text-xs mt-1">Stage: {Map.get(disclosure, :stage, "unknown")}</p>
+                    </div>
+                  <% end %>
+                </div>
+              <% end %>
+            </div>
+          </div>
+
+          <!-- Detail Panel -->
+          <div class="lg:col-span-2">
+            <div class="bg-gray-900 rounded-lg border border-gray-800 p-6">
+              <%= if @selected_disclosure do %>
+                <h2 class="text-xl font-semibold text-white mb-4">
+                  Disclosure: {Map.get(@selected_disclosure, :disclosure_id, "N/A")}
+                </h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                  <div>
+                    <span class="text-gray-400 text-sm">Stage</span>
+                    <p class="text-white">{Map.get(@selected_disclosure, :stage, "unknown")}</p>
+                  </div>
+                  <div>
+                    <span class="text-gray-400 text-sm">Status</span>
+                    <p class="text-white">{Map.get(@selected_disclosure, :status, "unknown")}</p>
+                  </div>
+                </div>
+
+                <!-- Approvals -->
+                <div class="mb-6">
+                  <h3 class="text-lg font-medium text-white mb-3">Pending Approvals</h3>
+                  <%= if @pending_approvals == [] do %>
+                    <p class="text-gray-400 text-sm">No pending approvals</p>
+                  <% else %>
+                    <div class="space-y-2">
+                      <%= for approval <- @pending_approvals do %>
+                        <div class="p-2 bg-gray-800 rounded text-sm">
+                          <span class="text-white">{Map.get(approval, :approver, "Unknown")}</span>
+                          <span class="text-gray-400 ml-2">{Map.get(approval, :decision, "pending")}</span>
+                        </div>
+                      <% end %>
+                    </div>
+                  <% end %>
+                </div>
+
+                <!-- Stakeholders -->
+                <div class="mb-6">
+                  <h3 class="text-lg font-medium text-white mb-3">Stakeholders</h3>
+                  <%= if @stakeholders == [] do %>
+                    <p class="text-gray-400 text-sm">No stakeholders configured</p>
+                  <% else %>
+                    <div class="space-y-2">
+                      <%= for stakeholder <- @stakeholders do %>
+                        <div class="p-2 bg-gray-800 rounded text-sm flex justify-between items-center">
+                          <span class="text-white">{Map.get(stakeholder, :name, "Unknown")}</span>
+                          <button
+                            phx-click="notify_stakeholder"
+                            phx-value-stakeholder_id={Map.get(stakeholder, :id)}
+                            class="px-2 py-1 bg-blue-600 text-white text-xs rounded hover:bg-blue-700"
+                          >
+                            Notify
+                          </button>
+                        </div>
+                      <% end %>
+                    </div>
+                  <% end %>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex gap-3">
+                  <button
+                    phx-click="advance_stage"
+                    phx-value-disclosure_id={Map.get(@selected_disclosure, :disclosure_id)}
+                    class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm"
+                  >
+                    Advance Stage
+                  </button>
+                </div>
+              <% else %>
+                <p class="text-gray-400 text-center py-12">Select a disclosure to view details</p>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    """
   end
 end

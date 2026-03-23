@@ -58,7 +58,17 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
   @impl true
   def handle_info(:refresh, socket) do
     schedule_refresh()
-    {:noreply, fetch_bridge_data(socket)}
+
+    socket =
+      try do
+        fetch_bridge_data(socket)
+      rescue
+        e ->
+          Logger.warning("fetch_bridge_data failed in refresh: #{inspect(e)}")
+          socket
+      end
+
+    {:noreply, socket}
   end
 
   @impl true

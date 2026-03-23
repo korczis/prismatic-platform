@@ -59,19 +59,19 @@
             <div class="space-y-3">
               <div class="flex justify-between">
                 <span class="text-gray-400">Active Sessions</span>
-                <span class="text-white font-medium">{@orchestrator_stats.active_sessions}</span>
+                <span class="text-white font-medium">{Map.get(@orchestrator_stats, :active_sessions, 0)}</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-400">Events Processed</span>
-                <span class="text-white font-medium">{@orchestrator_stats.events_processed}</span>
+                <span class="text-white font-medium">{Map.get(@orchestrator_stats, :events_processed, 0)}</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-400">Sessions Created</span>
-                <span class="text-white font-medium">{@orchestrator_stats.sessions_created}</span>
+                <span class="text-white font-medium">{Map.get(@orchestrator_stats, :sessions_created, 0)}</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-400">Uptime</span>
-                <span class="text-white font-medium">{format_duration(@orchestrator_stats.uptime_ms)}</span>
+                <span class="text-white font-medium">{format_duration(Map.get(@orchestrator_stats, :uptime_ms, 0))}</span>
               </div>
             </div>
           </div>
@@ -82,19 +82,19 @@
             <div class="space-y-3">
               <div class="flex justify-between">
                 <span class="text-gray-400">Correlations Found</span>
-                <span class="text-white font-medium">{@correlator_stats.correlations_found}</span>
+                <span class="text-white font-medium">{Map.get(@correlator_stats, :correlations_found, 0)}</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-400">Patterns Detected</span>
-                <span class="text-white font-medium">{@correlator_stats.patterns_detected}</span>
+                <span class="text-white font-medium">{Map.get(@correlator_stats, :patterns_detected, 0)}</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-400">Correlation Rate</span>
-                <span class="text-white font-medium">{Float.round(@correlator_stats.correlation_rate * 100, 1)}%</span>
+                <span class="text-white font-medium">{Float.round(Map.get(@correlator_stats, :correlation_rate, 0) * 100, 1)}%</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-400">Active Sessions</span>
-                <span class="text-white font-medium">{@correlator_stats.active_sessions}</span>
+                <span class="text-white font-medium">{Map.get(@correlator_stats, :active_sessions, 0)}</span>
               </div>
             </div>
           </div>
@@ -105,20 +105,20 @@
             <div class="space-y-3">
               <div class="flex justify-between">
                 <span class="text-gray-400">Adaptations Made</span>
-                <span class="text-white font-medium">{@workflow_stats.adaptations_made}</span>
+                <span class="text-white font-medium">{Map.get(@workflow_stats, :adaptations_made, 0)}</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-400">Active Workflows</span>
-                <span class="text-white font-medium">{@workflow_stats.active_workflows}</span>
+                <span class="text-white font-medium">{Map.get(@workflow_stats, :active_workflows, 0)}</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-400">Templates</span>
-                <span class="text-white font-medium">{@workflow_stats.workflow_templates}</span>
+                <span class="text-white font-medium">{Map.get(@workflow_stats, :workflow_templates, 0)}</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-400">Effectiveness</span>
                 <span class="text-white font-medium">
-                  {Float.round(@workflow_stats.average_adaptation_effectiveness * 100, 1)}%
+                  {Float.round(Map.get(@workflow_stats, :average_adaptation_effectiveness, 0) * 100, 1)}%
                 </span>
               </div>
             </div>
@@ -130,19 +130,19 @@
             <div class="space-y-3">
               <div class="flex justify-between">
                 <span class="text-gray-400">Assessments Done</span>
-                <span class="text-white font-medium">{@threat_stats.assessments_performed}</span>
+                <span class="text-white font-medium">{Map.get(@threat_stats, :assessments_performed, 0)}</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-400">Predictions Made</span>
-                <span class="text-white font-medium">{@threat_stats.predictions_made}</span>
+                <span class="text-white font-medium">{Map.get(@threat_stats, :predictions_made, 0)}</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-400">Avg Confidence</span>
-                <span class="text-white font-medium">{Float.round(@threat_stats.average_confidence * 100, 1)}%</span>
+                <span class="text-white font-medium">{Float.round(Map.get(@threat_stats, :average_confidence, 0) * 100, 1)}%</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-400">Active Sessions</span>
-                <span class="text-white font-medium">{@threat_stats.active_sessions}</span>
+                <span class="text-white font-medium">{Map.get(@threat_stats, :active_sessions, 0)}</span>
               </div>
             </div>
           </div>
@@ -199,9 +199,9 @@
               <h3 class="text-lg font-semibold text-white">Threat Level Distribution</h3>
             </div>
             <div class="p-6">
-              <%= if map_size(@threat_stats.threat_level_distribution) > 0 do %>
+              <%= if map_size(Map.get(@threat_stats, :threat_level_distribution, %{})) > 0 do %>
                 <div class="space-y-3">
-                  <%= for {level, count} <- @threat_stats.threat_level_distribution do %>
+                  <%= for {level, count} <- Map.get(@threat_stats, :threat_level_distribution, %{}) do %>
                     <div class="flex items-center justify-between">
                       <div class="flex items-center space-x-2">
                         <div class={["w-3 h-3 rounded-full", threat_level_color(level)]}></div>
@@ -316,8 +316,8 @@
                     <div>
                       <span class="text-gray-400">Entity:</span>
                       <p class="text-white">
-                        <%= if @session_details[:session_data] do %>
-                          {@session_details.session_data.entity.type |> to_string() |> String.capitalize()}: {@session_details.session_data.entity.identifier}
+                        <%= if Map.get(@session_details, :session_data) do %>
+                          {get_in(@session_details, [:session_data, :entity, :type]) |> to_string() |> String.capitalize()}: {get_in(@session_details, [:session_data, :entity, :identifier]) || "N/A"}
                         <% end %>
                       </p>
                     </div>
@@ -326,9 +326,9 @@
 <!-- Event History -->
                   <div>
                     <h4 class="text-white font-medium mb-3">Recent Events</h4>
-                    <%= if length(@session_details[:event_history] || []) > 0 do %>
+                    <%= if length(Map.get(@session_details, :event_history, [])) > 0 do %>
                       <div class="space-y-2 max-h-48 overflow-y-auto">
-                        <%= for event <- Enum.take(@session_details.event_history, 10) do %>
+                        <%= for event <- Enum.take(Map.get(@session_details, :event_history, []), 10) do %>
                           <div class="flex items-center justify-between p-3 bg-gray-800 rounded">
                             <span class="text-gray-300">{event[:type] || "Unknown"}</span>
                             <span class="text-gray-400 text-sm">{format_timestamp(event[:timestamp])}</span>
@@ -369,21 +369,21 @@
                 <%= for correlation <- Enum.take(@correlations, 20) do %>
                   <div class="p-4 bg-gray-800 rounded-lg">
                     <div class="flex items-center justify-between mb-2">
-                      <h4 class="text-white font-medium">{correlation.rule_name}</h4>
+                      <h4 class="text-white font-medium">{Map.get(correlation, :rule_name, "Unknown")}</h4>
                       <span class="text-blue-400 font-medium">
-                        Confidence: {format_confidence(correlation.confidence)}
+                        Confidence: {format_confidence(Map.get(correlation, :confidence))}
                       </span>
                     </div>
-                    <p class="text-gray-300 text-sm mb-3">{correlation.description}</p>
+                    <p class="text-gray-300 text-sm mb-3">{Map.get(correlation, :description, "")}</p>
                     <div class="flex items-center justify-between text-sm">
                       <span class="text-gray-400">
-                        Events: {length(correlation.correlating_events) + 1}
+                        Events: {length(Map.get(correlation, :correlating_events, [])) + 1}
                       </span>
                       <span class="text-gray-400">
-                        Window: {format_duration(correlation.correlation_window_ms)}
+                        Window: {format_duration(Map.get(correlation, :correlation_window_ms))}
                       </span>
                       <span class="text-gray-400">
-                        Detected: {format_timestamp(correlation.detected_at)}
+                        Detected: {format_timestamp(Map.get(correlation, :detected_at))}
                       </span>
                     </div>
                   </div>
@@ -406,21 +406,21 @@
                 <%= for workflow_data <- Enum.take(@active_workflows, 20) do %>
                   <div class="p-4 bg-gray-800 rounded-lg">
                     <div class="flex items-center justify-between mb-2">
-                      <h4 class="text-white font-medium">{workflow_data.workflow.workflow_name}</h4>
+                      <h4 class="text-white font-medium">{get_in(workflow_data, [:workflow, :workflow_name]) || "Unknown"}</h4>
                       <span class="text-green-400 font-medium">
-                        Priority: {workflow_data.workflow.priority}
+                        Priority: {get_in(workflow_data, [:workflow, :priority]) || "N/A"}
                       </span>
                     </div>
-                    <p class="text-gray-300 text-sm mb-3">{workflow_data.workflow.description}</p>
+                    <p class="text-gray-300 text-sm mb-3">{get_in(workflow_data, [:workflow, :description]) || ""}</p>
                     <div class="flex items-center justify-between text-sm">
                       <span class="text-gray-400">
-                        Steps: {length(workflow_data.workflow.workflow_steps)}
+                        Steps: {length(get_in(workflow_data, [:workflow, :workflow_steps]) || [])}
                       </span>
                       <span class="text-gray-400">
-                        Duration: {format_duration(workflow_data.workflow.estimated_duration_ms)}
+                        Duration: {format_duration(get_in(workflow_data, [:workflow, :estimated_duration_ms]))}
                       </span>
                       <span class="text-gray-400">
-                        Session: {String.slice(workflow_data.session_id, 0, 8)}...
+                        Session: {String.slice(Map.get(workflow_data, :session_id, ""), 0, 8)}...
                       </span>
                     </div>
                   </div>

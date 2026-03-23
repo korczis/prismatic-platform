@@ -45,14 +45,25 @@ defmodule PrismaticWeb.Monitoring.RouteDashboardLive do
   def handle_info(:update_metrics, socket) do
     Process.send_after(self(), :update_metrics, @update_interval)
 
+    {route_metrics, error_rates, response_times, active_connections, system_health, cache_stats} =
+      try do
+        {load_route_metrics(), load_error_rates(), load_response_times(),
+         get_active_connections(), get_system_health(), get_cache_stats()}
+      rescue
+        e ->
+          Logger.warning("RouteDashboardLive update_metrics failed: #{inspect(e)}")
+          {socket.assigns.route_metrics, socket.assigns.error_rates, socket.assigns.response_times,
+           socket.assigns.active_connections, socket.assigns.system_health, socket.assigns.cache_stats}
+      end
+
     socket =
       assign(socket,
-        route_metrics: load_route_metrics(),
-        error_rates: load_error_rates(),
-        response_times: load_response_times(),
-        active_connections: get_active_connections(),
-        system_health: get_system_health(),
-        cache_stats: get_cache_stats(),
+        route_metrics: route_metrics,
+        error_rates: error_rates,
+        response_times: response_times,
+        active_connections: active_connections,
+        system_health: system_health,
+        cache_stats: cache_stats,
         last_updated: DateTime.truncate(DateTime.utc_now(), :second)
       )
 
