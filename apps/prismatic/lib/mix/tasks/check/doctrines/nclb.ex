@@ -10,19 +10,25 @@ defmodule Mix.Tasks.Check.Doctrines.Nclb do
   alias Mix.Tasks.Check.Doctrines.Helpers
 
   @spec check([String.t()], keyword()) :: Helpers.check_result()
-  def check(files, _opts) do
-    # Only run NCLB when documentation files are changed
-    doc_files = Enum.filter(files, fn f ->
-      String.ends_with?(f, ".md") and
-        (String.contains?(f, "CLAUDE") or
-         String.contains?(f, "README") or
-         String.contains?(f, "AGENTS"))
-    end)
-
-    if doc_files == [] and files != [] do
+  def check(files, opts) do
+    # NCLB is a full-scan concern — skip in pre-commit mode
+    # Stats drift is caught by CI, not by individual commits
+    if opts[:changed] == true do
       :ok
     else
-      check_stats_accuracy()
+      # Only run when documentation files are present or full scan
+      doc_files = Enum.filter(files, fn f ->
+        String.ends_with?(f, ".md") and
+          (String.contains?(f, "CLAUDE") or
+           String.contains?(f, "README") or
+           String.contains?(f, "AGENTS"))
+      end)
+
+      if doc_files == [] and files != [] do
+        :ok
+      else
+        check_stats_accuracy()
+      end
     end
   end
 
