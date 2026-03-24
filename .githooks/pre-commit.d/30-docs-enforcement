@@ -97,11 +97,12 @@ for file in $STAGED_FILES; do
             [[ "$func" == "__"* ]] && continue
 
             # Check if @doc exists before this function definition
-            has_doc=$(echo "$staged_content" | grep -B5 "def ${func}(" 2>/dev/null | grep -c '@doc' 2>/dev/null || true)
+            # Use -B10 to account for @spec/@impl/@dialyzer between @doc and def
+            has_doc=$(echo "$staged_content" | grep -B10 "def ${func}(" 2>/dev/null | grep -c '@doc' 2>/dev/null || true)
             has_doc="${has_doc##*$'\n'}"
             has_doc="${has_doc:-0}"
             if [[ "$has_doc" -eq 0 ]]; then
-                has_doc2=$(echo "$staged_content" | grep -B5 "def ${func}" 2>/dev/null | grep -c '@doc' 2>/dev/null || true)
+                has_doc2=$(echo "$staged_content" | grep -B10 "def ${func}" 2>/dev/null | grep -c '@doc' 2>/dev/null || true)
                 has_doc2="${has_doc2##*$'\n'}"
                 has_doc2="${has_doc2:-0}"
                 if [[ "$has_doc2" -eq 0 ]]; then

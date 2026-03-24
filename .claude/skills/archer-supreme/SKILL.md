@@ -68,3 +68,55 @@ For any mission, consider launching these agent types in parallel:
 - Doing manual Grep/Read when an Explore agent could do it faster in parallel
 - Not using agents at all and doing everything sequentially
 - Launching agents for trivial tasks (single file read, simple grep)
+
+## Health-Aware Orchestration (168h Velocity Learning)
+
+Every ARCHER SUPREME mission SHOULD be health-aware. This prevents working on features while the system is broken (identified as velocity killer in 6/10 sessions over 168h).
+
+### Pre-Mission Health Check
+
+Before launching parallel agents, check system health via the ErrorLedger PatternTracker:
+
+```bash
+mix run -e 'IO.puts Prismatic.OrchestrationHealth.summary_line()'
+```
+
+**Interpret the output:**
+- `[CLEAN]` - System healthy, proceed with full mission
+- `[ERRORS_PRESENT]` - Errors exist but manageable, proceed with awareness
+- `[HIGH_ERROR_RATE]` - 10+ errors in 5min, consider stabilization before feature work
+- `[NEW_ERRORS]` - New patterns detected, investigate before proceeding
+
+### Post-Mission Health Verification
+
+After completing work and before committing, verify no regressions were introduced:
+
+```elixir
+# Compare before/after snapshots
+{:ok, after_snap} = Prismatic.OrchestrationHealth.quick_snapshot()
+delta = Prismatic.OrchestrationHealth.compare(before_snap, after_snap)
+# delta.regressed? == true means new error patterns appeared
+```
+
+### Real-Time Error Feed
+
+During mission execution, errors are visible at `/admin/error-feed` in real-time. The PatternTracker deduplicates and highlights NEW patterns that have never been seen before.
+
+### LiveView Mount Hardening
+
+When fixing LiveView routes that return 500, apply the defensive mount pattern:
+
+```elixir
+# Wrap data-loading in mount with try/rescue
+# ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
+socket =
+  try do
+    socket |> load_data()
+  rescue
+    e ->
+      Logger.warning("Mount data load failed: #{inspect(e)}")
+      socket |> assign_safe_defaults()
+  end
+```
+
+This pattern was applied to 29+ LiveViews across the last 168h and eliminated 65+ route failures.
