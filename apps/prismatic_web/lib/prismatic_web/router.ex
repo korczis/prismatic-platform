@@ -582,6 +582,9 @@ defmodule PrismaticWeb.Router do
       # Real-time Intelligence Dashboard - Live intelligence from RealtimeIntelligenceGenerator
       live "/intelligence", IntelligenceDashboardLive, :index
 
+      # Quality Reports - Production test results, Benchee reports, coverage dashboard
+      live "/quality/reports", Hub.QualityReportsLive, :index
+
       # Intelligence Dashboards - Quality Prediction, Debt Monitor, Integration Health, Self-Healing
       live "/intelligence/quality", IntelligenceLive.QualityLive, :index
       live "/intelligence/debt", IntelligenceLive.DebtLive, :index

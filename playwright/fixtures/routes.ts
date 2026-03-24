@@ -842,6 +842,7 @@ export const hubCoreRoutes: RouteDefinition[] = [
   { method: 'GET', path: '/hub/telemetry/dashboard', category: 'hub', authRequired: true, adminRequired: false, description: 'Telemetry dashboard', expectedStatus: [200, 302], type: 'liveview' },
   { method: 'GET', path: '/hub/telemetry/metrics', category: 'hub', authRequired: true, adminRequired: false, description: 'Telemetry metrics', expectedStatus: [200, 302], type: 'liveview' },
   { method: 'GET', path: '/hub/system-health-panel', category: 'hub', authRequired: true, adminRequired: false, description: 'System health panel', expectedStatus: [200, 302], type: 'liveview' },
+  { method: 'GET', path: '/hub/quality/reports', category: 'hub', authRequired: true, adminRequired: false, description: 'Quality reports - test results, benchmarks, coverage', expectedStatus: [200, 302], type: 'liveview' },
   { method: 'GET', path: '/hub/health-dashboard', category: 'hub', authRequired: true, adminRequired: false, description: 'Health dashboard', expectedStatus: [200, 302], type: 'liveview' },
   { method: 'GET', path: '/hub/health/platform', category: 'hub', authRequired: true, adminRequired: false, description: 'Platform health', expectedStatus: [200, 302], type: 'liveview' },
   { method: 'GET', path: '/hub/system/health', category: 'hub', authRequired: true, adminRequired: false, description: 'System health', expectedStatus: [200, 302], type: 'liveview' },
