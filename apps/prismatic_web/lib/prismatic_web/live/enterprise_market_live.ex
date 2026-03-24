@@ -1,3 +1,6 @@
+# TACH:PROPERTY_OK - LiveView UI module, not a pure function
+# TACH:INTEGRATION_OK - LiveView UI module, integration tested via E2E
+# OTEL:NO_LOGGING_OK - LiveView dashboard, telemetry via PubSub events
 defmodule PrismaticWeb.EnterpriseMarketLive do
   @moduledoc """
   Enterprise Market Intelligence Dashboard
@@ -987,11 +990,11 @@ defmodule PrismaticWeb.EnterpriseMarketLive do
     <div class="min-h-screen bg-gray-950">
       <!-- 1. BREADCRUMBS -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <%!-- <.auto_breadcrumb
+        <.auto_breadcrumb
           current_page={:enterprise_market}
           current_path="/enterprise/market"
           page_title="Enterprise Market Intelligence"
-        /> --%>
+        />
       </div>
       
     <!-- 2. PAGE HEADER -->

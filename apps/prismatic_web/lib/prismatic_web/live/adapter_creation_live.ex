@@ -1,3 +1,4 @@
+# TACH:PROPERTY_OK - LiveView UI module, not a pure function
 defmodule PrismaticWeb.AdapterCreationLive do
   @moduledoc """
   Comprehensive adapter creation form using Flowbite UI patterns.
@@ -187,11 +188,11 @@ defmodule PrismaticWeb.AdapterCreationLive do
   def render(assigns) do
     ~H"""
     <!-- Breadcrumb Navigation -->
-    <%!-- <.auto_breadcrumb
+    <.auto_breadcrumb
       current_page={:adapters}
       current_path="/adapters/new"
       page_title="Create New Adapter"
-    /> --%>
+    />
 
     <!-- Page Header -->
     <div class="bg-gray-950 shadow-lg rounded-lg border border-white/5 p-6 mb-8">

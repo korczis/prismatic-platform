@@ -1,3 +1,4 @@
+# TACH:PROPERTY_OK - LiveView UI module, not a pure function
 defmodule PrismaticWeb.BlackboardLive do
   @moduledoc """
   Real-time Blackboard dashboard with comprehensive monitoring and management.
@@ -579,11 +580,11 @@ defmodule PrismaticWeb.BlackboardLive do
     <div class="min-h-screen bg-gray-950">
       <!-- 1. BREADCRUMBS -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <%!-- <.auto_breadcrumb
+        <.auto_breadcrumb
           current_page={:blackboard}
           current_path="/blackboard"
           page_title="Blackboard Dashboard"
-        /> --%>
+        />
       </div>
       
     <!-- 2. PAGE HEADER -->

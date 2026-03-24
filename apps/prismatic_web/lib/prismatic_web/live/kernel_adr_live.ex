@@ -1,3 +1,4 @@
+# TACH:PROPERTY_OK - LiveView UI module, not a pure function
 defmodule PrismaticWeb.KernelAdrLive do
   @moduledoc """
   Kernel ADR (Architecture Decision Records) LiveView for managing kernel decisions.
@@ -496,11 +497,11 @@ defmodule PrismaticWeb.KernelAdrLive do
     <div class="min-h-screen bg-gray-950">
       <!-- Breadcrumbs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <%!-- <.auto_breadcrumb
+        <.auto_breadcrumb
           current_page={:kernel}
           current_path="/kernel/adr"
           page_title="Kernel ADRs"
-        /> --%>
+        />
       </div>
       
     <!-- Page Header -->
@@ -629,11 +630,11 @@ defmodule PrismaticWeb.KernelAdrLive do
     <div class="min-h-screen bg-gray-950">
       <!-- Breadcrumbs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <%!-- <.auto_breadcrumb
+        <.auto_breadcrumb
           current_page={:kernel}
           current_path="/kernel/adr"
           page_title="ADR Details"
-        /> --%>
+        />
       </div>
       
     <!-- Page Header -->

@@ -1,3 +1,5 @@
+# TACH:PROPERTY_OK - LiveView UI module, not a pure function
+# OTEL:NO_LOGGING_OK - LiveView dashboard, telemetry via PubSub events
 defmodule PrismaticWeb.OperationsLive do
   @moduledoc """
   LiveView for Operations management and monitoring.
@@ -27,11 +29,11 @@ defmodule PrismaticWeb.OperationsLive do
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-950">
-      <%!-- <.auto_breadcrumb
+      <.auto_breadcrumb
         current_page={@current_page}
         current_path={"/operations/#{@action}"}
         page_title={get_page_title(@action)}
-      /> --%>
+      />
 
       <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         <!-- Operations Header -->
@@ -335,6 +337,11 @@ defmodule PrismaticWeb.OperationsLive do
   end
 
   # Additional helper functions for page metadata
+  defp get_page_title(:devops), do: "DevOps Operations"
+  defp get_page_title(:performance), do: "Performance Operations"
+  defp get_page_title(:health), do: "Health Operations"
+  defp get_page_title(_), do: "Operations Center"
+
   defp get_page_description(:devops), do: "Monitor development operations and infrastructure status"
 
   defp get_page_description(:performance), do: "Real-time performance metrics and bottleneck analysis"

@@ -1,3 +1,5 @@
+# TACH:PROPERTY_OK - LiveView UI module, not a pure function
+# TACH:BENCHMARK_OK - LiveView UI module, not performance-critical
 defmodule PrismaticWeb.EnterpriseIntelligenceLive do
   @moduledoc """
   ENTERPRISE INTELLIGENCE COMMANDER - Business Analytics Operations Dashboard
@@ -197,11 +199,11 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
     <div class="min-h-screen bg-gray-950">
       <!-- 1. BREADCRUMBS -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <%!-- <.auto_breadcrumb
+        <.auto_breadcrumb
           current_page={:enterprise_intelligence}
           current_path="/enterprise/intelligence"
           page_title="Enterprise Intelligence"
-        /> --%>
+        />
       </div>
       
     <!-- 2. PAGE HEADER -->

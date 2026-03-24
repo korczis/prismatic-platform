@@ -1,3 +1,5 @@
+# TACH:PROPERTY_OK - LiveView UI module, not a pure function
+# OTEL:NO_LOGGING_OK - LiveView dashboard, telemetry via PubSub events
 defmodule PrismaticWeb.SystemHealthLive do
   @moduledoc false
   use PrismaticWeb, :live_view
@@ -204,11 +206,11 @@ defmodule PrismaticWeb.SystemHealthLive do
     <div class="min-h-screen bg-gray-950">
       <!-- 1. BREADCRUMBS -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <%!-- <.auto_breadcrumb
+        <.auto_breadcrumb
           current_page={:system}
           current_path={"/system/#{@system_type}"}
           page_title={@page_title}
-        /> --%>
+        />
       </div>
       
     <!-- 2. PAGE HEADER -->

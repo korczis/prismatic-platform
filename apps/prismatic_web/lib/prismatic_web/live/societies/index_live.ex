@@ -1,3 +1,4 @@
+# TACH:PROPERTY_OK - LiveView UI module, not a pure function
 defmodule PrismaticWeb.Societies.IndexLive do
   @moduledoc """
   LiveView for the Societies index page.
@@ -294,11 +295,11 @@ defmodule PrismaticWeb.Societies.IndexLive do
     <div class="min-h-screen bg-gray-950">
       <%!-- Breadcrumbs --%>
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <%!-- <.auto_breadcrumb
+        <.auto_breadcrumb
           current_page={:societies}
           current_path="/societies"
           page_title="Agent Societies"
-        /> --%>
+        />
       </div>
 
       <%!-- Page Header --%>

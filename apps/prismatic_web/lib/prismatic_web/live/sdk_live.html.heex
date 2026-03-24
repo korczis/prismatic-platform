@@ -1,34 +1,27 @@
 <div class="min-h-screen bg-gray-950">
   <!-- Hero Section -->
-  <section class="py-16 bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center">
-        <h1 class="text-4xl font-bold text-white mb-6">
-          Prismatic SDK v0.8.0
-        </h1>
-        <p class="text-xl text-white/90 mb-8 max-w-3xl mx-auto">
-          Type-safe client libraries for TypeScript, Python, Elixir, and Go.
-          Complete SDK package with auto-generated API clients, authentication handling, and comprehensive documentation.
-        </p>
-
-        <div class="flex flex-col sm:flex-row gap-4 justify-center">
-          <button
-            phx-click="try_playground"
-            class="px-8 py-3 bg-white text-indigo-600 rounded-lg font-semibold hover:bg-white/90 transition-colors shadow-xl"
-          >
-            Try Interactive Playground
-          </button>
-          <button
-            phx-click="download_sdk"
-            phx-value-language={@selected_language}
-            class="px-8 py-3 bg-white/10 backdrop-blur-sm text-white border-2 border-white rounded-lg font-semibold hover:bg-white/20 transition-colors"
-          >
-            Download SDK
-          </button>
-        </div>
-      </div>
-    </div>
-  </section>
+  <.hero_section
+    title="Prismatic SDK v0.8.0"
+    subtitle="Type-safe client libraries for TypeScript, Python, Elixir, and Go. Complete SDK package with auto-generated API clients, authentication handling, and comprehensive documentation."
+    gradient="from-blue-600 via-indigo-600 to-purple-600"
+    min_height=""
+  >
+    <:cta>
+      <button
+        phx-click="try_playground"
+        class="px-8 py-3 bg-white text-indigo-600 rounded-lg font-semibold hover:bg-white/90 transition-colors shadow-xl"
+      >
+        Try Interactive Playground
+      </button>
+      <button
+        phx-click="download_sdk"
+        phx-value-language={@selected_language}
+        class="px-8 py-3 bg-white/10 backdrop-blur-sm text-white border-2 border-white rounded-lg font-semibold hover:bg-white/20 transition-colors"
+      >
+        Download SDK
+      </button>
+    </:cta>
+  </.hero_section>
   
 <!-- Language Selection -->
   <section class="py-12 bg-gray-900">

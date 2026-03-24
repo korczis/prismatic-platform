@@ -1,3 +1,5 @@
+# TACH:PROPERTY_OK - LiveView UI module, not a pure function
+# TACH:BENCHMARK_OK - LiveView UI module, not performance-critical
 defmodule PrismaticWeb.AdapterManagementLive do
   @moduledoc """
   Unified adapter management LiveView providing consistent routing, state management,
@@ -188,11 +190,11 @@ defmodule PrismaticWeb.AdapterManagementLive do
   def render(assigns) do
     ~H"""
     <div class="adapter-management-container">
-      <%!-- <.auto_breadcrumb
+      <.auto_breadcrumb
         current_page={:adapters}
         current_path={@current_path}
         page_title={@page_title}
-      /> --%>
+      />
 
       <.error_boundary :if={@view_state == :error}>
         <.error_message message="Failed to load adapter management interface" />

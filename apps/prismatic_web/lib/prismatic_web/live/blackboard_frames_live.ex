@@ -1,3 +1,5 @@
+# TACH:PROPERTY_OK - LiveView UI module, not a pure function
+# OTEL:NO_LOGGING_OK - LiveView dashboard, telemetry via PubSub events
 defmodule PrismaticWeb.BlackboardFramesLive do
   @moduledoc """
   Advanced frame visualization and management interface for the Blackboard system.
@@ -264,11 +266,11 @@ defmodule PrismaticWeb.BlackboardFramesLive do
     <div class="min-h-screen bg-gray-950">
       <!-- 1. BREADCRUMBS -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <%!-- <.auto_breadcrumb
+        <.auto_breadcrumb
           current_page={:blackboard}
           current_path="/blackboard/frames"
           page_title="Blackboard Dashboard"
-        /> --%>
+        />
       </div>
       
     <!-- 2. PAGE HEADER -->

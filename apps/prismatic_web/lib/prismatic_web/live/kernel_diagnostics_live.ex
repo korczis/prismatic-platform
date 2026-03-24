@@ -1,3 +1,4 @@
+# TACH:PROPERTY_OK - LiveView UI module, not a pure function
 defmodule PrismaticWeb.KernelDiagnosticsLive do
   @moduledoc """
   Kernel Diagnostics LiveView for comprehensive system health analysis.
@@ -588,11 +589,11 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
     <div class="min-h-screen bg-gray-950">
       <!-- Breadcrumbs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <%!-- <.auto_breadcrumb
+        <.auto_breadcrumb
           current_page={:kernel}
           current_path="/kernel/diagnostics"
           page_title="Kernel Diagnostics"
-        /> --%>
+        />
       </div>
       
     <!-- Page Header -->
@@ -715,11 +716,11 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
     <div class="min-h-screen bg-gray-950">
       <!-- Breadcrumbs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <%!-- <.auto_breadcrumb
+        <.auto_breadcrumb
           current_page={:kernel}
           current_path="/kernel/diagnostics"
           page_title="Diagnostic Details"
-        /> --%>
+        />
       </div>
       
     <!-- Page Header -->

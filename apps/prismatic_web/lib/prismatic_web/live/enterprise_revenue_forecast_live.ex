@@ -1,3 +1,5 @@
+# TACH:PROPERTY_OK - LiveView UI module, not a pure function
+# OTEL:NO_LOGGING_OK - LiveView dashboard, telemetry via PubSub events
 defmodule PrismaticWeb.EnterpriseRevenueForecastLive do
   @moduledoc """
   Enterprise Revenue Forecasting Model Detail View
@@ -363,11 +365,11 @@ defmodule PrismaticWeb.EnterpriseRevenueForecastLive do
     <div class="min-h-screen bg-gray-950">
       <!-- 1. BREADCRUMBS -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <%!-- <.auto_breadcrumb
+        <.auto_breadcrumb
           current_page={:enterprise_revenue_forecast}
           current_path={~p"/enterprise/revenue/forecasts/#{@model_id}"}
           page_title={@page_title}
-        /> --%>
+        />
       </div>
       
     <!-- 2. PAGE HEADER -->

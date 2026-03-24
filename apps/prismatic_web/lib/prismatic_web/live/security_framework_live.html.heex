@@ -1,35 +1,28 @@
 <div class="min-h-screen bg-gray-950">
   <!-- Hero Section -->
-  <section class="py-16 bg-gradient-to-br from-red-600 via-orange-600 to-amber-600">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center">
-        <h1 class="text-4xl font-bold text-white mb-6">
-          Security Framework
-        </h1>
-        <p class="text-xl text-white/90 mb-8 max-w-3xl mx-auto">
-          Enterprise security suite with IP protection, secret scanning, and compliance automation.
-          Comprehensive threat detection, vulnerability management, and policy enforcement in real-time.
-        </p>
-
-        <div class="flex flex-col sm:flex-row gap-4 justify-center">
-          <button
-            phx-click="run_scan"
-            phx-value-type="vulnerability"
-            class="px-8 py-3 bg-white text-red-600 rounded-lg font-semibold hover:bg-white/90 transition-colors shadow-xl"
-          >
-            Run Security Scan
-          </button>
-          <button
-            phx-click="download_report"
-            phx-value-type="security"
-            class="px-8 py-3 bg-white/10 backdrop-blur-sm text-white border-2 border-white rounded-lg font-semibold hover:bg-white/20 transition-colors"
-          >
-            Download Security Report
-          </button>
-        </div>
-      </div>
-    </div>
-  </section>
+  <.hero_section
+    title="Security Framework"
+    subtitle="Enterprise security suite with IP protection, secret scanning, and compliance automation. Comprehensive threat detection, vulnerability management, and policy enforcement in real-time."
+    gradient="from-red-600 via-orange-600 to-amber-600"
+    min_height=""
+  >
+    <:cta>
+      <button
+        phx-click="run_scan"
+        phx-value-type="vulnerability"
+        class="px-8 py-3 bg-white text-red-600 rounded-lg font-semibold hover:bg-white/90 transition-colors shadow-xl"
+      >
+        Run Security Scan
+      </button>
+      <button
+        phx-click="download_report"
+        phx-value-type="security"
+        class="px-8 py-3 bg-white/10 backdrop-blur-sm text-white border-2 border-white rounded-lg font-semibold hover:bg-white/20 transition-colors"
+      >
+        Download Security Report
+      </button>
+    </:cta>
+  </.hero_section>
   
 <!-- Security Dashboard Overview -->
   <section class="py-12 bg-gray-900">

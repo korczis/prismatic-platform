@@ -1,3 +1,5 @@
+# TACH:PROPERTY_OK - LiveView UI module, not a pure function
+# OTEL:NO_LOGGING_OK - LiveView dashboard, telemetry via PubSub events
 defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
   @moduledoc """
   Enhanced Kernel Diagnostics LiveView with Ultimate Self-Healing and AI-Powered Analysis.
@@ -882,11 +884,11 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
     <div class="min-h-screen bg-gradient-to-br from-gray-50 to-indigo-50 from-gray-950 to-indigo-900">
       <!-- Enhanced Header -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <%!-- <.auto_breadcrumb
+        <.auto_breadcrumb
           current_page={:kernel}
           current_path="/kernel/diagnostics"
           page_title="Enhanced Kernel Diagnostics"
-        /> --%>
+        />
       </div>
 
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">

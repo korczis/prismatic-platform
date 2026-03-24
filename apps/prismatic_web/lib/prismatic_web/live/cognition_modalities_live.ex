@@ -184,11 +184,11 @@ defmodule PrismaticWeb.CognitionModalitiesLive do
     <div class="min-h-screen bg-gray-950">
       <!-- Breadcrumbs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <%!-- <.auto_breadcrumb
+        <.auto_breadcrumb
           current_page={:cognition}
           current_path="/cognition/modalities"
           page_title="Cognition Modalities"
-        /> --%>
+        />
       </div>
       
     <!-- Page Header -->
