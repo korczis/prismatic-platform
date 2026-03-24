@@ -1,0 +1,26 @@
+# =============================================================================
+# Repository Hygiene Enforcement
+# =============================================================================
+# Prevents Apple metadata (._*, .DS_Store), Windows metadata (Thumbs.db),
+# and other OS-generated junk from entering the repository.
+#
+# Reuses the canonical validate_hygiene.sh script (same as local hooks/justfile).
+#
+# Doctrine: NO MERCY, NO DOUBTS, NO WAY BACK
+# Authority: ARCHER SUPREME
+# =============================================================================
+
+repo-hygiene:check:
+  stage: quality
+  image: alpine:latest
+  before_script:
+    - apk add --no-cache bash git
+  script:
+    - chmod +x scripts/ci/validate_hygiene.sh
+    - bash scripts/ci/validate_hygiene.sh
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+  allow_failure: false
+  timeout: 2 minutes

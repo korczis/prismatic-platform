@@ -118,7 +118,13 @@ count_contamination() {
     # Use find with proper null handling for filenames with spaces/special chars
     while IFS= read -r -d '' file; do
         ((count++))
-    done < <(find "${REPO_ROOT}" -name "${pattern}" -type f -print0 2>/dev/null)
+    done < <(find "${REPO_ROOT}" \
+        -path "${REPO_ROOT}/garden" -prune -o \
+        -path "${REPO_ROOT}/_build" -prune -o \
+        -path "${REPO_ROOT}/deps" -prune -o \
+        -path "${REPO_ROOT}/.git" -prune -o \
+        -path "*/node_modules" -prune -o \
+        -name "${pattern}" -type f -print0 2>/dev/null)
 
     echo "${count}"
 }

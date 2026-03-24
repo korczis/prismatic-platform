@@ -176,11 +176,18 @@ scan_contamination_ci() {
         local files=()
 
         # Use find with proper null handling
+        # Exclude git submodules (garden/), build artifacts (_build/, deps/), and node_modules
         while IFS= read -r -d '' file; do
             files+=("${file}")
             ((count++))
             ((total_contamination++))
-        done < <(find "${REPO_ROOT}" -name "${pattern}" -type f -print0 2>/dev/null)
+        done < <(find "${REPO_ROOT}" \
+            -path "${REPO_ROOT}/garden" -prune -o \
+            -path "${REPO_ROOT}/_build" -prune -o \
+            -path "${REPO_ROOT}/deps" -prune -o \
+            -path "${REPO_ROOT}/.git" -prune -o \
+            -path "*/node_modules" -prune -o \
+            -name "${pattern}" -type f -print0 2>/dev/null)
 
         if [[ ${count} -gt 0 ]]; then
             ci_warning "Found ${count} files matching pattern: ${pattern}"
@@ -251,7 +258,7 @@ EOF
 
     cat >> "${report_file}" <<EOF
   },
-  "total_contaminated_files": $(echo "${contamination_details[@]}" | tr ' ' '\n' | cut -d: -f2 | paste -sd+ | bc 2>/dev/null || echo "0"),
+  "total_contaminated_files": ${total_contamination:-0},
   "remediation": {
     "emergency_cleanup": "./scripts/hygiene/emergency_cleanup.sh --all --force",
     "mix_task": "mix hygiene.clean --all --force",
