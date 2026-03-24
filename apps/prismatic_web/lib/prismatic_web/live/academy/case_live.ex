@@ -15,6 +15,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
 
   alias PrismaticAcademy.AIContentGenerator
   alias PrismaticAcademy.LearnTarget
+  alias PrismaticWeb.Content.MarkdownRenderer
 
   @impl true
   def mount(_params, _session, socket) do
@@ -45,7 +46,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
       try do
         PrismaticAcademy.get_case(slug)
       rescue
-        _ -> {:error, :service_unavailable}
+        e in [RuntimeError, ArgumentError, FunctionClauseError, ErlangError] -> {:error, {:exception, e}}
       catch
         :exit, _ -> {:error, :service_unavailable}
       end
@@ -570,9 +571,9 @@ defmodule PrismaticWeb.Academy.CaseLive do
             </svg>
             Case Narrative
           </h2>
-          <div class="prose prose-sm prose-invert max-w-none prose-p:text-gray-300 prose-headings:text-white prose-a:text-blue-400">
-            <pre class="whitespace-pre-wrap text-gray-300 font-sans text-sm leading-relaxed"><%= Map.get(@case_data, :narrative, @case_data.description) %></pre>
-          </div>
+          <.prose_content size={:sm}>
+            {MarkdownRenderer.render(Map.get(@case_data, :narrative, @case_data.description) || "", theme: :dark)}
+          </.prose_content>
         </div>
         
     <!-- Learning Objectives (Full) -->
@@ -793,9 +794,9 @@ defmodule PrismaticWeb.Academy.CaseLive do
                 <% end %>
               </div>
             </div>
-            <div class="prose prose-sm prose-invert max-w-none prose-p:text-gray-300 prose-headings:text-white prose-a:text-blue-400">
-              <pre class="whitespace-pre-wrap text-gray-300 font-sans text-sm leading-relaxed">{@generated_content.content}</pre>
-            </div>
+            <.prose_content size={:sm}>
+              {MarkdownRenderer.render(@generated_content.content || "", theme: :dark)}
+            </.prose_content>
           </div>
         <% else %>
           <div class="bg-white/[0.03] rounded-lg shadow p-6 text-center">

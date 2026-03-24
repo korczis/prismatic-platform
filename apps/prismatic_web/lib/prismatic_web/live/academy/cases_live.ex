@@ -82,20 +82,20 @@ defmodule PrismaticWeb.Academy.CasesLive do
         <%= for academy_case <- @cases do %>
           <.link
             navigate={~p"/hub/academy/cases/#{academy_case.slug}"}
-            class="block p-6 bg-white border border-gray-200 rounded-lg shadow-sm hover:bg-gray-100 dark:bg-gray-800 dark:border-gray-700 dark:hover:bg-gray-700 transition-colors cursor-pointer"
+            class="block p-6 bg-white/[0.03] border border-white/5 rounded-lg shadow-sm hover:bg-white/[0.06] transition-colors cursor-pointer"
           >
             <div class="flex items-center justify-between mb-3">
-              <h5 class="text-lg font-bold tracking-tight text-gray-900 dark:text-white">
+              <h5 class="text-lg font-bold tracking-tight text-white">
                 {academy_case.title}
               </h5>
               <span class={difficulty_badge_class(academy_case.difficulty)}>
                 {academy_case.difficulty}
               </span>
             </div>
-            <p class="mb-4 font-normal text-gray-700 dark:text-gray-400">
+            <p class="mb-4 font-normal text-gray-400">
               {academy_case.description}
             </p>
-            <div class="flex items-center gap-4 mb-4 text-sm text-gray-500 dark:text-gray-400">
+            <div class="flex items-center gap-4 mb-4 text-sm text-gray-400">
               <span class="inline-flex items-center gap-1">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -121,12 +121,12 @@ defmodule PrismaticWeb.Academy.CasesLive do
             </div>
             <div class="flex flex-wrap gap-1.5">
               <%= for tag <- academy_case.tags do %>
-                <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded dark:bg-blue-900 dark:text-blue-300">
+                <span class="bg-blue-500/20 text-blue-300 text-xs font-medium px-2.5 py-0.5 rounded border border-blue-500/20">
                   {tag}
                 </span>
               <% end %>
             </div>
-            <div class="mt-4 inline-flex items-center text-sm font-medium text-blue-600 dark:text-blue-500">
+            <div class="mt-4 inline-flex items-center text-sm font-medium text-blue-400">
               Start Case
               <svg class="w-3.5 h-3.5 ms-2 rtl:rotate-180" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 10">
                 <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M1 5h12m0 0L9 1m4 4L9 9" />
@@ -184,16 +184,16 @@ defmodule PrismaticWeb.Academy.CasesLive do
 
     case difficulty do
       :beginner ->
-        "#{base} bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+        "#{base} bg-green-500/20 text-green-300 border border-green-500/20"
 
       :intermediate ->
-        "#{base} bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+        "#{base} bg-yellow-500/20 text-yellow-300 border border-yellow-500/20"
 
       :advanced ->
-        "#{base} bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+        "#{base} bg-red-500/20 text-red-300 border border-red-500/20"
 
       _ ->
-        "#{base} bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+        "#{base} bg-gray-500/20 text-gray-300 border border-gray-500/20"
     end
   end
 end

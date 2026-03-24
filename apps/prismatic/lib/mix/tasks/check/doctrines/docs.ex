@@ -1,13 +1,14 @@
 # TACH:EXEMPT - Enforcement infrastructure
+# DOCS:NO_DOCTEST_OK - Enforcement module
 defmodule Mix.Tasks.Check.Doctrines.Docs do
   @moduledoc """
   DOCS (Documentation Omnipresent Comprehensive Standard) doctrine enforcement.
 
   Validates: @moduledoc present, @doc on public functions, @spec on public functions,
-  iex> doctests on public functions.
+  iex> doctests on public functions (AST-aware via DoctestAnalyzer).
   """
 
-  alias Mix.Tasks.Check.Doctrines.Helpers
+  alias Mix.Tasks.Check.Doctrines.{Helpers, DoctestAnalyzer}
 
   @spec check([String.t()], keyword()) :: Helpers.check_result()
   def check(files, opts) do
@@ -26,7 +27,8 @@ defmodule Mix.Tasks.Check.Doctrines.Docs do
       List.flatten([
         check_moduledoc(file, content),
         check_doc_on_public(file, content),
-        check_spec_on_public(file, content)
+        check_spec_on_public(file, content),
+        check_doctest_on_public(file, content)
       ])
     end
   end
@@ -53,7 +55,6 @@ defmodule Mix.Tasks.Check.Doctrines.Docs do
       if Regex.match?(~r/^\s+def\s+[a-z]/, line) and
            not Regex.match?(~r/^\s+defp\s/, line) and
            not Regex.match?(~r/^\s+defmacrop\s/, line) do
-        # Check preceding 3 lines for @doc
         preceding =
           lines
           |> Enum.slice(max(idx - 4, 0), 3)
@@ -83,7 +84,6 @@ defmodule Mix.Tasks.Check.Doctrines.Docs do
     |> Enum.flat_map(fn {line, idx} ->
       if Regex.match?(~r/^\s+def\s+[a-z]/, line) and
            not Regex.match?(~r/^\s+defp\s/, line) do
-        # Extract function name
         case Regex.run(~r/def\s+([a-z_][a-z0-9_?!]*)/, line) do
           [_, func_name] ->
             if Regex.match?(~r/@spec\s+#{Regex.escape(func_name)}/, content) do
@@ -100,5 +100,27 @@ defmodule Mix.Tasks.Check.Doctrines.Docs do
         []
       end
     end)
+  end
+
+  defp check_doctest_on_public(file, content) do
+    if Helpers.has_marker?(content, "# DOCS:NO_DOCTEST_OK") do
+      []
+    else
+      DoctestAnalyzer.analyze(content)
+      |> Enum.reject(& &1.is_callback)
+      |> Enum.reject(& &1.is_delegate)
+      |> Enum.reject(& &1.doc_is_false)
+      |> Enum.reject(&(not &1.has_doc))
+      |> Enum.reject(& &1.has_doctest)
+      |> Enum.map(fn func ->
+        Helpers.violation(
+          file,
+          "MISSING_DOCTEST",
+          "Public function '#{func.name}/#{func.arity}' has @doc but no iex> doctest.",
+          :docs,
+          func.line
+        )
+      end)
+    end
   end
 end

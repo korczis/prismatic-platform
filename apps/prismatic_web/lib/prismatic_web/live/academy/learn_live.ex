@@ -22,6 +22,7 @@ defmodule PrismaticWeb.Academy.LearnLive do
   use PrismaticWeb, :live_view
 
   alias PrismaticAcademy.LearnTarget
+  alias PrismaticWeb.Content.MarkdownRenderer
 
   @impl true
   def mount(%{"type" => type_str, "slug" => slug}, _session, socket) do
@@ -145,9 +146,9 @@ defmodule PrismaticWeb.Academy.LearnLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-900 text-gray-100">
+    <div class="min-h-screen bg-gray-950 text-gray-100">
       <!-- Breadcrumbs -->
-      <nav class="px-6 py-3 text-sm text-gray-400 border-b border-gray-700">
+      <nav class="px-6 py-3 text-sm text-gray-400 border-b border-gray-800">
         <ol class="flex items-center space-x-2">
           <li>
             <.link navigate={~p"/hub/academy"} class="hover:text-white transition-colors">
@@ -183,7 +184,7 @@ defmodule PrismaticWeb.Academy.LearnLive do
               <select
                 phx-change="change_level"
                 name="level"
-                class="bg-gray-800 border border-gray-600 text-gray-200 text-sm rounded-lg px-3 py-2 focus:ring-blue-500 focus:border-blue-500"
+                class="bg-white/[0.05] border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-2 focus:ring-blue-500 focus:border-blue-500"
               >
                 <option value="beginner" selected={@user_level == :beginner}>Beginner</option>
                 <option value="intermediate" selected={@user_level == :intermediate}>Intermediate</option>
@@ -197,7 +198,7 @@ defmodule PrismaticWeb.Academy.LearnLive do
               <select
                 phx-change="change_format"
                 name="format"
-                class="bg-gray-800 border border-gray-600 text-gray-200 text-sm rounded-lg px-3 py-2 focus:ring-blue-500 focus:border-blue-500"
+                class="bg-white/[0.05] border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-2 focus:ring-blue-500 focus:border-blue-500"
               >
                 <option value="tutorial" selected={@format == :tutorial}>Tutorial</option>
                 <option value="reference" selected={@format == :reference}>Reference</option>
@@ -209,7 +210,7 @@ defmodule PrismaticWeb.Academy.LearnLive do
     <!-- Back link -->
             <.link
               navigate={~p"/hub/academy"}
-              class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-300 bg-gray-800 border border-gray-600 rounded-lg hover:bg-gray-700 hover:text-white transition-colors"
+              class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.05] border border-white/10 rounded-lg hover:bg-white/[0.08] hover:text-white transition-colors"
             >
               Back to Academy
             </.link>
@@ -250,7 +251,7 @@ defmodule PrismaticWeb.Academy.LearnLive do
           <!-- Main content (3 columns) -->
           <div class="lg:col-span-3 space-y-8">
             <!-- Generated content body -->
-            <div class="bg-gray-800 rounded-lg border border-gray-700 p-6">
+            <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
               <div class="flex items-center justify-between mb-4">
                 <h2 class="text-lg font-semibold text-white">Content</h2>
                 <div :if={@content.metadata} class="flex items-center gap-3 text-xs text-gray-500">
@@ -263,12 +264,12 @@ defmodule PrismaticWeb.Academy.LearnLive do
                 </div>
               </div>
               <.prose_content size={:sm}>
-                <pre class="whitespace-pre-wrap text-gray-300 font-sans text-sm leading-relaxed bg-transparent border-0 p-0"><%= @content.content %></pre>
+                {MarkdownRenderer.render(@content.content, theme: :dark)}
               </.prose_content>
             </div>
             
     <!-- Examples section -->
-            <div :if={@examples && length(@examples.examples) > 0} class="bg-gray-800 rounded-lg border border-gray-700 p-6">
+            <div :if={@examples && length(@examples.examples) > 0} class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
               <h2 class="text-lg font-semibold text-white mb-4">
                 Examples
                 <span class="text-sm font-normal text-gray-500 ml-2">
@@ -276,7 +277,7 @@ defmodule PrismaticWeb.Academy.LearnLive do
                 </span>
               </h2>
               <div class="space-y-6">
-                <div :for={example <- @examples.examples} class="border-b border-gray-700 pb-4 last:border-0 last:pb-0">
+                <div :for={example <- @examples.examples} class="border-b border-white/5 pb-4 last:border-0 last:pb-0">
                   <h3 class="text-sm font-medium text-blue-400 mb-2">{example.title}</h3>
                   <pre class="bg-gray-900 rounded-lg p-4 text-sm text-green-400 font-mono overflow-x-auto mb-2"><%= example.code %></pre>
                   <p class="text-sm text-gray-400">{example.explanation}</p>
@@ -288,7 +289,7 @@ defmodule PrismaticWeb.Academy.LearnLive do
     <!-- Sidebar (1 column) -->
           <div class="space-y-6">
             <!-- Learning objectives -->
-            <div class="bg-gray-800 rounded-lg border border-gray-700 p-5">
+            <div class="bg-white/[0.03] rounded-lg border border-white/5 p-5">
               <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-3">
                 Learning Objectives
               </h3>
@@ -301,7 +302,7 @@ defmodule PrismaticWeb.Academy.LearnLive do
             </div>
             
     <!-- Target info -->
-            <div class="bg-gray-800 rounded-lg border border-gray-700 p-5">
+            <div class="bg-white/[0.03] rounded-lg border border-white/5 p-5">
               <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-3">
                 Target Info
               </h3>
@@ -330,7 +331,7 @@ defmodule PrismaticWeb.Academy.LearnLive do
             </div>
             
     <!-- Quick links -->
-            <div class="bg-gray-800 rounded-lg border border-gray-700 p-5">
+            <div class="bg-white/[0.03] rounded-lg border border-white/5 p-5">
               <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-3">
                 Quick Links
               </h3>

@@ -17,6 +17,7 @@ defmodule PrismaticWeb.Academy.LabLive do
   alias PrismaticAcademy.Badges
   alias PrismaticAcademy.Exercises.Catalog
   alias PrismaticAcademy.LabsBridge
+  alias PrismaticWeb.Content.MarkdownRenderer
 
   @impl true
   def mount(%{"slug" => case_slug}, _session, socket) do
@@ -278,7 +279,9 @@ defmodule PrismaticWeb.Academy.LabLive do
     <!-- Instructions -->
                 <div class="bg-gray-950 rounded-lg p-4 mb-4">
                   <h3 class="text-sm font-semibold text-gray-300 mb-2">Instructions</h3>
-                  <pre class="whitespace-pre-wrap text-sm text-gray-400 font-sans leading-relaxed"><%= @current_exercise.instructions %></pre>
+                  <.prose_content size={:sm}>
+                    {MarkdownRenderer.render(@current_exercise.instructions || "", theme: :dark)}
+                  </.prose_content>
                 </div>
                 
     <!-- Initial Data -->
@@ -371,7 +374,7 @@ defmodule PrismaticWeb.Academy.LabLive do
                   </div>
                   
     <!-- Next button -->
-                  <%= if @result.passed and @current_exercise_index < length(@exercises) - 1 do %>
+                  <%= if @result.passed && @current_exercise_index < length(@exercises) - 1 do %>
                     <button
                       phx-click="next_exercise"
                       class="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium"
