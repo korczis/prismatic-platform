@@ -29,7 +29,7 @@ defmodule Prismatic.Umbrella.MixProject do
       incremental: true,
 
       # ✨ NEW: Enable SASL reports for better error tracking
-      extra_applications: [:logger, :sasl],
+      extra_applications: [:logger, :sasl, :tools],
 
       # 🎯 ARCHER SUPREME: Universal Dialyzer Configuration
       dialyzer: dialyzer_config(),

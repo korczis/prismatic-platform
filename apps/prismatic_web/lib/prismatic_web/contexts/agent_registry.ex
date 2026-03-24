@@ -582,21 +582,7 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
 
   defp load_agents_recursively(directory, default_classification) do
     # Use git ls-tree for O(1) indexed lookups (PLAT-GitTrees optimization)
-    # Handle both success and error returns from GitTrees
-    files =
-      case PrismaticCore.GitTrees.list_files(directory, extension: ".md") do
-        {:ok, found_files} ->
-          found_files
-
-        {:error, reason} ->
-          require Logger
-
-          Logger.warning(
-            "[AgentRegistry] GitTrees.list_files failed for #{directory}: #{inspect(reason)}, falling back to Path.wildcard"
-          )
-
-          Path.wildcard(Path.join([directory, "**", "*.md"]))
-      end
+    {:ok, files} = PrismaticCore.GitTrees.list_files(directory, extension: ".md")
 
     files
     |> Enum.reject(&excluded_agent_file?/1)

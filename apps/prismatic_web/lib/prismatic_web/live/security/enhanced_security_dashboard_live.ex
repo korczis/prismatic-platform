@@ -523,12 +523,14 @@ defmodule PrismaticWeb.Security.EnhancedSecurityDashboardLive do
 
   defp safe_call(fun, default) do
     fun.()
+  rescue
+    e ->
+      Logger.warning("[SecurityDashboard] Error: #{Exception.message(e)}")
+      default
   catch
     :exit, reason ->
       Logger.warning("[SecurityDashboard] GenServer unavailable: #{inspect(reason)}")
       default
-  rescue
-    e -> Logger.warning("[SecurityDashboard] Error: #{Exception.message(e)}"); default
   end
 
   defp load_active_incidents(socket) do
