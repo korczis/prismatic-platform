@@ -472,3 +472,5 @@ This project is licensed under the GHL License - see the [LICENSE](LICENSE) file
 ---
 
 **Built with ❤️ by the Prismatic Platform team**
+
+**[Back to Apps Overview](../README.md)**

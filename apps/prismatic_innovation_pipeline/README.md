@@ -409,6 +409,8 @@ This project is licensed under the **GHL (GitHub License)** - see the [LICENSE](
 
 ---
 
+**[Back to Apps Overview](../README.md)**
+
 ## Connect & Contribute
 
 **Created by [Tomáš Korcak (korczis)](https://github.com/korczis)**

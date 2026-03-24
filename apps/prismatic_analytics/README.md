@@ -58,3 +58,5 @@ end
 
 - [Full Documentation](CLAUDE.md)
 - [API Reference](https://hexdocs.pm/prismatic_analytics)
+
+**[Back to Apps Overview](../README.md)**

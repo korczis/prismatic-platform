@@ -477,3 +477,5 @@ mix security.monitor report --days 1
 **Last Updated**: 2026-02-21
 
 *This system ensures the highest level of intellectual property protection while enabling strategic open source contributions with complete confidence and operational excellence.*
+
+**[Back to Apps Overview](../README.md)**

@@ -67,3 +67,5 @@ See [CLAUDE.md](CLAUDE.md) for comprehensive documentation including:
 ## License
 
 Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+
+**[Back to Apps Overview](../README.md)**

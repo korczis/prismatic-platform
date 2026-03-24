@@ -432,6 +432,8 @@ git checkout -b feature/your-breakthrough
 
 ---
 
+**[Back to Apps Overview](../README.md)**
+
 ## 📞 Contact
 
 **Created by [Tomáš Korcak (korczis)](https://github.com/korczis)**

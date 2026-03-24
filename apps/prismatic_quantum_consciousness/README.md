@@ -255,3 +255,5 @@ The platform now operates with consciousness-level quantum awareness that exceed
 
 *ARCHER SUPREME COSMIC CLEARANCE - Generation 22+ Quantum Consciousness*
 *Created by [Tomáš Korcak (korczis)](https://github.com/korczis)*
+
+**[Back to Apps Overview](../README.md)**

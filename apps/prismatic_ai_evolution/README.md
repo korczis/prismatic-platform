@@ -551,3 +551,5 @@ Prismatic AI Evolution is licensed under the [General Hippocratic License (GHL)]
 **Built with precision. Powered by AI. Ready for the future.**
 
 *Prismatic AI Evolution v1.0.0 | 2026-03-11*
+
+**[Back to Apps Overview](../README.md)**

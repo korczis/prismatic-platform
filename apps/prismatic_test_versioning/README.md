@@ -240,6 +240,8 @@ MIT
 ---
 ---
 
+**[Back to Apps Overview](../README.md)**
+
 ## Connect & Contribute
 
 **Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)

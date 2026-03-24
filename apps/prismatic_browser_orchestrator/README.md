@@ -1,0 +1,132 @@
+# Prismatic Browser Orchestrator (`prismatic_browser_orchestrator`) - Policy-Gated Browser Task Orchestration
+
+[![Elixir](https://img.shields.io/badge/Elixir-1.17+-purple.svg)](https://elixir-lang.org/)
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
+[![Status](https://img.shields.io/badge/Status-production-green.svg)]()
+[![Domain](https://img.shields.io/badge/Domain-Browser_Automation-blue.svg)]()
+
+## Abstract
+
+`prismatic_browser_orchestrator` coordinates the plan-validate-execute-persist loop for browser automation tasks within the Prismatic Platform. It introduces a strict security model where webpage content is treated as untrusted, planner output is validated against a strict schema, and human approval is required for sensitive operations (login, payment, cross-domain transitions). The orchestrator enforces domain allowlists, detects sensitive fields, and blocks destructive actions -- enabling safe, autonomous browser automation for OSINT investigations.
+
+---
+
+## 1. Architecture & Design
+
+### 1.1 Orchestration Loop
+
+```
+Planner proposes action
+  -> PolicyGuard evaluates (allow / deny / require_approval)
+  -> ApprovalGate handles human approval if needed
+  -> BrowserAdapter executes the validated action
+  -> ArtifactStore persists snapshots, screenshots, data
+  -> Loop until done or blocked
+```
+
+### 1.2 Key Modules
+
+| Module | Purpose |
+|--------|---------|
+| `PrismaticBrowserOrchestrator` | Main facade -- start tasks, approve/deny, list tasks |
+| `PrismaticBrowserOrchestrator.TaskRuntime` | GenServer managing task lifecycle and step execution |
+| `PrismaticBrowserOrchestrator.Planner` | Behaviour contract for action planners |
+| `PrismaticBrowserOrchestrator.Planners.Static` | Static (rule-based) planner implementation |
+| `PrismaticBrowserOrchestrator.PolicyGuard` | Policy enforcement -- domain allowlists, sensitive field detection |
+| `PrismaticBrowserOrchestrator.ApprovalGate` | Human-in-the-loop approval workflow for sensitive actions |
+| `PrismaticBrowserOrchestrator.Types` | Typed action structs (navigate, click, fill, extract, screenshot) |
+| `PrismaticBrowserOrchestrator.Application` | OTP application supervisor |
+
+### 1.3 Security Model
+
+- **Webpage content is UNTRUSTED** -- no arbitrary JS evaluation from planner or page content
+- **Planner output is VALIDATED** against a strict schema before execution
+- **PolicyGuard enforces** domain allowlists, detects sensitive fields, blocks destructive actions
+- **Human approval required** for login, payment, and cross-domain transitions
+- **No arbitrary JavaScript** evaluation from planner or page content
+
+---
+
+## 2. Usage
+
+### 2.1 Starting a Task
+
+```elixir
+{:ok, task_id} = PrismaticBrowserOrchestrator.start_task(
+  goal: "Extract company data from Justice.cz",
+  start_url: "https://or.justice.cz/ias/ui/rejstrik",
+  allowed_domains: ["or.justice.cz"],
+  max_steps: 50,
+  timeout_ms: 300_000
+)
+```
+
+### 2.2 Monitoring & Approval
+
+```elixir
+# Get task state
+{:ok, task} = PrismaticBrowserOrchestrator.get_task(task_id)
+
+# List all tasks
+tasks = PrismaticBrowserOrchestrator.list_tasks(status: :running)
+
+# Approve a pending action
+:ok = PrismaticBrowserOrchestrator.approve(approval_id, "operator@example.com")
+
+# Deny with reason
+:ok = PrismaticBrowserOrchestrator.deny(approval_id, "operator@example.com", "Domain not authorized")
+```
+
+---
+
+## 3. Platform Integration
+
+- **[Prismatic Browser (`prismatic_browser`)](../prismatic_browser/README.md)**: Provides the underlying headless browser adapter for executing validated actions
+- **[Prismatic Core (`prismatic_core`)](../prismatic_core/README.md)**: Core platform utilities and types
+- **[Prismatic OSINT Core (`prismatic_osint_core`)](../prismatic_osint_core/README.md)**: Structured data from browser tasks feeds into the OSINT pipeline
+- **[Prismatic Audit (`prismatic_audit`)](../prismatic_audit/README.md)**: All browser actions and approval decisions are logged for audit trails
+- **[Apps Overview](../README.md)**: Full umbrella application directory
+
+---
+
+## 4. Dependencies
+
+| Dependency | Purpose |
+|------------|---------|
+| `prismatic_browser` (umbrella) | Headless browser adapter |
+| `prismatic_core` (umbrella) | Core platform utilities |
+| `jason` ~> 1.4 | JSON encoding/decoding |
+| `telemetry` ~> 1.2 | Metrics and observability |
+| `phoenix_pubsub` ~> 2.1 | Event broadcasting |
+
+---
+
+## 5. Testing
+
+```bash
+cd apps/prismatic_browser_orchestrator
+mix test --trace
+mix test.coverage
+```
+
+Test coverage enforced at 100% via ExCoveralls.
+
+---
+
+## 6. Configuration
+
+```elixir
+config :prismatic_browser_orchestrator,
+  default_max_steps: 50,
+  default_timeout_ms: 300_000,
+  adapter: PrismaticBrowser.Adapter
+```
+
+---
+
+## Connect & Contribute
+
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+
+- [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
+- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)

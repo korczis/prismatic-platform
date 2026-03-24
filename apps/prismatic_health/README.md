@@ -382,3 +382,5 @@ Part of the Prismatic Platform - see main project LICENSE.
 ---
 
 Built with precision. Ready for production.
+
+**[Back to Apps Overview](../README.md)**

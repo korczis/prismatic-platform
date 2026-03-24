@@ -196,3 +196,5 @@ This project is licensed under the MIT License.
 
 *Plugin Kit v1.0.0 | Prismatic Platform © 2025*
 
+**[Back to Apps Overview](../README.md)**
+

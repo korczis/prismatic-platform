@@ -145,3 +145,5 @@ mix quality
 ## License
 
 MIT
+
+**[Back to Apps Overview](../README.md)**
