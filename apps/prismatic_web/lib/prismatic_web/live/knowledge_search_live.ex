@@ -359,7 +359,7 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
         <% end %>
         
     <!-- Enhanced Search Results with Stagger Animation -->
-        <%= if !@loading and @query != "" and @results != [] do %>
+        <%= if !@loading && @query != "" && @results != [] do %>
           <div class="space-y-3 sm:space-y-4">
             <%= for {result, index} <- Enum.with_index(@results) do %>
               <div
@@ -386,7 +386,7 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
         <% end %>
         
     <!-- Enhanced Empty State -->
-        <%= if !@loading and @query != "" and @results == [] and !@error do %>
+        <%= if !@loading && @query != "" && @results == [] && !@error do %>
           <div class="bg-white/80 bg-white/[0.03]/80 backdrop-blur-xl rounded-2xl shadow-lg border border-gray-200/50 border-white/5/50 p-12 text-center transition-all duration-300">
             <div class="relative inline-flex items-center justify-center mb-6">
               <div class="absolute rounded-full h-24 w-24 bg-white/10 opacity-20"></div>
@@ -430,7 +430,7 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
         <% end %>
         
     <!-- Enhanced Search History -->
-        <%= if @query == "" and @search_history != [] do %>
+        <%= if @query == "" && @search_history != [] do %>
           <div class="bg-white/80 bg-white/[0.03]/80 backdrop-blur-xl rounded-2xl shadow-lg border border-gray-200/50 border-white/5/50 p-6 transition-all duration-300">
             <div class="flex items-center justify-between mb-4">
               <h3 class="text-lg font-semibold text-white flex items-center gap-2">

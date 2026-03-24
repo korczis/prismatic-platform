@@ -69,7 +69,7 @@ defmodule PrismaticWeb.OrchestratorComponents do
         <span class="text-xs font-medium text-gray-300">
           {@progress}%
         </span>
-        <%= if @show_eta and @eta_ms do %>
+        <%= if @show_eta && @eta_ms do %>
           <span class="text-xs text-gray-400">
             ETA: {format_eta(@eta_ms)}
           </span>

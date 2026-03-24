@@ -280,7 +280,7 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
                 <span class="font-medium">Confidence:</span>
                 {Float.round(@last_detection.confidence * 100, 1)}%
               </p>
-              <%= if @last_detection.detected and @last_detection.primary_technique do %>
+              <%= if @last_detection.detected && @last_detection.primary_technique do %>
                 <p class="text-sm text-gray-400">
                   <span class="font-medium">Primary Technique:</span>
                   {@last_detection.primary_technique.name}

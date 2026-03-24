@@ -306,7 +306,7 @@ defmodule PrismaticWeb.DevTools.Docs.IndexLive do
     </div>
 
     <!-- Search Results -->
-    <%= if @search_query != "" and length(@search_results) > 0 do %>
+    <%= if @search_query != "" && length(@search_results) > 0 do %>
       <div class="mb-8">
         <h2 class="text-xl font-semibold text-white mb-4">
           Search Results ({length(@search_results)})

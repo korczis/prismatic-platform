@@ -217,7 +217,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
                       </button>
                     </div>
 
-                    <%= if @analysis_state.term_id == term_id and @analysis_state.loading do %>
+                    <%= if @analysis_state.term_id == term_id && @analysis_state.loading do %>
                       <div class="flex items-center text-purple-400 text-sm bg-purple-500/5 rounded-md px-3 py-2">
                         <div class="animate-spin rounded-full h-3 w-3 border-2 border-purple-400/30 border-t-purple-400 mr-2">
                         </div>

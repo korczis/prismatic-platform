@@ -370,7 +370,7 @@
                 <span class={["text-2xl", color_class]}>{icon}</span>
               </div>
               <p class={["text-sm font-medium", color_class]}>{status_text}</p>
-              <%= if Map.has_key?(@trinity_status.structural, :last_check) and @trinity_status.structural.last_check do %>
+              <%= if Map.has_key?(@trinity_status.structural, :last_check) && @trinity_status.structural.last_check do %>
                 <p class="text-gray-400 text-xs mt-1">
                   Last: {format_timestamp(@trinity_status.structural.last_check)}
                 </p>
@@ -385,7 +385,7 @@
                 <span class={["text-2xl", color_class]}>{icon}</span>
               </div>
               <p class={["text-sm font-medium", color_class]}>{status_text}</p>
-              <%= if Map.has_key?(@trinity_status.logical, :last_check) and @trinity_status.logical.last_check do %>
+              <%= if Map.has_key?(@trinity_status.logical, :last_check) && @trinity_status.logical.last_check do %>
                 <p class="text-gray-400 text-xs mt-1">Last: {format_timestamp(@trinity_status.logical.last_check)}</p>
               <% end %>
             </div>
@@ -398,7 +398,7 @@
                 <span class={["text-2xl", color_class]}>{icon}</span>
               </div>
               <p class={["text-sm font-medium", color_class]}>{status_text}</p>
-              <%= if Map.has_key?(@trinity_status.formal, :last_check) and @trinity_status.formal.last_check do %>
+              <%= if Map.has_key?(@trinity_status.formal, :last_check) && @trinity_status.formal.last_check do %>
                 <p class="text-gray-400 text-xs mt-1">Last: {format_timestamp(@trinity_status.formal.last_check)}</p>
               <% end %>
             </div>
@@ -411,7 +411,7 @@
                 <span class={["text-2xl", color_class]}>{icon}</span>
               </div>
               <p class={["text-sm font-medium", color_class]}>{status_text}</p>
-              <%= if Map.has_key?(@trinity_status.evolution, :last_check) and @trinity_status.evolution.last_check do %>
+              <%= if Map.has_key?(@trinity_status.evolution, :last_check) && @trinity_status.evolution.last_check do %>
                 <p class="text-gray-400 text-xs mt-1">Last: {format_timestamp(@trinity_status.evolution.last_check)}</p>
               <% end %>
             </div>
@@ -733,7 +733,7 @@
         </div>
         
 <!-- Model Performance -->
-        <%= if Map.has_key?(@prediction_status, :model_performance) and map_size(@prediction_status.model_performance) > 0 do %>
+        <%= if Map.has_key?(@prediction_status, :model_performance) && map_size(@prediction_status.model_performance) > 0 do %>
           <div class="bg-gray-800 rounded-lg p-6">
             <h2 class="text-2xl font-bold text-white mb-6">🤖 Model Performance</h2>
 

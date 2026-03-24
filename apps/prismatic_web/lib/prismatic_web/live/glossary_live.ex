@@ -421,7 +421,7 @@ defmodule PrismaticWeb.GlossaryLive do
                 <.tag_pills tags={term.tags || []} max={3} />
               </td>
               <td class="px-4 py-3 hidden xl:table-cell">
-                <%= if is_list(term.related_terms) and length(term.related_terms) > 0 do %>
+                <%= if is_list(term.related_terms) && term.related_terms != [] do %>
                   <span class="px-2 py-0.5 text-xs font-medium bg-gray-500/20 text-gray-300 rounded-full">
                     {length(term.related_terms)}
                   </span>
@@ -562,7 +562,7 @@ defmodule PrismaticWeb.GlossaryLive do
       <div>
         <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Definition</h4>
         <div class="text-sm text-gray-300 leading-relaxed">
-          <%= if @term.rendered_content and @term.rendered_content != "" do %>
+          <%= if @term.rendered_content && @term.rendered_content != "" do %>
             {@term.rendered_content}
           <% else %>
             <p>{@term.description}</p>
@@ -619,7 +619,7 @@ defmodule PrismaticWeb.GlossaryLive do
       </div>
 
       <%!-- Tags --%>
-      <%= if is_list(@term.tags) and length(@term.tags) > 0 do %>
+      <%= if is_list(@term.tags) && @term.tags != [] do %>
         <div>
           <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Tags</h4>
           <div class="flex flex-wrap gap-1.5">
@@ -633,7 +633,7 @@ defmodule PrismaticWeb.GlossaryLive do
       <% end %>
 
       <%!-- Related Terms --%>
-      <%= if is_list(@term.related_terms) and length(@term.related_terms) > 0 do %>
+      <%= if is_list(@term.related_terms) && @term.related_terms != [] do %>
         <div>
           <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Related Terms</h4>
           <div class="flex flex-wrap gap-1.5">

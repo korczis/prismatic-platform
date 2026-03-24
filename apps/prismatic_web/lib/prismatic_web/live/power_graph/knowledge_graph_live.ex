@@ -510,7 +510,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
             </div>
             
     <!-- Empty State -->
-            <%= if not @loading and @node_count == 0 do %>
+            <%= if not @loading && @node_count == 0 do %>
               <div class="mt-4 bg-gray-950 rounded-lg border border-white/5 p-8 text-center">
                 <svg class="w-12 h-12 text-gray-600 mx-auto mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path

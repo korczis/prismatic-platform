@@ -252,7 +252,7 @@
               end
             ]}>
               <div class="flex items-center space-x-2">
-                <%= if message.type == :assistant and Map.get(message, :provider) do %>
+                <%= if message.type == :assistant && Map.get(message, :provider) do %>
                   <span class="font-medium">{message.provider}</span>
                 <% end %>
 
@@ -288,7 +288,7 @@
     <% end %>
     
 <!-- Streaming Response -->
-    <%= if @is_streaming and @streaming_response do %>
+    <%= if @is_streaming && @streaming_response do %>
       <div class="flex justify-start streaming-active">
         <div class="max-w-xs lg:max-w-md px-4 py-2 rounded-lg shadow-sm bg-white/[0.03] text-white border border-white/5 streaming">
           <div
@@ -320,7 +320,7 @@
     <% end %>
     
 <!-- Typing Indicator -->
-    <%= if @is_streaming and is_nil(@streaming_response) do %>
+    <%= if @is_streaming && is_nil(@streaming_response) do %>
       <div class="flex justify-start streaming-active">
         <div class="max-w-xs px-4 py-2 rounded-lg bg-white/[0.03] border border-white/5">
           <div class="flex items-center justify-between text-gray-500">

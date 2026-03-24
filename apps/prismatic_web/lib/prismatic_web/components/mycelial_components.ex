@@ -211,7 +211,7 @@ defmodule PrismaticWeb.Components.MycelialComponents do
       </div>
       
     <!-- Progress Bar (when propagating) -->
-      <%= if @status == :propagating and @progress > 0 do %>
+      <%= if @status == :propagating && @progress > 0 do %>
         <div class="w-20">
           <div class="bg-white/10 rounded-full h-2">
             <div

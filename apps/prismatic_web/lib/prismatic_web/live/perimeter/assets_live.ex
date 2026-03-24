@@ -669,7 +669,7 @@ defmodule PrismaticWeb.Perimeter.AssetsLive do
                       <% end %>
                       
     <!-- Start Monitoring Button -->
-                      <%= if asset.status != :monitored and asset.type in [:domain, :subdomain] do %>
+                      <%= if asset.status != :monitored && asset.type in [:domain, :subdomain] do %>
                         <button
                           phx-click="start_monitoring"
                           phx-value-domain={asset.value}

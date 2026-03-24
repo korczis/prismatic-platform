@@ -567,7 +567,7 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
 
               <%!-- Live rendering fallback for non-JS scenarios --%>
               <div class="p-5" id="transcript-fallback">
-                <%= if @transcriptions == [] and @current_partial == nil do %>
+                <%= if @transcriptions == [] && @current_partial == nil do %>
                   <div class="text-center py-16">
                     <svg
                       class="w-12 h-12 mx-auto text-gray-300 text-gray-500 mb-4"

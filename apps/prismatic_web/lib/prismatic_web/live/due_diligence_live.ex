@@ -1500,7 +1500,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
                       {cap}
                     </span>
                   <% end %>
-                  <%= if caps != [] and length(caps) > 3 do %>
+                  <%= if caps != [] && length(caps) > 3 do %>
                     <span class="px-1.5 py-0.5 text-gray-500 text-xs">
                       +{length(caps) - 3} more
                     </span>

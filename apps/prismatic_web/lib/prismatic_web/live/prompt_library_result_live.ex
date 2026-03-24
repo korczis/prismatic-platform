@@ -137,7 +137,7 @@ defmodule PrismaticWeb.PromptLibraryResultLive do
           </div>
 
           <%!-- Variables Used --%>
-          <%= if is_map(@run.vars) and map_size(@run.vars) > 0 do %>
+          <%= if is_map(@run.vars) && map_size(@run.vars) > 0 do %>
             <div class="mb-6 p-4 rounded-lg border border-white/10 bg-white/[0.02]">
               <h3 class="text-sm font-semibold text-white mb-3">Variables Used</h3>
               <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">

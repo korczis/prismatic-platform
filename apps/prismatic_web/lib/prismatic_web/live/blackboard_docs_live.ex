@@ -581,7 +581,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
                   </span>
                 </div>
               </div>
-              <%= if test.status == :failed and test.error do %>
+              <%= if test.status == :failed && test.error do %>
                 <div class="mt-2 ml-5">
                   <pre class="text-xs text-red-400 bg-red-50 bg-red-500/20 p-2 rounded overflow-x-auto">
     <%= test.error %></pre>

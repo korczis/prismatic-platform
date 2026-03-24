@@ -80,6 +80,8 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
           socket
           |> assign(:page_title, "#{String.capitalize(investigation.type || "OSINT")} Analysis Results")
           |> assign(:investigation_result, investigation)
+          |> assign(:analysis_results, investigation.results || %{})
+          |> assign(:analysis_id, investigation.investigation_id)
       end
     rescue
       e ->
@@ -622,10 +624,43 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
             </div>
             
     <!-- Results Data -->
-            <%= if @investigation_result.results do %>
-              <div class="bg-gray-900 rounded-xl border border-gray-800 p-6">
-                <h2 class="text-lg font-semibold text-white mb-4">Analysis Results</h2>
-                <pre class="bg-gray-950 rounded-lg p-4 text-sm text-gray-300 overflow-x-auto"><%= Jason.encode!(Map.get(@investigation_result, :results, %{}), pretty: true) %></pre>
+            <%= if @investigation_result.results && @investigation_result.results != %{} do %>
+              <div class="space-y-4">
+                <h2 class="text-lg font-semibold text-white">Analysis Results</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <%= for {key, value} <- Map.get(@investigation_result, :results, %{}) do %>
+                    <div class="bg-gray-900 rounded-xl border border-gray-800 p-5">
+                      <h3 class="text-sm font-medium text-gray-400 uppercase tracking-wider mb-3">
+                        {key |> to_string() |> String.replace("_", " ")}
+                      </h3>
+                      <%= cond do %>
+                        <% is_map(value) && value != %{} -> %>
+                          <dl class="space-y-2">
+                            <%= for {k, v} <- value do %>
+                              <div class="flex justify-between items-start gap-2">
+                                <dt class="text-xs text-gray-500 shrink-0">{k |> to_string() |> String.replace("_", " ")}</dt>
+                                <dd class="text-sm text-gray-200 text-right truncate">{inspect(v)}</dd>
+                              </div>
+                            <% end %>
+                          </dl>
+                        <% is_list(value) && value != [] -> %>
+                          <ul class="space-y-1">
+                            <%= for item <- Enum.take(value, 10) do %>
+                              <li class="text-sm text-gray-300 flex items-start">
+                                <span class="text-green-400 mr-2 mt-0.5 shrink-0">*</span>
+                                <span class="truncate">{inspect(item)}</span>
+                              </li>
+                            <% end %>
+                            <%= if length(value) > 10 do %>
+                              <li class="text-xs text-gray-500 italic">...and {length(value) - 10} more</li>
+                            <% end %>
+                          </ul>
+                        <% true -> %>
+                          <p class="text-sm text-gray-300">{inspect(value)}</p>
+                      <% end %>
+                    </div>
+                  <% end %>
+                </div>
               </div>
             <% end %>
             
@@ -652,13 +687,27 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
             <% end %>
             
     <!-- Actions -->
-            <div class="flex gap-4">
+            <div class="flex flex-wrap gap-4">
               <.link
                 navigate={~p"/osint/analyze"}
                 class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors"
               >
                 New Analysis
               </.link>
+              <button
+                phx-click="export_current"
+                class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm font-medium transition-colors inline-flex items-center"
+              >
+                <.icon name="hero-arrow-down-tray" class="w-4 h-4 me-2" /> Export Results
+              </button>
+              <%= if @investigation_result.type do %>
+                <.link
+                  navigate={~p"/osint/analyze/#{@investigation_result.type}"}
+                  class="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg text-sm font-medium transition-colors inline-flex items-center"
+                >
+                  <.icon name="hero-arrow-path" class="w-4 h-4 me-2" /> Rerun Same Type
+                </.link>
+              <% end %>
             </div>
           </div>
         <% else %>
@@ -735,9 +784,55 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
         </div>
       </div>
       
-    <!-- 3. MAIN CONTENT -->
+    <!-- 3. QUICK START -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-4">
+        <div class="bg-white/[0.03] border border-white/5 rounded-xl p-6">
+          <.form for={%{}} as={:quick_start} phx-submit="start_analysis" class="flex flex-col sm:flex-row gap-4">
+            <input type="hidden" name="type" value="general" />
+            <div class="flex-1">
+              <input
+                type="text"
+                name="target"
+                placeholder="Enter email, domain, IP, or phone number to analyze..."
+                required
+                class="block w-full p-3 text-sm text-white border border-white/10 rounded-lg bg-white/5 placeholder-gray-500 focus:ring-blue-500 focus:border-blue-500"
+              />
+            </div>
+            <button
+              type="submit"
+              class="text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:ring-blue-500/30 font-medium rounded-lg text-sm px-6 py-3 whitespace-nowrap"
+            >
+              <.icon name="hero-magnifying-glass" class="w-4 h-4 me-2 inline" /> Quick Analyze
+            </button>
+          </.form>
+        </div>
+      </div>
+
+    <!-- 4. STATS BAR -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div class="bg-white/[0.03] border border-white/5 rounded-lg p-4 text-center">
+            <div class="text-2xl font-bold text-blue-400">7</div>
+            <div class="text-xs text-gray-400 mt-1">Analysis Types</div>
+          </div>
+          <div class="bg-white/[0.03] border border-white/5 rounded-lg p-4 text-center">
+            <div class="text-2xl font-bold text-green-400">127+</div>
+            <div class="text-xs text-gray-400 mt-1">OSINT Sources</div>
+          </div>
+          <div class="bg-white/[0.03] border border-white/5 rounded-lg p-4 text-center">
+            <div class="text-2xl font-bold text-purple-400">{length(@recent_investigations)}</div>
+            <div class="text-xs text-gray-400 mt-1">Recent Analyses</div>
+          </div>
+          <div class="bg-white/[0.03] border border-white/5 rounded-lg p-4 text-center">
+            <div class="text-2xl font-bold text-yellow-400">5</div>
+            <div class="text-xs text-gray-400 mt-1">Detection Vectors</div>
+          </div>
+        </div>
+      </div>
+
+    <!-- 5. MAIN CONTENT -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
-        
+        <h2 class="text-lg font-semibold text-white mb-4">Choose Analysis Type</h2>
     <!-- Analysis Type Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           <.analysis_card
@@ -889,11 +984,18 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
             </div>
           <% else %>
             <div class="bg-gray-900 rounded-xl border border-gray-800">
-              <div class="p-6">
-                <div class="text-center text-gray-400 py-8">
-                  <p>No recent activity</p>
-                  <p class="text-sm mt-1">Start an analysis to see your activity here</p>
-                </div>
+              <div class="p-12 text-center">
+                <.icon name="hero-magnifying-glass-circle" class="w-16 h-16 mx-auto text-gray-600 mb-4" />
+                <h3 class="text-lg font-semibold text-gray-300 mb-2">No recent activity</h3>
+                <p class="text-sm text-gray-500 mb-6 max-w-md mx-auto">
+                  You haven't run any analyses yet. Choose an analysis type above or use the quick-start bar to begin your first investigation.
+                </p>
+                <.link
+                  navigate={~p"/osint/analyze/email"}
+                  class="inline-flex items-center text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:ring-blue-500/30 font-medium rounded-lg text-sm px-5 py-2.5"
+                >
+                  <.icon name="hero-play" class="w-4 h-4 me-2" /> Start Your First Analysis
+                </.link>
               </div>
             </div>
           <% end %>
@@ -906,13 +1008,15 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   @spec render(term()) :: term()
   def render(%{analysis_type: :email} = assigns) do
     ~H"""
-    <div class="p-6">
-      <.email_osint_interface
-        analysis_running={@analysis_running}
-        analysis_progress={@analysis_progress}
-        analysis_id={@analysis_id}
-        analysis_results={Map.get(assigns, :analysis_results, %{})}
-      />
+    <div class="min-h-screen bg-gray-950">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <.email_osint_interface
+          analysis_running={@analysis_running}
+          analysis_progress={@analysis_progress}
+          analysis_id={@analysis_id}
+          analysis_results={Map.get(assigns, :analysis_results, %{})}
+        />
+      </div>
     </div>
     """
   end
@@ -941,17 +1045,19 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   @spec render(term()) :: term()
   def render(%{analysis_type: :ip} = assigns) do
     ~H"""
-    <div class="p-6">
-      <.analysis_form
-        type="ip"
-        title="IP & Network Analysis"
-        description="Perform network reconnaissance and IP intelligence gathering"
-        target_label="IP Address"
-        target_placeholder="192.168.1.1"
-        analysis_running={@analysis_running}
-        analysis_progress={@analysis_progress}
-        form_data={@form_data}
-      />
+    <div class="min-h-screen bg-gray-950">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <.analysis_form
+          type="ip"
+          title="IP & Network Analysis"
+          description="Perform network reconnaissance and IP intelligence gathering"
+          target_label="IP Address"
+          target_placeholder="192.168.1.1"
+          analysis_running={@analysis_running}
+          analysis_progress={@analysis_progress}
+          form_data={@form_data}
+        />
+      </div>
     </div>
     """
   end
@@ -959,12 +1065,14 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   @spec render(term()) :: term()
   def render(%{analysis_type: :text} = assigns) do
     ~H"""
-    <div class="p-6">
-      <.text_analysis_form
-        analysis_running={@analysis_running}
-        analysis_progress={@analysis_progress}
-        form_data={@form_data}
-      />
+    <div class="min-h-screen bg-gray-950">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <.text_analysis_form
+          analysis_running={@analysis_running}
+          analysis_progress={@analysis_progress}
+          form_data={@form_data}
+        />
+      </div>
     </div>
     """
   end
@@ -972,17 +1080,19 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   @spec render(term()) :: term()
   def render(%{analysis_type: :phone} = assigns) do
     ~H"""
-    <div class="p-6">
-      <.analysis_form
-        type="phone"
-        title="Phone Number Analysis"
-        description="Investigate phone numbers for carrier, location, and social media links"
-        target_label="Phone Number"
-        target_placeholder="+1234567890"
-        analysis_running={@analysis_running}
-        analysis_progress={@analysis_progress}
-        form_data={@form_data}
-      />
+    <div class="min-h-screen bg-gray-950">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <.analysis_form
+          type="phone"
+          title="Phone Number Analysis"
+          description="Investigate phone numbers for carrier, location, and social media links"
+          target_label="Phone Number"
+          target_placeholder="+1234567890"
+          analysis_running={@analysis_running}
+          analysis_progress={@analysis_progress}
+          form_data={@form_data}
+        />
+      </div>
     </div>
     """
   end
@@ -990,17 +1100,19 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   @spec render(term()) :: term()
   def render(%{analysis_type: :social} = assigns) do
     ~H"""
-    <div class="p-6">
-      <.analysis_form
-        type="social"
-        title="Social Media Analysis"
-        description="Investigate social media handles and profiles across platforms"
-        target_label="Social Media Handle"
-        target_placeholder="@username"
-        analysis_running={@analysis_running}
-        analysis_progress={@analysis_progress}
-        form_data={@form_data}
-      />
+    <div class="min-h-screen bg-gray-950">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <.analysis_form
+          type="social"
+          title="Social Media Analysis"
+          description="Investigate social media handles and profiles across platforms"
+          target_label="Social Media Handle"
+          target_placeholder="@username"
+          analysis_running={@analysis_running}
+          analysis_progress={@analysis_progress}
+          form_data={@form_data}
+        />
+      </div>
     </div>
     """
   end
@@ -1008,12 +1120,14 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   @spec render(term()) :: term()
   def render(%{analysis_type: :bulk} = assigns) do
     ~H"""
-    <div class="p-6">
-      <.bulk_analysis_form
-        analysis_running={@analysis_running}
-        analysis_progress={@analysis_progress}
-        form_data={@form_data}
-      />
+    <div class="min-h-screen bg-gray-950">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <.bulk_analysis_form
+          analysis_running={@analysis_running}
+          analysis_progress={@analysis_progress}
+          form_data={@form_data}
+        />
+      </div>
     </div>
     """
   end
@@ -1569,7 +1683,6 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                 <button
                   type="submit"
                   class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition-colors"
-                  disabled
                 >
                   Start Bulk Analysis
                 </button>

@@ -667,7 +667,7 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
             <% end %>
             
     <!-- Completed Summary -->
-            <%= if @session_status == :completed and @findings != [] do %>
+            <%= if @session_status == :completed && @findings != [] do %>
               <div class="bg-gray-900 rounded-xl border border-green-500/20 p-4">
                 <div class="flex items-center gap-2 mb-2">
                   <span class="inline-block w-2 h-2 rounded-full bg-green-500"></span>
@@ -801,7 +801,7 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
             <% end %>
             
     <!-- Empty State -->
-            <%= if @findings == [] and !@running and @session_status != :completed do %>
+            <%= if @findings == [] && !@running && @session_status != :completed do %>
               <div class="bg-gray-900 rounded-xl border border-white/10 p-12 text-center">
                 <svg
                   class="w-12 h-12 mx-auto text-gray-700 mb-3"

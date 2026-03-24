@@ -2777,7 +2777,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             </div>
           <% else %>
             <!-- Case-Level Digital Footprint (from metadata) -->
-            <%= if is_map(@case_data.metadata) and is_map(Map.get(@case_data.metadata, "digital_footprint")) do %>
+            <%= if is_map(@case_data.metadata) && is_map(Map.get(@case_data.metadata, "digital_footprint")) do %>
               <% footprint_map = @case_data.metadata["digital_footprint"] %>
               <% platform_count = map_size(footprint_map) %>
               <!-- Platform count summary -->
@@ -2849,7 +2849,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
         </div>
         
     <!-- Investigation Intelligence -->
-        <%= if is_map(@case_data.metadata) and map_size(@case_data.metadata) > 0 do %>
+        <%= if is_map(@case_data.metadata) && map_size(@case_data.metadata) > 0 do %>
           <div class="bg-gray-950 rounded-lg border border-white/5 overflow-hidden">
             <!-- Subject Header -->
             <%= if @case_data.metadata["subject"] do %>
@@ -2965,7 +2965,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
               <% end %>
               
     <!-- OSINT Sources -->
-              <%= if is_list(@case_data.metadata["osint_sources_used"]) and @case_data.metadata["osint_sources_used"] != [] do %>
+              <%= if is_list(@case_data.metadata["osint_sources_used"]) && @case_data.metadata["osint_sources_used"] != [] do %>
                 <div>
                   <div class="flex items-center justify-between mb-2">
                     <span class="text-[10px] font-medium text-gray-500 uppercase tracking-wider">OSINT Sources</span>
@@ -3384,7 +3384,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             <% end %>
             
     <!-- Analysis Summary -->
-            <%= if entity.analysis != %{} and map_size(entity.analysis) > 0 do %>
+            <%= if entity.analysis != %{} && map_size(entity.analysis) > 0 do %>
               <div class="flex flex-wrap gap-1.5 mb-3">
                 <%= if entity.analysis["identity_verification"] do %>
                   <% verification = get_in(entity.analysis, ["identity_verification", "results", "verification_status"]) %>

@@ -242,7 +242,7 @@ defmodule PrismaticWeb.PromptLibraryRunLive do
           <div class="sticky top-6 p-5 rounded-lg border border-white/10 bg-white/[0.02] min-h-[400px] flex flex-col">
             <div class="flex items-center justify-between mb-4">
               <h2 class="text-lg font-semibold text-white">Output</h2>
-              <%= if @completed and @run_id do %>
+              <%= if @completed && @run_id do %>
                 <.link
                   navigate={~p"/hub/prompts/#{@prompt.id}/runs/#{@run_id}"}
                   class="text-sm text-indigo-400 hover:text-indigo-300 flex items-center gap-1 transition-colors"

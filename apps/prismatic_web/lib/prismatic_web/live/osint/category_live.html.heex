@@ -82,7 +82,7 @@
       </div>
       
 <!-- Category Statistics -->
-      <%= if not @loading and @category_stats != %{} do %>
+      <%= if not @loading && @category_stats != %{} do %>
         <div class="mt-6 lg:mt-0 lg:ml-8">
           <div class="grid grid-cols-2 gap-4 lg:grid-cols-1 lg:gap-2">
             <div class="text-center lg:text-right">
@@ -131,7 +131,7 @@
   <% end %>
   
 <!-- Featured Tools Section -->
-  <%= if not @loading and length(@featured_tools) > 0 do %>
+  <%= if not @loading && length(@featured_tools) > 0 do %>
     <div class="mb-8">
       <h2 class="text-xl font-semibold text-white mb-4 flex items-center">
         <svg class="w-5 h-5 mr-2 text-yellow-500" fill="currentColor" viewBox="0 0 20 20">

@@ -173,7 +173,7 @@
     </div>
     
 <!-- Children (if expanded) -->
-    <%= if is_expanded and not Enum.empty?(Map.get(assigns.node, :children, [])) do %>
+    <%= if is_expanded && not Enum.empty?(Map.get(assigns.node, :children, [])) do %>
       <%= for child <- assigns.node.children do %>
         <.tree_node
           node={child}

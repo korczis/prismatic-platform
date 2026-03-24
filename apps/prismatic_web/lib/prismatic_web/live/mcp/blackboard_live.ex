@@ -230,7 +230,7 @@ defmodule PrismaticWeb.Mcp.BlackboardLive do
               <pre class="text-xs text-gray-400 bg-gray-950 rounded p-2 overflow-x-auto max-h-32"><%= inspect(entry["value"], pretty: true, limit: 50) %></pre>
             </div>
 
-            <%= if entry["tags"] != nil and entry["tags"] != [] do %>
+            <%= if entry["tags"] != nil && entry["tags"] != [] do %>
               <div class="flex flex-wrap gap-1 mb-2">
                 <%= for tag <- entry["tags"] do %>
                   <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-white/5 text-gray-300">

@@ -251,7 +251,7 @@ defmodule PrismaticWeb.KnowledgePerformanceLive do
         <% end %>
         
     <!-- Metrics Grid -->
-        <%= if !@loading and @metrics do %>
+        <%= if !@loading && @metrics do %>
           <!-- Health Status Card -->
           <div class="mb-6">
             <.health_status_card status={@health_status} metrics={@metrics} />

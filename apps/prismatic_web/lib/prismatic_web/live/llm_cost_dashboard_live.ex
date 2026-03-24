@@ -648,7 +648,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
                 Provider Breakdown
               </h3>
               <div class="mt-4">
-                <%= if @provider_breakdown != nil and map_size(@provider_breakdown) > 0 do %>
+                <%= if @provider_breakdown != nil && map_size(@provider_breakdown) > 0 do %>
                   <div class="overflow-x-auto">
                     <table class="min-w-full divide-y divide-white/5">
                       <thead class="bg-white/[0.03]">

@@ -442,7 +442,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
           </div>
         <% end %>
 
-        <%= if not @processing and not @show_result do %>
+        <%= if not @processing && not @show_result do %>
           <!-- Premium Investigation Form -->
           <div class="bg-white/[0.03] rounded-2xl shadow-xl border border-white/5 overflow-hidden animate-fade-in-up">
             <!-- Form Header -->
@@ -550,7 +550,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                         end}>
                         {label}
                       </span>
-                      <%= if (@investigation_type == type) or (@investigation_type == "" and @detected_type == type) do %>
+                      <%= if (@investigation_type == type) or (@investigation_type == "" && @detected_type == type) do %>
                         <div class="absolute top-2 right-2">
                           <svg class="w-5 h-5 text-indigo-400" fill="currentColor" viewBox="0 0 20 20">
                             <path

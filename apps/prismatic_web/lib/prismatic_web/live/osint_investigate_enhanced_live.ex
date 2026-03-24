@@ -425,12 +425,12 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
         <% end %>
         
     <!-- Investigation Results -->
-        <%= if @current_state == :completed and map_size(@results) > 0 do %>
+        <%= if @current_state == :completed && map_size(@results) > 0 do %>
           <.investigation_results results={@results} type={@investigation_type} />
         <% end %>
         
     <!-- Recent Investigations -->
-        <%= if !@investigation_running and @recent_investigations != [] do %>
+        <%= if !@investigation_running && @recent_investigations != [] do %>
           <div class="mt-12">
             <h2 class="text-lg font-semibold text-white mb-4">
               Recent Investigations
@@ -604,7 +604,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
         <% end %>
         
     <!-- Corroborated Facts -->
-        <%= if Map.has_key?(@results, :corroborated_facts) and map_size(@results.corroborated_facts) > 0 do %>
+        <%= if Map.has_key?(@results, :corroborated_facts) && map_size(@results.corroborated_facts) > 0 do %>
           <div class="border-b border-white/5 pb-4">
             <h4 class="text-sm font-semibold text-gray-300 mb-3">
               Verified Information (Multi-Source Corroboration)
@@ -631,7 +631,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
         <% end %>
         
     <!-- Unique Findings -->
-        <%= if Map.has_key?(@results, :unique_findings) and @results.unique_findings != [] do %>
+        <%= if Map.has_key?(@results, :unique_findings) && @results.unique_findings != [] do %>
           <div>
             <h4 class="text-sm font-semibold text-gray-300 mb-3">
               Source-Specific Findings

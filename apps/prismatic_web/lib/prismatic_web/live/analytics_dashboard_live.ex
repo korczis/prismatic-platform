@@ -829,7 +829,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
       <% end %>
       
     <!-- Dashboard Content -->
-      <%= if !@loading and is_nil(@error) do %>
+      <%= if !@loading && is_nil(@error) do %>
         <!-- Tabs -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
           <div class="border-b border-white/5">

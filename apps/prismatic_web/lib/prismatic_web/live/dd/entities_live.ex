@@ -1488,7 +1488,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
                     <span class="px-2 py-1 text-xs font-medium bg-cyan-500/10 text-cyan-300 rounded">
                       {category}
                     </span>
-                    <%= if is_map(data) and Map.has_key?(data, :analyzed_at) do %>
+                    <%= if is_map(data) && Map.has_key?(data, :analyzed_at) do %>
                       <span class="text-xs text-gray-500">{format_date(data.analyzed_at)}</span>
                     <% end %>
                   </div>

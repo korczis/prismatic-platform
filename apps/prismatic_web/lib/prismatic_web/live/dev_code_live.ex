@@ -475,7 +475,7 @@ defmodule PrismaticWeb.DevCodeLive do
                     <span class="text-xs text-gray-500">{format_time(frame.created_at)}</span>
                   </div>
                   <div class="text-sm text-gray-300">
-                    <%= if is_map(frame.data) and Map.has_key?(frame.data, :result) do %>
+                    <%= if is_map(frame.data) && Map.has_key?(frame.data, :result) do %>
                       <pre class="bg-gray-950 p-3 rounded text-xs overflow-x-auto"><%= frame.data.result %></pre>
                     <% else %>
                       <p>{inspect(frame.data)}</p>

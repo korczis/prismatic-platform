@@ -70,6 +70,18 @@ defmodule Mix.Tasks.Check.Doctrines.Zero do
           matches
         end
 
+      # Filter BARE_RESCUE false positives
+      lines_list = String.split(content, "\n")
+      matches =
+        if check_name == "BARE_RESCUE" do
+          Enum.reject(matches, fn {line_num, _text} ->
+            next = Enum.at(lines_list, line_num)
+            next != nil and Regex.match?(~r/^\s+\w+\s+in\s+\[/, next)
+          end)
+        else
+          matches
+        end
+
       Enum.map(matches, fn {line, _text} ->
         Helpers.violation(file, check_name, message, :zero, line)
       end)

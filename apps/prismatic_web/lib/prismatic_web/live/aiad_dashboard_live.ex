@@ -631,7 +631,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
                     </div>
                   </div>
 
-                  <%= if sync.sync_id and sync.status == :success do %>
+                  <%= if sync.sync_id && sync.status == :success do %>
                     <button
                       phx-click="rollback_sync"
                       phx-value-sync_id={sync.sync_id}

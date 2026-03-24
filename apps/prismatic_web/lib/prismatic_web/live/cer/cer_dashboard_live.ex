@@ -772,7 +772,7 @@ defmodule PrismaticWeb.CerDashboardLive do
     </div>
 
     <!-- Revolutionary Detail Modals -->
-    <%= if @show_screening_modal and @selected_screening do %>
+    <%= if @show_screening_modal && @selected_screening do %>
       <.screening_detail_modal screening={@selected_screening} locale={@locale} />
     <% end %>
 

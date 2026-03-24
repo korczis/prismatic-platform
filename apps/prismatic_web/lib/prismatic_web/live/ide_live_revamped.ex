@@ -351,6 +351,9 @@ defmodule PrismaticWeb.IdeLiveRevamped do
     {:noreply, assign(socket, events: events)}
   end
 
+  @impl true
+  def handle_info(_msg, socket), do: {:noreply, socket}
+
   ## Private Helpers
 
   defp handle_entity_selection(socket, %{"entity" => entity_id, "type" => type}) do

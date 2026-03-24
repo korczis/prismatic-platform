@@ -563,6 +563,9 @@ defmodule PrismaticWeb.IdeLive do
     handle_llm_event(socket, event, payload)
   end
 
+  @impl true
+  def handle_info(_msg, socket), do: {:noreply, socket}
+
   # Private functions
 
   defp handle_pane_param(socket, pane_param) do

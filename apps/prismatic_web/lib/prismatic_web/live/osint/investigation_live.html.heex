@@ -105,7 +105,7 @@
         <% end %>
 
         <%!-- ═══ FREE TEXT TAB ═══ --%>
-        <%= if @status == :idle and @active_tab == :freetext do %>
+        <%= if @status == :idle && @active_tab == :freetext do %>
           <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg space-y-4">
             <h3 class="text-lg font-semibold text-white">Enter text to analyze</h3>
             <p class="text-sm text-gray-400">
@@ -180,7 +180,7 @@
         <% end %>
 
         <%!-- ═══ PROVIDER SELECTION TAB ═══ --%>
-        <%= if @status == :idle and @active_tab == :providers do %>
+        <%= if @status == :idle && @active_tab == :providers do %>
           <div class="space-y-4">
             <%!-- Query input --%>
             <div class="bg-white/[0.03] rounded-lg p-4 shadow-lg">
@@ -426,7 +426,7 @@
         <% end %>
 
         <%!-- ═══ EMPTY STATE ═══ --%>
-        <%= if @status == :idle and @results == [] and @extracted_entities == nil do %>
+        <%= if @status == :idle && @results == [] && @extracted_entities == nil do %>
           <div class="text-center py-16">
             <svg class="mx-auto h-12 w-12 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path

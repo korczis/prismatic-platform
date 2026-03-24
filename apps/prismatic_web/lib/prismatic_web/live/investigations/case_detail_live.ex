@@ -472,7 +472,7 @@ defmodule PrismaticWeb.InvestigationCaseDetailLive do
           <div class="mb-8">
             <h2 class="text-lg font-medium text-white mb-4">Case Data</h2>
 
-            <%= if Map.get(@case_ir, :entities) != [] and Map.get(@case_ir, :entities) != nil do %>
+            <%= if Map.get(@case_ir, :entities) != [] && Map.get(@case_ir, :entities) != nil do %>
               <div class="mb-6">
                 <h3 class="text-sm font-medium text-gray-300 mb-3">Entities</h3>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -490,7 +490,7 @@ defmodule PrismaticWeb.InvestigationCaseDetailLive do
               </div>
             <% end %>
 
-            <%= if Map.get(@case_ir, :relations) != [] and Map.get(@case_ir, :relations) != nil do %>
+            <%= if Map.get(@case_ir, :relations) != [] && Map.get(@case_ir, :relations) != nil do %>
               <div>
                 <h3 class="text-sm font-medium text-gray-300 mb-3">Relations</h3>
                 <div class="space-y-2">

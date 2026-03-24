@@ -250,7 +250,7 @@ defmodule PrismaticWeb.Admin.SupervisionTreeLive do
     ~H"""
     <div class={"#{if @depth > 0, do: "ml-4 border-l border-white/5 pl-3", else: ""}"}>
       <div class="flex items-center gap-2 py-1 hover:bg-white/[0.02] rounded px-2 group">
-        <%= if @node.type == :supervisor and @node.children != [] do %>
+        <%= if @node.type == :supervisor && @node.children != [] do %>
           <button phx-click="toggle_node" phx-value-name={@node.name} class="text-gray-400 hover:text-white w-4 h-4 flex items-center justify-center">
             <%= if MapSet.member?(@expanded, @node.name) do %>
               <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"/></svg>
@@ -285,7 +285,7 @@ defmodule PrismaticWeb.Admin.SupervisionTreeLive do
         <span class="text-xs text-gray-600 hidden group-hover:inline">{format_bytes(@node.memory)}</span>
       </div>
 
-      <%= if @node.type == :supervisor and MapSet.member?(@expanded, @node.name) do %>
+      <%= if @node.type == :supervisor && MapSet.member?(@expanded, @node.name) do %>
         <%= for child <- @node.children do %>
           <.tree_node node={child} expanded={@expanded} restart_stats={@restart_stats} depth={@depth + 1} />
         <% end %>

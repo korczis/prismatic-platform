@@ -184,7 +184,7 @@
               aria-expanded={@show_suggestions}
               autocomplete="off"
             />
-            <%= if @show_suggestions and length(@search_suggestions) > 0 do %>
+            <%= if @show_suggestions && length(@search_suggestions) > 0 do %>
               <div
                 id="search-suggestions"
                 role="listbox"
@@ -352,7 +352,7 @@
         </div>
         
 <!-- Active Filters & Clear Button -->
-        <%= if @filters != %{} and Enum.any?(@filters, fn {_k, v} -> v != nil and v != "" end) do %>
+        <%= if @filters != %{} && Enum.any?(@filters, fn {_k, v} -> v != nil && v != "" end) do %>
           <div class="mt-4 flex items-center justify-between">
             <div class="flex flex-wrap gap-2">
               <%= for {key, value} <- @filters, value != nil and value != "" do %>
@@ -436,7 +436,7 @@
               <div class="space-y-1">
                 <p class="text-sm text-gray-400">
                   Showing {length(@providers)} of {format_number(@total_count)} providers
-                  <%= if @filters != %{} and Enum.any?(@filters, fn {_k, v} -> v != nil and v != "" end) do %>
+                  <%= if @filters != %{} && Enum.any?(@filters, fn {_k, v} -> v != nil && v != "" end) do %>
                     (filtered)
                   <% end %>
                 </p>
@@ -638,13 +638,13 @@
               No providers found
             </h3>
             <p class="mt-1 text-sm text-gray-400">
-              <%= if @filters != %{} and Enum.any?(@filters, fn {_k, v} -> v != nil and v != "" end) do %>
+              <%= if @filters != %{} && Enum.any?(@filters, fn {_k, v} -> v != nil && v != "" end) do %>
                 Try adjusting your search criteria or clearing filters.
               <% else %>
                 No providers available in the system.
               <% end %>
             </p>
-            <%= if @filters != %{} and Enum.any?(@filters, fn {_k, v} -> v != nil and v != "" end) do %>
+            <%= if @filters != %{} && Enum.any?(@filters, fn {_k, v} -> v != nil && v != "" end) do %>
               <div class="mt-6">
                 <button
                   type="button"
@@ -660,7 +660,7 @@
       <% end %>
       
 <!-- Provider Cards/List -->
-      <%= if length(@providers) > 0 and @view_mode == "tiles" do %>
+      <%= if length(@providers) > 0 && @view_mode == "tiles" do %>
         <!-- Tiles View (macOS Finder-style square tiles) -->
         <div
           class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 2xl:grid-cols-8 gap-4"
@@ -713,7 +713,7 @@
         </div>
       <% end %>
 
-      <%= if length(@providers) > 0 and @view_mode == "table" do %>
+      <%= if length(@providers) > 0 && @view_mode == "table" do %>
         <!-- Table View -->
         <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5 overflow-hidden">
           <div class="overflow-x-auto">
@@ -875,7 +875,7 @@
         </div>
       <% end %>
 
-      <%= if length(@providers) > 0 and @view_mode == "list" do %>
+      <%= if length(@providers) > 0 && @view_mode == "list" do %>
         <!-- Compact Title List View -->
         <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
           <div class="divide-y divide-white/5">

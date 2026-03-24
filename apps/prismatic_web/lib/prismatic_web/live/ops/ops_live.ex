@@ -406,7 +406,7 @@ defmodule PrismaticWeb.Ops.OpsLive do
           <% end %>
           
     <!-- Empty State -->
-          <%= if Enum.empty?(@filtered_operations) and not @loading do %>
+          <%= if Enum.empty?(@filtered_operations) && not @loading do %>
             <OpsComponents.ops_empty_state
               search_query={@search_query}
               has_filters={has_active_filters?(assigns)}

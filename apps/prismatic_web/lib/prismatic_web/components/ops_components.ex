@@ -499,7 +499,7 @@ defmodule PrismaticWeb.Components.OpsComponents do
           Get started by creating your first operation.
         <% end %>
       </p>
-      <%= if @can_create and not (@search_query != "" or @has_filters) do %>
+      <%= if @can_create && not (@search_query != "" or @has_filters) do %>
         <div class="mt-6">
           <button
             phx-click="create_operation"

@@ -473,6 +473,9 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
   end
 
   @impl true
+  def handle_info(_msg, socket), do: {:noreply, socket}
+
+  @impl true
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""

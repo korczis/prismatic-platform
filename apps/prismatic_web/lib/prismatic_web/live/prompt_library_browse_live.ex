@@ -391,7 +391,7 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
                 </span>
               </td>
               <td class="px-4 py-3 hidden xl:table-cell">
-                <%= if is_list(prompt.variables) and length(prompt.variables) > 0 do %>
+                <%= if is_list(prompt.variables) && length(prompt.variables) > 0 do %>
                   <span class="px-2 py-0.5 text-xs font-medium bg-purple-500/20 text-purple-300 rounded-full">
                     {length(prompt.variables)}
                   </span>
@@ -452,7 +452,7 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
             <span class={["px-2 py-0.5 text-xs font-medium rounded-full", complexity_badge_class(prompt.complexity)]}>
               {String.capitalize(prompt.complexity || "intermediate")}
             </span>
-            <%= if is_list(prompt.variables) and length(prompt.variables) > 0 do %>
+            <%= if is_list(prompt.variables) && length(prompt.variables) > 0 do %>
               <span class="px-2 py-0.5 text-xs font-medium bg-purple-500/20 text-purple-300 rounded-full">
                 {length(prompt.variables)} vars
               </span>
@@ -533,7 +533,7 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
       </div>
 
       <%!-- Variables --%>
-      <%= if is_list(@prompt.variables) and length(@prompt.variables) > 0 do %>
+      <%= if is_list(@prompt.variables) && length(@prompt.variables) > 0 do %>
         <div>
           <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Variables</h4>
           <div class="flex flex-wrap gap-1.5">
@@ -555,7 +555,7 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
       </div>
 
       <%!-- Tags --%>
-      <%= if is_list(@prompt.tags) and length(@prompt.tags) > 0 do %>
+      <%= if is_list(@prompt.tags) && length(@prompt.tags) > 0 do %>
         <div>
           <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Tags</h4>
           <div class="flex flex-wrap gap-1.5">
@@ -585,7 +585,7 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
       </.link>
 
       <%!-- Related Prompts --%>
-      <%= if is_list(@prompt.related_prompts) and length(@prompt.related_prompts) > 0 do %>
+      <%= if is_list(@prompt.related_prompts) && length(@prompt.related_prompts) > 0 do %>
         <div>
           <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Related</h4>
           <div class="flex flex-wrap gap-1.5">

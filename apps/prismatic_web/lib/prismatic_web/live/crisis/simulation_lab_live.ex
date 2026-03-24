@@ -1220,7 +1220,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
           <h2 class="text-3xl font-bold text-green-400 mb-2">Excellent Performance</h2>
           <p class="text-gray-400">You successfully managed the crisis situation</p>
         <% end %>
-        <%= if @performance_score >= 60 and @performance_score < 80 do %>
+        <%= if @performance_score >= 60 && @performance_score < 80 do %>
           <div class="inline-flex items-center justify-center w-20 h-20 bg-yellow-500/20 rounded-full mb-4">
             <svg class="w-10 h-10 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
               <path

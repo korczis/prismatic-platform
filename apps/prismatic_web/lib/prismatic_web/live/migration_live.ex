@@ -380,7 +380,7 @@ defmodule PrismaticWeb.MigrationLive do
                         {String.capitalize(migration.status)}
                       </span>
                     </.link>
-                    <%= if migration.status == "completed" and migration.rollback_available do %>
+                    <%= if migration.status == "completed" && migration.rollback_available do %>
                       <button
                         type="button"
                         phx-click="rollback_migration"

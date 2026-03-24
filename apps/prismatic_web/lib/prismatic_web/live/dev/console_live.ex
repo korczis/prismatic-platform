@@ -497,7 +497,7 @@ defmodule PrismaticWeb.Dev.ConsoleLive do
         <% end %>
         
     <!-- Current Streaming Response -->
-        <%= if @streaming and @current_response != "" do %>
+        <%= if @streaming && @current_response != "" do %>
           <div class="flex items-start space-x-3">
             <div class="w-8 h-8 bg-blue-500/10 rounded-full flex items-center justify-center">
               <svg class="w-4 h-4 text-blue-400" fill="currentColor" viewBox="0 0 20 20">

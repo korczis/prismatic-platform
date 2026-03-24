@@ -188,7 +188,7 @@
               {String.replace(to_string(key), "_", " ")}
             </label>
             <div class="flex-1 ml-4">
-              <%= if assigns.edit_mode and key in [:temperature, :max_tokens, :name] do %>
+              <%= if assigns.edit_mode && key in [:temperature, :max_tokens, :name] do %>
                 <input
                   type={if key in [:temperature], do: "number", else: "text"}
                   class="w-full px-2 py-1 text-sm border border-white/10 rounded border-white/5 bg-white/5 text-white"

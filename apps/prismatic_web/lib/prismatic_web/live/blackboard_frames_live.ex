@@ -355,7 +355,7 @@ defmodule PrismaticWeb.BlackboardFramesLive do
         <.create_frame_modal />
       <% end %>
 
-      <%= if @show_details_modal and @selected_frame do %>
+      <%= if @show_details_modal && @selected_frame do %>
         <.frame_details_modal frame={@selected_frame} />
       <% end %>
     </div>

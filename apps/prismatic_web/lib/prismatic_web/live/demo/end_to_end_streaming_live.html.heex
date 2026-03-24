@@ -245,7 +245,7 @@
                       else: "N/A"}
                   </div>
 
-                  <%= if task.status == :completed and task.quality_score do %>
+                  <%= if task.status == :completed && task.quality_score do %>
                     <div class="mt-2 flex items-center justify-between">
                       <span class="text-xs text-gray-400">Quality Score:</span>
                       <span class={"text-xs font-medium #{quality_score_class(task.quality_score)}"}>

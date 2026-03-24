@@ -398,7 +398,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
                     <span class="text-gray-400">Related Terms</span>
                     <span class="text-white font-medium">{Enum.count(@related_terms)}</span>
                   </div>
-                  <%= if is_list(@term.tags) and @term.tags != [] do %>
+                  <%= if is_list(@term.tags) && @term.tags != [] do %>
                     <div class="flex justify-between items-center">
                       <span class="text-gray-400">Tags</span>
                       <span class="text-white font-medium">{Enum.count(@term.tags)}</span>
@@ -431,7 +431,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
               <% end %>
               
     <!-- Tags -->
-              <%= if is_list(@term.tags) and @term.tags != [] do %>
+              <%= if is_list(@term.tags) && @term.tags != [] do %>
                 <div class="bg-gray-800 rounded-lg p-6">
                   <h3 class="text-lg font-semibold text-white mb-4">Tags</h3>
                   <div class="flex flex-wrap gap-2">

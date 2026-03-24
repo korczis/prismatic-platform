@@ -547,7 +547,7 @@ defmodule PrismaticWeb.Ops.GrayOpsLive do
                   
     <!-- Action Buttons -->
                   <div class="mt-6 flex space-x-3">
-                    <%= if @selected_operation.approval_required and @approval_status == :not_required do %>
+                    <%= if @selected_operation.approval_required && @approval_status == :not_required do %>
                       <button
                         phx-click="request_approval"
                         class="flex-1 px-4 py-2 rounded-lg font-medium bg-yellow-600 text-white hover:bg-yellow-700 flex items-center justify-center space-x-2"

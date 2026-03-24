@@ -496,7 +496,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
                 Get started by creating your first society.
               <% end %>
             </p>
-            <%= if @search_query == "" and @status_filter == "all" and @type_filter == "all" do %>
+            <%= if @search_query == "" && @status_filter == "all" && @type_filter == "all" do %>
               <div class="mt-6">
                 <button
                   phx-click="show_create_modal"

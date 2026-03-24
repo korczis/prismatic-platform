@@ -473,7 +473,7 @@ defmodule PrismaticWeb.DD.InvestigateLive do
           <% end %>
           
     <!-- Empty state -->
-          <%= if @progress == %{} and @total_findings == 0 do %>
+          <%= if @progress == %{} && @total_findings == 0 do %>
             <div class="bg-gray-900 rounded-xl border border-white/10 p-12 text-center">
               <svg
                 class="w-12 h-12 mx-auto text-gray-700 mb-3"

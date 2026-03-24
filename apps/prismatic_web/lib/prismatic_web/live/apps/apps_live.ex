@@ -611,7 +611,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
           <% end %>
           
     <!-- Empty State -->
-          <%= if @filtered_apps == [] and not @loading do %>
+          <%= if @filtered_apps == [] && not @loading do %>
             <AppsComponents.apps_empty_state
               search_query={@search_query}
               has_filters={has_active_filters?(assigns)}

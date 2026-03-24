@@ -414,7 +414,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
             </div>
 
             <%!-- Inspector Panel (25%) --%>
-            <%= if @inspector_open and @selected_entity do %>
+            <%= if @inspector_open && @selected_entity do %>
               <div class="w-96 bg-white/[0.03] rounded-lg shadow-lg border border-white/5">
                 <.inspector_panel
                   entity={@selected_entity}
