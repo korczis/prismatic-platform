@@ -970,28 +970,28 @@ defmodule PrismaticWeb.GlossaryLive do
   defp safe_list_terms(opts) do
     GlossaryContext.list_glossary_terms(opts)
   rescue
-    _ -> []
+    e in [RuntimeError, ArgumentError, KeyError] -> Logger.warning("Glossary error: #{inspect(e)}"); []
   end
 
   @spec safe_search_terms(String.t()) :: [map()]
   defp safe_search_terms(query) do
     GlossaryContext.search_glossary_terms(query)
   rescue
-    _ -> []
+    e in [RuntimeError, ArgumentError, KeyError] -> Logger.warning("Glossary error: #{inspect(e)}"); []
   end
 
   @spec safe_get_term(binary()) :: map() | nil
   defp safe_get_term(id) do
     GlossaryContext.get_glossary_term!(id)
   rescue
-    _ -> nil
+    e in [RuntimeError, ArgumentError, KeyError] -> Logger.warning("Glossary error: #{inspect(e)}"); nil
   end
 
   @spec safe_get_term_by_slug(String.t()) :: {:ok, map()} | {:error, :not_found}
   defp safe_get_term_by_slug(slug) do
     GlossaryContext.get_glossary_term_by_slug(slug)
   rescue
-    _ -> {:error, :not_found}
+    e in [RuntimeError, ArgumentError, KeyError] -> Logger.warning("Glossary error: #{inspect(e)}"); {:error, :not_found}
   end
 
   # ---------------------------------------------------------------------------
