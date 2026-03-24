@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule PrismaticAudit.Changeset.Interceptor do
   @moduledoc """
   Changeset interceptor for wrapping Ecto operations with version tracking.
@@ -197,10 +198,12 @@ defmodule PrismaticAudit.Changeset.Interceptor do
     Ecto.Changeset.change(changeset, atomized_data)
   end
 
+  # ZERO:SAFE - only convert keys that already exist as atoms (e.g., schema fields)
+  # If the key doesn't exist as an atom, keep it as a string key
   defp atomize_key(key) when is_binary(key) do
     String.to_existing_atom(key)
   rescue
-    ArgumentError -> String.to_atom(key)
+    ArgumentError -> key
   end
 
   defp atomize_key(key) when is_atom(key), do: key

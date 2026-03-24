@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule PrismaticWeb.AiDrift.HrDashboardLive do
   @moduledoc """
   HR Decision Monitoring Dashboard - Real-time AI Drift monitoring for HR systems.
@@ -799,7 +800,8 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
                                ])
 
   defp safe_to_decision_type_atom(type_str) when is_binary(type_str) do
-    type_atom = String.to_atom(type_str)
+    # ZERO:SAFE - check existence before converting
+    type_atom = String.to_existing_atom(type_str)
 
     if MapSet.member?(@known_decision_types, type_atom) do
       type_atom
@@ -821,7 +823,8 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
   defp safe_to_decision_type_atom(_), do: :hiring
 
   defp safe_to_compliance_framework_atom(framework_str) when is_binary(framework_str) do
-    framework_atom = String.to_atom(framework_str)
+    # ZERO:SAFE - check existence before converting
+    framework_atom = String.to_existing_atom(framework_str)
 
     if MapSet.member?(@known_compliance_frameworks, framework_atom) do
       framework_atom

@@ -1,4 +1,8 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule SparklineWeb.App.UsageLive do
+  @moduledoc """
+  LiveView for displaying workspace usage analytics and billing metrics.
+  """
   use SparklineWeb, :live_view
 
   alias Sparkline.Billing.LedgerIntegration

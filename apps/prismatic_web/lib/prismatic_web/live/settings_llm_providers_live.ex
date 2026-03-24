@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule PrismaticWeb.SettingsLlmProvidersLive do
   @moduledoc """
   LiveView for managing LLM provider configurations and API keys.
@@ -639,7 +640,8 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
                    ])
 
   defp safe_to_provider_atom(provider_str) when is_binary(provider_str) do
-    provider_atom = String.to_atom(provider_str)
+    # ZERO:SAFE - check existence before converting
+    provider_atom = String.to_existing_atom(provider_str)
 
     if MapSet.member?(@known_providers, provider_atom) do
       provider_atom

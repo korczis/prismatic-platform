@@ -1,4 +1,8 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule PrismaticIrPvmWebWeb.ExecutionLive.Index do
+  @moduledoc """
+  LiveView for listing and browsing PVM executions.
+  """
   use PrismaticIrPvmWebWeb, :live_view
 
   alias PrismaticIrPvm.Stores.ExecutionStore

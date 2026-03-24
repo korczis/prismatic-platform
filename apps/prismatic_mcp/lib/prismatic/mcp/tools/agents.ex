@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule Prismatic.MCP.Tools.Agents do
   @moduledoc """
   MCP Tools for Agent Operations.
@@ -493,7 +494,7 @@ defmodule Prismatic.MCP.Tools.Agents do
         # Convert workflow spec to tuple format
         workflow =
           Enum.map(workflow_spec, fn step ->
-            step_name = Map.get(step, "step_name", "unknown") |> String.to_atom()
+            step_name = Map.get(step, "step_name", "unknown") |> String.to_existing_atom()
             agent_id = Map.get(step, "agent_id", "unknown")
             params = Map.get(step, "params", %{})
             {step_name, agent_id, params}

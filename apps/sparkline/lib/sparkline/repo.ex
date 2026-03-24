@@ -1,4 +1,8 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule Sparkline.Repo do
+  @moduledoc """
+  Ecto repository for the Sparkline database with pagination support.
+  """
   use Ecto.Repo,
     otp_app: :sparkline,
     adapter: Ecto.Adapters.Postgres

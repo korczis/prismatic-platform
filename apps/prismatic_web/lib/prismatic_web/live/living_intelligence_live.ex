@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule PrismaticWeb.LivingIntelligenceLive do
   @moduledoc """
   # Living Intelligence Dashboard
@@ -76,7 +77,7 @@ defmodule PrismaticWeb.LivingIntelligenceLive do
     Map.new(subsystems, fn
       {name, status} -> {name, status}
       name when is_atom(name) -> {name, :available}
-      name when is_binary(name) -> {String.to_atom(name), :available}
+      name when is_binary(name) -> {String.to_existing_atom(name), :available}
     end)
   end
 

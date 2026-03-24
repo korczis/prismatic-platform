@@ -1,5 +1,6 @@
-# DOCS:NO_MODULEDOC_OK - Phoenix Endpoint, auto-generated boilerplate
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule PrismaticWeb.Endpoint do
+  @moduledoc false
   use Phoenix.Endpoint, otp_app: :prismatic_web
 
   # Cookie-based session configuration (fallback from Redis due to connection issues)

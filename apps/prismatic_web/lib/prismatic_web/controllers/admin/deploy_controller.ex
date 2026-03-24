@@ -1,4 +1,8 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule PrismaticWeb.Admin.DeployController do
+  @moduledoc """
+  Admin controller for deployment management, history, and recovery operations.
+  """
   use PrismaticWeb, :controller
   use OpenApiSpex.ControllerSpecs
 

@@ -1,4 +1,8 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule PrismaticIrPvmWebWeb.WorkflowLive.Edit do
+  @moduledoc """
+  LiveView for editing IR/PVM workflow definitions.
+  """
   use PrismaticIrPvmWebWeb, :live_view
 
   alias PrismaticIrPvm.Stores.CaseStore

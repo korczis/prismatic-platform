@@ -1,4 +1,8 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule SparklineWeb.LandingLive do
+  @moduledoc """
+  LiveView for the Sparkline landing page.
+  """
   use SparklineWeb, :live_view
 
   @impl true

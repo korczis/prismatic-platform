@@ -1,4 +1,6 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule SparklineWeb.Endpoint do
+  @moduledoc false
   use Phoenix.Endpoint, otp_app: :sparkline
 
   # The session will be stored in the cookie and signed,

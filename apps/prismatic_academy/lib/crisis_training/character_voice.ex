@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule CrisisTraining.CharacterVoice do
   @moduledoc """
   AI-driven character voice system for realistic scenario interactions.
@@ -416,7 +417,7 @@ defmodule CrisisTraining.CharacterVoice do
       patterns ->
         # Select based on probability weights
         pattern = select_weighted_pattern(patterns)
-        String.to_atom(pattern.response_type)
+        String.to_existing_atom(pattern.response_type)
     end
   end
 

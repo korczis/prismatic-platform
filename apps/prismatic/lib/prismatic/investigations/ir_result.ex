@@ -644,7 +644,8 @@ defmodule Prismatic.Investigations.IRResult do
   @known_field_checks MapSet.new([:has_name, :has_ico, :has_address, :has_registered_address])
 
   defp safe_to_field_check_atom(field_str) when is_binary(field_str) do
-    field_atom = String.to_atom(field_str)
+    # ZERO:SAFE - check existence before converting
+    field_atom = String.to_existing_atom(field_str)
 
     if MapSet.member?(@known_field_checks, field_atom) do
       field_atom

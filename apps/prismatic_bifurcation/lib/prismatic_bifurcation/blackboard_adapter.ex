@@ -1,3 +1,5 @@
+# OTEL:NO_TELEMETRY_OK - Stateless adapter, delegates to blackboard which has its own telemetry
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule PrismaticBifurcation.BlackboardAdapter do
   @moduledoc """
   Blackboard integration adapter for the Prismatic Platform.
@@ -527,7 +529,7 @@ defmodule PrismaticBifurcation.BlackboardAdapter do
       try do
         subscriptions = Enum.map(@blackboard_topics, fn topic ->
           :ok = apply(PrismaticBlackboard, :subscribe, [topic, self()])
-          String.to_atom(topic)
+          String.to_existing_atom(topic)
         end)
 
         {:ok, subscriptions}

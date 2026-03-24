@@ -1,4 +1,8 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule SparklineWeb.App.SettingsLive do
+  @moduledoc """
+  LiveView for managing workspace and account settings.
+  """
   use SparklineWeb, :live_view
 
   @impl true

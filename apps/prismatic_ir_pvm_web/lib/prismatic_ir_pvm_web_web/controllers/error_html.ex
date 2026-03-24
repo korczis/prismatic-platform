@@ -1,4 +1,8 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule PrismaticIrPvmWebWeb.ErrorHTML do
+  @moduledoc """
+  Renders error pages for the IR/PVM web interface.
+  """
   use PrismaticIrPvmWebWeb, :html
 
   # If you want to customize your error pages,

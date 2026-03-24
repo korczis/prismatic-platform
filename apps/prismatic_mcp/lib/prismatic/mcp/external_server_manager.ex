@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule Prismatic.MCP.ExternalServerManager do
   @moduledoc """
   External MCP Server Manager - Manages external/third-party MCP servers.
@@ -272,7 +273,7 @@ defmodule Prismatic.MCP.ExternalServerManager do
   defp update_servers_from_config(state, config) do
     servers =
       Enum.reduce(config, %{}, fn {name, server_config}, acc ->
-        server_id = String.to_atom(String.replace(name, "-", "_"))
+        server_id = String.to_existing_atom(String.replace(name, "-", "_"))
 
         server_state = %{
           id: server_id,

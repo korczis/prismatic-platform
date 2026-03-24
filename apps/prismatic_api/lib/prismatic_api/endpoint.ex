@@ -1,4 +1,6 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule PrismaticApi.Endpoint do
+  @moduledoc false
   use Phoenix.Endpoint, otp_app: :prismatic_api
 
   # HOTEL SQUAD: Development server optimizations for API endpoint

@@ -373,7 +373,7 @@ defmodule PrismaticEvil do
     |> Atom.to_string()
     |> String.split("_")
     |> List.first()
-    |> String.to_atom()
+    |> String.to_existing_atom()
   end
 
   defp rank_by_severity(patterns) do

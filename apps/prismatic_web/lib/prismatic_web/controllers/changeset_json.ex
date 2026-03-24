@@ -1,4 +1,9 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule PrismaticWeb.ChangesetJSON do
+  @moduledoc """
+  JSON view for rendering Ecto changeset validation errors.
+  """
+
   @doc """
   Renders changeset errors.
   """

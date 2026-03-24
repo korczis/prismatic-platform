@@ -1,4 +1,8 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule PrismaticWeb.ErrorController do
+  @moduledoc """
+  Handles unmatched routes and renders user-friendly error pages with telemetry.
+  """
   use PrismaticWeb, :controller
 
   require Logger

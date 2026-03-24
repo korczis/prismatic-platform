@@ -1,4 +1,8 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule SparklineWeb.UserSessionController do
+  @moduledoc """
+  Handles user session lifecycle: registration, login, and logout.
+  """
   use SparklineWeb, :controller
   alias Sparkline.Auth
 

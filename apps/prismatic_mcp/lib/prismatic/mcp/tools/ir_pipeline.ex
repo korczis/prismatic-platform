@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule Prismatic.MCP.Tools.IRPipeline do
   @moduledoc """
   MCP Tools for IR Pipeline Operations.
@@ -864,7 +865,7 @@ defmodule Prismatic.MCP.Tools.IRPipeline do
     end)
   end
 
-  defp atomize_type(type) when is_binary(type), do: String.to_atom(type)
+  defp atomize_type(type) when is_binary(type), do: String.to_existing_atom(type)
   defp atomize_type(type) when is_atom(type), do: type
   defp atomize_type(_), do: :unknown
 
@@ -998,7 +999,7 @@ defmodule Prismatic.MCP.Tools.IRPipeline do
 
     opts_list =
       if Map.has_key?(opts, "provider"),
-        do: [{:provider, String.to_atom(opts["provider"])} | opts_list],
+        do: [{:provider, String.to_existing_atom(opts["provider"])} | opts_list],
         else: opts_list
 
     opts_list =

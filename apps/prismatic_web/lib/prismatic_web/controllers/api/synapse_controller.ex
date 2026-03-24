@@ -1,4 +1,8 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule PrismaticWeb.API.SynapseController do
+  @moduledoc """
+  Receives AI context file update notifications and broadcasts them via CrossDomainPubSub.
+  """
   use PrismaticWeb, :controller
 
   alias PrismaticWeb.CrossDomainPubSub

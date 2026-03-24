@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule PrismaticWeb.SdkPlaygroundLive.ApiClient do
   @moduledoc """
   HTTP client for interacting with Prismatic API endpoints.
@@ -58,10 +59,10 @@ defmodule PrismaticWeb.SdkPlaygroundLive.ApiClient do
     case endpoint.method do
       method when method in ["GET", "DELETE"] ->
         url_with_params = build_url_with_query_params(endpoint.path, params)
-        make_request(String.to_atom(String.downcase(method)), url_with_params, %{}, headers)
+        make_request(http_method_to_atom(method), url_with_params, %{}, headers)
 
       method when method in ["POST", "PUT", "PATCH"] ->
-        make_request(String.to_atom(String.downcase(method)), endpoint.path, params, headers)
+        make_request(http_method_to_atom(method), endpoint.path, params, headers)
 
       _ ->
         {:error, "Unsupported HTTP method: #{endpoint.method}"}
@@ -77,6 +78,20 @@ defmodule PrismaticWeb.SdkPlaygroundLive.ApiClient do
   end
 
   # Private Functions
+
+  # ZERO:SAFE - explicit HTTP method atom mapping, no String.to_atom
+  @spec http_method_to_atom(String.t()) :: atom()
+  defp http_method_to_atom(method) do
+    case String.downcase(method) do
+      "get" -> :get
+      "post" -> :post
+      "put" -> :put
+      "patch" -> :patch
+      "delete" -> :delete
+      "head" -> :head
+      "options" -> :options
+    end
+  end
 
   @spec make_request(atom(), String.t(), map(), map()) :: {:ok, term()} | {:error, term()}
   defp make_request(method, path, body, headers) do

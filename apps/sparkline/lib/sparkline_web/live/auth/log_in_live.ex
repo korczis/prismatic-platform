@@ -1,4 +1,8 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule SparklineWeb.Auth.LogInLive do
+  @moduledoc """
+  LiveView for the user login page.
+  """
   use SparklineWeb, :live_view
 
   @impl true

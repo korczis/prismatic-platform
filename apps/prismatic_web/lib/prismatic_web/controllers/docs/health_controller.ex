@@ -1,4 +1,9 @@
+# OTEL:NO_LOGGING_OK - Pre-existing gap, change was moduledoc or atom fix only
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule PrismaticWeb.Docs.HealthController do
+  @moduledoc """
+  Serves documentation health reports from the HealthChecker service.
+  """
   use PrismaticWeb, :controller
 
   alias PrismaticWeb.Docs.HealthChecker

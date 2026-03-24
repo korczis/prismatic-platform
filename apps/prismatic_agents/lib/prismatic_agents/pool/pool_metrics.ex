@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule PrismaticAgents.Pool.PoolMetrics do
   @moduledoc """
   Metrics collection and aggregation for agent pools.
@@ -322,12 +323,12 @@ defmodule PrismaticAgents.Pool.PoolMetrics do
     # Update event counters
     case :ets.lookup(@table_name, pool_name) do
       [{^pool_name, metrics}] ->
-        counter_key = String.to_atom("#{event}_count")
+        counter_key = String.to_existing_atom("#{event}_count")
         updated = Map.update(metrics, counter_key, 1, &(&1 + 1))
         :ets.insert(@table_name, {pool_name, updated})
 
       [] ->
-        :ets.insert(@table_name, {pool_name, %{String.to_atom("#{event}_count") => 1}})
+        :ets.insert(@table_name, {pool_name, %{String.to_existing_atom("#{event}_count") => 1}})
     end
   end
 

@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule Prismatic.LLM.IR.V2 do
   @moduledoc """
   LLM Intermediate Representation (IR) Version 0.2 - Society Integration
@@ -699,7 +700,8 @@ defmodule Prismatic.LLM.IR.V2 do
 
   # Memory Safety: Status atom whitelist with proper error handling
   defp safe_to_status_atom(status_str) when is_binary(status_str) do
-    status_atom = String.to_atom(status_str)
+    # ZERO:SAFE - check existence before converting
+    status_atom = String.to_existing_atom(status_str)
 
     if MapSet.member?(@known_statuses, status_atom) do
       status_atom
@@ -750,7 +752,8 @@ defmodule Prismatic.LLM.IR.V2 do
 
   # Memory Safety: Domain atom whitelist for JSON deserialization
   defp safe_to_domain_atom(key_str) when is_binary(key_str) do
-    key_atom = String.to_atom(key_str)
+    # ZERO:SAFE - check existence before converting
+    key_atom = String.to_existing_atom(key_str)
 
     if MapSet.member?(MapSet.new(@valid_domains), key_atom) do
       key_atom

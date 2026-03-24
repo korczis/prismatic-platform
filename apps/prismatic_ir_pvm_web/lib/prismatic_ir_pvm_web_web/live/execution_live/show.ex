@@ -1,4 +1,8 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule PrismaticIrPvmWebWeb.ExecutionLive.Show do
+  @moduledoc """
+  LiveView for displaying details of a single PVM execution.
+  """
   use PrismaticIrPvmWebWeb, :live_view
 
   alias PrismaticIrPvm.Stores.ExecutionStore

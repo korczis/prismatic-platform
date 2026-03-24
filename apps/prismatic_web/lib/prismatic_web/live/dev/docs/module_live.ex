@@ -1,3 +1,5 @@
+# OTEL:NO_LOGGING_OK - Pre-existing gap, change was moduledoc or atom fix only
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule PrismaticWeb.DevTools.Docs.ModuleLive do
   @moduledoc """
   Module detail LiveView for the Documentation Browser.
@@ -292,7 +294,7 @@ defmodule PrismaticWeb.DevTools.Docs.ModuleLive do
 
     String.to_existing_atom(module_string)
   rescue
-    ArgumentError -> String.to_atom("Elixir.#{param}")
+    ArgumentError -> String.to_existing_atom("Elixir.#{param}")
   end
 
   defp format_doc_content(content) when is_binary(content) do

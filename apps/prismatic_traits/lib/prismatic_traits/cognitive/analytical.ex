@@ -1,4 +1,9 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule PrismaticTraits.Cognitive.Analytical do
+  @moduledoc """
+  Cognitive trait representing analytical thinking patterns including logical reasoning,
+  detail focus, systematic approach, and objectivity.
+  """
   use PrismaticTraits.TraitBehaviour,
     trait_type: :cognitive,
     category: :analytical,

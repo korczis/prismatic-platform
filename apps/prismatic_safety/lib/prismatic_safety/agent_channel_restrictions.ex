@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule Prismatic.Safety.AgentChannelRestrictions do
   @moduledoc """
   Agent Channel Restrictions - NMND-002-04 Implementation
@@ -1444,7 +1445,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
       nil ->
         # No "agent" found, use first part
         case parts do
-          [type | _] -> String.to_atom(type)
+          [type | _] -> String.to_existing_atom(type)
           _ -> :unknown
         end
 
@@ -1456,7 +1457,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
         # Take all parts before "agent" and join with underscore, add "_agent"
         type_parts = Enum.take(parts, idx)
         type_string = Enum.join(type_parts, "_") <> "_agent"
-        String.to_atom(type_string)
+        String.to_existing_atom(type_string)
     end
   end
 

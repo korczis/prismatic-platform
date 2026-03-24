@@ -468,7 +468,7 @@ defmodule PrismaticQuantumSecurity.Evolution.AlgorithmHealth do
   end
 
   defp run_algorithm_benchmark(%{slug: slug, module: module, config: config}) do
-    algorithm_atom = String.to_atom(slug)
+    algorithm_atom = String.to_existing_atom(slug)
 
     try do
       Logger.debug("[AlgorithmHealth] Benchmarking #{slug}")

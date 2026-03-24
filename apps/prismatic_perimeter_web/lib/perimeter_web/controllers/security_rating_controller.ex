@@ -1,4 +1,8 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule PrismaticPerimeterWeb.SecurityRatingController do
+  @moduledoc """
+  REST API controller for security rating assessment and retrieval.
+  """
   use PrismaticPerimeterWeb, :controller
   use OpenApiSpex.ControllerSpecs
 

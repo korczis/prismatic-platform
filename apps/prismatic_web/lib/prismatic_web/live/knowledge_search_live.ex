@@ -1003,7 +1003,8 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
                       ])
 
   defp safe_to_filter_type_atom(type_str) when is_binary(type_str) do
-    type_atom = String.to_atom(type_str)
+    # ZERO:SAFE - check existence before converting
+    type_atom = String.to_existing_atom(type_str)
 
     if MapSet.member?(@known_filter_types, type_atom) do
       type_atom

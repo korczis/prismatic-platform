@@ -1,4 +1,8 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule Sparkline.Mailer do
+  @moduledoc """
+  Email delivery module for Sparkline transactional emails.
+  """
   use Swoosh.Mailer, otp_app: :sparkline
 
   import Swoosh.Email

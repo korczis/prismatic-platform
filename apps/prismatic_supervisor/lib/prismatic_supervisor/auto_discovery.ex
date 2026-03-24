@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule PrismaticSupervisor.AutoDiscovery do
   @moduledoc """
   Scans umbrella applications, classifies them into domains,
@@ -280,7 +281,7 @@ defmodule PrismaticSupervisor.AutoDiscovery do
     # Match patterns like {:prismatic_core, in_umbrella: true}
     ~r/\{:(\w+),\s*in_umbrella:\s*true\}/
     |> Regex.scan(mix_content)
-    |> Enum.map(fn [_full, name] -> String.to_atom(name) end)
+    |> Enum.map(fn [_full, name] -> String.to_existing_atom(name) end)
     |> Enum.sort()
   end
 end

@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule PrismaticWeb.PerformanceDashboardLive do
   @moduledoc """
   Advanced Performance Dashboard LiveView with NO MERCY monitoring.
@@ -265,7 +266,7 @@ defmodule PrismaticWeb.PerformanceDashboardLive do
   # Memory Safety: Safe component atom creation to prevent atom table exhaustion
   defp safe_component_atom(component_str) when is_binary(component_str) do
     if MapSet.member?(@valid_components, component_str) do
-      {:ok, String.to_atom(component_str)}
+      {:ok, String.to_existing_atom(component_str)}
     else
       require Logger
 

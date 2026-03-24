@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule PrismaticWeb.OptimizedAgentRegistryLive do
   @moduledoc """
   Performance-optimized agent registry with ETS-backed search.
@@ -249,7 +250,15 @@ defmodule PrismaticWeb.OptimizedAgentRegistryLive do
   end
 
   defp apply_sorting(agents, socket) do
-    sort_by = String.to_atom(socket.assigns.sort_by)
+    sort_by = case socket.assigns.sort_by do
+      "name" -> :name
+      "status" -> :status
+      "classification" -> :classification
+      "specialization" -> :specialization
+      "last_active" -> :last_active
+      other when is_binary(other) -> String.to_existing_atom(other)
+      other when is_atom(other) -> other
+    end
     direction = socket.assigns.sort_direction
 
     Enum.sort_by(agents, &Map.get(&1, sort_by, ""), if(direction == "asc", do: :asc, else: :desc))

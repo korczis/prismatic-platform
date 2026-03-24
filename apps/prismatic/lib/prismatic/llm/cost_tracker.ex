@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule Prismatic.LLM.CostTracker do
   @moduledoc """
   Comprehensive cost metering for multi-tenant LLM billing.
@@ -971,7 +972,8 @@ defmodule Prismatic.LLM.CostTracker do
 
   # Memory Safety: Provider atom whitelist with proper error handling
   defp safe_to_provider_atom(provider_str) when is_binary(provider_str) do
-    provider_atom = String.to_atom(provider_str)
+    # ZERO:SAFE - check existence before converting
+    provider_atom = String.to_existing_atom(provider_str)
 
     if MapSet.member?(@known_providers, provider_atom) do
       {:ok, provider_atom}

@@ -269,7 +269,7 @@ defmodule PrismaticApi.Health do
   # Memory Safety: Safe app atom creation to prevent atom table exhaustion
   defp safe_app_atom(app_str) when is_binary(app_str) do
     if MapSet.member?(@known_app_names, app_str) do
-      {:ok, String.to_atom("app_count_#{app_str}")}
+      {:ok, String.to_existing_atom("app_count_#{app_str}")}
     else
       require Logger
 

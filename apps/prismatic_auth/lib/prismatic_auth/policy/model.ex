@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule PrismaticAuth.Policy.Model do
   @moduledoc """
   PERM Model Parser for authorization configuration.
@@ -156,7 +157,7 @@ defmodule PrismaticAuth.Policy.Model do
   defp parse_definition(line, section, model) when section in [:request_definition, :policy_definition, :role_definition] do
     case String.split(line, "=", parts: 2) do
       [key, value] ->
-        key = key |> String.trim() |> String.to_atom()
+        key = key |> String.trim() |> String.to_existing_atom()
         attrs = parse_attributes(value)
         update_in(model, [Access.key!(section)], &Map.put(&1, key, attrs))
 

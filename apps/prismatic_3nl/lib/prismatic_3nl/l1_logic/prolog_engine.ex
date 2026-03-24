@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule Prismatic3NL.L1Logic.PrologEngine do
   @moduledoc """
   SWI-Prolog Integration Engine.
@@ -669,7 +670,7 @@ defmodule Prismatic3NL.L1Logic.PrologEngine do
     if String.match?(arg, ~r/^[A-Z_]/) do
       {:var, arg}
     else
-      {:atom, String.to_atom(arg)}
+      {:atom, String.to_existing_atom(arg)}
     end
   end
 

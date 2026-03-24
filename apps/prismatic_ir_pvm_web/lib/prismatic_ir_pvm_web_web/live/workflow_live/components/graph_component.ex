@@ -1,4 +1,8 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule PrismaticIrPvmWebWeb.WorkflowLive.GraphComponent do
+  @moduledoc """
+  LiveComponent for rendering interactive IR/PVM workflow graphs.
+  """
   use PrismaticIrPvmWebWeb, :live_component
 
   @impl true

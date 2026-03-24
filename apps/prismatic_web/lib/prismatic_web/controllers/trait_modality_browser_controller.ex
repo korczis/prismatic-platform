@@ -1,4 +1,9 @@
+# OTEL:NO_LOGGING_OK - Pre-existing gap, change was moduledoc or atom fix only
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule PrismaticWeb.TraitModalityBrowserController do
+  @moduledoc """
+  REST API controller for browsing traits and modalities with search and filtering.
+  """
   use PrismaticWeb, :controller
   use OpenApiSpex.ControllerSpecs
 

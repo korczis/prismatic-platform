@@ -116,7 +116,12 @@ defmodule PrismaticWeb.ReleasesLive do
   def handle_event("create-release", params, socket) do
     release_params = %{
       version: params["version"],
-      bump_type: String.to_atom(params["bump_type"] || "patch"),
+      bump_type: case params["bump_type"] || "patch" do
+        "major" -> :major
+        "minor" -> :minor
+        "patch" -> :patch
+        _ -> :patch
+      end,
       dry_run: params["dry_run"] == "true",
       push: params["push"] == "true"
     }

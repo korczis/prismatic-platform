@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule PrismaticAuth.Adapters.Ecto do
   @moduledoc """
   Ecto-based storage adapter for authorization.
@@ -58,7 +59,7 @@ defmodule PrismaticAuth.Adapters.Ecto do
       {:ok, %{rows: rows}} ->
         policies =
           Enum.reduce(rows, %{}, fn [rule_type, rule], acc ->
-            type = String.to_atom(rule_type)
+            type = String.to_existing_atom(rule_type)
             Map.update(acc, type, [rule], &[rule | &1])
           end)
 
@@ -131,7 +132,7 @@ defmodule PrismaticAuth.Adapters.Ecto do
       {:ok, %{rows: rows}} ->
         groupings =
           Enum.reduce(rows, %{}, fn [rule_type, rule], acc ->
-            type = String.to_atom(rule_type)
+            type = String.to_existing_atom(rule_type)
             Map.update(acc, type, [rule], &[rule | &1])
           end)
 

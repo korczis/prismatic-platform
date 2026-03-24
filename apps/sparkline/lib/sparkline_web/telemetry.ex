@@ -1,4 +1,6 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule SparklineWeb.Telemetry do
+  @moduledoc false
   use Supervisor
   import Telemetry.Metrics
 

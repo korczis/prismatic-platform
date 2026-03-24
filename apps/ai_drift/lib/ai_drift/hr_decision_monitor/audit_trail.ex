@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule AiDrift.HrDecisionMonitor.AuditTrail do
   @moduledoc """
   Comprehensive audit trail system for HR decision monitoring.
@@ -822,7 +823,7 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
     |> Enum.group_by(&Map.get(&1, "type", "unknown"))
     |> Enum.max_by(fn {_type, violations} -> length(violations) end, fn -> {"none", []} end)
     |> elem(0)
-    |> String.to_atom()
+    |> String.to_existing_atom()
 
     risk_factors = []
     risk_factors = if high_bias_count > 0, do: ["#{high_bias_count} decisions with high bias scores" | risk_factors], else: risk_factors

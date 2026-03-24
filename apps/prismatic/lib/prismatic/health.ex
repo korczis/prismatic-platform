@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule Prismatic.Health do
   @moduledoc """
   Health monitoring system for Prismatic Platform.

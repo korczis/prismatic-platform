@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule Prismatic.Safety.QualityFloorGuardian do
   @moduledoc """
   Quality Floor Guardian - Autonomous Quality Maintenance System
@@ -665,7 +666,7 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
             :unknown
         end
 
-      Map.put(acc, String.to_atom(check), status)
+      Map.put(acc, String.to_existing_atom(check), status)
     end)
   end
 

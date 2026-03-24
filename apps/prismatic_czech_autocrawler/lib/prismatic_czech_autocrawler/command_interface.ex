@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule PrismaticCzechAutocrawler.CommandInterface do
   @moduledoc """
   Command Interface for Czech Registry Autocrawler - AIAD Integration
@@ -342,7 +343,7 @@ defmodule PrismaticCzechAutocrawler.CommandInterface do
     mode = params["mode"] || "discovery"
 
     if mode in @supported_modes do
-      {:ok, String.to_atom(mode)}
+      {:ok, String.to_existing_atom(mode)}
     else
       {:error, "Invalid mode '#{mode}'. Supported modes: #{Enum.join(@supported_modes, ", ")}"}
     end
@@ -352,7 +353,7 @@ defmodule PrismaticCzechAutocrawler.CommandInterface do
     sources = params["sources"] || @supported_registries
 
     if is_list(sources) and Enum.all?(sources, &(&1 in @supported_registries)) do
-      {:ok, Enum.map(sources, &String.to_atom/1)}
+      {:ok, Enum.map(sources, &String.to_existing_atom/1)}
     else
       {:error, "Invalid sources. Supported sources: #{Enum.join(@supported_registries, ", ")}"}
     end
@@ -383,7 +384,7 @@ defmodule PrismaticCzechAutocrawler.CommandInterface do
     indexing = params["indexing"] || "realtime"
 
     if indexing in @supported_indexing do
-      {:ok, String.to_atom(indexing)}
+      {:ok, String.to_existing_atom(indexing)}
     else
       {:error,
        "Invalid indexing mode '#{indexing}'. Supported modes: #{Enum.join(@supported_indexing, ", ")}"}

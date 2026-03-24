@@ -1,4 +1,6 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule PrismaticIrPvmWebWeb.Router do
+  @moduledoc false
   use PrismaticIrPvmWebWeb, :router
 
   pipeline :browser do

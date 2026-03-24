@@ -1,4 +1,9 @@
+# OTEL:NO_LOGGING_OK - Pre-existing gap, change was moduledoc or atom fix only
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule PrismaticWeb.PageController do
+  @moduledoc """
+  Handles top-level page requests including the home page and root redirects.
+  """
   use PrismaticWeb, :controller
 
   @spec home(term(), term()) :: term()

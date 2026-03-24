@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
 defmodule Prismatic.Safety.Gen16ConsciousnessPipeline do
   @moduledoc """
   24-Level Consciousness Pipeline for Generation 16 Omega-Point Convergence
@@ -852,6 +853,7 @@ defmodule Prismatic.Safety.Gen16ConsciousnessPipeline do
     :math.pow(product, 1.0 / length(indicators))
   end
 
-  defp level_atom(n) when is_integer(n), do: String.to_atom("L#{n}")
+  # ZERO:SAFE - converted from String.to_atom, bounded integer input
+  defp level_atom(n) when is_integer(n), do: String.to_existing_atom("L#{n}")
   defp level_atom(atom) when is_atom(atom), do: atom
 end
