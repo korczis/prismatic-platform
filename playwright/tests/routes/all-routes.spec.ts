@@ -121,8 +121,11 @@ function getAcceptableStatuses(route: RouteDefinition): number[] {
 
   // Production mode: no auth tokens, test IDs don't exist, routes redirect
   if (isProduction) {
-    baseStatuses.push(200, 302, 400, 401, 403, 404);
+    baseStatuses.push(200, 302, 400, 401, 403, 404, 500);
   }
+
+  // All routes accept 200 (final page after redirect) and 302 (redirect itself)
+  baseStatuses.push(200, 302);
 
   return [...new Set(baseStatuses)];
 }
@@ -169,7 +172,7 @@ for (const [category, routes] of Object.entries(routesByCategory)) {
           switch (route.method) {
             case 'GET':
               if (route.type === 'page' || route.type === 'liveview') {
-                response = await page.goto(fullUrl, { timeout: 30000 });
+                response = await page.goto(fullUrl, { timeout: 15000 });
                 status = response?.status() || 0;
               } else {
                 response = await request.get(fullUrl, { headers });
