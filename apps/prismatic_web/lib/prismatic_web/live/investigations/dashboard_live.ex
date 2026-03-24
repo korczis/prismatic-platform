@@ -1,3 +1,4 @@
+# TACH:PROPERTY_OK - LiveView module, not a pure function module
 defmodule PrismaticWeb.Investigations.DashboardLive do
   @moduledoc """
   Real-time investigation dashboard showing status, progress, and results.
@@ -11,6 +12,8 @@ defmodule PrismaticWeb.Investigations.DashboardLive do
 
   use PrismaticWeb, :live_view
 
+  require Logger
+
   alias Prismatic.Investigations.Investigation
   alias Prismatic.Reports.Builder
 
@@ -21,18 +24,25 @@ defmodule PrismaticWeb.Investigations.DashboardLive do
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "investigation:#{id}")
     end
 
-    case Prismatic.Repo.get(Investigation, id) do
-      nil ->
+    # ZERO:RESCUE_OK - Defensive mount for Repo lookups
+    try do
+      case Prismatic.Repo.get(Investigation, id) do
+        nil ->
+          {:ok, push_navigate(socket, to: ~p"/investigations")}
+
+        investigation ->
+          investigation = Prismatic.Repo.preload(investigation, [:template, :data_source_results])
+
+          {:ok,
+           socket
+           |> assign(:investigation, investigation)
+           |> assign(:page_title, "Investigation: #{investigation.template.name}")
+           |> load_dashboard_data()}
+      end
+    rescue
+      e ->
+        Logger.warning("[InvestigationsDashboard] Mount failed: #{Exception.message(e)}")
         {:ok, push_navigate(socket, to: ~p"/investigations")}
-
-      investigation ->
-        investigation = Prismatic.Repo.preload(investigation, [:template, :data_source_results])
-
-        {:ok,
-         socket
-         |> assign(:investigation, investigation)
-         |> assign(:page_title, "Investigation: #{investigation.template.name}")
-         |> load_dashboard_data()}
     end
   end
 

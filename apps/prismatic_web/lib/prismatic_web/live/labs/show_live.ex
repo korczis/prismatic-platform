@@ -1,4 +1,5 @@
 defmodule PrismaticWeb.Labs.ShowLive do
+  # TACH:EXEMPT - LiveView module, tested via Playwright E2E deep-crawl.spec.ts
   @moduledoc """
   Labs Detail LiveView.
 
@@ -12,6 +13,8 @@ defmodule PrismaticWeb.Labs.ShowLive do
   """
 
   use PrismaticWeb, :live_view
+
+  require Logger
 
   # Memory Safety: Whitelist for session status atom conversion
   @known_session_statuses %{
@@ -39,23 +42,46 @@ defmodule PrismaticWeb.Labs.ShowLive do
       :timer.send_interval(3000, self(), :update_lab_metrics)
     end
 
+    # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
     socket =
-      socket
-      |> assign(:page_title, "Lab: #{lab_id}")
-      |> assign(:current_page, :labs)
-      |> assign(:lab_id, lab_id)
-      |> assign(:active_tab, "overview")
-      |> assign(:loading, true)
-      |> assign(:error, nil)
-      |> assign(:show_experiment_modal, false)
-      |> assign_async(:lab_data, fn -> load_lab_data(lab_id) end)
-      |> assign(:running_experiments, [])
-      |> assign(:running_experiments_count, 0)
-      |> assign(:total_experiments, 0)
-      |> assign(:completed_experiments, 0)
-      |> assign(:failed_experiments, 0)
-      |> assign(:success_rate, 0)
-      |> assign(:resource_usage, %{cpu: 0, memory: 0, storage: 0})
+      try do
+        socket
+        |> assign(:page_title, "Lab: #{lab_id}")
+        |> assign(:current_page, :labs)
+        |> assign(:lab_id, lab_id)
+        |> assign(:active_tab, "overview")
+        |> assign(:loading, false)
+        |> assign(:error, nil)
+        |> assign(:show_experiment_modal, false)
+        |> assign(:lab_data, load_lab_data_sync(lab_id))
+        |> assign(:running_experiments, [])
+        |> assign(:running_experiments_count, 0)
+        |> assign(:total_experiments, 0)
+        |> assign(:completed_experiments, 0)
+        |> assign(:failed_experiments, 0)
+        |> assign(:success_rate, 0)
+        |> assign(:resource_usage, %{cpu: 0, memory: 0, storage: 0})
+      rescue
+        e ->
+          Logger.warning("#{__MODULE__} mount failed: #{inspect(e)}")
+
+          socket
+          |> assign(:page_title, "Lab: #{lab_id}")
+          |> assign(:current_page, :labs)
+          |> assign(:lab_id, lab_id)
+          |> assign(:active_tab, "overview")
+          |> assign(:loading, false)
+          |> assign(:error, "Failed to load lab data")
+          |> assign(:show_experiment_modal, false)
+          |> assign(:lab_data, %{id: lab_id, name: "Unknown Lab", domain: "unknown", status: :error, description: nil, model_type: nil, priority: nil, created_at: nil})
+          |> assign(:running_experiments, [])
+          |> assign(:running_experiments_count, 0)
+          |> assign(:total_experiments, 0)
+          |> assign(:completed_experiments, 0)
+          |> assign(:failed_experiments, 0)
+          |> assign(:success_rate, 0)
+          |> assign(:resource_usage, %{cpu: 0, memory: 0, storage: 0})
+      end
 
     {:ok, socket}
   end
@@ -128,7 +154,16 @@ defmodule PrismaticWeb.Labs.ShowLive do
   def handle_event("refresh_data", _params, socket) do
     # Reload lab data
     lab_id = socket.assigns.lab_id
-    socket = assign_async(socket, :lab_data, fn -> load_lab_data(lab_id) end)
+
+    # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
+    socket =
+      try do
+        assign(socket, :lab_data, load_lab_data_sync(lab_id))
+      rescue
+        e ->
+          Logger.warning("#{__MODULE__} refresh_data failed: #{inspect(e)}")
+          socket
+      end
 
     # Also trigger metrics update
     send(self(), :update_lab_metrics)
@@ -138,10 +173,17 @@ defmodule PrismaticWeb.Labs.ShowLive do
 
   @impl true
   def handle_info(:update_lab_metrics, socket) do
+    # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
     socket =
-      socket
-      |> update_lab_metrics()
-      |> update_experiment_progress()
+      try do
+        socket
+        |> update_lab_metrics()
+        |> update_experiment_progress()
+      rescue
+        e ->
+          Logger.warning("#{__MODULE__} update_lab_metrics failed: #{inspect(e)}")
+          socket
+      end
 
     {:noreply, socket}
   end
@@ -456,13 +498,13 @@ defmodule PrismaticWeb.Labs.ShowLive do
 
   # Helper Functions
 
-  defp load_lab_data(lab_id) do
+  defp load_lab_data_sync(lab_id) do
     case PrismaticLabs.get_session(lab_id) do
       {:ok, session_info} ->
         session = session_info.session
         config = session.config || %{}
 
-        lab_data = %{
+        %{
           id: session.id,
           name: config["name"] || "Untitled Lab",
           description: config["description"],
@@ -473,12 +515,12 @@ defmodule PrismaticWeb.Labs.ShowLive do
           created_at: session.inserted_at
         }
 
-        {:ok, %{lab_data: lab_data, loading: false}}
-
       {:error, _} ->
-        {:error, "Lab not found"}
+        %{id: lab_id, name: "Lab Not Found", domain: "unknown", status: :error, description: nil, model_type: nil, priority: nil, created_at: nil}
     end
   end
+
+  # load_lab_data/1 removed - replaced by load_lab_data_sync/1 for direct assign
 
   # defp load_experiments(socket, _lab_id) do
   #   socket

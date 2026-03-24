@@ -283,6 +283,8 @@ defmodule PrismaticApi.Health do
   end
 
   defp get_supervisor_health do
+    require Logger
+
     try do
       SupervisorCoordinator.platform_health_score()
     rescue

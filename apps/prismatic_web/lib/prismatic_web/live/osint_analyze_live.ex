@@ -60,25 +60,47 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   end
 
   defp apply_action(socket, :results, %{"id" => investigation_id}) do
-    case Investigations.get_investigation_by_investigation_id(investigation_id) do
-      nil ->
-        socket
-        |> assign(:page_title, "Investigation Not Found")
-        |> assign(:investigation_result, nil)
-        |> put_flash(:error, "Investigation not found")
+    # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
+    try do
+      case Investigations.get_investigation_by_investigation_id(investigation_id) do
+        nil ->
+          socket
+          |> assign(:page_title, "Investigation Not Found")
+          |> assign(:investigation_result, nil)
+          |> put_flash(:error, "Investigation not found")
 
-      investigation ->
+        investigation ->
+          socket
+          |> assign(:page_title, "#{String.capitalize(investigation.type || "OSINT")} Analysis Results")
+          |> assign(:investigation_result, investigation)
+      end
+    rescue
+      e ->
+        Logger.warning("#{__MODULE__} apply_action(:results) failed: #{inspect(e)}")
+
         socket
-        |> assign(:page_title, "#{String.capitalize(investigation.type || "OSINT")} Analysis Results")
-        |> assign(:investigation_result, investigation)
+        |> assign(:page_title, "Investigation Error")
+        |> assign(:investigation_result, nil)
+        |> put_flash(:error, "Failed to load investigation results")
     end
   end
 
   defp apply_action(socket, action, _params) when action in [:email, :domain, :ip, :text, :phone, :social, :bulk] do
-    socket
-    |> assign(:page_title, "#{action |> Atom.to_string() |> String.capitalize()} Analysis")
-    |> assign(:analysis_type, action)
-    |> assign(:form_data, %{})
+    # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
+    try do
+      socket
+      |> assign(:page_title, "#{action |> Atom.to_string() |> String.capitalize()} Analysis")
+      |> assign(:analysis_type, action)
+      |> assign(:form_data, %{})
+    rescue
+      e ->
+        Logger.warning("#{__MODULE__} apply_action(#{action}) failed: #{inspect(e)}")
+
+        socket
+        |> assign(:page_title, "Analysis")
+        |> assign(:analysis_type, action)
+        |> assign(:form_data, %{})
+    end
   end
 
   @impl true

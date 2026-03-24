@@ -64,7 +64,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       try do
         PrismaticDd.get_case(case_id)
       rescue
-        e in [MatchError, ArgumentError, RuntimeError] -> {:error, :service_unavailable}
+        _e in [MatchError, ArgumentError, RuntimeError] -> {:error, :service_unavailable}
       catch
         :exit, _reason -> {:error, :service_unavailable}
       end

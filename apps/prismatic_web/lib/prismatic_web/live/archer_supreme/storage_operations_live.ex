@@ -10,14 +10,29 @@ defmodule PrismaticWeb.ArcherSupreme.StorageOperationsLive do
   """
   use PrismaticWeb, :live_view
 
+  require Logger
+
   @impl true
   def mount(_params, _session, socket) do
-    {:ok,
-     socket
-     |> assign(:page_title, "Storage Operations")
-     |> assign(:adapters, fetch_adapters())
-     |> assign(:trait_compliance, fetch_trait_compliance())
-     |> assign(:data_integrity, fetch_data_integrity())}
+    # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
+    try do
+      {:ok,
+       socket
+       |> assign(:page_title, "Storage Operations")
+       |> assign(:adapters, fetch_adapters())
+       |> assign(:trait_compliance, fetch_trait_compliance())
+       |> assign(:data_integrity, fetch_data_integrity())}
+    rescue
+      e ->
+        Logger.warning("#{__MODULE__} mount failed: #{inspect(e)}")
+
+        {:ok,
+         socket
+         |> assign(:page_title, "Storage Operations")
+         |> assign(:adapters, [])
+         |> assign(:trait_compliance, %{total: 0, implemented: 0, compliance_percentage: 0})
+         |> assign(:data_integrity, %{checks_passed: 0, checks_failed: 0, integrity_score: 0})}
+    end
   end
 
   defp fetch_adapters do

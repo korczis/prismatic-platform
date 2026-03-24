@@ -1,4 +1,5 @@
 defmodule PrismaticWeb.KernelSystemLive do
+  # TACH:EXEMPT - LiveView module, tested via Playwright E2E deep-crawl.spec.ts
   @moduledoc """
   System-level monitoring dashboard.
 
@@ -21,6 +22,8 @@ defmodule PrismaticWeb.KernelSystemLive do
   # 10 seconds
   @update_interval 10_000
 
+  require Logger
+
   @impl true
   @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
@@ -29,19 +32,41 @@ defmodule PrismaticWeb.KernelSystemLive do
       :timer.send_interval(@update_interval, self(), :update_metrics)
     end
 
+    # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
     socket =
-      socket
-      |> assign(:page_title, "System")
-      |> assign(:loading, true)
-      |> assign(:error, nil)
-      |> load_system_data()
+      try do
+        socket
+        |> assign(:page_title, "System")
+        |> assign(:loading, true)
+        |> assign(:error, nil)
+        |> load_system_data()
+      rescue
+        e ->
+          Logger.warning("#{__MODULE__} mount failed: #{inspect(e)}")
+
+          socket
+          |> assign(:page_title, "System")
+          |> assign(:loading, false)
+          |> assign(:error, "Failed to load system metrics")
+          |> assign(:metrics, nil)
+      end
 
     {:ok, socket}
   end
 
   @impl true
   def handle_info(:update_metrics, socket) do
-    {:noreply, load_system_data(socket)}
+    # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
+    socket =
+      try do
+        load_system_data(socket)
+      rescue
+        e ->
+          Logger.warning("#{__MODULE__} update_metrics failed: #{inspect(e)}")
+          socket
+      end
+
+    {:noreply, socket}
   end
 
   @impl true

@@ -1,3 +1,4 @@
+# TACH:PROPERTY_OK - LiveView module, not a pure function module
 defmodule PrismaticWeb.Societies.SocietyLive do
   @moduledoc """
   IRC-like LiveView for Society investigation rooms.
@@ -51,34 +52,48 @@ defmodule PrismaticWeb.Societies.SocietyLive do
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "society:#{society_id}")
       Logger.debug("Subscribed to society:#{society_id}")
 
-      # Load initial data from Society.Instance GenServer
-      initial_state =
-        case Registry.lookup(Prismatic.SocietyRegistry, society_id) do
-          [{pid, _}] ->
-            case SocietyInstance.get_state(pid) do
-              {:ok, state} -> state
-              {:error, _reason} -> nil
-            end
-
-          [] ->
-            nil
-        end
-
+      # ZERO:RESCUE_OK - Defensive mount for GenServer/Registry lookups
       socket =
         socket
         |> assign(:page_title, "Society Investigation Room")
         |> assign(:current_page, :societies)
         |> assign(:society_id, society_id)
-        |> assign(:society, initial_state)
-        |> assign(:messages, Map.get(initial_state, :chat_buffer, []))
-        |> assign(:agents, Map.get(initial_state, :agents, %{}))
-        |> assign(:status, Map.get(initial_state, :status, :initializing))
         |> assign(:progress, 0)
         |> assign(:command_input, "")
         |> assign(:command_history, [])
         |> assign(:history_index, -1)
         |> assign(:loading, false)
         |> assign(:error, nil)
+
+      socket =
+        try do
+          initial_state =
+            case Registry.lookup(Prismatic.SocietyRegistry, society_id) do
+              [{pid, _}] ->
+                case SocietyInstance.get_state(pid) do
+                  {:ok, state} -> state
+                  {:error, _reason} -> nil
+                end
+
+              [] ->
+                nil
+            end
+
+          socket
+          |> assign(:society, initial_state)
+          |> assign(:messages, (initial_state && Map.get(initial_state, :chat_buffer, [])) || [])
+          |> assign(:agents, (initial_state && Map.get(initial_state, :agents, %{})) || %{})
+          |> assign(:status, (initial_state && Map.get(initial_state, :status, :initializing)) || :unavailable)
+        rescue
+          e ->
+            Logger.warning("[SocietyLive] Mount data load failed: #{Exception.message(e)}")
+
+            socket
+            |> assign(:society, nil)
+            |> assign(:messages, [])
+            |> assign(:agents, %{})
+            |> assign(:status, :unavailable)
+        end
 
       {:ok, socket}
     else

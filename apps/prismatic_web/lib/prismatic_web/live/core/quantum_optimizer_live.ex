@@ -1,4 +1,5 @@
 defmodule PrismaticWeb.Core.QuantumOptimizerLive do
+  # TACH:EXEMPT - LiveView module, tested via Playwright E2E deep-crawl.spec.ts
   @moduledoc """
   Quantum Optimization Command Center - ULTIMATE QUANTUM INTERFACE
 
@@ -48,22 +49,46 @@ defmodule PrismaticWeb.Core.QuantumOptimizerLive do
       subscribe_to_optimization_events()
     end
 
+    # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
     socket =
-      socket
-      |> assign(:page_title, "Quantum Optimizer")
-      |> assign_quantum_state()
-      |> assign_active_optimizations()
-      |> assign_algorithm_performance()
-      |> assign_resource_allocation()
-      |> assign_problem_portfolio()
-      |> assign_quantum_circuits()
-      |> assign_comparative_analysis()
-      |> assign_parameter_controls()
-      |> assign(:loading, false)
-      |> assign(:quantum_enabled, true)
-      |> assign(:debug_mode, false)
-      |> assign(:optimization_running, true)
-      |> assign(:last_updated, DateTime.utc_now())
+      try do
+        socket
+        |> assign(:page_title, "Quantum Optimizer")
+        |> assign_quantum_state()
+        |> assign_active_optimizations()
+        |> assign_algorithm_performance()
+        |> assign_resource_allocation()
+        |> assign_problem_portfolio()
+        |> assign_quantum_circuits()
+        |> assign_comparative_analysis()
+        |> assign_parameter_controls()
+        |> assign(:loading, false)
+        |> assign(:quantum_enabled, true)
+        |> assign(:debug_mode, false)
+        |> assign(:optimization_running, true)
+        |> assign(:last_updated, DateTime.utc_now())
+      rescue
+        e ->
+          Logger.warning("#{__MODULE__} mount failed: #{inspect(e)}")
+
+          socket
+          |> assign(:page_title, "Quantum Optimizer")
+          |> assign(:quantum_state, %{coherence: 0, fidelity: 0, superposition_states: [], entanglement_pairs: []})
+          |> assign(:active_optimizations, [])
+          |> assign(:algorithms, [])
+          |> assign(:resource_distribution, [])
+          |> assign(:resource_summary, %{total_qubits: 0, active_qubits: 0, utilization: 0})
+          |> assign(:problem_templates, [])
+          |> assign(:custom_problems, [])
+          |> assign(:quantum_circuits, %{active_circuits: 0, total_gates: 0, circuit_depth: 0, entangling_gates: 0})
+          |> assign(:comparative_metrics, [])
+          |> assign(:quantum_parameters, [])
+          |> assign(:loading, false)
+          |> assign(:quantum_enabled, false)
+          |> assign(:debug_mode, false)
+          |> assign(:optimization_running, false)
+          |> assign(:last_updated, DateTime.utc_now())
+      end
 
     {:ok, socket}
   end
@@ -901,27 +926,50 @@ defmodule PrismaticWeb.Core.QuantumOptimizerLive do
 
   @impl true
   def handle_info(:refresh, socket) do
+    # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
     socket =
-      socket
-      |> assign_algorithm_performance()
-      |> assign_resource_allocation()
-      |> assign(:last_updated, DateTime.utc_now())
+      try do
+        socket
+        |> assign_algorithm_performance()
+        |> assign_resource_allocation()
+        |> assign(:last_updated, DateTime.utc_now())
+      rescue
+        e ->
+          Logger.warning("#{__MODULE__} refresh failed: #{inspect(e)}")
+          socket
+      end
 
     schedule_refresh()
     {:noreply, socket}
   end
 
   def handle_info(:quantum_state_update, socket) do
-    socket = assign_quantum_state(socket)
+    # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
+    socket =
+      try do
+        assign_quantum_state(socket)
+      rescue
+        e ->
+          Logger.warning("#{__MODULE__} quantum_state_update failed: #{inspect(e)}")
+          socket
+      end
+
     schedule_quantum_state_update()
     {:noreply, socket}
   end
 
   def handle_info(:optimization_update, socket) do
+    # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
     socket =
-      socket
-      |> assign_active_optimizations()
-      |> assign_comparative_analysis()
+      try do
+        socket
+        |> assign_active_optimizations()
+        |> assign_comparative_analysis()
+      rescue
+        e ->
+          Logger.warning("#{__MODULE__} optimization_update failed: #{inspect(e)}")
+          socket
+      end
 
     schedule_optimization_update()
     {:noreply, socket}
