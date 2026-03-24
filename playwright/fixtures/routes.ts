@@ -190,6 +190,24 @@ export const adminRoutes: RouteDefinition[] = [
 
   // Quality metrics
   { method: 'GET', path: '/admin/quality-metrics', category: 'admin', authRequired: true, adminRequired: true, description: 'Quality metrics', expectedStatus: [200, 302, 403], type: 'liveview' },
+
+  // Singularity: Self-Monitoring + Self-Healing
+  { method: 'GET', path: '/admin/error-feed', category: 'admin', authRequired: true, adminRequired: true, description: 'Error feed - real-time error stream', expectedStatus: [200, 302, 403], type: 'liveview' },
+  { method: 'GET', path: '/admin/supervision-tree', category: 'admin', authRequired: true, adminRequired: true, description: 'Supervision tree visualization', expectedStatus: [200, 302, 403], type: 'liveview' },
+  { method: 'GET', path: '/admin/console', category: 'admin', authRequired: true, adminRequired: true, description: 'Unified admin console', expectedStatus: [200, 302, 403], type: 'liveview' },
+  { method: 'GET', path: '/admin/deploy', category: 'admin', authRequired: true, adminRequired: true, description: 'Deploy management', expectedStatus: [200, 302, 403], type: 'liveview' },
+  { method: 'GET', path: '/admin/observability', category: 'admin', authRequired: true, adminRequired: true, description: 'Observability dashboard', expectedStatus: [200, 302, 403], type: 'liveview' },
+  { method: 'GET', path: '/admin/safety-proofs', category: 'admin', authRequired: true, adminRequired: true, description: 'Safety proofs dashboard', expectedStatus: [200, 302, 403], type: 'liveview' },
+  { method: 'GET', path: '/admin/ops', category: 'admin', authRequired: true, adminRequired: true, description: 'OPS panel', expectedStatus: [200, 302, 403], type: 'liveview' },
+  { method: 'GET', path: '/admin/chaos', category: 'admin', authRequired: true, adminRequired: true, description: 'Chaos engineering', expectedStatus: [200, 302, 403], type: 'liveview' },
+  { method: 'GET', path: '/admin/hygiene', category: 'admin', authRequired: true, adminRequired: true, description: 'Code hygiene', expectedStatus: [200, 302, 403], type: 'liveview' },
+  { method: 'GET', path: '/admin/rollout', category: 'admin', authRequired: true, adminRequired: true, description: 'Feature rollout', expectedStatus: [200, 302, 403], type: 'liveview' },
+  { method: 'GET', path: '/admin/traits', category: 'admin', authRequired: true, adminRequired: true, description: 'Agent traits', expectedStatus: [200, 302, 403], type: 'liveview' },
+  { method: 'GET', path: '/admin/modalities', category: 'admin', authRequired: true, adminRequired: true, description: 'Agent modalities', expectedStatus: [200, 302, 403], type: 'liveview' },
+  { method: 'GET', path: '/admin/quality-gates', category: 'admin', authRequired: true, adminRequired: true, description: 'Quality gates', expectedStatus: [200, 302, 403], type: 'liveview' },
+  { method: 'GET', path: '/admin/intelligence-export', category: 'admin', authRequired: true, adminRequired: true, description: 'Intelligence export', expectedStatus: [200, 302, 403], type: 'liveview' },
+  { method: 'GET', path: '/admin/llm-pvm-repl', category: 'admin', authRequired: true, adminRequired: true, description: 'LLM-PVM REPL', expectedStatus: [200, 302, 403], type: 'liveview' },
+  { method: 'GET', path: '/admin/llm/costs', category: 'admin', authRequired: true, adminRequired: true, description: 'LLM cost dashboard', expectedStatus: [200, 302, 403], type: 'liveview' },
 ];
 
 // ============================================================================
