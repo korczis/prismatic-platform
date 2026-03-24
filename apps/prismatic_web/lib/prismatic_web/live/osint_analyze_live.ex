@@ -1643,6 +1643,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               <.input
                 type="email"
                 name="target_email"
+                value=""
                 label="Target Email Address"
                 placeholder="target@example.com"
                 required

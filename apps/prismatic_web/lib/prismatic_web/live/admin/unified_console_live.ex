@@ -535,7 +535,8 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
   attr :view, :atom, required: true
   attr :assigns, :map, required: true
 
-  defp dynamic_view(%{view: :overview} = assigns) do
+  defp dynamic_view(%{view: :overview, assigns: parent} = assigns) do
+    assigns = assign(assigns, Map.take(parent, [:system_metrics, :system_health, :recent_activity]))
     ~H"""
     <.overview_dashboard
       system_metrics={@system_metrics}
@@ -545,7 +546,8 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
     """
   end
 
-  defp dynamic_view(%{view: :health} = assigns) do
+  defp dynamic_view(%{view: :health, assigns: parent} = assigns) do
+    assigns = assign(assigns, Map.take(parent, [:system_metrics, :system_health, :recent_activity]))
     ~H"""
     <.overview_dashboard
       system_metrics={@system_metrics}
@@ -555,13 +557,15 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
     """
   end
 
-  defp dynamic_view(%{view: :telemetry} = assigns) do
+  defp dynamic_view(%{view: :telemetry, assigns: parent} = assigns) do
+    assigns = assign(assigns, Map.take(parent, [:system_metrics]))
     ~H"""
     <.telemetry_dashboard telemetry_metrics={@system_metrics} />
     """
   end
 
-  defp dynamic_view(%{view: :agents} = assigns) do
+  defp dynamic_view(%{view: :agents, assigns: parent} = assigns) do
+    assigns = assign(assigns, Map.take(parent, [:agents, :societies, :coordination_status]))
     ~H"""
     <.agents_management
       agents={@agents}
@@ -571,7 +575,8 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
     """
   end
 
-  defp dynamic_view(%{view: :reasoning} = assigns) do
+  defp dynamic_view(%{view: :reasoning, assigns: parent} = assigns) do
+    assigns = assign(assigns, Map.take(parent, [:editor_content, :compilation_result, :compiling, :macro_suggestions]))
     ~H"""
     <.reasoning_sandbox
       editor_content={@editor_content}
@@ -582,7 +587,8 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
     """
   end
 
-  defp dynamic_view(%{view: :blackboard} = assigns) do
+  defp dynamic_view(%{view: :blackboard, assigns: parent} = assigns) do
+    assigns = assign(assigns, Map.take(parent, [:blackboard_frames, :blackboard_topics, :recent_blackboard_activity]))
     ~H"""
     <.blackboard_introspection
       frames={@blackboard_frames}
@@ -592,7 +598,8 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
     """
   end
 
-  defp dynamic_view(%{view: :storage} = assigns) do
+  defp dynamic_view(%{view: :storage, assigns: parent} = assigns) do
+    assigns = assign(assigns, Map.take(parent, [:selected_table, :table_data, :storage_adapters]))
     ~H"""
     <.database_explorer
       selected_table={@selected_table}
@@ -602,7 +609,8 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
     """
   end
 
-  defp dynamic_view(%{view: :quality} = assigns) do
+  defp dynamic_view(%{view: :quality, assigns: parent} = assigns) do
+    assigns = assign(assigns, Map.take(parent, [:compilation_status, :static_analysis, :todo_metrics, :performance_profiles]))
     ~H"""
     <.quality_operations
       compilation_status={@compilation_status}
@@ -613,7 +621,8 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
     """
   end
 
-  defp dynamic_view(%{view: :config} = assigns) do
+  defp dynamic_view(%{view: :config, assigns: parent} = assigns) do
+    assigns = assign(assigns, Map.take(parent, [:mcp_servers, :feature_flags, :environment_vars]))
     ~H"""
     <.configuration_management
       mcp_servers={@mcp_servers}

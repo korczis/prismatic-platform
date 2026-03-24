@@ -234,12 +234,12 @@ defmodule PrismaticWeb.LearnRouterLive do
             </div>
             
     <!-- Academy Tab -->
-            <div :if={@current_tab == "understanding" and not @loading and not @error}>
+            <div :if={@current_tab == "understanding" and !@loading and !@error}>
               {render_academy_content(assigns)}
             </div>
             
     <!-- Labs Tab -->
-            <div :if={@current_tab == "try" and not @loading and not @error}>
+            <div :if={@current_tab == "try" and !@loading and !@error}>
               {render_labs_content(assigns)}
             </div>
           </div>
