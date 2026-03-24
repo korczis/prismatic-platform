@@ -2,6 +2,9 @@
 set -euo pipefail
 set -Eeuo pipefail
 
+# Prevent macOS ._* resource fork files from polluting archives
+export COPYFILE_DISABLE=1
+
 ###############################################################################
 # pack-sources v5.1 - DX + CI wrapper
 # - Discovers ./scripts/pack-sources*

@@ -2,6 +2,9 @@
 set -euo pipefail
 set -Eeuo pipefail
 
+# Prevent macOS ._* resource fork files from polluting archives
+export COPYFILE_DISABLE=1
+
 # =============================================================================
 # Prismatic Platform Source Packer v3.0 - Aggressive Source-Only Mode
 # =============================================================================
