@@ -18,10 +18,10 @@ Prismatic is a monorepo intelligence platform with **141 OTP applications** in a
 | Metric | Value |
 |--------|-------|
 | **Umbrella Apps** | 141 |
-| **Source Files** | 16,294 `.ex`/`.exs` files |
+| **Source Files** | 17,017 `.ex`/`.exs` files |
 | **Lines of Code** | ~470K (lib only) |
-| **Test Files** | 5,883 |
-| **AIAD Agents** | 1,085 |
+| **Test Files** | 5,861 |
+| **AIAD Agents** | 1,087 |
 | **Commands** | 225 (AIAD) + 340+ mix tasks |
 | **Pre-commit Hooks** | 22 (15-pillar doctrine) |
 | **Dependencies** | 593 |
@@ -71,7 +71,7 @@ mix phx.server
 Frontend : Phoenix LiveView, TailwindCSS, Flowbite, Alpine.js, Chart.js, Cytoscape.js
 Backend  : Elixir 1.19, Phoenix 1.7, OTP 28, GenServer, Supervision Trees
 Storage  : PostgreSQL, ETS, Meilisearch, KuzuDB (graph), DuckDB
-AI/ML    : 1,085 AIAD agents, MCP servers, Ollama, Claude integration
+AI/ML    : 1,087 AIAD agents, MCP servers, Ollama, Claude integration
 DevOps   : GitLab CI/CD, GitHub Actions, Fly.io, Docker
 ```
 
@@ -271,7 +271,7 @@ The platform uses [AIAD (AI-Assisted Development)](.aiad/README.md) — a vendor
 
 ```
 .aiad/
-├── agents/     # 1,085 agent specifications (.agent.md)
+├── agents/     # 1,087 agent specifications (.agent.md)
 ├── commands/   # 225 command definitions (.cmd.md)
 ├── doctrine/   # Enforcement doctrines
 ├── policies/   # Quality and compliance policies
@@ -345,7 +345,7 @@ prismatic-platform/
 ├── config/                     # Shared configuration
 ├── priv/                       # Static assets and migrations
 ├── .aiad/                      # AIAD agent ecosystem
-│   ├── agents/                 # 1,085 agent specs
+│   ├── agents/                 # 1,087 agent specs
 │   ├── commands/               # 225 commands
 │   ├── policies/               # Quality policies
 │   └── doctrine/               # Enforcement doctrines
@@ -377,7 +377,7 @@ prismatic-platform/
 |----------|-------------|
 | [CLAUDE.md](CLAUDE.md) | AI agent development guide + doctrine enforcement |
 | [AGENTS.md](AGENTS.md) | Agent ecosystem navigation hub |
-| [.claude/AGENT_REGISTRY.md](.claude/AGENT_REGISTRY.md) | 1,085-agent searchable catalog |
+| [.claude/AGENT_REGISTRY.md](.claude/AGENT_REGISTRY.md) | 1,087-agent searchable catalog |
 | [.claude/COMMAND_REGISTRY.md](.claude/COMMAND_REGISTRY.md) | Complete command reference |
 | [.aiad/README.md](.aiad/README.md) | AIAD standard specification |
 | [docs/development/ULTIMATE_BEST_PRACTICES_GUIDE.md](docs/development/ULTIMATE_BEST_PRACTICES_GUIDE.md) | Elixir/Phoenix/LiveView best practices |
