@@ -32,34 +32,61 @@ defmodule PrismaticWeb.LearnRouterLive do
   @supported_types ~w(glossary case concept pattern algorithm)
   @supported_modes ~w(auto academy labs both)
 
-  def mount(%{"type" => type, "slug" => slug}, _session, socket) when type in @supported_types do
+  @doc "Mount the learn router LiveView with type/slug parameters."
+  @spec mount(map(), map(), Socket.t()) :: {:ok, Socket.t()}
+  def mount(%{"type" => type, "slug" => slug} = params, _session, socket) when type in @supported_types do
     Logger.info("#{__MODULE__} mounted")
 
-    # Parse query parameters
-    mode = socket.assigns.live_action.params["mode"] || "auto"
-    context = decode_context(socket.assigns.live_action.params["context"] || "")
+    try do
+      # Parse query parameters safely - live_action is an atom, not a struct
+      mode = Map.get(params, "mode", "auto")
+      context = decode_context(Map.get(params, "context", ""))
 
-    # Build learn target
-    learn_target = %{
-      type: type,
-      slug: slug,
-      context: context,
-      requested_mode: mode
-    }
+      # Build learn target
+      learn_target = %{
+        type: type,
+        slug: slug,
+        context: context,
+        requested_mode: mode
+      }
 
-    # Resolve actual mode based on availability
-    resolved_mode = resolve_mode(learn_target)
+      # Resolve actual mode based on availability
+      resolved_mode = resolve_mode(learn_target)
 
-    socket =
-      socket
-      |> assign(:learn_target, learn_target)
-      |> assign(:resolved_mode, resolved_mode)
-      |> assign(:current_tab, get_default_tab(resolved_mode))
-      |> assign(:loading, true)
-      |> assign(:error, nil)
+      socket =
+        socket
+        |> assign(:learn_target, learn_target)
+        |> assign(:resolved_mode, resolved_mode)
+        |> assign(:current_tab, get_default_tab(resolved_mode))
+        |> assign(:loading, true)
+        |> assign(:error, nil)
+        |> assign(:supported_types, @supported_types)
+        |> assign(:academy_content, nil)
+        |> assign(:academy_case, nil)
+        |> assign(:labs_config, nil)
+        |> assign(:last_execution, nil)
+        |> assign(:labs_session_id, nil)
 
-    # Load initial data based on resolved mode
-    {:ok, load_learn_data(socket)}
+      # Load initial data based on resolved mode
+      {:ok, load_learn_data(socket)}
+    rescue
+      e ->
+        Logger.warning("LearnRouterLive mount error: #{inspect(e)}")
+
+        {:ok,
+         socket
+         |> assign(:error, "Failed to load learn content")
+         |> assign(:supported_types, @supported_types)
+         |> assign(:loading, false)
+         |> assign(:learn_target, %{type: type, slug: slug, context: %{}, requested_mode: "auto"})
+         |> assign(:resolved_mode, "error")
+         |> assign(:current_tab, "understanding")
+         |> assign(:academy_content, nil)
+         |> assign(:academy_case, nil)
+         |> assign(:labs_config, nil)
+         |> assign(:last_execution, nil)
+         |> assign(:labs_session_id, nil)}
+    end
   end
 
   def mount(%{"type" => invalid_type}, _session, socket) do

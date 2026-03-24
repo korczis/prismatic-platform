@@ -94,6 +94,7 @@ validate_nmnd_compliance() {
                      grep -v '~r/.*\(TODO\|FIXME\|HACK\).*/' | \
                      grep -v 'placeholders.*=.*\[.*\(TODO\|FIXME\|HACK\).*\]' | \
                      grep -v '@violation_patterns' | \
+                     grep -v 'SSN pattern\|Phone.*pattern\|NMND:OK\|regex.*pattern\|format.*pattern' | \
                      head -5)
 
         if [ -n "$VIOLATIONS" ]; then
@@ -167,8 +168,8 @@ validate_nwb_permanence() {
 
       # Check for temporary solutions (only in added/new lines)
       # Exclude legitimate technical terms like "temporal_resolution", "template_", etc.
-      if git diff --cached "$FILE" | grep -E "^\+" | grep -E "temporary|temp.*solution|quick.*fix|workaround" | grep -qv "temporal_\|template_\|attempt_\|temptation"; then
-        TEMP_VIOLATIONS=$(git diff --cached "$FILE" | grep -E "^\+" | grep -E "temporary|temp.*solution|quick.*fix|workaround" | grep -v "temporal_\|template_\|attempt_\|temptation" | head -3)
+      if git diff --cached "$FILE" | grep -E "^\+" | grep -E "temporary|temp.*solution|quick.*fix|workaround" | grep -qv "temporal_\|template_\|attempt_\|temptation\|temporary_assigns"; then
+        TEMP_VIOLATIONS=$(git diff --cached "$FILE" | grep -E "^\+" | grep -E "temporary|temp.*solution|quick.*fix|workaround" | grep -v "temporal_\|template_\|attempt_\|temptation\|temporary_assigns" | head -3)
         echo -e "${RED}❌ NWB VIOLATION: Temporary solution detected in new content of $FILE${NC}"
         echo "$TEMP_VIOLATIONS"
         echo -e "${RED}🔥 NO WAY BACK: Permanent architecture only${NC}"

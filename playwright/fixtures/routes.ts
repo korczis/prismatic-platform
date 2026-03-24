@@ -370,6 +370,11 @@ export const apiRoutes: RouteDefinition[] = [
 
   // Glossary API
   { method: 'GET', path: '/api/glossary', category: 'api', authRequired: false, adminRequired: false, description: 'Glossary API', expectedStatus: [200, 401, 404], type: 'api' },
+  { method: 'GET', path: '/api/glossary/:slug', category: 'api', authRequired: false, adminRequired: false, description: 'Glossary term API', expectedStatus: [200, 401, 404], type: 'api' },
+  { method: 'GET', path: '/api/glossary/:slug/related', category: 'api', authRequired: false, adminRequired: false, description: 'Glossary related terms', expectedStatus: [200, 401, 404], type: 'api' },
+  { method: 'GET', path: '/api/glossary/domain/:domain', category: 'api', authRequired: false, adminRequired: false, description: 'Glossary by domain', expectedStatus: [200, 401, 404], type: 'api' },
+  { method: 'GET', path: '/api/glossary/hover/:slug', category: 'api', authRequired: false, adminRequired: false, description: 'Glossary hover card', expectedStatus: [200, 401, 404], type: 'api' },
+  { method: 'GET', path: '/api/glossary/hover/health', category: 'api', authRequired: false, adminRequired: false, description: 'Glossary hover health', expectedStatus: [200, 401, 404], type: 'api' },
 
   // Health API
   { method: 'GET', path: '/api/health', category: 'api', authRequired: false, adminRequired: false, description: 'API health', expectedStatus: [200, 401, 404], type: 'api' },
@@ -720,6 +725,8 @@ export const publicLandingRoutes: RouteDefinition[] = [
   { method: 'GET', path: '/commands/:command_name', category: 'public', authRequired: false, adminRequired: false, description: 'Command detail', expectedStatus: [200, 404], type: 'liveview' },
   { method: 'GET', path: '/glossary', category: 'public', authRequired: false, adminRequired: false, description: 'Glossary', expectedStatus: [200], type: 'liveview' },
   { method: 'GET', path: '/glossary/:slug', category: 'public', authRequired: false, adminRequired: false, description: 'Glossary term', expectedStatus: [200, 404], type: 'liveview' },
+  { method: 'GET', path: '/labs/glossary/:tab', category: 'public', authRequired: false, adminRequired: false, description: 'Labs glossary tab', expectedStatus: [200, 404], type: 'liveview' },
+  { method: 'GET', path: '/labs/glossary/:tab/:term_id', category: 'public', authRequired: false, adminRequired: false, description: 'Labs glossary term detail', expectedStatus: [200, 404], type: 'liveview' },
   { method: 'GET', path: '/cer', category: 'cer', authRequired: false, adminRequired: false, description: 'CER dashboard', expectedStatus: [200], type: 'liveview' },
   { method: 'GET', path: '/cer/results', category: 'cer', authRequired: false, adminRequired: false, description: 'CER results', expectedStatus: [200], type: 'liveview' },
   { method: 'GET', path: '/cer/results/:id', category: 'cer', authRequired: false, adminRequired: false, description: 'CER result detail', expectedStatus: [200, 404], type: 'liveview' },
@@ -1192,6 +1199,7 @@ export const hubMiscRoutes: RouteDefinition[] = [
 
   // Glossary hub
   { method: 'GET', path: '/hub/glossary', category: 'hub', authRequired: true, adminRequired: false, description: 'Hub glossary', expectedStatus: [200, 302], type: 'liveview' },
+  { method: 'GET', path: '/hub/glossary/:slug', category: 'hub', authRequired: true, adminRequired: false, description: 'Hub glossary term', expectedStatus: [200, 302, 404], type: 'liveview' },
 
   // IDE revamped
   { method: 'GET', path: '/hub/ide-revamped', category: 'hub', authRequired: true, adminRequired: false, description: 'IDE revamped', expectedStatus: [200, 302], type: 'liveview' },

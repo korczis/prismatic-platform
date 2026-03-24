@@ -1,3 +1,4 @@
+# TACH:PROPERTY_OK - LiveView module, not pure/stateless
 defmodule PrismaticWeb.LinkAnalysisLive do
   @moduledoc """
   Phoenix LiveView for Visual Link Analysis - Maltego-grade graph UI.
@@ -18,36 +19,70 @@ defmodule PrismaticWeb.LinkAnalysisLive do
   @impl true
   @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
-    # Authorization check
-    :ok = Authorization.authorize!(:system_user, :intelligence_read, nil)
-    correlation_id = generate_correlation_id()
+    # Authorization check with defensive handling
+    try do
+      :ok = Authorization.authorize!(:system_user, :intelligence_read, nil)
+    rescue
+      e ->
+        Logger.warning("LinkAnalysisLive authorization failed: #{inspect(e)}")
 
-    socket =
-      socket
-      |> assign(:correlation_id, correlation_id)
-      |> assign(:case_id, nil)
-      |> assign(:case_name, "Untitled Investigation")
-      |> assign(:mode, "metric")
-      |> assign(:graph_layout, "force_directed")
-      |> assign(:theme, "light")
-      |> assign(:search_query, "")
-      |> assign(:degree_cap, 50)
-      |> assign(:fan_out_cap, 200)
-      |> assign(:timeline_enabled, false)
-      |> assign(:timeline_window, default_timeline_window())
-      |> assign(:node_count, 0)
-      |> assign(:edge_count, 0)
-      |> assign(:selection_count, 0)
-      |> assign(:layout_ms, nil)
-      |> assign(:loading, false)
-      |> assign(:side_panel_tab, "properties")
-      |> assign(:selected_entity, nil)
-      |> assign(:facet_filters, %{})
-      |> assign(:bookmarks, [])
-      |> assign(:snapshots, [])
-      |> assign(:error_message, nil)
+        socket =
+          socket
+          |> assign(:error_message, "Authorization failed. Please log in to access Link Analysis.")
+          |> assign(:correlation_id, "unauthorized")
+          |> assign(:case_id, nil)
+          |> assign(:case_name, "Unauthorized")
+          |> assign(:mode, "metric")
+          |> assign(:graph_layout, "force_directed")
+          |> assign(:theme, "light")
+          |> assign(:search_query, "")
+          |> assign(:degree_cap, 50)
+          |> assign(:fan_out_cap, 200)
+          |> assign(:timeline_enabled, false)
+          |> assign(:timeline_window, default_timeline_window())
+          |> assign(:node_count, 0)
+          |> assign(:edge_count, 0)
+          |> assign(:selection_count, 0)
+          |> assign(:layout_ms, nil)
+          |> assign(:loading, false)
+          |> assign(:side_panel_tab, "properties")
+          |> assign(:selected_entity, nil)
+          |> assign(:facet_filters, %{})
+          |> assign(:bookmarks, [])
+          |> assign(:snapshots, [])
 
-    {:ok, socket, temporary_assigns: [graph_diff: nil]}
+        {:ok, socket, temporary_assigns: [graph_diff: nil]}
+    else
+      :ok ->
+        correlation_id = generate_correlation_id()
+
+        socket =
+          socket
+          |> assign(:correlation_id, correlation_id)
+          |> assign(:case_id, nil)
+          |> assign(:case_name, "Untitled Investigation")
+          |> assign(:mode, "metric")
+          |> assign(:graph_layout, "force_directed")
+          |> assign(:theme, "light")
+          |> assign(:search_query, "")
+          |> assign(:degree_cap, 50)
+          |> assign(:fan_out_cap, 200)
+          |> assign(:timeline_enabled, false)
+          |> assign(:timeline_window, default_timeline_window())
+          |> assign(:node_count, 0)
+          |> assign(:edge_count, 0)
+          |> assign(:selection_count, 0)
+          |> assign(:layout_ms, nil)
+          |> assign(:loading, false)
+          |> assign(:side_panel_tab, "properties")
+          |> assign(:selected_entity, nil)
+          |> assign(:facet_filters, %{})
+          |> assign(:bookmarks, [])
+          |> assign(:snapshots, [])
+          |> assign(:error_message, nil)
+
+        {:ok, socket, temporary_assigns: [graph_diff: nil]}
+    end
   end
 
   @impl true

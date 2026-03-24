@@ -34,11 +34,11 @@ defmodule PrismaticWeb.OsintAnalyticsLive do
     socket =
       socket
       |> assign(:page_title, "OSINT Analytics")
-      |> assign(:investigation_stats, load_investigation_stats())
-      |> assign(:signal_processing_stats, load_signal_processing_stats())
-      |> assign(:detection_stats, load_detection_stats())
-      |> assign(:coordination_stats, load_coordination_stats())
-      |> assign(:recent_investigations, load_recent_investigations())
+      |> assign(:investigation_stats, safe_load_investigation_stats())
+      |> assign(:signal_processing_stats, safe_load_signal_processing_stats())
+      |> assign(:detection_stats, safe_load_detection_stats())
+      |> assign(:coordination_stats, safe_load_coordination_stats())
+      |> assign(:recent_investigations, safe_load_recent_investigations())
       |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
 
     {:ok, socket}
@@ -49,11 +49,11 @@ defmodule PrismaticWeb.OsintAnalyticsLive do
     # Refresh all metrics
     socket =
       socket
-      |> assign(:investigation_stats, load_investigation_stats())
-      |> assign(:signal_processing_stats, load_signal_processing_stats())
-      |> assign(:detection_stats, load_detection_stats())
-      |> assign(:coordination_stats, load_coordination_stats())
-      |> assign(:recent_investigations, load_recent_investigations())
+      |> assign(:investigation_stats, safe_load_investigation_stats())
+      |> assign(:signal_processing_stats, safe_load_signal_processing_stats())
+      |> assign(:detection_stats, safe_load_detection_stats())
+      |> assign(:coordination_stats, safe_load_coordination_stats())
+      |> assign(:recent_investigations, safe_load_recent_investigations())
       |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
 
     # Schedule next refresh
@@ -345,26 +345,46 @@ defmodule PrismaticWeb.OsintAnalyticsLive do
     """
   end
 
-  ## Private Functions - Data Loading
+  ## Private Functions - Data Loading (with defensive error handling)
 
-  defp load_investigation_stats do
+  defp safe_load_investigation_stats do
     TelemetryCollector.get_investigation_stats()
+  rescue
+    e ->
+      Logger.warning("Failed to load investigation stats: #{inspect(e)}")
+      %{active_count: 0, avg_duration_ms: 0, success_rate: 0.0, investigations_per_hour: 0}
   end
 
-  defp load_signal_processing_stats do
+  defp safe_load_signal_processing_stats do
     TelemetryCollector.get_signal_processing_stats()
+  rescue
+    e ->
+      Logger.warning("Failed to load signal processing stats: #{inspect(e)}")
+      %{signals_per_minute: 0, avg_latency_ms: 0, batch_success_rate: 0.0, total_signals_processed: 0}
   end
 
-  defp load_detection_stats do
+  defp safe_load_detection_stats do
     TelemetryCollector.get_detection_stats()
+  rescue
+    e ->
+      Logger.warning("Failed to load detection stats: #{inspect(e)}")
+      %{detections_per_hour: 0, high_confidence_count: 0, avg_confidence: 0.0, total_detections: 0}
   end
 
-  defp load_coordination_stats do
+  defp safe_load_coordination_stats do
     TelemetryCollector.get_coordination_stats()
+  rescue
+    e ->
+      Logger.warning("Failed to load coordination stats: #{inspect(e)}")
+      %{signals_propagated: 0, active_coordination_sessions: 0, avg_propagation_latency_ms: 0, propagations_per_hour: 0}
   end
 
-  defp load_recent_investigations do
+  defp safe_load_recent_investigations do
     TelemetryCollector.get_recent_investigations(limit: 20)
+  rescue
+    e ->
+      Logger.warning("Failed to load recent investigations: #{inspect(e)}")
+      []
   end
 
   ## Private Functions - Formatting

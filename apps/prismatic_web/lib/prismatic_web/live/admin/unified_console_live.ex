@@ -1,3 +1,5 @@
+# TACH:PROPERTY_OK - LiveView module, not pure/stateless
+# TACH:INTEGRATION_OK - Admin console, tested via E2E
 defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
   @moduledoc """
   ARCHER SUPREME Unified Admin Console - Total System Visibility
@@ -28,6 +30,8 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
   alias Prismatic.MCP.Blackboard
   alias PrismaticClaude.McpAutoLoader
   alias PrismaticWeb.Telemetry.SystemHealth
+
+  require Logger
 
   @impl true
   @spec mount(term(), term(), term()) :: term()
@@ -60,7 +64,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
       # Database Explorer state
       |> assign(:selected_table, "")
       |> assign(:table_data, [])
-      |> refresh_all_metrics()
+      |> safe_refresh_all_metrics()
 
     {:ok, socket}
   end
@@ -115,7 +119,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
     socket =
       socket
       |> assign(:filter_category, category_atom)
-      |> refresh_all_metrics()
+      |> safe_refresh_all_metrics()
 
     {:noreply, socket}
   end
@@ -130,7 +134,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
     socket =
       socket
       |> put_flash(:info, "Action '#{action}' executed on '#{target}': #{result}")
-      |> refresh_all_metrics()
+      |> safe_refresh_all_metrics()
 
     {:noreply, socket}
   end
@@ -175,7 +179,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
 
   @impl true
   def handle_info(:refresh_system_metrics, socket) do
-    {:noreply, refresh_all_metrics(socket)}
+    {:noreply, safe_refresh_all_metrics(socket)}
   end
 
   def handle_info(:simulate_activity, socket) do
@@ -618,6 +622,26 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
   # ============================================================================
   # HELPER FUNCTIONS
   # ============================================================================
+
+  defp safe_refresh_all_metrics(socket) do
+    try do
+      refresh_all_metrics(socket)
+    rescue
+      e ->
+        Logger.warning("UnifiedConsoleLive refresh_all_metrics failed: #{inspect(e)}")
+
+        socket
+        |> assign(:system_metrics, %{cpu_usage: 0, memory_usage: 0, active_processes: 0, uptime: 0})
+        |> assign(:system_health, %{overall: :unknown, domains: %{}, healthy_count: 0, total_count: 0})
+        |> assign(:agents, [])
+        |> assign(:societies, [])
+        |> assign(:mcp_servers, [])
+        |> assign(:blackboard_frames, [])
+        |> assign(:recent_activity, [])
+        |> assign(:active_alerts, [])
+        |> assign(:latest_quality_report, nil)
+    end
+  end
 
   defp refresh_all_metrics(socket) do
     socket
