@@ -185,9 +185,12 @@ defmodule Prismatic.ErrorLedger.PatternTracker do
     table = :ets.new(@ets_table, [:set, :named_table, :public, read_concurrency: true])
 
     # Subscribe to error broadcasts from ErrorLedger
-    if Code.ensure_loaded?(PrismaticWeb.Endpoint) do
+    # Use runtime module check to avoid cross-app compile warning
+    endpoint = Module.concat([PrismaticWeb, Endpoint])
+
+    if Code.ensure_loaded?(endpoint) do
       try do
-        PrismaticWeb.Endpoint.subscribe("errors")
+        apply(endpoint, :subscribe, ["errors"])
       rescue
         _ -> :ok
       end
@@ -317,13 +320,15 @@ defmodule Prismatic.ErrorLedger.PatternTracker do
 
   defp broadcast_pattern_update(pattern, type) do
     try do
-      if Code.ensure_loaded?(PrismaticWeb.Endpoint) do
+      endpoint = Module.concat([PrismaticWeb, Endpoint])
+
+      if Code.ensure_loaded?(endpoint) do
         payload = %{
           type: type,
           pattern: pattern_to_map(pattern)
         }
 
-        PrismaticWeb.Endpoint.broadcast(@pubsub_topic, "pattern_update", payload)
+        apply(endpoint, :broadcast, [@pubsub_topic, "pattern_update", payload])
       end
     rescue
       _ -> :ok

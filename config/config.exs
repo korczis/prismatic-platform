@@ -146,6 +146,12 @@ config :logger,
     [level_lower_than: :debug]
   ]
 
+# StreamLoggerBackend: all-level log streaming for LiveView consumption
+# Broadcasts to PubSub "log_stream" topic with circular ETS buffer
+config :logger, Prismatic.ErrorLedger.StreamLoggerBackend,
+  level: :info,
+  max_buffer: 500
+
 # Register text/event-stream MIME type for SSE endpoints
 config :mime, :types, %{
   "text/event-stream" => ["event-stream"]

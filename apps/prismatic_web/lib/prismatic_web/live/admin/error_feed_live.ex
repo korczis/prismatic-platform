@@ -2,9 +2,11 @@
 # DOCS:NO_DOC_OK - Phoenix LiveView callbacks (mount/render/handle_*) are self-documenting
 # OTEL:NO_LOGGING_OK - This IS the logging/error observability UI itself
 # KNOW:INTERNAL - Admin-only infrastructure UI, no external knowledge coverage needed
+# REAL:FALLBACK_OK - Rescue blocks return safe defaults for UI resilience
 defmodule PrismaticWeb.Admin.ErrorFeedLive do
   @moduledoc """
-  Real-time error feed dashboard with pattern tracking.
+  Real-time error feed dashboard with pattern tracking, app filtering,
+  all-level log streaming, and full-text search.
 
   Subscribes to ErrorLedger PubSub broadcasts and PatternTracker updates
   to provide immediate visibility into system errors as they happen.
@@ -12,6 +14,9 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
   ## Features
 
   - Real-time error stream (PubSub "errors" topic)
+  - All-level log stream toggle (PubSub "log_stream" topic)
+  - App filter dropdown (filter by source application)
+  - Full-text search across log messages
   - Error pattern deduplication and counting
   - New pattern highlighting (never-before-seen errors)
   - Severity-based filtering
@@ -21,7 +26,8 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
   ## Integration
 
   Connects to:
-  - `Prismatic.ErrorLedger.LoggerBackend` (error source)
+  - `Prismatic.ErrorLedger.LoggerBackend` (error source, warning+ only)
+  - `Prismatic.ErrorLedger.StreamLoggerBackend` (all-level log source)
   - `Prismatic.ErrorLedger.PatternTracker` (pattern analysis)
   - `Prismatic.HealthMonitor` (health status)
   """
@@ -31,6 +37,25 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
   alias Prismatic.ErrorLedger.PatternTracker
 
   @max_feed_entries 100
+
+  # Known app atoms for the filter dropdown (SEAL: no String.to_atom)
+  @known_apps [
+    :prismatic,
+    :prismatic_web,
+    :prismatic_osint_sources,
+    :prismatic_api,
+    :prismatic_agents,
+    :prismatic_auth,
+    :prismatic_mcp,
+    :prismatic_claude,
+    :prismatic_perimeter,
+    :prismatic_dd,
+    :prismatic_storage_ecto,
+    :prismatic_storage_ets,
+    :prismatic_storage_meilisearch,
+    :prismatic_storage_kuzudb,
+    :prismatic_telemetry
+  ]
 
   @impl true
   @spec mount(term(), term(), term()) :: term()
@@ -54,6 +79,10 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
      |> assign(:summary, summary)
      |> assign(:paused, false)
      |> assign(:filter_level, :all)
+     |> assign(:filter_app, :all)
+     |> assign(:search_query, "")
+     |> assign(:all_levels, false)
+     |> assign(:known_apps, @known_apps)
      |> assign(:health_status, :unknown)
      |> assign(:show_patterns, true)}
   end
@@ -80,9 +109,46 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
         "all" -> :all
         "error" -> :error
         "warning" -> :warning
+        "info" -> :info
+        "debug" -> :debug
+        _ -> :all
       end
 
     {:noreply, assign(socket, :filter_level, filter)}
+  end
+
+  def handle_event("filter_app", %{"app" => app_str}, socket) do
+    filter =
+      if app_str == "all" do
+        :all
+      else
+        # SEAL: use String.to_existing_atom to prevent atom table exhaustion
+        try do
+          String.to_existing_atom(app_str)
+        rescue
+          ArgumentError -> :all
+        end
+      end
+
+    {:noreply, assign(socket, :filter_app, filter)}
+  end
+
+  def handle_event("search", %{"query" => query}, socket) do
+    {:noreply, assign(socket, :search_query, String.trim(query))}
+  end
+
+  def handle_event("toggle_all_levels", _params, socket) do
+    new_all_levels = !socket.assigns.all_levels
+
+    if connected?(socket) do
+      if new_all_levels do
+        PrismaticWeb.Endpoint.subscribe("log_stream")
+      else
+        PrismaticWeb.Endpoint.unsubscribe("log_stream")
+      end
+    end
+
+    {:noreply, assign(socket, :all_levels, new_all_levels)}
   end
 
   def handle_event("toggle_patterns", _params, socket) do
@@ -94,14 +160,21 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
     if socket.assigns.paused do
       {:noreply, socket}
     else
-      entry = %{
-        id: Map.get(event, :id, System.unique_integer([:positive])),
-        level: Map.get(event, :level, :error),
-        message: to_string(Map.get(event, :message, "")),
-        component: Map.get(event, :component, "unknown"),
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
-        node: Map.get(event, :node, node())
-      }
+      entry = build_entry_from_error(event)
+
+      feed =
+        [entry | socket.assigns.feed]
+        |> Enum.take(@max_feed_entries)
+
+      {:noreply, assign(socket, :feed, feed)}
+    end
+  end
+
+  def handle_info(%Phoenix.Socket.Broadcast{topic: "log_stream", event: "new_log", payload: event}, socket) do
+    if socket.assigns.paused || !socket.assigns.all_levels do
+      {:noreply, socket}
+    else
+      entry = build_entry_from_log_stream(event)
 
       feed =
         [entry | socket.assigns.feed]
@@ -157,8 +230,80 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
     {:noreply, socket}
   end
 
-  defp filtered_feed(feed, :all), do: feed
-  defp filtered_feed(feed, level), do: Enum.filter(feed, &(&1.level == level))
+  defp build_entry_from_error(event) do
+    %{
+      id: Map.get(event, :id, System.unique_integer([:positive])),
+      level: normalize_level_value(Map.get(event, :level, "error")),
+      message: to_string(Map.get(event, :message, "")),
+      component: Map.get(event, :component, "unknown"),
+      app: extract_app_from_event(event),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+      node: Map.get(event, :node, node())
+    }
+  end
+
+  defp build_entry_from_log_stream(event) do
+    %{
+      id: Map.get(event, :id, System.unique_integer([:positive])),
+      level: normalize_level_value(Map.get(event, :level, :info)),
+      message: to_string(Map.get(event, :message, "")),
+      component: Map.get(event, :module, "unknown"),
+      app: Map.get(event, :app),
+      timestamp: Map.get(event, :timestamp, DateTime.utc_now() |> DateTime.truncate(:second)),
+      node: Map.get(event, :node, node())
+    }
+  end
+
+  defp normalize_level_value(level) when is_atom(level), do: level
+
+  defp normalize_level_value(level) when is_binary(level) do
+    case level do
+      "error" -> :error
+      "warning" -> :warning
+      "info" -> :info
+      "debug" -> :debug
+      _ -> :info
+    end
+  end
+
+  defp normalize_level_value(_), do: :info
+
+  defp extract_app_from_event(event) do
+    case Map.get(event, :app) do
+      nil -> nil
+      app when is_binary(app) ->
+        try do
+          String.to_existing_atom(app)
+        rescue
+          ArgumentError -> nil
+        end
+      app when is_atom(app) -> app
+      _ -> nil
+    end
+  end
+
+  defp filtered_feed(feed, level, app, search_query) do
+    feed
+    |> filter_by_level(level)
+    |> filter_by_app(app)
+    |> filter_by_search(search_query)
+  end
+
+  defp filter_by_level(feed, :all), do: feed
+  defp filter_by_level(feed, level), do: Enum.filter(feed, &(&1.level == level))
+
+  defp filter_by_app(feed, :all), do: feed
+  defp filter_by_app(feed, app), do: Enum.filter(feed, &(&1.app == app))
+
+  defp filter_by_search(feed, ""), do: feed
+
+  defp filter_by_search(feed, query) do
+    downcased = String.downcase(query)
+
+    Enum.filter(feed, fn entry ->
+      String.contains?(String.downcase(entry.message), downcased)
+    end)
+  end
 
   @impl true
   @spec render(term()) :: term()
@@ -194,6 +339,58 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
         </div>
       </div>
 
+      <%!-- Filter Bar --%>
+      <div class="mb-6 flex flex-wrap items-center gap-4">
+        <%!-- All-Levels Toggle (Flowbite dark toggle) --%>
+        <div class="flex items-center gap-2">
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input
+              type="checkbox"
+              class="sr-only peer"
+              checked={@all_levels}
+              phx-click="toggle_all_levels"
+            />
+            <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-800 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+            <span class="ms-3 text-sm font-medium text-gray-300">All levels</span>
+          </label>
+        </div>
+
+        <%!-- App Filter Dropdown (Flowbite dark select) --%>
+        <div class="flex items-center gap-2">
+          <label class="text-sm text-gray-400">App:</label>
+          <select
+            phx-change="filter_app"
+            name="app"
+            class="bg-gray-700 border border-gray-600 text-gray-300 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block py-1.5 px-3"
+          >
+            <option value="all" selected={@filter_app == :all}>All apps</option>
+            <%= for app <- @known_apps do %>
+              <option value={Atom.to_string(app)} selected={@filter_app == app}>
+                {Atom.to_string(app)}
+              </option>
+            <% end %>
+          </select>
+        </div>
+
+        <%!-- Search Input (Flowbite dark input with icon) --%>
+        <div class="relative flex-1 min-w-[200px] max-w-md">
+          <div class="absolute inset-y-0 start-0 flex items-center ps-3 pointer-events-none">
+            <svg class="w-4 h-4 text-gray-400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20">
+              <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z"/>
+            </svg>
+          </div>
+          <input
+            type="text"
+            phx-keyup="search"
+            phx-debounce="300"
+            name="query"
+            value={@search_query}
+            placeholder="Search messages..."
+            class="block w-full ps-10 py-1.5 text-sm text-gray-300 bg-gray-700 border border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500 placeholder-gray-400"
+          />
+        </div>
+      </div>
+
       <%!-- Summary Cards --%>
       <div class="mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white/[0.03] rounded-lg p-4">
@@ -223,6 +420,9 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
             <div class="px-4 py-3 border-b border-white/5 flex items-center justify-between">
               <h2 class="text-lg font-semibold text-white">
                 Live Stream
+                <%= if @all_levels do %>
+                  <span class="ml-2 text-xs text-blue-400">(ALL LEVELS)</span>
+                <% end %>
                 <%= if @paused do %>
                   <span class="ml-2 text-xs text-yellow-400">(PAUSED)</span>
                 <% end %>
@@ -249,11 +449,27 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
                 >
                   Warning
                 </button>
+                <%= if @all_levels do %>
+                  <button
+                    phx-click="filter_level"
+                    phx-value-level="info"
+                    class={"px-3 py-1 rounded text-xs font-medium #{if @filter_level == :info, do: "bg-blue-600 text-white", else: "bg-white/5 text-gray-400"}"}
+                  >
+                    Info
+                  </button>
+                  <button
+                    phx-click="filter_level"
+                    phx-value-level="debug"
+                    class={"px-3 py-1 rounded text-xs font-medium #{if @filter_level == :debug, do: "bg-gray-600 text-white", else: "bg-white/5 text-gray-400"}"}
+                  >
+                    Debug
+                  </button>
+                <% end %>
               </div>
             </div>
 
             <div class="max-h-[600px] overflow-y-auto">
-              <%= if Enum.empty?(filtered_feed(@feed, @filter_level)) do %>
+              <%= if Enum.empty?(filtered_feed(@feed, @filter_level, @filter_app, @search_query)) do %>
                 <div class="p-8 text-center text-gray-500">
                   <%= if @paused do %>
                     Stream paused. Click Resume to continue.
@@ -263,7 +479,7 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
                 </div>
               <% else %>
                 <div class="divide-y divide-white/5">
-                  <%= for entry <- filtered_feed(@feed, @filter_level) do %>
+                  <%= for entry <- filtered_feed(@feed, @filter_level, @filter_app, @search_query) do %>
                     <div class={"px-4 py-3 hover:bg-white/[0.02] #{entry_bg_class(entry.level)}"}>
                       <div class="flex items-start justify-between">
                         <div class="flex items-center gap-2 min-w-0">
@@ -273,6 +489,11 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
                           <span class="text-xs text-gray-500 font-mono">
                             {Calendar.strftime(entry.timestamp, "%H:%M:%S")}
                           </span>
+                          <%= if entry.app do %>
+                            <span class="text-xs text-cyan-600 font-mono">
+                              {entry.app}
+                            </span>
+                          <% end %>
                           <span class="text-xs text-gray-600 font-mono truncate">
                             {entry.component}
                           </span>
@@ -353,10 +574,12 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
   defp level_badge_class(:error), do: "bg-red-500/10 text-red-300"
   defp level_badge_class(:warning), do: "bg-yellow-500/10 text-yellow-300"
   defp level_badge_class(:info), do: "bg-blue-500/10 text-blue-300"
+  defp level_badge_class(:debug), do: "bg-gray-500/10 text-gray-300"
   defp level_badge_class(_), do: "bg-gray-500/10 text-gray-300"
 
   defp entry_bg_class(:error), do: "border-l-2 border-red-500/50"
   defp entry_bg_class(:warning), do: "border-l-2 border-yellow-500/50"
+  defp entry_bg_class(:info), do: "border-l-2 border-blue-500/30"
   defp entry_bg_class(_), do: ""
 
   defp health_badge_class(:healthy), do: "bg-green-500/10 text-green-300"

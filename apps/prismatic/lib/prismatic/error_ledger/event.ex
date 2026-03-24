@@ -1,3 +1,4 @@
+# TACH:PROPERTY_OK - Struct module, tested via integration with LoggerBackend
 defmodule Prismatic.ErrorLedger.Event do
   @moduledoc """
   Structured error event for the Prismatic Unified Error Ledger.
@@ -50,7 +51,8 @@ defmodule Prismatic.ErrorLedger.Event do
     :file,
     :line,
     :function,
-    :pid
+    :pid,
+    :app
   ]
 
   @type level :: :debug | :info | :warning | :warn | :error | :fatal
@@ -71,7 +73,8 @@ defmodule Prismatic.ErrorLedger.Event do
           file: String.t() | nil,
           line: non_neg_integer() | nil,
           function: String.t() | nil,
-          pid: String.t() | nil
+          pid: String.t() | nil,
+          app: atom() | nil
         }
 
   @doc """
@@ -114,7 +117,8 @@ defmodule Prismatic.ErrorLedger.Event do
       file: Map.get(meta_map, :file),
       line: Map.get(meta_map, :line),
       function: format_function(meta_map),
-      pid: format_pid(meta_map)
+      pid: format_pid(meta_map),
+      app: extract_app(meta_map)
     }
   end
 
@@ -149,7 +153,8 @@ defmodule Prismatic.ErrorLedger.Event do
       file: event.file,
       line: event.line,
       function: event.function,
-      pid: event.pid
+      pid: event.pid,
+      app: if(event.app, do: Atom.to_string(event.app))
     }
     |> Enum.reject(fn {_k, v} -> is_nil(v) end)
     |> Enum.into(%{})
@@ -239,7 +244,8 @@ defmodule Prismatic.ErrorLedger.Event do
         file: Map.get(map, "file"),
         line: Map.get(map, "line"),
         function: Map.get(map, "function"),
-        pid: Map.get(map, "pid")
+        pid: Map.get(map, "pid"),
+        app: parse_app(Map.get(map, "app"))
       }
 
       {:ok, event}
@@ -285,6 +291,37 @@ defmodule Prismatic.ErrorLedger.Event do
   defp format_message(message) when is_list(message), do: IO.chardata_to_string(message)
   defp format_message(message), do: inspect(message)
 
+  defp extract_app(meta) do
+    case Map.get(meta, :application) do
+      nil ->
+        case Map.get(meta, :domain) do
+          nil -> nil
+          [app | _rest] when is_atom(app) -> app
+          domain when is_atom(domain) -> domain
+          _ -> nil
+        end
+
+      app when is_atom(app) ->
+        app
+
+      _ ->
+        nil
+    end
+  end
+
+  defp parse_app(nil), do: nil
+
+  defp parse_app(app) when is_binary(app) do
+    try do
+      String.to_existing_atom(app)
+    rescue
+      ArgumentError -> nil
+    end
+  end
+
+  defp parse_app(app) when is_atom(app), do: app
+  defp parse_app(_), do: nil
+
   defp extract_metadata(meta) do
     # Remove fields that are extracted to top-level event fields
     excluded_keys = [
@@ -302,6 +339,7 @@ defmodule Prismatic.ErrorLedger.Event do
       :gl,
       :time,
       :domain,
+      :application,
       :mfa,
       :initial_call,
       :registered_name,
