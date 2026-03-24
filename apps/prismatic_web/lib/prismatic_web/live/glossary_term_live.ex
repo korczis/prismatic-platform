@@ -133,7 +133,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
 
               <div class="mt-6 flex flex-wrap justify-center gap-4">
                 <!-- Domain Badge -->
-                <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium bg-indigo-100 text-indigo-800">
+                <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium bg-indigo-500/20 text-indigo-300">
                   <.icon name="hero-tag" class="w-4 h-4 mr-2" />
                   {@term.domain}
                 </span>
@@ -148,7 +148,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
                 </span>
                 
     <!-- Last Updated -->
-                <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium bg-gray-100 text-gray-800">
+                <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium bg-white/[0.05] text-gray-300">
                   <.icon name="hero-clock" class="w-4 h-4 mr-2" /> Updated {format_date(@term.date_updated)}
                 </span>
               </div>
@@ -167,7 +167,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
                 </button>
 
                 <button
-                  class="inline-flex items-center px-6 py-3 border border-gray-300 text-base font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 transition-colors"
+                  class="inline-flex items-center px-6 py-3 border border-gray-600 text-base font-medium rounded-md text-gray-300 hover:text-white hover:border-gray-500 transition-colors"
                   onclick="window.print()"
                 >
                   <.icon name="hero-printer" class="w-5 h-5 mr-2" /> Print
@@ -267,7 +267,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                   
     <!-- Academy Integration -->
-                  <%= if length(@academy_courses) > 0 do %>
+                  <%= if @academy_courses != [] do %>
                     <div class="bg-emerald-900/20 border border-emerald-500/30 rounded-lg p-6">
                       <h3 class="text-lg font-semibold text-emerald-300 mb-4 flex items-center">
                         <.icon name="hero-academic-cap" class="w-5 h-5 mr-2" /> Academy Courses
@@ -284,9 +284,9 @@ defmodule PrismaticWeb.GlossaryTermLive do
                             </div>
                           </a>
                         <% end %>
-                        <%= if length(@academy_courses) > 3 do %>
+                        <%= if Enum.count(@academy_courses) > 3 do %>
                           <a href={"/academy?search=#{@term.title}"} class="text-emerald-400 hover:text-emerald-300 text-sm">
-                            View all {length(@academy_courses)} related courses →
+                            View all {Enum.count(@academy_courses)} related courses →
                           </a>
                         <% end %>
                       </div>
@@ -294,7 +294,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
                   <% end %>
                   
     <!-- Labs Integration -->
-                  <%= if length(@labs_exercises) > 0 do %>
+                  <%= if @labs_exercises != [] do %>
                     <div class="bg-cyan-900/20 border border-cyan-500/30 rounded-lg p-6">
                       <h3 class="text-lg font-semibold text-cyan-300 mb-4 flex items-center">
                         <.icon name="hero-beaker" class="w-5 h-5 mr-2" /> Labs Exercises
@@ -309,9 +309,9 @@ defmodule PrismaticWeb.GlossaryTermLive do
                             <div class="text-sm text-cyan-400">{exercise.type} • {exercise.duration}</div>
                           </a>
                         <% end %>
-                        <%= if length(@labs_exercises) > 3 do %>
+                        <%= if Enum.count(@labs_exercises) > 3 do %>
                           <a href={"/labs?search=#{@term.title}"} class="text-cyan-400 hover:text-cyan-300 text-sm">
-                            View all {length(@labs_exercises)} exercises →
+                            View all {Enum.count(@labs_exercises)} exercises →
                           </a>
                         <% end %>
                       </div>
@@ -346,7 +346,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
               </section>
               
     <!-- References -->
-              <%= if length(@references) > 0 do %>
+              <%= if @references != [] do %>
                 <section>
                   <h2 class="text-2xl font-bold text-white mb-6 flex items-center">
                     <.icon name="hero-book-open" class="w-6 h-6 mr-3" /> References & Citations
@@ -396,19 +396,19 @@ defmodule PrismaticWeb.GlossaryTermLive do
                   </div>
                   <div class="flex justify-between items-center">
                     <span class="text-gray-400">Related Terms</span>
-                    <span class="text-white font-medium">{length(@related_terms)}</span>
+                    <span class="text-white font-medium">{Enum.count(@related_terms)}</span>
                   </div>
-                  <%= if is_list(@term.tags) and length(@term.tags) > 0 do %>
+                  <%= if is_list(@term.tags) and @term.tags != [] do %>
                     <div class="flex justify-between items-center">
                       <span class="text-gray-400">Tags</span>
-                      <span class="text-white font-medium">{length(@term.tags)}</span>
+                      <span class="text-white font-medium">{Enum.count(@term.tags)}</span>
                     </div>
                   <% end %>
                 </div>
               </div>
               
     <!-- Related Terms -->
-              <%= if length(@related_terms) > 0 do %>
+              <%= if @related_terms != [] do %>
                 <div class="bg-gray-800 rounded-lg p-6">
                   <h3 class="text-lg font-semibold text-white mb-4">Related Terms</h3>
                   <div class="space-y-3">
@@ -421,7 +421,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
                         <div class="text-sm text-gray-400">{term.domain}</div>
                       </a>
                     <% end %>
-                    <%= if length(@related_terms) > 8 do %>
+                    <%= if Enum.count(@related_terms) > 8 do %>
                       <a href={"/glossary?domain=#{@term.domain}"} class="text-indigo-400 hover:text-indigo-300 text-sm">
                         View all related terms →
                       </a>
@@ -431,7 +431,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
               <% end %>
               
     <!-- Tags -->
-              <%= if is_list(@term.tags) and length(@term.tags) > 0 do %>
+              <%= if is_list(@term.tags) and @term.tags != [] do %>
                 <div class="bg-gray-800 rounded-lg p-6">
                   <h3 class="text-lg font-semibold text-white mb-4">Tags</h3>
                   <div class="flex flex-wrap gap-2">
@@ -489,11 +489,14 @@ defmodule PrismaticWeb.GlossaryTermLive do
 
   # Private helper functions
 
-  defp load_term_analytics(socket, _term) do
+  defp load_term_analytics(socket, term) do
+    all_terms = GlossaryContext.list_glossary_terms([])
+    complexity_counts = Enum.frequencies_by(all_terms, & &1.complexity)
+    domain_counts = Enum.frequencies_by(all_terms, & &1.domain)
+
     analytics_data = %{
-      usage_trends: generate_usage_trends(),
-      complexity_distribution: generate_complexity_distribution(),
-      domain_analytics: %{}
+      usage_trends: build_domain_distribution(domain_counts, term.domain),
+      complexity_distribution: build_complexity_distribution(complexity_counts)
     }
 
     assign(socket, :analytics_data, analytics_data)
@@ -528,27 +531,42 @@ defmodule PrismaticWeb.GlossaryTermLive do
     |> assign(:references, references)
   end
 
-  defp generate_usage_trends do
+  defp build_domain_distribution(domain_counts, current_domain) do
+    {labels, data} =
+      domain_counts
+      |> Enum.sort_by(fn {_k, v} -> v end, :desc)
+      |> Enum.take(8)
+      |> Enum.unzip()
+
+    labels = Enum.map(labels, &humanize_label/1)
+
+    colors =
+      domain_counts
+      |> Map.keys()
+      |> Enum.take(8)
+      |> Enum.map(fn domain ->
+        if domain == current_domain,
+          do: "rgba(99, 102, 241, 0.8)",
+          else: "rgba(99, 102, 241, 0.3)"
+      end)
+
     %{
-      labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+      labels: labels,
       datasets: [
-        %{
-          label: "Views",
-          data: Enum.map(1..6, fn _ -> :rand.uniform(100) end),
-          borderColor: "rgb(99, 102, 241)",
-          backgroundColor: "rgba(99, 102, 241, 0.2)",
-          tension: 0.3
-        }
+        %{label: "Terms per Domain", data: data, backgroundColor: colors, borderWidth: 0}
       ]
     }
   end
 
-  defp generate_complexity_distribution do
+  defp build_complexity_distribution(complexity_counts) do
+    levels = ["beginner", "intermediate", "advanced", "expert"]
+    data = Enum.map(levels, fn level -> Map.get(complexity_counts, level, 0) end)
+
     %{
       labels: ["Beginner", "Intermediate", "Advanced", "Expert"],
       datasets: [
         %{
-          data: [30, 40, 25, 5],
+          data: data,
           backgroundColor: [
             "rgba(34, 197, 94, 0.8)",
             "rgba(59, 130, 246, 0.8)",
@@ -561,24 +579,48 @@ defmodule PrismaticWeb.GlossaryTermLive do
     }
   end
 
-  defp extract_references(_term_id) do
-    [
-      %{
-        title: "Platform Documentation",
-        url: "https://prismatic-platform.dev/docs",
-        author: "Prismatic Team",
-        description: "Official platform documentation and reference materials"
-      }
-    ]
+  defp extract_references(term_id) do
+    cross_system = GlossaryContext.get_cross_system_resources(term_id)
+
+    api_ref = %{
+      title: "API Reference - #{term_id}",
+      url: "/api/v1/glossary/#{term_id}",
+      author: nil,
+      description: "JSON API endpoint for this glossary term"
+    }
+
+    academy_refs =
+      cross_system
+      |> Map.get(:academy_courses, %{})
+      |> Map.get(:topics, [])
+      |> Enum.take(3)
+      |> Enum.map(fn topic ->
+        %{
+          title: Map.get(topic, :title, "Academy Topic"),
+          url: "/academy/courses/#{Map.get(topic, :slug, "")}",
+          author: nil,
+          description: "Related Academy learning resource"
+        }
+      end)
+
+    [api_ref | academy_refs]
   end
+
+  defp humanize_label(nil), do: "Unknown"
+
+  defp humanize_label(label) when is_binary(label) do
+    label |> String.replace(~r/[_-]/, " ") |> String.split(" ") |> Enum.map_join(" ", &String.capitalize/1)
+  end
+
+  defp humanize_label(label), do: to_string(label)
 
   defp complexity_badge_classes(complexity) do
     case complexity do
-      "beginner" -> "bg-green-100 text-green-800"
-      "intermediate" -> "bg-blue-100 text-blue-800"
-      "advanced" -> "bg-orange-100 text-orange-800"
-      "expert" -> "bg-red-100 text-red-800"
-      _ -> "bg-gray-100 text-gray-800"
+      "beginner" -> "bg-green-500/20 text-green-300"
+      "intermediate" -> "bg-blue-500/20 text-blue-300"
+      "advanced" -> "bg-orange-500/20 text-orange-300"
+      "expert" -> "bg-red-500/20 text-red-300"
+      _ -> "bg-white/[0.05] text-gray-300"
     end
   end
 
