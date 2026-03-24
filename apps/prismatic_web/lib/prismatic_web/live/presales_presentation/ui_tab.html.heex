@@ -1,16 +1,16 @@
 <.hero_section
-  title="UI & Design System"
+  title="UI & Design "
+  accent="System"
   subtitle="Flowbite design system s TailwindCSS - unified component library, dark-first theme, responsive mobile-first přístup a FLLM doctrine enforcement pro absolutní konzistenci."
-  gradient="from-pink-900 via-rose-900 to-slate-900"
-  min_height="min-h-[60vh]"
+  variant="compact"
+  accent_gradient="from-pink-500 to-rose-500"
+  icon="hero-paint-brush"
 >
   <:badge>
     <span class="text-pink-400">FLLM</span> Flowbite Design System
   </:badge>
   <:cta>
-    <.link navigate={~p"/ui-components"} class="inline-flex items-center justify-center px-7 py-3.5 text-sm font-semibold text-gray-950 rounded-lg bg-white hover:bg-gray-100 transition-all duration-200">
-      Component Library
-    </.link>
+    <.hero_cta_primary navigate={~p"/ui-components"}>Component Library</.hero_cta_primary>
   </:cta>
 </.hero_section>
 

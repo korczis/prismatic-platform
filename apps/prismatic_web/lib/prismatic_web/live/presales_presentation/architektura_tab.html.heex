@@ -1,19 +1,17 @@
 <.hero_section
-  title="Architektura"
+  title=""
+  accent="Architektura"
   subtitle="OTP umbrella architektura se 141 aplikacemi, fault-tolerant supervision trees, event-driven messaging a ETS-based high-performance caching."
-  gradient="from-violet-900 via-purple-900 to-slate-900"
-  min_height="min-h-[60vh]"
+  variant="compact"
+  accent_gradient="from-violet-500 to-purple-500"
+  icon="hero-cube-transparent"
 >
   <:badge>
     <span class="text-violet-400">OTP</span> 141 Umbrella Applications
   </:badge>
   <:cta>
-    <.link navigate={~p"/hub/kernel"} class="inline-flex items-center justify-center px-7 py-3.5 text-sm font-semibold text-gray-950 rounded-lg bg-white hover:bg-gray-100 transition-all duration-200">
-      Kernel Overview
-    </.link>
-    <.link navigate={~p"/admin/supervision-tree"} class="inline-flex items-center justify-center px-7 py-3.5 text-sm font-semibold text-gray-300 border border-white/10 rounded-lg hover:bg-white/5 hover:text-white transition-all duration-200">
-      Supervision Tree
-    </.link>
+    <.hero_cta_primary navigate={~p"/hub/kernel"}>Kernel Overview</.hero_cta_primary>
+    <.hero_cta_secondary navigate={~p"/admin/supervision-tree"}>Supervision Tree</.hero_cta_secondary>
   </:cta>
 </.hero_section>
 

@@ -811,33 +811,26 @@ defmodule PrismaticWeb.Labs.IndexLive do
       
     <!-- Hero Section (Unified Platform Component) -->
       <.hero_section
-        title="Prismatic Concept Labs"
+        title="Prismatic Concept"
+        accent="Labs"
         subtitle="Interactive environment for platform exploration. Test features, explore capabilities, and interact with live backend systems through a unified control interface."
-        gradient="from-blue-900 via-indigo-900 to-purple-900"
-        min_height="min-h-[50vh]"
+        variant="primary"
+        accent_gradient="from-blue-500 to-indigo-500"
+        bg_gradient="from-blue-900 via-indigo-900 to-purple-900"
       >
         <:badge>
           <.icon name="hero-beaker" class="w-3.5 h-3.5" /> Interactive Lab Environment
         </:badge>
         <:cta>
-          <.link
-            navigate="/labs/new"
-            class="inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-lg text-indigo-700 bg-white hover:bg-gray-100 shadow-lg hover:shadow-xl transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-white"
-          >
+          <.hero_cta_primary navigate="/labs/new">
             <.icon name="hero-plus-circle" class="w-5 h-5 mr-2" /> Create New Lab
-          </.link>
-          <.link
-            href="#concepts"
-            class="inline-flex items-center justify-center px-6 py-3 border-2 border-white/30 text-base font-medium rounded-lg text-white hover:bg-white/10 transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-white"
-          >
+          </.hero_cta_primary>
+          <.hero_cta_secondary href="#concepts">
             <.icon name="hero-beaker" class="w-5 h-5 mr-2" /> Explore Concepts
-          </.link>
-          <.link
-            navigate="/ide"
-            class="inline-flex items-center justify-center px-6 py-3 border-2 border-blue-400/50 text-base font-medium rounded-lg text-white bg-blue-900/30 hover:bg-blue-800/50 transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-400"
-          >
+          </.hero_cta_secondary>
+          <.hero_cta_secondary navigate="/ide">
             <.icon name="hero-code-bracket" class="w-5 h-5 mr-2" /> Launch IDE
-          </.link>
+          </.hero_cta_secondary>
         </:cta>
       </.hero_section>
       

@@ -1,40 +1,26 @@
 <.hero_section
-  title="Presales Analyzer"
+  title="Presales "
+  accent="Analyzer"
   subtitle="AI platforma pro automatizaci celého presales procesu - od analýzy příležitostí přes konkurenční zpravodajství až po generování nabídek s NMND kvalitními standardy."
-  gradient="from-indigo-900 via-blue-900 to-slate-900"
-  min_height="min-h-[60vh]"
+  bg_gradient="from-indigo-900 via-blue-900 to-slate-900"
+  accent_gradient="from-blue-500 to-cyan-500"
 >
   <:badge>
     <span class="text-emerald-400">Live</span> Presales Intelligence Platform
   </:badge>
   <:cta>
-    <.link navigate={~p"/hub/dd/cases"} class="inline-flex items-center justify-center px-7 py-3.5 text-sm font-semibold text-gray-950 rounded-lg bg-white hover:bg-gray-100 transition-all duration-200">
-      Otevřít Dashboard
-      <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
-    </.link>
-    <.link navigate={~p"/hub/dd/investigate"} class="inline-flex items-center justify-center px-7 py-3.5 text-sm font-semibold text-gray-300 border border-white/10 rounded-lg hover:bg-white/5 hover:text-white transition-all duration-200">
-      Nový Case
-    </.link>
+    <.hero_cta_primary navigate={~p"/hub/dd/cases"}>Otevřít Dashboard</.hero_cta_primary>
+    <.hero_cta_secondary navigate={~p"/hub/dd/investigate"}>Nový Case</.hero_cta_secondary>
   </:cta>
+  <:stat value="1,090" label="AI Agentů" color="text-blue-500" />
+  <:stat value="225" label="AIAD Příkazů" color="text-cyan-500" />
+  <:stat value="141" label="Umbrella Apps" color="text-purple-500" />
+  <:stat value="17,106" label="Source Files" color="text-emerald-500" />
+  <:stat value="5,861" label="Test Files" color="text-amber-500" />
+  <:stat value="15" label="Doktrinálních Pilířů" color="text-indigo-500" />
 </.hero_section>
 
-<div class="max-w-screen-xl mx-auto px-4 py-12">
-  <%!-- Key Metrics --%>
-  <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 mb-12">
-    <%= for {value, label} <- [
-      {"1,090", "AI Agentů"},
-      {"225", "AIAD Příkazů"},
-      {"141", "Umbrella Apps"},
-      {"17,106", "Source Files"},
-      {"5,861", "Test Files"},
-      {"15", "Doktrinálních Pilířů"}
-    ] do %>
-      <div class="bg-gray-900 border border-gray-800 rounded-xl p-4 text-center hover:border-indigo-500/50 transition-colors">
-        <div class="text-2xl font-bold text-white">{value}</div>
-        <div class="text-xs text-gray-400 mt-1">{label}</div>
-      </div>
-    <% end %>
-  </div>
+<div class="max-w-5xl mx-auto px-4 py-12">
 
   <%!-- Tech Stack --%>
   <div class="grid grid-cols-1 md:grid-cols-3 gap-6">

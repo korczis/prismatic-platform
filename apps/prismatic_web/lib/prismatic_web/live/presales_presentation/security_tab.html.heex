@@ -1,19 +1,17 @@
 <.hero_section
-  title="Security Framework"
+  title="Security "
+  accent="Framework"
   subtitle="Multi-layer security s SEAL doctrine, color-team operations (Red/Blue/Purple), NIS2/ZKB compliance, EASM perimeter monitoring a quantum-safe cryptographic protection."
-  gradient="from-red-900 via-rose-900 to-slate-900"
-  min_height="min-h-[60vh]"
+  variant="compact"
+  accent_gradient="from-red-500 to-rose-500"
+  icon="hero-shield-check"
 >
   <:badge>
     <span class="text-red-400">SEAL</span> Security Enforcement Absolute Lock
   </:badge>
   <:cta>
-    <.link navigate={~p"/security"} class="inline-flex items-center justify-center px-7 py-3.5 text-sm font-semibold text-gray-950 rounded-lg bg-white hover:bg-gray-100 transition-all duration-200">
-      Security Dashboard
-    </.link>
-    <.link navigate={~p"/hub/perimeter"} class="inline-flex items-center justify-center px-7 py-3.5 text-sm font-semibold text-gray-300 border border-white/10 rounded-lg hover:bg-white/5 hover:text-white transition-all duration-200">
-      EASM Perimeter
-    </.link>
+    <.hero_cta_primary navigate={~p"/security"}>Security Dashboard</.hero_cta_primary>
+    <.hero_cta_secondary navigate={~p"/hub/perimeter"}>EASM Perimeter</.hero_cta_secondary>
   </:cta>
 </.hero_section>
 

@@ -1,19 +1,17 @@
 <.hero_section
-  title="AI Agenti"
+  title="AI "
+  accent="Agenti"
   subtitle="Ekosystém 1,090 specializovaných agentů a sub-agentů pokrývajících celý presales cyklus - od OSINT průzkumu přes technickou analýzu až po generování nabídek."
-  gradient="from-emerald-900 via-teal-900 to-slate-900"
-  min_height="min-h-[60vh]"
+  variant="compact"
+  accent_gradient="from-emerald-500 to-teal-500"
+  icon="hero-cpu-chip"
 >
   <:badge>
     <span class="text-emerald-400">1,090</span> Specialized AI Agents
   </:badge>
   <:cta>
-    <.link navigate={~p"/hub/agents"} class="inline-flex items-center justify-center px-7 py-3.5 text-sm font-semibold text-gray-950 rounded-lg bg-white hover:bg-gray-100 transition-all duration-200">
-      Agent Registry
-    </.link>
-    <.link navigate={~p"/hub/blackboard"} class="inline-flex items-center justify-center px-7 py-3.5 text-sm font-semibold text-gray-300 border border-white/10 rounded-lg hover:bg-white/5 hover:text-white transition-all duration-200">
-      Agent Blackboard
-    </.link>
+    <.hero_cta_primary navigate={~p"/hub/agents"}>Agent Registry</.hero_cta_primary>
+    <.hero_cta_secondary navigate={~p"/hub/blackboard"}>Agent Blackboard</.hero_cta_secondary>
   </:cta>
 </.hero_section>
 

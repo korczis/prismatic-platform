@@ -1,23 +1,25 @@
 <div class="min-h-screen bg-gray-950">
   <!-- Hero Section -->
   <.hero_section
-    title="Security Framework"
+    title="Security"
+    accent="Framework"
     subtitle="Enterprise security suite with IP protection, secret scanning, and compliance automation. Comprehensive threat detection, vulnerability management, and policy enforcement in real-time."
-    gradient="from-red-600 via-orange-600 to-amber-600"
-    min_height=""
+    variant="primary"
+    accent_gradient="from-red-500 to-orange-500"
+    bg_gradient="from-red-600 via-orange-600 to-amber-600"
   >
     <:cta>
       <button
         phx-click="run_scan"
         phx-value-type="vulnerability"
-        class="px-8 py-3 bg-white text-red-600 rounded-lg font-semibold hover:bg-white/90 transition-colors shadow-xl"
+        class="inline-flex items-center justify-center px-7 py-3.5 text-sm font-semibold text-gray-950 rounded-lg bg-white hover:bg-gray-100 transition-all duration-200 shadow-lg"
       >
         Run Security Scan
       </button>
       <button
         phx-click="download_report"
         phx-value-type="security"
-        class="px-8 py-3 bg-white/10 backdrop-blur-sm text-white border-2 border-white rounded-lg font-semibold hover:bg-white/20 transition-colors"
+        class="inline-flex items-center justify-center px-7 py-3.5 text-sm font-semibold text-gray-300 border border-white/10 rounded-lg hover:bg-white/5 hover:text-white transition-all duration-200"
       >
         Download Security Report
       </button>

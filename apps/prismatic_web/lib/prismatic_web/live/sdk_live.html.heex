@@ -1,22 +1,24 @@
 <div class="min-h-screen bg-gray-950">
   <!-- Hero Section -->
   <.hero_section
-    title="Prismatic SDK v0.8.0"
+    title="Prismatic SDK"
+    accent="v0.8.0"
     subtitle="Type-safe client libraries for TypeScript, Python, Elixir, and Go. Complete SDK package with auto-generated API clients, authentication handling, and comprehensive documentation."
-    gradient="from-blue-600 via-indigo-600 to-purple-600"
-    min_height=""
+    variant="primary"
+    accent_gradient="from-blue-500 to-indigo-500"
+    bg_gradient="from-blue-600 via-indigo-600 to-purple-600"
   >
     <:cta>
       <button
         phx-click="try_playground"
-        class="px-8 py-3 bg-white text-indigo-600 rounded-lg font-semibold hover:bg-white/90 transition-colors shadow-xl"
+        class="inline-flex items-center justify-center px-7 py-3.5 text-sm font-semibold text-gray-950 rounded-lg bg-white hover:bg-gray-100 transition-all duration-200 shadow-lg"
       >
         Try Interactive Playground
       </button>
       <button
         phx-click="download_sdk"
         phx-value-language={@selected_language}
-        class="px-8 py-3 bg-white/10 backdrop-blur-sm text-white border-2 border-white rounded-lg font-semibold hover:bg-white/20 transition-colors"
+        class="inline-flex items-center justify-center px-7 py-3.5 text-sm font-semibold text-gray-300 border border-white/10 rounded-lg hover:bg-white/5 hover:text-white transition-all duration-200"
       >
         Download SDK
       </button>

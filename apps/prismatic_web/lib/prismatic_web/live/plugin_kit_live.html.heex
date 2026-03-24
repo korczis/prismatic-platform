@@ -1,21 +1,23 @@
 <div class="min-h-screen bg-gray-950">
   <!-- Hero Section -->
   <.hero_section
-    title="Plugin Kit v0.3.0"
+    title="Plugin Kit"
+    accent="v0.3.0"
     subtitle="Build custom intelligence adapters with scaffolding, testing, and validation. Complete development framework with CLI tooling, templates, and seamless platform integration."
-    gradient="from-emerald-600 via-teal-600 to-cyan-600"
-    min_height=""
+    variant="primary"
+    accent_gradient="from-emerald-500 to-teal-500"
+    bg_gradient="from-emerald-600 via-teal-600 to-cyan-600"
   >
     <:cta>
       <button
         phx-click="download_cli"
-        class="px-8 py-3 bg-white text-emerald-600 rounded-lg font-semibold hover:bg-white/90 transition-colors shadow-xl"
+        class="inline-flex items-center justify-center px-7 py-3.5 text-sm font-semibold text-gray-950 rounded-lg bg-white hover:bg-gray-100 transition-all duration-200 shadow-lg"
       >
         Download CLI Tool
       </button>
       <button
         phx-click="try_generator"
-        class="px-8 py-3 bg-white/10 backdrop-blur-sm text-white border-2 border-white rounded-lg font-semibold hover:bg-white/20 transition-colors"
+        class="inline-flex items-center justify-center px-7 py-3.5 text-sm font-semibold text-gray-300 border border-white/10 rounded-lg hover:bg-white/5 hover:text-white transition-all duration-200"
       >
         Try Plugin Generator
       </button>

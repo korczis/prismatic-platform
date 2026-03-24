@@ -1,19 +1,17 @@
 <.hero_section
-  title="Due Diligence Cases"
+  title="Due Diligence "
+  accent="Cases"
   subtitle="Strukturované vyšetřovací případy s entity management, risk scoring, relationship graphem a timeline tracking. AI-powered investigace s OSINT integrace."
-  gradient="from-amber-900 via-orange-900 to-slate-900"
-  min_height="min-h-[60vh]"
+  variant="compact"
+  accent_gradient="from-amber-500 to-orange-500"
+  icon="hero-folder-open"
 >
   <:badge>
     <span class="text-amber-400">DD</span> Investigation Case Management
   </:badge>
   <:cta>
-    <.link navigate={~p"/hub/dd/cases"} class="inline-flex items-center justify-center px-7 py-3.5 text-sm font-semibold text-gray-950 rounded-lg bg-white hover:bg-gray-100 transition-all duration-200">
-      Case Dashboard
-    </.link>
-    <.link navigate={~p"/hub/dd/investigate"} class="inline-flex items-center justify-center px-7 py-3.5 text-sm font-semibold text-gray-300 border border-white/10 rounded-lg hover:bg-white/5 hover:text-white transition-all duration-200">
-      Start Investigation
-    </.link>
+    <.hero_cta_primary navigate={~p"/hub/dd/cases"}>Case Dashboard</.hero_cta_primary>
+    <.hero_cta_secondary navigate={~p"/hub/dd/investigate"}>Start Investigation</.hero_cta_secondary>
   </:cta>
 </.hero_section>
 

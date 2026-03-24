@@ -1,16 +1,16 @@
 <.hero_section
-  title="NO MERCY, NO DOUBTS"
+  title="NO MERCY, "
+  accent="NO DOUBTS"
   subtitle="Doktrinální rámec zajišťující absolutní kvalitu - zero tolerance pro neúplné implementace, nekompletní testy a quality violations. 15 pilířů enforcement."
-  gradient="from-orange-900 via-red-900 to-slate-900"
-  min_height="min-h-[60vh]"
+  variant="compact"
+  accent_gradient="from-red-500 to-orange-500"
+  icon="hero-fire"
 >
   <:badge>
     <span class="text-orange-400">NMND</span> 15-Pillar Doctrine Enforcement
   </:badge>
   <:cta>
-    <.link navigate={~p"/hub/archer-supreme/quality-gates"} class="inline-flex items-center justify-center px-7 py-3.5 text-sm font-semibold text-gray-950 rounded-lg bg-white hover:bg-gray-100 transition-all duration-200">
-      Quality Gates Dashboard
-    </.link>
+    <.hero_cta_primary navigate={~p"/hub/archer-supreme/quality-gates"}>Quality Gates Dashboard</.hero_cta_primary>
   </:cta>
 </.hero_section>
 
