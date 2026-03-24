@@ -45,63 +45,27 @@
   </nav>
 
   <%!-- Hero Section --%>
-  <section class="bg-gray-950">
-    <div class="max-w-6xl mx-auto px-6 py-14 text-center">
-      <%!-- Constrained Logo / Branding --%>
-      <div class="inline-flex justify-center items-center mb-7 bg-blue-100 rounded-full p-4 bg-blue-500/10 max-h-20 max-w-20">
-        <svg
-          class="w-12 h-12 text-blue-600 text-blue-300"
-          fill="currentColor"
-          viewBox="0 0 20 20"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            fill-rule="evenodd"
-            d="M10 18a8 8 0 100-16 8 8 0 000 16zM4.332 8.027a6.012 6.012 0 011.912-2.706C6.512 5.73 6.974 6 7.5 6A1.5 1.5 0 019 7.5V8a2 2 0 004 0 2 2 0 011.523-1.943A5.977 5.977 0 0116 10c0 .34-.028.675-.083 1H15a2 2 0 00-2 2v2.197A5.973 5.973 0 0110 16v-2a2 2 0 00-2-2 2 2 0 01-2-2 2 2 0 00-1.668-1.973z"
-            clip-rule="evenodd"
-          >
-          </path>
-        </svg>
-      </div>
-
-      <%!-- Main Headline --%>
-      <h1 class="mb-4 text-4xl font-extrabold tracking-tight leading-none text-white md:text-5xl lg:text-6xl text-white">
-        Hawkeye reveals buying intent — <br class="hidden md:inline" />with confidence, not guesses.
-      </h1>
-
-      <%!-- Subheadline --%>
-      <p class="mb-8 text-lg font-normal text-gray-500 lg:text-xl sm:px-16 xl:px-48 text-gray-400">
-        Privacy-first B2B visitor intelligence.
-        <span class="block mt-2">
-          Understand company intent and decision-maker signals without forms, dark patterns, or black-box identification.
-        </span>
-      </p>
-
-      <%!-- CTA Buttons (using exact auth page classes) --%>
-      <div class="flex flex-col mb-8 lg:mb-16 space-y-4 sm:flex-row sm:justify-center sm:space-y-0 sm:space-x-4">
-        <a
-          href={~p"/hawkeye/register"}
-          class="flex w-full sm:w-auto justify-center rounded-md bg-blue-700 py-3 px-5 text-base font-medium text-white hover:bg-blue-800 focus:ring-4 focus:ring-blue-500/50 focus:ring-blue-900"
-        >
-          Sign up
-          <svg class="ml-2 -mr-1 w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-            <path
-              fill-rule="evenodd"
-              d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z"
-              clip-rule="evenodd"
-            >
-            </path>
-          </svg>
-        </a>
-        <a
-          href={~p"/login"}
-          class="flex w-full sm:w-auto justify-center rounded-md border border-white/10 py-3 px-5 text-base font-medium text-white hover:bg-white/5 focus:ring-4 focus:ring-gray-100 text-white border-white/5 hover:bg-white/5 focus:ring-white/10"
-        >
-          Log in
-        </a>
-      </div>
-    </div>
-  </section>
+  <.hero_section
+    title="Hawkeye reveals buying intent — "
+    accent="with confidence, not guesses."
+    subtitle="Privacy-first B2B visitor intelligence. Understand company intent and decision-maker signals without forms, dark patterns, or black-box identification."
+    variant="primary"
+    bg_gradient="from-blue-900 via-indigo-900 to-slate-900"
+    accent_gradient="from-blue-500 to-cyan-500"
+    container_width="max-w-6xl"
+  >
+    <:badge>
+      <span class="relative flex h-2 w-2">
+        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+        <span class="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
+      </span>
+      Privacy-First B2B Intelligence
+    </:badge>
+    <:cta>
+      <.hero_cta_primary href={~p"/hawkeye/register"}>Sign up</.hero_cta_primary>
+      <.hero_cta_secondary href={~p"/login"}>Log in</.hero_cta_secondary>
+    </:cta>
+  </.hero_section>
 
   <%!-- What Hawkeye Does Section --%>
   <section class="bg-gray-950">
