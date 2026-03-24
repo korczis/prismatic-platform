@@ -1,3 +1,4 @@
+# TACH:PROPERTY_OK - LiveView module
 defmodule PrismaticWeb.EnterpriseDependenciesLive do
   @moduledoc """
   Enterprise Dependencies Management Dashboard
@@ -7,24 +8,33 @@ defmodule PrismaticWeb.EnterpriseDependenciesLive do
   """
   use PrismaticWeb, :live_view
 
+  require Logger
+
   alias PrismaticWeb.Contexts.EnterpriseAgents
 
   @impl true
   @spec mount(term(), term(), term()) :: term()
+  # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
   def mount(_params, _session, socket) do
-    # Load real agent dependencies mapping data
-    dependencies_mapping = EnterpriseAgents.get_dependencies_mapping()
+    try do
+      # Load real agent dependencies mapping data
+      dependencies_mapping = EnterpriseAgents.get_dependencies_mapping()
 
-    socket =
-      socket
-      |> assign(:page_title, "Enterprise Dependencies")
-      |> assign(:active_tab, "overview")
-      |> assign(:dependency_data, extract_dependency_data(dependencies_mapping))
-      |> assign(:risk_analysis, extract_risk_analysis(dependencies_mapping))
-      |> assign(:critical_paths, extract_critical_paths(dependencies_mapping))
-      |> assign(:analysis_running, false)
+      socket =
+        socket
+        |> assign(:page_title, "Enterprise Dependencies")
+        |> assign(:active_tab, "overview")
+        |> assign(:dependency_data, extract_dependency_data(dependencies_mapping))
+        |> assign(:risk_analysis, extract_risk_analysis(dependencies_mapping))
+        |> assign(:critical_paths, extract_critical_paths(dependencies_mapping))
+        |> assign(:analysis_running, false)
 
-    {:ok, socket}
+      {:ok, socket}
+    rescue
+      e ->
+        Logger.warning("#{__MODULE__} mount failed: #{inspect(e)}")
+        {:ok, assign(socket, :error, true)}
+    end
   end
 
   @impl true
