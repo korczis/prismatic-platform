@@ -24,7 +24,7 @@ defmodule PrismaticWeb.QualityReports.BencheeFormatter do
   - `:app` - Application name (atom), defaults to `:unknown`
   """
 
-  @behaviour Benchee.Formatter
+  # Benchee.Formatter behaviour - only available in :test env (Benchee is a test-only dependency)
 
   alias PrismaticWeb.QualityReports.Store
 

@@ -20,9 +20,12 @@ defmodule PrismaticWeb.Components.NavigationResponsiveTest do
       assert html =~ "Open main menu"
     end
 
-    test "toggle button is hidden on large screens" do
+    test "toggle button is hidden on phones and large screens, visible sm→lg" do
       html = render_component(&Navigation.main_navbar/1, %{})
 
+      # Must be hidden on phones (< sm) where sidebar hamburger exists
+      # and hidden on lg+ where full nav is shown
+      assert html =~ "hidden sm:inline-flex"
       assert html =~ "lg:hidden"
     end
 
@@ -96,6 +99,21 @@ defmodule PrismaticWeb.Components.NavigationResponsiveTest do
       html = render_component(&Navigation.main_navbar/1, %{})
 
       assert html =~ "h-16"
+    end
+  end
+
+  describe "regression: no duplicate hamburger on mobile" do
+    test "navbar menu toggle is hidden on phones where sidebar hamburger shows" do
+      html = render_component(&Navigation.main_navbar/1, %{})
+
+      # Sidebar hamburger: visible below sm (has sm:hidden)
+      assert html =~ ~s(data-drawer-toggle="sidebar-navigation")
+      assert html =~ "sm:hidden"
+
+      # Navbar menu toggle: must be hidden below sm (hidden sm:inline-flex)
+      # to prevent two hamburger icons on phones
+      navbar_toggle_regex = ~r/data-collapse-toggle="navbar-menu"[^>]*class="hidden sm:inline-flex/s
+      assert html =~ navbar_toggle_regex
     end
   end
 

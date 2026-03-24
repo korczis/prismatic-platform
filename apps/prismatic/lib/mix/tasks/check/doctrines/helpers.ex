@@ -233,14 +233,6 @@ defmodule Mix.Tasks.Check.Doctrines.Helpers do
     end
   end
 
-  defp walk_ast_for_modules({:defmodule, _, [{:__aliases__, _, parts} | _]} = _ast) do
-    [Enum.map_join(parts, ".", &to_string/1)]
-  end
-
-  defp walk_ast_for_modules({:__block__, _, children}) when is_list(children) do
-    Enum.flat_map(children, &walk_ast_for_modules/1)
-  end
-
   defp walk_ast_for_modules({:defmodule, _, [{:__aliases__, _, parts} | rest]}) do
     mod_name = Enum.map_join(parts, ".", &to_string/1)
 
@@ -251,6 +243,10 @@ defmodule Mix.Tasks.Check.Doctrines.Helpers do
       end
 
     [mod_name | nested]
+  end
+
+  defp walk_ast_for_modules({:__block__, _, children}) when is_list(children) do
+    Enum.flat_map(children, &walk_ast_for_modules/1)
   end
 
   defp walk_ast_for_modules(_), do: []
