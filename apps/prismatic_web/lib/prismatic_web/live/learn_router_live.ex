@@ -148,6 +148,17 @@ defmodule PrismaticWeb.LearnRouterLive do
 
   def render(assigns) do
     ~H"""
+    <%= if assigns[:error] && !assigns[:learn_target] do %>
+      <div class="min-h-screen bg-gray-950 flex items-center justify-center">
+        <div class="p-8 text-center">
+          <h1 class="text-2xl font-bold text-gray-400 mb-4">Learn</h1>
+          <p class="text-gray-500">{assigns[:error]}</p>
+          <p :if={assigns[:supported_types]} class="mt-2 text-sm text-gray-600">
+            Supported types: {Enum.join(assigns[:supported_types], ", ")}
+          </p>
+        </div>
+      </div>
+    <% else %>
     <div class="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm" phx-click="close_learn">
       <!-- Learn Drawer -->
       <div
@@ -235,6 +246,7 @@ defmodule PrismaticWeb.LearnRouterLive do
         </div>
       </div>
     </div>
+    <% end %>
     """
   end
 

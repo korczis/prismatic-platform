@@ -19,16 +19,23 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   # ARCHER SUPREME SECURITY: Import analysis type validator for secure OSINT operations
   @impl true
   @spec mount(term(), term(), term()) :: term()
+  # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
   def mount(_params, _session, socket) do
-    socket =
-      socket
-      |> assign(:analysis_type, nil)
-      |> assign(:form_data, %{})
-      |> assign(:analysis_running, false)
-      |> assign(:analysis_progress, 0)
-      |> assign(:analysis_id, nil)
+    try do
+      socket =
+        socket
+        |> assign(:analysis_type, nil)
+        |> assign(:form_data, %{})
+        |> assign(:analysis_running, false)
+        |> assign(:analysis_progress, 0)
+        |> assign(:analysis_id, nil)
 
-    {:ok, socket}
+      {:ok, socket}
+    rescue
+      e ->
+        Logger.warning("#{__MODULE__} mount failed: #{inspect(e)}")
+        {:ok, assign(socket, :error, true)}
+    end
   end
 
   @impl true
@@ -543,7 +550,19 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     end
   end
 
+  @doc "Render error fallback or analysis interface based on assigns."
   @impl true
+  def render(%{error: true} = assigns) do
+    ~H"""
+    <div class="min-h-screen bg-gray-950 flex items-center justify-center">
+      <div class="p-8 text-center">
+        <h1 class="text-2xl font-bold text-gray-400 mb-4">Intelligence Analysis</h1>
+        <p class="text-gray-500">Service temporarily unavailable. Please try again later.</p>
+      </div>
+    </div>
+    """
+  end
+
   def render(%{live_action: :results} = assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-950">

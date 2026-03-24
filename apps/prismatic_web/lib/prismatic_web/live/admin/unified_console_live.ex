@@ -35,38 +35,45 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
 
   @impl true
   @spec mount(term(), term(), term()) :: term()
+  # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
   def mount(_params, _session, socket) do
-    if connected?(socket) do
-      # Subscribe to all relevant system events for real-time updates
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "telemetry:system")
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:status")
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "blackboard:frames")
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "agents:lifecycle")
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "quality:reports")
+    try do
+      if connected?(socket) do
+        # Subscribe to all relevant system events for real-time updates
+        Phoenix.PubSub.subscribe(Prismatic.PubSub, "telemetry:system")
+        Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:status")
+        Phoenix.PubSub.subscribe(Prismatic.PubSub, "blackboard:frames")
+        Phoenix.PubSub.subscribe(Prismatic.PubSub, "agents:lifecycle")
+        Phoenix.PubSub.subscribe(Prismatic.PubSub, "quality:reports")
 
-      # Trigger periodic system health checks
-      :timer.send_interval(5_000, self(), :refresh_system_metrics)
-      :timer.send_interval(3_000, self(), :simulate_activity)
+        # Trigger periodic system health checks
+        :timer.send_interval(5_000, self(), :refresh_system_metrics)
+        :timer.send_interval(3_000, self(), :simulate_activity)
+      end
+
+      socket =
+        socket
+        |> assign(:page_title, "Unified Console")
+        |> assign(:current_view, :overview)
+        |> assign(:search_query, "")
+        |> assign(:filter_category, :all)
+        |> assign(:sidebar_collapsed, false)
+        # Reasoning Sandbox state
+        |> assign(:editor_content, "HYGIENE_CHECK → COMPILE → VALIDATE → REPORT")
+        |> assign(:compilation_result, nil)
+        |> assign(:compiling, false)
+        |> assign(:macro_suggestions, [])
+        # Database Explorer state
+        |> assign(:selected_table, "")
+        |> assign(:table_data, [])
+        |> safe_refresh_all_metrics()
+
+      {:ok, socket}
+    rescue
+      e ->
+        Logger.warning("#{__MODULE__} mount failed: #{inspect(e)}")
+        {:ok, assign(socket, :error, true)}
     end
-
-    socket =
-      socket
-      |> assign(:page_title, "Unified Console")
-      |> assign(:current_view, :overview)
-      |> assign(:search_query, "")
-      |> assign(:filter_category, :all)
-      |> assign(:sidebar_collapsed, false)
-      # Reasoning Sandbox state
-      |> assign(:editor_content, "HYGIENE_CHECK → COMPILE → VALIDATE → REPORT")
-      |> assign(:compilation_result, nil)
-      |> assign(:compiling, false)
-      |> assign(:macro_suggestions, [])
-      # Database Explorer state
-      |> assign(:selected_table, "")
-      |> assign(:table_data, [])
-      |> safe_refresh_all_metrics()
-
-    {:ok, socket}
   end
 
   @impl true
@@ -262,6 +269,14 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
+    <%= if assigns[:error] do %>
+      <div class="min-h-screen bg-gray-950 flex items-center justify-center">
+        <div class="p-8 text-center">
+          <h1 class="text-2xl font-bold text-gray-400 mb-4">Admin Console</h1>
+          <p class="text-gray-500">Service temporarily unavailable. Please try again later.</p>
+        </div>
+      </div>
+    <% else %>
     <div class="min-h-screen bg-gray-950">
       <!-- Unified Navigation Header -->
       <.unified_header
@@ -276,7 +291,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
           current_view={@current_view}
           collapsed={@sidebar_collapsed}
         />
-        
+
     <!-- Main Content Area -->
         <main class={[
           "flex-1 transition-all duration-200",
@@ -293,7 +308,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
             />
           <% end %>
         </main>
-        
+
     <!-- Context Panel (Right Sidebar) -->
         <.context_panel
           current_view={@current_view}
@@ -301,10 +316,11 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
           active_alerts={@active_alerts}
         />
       </div>
-      
+
     <!-- Global Action Bar -->
       <.global_action_bar />
     </div>
+    <% end %>
     """
   end
 
