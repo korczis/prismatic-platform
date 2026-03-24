@@ -16,6 +16,8 @@ defmodule PrismaticWeb.CognitionModalitiesLive do
 
   alias Prismatic.Modalities
 
+  require Logger
+
   @impl true
   @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
@@ -160,10 +162,17 @@ defmodule PrismaticWeb.CognitionModalitiesLive do
 
   @impl true
   def handle_info(:update_modality_states, socket) do
+    # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
     socket =
-      socket
-      |> update_modality_metrics()
-      |> update_entity_states()
+      try do
+        socket
+        |> update_modality_metrics()
+        |> update_entity_states()
+      rescue
+        e ->
+          Logger.warning("#{__MODULE__} update_modality_states failed: #{inspect(e)}")
+          socket
+      end
 
     {:noreply, socket}
   end

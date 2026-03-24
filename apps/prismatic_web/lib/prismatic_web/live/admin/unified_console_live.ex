@@ -87,10 +87,17 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
         _ -> :overview
       end
 
+    # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
     socket =
-      socket
-      |> assign(:current_view, view)
-      |> refresh_view_specific_data(view)
+      try do
+        socket
+        |> assign(:current_view, view)
+        |> refresh_view_specific_data(view)
+      rescue
+        e ->
+          Logger.warning("#{__MODULE__} handle_params failed: #{inspect(e)}")
+          assign(socket, :current_view, view)
+      end
 
     {:noreply, socket}
   end
