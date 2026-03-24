@@ -306,7 +306,7 @@ enforcement:
 | **Domains Covered** | 14 | Complete coverage |
 | **Policies Active** | 32+ | All enforced |
 | **Pipelines Defined** | 45 | All validated |
-| **Integration Tests** | 5,883 | Comprehensive |
+| **Integration Tests** | 5,864 | Comprehensive |
 
 ## Performance and Metrics
 

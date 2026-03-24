@@ -44,7 +44,7 @@ The applications herein are grounded in [Nabla-Infinity (∇∞)](@/glossary/nab
 
 ### Multi-Agent Society Architecture
 
-Applications leverage the platform's sophisticated **[agent orchestration](@/academy/agent-orchestration.md)** capabilities, utilizing [1,085+ specialized agents](@/agents/_index.md) that coordinate through:
+Applications leverage the platform's sophisticated **[agent orchestration](@/academy/agent-orchestration.md)** capabilities, utilizing [1,087+ specialized agents](@/agents/_index.md) that coordinate through:
 
 - **[Blackboard Systems](@/glossary/blackboard-system.md)** - Shared cognitive workspace
 - **[Trait/Modality Engines](@/glossary/trait-modality-engine.md)** - Dynamic agent state management
@@ -135,7 +135,7 @@ The platform provides **[interactive LiveView labs](@/apps/prismatic_web/)** ena
 Applications seamlessly integrate with:
 
 - **[Prismatic Academy](@/academy/_index.md)** - 45+ educational modules with GRACE/RESPECT/HUNTER frameworks
-- **[AIAD Agents](@/agents/_index.md)** - 1,085+ specialized autonomous agents
+- **[AIAD Agents](@/agents/_index.md)** - 1,087+ specialized autonomous agents
 - **[OSINT Toolbox](@/osint/toolbox/)** - 120+ intelligence gathering tools
 - **[Color-Team Security](@/capabilities/color-team-security.md)** - 20 agents across 6 security teams
 - **[Prismatic Perimeter](@/apps/prismatic_perimeter/)** - External attack surface management
@@ -145,7 +145,7 @@ Applications seamlessly integrate with:
 ### Scale & Performance Metrics
 
 - **Applications Deployed**: 500+ across 20 domains
-- **Agent Instances**: 1,085+ specialized autonomous agents
+- **Agent Instances**: 1,087+ specialized autonomous agents
 - **Processing Capacity**: 1M+ operations per second
 - **Global Availability**: 99.99% uptime across all critical systems
 - **Response Times**: Sub-second for 95% of operations
@@ -240,7 +240,7 @@ Applications follow consistent **[Domain-Driven Design](@/glossary/domain-driven
 Applications are deeply integrated with the broader Prismatic ecosystem:
 
 - **[Knowledge Graph](@/glossary/knowledge-graph.md)** - 601+ interconnected concepts with hover-card definitions
-- **[Agent Registry](@/agents/_index.md)** - 1,085+ specialized agents with automatic discovery
+- **[Agent Registry](@/agents/_index.md)** - 1,087+ specialized agents with automatic discovery
 - **[Command System](@/commands/_index.md)** - 225+ operational commands for system management
 - **[OSINT Integration](@/osint/_index.md)** - 120+ intelligence tools across 7 categories
 - **[Academy Modules](@/academy/_index.md)** - 45+ educational components with interactive labs

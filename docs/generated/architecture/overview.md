@@ -109,7 +109,7 @@ PrismaticAPI
 
 ```elixir
 Agent.Architecture
-├── Registry (1,085+ agents)
+├── Registry (1,087+ agents)
 ├── Orchestrator (coordination)
 ├── Memory.Manager (multi-tier)
 └── Session.Supervisor (per-conversation)

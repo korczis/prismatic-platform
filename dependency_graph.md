@@ -14,7 +14,7 @@
  9x  prismatic_storage           - Storage coordinator
  9x  prismatic_safety            - Quality floor guardian
  8x  prismatic_dd               - Due diligence pipeline
- 8x  prismatic_agents           - Agent system (1,085 agents)
+ 8x  prismatic_agents           - Agent system (1,087 agents)
  8x  prismatic_academy          - Interactive learning
  7x  prismatic_storage_ets      - In-memory storage
  7x  prismatic_bifurcation      - Decision branching

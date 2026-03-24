@@ -78,7 +78,7 @@ Continuous Deployment requires several foundational capabilities:
 
 | Prerequisite | Purpose | Prismatic Implementation |
 |-------------|---------|------------------------|
-| Comprehensive test suite | Catch regressions automatically | 5,883 test files, 100% coverage target |
+| Comprehensive test suite | Catch regressions automatically | 5,864 test files, 100% coverage target |
 | Quality gates | Prevent quality degradation | 13 quality domains, zero-tolerance |
 | Feature flags | Decouple deploy from release | Runtime feature toggles |
 | Automated rollback | Recover from failed deployments | Fly.io automatic rollback |
@@ -281,7 +281,7 @@ Developer commits -> GitLab CI triggers
   |
   +-- Build: mix compile --warnings-as-errors (ZERO warnings)
   |
-  +-- Test: mix test --cover (5,883 test files)
+  +-- Test: mix test --cover (5,864 test files)
   |
   +-- Quality: 13 domains checked (0 violations)
   |     - Dialyzer, Credo, Compilation

@@ -265,7 +265,7 @@ Research applications seamlessly integrate with **[OSINT Toolbox](@/osint/toolbo
 - **Publication Impact Tracking**: Real-time citation analysis and research impact assessment
 
 #### Agent Coordination
-Epistemological research leverages **[1,085+ specialized agents](@/agents/_index.md)**:
+Epistemological research leverages **[1,087+ specialized agents](@/agents/_index.md)**:
 - **[Epistemic Intelligence Specialists](@/agents/epistemic-intelligence-specialist.md)** - Knowledge validity assessment
 - **[Formal Verification Agents](@/agents/formal-validator.md)** - Automated proof checking and theorem proving
 - **[Research Methodology Specialists](@/agents/research-methodology-specialist.md)** - Experimental design optimization

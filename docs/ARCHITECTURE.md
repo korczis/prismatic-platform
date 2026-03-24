@@ -18,7 +18,7 @@ Prismatic is a complex Elixir/Phoenix/OTP system implementing an AI-assisted int
 - **Database**: PostgreSQL (primary), Redis (cache), Meilisearch (search), KuzuDB (graph)
 - **Scale**: 2.3M lines of code, 12,674 Elixir files, 36,592 total files
 - **AI Ecosystem**: 393 agents, 202 commands, 14+ MCP servers
-- **Quality**: 100/100 score, 0 warnings, 5,883 test files
+- **Quality**: 100/100 score, 0 warnings, 5,864 test files
 - **Deployment**: Fly.io with IPv6 networking
 
 ### Application Hierarchy

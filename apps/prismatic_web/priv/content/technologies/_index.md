@@ -425,7 +425,7 @@ ExDoc generates the platform's 11,308 documentation files from inline `@doc` and
 
 ### ExUnit
 
-[ExUnit](@/technologies/exunit.md) is Elixir's built-in test framework, executing the platform's 5,883 test files. Tests run in parallel by default, with database sandboxing through Ecto's SQL sandbox for isolation. The platform uses property-based testing (StreamData) alongside example-based tests for critical business logic.
+[ExUnit](@/technologies/exunit.md) is Elixir's built-in test framework, executing the platform's 5,864 test files. Tests run in parallel by default, with database sandboxing through Ecto's SQL sandbox for isolation. The platform uses property-based testing (StreamData) alongside example-based tests for critical business logic.
 
 ### Zola
 

@@ -9,7 +9,7 @@
 | Link | Description |
 |------|-------------|
 | [Main CLAUDE.md](../../CLAUDE.md) | Platform overview, doctrine, quality gates |
-| [AGENTS.md](../../AGENTS.md) | Full agent registry (1,085 agents) |
+| [AGENTS.md](../../AGENTS.md) | Full agent registry (1,087 agents) |
 | [Agent Registry](../../.claude/AGENT_REGISTRY.md) | Searchable agent index |
 | [Command Registry](../../.claude/COMMAND_REGISTRY.md) | All 225 commands |
 | [Knowledge Index](../../.claude/KNOWLEDGE_INDEX.md) | Platform knowledge base |
@@ -28,7 +28,7 @@
 | **prismatic_storage_kuzudb** | [CLAUDE.md](../prismatic_storage_kuzudb/CLAUDE.md) | Graph database |
 | **prismatic_auth** | [CLAUDE.md](../prismatic_auth/CLAUDE.md) | Authentication/authorization |
 | **prismatic_telemetry** | [CLAUDE.md](../prismatic_telemetry/CLAUDE.md) | Metrics, telemetry events |
-| **prismatic_agents** | [CLAUDE.md](../prismatic_agents/CLAUDE.md) | Agent runtime (1,085 agents) |
+| **prismatic_agents** | [CLAUDE.md](../prismatic_agents/CLAUDE.md) | Agent runtime (1,087 agents) |
 | **prismatic_claude** | [CLAUDE.md](../prismatic_claude/CLAUDE.md) | Claude integration |
 | **prismatic_mcp** | [CLAUDE.md](../prismatic_mcp/CLAUDE.md) | Model Context Protocol |
 | **prismatic_ollama** | [CLAUDE.md](../prismatic_ollama/CLAUDE.md) | Local AI integration |
@@ -767,12 +767,12 @@ config :prismatic_web, :telemetry,
 | Category | Link | Description |
 |----------|------|-------------|
 | **Platform** | [Main CLAUDE.md](../../CLAUDE.md) | Overall platform architecture |
-| **Platform** | [AGENTS.md](../../AGENTS.md) | Agent registry (1,085 agents) |
+| **Platform** | [AGENTS.md](../../AGENTS.md) | Agent registry (1,087 agents) |
 | **Platform** | [Command Registry](../../.claude/COMMAND_REGISTRY.md) | 225 commands |
 | **Backend** | [Core](../prismatic/CLAUDE.md) | Core business logic, storage API |
 | **Backend** | [REST API](../prismatic_api/CLAUDE.md) | Auto-introspecting API (port 4004) |
 | **Backend** | [Auth](../prismatic_auth/CLAUDE.md) | Authentication/authorization |
-| **Backend** | [Agents](../prismatic_agents/CLAUDE.md) | Agent runtime (1,085 agents) |
+| **Backend** | [Agents](../prismatic_agents/CLAUDE.md) | Agent runtime (1,087 agents) |
 | **Storage** | [Storage Core](../prismatic_storage_core/CLAUDE.md) | Trait system foundation |
 | **Storage** | [Storage ETS](../prismatic_storage_ets/CLAUDE.md) | In-memory adapter |
 | **Storage** | [Storage Ecto](../prismatic_storage_ecto/CLAUDE.md) | PostgreSQL adapter |

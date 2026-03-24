@@ -900,7 +900,7 @@ Elixir is the primary implementation language of the entire Prismatic Platform. 
 |--------|-------|-------------|
 | Source files (.ex) | 6,652 | Production modules across 90 apps |
 | Total Elixir files | 13,223 | Including tests, scripts, configs |
-| Test files | 5,883 | Comprehensive test coverage |
+| Test files | 5,864 | Comprehensive test coverage |
 | Documentation files | 11,308 | Extensive inline and standalone docs |
 | AIAD Agents | 434 | All implemented in Elixir |
 | Umbrella apps | 90 | Modular, independently deployable |

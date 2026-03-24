@@ -135,7 +135,7 @@ Commands follow the same AIAD standard as agents. Create a YAML file under `.aia
 
 ### Q: What is the testing strategy?
 
-The platform uses a multi-level testing approach with 5,883 test files. Unit tests use ExUnit with the Arrange-Act-Assert pattern. Property-based testing discovers edge cases through random input generation. Integration tests run against real database instances rather than mocks. End-to-end tests validate complete workflows. The test suite is organized into three phases: Phase 1 (36 Workflow/Step tests), Phase 2 (41 Storage/Web/Agent tests), and Phase 3 (44 E2E tests). Every bug fix requires mandatory regression tests following a strict protocol: identify the root cause, create a test that fails with unfixed code, apply the fix, verify the test passes. Commits are blocked without compliance.
+The platform uses a multi-level testing approach with 5,864 test files. Unit tests use ExUnit with the Arrange-Act-Assert pattern. Property-based testing discovers edge cases through random input generation. Integration tests run against real database instances rather than mocks. End-to-end tests validate complete workflows. The test suite is organized into three phases: Phase 1 (36 Workflow/Step tests), Phase 2 (41 Storage/Web/Agent tests), and Phase 3 (44 E2E tests). Every bug fix requires mandatory regression tests following a strict protocol: identify the root cause, create a test that fails with unfixed code, apply the fix, verify the test passes. Commits are blocked without compliance.
 
 ### Q: How do quality gates work?
 

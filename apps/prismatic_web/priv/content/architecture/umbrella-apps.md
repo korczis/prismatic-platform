@@ -319,7 +319,7 @@ end
 
 ### Full Integration Testing
 
-The complete test suite runs across all 90 applications with 5,883 test files:
+The complete test suite runs across all 90 applications with 5,864 test files:
 
 ```bash
 # Full suite with coverage
@@ -445,7 +445,7 @@ The umbrella architecture enables per-application quality measurement and enforc
 | Total applications | 90 | Tracked in [quality DNA](@/glossary/quality-dna.md) |
 | Total Elixir files | 13,223 | Git tree indexed |
 | Lines of code | ~2.8M | Measured per app |
-| Test files | 5,883 | Per-app coverage required |
+| Test files | 5,864 | Per-app coverage required |
 | Compilation warnings | 0 | `--warnings-as-errors` enforced |
 | [Credo](@/glossary/credo.md) violations | 0 | `--strict` mode enforced |
 | [Dialyzer](@/glossary/dialyzer.md) violations | 0 | PLT checked per app |

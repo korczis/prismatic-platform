@@ -28,7 +28,7 @@ image_alt = "/test - Prismatic Platform"
 
 This command operates under the **L2+** authority level and is executed by the `testing-specialist` agent. It is part of the platform's 216-command slash command [registry](@/glossary/registry-otp.md), built on the [AIAD](@/glossary/aiad.md) (Autonomous Intelligence Agent Design) standard. The testing-specialist agent has deep knowledge of ExUnit conventions, property-based testing with StreamData, LiveView testing patterns, Ecto test sandboxing, and the platform's 121-test three-phase test architecture (Phase 1: Workflow/Step, Phase 2: Storage/Web/Agent, Phase 3: E2E).
 
-The platform maintains 5,883 test files across 90+ umbrella applications. `/test` manages this test estate: generating new tests for uncovered code, running targeted test suites for modified modules, verifying test quality (assertions per test, edge case coverage, determinism), and enforcing the platform's mandatory regression test protocol. Every bug fix produced by [/fix](@/commands/fix.md) is validated through `/test`-generated regression tests.
+The platform maintains 5,864 test files across 90+ umbrella applications. `/test` manages this test estate: generating new tests for uncovered code, running targeted test suites for modified modules, verifying test quality (assertions per test, edge case coverage, determinism), and enforcing the platform's mandatory regression test protocol. Every bug fix produced by [/fix](@/commands/fix.md) is validated through `/test`-generated regression tests.
 
 ## Architecture
 

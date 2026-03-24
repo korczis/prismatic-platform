@@ -11,7 +11,7 @@ Comprehensive navigation hub for all Prismatic Platform operational skills based
 | **[archer-supreme-operations.md](archer-supreme-operations.md)** | Mission-critical impossible task execution | Infrastructure recovery, system transformation, COSMIC CLEARANCE missions |
 | **[session-context-management.md](session-context-management.md)** | Session hygiene, analysis, and preservation | Context documentation, session compression, operational history |
 | **[platform-evolution-operations.md](platform-evolution-operations.md)** | Ecosystem evolution and intelligence amplification | SEADF framework, mycelial fusion, 5x intelligence modes |
-| **[intelligence-infrastructure.md](intelligence-infrastructure.md)** | Power Graph, OSINT, and agent systems | Graph operations, OSINT toolbox, 1,085-agent runtime |
+| **[intelligence-infrastructure.md](intelligence-infrastructure.md)** | Power Graph, OSINT, and agent systems | Graph operations, OSINT toolbox, 1,087-agent runtime |
 | **[plat-project-management.md](plat-project-management.md)** | Structured enterprise project delivery | PLAT-XXX projects, 5-phase delivery, standardized documentation |
 | **[advanced-quality-enforcement.md](advanced-quality-enforcement.md)** | PERFECT 100/100 quality maintenance | Quality gates, zero violations, regression prevention |
 

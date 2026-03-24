@@ -199,7 +199,7 @@ Prismatic is an Elixir/OTP umbrella application with 99 apps, running on the BEA
 | **Verification** | Lean4 proofs + NABLA axioms + Monte Carlo |
 | **Security** | 6 Color Teams, EASM, Prismatic Perimeter |
 
-The codebase contains 6,652 `.ex` files (13,223 total Elixir files), approximately 2.8 million lines of code, 11,308 documentation entries, and 5,883 test files. Every module has a typespec. Every behavior callback has an `@impl` annotation. Every public function has documentation.
+The codebase contains 6,652 `.ex` files (13,223 total Elixir files), approximately 2.8 million lines of code, 11,308 documentation entries, and 5,864 test files. Every module has a typespec. Every behavior callback has an `@impl` annotation. Every public function has documentation.
 
 ### The Umbrella Structure
 

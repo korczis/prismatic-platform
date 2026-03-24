@@ -4,7 +4,7 @@
 
 ## Overview
 
-This directory contains comprehensive demonstration scripts showcasing the full capabilities of the Prismatic Platform. These scripts provide practical, hands-on examples of how to leverage the platform's 1,085 agents, 157 OSINT tools, 20 Academy topics, and quality infrastructure.
+This directory contains comprehensive demonstration scripts showcasing the full capabilities of the Prismatic Platform. These scripts provide practical, hands-on examples of how to leverage the platform's 1,087 agents, 157 OSINT tools, 20 Academy topics, and quality infrastructure.
 
 ## Available Demonstrations
 
