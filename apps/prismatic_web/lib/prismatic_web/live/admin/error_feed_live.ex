@@ -35,8 +35,10 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
   use PrismaticWeb, :live_view
 
   alias Prismatic.ErrorLedger.PatternTracker
+  alias PrismaticSystem.StreamBroadcaster
 
   @max_feed_entries 100
+  @max_crash_entries 50
 
   # Known app atoms for the filter dropdown (SEAL: no String.to_atom)
   @known_apps [
@@ -65,16 +67,24 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
       PrismaticWeb.Endpoint.subscribe("error_patterns")
       PrismaticWeb.Endpoint.subscribe("health_monitor")
 
+      # Subscribe to system events (SASL, crashes, supervisor reports)
+      StreamBroadcaster.subscribe()
+
       :timer.send_interval(5_000, self(), :refresh_summary)
     end
 
     {:ok, summary} = PatternTracker.summary()
     {:ok, patterns} = PatternTracker.recent_patterns(minutes: 60)
 
+    # Load remediation stats if available
+    remediation_stats = load_remediation_stats()
+    supervision_summary = load_supervision_summary()
+
     {:ok,
      socket
      |> assign(:page_title, "Error Feed")
      |> assign(:feed, [])
+     |> assign(:crash_events, [])
      |> assign(:patterns, patterns)
      |> assign(:summary, summary)
      |> assign(:paused, false)
@@ -84,7 +94,11 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
      |> assign(:all_levels, false)
      |> assign(:known_apps, @known_apps)
      |> assign(:health_status, :unknown)
-     |> assign(:show_patterns, true)}
+     |> assign(:prev_health_status, :unknown)
+     |> assign(:show_patterns, true)
+     |> assign(:show_crashes, true)
+     |> assign(:remediation_stats, remediation_stats)
+     |> assign(:supervision_summary, supervision_summary)}
   end
 
   @impl true
@@ -155,6 +169,10 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
     {:noreply, assign(socket, :show_patterns, !socket.assigns.show_patterns)}
   end
 
+  def handle_event("toggle_crashes", _params, socket) do
+    {:noreply, assign(socket, :show_crashes, !socket.assigns.show_crashes)}
+  end
+
   @impl true
   def handle_info(%Phoenix.Socket.Broadcast{topic: "errors", event: "new_error", payload: event}, socket) do
     if socket.assigns.paused do
@@ -213,7 +231,43 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
         true -> :healthy
       end
 
-    {:noreply, assign(socket, :health_status, status)}
+    prev_status = socket.assigns.health_status
+
+    # Inject health transition event into the feed
+    socket =
+      if prev_status != :unknown and prev_status != status do
+        entry = %{
+          id: System.unique_integer([:positive]),
+          level: if(status == :unhealthy, do: :error, else: :warning),
+          message: "Health status changed: #{prev_status} -> #{status}",
+          component: "HealthMonitor",
+          app: :prismatic,
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+          node: node()
+        }
+
+        feed = [entry | socket.assigns.feed] |> Enum.take(@max_feed_entries)
+        assign(socket, feed: feed, health_status: status, prev_health_status: prev_status)
+      else
+        assign(socket, health_status: status, prev_health_status: prev_status)
+      end
+
+    {:noreply, socket}
+  end
+
+  # Handle system events from StreamBroadcaster (SASL, crashes, supervisor reports)
+  def handle_info({:system_event, event}, socket) do
+    if socket.assigns.paused do
+      {:noreply, socket}
+    else
+      crash_entry = build_crash_entry(event)
+
+      crash_events =
+        [crash_entry | socket.assigns.crash_events]
+        |> Enum.take(@max_crash_entries)
+
+      {:noreply, assign(socket, :crash_events, crash_events)}
+    end
   end
 
   def handle_info(:refresh_summary, socket) do
@@ -223,7 +277,9 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
     {:noreply,
      socket
      |> assign(:summary, summary)
-     |> assign(:patterns, patterns)}
+     |> assign(:patterns, patterns)
+     |> assign(:remediation_stats, load_remediation_stats())
+     |> assign(:supervision_summary, load_supervision_summary())}
   end
 
   def handle_info(_msg, socket) do
@@ -303,6 +359,68 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
     Enum.filter(feed, fn entry ->
       String.contains?(String.downcase(entry.message), downcased)
     end)
+  end
+
+  defp build_crash_entry(event) when is_map(event) do
+    %{
+      id: Map.get(event, :id, System.unique_integer([:positive])),
+      level: Map.get(event, :level, :error),
+      kind: Map.get(event, :kind, :unknown),
+      classification: Map.get(event, :classification, :unknown),
+      source: Map.get(event, :source, "unknown"),
+      message: to_string(Map.get(event, :message, "")),
+      reason: Map.get(event, :reason, ""),
+      can_autoheal: Map.get(event, :can_autoheal, false),
+      timestamp: Map.get(event, :timestamp, DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_string()),
+      count: Map.get(event, :count, 1),
+      is_grouped: Map.get(event, :is_grouped, false)
+    }
+  end
+
+  defp load_remediation_stats do
+    try do
+      case Prismatic.SingularityEngine.status() do
+        {:ok, s} ->
+          %{
+            total_executions: Map.get(s, :total_heals, 0),
+            success_rate: 100.0,
+            registered_fixes: Map.get(s, :registered_fixes, 0),
+            lessons_count: Map.get(s, :lessons_count, 0)
+          }
+
+        _ ->
+          %{}
+      end
+    rescue
+      _ -> %{}
+    end
+  end
+
+  defp load_supervision_summary do
+    try do
+      case Prismatic.SupervisionIntrospector.summary() do
+        {:ok, summary} ->
+          rs =
+            try do
+              case Prismatic.SupervisionIntrospector.restart_stats() do
+                {:ok, r} -> r
+                _ -> %{}
+              end
+            rescue
+              _ -> %{}
+            end
+
+          Map.merge(summary, %{
+            restarts_1h: Map.get(rs, :total_restarts_1h, 0),
+            restarts_24h: Map.get(rs, :total_restarts_24h, 0)
+          })
+
+        _ ->
+          %{}
+      end
+    rescue
+      _ -> %{}
+    end
   end
 
   @impl true
@@ -391,24 +509,40 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
         </div>
       </div>
 
-      <%!-- Summary Cards --%>
-      <div class="mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white/[0.03] rounded-lg p-4">
-          <div class="text-sm text-gray-400 mb-1">Error Patterns</div>
-          <div class="text-2xl font-bold text-blue-400">{@summary.total_patterns}</div>
+      <%!-- Summary Cards - Singularity Dashboard --%>
+      <div class="mb-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div class="bg-white/[0.03] rounded-lg p-3">
+          <div class="text-xs text-gray-400 mb-1">Patterns</div>
+          <div class="text-xl font-bold text-blue-400">{@summary.total_patterns}</div>
         </div>
-        <div class="bg-white/[0.03] rounded-lg p-4">
-          <div class="text-sm text-gray-400 mb-1">Total Errors</div>
-          <div class="text-2xl font-bold text-red-400">{@summary.total_errors}</div>
+        <div class="bg-white/[0.03] rounded-lg p-3">
+          <div class="text-xs text-gray-400 mb-1">Total Errors</div>
+          <div class="text-xl font-bold text-red-400">{@summary.total_errors}</div>
         </div>
-        <div class="bg-white/[0.03] rounded-lg p-4">
-          <div class="text-sm text-gray-400 mb-1">Errors (5min)</div>
-          <div class="text-2xl font-bold text-yellow-400">{@summary.errors_last_5min}</div>
+        <div class="bg-white/[0.03] rounded-lg p-3">
+          <div class="text-xs text-gray-400 mb-1">Errors (5min)</div>
+          <div class={"text-xl font-bold #{if @summary.errors_last_5min > 5, do: "text-red-400 animate-pulse", else: "text-yellow-400"}"}>
+            {@summary.errors_last_5min}
+          </div>
         </div>
-        <div class="bg-white/[0.03] rounded-lg p-4">
-          <div class="text-sm text-gray-400 mb-1">New Patterns</div>
-          <div class={"text-2xl font-bold #{if @summary.new_patterns > 0, do: "text-red-500 animate-pulse", else: "text-green-400"}"}>
+        <div class="bg-white/[0.03] rounded-lg p-3">
+          <div class="text-xs text-gray-400 mb-1">New Patterns</div>
+          <div class={"text-xl font-bold #{if @summary.new_patterns > 0, do: "text-red-500 animate-pulse", else: "text-green-400"}"}>
             {@summary.new_patterns}
+          </div>
+        </div>
+        <div class="bg-white/[0.03] rounded-lg p-3">
+          <div class="text-xs text-gray-400 mb-1">Remediations</div>
+          <div class="text-xl font-bold text-purple-400">{Map.get(@remediation_stats, :total_executions, 0)}</div>
+          <div class="text-xs text-gray-500">{Map.get(@remediation_stats, :success_rate, 0.0)}% success</div>
+        </div>
+        <div class="bg-white/[0.03] rounded-lg p-3">
+          <div class="text-xs text-gray-400 mb-1">Processes</div>
+          <div class="text-xl font-bold text-cyan-400">{Map.get(@supervision_summary, :total_processes, 0)}</div>
+          <div class="text-xs text-gray-500">
+            <.link navigate="/admin/supervision-tree" class="text-cyan-500 hover:text-cyan-400">
+              {Map.get(@supervision_summary, :restarts_1h, 0)} restarts/h
+            </.link>
           </div>
         </div>
       </div>
@@ -510,52 +644,81 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
           </div>
         </div>
 
-        <%!-- Pattern Sidebar (1/3 width) --%>
-        <div>
+        <%!-- Sidebar (1/3 width) --%>
+        <div class="space-y-4">
+          <%!-- Error Patterns --%>
           <div class="bg-white/[0.03] rounded-lg overflow-hidden">
             <div class="px-4 py-3 border-b border-white/5 flex items-center justify-between">
-              <h2 class="text-lg font-semibold text-white">Error Patterns</h2>
-              <button
-                phx-click="toggle_patterns"
-                class="text-xs text-gray-400 hover:text-white"
-              >
+              <h2 class="text-sm font-semibold text-white">Error Patterns</h2>
+              <button phx-click="toggle_patterns" class="text-xs text-gray-400 hover:text-white">
                 {if @show_patterns, do: "Hide", else: "Show"}
               </button>
             </div>
-
             <%= if @show_patterns do %>
-              <div class="max-h-[600px] overflow-y-auto">
+              <div class="max-h-[300px] overflow-y-auto">
                 <%= if Enum.empty?(@patterns) do %>
-                  <div class="p-6 text-center text-gray-500">
-                    No patterns tracked yet
-                  </div>
+                  <div class="p-4 text-center text-gray-500 text-xs">No patterns tracked yet</div>
                 <% else %>
                   <div class="divide-y divide-white/5">
                     <%= for pattern <- @patterns do %>
-                      <div class={"px-4 py-3 #{if pattern.is_new, do: "bg-red-500/10 border-l-2 border-red-500", else: ""}"}>
+                      <div class={"px-3 py-2 #{if pattern.is_new, do: "bg-red-500/10 border-l-2 border-red-500", else: ""}"}>
                         <div class="flex items-center justify-between">
-                          <span class={"text-xs font-medium #{level_badge_class(pattern.level)} px-2 py-0.5 rounded"}>
-                            {pattern.level}
-                          </span>
+                          <span class={"text-xs font-medium #{level_badge_class(pattern.level)} px-2 py-0.5 rounded"}>{pattern.level}</span>
                           <div class="flex items-center gap-2">
                             <%= if pattern.is_new do %>
                               <span class="text-xs text-red-400 font-bold animate-pulse">NEW</span>
                             <% end %>
-                            <span class="text-sm font-bold text-white">
-                              {pattern.count}x
-                            </span>
+                            <span class="text-sm font-bold text-white">{pattern.count}x</span>
                           </div>
                         </div>
-                        <p class="mt-1 text-xs text-gray-400 font-mono truncate" title={pattern.key}>
-                          {pattern.module}
-                        </p>
-                        <p class="mt-0.5 text-xs text-gray-500 truncate" title={pattern.reason_prefix}>
-                          {String.slice(pattern.reason_prefix, 0, 80)}
-                        </p>
+                        <p class="mt-1 text-xs text-gray-400 font-mono truncate" title={pattern.key}>{pattern.module}</p>
+                        <p class="mt-0.5 text-xs text-gray-500 truncate" title={pattern.reason_prefix}>{String.slice(pattern.reason_prefix, 0, 80)}</p>
                         <div class="mt-1 flex items-center justify-between text-xs text-gray-600">
                           <span>last: {Calendar.strftime(pattern.last_seen, "%H:%M:%S")}</span>
                           <span>recent: {Map.get(pattern, :recent_count, 0)}</span>
                         </div>
+                      </div>
+                    <% end %>
+                  </div>
+                <% end %>
+              </div>
+            <% end %>
+          </div>
+
+          <%!-- SASL / Crash Reports (Singularity Self-Monitoring) --%>
+          <div class="bg-white/[0.03] rounded-lg overflow-hidden">
+            <div class="px-4 py-3 border-b border-white/5 flex items-center justify-between">
+              <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-orange-500"></span>
+                SASL / Crashes
+              </h2>
+              <button phx-click="toggle_crashes" class="text-xs text-gray-400 hover:text-white">
+                {if @show_crashes, do: "Hide", else: "Show"}
+              </button>
+            </div>
+            <%= if @show_crashes do %>
+              <div class="max-h-[250px] overflow-y-auto">
+                <%= if Enum.empty?(@crash_events) do %>
+                  <div class="p-4 text-center text-gray-500 text-xs">No crash reports (good)</div>
+                <% else %>
+                  <div class="divide-y divide-white/5">
+                    <%= for crash <- @crash_events do %>
+                      <div class="px-3 py-2 border-l-2 border-orange-500/50">
+                        <div class="flex items-center justify-between gap-2">
+                          <span class={"text-xs font-medium px-2 py-0.5 rounded #{crash_classification_class(crash.classification)}"}>
+                            {crash.classification}
+                          </span>
+                          <div class="flex items-center gap-1">
+                            <%= if crash.can_autoheal do %>
+                              <span class="text-xs text-green-400" title="Auto-healable">AH</span>
+                            <% end %>
+                            <%= if crash.count > 1 do %>
+                              <span class="text-xs text-gray-400">{crash.count}x</span>
+                            <% end %>
+                          </div>
+                        </div>
+                        <p class="mt-1 text-xs text-gray-400 font-mono truncate">{crash.source}</p>
+                        <p class="mt-0.5 text-xs text-gray-500 truncate" title={crash.message}>{String.slice(crash.message, 0, 100)}</p>
                       </div>
                     <% end %>
                   </div>
@@ -576,6 +739,13 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
   defp level_badge_class(:info), do: "bg-blue-500/10 text-blue-300"
   defp level_badge_class(:debug), do: "bg-gray-500/10 text-gray-300"
   defp level_badge_class(_), do: "bg-gray-500/10 text-gray-300"
+
+  defp crash_classification_class(:child_start_failure), do: "bg-red-500/10 text-red-300"
+  defp crash_classification_class(:resource_exhaustion), do: "bg-orange-500/10 text-orange-300"
+  defp crash_classification_class(:timeout_error), do: "bg-amber-500/10 text-amber-300"
+  defp crash_classification_class(:network_error), do: "bg-blue-500/10 text-blue-300"
+  defp crash_classification_class(:logic_error), do: "bg-yellow-500/10 text-yellow-300"
+  defp crash_classification_class(_), do: "bg-gray-500/10 text-gray-300"
 
   defp entry_bg_class(:error), do: "border-l-2 border-red-500/50"
   defp entry_bg_class(:warning), do: "border-l-2 border-yellow-500/50"

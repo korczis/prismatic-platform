@@ -388,6 +388,9 @@ Icon?
 # Other OS generated files
 ehthumbs.db
 Thumbs.db
+desktop.ini
+Desktop.ini
+.directory
 
 # ------------------------------------------------------------------------------
 # CUSTOM PROJECT FILES
@@ -529,7 +532,10 @@ apps/prismatic_cer/priv/reports/
 vault-config.hcl
 
 
-# Garden directories without submodule configuration
+# Garden - blanket exclusion (cloned repos, not part of platform source)
+garden/*/
+
+# Garden directories without submodule configuration (legacy individual entries)
 garden/GHT/
 garden/code-weaver/
 garden/comtesse/
@@ -569,6 +575,10 @@ apps/*/bench/**/*.html
 # Benchmark result files
 *.benchee
 benchmark_results/
+
+# Pack snapshots (generated archives, not source)
+.pack/snapshots/
+.pack/snapshot-*/
 
 # Archive manifests
 prismatic-platform-*.tar.manifest.json

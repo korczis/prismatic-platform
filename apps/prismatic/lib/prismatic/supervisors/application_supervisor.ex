@@ -177,6 +177,9 @@ defmodule Prismatic.Supervisors.ApplicationSupervisor do
       Prismatic.ApplicationRegistry,
       Prismatic.HealthMonitor,
       Prismatic.ErrorLedger.PatternTracker,
+      Prismatic.Singularity.SupervisionIntrospector,
+      Prismatic.Singularity.RemediationRegistry,
+      Prismatic.Singularity.LessonsLearned,
 
       # Search and Analytics
       Prismatic.Search.EventHandler,

@@ -1405,6 +1405,7 @@ defmodule PrismaticWeb.Router do
     live "/chaos", ChaosLive, :index
     live "/observability", ObservabilityLive, :index
     live "/error-feed", ErrorFeedLive, :index
+    live "/supervision-tree", SupervisionTreeLive, :index
 
     # Generation 18 Safety Proofs Dashboard - Real-time Safety Monitoring
     live "/safety-proofs", SafetyProofsLive, :index
