@@ -379,17 +379,9 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
 
   defp load_remediation_stats do
     try do
-      case Prismatic.SingularityEngine.status() do
-        {:ok, s} ->
-          %{
-            total_executions: Map.get(s, :total_heals, 0),
-            success_rate: 100.0,
-            registered_fixes: Map.get(s, :registered_fixes, 0),
-            lessons_count: Map.get(s, :lessons_count, 0)
-          }
-
-        _ ->
-          %{}
+      case Prismatic.Singularity.RemediationRegistry.stats() do
+        {:ok, stats} -> stats
+        _ -> %{}
       end
     rescue
       _ -> %{}
@@ -398,11 +390,11 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
 
   defp load_supervision_summary do
     try do
-      case Prismatic.SupervisionIntrospector.summary() do
+      case Prismatic.Singularity.SupervisionIntrospector.summary() do
         {:ok, summary} ->
           rs =
             try do
-              case Prismatic.SupervisionIntrospector.restart_stats() do
+              case Prismatic.Singularity.SupervisionIntrospector.restart_stats() do
                 {:ok, r} -> r
                 _ -> %{}
               end
