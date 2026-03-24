@@ -200,9 +200,17 @@ export const apiRoutes: RouteDefinition[] = [
   // OpenAPI / Swagger
   { method: 'GET', path: '/api/openapi', category: 'api', authRequired: false, adminRequired: false, description: 'OpenAPI 3.0 spec', expectedStatus: [200], type: 'api' },
   { method: 'GET', path: '/swaggerui', category: 'public', authRequired: false, adminRequired: false, description: 'Swagger UI', expectedStatus: [200], type: 'page' },
+  { method: 'GET', path: '/api/swaggerui', category: 'api', authRequired: false, adminRequired: false, description: 'API Swagger UI', expectedStatus: [200], type: 'page' },
   // API versioning
   { method: 'GET', path: '/api/v1', category: 'api', authRequired: false, adminRequired: false, description: 'API v1 root', expectedStatus: [200], type: 'api' },
   { method: 'GET', path: '/api/v1/health', category: 'api', authRequired: false, adminRequired: false, description: 'API health check', expectedStatus: [200, 503], type: 'api' },
+  { method: 'GET', path: '/api/v1/endpoints', category: 'api', authRequired: false, adminRequired: false, description: 'List all discovered endpoints', expectedStatus: [200], type: 'api' },
+  { method: 'GET', path: '/api/v1/health/platform', category: 'api', authRequired: false, adminRequired: false, description: 'Platform health', expectedStatus: [200, 503], type: 'api' },
+  { method: 'GET', path: '/api/v1/health/deployment', category: 'api', authRequired: false, adminRequired: false, description: 'Deployment health', expectedStatus: [200, 503], type: 'api' },
+  { method: 'GET', path: '/api/v1/health/tiers', category: 'api', authRequired: false, adminRequired: false, description: 'Health tiers', expectedStatus: [200, 503], type: 'api' },
+  { method: 'GET', path: '/api/v1/health/apps/:app', category: 'api', authRequired: false, adminRequired: false, description: 'App health check', expectedStatus: [200, 404, 503], type: 'api' },
+  { method: 'GET', path: '/api/v1/health/endpoints', category: 'api', authRequired: false, adminRequired: false, description: 'Health endpoints list', expectedStatus: [200], type: 'api' },
+  { method: 'POST', path: '/api/v1/health/refresh', category: 'api', authRequired: false, adminRequired: false, description: 'Refresh health data', expectedStatus: [200], type: 'api' },
   { method: 'GET', path: '/api/v1/version', category: 'api', authRequired: false, adminRequired: false, description: 'API version', expectedStatus: [200], type: 'api' },
 
   // Authentication API
@@ -267,6 +275,29 @@ export const apiRoutes: RouteDefinition[] = [
   // Activity/Audit API
   { method: 'GET', path: '/api/v1/activity', category: 'api', authRequired: true, adminRequired: false, description: 'Activity feed', expectedStatus: [200, 401], type: 'api' },
   { method: 'GET', path: '/api/v1/audit', category: 'api', authRequired: true, adminRequired: true, description: 'Audit logs', expectedStatus: [200, 401, 403], type: 'api' },
+
+  // Admin API (requires admin auth)
+  { method: 'POST', path: '/api/v1/health/recovery/:app', category: 'api', authRequired: true, adminRequired: true, description: 'Trigger app recovery', expectedStatus: [200, 401, 403, 404], type: 'api' },
+  { method: 'POST', path: '/api/v1/admin/rescan', category: 'api', authRequired: true, adminRequired: true, description: 'Rescan API endpoints', expectedStatus: [200, 401, 403], type: 'api' },
+
+  // Asset Discovery API (authenticated)
+  { method: 'POST', path: '/api/v1/asset-discovery', category: 'api', authRequired: true, adminRequired: false, description: 'Create asset discovery', expectedStatus: [200, 401, 422], type: 'api', requestBody: { domain: 'example.com' } },
+  { method: 'GET', path: '/api/v1/asset-discovery/:id', category: 'api', authRequired: true, adminRequired: false, description: 'Get asset discovery result', expectedStatus: [200, 401, 404], type: 'api' },
+
+  // Quality Metrics API (authenticated)
+  { method: 'GET', path: '/api/v1/quality/mutations_real', category: 'api', authRequired: true, adminRequired: false, description: 'Quality mutations real-time', expectedStatus: [200, 401], type: 'api' },
+  { method: 'GET', path: '/api/v1/quality/coverage_real', category: 'api', authRequired: true, adminRequired: false, description: 'Quality coverage real-time', expectedStatus: [200, 401], type: 'api' },
+  { method: 'GET', path: '/api/v1/quality/dna_evolution', category: 'api', authRequired: true, adminRequired: false, description: 'Quality DNA evolution', expectedStatus: [200, 401], type: 'api' },
+
+  // Telemetry API (authenticated)
+  { method: 'GET', path: '/api/v1/telemetry/performance_live', category: 'api', authRequired: true, adminRequired: false, description: 'Telemetry performance live', expectedStatus: [200, 401], type: 'api' },
+  { method: 'GET', path: '/api/v1/telemetry/health_metrics', category: 'api', authRequired: true, adminRequired: false, description: 'Telemetry health metrics', expectedStatus: [200, 401], type: 'api' },
+  { method: 'GET', path: '/api/v1/telemetry/liveview_metrics', category: 'api', authRequired: true, adminRequired: false, description: 'Telemetry LiveView metrics', expectedStatus: [200, 401], type: 'api' },
+
+  // Evolution API (authenticated)
+  { method: 'GET', path: '/api/v1/evolution/fitness_current', category: 'api', authRequired: true, adminRequired: false, description: 'Evolution fitness current', expectedStatus: [200, 401], type: 'api' },
+  { method: 'GET', path: '/api/v1/evolution/system_status', category: 'api', authRequired: true, adminRequired: false, description: 'Evolution system status', expectedStatus: [200, 401], type: 'api' },
+  { method: 'GET', path: '/api/v1/evolution/components', category: 'api', authRequired: true, adminRequired: false, description: 'Evolution components', expectedStatus: [200, 401], type: 'api' },
 
   // Adapters API
   { method: 'GET', path: '/api/adapters', category: 'api', authRequired: false, adminRequired: false, description: 'Adapters list', expectedStatus: [200, 401, 404], type: 'api' },
@@ -479,7 +510,14 @@ export const apiRoutes: RouteDefinition[] = [
 
   // V1 DD API
   { method: 'GET', path: '/api/v1/dd/cases', category: 'api', authRequired: false, adminRequired: false, description: 'DD cases API', expectedStatus: [200, 401, 404], type: 'api' },
+  { method: 'POST', path: '/api/v1/dd/cases', category: 'api', authRequired: true, adminRequired: false, description: 'Create DD case', expectedStatus: [200, 201, 401, 422], type: 'api', requestBody: { name: 'Test Case', description: 'Test DD case' } },
+  { method: 'GET', path: '/api/v1/dd/cases/:id', category: 'api', authRequired: true, adminRequired: false, description: 'Get DD case', expectedStatus: [200, 401, 404], type: 'api' },
+  { method: 'PUT', path: '/api/v1/dd/cases/:id', category: 'api', authRequired: true, adminRequired: false, description: 'Update DD case', expectedStatus: [200, 401, 404, 422], type: 'api', requestBody: { status: 'completed' } },
+  { method: 'DELETE', path: '/api/v1/dd/cases/:id', category: 'api', authRequired: true, adminRequired: false, description: 'Delete DD case', expectedStatus: [200, 204, 401, 404], type: 'api' },
   { method: 'GET', path: '/api/v1/dd/entities', category: 'api', authRequired: false, adminRequired: false, description: 'DD entities API', expectedStatus: [200, 401, 404], type: 'api' },
+  { method: 'GET', path: '/api/v1/dd/entities_graph_live', category: 'api', authRequired: true, adminRequired: false, description: 'DD entity graph live', expectedStatus: [200, 401], type: 'api' },
+  { method: 'GET', path: '/api/v1/dd/pipeline_status', category: 'api', authRequired: true, adminRequired: false, description: 'DD pipeline status', expectedStatus: [200, 401], type: 'api' },
+  { method: 'GET', path: '/api/v1/dd/search_entities', category: 'api', authRequired: true, adminRequired: false, description: 'DD search entities', expectedStatus: [200, 401], type: 'api' },
 
   // V1 Ingestion API
   { method: 'GET', path: '/api/v1/ingestion/health', category: 'api', authRequired: false, adminRequired: false, description: 'Ingestion health', expectedStatus: [200, 401, 404], type: 'api' },
