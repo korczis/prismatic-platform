@@ -64,7 +64,7 @@ Concrete examples.
 
 ## Agent Count
 
-- Total: 1,087 agents (1,055 AIAD + 30 runtime)
+- Total: 1,090 agents (1,055 AIAD + 30 runtime)
 - Commands: 225 AIAD commands
 - Across 16 domains
 - Architecture: Canonical files in `.aiad/agents/`, symlinks in `.claude/agents/` for backward compatibility

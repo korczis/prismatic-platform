@@ -138,7 +138,7 @@ Execution Time: 1,234ms
 Statistics:
   Mean: $108,234.56
   Std Dev: $15,432.10
-  Median: $107,890.23
+  Median: $105,861.23
 
 Percentiles:
   5th: $82,345.67

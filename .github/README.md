@@ -1,7 +1,7 @@
 # GitHub Tooling & CI/CD - Prismatic Platform
 
-**Version**: 2.0.0  
-**Last Updated**: November 2025  
+**Version**: 3.0.0
+**Last Updated**: March 2026
 **Maintainer**: Prismatic Platform Team
 
 ---

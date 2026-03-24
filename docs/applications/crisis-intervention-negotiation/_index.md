@@ -220,7 +220,7 @@ Applications seamlessly integrate with **[OSINT Toolbox](@/osint/toolbox.md)** c
 - **Network Analysis**: Social connection mapping for comprehensive intervention
 
 #### Agent Coordination
-Crisis intervention leverages **[1,087+ specialized agents](@/agents/_index.md)**:
+Crisis intervention leverages **[1,090+ specialized agents](@/agents/_index.md)**:
 - **[Crisis Assessment Specialists](@/agents/crisis-assessment-specialist.md)** - Primary risk evaluation
 - **[Psychological Profilers](@/agents/psychological-profiler.md)** - Behavioral analysis and prediction
 - **[Communication Specialists](@/agents/communication-specialist.md)** - Language and cultural adaptation

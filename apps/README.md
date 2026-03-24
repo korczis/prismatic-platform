@@ -1,6 +1,6 @@
 # Prismatic Platform - Apps Directory
 
-**106 umbrella applications** | **6,973 source files** | **873,200+ lines of Elixir** | **5,432 test files** | **13,090 total Elixir files**
+**141 umbrella applications** | **12,026 source files (.ex)** | **17,106 total .ex/.exs** | **5,861 test files** | **15-pillar doctrine**
 
 The Prismatic Platform is an Elixir/OTP umbrella project organized into domain-specific applications. Each app follows OTP supervision principles with clearly defined boundaries, typed interfaces, and comprehensive test coverage.
 
@@ -12,7 +12,7 @@ The Prismatic Platform is an Elixir/OTP umbrella project organized into domain-s
 |------|-------------|
 | [Platform Root](../README.md) | Main project documentation |
 | [CLAUDE.md](../CLAUDE.md) | Comprehensive architecture and development guide |
-| [AGENTS.md](../AGENTS.md) | 1,087 AIAD agent ecosystem |
+| [AGENTS.md](../AGENTS.md) | 1,090 AIAD agent ecosystem |
 | [Knowledge Index](../.claude/KNOWLEDGE_INDEX.md) | Documentation cross-reference |
 | [Agent Registry](../.claude/AGENT_REGISTRY.md) | Complete agent catalog |
 | [Command Registry](../.claude/COMMAND_REGISTRY.md) | All platform commands |

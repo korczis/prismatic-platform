@@ -2,7 +2,7 @@
 
 **Version**: 18.0.0 (15-PILLAR DOCTRINE COMPLETE)
 **Last Updated**: 2026-03-23
-**Platform Statistics**: 1,087 AIAD agents | 225 AIAD commands | 141 apps | 17,017 source files | 5,861 test files | **ALL 15 DOCTRINES ACTIVE** | **ZERO COMPILATION WARNINGS**
+**Platform Statistics**: 1,090 AIAD agents | 225 AIAD commands | 141 apps | 17,106 source files | 5,861 test files | **ALL 15 DOCTRINES ACTIVE** | **ZERO COMPILATION WARNINGS**
 **Doctrine**: **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW** - 15-pillar enforcement: architecture, execution, permanence, design system, time discipline, evidence validation, testing assurance, runtime safety, performance gates, security locks, dependency hygiene, documentation completeness, observability enforcement, traceability linkage, knowledge coverage
 
 ---
@@ -14,7 +14,7 @@
 | **Task Type** | **→ Load This Module** | **Purpose** |
 |---------------|----------------------|-------------|
 | **Platform Understanding** | [📊 Core Platform](.claude/modules/core/core-platform.md) | Statistics, achievements, current state |
-| **Agent Selection/Usage** | [🤖 Agent Hub](AGENTS.md) + [Coordination](.claude/modules/domains/agents/agent-coordination.md) | 1,087 agents, command patterns, routing |
+| **Agent Selection/Usage** | [🤖 Agent Hub](AGENTS.md) + [Coordination](.claude/modules/domains/agents/agent-coordination.md) | 1,090 agents, command patterns, routing |
 | **Development Work** | [💻 Development](.claude/modules/domains/development/development.md) | Elixir/OTP standards, best practices, tools |
 | **Feature Usage** | [⚡ Features](.claude/modules/domains/features/features.md) | OSINT, Academy, API, Perimeter, DD systems |
 | **Security Tasks** | [🛡️ Security](.claude/modules/domains/security/security.md) | Color-teams, threat analysis, security ops |
@@ -734,7 +734,7 @@ just deploy-dry-run production           # Preview deployment pipeline without e
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-blue-200 text-sm font-medium">AIAD Agents</p>
-                <p class="text-3xl font-bold text-blue-100">1,087</p>
+                <p class="text-3xl font-bold text-blue-100">1,090</p>
                 <p class="text-xs text-blue-300">all domains + real-time discovery</p>
             </div>
             <div class="p-3 bg-blue-600 rounded-lg">
@@ -763,7 +763,7 @@ just deploy-dry-run production           # Preview deployment pipeline without e
             <div>
                 <p class="text-purple-200 text-sm font-medium">Umbrella Apps</p>
                 <p class="text-3xl font-bold text-purple-100">141</p>
-                <p class="text-xs text-purple-300">~1.4M source LOC</p>
+                <p class="text-xs text-purple-300">17,106 source files</p>
             </div>
             <div class="p-3 bg-purple-600 rounded-lg">
                 <span class="text-2xl">📦</span>
@@ -897,8 +897,8 @@ just deploy-dry-run production           # Preview deployment pipeline without e
 **Revolutionary Achievement**: All platform statistics are now dynamically calculated from real-time data.
 
 ### **📊 Dynamic Statistics Engine Features**
-- ✅ **Real-Time Agent Discovery**: Live scanning of .aiad/agents/ directory (1,087 agents monitored)
-- ✅ **Automatic Code Metrics**: Dynamic LOC estimation across all .ex/.exs files (~1.4M source LOC)
+- ✅ **Real-Time Agent Discovery**: Live scanning of .aiad/agents/ directory (1,090 agents monitored)
+- ✅ **Automatic Code Metrics**: Dynamic LOC estimation across all 17,106 .ex/.exs source files
 - ✅ **Live Command Counting**: Auto-discovery of AIAD commands and Mix tasks (225 commands)
 - ✅ **ETS-Based Registry**: Sub-millisecond access to all platform metrics
 - ✅ **Template-Based Documentation**: Auto-generated docs from live data
@@ -919,7 +919,7 @@ mix stats.update_docs --force       # Force regenerate documentation from live d
 ### **🎖️ Quality Standards Maintained**
 - **100/100 Quality Score**: Maintained through dynamic validation
 - **Zero Compilation Warnings**: Real-time tracking prevents regression
-- **1,087 Agents**: All discovered and validated automatically
+- **1,090 Agents**: All discovered and validated automatically
 - **Dynamic Templates**: .claude/templates/CLAUDE.md.eex drives documentation
 
 ---
@@ -1021,14 +1021,14 @@ try {
 | **Resource** | **Purpose** | **Location** |
 |-------------|-------------|--------------|
 | **[🤖 Agent Hub](AGENTS.md)** | Complete agent ecosystem navigation | Root |
-| **[📋 Agent Registry](.claude/AGENT_REGISTRY.md)** | 1,087-agent catalog with search | `.claude/` |
+| **[📋 Agent Registry](.claude/AGENT_REGISTRY.md)** | 1,090-agent catalog with search | `.claude/` |
 | **[⚡ Command Registry](.claude/COMMAND_REGISTRY.md)** | 225 AIAD commands + mix tasks | `.claude/` |
 | **[🔍 Knowledge Index](.claude/KNOWLEDGE_INDEX.md)** | 21,001+ document cross-reference | `.claude/` |
 | **[📊 Architecture Graphs](.claude/graphs/)** | AIAD/Claude infrastructure visualizations | `.claude/graphs/` |
 | **🔧 Type System Guide** | Comprehensive type safety architecture | **[Quality Policy](.aiad/policies/quality.md#type-system-stability-achievement)** |
 | **[📋 AIAD Standard](.aiad/README.md)** | AI-Assisted Development protocols | `.aiad/` |
 | **[📝 Session Context](.claude/session-context/)** | Complete operational history | `.claude/session-context/` |
-| **[🔄 Workflows](.claude/workflows/)** | 79 workflows (43 Claude + 36 AIAD) | `.claude/workflows/` |
+| **[🔄 Workflows](.claude/workflows/)** | 80 workflows (45 Claude + 35 AIAD) | `.claude/workflows/` |
 | **[🚀 Production Validation](.aiad/policies/production-validation-doctrine.policy.md)** | Three-phase deploy pipeline doctrine | `.aiad/policies/` |
 | **[📋 Best Practices](docs/development/ULTIMATE_BEST_PRACTICES_GUIDE.md)** | Rock-solid Elixir/Phoenix/LiveView guide | `docs/development/` |
 

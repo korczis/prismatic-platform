@@ -35,7 +35,7 @@ OTP's development began at Ericsson's Computer Science Laboratory in the late 19
 
 The initial implementation was in Prolog before the team designed Erlang as a purpose-built language for concurrent, fault-tolerant systems. The first commercial OTP release shipped in 1998 as part of the AXD 301 ATM switch. Ericsson open-sourced Erlang/OTP in 1998, enabling its adoption beyond telecommunications.
 
-Key milestones in OTP's evolution include the introduction of the `gen_server` behaviour (early 1990s), the formalization of supervision trees (mid-1990s), the addition of distributed Erlang (late 1990s), and the creation of [Elixir](@/glossary/elixir.md) by Jose Valim in 2011, which brought modern language features and developer ergonomics to the [BEAM](@/glossary/beam.md) ecosystem while preserving full OTP compatibility. Today, OTP powers systems at WhatsApp (handling 2 million connections per server), Discord (handling millions of concurrent users), and the Prismatic Platform (managing 1,087 autonomous agents across 141 umbrella applications).
+Key milestones in OTP's evolution include the introduction of the `gen_server` behaviour (early 1990s), the formalization of supervision trees (mid-1990s), the addition of distributed Erlang (late 1990s), and the creation of [Elixir](@/glossary/elixir.md) by Jose Valim in 2011, which brought modern language features and developer ergonomics to the [BEAM](@/glossary/beam.md) ecosystem while preserving full OTP compatibility. Today, OTP powers systems at WhatsApp (handling 2 million connections per server), Discord (handling millions of concurrent users), and the Prismatic Platform (managing 1,090 autonomous agents across 141 umbrella applications).
 
 ## Technical Deep Dive
 

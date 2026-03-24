@@ -1,20 +1,20 @@
 # .aiad/ - AI-Assisted Development Standard
 
-> **UNIVERSAL GOVERNING DOCTRINE: 14-PILLAR ENFORCEMENT** | **COSMIC CLEARANCE** | **ALL SESSIONS MANDATORY** | **ZERO EXCEPTIONS**
+> **UNIVERSAL GOVERNING DOCTRINE: 15-PILLAR ENFORCEMENT** | **COSMIC CLEARANCE** | **ALL SESSIONS MANDATORY** | **ZERO EXCEPTIONS**
 >
-> **14 PILLARS**: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL
+> **15 PILLARS**: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW
 >
 > **Core**: [3NL](../docs/reports/archive/UNIVERSAL_PROJECT_INSTRUCTIONS_3NL.md) + [NMND](doctrine/no-mercy-no-doubts.doctrine.md) + [NWB](../CLAUDE.md#no-way-back-nwb---permanent-solution-doctrine) + [FLLM](policies/flowbite-llm-compliance.policy.md) + [M5M](policies/m5m-universal-enforcement.policy.md) + [NCLB](policies/nclb-universal-enforcement.policy.md)
-> **Engineering**: [TACH](policies/tach-testing-doctrine.policy.md) + [ZERO](policies/zero-runtime-error-prevention.policy.md) + [PERF](policies/perf-performance-enforcement.policy.md) + [SEAL](policies/seal-security-enforcement.policy.md) + [DEPS](policies/deps-dependency-hygiene.policy.md) + [DOCS](policies/docs-documentation-standard.policy.md) + [OTEL](policies/otel-observability-enforcement.policy.md) + [GITL](policies/gitl-traceability-doctrine.policy.md)
+> **Engineering**: [TACH](policies/tach-testing-doctrine.policy.md) + [ZERO](policies/zero-runtime-error-prevention.policy.md) + [PERF](policies/perf-performance-enforcement.policy.md) + [SEAL](policies/seal-security-enforcement.policy.md) + [DEPS](policies/deps-dependency-hygiene.policy.md) + [DOCS](policies/docs-documentation-standard.policy.md) + [OTEL](policies/otel-observability-enforcement.policy.md) + [GITL](policies/gitl-traceability-doctrine.policy.md) + [KNOW](../CLAUDE.md#know-knowledge)
 >
-> All AIAD components operate under absolute 14-pillar doctrine enforcement. Every component MUST comply or be rejected.
+> All AIAD components operate under absolute 15-pillar doctrine enforcement. Every component MUST comply or be rejected.
 >
 > **References**: [Platform CLAUDE.md](../CLAUDE.md) | [AGENTS.md](../AGENTS.md) | [ARCHER SUPREME](doctrine/archer-supreme-anti-shortcut.doctrine.md)
 
-**Version**: 6.0.0 (14-PILLAR DOCTRINE ENFORCEMENT)
-**Status**: Production Ready (Generation 18+ Full Autonomy + 14-Pillar Doctrine + COSMIC CLEARANCE)
-**Last Updated**: 2026-03-16
-**Achievement**: 100/100 Quality Score, 141 umbrella apps, 1,087 agents, 225 AIAD commands, 228 Claude skills, 660 mix tasks, 22 pre-commit hooks (15-pillar), 17,017 source files, 5,861 test files, ZERO compilation warnings
+**Version**: 7.0.0 (15-PILLAR DOCTRINE ENFORCEMENT)
+**Status**: Production Ready (Generation 18+ Full Autonomy + 15-Pillar Doctrine + COSMIC CLEARANCE)
+**Last Updated**: 2026-03-24
+**Achievement**: 100/100 Quality Score, 141 umbrella apps, 1,090 agents, 225 AIAD commands, 230 Claude skills, 660 mix tasks, 22 pre-commit hooks (15-pillar), 17,106 source files, 5,861 test files, ZERO compilation warnings
 **Doctrine**: **[NO MERCY, NO DOUBTS v2.0.0](doctrine/no-mercy-no-doubts.doctrine.md)** + **[Addiction Preservation v1.0.0](doctrine/addiction-preservation.doctrine.md)** + **[ARCHER SUPREME Anti-Shortcut](doctrine/archer-supreme-anti-shortcut.doctrine.md)** - Absolute execution with epistemological integrity
 
 ### Garden Integration

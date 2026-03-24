@@ -50,7 +50,7 @@ From rapid prototyping to enterprise deployment, every component has been design
 
 ## Key Developer Resources
 
-**4 Open Source Packages** • **1,087 Autonomous Agents** • **115+ Applications** • **2.8M+ Lines of Code**
+**4 Open Source Packages** • **1,090 Autonomous Agents** • **115+ Applications** • **2.8M+ Lines of Code**
 
 The platform combines comprehensive development toolkits with production-ready infrastructure, enabling developers to build intelligent systems without reinventing foundational components. Every tool is open source, community-driven, and backed by proven enterprise deployments.
 
@@ -70,7 +70,7 @@ The platform combines comprehensive development toolkits with production-ready i
 
 - **Open Source Packages**: 4 core packages (SDK, Plugin Kit, Security, UI Components)
 - **Total Applications**: 115+ specialized applications
-- **Autonomous Agents**: 1,087 production agents
+- **Autonomous Agents**: 1,090 production agents
 - **Lines of Code**: 2.8M+ production-grade Elixir/OTP
 - **Quality Score**: 100/100 (Perfect compliance with NO MERCY standards)
 - **License**: GPL-3.0 (Full transparency, zero restrictions)
@@ -80,7 +80,7 @@ The platform combines comprehensive development toolkits with production-ready i
 
 - **[SDK Documentation](@/api/_index.md)** - Complete API reference and integration guides
 - **[Architecture Overview](@/architecture/_index.md)** - System design and component relationships
-- **[Agent System](@/agents/_index.md)** - 1,087 autonomous agents and development patterns
+- **[Agent System](@/agents/_index.md)** - 1,090 autonomous agents and development patterns
 - **[OSINT Framework](@/osint/_index.md)** - 121+ intelligence source adapters
 - **[Platform Capabilities](@/capabilities/_index.md)** - Core features and technical specifications
 
@@ -94,7 +94,7 @@ The platform combines comprehensive development toolkits with production-ready i
 
 - **Full Source Access**: Complete access to 2.8M+ lines of production-grade code
 - **Zero Vendor Lock-in**: Own your infrastructure, modify at will, contribute back
-- **Battle-Tested Architecture**: 1,087 autonomous agents, 141 applications, proven at scale
+- **Battle-Tested Architecture**: 1,090 autonomous agents, 141 applications, proven at scale
 - **Author-Led Community**: Direct access to the creator and architectural decisions
 - **Transparent Quality**: 100/100 quality score with public validation methods
 
@@ -112,7 +112,7 @@ The platform combines comprehensive development toolkits with production-ready i
 
 **Platform Deep Dive**:
 - **🏗️ [Architecture Overview](/architecture/)** - System design and component relationships
-- **🤖 [Agent System](/agents/)** - 1,087 autonomous agents and their capabilities
+- **🤖 [Agent System](/agents/)** - 1,090 autonomous agents and their capabilities
 - **📊 [OSINT Sources](/osint/)** - 121+ intelligence collection adapters
 - **⚡ [Performance & Quality](/capabilities/)** - 100/100 quality score methodology
 

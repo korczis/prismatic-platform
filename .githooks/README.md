@@ -1,12 +1,12 @@
 # Git Hooks - Prismatic Platform
 
 **Location**: `.githooks/`
-**Version**: 8.0 (AIAD SIX SIGMA Enforcement)
-**Last Updated**: 2025-12-27
+**Version**: 9.0 (15-Pillar Doctrine Enforcement)
+**Last Updated**: 2026-03-24
 
 ## Overview
 
-Git hooks enforce **AIAD SIX SIGMA QUALITY** through a three-tier enforcement system:
+Git hooks enforce **15-Pillar Doctrine Quality** (3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW) through a three-tier enforcement system:
 
 1. **Pre-commit**: Fast checks that catch obvious issues
 2. **Pre-push**: Full quality gates that ensure nothing broken reaches remote

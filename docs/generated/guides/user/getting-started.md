@@ -98,7 +98,7 @@ Priority: Normal
 Now that you have the platform running:
 
 1. **[Explore OSINT Tools](osint-investigations.md)** - Learn about 127+ intelligence tools
-2. **[Manage AI Agents](agent-management.md)** - Work with 1,087+ specialized agents
+2. **[Manage AI Agents](agent-management.md)** - Work with 1,090+ specialized agents
 3. **[Configure Storage](../../../troubleshooting/installation.md)** - Set up data persistence
 4. **[Use the API](../../api/README.md)** - Integrate with external systems
 
