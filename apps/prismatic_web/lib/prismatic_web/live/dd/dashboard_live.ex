@@ -15,16 +15,43 @@ defmodule PrismaticWeb.DD.DashboardLive do
   # OTEL:NO_LOGGING_OK - Dashboard LiveView, telemetry emitted via PrismaticDd backend
   use PrismaticWeb, :live_view
 
+  require Logger
+
   @impl true
   def mount(_params, _session, socket) do
-    # PrismaticDd is started via supervision tree - no need for ensure_all_started
+    # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
+    try do
+      # PrismaticDd is started via supervision tree - no need for ensure_all_started
 
-    socket =
-      socket
-      |> assign(:page_title, "Due Diligence")
-      |> load_stats()
+      socket =
+        socket
+        |> assign(:page_title, "Due Diligence")
+        |> load_stats()
 
-    {:ok, socket}
+      {:ok, socket}
+    rescue
+      e ->
+        Logger.warning("#{__MODULE__} mount failed: #{inspect(e)}")
+
+        {:ok,
+         socket
+         |> assign(:page_title, "Due Diligence")
+         |> assign(:cases, [])
+         |> assign(:entities, [])
+         |> assign(:stats, %{
+           total_cases: 0,
+           active_cases: 0,
+           total_entities: 0,
+           persons: 0,
+           companies: 0,
+           total_relationships: 0
+         })
+         |> assign(:entity_type_counts, %{})
+         |> assign(:risk_counts, %{})
+         |> assign(:status_counts, %{})
+         |> assign(:rel_counts, %{})
+         |> assign(:recent_activity, [])}
+    end
   end
 
   defp load_stats(socket) do

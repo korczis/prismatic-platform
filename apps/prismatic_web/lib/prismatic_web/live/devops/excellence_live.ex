@@ -52,8 +52,16 @@ defmodule PrismaticWeb.DevOps.ExcellenceLive do
 
   @impl true
   def handle_params(params, _url, socket) do
-    active_tab = Map.get(params, "tab", "overview")
-    {:noreply, assign(socket, :active_tab, active_tab)}
+    # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
+    try do
+      active_tab = Map.get(params, "tab", "overview")
+      {:noreply, assign(socket, :active_tab, active_tab)}
+    rescue
+      e ->
+        require Logger
+        Logger.warning("#{__MODULE__} handle_params failed: #{inspect(e)}")
+        {:noreply, socket}
+    end
   end
 
   @impl true

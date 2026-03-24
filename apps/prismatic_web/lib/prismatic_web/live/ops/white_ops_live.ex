@@ -122,17 +122,24 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
   @impl true
   @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
-    app_id = params["app"]
-    prompt_id = params["prompt"]
+    # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
+    try do
+      app_id = params["app"]
+      prompt_id = params["prompt"]
 
-    socket =
-      if app_id do
-        select_application(socket, app_id, prompt_id)
-      else
-        socket
-      end
+      socket =
+        if app_id do
+          select_application(socket, app_id, prompt_id)
+        else
+          socket
+        end
 
-    {:noreply, socket}
+      {:noreply, socket}
+    rescue
+      e ->
+        Logger.warning("#{__MODULE__} handle_params failed: #{inspect(e)}")
+        {:noreply, socket}
+    end
   end
 
   @impl true
