@@ -1,0 +1,308 @@
+## "default" domain translations for English (en).
+## English is the source language, so msgstr can be empty (falls through to msgid).
+msgid ""
+msgstr ""
+"Language: en\n"
+
+## From layouts.ex
+msgid "We can't find the internet"
+msgstr ""
+
+msgid "Attempting to reconnect"
+msgstr ""
+
+msgid "Something went wrong!"
+msgstr ""
+
+## From core_components.ex
+msgid "close"
+msgstr ""
+
+msgid "Actions"
+msgstr ""
+
+## From navigation.ex
+msgid "Sign In"
+msgstr ""
+
+msgid "Sign out"
+msgstr ""
+
+msgid "Open sidebar"
+msgstr ""
+
+msgid "Open main menu"
+msgstr ""
+
+msgid "View on GitHub"
+msgstr ""
+
+msgid "View changelog"
+msgstr ""
+
+msgid "Language"
+msgstr ""
+
+## Sidebar section titles
+msgid "Main"
+msgstr ""
+
+msgid "Intelligence"
+msgstr ""
+
+msgid "Learning"
+msgstr ""
+
+msgid "Security"
+msgstr ""
+
+msgid "Platform"
+msgstr ""
+
+msgid "Tools"
+msgstr ""
+
+msgid "Developer Tools"
+msgstr ""
+
+msgid "Monitoring"
+msgstr ""
+
+msgid "Operations"
+msgstr ""
+
+msgid "Admin"
+msgstr ""
+
+## Sidebar navigation links
+msgid "Dashboard"
+msgstr ""
+
+msgid "Home"
+msgstr ""
+
+msgid "Hub"
+msgstr ""
+
+msgid "Analyze"
+msgstr ""
+
+msgid "Cases"
+msgstr ""
+
+msgid "Investigations"
+msgstr ""
+
+msgid "Email"
+msgstr ""
+
+msgid "Reports"
+msgstr ""
+
+msgid "Graph"
+msgstr ""
+
+msgid "EU Providers"
+msgstr ""
+
+msgid "Toolbox"
+msgstr ""
+
+msgid "Google Dorks"
+msgstr ""
+
+msgid "DD Platform"
+msgstr ""
+
+msgid "Overview"
+msgstr ""
+
+msgid "Investigate"
+msgstr ""
+
+msgid "Entities"
+msgstr ""
+
+msgid "Pipeline"
+msgstr ""
+
+msgid "Bulk Seeding"
+msgstr ""
+
+msgid "Academy"
+msgstr ""
+
+msgid "Simulation Lab"
+msgstr ""
+
+msgid "Labs"
+msgstr ""
+
+msgid "Glossary"
+msgstr ""
+
+msgid "Prompt Library"
+msgstr ""
+
+msgid "Perimeter EASM"
+msgstr ""
+
+msgid "Assets"
+msgstr ""
+
+msgid "Compliance"
+msgstr ""
+
+msgid "EASM Dashboard"
+msgstr ""
+
+msgid "Agents"
+msgstr ""
+
+msgid "Kernel"
+msgstr ""
+
+msgid "Blackboard"
+msgstr ""
+
+msgid "Analytics"
+msgstr ""
+
+msgid "Commits"
+msgstr ""
+
+msgid "LLM Hub"
+msgstr ""
+
+msgid "Development"
+msgstr ""
+
+msgid "Documentation"
+msgstr ""
+
+msgid "Test Dashboard"
+msgstr ""
+
+msgid "Performance"
+msgstr ""
+
+msgid "SDK Playground"
+msgstr ""
+
+msgid "Changelog"
+msgstr ""
+
+msgid "Health"
+msgstr ""
+
+msgid "Observability"
+msgstr ""
+
+msgid "Platform Health"
+msgstr ""
+
+msgid "Telemetry"
+msgstr ""
+
+msgid "Command Center"
+msgstr ""
+
+msgid "Quality Reports"
+msgstr ""
+
+msgid "Ops Center"
+msgstr ""
+
+msgid "Mycelial"
+msgstr ""
+
+msgid "Network"
+msgstr ""
+
+msgid "Living Intelligence"
+msgstr ""
+
+msgid "System"
+msgstr ""
+
+msgid "Database"
+msgstr ""
+
+msgid "Adapters"
+msgstr ""
+
+msgid "Routes"
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+## Footer
+msgid "CONFIDENTIAL AND PROPRIETARY"
+msgstr ""
+
+msgid "Property of Prismatic Platform. Unauthorized distribution prohibited."
+msgstr ""
+
+msgid "GHL License"
+msgstr ""
+
+## Navbar dropdown group labels
+msgid "Developers"
+msgstr ""
+
+msgid "Learn"
+msgstr ""
+
+## Navbar dropdown section headers
+msgid "Ecosystem"
+msgstr ""
+
+## Navbar dropdown items
+msgid "Due Diligence"
+msgstr ""
+
+msgid "Interactive Labs"
+msgstr ""
+
+msgid "Apps"
+msgstr ""
+
+msgid "Perimeter (EASM)"
+msgstr ""
+
+msgid "MCP Dashboard"
+msgstr ""
+
+msgid "Developer Hub"
+msgstr ""
+
+msgid "API Reference"
+msgstr ""
+
+msgid "Prompts"
+msgstr ""
+
+msgid "LLM Tools"
+msgstr ""
+
+msgid "Blog"
+msgstr ""
+
+msgid "Knowledge Hub"
+msgstr ""
+
+msgid "System CPU"
+msgstr ""
+
+msgid "System Memory"
+msgstr ""
+
+msgid "System Storage"
+msgstr ""
+
+msgid "Operations Analytics"
+msgstr ""
+
+msgid "Latency Analytics"
+msgstr ""

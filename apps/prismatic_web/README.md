@@ -555,6 +555,14 @@ mix test test/prismatic_web_web/live/dashboard_live_test.exs
 mix test --include integration
 ```elixir
 
+### Benchmarks
+
+Performance benchmarks in [`benchmarks/`](benchmarks/):
+
+```bash
+mix run benchmarks/metrics_collector_benchmark.exs
+```
+
 ### Code Quality
 
 ```bash
@@ -742,6 +750,7 @@ config :prismatic_web, PrismaticWeb.Repo, log: :debug
 ## 14. References
 -   [Human-Computer Interaction - Wikipedia](https://en.wikipedia.org/wiki/Human%E2%80%93computer_interaction)
 -   [Phoenix LiveView Documentation](https://hexdocs.pm/phoenix_live_view/)
+-   [Benchmarks](benchmarks/) - Performance benchmarks (Benchee)
 - **[Back to Apps Overview](../README.md)**
 
 ---

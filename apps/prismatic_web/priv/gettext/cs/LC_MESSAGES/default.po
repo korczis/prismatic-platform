@@ -1,0 +1,311 @@
+## "default" domain translations for Czech (cs).
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
+
+## From layouts.ex
+msgid "We can't find the internet"
+msgstr "Nelze najít připojení k internetu"
+
+msgid "Attempting to reconnect"
+msgstr "Probíhá pokus o opětovné připojení"
+
+msgid "Something went wrong!"
+msgstr "Něco se pokazilo!"
+
+## From core_components.ex
+msgid "close"
+msgstr "zavřít"
+
+msgid "Actions"
+msgstr "Akce"
+
+## From navigation.ex
+msgid "Sign In"
+msgstr "Přihlásit se"
+
+msgid "Sign out"
+msgstr "Odhlásit se"
+
+msgid "Open sidebar"
+msgstr "Otevřít postranní panel"
+
+msgid "Open main menu"
+msgstr "Otevřít hlavní nabídku"
+
+msgid "View on GitHub"
+msgstr "Zobrazit na GitHubu"
+
+msgid "View changelog"
+msgstr "Zobrazit seznam změn"
+
+msgid "Language"
+msgstr "Jazyk"
+
+## Sidebar section titles
+msgid "Main"
+msgstr "Hlavní"
+
+msgid "Intelligence"
+msgstr "Zpravodajství"
+
+msgid "Learning"
+msgstr "Vzdělávání"
+
+msgid "Security"
+msgstr "Bezpečnost"
+
+msgid "Platform"
+msgstr "Platforma"
+
+msgid "Tools"
+msgstr "Nástroje"
+
+msgid "Developer Tools"
+msgstr "Vývojářské nástroje"
+
+msgid "Monitoring"
+msgstr "Monitoring"
+
+msgid "Operations"
+msgstr "Provoz"
+
+msgid "Admin"
+msgstr "Administrace"
+
+## Sidebar navigation links
+msgid "Dashboard"
+msgstr "Přehled"
+
+msgid "Home"
+msgstr "Domů"
+
+msgid "Hub"
+msgstr "Centrum"
+
+msgid "Analyze"
+msgstr "Analýza"
+
+msgid "Cases"
+msgstr "Případy"
+
+msgid "Investigations"
+msgstr "Vyšetřování"
+
+msgid "Email"
+msgstr "E-mail"
+
+msgid "Reports"
+msgstr "Reporty"
+
+msgid "Graph"
+msgstr "Graf"
+
+msgid "EU Providers"
+msgstr "EU Poskytovatelé"
+
+msgid "Toolbox"
+msgstr "Sada nástrojů"
+
+msgid "Google Dorks"
+msgstr "Google Dorks"
+
+msgid "DD Platform"
+msgstr "DD Platforma"
+
+msgid "Overview"
+msgstr "Přehled"
+
+msgid "Investigate"
+msgstr "Vyšetřit"
+
+msgid "Entities"
+msgstr "Entity"
+
+msgid "Pipeline"
+msgstr "Pipeline"
+
+msgid "Bulk Seeding"
+msgstr "Hromadný import"
+
+msgid "Academy"
+msgstr "Akademie"
+
+msgid "Simulation Lab"
+msgstr "Simulační laboratoř"
+
+msgid "Labs"
+msgstr "Laboratoře"
+
+msgid "Glossary"
+msgstr "Slovník"
+
+msgid "Prompt Library"
+msgstr "Knihovna promptů"
+
+msgid "Perimeter EASM"
+msgstr "Perimetr EASM"
+
+msgid "Assets"
+msgstr "Aktiva"
+
+msgid "Compliance"
+msgstr "Soulad"
+
+msgid "EASM Dashboard"
+msgstr "EASM Přehled"
+
+msgid "Agents"
+msgstr "Agenti"
+
+msgid "Kernel"
+msgstr "Jádro"
+
+msgid "Blackboard"
+msgstr "Nástěnka"
+
+msgid "Analytics"
+msgstr "Analytika"
+
+msgid "Commits"
+msgstr "Commity"
+
+msgid "LLM Hub"
+msgstr "LLM Centrum"
+
+msgid "Development"
+msgstr "Vývoj"
+
+msgid "Documentation"
+msgstr "Dokumentace"
+
+msgid "Test Dashboard"
+msgstr "Testovací přehled"
+
+msgid "Performance"
+msgstr "Výkon"
+
+msgid "SDK Playground"
+msgstr "SDK Hřiště"
+
+msgid "Changelog"
+msgstr "Seznam změn"
+
+msgid "Health"
+msgstr "Zdraví"
+
+msgid "Observability"
+msgstr "Pozorovatelnost"
+
+msgid "Platform Health"
+msgstr "Zdraví platformy"
+
+msgid "Telemetry"
+msgstr "Telemetrie"
+
+msgid "Command Center"
+msgstr "Velín"
+
+msgid "Quality Reports"
+msgstr "Reporty kvality"
+
+msgid "Ops Center"
+msgstr "Provozní centrum"
+
+msgid "Mycelial"
+msgstr "Mycelium"
+
+msgid "Network"
+msgstr "Síť"
+
+msgid "Living Intelligence"
+msgstr "Živá inteligence"
+
+msgid "System"
+msgstr "Systém"
+
+msgid "Database"
+msgstr "Databáze"
+
+msgid "Adapters"
+msgstr "Adaptéry"
+
+msgid "Routes"
+msgstr "Cesty"
+
+msgid "Settings"
+msgstr "Nastavení"
+
+## Footer (root.html.heex)
+msgid "CONFIDENTIAL AND PROPRIETARY"
+msgstr "DŮVĚRNÉ A VLASTNICKÉ"
+
+msgid "Property of Prismatic Platform. Unauthorized distribution prohibited."
+msgstr "Vlastnictví Prismatic Platform. Neoprávněné šíření je zakázáno."
+
+msgid "GHL License"
+msgstr "GHL Licence"
+
+## Navbar dropdown group labels
+msgid "Developers"
+msgstr "Vývojáři"
+
+msgid "Learn"
+msgstr "Učit se"
+
+## Navbar dropdown section headers
+msgid "Ecosystem"
+msgstr "Ekosystém"
+
+## Navbar dropdown items (Platform)
+msgid "Due Diligence"
+msgstr "Hloubková prověrka"
+
+msgid "Interactive Labs"
+msgstr "Interaktivní laboratoře"
+
+msgid "Apps"
+msgstr "Aplikace"
+
+msgid "Perimeter (EASM)"
+msgstr "Perimetr (EASM)"
+
+msgid "MCP Dashboard"
+msgstr "MCP Přehled"
+
+## Navbar dropdown items (Developers)
+msgid "Developer Hub"
+msgstr "Vývojářské centrum"
+
+msgid "API Reference"
+msgstr "API Dokumentace"
+
+msgid "Prompts"
+msgstr "Prompty"
+
+msgid "LLM Tools"
+msgstr "LLM Nástroje"
+
+## Navbar dropdown items (Learn)
+msgid "Blog"
+msgstr "Blog"
+
+msgid "Knowledge Hub"
+msgstr "Znalostní centrum"
+
+## Navbar dropdown items (System)
+msgid "System CPU"
+msgstr "Systémový procesor"
+
+msgid "System Memory"
+msgstr "Systémová paměť"
+
+msgid "System Storage"
+msgstr "Systémové úložiště"
+
+msgid "Operations Analytics"
+msgstr "Provozní analytika"
+
+msgid "Latency Analytics"
+msgstr "Analytika latence"

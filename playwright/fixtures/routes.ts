@@ -1358,6 +1358,14 @@ function deduplicateRoutes(routes: RouteDefinition[]): RouteDefinition[] {
   });
 }
 
+// ============================================================================
+// LOCALE / I18N ROUTES
+// ============================================================================
+
+export const localeRoutes: RouteDefinition[] = [
+  { method: 'POST', path: '/locale/switch', category: 'settings', authRequired: false, adminRequired: false, description: 'Switch user locale preference (cs/en)', expectedStatus: [302], type: 'redirect' },
+];
+
 export const allRoutes: RouteDefinition[] = deduplicateRoutes([
   ...publicRoutes,
   ...publicLandingRoutes,
@@ -1384,6 +1392,7 @@ export const allRoutes: RouteDefinition[] = deduplicateRoutes([
   ...hubOpsRoutes,
   ...hubMiscRoutes,
   ...monitoringRoutes,
+  ...localeRoutes,
 ]);
 
 // ============================================================================

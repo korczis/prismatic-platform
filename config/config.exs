@@ -726,6 +726,11 @@ config :prismatic_web, PrismaticWeb.Accounts.TokenCleanup,
   batch_size: 1000
 
 # Configures the endpoint
+# Gettext i18n configuration
+config :prismatic_web, PrismaticWeb.Gettext,
+  default_locale: "en",
+  locales: ~w(en cs)
+
 config :prismatic_web, PrismaticWeb.Endpoint,
   url: [host: "localhost"],
   adapter: Bandit.PhoenixAdapter,
