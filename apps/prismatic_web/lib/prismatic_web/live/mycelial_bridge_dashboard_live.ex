@@ -13,6 +13,12 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
   - Cross-editor sync status monitoring
   - Emergence detection alerts and pattern display
   - Interactive controls for sync, heal, and diagnostics
+
+  ## Offline Mode
+
+  When the MycelialBridge GenServer is not running (e.g., in production where
+  it may not be started), the dashboard renders with safe defaults and displays
+  an "offline" banner. All buttons are disabled and no GenServer calls are made.
   """
 
   use PrismaticWeb, :live_view
@@ -23,13 +29,27 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
 
   @refresh_interval 2_000
 
+  @doc false
+  @spec bridge_available?() :: boolean()
+  defp bridge_available? do
+    Process.whereis(Prismatic.AIAD.MycelialBridge) != nil
+  end
+
+  @doc false
+  @spec offline_defaults() :: keyword()
+  defp offline_defaults do
+    [
+      bridge_status: :offline,
+      bridge_health: nil,
+      emergent_patterns: [],
+      propagation_history: [],
+      loading: false,
+      last_refresh: DateTime.truncate(DateTime.utc_now(), :second)
+    ]
+  end
+
   @impl true
   def mount(_params, _session, socket) do
-    if connected?(socket) do
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "mycelial_bridge:events")
-      schedule_refresh()
-    end
-
     socket =
       socket
       |> assign(
@@ -43,90 +63,127 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
         last_refresh: DateTime.truncate(DateTime.utc_now(), :second)
       )
 
-    socket =
-      try do
-        fetch_bridge_data(socket)
-      rescue
-        e ->
-          Logger.warning("fetch_bridge_data failed in mount: #{inspect(e)}")
-          assign(socket, loading: false)
+    if bridge_available?() do
+      if connected?(socket) do
+        Phoenix.PubSub.subscribe(Prismatic.PubSub, "mycelial_bridge:events")
+        schedule_refresh()
       end
 
-    {:ok, socket}
+      socket =
+        try do
+          fetch_bridge_data(socket)
+        rescue
+          e ->
+            Logger.warning("fetch_bridge_data failed in mount: #{inspect(e)}")
+            assign(socket, loading: false)
+        end
+
+      {:ok, socket}
+    else
+      # Bridge not running -- render with safe defaults, no GenServer calls
+      if connected?(socket) do
+        # Still schedule refresh so we can detect if bridge comes online
+        schedule_refresh()
+      end
+
+      {:ok, assign(socket, offline_defaults() ++ [selected_editor: nil, error: nil])}
+    end
   end
 
   @impl true
   def handle_info(:refresh, socket) do
     schedule_refresh()
 
-    socket =
-      try do
-        fetch_bridge_data(socket)
-      rescue
-        e ->
-          Logger.warning("fetch_bridge_data failed in refresh: #{inspect(e)}")
-          socket
-      end
+    unless bridge_available?() do
+      {:noreply, assign(socket, offline_defaults())}
+    else
+      socket =
+        try do
+          fetch_bridge_data(socket)
+        rescue
+          e ->
+            Logger.warning("fetch_bridge_data failed in refresh: #{inspect(e)}")
+            socket
+        end
 
-    {:noreply, socket}
+      {:noreply, socket}
+    end
   end
 
   @impl true
   def handle_info({:mycelial_bridge, event, data}, socket) do
-    socket =
-      case event do
-        :propagation_completed ->
-          update_propagation_history(socket, data)
+    unless bridge_available?() do
+      {:noreply, socket}
+    else
+      socket =
+        case event do
+          :propagation_completed ->
+            update_propagation_history(socket, data)
 
-        :emergence_detected ->
-          prepend_emergent_pattern(socket, data)
+          :emergence_detected ->
+            prepend_emergent_pattern(socket, data)
 
-        :full_sync_completed ->
-          try do
+          :full_sync_completed ->
+            try do
+              socket
+              |> put_flash(:info, "Full synchronization completed")
+              |> fetch_bridge_data()
+            rescue
+              e ->
+                Logger.warning("fetch_bridge_data failed in full_sync_completed: #{inspect(e)}")
+                put_flash(socket, :info, "Full synchronization completed")
+            end
+
+          :health_check ->
+            assign(socket, bridge_health: data)
+
+          _ ->
             socket
-            |> put_flash(:info, "Full synchronization completed")
-            |> fetch_bridge_data()
-          rescue
-            e ->
-              Logger.warning("fetch_bridge_data failed in full_sync_completed: #{inspect(e)}")
-              put_flash(socket, :info, "Full synchronization completed")
-          end
+        end
 
-        :health_check ->
-          assign(socket, bridge_health: data)
+      {:noreply, socket}
+    end
+  end
 
-        _ ->
-          socket
-      end
-
+  # Catch-all for unexpected messages (prevents crashes)
+  @impl true
+  def handle_info(_msg, socket) do
     {:noreply, socket}
   end
 
   @impl true
   def handle_event("sync_all", _params, socket) do
-    case call_bridge(:sync_all_editors) do
-      :ok ->
-        {:noreply,
-         socket
-         |> put_flash(:info, "Synchronization triggered")
-         |> fetch_bridge_data()}
+    unless bridge_available?() do
+      {:noreply, put_flash(socket, :error, "Bridge is offline")}
+    else
+      case call_bridge(:sync_all_editors) do
+        :ok ->
+          {:noreply,
+           socket
+           |> put_flash(:info, "Synchronization triggered")
+           |> safe_fetch_bridge_data()}
 
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Sync failed: #{inspect(reason)}")}
+        {:error, reason} ->
+          {:noreply, put_flash(socket, :error, "Sync failed: #{inspect(reason)}")}
+      end
     end
   end
 
   @impl true
   def handle_event("heal", _params, socket) do
-    case call_bridge(:heal) do
-      :ok ->
-        {:noreply,
-         socket
-         |> put_flash(:info, "Healing process initiated")
-         |> fetch_bridge_data()}
+    unless bridge_available?() do
+      {:noreply, put_flash(socket, :error, "Bridge is offline")}
+    else
+      case call_bridge(:heal) do
+        :ok ->
+          {:noreply,
+           socket
+           |> put_flash(:info, "Healing process initiated")
+           |> safe_fetch_bridge_data()}
 
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Heal failed: #{inspect(reason)}")}
+        {:error, reason} ->
+          {:noreply, put_flash(socket, :error, "Heal failed: #{inspect(reason)}")}
+      end
     end
   end
 
@@ -144,36 +201,55 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
 
   @impl true
   def handle_event("propagate_test", _params, socket) do
-    test_pattern = %{
-      name: "test-pattern",
-      description: "Test pattern for propagation verification",
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
-    }
+    unless bridge_available?() do
+      {:noreply, put_flash(socket, :error, "Bridge is offline")}
+    else
+      test_pattern = %{
+        name: "test-pattern",
+        description: "Test pattern for propagation verification",
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+      }
 
-    case call_bridge({:propagate_pattern, :session_context, test_pattern, []}) do
-      :ok ->
-        {:noreply, put_flash(socket, :info, "Test pattern propagated successfully")}
+      case call_bridge({:propagate_pattern, :session_context, test_pattern, []}) do
+        :ok ->
+          {:noreply, put_flash(socket, :info, "Test pattern propagated successfully")}
 
-      {:partial, results} ->
-        {:noreply, put_flash(socket, :warning, "Partial propagation: #{inspect(results)}")}
+        {:partial, results} ->
+          {:noreply, put_flash(socket, :warning, "Partial propagation: #{inspect(results)}")}
 
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Propagation failed: #{inspect(reason)}")}
+        {:error, reason} ->
+          {:noreply, put_flash(socket, :error, "Propagation failed: #{inspect(reason)}")}
+      end
+    end
+  end
+
+  @doc false
+  defp safe_fetch_bridge_data(socket) do
+    try do
+      fetch_bridge_data(socket)
+    rescue
+      e ->
+        Logger.warning("safe_fetch_bridge_data failed: #{inspect(e)}")
+        socket
     end
   end
 
   defp fetch_bridge_data(socket) do
-    status = call_bridge(:get_status)
-    health = call_bridge(:get_health)
-    patterns = call_bridge(:get_emergent_patterns)
+    unless bridge_available?() do
+      assign(socket, offline_defaults())
+    else
+      status = call_bridge(:get_status)
+      health = call_bridge(:get_health)
+      patterns = call_bridge(:get_emergent_patterns)
 
-    assign(socket,
-      bridge_status: elem_or_nil(status, 1),
-      bridge_health: elem_or_nil(health, 1),
-      emergent_patterns: elem_or_nil(patterns, 1) || [],
-      loading: false,
-      last_refresh: DateTime.truncate(DateTime.utc_now(), :second)
-    )
+      assign(socket,
+        bridge_status: elem_or_nil(status, 1),
+        bridge_health: elem_or_nil(health, 1),
+        emergent_patterns: elem_or_nil(patterns, 1) || [],
+        loading: false,
+        last_refresh: DateTime.truncate(DateTime.utc_now(), :second)
+      )
+    end
   end
 
   defp call_bridge(request) do
@@ -221,22 +297,41 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
     Process.send_after(self(), :refresh, @refresh_interval)
   end
 
+  # --- Template helpers for offline detection ---
+
+  @doc false
+  defp bridge_offline?(bridge_status), do: bridge_status == :offline
+
   @impl true
   def render(assigns) do
     ~H"""
     <div class="p-6 bg-gray-950 min-h-screen">
+      <!-- Offline Banner -->
+      <%= if bridge_offline?(@bridge_status) do %>
+        <div class="mb-6 p-4 rounded-lg bg-yellow-900/30 border border-yellow-600 text-yellow-200 flex items-center gap-3">
+          <svg class="w-5 h-5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 5zm0 9a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" />
+          </svg>
+          <div>
+            <span class="font-semibold">Mycelial Bridge Offline</span>
+            <span class="ml-2 text-yellow-300/80">The bridge GenServer is not running. Dashboard shows static defaults.</span>
+          </div>
+        </div>
+      <% end %>
+
       <!-- Header -->
       <div class="mb-6 flex items-center justify-between">
         <div class="flex items-center gap-4">
           <h1 class="text-3xl font-bold text-white">
             Mycelial Bridge Dashboard
           </h1>
-          <.health_indicator health={get_overall_health(@bridge_health)} />
+          <.health_indicator health={if bridge_offline?(@bridge_status), do: :offline, else: get_overall_health(@bridge_health)} />
         </div>
         <div class="flex gap-2">
           <button
             phx-click="sync_all"
-            class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg flex items-center gap-2"
+            disabled={bridge_offline?(@bridge_status)}
+            class={"px-4 py-2 text-white rounded-lg flex items-center gap-2 #{if bridge_offline?(@bridge_status), do: "bg-gray-600 cursor-not-allowed opacity-50", else: "bg-blue-600 hover:bg-blue-700"}"}
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
@@ -250,7 +345,8 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
           </button>
           <button
             phx-click="heal"
-            class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg flex items-center gap-2"
+            disabled={bridge_offline?(@bridge_status)}
+            class={"px-4 py-2 text-white rounded-lg flex items-center gap-2 #{if bridge_offline?(@bridge_status), do: "bg-gray-600 cursor-not-allowed opacity-50", else: "bg-green-600 hover:bg-green-700"}"}
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
@@ -264,7 +360,8 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
           </button>
           <button
             phx-click="propagate_test"
-            class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg flex items-center gap-2"
+            disabled={bridge_offline?(@bridge_status)}
+            class={"px-4 py-2 text-white rounded-lg flex items-center gap-2 #{if bridge_offline?(@bridge_status), do: "bg-gray-600 cursor-not-allowed opacity-50", else: "bg-purple-600 hover:bg-purple-700"}"}
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
@@ -283,74 +380,78 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
           <.status_card
             title="Bridge ID"
-            value={get_in(@bridge_status, [:bridge_id]) || "N/A"}
+            value={if bridge_offline?(@bridge_status), do: "Offline", else: get_in_safe(@bridge_status, [:bridge_id]) || "N/A"}
             icon="server"
             color="blue"
           />
           <.status_card
             title="Uptime"
-            value={format_uptime(get_in(@bridge_status, [:uptime_seconds]) || 0)}
+            value={if bridge_offline?(@bridge_status), do: "N/A", else: format_uptime(get_in_safe(@bridge_status, [:uptime_seconds]) || 0)}
             icon="clock"
             color="green"
           />
           <.status_card
             title="Pending"
-            value={get_in(@bridge_status, [:pending_propagations]) || 0}
+            value={if bridge_offline?(@bridge_status), do: 0, else: get_in_safe(@bridge_status, [:pending_propagations]) || 0}
             icon="queue"
             color="yellow"
           />
           <.status_card
             title="Emergent Patterns"
-            value={get_in(@bridge_status, [:emergent_patterns_count]) || 0}
+            value={if bridge_offline?(@bridge_status), do: 0, else: get_in_safe(@bridge_status, [:emergent_patterns_count]) || 0}
             icon="sparkles"
             color="purple"
           />
         </div>
-        
+
     <!-- Metrics Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-5 gap-4 mb-6">
           <.metric_card
             title="Total Propagations"
-            value={get_in(@bridge_status, [:metrics, :propagations_total]) || 0}
+            value={if bridge_offline?(@bridge_status), do: 0, else: get_in_safe(@bridge_status, [:metrics, :propagations_total]) || 0}
             color="blue"
           />
           <.metric_card
             title="Successful"
-            value={get_in(@bridge_status, [:metrics, :propagations_successful]) || 0}
+            value={if bridge_offline?(@bridge_status), do: 0, else: get_in_safe(@bridge_status, [:metrics, :propagations_successful]) || 0}
             color="green"
           />
           <.metric_card
             title="Failed"
-            value={get_in(@bridge_status, [:metrics, :propagations_failed]) || 0}
+            value={if bridge_offline?(@bridge_status), do: 0, else: get_in_safe(@bridge_status, [:metrics, :propagations_failed]) || 0}
             color="red"
           />
           <.metric_card
             title="Conflicts Resolved"
-            value={get_in(@bridge_status, [:metrics, :conflicts_resolved]) || 0}
+            value={if bridge_offline?(@bridge_status), do: 0, else: get_in_safe(@bridge_status, [:metrics, :conflicts_resolved]) || 0}
             color="yellow"
           />
           <.metric_card
             title="Avg Latency"
-            value={"#{safe_round(get_in(@bridge_status, [:metrics, :avg_propagation_latency_ms]))}ms"}
+            value={if bridge_offline?(@bridge_status), do: "0ms", else: "#{safe_round(get_in_safe(@bridge_status, [:metrics, :avg_propagation_latency_ms]))}ms"}
             color="purple"
           />
         </div>
-        
+
     <!-- Editor Status Grid -->
         <div class="bg-white/[0.03] rounded-lg shadow p-6 mb-6">
           <h2 class="text-xl font-bold mb-4 text-white">Editor Connections</h2>
           <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
-            <%= for {editor, status} <- get_editors(@bridge_status) do %>
-              <.editor_card
-                editor={editor}
-                status={status}
-                selected={@selected_editor == editor}
-                on_click="select_editor"
-              />
+            <%= if bridge_offline?(@bridge_status) do %>
+              <p class="text-gray-400 col-span-4 text-center py-4">Bridge offline - no editor data available</p>
+            <% else %>
+              <%= for {editor, status} <- get_editors(@bridge_status) do %>
+                <.editor_card
+                  editor={editor}
+                  status={status}
+                  selected={@selected_editor == editor}
+                  on_click="select_editor"
+                />
+              <% end %>
             <% end %>
           </div>
         </div>
-        
+
     <!-- Two Column Layout: Emergence + History -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- Emergent Patterns -->
@@ -378,7 +479,7 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
               <% end %>
             </div>
           </div>
-          
+
     <!-- Propagation History -->
           <div class="bg-white/[0.03] rounded-lg shadow p-6">
             <h2 class="text-xl font-bold mb-4 text-white flex items-center gap-2">
@@ -405,10 +506,10 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Selected Editor Detail (if selected) -->
-        <%= if @selected_editor && @bridge_status do %>
-          <% editor_status = get_in(@bridge_status, [:editors, @selected_editor]) %>
+        <%= if @selected_editor && !bridge_offline?(@bridge_status) && @bridge_status do %>
+          <% editor_status = get_in_safe(@bridge_status, [:editors, @selected_editor]) %>
           <%= if editor_status do %>
             <div class="mt-6 bg-white/[0.03] rounded-lg shadow p-6">
               <div class="flex items-center justify-between mb-4">
@@ -432,7 +533,7 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
           <% end %>
         <% end %>
       <% end %>
-      
+
     <!-- Footer -->
       <div class="mt-6 text-center text-sm text-gray-400">
         Last refresh: {format_time(@last_refresh)}
@@ -448,6 +549,7 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
         :healthy -> {"green", "Healthy"}
         :degraded -> {"yellow", "Degraded"}
         :unhealthy -> {"red", "Unhealthy"}
+        :offline -> {"gray", "Offline"}
         _ -> {"gray", "Unknown"}
       end
 
@@ -690,11 +792,20 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
   end
 
   # Helper functions
+
+  # Safe get_in that handles :offline atom and nil
+  defp get_in_safe(:offline, _keys), do: nil
+  defp get_in_safe(nil, _keys), do: nil
+  defp get_in_safe(data, keys) when is_map(data), do: get_in(data, keys)
+  defp get_in_safe(_data, _keys), do: nil
+
   defp get_overall_health(nil), do: :unknown
   defp get_overall_health(health), do: Map.get(health, :overall, :unknown)
 
   defp get_editors(nil), do: []
-  defp get_editors(status), do: Map.get(status, :editors) || []
+  defp get_editors(:offline), do: []
+  defp get_editors(status) when is_map(status), do: Map.get(status, :editors) || []
+  defp get_editors(_), do: []
 
   defp health_text_color(:healthy), do: "text-green-400"
   defp health_text_color(:degraded), do: "text-yellow-400"
