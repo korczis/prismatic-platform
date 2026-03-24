@@ -2,16 +2,71 @@
 name: mycelialize
 description: Mycelial pattern propagation and network management for cross-domain coordination
 argument-hint: [ACTION] [SCOPE] [OPTIONS]
-allowed-tools: Task, Read, Write, Edit, Bash, Grep, Glob
+allowed-tools: Agent, Task, Read, Write, Edit, Bash, Grep, Glob
 ---
 
-**MYCELIAL COORDINATION NOTE**: This command provides biological-inspired pattern propagation enabling emergent intelligence behaviors across the Prismatic ecosystem. Through chemical signaling, growth adaptation, and cross-domain coordination, the mycelial network achieves collective intelligence that transcends individual agent capabilities.
+## Mycelial Orchestration Protocol
 
----
+`/mycelialize` provides health-aware, multi-agent orchestration for complex cross-domain tasks. It combines the Mycelium.Commander infrastructure with OrchestrationHealth monitoring to ensure every step improves the system.
 
-## Connect & Contribute
+### Step 1: Health Baseline
 
-**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+Before any orchestration, capture system health:
 
-- [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
+```bash
+mix run -e 'IO.puts Prismatic.OrchestrationHealth.summary_line()'
+```
+
+- `[CLEAN]` - Proceed with full orchestration
+- `[NEW_ERRORS]` - Investigate errors before feature work
+- `[HIGH_ERROR_RATE]` - Stabilize first
+
+### Step 2: Decompose into Parallel Tracks
+
+Break the mission "$1" into 2-4 independent tracks. Launch ALL tracks simultaneously using the Agent tool. Never work sequentially when tasks are independent.
+
+### Step 3: Execute with Health Monitoring
+
+During execution, the ErrorLedger PatternTracker monitors for new error patterns in real-time. Errors are visible at `/admin/error-feed`.
+
+After each significant step, verify health:
+```elixir
+{:ok, snap} = Prismatic.OrchestrationHealth.quick_snapshot()
+# Check: snap.new_patterns == 0 (no new errors introduced)
+```
+
+### Step 4: Validate and Commit
+
+- Compile check: `mix compile`
+- Run relevant tests
+- Compare health before/after:
+  ```elixir
+  delta = Prismatic.OrchestrationHealth.compare(before, after_snap)
+  # delta.regressed? should be false
+  ```
+- Commit with comprehensive message
+
+### Step 5: Context Preservation
+
+Save session context to memory. Mission not complete until context is preserved.
+
+## Key Patterns from 168h of Sessions
+
+### LiveView Mount Hardening
+When encountering 500 errors on routes, apply defensive mount:
+```elixir
+# ZERO:RESCUE_OK
+socket = try do
+  socket |> load_data()
+rescue
+  e ->
+    Logger.warning("Mount failed: #{inspect(e)}")
+    socket |> assign_safe_defaults()
+end
+```
+
+### Hub Route Prefix
+Authenticated routes live under `/hub/`. Links from public pages to features must use `/hub/osint`, `/hub/dd`, `/hub/academy` etc.
+
+### Pre-Commit Doctrine
+All commits validated against 15-pillar doctrine. Use compliance markers (TACH:EXEMPT, DOCS:NO_DOC_OK, etc.) for justified exemptions, never skip hooks.

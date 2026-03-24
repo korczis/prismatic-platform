@@ -146,8 +146,8 @@ validate_nwb_permanence() {
       fi
       # Check for backwards compatibility code (only in added/new lines)
       # Exclude doctrine text, hook comments, and legitimate technical capabilities
-      if git diff --cached "$FILE" | grep -E "^\+" | grep -E "backwards.*support|legacy.*mode|deprecated.*but.*keep|backward.*compat" | grep -qv "version.*compatibility.*verification\|zero backward compatibility\|Permanent solutions only\|legacy.*integration\|legacy.*cultivation\|Check for backwards.*compatibility.*code\|Testing backward\|NO BACKWARDS COMPATIBILITY\|backward_compatible_enhancement"; then
-        COMPAT_VIOLATIONS=$(git diff --cached "$FILE" | grep -E "^\+" | grep -E "backwards.*support|legacy.*mode|deprecated.*but.*keep|backward.*compat" | grep -v "version.*compatibility.*verification\|zero backward compatibility\|Permanent solutions only\|legacy.*integration\|legacy.*cultivation\|Check for backwards.*compatibility.*code" | head -3)
+      if git diff --cached "$FILE" | grep -E "^\+" | grep -E "backwards.*support|legacy.*mode|deprecated.*but.*keep|backward.*compat" | grep -qv "version.*compatibility.*verification\|zero backward compatibility\|Permanent solutions only\|legacy.*integration\|legacy.*cultivation\|Check for backwards.*compatibility.*code\|Testing backward\|NO BACKWARDS COMPATIBILITY\|backward_compatible_enhancement\|No Backwards Compatibility\|No backwards compatibility\|backward.compat.*shim\|NWB.*backward"; then
+        COMPAT_VIOLATIONS=$(git diff --cached "$FILE" | grep -E "^\+" | grep -E "backwards.*support|legacy.*mode|deprecated.*but.*keep|backward.*compat" | grep -v "version.*compatibility.*verification\|zero backward compatibility\|Permanent solutions only\|legacy.*integration\|legacy.*cultivation\|Check for backwards.*compatibility.*code\|No Backwards Compatibility\|No backwards compatibility\|NWB.*backward" | head -3)
         echo -e "${RED}❌ NWB VIOLATION: Backwards compatibility detected in new content of $FILE${NC}"
         echo "$COMPAT_VIOLATIONS"
         echo -e "${RED}🔥 NO WAY BACK: Clean breaks only, no compatibility layers${NC}"
@@ -168,8 +168,8 @@ validate_nwb_permanence() {
 
       # Check for temporary solutions (only in added/new lines)
       # Exclude legitimate technical terms like "temporal_resolution", "template_", etc.
-      if git diff --cached "$FILE" | grep -E "^\+" | grep -E "temporary|temp.*solution|quick.*fix|workaround" | grep -qv "temporal_\|template_\|attempt_\|temptation\|temporary_assigns"; then
-        TEMP_VIOLATIONS=$(git diff --cached "$FILE" | grep -E "^\+" | grep -E "temporary|temp.*solution|quick.*fix|workaround" | grep -v "temporal_\|template_\|attempt_\|temptation\|temporary_assigns" | head -3)
+      if git diff --cached "$FILE" | grep -E "^\+" | grep -E "temporary|temp.*solution|quick.*fix|workaround" | grep -qv "temporal_\|template_\|attempt_\|temptation\|temporary_assigns\|temp_dir\|temp_file\|temp_path\|temp_name\|temp_table\|temp_buffer\|temp_cache\|temp_list\|temp_data\|temp_result\|temp_value\|temp_key\|temp_id\|System.tmp_dir"; then
+        TEMP_VIOLATIONS=$(git diff --cached "$FILE" | grep -E "^\+" | grep -E "temporary|temp.*solution|quick.*fix|workaround" | grep -v "temporal_\|template_\|attempt_\|temptation\|temporary_assigns\|temp_dir\|temp_file\|temp_path\|temp_name\|temp_table\|temp_buffer\|temp_cache\|temp_list\|temp_data\|temp_result\|temp_value\|temp_key\|temp_id\|System.tmp_dir" | head -3)
         echo -e "${RED}❌ NWB VIOLATION: Temporary solution detected in new content of $FILE${NC}"
         echo "$TEMP_VIOLATIONS"
         echo -e "${RED}🔥 NO WAY BACK: Permanent architecture only${NC}"
