@@ -1374,6 +1374,12 @@ defmodule PrismaticWeb.Router do
       live "/autocrawler", AutoCrawlerDashboardLive, :index
       live "/autocrawler/runs", AutoCrawlerDashboardLive, :runs
       live "/autocrawler/evidence", AutoCrawlerDashboardLive, :evidence
+
+      # =====================================================================
+      # Presales Analyzer Presentation - Unified Showcase (UIDL Compliant)
+      # =====================================================================
+      live "/presales/presentation", PresalesPresentationLive, :index
+      live "/presales/presentation/:tab", PresalesPresentationLive, :tab
     end
 
     # end of live_session :hub

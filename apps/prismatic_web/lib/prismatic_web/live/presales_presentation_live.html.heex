@@ -1,0 +1,74 @@
+<%!-- Presales Analyzer Presentation - UIDL Doctrine Compliant --%>
+<div class="min-h-screen bg-gray-950">
+  <%!-- Sticky Tab Navigation --%>
+  <div class="sticky top-0 z-40 bg-gray-900/95 backdrop-blur-sm border-b border-gray-800">
+    <div class="max-w-screen-xl mx-auto px-4">
+      <nav class="flex overflow-x-auto scrollbar-hide -mb-px" role="tablist" aria-label="Presentation tabs">
+        <div class="inline-flex items-center gap-1 py-1">
+          <.link
+            navigate={~p"/hub/presales/presentation"}
+            class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2.5 text-xs font-semibold tracking-wide uppercase text-indigo-400 hover:text-indigo-300 border-b-2 border-indigo-500 transition-colors"
+          >
+            PA
+          </.link>
+
+          <%= for {tab_id, label, _icon} <- @tabs do %>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={@current_tab == tab_id}
+              aria-controls={"#{tab_id}-panel"}
+              phx-click="switch_tab"
+              phx-value-tab={tab_id}
+              class={[
+                "shrink-0 inline-flex items-center gap-1.5 px-3 py-2.5 text-xs font-medium border-b-2 transition-colors whitespace-nowrap",
+                if(@current_tab == tab_id,
+                  do: "border-indigo-500 text-white",
+                  else: "border-transparent text-gray-400 hover:text-gray-200 hover:border-gray-600"
+                )
+              ]}
+            >
+              {label}
+            </button>
+          <% end %>
+        </div>
+      </nav>
+    </div>
+  </div>
+
+  <%!-- Tab Content --%>
+  <div id={"#{@current_tab}-panel"} role="tabpanel">
+    <%= case @current_tab do %>
+      <% "prehled" -> %>
+        <.prehled_tab {assigns} />
+      <% "pipeline" -> %>
+        <.pipeline_tab {assigns} />
+      <% "agenti" -> %>
+        <.agenti_tab {assigns} />
+      <% "nmnd" -> %>
+        <.nmnd_tab {assigns} />
+      <% "architektura" -> %>
+        <.architektura_tab {assigns} />
+      <% "cases" -> %>
+        <.cases_tab {assigns} />
+      <% "knowledge" -> %>
+        <.knowledge_tab {assigns} />
+      <% "evoluce" -> %>
+        <.evoluce_tab {assigns} />
+      <% "tech" -> %>
+        <.tech_tab {assigns} />
+      <% "integrace" -> %>
+        <.integrace_tab {assigns} />
+      <% "ui" -> %>
+        <.ui_tab {assigns} />
+      <% "security" -> %>
+        <.security_tab {assigns} />
+      <% "testy" -> %>
+        <.testy_tab {assigns} />
+      <% "business" -> %>
+        <.business_tab {assigns} />
+      <% "roadmap" -> %>
+        <.roadmap_tab {assigns} />
+    <% end %>
+  </div>
+</div>

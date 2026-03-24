@@ -1,0 +1,32 @@
+<.hero_section
+  title="Testing & Quality"
+  subtitle="TACH doctrine - Total Assurance Comprehensive Hardened testing s 5,861 test files, property-based testing, Playwright E2E coverage a Benchee performance benchmarks."
+  gradient="from-lime-900 via-green-900 to-slate-900"
+  min_height="min-h-[60vh]"
+>
+  <:badge>
+    <span class="text-lime-400">TACH</span> 5,861 Test Files
+  </:badge>
+  <:cta>
+    <.link navigate={~p"/dev/tests"} class="inline-flex items-center justify-center px-7 py-3.5 text-sm font-semibold text-gray-950 rounded-lg bg-white hover:bg-gray-100 transition-all duration-200">
+      Test Dashboard
+    </.link>
+  </:cta>
+</.hero_section>
+
+<div class="max-w-screen-xl mx-auto px-4 py-12">
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+    <%= for {layer, desc, color} <- [
+      {"Unit Tests", "ExUnit assertions pro každý modul", "green"},
+      {"Property Tests", "ExUnitProperties pro čisté funkce", "lime"},
+      {"Integration", "Cross-app a databázové testy", "emerald"},
+      {"E2E / Playwright", "880+ browser testů, 97.8% coverage", "teal"},
+      {"Benchmarks", "Benchee performance profiling", "cyan"}
+    ] do %>
+      <div class="bg-gray-900 border border-gray-800 rounded-xl p-4 text-center hover:border-gray-700 transition-colors">
+        <div class={"text-sm font-semibold text-#{color}-400 mb-1"}>{layer}</div>
+        <p class="text-xs text-gray-400">{desc}</p>
+      </div>
+    <% end %>
+  </div>
+</div>

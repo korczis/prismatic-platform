@@ -1,0 +1,36 @@
+<.hero_section
+  title="Presales Pipeline"
+  subtitle="6 fází řízených AI agenty - od prvního kontaktu přes kvalifikaci a analýzu až po finální nabídku. Každá fáze automatizovaná, měřená a optimalizovaná."
+  gradient="from-cyan-900 via-blue-900 to-slate-900"
+  min_height="min-h-[60vh]"
+>
+  <:badge>
+    <span class="text-cyan-400">Pipeline</span> 6 AI-Driven Stages
+  </:badge>
+  <:cta>
+    <.link navigate={~p"/hub/dd/pipeline"} class="inline-flex items-center justify-center px-7 py-3.5 text-sm font-semibold text-gray-950 rounded-lg bg-white hover:bg-gray-100 transition-all duration-200">
+      Zobrazit Pipeline
+    </.link>
+  </:cta>
+</.hero_section>
+
+<div class="max-w-screen-xl mx-auto px-4 py-12">
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <%= for {phase, cmd, desc, color} <- [
+      {"1. Analýza", "/analyze", "Automatická analýza příležitosti, extrakce požadavků a scoring", "cyan"},
+      {"2. Research", "/research", "Konkurenční zpravodajství, tržní analýza a technologický průzkum", "blue"},
+      {"3. Assessment", "/assess", "Technické hodnocení, posouzení složitosti a zdrojů", "indigo"},
+      {"4. Pricing", "/price", "Cenový model, ROI analýza a varianty nabídky", "violet"},
+      {"5. Proposal", "/propose", "Generování nabídky, vizualizace a prezentační materiály", "purple"},
+      {"6. Review", "/review", "Quality gates, NMND validace a finální schválení", "fuchsia"}
+    ] do %>
+      <div class="bg-gray-900 border border-gray-800 rounded-xl p-6 hover:border-gray-700 transition-colors">
+        <div class="flex items-center gap-3 mb-3">
+          <span class={"text-#{color}-400 font-bold text-lg"}>{phase}</span>
+        </div>
+        <p class="text-sm text-gray-400 mb-4">{desc}</p>
+        <code class="text-xs text-gray-500 bg-gray-800 px-2 py-1 rounded">{cmd}</code>
+      </div>
+    <% end %>
+  </div>
+</div>

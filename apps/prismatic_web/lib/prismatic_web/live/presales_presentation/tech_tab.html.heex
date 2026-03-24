@@ -1,0 +1,42 @@
+<.hero_section
+  title="Tech Stack"
+  subtitle="Elixir/OTP + Phoenix LiveView + PostgreSQL + Meilisearch + KuzuDB. Production-grade infrastructure s Fly.io deployment, sub-10ms response times a zero-downtime releases."
+  gradient="from-slate-800 via-gray-900 to-slate-900"
+  min_height="min-h-[60vh]"
+>
+  <:badge>
+    <span class="text-gray-300">Stack</span> Elixir + Phoenix + OTP
+  </:badge>
+  <:cta>
+    <.link navigate={~p"/hub/kernel"} class="inline-flex items-center justify-center px-7 py-3.5 text-sm font-semibold text-gray-950 rounded-lg bg-white hover:bg-gray-100 transition-all duration-200">
+      System Overview
+    </.link>
+    <.link navigate={~p"/hub/dashboard"} class="inline-flex items-center justify-center px-7 py-3.5 text-sm font-semibold text-gray-300 border border-white/10 rounded-lg hover:bg-white/5 hover:text-white transition-all duration-200">
+      Performance Dashboard
+    </.link>
+  </:cta>
+</.hero_section>
+
+<div class="max-w-screen-xl mx-auto px-4 py-12">
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <%= for {tech, version, purpose, color} <- [
+      {"Elixir", "1.17+", "Functional, concurrent, fault-tolerant core", "purple"},
+      {"Phoenix", "1.7+", "Real-time web framework with LiveView", "orange"},
+      {"PostgreSQL", "16+", "Primary relational data store with TimescaleDB", "blue"},
+      {"Meilisearch", "1.6+", "Lightning-fast full-text search engine", "pink"},
+      {"KuzuDB", "0.4+", "Graph database for relationship queries", "green"},
+      {"ETS/DETS", "OTP", "In-memory caching with sub-ms access", "yellow"},
+      {"Fly.io", "Production", "Global edge deployment with auto-scaling", "indigo"},
+      {"Chart.js", "4.x", "Real-time data visualization", "cyan"},
+      {"TailwindCSS", "3.x", "Utility-first CSS with Flowbite", "teal"}
+    ] do %>
+      <div class="bg-gray-900 border border-gray-800 rounded-xl p-5 hover:border-gray-700 transition-colors">
+        <div class="flex items-center justify-between mb-2">
+          <h4 class="font-semibold text-white">{tech}</h4>
+          <span class={"text-xs font-mono text-#{color}-400 bg-#{color}-500/10 px-2 py-0.5 rounded"}>{version}</span>
+        </div>
+        <p class="text-xs text-gray-400">{purpose}</p>
+      </div>
+    <% end %>
+  </div>
+</div>

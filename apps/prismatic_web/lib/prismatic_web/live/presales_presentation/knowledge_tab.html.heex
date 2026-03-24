@@ -1,0 +1,38 @@
+<.hero_section
+  title="Knowledge Base"
+  subtitle="Integrovaný znalostní systém - Academy pro učení, Glossary pro terminologii a Labs pro praktická cvičení. Propojeno s 21,001+ dokumenty v Knowledge Index."
+  gradient="from-sky-900 via-blue-900 to-slate-900"
+  min_height="min-h-[60vh]"
+>
+  <:badge>
+    <span class="text-sky-400">KNOW</span> Academy + Glossary + Labs
+  </:badge>
+  <:cta>
+    <.link navigate={~p"/hub/academy"} class="inline-flex items-center justify-center px-7 py-3.5 text-sm font-semibold text-gray-950 rounded-lg bg-white hover:bg-gray-100 transition-all duration-200">
+      Academy
+    </.link>
+    <.link navigate={~p"/hub/glossary"} class="inline-flex items-center justify-center px-7 py-3.5 text-sm font-semibold text-gray-300 border border-white/10 rounded-lg hover:bg-white/5 hover:text-white transition-all duration-200">
+      Glossary
+    </.link>
+  </:cta>
+</.hero_section>
+
+<div class="max-w-screen-xl mx-auto px-4 py-12">
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+      <h3 class="text-lg font-semibold text-sky-400 mb-3">Academy</h3>
+      <p class="text-sm text-gray-400 mb-4">Interaktivní vzdělávací platforma s kurzy, kvízy a certifikacemi pro všechny platform domény.</p>
+      <div class="text-2xl font-bold text-white">50+ Topics</div>
+    </div>
+    <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+      <h3 class="text-lg font-semibold text-blue-400 mb-3">Glossary</h3>
+      <p class="text-sm text-gray-400 mb-4">Kompletní terminologický slovník s fulltextovým vyhledáváním, kategorizací a cross-reference systémem.</p>
+      <div class="text-2xl font-bold text-white">500+ Terms</div>
+    </div>
+    <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+      <h3 class="text-lg font-semibold text-indigo-400 mb-3">Labs</h3>
+      <p class="text-sm text-gray-400 mb-4">Praktická cvičení a sandbox prostředí pro hands-on experimentování s platform features.</p>
+      <div class="text-2xl font-bold text-white">30+ Exercises</div>
+    </div>
+  </div>
+</div>
