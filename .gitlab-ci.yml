@@ -50,6 +50,7 @@ include:
   - local: '.gitlab-ci/docs-enforcement.yml'  # Documentation Enforcement (NO MERCY, NO DOUBTS)
   - local: '.gitlab-ci/sparkline-contracts.yml' # SPARKLINE Contract Lock Framework (MS-52)
   - local: '.gitlab-ci/shellcheck.yml'        # Shell Script Quality (ARCHER SUPREME)
+  - local: '.gitlab-ci/doctrine-enforcement.yml'  # Canonical 16-pillar doctrine enforcement (mix check.doctrines)
   - local: '.gitlab-ci/repo-hygiene.yml'     # Repository Hygiene (Apple/Windows metadata prevention)
   - local: '.gitlab-ci/release.yml'          # Automated Semantic Release & Versioning (ARCHER SUPREME)
   - local: 'sites/promo/.gitlab-ci.yml'      # Promo Site GitLab Pages (Zola)

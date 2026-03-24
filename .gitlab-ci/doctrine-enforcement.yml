@@ -1,0 +1,75 @@
+# =============================================================================
+# Doctrine Enforcement Pipeline - Canonical Elixir Enforcement
+# =============================================================================
+# Single source of truth: mix check.doctrines
+# Catches --no-verify bypasses by running identical checks to pre-commit hooks
+#
+# Authority: ARCHER SUPREME (COSMIC CLEARANCE)
+# Version: 1.0.0
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Doctrine Enforcement (All 16 Pillars)
+# -----------------------------------------------------------------------------
+doctrine:enforcement:
+  stage: quality
+  extends: .ultra_quality_base
+  script:
+    - echo "Running canonical doctrine enforcement (16 pillars)..."
+    - mix check.doctrines --format json 2>&1 | tee doctrine-report.json
+    - echo "Doctrine enforcement complete."
+  artifacts:
+    paths:
+      - doctrine-report.json
+    expire_in: 7 days
+    when: always
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  allow_failure: false
+
+# -----------------------------------------------------------------------------
+# No-Verify Bypass Detection
+# -----------------------------------------------------------------------------
+doctrine:no-verify-detector:
+  stage: quality
+  extends: .ultra_quality_base
+  script:
+    - echo "Checking for --no-verify bypass..."
+    # Run doctrine checks on files changed since base branch
+    - |
+      BASE_BRANCH="${CI_MERGE_REQUEST_TARGET_BRANCH_NAME:-main}"
+      CHANGED_FILES=$(git diff --name-only "origin/${BASE_BRANCH}...HEAD" 2>/dev/null || echo "")
+      if [ -n "$CHANGED_FILES" ]; then
+        echo "Validating ${CHANGED_FILES} against doctrine..."
+        mix check.doctrines 2>&1 || {
+          echo ""
+          echo "DOCTRINE VIOLATION DETECTED IN CI"
+          echo "This means pre-commit hooks were bypassed (--no-verify?)."
+          echo "NMND doctrine FORBIDS --no-verify. Fix violations and recommit."
+          exit 1
+        }
+      fi
+    - echo "No bypass detected."
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+  allow_failure: false
+
+# -----------------------------------------------------------------------------
+# README Freshness Validation
+# -----------------------------------------------------------------------------
+doctrine:readme-freshness:
+  stage: quality
+  extends: .ultra_quality_base
+  script:
+    - echo "Validating README freshness across all 141 apps..."
+    - mix check.doctrines --pillar rdme --format json 2>&1 | tee readme-report.json
+  artifacts:
+    paths:
+      - readme-report.json
+    expire_in: 7 days
+    when: always
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  allow_failure: false

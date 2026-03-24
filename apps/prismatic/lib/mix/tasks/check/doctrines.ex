@@ -1,0 +1,167 @@
+# TACH:EXEMPT - Enforcement infrastructure, not business logic
+# DOCS:NO_DOC_OK - Mix.Task run/1 is standard OTP callback
+# DOCS:NO_SPEC_OK - Mix.Task callback
+defmodule Mix.Tasks.Check.Doctrines do
+  @moduledoc """
+  Canonical doctrine enforcement — single source of truth for all 16 pillars.
+
+  Used by pre-commit hooks, CI pipeline, and `just validate-all-doctrines`.
+  Replaces bash-based grep enforcement with AST-aware Elixir analysis.
+
+  ## Usage
+
+      mix check.doctrines                    # All pillars, all files
+      mix check.doctrines --changed          # Only git-staged files (pre-commit)
+      mix check.doctrines --pillar zero      # Single pillar
+      mix check.doctrines --pillar zero,seal # Multiple pillars
+      mix check.doctrines --fix              # Auto-fix where possible
+      mix check.doctrines --format json      # JSON output for CI
+
+  ## Pillars
+
+  ZERO, PERF, SEAL, DEPS, DOCS, OTEL, GITL, KNOW, RDME,
+  TACH, NMND, NWB, FLLM, M5M, NCLB, NLLB
+
+  ## Exit Codes
+
+  - 0: All checks passed
+  - 1: Violations found
+  """
+
+  use Mix.Task
+
+  @shortdoc "Enforce all 16 doctrine pillars (canonical source of truth)"
+
+  alias Mix.Tasks.Check.Doctrines.{
+    Helpers,
+    Zero,
+    Perf,
+    Seal,
+    Deps,
+    Docs,
+    Otel,
+    Rdme,
+    Tach,
+    Nmnd
+  }
+
+  @all_pillars ~w(zero perf seal deps docs otel rdme tach nmnd nwb fllm m5m nclb nllb gitl know)a
+
+  @pillar_modules %{
+    zero: Zero,
+    perf: Perf,
+    seal: Seal,
+    deps: Deps,
+    docs: Docs,
+    otel: Otel,
+    rdme: Rdme,
+    tach: Tach,
+    nmnd: Nmnd,
+    nwb: Mix.Tasks.Check.Doctrines.Nwb,
+    fllm: Mix.Tasks.Check.Doctrines.Fllm,
+    m5m: Mix.Tasks.Check.Doctrines.M5m,
+    nclb: Mix.Tasks.Check.Doctrines.Nclb,
+    nllb: Mix.Tasks.Check.Doctrines.Nllb,
+    gitl: Mix.Tasks.Check.Doctrines.Gitl,
+    know: Mix.Tasks.Check.Doctrines.Know
+  }
+
+  @impl Mix.Task
+  def run(args) do
+    {opts, _, _} =
+      OptionParser.parse(args,
+        switches: [
+          changed: :boolean,
+          pillar: :string,
+          fix: :boolean,
+          format: :string,
+          verbose: :boolean
+        ],
+        aliases: [c: :changed, p: :pillar, f: :fix, v: :verbose]
+      )
+
+    files = collect_files(opts)
+    pillars = parse_pillars(opts)
+
+    if opts[:verbose] do
+      Mix.shell().info("Checking #{length(pillars)} pillar(s) across #{length(files)} file(s)")
+    end
+
+    results =
+      pillars
+      |> Enum.map(fn pillar ->
+        module = Map.fetch!(@pillar_modules, pillar)
+        {pillar, module.check(files, opts)}
+      end)
+
+    passed = Enum.filter(results, fn {_, r} -> r == :ok end)
+    failed = Enum.reject(results, fn {_, r} -> r == :ok end)
+
+    case opts[:format] do
+      "json" -> output_json(results)
+      _ -> output_text(passed, failed, opts)
+    end
+
+    if failed != [] do
+      Mix.raise("Doctrine enforcement failed: #{length(failed)}/#{length(results)} pillar(s)")
+    end
+  end
+
+  defp collect_files(opts) do
+    if opts[:changed] do
+      Helpers.staged_files()
+    else
+      Helpers.all_lib_files()
+    end
+  end
+
+  defp parse_pillars(opts) do
+    case opts[:pillar] do
+      nil ->
+        @all_pillars
+
+      pillar_str ->
+        pillar_str
+        |> String.split(",", trim: true)
+        |> Enum.map(&String.to_existing_atom(String.trim(&1)))
+        |> Enum.filter(&(&1 in @all_pillars))
+    end
+  end
+
+  defp output_text(passed, failed, opts) do
+    for {pillar, :ok} <- passed do
+      if opts[:verbose], do: Mix.shell().info("  #{pillar}: PASS")
+    end
+
+    for {pillar, {:violations, violations}} <- failed do
+      Mix.shell().error("\n#{String.upcase(to_string(pillar))}: #{length(violations)} violation(s)")
+
+      Enum.each(violations, fn %{file: file, check: check, message: msg} ->
+        Mix.shell().error("  #{file} [#{check}] #{msg}")
+      end)
+    end
+
+    total_violations = Enum.sum(for {_, {:violations, v}} <- failed, do: length(v))
+
+    if failed == [] do
+      Mix.shell().info("All #{length(passed)} doctrine pillars passed.")
+    else
+      Mix.shell().error(
+        "\n#{length(passed)} passed, #{length(failed)} failed (#{total_violations} total violations)"
+      )
+    end
+  end
+
+  defp output_json(results) do
+    data =
+      Enum.map(results, fn
+        {pillar, :ok} ->
+          %{pillar: pillar, status: "pass", violations: []}
+
+        {pillar, {:violations, violations}} ->
+          %{pillar: pillar, status: "fail", violations: violations}
+      end)
+
+    Mix.shell().info(Jason.encode!(data, pretty: true))
+  end
+end

@@ -1,0 +1,91 @@
+# TACH:EXEMPT - Enforcement infrastructure
+defmodule Mix.Tasks.Check.Doctrines.Nclb do
+  @moduledoc """
+  NCLB (No Claim Left Behind) evidence-based validation enforcement.
+
+  Validates that platform statistics in documentation match filesystem reality.
+  Delegates to existing mix prismatic.stats.validate for deep checks.
+  """
+
+  alias Mix.Tasks.Check.Doctrines.Helpers
+
+  @spec check([String.t()], keyword()) :: Helpers.check_result()
+  def check(files, _opts) do
+    # Only run NCLB when documentation files are changed
+    doc_files = Enum.filter(files, fn f ->
+      String.ends_with?(f, ".md") and
+        (String.contains?(f, "CLAUDE") or
+         String.contains?(f, "README") or
+         String.contains?(f, "AGENTS"))
+    end)
+
+    if doc_files == [] and files != [] do
+      :ok
+    else
+      check_stats_accuracy()
+    end
+  end
+
+  defp check_stats_accuracy do
+    violations = []
+
+    # Check app count
+    actual_apps = length(Path.wildcard("apps/*/mix.exs"))
+    violations = violations ++ check_claim("CLAUDE.md", "umbrella_apps", actual_apps)
+
+    # Check agent count
+    actual_agents = length(Path.wildcard(".aiad/agents/**/*.agent.md"))
+    violations = violations ++ check_claim("CLAUDE.md", "aiad_agents", actual_agents)
+
+    # Check source file count
+    actual_sources = length(Path.wildcard("apps/*/lib/**/*.ex"))
+    violations = violations ++ check_claim("CLAUDE.md", "source_files", actual_sources)
+
+    # Check test file count
+    actual_tests = length(Path.wildcard("apps/*/test/**/*_test.exs"))
+    violations = violations ++ check_claim("CLAUDE.md", "test_files", actual_tests)
+
+    Helpers.to_result(violations)
+  end
+
+  defp check_claim(doc_file, metric, actual) do
+    case File.read(doc_file) do
+      {:ok, content} ->
+        # Extract claimed numbers from documentation
+        claimed = extract_claimed_value(content, metric)
+
+        if claimed && abs(claimed - actual) > div(actual, 10) do
+          [Helpers.violation(doc_file, "STALE_CLAIM",
+            "#{metric}: claimed #{claimed}, actual #{actual} (>10% drift).", :nclb)]
+        else
+          []
+        end
+
+      _ ->
+        []
+    end
+  end
+
+  defp extract_claimed_value(content, metric) do
+    pattern =
+      case metric do
+        "umbrella_apps" -> ~r/(\d+)\s*(?:apps|umbrella)/i
+        "aiad_agents" -> ~r/(\d[\d,]*)\s*(?:agents|AIAD agents)/i
+        "source_files" -> ~r/([\d,]+)\s*source files/i
+        "test_files" -> ~r/([\d,]+)\s*test files/i
+        _ -> nil
+      end
+
+    if pattern do
+      case Regex.run(pattern, content) do
+        [_, num_str] ->
+          num_str
+          |> String.replace(",", "")
+          |> String.to_integer()
+
+        _ ->
+          nil
+      end
+    end
+  end
+end

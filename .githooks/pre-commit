@@ -1,47 +1,57 @@
 #!/bin/bash
-# NMND Coverage Enforcement Pre-Commit Hook
-# NO MERCY, NO DOUBTS - Validates changed files compile cleanly
+# Universal Doctrine Enforcement Pre-Commit Hook
+# Authority: ARCHER SUPREME (COSMIC CLEARANCE)
+# Version: 2.0.0
+#
+# Dual-layer enforcement:
+#   Layer 1: mix check.doctrines --changed (canonical Elixir, AST-aware)
+#   Layer 2: Bash hooks in pre-commit.d/ (fast pattern grep, fallback)
 
-echo "🔍 NMND Pre-Commit Validation..."
+echo "Doctrine enforcement (pre-commit)..."
 
-# Check if we're in a merge/rebase
+# Skip during merge/rebase
 if [ -f .git/MERGE_HEAD ] || [ -f .git/REBASE_HEAD ]; then
-  echo "⚠️  Merge/rebase detected, skipping validation"
+  echo "Merge/rebase detected, skipping"
   exit 0
 fi
 
-# Get staged files
 STAGED_FILES=$(git diff --cached --name-only)
-
 if [ -z "$STAGED_FILES" ]; then
-  echo "✅ No changes to validate"
+  echo "No changes to validate"
   exit 0
 fi
 
-# Check for forbidden patterns in staged Elixir files
-echo "🔒 Checking NMND compliance..."
-ELIXIR_FILES=$(echo "$STAGED_FILES" | grep "\.ex$\|\.exs$")
+# Layer 1: Canonical Elixir enforcement
+if command -v mix &>/dev/null; then
+  echo "Running mix check.doctrines --changed ..."
+  if mix check.doctrines --changed 2>/dev/null; then
+    echo "Doctrine enforcement passed"
+    exit 0
+  else
+    echo "Doctrine violations found"
+    exit 1
+  fi
+fi
 
+# Layer 2: Bash fallback (when mix unavailable)
+echo "mix unavailable, using bash hooks..."
+
+ELIXIR_FILES=$(echo "$STAGED_FILES" | grep "\.ex$\|\.exs$")
 if [ -n "$ELIXIR_FILES" ]; then
   for FILE in $ELIXIR_FILES; do
-    if [ -f "$FILE" ]; then
-      # Check for forbidden patterns in lib/ files (not test files)
-      if echo "$FILE" | grep -q "/lib/"; then
-        if grep -n "TODO\|FIXME\|HACK\|XXX" "$FILE" | grep -v "^#" | head -3; then
-          echo "❌ COMMIT REJECTED: Found TODO/FIXME in $FILE"
-          echo "🔥 NMND DOCTRINE: NO MERCY - No shortcuts allowed"
-          exit 1
-        fi
+    if [ -f "$FILE" ] && echo "$FILE" | grep -q "/lib/"; then
+      if grep -n "TODO\|FIXME\|HACK\|XXX" "$FILE" | grep -v "^#" | head -3; then
+        echo "COMMIT REJECTED: Found TODO/FIXME in $FILE"
+        exit 1
       fi
     fi
   done
 fi
 
-# Run additional validation scripts
 if [ -d ".githooks/pre-commit.d" ]; then
   for script in .githooks/pre-commit.d/*; do
     if [ -x "$script" ]; then
-      echo "🔍 Running $(basename $script)..."
+      echo "Running $(basename $script)..."
       "$script"
       if [ $? -ne 0 ]; then
         exit 1
@@ -50,5 +60,5 @@ if [ -d ".githooks/pre-commit.d" ]; then
   done
 fi
 
-echo "✅ NMND validation passed"
+echo "Doctrine enforcement passed"
 exit 0

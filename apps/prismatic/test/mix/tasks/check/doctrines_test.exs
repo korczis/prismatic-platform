@@ -1,0 +1,436 @@
+defmodule Mix.Tasks.Check.DoctrinesTest do
+  use ExUnit.Case, async: true
+
+  alias Mix.Tasks.Check.Doctrines.Helpers
+  alias Mix.Tasks.Check.Doctrines.Zero
+  alias Mix.Tasks.Check.Doctrines.Perf
+  alias Mix.Tasks.Check.Doctrines.Seal
+  alias Mix.Tasks.Check.Doctrines.Docs
+  alias Mix.Tasks.Check.Doctrines.Deps
+  alias Mix.Tasks.Check.Doctrines.Otel
+  alias Mix.Tasks.Check.Doctrines.Rdme
+  alias Mix.Tasks.Check.Doctrines.Tach
+  alias Mix.Tasks.Check.Doctrines.Nmnd
+  alias Mix.Tasks.Check.Doctrines.Nwb
+  alias Mix.Tasks.Check.Doctrines.M5m
+  alias Mix.Tasks.Check.Doctrines.Nclb
+  alias Mix.Tasks.Check.Doctrines.Nllb
+  alias Mix.Tasks.Check.Doctrines.Fllm
+  alias Mix.Tasks.Check.Doctrines.Gitl
+  alias Mix.Tasks.Check.Doctrines.Know
+
+  # ============================================================
+  # Helpers Tests
+  # ============================================================
+
+  describe "Helpers" do
+    test "lib_files_only filters correctly" do
+      files = ["apps/foo/lib/bar.ex", "apps/foo/test/bar_test.exs", "config/dev.exs", "mix.exs"]
+      assert Helpers.lib_files_only(files) == ["apps/foo/lib/bar.ex"]
+    end
+
+    test "excluded? detects excluded paths" do
+      assert Helpers.excluded?("apps/foo/_build/lib/bar.ex")
+      assert Helpers.excluded?("deps/phoenix/lib/phoenix.ex")
+      refute Helpers.excluded?("apps/foo/lib/bar.ex")
+    end
+
+    test "exempt? detects pillar markers" do
+      content = "# ZERO:EXEMPT\ndefmodule Foo do\nend"
+      assert Helpers.exempt?(content, "test.ex", :zero)
+      refute Helpers.exempt?(content, "test.ex", :perf)
+    end
+
+    test "has_marker? detects specific markers" do
+      content = "# ZERO:BARE_RESCUE_OK\nrescue _ -> :ok"
+      assert Helpers.has_marker?(content, "# ZERO:BARE_RESCUE_OK")
+      refute Helpers.has_marker?(content, "# ZERO:TO_ATOM_OK")
+    end
+
+    test "scan_lines finds pattern matches with line numbers" do
+      content = "line one\nString.to_atom(x)\nline three"
+      matches = Helpers.scan_lines(content, ~r/String\.to_atom/)
+      assert [{2, "String.to_atom(x)"}] = matches
+    end
+
+    test "violation creates proper struct" do
+      v = Helpers.violation("file.ex", "CHECK", "message", :zero, 42)
+      assert v.file == "file.ex"
+      assert v.check == "CHECK"
+      assert v.message == "message"
+      assert v.pillar == :zero
+      assert v.line == 42
+    end
+
+    test "to_result returns :ok for empty list" do
+      assert Helpers.to_result([]) == :ok
+    end
+
+    test "to_result wraps non-empty list" do
+      violations = [Helpers.violation("f", "C", "m", :zero)]
+      assert {:violations, ^violations} = Helpers.to_result(violations)
+    end
+
+    test "app_dirs discovers umbrella apps" do
+      # app_dirs uses relative paths, so works from project root
+      # In umbrella tests, Mix.Project.deps_paths gives us the root
+      root = Mix.Project.deps_paths() |> Map.values() |> List.first() |> Path.dirname() |> Path.dirname()
+      dirs = Path.wildcard(Path.join(root, "apps/*/mix.exs")) |> Enum.map(&Path.dirname/1)
+
+      assert is_list(dirs)
+      assert length(dirs) > 100
+    end
+
+    test "discover_modules finds defmodule names" do
+      modules = Helpers.discover_modules("apps/prismatic")
+      assert is_list(modules)
+      assert Enum.any?(modules, &String.starts_with?(&1, "Prismatic"))
+    end
+  end
+
+  # ============================================================
+  # ZERO Pillar Tests
+  # ============================================================
+
+  describe "Zero pillar" do
+    test "detects String.to_atom" do
+      file = create_temp_file("""
+      defmodule Foo do
+        def bar(x), do: String.to_atom(x)
+      end
+      """)
+
+      assert {:violations, violations} = Zero.check([file], [])
+      assert Enum.any?(violations, &(&1.check == "STRING_TO_ATOM"))
+    after
+      cleanup_temp_files()
+    end
+
+    test "passes with String.to_existing_atom" do
+      file = create_temp_file("""
+      defmodule Foo do
+        def bar(x), do: String.to_existing_atom(x)
+      end
+      """)
+
+      assert :ok = Zero.check([file], [])
+    after
+      cleanup_temp_files()
+    end
+
+    test "detects bare rescue" do
+      file = create_temp_file("""
+      defmodule Foo do
+        def bar do
+          something()
+        rescue
+          _ -> :error
+        end
+      end
+      """)
+
+      assert {:violations, violations} = Zero.check([file], [])
+      assert Enum.any?(violations, &(&1.check == "BARE_RESCUE"))
+    after
+      cleanup_temp_files()
+    end
+
+    test "respects ZERO:EXEMPT marker" do
+      file = create_temp_file("""
+      # ZERO:EXEMPT
+      defmodule Foo do
+        def bar(x), do: String.to_atom(x)
+      end
+      """)
+
+      assert :ok = Zero.check([file], [])
+    after
+      cleanup_temp_files()
+    end
+
+    test "detects unsafe binary_to_term" do
+      file = create_temp_file("""
+      defmodule Foo do
+        def bar(data), do: :erlang.binary_to_term(data)
+      end
+      """)
+
+      assert {:violations, violations} = Zero.check([file], [])
+      assert Enum.any?(violations, &(&1.check == "UNSAFE_DESERIALIZE"))
+    after
+      cleanup_temp_files()
+    end
+
+    test "passes with safe binary_to_term" do
+      file = create_temp_file("""
+      defmodule Foo do
+        def bar(data), do: :erlang.binary_to_term(data, [:safe])
+      end
+      """)
+
+      assert :ok = Zero.check([file], [])
+    after
+      cleanup_temp_files()
+    end
+  end
+
+  # ============================================================
+  # PERF Pillar Tests
+  # ============================================================
+
+  describe "Perf pillar" do
+    test "detects Enum.count for emptiness" do
+      file = create_temp_file("""
+      defmodule Foo do
+        def bar(list) do
+          if Enum.count(list) == 0, do: :empty
+        end
+      end
+      """)
+
+      assert {:violations, violations} = Perf.check([file], [])
+      assert Enum.any?(violations, &(&1.check == "ENUM_COUNT_EMPTY"))
+    after
+      cleanup_temp_files()
+    end
+
+    test "detects unbounded Repo.all" do
+      file = create_temp_file("""
+      defmodule Foo do
+        def bar do
+          Repo.all(query)
+        end
+      end
+      """)
+
+      assert {:violations, violations} = Perf.check([file], [])
+      assert Enum.any?(violations, &(&1.check == "UNBOUNDED_QUERY"))
+    after
+      cleanup_temp_files()
+    end
+
+    test "passes Repo.all with limit" do
+      file = create_temp_file("""
+      defmodule Foo do
+        def bar do
+          query
+          |> limit(100)
+          |> Repo.all()
+        end
+      end
+      """)
+
+      assert :ok = Perf.check([file], [])
+    after
+      cleanup_temp_files()
+    end
+  end
+
+  # ============================================================
+  # SEAL Pillar Tests
+  # ============================================================
+
+  describe "Seal pillar" do
+    test "detects SQL injection via fragment" do
+      file = create_temp_file("""
+      defmodule Foo do
+        def bar(value) do
+          fragment("column = '\#{value}'")
+        end
+      end
+      """)
+
+      assert {:violations, violations} = Seal.check([file], [])
+      assert Enum.any?(violations, &(&1.check == "SQL_INJECTION"))
+    after
+      cleanup_temp_files()
+    end
+
+    test "detects Code.eval_string" do
+      file = create_temp_file("""
+      defmodule Foo do
+        def bar(code), do: Code.eval_string(code)
+      end
+      """)
+
+      assert {:violations, violations} = Seal.check([file], [])
+      assert Enum.any?(violations, &(&1.check == "CODE_INJECTION"))
+    after
+      cleanup_temp_files()
+    end
+  end
+
+  # ============================================================
+  # DOCS Pillar Tests
+  # ============================================================
+
+  describe "Docs pillar" do
+    test "detects missing @moduledoc" do
+      file = create_temp_file("""
+      defmodule Foo do
+        def bar, do: :ok
+      end
+      """)
+
+      assert {:violations, violations} = Docs.check([file], [])
+      assert Enum.any?(violations, &(&1.check == "MISSING_MODULEDOC"))
+    after
+      cleanup_temp_files()
+    end
+
+    test "passes with @moduledoc" do
+      file = create_temp_file("""
+      defmodule Foo do
+        @moduledoc "Foo module"
+
+        @doc "Does bar"
+        @spec bar() :: :ok
+        def bar, do: :ok
+      end
+      """)
+
+      result = Docs.check([file], [])
+      # Should not have MISSING_MODULEDOC
+      case result do
+        :ok -> assert true
+        {:violations, vs} -> refute Enum.any?(vs, &(&1.check == "MISSING_MODULEDOC"))
+      end
+    after
+      cleanup_temp_files()
+    end
+  end
+
+  # ============================================================
+  # NMND Pillar Tests
+  # ============================================================
+
+  describe "Nmnd pillar" do
+    test "detects TODO in code" do
+      file = create_temp_file("""
+      defmodule Foo do
+        def bar do
+          TODO implement this
+        end
+      end
+      """)
+
+      assert {:violations, violations} = Nmnd.check([file], [])
+      assert Enum.any?(violations, &(&1.check == "TODO"))
+    after
+      cleanup_temp_files()
+    end
+
+    test "allows TODO in comments" do
+      file = create_temp_file("""
+      defmodule Foo do
+        # TODO: this is fine in a comment
+        def bar, do: :ok
+      end
+      """)
+
+      assert :ok = Nmnd.check([file], [])
+    after
+      cleanup_temp_files()
+    end
+  end
+
+  # ============================================================
+  # RDME Pillar Tests
+  # ============================================================
+
+  describe "Rdme pillar" do
+    test "check_presence finds apps with README" do
+      dirs = Helpers.app_dirs() |> Enum.take(5)
+      violations = Rdme.check_presence(dirs)
+      # All existing apps should have READMEs (100% coverage)
+      assert violations == []
+    end
+
+    test "check_content_quality validates structure" do
+      dirs = Helpers.app_dirs() |> Enum.take(5)
+      violations = Rdme.check_content_quality(dirs)
+      # Existing READMEs should be well-structured
+      assert is_list(violations)
+    end
+
+    test "check_freshness detects module drift" do
+      dirs = ["apps/prismatic"]
+      violations = Rdme.check_freshness(dirs)
+      assert is_list(violations)
+    end
+  end
+
+  # ============================================================
+  # Remaining Pillar Tests (integration-level)
+  # ============================================================
+
+  describe "All pillars run without crash" do
+    test "NWB pillar runs" do
+      assert result = Nwb.check([], [])
+      assert result == :ok
+    end
+
+    test "FLLM pillar runs" do
+      assert result = Fllm.check([], [])
+      assert result == :ok
+    end
+
+    test "M5M pillar runs" do
+      assert result = M5m.check([], [])
+      assert result == :ok
+    end
+
+    test "NCLB pillar runs" do
+      result = Nclb.check([], [])
+      assert result == :ok or match?({:violations, _list}, result)
+    end
+
+    test "NLLB pillar runs" do
+      assert result = Nllb.check([], [])
+      assert result == :ok
+    end
+
+    test "GITL pillar runs" do
+      result = Gitl.check([], [])
+      assert result == :ok or match?({:violations, _list}, result)
+    end
+
+    test "KNOW pillar runs" do
+      assert result = Know.check([], [])
+      assert result == :ok
+    end
+
+    test "DEPS pillar runs on all mix files" do
+      result = Deps.check([], [])
+      assert result == :ok or match?({:violations, _list}, result)
+    end
+
+    test "OTEL pillar runs" do
+      assert result = Otel.check([], [])
+      assert result == :ok
+    end
+
+    test "TACH pillar runs" do
+      assert result = Tach.check([], [])
+      assert result == :ok
+    end
+  end
+
+  # ============================================================
+  # Helpers for test file management
+  # ============================================================
+
+  @temp_dir "apps/_doctrine_test_tmp"
+
+  defp create_temp_file(content) do
+    File.mkdir_p!(Path.join(@temp_dir, "lib"))
+    filename = "test_#{:erlang.unique_integer([:positive])}.ex"
+    path = Path.join([@temp_dir, "lib", filename])
+    File.write!(path, content)
+    path
+  end
+
+  defp cleanup_temp_files do
+    File.rm_rf!(@temp_dir)
+  end
+end

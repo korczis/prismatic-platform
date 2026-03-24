@@ -158,7 +158,7 @@ check_readme_presence() {
         fi
 
         if ! $has_readme; then
-            add_warning "$dir/" "MISSING_README" "Directory has staged files but no README.md. Add one with: echo '# $(basename $dir)' > $readme_path"
+            add_error "$dir/" "MISSING_README" "Directory has staged files but no README.md. Run: mix check.doctrines --pillar rdme --fix"
         fi
     done <<< "$STAGED_FILES"
 }
