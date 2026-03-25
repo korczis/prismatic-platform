@@ -189,7 +189,7 @@ defmodule PrismaticWeb.GlossaryTermLiveTest do
       {:ok, _view, html} = live(conn, "/glossary/actor-model")
 
       assert html =~ "Advanced"
-      assert html =~ "bg-orange-100"
+      assert html =~ "bg-orange-500/20"
     end
 
     test "renders date updated", %{conn: conn} do
@@ -493,11 +493,11 @@ defmodule PrismaticWeb.GlossaryTermLiveTest do
   # ===========================================================================
 
   describe "render/1 - references" do
-    test "renders references section with platform docs", %{conn: conn} do
+    test "renders references section with API reference", %{conn: conn} do
       {:ok, _view, html} = live(conn, "/glossary/actor-model")
 
       assert html =~ "References"
-      assert html =~ "Prismatic Glossary"
+      assert html =~ "API Reference"
     end
   end
 
@@ -526,7 +526,7 @@ defmodule PrismaticWeb.GlossaryTermLiveTest do
       insert_terms([beginner_term])
 
       {:ok, _view, html} = live(conn, "/glossary/beginner-test")
-      assert html =~ "bg-green-100"
+      assert html =~ "bg-green-500/20"
     end
 
     test "complexity_badge_classes returns correct classes for expert", %{conn: conn} do
@@ -549,7 +549,7 @@ defmodule PrismaticWeb.GlossaryTermLiveTest do
       insert_terms([expert_term])
 
       {:ok, _view, html} = live(conn, "/glossary/expert-test")
-      assert html =~ "bg-red-100"
+      assert html =~ "bg-red-500/20"
     end
 
     test "format_date handles valid ISO dates", %{conn: conn} do
