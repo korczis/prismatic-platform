@@ -47,7 +47,7 @@ defmodule PrismaticWeb.Navigation.PropertyNavigationTest do
       oneof(["/enterprise/financial", "/enterprise/revenue", "/enterprise/risk"]),
 
       # AI routes
-      oneof(["/llm", "/prompt-ide", "/agents", "/societies", "/validation"]),
+      oneof(["/llm", "/prompt-ide", "/hub/agents", "/societies", "/validation"]),
 
       # Operations routes
       oneof(["/ops", "/ops?taxonomy=white", "/ops?taxonomy=tactical"]),

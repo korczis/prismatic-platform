@@ -167,7 +167,7 @@ defmodule PrismaticWeb.Integration.ArcherSupremeIntegrationTest do
       assert html =~ "Singularity" or html =~ "Prismatic"
 
       # Check agent registry for available agents
-      {:ok, _view, html} = live(conn, "/agents")
+      {:ok, _view, html} = live(conn, "/hub/agents")
       assert html =~ "Agent" or html =~ "Registry"
 
       # Configure agent management settings
@@ -197,7 +197,7 @@ defmodule PrismaticWeb.Integration.ArcherSupremeIntegrationTest do
 
     test "DevOps engineer agent deployment workflow", %{conn: conn} do
       # Engineer deploys new agent capabilities
-      {:ok, _view, html} = live(conn, "/agents")
+      {:ok, _view, html} = live(conn, "/hub/agents")
       assert html =~ "Agent"
 
       # Configures agent management
@@ -395,7 +395,7 @@ defmodule PrismaticWeb.Integration.ArcherSupremeIntegrationTest do
       assert html =~ "OSINT"
 
       # Agents: Deploy AI agents for analysis
-      {:ok, _view, html} = live(conn, "/agents")
+      {:ok, _view, html} = live(conn, "/hub/agents")
       assert html =~ "Agent"
 
       # Data: Store findings in knowledge graph
@@ -421,7 +421,7 @@ defmodule PrismaticWeb.Integration.ArcherSupremeIntegrationTest do
       assert html =~ "Adapter"
 
       # Agents: Check agent performance
-      {:ok, _view, html} = live(conn, "/agents")
+      {:ok, _view, html} = live(conn, "/hub/agents")
       assert html =~ "Agent"
 
       # System: Review operations dashboard
@@ -443,7 +443,7 @@ defmodule PrismaticWeb.Integration.ArcherSupremeIntegrationTest do
       assert html =~ "Investigation"
 
       # Agents: Understand AI capabilities
-      {:ok, _view, html} = live(conn, "/agents")
+      {:ok, _view, html} = live(conn, "/hub/agents")
       assert html =~ "Agent"
 
       # Data: Learn about data management
@@ -491,7 +491,7 @@ defmodule PrismaticWeb.Integration.ArcherSupremeIntegrationTest do
         # Analyze
         "/investigations",
         # Agents
-        "/agents",
+        "/hub/agents",
         # Data
         "/adapters",
         # System
@@ -516,7 +516,7 @@ defmodule PrismaticWeb.Integration.ArcherSupremeIntegrationTest do
       routes = [
         "/dashboard",
         "/investigations",
-        "/agents",
+        "/hub/agents",
         "/adapters",
         "/ops",
         "/system/cpu",
@@ -555,7 +555,7 @@ defmodule PrismaticWeb.Integration.ArcherSupremeIntegrationTest do
       assert conn.status == 404
 
       # Should be able to recover by navigating to valid routes
-      categories = ["/dashboard", "/investigations", "/agents", "/adapters", "/ops"]
+      categories = ["/dashboard", "/investigations", "/hub/agents", "/adapters", "/ops"]
 
       for route <- categories do
         {:ok, _view, html} = live(conn, route)
@@ -614,7 +614,7 @@ defmodule PrismaticWeb.Integration.ArcherSupremeIntegrationTest do
       assert html =~ "Graph"
 
       # Generate insights with AI agents
-      {:ok, _view, html} = live(conn, "/agents")
+      {:ok, _view, html} = live(conn, "/hub/agents")
       assert html =~ "Agent"
     end
 
@@ -674,7 +674,7 @@ defmodule PrismaticWeb.Integration.ArcherSupremeIntegrationTest do
       assert html =~ "Adapter"
 
       # Monitor agent performance
-      {:ok, _view, html} = live(conn, "/agents")
+      {:ok, _view, html} = live(conn, "/hub/agents")
       assert html =~ "Agent"
 
       # Review system observability

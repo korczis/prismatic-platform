@@ -425,7 +425,7 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
     end
 
     test "agent registry functional", %{conn: conn} do
-      {:ok, view, html} = live(conn, "/agents")
+      {:ok, view, html} = live(conn, "/hub/agents")
 
       # Should load agents page
       assert html =~ "Agent" or html =~ "Registry"

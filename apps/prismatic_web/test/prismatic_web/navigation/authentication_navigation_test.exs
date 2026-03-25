@@ -51,7 +51,7 @@ defmodule PrismaticWeb.Navigation.AuthenticationNavigationTest do
     "/blackboard",
     "/llm",
     "/prompt-ide",
-    "/agents",
+    "/hub/agents",
     "/agents/management",
     "/multi_agent_chat",
     "/societies",
@@ -359,7 +359,7 @@ defmodule PrismaticWeb.Navigation.AuthenticationNavigationTest do
 
     test "session persists across navigation", %{conn: conn} do
       # Navigate through multiple routes
-      routes = ["/dashboard", "/system/cpu", "/osint", "/agents", "/adapters"]
+      routes = ["/dashboard", "/system/cpu", "/osint", "/hub/agents", "/adapters"]
 
       Enum.each(routes, fn route ->
         {:ok, _view, html} = live(conn, route)

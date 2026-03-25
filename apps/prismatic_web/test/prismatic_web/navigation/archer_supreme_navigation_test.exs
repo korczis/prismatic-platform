@@ -101,7 +101,7 @@ defmodule PrismaticWeb.Navigation.ArcherSupremeNavigationTest do
     end
 
     test "agent registry route works", %{conn: conn} do
-      {:ok, _view, html} = live(conn, "/agents")
+      {:ok, _view, html} = live(conn, "/hub/agents")
       assert html =~ "Agent" or html =~ "Registry"
     end
 
@@ -348,7 +348,7 @@ defmodule PrismaticWeb.Navigation.ArcherSupremeNavigationTest do
       routes = [
         "/dashboard",
         "/investigations",
-        "/agents",
+        "/hub/agents",
         "/adapters",
         "/ops"
       ]
@@ -386,7 +386,7 @@ defmodule PrismaticWeb.Navigation.ArcherSupremeNavigationTest do
       assert html =~ "Investigation"
 
       # Navigate to Agents
-      {:ok, _view, html} = live(conn, "/agents")
+      {:ok, _view, html} = live(conn, "/hub/agents")
       assert html =~ "Agent"
 
       # Navigate to Data

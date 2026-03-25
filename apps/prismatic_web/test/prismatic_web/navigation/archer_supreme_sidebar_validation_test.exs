@@ -76,7 +76,7 @@ defmodule PrismaticWeb.Navigation.ArcherSupremeSidebarValidationTest do
       "/perimeter/easm"
     ],
     "PLATFORM" => [
-      "/agents",
+      "/hub/agents",
       "/kernel",
       "/mcp",
       "/blackboard",
@@ -261,7 +261,7 @@ defmodule PrismaticWeb.Navigation.ArcherSupremeSidebarValidationTest do
     end
 
     test "sidebar navigation state is preserved across routes", %{conn: conn} do
-      test_routes = ["/dashboard", "/osint", "/agents", "/adapters", "/system/health"]
+      test_routes = ["/dashboard", "/osint", "/hub/agents", "/adapters", "/system/health"]
 
       Enum.each(test_routes, fn route ->
         {:ok, _view, html} = live(conn, route)
@@ -305,7 +305,7 @@ defmodule PrismaticWeb.Navigation.ArcherSupremeSidebarValidationTest do
   describe "sidebar authentication and authorization" do
     test "unauthenticated users cannot access protected sidebar routes", %{conn: unauthenticated_conn} do
       # Test with unauthenticated connection
-      protected_routes = ["/dashboard", "/osint", "/agents", "/system/health"]
+      protected_routes = ["/dashboard", "/osint", "/hub/agents", "/system/health"]
 
       Enum.each(protected_routes, fn route ->
         conn = get(unauthenticated_conn, route)
@@ -317,7 +317,7 @@ defmodule PrismaticWeb.Navigation.ArcherSupremeSidebarValidationTest do
 
     test "authenticated users can access all sidebar routes", %{conn: conn} do
       # Test subset of critical routes for authentication
-      critical_routes = ["/dashboard", "/osint", "/agents", "/adapters"]
+      critical_routes = ["/dashboard", "/osint", "/hub/agents", "/adapters"]
 
       Enum.each(critical_routes, fn route ->
         result = live(conn, route)

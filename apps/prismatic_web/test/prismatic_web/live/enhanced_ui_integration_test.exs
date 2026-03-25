@@ -71,7 +71,7 @@ defmodule PrismaticWeb.Live.EnhancedUIIntegrationTest do
       assert html =~ "Deploy Agents"
       assert html =~ "New Investigation"
       assert html =~ "/osint/analyze"
-      assert html =~ "/agents"
+      assert html =~ "/hub/agents"
       assert html =~ "/investigations"
     end
 
@@ -122,7 +122,7 @@ defmodule PrismaticWeb.Live.EnhancedUIIntegrationTest do
 
   describe "Agent Registry with Enhanced Flowbite Table" do
     test "renders enhanced agent table with frontmatter data", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/agents")
+      {:ok, view, html} = live(conn, ~p"/hub/agents")
 
       # Check enhanced table structure
       assert html =~ "Advanced Flowbite Data Table"
@@ -142,7 +142,7 @@ defmodule PrismaticWeb.Live.EnhancedUIIntegrationTest do
     end
 
     test "agent table shows rich frontmatter data", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/agents")
+      {:ok, view, html} = live(conn, ~p"/hub/agents")
 
       # Should display various agent data
       assert html =~ "Intel Commander" || html =~ "OSINT Source" || html =~ "Coordinator"
@@ -150,7 +150,7 @@ defmodule PrismaticWeb.Live.EnhancedUIIntegrationTest do
     end
 
     test "agent search functionality", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/agents")
+      {:ok, view, html} = live(conn, ~p"/hub/agents")
 
       # Test search
       view
@@ -163,7 +163,7 @@ defmodule PrismaticWeb.Live.EnhancedUIIntegrationTest do
     end
 
     test "agent classification filtering", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/agents")
+      {:ok, view, html} = live(conn, ~p"/hub/agents")
 
       # Test classification filter
       view
@@ -219,7 +219,7 @@ defmodule PrismaticWeb.Live.EnhancedUIIntegrationTest do
       # Should have quick links
       assert html =~ "/dashboard"
       assert html =~ "/osint"
-      assert html =~ "/agents"
+      assert html =~ "/hub/agents"
       assert html =~ "/investigations"
     end
   end
@@ -259,7 +259,7 @@ defmodule PrismaticWeb.Live.EnhancedUIIntegrationTest do
     end
 
     test "agent registry shows detailed frontmatter information", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/agents")
+      {:ok, view, html} = live(conn, ~p"/hub/agents")
 
       # Check rich agent information display
       assert html =~ "Agent Registry"
@@ -279,7 +279,7 @@ defmodule PrismaticWeb.Live.EnhancedUIIntegrationTest do
       pages = [
         ~p"/dashboard",
         ~p"/osint",
-        ~p"/agents",
+        ~p"/hub/agents",
         ~p"/investigations",
         ~p"/system/cpu",
         ~p"/analytics/operations"
@@ -353,7 +353,7 @@ defmodule PrismaticWeb.Live.EnhancedUIIntegrationTest do
     end
 
     test "agent registry supports multiple interaction modes", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/agents")
+      {:ok, view, html} = live(conn, ~p"/hub/agents")
 
       # Check view mode toggles
       assert html =~ "hero-table-cells"
@@ -409,7 +409,7 @@ defmodule PrismaticWeb.Live.EnhancedUIIntegrationTest do
       assert osint_html =~ "/investigations"
 
       # Test agents context
-      {:ok, agents_view, agents_html} = live(conn, ~p"/agents")
+      {:ok, agents_view, agents_html} = live(conn, ~p"/hub/agents")
       assert agents_html =~ "Create Society" || agents_html =~ "Multi-Agent Chat"
     end
   end
@@ -419,7 +419,7 @@ defmodule PrismaticWeb.Live.EnhancedUIIntegrationTest do
       pages = [
         ~p"/dashboard",
         ~p"/osint",
-        ~p"/agents",
+        ~p"/hub/agents",
         ~p"/investigations",
         ~p"/system/cpu",
         ~p"/analytics/operations"
@@ -501,7 +501,7 @@ defmodule PrismaticWeb.Live.EnhancedUIIntegrationTest do
       |> render_click()
 
       # Should redirect to agent registry
-      assert_redirected(dashboard_view, ~p"/agents")
+      assert_redirected(dashboard_view, ~p"/hub/agents")
     end
 
     test "system health monitoring workflow", %{conn: conn} do
@@ -522,7 +522,7 @@ defmodule PrismaticWeb.Live.EnhancedUIIntegrationTest do
     test "cross-system metrics are consistent", %{conn: conn} do
       {:ok, dashboard_view, dashboard_html} = live(conn, ~p"/dashboard")
       {:ok, osint_view, osint_html} = live(conn, ~p"/osint")
-      {:ok, agents_view, agents_html} = live(conn, ~p"/agents")
+      {:ok, agents_view, agents_html} = live(conn, ~p"/hub/agents")
 
       # Extract metrics from different pages
       # Note: In a real test, we'd parse the HTML to extract actual numbers

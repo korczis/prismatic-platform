@@ -181,7 +181,7 @@ defmodule PrismaticWeb.LiveViewSmokeTest1 do
   test "/agents mounts successfully" do
     conn = build_conn()
     # LiveView should mount without raising
-    result = live(conn, "/agents")
+    result = live(conn, "/hub/agents")
 
     assert match?({:ok, _, _}, result) or
              match?({:error, {:redirect, _}}, result) or

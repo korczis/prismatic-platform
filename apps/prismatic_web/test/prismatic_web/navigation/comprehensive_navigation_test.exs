@@ -104,7 +104,7 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationTest do
         "/singularity",
         "/llm",
         "/prompt-ide",
-        "/agents",
+        "/hub/agents",
         "/agents/management",
         "/multi_agent_chat",
         "/llm-irc-demo",
@@ -190,7 +190,7 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationTest do
     "/osint",
     "/llm",
     "/prompt-ide",
-    "/agents",
+    "/hub/agents",
     "/enterprise/financial",
     "/enterprise/risk",
     "/legal/performance",
@@ -215,7 +215,7 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationTest do
     "/ops?taxonomy=strategic",
     "/analytics/operations",
     "/system/cpu",
-    "/agents",
+    "/hub/agents",
     "/societies",
     "/kernel"
   ]
@@ -234,7 +234,7 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationTest do
         "/adapters",
         "/osint",
         "/llm",
-        "/agents"
+        "/hub/agents"
       ]
 
       Enum.each(protected_routes, fn route ->
@@ -461,7 +461,7 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationTest do
       ai_flow = [
         "/llm",
         "/prompt-ide",
-        "/agents",
+        "/hub/agents",
         "/societies",
         "/validation",
         "/blackboard"

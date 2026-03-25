@@ -201,7 +201,7 @@ defmodule PrismaticWeb.Navigation.RegressionNavigationTest do
         "/analytics/operations",
         "/osint",
         "/enterprise/financial",
-        "/agents",
+        "/hub/agents",
         "/adapters"
       ]
 
@@ -283,7 +283,7 @@ defmodule PrismaticWeb.Navigation.RegressionNavigationTest do
         "/singularity",
         "/llm",
         "/prompt-ide",
-        "/agents",
+        "/hub/agents",
         "/agents/management",
         "/multi_agent_chat",
         "/societies",

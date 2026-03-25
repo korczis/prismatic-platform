@@ -49,7 +49,7 @@ defmodule PrismaticWeb.Navigation.NavigationLinksValidationTest do
     "/perimeter/easm",
 
     # PLATFORM
-    "/agents",
+    "/hub/agents",
     "/kernel",
     "/mcp",
     "/blackboard",
@@ -197,7 +197,7 @@ defmodule PrismaticWeb.Navigation.NavigationLinksValidationTest do
   describe "route authentication validation" do
     test "protected routes require authentication" do
       # Test with unauthenticated connection
-      protected_routes = ["/dashboard", "/osint", "/agents", "/adapters"]
+      protected_routes = ["/dashboard", "/osint", "/hub/agents", "/adapters"]
 
       Enum.each(protected_routes, fn route ->
         conn = get(build_conn(), route)

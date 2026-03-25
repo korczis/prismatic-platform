@@ -85,7 +85,7 @@ defmodule PrismaticWeb.Navigation.IntegrationNavigationTest do
         "/osint",
         "/enterprise/financial",
         "/llm",
-        "/agents",
+        "/hub/agents",
         "/ops",
         "/adapters"
       ]
@@ -148,7 +148,7 @@ defmodule PrismaticWeb.Navigation.IntegrationNavigationTest do
         "/ops",
         "/analytics/operations",
         "/system/cpu",
-        "/agents",
+        "/hub/agents",
         "/societies",
         "/kernel"
       ]
@@ -452,7 +452,7 @@ defmodule PrismaticWeb.Navigation.IntegrationNavigationTest do
         {"/enterprise/financial", "business"},
         {"/ops", "operations"},
         {"/adapters", "platform"},
-        {"/agents", "ai"}
+        {"/hub/agents", "ai"}
       ]
 
       Enum.each(domains, fn {route, domain} ->
@@ -479,7 +479,7 @@ defmodule PrismaticWeb.Navigation.IntegrationNavigationTest do
         # Platform domain
         "/adapters",
         # AI domain
-        "/agents"
+        "/hub/agents"
       ]
 
       Enum.reduce(cross_domain_flow, conn, fn route, conn ->
@@ -565,7 +565,7 @@ defmodule PrismaticWeb.Navigation.IntegrationNavigationTest do
 
     test "concurrent navigation handling", %{conn: conn} do
       # Test multiple concurrent requests
-      routes = ["/dashboard", "/system/cpu", "/osint", "/agents"]
+      routes = ["/dashboard", "/system/cpu", "/osint", "/hub/agents"]
 
       tasks =
         Enum.map(routes, fn route ->

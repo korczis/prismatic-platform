@@ -73,7 +73,7 @@ defmodule PrismaticWeb.PageLoadPerformanceTest do
   ]
 
   @platform_routes [
-    {"/agents", "Agents", :platform},
+    {"/hub/agents", "Agents", :platform},
     {"/kernel", "Kernel", :platform},
     {"/mcp", "MCP", :platform},
     {"/blackboard", "Blackboard", :platform},
@@ -348,7 +348,7 @@ defmodule PrismaticWeb.PageLoadPerformanceTest do
           "/perimeter/assets",
           "/perimeter/compliance",
           "/perimeter/easm",
-          "/agents",
+          "/hub/agents",
           "/kernel",
           "/mcp",
           "/blackboard",
