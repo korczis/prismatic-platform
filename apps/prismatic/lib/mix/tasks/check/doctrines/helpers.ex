@@ -152,6 +152,40 @@ defmodule Mix.Tasks.Check.Doctrines.Helpers do
   end
 
   @doc """
+  Returns the content to scan for a file based on mode.
+
+  In `--changed` mode, returns only the newly-added lines from the staged diff
+  (reconstructed as a single string). This prevents false positives from
+  pre-existing violations in unchanged code.
+
+  In full-scan mode, returns the entire file content.
+
+  Exemption markers are always checked against the full file content.
+  """
+  @spec scannable_content(String.t(), keyword()) :: String.t()
+  def scannable_content(file, opts) do
+    if opts[:changed] do
+      diff_content = new_lines(file)
+
+      if diff_content == "" do
+        # Untracked file (no cached diff) — scan entire file
+        read_file(file)
+      else
+        # Strip leading "+" from diff lines to get clean content
+        diff_content
+        |> String.split("\n")
+        |> Enum.map(fn
+          "+" <> rest -> rest
+          line -> line
+        end)
+        |> Enum.join("\n")
+      end
+    else
+      read_file(file)
+    end
+  end
+
+  @doc """
   Checks if changes are comment-only (no code changes).
   Returns false if the file is not tracked by git (always check untracked files).
   """

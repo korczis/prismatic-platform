@@ -411,7 +411,10 @@ defmodule PrismaticWeb.Contexts.GlossaryContext do
         []
     end
   rescue
-    _ -> []
+    e in [UndefinedFunctionError, ArgumentError, RuntimeError] ->
+      require Logger
+      Logger.warning("#{__MODULE__}.find_related_academy_topics/1 failed: #{Exception.message(e)}")
+      []
   end
 
   @doc """
@@ -434,7 +437,7 @@ defmodule PrismaticWeb.Contexts.GlossaryContext do
         url: "/academy?domain=#{domain}",
         label: "Related Courses",
         description: "Learn courses using this term",
-        count: length(related_topics),
+        count: Enum.count(related_topics),
         topics: related_topics
       },
       labs: %{

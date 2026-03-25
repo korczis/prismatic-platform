@@ -38,27 +38,31 @@ defmodule Mix.Tasks.Check.Doctrines.Zero do
     |> Helpers.to_result()
   end
 
-  defp check_file(file, _opts) do
-    content = Helpers.read_file(file)
+  defp check_file(file, opts) do
+    full_content = Helpers.read_file(file)
 
-    if Helpers.exempt?(content, file, :zero) do
+    if Helpers.exempt?(full_content, file, :zero) do
       []
     else
       if Helpers.comment_only_changes?(file) do
         []
       else
+        # In --changed mode, only scan newly-added lines to avoid
+        # false positives from pre-existing violations in unchanged code.
+        scan_content = Helpers.scannable_content(file, opts)
+
         Enum.flat_map(@checks, fn {_id, pattern, check_name, message, marker} ->
-          check_pattern(file, content, pattern, check_name, message, marker)
+          check_pattern(file, full_content, scan_content, pattern, check_name, message, marker)
         end)
       end
     end
   end
 
-  defp check_pattern(file, content, pattern, check_name, message, marker) do
-    if Helpers.has_marker?(content, "# #{marker}") do
+  defp check_pattern(file, full_content, scan_content, pattern, check_name, message, marker) do
+    if Helpers.has_marker?(full_content, "# #{marker}") do
       []
     else
-      matches = Helpers.scan_lines(content, pattern)
+      matches = Helpers.scan_lines(scan_content, pattern)
 
       # Special case: unsafe_binary - skip if [:safe] is present on same line
       matches =
@@ -71,7 +75,7 @@ defmodule Mix.Tasks.Check.Doctrines.Zero do
         end
 
       # Filter BARE_RESCUE false positives
-      lines_list = String.split(content, "\n")
+      lines_list = String.split(scan_content, "\n")
       matches =
         if check_name == "BARE_RESCUE" do
           Enum.reject(matches, fn {line_num, _text} ->

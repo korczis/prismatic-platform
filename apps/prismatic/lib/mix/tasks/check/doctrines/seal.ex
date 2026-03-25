@@ -39,18 +39,22 @@ defmodule Mix.Tasks.Check.Doctrines.Seal do
     |> Helpers.to_result()
   end
 
-  defp check_file(file, _opts) do
-    content = Helpers.read_file(file)
+  defp check_file(file, opts) do
+    full_content = Helpers.read_file(file)
 
-    if Helpers.exempt?(content, file, :seal) or Helpers.comment_only_changes?(file) do
+    if Helpers.exempt?(full_content, file, :seal) or Helpers.comment_only_changes?(file) do
       []
     else
+      # In --changed mode, only scan newly-added lines to avoid
+      # false positives from pre-existing violations in unchanged code.
+      scan_content = Helpers.scannable_content(file, opts)
+
       pattern_violations =
         Enum.flat_map(@checks, fn {_id, pattern, check_name, message, marker} ->
-          if Helpers.has_marker?(content, "# #{marker}") do
+          if Helpers.has_marker?(full_content, "# #{marker}") do
             []
           else
-            Helpers.scan_lines(content, pattern)
+            Helpers.scan_lines(scan_content, pattern)
             |> Enum.map(fn {line, _} ->
               Helpers.violation(file, check_name, message, :seal, line)
             end)
@@ -58,10 +62,10 @@ defmodule Mix.Tasks.Check.Doctrines.Seal do
         end)
 
       secret_violations =
-        if Helpers.has_marker?(content, "# SEAL:HARDCODED_OK") do
+        if Helpers.has_marker?(full_content, "# SEAL:HARDCODED_OK") do
           []
         else
-          Helpers.scan_lines(content, @secret_pattern)
+          Helpers.scan_lines(scan_content, @secret_pattern)
           |> Enum.map(fn {line, _} ->
             Helpers.violation(file, "HARDCODED_SECRET",
               "Hardcoded secret detected. Use System.get_env/1.", :seal, line)
@@ -69,10 +73,10 @@ defmodule Mix.Tasks.Check.Doctrines.Seal do
         end
 
       log_violations =
-        if Helpers.has_marker?(content, "# SEAL:LOG_SENSITIVE_OK") do
+        if Helpers.has_marker?(full_content, "# SEAL:LOG_SENSITIVE_OK") do
           []
         else
-          Helpers.scan_lines(content, @log_sensitive)
+          Helpers.scan_lines(scan_content, @log_sensitive)
           |> Enum.map(fn {line, _} ->
             Helpers.violation(file, "LOG_SENSITIVE",
               "Sensitive data in log. Redact before logging.", :seal, line)

@@ -136,17 +136,18 @@ defmodule PrismaticWeb.GlossaryHoverController do
   ```
   """
   def bulk(conn, %{"slugs" => slugs} = params) when is_list(slugs) do
-    Logger.debug("[GlossaryHoverAPI] Bulk fetching hover cards", count: length(slugs))
+    slug_count = Enum.count(slugs)
+    Logger.debug("[GlossaryHoverAPI] Bulk fetching hover cards", count: slug_count)
 
     # Limit bulk requests to prevent abuse
-    if length(slugs) > 50 do
+    if slug_count > 50 do
       conn
       |> put_status(:bad_request)
       |> json(%{
         error: "too_many_terms",
         message: "Maximum 50 terms allowed per bulk request",
         limit: 50,
-        requested: length(slugs)
+        requested: slug_count
       })
     else
       results = GlossaryContext.get_bulk_hover_card_data(slugs)
@@ -271,6 +272,6 @@ defmodule PrismaticWeb.GlossaryHoverController do
         end
       end)
 
-    Map.put(counts, :total, length(results))
+    Map.put(counts, :total, Enum.count(results))
   end
 end

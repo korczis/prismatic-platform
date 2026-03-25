@@ -8,16 +8,18 @@ defmodule PrismaticWeb.GlossaryJSON do
   @doc """
   Renders a list of glossary terms.
   """
+  @spec index(%{terms: [map()]}) :: map()
   def index(%{terms: terms}) do
     %{
       terms: Enum.map(terms, &term_summary/1),
-      count: length(terms)
+      count: Enum.count(terms)
     }
   end
 
   @doc """
   Renders a single glossary term with full details.
   """
+  @spec show(%{term: map()}) :: map()
   def show(%{term: term}) do
     %{term: term_details(term)}
   end

@@ -13,6 +13,13 @@ defmodule PrismaticWeb.GlossaryHoverFallback do
 
   use Phoenix.Component
 
+  @doc """
+  Renders the glossary hover fallback card for non-LiveView pages.
+
+  Uses minimal JavaScript with progressive enhancement to provide
+  hover card functionality when LiveView is not available.
+  """
+  @spec render(map()) :: Phoenix.LiveView.Rendered.t()
   def render(assigns) do
     ~H"""
     <!-- Minimal glossary hover fallback for non-LiveView pages -->
