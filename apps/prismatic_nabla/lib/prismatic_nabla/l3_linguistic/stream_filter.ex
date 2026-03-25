@@ -163,7 +163,7 @@ defmodule PrismaticNabla.L3Linguistic.StreamFilter do
     # Find safe split point
     {processable, remainder} = split_at_safe_boundary(combined, state.buffer_size)
 
-    if String.processable == [] do
+    if processable == "" do
       # Not enough content to process safely
       new_state = %{
         state

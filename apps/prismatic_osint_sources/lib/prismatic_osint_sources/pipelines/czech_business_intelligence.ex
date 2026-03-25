@@ -1136,7 +1136,7 @@ defmodule PrismaticOsintSources.Pipelines.CzechBusinessIntelligence do
       String.length(normalized) == 8 ->
         {:ok, normalized}
 
-      String.length(normalized) < 8 and String.normalized != [] ->
+      String.length(normalized) < 8 and normalized != "" ->
         {:ok, String.pad_leading(normalized, 8, "0")}
 
       true ->

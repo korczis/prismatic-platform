@@ -90,7 +90,7 @@ defmodule Sparkline.Analysis.ContentValidator do
 
     # Quick rejection for obviously invalid input
     cond do
-      String.trimmed == [] ->
+      trimmed == "" ->
         build_error_response(:empty_input, 0.0, "Content is empty or whitespace only")
 
       String.length(trimmed) < @min_content_length ->

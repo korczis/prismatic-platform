@@ -364,7 +364,7 @@ defmodule PrismaticOsintNetwork.Tools.Whois do
   # Private Functions
 
   defp validate_target(target) when is_binary(target) do
-    if String.target != [] do
+    if target != "" do
       :ok
     else
       {:error, :invalid_target}

@@ -315,7 +315,7 @@ defmodule PrismaticOsintCore.Infrastructure.SecurityAudit do
   defp trim_and_check(input) do
     trimmed = String.trim(input)
 
-    if String.trimmed != [] do
+    if trimmed != "" do
       {:ok, trimmed}
     else
       {:error, "Input is empty after trimming"}

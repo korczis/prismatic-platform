@@ -117,7 +117,7 @@ defmodule PrismaticNabla.L3Linguistic.PatternMatcher do
     {matchable, remainder} = split_at_boundary(combined)
 
     matches =
-      if String.matchable != [] do
+      if matchable != "" do
         {:ok, tokens} = tokenize_with_offset(matchable, buffer_offset)
         {:ok, matches} = find_violations(tokens, matchable, %{})
         matches

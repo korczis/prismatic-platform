@@ -1153,7 +1153,7 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
 
     cond do
       has_czech -> :czech
-      String.text != [] -> :english
+      text != "" -> :english
       true -> :unknown
     end
   end

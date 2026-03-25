@@ -468,7 +468,7 @@ defmodule PrismaticEvil.Algorithms.PatternDetector do
     punct_intensity = (String.split(text, "!") |> length() |> Kernel.-(1)) * 0.1
 
     caps_ratio =
-      if String.text != [] do
+      if text != "" do
         caps = text |> String.graphemes() |> Enum.count(&(&1 == String.upcase(&1) and &1 =~ ~r/[A-Z]/))
         caps / String.length(text)
       else

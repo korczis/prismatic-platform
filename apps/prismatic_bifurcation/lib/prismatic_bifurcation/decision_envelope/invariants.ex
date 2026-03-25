@@ -254,7 +254,7 @@ defmodule PrismaticBifurcation.DecisionEnvelope.Invariants do
 
   # I5: Source Provenance (non-empty source)
   def check_invariant(:i5, %DecisionEnvelope{source: source}) do
-    if is_binary(source) and String.source != [] do
+    if is_binary(source) and source != "" do
       :ok
     else
       {:violation,

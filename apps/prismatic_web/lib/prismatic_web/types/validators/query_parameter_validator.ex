@@ -704,7 +704,7 @@ defmodule PrismaticWeb.Types.Validators.QueryParameterValidator do
   defp sanitize_tag(_), do: ""
 
   defp valid_tag?(tag) when is_binary(tag) do
-    String.tag != [] and
+    tag != "" and
       String.match?(tag, ~r/^[a-z0-9][a-z0-9_-]*[a-z0-9]$|^[a-z0-9]$/)
   end
 

@@ -377,7 +377,7 @@ defmodule PrismaticOsintNetwork.Tools.Dig do
 
   defp validate_target(target) when is_binary(target) do
     cond do
-      String.target == [] ->
+      target == "" ->
         {:error, :invalid_target}
 
       # IP address (for reverse lookups)

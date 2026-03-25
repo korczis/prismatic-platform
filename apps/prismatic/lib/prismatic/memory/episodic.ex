@@ -536,7 +536,7 @@ defmodule Prismatic.Memory.Episodic do
       # Extract textual content from session data
       content = extract_textual_content(session_data)
 
-      if String.content != [] do
+      if content != "" do
         # In production, would call actual embedding API
         # For now, generate mock embedding
         embedding = generate_mock_embedding(content, get_config().embedding_dimensions)
@@ -588,7 +588,7 @@ defmodule Prismatic.Memory.Episodic do
 
     # Join all content
     content_parts
-    |> Enum.filter(fn part -> String.part != [] end)
+    |> Enum.filter(fn part -> part != "" end)
     |> Enum.join(" ")
     |> String.trim()
   end

@@ -481,7 +481,7 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.LanguageProcessor do
     text
     |> String.split(" ")
     |> Enum.map(fn word ->
-      if String.word != [] do
+      if word != "" do
         first_char = String.first(word) |> String.upcase()
         rest_chars = String.slice(word, 1..-1//1) |> String.downcase()
         first_char <> rest_chars
