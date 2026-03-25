@@ -449,7 +449,7 @@ defmodule Prismatic3NL.QeveBridge do
     %{
       verified: confidence > 0.3,
       confidence_check: confidence,
-      logical_form_valid: String.translation.logical_form != [],
+      logical_form_valid: translation.logical_form != [],
       evidence_present: not Enum.empty?(translation.evidence)
     }
   end

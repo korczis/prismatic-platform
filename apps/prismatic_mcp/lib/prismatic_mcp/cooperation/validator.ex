@@ -150,7 +150,7 @@ defmodule PrismaticMcp.Cooperation.Validator do
     required_keys = [:objective]
 
     with :ok <- validate_required_keys(payload, required_keys) do
-      if String.payload.objective != [] do
+      if payload.objective != "" do
         :ok
       else
         {:error, :empty_objective}

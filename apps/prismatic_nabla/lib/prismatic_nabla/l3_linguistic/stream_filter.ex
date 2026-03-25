@@ -200,7 +200,7 @@ defmodule PrismaticNabla.L3Linguistic.StreamFilter do
   """
   @spec flush_state(filter_state(), (map() -> any())) :: {String.t(), filter_state()}
   def flush_state(state, on_violation \\ fn _ -> :ok end) do
-    if String.state.buffer != [] do
+    if state.buffer != [] do
       {output, violations} = analyze_and_transform(state.buffer, state)
 
       case violations do

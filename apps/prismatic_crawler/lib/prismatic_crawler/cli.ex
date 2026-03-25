@@ -219,7 +219,7 @@ defmodule PrismaticCrawler.CLI do
       IO.puts("   🌐 Website: #{company.preview_data.website || "Not available"}")
       IO.puts("   ⭐ Rating: #{company.preview_data.rating || "Not rated"}")
 
-      if company.description && String.company.description != [] do
+      if company.description && company.description != "" do
         description = String.slice(company.description, 0, 100)
         IO.puts("   📝 Description: #{description}#{if String.length(company.description) > 100, do: "...", else: ""}")
       end

@@ -257,12 +257,13 @@ defmodule Mix.Tasks.Release.Create do
     end
 
     # Display changelog preview
-    if String.result.changelog != [] do
+    if result.changelog != [] do
       Mix.shell().info([
         :bright, "\nChangelog Preview:", :reset
       ])
-      Mix.shell().info(String.slice(result.changelog, 0, 500))
-      if String.length(result.changelog) > 500 do
+      changelog_str = if is_binary(result.changelog), do: result.changelog, else: inspect(result.changelog)
+      Mix.shell().info(String.slice(changelog_str, 0, 500))
+      if String.length(changelog_str) > 500 do
         Mix.shell().info("... (truncated)")
       end
     end

@@ -177,6 +177,54 @@ defmodule Prismatic.MCP.Server do
             []
           end
 
+        # Platform Introspection Tools
+        introspection_tools =
+          if Code.ensure_loaded?(Prismatic.MCP.Tools.PlatformIntrospection) do
+            Prismatic.MCP.Tools.PlatformIntrospection.tool_definitions()
+          else
+            []
+          end
+
+        # Epistemic Tools (knowledge graph reasoning)
+        epistemic_tools =
+          if Code.ensure_loaded?(Prismatic.MCP.Tools.Epistemic) do
+            Prismatic.MCP.Tools.Epistemic.tool_definitions()
+          else
+            []
+          end
+
+        # SEADF Tools (Self-Evolving Autonomous Development Framework)
+        seadf_tools =
+          if Code.ensure_loaded?(Prismatic.MCP.Tools.SEADF) do
+            Prismatic.MCP.Tools.SEADF.tool_definitions()
+          else
+            []
+          end
+
+        # Session Context Tools
+        session_context_tools =
+          if Code.ensure_loaded?(Prismatic.MCP.Tools.SessionContext) do
+            Prismatic.MCP.Tools.SessionContext.tool_definitions()
+          else
+            []
+          end
+
+        # Session Hygiene Tools
+        session_hygiene_tools =
+          if Code.ensure_loaded?(Prismatic.MCP.Tools.SessionHygiene) do
+            Prismatic.MCP.Tools.SessionHygiene.tool_definitions()
+          else
+            []
+          end
+
+        # Pack Tools (source archive creation)
+        pack_tools =
+          if Code.ensure_loaded?(Prismatic.MCP.Tools.Pack) do
+            Prismatic.MCP.Tools.Pack.tool_definitions()
+          else
+            []
+          end
+
         all_tools =
           [
             %{
@@ -200,7 +248,13 @@ defmodule Prismatic.MCP.Server do
             ir_tools ++
             agent_tools ++
             three_nl_tools ++
-            health_tools
+            health_tools ++
+            introspection_tools ++
+            epistemic_tools ++
+            seadf_tools ++
+            session_context_tools ++
+            session_hygiene_tools ++
+            pack_tools
 
         success_response(id, %{"tools" => all_tools})
 
@@ -327,9 +381,70 @@ defmodule Prismatic.MCP.Server do
            %{"code" => "MODULE_NOT_LOADED", "message" => "Health check tools not available"}}
         end
 
+      String.starts_with?(tool_name, "epistemic.") ->
+        # Route to Epistemic knowledge graph tools
+        if Code.ensure_loaded?(Prismatic.MCP.Tools.Epistemic) do
+          Prismatic.MCP.Tools.Epistemic.execute_tool(tool_name, params)
+        else
+          {:error, %{"code" => "MODULE_NOT_LOADED", "message" => "Epistemic tools not available"}}
+        end
+
+      String.starts_with?(tool_name, "seadf.") ->
+        # Route to SEADF (Self-Evolving Autonomous Development Framework) tools
+        if Code.ensure_loaded?(Prismatic.MCP.Tools.SEADF) do
+          Prismatic.MCP.Tools.SEADF.execute_tool(tool_name, params)
+        else
+          {:error, %{"code" => "MODULE_NOT_LOADED", "message" => "SEADF tools not available"}}
+        end
+
+      String.starts_with?(tool_name, "session.context.") ->
+        # Route to Session Context tools
+        if Code.ensure_loaded?(Prismatic.MCP.Tools.SessionContext) do
+          Prismatic.MCP.Tools.SessionContext.execute_tool(tool_name, params)
+        else
+          {:error,
+           %{"code" => "MODULE_NOT_LOADED", "message" => "Session context tools not available"}}
+        end
+
+      String.starts_with?(tool_name, "session.hygiene.") or
+          String.starts_with?(tool_name, "session.") ->
+        # Route to Session Hygiene/Context tools (session.* namespace)
+        cond do
+          String.starts_with?(tool_name, "session.hygiene.") and
+              Code.ensure_loaded?(Prismatic.MCP.Tools.SessionHygiene) ->
+            Prismatic.MCP.Tools.SessionHygiene.execute_tool(tool_name, params)
+
+          Code.ensure_loaded?(Prismatic.MCP.Tools.SessionContext) ->
+            Prismatic.MCP.Tools.SessionContext.execute_tool(tool_name, params)
+
+          Code.ensure_loaded?(Prismatic.MCP.Tools.SessionHygiene) ->
+            Prismatic.MCP.Tools.SessionHygiene.execute_tool(tool_name, params)
+
+          true ->
+            {:error,
+             %{"code" => "MODULE_NOT_LOADED", "message" => "Session tools not available"}}
+        end
+
+      String.starts_with?(tool_name, "pack.") ->
+        # Route to Pack (source archive) tools
+        if Code.ensure_loaded?(Prismatic.MCP.Tools.Pack) do
+          Prismatic.MCP.Tools.Pack.execute_tool(tool_name, params)
+        else
+          {:error, %{"code" => "MODULE_NOT_LOADED", "message" => "Pack tools not available"}}
+        end
+
       tool_name == "search_osint" ->
         # Built-in OSINT search tool
         {:ok, %{"results" => [], "query" => params["query"]}}
+
+      tool_name in ~w(compile_check credo_analysis test_run route_list module_info xref_graph doctrine_check app_list) ->
+        # Route to Platform Introspection tools
+        if Code.ensure_loaded?(Prismatic.MCP.Tools.PlatformIntrospection) do
+          Prismatic.MCP.Tools.PlatformIntrospection.execute_tool(tool_name, params)
+        else
+          {:error,
+           %{"code" => "MODULE_NOT_LOADED", "message" => "Platform introspection tools not available"}}
+        end
 
       true ->
         {:error, %{"code" => "UNKNOWN_TOOL", "message" => "Tool not found: #{tool_name}"}}
