@@ -69,7 +69,7 @@ defmodule PrismaticWeb.AgentRegistryGitTreesFixTest do
 
       assert is_list(agents)
       # In test environment, should find agents in .aiad/agents/ or .claude/agents/
-      assert length(agents) > 0,
+      assert agents != [],
              "Agent registry should find agents on disk, got 0. Check .aiad/agents/ directory."
     end
 

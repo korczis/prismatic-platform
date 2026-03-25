@@ -136,10 +136,10 @@ defmodule PrismaticWeb.Components.NavigationComprehensiveTest do
       assert html =~ "Developer Hub"
     end
 
-    test "links to Agents at /agents" do
+    test "links to Agents at /hub/agents" do
       html = render_component(&Navigation.main_navbar/1, %{})
 
-      assert html =~ ~s(href="/agents")
+      assert html =~ ~s(href="/hub/agents")
     end
 
     test "links to API Reference at /swaggerui" do

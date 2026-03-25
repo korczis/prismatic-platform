@@ -306,7 +306,7 @@ defmodule PrismaticWeb.Flowbite.LandingLiveTest do
         "/legal/cases",
         "/osint/czech-legal",
         "/llm",
-        "/agents",
+        "/hub/agents",
         "/flowbite-ai",
         "/analytics/operations",
         "/system/cpu",

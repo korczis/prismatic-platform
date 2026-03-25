@@ -130,7 +130,7 @@ defmodule PrismaticWeb.SimpleRoutesTest do
         "/investigations",
         "/osint",
         "/mcp",
-        "/agents",
+        "/hub/agents",
         "/ops",
         "/adapters",
         "/migrations"

@@ -80,7 +80,7 @@ defmodule PrismaticWeb.RoutesTest do
     end
 
     test "agents page redirects to login when not authenticated", %{conn: conn} do
-      conn = get(conn, ~p"/agents")
+      conn = get(conn, ~p"/hub/agents")
       assert redirected_to(conn) =~ "/users/log_in"
     end
 
@@ -164,7 +164,7 @@ defmodule PrismaticWeb.RoutesTest do
     end
 
     test "agents main page loads", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/agents")
+      {:ok, _view, html} = live(conn, ~p"/hub/agents")
       assert is_binary(html)
     end
 

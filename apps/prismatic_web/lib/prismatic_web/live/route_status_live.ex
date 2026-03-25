@@ -16,7 +16,7 @@ defmodule PrismaticWeb.RouteStatusLive do
     %{path: "/mcp", name: "MCP Dashboard", description: "Model Context Protocol monitoring"},
     %{path: "/cognition", name: "Cognition", description: "Traits and modalities system"},
     %{path: "/validation", name: "Validation", description: "Validation orchestrator"},
-    %{path: "/agents", name: "Agent Registry", description: "Agent management system"},
+    %{path: "/hub/agents", name: "Agent Registry", description: "Agent management system"},
     %{path: "/agents/management", name: "Agent Management", description: "Agent operations"},
     %{path: "/societies", name: "Societies", description: "Agent collaboration groups"},
     %{path: "/mirror", name: "System Mirror", description: "System introspection"},

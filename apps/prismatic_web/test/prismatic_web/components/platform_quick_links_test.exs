@@ -29,7 +29,7 @@ defmodule PrismaticWeb.Components.PlatformQuickLinksTest do
       assert html =~ "/academy"
       assert html =~ "/ide-revamped"
       assert html =~ "/dd/cases"
-      assert html =~ "/agents"
+      assert html =~ "/hub/agents"
       assert html =~ "/swaggerui"
     end
 

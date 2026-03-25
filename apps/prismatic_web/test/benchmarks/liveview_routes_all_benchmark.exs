@@ -219,7 +219,7 @@ defmodule PrismaticWeb.LiveViewRoutes.AllRoutesBenchmark do
     {"/kernel/adr", "Kernel ADR"},
     {"/kernel/settings", "Kernel Settings"},
     {"/kernel/ai-platform", "Kernel AI Platform"},
-    {"/agents", "Agent Registry"},
+    {"/hub/agents", "Agent Registry"},
     {"/agent-builder", "Agent Builder"},
     {"/agent-monitoring", "Agent Monitoring"},
     {"/agent-management", "Agent Management"},

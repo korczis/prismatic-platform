@@ -23,7 +23,7 @@ defmodule PrismaticWeb.AgentDetailLive do
         {:ok,
          socket
          |> put_flash(:error, "Agent not found")
-         |> push_navigate(to: ~p"/agents")}
+         |> push_navigate(to: ~p"/hub/agents")}
 
       agent ->
         {:ok,

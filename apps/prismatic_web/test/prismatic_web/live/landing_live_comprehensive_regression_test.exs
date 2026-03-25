@@ -64,7 +64,7 @@ defmodule PrismaticWeb.LandingLiveComprehensiveRegressionTest do
     "/legal/documents",
 
     # Agents
-    "/agents"
+    "/hub/agents"
   ]
 
   describe "CRITICAL: Landing Page Regression Tests" do
@@ -159,7 +159,7 @@ defmodule PrismaticWeb.LandingLiveComprehensiveRegressionTest do
              "/analytics",
              "/legal",
              "/llm",
-             "/agents",
+             "/hub/agents",
              "/flowbite-ai"
            ] do
           assert has_element?(view, "a[href='#{route}'], button[phx-value-path='#{route}']")

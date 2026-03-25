@@ -44,7 +44,7 @@ defmodule PrismaticWeb.Flowbite.LandingComprehensiveTest do
     %{
       name: "AI Agent Hub",
       description: "Advanced LLM agent management, conversation systems",
-      links: ["/llm", "/agents", "/flowbite-ai"],
+      links: ["/llm", "/hub/agents", "/flowbite-ai"],
       color: "pink"
     },
     %{
@@ -162,7 +162,7 @@ defmodule PrismaticWeb.Flowbite.LandingComprehensiveTest do
         "/legal/compliance",
         "/legal/documents",
         "/llm",
-        "/agents",
+        "/hub/agents",
         "/flowbite-ai",
         "/blackboard",
         "/ide",

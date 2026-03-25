@@ -12,7 +12,7 @@ defmodule PrismaticWeb.AgentRegistryLiveTest do
 
   describe "mount/3" do
     test "mounts without crash", %{conn: conn} do
-      case live(conn, "/agents") do
+      case live(conn, "/hub/agents") do
         {:ok, _view, html} ->
           assert is_binary(html)
 

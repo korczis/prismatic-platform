@@ -354,7 +354,7 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
 
   describe "agent routes" do
     test "GET /agents - Agents index", %{conn: conn} do
-      assert test_live_route(conn, "/agents", ["Agent", "Prismatic"])
+      assert test_live_route(conn, "/hub/agents", ["Agent", "Prismatic"])
     end
 
     test "GET /agents/management - Agent management", %{conn: conn} do

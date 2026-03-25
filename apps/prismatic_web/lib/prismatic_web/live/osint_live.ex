@@ -97,7 +97,7 @@ defmodule PrismaticWeb.OsintLive do
                 {@investigations_count} Active Cases
               </.link>
               <.link
-                navigate="/agents"
+                navigate="/hub/agents"
                 class="inline-flex items-center text-xs text-purple-400 hover:text-purple-300"
               >
                 <.icon name="hero-user-group" class="w-3 h-3 mr-1" />

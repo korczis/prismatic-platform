@@ -199,7 +199,7 @@ defmodule PrismaticWeb.LandingLiveV2 do
                 {"LLM Hub", "/llm", "Agent management"},
                 {"IDE Workspace", "/ide", "Development"},
                 {"Blackboard", "/blackboard", "Coordination"},
-                {"Agents", "/agents", "AI agents"}
+                {"Agents", "/hub/agents", "AI agents"}
               ]}
             />
           </div>

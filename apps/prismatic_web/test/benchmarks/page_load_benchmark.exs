@@ -54,7 +54,7 @@ defmodule PrismaticWeb.PageLoadBenchmark do
     {"/perimeter/compliance", "Perimeter Compliance"},
     {"/perimeter/easm", "EASM"},
     # Platform
-    {"/agents", "Agents"},
+    {"/hub/agents", "Agents"},
     {"/kernel", "Kernel"},
     {"/mcp", "MCP"},
     {"/blackboard", "Blackboard"},

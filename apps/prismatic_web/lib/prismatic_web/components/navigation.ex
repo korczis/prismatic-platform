@@ -1572,7 +1572,7 @@ defmodule PrismaticWeb.Components.Navigation do
   defp developers_group_active?(assigns) do
     RoutingContext.section_active?(
       assigns,
-      ["/dashboard", "/agents", "/prompts", "/llm", "/analytics", "/swaggerui"],
+      ["/dashboard", "/hub/agents", "/prompts", "/llm", "/analytics", "/swaggerui"],
       [:hub, :dashboard, :agents, :prompts, :llm, :analytics, :blackboard]
     )
   end

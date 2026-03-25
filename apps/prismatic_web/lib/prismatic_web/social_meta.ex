@@ -42,14 +42,14 @@ defmodule PrismaticWeb.SocialMeta do
           "feedback, and influence platform development direction.",
       type: "website"
     },
-    "/agents" => %{
+    "/hub/agents" => %{
       title: "Agent Registry - 530+ Specialized Agents - Prismatic",
       description:
         "Comprehensive agent registry with hierarchical organization, capability mapping, " <>
           "and execution monitoring across 115 umbrella applications.",
       type: "website"
     },
-    "/agents/executions" => %{
+    "/hub/agents/executions" => %{
       title: "Agent Executions - Task Monitoring - Prismatic",
       description:
         "Monitor agent task executions with real-time status, performance metrics, and " <>
@@ -591,7 +591,7 @@ defmodule PrismaticWeb.SocialMeta do
           type: "website"
         }
 
-      String.starts_with?(route, "/agents/") ->
+      String.starts_with?(route, "/hub/agents/") ->
         %{
           title: "Agent Registry - Prismatic",
           description:

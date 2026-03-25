@@ -62,7 +62,7 @@ defmodule PrismaticWeb.RouteVerificationTest do
     end
 
     test "/agents - Agent Registry loads", %{conn: conn} do
-      {:ok, _view, html} = live(conn, "/agents")
+      {:ok, _view, html} = live(conn, "/hub/agents")
       assert html =~ "Agent Registry" || html =~ "Agents"
     end
 
@@ -100,7 +100,7 @@ defmodule PrismaticWeb.RouteVerificationTest do
 
   describe "Route Functionality Checks" do
     test "agents page displays agent list", %{conn: conn} do
-      {:ok, view, _html} = live(conn, "/agents")
+      {:ok, view, _html} = live(conn, "/hub/agents")
 
       # Check for key UI elements
       assert has_element?(view, "[data-testid='agent-card']") or
@@ -152,7 +152,7 @@ defmodule PrismaticWeb.RouteVerificationTest do
 
       # Check that navigation contains links to major sections
       assert html =~ "/dashboard" or html =~ "Dashboard"
-      assert html =~ "/agents" or html =~ "Agents"
+      assert html =~ "/hub/agents" or html =~ "Agents"
       assert html =~ "/llm" or html =~ "LLM"
     end
 
@@ -195,7 +195,7 @@ defmodule PrismaticWeb.RouteVerificationTest do
 
   describe "Performance Checks" do
     test "pages load within reasonable time", %{conn: conn} do
-      routes = ["/", "/dashboard", "/agents", "/llm", "/blackboard"]
+      routes = ["/", "/dashboard", "/hub/agents", "/llm", "/blackboard"]
 
       for route <- routes do
         start_time = System.monotonic_time(:millisecond)
@@ -212,7 +212,7 @@ defmodule PrismaticWeb.RouteVerificationTest do
     test "pages have proper page titles", %{conn: conn} do
       routes_with_titles = [
         {"/", "Prismatic"},
-        {"/agents", "Agent"},
+        {"/hub/agents", "Agent"},
         {"/dashboard", "Dashboard"},
         {"/llm", "LLM"}
       ]
@@ -240,7 +240,7 @@ defmodule PrismaticWeb.RouteVerificationTest do
     test "protected routes handle unauthenticated access", %{conn: conn} do
       # This test assumes some routes require authentication
       # Adjust based on your auth requirements
-      protected_routes = ["/dashboard", "/agents", "/llm"]
+      protected_routes = ["/dashboard", "/hub/agents", "/llm"]
 
       for route <- protected_routes do
         # Should either allow access or redirect to login

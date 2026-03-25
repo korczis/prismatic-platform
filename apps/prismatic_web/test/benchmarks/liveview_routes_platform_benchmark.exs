@@ -41,7 +41,7 @@ defmodule PrismaticWeb.LiveViewRoutes.PlatformBenchmark do
     {"/kernel/ai-platform", "Kernel AI Platform"},
 
     # Agents
-    {"/agents", "Agent Registry"},
+    {"/hub/agents", "Agent Registry"},
     {"/agent-builder", "Agent Builder"},
     {"/agent-monitoring", "Agent Monitoring"},
     {"/agent-management", "Agent Management"},

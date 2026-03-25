@@ -8,8 +8,8 @@ defmodule PrismaticWeb.Live.Routes.AgentRoutesTest do
   import Phoenix.LiveViewTest
 
   @tag :skip_db
-  test "GET /agents mounts successfully", %{conn: conn} do
-    result = live(conn, "/agents")
+  test "GET /hub/agents mounts successfully", %{conn: conn} do
+    result = live(conn, "/hub/agents")
 
     assert match?({:ok, _, _}, result) or
              match?({:error, {:redirect, _}}, result) or
@@ -17,8 +17,8 @@ defmodule PrismaticWeb.Live.Routes.AgentRoutesTest do
   end
 
   @tag :skip_db
-  test "GET /agents/:id mounts with sample id", %{conn: conn} do
-    result = live(conn, "/agents/test-agent-1")
+  test "GET /hub/agents/:id mounts with sample id", %{conn: conn} do
+    result = live(conn, "/hub/agents/test-agent-1")
 
     assert match?({:ok, _, _}, result) or
              match?({:error, {:redirect, _}}, result) or

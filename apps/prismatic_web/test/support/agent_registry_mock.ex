@@ -23,7 +23,7 @@ defmodule PrismaticWeb.Test.AgentRegistryMock do
           [%AgentRegistry.Agent{id: "test", name: "Test Agent"}]
         end)
 
-        {:ok, view, _html} = live(conn, "/agents")
+        {:ok, view, _html} = live(conn, "/hub/agents")
         assert render(view) =~ "Test Agent"
       end
   """

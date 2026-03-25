@@ -1262,7 +1262,7 @@ defmodule PrismaticWeb.Test.RouteRegistry do
     [
       %{
         id: "agents",
-        path: "/agents",
+        path: "/hub/agents",
         method: :get,
         type: :liveview,
         category: :agents,

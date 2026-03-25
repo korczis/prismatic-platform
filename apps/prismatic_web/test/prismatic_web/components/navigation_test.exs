@@ -198,7 +198,7 @@ defmodule PrismaticWeb.Components.NavigationTest do
       html =
         render_component(&Navigation.auto_breadcrumb/1, %{
           current_page: :agents,
-          current_path: "/agents",
+          current_path: "/hub/agents",
           page_title: "Agent Registry"
         })
 

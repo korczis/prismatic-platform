@@ -108,7 +108,7 @@ defmodule PrismaticWeb.Components.CrossDomainNavigationTest do
       assert html =~ "Agents"
       assert html =~ "Dashboard"
       assert html =~ "/osint/analyze"
-      assert html =~ "/agents"
+      assert html =~ "/hub/agents"
     end
   end
 
@@ -164,7 +164,7 @@ defmodule PrismaticWeb.Components.CrossDomainNavigationTest do
 
       assert html =~ "/dashboard"
       assert html =~ "/osint"
-      assert html =~ "/agents"
+      assert html =~ "/hub/agents"
       assert html =~ "/investigations"
     end
   end
@@ -208,7 +208,7 @@ defmodule PrismaticWeb.Components.CrossDomainNavigationTest do
       assert html =~ "Investigate"
       assert html =~ "Agents"
       assert html =~ "/investigations"
-      assert html =~ "/agents"
+      assert html =~ "/hub/agents"
     end
   end
 end

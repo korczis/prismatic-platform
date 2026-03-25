@@ -228,7 +228,7 @@ defmodule PrismaticWeb.GlossaryLive do
             <%!-- Quick Links --%>
             <.sidebar_card title="Quick Links" icon="hero-link">
               <div class="space-y-1">
-                <UnifiedTable.sidebar_link navigate="/agents" icon="hero-user-group" label="Agent Registry" />
+                <UnifiedTable.sidebar_link navigate="/hub/agents" icon="hero-user-group" label="Agent Registry" />
                 <UnifiedTable.sidebar_link navigate="/labs" icon="hero-beaker" label="Labs" />
                 <UnifiedTable.sidebar_link navigate="/academy" icon="hero-academic-cap" label="Academy" />
                 <UnifiedTable.sidebar_link navigate="/osint/toolbox" icon="hero-wrench-screwdriver" label="OSINT Toolbox" />

@@ -202,7 +202,7 @@ defmodule Mix.Tasks.ValidateRoutes do
       String.starts_with?(path, "/osint") -> "osint"
       String.starts_with?(path, "/enterprise") -> "enterprise"
       String.starts_with?(path, "/legal") -> "legal"
-      String.starts_with?(path, "/agents") -> "agents"
+      String.starts_with?(path, "/hub/agents") or String.starts_with?(path, "/agents") -> "agents"
       String.starts_with?(path, "/analytics") or String.starts_with?(path, "/system") -> "operations"
       String.starts_with?(path, "/settings") -> "settings"
       true -> "other"

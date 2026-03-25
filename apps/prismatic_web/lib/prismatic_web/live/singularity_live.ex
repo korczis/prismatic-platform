@@ -94,7 +94,7 @@ defmodule PrismaticWeb.SingularityLive do
   def handle_event("navigate_to_module", %{"module" => module_id}, socket) do
     case module_id do
       "kernel" -> {:noreply, push_navigate(socket, to: ~p"/kernel")}
-      "agents" -> {:noreply, push_navigate(socket, to: ~p"/agents")}
+      "agents" -> {:noreply, push_navigate(socket, to: ~p"/hub/agents")}
       "societies" -> {:noreply, push_navigate(socket, to: ~p"/societies")}
       "cognition" -> {:noreply, push_navigate(socket, to: ~p"/cognition")}
       "osint" -> {:noreply, push_navigate(socket, to: ~p"/osint")}

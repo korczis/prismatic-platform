@@ -35,7 +35,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
             Logger.error("[AgentRegistry] MatchError loading agents: #{inspect(e)}")
             {[], default_stats()}
 
-          e ->
+          e in [RuntimeError, ArgumentError, KeyError, FunctionClauseError] ->
             require Logger
             Logger.error("[AgentRegistry] Error loading agents: #{Exception.message(e)}")
             {[], default_stats()}
@@ -74,7 +74,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
         try do
           load_performance_data(agents)
         rescue
-          e ->
+          e in [RuntimeError, ArgumentError, KeyError, MatchError, FunctionClauseError] ->
             require Logger
             Logger.warning("[AgentRegistry] Error loading performance data: #{Exception.message(e)}")
             default_perf
@@ -88,7 +88,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
         try do
           load_health_data()
         rescue
-          e ->
+          e in [RuntimeError, ArgumentError, KeyError, MatchError, FunctionClauseError] ->
             require Logger
             Logger.warning("[AgentRegistry] Error loading health data: #{Exception.message(e)}")
             default_health
@@ -102,7 +102,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
       :telemetry.execute(
         [:prismatic_web, :agent_registry, :mount],
         %{count: 1},
-        %{agent_count: length(agents), timestamp: System.system_time(:millisecond)}
+        %{agent_count: Enum.count(agents), timestamp: System.system_time(:millisecond)}
       )
     end
 
@@ -178,7 +178,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
     # Emit telemetry event for search
     :telemetry.execute(
       [:prismatic_web, :agent_registry, :search],
-      %{count: 1, results: length(filtered_agents)},
+      %{count: 1, results: Enum.count(filtered_agents)},
       %{query: query, timestamp: System.system_time(:millisecond)}
     )
 
@@ -186,7 +186,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
     Phoenix.PubSub.broadcast(
       Prismatic.PubSub,
       "agent_registry:updates",
-      {:search_performed, %{query: query, result_count: length(filtered_agents)}}
+      {:search_performed, %{query: query, result_count: Enum.count(filtered_agents)}}
     )
 
     socket =
@@ -196,7 +196,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
         if query == "" do
           socket
         else
-          put_toast(socket, :info, "Found #{length(filtered_agents)} agent(s)", duration: 2000)
+          put_toast(socket, :info, "Found #{Enum.count(filtered_agents)} agent(s)", duration: 2000)
         end
       end
 
@@ -231,7 +231,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
     # Emit telemetry event for filter
     :telemetry.execute(
       [:prismatic_web, :agent_registry, :filter],
-      %{count: 1, results: length(filtered_agents)},
+      %{count: 1, results: Enum.count(filtered_agents)},
       %{filter_type: "classification", value: classification, timestamp: System.system_time(:millisecond)}
     )
 
@@ -239,7 +239,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
     Phoenix.PubSub.broadcast(
       Prismatic.PubSub,
       "agent_registry:updates",
-      {:filter_applied, %{type: "classification", value: classification, result_count: length(filtered_agents)}}
+      {:filter_applied, %{type: "classification", value: classification, result_count: Enum.count(filtered_agents)}}
     )
 
     {:noreply,
@@ -331,7 +331,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
      |> assign(:selected_agent, agent)
      |> assign(:show_details, true)
      |> put_toast(:success, "Viewing agent: #{agent.name}", duration: 2000)
-     |> push_patch(to: ~p"/agents/#{agent_id}")}
+     |> push_patch(to: ~p"/hub/agents/#{agent_id}")}
   end
 
   @impl true
@@ -341,7 +341,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
      socket
      |> assign(:show_details, false)
      |> assign(:selected_agent, nil)
-     |> push_patch(to: ~p"/agents")}
+     |> push_patch(to: ~p"/hub/agents")}
   end
 
   @impl true
@@ -548,12 +548,12 @@ defmodule PrismaticWeb.AgentRegistryLive do
           <div class="px-3 py-1.5 bg-white/[0.03] rounded-lg border border-white/10 flex items-center gap-2">
             <.icon name="hero-arrow-trending-up" class="w-4 h-4 text-gray-500" />
             <span class="text-sm text-gray-400">Tiers</span>
-            <span class="text-sm font-semibold text-white">{length(@tiers)}</span>
+            <span class="text-sm font-semibold text-white">{Enum.count(@tiers)}</span>
           </div>
           <div class="px-3 py-1.5 bg-white/[0.03] rounded-lg border border-white/10 flex items-center gap-2">
             <.icon name="hero-funnel" class="w-4 h-4 text-gray-500" />
             <span class="text-sm text-gray-400">Filtered</span>
-            <span class="text-sm font-semibold text-white">{length(@filtered_agents)}</span>
+            <span class="text-sm font-semibold text-white">{Enum.count(@filtered_agents)}</span>
           </div>
         </div>
       </div>
@@ -1278,14 +1278,14 @@ defmodule PrismaticWeb.AgentRegistryLive do
   end
 
   defp get_pagination_info(agents, page, per_page) do
-    total = length(agents)
+    total = Enum.count(agents)
     start_item = (page - 1) * per_page + 1
     end_item = min(page * per_page, total)
     "#{start_item}-#{end_item} of #{total}"
   end
 
   defp get_total_pages(agents, per_page) do
-    total = length(agents)
+    total = Enum.count(agents)
     ceil(total / per_page)
   end
 
@@ -1413,9 +1413,9 @@ defmodule PrismaticWeb.AgentRegistryLive do
                       {String.slice(capability, 0, 18)}{if String.length(capability) > 18, do: "..."}
                     </span>
                   <% end %>
-                  <%= if length(agent.capabilities) > 2 do %>
+                  <%= if Enum.count(agent.capabilities) > 2 do %>
                     <span class="px-1.5 py-0.5 text-xs text-gray-600">
-                      +{length(agent.capabilities) - 2}
+                      +{Enum.count(agent.capabilities) - 2}
                     </span>
                   <% end %>
                 </div>
@@ -1495,7 +1495,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
           <% end %>
           <%= if agent.capabilities && agent.capabilities != [] do %>
             <span class="px-1.5 py-0.5 text-xs bg-gray-500/10 text-gray-500 rounded">
-              {length(agent.capabilities)} capabilities
+              {Enum.count(agent.capabilities)} capabilities
             </span>
           <% end %>
         </div>

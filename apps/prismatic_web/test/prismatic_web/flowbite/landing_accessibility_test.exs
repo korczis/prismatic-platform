@@ -125,7 +125,7 @@ defmodule PrismaticWeb.Flowbite.LandingAccessibilityTest do
         "/adapters",
         "/migrations",
         "/llm",
-        "/agents",
+        "/hub/agents",
         "/analytics/operations"
       ]
 

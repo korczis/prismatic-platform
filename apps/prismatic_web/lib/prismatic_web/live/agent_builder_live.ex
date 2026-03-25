@@ -397,7 +397,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
         </div>
 
         <.link
-          navigate={~p"/agents"}
+          navigate={~p"/hub/agents"}
           class="px-4 py-2 bg-white/5 text-gray-300 rounded-lg hover:bg-white/10 transition-colors"
         >
           <.icon name="hero-arrow-left" class="h-4 w-4 mr-2 inline" /> Back to Agents
