@@ -25,6 +25,15 @@ Critical Infrastructure Operators (CIOs) face escalating threats and complex reg
 
 ---
 
+## Navigation
+
+- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
+- **[benchmark/](./benchmark/)** - Performance benchmarks (API, load, memory)
+- **[sales/](./sales/)** - Case study templates and sales materials
+- **[Platform Root](../../README.md)** - Main documentation
+
+---
+
 ## 2. Architecture & Design
 
 `prismatic_cer` functions as a central compliance engine, integrating OSINT data, risk assessment logic, and reporting capabilities to ensure adherence to critical infrastructure regulations.

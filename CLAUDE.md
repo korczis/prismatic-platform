@@ -1,9 +1,9 @@
 # CLAUDE.md - Prismatic Platform Navigation Hub
 
-**Version**: 18.0.0 (15-PILLAR DOCTRINE COMPLETE)
+**Version**: 18.2.0 (17-PILLAR DOCTRINE COMPLETE)
 **Last Updated**: 2026-03-23
 **Platform Statistics**: 1,090 AIAD agents | 225 AIAD commands | 141 apps | 17,106 source files | 5,861 test files | **ALL 15 DOCTRINES ACTIVE** | **ZERO COMPILATION WARNINGS**
-**Doctrine**: **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW** - 15-pillar enforcement: architecture, execution, permanence, design system, time discipline, evidence validation, testing assurance, runtime safety, performance gates, security locks, dependency hygiene, documentation completeness, observability enforcement, traceability linkage, knowledge coverage
+**Doctrine**: **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB** - 17-pillar enforcement: architecture, execution, permanence, design system, time discipline, evidence validation, testing assurance, runtime safety, performance gates, security locks, dependency hygiene, documentation completeness, observability enforcement, traceability linkage, knowledge coverage, README enforcement, link integrity
 
 ---
 
@@ -33,7 +33,7 @@
         <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
     </svg>
     <div>
-        <span class="font-medium text-red-200">🚨 CRITICAL: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW - 15 PILLARS MANDATORY EVERY SESSION</span>
+        <span class="font-medium text-red-200">🚨 CRITICAL: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW - 17 PILLARS MANDATORY EVERY SESSION</span>
         <ul class="mt-1 list-disc list-inside text-red-300">
             <li>**3NL (THREE-NESTED-LOOPS)**: ALL SESSIONS MUST OPERATE L1+L2+L3 SIMULTANEOUSLY</li>
             <li>**NMND (NO MERCY, NO DOUBTS)**: ZERO TOLERANCE + DECISIVE EXECUTION MANDATORY</li>
@@ -56,8 +56,8 @@
     </div>
 </div>
 
-### **15-PILLAR DOCTRINE INTEGRATION MANDATE** (COSMIC CLEARANCE)
-### 3NL + NMND + NWB + FLLM + M5M + NCLB + TACH + ZERO + PERF + SEAL + DEPS + DOCS + OTEL + GITL + KNOW
+### **17-PILLAR DOCTRINE INTEGRATION MANDATE** (COSMIC CLEARANCE)
+### 3NL + NMND + NWB + FLLM + M5M + NCLB + TACH + ZERO + PERF + SEAL + DEPS + DOCS + OTEL + GITL + KNOW + RDME
 
 <div class="p-6 bg-red-900/50 border-2 border-red-500 rounded-lg mb-6">
     <div class="flex items-center mb-4">
@@ -204,8 +204,26 @@
                     <li>• Knowledge triad connected</li>
                 </ul>
             </div>
+            <div class="p-4 bg-lime-900/50 border border-lime-500 rounded">
+                <h5 class="font-bold text-lime-200 mb-2">RDME README</h5>
+                <ul class="text-sm text-lime-100 space-y-1">
+                    <li>• README.md in every app</li>
+                    <li>• Parent navigation links</li>
+                    <li>• Standard structure enforced</li>
+                    <li>• 141/141 apps covered</li>
+                </ul>
+            </div>
+            <div class="p-4 bg-fuchsia-900/50 border border-fuchsia-500 rounded">
+                <h5 class="font-bold text-fuchsia-200 mb-2">NLLB LINKS</h5>
+                <ul class="text-sm text-fuchsia-100 space-y-1">
+                    <li>• No Link Left Behind</li>
+                    <li>• All internal links resolve</li>
+                    <li>• Pre-commit hook enforced</li>
+                    <li>• Zola content symlink validated</li>
+                </ul>
+            </div>
         </div>
-        <p class="text-center font-bold text-lg border-t border-red-500 pt-4">**15 PILLARS | NO EXCEPTIONS | NO BYPASSES | NO DELAYS**</p>
+        <p class="text-center font-bold text-lg border-t border-red-500 pt-4">**17 PILLARS | NO EXCEPTIONS | NO BYPASSES | NO DELAYS**</p>
     </div>
 </div>
 
@@ -582,6 +600,8 @@ Evidence Status: ✅ Claims automatically synchronized across docs
 ✅ OTEL Observability Enforcement (telemetry, logging, instrumentation)
 ✅ GITL Traceability Linkage (commit-issue linkage, milestones, labels)
 ✅ KNOW Knowledge Coverage (glossary, academy topics, labs exercises)
+✅ RDME README Enforcement (README.md presence, parent links, standard structure)
+✅ NLLB Link Integrity (internal links resolve, no dead documentation links)
 ```
 
 **Automatic Rejection Criteria**:
@@ -610,6 +630,8 @@ Evidence Status: ✅ Claims automatically synchronized across docs
 - ❌ **OTEL VIOLATIONS**: GenServer/Controller without telemetry, silent rescue blocks
 - ❌ **GITL VIOLATIONS**: Commits without GitLab issue reference, issues without labels/milestones
 - ❌ **KNOW VIOLATIONS**: New features without Academy/Glossary/Labs coverage
+- ❌ **RDME VIOLATIONS**: Umbrella app without README.md or missing parent navigation links
+- ❌ **NLLB VIOLATIONS**: Internal documentation links that resolve to non-existent files
 
 **Enforcement Commands**:
 ```bash

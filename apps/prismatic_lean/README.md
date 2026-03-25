@@ -15,6 +15,7 @@
 - **[Apps Overview](../README.md)** - All applications
 - **[Platform Root](../../README.md)** - Main documentation
 - **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
+- **[prismatic_verification/](./prismatic_verification/)** - Lean4 verification proofs
 - **[Lean4](../prismatic_lean4/README.md)** - Lean 4 formal verification
 
 ---

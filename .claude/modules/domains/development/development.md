@@ -32,28 +32,56 @@ just test      # Full test suite + coverage
 ## Banned Code Patterns (ZERO+PERF+SEAL)
 
 **Runtime Safety (ZERO)**:
-- `String.to_atom/1` → `String.to_existing_atom/1` (atom table exhaustion)
-- `rescue _` → `rescue e in [SpecificError]` (silent error swallowing)
-- `:erlang.binary_to_term(data)` → `binary_to_term(data, [:safe])` (code execution)
-- `Process.sleep` in GenServers → `receive do after N -> :ok end` (message blocking)
-- `map.key` on plain maps in HEEx → `Map.get(map, :key)` (KeyError on missing keys)
+- `String.to_atom/1` -> `String.to_existing_atom/1` (atom table exhaustion)
+- `rescue _` -> `rescue e in [SpecificError]` (silent error swallowing)
+- `:erlang.binary_to_term(data)` -> `binary_to_term(data, [:safe])` (code execution)
+- `Process.sleep` in GenServers -> `receive do after N -> :ok end` (message blocking)
+- `map.key` on plain maps in HEEx -> `Map.get(map, :key)` (KeyError on missing keys)
 
 **Performance (PERF)**:
-- `length(list) == 0` → `list == []` (O(n) vs O(1))
-- `length(list) > 0` → `list != []` (O(n) vs O(1))
-- `Repo.all(query)` without limit → always `|> limit(N)` (memory explosion)
-- `Enum.map(items, &Repo.get/1)` → batch query with `where: id in ^ids` (N+1)
+- `length(list) == 0` -> `list == []` (O(n) vs O(1))
+- `length(list) > 0` -> `list != []` (O(n) vs O(1))
+- `Repo.all(query)` without limit -> always `|> limit(N)` (memory explosion)
+- `Enum.map(items, &Repo.get/1)` -> batch query with `where: id in ^ids` (N+1)
 
 **Security (SEAL)**:
-- `fragment("col = '#{val}'")` → `fragment("col = ?", ^val)` (SQL injection)
-- Hardcoded secrets → `System.get_env/1` (credential exposure)
-- `Code.eval_string(user_input)` → controlled execution (code injection)
+- `fragment("col = '#{val}'")` -> `fragment("col = ?", ^val)` (SQL injection)
+- Hardcoded secrets -> `System.get_env/1` (credential exposure)
+- `Code.eval_string(user_input)` -> controlled execution (code injection)
 
 ## Architecture Patterns
 - Umbrella app structure: 141 apps in apps/
 - Feature-grouped organization (not file-type grouped)
 - Composition over inheritance
 - Behaviour-based abstractions for pluggable backends
+
+## Doctrine Validation Engine (2026-03-25)
+```bash
+mix check.doctrines                    # Run all 16 pillar checks
+mix check.doctrines --pillar zero      # Single pillar
+mix check.doctrines --fix              # Auto-fix where possible
+```
+16 enforceable pillars: NMND, NWB, FLLM, M5M, NCLB, TACH, ZERO, PERF, SEAL, DEPS, DOCS, OTEL, GITL, KNOW, RDME, NLLB
+(3NL is architectural meta-pillar without dedicated checker)
+
+## Repository Hygiene (2026-03-25)
+- 4-layer: .gitignore + pre-commit + CI + emergency cleanup
+- GitLab CI: `.gitlab-ci/repo-hygiene.yml`
+
+## Benchmarking (2026-03-25)
+- 10 Benchee files covering 363 LiveView routes
+- Location: `apps/prismatic_web/benchmarks/liveview_routes_*_benchmark.exs`
+
+## NLLB - No Link Left Behind (2026-03-21)
+- Policy: `.aiad/policies/nllb-no-link-left-behind.policy.md`
+- Pre-commit hook: `.githooks/pre-commit.d/42-nllb-enforcement`
+- Validation: `scripts/validate-nllb.sh`
+- All internal documentation links must resolve to existing files
+
+## SEO Patterns (2026-03-21)
+- SocialMeta prefix routing covers 500+ routes automatically
+- Unsafe map dot access banned in HEEx (use Map.get/2)
+- Policy: `.aiad/policies/zero-runtime-error-prevention.policy.md`
 
 ## Best Practices Guide
 See [Ultimate Best Practices Guide](../../../docs/development/ULTIMATE_BEST_PRACTICES_GUIDE.md)
