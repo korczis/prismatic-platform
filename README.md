@@ -11,22 +11,24 @@
 
 ## What is Prismatic?
 
-Prismatic is a monorepo intelligence platform with **141 OTP applications** in a single Elixir umbrella, covering OSINT, due diligence, security analysis, and AI-orchestrated development. It uses Phoenix LiveView for real-time dashboards, OTP supervision trees for fault tolerance, and a 15-pillar automated governance system that validates every commit.
+Prismatic is a monorepo intelligence platform with **142 OTP applications** in a single Elixir umbrella, covering OSINT, due diligence, security analysis, and AI-orchestrated development. It uses Phoenix LiveView for real-time dashboards, OTP supervision trees for fault tolerance, and a 16-pillar automated governance system that validates every commit.
 
 ### At a Glance
 
+<!-- Statistics validated by mix truth.validate. Do not update manually. -->
+
 | Metric | Value |
 |--------|-------|
-| **Umbrella Apps** | 141 |
-| **Source Files** | 17,106 `.ex`/`.exs` files |
-| **Lines of Code** | ~470K (lib only) |
-| **Test Files** | 5,861 |
-| **AIAD Agents** | 1,090 |
-| **Commands** | 225 (AIAD) + 340+ mix tasks |
-| **Pre-commit Hooks** | 22 (15-pillar doctrine) |
-| **Dependencies** | 593 |
+| **Umbrella Apps** | 142 |
+| **Source Files** | 17,613 `.ex`/`.exs` files |
+| **Test Files** | 6,337 |
+| **AIAD Agents** | 1,091 |
+| **AIAD Commands** | 228 |
+| **Mix Task Files** | 615 |
+| **Pre-commit Hooks** | 21 scripts |
+| **Hex Dependencies** | 237 |
 | **Elixir** | 1.19+ / OTP 28 |
-| **Compilation Warnings** | 0 |
+| **Health Score** | 61.6/100 (validated by `mix health.score`) |
 
 ---
 

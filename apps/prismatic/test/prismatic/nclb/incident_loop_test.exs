@@ -1,0 +1,87 @@
+defmodule Prismatic.NCLB.IncidentLoopTest do
+  use ExUnit.Case, async: true
+
+  @moduletag timeout: 300_000
+
+  alias Prismatic.NCLB.IncidentLoop
+
+  describe "run_detection_loop/0" do
+    test "returns a map with incidents and health" do
+      result = IncidentLoop.run_detection_loop()
+
+      assert is_map(result)
+      assert is_list(result.incidents)
+      assert is_map(result.health_before)
+      assert is_map(result.summary)
+      assert is_binary(result.run_at)
+    end
+
+    test "all incidents are classified and have remediation" do
+      result = IncidentLoop.run_detection_loop()
+
+      for incident <- result.incidents do
+        assert incident.classification in [:critical, :warning, :info]
+        assert incident.status == :remediation_suggested
+        assert is_binary(incident.remediation)
+        assert is_binary(incident.description)
+        assert is_map(incident.evidence)
+      end
+    end
+
+    test "summary counts match incident list" do
+      result = IncidentLoop.run_detection_loop()
+
+      total =
+        result.summary.critical + result.summary.warning + result.summary.info
+
+      assert total == result.summary.total_incidents
+      assert total == length(result.incidents)
+    end
+  end
+
+  describe "detect_doctrine_gap_incidents/0" do
+    test "detects known decorative doctrines" do
+      incidents = IncidentLoop.detect_doctrine_gap_incidents()
+      assert length(incidents) == 4
+
+      pillar_names = Enum.map(incidents, & &1.evidence.pillar)
+      assert "NWB" in pillar_names
+      assert "M5M" in pillar_names
+    end
+  end
+
+  describe "classify/1" do
+    test "classifies large drift as critical" do
+      incident = %{
+        type: :claim_drift,
+        evidence: %{delta: 500},
+        classification: nil,
+        status: :detected
+      }
+
+      result = IncidentLoop.classify(incident)
+      assert result.classification == :critical
+    end
+
+    test "classifies small drift as info" do
+      incident = %{
+        type: :claim_drift,
+        evidence: %{delta: 2},
+        classification: nil,
+        status: :detected
+      }
+
+      result = IncidentLoop.classify(incident)
+      assert result.classification == :info
+    end
+  end
+
+  describe "report/0" do
+    test "returns a string with incident details" do
+      report = IncidentLoop.report()
+      assert is_binary(report)
+      assert String.contains?(report, "INCIDENT DETECTION REPORT")
+      assert String.contains?(report, "Health Score:")
+    end
+  end
+end

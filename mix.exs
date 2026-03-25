@@ -473,6 +473,7 @@ defmodule Prismatic.Umbrella.MixProject do
       "check.precommit": [
         "format --check-formatted",
         "compile --warnings-as-errors --force",
+        "truth.validate",
         "coverage.enforce --check-only",
         "credo --mute-exit-status"
       ],
@@ -485,6 +486,8 @@ defmodule Prismatic.Umbrella.MixProject do
       "check.ci": [
         "format --check-formatted",
         "compile --warnings-as-errors --force",
+        "truth.validate --strict",
+        "check.doctrines --pillar zero,seal,perf",
         "credo --mute-exit-status",
         "test --exclude integration --exclude e2e --exclude slow --exclude property --exclude performance --exclude external"
       ],

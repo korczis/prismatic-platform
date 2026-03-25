@@ -1,0 +1,394 @@
+# TACH:EXEMPT - Infrastructure module, not business logic
+# DOCS:NO_DOC_OK - Internal enforcement infrastructure
+defmodule Prismatic.NCLB.PlatformTruth do
+  @moduledoc """
+  Single source of truth for all platform metrics.
+
+  Computes every metric from real filesystem/repo scans.
+  Zero hardcoded values. Deterministic. Machine-readable.
+
+  Used by:
+  - `mix truth.report` — CLI output
+  - `mix check.precommit` — drift detection
+  - `mix check.ci` — full validation
+  - NCLB ClaimRegistry — evidence source
+  - Doc auto-sync — generated statistics
+
+  ## Architecture
+
+  Pure functions only. No GenServer, no ETS, no side effects.
+  Every function scans the filesystem and returns computed values.
+  Results are deterministic given the same repo state.
+  """
+
+  @doc false
+  def platform_root do
+    # Runtime detection: walk up from cwd to find platform root (has .aiad/)
+    find_platform_root(File.cwd!())
+  end
+
+  defp find_platform_root(dir) do
+    # Platform root has both .aiad/agents/ and apps/ directories
+    has_aiad_agents = File.dir?(Path.join(dir, ".aiad/agents"))
+    has_apps = File.dir?(Path.join(dir, "apps"))
+
+    if has_aiad_agents and has_apps do
+      dir
+    else
+      parent = Path.dirname(dir)
+
+      if parent == dir do
+        # Reached filesystem root, fallback
+        File.cwd!()
+      else
+        find_platform_root(parent)
+      end
+    end
+  end
+
+  @doc """
+  Compute all platform metrics as a single map.
+
+  Returns a deterministic snapshot of platform reality.
+  """
+  @spec compute_all() :: map()
+  def compute_all do
+    %{
+      computed_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+      apps: compute_apps(),
+      agents: compute_agents(),
+      commands: compute_commands(),
+      source_files: compute_source_files(),
+      test_files: compute_test_files(),
+      hooks: compute_hooks(),
+      mix_tasks: compute_mix_tasks(),
+      doctrines: compute_doctrines(),
+      dependencies: compute_dependencies()
+    }
+  end
+
+  @doc """
+  Count umbrella applications (directories under apps/).
+  """
+  @spec compute_apps() :: %{count: non_neg_integer(), names: [String.t()]}
+  def compute_apps do
+    apps_dir = Path.join(platform_root(), "apps")
+
+    names =
+      case File.ls(apps_dir) do
+        {:ok, entries} ->
+          entries
+          |> Enum.filter(fn entry ->
+            Path.join(apps_dir, entry) |> File.dir?()
+          end)
+          |> Enum.sort()
+
+        {:error, _} ->
+          []
+      end
+
+    %{count: length(names), names: names}
+  end
+
+  @doc """
+  Count AIAD agents (.agent.md files in .aiad/agents/).
+  """
+  @spec compute_agents() :: %{count: non_neg_integer()}
+  def compute_agents do
+    agents_dir = Path.join(platform_root(), ".aiad/agents")
+    count = count_files_matching(agents_dir, &String.ends_with?(&1, ".agent.md"))
+    %{count: count}
+  end
+
+  @doc """
+  Count AIAD commands (.cmd.md files in .aiad/commands/).
+  """
+  @spec compute_commands() :: %{count: non_neg_integer()}
+  def compute_commands do
+    commands_dir = Path.join(platform_root(), ".aiad/commands")
+    count = count_files_matching(commands_dir, &String.ends_with?(&1, ".cmd.md"))
+    %{count: count}
+  end
+
+  @doc """
+  Count source files (.ex and .exs) under apps/.
+  """
+  @spec compute_source_files() :: %{count: non_neg_integer()}
+  def compute_source_files do
+    count = count_files_recursive(Path.join(platform_root(), "apps"), [".ex", ".exs"])
+    %{count: count}
+  end
+
+  @doc """
+  Count test files (*_test.exs) under apps/.
+  """
+  @spec compute_test_files() :: %{count: non_neg_integer()}
+  def compute_test_files do
+    count =
+      count_files_matching(Path.join(platform_root(), "apps"), fn path ->
+        String.ends_with?(path, "_test.exs")
+      end)
+
+    %{count: count}
+  end
+
+  @doc """
+  Count pre-commit hooks (executable scripts in .githooks/pre-commit.d/).
+  """
+  @spec compute_hooks() :: %{pre_commit_count: non_neg_integer(), names: [String.t()]}
+  def compute_hooks do
+    hooks_dir = Path.join(platform_root(), ".githooks/pre-commit.d")
+
+    names =
+      case File.ls(hooks_dir) do
+        {:ok, entries} ->
+          entries
+          |> Enum.filter(fn entry ->
+            path = Path.join(hooks_dir, entry)
+            not String.ends_with?(entry, ".md") and File.regular?(path)
+          end)
+          |> Enum.sort()
+
+        {:error, _} ->
+          []
+      end
+
+    %{pre_commit_count: length(names), names: names}
+  end
+
+  @doc """
+  Count mix task files under lib/mix/tasks/ and apps/*/lib/mix/tasks/.
+  """
+  @spec compute_mix_tasks() :: %{file_count: non_neg_integer()}
+  def compute_mix_tasks do
+    root_tasks =
+      count_files_recursive(Path.join(platform_root(), "lib/mix/tasks"), [".ex"])
+
+    app_tasks =
+      case File.ls(Path.join(platform_root(), "apps")) do
+        {:ok, apps} ->
+          Enum.sum(
+            for app <- apps do
+              dir = Path.join([platform_root(), "apps", app, "lib/mix/tasks"])
+              count_files_recursive(dir, [".ex"])
+            end
+          )
+
+        {:error, _} ->
+          0
+      end
+
+    %{file_count: root_tasks + app_tasks}
+  end
+
+  @doc """
+  List doctrine pillars and their enforcement status.
+  """
+  @spec compute_doctrines() :: %{pillar_count: non_neg_integer(), pillars: [String.t()]}
+  def compute_doctrines do
+    hooks_dir = Path.join(platform_root(), ".githooks/pre-commit.d")
+
+    pillars =
+      case File.ls(hooks_dir) do
+        {:ok, entries} ->
+          entries
+          |> Enum.filter(fn entry ->
+            String.contains?(entry, "-enforcement") or
+              String.contains?(entry, "-compliance") or
+              String.contains?(entry, "-validation") or
+              String.contains?(entry, "-doctrine")
+          end)
+          |> Enum.map(&extract_pillar_name/1)
+          |> Enum.reject(&is_nil/1)
+          |> Enum.uniq()
+          |> Enum.sort()
+
+        {:error, _} ->
+          []
+      end
+
+    %{pillar_count: length(pillars), pillars: pillars}
+  end
+
+  @doc """
+  Count hex dependencies from root mix.lock.
+  """
+  @spec compute_dependencies() :: %{count: non_neg_integer()}
+  def compute_dependencies do
+    lock_file = Path.join(platform_root(), "mix.lock")
+
+    count =
+      case File.read(lock_file) do
+        {:ok, content} ->
+          content
+          |> String.split("\n")
+          |> Enum.count(fn line ->
+            String.contains?(line, ":hex")
+          end)
+
+        {:error, _} ->
+          0
+      end
+
+    %{count: count}
+  end
+
+  @doc """
+  Validate a specific claim against computed truth.
+
+  Returns {:ok, computed_value} if claim matches,
+  {:drift, %{claimed: x, actual: y}} if different,
+  {:error, reason} if unverifiable.
+  """
+  @spec validate_claim(String.t(), any()) :: {:ok, any()} | {:drift, map()} | {:error, String.t()}
+  def validate_claim(claim_key, claimed_value) do
+    case compute_claim(claim_key) do
+      {:ok, actual} ->
+        if actual == claimed_value do
+          {:ok, actual}
+        else
+          {:drift, %{claimed: claimed_value, actual: actual, key: claim_key}}
+        end
+
+      {:error, _} = error ->
+        error
+    end
+  end
+
+  @doc """
+  Compute the actual value for a known claim key.
+  """
+  @spec compute_claim(String.t()) :: {:ok, any()} | {:error, String.t()}
+  def compute_claim("aiad_agents"), do: {:ok, compute_agents().count}
+  def compute_claim("aiad_commands"), do: {:ok, compute_commands().count}
+  def compute_claim("umbrella_apps"), do: {:ok, compute_apps().count}
+  def compute_claim("source_files"), do: {:ok, compute_source_files().count}
+  def compute_claim("test_files"), do: {:ok, compute_test_files().count}
+  def compute_claim("pre_commit_hooks"), do: {:ok, compute_hooks().pre_commit_count}
+  def compute_claim("mix_task_files"), do: {:ok, compute_mix_tasks().file_count}
+  def compute_claim("hex_dependencies"), do: {:ok, compute_dependencies().count}
+  def compute_claim("doctrine_pillars"), do: {:ok, compute_doctrines().pillar_count}
+  def compute_claim(key), do: {:error, "unknown claim key: #{key}"}
+
+  @doc """
+  Run validation against all major documented claims.
+
+  Takes a map of %{claim_key => claimed_value} and returns validation results.
+  """
+  @spec validate_all(map()) :: %{
+          passed: [{String.t(), any()}],
+          drifted: [{String.t(), map()}],
+          errors: [{String.t(), String.t()}]
+        }
+  def validate_all(claims) when is_map(claims) do
+    results =
+      Enum.map(claims, fn {key, claimed} ->
+        {key, validate_claim(key, claimed)}
+      end)
+
+    %{
+      passed:
+        for({k, {:ok, v}} <- results, do: {k, v}),
+      drifted:
+        for({_k, {:drift, info}} <- results, do: {info.key, info}),
+      errors:
+        for({k, {:error, reason}} <- results, do: {k, reason})
+    }
+  end
+
+  @doc """
+  Generate a human-readable truth report.
+  """
+  @spec report() :: String.t()
+  def report do
+    truth = compute_all()
+
+    """
+    PLATFORM TRUTH REPORT
+    =====================
+    Computed: #{truth.computed_at}
+
+    APPS:           #{truth.apps.count}
+    AIAD AGENTS:    #{truth.agents.count}
+    AIAD COMMANDS:  #{truth.commands.count}
+    SOURCE FILES:   #{truth.source_files.count}
+    TEST FILES:     #{truth.test_files.count}
+    PRE-COMMIT:     #{truth.hooks.pre_commit_count} hooks
+    MIX TASK FILES: #{truth.mix_tasks.file_count}
+    HEX DEPS:       #{truth.dependencies.count}
+    DOCTRINE:       #{truth.doctrines.pillar_count} pillars
+    """
+  end
+
+  # --- Private helpers ---
+
+  defp count_files_recursive(dir, extensions) do
+    case File.ls(dir) do
+      {:ok, entries} ->
+        Enum.reduce(entries, 0, fn entry, acc ->
+          path = Path.join(dir, entry)
+
+          cond do
+            File.dir?(path) ->
+              acc + count_files_recursive(path, extensions)
+
+            Enum.any?(extensions, &String.ends_with?(entry, &1)) ->
+              acc + 1
+
+            true ->
+              acc
+          end
+        end)
+
+      {:error, _} ->
+        0
+    end
+  end
+
+  defp count_files_matching(dir, predicate) do
+    case File.ls(dir) do
+      {:ok, entries} ->
+        Enum.reduce(entries, 0, fn entry, acc ->
+          path = Path.join(dir, entry)
+
+          cond do
+            File.dir?(path) ->
+              acc + count_files_matching(path, predicate)
+
+            predicate.(path) ->
+              acc + 1
+
+            true ->
+              acc
+          end
+        end)
+
+      {:error, _} ->
+        0
+    end
+  end
+
+  defp extract_pillar_name(filename) do
+    cond do
+      String.contains?(filename, "universal-doctrine") -> "3NL+NMND+NWB"
+      String.contains?(filename, "nmnd") -> "NMND"
+      String.contains?(filename, "fllm") -> "FLLM"
+      String.contains?(filename, "m5m") -> "M5M"
+      String.contains?(filename, "tach") -> "TACH"
+      String.contains?(filename, "zero") -> "ZERO"
+      String.contains?(filename, "perf") -> "PERF"
+      String.contains?(filename, "seal") -> "SEAL"
+      String.contains?(filename, "deps") -> "DEPS"
+      String.contains?(filename, "docs") -> "DOCS"
+      String.contains?(filename, "otel") -> "OTEL"
+      String.contains?(filename, "gitl") -> "GITL"
+      String.contains?(filename, "know") -> "KNOW"
+      String.contains?(filename, "rdme") -> "RDME"
+      String.contains?(filename, "nllb") -> "NLLB"
+      String.contains?(filename, "nclb") -> "NCLB"
+      String.contains?(filename, "javascript") -> "JS"
+      String.contains?(filename, "real-enforcement") -> "REAL"
+      true -> nil
+    end
+  end
+end
