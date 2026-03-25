@@ -78,6 +78,26 @@ mix check.doctrines --fix              # Auto-fix where possible
 - Validation: `scripts/validate-nllb.sh`
 - All internal documentation links must resolve to existing files
 
+## Navigation & Routing Conventions (2026-03-25)
+
+### Sidebar Live Session Rule
+All sidebar links in `app.html.heex` MUST stay within the `:hub` live_session or target a session with `layout: {:app}` (same sidebar). Cross-session links to `:landing` or `:platform_pages` cause layout switches where the sidebar disappears.
+
+| OK | NOT OK |
+|----|--------|
+| `/hub/glossary` (`:hub` session) | `/glossary` (`:platform_pages`, no sidebar) |
+| `/hub/osint/email` (`:hub` session) | `/osint/public/email` (`:osint_public` session) |
+| `/dev/tools` (`:dev_tools`, same `:app` layout) | `/home` (`:landing`, landing layout) |
+
+### Quick Links Coverage
+`@quick_link_prefixes` in `layouts.ex` must cover all major sidebar sections for the PlatformQuickLinks bar to work consistently.
+
+### Duplicate Prevention
+Each route should appear in exactly one sidebar section. No duplicate links across sections.
+
+### Policy Reference
+- `.aiad/policies/navbar-routing-integrity.policy.md` (v2.0.0)
+
 ## SEO Patterns (2026-03-21)
 - SocialMeta prefix routing covers 500+ routes automatically
 - Unsafe map dot access banned in HEEx (use Map.get/2)

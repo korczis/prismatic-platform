@@ -117,14 +117,14 @@ defmodule AIAD.IntelligenceDashboard do
   def collect_ecosystem_metrics do
     %{
       agents: %{
-        total: 251,
-        active: 247,
+        total: 1_090,
+        active: 1_090,
         avg_response_time: 23.4,
         success_rate: 98.7,
         coordination_efficiency: 94.2
       },
       commands: %{
-        total: 94,
+        total: 225,
         executed_today: 456,
         success_rate: 99.1,
         avg_execution_time: 342

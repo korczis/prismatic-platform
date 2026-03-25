@@ -16,7 +16,7 @@ defmodule Prismatic.Version do
   @doc """
   Get the current version formatted for display.
 
-  On Fly.io: shows the Fly release number (e.g., "v541").
+  On Fly.io: shows the Fly release number (e.g., "v542").
   In development: shows the mix.exs version with git commit.
 
   ## Examples
@@ -26,9 +26,9 @@ defmodule Prismatic.Version do
   """
   @spec to_display() :: String.t()
   def to_display do
-    case System.get_env("FLY_MACHINE_VERSION") do
+    case fly_release_number() do
       nil -> format_version("v#{@version}", nil, get_build_metadata())
-      fly_version -> "v#{fly_version}"
+      release -> "v#{release}"
     end
   end
 
@@ -128,6 +128,32 @@ defmodule Prismatic.Version do
     |> Enum.map(fn {key, env_var} -> {key, System.get_env(env_var)} end)
     |> Enum.reject(fn {_k, v} -> is_nil(v) end)
     |> Map.new()
+  end
+
+  # Returns the Fly.io release number (e.g., "542") from the FLY_RELEASE_NUMBER
+  # env var. This is set by the deploy wrapper or can be derived from the image ref.
+  @spec fly_release_number() :: String.t() | nil
+  defp fly_release_number do
+    case System.get_env("FLY_RELEASE_NUMBER") do
+      nil -> extract_release_from_image_ref()
+      number -> number
+    end
+  end
+
+  # Extracts a short deployment ID from FLY_IMAGE_REF for display.
+  # FLY_IMAGE_REF format: "registry.fly.io/app:deployment-01KMXYZ..."
+  # We extract the last 6 chars of the deployment ID for a short identifier.
+  defp extract_release_from_image_ref do
+    case System.get_env("FLY_IMAGE_REF") do
+      nil ->
+        nil
+
+      ref ->
+        case Regex.run(~r/deployment-(\w+)$/, ref) do
+          [_, id] -> String.slice(id, -6, 6)
+          _ -> nil
+        end
+    end
   end
 
   @spec get_git_commit_short() :: String.t() | nil

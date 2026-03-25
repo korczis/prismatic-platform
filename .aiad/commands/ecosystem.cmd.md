@@ -139,7 +139,7 @@ Comprehensive ecosystem health assessment:
 ecosystem_status:
   overall_health: "optimal" | "stressed" | "critical"
   population_metrics:
-    total_organisms: 285
+    total_organisms: 1_090
     apex_predators: 5
     endangered_species: []
     overpopulated_niches: []
@@ -265,16 +265,16 @@ predation_relationships:
 ### Carrying Capacity Management
 ```yaml
 carrying_capacity:
-  total_agents: 285
-  optimal_range: [250, 300]
-  current_utilization: 0.95
+  total_agents: 1_090
+  optimal_range: [1000, 1200]
+  current_utilization: 0.91
 
   level_limits:
-    apex_predators: [3, 7]
-    large_predators: [15, 25]
-    specialists: [100, 150]
-    utilities: [80, 120]
-    decomposers: [10, 20]
+    apex_predators: [3, 10]
+    large_predators: [50, 100]
+    specialists: [400, 600]
+    utilities: [300, 500]
+    decomposers: [30, 60]
 ```
 
 ### Population Growth Models

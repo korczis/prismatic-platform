@@ -1,19 +1,19 @@
-# Navbar Routing Integrity Policy
+# Navbar & Sidebar Routing Integrity Policy
 
 **Policy ID**: `navbar-routing-integrity`
-**Version**: 1.0.0
+**Version**: 2.0.0
 **Authority**: ABSOLUTE SUPREME
 **Enforcement**: MANDATORY PRE-COMMIT BLOCK
 
 ## Purpose
 
-This policy prevents navbar routing regressions where navigation links point to non-existent routes, causing users to be redirected to catch-all routes, 404 pages, or external glossary sites instead of actual LiveView implementations.
+This policy prevents navigation routing regressions where sidebar or navbar links point to non-existent routes, cross live_session boundaries causing layout switches, or create inconsistent user experiences.
 
 ## Enforcement Rules
 
 ### R1: Navbar Route Validation (BLOCKING)
 
-**ALL navbar navigation links MUST point to existing LiveView routes**
+**ALL navigation links MUST point to existing LiveView routes**
 
 ```bash
 # Check that every <.link navigate="/path"> in navigation.ex has a corresponding live route
@@ -33,26 +33,56 @@ scripts/validate-navbar-routes.sh --blocking
 | `navigate="/hub/osint"` when route is `live "/osint"` | Route mismatch | `navigate="/osint"` |
 | Links to catch-all or non-LiveView routes | User experience degradation | Direct LiveView routes only |
 
-### R3: Anti-Regression Protection (BLOCKING)
+### R3: Cross-Session Link Prevention (BLOCKING)
+
+**Sidebar links MUST NOT cross live_session boundaries to sessions with different layouts**
+
+Links in `app.html.heex` sidebar are rendered within the `:hub` live_session (layout: `:app`).
+Linking to routes in other live_sessions causes:
+- Full page reload (not LiveView navigate)
+- Layout switch (sidebar disappears if target uses `:landing` or `:root` layout)
+- Broken back-button behavior
+- Inconsistent active-state highlighting
+
+| Forbidden Sidebar Link | Target Session | Layout | Fix |
+|----------------------|----------------|--------|-----|
+| `/home` | `:landing` | `:landing` (no sidebar) | Remove or use `/hub/dashboard` |
+| `/labs` | `:landing` | `:landing` (no sidebar) | Remove from sidebar |
+| `/glossary` | `:platform_pages` | `:root` (no sidebar) | Use `/hub/glossary` |
+| `/sdk/playground` | `:platform_pages` | `:root` (no sidebar) | Remove from sidebar |
+| `/osint/public/*` | `:osint_public` | `:app` (OK layout) | Use `/hub/osint/*` equivalent |
+| `/developers` | `:platform_pages` | `:root` (no sidebar) | Remove from sidebar |
+
+**Exception**: `/dev/*` routes are in `:dev_tools` session but use `layout: {:app}` (same sidebar), so cross-session navigation is acceptable (full reload but consistent layout).
+
+### R4: Anti-Regression Protection (BLOCKING)
 
 **Pre-commit hook MUST validate all navigation changes**
 
 ```bash
 # .githooks/pre-commit Phase 11: Navbar Integrity
-if git diff --cached --name-only | grep -E "(navigation\.ex|router\.ex)"; then
-    echo "🔍 Phase 11: Navbar Routing Integrity Check"
+if git diff --cached --name-only | grep -E "(navigation\.ex|router\.ex|app\.html\.heex)"; then
+    echo "Phase 11: Navbar Routing Integrity Check"
     scripts/validate-navbar-routes.sh || exit 1
 fi
 ```
+
+### R5: Duplicate Link Prevention (WARNING)
+
+**The same route MUST NOT appear in multiple sidebar sections**
+
+When a route appears in multiple sidebar sections, users see multiple highlighted items and the navigation hierarchy becomes confusing. Each route should have exactly one canonical sidebar location.
 
 ## Violation Categories
 
 | Level | Description | Action |
 |-------|-------------|--------|
-| **V1** | Route mismatch (navigate != live route) | ❌ BLOCK COMMIT |
-| **V2** | Link to non-existent route | ❌ BLOCK COMMIT |
-| **V3** | Link to catch-all/404 route | ❌ BLOCK COMMIT |
-| **V4** | Link to external/glossary redirect | ❌ BLOCK COMMIT |
+| **V1** | Route mismatch (navigate != live route) | BLOCK COMMIT |
+| **V2** | Link to non-existent route | BLOCK COMMIT |
+| **V3** | Link to catch-all/404 route | BLOCK COMMIT |
+| **V4** | Link to external/glossary redirect | BLOCK COMMIT |
+| **V5** | Cross-session link with layout mismatch | BLOCK COMMIT |
+| **V6** | Duplicate route in multiple sidebar sections | WARNING |
 
 ## Implementation Requirements
 
@@ -98,6 +128,16 @@ None. ALL navigation links must point to valid routes.
 **2026-02-20**: Initial incident - navbar linked to `/hub/dd` and `/hub/osint` but actual routes were `/dd` and `/osint`. Users experienced redirects to glossary instead of LiveView pages.
 
 **Root Cause**: Route refactoring without updating navigation components, lack of validation in quality gates.
+
+**2026-03-25**: Cross-session navigation audit - sidebar contained 7 links pointing to routes in different live_sessions (`:landing`, `:platform_pages`, `:osint_public`), causing layout switches (sidebar disappearing), duplicate links (`/hub/commits` in 2 sections, `/hub/investigations` standalone + dropdown), and incomplete quick_link_prefixes (10 of 50+ sections).
+
+**Root Cause**: Organic growth of sidebar without enforcing live_session boundary awareness. Routes existed in public scopes for SEO/public access but sidebar linked to public versions instead of authenticated `/hub/` equivalents.
+
+**Fixes Applied (2026-03-25)**:
+- Removed cross-session links: `/home`, `/labs`, `/sdk/playground`, `/osint/public/email`
+- Fixed to hub equivalents: `/glossary` -> `/hub/glossary`, `/osint/public/email` -> `/hub/osint/email`
+- Removed duplicates: standalone Investigations link, Commits in Platform section
+- Expanded quick_link_prefixes from 10 to 19 mappings
 
 ## Monitoring
 
