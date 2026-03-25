@@ -138,6 +138,17 @@ case "$HOOK_NAME" in
 
     "post-commit")
         trinity_log "POST-COMMIT: Integration cascade"
+
+        # Link commit to referenced GitLab issues (post notes, update status)
+        if command -v mix >/dev/null 2>&1 && [[ -n "${GITLAB_TOKEN:-}" ]]; then
+            COMMIT_HASH=$(git rev-parse HEAD 2>/dev/null)
+            if [[ -n "$COMMIT_HASH" ]]; then
+                cd "$PROJECT_ROOT"
+                mix gitlab.link_commit "$COMMIT_HASH" &
+                trinity_log "POST-COMMIT: Linking commit $COMMIT_HASH to GitLab issues"
+            fi
+        fi
+
         # Execute all integrations
         gitlab_integration &
         aiad_integration &

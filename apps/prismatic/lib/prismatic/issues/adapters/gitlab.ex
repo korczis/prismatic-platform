@@ -44,6 +44,13 @@ defmodule Prismatic.Issues.Adapters.GitLab do
 
   @api_base "https://gitlab.com/api/v4"
 
+  # Comprehensive ANSI escape code pattern covering:
+  # - Standard SGR codes: \e[0m, \e[1;31m
+  # - 24-bit RGB codes: \e[38;2;R;G;Bm
+  # - Cursor/erase codes: \e[2J, \e[H
+  # - Orphaned bracket sequences without ESC (from partial stripping)
+  @ansi_regex ~r/(\x1b\[[0-9;]*[mGKHJF]|\[38;2;\d{1,3};\d{1,3};\d{1,3}m|\[0m|\[1m|\[\d{1,3}m)/
+
   # Priority to GitLab label mapping with colors
   @priority_labels %{
     p0: "priority::critical",
@@ -696,6 +703,46 @@ defmodule Prismatic.Issues.Adapters.GitLab do
     |> Map.merge(opts_config)
   end
 
+  @doc """
+  Strip ANSI escape codes from text.
+
+  Removes standard SGR codes, 24-bit RGB color codes, and orphaned
+  bracket sequences that result from partial stripping elsewhere.
+
+  ## Examples
+
+      iex> GitLab.strip_ansi("\\e[38;2;248;248;242mHello\\e[0m")
+      "Hello"
+
+      iex> GitLab.strip_ansi("[38;2;248;248;242mHello[0m")
+      "Hello"
+
+      iex> GitLab.strip_ansi("No ANSI here")
+      "No ANSI here"
+  """
+  @spec strip_ansi(String.t()) :: String.t()
+  def strip_ansi(text) when is_binary(text) do
+    text
+    |> String.replace(@ansi_regex, "")
+    |> String.replace(~r/\x1b/, "")
+  end
+
+  def strip_ansi(text), do: text
+
+  # Recursively strip ANSI from map values (for API payloads)
+  defp sanitize_payload(payload) when is_map(payload) do
+    Map.new(payload, fn
+      {key, value} when is_binary(value) -> {key, strip_ansi(value)}
+      {key, value} when is_map(value) -> {key, sanitize_payload(value)}
+      {key, value} when is_list(value) -> {key, Enum.map(value, &sanitize_value/1)}
+      other -> other
+    end)
+  end
+
+  defp sanitize_value(value) when is_binary(value), do: strip_ansi(value)
+  defp sanitize_value(value) when is_map(value), do: sanitize_payload(value)
+  defp sanitize_value(value), do: value
+
   # HTTP helpers
 
   defp http_get(path, config) do
@@ -714,8 +761,9 @@ defmodule Prismatic.Issues.Adapters.GitLab do
   defp http_post(path, body, config) do
     url = @api_base <> path
     headers = build_headers(config)
+    sanitized_body = sanitize_payload(body)
 
-    case Req.post(url, headers: headers, json: body) do
+    case Req.post(url, headers: headers, json: sanitized_body) do
       {:ok, response} ->
         {:ok, %{status: response.status, body: response.body}}
 
@@ -727,8 +775,9 @@ defmodule Prismatic.Issues.Adapters.GitLab do
   defp http_put(path, body, config) do
     url = @api_base <> path
     headers = build_headers(config)
+    sanitized_body = sanitize_payload(body)
 
-    case Req.put(url, headers: headers, json: body) do
+    case Req.put(url, headers: headers, json: sanitized_body) do
       {:ok, response} ->
         {:ok, %{status: response.status, body: response.body}}
 

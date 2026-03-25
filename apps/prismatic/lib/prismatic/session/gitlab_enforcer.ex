@@ -233,7 +233,10 @@ defmodule Prismatic.Session.GitLabEnforcer do
       {"Content-Type", "application/json"}
     ]
 
-    case Req.post(url, json: issue_data, headers: headers) do
+    # Strip ANSI codes from all string values before sending to GitLab
+    sanitized_data = sanitize_gitlab_payload(issue_data)
+
+    case Req.post(url, json: sanitized_data, headers: headers) do
       {:ok, %{status: 201, body: issue}} ->
         {:ok, issue}
 
@@ -256,7 +259,7 @@ defmodule Prismatic.Session.GitLabEnforcer do
       {"Content-Type", "application/json"}
     ]
 
-    comment_data = %{body: comment}
+    comment_data = %{body: strip_ansi(comment)}
 
     case Req.post(url, json: comment_data, headers: headers) do
       {:ok, %{status: 201, body: note}} ->
@@ -361,6 +364,29 @@ defmodule Prismatic.Session.GitLabEnforcer do
         token
     end
   end
+
+  # ANSI escape code pattern for stripping from GitLab payloads
+  @ansi_regex ~r/(\x1b\[[0-9;]*[mGKHJF]|\[38;2;\d{1,3};\d{1,3};\d{1,3}m|\[0m|\[1m|\[\d{1,3}m)/
+
+  defp strip_ansi(text) when is_binary(text) do
+    text
+    |> String.replace(@ansi_regex, "")
+    |> String.replace(~r/\x1b/, "")
+  end
+
+  defp strip_ansi(text), do: text
+
+  defp sanitize_gitlab_payload(data) when is_map(data) do
+    Map.new(data, fn
+      {key, value} when is_binary(value) -> {key, strip_ansi(value)}
+      {key, values} when is_list(values) -> {key, Enum.map(values, &sanitize_value/1)}
+      {key, value} when is_map(value) -> {key, sanitize_gitlab_payload(value)}
+      other -> other
+    end)
+  end
+
+  defp sanitize_value(value) when is_binary(value), do: strip_ansi(value)
+  defp sanitize_value(value), do: value
 
   defp classify_gitlab_error(reason) when is_atom(reason), do: Atom.to_string(reason)
   defp classify_gitlab_error(reason) when is_binary(reason), do: reason

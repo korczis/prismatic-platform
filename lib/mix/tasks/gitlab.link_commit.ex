@@ -6,6 +6,9 @@ defmodule Mix.Tasks.Gitlab.LinkCommit do
   notes to referenced GitLab issues. Also records the commit in
   the active TimeTracker session.
 
+  Supports automatic issue closing when commit message contains
+  `Closes #NNN`, `Fixes #NNN`, or `Resolves #NNN`.
+
   Typically called automatically by the post-commit git hook.
 
   ## Usage
@@ -17,18 +20,25 @@ defmodule Mix.Tasks.Gitlab.LinkCommit do
   1. Reads the commit message for the given hash
   2. Extracts issue references (#123, fixes #123, etc.)
   3. Posts a note to each referenced issue with commit details
-  4. Records the commit in the active TimeTracker session
+  4. Auto-closes issues referenced with Closes/Fixes/Resolves
+  5. Records the commit in the active TimeTracker session
   """
 
   use Mix.Task
 
+  require Logger
+
   alias Prismatic.GitLab.{CommitAnalyzer, TimeTracker}
+  alias Prismatic.Issues.Adapters.GitLab, as: GitLabAdapter
+
+  # Patterns that indicate an issue should be auto-closed
+  @close_patterns ~r/(?:closes|fixes|resolves)\s+#(\d+)/i
 
   @impl Mix.Task
   def run([commit_hash | _]) do
     Mix.Task.run("app.start")
 
-    message = get_commit_message(commit_hash)
+    message = get_commit_message(commit_hash) |> GitLabAdapter.strip_ansi()
     analysis = CommitAnalyzer.analyze(message)
     diff_lines = CommitAnalyzer.diff_line_count(commit_hash)
     short_hash = String.slice(commit_hash, 0, 12)
@@ -43,9 +53,15 @@ defmodule Mix.Tasks.Gitlab.LinkCommit do
     # Link to referenced issues
     if analysis.issue_refs != [] do
       config = gitlab_config()
+      close_iids = extract_close_iids(message)
 
       Enum.each(analysis.issue_refs, fn ref ->
         post_commit_note(ref.iid, short_hash, message, analysis, diff_lines, config)
+
+        # Auto-close if commit message says Closes/Fixes/Resolves
+        if ref.iid in close_iids do
+          close_issue(ref.iid, short_hash, config)
+        end
       end)
     end
   end
@@ -66,7 +82,40 @@ defmodule Mix.Tasks.Gitlab.LinkCommit do
     url = "#{config.base_url}/projects/#{project_id}/issues/#{issue_iid}/notes"
     headers = [{"Content-Type", "application/json"}, {"PRIVATE-TOKEN", config.token}]
 
-    Req.post(url, headers: headers, json: %{body: note})
+    case Req.post(url, headers: headers, json: %{body: note}) do
+      {:ok, %{status: 201}} ->
+        Logger.info("[LinkCommit] Posted note to issue ##{issue_iid}")
+
+      {:ok, %{status: status}} ->
+        Logger.warning("[LinkCommit] Failed to post note to ##{issue_iid}: HTTP #{status}")
+
+      {:error, reason} ->
+        Logger.error("[LinkCommit] Error posting note to ##{issue_iid}: #{inspect(reason)}")
+    end
+  end
+
+  defp close_issue(issue_iid, short_hash, config) do
+    project_id = URI.encode_www_form(config.project_id)
+    url = "#{config.base_url}/projects/#{project_id}/issues/#{issue_iid}"
+    headers = [{"Content-Type", "application/json"}, {"PRIVATE-TOKEN", config.token}]
+
+    case Req.put(url, headers: headers, json: %{state_event: "close"}) do
+      {:ok, %{status: 200}} ->
+        Logger.info("[LinkCommit] Auto-closed issue ##{issue_iid} via commit #{short_hash}")
+
+      {:ok, %{status: status}} ->
+        Logger.warning("[LinkCommit] Failed to close ##{issue_iid}: HTTP #{status}")
+
+      {:error, reason} ->
+        Logger.error("[LinkCommit] Error closing ##{issue_iid}: #{inspect(reason)}")
+    end
+  end
+
+  defp extract_close_iids(message) do
+    @close_patterns
+    |> Regex.scan(message)
+    |> Enum.map(fn [_, iid] -> iid end)
+    |> Enum.uniq()
   end
 
   defp get_commit_message(hash) do

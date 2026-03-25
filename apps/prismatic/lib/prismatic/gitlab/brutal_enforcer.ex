@@ -341,7 +341,7 @@ defmodule Prismatic.GitLab.BrutalEnforcer do
 
   defp format_context_data(context) when is_map(context) do
     context
-    |> Enum.map(fn {key, value} -> "- **#{key}**: #{inspect(value)}" end)
+    |> Enum.map(fn {key, value} -> "- **#{key}**: #{strip_ansi(inspect(value))}" end)
     |> Enum.join("\n")
   end
 
@@ -350,10 +350,21 @@ defmodule Prismatic.GitLab.BrutalEnforcer do
       "No additional metadata"
     else
       metadata
-      |> Enum.map(fn {key, value} -> "- **#{key}**: #{inspect(value)}" end)
+      |> Enum.map(fn {key, value} -> "- **#{key}**: #{strip_ansi(inspect(value))}" end)
       |> Enum.join("\n")
     end
   end
+
+  # ANSI escape code pattern for stripping from GitLab payloads
+  @ansi_regex ~r/(\x1b\[[0-9;]*[mGKHJF]|\[38;2;\d{1,3};\d{1,3};\d{1,3}m|\[0m|\[1m|\[\d{1,3}m)/
+
+  defp strip_ansi(text) when is_binary(text) do
+    text
+    |> String.replace(@ansi_regex, "")
+    |> String.replace(~r/\x1b/, "")
+  end
+
+  defp strip_ansi(text), do: text
 
   defp create_issue_with_timeout(issue_data) do
     task = Task.async(fn -> Issues.create_issue(issue_data) end)
