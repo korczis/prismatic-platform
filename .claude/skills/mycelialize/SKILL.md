@@ -69,4 +69,4 @@ end
 Authenticated routes live under `/hub/`. Links from public pages to features must use `/hub/osint`, `/hub/dd`, `/hub/academy` etc.
 
 ### Pre-Commit Doctrine
-All commits validated against 15-pillar doctrine. Use compliance markers (TACH:EXEMPT, DOCS:NO_DOC_OK, etc.) for justified exemptions, never skip hooks.
+All commits validated against 17-pillar doctrine. Use compliance markers (TACH:EXEMPT, DOCS:NO_DOC_OK, etc.) for justified exemptions, never skip hooks.

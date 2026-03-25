@@ -21,7 +21,7 @@
 ```bash
 just quality              # Standard quality gates
 just quality-ultimate     # Ultimate enforcement
-just validate-doctrine    # 15-pillar doctrine check
+just validate-doctrine    # 17-pillar doctrine check
 just test                 # Full test suite
 ```
 

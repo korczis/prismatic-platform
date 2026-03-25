@@ -1,8 +1,8 @@
 # Core Enforcement Protocols
 
-## 15-Pillar Doctrine (ALL SESSIONS)
+## 17-Pillar Doctrine (ALL SESSIONS)
 
-Every session must enforce all 15 pillars simultaneously:
+Every session must enforce all 17 pillars simultaneously:
 
 | Pillar | Enforcement | Validation Command |
 |--------|------------|-------------------|
@@ -21,6 +21,8 @@ Every session must enforce all 15 pillars simultaneously:
 | OTEL | Observability enforcement | `just validate-otel` |
 | GITL | Traceability linkage | `just validate-gitl` |
 | KNOW | Knowledge coverage | `just validate-know` |
+| RDME | README in every app | `just validate-rdme` |
+| NLLB | No Link Left Behind | `scripts/validate-nllb.sh` |
 
 ## NMND (No Mercy, No Doubts)
 - No incomplete implementations

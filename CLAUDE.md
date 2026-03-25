@@ -2,7 +2,7 @@
 
 **Version**: 18.2.0 (17-PILLAR DOCTRINE COMPLETE)
 **Last Updated**: 2026-03-23
-**Platform Statistics**: 1,090 AIAD agents | 225 AIAD commands | 141 apps | 17,106 source files | 5,861 test files | **ALL 15 DOCTRINES ACTIVE** | **ZERO COMPILATION WARNINGS**
+**Platform Statistics**: 1,091 AIAD agents | 226 AIAD commands | 142 apps | 17,106 source files | 5,861 test files | **ALL 17 DOCTRINES ACTIVE** | **ZERO COMPILATION WARNINGS**
 **Doctrine**: **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB** - 17-pillar enforcement: architecture, execution, permanence, design system, time discipline, evidence validation, testing assurance, runtime safety, performance gates, security locks, dependency hygiene, documentation completeness, observability enforcement, traceability linkage, knowledge coverage, README enforcement, link integrity
 
 ---
@@ -635,7 +635,7 @@ Evidence Status: ✅ Claims automatically synchronized across docs
 
 **Enforcement Commands**:
 ```bash
-just validate-doctrine          # Validate 15-pillar doctrine compliance
+just validate-doctrine          # Validate 17-pillar doctrine compliance
 just validate-all-doctrines    # Run ALL doctrine validations (TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW)
 just validate-nclb             # Comprehensive NCLB evidence validation
 just validate-nclb-claims      # Validate all platform claims

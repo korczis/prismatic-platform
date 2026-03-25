@@ -9,9 +9,9 @@ just quality-ultimate   # Ultimate enforcement (Supreme)
 just enforce-quality    # Enforce quality gates + doctrine
 ```
 
-## 15-Pillar Doctrine Validation
+## 17-Pillar Doctrine Validation
 ```bash
-just validate-doctrine          # Full 15-pillar validation
+just validate-doctrine          # Full 17-pillar validation
 just validate-all-doctrines    # Run ALL validators
 just validate-tach             # Testing doctrine
 just validate-zero             # Runtime error prevention
