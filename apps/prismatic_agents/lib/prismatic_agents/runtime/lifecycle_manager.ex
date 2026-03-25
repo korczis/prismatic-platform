@@ -449,7 +449,7 @@ defmodule PrismaticAgents.Runtime.LifecycleManager do
 
         # Check if any agents need intervention
         intervention_needed = identify_intervention_needed(health_results)
-        if length(intervention_needed) > 0 do
+        if intervention_needed != [] do
           Logger.info("Health check identified #{length(intervention_needed)} agents needing intervention")
           # Trigger interventions asynchronously
           Enum.each(intervention_needed, fn agent_id ->
@@ -475,7 +475,7 @@ defmodule PrismaticAgents.Runtime.LifecycleManager do
         # Perform automatic scaling check
         scaling_recommendations = analyze_scaling_needs(state.agent_pools, state.performance_tracker)
 
-        if length(scaling_recommendations) > 0 do
+        if scaling_recommendations != [] do
           Logger.info("Scaling check identified #{length(scaling_recommendations)} scaling opportunities")
 
           # Apply scaling recommendations

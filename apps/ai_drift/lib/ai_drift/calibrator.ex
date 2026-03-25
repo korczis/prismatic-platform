@@ -410,7 +410,7 @@ defmodule AiDrift.Calibrator do
             case CostModelEngine.evaluate_decision(cost_model_engine, %{probability: probability, threshold: actual_threshold}) do
               {:ok, evaluation} ->
                 # Check regulatory compliance: decision meets minimum confidence AND no regulatory violations
-                regulatory_compliant = decision && length(evaluation.regulatory_notes) == 0
+                regulatory_compliant = decision && evaluation.regulatory_notes == []
 
                 %{
                   score: score,
@@ -513,7 +513,7 @@ defmodule AiDrift.Calibrator do
           Enum.find_index(bin_boundaries, &(&1 > prob)) || bins
         end)
       |> Enum.map(fn {_bin, bin_data} ->
-          if length(bin_data) > 0 do
+          if bin_data != [] do
             probs = Enum.map(bin_data, &elem(&1, 0))
             labels_in_bin = Enum.map(bin_data, &elem(&1, 1))
 

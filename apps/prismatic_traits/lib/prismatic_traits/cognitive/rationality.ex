@@ -116,7 +116,7 @@ defmodule PrismaticTraits.Cognitive.Rationality do
 
       iex> state = %{some_field: 0.8}
       iex> instructions = PrismaticTraits.Cognitive.Rationality.prompt_instructions(state)
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
       true
 
   """

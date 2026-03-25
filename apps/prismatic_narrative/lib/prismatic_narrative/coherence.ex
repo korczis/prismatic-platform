@@ -252,7 +252,7 @@ defmodule PrismaticNarrative.Coherence do
         Map.get(e, :content) != nil and Map.get(e, :confidence, 0) > 0.1
       end)
 
-    score = if length(elements) > 0, do: valid_count / length(elements), else: 1.0
+    score = if elements != [], do: valid_count / length(elements), else: 1.0
     {:ok, score}
   end
 
@@ -288,7 +288,7 @@ defmodule PrismaticNarrative.Coherence do
       elements
       |> Enum.count(fn e -> Map.get(e, :source_ref) != nil end)
 
-    score = if length(elements) > 0, do: 0.5 + grounded_count / length(elements) * 0.5, else: 1.0
+    score = if elements != [], do: 0.5 + grounded_count / length(elements) * 0.5, else: 1.0
     {:ok, score}
   end
 
@@ -421,7 +421,7 @@ defmodule PrismaticNarrative.Coherence do
   defp check_confidence_distribution(elements) do
     confidences = Enum.map(elements, &Map.get(&1, :confidence, 0.5))
 
-    avg = if length(confidences) > 0, do: Enum.sum(confidences) / length(confidences), else: 0
+    avg = if confidences != [], do: Enum.sum(confidences) / length(confidences), else: 0
 
     # Flag if average confidence is suspiciously high
     if avg > 0.95 and length(elements) > 3 do

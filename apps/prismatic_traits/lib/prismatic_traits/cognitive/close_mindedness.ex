@@ -113,7 +113,7 @@ defmodule PrismaticTraits.Cognitive.CloseMindedness do
 
       iex> state = %{some_field: 0.8}
       iex> instructions = PrismaticTraits.Cognitive.CloseMindedness.prompt_instructions(state)
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
       true
 
   """

@@ -670,7 +670,7 @@ defmodule PrismaticOsintSources.Pipelines.CzechBusinessIntelligence do
     # Insolvency risk
     {score, factors} =
       if legal.insolvency.count > 0 do
-        if length(legal.insolvency.active) > 0 do
+        if legal.insolvency.active != [] do
           {score + @risk_weights.active_insolvency,
            [{:active_insolvency, @risk_weights.active_insolvency} | factors]}
         else
@@ -684,7 +684,7 @@ defmodule PrismaticOsintSources.Pipelines.CzechBusinessIntelligence do
     # Execution risk
     {score, factors} =
       if legal.executions.count > 0 do
-        if length(legal.executions.active) > 0 do
+        if legal.executions.active != [] do
           {score + @risk_weights.active_execution,
            [{:active_execution, @risk_weights.active_execution} | factors]}
         else
@@ -1136,7 +1136,7 @@ defmodule PrismaticOsintSources.Pipelines.CzechBusinessIntelligence do
       String.length(normalized) == 8 ->
         {:ok, normalized}
 
-      String.length(normalized) < 8 and String.length(normalized) > 0 ->
+      String.length(normalized) < 8 and String.normalized != [] ->
         {:ok, String.pad_leading(normalized, 8, "0")}
 
       true ->

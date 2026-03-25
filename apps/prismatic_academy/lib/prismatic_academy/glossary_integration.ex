@@ -679,21 +679,21 @@ defmodule PrismaticAcademy.GlossaryIntegration do
     criteria = []
 
     criteria =
-      if length(disclosed_terms.core) == 0 do
+      if disclosed_terms.core == [] do
         [%{level: :core, requirement: "Complete 25% of lesson objectives"} | criteria]
       else
         criteria
       end
 
     criteria =
-      if length(disclosed_terms.advanced) == 0 do
+      if disclosed_terms.advanced == [] do
         [%{level: :advanced, requirement: "Complete 60% of lesson objectives"} | criteria]
       else
         criteria
       end
 
     criteria =
-      if length(disclosed_terms.specialized) == 0 do
+      if disclosed_terms.specialized == [] do
         [%{level: :specialized, requirement: "Complete 80% of lesson objectives"} | criteria]
       else
         criteria

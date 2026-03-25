@@ -366,7 +366,7 @@ defmodule PrismaticWeb.Platform.HealthLive do
                     </span>
                   </div>
 
-                  <%= if length(prediction.risk_factors) > 0 do %>
+                  <%= if prediction.risk_factors != [] do %>
                     <div class="pt-2 border-t border-gray-700">
                       <div class="text-xs text-gray-400 mb-1">Risk Factors:</div>
                       <div class="flex flex-wrap gap-1">
@@ -475,7 +475,7 @@ defmodule PrismaticWeb.Platform.HealthLive do
                 </div>
 
                 <!-- Active Healing Actions -->
-                <%= if length(@healing_actions) > 0 do %>
+                <%= if @healing_actions != [] do %>
                   <div class="pt-3 border-t border-gray-700">
                     <div class="text-sm font-medium text-gray-300 mb-2">Active Healing Actions:</div>
                     <div class="space-y-2">

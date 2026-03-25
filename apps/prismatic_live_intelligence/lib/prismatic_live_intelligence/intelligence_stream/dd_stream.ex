@@ -141,7 +141,7 @@ defmodule PrismaticLiveIntelligence.IntelligenceStream.DDStream do
     # Check if any tracked entities are affected
     affected_entities = find_sanctions_matches(state.tracked_entities, updates)
 
-    if length(affected_entities) > 0 do
+    if affected_entities != [] do
       event = %{
         type: :sanctions_alert,
         affected_entities: affected_entities,

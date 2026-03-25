@@ -145,7 +145,7 @@ defmodule PrismaticSuppression.Normalization do
       video_data?(content) -> :video
       audio_data?(content) -> :audio
       document_data?(content) -> :document
-      String.length(content) > 0 -> :text
+      String.content != [] -> :text
       true -> :unknown
     end
   end

@@ -114,7 +114,7 @@ defmodule PrismaticTraits.Cognitive.IntuitiveDecisionMaking do
 
       iex> state = %{some_field: 0.8}
       iex> instructions = PrismaticTraits.Cognitive.IntuitiveDecisionMaking.prompt_instructions(state)
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
       true
 
   """

@@ -620,7 +620,7 @@ defmodule PrismaticWeb.OptimizedAgentRegistryLive do
                       </p>
                     </div>
 
-                    <%= if agent.capabilities && length(agent.capabilities) > 0 do %>
+                    <%= if agent.capabilities && agent.capabilities != [] do %>
                       <div>
                         <h4 class="text-sm font-medium text-white">All Capabilities</h4>
                         <div class="mt-1 flex flex-wrap gap-2">

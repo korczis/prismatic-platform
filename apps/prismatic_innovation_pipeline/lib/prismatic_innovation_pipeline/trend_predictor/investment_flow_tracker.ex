@@ -279,7 +279,7 @@ defmodule PrismaticInnovationPipeline.TrendPredictor.InvestmentFlowTracker do
       d.mega_rounds > 0 and d.deal_count > d.new_investors * 3
     end)
 
-    progression_rate = if length(deals) == 0, do: 0.0, else: progression_indicators / length(deals)
+    progression_rate = if deals == [], do: 0.0, else: progression_indicators / length(deals)
 
     adjusted_distribution = Map.new(base_distribution, fn {stage, ratio} ->
       adjustment = case stage do

@@ -392,26 +392,45 @@ defmodule PrismaticWeb.Contexts.GlossaryContext do
     case PrismaticAcademy.TopicRegistry.list_topics() do
       {:ok, topics} ->
         topics
-        |> Enum.filter(fn topic ->
-          glossary_terms = Map.get(topic.interconnections || %{}, :glossary, [])
-          term_slug in glossary_terms
+        |> Enum.filter(fn
+          {_module, config} when is_map(config) ->
+            glossary_terms = Map.get(config[:interconnections] || config["interconnections"] || %{}, :glossary, [])
+            term_slug in glossary_terms
+
+          config when is_map(config) ->
+            glossary_terms = Map.get(config[:interconnections] || config["interconnections"] || %{}, :glossary, [])
+            term_slug in glossary_terms
+
+          _ ->
+            false
         end)
-        |> Enum.map(fn topic ->
-          %{
-            slug: topic.slug,
-            title: topic.title,
-            category: topic.category,
-            difficulty: topic.difficulty,
-            duration: topic.estimated_duration,
-            description: topic.description
-          }
+        |> Enum.map(fn
+          {_module, config} when is_map(config) ->
+            %{
+              slug: config[:slug] || config["slug"],
+              title: config[:title] || config["title"],
+              category: config[:category] || config["category"],
+              difficulty: config[:difficulty] || config["difficulty"],
+              duration: config[:estimated_duration] || config["estimated_duration"],
+              description: config[:description] || config["description"]
+            }
+
+          config when is_map(config) ->
+            %{
+              slug: config[:slug] || config["slug"],
+              title: config[:title] || config["title"],
+              category: config[:category] || config["category"],
+              difficulty: config[:difficulty] || config["difficulty"],
+              duration: config[:estimated_duration] || config["estimated_duration"],
+              description: config[:description] || config["description"]
+            }
         end)
 
       {:error, _} ->
         []
     end
   rescue
-    e in [UndefinedFunctionError, ArgumentError, RuntimeError] ->
+    e in [UndefinedFunctionError, ArgumentError, BadMapError, RuntimeError] ->
       require Logger
       Logger.warning("#{__MODULE__}.find_related_academy_topics/1 failed: #{Exception.message(e)}")
       []

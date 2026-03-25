@@ -98,7 +98,7 @@ defmodule PrismaticWeb.Live.Components.AgentEnrichmentPanel do
           </div>
 
           <%= for category <- @agent_categories do %>
-            <div :if={length(category.agents) > 0} class="mb-6">
+            <div :if={category.agents != []} class="mb-6">
               <div class="flex items-center mb-2">
                 <div class="w-2 h-2 rounded-full mr-2" style={"background-color: #{category.color}"}></div>
                 <h5 class="text-xs font-medium text-gray-400 uppercase tracking-wide">
@@ -212,7 +212,7 @@ defmodule PrismaticWeb.Live.Components.AgentEnrichmentPanel do
     <!-- Execution Log (expandable) -->
                     <% agent_log_entries = Map.get(@agent_logs, agent.id, []) %>
                     <div
-                      :if={agent.status in [:running, :completed, :failed] and length(agent_log_entries) > 0}
+                      :if={agent.status in [:running, :completed, :failed] and agent_log_entries != []}
                       class="mt-2"
                     >
                       <button

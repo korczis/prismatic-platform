@@ -297,7 +297,7 @@ defmodule PrismaticPowerGraph.VersionedStore.Coordinator do
         {entity_id, data}
       end)
 
-    if length(failures) > 0 do
+    if failures != [] do
       {:error, {:batch_partial_failure, success_map, failures}}
     else
       {:ok, success_map}
@@ -339,7 +339,7 @@ defmodule PrismaticPowerGraph.VersionedStore.Coordinator do
         {entity_id, version_id}
       end)
 
-    if length(failures) > 0 do
+    if failures != [] do
       {:error, {:batch_partial_failure, success_map, failures}}
     else
       {:ok, success_map}

@@ -491,14 +491,14 @@ defmodule PrismaticInnovationPipeline.TrendPredictor do
 
   defp merge_analysis_params(config, params), do: Map.merge(config, params)
   defp calculate_average_confidence(predictions) do
-    if length(predictions) == 0 do
+    if predictions == [] do
       0.0
     else
       Enum.reduce(predictions, 0, &(&1.confidence_score + &2)) / length(predictions)
     end
   end
   defp calculate_confidence_range(predictions) do
-    if length(predictions) == 0 do
+    if predictions == [] do
       %{min: 0.0, max: 0.0, range: 0.0}
     else
       confidences = Enum.map(predictions, & &1.confidence_score)

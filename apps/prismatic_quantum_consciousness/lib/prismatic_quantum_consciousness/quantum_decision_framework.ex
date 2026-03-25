@@ -812,7 +812,7 @@ defmodule PrismaticQuantumConsciousness.QuantumDecisionFramework do
         _ -> []
       end
 
-      if length(decision_states) == 0 do
+      if decision_states == [] do
         {:reply, {:error, :no_decision_states}, state}
       else
         superposition_id = generate_superposition_id()
@@ -940,7 +940,7 @@ defmodule PrismaticQuantumConsciousness.QuantumDecisionFramework do
       quantum_states = Map.get(superposition, :quantum_states, [])
 
       # Select state based on probability amplitudes
-      selected_state = if length(quantum_states) > 0 do
+      selected_state = if quantum_states != [] do
         # Find highest probability state
         Enum.max_by(quantum_states, fn state ->
           Map.get(state, :probability, 0.0) * observation_strength
@@ -1332,7 +1332,7 @@ defmodule PrismaticQuantumConsciousness.QuantumDecisionFramework do
   # Private Implementation Functions
 
   defp calculate_variance(values, average) do
-    if length(values) == 0 do
+    if values == [] do
       0.0
     else
       variance_sum = values
@@ -1345,7 +1345,7 @@ defmodule PrismaticQuantumConsciousness.QuantumDecisionFramework do
 
   defp create_quantum_superposition_states(decision_states) do
     # Validate decision states
-    if length(decision_states) == 0 do
+    if decision_states == [] do
       {:error, :no_decision_states}
     else
       # Create quantum superposition with proper normalization
@@ -1480,7 +1480,7 @@ defmodule PrismaticQuantumConsciousness.QuantumDecisionFramework do
     # Quantum tunneling allows discovery of classically forbidden solution paths
     energy_barriers = Map.get(decision_process, :energy_barriers, [])
 
-    if length(energy_barriers) > 0 do
+    if energy_barriers != [] do
       # Look for tunneling opportunities through energy barriers
       tunneling_probability = @quantum_decision_config.quantum_tunneling_probability
 

@@ -59,7 +59,7 @@ defmodule PrismaticTooling.Docs.Stats do
     # Collect missing files
     missing_files =
       analyses
-      |> Enum.filter(fn {_, a} -> length(a.missing_files) > 0 end)
+      |> Enum.filter(fn {_, a} -> a.missing_files != [] end)
       |> Enum.map(fn {app, a} -> %{app: app, files: a.missing_files} end)
       |> Enum.sort_by(fn m -> length(m.files) end, :desc)
 

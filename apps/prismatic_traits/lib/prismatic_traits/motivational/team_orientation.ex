@@ -154,7 +154,7 @@ defmodule PrismaticTraits.Motivational.TeamOrientation do
 
       iex> instructions = PrismaticTraits.Motivational.TeamOrientation.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

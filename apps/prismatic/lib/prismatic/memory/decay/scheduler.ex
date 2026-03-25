@@ -405,8 +405,8 @@ defmodule Prismatic.Memory.Decay.Scheduler do
     new_decay_stats = update_decay_statistics(state.decay_statistics, result)
 
     # Reset failures on success
-    new_failures = if length(state.failures) > 0, do: [], else: state.failures
-    failure_count = if length(state.failures) > 0, do: 0, else: state.failure_count
+    new_failures = if state.failures != [], do: [], else: state.failures
+    failure_count = if state.failures != [], do: 0, else: state.failure_count
 
     %{
       state

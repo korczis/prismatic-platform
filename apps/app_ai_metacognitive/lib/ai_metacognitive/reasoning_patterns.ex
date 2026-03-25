@@ -77,7 +77,7 @@ defmodule AppAiMetacognitive.ReasoningPatterns do
 
   """
   @spec classify(map()) :: {:ok, atom()}
-  def classify(%{steps: steps}) when is_list(steps) and length(steps) > 0 do
+  def classify(%{steps: steps}) when is_list(steps) and steps != [] do
     types = Enum.map(steps, &Map.get(&1, :type, :unknown))
 
     # Classify based on step composition
@@ -132,7 +132,7 @@ defmodule AppAiMetacognitive.ReasoningPatterns do
 
   """
   @spec coherence(map()) :: {:ok, float()}
-  def coherence(%{steps: steps}) when is_list(steps) and length(steps) > 0 do
+  def coherence(%{steps: steps}) when is_list(steps) and steps != [] do
     # Confidence consistency (low variance = high coherence)
     confidences = Enum.map(steps, &Map.get(&1, :confidence, 0.5))
     avg = Enum.sum(confidences) / length(confidences)
@@ -151,7 +151,7 @@ defmodule AppAiMetacognitive.ReasoningPatterns do
         total_deps =
           Enum.flat_map(steps, &Map.get(&1, :depends_on, []))
 
-        if length(total_deps) > 0 do
+        if total_deps != [] do
           satisfied = Enum.count(total_deps, &MapSet.member?(step_ids, &1))
           satisfied / length(total_deps)
         else
@@ -163,7 +163,7 @@ defmodule AppAiMetacognitive.ReasoningPatterns do
 
     # Evidence chain integrity
     evidence_coverage =
-      if length(steps) > 0 do
+      if steps != [] do
         with_evidence = Enum.count(steps, fn s -> length(Map.get(s, :evidence, [])) > 0 end)
         with_evidence / length(steps)
       else
@@ -190,7 +190,7 @@ defmodule AppAiMetacognitive.ReasoningPatterns do
 
   """
   @spec completeness(map()) :: {:ok, float()}
-  def completeness(%{steps: steps}) when is_list(steps) and length(steps) > 0 do
+  def completeness(%{steps: steps}) when is_list(steps) and steps != [] do
     types = Enum.map(steps, &Map.get(&1, :type, :unknown))
     unique_types = Enum.uniq(types)
 

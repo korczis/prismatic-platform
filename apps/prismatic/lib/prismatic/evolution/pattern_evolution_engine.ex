@@ -13,7 +13,7 @@ defmodule Prismatic.Evolution.PatternEvolutionEngine do
 
   ## Pattern Categories
 
-  - **Empty Check Patterns**: `length(list) == 0` -> `Enum.empty?(list)` or `list == []`
+  - **Empty Check Patterns**: `list == []` -> `Enum.empty?(list)` or `list == []`
   - **Count Comparison Patterns**: `Enum.count(list) > n` -> `length(list) > n` or guard
   - **Reduce Average Patterns**: `Enum.sum(list) / length(list)` -> single-pass `Enum.reduce`
   - **Map-Chain Patterns**: `Enum.map |> Enum.filter` -> `Enum.flat_map` or comprehension

@@ -683,7 +683,7 @@ defmodule PrismaticTrinityNexus.AgentOrchestrator.MetricsCollector do
   defp calculate_utilization_balance(domain_stats) do
     utilizations = Enum.map(domain_stats, fn {_, stats} -> stats.utilization_percentage end)
 
-    if length(utilizations) > 0 do
+    if utilizations != [] do
       avg = Enum.sum(utilizations) / length(utilizations)
       variance = Enum.reduce(utilizations, 0, fn util, acc ->
         acc + :math.pow(util - avg, 2)
@@ -719,7 +719,7 @@ defmodule PrismaticTrinityNexus.AgentOrchestrator.MetricsCollector do
   end
 
   defp calculate_agent_success_rate(agent_metrics) do
-    if length(agent_metrics) > 0 do
+    if agent_metrics != [] do
       successful = Enum.count(agent_metrics, fn metric ->
         Map.get(metric.metadata, :status) == :success
       end)
@@ -734,7 +734,7 @@ defmodule PrismaticTrinityNexus.AgentOrchestrator.MetricsCollector do
       Map.get(metric.metadata, :processing_time_ms, 1000)
     end)
 
-    if length(processing_times) > 0 do
+    if processing_times != [] do
       Enum.sum(processing_times) / length(processing_times)
     else
       0
@@ -765,7 +765,7 @@ defmodule PrismaticTrinityNexus.AgentOrchestrator.MetricsCollector do
   end
 
   defp calculate_summary_stats(data_points) do
-    if length(data_points) > 0 do
+    if data_points != [] do
       values = Enum.map(data_points, & &1.value)
       %{
         count: length(values),

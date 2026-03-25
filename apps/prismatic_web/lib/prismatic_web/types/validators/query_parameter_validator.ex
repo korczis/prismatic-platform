@@ -540,7 +540,7 @@ defmodule PrismaticWeb.Types.Validators.QueryParameterValidator do
   defp validate_chart_type(_), do: {:error, validation_error("type", "chart type is required", nil, :required)}
 
   defp validate_chart_datasets(%{"datasets" => datasets}) when is_list(datasets) do
-    if length(datasets) == 0 do
+    if datasets == [] do
       {:error, validation_error("datasets", "at least one dataset is required", datasets, :required)}
     else
       validate_dataset_list(datasets, [])
@@ -704,7 +704,7 @@ defmodule PrismaticWeb.Types.Validators.QueryParameterValidator do
   defp sanitize_tag(_), do: ""
 
   defp valid_tag?(tag) when is_binary(tag) do
-    String.length(tag) > 0 and
+    String.tag != [] and
       String.match?(tag, ~r/^[a-z0-9][a-z0-9_-]*[a-z0-9]$|^[a-z0-9]$/)
   end
 

@@ -248,7 +248,7 @@ defmodule Mix.Tasks.Navigation.Validate do
     router_routes = RouteValidator.extract_router_routes()
     missing_routes = routes -- router_routes
 
-    if length(missing_routes) == 0 do
+    if missing_routes == [] do
       %{
         status: :passed,
         message: "All #{length(routes)} routes exist in router",
@@ -282,7 +282,7 @@ defmodule Mix.Tasks.Navigation.Validate do
     accessible_routes = Enum.filter(results, & &1.accessible)
     inaccessible_routes = results -- accessible_routes
 
-    if length(inaccessible_routes) == 0 do
+    if inaccessible_routes == [] do
       %{
         status: :passed,
         message: "All #{length(routes)} routes are accessible",
@@ -326,7 +326,7 @@ defmodule Mix.Tasks.Navigation.Validate do
         times -> Enum.sum(times) / length(times)
       end
 
-    if length(slow_routes) == 0 do
+    if slow_routes == [] do
       %{
         status: :passed,
         message: "All routes meet #{threshold_ms}ms performance requirement (avg: #{round(avg_response_time)}ms)",
@@ -367,7 +367,7 @@ defmodule Mix.Tasks.Navigation.Validate do
         result.requires_auth and not result.rbac_configured
       end)
 
-    if length(insecure_routes) == 0 do
+    if insecure_routes == [] do
       %{
         status: :passed,
         message: "All routes have proper security configuration",
@@ -410,7 +410,7 @@ defmodule Mix.Tasks.Navigation.Validate do
         coverages -> Enum.sum(coverages) / length(coverages)
       end
 
-    if length(insufficient_coverage) == 0 do
+    if insufficient_coverage == [] do
       %{
         status: :passed,
         message: "All routes meet #{coverage_threshold}% test coverage requirement (avg: #{round(avg_coverage)}%)",
@@ -438,7 +438,7 @@ defmodule Mix.Tasks.Navigation.Validate do
     documented_routes = Enum.filter(routes, &route_documented?/1)
     undocumented_routes = routes -- documented_routes
 
-    if length(undocumented_routes) == 0 do
+    if undocumented_routes == [] do
       %{
         status: :passed,
         message: "All #{length(routes)} routes are documented",
@@ -469,7 +469,7 @@ defmodule Mix.Tasks.Navigation.Validate do
     protected_routes = Enum.filter(rbac_results, & &1.requires_auth)
     missing_rbac = Enum.filter(protected_routes, &(not &1.rbac_configured))
 
-    if length(missing_rbac) == 0 do
+    if missing_rbac == [] do
       %{
         status: :passed,
         message: "All #{length(protected_routes)} protected routes have RBAC integration",
@@ -526,7 +526,7 @@ defmodule Mix.Tasks.Navigation.Validate do
         scores -> Enum.sum(scores) / length(scores)
       end
 
-    if length(non_compliant) == 0 do
+    if non_compliant == [] do
       compliance_level = if strict, do: "STRICT", else: "STANDARD"
 
       %{

@@ -968,7 +968,7 @@ defmodule PrismaticTranscendence.PredictiveDefenseIntelligence do
       |> List.flatten()
       |> Enum.map(&Map.get(&1, :confidence, 0.5))
 
-    if length(confidences) > 0 do
+    if confidences != [] do
       Enum.sum(confidences) / length(confidences)
     else
       0.0

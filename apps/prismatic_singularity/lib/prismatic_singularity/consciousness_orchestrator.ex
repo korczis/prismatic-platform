@@ -305,7 +305,7 @@ defmodule PrismaticSingularity.ConsciousnessOrchestrator do
     # Update transcendence metrics
     updated_metrics = update_transcendence_metrics(state.transcendence_metrics, updated_formations)
 
-    if length(emergent_behaviors) > 0 do
+    if emergent_behaviors != [] do
       Logger.info("[ConsciousnessOrchestrator] Detected #{length(emergent_behaviors)} new emergent behaviors")
     end
 
@@ -615,7 +615,7 @@ defmodule PrismaticSingularity.ConsciousnessOrchestrator do
   defp count_consciousness_agents(state), do: state.consciousness_formations |> Map.values() |> Enum.map(&length(&1.agents)) |> Enum.sum()
   defp calculate_average_transcendence(state) do
     formations = Map.values(state.consciousness_formations)
-    if length(formations) > 0 do
+    if formations != [] do
       formations |> Enum.map(&calculate_expected_transcendence/1) |> Enum.sum() |> Kernel./(length(formations))
     else
       0.0

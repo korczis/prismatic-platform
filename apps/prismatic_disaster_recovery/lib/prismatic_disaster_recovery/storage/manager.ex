@@ -392,10 +392,10 @@ defmodule PrismaticDisasterRecovery.Storage.Manager do
       match?({:error, _}, result)
     end)
 
-    if length(successful_uploads) > 0 do
+    if successful_uploads != [] do
       uploaded_paths = Enum.map(successful_uploads, fn {:ok, path} -> path end)
 
-      if length(failed_uploads) > 0 do
+      if failed_uploads != [] do
         Logger.warning("Some uploads failed: #{inspect(failed_uploads)}")
       end
 

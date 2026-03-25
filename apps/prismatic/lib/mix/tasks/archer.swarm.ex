@@ -504,7 +504,7 @@ defmodule Mix.Tasks.Archer.Swarm do
     ╚══════════════════════════════════════════════════════════════╝
     """)
 
-    if length(missions) == 0 do
+    if missions == [] do
       Mix.shell().info("    No active missions")
     else
       Enum.each(missions, fn mission ->
@@ -557,7 +557,7 @@ defmodule Mix.Tasks.Archer.Swarm do
           Mix.shell().info("#{health_emoji} #{squad.name}: #{squad.missions} missions")
         end)
 
-        if length(missions) > 0 do
+        if missions != [] do
           Mix.shell().info("""
 
           ╔══════════════════════════════════════════════════════════════╗

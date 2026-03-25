@@ -228,7 +228,7 @@ defmodule PrismaticSignals.StreamWorker do
     |> Enum.map(fn {channel_id, buffer} ->
       samples = CircularBuffer.to_list(buffer)
 
-      if length(samples) > 0 do
+      if samples != [] do
         # Sort by timestamp and extract values
         sorted_samples = Enum.sort_by(samples, fn {ts, _val} -> ts end)
         values = Enum.map(sorted_samples, fn {_ts, val} -> val end)

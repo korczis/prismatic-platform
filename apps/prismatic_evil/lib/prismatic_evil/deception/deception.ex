@@ -348,7 +348,7 @@ defmodule PrismaticEvil.Deception do
   ## Examples
 
       iex> {:ok, indicators} = Deception.quick_scan(%{text: "That's absolutely everything"})
-      iex> length(indicators) > 0
+      iex> indicators != []
       true
 
   """
@@ -500,7 +500,7 @@ defmodule PrismaticEvil.Deception do
       all_marker_lists
       |> Enum.filter(&pattern_matches?(text, &1))
 
-    if length(matches) > 0 do
+    if matches != [] do
       {:ok,
        %{
          type: pattern_id,
@@ -605,7 +605,7 @@ defmodule PrismaticEvil.Deception do
         end)
       end)
 
-    if length(all_matches) > 0 do
+    if all_matches != [] do
       confidence = calculate_pattern_confidence(all_matches, markers, depth)
 
       [
@@ -785,8 +785,8 @@ defmodule PrismaticEvil.Deception do
       first_third = Enum.take(marker_counts, div(length(marker_counts), 3))
       last_third = Enum.take(marker_counts, -div(length(marker_counts), 3))
 
-      avg_first = if length(first_third) > 0, do: Enum.sum(first_third) / length(first_third), else: 0
-      avg_last = if length(last_third) > 0, do: Enum.sum(last_third) / length(last_third), else: 0
+      avg_first = if first_third != [], do: Enum.sum(first_third) / length(first_third), else: 0
+      avg_last = if last_third != [], do: Enum.sum(last_third) / length(last_third), else: 0
 
       avg_last > avg_first * 1.5
     else
@@ -1019,7 +1019,7 @@ defmodule PrismaticEvil.Deception do
   defp infer_subtype_from_matches(pattern_type, matches) do
     groups = matches |> Enum.map(& &1.group) |> Enum.uniq()
 
-    if length(groups) > 0 do
+    if groups != [] do
       hd(groups)
     else
       pattern_type
@@ -1068,7 +1068,7 @@ defmodule PrismaticEvil.Deception do
             has_word1 and String.contains?(other_lower, word2)
           end)
 
-        if length(contradicting) > 0 do
+        if contradicting != [] do
           [
             %{
               type: :contradiction,

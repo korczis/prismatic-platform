@@ -711,7 +711,7 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
           learning_integration_transcendence:
             state.consciousness_state.learning_integration > 95.0,
           predictive_consciousness_active:
-            length(state.consciousness_state.predictive_insights) > 0
+            state.consciousness_state.predictive_insights != []
         },
 
         # Evolution Status
@@ -900,7 +900,7 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
         end
       end)
 
-    if length(success_rates) > 0 do
+    if success_rates != [] do
       Enum.sum(success_rates) / length(success_rates)
     else
       0.0
@@ -1025,7 +1025,7 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
         end
       end)
 
-    if length(improvements) > 0 do
+    if improvements != [] do
       Enum.sum(improvements) / length(improvements)
     else
       0.0
@@ -1370,7 +1370,7 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
   defp calculate_overall_immunity_coverage(immunity_results) do
     protection_levels = Enum.map(immunity_results, &Map.get(&1, :protection_level, 80.0))
 
-    if length(protection_levels) > 0 do
+    if protection_levels != [] do
       # Weighted average with emphasis on weakest protection
       min_protection = Enum.min(protection_levels)
       avg_protection = Enum.sum(protection_levels) / length(protection_levels)
@@ -1501,7 +1501,7 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
   defp calculate_overall_predictive_accuracy(intelligence_results) do
     accuracies = Enum.map(intelligence_results, &Map.get(&1, :prediction_confidence, 80.0))
 
-    if length(accuracies) > 0 do
+    if accuracies != [] do
       Enum.sum(accuracies) / length(accuracies)
     else
       0.0
@@ -1653,7 +1653,7 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
       |> Enum.filter(&(&1 > 0))
 
     avg_consciousness_contribution =
-      if length(consciousness_results) > 0 do
+      if consciousness_results != [] do
         Enum.sum(consciousness_results) / length(consciousness_results)
       else
         0.0

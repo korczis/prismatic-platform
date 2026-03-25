@@ -728,7 +728,7 @@ defmodule PrismaticEvil.CognitiveWarfare.CognitiveOverload do
 
     %{
       total_load: Float.round(total, 2),
-      average_load: if(length(loads) > 0, do: Float.round(total / length(loads), 2), else: 0.0),
+      average_load: if(loads != [], do: Float.round(total / length(loads), 2), else: 0.0),
       peak_load: if(Enum.empty?(loads), do: 0.0, else: Float.round(Enum.max(loads), 2))
     }
   end

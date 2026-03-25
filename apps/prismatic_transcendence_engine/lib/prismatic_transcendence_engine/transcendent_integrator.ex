@@ -628,7 +628,7 @@ defmodule PrismaticTranscendenceEngine.TranscendentIntegrator do
     missing_fields = Enum.filter(required_fields, &(not Map.has_key?(spec, &1)))
 
     cond do
-      length(missing_fields) > 0 ->
+      missing_fields != [] ->
         {:error, {:missing_fields, missing_fields}}
 
       not Map.has_key?(spec, :type) or spec.type not in [:ai_bridge, :quantum, :blockchain, :iot_mesh, :edge_compute, :dimensional] ->

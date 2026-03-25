@@ -1257,7 +1257,7 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngine do
           |> Enum.drop(index)
           |> Enum.take_every(period)
 
-        if length(relevant_scores) > 0 do
+        if relevant_scores != [] do
           avg_at_index = Enum.sum(relevant_scores) / length(relevant_scores)
           overall_avg = Enum.sum(scores) / length(scores)
 
@@ -1287,7 +1287,7 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngine do
           abs(predicted - actual)
         end)
 
-      if length(errors) > 0 do
+      if errors != [] do
         avg_error = Enum.sum(errors) / length(errors)
         # Convert error to accuracy (0-1 scale, assuming max error of 10)
         max(0.0, min(1.0, 1.0 - avg_error / 10.0))

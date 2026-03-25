@@ -162,7 +162,7 @@ defmodule PrismaticTraits.Personality.OpenMindedness do
 
       iex> instructions = PrismaticTraits.Personality.OpenMindedness.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

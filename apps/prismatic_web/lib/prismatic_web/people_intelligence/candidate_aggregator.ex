@@ -387,7 +387,7 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
     else
       # Check if LinkedIn Sales Navigator adapter is available
       case linkedin_search(search_query, candidate) do
-        {:ok, results} when is_list(results) and length(results) > 0 ->
+        {:ok, results} when is_list(results) and results != [] ->
           # Return best matching profile
           best_match = find_best_linkedin_match(results, candidate)
           {:ok, format_linkedin_profile(best_match)}

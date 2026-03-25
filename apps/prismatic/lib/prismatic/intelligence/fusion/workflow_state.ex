@@ -627,7 +627,7 @@ defmodule Prismatic.Intelligence.Fusion.WorkflowState do
   end
 
   defp valid_state_history?(history) do
-    is_list(history) and length(history) > 0 and
+    is_list(history) and history != [] and
       Enum.all?(history, &valid_history_entry?/1)
   end
 

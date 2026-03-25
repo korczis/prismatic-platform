@@ -444,7 +444,7 @@ defmodule PrismaticCore.QuantumOptimizer.EntangledCoordination do
     |> Map.values()
     |> Enum.flat_map(fn state -> Map.values(state.entanglements) end)
 
-    if length(entanglement_strengths) > 0 do
+    if entanglement_strengths != [] do
       Enum.sum(entanglement_strengths) / length(entanglement_strengths)
     else
       0.0

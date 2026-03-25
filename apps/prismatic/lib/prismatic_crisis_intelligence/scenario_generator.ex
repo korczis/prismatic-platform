@@ -320,7 +320,7 @@ defmodule PrismaticCrisisIntelligence.ScenarioGenerator do
         pred.threshold_exceeded
       end)
 
-    if length(exceeded_predictions) > 0 do
+    if exceeded_predictions != [] do
       # Return crisis type with highest confidence
       {crisis_type, _} =
         Enum.max_by(exceeded_predictions, fn {_, pred} ->
@@ -992,7 +992,7 @@ defmodule PrismaticCrisisIntelligence.ScenarioGenerator do
       end)
 
     %{
-      crisis_detected: length(exceeded_predictions) > 0,
+      crisis_detected: exceeded_predictions != [],
       crisis_types: Enum.map(exceeded_predictions, fn {type, _} -> type end),
       confidence: prediction.confidence_score || 0.5,
       timeline: prediction.timeline_projection || %{}
@@ -1114,7 +1114,7 @@ defmodule PrismaticCrisisIntelligence.ScenarioGenerator do
 
     all_threats = prediction_threats ++ intelligence_threats
 
-    if length(all_threats) > 0 do
+    if all_threats != [] do
       Enum.join(all_threats, "\n")
     else
       "Threat assessment ongoing. Multiple indicators require immediate attention."
@@ -1330,7 +1330,7 @@ defmodule PrismaticCrisisIntelligence.ScenarioGenerator do
             Map.get(indicator, :confidence, 0.5)
           end)
 
-        if length(reliabilities) > 0 do
+        if reliabilities != [] do
           Enum.sum(reliabilities) / length(reliabilities)
         else
           0.5

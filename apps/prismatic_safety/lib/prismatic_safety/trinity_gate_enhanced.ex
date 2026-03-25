@@ -1253,7 +1253,7 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
       end)
 
     cond do
-      length(critical_failures) > 0 ->
+      critical_failures != [] ->
         # Any critical layer failure = compromised or emergency
         if has_crisis_indicators?(validation_results) do
           :emergency
@@ -1265,7 +1265,7 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
         # Too many failures overall
         :compromised
 
-      length(all_failures) > 0 or length(warnings) > 3 ->
+      all_failures != [] or length(warnings) > 3 ->
         # Some failures or many warnings
         :partially_open
 
@@ -1446,14 +1446,14 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
 
   @spec analyze_layer_group([validation_result()], String.t()) :: map()
   defp analyze_layer_group(results, group_name) do
-    if length(results) > 0 do
+    if results != [] do
       passed = Enum.count(results, &(&1.status == :pass))
       failed = Enum.count(results, &(&1.status in [:fail, :error]))
       warnings = Enum.count(results, &(&1.status == :warning))
       skipped = Enum.count(results, &(&1.status == :skip))
 
       avg_execution_time =
-        if length(results) > 0 do
+        if results != [] do
           total_time = Enum.reduce(results, 0, &(&1.execution_time + &2))
           Float.round(total_time / length(results), 2)
         else
@@ -1515,7 +1515,7 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
       frequent_failure_layers: frequent_failures,
       total_failure_events: failure_history |> Map.values() |> List.flatten() |> length(),
       most_problematic_layer:
-        if(length(frequent_failures) > 0, do: elem(List.first(frequent_failures), 0), else: nil)
+        if(frequent_failures != [], do: elem(List.first(frequent_failures), 0), else: nil)
     }
   end
 
@@ -1534,7 +1534,7 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
       Map.put(acc, layer, updated_times)
     end)
     |> Enum.map(fn {layer, times} ->
-      avg_time = if length(times) > 0, do: Enum.sum(times) / length(times), else: 0.0
+      avg_time = if times != [], do: Enum.sum(times) / length(times), else: 0.0
       {layer, Float.round(avg_time, 2)}
     end)
     |> Enum.into(%{})
@@ -1543,7 +1543,7 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
   @spec calculate_performance_summary(t()) :: map()
   defp calculate_performance_summary(state) do
     avg_validation_time =
-      if length(state.validation_times) > 0 do
+      if state.validation_times != [] do
         Enum.sum(state.validation_times) / length(state.validation_times)
       else
         0.0
@@ -1579,7 +1579,7 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
   @spec calculate_performance_analytics([non_neg_integer()], [validation_result()]) :: map()
   defp calculate_performance_analytics(validation_times, validation_results) do
     avg_time =
-      if length(validation_times) > 0 do
+      if validation_times != [] do
         Enum.sum(validation_times) / length(validation_times)
       else
         0.0

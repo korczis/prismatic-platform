@@ -141,7 +141,7 @@ defmodule Prismatic.Formal.ProofInferenceBridge do
 
       iex> theorem = "theorem add_zero : ∀ n : Nat, n + 0 = n"
       iex> {:ok, rules} = ProofInferenceBridge.translate_theorem_to_rules(theorem)
-      iex> length(rules) > 0
+      iex> rules != []
       true
   """
   @spec translate_theorem_to_rules(lean4_proposition(), keyword()) :: translation_result()

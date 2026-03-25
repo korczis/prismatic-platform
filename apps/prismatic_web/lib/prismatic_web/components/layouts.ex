@@ -192,15 +192,24 @@ defmodule PrismaticWeb.Layouts do
   # ---------------------------------------------------------------------------
 
   @quick_link_prefixes [
-    {"/labs", :labs},
-    {"/hub/academy", :academy},
-    {"/hub/ide", :ide},
+    {"/hub/osint", :osint},
     {"/hub/dd", :dd},
+    {"/hub/academy", :academy},
+    {"/hub/perimeter", :perimeter},
+    {"/hub/agents", :agents},
     {"/hub/llm", :llm},
     {"/hub/prompts", :prompts},
-    {"/hub/agents", :agents},
+    {"/hub/ide", :ide},
     {"/hub/analytics", :analytics},
     {"/hub/blackboard", :blackboard},
+    {"/hub/mcp", :mcp},
+    {"/hub/observability", :observability},
+    {"/hub/telemetry", :telemetry},
+    {"/hub/ops", :ops},
+    {"/hub/mycelial", :mycelial},
+    {"/hub/glossary", :glossary},
+    {"/hub/kernel", :kernel},
+    {"/dev", :dev},
     {"/swaggerui", :api}
   ]
 

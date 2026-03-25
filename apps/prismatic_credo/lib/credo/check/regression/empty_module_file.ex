@@ -78,7 +78,7 @@ defmodule Credo.Check.Regression.EmptyModuleFile do
 
     cond do
       # Completely empty file
-      length(lines) == 0 ->
+      lines == [] ->
         [
           format_issue(
             issue_meta,

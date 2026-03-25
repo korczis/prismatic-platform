@@ -264,7 +264,7 @@ defmodule PrismaticBifurcation.Mycelial.DistributedConsensus do
     # Filter out error votes for consensus
     valid_votes = Enum.reject(votes, fn v -> v.type == :error end)
 
-    if length(valid_votes) == 0 do
+    if valid_votes == [] do
       {:reply, {:error, :no_valid_votes}, state}
     else
       consensus = compute_weighted_consensus(valid_votes, state.reliability_scores)

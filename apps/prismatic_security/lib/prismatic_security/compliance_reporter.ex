@@ -299,13 +299,13 @@ defmodule PrismaticSecurity.ComplianceReporter do
     Enum.count(records, &(&1.status == status))
   end
 
-  defp calculate_compliance_rate(records) when length(records) == 0, do: 0.0
+  defp calculate_compliance_rate(records) when records == [], do: 0.0
   defp calculate_compliance_rate(records) do
     passed = count_records_by_status(records, :pass)
     (passed / length(records)) * 100.0
   end
 
-  defp calculate_average_duration(records) when length(records) == 0, do: 0.0
+  defp calculate_average_duration(records) when records == [], do: 0.0
   defp calculate_average_duration(records) do
     durations = Enum.map(records, &get_in(&1, [:metadata, :duration_ms]))
                |> Enum.filter(&is_number/1)
@@ -399,7 +399,7 @@ defmodule PrismaticSecurity.ComplianceReporter do
 
     # Check for credential-related findings
     credential_findings = Enum.filter(findings, &(&1.category == :credentials))
-    suggestions = if length(credential_findings) > 0 do
+    suggestions = if credential_findings != [] do
       ["Implement secrets management solution", "Use environment variables for credentials" | suggestions]
     else
       suggestions
@@ -407,7 +407,7 @@ defmodule PrismaticSecurity.ComplianceReporter do
 
     # Check for infrastructure findings
     infra_findings = Enum.filter(findings, &(&1.category == :infrastructure))
-    suggestions = if length(infra_findings) > 0 do
+    suggestions = if infra_findings != [] do
       ["Anonymize infrastructure references", "Use configuration templates" | suggestions]
     else
       suggestions
@@ -491,7 +491,7 @@ defmodule PrismaticSecurity.ComplianceReporter do
 
     # High-risk repositories
     high_risk_repos = Enum.filter(repository_details, &(&1.risk_score in [:high, :critical]))
-    recommendations = if length(high_risk_repos) > 0 do
+    recommendations = if high_risk_repos != [] do
       repo_names = Enum.map(high_risk_repos, & &1.repository) |> Enum.join(", ")
       ["Focus security efforts on high-risk repositories: #{repo_names}" | recommendations]
     else
@@ -500,7 +500,7 @@ defmodule PrismaticSecurity.ComplianceReporter do
 
     # Frequent scanning recommendation
     infrequent_repos = Enum.filter(repository_details, &(&1.scan_count < 5))
-    recommendations = if length(infrequent_repos) > 0 do
+    recommendations = if infrequent_repos != [] do
       ["Increase scanning frequency for repositories with low scan counts" | recommendations]
     else
       recommendations

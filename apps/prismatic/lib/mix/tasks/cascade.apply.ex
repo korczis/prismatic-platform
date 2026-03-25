@@ -419,7 +419,7 @@ defmodule Mix.Tasks.Cascade.Apply do
     # Note: For now, we log the fix recommendation
     # Full auto-fix would require AST-level transformation
     Logger.info(
-      "CASCADE: Replace length(x) == 0 with pattern match at #{violation.file}:#{violation.line}"
+      "CASCADE: Replace x == [] with pattern match at #{violation.file}:#{violation.line}"
     )
 
     :ok

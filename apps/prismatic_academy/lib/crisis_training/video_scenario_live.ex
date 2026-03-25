@@ -405,7 +405,7 @@ defmodule CrisisTraining.VideoScenarioLive do
             </div>
 
             <!-- Coaching Messages -->
-            <div :if={length(@coaching_messages) > 0} class="bg-gray-900 rounded-lg p-6">
+            <div :if={@coaching_messages != []} class="bg-gray-900 rounded-lg p-6">
               <h3 class="text-lg font-semibold text-white mb-4">Live Coaching</h3>
 
               <div class="space-y-3">
@@ -471,7 +471,7 @@ defmodule CrisisTraining.VideoScenarioLive do
           </div>
 
           <!-- Coaching Recommendations -->
-          <div :if={length(@final_assessment.coaching_recommendations) > 0} class="mb-8">
+          <div :if={@final_assessment.coaching_recommendations != []} class="mb-8">
             <h3 class="text-lg font-semibold text-white mb-4">Coaching Recommendations</h3>
             <div class="space-y-3">
               <div :for={rec <- @final_assessment.coaching_recommendations}

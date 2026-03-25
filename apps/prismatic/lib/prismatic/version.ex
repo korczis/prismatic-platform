@@ -13,10 +13,24 @@ defmodule Prismatic.Version do
   @spec current() :: String.t()
   def current, do: @version
 
-  @doc "Get the current version formatted for display with deployment context."
+  @doc """
+  Get the current version formatted for display.
+
+  On Fly.io: shows the Fly release number (e.g., "v541").
+  In development: shows the mix.exs version with git commit.
+
+  ## Examples
+
+      iex> is_binary(Prismatic.Version.to_display())
+      true
+  """
   @spec to_display() :: String.t()
-  def to_display,
-    do: format_version("v#{@version}", get_deployment_metadata(), get_build_metadata())
+  def to_display do
+    case System.get_env("FLY_MACHINE_VERSION") do
+      nil -> format_version("v#{@version}", nil, get_build_metadata())
+      fly_version -> "v#{fly_version}"
+    end
+  end
 
   @doc "Get version information as a map with detailed metadata."
   @spec info() :: map()

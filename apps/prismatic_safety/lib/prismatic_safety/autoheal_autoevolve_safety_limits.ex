@@ -1858,7 +1858,7 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
   # Validate checkpoints are available
   defp validate_checkpoints(state) do
     %{
-      checkpoints_available: length(state.checkpoints) > 0,
+      checkpoints_available: state.checkpoints != [],
       checkpoints_not_corrupted: validate_checkpoint_integrity(state.checkpoints),
       checkpoint_retention_healthy: true
     }

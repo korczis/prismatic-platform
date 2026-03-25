@@ -153,7 +153,7 @@ defmodule PrismaticTraits.Personality.Dominant do
 
       iex> instructions = PrismaticTraits.Personality.Dominant.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

@@ -201,7 +201,7 @@ defmodule PrismaticWeb.Security.ContentSecurityPolicy do
   def handle_call({:remove_domain, domain}, _from, config) do
     updated_domains = Enum.reject(config.allowed_domains, &(&1 == domain))
 
-    if length(updated_domains) == 0 do
+    if updated_domains == [] do
       {:reply, {:error, "Cannot remove all domains"}, config}
     else
       updated_config = %{config | allowed_domains: updated_domains, updated_at: DateTime.utc_now()}

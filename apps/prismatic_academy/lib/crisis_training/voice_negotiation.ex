@@ -751,7 +751,7 @@ defmodule CrisisTraining.VoiceNegotiation do
   end
 
   defp calculate_average_transcript_length(turns) do
-    if length(turns) > 0 do
+    if turns != [] do
       total_length =
         Enum.reduce(turns, 0, fn turn, acc -> acc + String.length(turn.transcript) end)
 

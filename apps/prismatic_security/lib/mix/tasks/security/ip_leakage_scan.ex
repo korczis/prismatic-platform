@@ -162,7 +162,7 @@ defmodule Mix.Tasks.Security.IpLeakageScan do
     IO.puts("Low:      #{result.low_count}")
 
     # Detailed findings
-    if length(result.findings) > 0 do
+    if result.findings != [] do
       IO.puts("\nDETAILED FINDINGS:")
       IO.puts("─────────────────")
 

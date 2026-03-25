@@ -348,7 +348,7 @@ defmodule PrismaticOsintNetwork.Tools.Traceroute do
 
   defp validate_target(target) when is_binary(target) do
     cond do
-      String.length(target) == 0 ->
+      String.target == [] ->
         {:error, :invalid_target}
 
       # IP address
@@ -475,9 +475,9 @@ defmodule PrismaticOsintNetwork.Tools.Traceroute do
         hop = String.to_integer(hop_num)
         {ip, hostname, rtts, timeout} = parse_hop_rest(rest)
 
-        avg_rtt = if length(rtts) > 0, do: Enum.sum(rtts) / length(rtts), else: nil
-        min_rtt = if length(rtts) > 0, do: Enum.min(rtts), else: nil
-        max_rtt = if length(rtts) > 0, do: Enum.max(rtts), else: nil
+        avg_rtt = if rtts != [], do: Enum.sum(rtts) / length(rtts), else: nil
+        min_rtt = if rtts != [], do: Enum.min(rtts), else: nil
+        max_rtt = if rtts != [], do: Enum.max(rtts), else: nil
 
         %{
           hop: hop,
@@ -522,7 +522,7 @@ defmodule PrismaticOsintNetwork.Tools.Traceroute do
         end)
 
       # Check for partial timeout (some probes returned *)
-      timeout = String.contains?(rest, "*") and length(rtts) == 0
+      timeout = String.contains?(rest, "*") and rtts == []
 
       {ip, hostname, rtts, timeout}
     end
@@ -624,7 +624,7 @@ defmodule PrismaticOsintNetwork.Tools.Traceroute do
           end
 
         rtt_display =
-          if length(hop.rtt) > 0 do
+          if hop.rtt != [] do
             "#{Float.round(hop.avg_rtt || 0.0, 2)} ms"
           else
             "*"

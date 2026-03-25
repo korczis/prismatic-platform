@@ -295,7 +295,7 @@ defmodule AppAiEvoMonitor.BifurcationDetector do
     below_median = Enum.filter(series, fn x -> x <= median end)
 
     gap =
-      if length(above_median) > 0 and length(below_median) > 0 do
+      if above_median != [] and below_median != [] do
         mean_above = Enum.sum(above_median) / length(above_median)
         mean_below = Enum.sum(below_median) / length(below_median)
         abs(mean_above - mean_below)
@@ -398,7 +398,7 @@ defmodule AppAiEvoMonitor.BifurcationDetector do
         sign_changes
         |> Enum.uniq_by(fn {_pair, idx} -> div(idx, max(window_size, 1)) end)
 
-      detected = length(unique_changes) > 0
+      detected = unique_changes != []
 
       {point, max_reversal} =
         if detected do
@@ -466,7 +466,7 @@ defmodule AppAiEvoMonitor.BifurcationDetector do
     variances = compute_rolling_variances(series, window_size)
 
     mean_var =
-      if length(variances) > 0 do
+      if variances != [] do
         Enum.sum(variances) / length(variances)
       else
         0.0
@@ -524,7 +524,7 @@ defmodule AppAiEvoMonitor.BifurcationDetector do
       end)
 
     max_shift =
-      if length(shifts) > 0 do
+      if shifts != [] do
         Enum.max_by(shifts, & &1.magnitude).magnitude
       else
         0.0
@@ -545,7 +545,7 @@ defmodule AppAiEvoMonitor.BifurcationDetector do
   # Private helpers
 
   @spec compute_variance([number()]) :: float()
-  defp compute_variance(values) when length(values) > 0 do
+  defp compute_variance(values) when values != [] do
     n = length(values)
     mean = Enum.sum(values) / n
     Enum.sum(Enum.map(values, fn x -> (x - mean) * (x - mean) end)) / n
@@ -641,7 +641,7 @@ defmodule AppAiEvoMonitor.BifurcationDetector do
         median = compute_median(window)
         above = Enum.filter(window, fn x -> x > median + 0.1 end)
         below = Enum.filter(window, fn x -> x < median - 0.1 end)
-        length(above) > 0 and length(below) > 0
+        above != [] and below != []
       end)
 
     case result do

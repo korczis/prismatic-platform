@@ -81,7 +81,7 @@ defmodule PrismaticNabla.Levels.BeliefFormation do
       # Process signals into beliefs
       iex> signals = [%{modality: :textual, content: %{key: "name"}}, ...]
       iex> {:ok, result} = BeliefFormation.process(%{signals: signals}, %{})
-      iex> length(result.beliefs) > 0
+      iex> result.beliefs != []
       true
 
       # Insufficient signals returns warning

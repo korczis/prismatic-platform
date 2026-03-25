@@ -589,7 +589,7 @@ defmodule PrismaticGlobal.PartnershipsManager do
                  |> Enum.map(fn {_key, partnership} -> partnership.metrics.nps end)
                  |> Enum.filter(& &1 != nil)
 
-    if length(nps_scores) > 0 do
+    if nps_scores != [] do
       Enum.sum(nps_scores) / length(nps_scores)
     else
       nil

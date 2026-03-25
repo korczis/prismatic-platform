@@ -64,7 +64,7 @@ defmodule PrismaticTraits.Interpersonal.ConflictAversion do
 
       iex> instructions = PrismaticTraits.Interpersonal.ConflictAversion.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

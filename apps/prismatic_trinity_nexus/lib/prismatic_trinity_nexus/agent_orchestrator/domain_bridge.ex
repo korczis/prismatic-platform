@@ -376,7 +376,7 @@ defmodule PrismaticTrinityNexus.AgentOrchestrator.DomainBridge do
   defp generate_synthesized_insights(correlated_findings, _synthesis_rules) do
     # Generate insights from correlated findings
     high_correlation_findings = Enum.filter(correlated_findings, fn item ->
-      length(item.correlations) > 0
+      item.correlations != []
     end)
 
     base_insights = [
@@ -436,7 +436,7 @@ defmodule PrismaticTrinityNexus.AgentOrchestrator.DomainBridge do
       end
     end)
 
-    if length(confidences) > 0 do
+    if confidences != [] do
       Enum.sum(confidences) / length(confidences)
     else
       0.5

@@ -204,7 +204,7 @@ defmodule PrismaticAgents.Runtime.Factory do
 
             Logger.info("Bulk spawn completed: #{success_count} agents spawned in #{duration}ms")
 
-            if length(failures) > 0 do
+            if failures != [] do
               Logger.warning("#{length(failures)} agents failed to spawn: #{inspect(failures)}")
             end
 

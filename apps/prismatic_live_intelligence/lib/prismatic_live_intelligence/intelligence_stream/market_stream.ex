@@ -373,7 +373,7 @@ defmodule PrismaticLiveIntelligence.IntelligenceStream.MarketStream do
 
   # Event generation functions
   defp maybe_generate_competitive_move(state) do
-    if length(state.tracked_competitors) > 0 and :rand.uniform() < 0.25 do  # 25% chance
+    if state.tracked_competitors != [] and :rand.uniform() < 0.25 do  # 25% chance
       competitor = Enum.random(state.tracked_competitors)
 
       %{

@@ -273,7 +273,7 @@ defmodule PrismaticMycelialNx.Pipeline.Producer do
 
     all_events = events ++ more_events
 
-    if length(all_events) > 0 do
+    if all_events != [] do
       emit_telemetry(state, :emit, %{count: length(all_events)})
       state = update_in(state, [:stats, :events_emitted], &(&1 + length(all_events)))
       {:noreply, all_events, state}

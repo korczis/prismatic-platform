@@ -302,7 +302,7 @@ defmodule PrismaticTelemetry.MonitoringDashboardLive do
                   class={tab_class("alerts", @selected_tab)}
                 >
                   Alerts
-                  <%= if length(@active_alerts) > 0 do %>
+                  <%= if @active_alerts != [] do %>
                     <span class="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
                       <%= length(@active_alerts) %>
                     </span>
@@ -469,7 +469,7 @@ defmodule PrismaticTelemetry.MonitoringDashboardLive do
     </div>
 
     <!-- Recent Optimization Recommendations -->
-    <%= if length(@optimization_recommendations) > 0 do %>
+    <%= if @optimization_recommendations != [] do %>
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
         <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
           <h3 class="text-lg font-medium text-gray-900 dark:text-white">Optimization Recommendations</h3>
@@ -706,7 +706,7 @@ defmodule PrismaticTelemetry.MonitoringDashboardLive do
       </div>
 
       <!-- Performance Recommendations -->
-      <%= if length(@optimization_recommendations) > 0 do %>
+      <%= if @optimization_recommendations != [] do %>
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
           <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
             <h3 class="text-lg font-medium text-gray-900 dark:text-white">Performance Recommendations</h3>

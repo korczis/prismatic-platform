@@ -364,7 +364,7 @@ defmodule Mix.Tasks.Quality.Monitor do
   defp trigger_auto_remediation(alerts) do
     critical_alerts = Enum.filter(alerts, fn alert -> alert.severity == :critical end)
 
-    if length(critical_alerts) > 0 do
+    if critical_alerts != [] do
       Logger.info("Triggering auto-remediation for #{length(critical_alerts)} critical alerts")
 
       # Run auto-remediation tasks
@@ -525,7 +525,7 @@ defmodule Mix.Tasks.Quality.Monitor do
     Mix.shell().info("📈 QUALITY HISTORY (Last 10 checks)")
     Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
 
-    if length(history) == 0 do
+    if history == [] do
       Mix.shell().info("📭 No quality history available")
       Mix.shell().info("💡 Run quality checks to build history")
     else
@@ -559,7 +559,7 @@ defmodule Mix.Tasks.Quality.Monitor do
     Mix.shell().info("🚨 QUALITY ALERTS")
     Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
 
-    if length(alerts) == 0 do
+    if alerts == [] do
       Mix.shell().info("✅ No active alerts")
     else
       Enum.each(alerts, fn alert ->

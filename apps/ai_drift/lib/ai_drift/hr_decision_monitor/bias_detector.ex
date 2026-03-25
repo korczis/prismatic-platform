@@ -212,7 +212,7 @@ defmodule AiDrift.HrDecisionMonitor.BiasDetector do
     # Find similar individuals (same role, similar qualifications, different protected attributes)
     similar_individuals = find_similar_individuals(decision_type, decision_data, protected_attributes)
 
-    if length(similar_individuals) == 0 do
+    if similar_individuals == [] do
       %{
         score: 0.0,
         details: %{similar_count: 0},
@@ -305,7 +305,7 @@ defmodule AiDrift.HrDecisionMonitor.BiasDetector do
     |> Enum.map(& &1.score)
     |> Enum.filter(&is_number/1)
 
-    if length(scores) > 0 do
+    if scores != [] do
       # Weighted average - give more weight to statistical parity and demographic parity
       weights = %{
         statistical_parity: 0.3,
@@ -383,7 +383,7 @@ defmodule AiDrift.HrDecisionMonitor.BiasDetector do
     recommendations = []
 
     # General recommendations based on violations
-    recommendations = if length(violations) > 0 do
+    recommendations = if violations != [] do
       [
         "Review decision criteria and process for potential bias",
         "Conduct structured bias training for decision makers",

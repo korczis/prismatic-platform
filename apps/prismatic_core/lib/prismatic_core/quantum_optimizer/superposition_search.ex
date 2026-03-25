@@ -355,7 +355,7 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearch do
     |> Enum.map(&calculate_probability/1)
     |> Enum.filter(&(&1 > 0.0))
 
-    if length(probabilities) > 0 do
+    if probabilities != [] do
       # Shannon entropy
       entropy = probabilities
       |> Enum.map(fn p -> -p * :math.log2(p) end)

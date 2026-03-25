@@ -64,7 +64,7 @@ defmodule PrismaticTraits.Affective.Passivity do
 
       iex> instructions = PrismaticTraits.Affective.Passivity.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

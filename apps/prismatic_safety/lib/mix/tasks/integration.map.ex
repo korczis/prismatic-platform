@@ -299,12 +299,12 @@ defmodule Mix.Tasks.Integration.Map do
 
       print_table(table_data)
 
-      if length(impact.direct_dependents) > 0 do
+      if impact.direct_dependents != [] do
         Mix.shell().info("\n#{color(:cyan)}Direct Dependents:#{color(:reset)}")
         Mix.shell().info("  " <> Enum.join(impact.direct_dependents, ", "))
       end
 
-      if length(impact.transitive_dependents) > 0 do
+      if impact.transitive_dependents != [] do
         Mix.shell().info("\n#{color(:cyan)}Transitive Dependents:#{color(:reset)}")
         Mix.shell().info("  " <> Enum.join(impact.transitive_dependents, ", "))
       end
@@ -346,7 +346,7 @@ defmodule Mix.Tasks.Integration.Map do
       print_table(table_data)
 
       # Recommendations
-      if length(report.recommendations) > 0 do
+      if report.recommendations != [] do
         Mix.shell().info("\n#{color(:cyan)}Recommendations:#{color(:reset)}")
 
         Enum.each(report.recommendations, fn rec ->

@@ -248,7 +248,7 @@ defmodule PrismaticQuantumSecurity do
   defp check_algorithm_registry_health do
     try do
       case PrismaticQuantumSecurity.AlgorithmRegistry.list_algorithms() do
-        algorithms when is_list(algorithms) and length(algorithms) > 0 -> :ok
+        algorithms when is_list(algorithms) and algorithms != [] -> :ok
         [] -> {:error, :no_algorithms_registered}
       end
     rescue

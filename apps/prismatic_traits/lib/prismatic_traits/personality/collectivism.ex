@@ -153,7 +153,7 @@ defmodule PrismaticTraits.Personality.Collectivism do
 
       iex> instructions = PrismaticTraits.Personality.Collectivism.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

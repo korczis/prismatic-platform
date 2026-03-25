@@ -129,7 +129,7 @@ defmodule AppAiMetacognitive.BiasDetection do
   defp detect_specific_bias(:confirmation_bias, steps) do
     # Detect if evidence is only sought that confirms existing beliefs
     high_confidence_count = Enum.count(steps, fn s -> Map.get(s, :confidence, 0) > 0.85 end)
-    ratio = if length(steps) > 0, do: high_confidence_count / length(steps), else: 0.0
+    ratio = if steps != [], do: high_confidence_count / length(steps), else: 0.0
 
     if ratio > 0.7 and length(steps) > 1 do
       [
@@ -176,7 +176,7 @@ defmodule AppAiMetacognitive.BiasDetection do
   defp detect_specific_bias(:overconfidence_bias, steps) do
     # Detect uniformly high confidence without sufficient evidence
     avg_confidence =
-      if length(steps) > 0 do
+      if steps != [] do
         Enum.sum(Enum.map(steps, &Map.get(&1, :confidence, 0.5))) / length(steps)
       else
         0.0
@@ -240,7 +240,7 @@ defmodule AppAiMetacognitive.BiasDetection do
   defp detect_specific_bias(:availability_bias, steps) do
     # Detect if reasoning relies on easily available rather than comprehensive evidence
     avg_evidence_count =
-      if length(steps) > 0 do
+      if steps != [] do
         Enum.sum(Enum.map(steps, fn s -> length(Map.get(s, :evidence, [])) end)) / length(steps)
       else
         0.0
@@ -318,7 +318,7 @@ defmodule AppAiMetacognitive.BiasDetection do
         confidence > 0.7 and type in [:observation, :inference, :conclusion]
       end)
 
-    ratio = if length(steps) > 0, do: positive_count / length(steps), else: 0.0
+    ratio = if steps != [], do: positive_count / length(steps), else: 0.0
 
     if ratio > 0.9 and length(steps) > 2 do
       [

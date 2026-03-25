@@ -452,7 +452,7 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
         </div>
         
     <!-- Warnings Section -->
-        <div :if={length(@billing_summary.warnings) > 0} class="space-y-3">
+        <div :if={@billing_summary.warnings != []} class="space-y-3">
           <div
             :for={warning <- @billing_summary.warnings}
             class={["rounded-lg p-4 border", warning_classes(warning.severity)]}

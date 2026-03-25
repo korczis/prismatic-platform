@@ -260,7 +260,7 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.AlertProcessorJob do
         match?({:error, _}, result)
       end)
 
-    if length(failed) == 0 do
+    if failed == [] do
       {:ok, %{delivered: length(results), results: results}}
     else
       {:error, %{partial_failure: true, failed: failed, results: results}}

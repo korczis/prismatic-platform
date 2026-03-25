@@ -825,9 +825,9 @@ defmodule Mix.Tasks.Prompts.EnhanceMetadata do
 
   defp report_results(results, dry_run) do
     total = length(results)
-    with_vars = Enum.count(results, fn p -> length(p.variables) > 0 end)
-    with_related = Enum.count(results, fn p -> length(p.related_prompts) > 0 end)
-    with_use_cases = Enum.count(results, fn p -> length(p.use_cases) > 0 end)
+    with_vars = Enum.count(results, fn p -> p.variables != [] end)
+    with_related = Enum.count(results, fn p -> p.related_prompts != [] end)
+    with_use_cases = Enum.count(results, fn p -> p.use_cases != [] end)
 
     avg_vars =
       if total > 0,

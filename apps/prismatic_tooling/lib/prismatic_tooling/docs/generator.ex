@@ -495,7 +495,7 @@ defmodule PrismaticTooling.Docs.Generator do
   defp generate_usage_section(app_info) do
     module = app_info.module_name
 
-    if length(app_info.exports) > 0 do
+    if app_info.exports != [] do
       funcs =
         app_info.exports
         |> Enum.take(3)
@@ -538,7 +538,7 @@ defmodule PrismaticTooling.Docs.Generator do
   end
 
   defp generate_deps_section(app_info) do
-    if length(app_info.umbrella_deps) > 0 do
+    if app_info.umbrella_deps != [] do
       deps =
         app_info.umbrella_deps
         |> Enum.map(fn d -> "- `#{d}`" end)
@@ -599,7 +599,7 @@ defmodule PrismaticTooling.Docs.Generator do
   end
 
   defp generate_architecture_section(app_info) do
-    if length(app_info.modules) > 0 do
+    if app_info.modules != [] do
       modules =
         app_info.modules
         |> Enum.take(5)
@@ -623,7 +623,7 @@ defmodule PrismaticTooling.Docs.Generator do
   end
 
   defp generate_integration_section(app_info) do
-    if length(app_info.umbrella_deps) > 0 do
+    if app_info.umbrella_deps != [] do
       integrations =
         app_info.umbrella_deps
         |> Enum.take(3)
@@ -653,7 +653,7 @@ defmodule PrismaticTooling.Docs.Generator do
   end
 
   defp generate_api_reference(app_info) do
-    if length(app_info.exports) > 0 do
+    if app_info.exports != [] do
       funcs =
         app_info.exports
         |> Enum.take(5)

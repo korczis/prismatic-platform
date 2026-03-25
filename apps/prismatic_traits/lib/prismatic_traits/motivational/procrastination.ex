@@ -159,7 +159,7 @@ defmodule PrismaticTraits.Motivational.Procrastination do
 
       iex> instructions = PrismaticTraits.Motivational.Procrastination.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

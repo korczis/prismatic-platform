@@ -413,7 +413,7 @@ defmodule PrismaticWeb.Navigation.TestingFramework do
     slow_routes = Enum.filter(performance_results, &(not &1.meets_requirement))
 
     %{
-      status: if(length(slow_routes) == 0, do: :passed, else: :failed),
+      status: if(slow_routes == [], do: :passed, else: :failed),
       routes_tested: length(routes),
       slow_routes: length(slow_routes),
       avg_response_time: calculate_avg_response_time(performance_results),
@@ -451,9 +451,9 @@ defmodule PrismaticWeb.Navigation.TestingFramework do
 
     %{
       test: "sidebar_links",
-      passed: length(missing_routes) == 0,
+      passed: missing_routes == [],
       details:
-        if(length(missing_routes) == 0,
+        if(missing_routes == [],
           do: "All sidebar links valid",
           else: "Missing routes: #{inspect(missing_routes)}"
         )

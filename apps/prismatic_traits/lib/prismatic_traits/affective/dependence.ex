@@ -160,7 +160,7 @@ defmodule PrismaticTraits.Affective.Dependence do
 
       iex> instructions = PrismaticTraits.Affective.Dependence.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

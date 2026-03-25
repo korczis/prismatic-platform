@@ -266,7 +266,7 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
       </div>
       
     <!-- Critical Alerts -->
-      <%= if length(@alerts || []) > 0 do %>
+      <%= if @alerts || [] != [] do %>
         <div class="mb-6 bg-red-900/20 border border-red-600/30 rounded-lg p-4">
           <h2 class="text-lg font-semibold text-red-200 mb-3 flex items-center">
             <.icon name="hero-exclamation-triangle" class="w-5 h-5 mr-2 text-red-400" /> Active Alerts ({length(@alerts)})
@@ -589,7 +589,7 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
         </div>
         
     <!-- Recent Problematic Queries -->
-        <%= if @database_metrics.problem_queries && length(@database_metrics.problem_queries) > 0 do %>
+        <%= if @database_metrics.problem_queries && @database_metrics.problem_queries != [] do %>
           <div class="mt-4">
             <h3 class="text-lg font-medium text-white mb-3">Recent Problematic Queries</h3>
             <div class="space-y-2">

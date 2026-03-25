@@ -17,18 +17,22 @@ defmodule Mix.Tasks.Check.Doctrines.Perf do
     |> Helpers.to_result()
   end
 
-  defp check_file(file, _opts) do
-    content = Helpers.read_file(file)
+  defp check_file(file, opts) do
+    full_content = Helpers.read_file(file)
 
-    if Helpers.exempt?(content, file, :perf) or Helpers.comment_only_changes?(file) do
+    if Helpers.exempt?(full_content, file, :perf) or Helpers.comment_only_changes?(file) do
       []
     else
+      # In --changed mode, only scan newly-added lines to avoid
+      # false positives from pre-existing violations in unchanged code.
+      scan_content = Helpers.scannable_content(file, opts)
+
       List.flatten([
-        check_n_plus_one(file, content),
-        check_unbounded_query(file, content),
-        check_string_concat_loop(file, content),
-        check_enum_count_empty(file, content),
-        check_sync_in_async(file, content)
+        check_n_plus_one(file, scan_content),
+        check_unbounded_query(file, scan_content),
+        check_string_concat_loop(file, scan_content),
+        check_enum_count_empty(file, scan_content),
+        check_sync_in_async(file, scan_content)
       ])
     end
   end

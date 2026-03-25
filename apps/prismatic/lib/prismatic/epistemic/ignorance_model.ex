@@ -266,7 +266,7 @@ defmodule Prismatic.Epistemic.IgnoranceModel do
         true
 
       _ ->
-        unreliable_count / length(sources) > 0.5
+        unreliable_count / max(length(sources), 1) >= 0.5
     end
   end
 

@@ -616,7 +616,7 @@ defmodule PrismaticBifurcation.State do
     # Increase uncertainty if eigenvalues are complex or near imaginary axis
     eigenvalue_uncertainty =
       case payload do
-        %{eigenvalues: eigenvalues} when is_list(eigenvalues) and length(eigenvalues) > 0 ->
+        %{eigenvalues: eigenvalues} when is_list(eigenvalues) and eigenvalues != [] ->
           near_axis_count =
             eigenvalues
             |> Enum.count(fn ev ->

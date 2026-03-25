@@ -156,7 +156,7 @@ defmodule PrismaticTraits.Interpersonal.Dogmatism do
 
       iex> instructions = PrismaticTraits.Interpersonal.Dogmatism.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

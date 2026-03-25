@@ -907,7 +907,7 @@ defmodule PrismaticHealth.IncidentManager do
 
         # Calculate new average
         all_times = Map.values(new_resolution_times) |> List.flatten()
-        new_average = if length(all_times) > 0 do
+        new_average = if all_times != [] do
           Enum.sum(all_times) / length(all_times)
         else
           0

@@ -667,7 +667,7 @@ defmodule PrismaticDisasterRecovery.AlertManager do
       not is_nil(alert.resolved_at) and not is_nil(Map.get(alert, field))
     end)
 
-    if length(resolved_alerts) > 0 do
+    if resolved_alerts != [] do
       total_time = Enum.sum(Enum.map(resolved_alerts, fn alert ->
         DateTime.diff(Map.get(alert, field), alert.created_at, :second)
       end))

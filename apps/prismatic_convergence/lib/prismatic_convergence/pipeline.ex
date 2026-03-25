@@ -350,7 +350,7 @@ defmodule PrismaticConvergence.Pipeline do
       end)
 
     api_target =
-      if state.api_endpoints != nil and length(state.api_endpoints) > 0 do
+      if state.api_endpoints != nil and state.api_endpoints != [] do
         [
           PrismaticAcademy.LearnTarget.new(:api_endpoint, "perimeter-discover",
             context: %{domain: state.domain}

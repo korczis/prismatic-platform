@@ -333,7 +333,7 @@ defmodule PrismaticOverride.DecisionAuditor do
     |> Enum.flat_map(fn {pattern_type, config} ->
       matches = find_matches(content, config.markers, depth)
 
-      if length(matches) > 0 do
+      if matches != [] do
         [
           %{
             timestamp: base_timestamp,
@@ -367,7 +367,7 @@ defmodule PrismaticOverride.DecisionAuditor do
     words = String.split(marker)
     significant = Enum.reject(words, &(&1 in ["the", "a", "to", "of", "it"]))
 
-    if length(significant) > 0 do
+    if significant != [] do
       matches = Enum.count(significant, &String.contains?(content, &1))
       matches / length(significant) >= 0.6
     else
@@ -382,7 +382,7 @@ defmodule PrismaticOverride.DecisionAuditor do
       matches = find_matches(content, config.markers, depth)
 
       confidence =
-        if length(matches) > 0 do
+        if matches != [] do
           min(length(matches) * 0.3 * config.severity, 1.0)
         else
           0.0

@@ -147,7 +147,7 @@ defmodule PrismaticWeb.BrowserTasksLive do
         <p class="text-gray-400 text-sm mt-1">Policy-gated browser orchestration with typed actions and human approval gates</p>
       </div>
 
-      <%= if length(@pending_approvals) > 0 do %>
+      <%= if @pending_approvals != [] do %>
         <div class="mb-6 p-4 bg-yellow-900/30 border border-yellow-600 rounded-lg">
           <h2 class="text-lg font-semibold text-yellow-200 mb-3">Pending Approvals (<%= length(@pending_approvals) %>)</h2>
           <div class="space-y-3">

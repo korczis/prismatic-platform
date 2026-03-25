@@ -343,7 +343,7 @@ defmodule PrismaticWeb.Hooks.EpistemicFilterHook do
 
   def epistemic_warning(assigns) do
     ~H"""
-    <%= if length(@violations) > 0 do %>
+    <%= if @violations != [] do %>
       <div class={"bg-amber-50 border-l-4 border-amber-400 p-4 #{@class}"} role="alert">
         <div class="flex">
           <div class="flex-shrink-0">

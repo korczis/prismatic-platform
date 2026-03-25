@@ -548,7 +548,7 @@ defmodule PrismaticWeb.PerformanceDashboardLive do
   end
 
   defp calculate_heatmap_values(metrics_list) do
-    if length(metrics_list) == 0 do
+    if metrics_list == [] do
       %{}
     else
       avg_page_load = metrics_list |> Enum.map(& &1.metrics.page_load_ms) |> Enum.sum() |> div(length(metrics_list))

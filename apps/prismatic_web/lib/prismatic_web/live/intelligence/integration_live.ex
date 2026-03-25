@@ -345,7 +345,7 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
       </div>
       
     <!-- Integration Alerts -->
-      <%= if length(@alerts) > 0 do %>
+      <%= if @alerts != [] do %>
         <div class="mb-8">
           <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
             <h2 class="text-xl font-semibold text-white mb-4">

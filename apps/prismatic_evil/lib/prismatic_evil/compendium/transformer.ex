@@ -191,7 +191,7 @@ defmodule PrismaticEvil.Compendium.Transformer do
       by_reversibility: count_by_field(techniques, :reversibility),
       with_descriptions: Enum.count(techniques, &(not is_nil(&1.description_cs))),
       with_examples: Enum.count(techniques, &(not is_nil(&1.example_cs))),
-      with_cross_references: Enum.count(techniques, &(length(&1.cross_references) > 0)),
+      with_cross_references: Enum.count(techniques, &(&1.cross_references != [])),
       average_severity_score:
         techniques |> Enum.map(& &1.severity_score) |> average(),
       average_reversibility_score:

@@ -55,7 +55,7 @@ defmodule PrismaticTraits.Personality.Patience do
 
       iex> instructions = PrismaticTraits.Personality.Patience.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

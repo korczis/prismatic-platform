@@ -290,8 +290,8 @@ defmodule Sparkline.Analysis.InterpretationBridge do
     Logger.info("Interpretation generated",
       method: interpretation.interpretation_method,
       confidence: extract_confidence_from_limits(interpretation.confidence_and_limits),
-      has_limiting_factors: String.length(interpretation.limiting_factors) > 0,
-      has_improvements: String.length(interpretation.improvement_levers) > 0
+      has_limiting_factors: String.interpretation.limiting_factors != [],
+      has_improvements: String.interpretation.improvement_levers != []
     )
 
     interpretation

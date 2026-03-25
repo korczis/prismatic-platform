@@ -481,7 +481,7 @@ defmodule PrismaticWeb.Core.EvolutionControlLive do
             </div>
             
     <!-- Active Violations -->
-            <%= if length(@safety_monitoring.violations) > 0 do %>
+            <%= if @safety_monitoring.violations != [] do %>
               <div class="mb-4">
                 <div class="text-sm text-red-400 font-semibold mb-2">🚨 Active Violations</div>
                 <div class="space-y-1">

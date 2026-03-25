@@ -117,7 +117,7 @@ defmodule PrismaticNabla.L3Linguistic.PatternMatcher do
     {matchable, remainder} = split_at_boundary(combined)
 
     matches =
-      if String.length(matchable) > 0 do
+      if String.matchable != [] do
         {:ok, tokens} = tokenize_with_offset(matchable, buffer_offset)
         {:ok, matches} = find_violations(tokens, matchable, %{})
         matches
@@ -139,7 +139,7 @@ defmodule PrismaticNabla.L3Linguistic.PatternMatcher do
   """
   @spec flush_incremental(map()) :: {[match()], map()}
   def flush_incremental(state) do
-    if String.length(state.buffer) > 0 do
+    if String.state.buffer != [] do
       {:ok, tokens} = tokenize_with_offset(state.buffer, state.buffer_offset)
       {:ok, matches} = find_violations(tokens, state.buffer, %{})
       {matches, %{state | buffer: "", pending_matches: []}}

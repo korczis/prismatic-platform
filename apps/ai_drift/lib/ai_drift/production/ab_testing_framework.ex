@@ -397,7 +397,7 @@ defmodule AiDrift.Production.ABTestingFramework do
   end
 
   defp calculate_success_rate(metrics) do
-    if length(metrics) == 0 do
+    if metrics == [] do
       0.0
     else
       successful = Enum.count(metrics, &(&1.meets_performance_target))
@@ -406,7 +406,7 @@ defmodule AiDrift.Production.ABTestingFramework do
   end
 
   defp calculate_p95_latency(metrics) do
-    if length(metrics) == 0 do
+    if metrics == [] do
       0.0
     else
       latencies = Enum.map(metrics, fn m -> m.latency_microseconds / 1000 end)
@@ -416,17 +416,17 @@ defmodule AiDrift.Production.ABTestingFramework do
 
   defp calculate_fpr(metrics) do
     # Mock FPR calculation - would need actual labels in production
-    if length(metrics) == 0, do: 0.0, else: :rand.uniform() * 0.1
+    if metrics == [], do: 0.0, else: :rand.uniform() * 0.1
   end
 
   defp calculate_fnr(metrics) do
     # Mock FNR calculation - would need actual labels in production
-    if length(metrics) == 0, do: 0.0, else: :rand.uniform() * 0.1
+    if metrics == [], do: 0.0, else: :rand.uniform() * 0.1
   end
 
   defp calculate_ece(metrics) do
     # Mock ECE calculation - would need calibration analysis in production
-    if length(metrics) == 0, do: 0.0, else: :rand.uniform() * 0.05
+    if metrics == [], do: 0.0, else: :rand.uniform() * 0.05
   end
 
   defp calculate_cost(metrics) do

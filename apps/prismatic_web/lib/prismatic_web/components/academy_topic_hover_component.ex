@@ -391,7 +391,7 @@ defmodule PrismaticWeb.Components.AcademyTopicHoverComponent do
       <% end %>
       
     <!-- Learning objectives -->
-      <%= if length(@topic.learning_objectives) > 0 do %>
+      <%= if @topic.learning_objectives != [] do %>
         <div class="mb-3">
           <div class={["text-xs font-medium mb-1", label_classes(@theme)]}>
             Learning Objectives:
@@ -412,7 +412,7 @@ defmodule PrismaticWeb.Components.AcademyTopicHoverComponent do
           </div>
           <div class="flex flex-wrap gap-1">
             <%= for {type, items} <- @topic.interconnections do %>
-              <%= if length(items) > 0 do %>
+              <%= if items != [] do %>
                 <span class={[
                   "px-2 py-1 text-xs rounded-full",
                   interconnection_classes(type, @theme)
@@ -426,7 +426,7 @@ defmodule PrismaticWeb.Components.AcademyTopicHoverComponent do
       <% end %>
       
     <!-- Related topics -->
-      <%= if length(@topic.related_topics) > 0 do %>
+      <%= if @topic.related_topics != [] do %>
         <div class="mb-3">
           <div class={["text-xs font-medium mb-1", label_classes(@theme)]}>
             Related Topics:

@@ -1032,7 +1032,7 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
         # Check both groups have valid steps
         group1_steps = Map.get(step_groups, group1, [])
         group2_steps = Map.get(step_groups, group2, [])
-        length(group1_steps) > 0 and length(group2_steps) > 0
+        group1_steps != [] and group2_steps != []
       end)
       |> Enum.map(fn [group1, group2] ->
         # Safe access with verified non-empty lists

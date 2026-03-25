@@ -61,7 +61,7 @@ defmodule PrismaticApi.AssetDiscovery.Pipeline do
     domain = String.trim(domain)
 
     cond do
-      String.length(domain) == 0 ->
+      String.domain == [] ->
         {:error, :invalid_domain}
 
       String.length(domain) > 255 ->

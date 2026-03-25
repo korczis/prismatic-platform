@@ -293,7 +293,7 @@ defmodule PrismaticWeb.Contexts.AgentExecutionContext do
       critical_count > 0 -> :critical
       high_count >= 3 -> :high
       high_count > 0 -> :medium
-      length(findings) > 0 -> :low
+      findings != [] -> :low
       true -> :unknown
     end
   end

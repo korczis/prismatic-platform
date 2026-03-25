@@ -613,7 +613,7 @@ defmodule PrismaticDd.AcademyIntegration do
   defp assess_investigation_complexity(entities, relationships) do
     %{
       entity_count: length(entities),
-      relationship_density: if(length(entities) > 0, do: length(relationships) / length(entities), else: 0),
+      relationship_density: if(entities != [], do: length(relationships) / length(entities), else: 0),
       entity_type_diversity: length(Enum.map(entities, & &1.type) |> Enum.uniq()),
       data_completeness: calculate_data_completeness(entities)
     }
@@ -850,7 +850,7 @@ defmodule PrismaticDd.AcademyIntegration do
         topic.category in Map.get(investigation_mapping, :primary_categories, [])
       end)
 
-      alignment_factor = if length(aligned_topics) > 0 do
+      alignment_factor = if aligned_topics != [] do
         length(aligned_topics) / length(topics)
       else
         0.5
@@ -894,7 +894,7 @@ defmodule PrismaticDd.AcademyIntegration do
         end)
 
         # Calculate metrics
-        success_rate = if length(completed_cases) > 0 do
+        success_rate = if completed_cases != [] do
           length(successful_cases) / length(completed_cases)
         else
           0.0
@@ -902,7 +902,7 @@ defmodule PrismaticDd.AcademyIntegration do
 
         completion_rate = length(completed_cases) / length(user_cases)
 
-        avg_duration = if length(completed_cases) > 0 do
+        avg_duration = if completed_cases != [] do
           total_duration = Enum.reduce(completed_cases, 0, fn case_data, acc ->
             case calculate_case_duration(case_data) do
               {:ok, duration} -> acc + duration
@@ -1600,7 +1600,7 @@ defmodule PrismaticDd.AcademyIntegration do
       missing_critical_fields?(entity)
     end)
 
-    if length(entities) > 0 do
+    if entities != [] do
       (critical_missing_count / length(entities)) * 0.2  # Up to 20% penalty
     else
       0.0

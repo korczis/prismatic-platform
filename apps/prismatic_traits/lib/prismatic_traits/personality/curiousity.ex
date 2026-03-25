@@ -64,7 +64,7 @@ defmodule PrismaticTraits.Personality.Curiousity do
 
       iex> instructions = PrismaticTraits.Personality.Curiousity.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

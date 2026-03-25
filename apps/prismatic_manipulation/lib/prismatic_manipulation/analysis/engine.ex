@@ -143,7 +143,7 @@ defmodule PrismaticManipulation.Analysis.Engine do
   defp calculate_avg_word_length(text) do
     words = String.split(text, ~r/\s+/)
 
-    if length(words) > 0 do
+    if words != [] do
       total_length = words |> Enum.map(&String.length/1) |> Enum.sum()
       total_length / length(words)
     else

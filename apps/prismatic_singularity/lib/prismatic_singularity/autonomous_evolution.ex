@@ -482,7 +482,7 @@ defmodule PrismaticSingularity.AutonomousEvolution do
   end
 
   defp calculate_average_improvement(history) do
-    if length(history) == 0 do
+    if history == [] do
       0.0
     else
       total_improvement = history |> Enum.map(& &1.improvement_achieved) |> Enum.sum()

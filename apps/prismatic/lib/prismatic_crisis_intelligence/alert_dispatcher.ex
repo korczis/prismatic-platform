@@ -707,7 +707,7 @@ defmodule PrismaticCrisisIntelligence.AlertDispatcher do
         end
       end)
 
-    if length(contacts) > 0 do
+    if contacts != [] do
       {:ok, contacts}
     else
       {:error, :no_stakeholders_found}
@@ -736,7 +736,7 @@ defmodule PrismaticCrisisIntelligence.AlertDispatcher do
 
     # Use intersection of requested channels and stakeholder preferences
     # If no preferences set, use all requested channels
-    if length(stakeholder_preferences) > 0 do
+    if stakeholder_preferences != [] do
       Enum.filter(requested_channels, fn channel ->
         channel in stakeholder_preferences
       end)
@@ -859,8 +859,8 @@ defmodule PrismaticCrisisIntelligence.AlertDispatcher do
     total = length(successful) + length(failed)
 
     cond do
-      length(failed) == 0 -> :success
-      length(successful) == 0 -> :failed
+      failed == [] -> :success
+      successful == [] -> :failed
       length(successful) / total >= 0.8 -> :success
       true -> :partial
     end

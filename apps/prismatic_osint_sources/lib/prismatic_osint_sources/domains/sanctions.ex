@@ -497,7 +497,7 @@ defmodule PrismaticOsintSources.Domains.Sanctions do
   defp normalize_for_correlation(_), do: ""
 
   defp calculate_correlation_strength(matches, multi_list_names) do
-    if length(matches) == 0 do
+    if matches == [] do
       0.0
     else
       multi_count = map_size(multi_list_names)
@@ -533,7 +533,7 @@ defmodule PrismaticOsintSources.Domains.Sanctions do
   # ============================================================================
 
   defp determine_confidence(matches, correlation) do
-    if length(matches) == 0 do
+    if matches == [] do
       :none
     else
       # Highest similarity score

@@ -321,7 +321,7 @@ defmodule PrismaticPerimeterWeb.Discovery.DNSDiscovery do
                       |> Enum.filter(&String.starts_with?(&1, "v=spf1"))
 
         {:ok, %{
-          present: length(spf_records) > 0,
+          present: spf_records != [],
           records: spf_records,
           valid: validate_spf(spf_records)
         }}
@@ -343,9 +343,9 @@ defmodule PrismaticPerimeterWeb.Discovery.DNSDiscovery do
     end)
 
     {:ok, %{
-      present: length(dkim_records) > 0,
+      present: dkim_records != [],
       selectors: dkim_records,
-      valid: length(dkim_records) > 0
+      valid: dkim_records != []
     }}
   rescue
     _ -> {:ok, %{present: false, selectors: [], valid: false}}
@@ -361,7 +361,7 @@ defmodule PrismaticPerimeterWeb.Discovery.DNSDiscovery do
                         |> Enum.filter(&String.starts_with?(&1, "v=DMARC1"))
 
         {:ok, %{
-          present: length(dmarc_records) > 0,
+          present: dmarc_records != [],
           records: dmarc_records,
           policy: extract_dmarc_policy(dmarc_records)
         }}

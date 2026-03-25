@@ -490,7 +490,7 @@ defmodule PrismaticTelemetry.PerformancePredictor do
     data_count = length(model.data_points)
 
     recent_values = model.data_points |> Enum.take(10) |> Enum.map(& &1.value)
-    avg_recent = if length(recent_values) > 0, do: Enum.sum(recent_values) / length(recent_values), else: 0
+    avg_recent = if recent_values != [], do: Enum.sum(recent_values) / length(recent_values), else: 0
 
     %{
       metric: metric,

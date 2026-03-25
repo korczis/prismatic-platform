@@ -303,7 +303,7 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
             </div>
             <div class="flex items-center justify-between">
               <span class="text-sm text-gray-400">Active Anomalies</span>
-              <span class={"text-sm font-medium #{if length(@anomalies) > 0, do: "text-red-400", else: "text-green-400"}"}>
+              <span class={"text-sm font-medium #{if @anomalies != [], do: "text-red-400", else: "text-green-400"}"}>
                 {length(@anomalies)}
               </span>
             </div>
@@ -375,7 +375,7 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
       </div>
       
     <!-- Anomalies -->
-      <%= if length(@anomalies) > 0 do %>
+      <%= if @anomalies != [] do %>
         <div class="mb-8">
           <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
             <h2 class="text-xl font-semibold text-white mb-4">

@@ -937,7 +937,7 @@ defmodule Prismatic.Safety.SelfHealing.Coordinator do
         []
       end
 
-    if length(anomalies) > 0 do
+    if anomalies != [] do
       Logger.info("[SelfHealingCoordinator] Detected #{length(anomalies)} anomalies")
     end
 

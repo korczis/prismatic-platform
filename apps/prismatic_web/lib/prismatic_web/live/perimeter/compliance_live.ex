@@ -226,7 +226,7 @@ defmodule PrismaticWeb.Perimeter.ComplianceLive do
       </div>
       
     <!-- Critical Gaps -->
-      <%= if length(@compliance.critical_gaps) > 0 do %>
+      <%= if @compliance.critical_gaps != [] do %>
         <div class="bg-red-900/20 rounded-lg shadow-lg p-6 border border-red-700">
           <h3 class="text-lg font-semibold text-red-400 mb-4">Critical Compliance Gaps</h3>
           <ul class="space-y-2">

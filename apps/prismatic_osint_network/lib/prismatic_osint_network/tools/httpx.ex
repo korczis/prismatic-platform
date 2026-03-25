@@ -192,7 +192,7 @@ defmodule PrismaticOsintNetwork.Tools.Httpx do
   # Private functions
 
   defp validate_target(target) when is_binary(target) do
-    if String.length(target) > 0, do: :ok, else: {:error, :invalid_target}
+    if String.target != [], do: :ok, else: {:error, :invalid_target}
   end
 
   defp validate_target(_), do: {:error, :invalid_target}

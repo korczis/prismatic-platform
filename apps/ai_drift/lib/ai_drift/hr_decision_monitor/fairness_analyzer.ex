@@ -271,7 +271,7 @@ defmodule AiDrift.HrDecisionMonitor.FairnessAnalyzer do
         decision_type, decision_data, attribute, value
       )
 
-      if length(similar_individuals) > 0 do
+      if similar_individuals != [] do
         # Compare treatment consistency
         treatment_variance = calculate_treatment_variance(decision_data, similar_individuals)
 
@@ -305,7 +305,7 @@ defmodule AiDrift.HrDecisionMonitor.FairnessAnalyzer do
     |> Map.values()
     |> Enum.filter(& &1.sufficient_data)
 
-    if length(applicable_analyses) > 0 do
+    if applicable_analyses != [] do
       avg_variance = applicable_analyses
       |> Enum.map(& &1.treatment_variance)
       |> Enum.sum()
@@ -358,7 +358,7 @@ defmodule AiDrift.HrDecisionMonitor.FairnessAnalyzer do
 
       # Check for outcome consistency across counterfactuals
       outcome_changes = Enum.count(counterfactual_outcomes, & &1.outcome_differs)
-      consistency_ratio = if length(counterfactual_outcomes) > 0 do
+      consistency_ratio = if counterfactual_outcomes != [] do
         (length(counterfactual_outcomes) - outcome_changes) / length(counterfactual_outcomes)
       else
         1.0
@@ -404,7 +404,7 @@ defmodule AiDrift.HrDecisionMonitor.FairnessAnalyzer do
     applicable_metrics = metric_results
     |> Enum.filter(fn {_metric, result} -> result.applicable end)
 
-    if length(applicable_metrics) > 0 do
+    if applicable_metrics != [] do
       weighted_sum = applicable_metrics
       |> Enum.map(fn {metric, result} ->
         weight = Map.get(weights, metric, 0.0)
@@ -456,7 +456,7 @@ defmodule AiDrift.HrDecisionMonitor.FairnessAnalyzer do
     # Metric-specific violations
     metric_violations = metric_results
     |> Enum.flat_map(fn {metric, result} ->
-      if result.applicable and length(result.violations) > 0 do
+      if result.applicable and result.violations != [] do
         Enum.map(result.violations, fn {attr, data} ->
           %{
             type: :metric_specific,
@@ -479,7 +479,7 @@ defmodule AiDrift.HrDecisionMonitor.FairnessAnalyzer do
     suggestions = []
 
     # General suggestions based on violations
-    suggestions = if length(violations) > 0 do
+    suggestions = if violations != [] do
       [
         "Implement structured decision-making processes",
         "Provide fairness training for decision makers",

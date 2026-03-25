@@ -164,7 +164,7 @@ defmodule PrismaticCompetitiveIntelligence.Monitor do
     valid_vendors = Enum.filter(vendors, &Map.has_key?(@vendors, &1))
     invalid_vendors = vendors -- valid_vendors
 
-    if length(invalid_vendors) > 0 do
+    if invalid_vendors != [] do
       Logger.warning("Invalid vendors: #{inspect(invalid_vendors)}")
     end
 

@@ -811,7 +811,7 @@ defmodule PrismaticTranscendence.SecurityTranscendenceEngine do
       |> List.flatten()
       |> Enum.map(&Map.get(&1, :confidence, 0.5))
 
-    if length(confidences) > 0 do
+    if confidences != [] do
       Enum.sum(confidences) / length(confidences)
     else
       0.0
@@ -878,7 +878,7 @@ defmodule PrismaticTranscendence.SecurityTranscendenceEngine do
   end
 
   defp calculate_neutralization_success_rate(results) do
-    if length(results) > 0 do
+    if results != [] do
       successful = count_successful_neutralizations(results)
       successful / length(results) * 100
     else
@@ -889,7 +889,7 @@ defmodule PrismaticTranscendence.SecurityTranscendenceEngine do
   defp calculate_avg_neutralization_time(results) do
     times = Enum.map(results, &Map.get(&1, :neutralization_time, 0))
 
-    if length(times) > 0 do
+    if times != [] do
       Enum.sum(times) / length(times)
     else
       0
@@ -990,7 +990,7 @@ defmodule PrismaticTranscendence.SecurityTranscendenceEngine do
         end
       end)
 
-    if length(component_scores) > 0 do
+    if component_scores != [] do
       Enum.sum(component_scores) / length(component_scores)
     else
       95.0
@@ -1105,7 +1105,7 @@ defmodule PrismaticTranscendence.SecurityTranscendenceEngine do
         end
       end)
 
-    if length(improvements) > 0 do
+    if improvements != [] do
       Enum.sum(improvements) / length(improvements)
     else
       0.0

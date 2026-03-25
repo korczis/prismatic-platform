@@ -117,7 +117,7 @@ defmodule PrismaticTraits.Cognitive.ResilientAdaptation do
 
       iex> state = %{some_field: 0.8}
       iex> instructions = PrismaticTraits.Cognitive.ResilientAdaptation.prompt_instructions(state)
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
       true
 
   """

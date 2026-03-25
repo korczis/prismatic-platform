@@ -157,7 +157,7 @@ defmodule PrismaticTraits.Conative.TeamOrientation do
 
       iex> instructions = PrismaticTraits.Conative.TeamOrientation.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

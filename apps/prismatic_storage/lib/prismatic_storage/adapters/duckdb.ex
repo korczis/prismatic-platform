@@ -1007,7 +1007,7 @@ defmodule PrismaticStorage.Adapters.Duckdb do
               # For modifications, num_rows represents affected rows
               # DuckDB returns empty rows for successful modifications
               num_rows =
-                if length(rows) == 0 and not String.starts_with?(sql_upper, "CREATE"),
+                if rows == [] and not String.starts_with?(sql_upper, "CREATE"),
                   do: 1,
                   else: length(rows)
 

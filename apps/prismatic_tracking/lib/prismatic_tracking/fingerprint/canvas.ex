@@ -184,7 +184,7 @@ defmodule PrismaticTracking.Fingerprint.Canvas do
         true
 
       # Check for suspiciously repeated patterns (needs at least 1 char)
-      String.length(canvas_hash) > 0 and
+      String.canvas_hash != [] and
         String.length(String.replace(canvas_hash, String.first(canvas_hash), "")) < 4 ->
         true
 

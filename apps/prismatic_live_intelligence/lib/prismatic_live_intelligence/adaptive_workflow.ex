@@ -92,7 +92,7 @@ defmodule PrismaticLiveIntelligence.AdaptiveWorkflow do
     # Check if event triggers workflow adaptation
     adaptation_triggers = identify_adaptation_triggers(event, state.workflow_templates)
 
-    if length(adaptation_triggers) > 0 do
+    if adaptation_triggers != [] do
       # Record adaptation opportunity
       updated_history = record_adaptation_opportunity(
         state.adaptation_history,
@@ -506,7 +506,7 @@ defmodule PrismaticLiveIntelligence.AdaptiveWorkflow do
       recommendations
     end
 
-    recommendations = if length(adaptation_history) > 0 do
+    recommendations = if adaptation_history != [] do
       recommendations ++ generate_pattern_based_recommendations(adaptation_history)
     else
       recommendations
@@ -724,7 +724,7 @@ defmodule PrismaticLiveIntelligence.AdaptiveWorkflow do
 
       unique_entities = Enum.uniq(entities)
 
-      if length(unique_entities) > 0 do
+      if unique_entities != [] do
         (length(entities) - length(unique_entities)) / length(entities)
       else
         0.0

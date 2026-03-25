@@ -1447,7 +1447,7 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
 
     # Execute database query with comprehensive fallback handling
     case Prismatic.Repo.query(query, [], timeout: 5_000) do
-      {:ok, %{rows: rows}} when is_list(rows) and length(rows) > 0 ->
+      {:ok, %{rows: rows}} when is_list(rows) and rows != [] ->
         [avg_time, active_count] = hd(rows)
 
         {:ok, %{

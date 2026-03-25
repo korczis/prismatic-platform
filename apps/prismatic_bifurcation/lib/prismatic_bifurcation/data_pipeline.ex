@@ -305,7 +305,7 @@ defmodule PrismaticBifurcation.DataPipeline do
 
       iex> data = for i <- 1..100, do: :math.sin(2 * :math.pi * i / 20) + i * 0.01
       iex> {:ok, result} = PrismaticBifurcation.DataPipeline.prepare_data(data, detrend: :linear)
-      iex> length(result.data) > 0
+      iex> result.data != []
       true
       iex> length(result.pipeline_stages) >= 2
       true
@@ -486,7 +486,7 @@ defmodule PrismaticBifurcation.DataPipeline do
       iex> data = Stream.repeatedly(fn -> :rand.uniform() end) |> Stream.take(512)
       iex> stream = PrismaticBifurcation.DataPipeline.stream_analysis(data, window_size: 64, step_size: 32)
       iex> results = Enum.take(stream, 5)
-      iex> length(results) > 0
+      iex> results != []
       true
 
   """

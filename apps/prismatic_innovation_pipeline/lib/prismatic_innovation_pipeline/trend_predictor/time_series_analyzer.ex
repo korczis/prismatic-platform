@@ -335,7 +335,7 @@ defmodule PrismaticInnovationPipeline.TrendPredictor.TimeSeriesAnalyzer do
     trend_confidence = decomposition.trend_strength * 0.4
     stability_confidence = (1.0 - min(variance(decomposition.residual) * 10, 1.0)) * 0.3
 
-    forecast_confidence = if length(forecast) > 0 do
+    forecast_confidence = if forecast != [] do
       avg_conf = forecast |> Enum.map(& &1.confidence) |> Enum.sum() |> then(&(&1 / length(forecast)))
       avg_conf * 0.3
     else
@@ -351,7 +351,7 @@ defmodule PrismaticInnovationPipeline.TrendPredictor.TimeSeriesAnalyzer do
     Enum.reduce(domains, %{}, fn domain, acc ->
       other_domains = Enum.filter(domain_analyses, &(&1.domain != domain))
 
-      avg_correlation = if length(other_domains) > 0 do
+      avg_correlation = if other_domains != [] do
         other_domains
         |> Enum.map(fn other ->
           compute_trend_correlation(
@@ -382,7 +382,7 @@ defmodule PrismaticInnovationPipeline.TrendPredictor.TimeSeriesAnalyzer do
   end
 
   defp estimate_timeline(forecast) do
-    if length(forecast) > 0 do
+    if forecast != [] do
       peak = Enum.max_by(forecast, & &1.projected_value)
       "#{peak.month_offset} months"
     else

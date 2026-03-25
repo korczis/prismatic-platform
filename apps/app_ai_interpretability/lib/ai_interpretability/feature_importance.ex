@@ -92,7 +92,7 @@ defmodule AppAiInterpretability.FeatureImportance do
   @spec aggregate([map()], keyword()) :: {:ok, map()} | {:error, term()}
   def aggregate(explanations, opts \\ [])
 
-  def aggregate(explanations, _opts) when is_list(explanations) and length(explanations) > 0 do
+  def aggregate(explanations, _opts) when is_list(explanations) and explanations != [] do
     # Collect all feature names
     all_features =
       Enum.flat_map(explanations, &Map.keys/1)

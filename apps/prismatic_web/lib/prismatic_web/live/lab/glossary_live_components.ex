@@ -1115,12 +1115,12 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
           </div>
           <div class={[
             "rounded-lg p-4 border",
-            if(length(@orphaned) > 0, do: "bg-amber-500/5 border-amber-500/10", else: "bg-white/5 border-white/5")
+            if(@orphaned != [], do: "bg-amber-500/5 border-amber-500/10", else: "bg-white/5 border-white/5")
           ]}>
             <p class="text-xs font-medium text-gray-400 uppercase tracking-wider">Orphaned</p>
             <p class={[
               "mt-1 text-2xl font-bold tabular-nums",
-              if(length(@orphaned) > 0, do: "text-amber-400", else: "text-gray-500")
+              if(@orphaned != [], do: "text-amber-400", else: "text-gray-500")
             ]}>
               {length(@orphaned)}
             </p>
@@ -1420,7 +1420,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
             <h4 class="text-sm font-semibold text-gray-300 uppercase tracking-wider mb-3 flex items-center">
               <.icon
                 name="hero-exclamation-triangle"
-                class={"w-4 h-4 mr-1.5 #{if(length(@isolated) > 0, do: "text-amber-400", else: "text-gray-500")}"}
+                class={"w-4 h-4 mr-1.5 #{if(@isolated != [], do: "text-amber-400", else: "text-gray-500")}"}
               /> Isolated Nodes ({length(@isolated)})
             </h4>
             <%= if @isolated == [] do %>

@@ -417,7 +417,7 @@ defmodule Mix.Tasks.Promo.Enhance do
       end)
       |> Enum.map(fn {section, items} ->
         section_avg =
-          if length(items) > 0 do
+          if items != [] do
             total = Enum.reduce(items, 0.0, fn a, acc -> acc + a.score end)
             Float.round(total / length(items), 1)
           else

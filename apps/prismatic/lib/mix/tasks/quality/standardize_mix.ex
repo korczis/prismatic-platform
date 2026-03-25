@@ -97,7 +97,7 @@ defmodule Mix.Tasks.Quality.StandardizeMix do
     changed_results = Enum.filter(results, & &1.changed)
     unchanged_results = Enum.filter(results, &(not &1.changed))
 
-    if length(changed_results) > 0 do
+    if changed_results != [] do
       Enum.each(changed_results, fn result ->
         print_app_changes(result)
 
@@ -472,7 +472,7 @@ defmodule Mix.Tasks.Quality.StandardizeMix do
     else
       Mix.shell().info("  Mode:                    DRY-RUN (no files modified)")
 
-      if length(changed) > 0 do
+      if changed != [] do
         Mix.shell().info("\n  Run with --apply to write changes.")
       end
     end

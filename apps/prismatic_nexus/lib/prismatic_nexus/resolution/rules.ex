@@ -258,7 +258,7 @@ defmodule PrismaticNexus.Resolution.Rules do
         val_a != nil and val_b != nil and normalize_for_comparison(val_a) == normalize_for_comparison(val_b)
       end)
 
-    matched = length(matched_fields) > 0
+    matched = matched_fields != []
     score = if matched, do: 1.0, else: 0.0
 
     %{

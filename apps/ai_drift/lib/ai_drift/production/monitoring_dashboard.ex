@@ -364,7 +364,7 @@ defmodule AiDrift.Production.MonitoringDashboard do
     refreshed_state = refresh_dashboard_state(state)
 
     # Process any buffered metrics
-    if length(state.metrics_buffer) > 0 do
+    if state.metrics_buffer != [] do
       process_metrics_buffer(state.metrics_buffer)
     end
 
@@ -968,7 +968,7 @@ defmodule AiDrift.Production.MonitoringDashboard do
   defp get_gc_stats, do: %{collections: 1000, words_reclaimed: 50000}
 
   defp calculate_average_latency(metrics) do
-    if length(metrics) == 0 do
+    if metrics == [] do
       0.0
     else
       total_latency = Enum.sum(Enum.map(metrics, &(&1.measurements.latency_microseconds)))
@@ -977,7 +977,7 @@ defmodule AiDrift.Production.MonitoringDashboard do
   end
 
   defp calculate_success_rate(metrics) do
-    if length(metrics) == 0 do
+    if metrics == [] do
       1.0
     else
       successful = Enum.count(metrics, &(&1.metadata[:success] != false))

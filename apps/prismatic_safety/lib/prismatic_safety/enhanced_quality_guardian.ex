@@ -349,7 +349,7 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
     }
 
     # Escalate if discrepancies found
-    if length(discrepancies) > 0 do
+    if discrepancies != [] do
       Logger.warning("Cache discrepancies detected: #{inspect(discrepancies)}")
       handle_cache_discrepancies(new_state, discrepancies)
     else
@@ -458,7 +458,7 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
         |> String.split("\n")
         |> Enum.filter(&String.contains?(&1, "warning:"))
 
-      if length(warning_lines) > 0 do
+      if warning_lines != [] do
         [
           %{
             type: :compilation_warnings,
@@ -540,7 +540,7 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
           String.contains?(line, "Function") or String.contains?(line, "Type")
         end)
 
-      if length(violation_lines) > 0 do
+      if violation_lines != [] do
         [
           %{
             type: :dialyzer_violations,
@@ -917,7 +917,7 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
         d.type in [:warning_cache_inconsistency, :excessive_beam_files]
       end)
 
-    if length(severe_discrepancies) > 0 do
+    if severe_discrepancies != [] do
       execute_emergency_protocol(:cache_bust)
     end
 

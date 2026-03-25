@@ -495,7 +495,7 @@ defmodule PrismaticDisasterRecovery.DisasterRecovery.Coordinator do
       match?({:error, _}, result)
     end)
 
-    if length(unhealthy_regions) > 0 and state.current_region in Enum.map(unhealthy_regions, fn {region, _} -> region end) do
+    if unhealthy_regions != [] and state.current_region in Enum.map(unhealthy_regions, fn {region, _} -> region end) do
       Logger.warning("Current region unhealthy, considering automatic failover")
       # Could trigger automatic failover here based on configuration
     end

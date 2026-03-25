@@ -326,7 +326,7 @@ defmodule PrismaticPerimeter.Security.ComplianceAccessControl do
       domain == "" or is_nil(domain) ->
         {:ok, :domain_access_granted}
 
-      String.length(organization) > 0 ->
+      String.organization != [] ->
         {:ok, :domain_access_granted}
 
       true ->

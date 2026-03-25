@@ -205,7 +205,7 @@ defmodule Mix.Tasks.Quality.InvariantMetadata do
     IO.puts("  Missing invariant metadata: #{length(missing)}")
     IO.puts("")
 
-    if length(annotated) > 0 and verbose do
+    if annotated != [] and verbose do
       IO.puts("  Annotated modules:")
 
       Enum.each(annotated, fn info ->
@@ -217,7 +217,7 @@ defmodule Mix.Tasks.Quality.InvariantMetadata do
       IO.puts("")
     end
 
-    if length(missing) > 0 do
+    if missing != [] do
       IO.puts("  Missing invariant declarations:")
       IO.puts("")
 

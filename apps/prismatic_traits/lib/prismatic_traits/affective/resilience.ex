@@ -159,7 +159,7 @@ defmodule PrismaticTraits.Affective.Resilience do
 
       iex> instructions = PrismaticTraits.Affective.Resilience.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

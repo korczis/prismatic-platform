@@ -321,7 +321,8 @@ defmodule PrismaticEvil.Algorithms.PatternDetector do
     text_words = MapSet.new(String.split(text, " "))
 
     matching = Enum.count(pattern_words, &MapSet.member?(text_words, &1))
-    matching / length(pattern_words) > 0.5
+    word_count = max(length(pattern_words), 1)
+    matching / word_count >= 0.5
   end
 
   defp jaccard_similarity(text1, text2) do
@@ -467,7 +468,7 @@ defmodule PrismaticEvil.Algorithms.PatternDetector do
     punct_intensity = (String.split(text, "!") |> length() |> Kernel.-(1)) * 0.1
 
     caps_ratio =
-      if String.length(text) > 0 do
+      if String.text != [] do
         caps = text |> String.graphemes() |> Enum.count(&(&1 == String.upcase(&1) and &1 =~ ~r/[A-Z]/))
         caps / String.length(text)
       else

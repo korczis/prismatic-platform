@@ -101,7 +101,7 @@ defmodule PrismaticWeb.Contexts.AgentExecutionTracker do
       broadcast_log(topic, agent_id, :collecting, :info, "Found #{source_count} data sources")
       broadcast_progress(topic, agent_id, 30, "Processing #{source_count} sources...")
 
-      if length(focus_areas) > 0 do
+      if focus_areas != [] do
         focus_preview = focus_areas |> Enum.take(3) |> Enum.join(", ")
         broadcast_log(topic, agent_id, :collecting, :info, "Focus areas: #{focus_preview}")
       end
@@ -114,7 +114,7 @@ defmodule PrismaticWeb.Contexts.AgentExecutionTracker do
       broadcast_log(topic, agent_id, :analyzing, :info, "Beginning analysis phase")
       broadcast_progress(topic, agent_id, 50, "Analyzing collected data...")
 
-      if length(gaps) > 0 do
+      if gaps != [] do
         gap_preview = gaps |> Enum.take(3) |> Enum.map_join(", ", &to_string/1)
         broadcast_log(topic, agent_id, :analyzing, :info, "Intelligence gaps detected: #{gap_preview}")
       end

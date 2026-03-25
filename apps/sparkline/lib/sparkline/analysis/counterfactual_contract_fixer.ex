@@ -432,7 +432,7 @@ defmodule Sparkline.Analysis.CounterfactualContractFixer do
       # Fallback to items_all if non-empty
       is_map(extensions_cf) &&
         is_list(extensions_cf["items_all"]) &&
-          length(extensions_cf["items_all"]) > 0 ->
+          extensions_cf["items_all"] != [] ->
         length(extensions_cf["items_all"])
 
       # Fallback to items

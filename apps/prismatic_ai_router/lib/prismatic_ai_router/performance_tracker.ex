@@ -514,7 +514,7 @@ defmodule PrismaticAiRouter.PerformanceTracker do
   end
 
   defp aggregate_metric_list(metrics_list)
-       when is_list(metrics_list) and length(metrics_list) > 0 do
+       when is_list(metrics_list) and metrics_list != [] do
     count = length(metrics_list)
 
     # Extract numeric values
@@ -545,7 +545,7 @@ defmodule PrismaticAiRouter.PerformanceTracker do
   defp aggregate_metric_list(_), do: %{}
 
   defp percentile(sorted_list, percentile_value)
-       when is_list(sorted_list) and length(sorted_list) > 0 do
+       when is_list(sorted_list) and sorted_list != [] do
     index = trunc(percentile_value * (length(sorted_list) - 1))
     Enum.at(sorted_list, index, 0.0)
   end
@@ -828,7 +828,7 @@ defmodule PrismaticAiRouter.PerformanceTracker do
 
   defp detect_value_anomalies(_, _, _), do: []
 
-  defp combine_aggregates(aggregates) when is_list(aggregates) and length(aggregates) > 0 do
+  defp combine_aggregates(aggregates) when is_list(aggregates) and aggregates != [] do
     total_count = Enum.sum(Enum.map(aggregates, & &1.count))
 
     if total_count == 0 do

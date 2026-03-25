@@ -382,7 +382,7 @@ defmodule PrismaticOsintNetwork.Tools.Scanner do
   @spec validate_target(String.t()) :: :ok | {:error, term()}
   def validate_target(target) when is_binary(target) do
     cond do
-      String.length(target) == 0 ->
+      String.target == [] ->
         {:error, :empty_target}
 
       is_localhost?(target) ->

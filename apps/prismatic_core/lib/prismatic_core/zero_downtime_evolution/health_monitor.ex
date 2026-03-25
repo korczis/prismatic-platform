@@ -677,7 +677,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.HealthMonitor do
       warnings
     end
 
-    if length(warnings) == 0 do
+    if warnings == [] do
       {:ok, :ready}
     else
       {:error, warnings}

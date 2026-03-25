@@ -180,7 +180,7 @@ defmodule Prismatic.Perimeter.SecurityRatingService do
 
     # Check for MX records
     score =
-      if Map.get(dns_analysis, :mx_records) && length(dns_analysis.mx_records) > 0 do
+      if Map.get(dns_analysis, :mx_records) && dns_analysis.mx_records != [] do
         score + 5
       else
         score
@@ -188,7 +188,7 @@ defmodule Prismatic.Perimeter.SecurityRatingService do
 
     # Check for A records
     score =
-      if Map.get(dns_analysis, :a_records) && length(dns_analysis.a_records) > 0 do
+      if Map.get(dns_analysis, :a_records) && dns_analysis.a_records != [] do
         score + 5
       else
         score

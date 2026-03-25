@@ -113,7 +113,7 @@ defmodule Mix.Tasks.Cascade.Fix do
       filtered = filter_results(results, opts)
       fixable = Enum.filter(filtered, &(&1.suggested_fix != nil))
 
-      if length(fixable) == 0 do
+      if fixable == [] do
         Mix.shell().info("""
 
         ✅ No fixable violations found matching criteria!
@@ -235,7 +235,7 @@ defmodule Mix.Tasks.Cascade.Fix do
        Skipped:          #{summary.skipped}
        Failed:           #{summary.failed}
 
-    #{if length(summary.files_modified) > 0 do
+    #{if summary.files_modified != [] do
       """
       📁 Files modified:
       #{Enum.map(summary.files_modified, fn f -> "   - #{f}" end) |> Enum.join("\n")}

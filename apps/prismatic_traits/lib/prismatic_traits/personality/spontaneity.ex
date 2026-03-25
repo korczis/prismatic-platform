@@ -161,7 +161,7 @@ defmodule PrismaticTraits.Personality.Spontaneity do
 
       iex> instructions = PrismaticTraits.Personality.Spontaneity.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

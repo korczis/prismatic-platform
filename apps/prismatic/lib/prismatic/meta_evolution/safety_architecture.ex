@@ -648,7 +648,7 @@ defmodule Prismatic.MetaEvolution.SafetyArchitecture do
       }
 
       # Broadcast safety updates if significant changes
-      if new_safety_level != state.safety_level or length(new_violations) > 0 do
+      if new_safety_level != state.safety_level or new_violations != [] do
         Phoenix.PubSub.broadcast(
           PrismaticWeb.PubSub,
           "safety:updates",

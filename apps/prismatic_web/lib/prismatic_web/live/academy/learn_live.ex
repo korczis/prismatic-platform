@@ -269,7 +269,7 @@ defmodule PrismaticWeb.Academy.LearnLive do
             </div>
             
     <!-- Examples section -->
-            <div :if={@examples && length(@examples.examples) > 0} class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
+            <div :if={@examples && @examples.examples != []} class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
               <h2 class="text-lg font-semibold text-white mb-4">
                 Examples
                 <span class="text-sm font-normal text-gray-500 ml-2">

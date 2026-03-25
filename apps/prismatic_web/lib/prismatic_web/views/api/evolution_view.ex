@@ -539,7 +539,7 @@ defmodule PrismaticWeb.API.EvolutionView do
         risks
       end
 
-    if length(risks) == 0, do: ["No significant risks identified"], else: risks
+    if risks == [], do: ["No significant risks identified"], else: risks
   end
 
   defp generate_fitness_recommendations(data) do
@@ -572,7 +572,7 @@ defmodule PrismaticWeb.API.EvolutionView do
   defp assess_overall_component_health(components) do
     scores = Enum.map(components, fn {_name, data} -> Map.get(data, :score, 0) end)
 
-    if length(scores) > 0 do
+    if scores != [] do
       avg_score = Enum.sum(scores) / length(scores)
 
       %{

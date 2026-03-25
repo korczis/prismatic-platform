@@ -155,7 +155,7 @@ defmodule PrismaticAcademy.AIContentGenerator do
 
       iex> target = PrismaticAcademy.LearnTarget.new(:api_endpoint, "perimeter-discover")
       iex> {:ok, result} = PrismaticAcademy.AIContentGenerator.generate_examples(target, :beginner)
-      iex> length(result.examples) > 0
+      iex> result.examples != []
       true
   """
   @spec generate_examples(LearnTarget.t(), user_level()) ::

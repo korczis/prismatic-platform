@@ -458,7 +458,7 @@ defmodule PrismaticBlackboard.Distributed do
       Enum.filter(new_statuses, fn {_n, s} -> s == :partitioned end)
       |> Enum.map(fn {n, _s} -> n end)
 
-    if length(partitioned_nodes) > 0 do
+    if partitioned_nodes != [] do
       Logger.warning("Blackboard Distributed: Partition detected",
         partitioned_nodes: partitioned_nodes
       )

@@ -781,7 +781,7 @@ defmodule PrismaticTranscendenceEngine.CapabilityDiscoverer do
   end
 
   defp has_ux_improvement_potential?(%{pain_points: pain_points}) when is_list(pain_points) do
-    length(pain_points) > 0
+    pain_points != []
   end
   defp has_ux_improvement_potential?(_), do: false
 end

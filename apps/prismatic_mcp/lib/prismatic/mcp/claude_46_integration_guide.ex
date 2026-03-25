@@ -257,7 +257,7 @@ defmodule Prismatic.MCP.Claude46IntegrationGuide do
   # PRIVATE HELPER FUNCTIONS
   # ===========================================================================
 
-  defp setup_semantic_routing(session_id, agents) when length(agents) > 0 do
+  defp setup_semantic_routing(session_id, agents) when agents != [] do
     SemanticRouter.register_session_agents(session_id, agents)
   end
 

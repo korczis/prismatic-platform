@@ -718,7 +718,7 @@ defmodule CrisisTraining.CoachingSystem do
     # Analyze conversation for authority indicators
     user_turns = Enum.filter(conversation_history, &(&1[:speaker] == :user))
 
-    if length(user_turns) > 0 do
+    if user_turns != [] do
       authority_scores =
         Enum.map(user_turns, fn turn ->
           analysis = Map.get(turn, :analysis, %{})
@@ -870,7 +870,7 @@ defmodule CrisisTraining.CoachingSystem do
   end
 
   defp calculate_average_scores(history) do
-    if length(history) == 0 do
+    if history == [] do
       %{}
     else
       metrics = [

@@ -736,7 +736,7 @@ defmodule PrismaticEvil.CognitiveWarfare do
   end
 
   defp affects_decision_making?(%{bifurcation_impact: %{affected_decisions: decisions}})
-       when is_list(decisions) and length(decisions) > 0,
+       when is_list(decisions) and decisions != [],
        do: true
 
   defp affects_decision_making?(_), do: false
@@ -811,7 +811,7 @@ defmodule PrismaticEvil.CognitiveWarfare do
       |> Enum.frequencies()
       |> Enum.filter(fn {_k, v} -> v >= 2 end)
 
-    length(common_markers) > 0
+    common_markers != []
   end
 
   defp detect_bias_markers(%{content: text}) when is_binary(text) do
@@ -896,7 +896,7 @@ defmodule PrismaticEvil.CognitiveWarfare do
     words = String.split(text)
     unique = Enum.uniq(words)
 
-    if length(words) == 0 do
+    if words == [] do
       0.0
     else
       length(unique) / length(words)

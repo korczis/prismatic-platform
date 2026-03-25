@@ -377,7 +377,7 @@ defmodule PrismaticIntelligenceFusion.ProductionHealthMonitor do
     |> Enum.map(fn {name, _status} -> name end)
 
     overall_status = cond do
-      length(unhealthy_components) == 0 -> :healthy
+      unhealthy_components == [] -> :healthy
       length(unhealthy_components) < 3 -> :degraded
       true -> :unhealthy
     end

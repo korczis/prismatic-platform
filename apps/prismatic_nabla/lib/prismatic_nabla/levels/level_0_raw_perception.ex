@@ -64,7 +64,7 @@ defmodule PrismaticNabla.Levels.RawPerception do
       iex> {:ok, result} = RawPerception.process("Hello world", %{})
       iex> result.modalities_detected
       [:textual]
-      iex> length(result.signals) > 0
+      iex> result.signals != []
       true
 
       # Process structured input

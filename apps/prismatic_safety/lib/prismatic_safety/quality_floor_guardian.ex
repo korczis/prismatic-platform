@@ -1201,7 +1201,7 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
       # Check agent/command counts
       discrepancies = check_entity_counts(discrepancies)
 
-      if length(discrepancies) > 0 do
+      if discrepancies != [] do
         audit_log(
           :warning,
           :discrepancy_detected,

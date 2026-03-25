@@ -156,7 +156,7 @@ defmodule PrismaticTraits.Perceptual.PatternRecognition do
 
       iex> instructions = PrismaticTraits.Perceptual.PatternRecognition.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

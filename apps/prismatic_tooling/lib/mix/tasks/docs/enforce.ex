@@ -290,7 +290,7 @@ defmodule Mix.Tasks.Docs.Enforce do
     end
 
     # Print issues
-    if length(issues) > 0 do
+    if issues != [] do
       Mix.shell().info("")
       Mix.shell().info("Issues Found:")
       Mix.shell().info("")

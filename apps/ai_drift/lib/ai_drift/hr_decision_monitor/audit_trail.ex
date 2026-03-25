@@ -483,7 +483,7 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
       {framework, %{
         total_decisions: length(records),
         compliant_decisions: compliant_decisions,
-        compliance_rate: if(length(records) > 0, do: compliant_decisions / length(records), else: 1.0),
+        compliance_rate: if(records != [], do: compliant_decisions / length(records), else: 1.0),
         framework_violations: length(framework_violations),
         violation_types: Enum.group_by(framework_violations, &Map.get(&1, "type"))
       }}
@@ -541,7 +541,7 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
         avg_bias_score: calculate_average(Enum.map(type_records, & &1.bias_score)),
         avg_fairness_score: calculate_average(Enum.map(type_records, & &1.fairness_score)),
         violations: length(violations),
-        violation_rate: if(length(type_records) > 0, do: length(violations) / length(type_records), else: 0.0)
+        violation_rate: if(type_records != [], do: length(violations) / length(type_records), else: 0.0)
       }}
     end)
   end
@@ -603,7 +603,7 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
         where(q, [record], record.fairness_score >= ^min_score)
 
       {:has_violations, true}, q ->
-        where(q, [record], fragment("array_length(?, 1) > 0", record.violations))
+        where(q, [record], fragment("array_?, 1 != []", record.violations))
 
       _filter, q -> q
     end)
@@ -827,7 +827,7 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
 
     risk_factors = []
     risk_factors = if high_bias_count > 0, do: ["#{high_bias_count} decisions with high bias scores" | risk_factors], else: risk_factors
-    risk_factors = if length(all_violations) > 0, do: ["#{length(all_violations)} total compliance violations" | risk_factors], else: risk_factors
+    risk_factors = if all_violations != [], do: ["#{length(all_violations)} total compliance violations" | risk_factors], else: risk_factors
 
     mitigation_priority = cond do
       overall_risk == :high -> :immediate_action
@@ -849,7 +849,7 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
     avg_bias = calculate_average(Enum.map(records, & &1.bias_score))
     avg_fairness = calculate_average(Enum.map(records, & &1.fairness_score))
 
-    recommendations = if length(all_violations) > 0 do
+    recommendations = if all_violations != [] do
       ["Address #{length(all_violations)} compliance violations identified in the reporting period" | recommendations]
     else
       recommendations

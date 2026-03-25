@@ -103,7 +103,7 @@ defmodule PrismaticWeb.DevTools.Tests.IndexLive do
   def handle_event("run_failed_tests", _params, socket) do
     failed_results = Enum.filter(socket.assigns.results, &(&1.status == :failed))
 
-    if length(failed_results) > 0 do
+    if failed_results != [] do
       failed_apps = failed_results |> Enum.map(& &1.app) |> Enum.uniq()
 
       options = %{

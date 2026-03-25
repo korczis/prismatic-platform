@@ -447,7 +447,7 @@ defmodule PrismaticAcademy.LabsIntegration do
     }
 
     # Chain results from previous steps if required
-    if Map.get(lab_step, :requires_previous_result) && length(previous_results) > 0 do
+    if Map.get(lab_step, :requires_previous_result) && previous_results != [] do
       last_result = List.first(previous_results)
       chained_input = Map.merge(base_data["input_data"], last_result.result.output_data || %{})
       Map.put(base_data, "input_data", chained_input)
@@ -582,7 +582,7 @@ defmodule PrismaticAcademy.LabsIntegration do
   end
 
   defp calculate_evidence_quality(evidence_list) do
-    if length(evidence_list) == 0 do
+    if evidence_list == [] do
       0.0
     else
       evidence_list
@@ -665,7 +665,7 @@ defmodule PrismaticAcademy.LabsIntegration do
   end
 
   defp calculate_chain_duration(results) do
-    if length(results) > 0 do
+    if results != [] do
       first_result = List.last(results)
       last_result = List.first(results)
 
@@ -774,7 +774,7 @@ defmodule PrismaticAcademy.LabsIntegration do
   end
 
   defp calculate_execution_success_rate(lab_results) do
-    if length(lab_results) == 0 do
+    if lab_results == [] do
       0.0
     else
       successful =
@@ -787,7 +787,7 @@ defmodule PrismaticAcademy.LabsIntegration do
   end
 
   defp calculate_average_execution_time(lab_results) do
-    if length(lab_results) == 0 do
+    if lab_results == [] do
       0
     else
       total_time =

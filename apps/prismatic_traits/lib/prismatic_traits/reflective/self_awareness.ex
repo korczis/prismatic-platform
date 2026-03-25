@@ -153,7 +153,7 @@ defmodule PrismaticTraits.Reflective.SelfAwareness do
 
       iex> instructions = PrismaticTraits.Reflective.SelfAwareness.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

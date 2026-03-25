@@ -158,7 +158,7 @@ defmodule PrismaticTraits.Interpersonal.Competitiveness do
 
       iex> instructions = PrismaticTraits.Interpersonal.Competitiveness.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

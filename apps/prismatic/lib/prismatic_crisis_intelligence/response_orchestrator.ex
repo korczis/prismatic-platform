@@ -880,7 +880,7 @@ defmodule PrismaticCrisisIntelligence.ResponseOrchestrator do
     # Extract entities from intelligence data for network analysis
     entities = extract_entities_from_prediction(response_plan.prediction_data)
 
-    if length(entities) > 0 do
+    if entities != [] do
       case PowerGraphIntegration.analyze_crisis_vulnerability(
              entities,
              response_plan.crisis_type,
@@ -922,7 +922,7 @@ defmodule PrismaticCrisisIntelligence.ResponseOrchestrator do
             Map.get(pred, :threshold_exceeded, false)
           end)
 
-        if length(exceeded_predictions) > 0 do
+        if exceeded_predictions != [] do
           {crisis_type, _} =
             Enum.max_by(exceeded_predictions, fn {_, pred} ->
               Map.get(pred, :confidence, 0.0)

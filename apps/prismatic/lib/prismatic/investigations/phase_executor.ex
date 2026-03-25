@@ -1077,7 +1077,7 @@ defmodule Prismatic.Investigations.PhaseExecutor do
     high_confidence_results = Enum.filter(results, &(&1.confidence >= 0.7))
 
     issues =
-      if length(high_confidence_results) > 0 do
+      if high_confidence_results != [] do
         unique_agents = high_confidence_results |> Enum.map(& &1.agent_id) |> Enum.uniq()
 
         if length(unique_agents) < min_sources do

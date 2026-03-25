@@ -1014,7 +1014,7 @@ defmodule Prismatic.Safety.SelfHealing.HealingStrategyEngine do
   defp assess_plan_risk(strategy, _context) do
     %{
       safety_level: strategy.safety_level,
-      reversible: length(strategy.rollback_actions) > 0,
+      reversible: strategy.rollback_actions != [],
       human_impact: safety_level_to_impact(strategy.safety_level),
       estimated_downtime_ms:
         if(strategy.category == :emergency, do: 180_000, else: strategy.timeout_ms)
@@ -1206,7 +1206,7 @@ defmodule Prismatic.Safety.SelfHealing.HealingStrategyEngine do
     Enum.all?(required_fields, &Map.has_key?(strategy, &1)) and
       strategy.safety_level in @safety_levels and
       is_list(strategy.actions) and
-      length(strategy.actions) > 0
+      strategy.actions != []
   end
 
   defp validate_action_safety(action, system_state, _state) do

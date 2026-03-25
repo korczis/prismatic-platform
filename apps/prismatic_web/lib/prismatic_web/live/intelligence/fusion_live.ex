@@ -1133,7 +1133,7 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
                     </div>
                   </div>
                 <% end %>
-                <%= if length(@dd_entities) > 0 do %>
+                <%= if @dd_entities != [] do %>
                   <div class="text-xs text-green-400 mt-2">
                     {length(@dd_entities)} entities created
                   </div>
@@ -1157,7 +1157,7 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
                     </div>
                   </div>
                 <% end %>
-                <%= if length(@academy_cases) > 0 do %>
+                <%= if @academy_cases != [] do %>
                   <div class="text-xs text-purple-400 mt-2">
                     {length(@academy_cases)} cases generated
                   </div>
@@ -1180,7 +1180,7 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
         </div>
         
     <!-- Evidence Chain Visualization -->
-        <%= if length(@evidence_chain) > 0 do %>
+        <%= if @evidence_chain != [] do %>
           <div class="mt-8 bg-gray-900 rounded-lg shadow">
             <div class="px-6 py-4 border-b border-gray-800">
               <h3 class="text-lg font-medium text-white flex items-center">

@@ -518,7 +518,7 @@ defmodule PrismaticSuppression.PluralityAnalyzer do
   defp find_dominant_interpretation(system) do
     interpretations = Map.get(system, :interpretations, [])
 
-    if length(interpretations) > 0 do
+    if interpretations != [] do
       Enum.max_by(interpretations, fn i -> Map.get(i, :weight, 0.0) end)
     else
       nil

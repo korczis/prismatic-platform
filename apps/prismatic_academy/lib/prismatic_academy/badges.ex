@@ -56,7 +56,7 @@ defmodule PrismaticAcademy.Badges do
   ## Examples
 
       iex> badges = PrismaticAcademy.Badges.list_badges()
-      iex> length(badges) > 0
+      iex> badges != []
       true
   """
   @spec list_badges() :: [badge()]

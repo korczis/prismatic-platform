@@ -353,7 +353,7 @@ defmodule Mix.Tasks.Navigation.Performance do
     all_results = Enum.flat_map(result.suite_results, & &1.results)
     valid_times = all_results |> Enum.map(& &1.response_time_ms) |> Enum.filter(& &1)
 
-    if length(valid_times) > 0 do
+    if valid_times != [] do
       stats = %{
         min: Enum.min(valid_times),
         max: Enum.max(valid_times),
@@ -374,7 +374,7 @@ defmodule Mix.Tasks.Navigation.Performance do
       # Performance violations
       violations = result.performance_violations
 
-      if length(violations) > 0 do
+      if violations != [] do
         Mix.shell().info("\n⚠️  Performance Violations (#{length(violations)}):")
 
         Enum.each(violations, fn v ->

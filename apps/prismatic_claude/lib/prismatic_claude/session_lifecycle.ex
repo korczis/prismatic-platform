@@ -392,7 +392,7 @@ defmodule PrismaticClaude.SessionLifecycle do
     recent_executions = Enum.take(state.execution_history, 10)
 
     success_rate =
-      if length(state.execution_history) > 0 do
+      if state.execution_history != [] do
         successes = Enum.count(state.execution_history, & &1.success)
         Float.round(successes / length(state.execution_history) * 100, 1)
       else

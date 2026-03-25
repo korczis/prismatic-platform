@@ -205,7 +205,7 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
 
       # Execute healing success rate query with intelligent fallback
       case Prismatic.Repo.query(query, [Atom.to_string(component)]) do
-        {:ok, %{rows: rows}} when is_list(rows) and length(rows) > 0 ->
+        {:ok, %{rows: rows}} when is_list(rows) and rows != [] ->
           [success_count, total_count] = hd(rows)
 
           rate = if total_count > 0 do

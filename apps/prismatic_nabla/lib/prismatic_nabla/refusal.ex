@@ -187,7 +187,7 @@ defmodule PrismaticNabla.Refusal do
       iex> response = Refusal.refuse_with_explanation(:unjustified_certainty)
       iex> response.refused
       true
-      iex> length(response.alternatives) > 0
+      iex> response.alternatives != []
       true
   """
   @spec refuse_with_explanation(refusal_reason()) :: refusal_response()

@@ -714,7 +714,7 @@ defmodule PrismaticEvil.DarkEpistemic.SourcePoisoning do
   end
 
   defp calculate_credential_specificity(text, credentials) do
-    base = if length(credentials) > 0, do: 0.3, else: 0.0
+    base = if credentials != [], do: 0.3, else: 0.0
     has_dates = if text =~ ~r/\b\d{4}\b/, do: 0.2, else: 0.0
     has_institutions = if text =~ ~r/\b(University|Institute|College)\b/i, do: 0.3, else: 0.0
     has_degrees = if text =~ ~r/\b(PhD|MD|JD|MBA|MS|MA|BS|BA)\b/, do: 0.2, else: 0.0
@@ -925,7 +925,7 @@ defmodule PrismaticEvil.DarkEpistemic.SourcePoisoning do
     recommendations = []
 
     recommendations =
-      if length(weak_links) > 0 do
+      if weak_links != [] do
         ["Strengthen verification for #{length(weak_links)} weak source(s)" | recommendations]
       else
         recommendations

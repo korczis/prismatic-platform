@@ -474,7 +474,7 @@ defmodule PrismaticAlgorithms.Adapters.BifurcationAdapter do
   @spec validate_input_data([number()] | Nx.t()) :: {:ok, [number()] | Nx.t()} | {:error, term()}
   defp validate_input_data(data) when is_list(data) do
     cond do
-      length(data) == 0 ->
+      data == [] ->
         {:error, :empty_data}
 
       not Enum.all?(data, &is_number/1) ->

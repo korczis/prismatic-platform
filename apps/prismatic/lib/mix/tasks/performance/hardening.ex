@@ -232,7 +232,7 @@ defmodule Mix.Tasks.Performance.Hardening do
     # Violation summary
     violations = detect_performance_violations(current_metrics)
 
-    if length(violations) > 0 do
+    if violations != [] do
       Mix.shell().info("")
       Mix.shell().error("❌ Performance Violations Detected:")
 
@@ -287,7 +287,7 @@ defmodule Mix.Tasks.Performance.Hardening do
     # Check for violations
     violations = analyze_benchmark_violations(benchmark_results)
 
-    if length(violations) > 0 do
+    if violations != [] do
       Mix.shell().error("")
       Mix.shell().error("❌ Benchmark Violations:")
 
@@ -692,7 +692,7 @@ defmodule Mix.Tasks.Performance.Hardening do
         recommendations
       end
 
-    if length(recommendations) == 0 do
+    if recommendations == [] do
       ["Run comprehensive performance analysis to identify optimization opportunities"]
     else
       recommendations
@@ -1131,7 +1131,7 @@ defmodule Mix.Tasks.Performance.Hardening do
     # Final compliance check
     final_violations = detect_performance_violations(final)
 
-    if length(final_violations) == 0 do
+    if final_violations == [] do
       Mix.shell().info("🎯 NO MERCY performance standards achieved!")
     else
       Mix.shell().error("⚠️  #{length(final_violations)} performance violations remain")
@@ -1251,7 +1251,7 @@ defmodule Mix.Tasks.Performance.Hardening do
   defp format_compliance_status_for_report(metrics) do
     violations = detect_performance_violations(metrics)
 
-    if length(violations) == 0 do
+    if violations == [] do
       "✅ **ALL PERFORMANCE THRESHOLDS MET** - NO MERCY compliance achieved"
     else
       "❌ **#{length(violations)} PERFORMANCE VIOLATIONS** detected:\n" <>

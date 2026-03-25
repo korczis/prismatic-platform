@@ -343,7 +343,7 @@ defmodule PrismaticTranscendenceEngine.PatternRecognizer do
   end
 
   defp calculate_overall_impact(impact_levels) do
-    if length(impact_levels) > 0 do
+    if impact_levels != [] do
       Enum.sum(impact_levels) / length(impact_levels)
     else
       0.0
@@ -371,7 +371,7 @@ defmodule PrismaticTranscendenceEngine.PatternRecognizer do
   end
 
   defp calculate_pattern_confidence(patterns) do
-    if length(patterns) > 0 do
+    if patterns != [] do
       confidence_sum = Enum.reduce(patterns, 0, &(&2 + &1.confidence))
       %{
         average_confidence: confidence_sum / length(patterns),

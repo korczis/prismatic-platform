@@ -1047,9 +1047,9 @@ defmodule Prismatic.Memory.Linking do
 
     distribution = %{
       mean:
-        if(length(confidences) > 0, do: Enum.sum(confidences) / length(confidences), else: 0.0),
-      min: if(length(confidences) > 0, do: Enum.min(confidences), else: 0.0),
-      max: if(length(confidences) > 0, do: Enum.max(confidences), else: 0.0),
+        if(confidences != [], do: Enum.sum(confidences) / length(confidences), else: 0.0),
+      min: if(confidences != [], do: Enum.min(confidences), else: 0.0),
+      max: if(confidences != [], do: Enum.max(confidences), else: 0.0),
       count: length(confidences)
     }
 

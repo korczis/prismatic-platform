@@ -215,7 +215,7 @@ defmodule AiDrift.Enterprise.AuditTrail do
       regulatory_compliance: %{
         meets_minimum_threshold: decision_result.confidence_assessment.meets_minimum,
         regulatory_notes: decision_result.regulatory_notes,
-        framework_compliant: length(decision_result.regulatory_notes) == 0
+        framework_compliant: decision_result.regulatory_notes == []
       }
     }
 

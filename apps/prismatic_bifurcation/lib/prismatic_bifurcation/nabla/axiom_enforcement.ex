@@ -584,7 +584,7 @@ defmodule PrismaticBifurcation.Nabla.AxiomEnforcement do
       iex> report = AxiomEnforcement.full_compliance_report(invalid)
       iex> report.compliant
       false
-      iex> length(report.violations) > 0
+      iex> report.violations != []
       true
   """
   @spec full_compliance_report(map()) :: %{compliant: boolean(), checks: [axiom_check()]}

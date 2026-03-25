@@ -162,7 +162,7 @@ defmodule PrismaticTraits.Affective.Assertiveness do
 
       iex> instructions = PrismaticTraits.Affective.Assertiveness.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

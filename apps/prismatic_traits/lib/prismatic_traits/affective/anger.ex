@@ -158,7 +158,7 @@ defmodule PrismaticTraits.Affective.Anger do
 
       iex> instructions = PrismaticTraits.Affective.Anger.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

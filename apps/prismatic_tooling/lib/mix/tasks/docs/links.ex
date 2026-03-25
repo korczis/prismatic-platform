@@ -154,7 +154,7 @@ defmodule Mix.Tasks.Docs.Links do
     # Print broken links
     broken = Enum.filter(results.details, fn r -> r.status == :broken end)
 
-    if length(broken) > 0 do
+    if broken != [] do
       Mix.shell().error("BROKEN LINKS:")
       Mix.shell().info("")
 
@@ -181,7 +181,7 @@ defmodule Mix.Tasks.Docs.Links do
     if verbose do
       warnings = Enum.filter(results.details, fn r -> r.status == :warning end)
 
-      if length(warnings) > 0 do
+      if warnings != [] do
         Mix.shell().info("WARNINGS:")
         Mix.shell().info("")
 
@@ -212,7 +212,7 @@ defmodule Mix.Tasks.Docs.Links do
       results.details
       |> Enum.filter(fn {_, details} -> not details.compliant end)
 
-    if length(non_compliant) > 0 do
+    if non_compliant != [] do
       Mix.shell().error("NON-COMPLIANT APPS:")
       Mix.shell().info("")
 
@@ -249,7 +249,7 @@ defmodule Mix.Tasks.Docs.Links do
         results.details
         |> Enum.filter(fn {_, details} -> details.compliant end)
 
-      if length(compliant) > 0 do
+      if compliant != [] do
         Mix.shell().info("COMPLIANT APPS:")
         Mix.shell().info("")
 

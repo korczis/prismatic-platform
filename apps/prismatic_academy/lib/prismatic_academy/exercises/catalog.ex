@@ -23,7 +23,7 @@ defmodule PrismaticAcademy.Exercises.Catalog do
   ## Examples
 
       iex> exercises = PrismaticAcademy.Exercises.Catalog.list_for_case("osint-signal-synthesis")
-      iex> length(exercises) > 0
+      iex> exercises != []
       true
   """
   @spec list_for_case(String.t()) :: [Exercise.t()]
@@ -56,7 +56,7 @@ defmodule PrismaticAcademy.Exercises.Catalog do
   ## Examples
 
       iex> all = PrismaticAcademy.Exercises.Catalog.all_exercises()
-      iex> length(all) > 0
+      iex> all != []
       true
   """
   @spec all_exercises() :: [Exercise.t()]

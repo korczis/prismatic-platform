@@ -717,7 +717,7 @@ defmodule PrismaticWeb.API.PerformanceController do
   defp calculate_overall_compliance(results) do
     rates = Enum.map(results, &Map.get(&1, :compliance_rate))
 
-    if length(rates) > 0 do
+    if rates != [] do
       Enum.sum(rates) / length(rates)
     else
       0.0

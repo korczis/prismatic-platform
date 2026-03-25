@@ -534,7 +534,7 @@ defmodule PrismaticCore.Integration.UnifiedTelemetry do
       end)
 
     avg_latency =
-      if length(durations) > 0 do
+      if durations != [] do
         Enum.sum(durations) / length(durations)
       else
         0.0
@@ -637,7 +637,7 @@ defmodule PrismaticCore.Integration.UnifiedTelemetry do
     _ -> :ok
   end
 
-  defp percentile(sorted_list, p) when is_list(sorted_list) and length(sorted_list) > 0 do
+  defp percentile(sorted_list, p) when is_list(sorted_list) and sorted_list != [] do
     k = (p / 100.0 * (length(sorted_list) - 1)) |> Float.round() |> trunc()
     k = max(0, min(k, length(sorted_list) - 1))
     Enum.at(sorted_list, k, 0)

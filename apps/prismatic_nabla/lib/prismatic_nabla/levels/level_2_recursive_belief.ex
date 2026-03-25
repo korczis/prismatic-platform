@@ -71,7 +71,7 @@ defmodule PrismaticNabla.Levels.RecursiveBelief do
       # Build recursive beliefs
       iex> beliefs = [%{id: "b1", content: %{subject: :door, predicate: :is, value: :open}}]
       iex> {:ok, result} = RecursiveBelief.process(%{beliefs: beliefs}, %{agent_id: :self})
-      iex> length(result.meta_beliefs) > 0
+      iex> result.meta_beliefs != []
       true
       iex> result.self_referential_beliefs
       1

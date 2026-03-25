@@ -1433,8 +1433,8 @@ defmodule PrismaticTranscendence.MarketIntelligenceTranscendence do
     health_factors = [
       state.transcendence_score > 0.8,
       state.market_domination_index > 0.7,
-      length(state.market_forecasts) > 0,
-      length(state.opportunity_predictions) > 0,
+      state.market_forecasts != [],
+      state.opportunity_predictions != [],
       not is_nil(state.intelligence_automation_state)
     ]
 

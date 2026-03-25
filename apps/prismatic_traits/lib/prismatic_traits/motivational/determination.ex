@@ -149,7 +149,7 @@ defmodule PrismaticTraits.Motivational.Determination do
 
       iex> instructions = PrismaticTraits.Motivational.Determination.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

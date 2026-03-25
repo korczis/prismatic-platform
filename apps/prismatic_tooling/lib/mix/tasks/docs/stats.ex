@@ -136,7 +136,7 @@ defmodule Mix.Tasks.Docs.Stats do
     end
 
     # Missing files
-    if length(stats.missing_files) > 0 do
+    if stats.missing_files != [] do
       Mix.shell().info("Missing Documentation:")
       Mix.shell().info("")
 

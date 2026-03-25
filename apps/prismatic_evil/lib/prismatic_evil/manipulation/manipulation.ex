@@ -313,7 +313,7 @@ defmodule PrismaticEvil.Manipulation do
   ## Examples
 
       iex> {:ok, indicators} = Manipulation.quick_scan(%{text: "Everyone is doing it!"})
-      iex> length(indicators) > 0
+      iex> indicators != []
       true
 
   """

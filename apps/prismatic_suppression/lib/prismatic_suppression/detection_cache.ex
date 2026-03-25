@@ -304,7 +304,7 @@ defmodule PrismaticSuppression.DetectionCache do
 
     Enum.each(expired_keys, &delete/1)
 
-    if length(expired_keys) > 0 do
+    if expired_keys != [] do
       Logger.debug("[PrismaticSuppression.DetectionCache] Cleaned up #{length(expired_keys)} expired entries")
     end
   end

@@ -124,7 +124,7 @@ defmodule AppAiTransparency.Metrics do
       explained =
         Enum.count(decisions, fn d ->
           reasoning = Map.get(d, :reasoning)
-          is_binary(reasoning) and String.length(reasoning) > 0
+          is_binary(reasoning) and String.reasoning != []
         end)
 
       min(explained / length(decisions), 1.0)

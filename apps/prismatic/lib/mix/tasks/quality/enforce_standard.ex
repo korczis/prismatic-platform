@@ -275,7 +275,7 @@ defmodule Mix.Tasks.Quality.EnforceStandard do
         |> Path.join("**/*_test.exs")
         |> Path.wildcard()
 
-      if length(test_files) > 0 do
+      if test_files != [] do
         :pass
       else
         :fail
@@ -350,7 +350,7 @@ defmodule Mix.Tasks.Quality.EnforceStandard do
       ]
       |> Enum.filter(fn check -> Map.get(result.checks, check) == :fail end)
 
-    if length(mix_exs_issues) > 0 do
+    if mix_exs_issues != [] do
       issue_names = Enum.map(mix_exs_issues, &check_label/1) |> Enum.join(", ")
 
       Mix.shell().info(
@@ -517,7 +517,7 @@ defmodule Mix.Tasks.Quality.EnforceStandard do
       |> Enum.sort_by(& &1.score)
       |> Enum.take(10)
 
-    if length(worst) > 0 do
+    if worst != [] do
       Mix.shell().info("  Lowest Scoring Apps:")
 
       Enum.each(worst, fn r ->

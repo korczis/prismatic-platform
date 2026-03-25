@@ -158,7 +158,7 @@ defmodule PrismaticTraits.Creative.ImaginativeThinking do
 
       iex> instructions = PrismaticTraits.Creative.ImaginativeThinking.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

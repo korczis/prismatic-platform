@@ -458,7 +458,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
       </div>
       
     <!-- Alerts -->
-      <%= if length(@alerts) > 0 do %>
+      <%= if @alerts != [] do %>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
           <%= for {alert, index} <- Enum.with_index(@alerts) do %>
             <div class={"rounded-md p-4 mb-2 #{alert_class(Map.get(alert, :type, :info))}"}>

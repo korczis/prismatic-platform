@@ -326,7 +326,7 @@ defmodule PrismaticQualityIntelligence.PerformanceTelemetry do
         {{{:system_metrics, :"$1"}, :"$2"}, [{:>, :"$1", five_minutes_ago}], [:"$2"]}
       ])
 
-    if length(previous_metrics) > 0 do
+    if previous_metrics != [] do
       oldest_memory = List.first(previous_metrics) |> Map.get(:memory) |> Map.get(:total)
       memory_growth = current_memory - oldest_memory
       growth_mb = div(memory_growth, 1024 * 1024)

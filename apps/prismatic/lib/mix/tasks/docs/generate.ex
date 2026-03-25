@@ -105,7 +105,7 @@ defmodule Mix.Tasks.Docs.Generate do
     Mix.Shell.IO.info("  - Warnings: #{length(final_results.warnings)}")
     Mix.Shell.IO.info("📖 Output: #{config.output_path}")
 
-    if length(final_results.errors) > 0 do
+    if final_results.errors != [] do
       Mix.Shell.IO.info("\n❌ Errors encountered:")
 
       Enum.each(final_results.errors, fn error ->
@@ -113,7 +113,7 @@ defmodule Mix.Tasks.Docs.Generate do
       end)
     end
 
-    if length(final_results.warnings) > 0 do
+    if final_results.warnings != [] do
       Mix.Shell.IO.info("\n⚠️  Warnings:")
 
       Enum.each(final_results.warnings, fn warning ->
@@ -121,7 +121,7 @@ defmodule Mix.Tasks.Docs.Generate do
       end)
     end
 
-    if length(final_results.errors) > 0 do
+    if final_results.errors != [] do
       System.halt(1)
     end
   end
@@ -1095,7 +1095,7 @@ defmodule Mix.Tasks.Docs.Generate do
     Enum.map(categories, fn {category, category_apps} ->
       filtered_apps = category_apps |> Enum.filter(&(&1 in apps))
 
-      if length(filtered_apps) > 0 do
+      if filtered_apps != [] do
         app_list = filtered_apps |> Enum.map(&"- `#{&1}`") |> Enum.join("\n")
         "### #{category}\n\n#{app_list}\n"
       end

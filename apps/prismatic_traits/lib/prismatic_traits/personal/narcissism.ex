@@ -148,7 +148,7 @@ defmodule PrismaticTraits.Personal.Narcissism do
 
       iex> instructions = PrismaticTraits.Personal.Narcissism.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

@@ -439,7 +439,7 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignals do
       iex> data_stream = Stream.repeatedly(fn -> :rand.uniform() end) |> Stream.take(256)
       iex> monitor_stream = WeakSignals.stream_monitor(data_stream, window_size: 64, step_size: 32)
       iex> predictions = Enum.take(monitor_stream, 2)
-      iex> length(predictions) > 0
+      iex> predictions != []
       true
 
       iex> alias PrismaticBifurcation.Wavelet.WeakSignals
@@ -749,7 +749,7 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignals do
 
     # Average persistence across all signals
     avg_persistence =
-      if length(persistence_scores) > 0 do
+      if persistence_scores != [] do
         Enum.sum(persistence_scores) / length(persistence_scores)
       else
         0.0

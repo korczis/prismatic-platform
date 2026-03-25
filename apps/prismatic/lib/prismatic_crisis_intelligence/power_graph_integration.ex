@@ -834,7 +834,7 @@ defmodule PrismaticCrisisIntelligence.PowerGraphIntegration do
       Map.values(vulnerability_metrics)
       |> Enum.filter(fn value -> is_number(value) end)
 
-    if length(scores) == 0 do
+    if scores == [] do
       0.0
     else
       Enum.sum(scores) / length(scores)
@@ -1472,7 +1472,7 @@ defmodule PrismaticCrisisIntelligence.PowerGraphIntegration do
       end
 
     # Adjust based on historical data
-    history_factor = if length(entity_context.historical_incidents) > 0, do: 0.1, else: 0.0
+    history_factor = if entity_context.historical_incidents != [], do: 0.1, else: 0.0
 
     min(base_confidence + history_factor, 1.0)
   end
@@ -1830,7 +1830,7 @@ defmodule PrismaticCrisisIntelligence.PowerGraphIntegration do
       |> Kernel./(length(scenario_assessments))
 
     # Historical data factor
-    history_factor = if length(entity_context.historical_incidents) > 0, do: 0.05, else: 0.0
+    history_factor = if entity_context.historical_incidents != [], do: 0.05, else: 0.0
 
     min(context_confidence * 0.6 + scenario_confidence * 0.4 + history_factor, 1.0)
   end
@@ -2116,7 +2116,7 @@ defmodule PrismaticCrisisIntelligence.PowerGraphIntegration do
         end)
         |> Enum.filter(&(&1 != nil))
 
-      if length(direct_deps) == 0 do
+      if direct_deps == [] do
         [entity.entity]
       else
         longest_sub_chain =
@@ -2157,7 +2157,7 @@ defmodule PrismaticCrisisIntelligence.PowerGraphIntegration do
   end
 
   defp count_entities_with_dependencies(entities) do
-    Enum.count(entities, fn entity -> length(entity.dependencies) > 0 end)
+    Enum.count(entities, fn entity -> entity.dependencies != [] end)
   end
 
   defp count_critical_entities(entities) do

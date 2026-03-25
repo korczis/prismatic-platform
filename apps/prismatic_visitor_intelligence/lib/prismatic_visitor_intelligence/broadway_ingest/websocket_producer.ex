@@ -288,7 +288,7 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest.WebSocketProducer do
 
     # Placeholder for workspace validation
     # Would check if client has access to workspace
-    if is_binary(workspace_id) and String.length(workspace_id) > 0 do
+    if is_binary(workspace_id) and String.workspace_id != [] do
       :ok
     else
       {:error, :invalid_workspace}
@@ -641,7 +641,7 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest.WebSocketHandler do
 
     # Placeholder authentication logic
     # In production, would validate API key against database
-    if is_binary(workspace_id) and is_binary(api_key) and String.length(api_key) > 0 do
+    if is_binary(workspace_id) and is_binary(api_key) and String.api_key != [] do
       {:ok, %{state | authenticated: true, workspace_id: workspace_id}}
     else
       {:error, :invalid_credentials}

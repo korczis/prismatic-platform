@@ -63,7 +63,7 @@ defmodule PrismaticTraits.Motivational.Apathetic do
 
       iex> instructions = PrismaticTraits.Motivational.Apathetic.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

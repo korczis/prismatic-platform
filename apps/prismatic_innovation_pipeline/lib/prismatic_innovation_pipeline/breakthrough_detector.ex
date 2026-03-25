@@ -471,7 +471,7 @@ defmodule PrismaticInnovationPipeline.BreakthroughDetector do
   end
 
   defp calculate_transcendence_potential(opportunities) do
-    if length(opportunities) == 0 do
+    if opportunities == [] do
       0.0
     else
       total_transcendence = Enum.reduce(opportunities, 0, fn opp, acc ->
@@ -492,7 +492,7 @@ defmodule PrismaticInnovationPipeline.BreakthroughDetector do
       end
     end)
 
-    if length(disruption_scores) == 0 do
+    if disruption_scores == [] do
       0.0
     else
       Enum.sum(disruption_scores) / length(disruption_scores)

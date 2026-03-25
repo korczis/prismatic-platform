@@ -285,7 +285,7 @@ defmodule PrismaticWeb.API.EvolutionController do
   end
 
   defp calculate_history_statistics(history) do
-    if length(history) > 0 do
+    if history != [] do
       scores = Enum.map(history, &Map.get(&1, :fitness_score))
 
       %{

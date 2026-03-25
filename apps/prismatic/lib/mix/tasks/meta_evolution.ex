@@ -384,7 +384,7 @@ defmodule Mix.Tasks.MetaEvolution do
     Mix.shell().info("  • Potential Level: #{potential_level}")
 
     # Recommendations
-    if length(analysis.recommendations) > 0 do
+    if analysis.recommendations != [] do
       Mix.shell().info("")
       Mix.shell().info("💡 Recommendations:")
 
@@ -637,7 +637,7 @@ defmodule Mix.Tasks.MetaEvolution do
     )
 
     # Violations
-    if length(safety_status.violations) > 0 do
+    if safety_status.violations != [] do
       Mix.shell().info("")
       Mix.shell().info("⚠️  Active Violations: #{length(safety_status.violations)}")
 

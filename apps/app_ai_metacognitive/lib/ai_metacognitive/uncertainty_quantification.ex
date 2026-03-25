@@ -70,7 +70,7 @@ defmodule AppAiMetacognitive.UncertaintyQuantification do
 
   """
   @spec epistemic(map()) :: {:ok, float()}
-  def epistemic(%{steps: steps}) when is_list(steps) and length(steps) > 0 do
+  def epistemic(%{steps: steps}) when is_list(steps) and steps != [] do
     # Evidence scarcity contributes to epistemic uncertainty
     avg_evidence_count =
       Enum.sum(Enum.map(steps, fn s -> length(Map.get(s, :evidence, [])) end)) / length(steps)
@@ -104,7 +104,7 @@ defmodule AppAiMetacognitive.UncertaintyQuantification do
 
   """
   @spec aleatoric(map()) :: {:ok, float()}
-  def aleatoric(%{steps: steps}) when is_list(steps) and length(steps) > 0 do
+  def aleatoric(%{steps: steps}) when is_list(steps) and steps != [] do
     confidences = Enum.map(steps, &Map.get(&1, :confidence, 0.5))
     avg = Enum.sum(confidences) / length(confidences)
 
@@ -220,7 +220,7 @@ defmodule AppAiMetacognitive.UncertaintyQuantification do
     has_weak_deps =
       Enum.any?(steps, fn s ->
         deps = Map.get(s, :depends_on, [])
-        length(deps) > 0 and Map.get(s, :confidence, 0.5) < 0.6
+        deps != [] and Map.get(s, :confidence, 0.5) < 0.6
       end)
 
     result = if has_weak_deps, do: [:dependency_chain_weakness | result], else: result

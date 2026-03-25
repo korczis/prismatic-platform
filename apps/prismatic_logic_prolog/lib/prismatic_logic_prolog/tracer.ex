@@ -44,9 +44,9 @@ defmodule PrismaticLogicProlog.Tracer do
       iex> KnowledgeBase.assert_fact(kb, {:compound, :parent, [{:atom, :tom}, {:atom, :bob}]})
       iex> goal = {:compound, :parent, [{:atom, :tom}, {:var, "X"}]}
       iex> {solutions, trace} = Tracer.trace_query(kb, [goal])
-      iex> length(solutions) > 0
+      iex> solutions != []
       true
-      iex> length(trace) > 0
+      iex> trace != []
       true
   """
 

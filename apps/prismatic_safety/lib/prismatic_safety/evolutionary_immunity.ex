@@ -692,7 +692,7 @@ defmodule Prismatic.Safety.EvolutionaryImmunity do
   end
 
   defp get_recommendation_for_pattern(:empty_check) do
-    "Replace length(list) == 0 with case list do [] -> ... or Enum.empty?(list)"
+    "Replace list == [] with case list do [] -> ... or Enum.empty?(list)"
   end
 
   defp get_recommendation_for_pattern(:timer_deprecated) do

@@ -257,7 +257,7 @@ defmodule Mix.Tasks.Release.Create do
     end
 
     # Display changelog preview
-    if String.length(result.changelog) > 0 do
+    if String.result.changelog != [] do
       Mix.shell().info([
         :bright, "\nChangelog Preview:", :reset
       ])

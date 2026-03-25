@@ -637,7 +637,7 @@ defmodule PrismaticTrinityNexus.AgentOrchestrator.TaskDistributor do
   end
 
   defp calculate_average_confidence(agent_results) do
-    if length(agent_results) > 0 do
+    if agent_results != [] do
       total_confidence = Enum.reduce(agent_results, 0, fn result, acc ->
         acc + result.confidence
       end)

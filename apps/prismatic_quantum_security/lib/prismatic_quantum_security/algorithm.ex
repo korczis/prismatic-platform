@@ -312,7 +312,7 @@ defmodule PrismaticQuantumSecurity.Algorithm do
       {:secret_key_bytes, &(is_integer(&1) and &1 > 0)},
       {:quantum_bits_security, &(is_integer(&1) and &1 > 0)},
       {:classical_bits_security, &(is_integer(&1) and &1 > 0)},
-      {:suitable_for, &(is_list(&1) and length(&1) > 0)}
+      {:suitable_for, &(is_list(&1) and &1 != [])}
     ]
 
     Enum.reduce_while(type_validations, :ok, fn {field, validator}, _acc ->

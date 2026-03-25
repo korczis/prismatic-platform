@@ -1054,7 +1054,7 @@ defmodule PrismaticSafety.CrossAppIntegrationMapper do
     recommendations = []
 
     recommendations =
-      if length(cycles) > 0 do
+      if cycles != [] do
         cycle_apps = cycles |> List.flatten() |> Enum.uniq()
 
         [
@@ -1067,7 +1067,7 @@ defmodule PrismaticSafety.CrossAppIntegrationMapper do
       end
 
     recommendations =
-      if length(hotspots) > 0 do
+      if hotspots != [] do
         top_hotspot = List.first(hotspots)
 
         [
@@ -1081,7 +1081,7 @@ defmodule PrismaticSafety.CrossAppIntegrationMapper do
       end
 
     recommendations =
-      if length(orphans) > 0 do
+      if orphans != [] do
         [
           "INFO: #{length(orphans)} orphan apps detected (no dependencies): #{Enum.join(orphans, ", ")}. " <>
             "Consider integrating or removing if unused."

@@ -804,7 +804,7 @@ defmodule PrismaticCrisisIntelligence.CrisisPredictor do
         pred.threshold_exceeded
       end)
 
-    if length(active_predictions) > 0 do
+    if active_predictions != [] do
       min_window =
         active_predictions
         |> Enum.map(fn {_, pred} -> pred.prediction_window end)
@@ -910,7 +910,7 @@ defmodule PrismaticCrisisIntelligence.CrisisPredictor do
     # Integration with Power Graph for network analysis
     entities = extract_entities_from_intelligence(intelligence_data)
 
-    if length(entities) > 0 do
+    if entities != [] do
       # NOTE: assess_network_vulnerability/0 function needs to be implemented in PrismaticPowerGraph
       case {:ok, %{risk_level: :moderate, vulnerability_score: 0.6}} do
         {:ok, vulnerability_data} ->
@@ -994,7 +994,7 @@ defmodule PrismaticCrisisIntelligence.CrisisPredictor do
         |> Enum.map(fn {t1, t2} -> DateTime.diff(t2, t1, :second) end)
 
       # High clustering = low variance in time differences
-      if length(time_diffs) > 0 do
+      if time_diffs != [] do
         mean_diff = Enum.sum(time_diffs) / length(time_diffs)
 
         variance =
@@ -1045,7 +1045,7 @@ defmodule PrismaticCrisisIntelligence.CrisisPredictor do
   defp categorize_source(_), do: :unknown
 
   defp calculate_average_source_reliability(sources) when is_list(sources) do
-    if length(sources) == 0 do
+    if sources == [] do
       0.5
     else
       reliabilities = Enum.map(sources, &get_source_reliability/1)
@@ -1071,7 +1071,7 @@ defmodule PrismaticCrisisIntelligence.CrisisPredictor do
   end
 
   defp calculate_czech_source_ratio(sources) when is_list(sources) do
-    if length(sources) == 0 do
+    if sources == [] do
       0.0
     else
       czech_count = Enum.count(sources, &String.starts_with?(&1, "czech-"))
@@ -1090,7 +1090,7 @@ defmodule PrismaticCrisisIntelligence.CrisisPredictor do
       "threatintelligence"
     ]
 
-    if length(sources) == 0 do
+    if sources == [] do
       0.0
     else
       threat_count =
@@ -1287,7 +1287,7 @@ defmodule PrismaticCrisisIntelligence.CrisisPredictor do
           get_model_accuracy(%{}, :dummy)
         end)
 
-      if length(accuracies) > 0 do
+      if accuracies != [] do
         Enum.sum(accuracies) / length(accuracies)
       else
         0.0

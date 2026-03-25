@@ -274,7 +274,7 @@ defmodule PrismaticCore.GitForensics do
           description: describe_cluster(matching_commits, name)
         }
       end)
-      |> Enum.filter(fn cluster -> length(cluster.commits) > 0 end)
+      |> Enum.filter(fn cluster -> cluster.commits != [] end)
       |> Enum.sort_by(& &1.weight, :desc)
 
     {:ok, clusters}

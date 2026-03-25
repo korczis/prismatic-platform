@@ -245,7 +245,7 @@ defmodule Mix.Tasks.Lean4.Validation do
       total_checked: length(results),
       complete_proofs: complete_proofs,
       incomplete_proofs: incomplete_proofs,
-      completeness_ratio: if(length(results) > 0, do: complete_proofs / length(results), else: 0.0),
+      completeness_ratio: if(results != [], do: complete_proofs / length(results), else: 0.0),
       incomplete_files: Enum.filter(results, &not &1.complete) |> Enum.map(& &1.file)
     }
   end
@@ -333,7 +333,7 @@ defmodule Mix.Tasks.Lean4.Validation do
       files_count: length(trinity_files),
       agent_mappings: count_agent_mappings(trinity_files),
       verification_levels: extract_verification_levels(trinity_files),
-      integration_complete: length(trinity_files) > 0
+      integration_complete: trinity_files != []
     }
   end
 
@@ -401,7 +401,7 @@ defmodule Mix.Tasks.Lean4.Validation do
 
     %{
       total_size: Enum.sum(sizes),
-      avg_size: if(length(sizes) > 0, do: div(Enum.sum(sizes), length(sizes)), else: 0),
+      avg_size: if(sizes != [], do: div(Enum.sum(sizes), length(sizes)), else: 0),
       min_size: Enum.min(sizes, fn -> 0 end),
       max_size: Enum.max(sizes, fn -> 0 end),
       size_distribution: classify_sizes(sizes)

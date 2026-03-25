@@ -475,7 +475,7 @@ defmodule PrismaticAcademy do
   ## Examples
 
       iex> {:ok, exercises} = PrismaticAcademy.list_exercises("osint-signal-synthesis")
-      iex> length(exercises) > 0
+      iex> exercises != []
       true
   """
   @spec list_exercises(String.t()) :: {:ok, [Exercise.t()]} | {:error, atom()}
@@ -530,7 +530,7 @@ defmodule PrismaticAcademy do
   ## Examples
 
       iex> {:ok, badges} = PrismaticAcademy.list_badges()
-      iex> length(badges) > 0
+      iex> badges != []
       true
   """
   @spec list_badges() :: {:ok, [map()]} | {:error, atom()}

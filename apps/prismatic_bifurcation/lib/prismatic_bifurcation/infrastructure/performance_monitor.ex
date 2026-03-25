@@ -430,7 +430,7 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitor do
       iex> PrismaticBifurcation.Infrastructure.PerformanceMonitor.record_metric(:latency, 150, server: pid)
       iex> :timer.sleep(50)
       iex> alerts = PrismaticBifurcation.Infrastructure.PerformanceMonitor.get_alerts(server: pid)
-      iex> length(alerts) > 0
+      iex> alerts != []
       true
       iex> hd(alerts).severity
       :warning
@@ -698,7 +698,7 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitor do
       iex> PrismaticBifurcation.Infrastructure.PerformanceMonitor.record_metric(:metric, 100, server: pid)
       iex> :timer.sleep(50)
       iex> alerts_before = PrismaticBifurcation.Infrastructure.PerformanceMonitor.get_alerts(server: pid)
-      iex> length(alerts_before) > 0
+      iex> alerts_before != []
       true
       iex> :ok = PrismaticBifurcation.Infrastructure.PerformanceMonitor.reset(server: pid)
       iex> alerts_after = PrismaticBifurcation.Infrastructure.PerformanceMonitor.get_alerts(server: pid)

@@ -47,6 +47,6 @@ defmodule PrismaticOsintEuInstitutions.Domain.VotingAnalyzer do
 
   defp calculate_consistency(votes) do
     # Calculate how consistent MEP votes within their political group
-    if length(votes) > 0, do: 0.85, else: 0.0
+    if votes != [], do: 0.85, else: 0.0
   end
 end

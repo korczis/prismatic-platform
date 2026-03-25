@@ -265,7 +265,7 @@ defmodule PrismaticIntelligenceFusion.TrinityGateVerifier do
 
   @spec check_evidence_chain_completeness(list(), map()) :: list()
   defp check_evidence_chain_completeness(violations, %{evidence_chain: chain})
-       when is_list(chain) and length(chain) > 0 do
+       when is_list(chain) and chain != [] do
     violations
   end
 
@@ -432,7 +432,7 @@ defmodule PrismaticIntelligenceFusion.TrinityGateVerifier do
 
   @spec check_temporal_ordering(list(), map()) :: list()
   defp check_temporal_ordering(violations, %{evidence_chain: chain, started_at: started_at})
-       when is_list(chain) and length(chain) > 0 do
+       when is_list(chain) and chain != [] do
     # Verify no evidence predates session start
     out_of_order =
       Enum.filter(chain, fn event ->
@@ -492,7 +492,7 @@ defmodule PrismaticIntelligenceFusion.TrinityGateVerifier do
   @spec calculate_overall_confidence(map()) :: float()
   defp calculate_overall_confidence(%{osint_results: results, academy_cases: cases}) do
     source_factor = min(map_size(results) * 0.15, 0.6)
-    completion_factor = if length(cases) > 0, do: 0.2, else: 0.0
+    completion_factor = if cases != [], do: 0.2, else: 0.0
     base_confidence = 0.5
 
     min(base_confidence + source_factor + completion_factor, 0.95)

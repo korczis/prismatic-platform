@@ -485,7 +485,7 @@ defmodule PrismaticPluginKit.Generator.PluginTemplate do
         confidence = 1.0
 
         %{
-          valid: length(issues) == 0,
+          valid: issues == [],
           confidence: confidence,
           issues: issues,
           data: data,
@@ -937,7 +937,7 @@ defmodule PrismaticPluginKit.Generator.PluginTemplate do
         IO.puts("Found \#{length(search_result.data)} results")
 
         # Get details for first result
-        if length(search_result.data) > 0 do
+        if search_result.data != [] do
           first_result = List.first(search_result.data)
           {:ok, details_result} = PrismaticPluginKit.execute_plugin(
             :#{plugin_atom},

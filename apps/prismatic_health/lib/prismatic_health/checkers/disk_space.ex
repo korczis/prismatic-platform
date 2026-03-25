@@ -607,7 +607,7 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
     end)
 
     recommendations =
-      if length(critical_paths) > 0 do
+      if critical_paths != [] do
         paths = Enum.map(critical_paths, & &1.path)
         ["CRITICAL: Disk space critically low on: #{Enum.join(paths, ", ")}" | recommendations]
       else
@@ -621,7 +621,7 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
     end)
 
     recommendations =
-      if length(warning_paths) > 0 do
+      if warning_paths != [] do
         paths = Enum.map(warning_paths, & &1.path)
         ["WARNING: Disk space low on: #{Enum.join(paths, ", ")}" | recommendations]
       else
@@ -637,7 +637,7 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
     end)
 
     recommendations =
-      if length(inode_issues) > 0 do
+      if inode_issues != [] do
         paths = Enum.map(inode_issues, & &1.path)
         ["Inode usage high on: #{Enum.join(paths, ", ")}" | recommendations]
       else

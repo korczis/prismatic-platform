@@ -307,7 +307,7 @@ defmodule PrismaticTranscendence.AutonomousThreatDetector do
         # Get recent threats from database
         recent_threats = get_recent_threats(state.threat_database, @threat_correlation_window)
 
-        if length(recent_threats) == 0 do
+        if recent_threats == [] do
           correlation_result = %{
             correlation_timestamp: DateTime.utc_now(),
             threats_analyzed: 0,
@@ -627,7 +627,7 @@ defmodule PrismaticTranscendence.AutonomousThreatDetector do
     end
   end
 
-  defp classify_threats(threats) when is_list(threats) and length(threats) > 0 do
+  defp classify_threats(threats) when is_list(threats) and threats != [] do
     %{
       total_threats: length(threats),
       critical_threats: Enum.count(threats, &(Map.get(&1, :severity) == :critical)),
@@ -640,14 +640,14 @@ defmodule PrismaticTranscendence.AutonomousThreatDetector do
 
   defp classify_threats(_), do: %{total_threats: 0, threat_categories: []}
 
-  defp calculate_confidence_score(threats) when is_list(threats) and length(threats) > 0 do
+  defp calculate_confidence_score(threats) when is_list(threats) and threats != [] do
     confidences = Enum.map(threats, &Map.get(&1, :confidence, 0.5))
     Enum.sum(confidences) / length(confidences)
   end
 
   defp calculate_confidence_score(_), do: 0.0
 
-  defp assess_threat_severity(threats) when is_list(threats) and length(threats) > 0 do
+  defp assess_threat_severity(threats) when is_list(threats) and threats != [] do
     critical_count = Enum.count(threats, &(Map.get(&1, :severity) == :critical))
     high_count = Enum.count(threats, &(Map.get(&1, :severity) == :high))
 
@@ -661,7 +661,7 @@ defmodule PrismaticTranscendence.AutonomousThreatDetector do
 
   defp assess_threat_severity(_), do: :none
 
-  defp generate_response_recommendations(threats) when is_list(threats) and length(threats) > 0 do
+  defp generate_response_recommendations(threats) when is_list(threats) and threats != [] do
     base_actions = [
       "Isolate affected systems",
       "Block malicious IPs",
@@ -719,7 +719,7 @@ defmodule PrismaticTranscendence.AutonomousThreatDetector do
   end
 
   defp calculate_false_positive_probability(threats)
-       when is_list(threats) and length(threats) > 0 do
+       when is_list(threats) and threats != [] do
     # Calculate false positive probability based on confidence scores
     avg_confidence = calculate_confidence_score(threats)
     # Low false positive rate for high confidence
@@ -854,14 +854,14 @@ defmodule PrismaticTranscendence.AutonomousThreatDetector do
     end)
   end
 
-  defp extract_correlation_type(result) when is_list(result) and length(result) > 0 do
+  defp extract_correlation_type(result) when is_list(result) and result != [] do
     first_item = List.first(result)
     Map.get(first_item, :pattern, "Unknown correlation")
   end
 
   defp extract_correlation_type(_), do: "No correlation"
 
-  defp extract_correlation_confidence(result) when is_list(result) and length(result) > 0 do
+  defp extract_correlation_confidence(result) when is_list(result) and result != [] do
     confidences = Enum.map(result, &Map.get(&1, :confidence, 0.5))
     Enum.sum(confidences) / length(confidences)
   end

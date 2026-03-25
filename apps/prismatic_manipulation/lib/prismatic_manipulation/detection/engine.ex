@@ -512,7 +512,7 @@ defmodule PrismaticManipulation.Detection.Engine do
   # Result building
 
   defp build_detection_result(matches, include_evidence) do
-    detected = length(matches) > 0
+    detected = matches != []
 
     {confidence, uncertainty} =
       if detected do

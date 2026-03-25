@@ -147,7 +147,7 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
                 </span>
               </div>
 
-              <%= if length(@recent_alerts) > 0 do %>
+              <%= if @recent_alerts != [] do %>
                 <div class="flex items-center">
                   <div class="h-2 w-2 bg-red-400 rounded-full animate-pulse mr-2"></div>
                   <span class="text-sm text-red-400">
@@ -226,7 +226,7 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
           title="Active Alerts"
           value={length(@recent_alerts)}
           icon="hero-bell-alert"
-          color={if(length(@recent_alerts) > 0, do: "red", else: "green")}
+          color={if(@recent_alerts != [], do: "red", else: "green")}
         />
         <.manipulation_stat_card
           title="Techniques Tracked"
@@ -333,7 +333,7 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
         <h2 class="text-lg font-medium text-white">
           Active Alerts ({length(@recent_alerts)})
         </h2>
-        <%= if length(@recent_alerts) > 0 do %>
+        <%= if @recent_alerts != [] do %>
           <button
             phx-click="clear_alerts"
             class="text-sm text-red-600 hover:text-red-400"

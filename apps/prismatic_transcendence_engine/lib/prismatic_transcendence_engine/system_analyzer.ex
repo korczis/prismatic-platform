@@ -326,7 +326,7 @@ defmodule PrismaticTranscendenceEngine.SystemAnalyzer do
 
     %{
       total_messages: Enum.sum(queue_lengths),
-      average_queue_length: if(length(queue_lengths) > 0, do: Enum.sum(queue_lengths) / length(queue_lengths), else: 0),
+      average_queue_length: if(queue_lengths != [], do: Enum.sum(queue_lengths) / length(queue_lengths), else: 0),
       max_queue_length: Enum.max(queue_lengths, fn -> 0 end),
       processes_with_queues: Enum.count(queue_lengths, &(&1 > 0))
     }
@@ -342,7 +342,7 @@ defmodule PrismaticTranscendenceEngine.SystemAnalyzer do
 
     %{
       total_process_memory: Enum.sum(memory_usage),
-      average_process_memory: if(length(memory_usage) > 0, do: Enum.sum(memory_usage) / length(memory_usage), else: 0),
+      average_process_memory: if(memory_usage != [], do: Enum.sum(memory_usage) / length(memory_usage), else: 0),
       max_process_memory: Enum.max(memory_usage, fn -> 0 end),
       memory_distribution: calculate_memory_distribution(memory_usage)
     }

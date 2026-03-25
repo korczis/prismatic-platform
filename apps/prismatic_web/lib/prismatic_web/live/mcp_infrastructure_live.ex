@@ -556,7 +556,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
           </div>
         </div>
 
-        <div :if={length(@recommendations) > 0}>
+        <div :if={@recommendations != []}>
           <h4 class="text-md font-medium text-white mb-2">Recommendations</h4>
           <div class="space-y-3">
             <%= for rec <- @recommendations do %>

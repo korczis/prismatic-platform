@@ -123,7 +123,7 @@ defmodule PrismaticWeb.ReleasesLive.Components do
       </div>
 
       <div class="prose prose-invert max-w-none">
-        <%= if @releases && length(@releases) > 0 do %>
+        <%= if @releases && @releases != [] do %>
           <%= for release <- Enum.take(@releases, 3) do %>
             <div class="border-l-4 border-indigo-500 pl-4 mb-6">
               <h4 class="text-white font-semibold">v{release.version} - {format_date(release.date)}</h4>
@@ -356,7 +356,7 @@ defmodule PrismaticWeb.ReleasesLive.Components do
         </div>
         
     <!-- Breaking Changes Warning -->
-        <%= if @version_analysis.breaking_changes && length(@version_analysis.breaking_changes) > 0 do %>
+        <%= if @version_analysis.breaking_changes && @version_analysis.breaking_changes != [] do %>
           <div class="bg-red-900 border border-red-700 rounded-lg p-6">
             <div class="flex items-start">
               <div class="flex-shrink-0">
@@ -591,7 +591,7 @@ defmodule PrismaticWeb.ReleasesLive.Components do
     <!-- Changelog Content -->
       <div class="bg-gray-800 rounded-lg shadow">
         <div class="p-6">
-          <%= if @releases && length(@releases) > 0 do %>
+          <%= if @releases && @releases != [] do %>
             <div class="prose prose-invert max-w-none">
               <!-- Header -->
               <div class="border-b border-gray-700 pb-4 mb-6">

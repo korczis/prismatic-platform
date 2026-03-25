@@ -733,7 +733,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
         </div>
         
     <!-- Recent Badges -->
-        <%= if length(@user_badges) > 0 do %>
+        <%= if @user_badges != [] do %>
           <div class="mt-6 pt-6 border-t border-gray-800">
             <h4 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">Recent Badges</h4>
             <div class="flex items-center gap-3 overflow-x-auto pb-2">
@@ -1165,7 +1165,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-300">Avg. Speed:</span>
-                <span class="text-green-400">{if length(@decisions_made) > 0, do: "#{round((@scenario_data.duration * 60 - @time_remaining) / length(@decisions_made))}s", else: "—"}</span>
+                <span class="text-green-400">{if @decisions_made != [], do: "#{round((@scenario_data.duration * 60 - @time_remaining) / length(@decisions_made))}s", else: "—"}</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-300">Quality:</span>
@@ -1265,7 +1265,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
           <div class="text-4xl font-bold text-blue-400 mb-2">{length(@decisions_made)}</div>
           <div class="text-gray-400 text-sm">Decisions Made</div>
           <div class="text-xs text-gray-500 mt-1">
-            Avg: {if length(@decisions_made) > 0,
+            Avg: {if @decisions_made != [],
               do: round((@scenario_data.duration * 60 - @time_remaining) / length(@decisions_made)),
               else: 0}s per decision
           </div>
@@ -1624,7 +1624,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
   defp calculate_average_score(progress) do
     scores = progress |> Map.get(:scenario_scores, %{}) |> Map.values()
 
-    if length(scores) > 0 do
+    if scores != [] do
       round(Enum.sum(scores) / length(scores))
     else
       0
@@ -2188,7 +2188,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
   # -- Computed Metric Helpers --
 
   defp calculate_speed_score(decisions_made, time_remaining, scenario_data) do
-    if length(decisions_made) == 0 do
+    if decisions_made == [] do
       100
     else
       total_time = scenario_data.duration * 60

@@ -388,7 +388,7 @@ defmodule PrismaticCore.LiveTelemetry do
         {:noreply, state}
 
       stream_state ->
-        if length(stream_state.buffer) > 0 do
+        if stream_state.buffer != [] do
           # Flush buffer to subscribers
           flush_data = aggregate_buffer_data(stream_state.buffer, stream_state.config)
 
@@ -883,7 +883,7 @@ defmodule PrismaticCore.LiveTelemetry do
     end
   end
 
-  defp calculate_average_value(metrics) when length(metrics) > 0 do
+  defp calculate_average_value(metrics) when metrics != [] do
     values = Enum.map(metrics, & &1.value)
     Enum.sum(values) / length(values)
   end

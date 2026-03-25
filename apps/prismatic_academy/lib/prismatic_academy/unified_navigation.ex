@@ -685,7 +685,7 @@ defmodule PrismaticAcademy.UnifiedNavigation do
   defp suggest_next_academy_topic(progress, _context) do
     completed_topics = progress.academy_progress.topics_completed
 
-    if length(completed_topics) > 0 do
+    if completed_topics != [] do
       %{
         type: :next_academy_topic,
         title: "Continue Learning Journey",

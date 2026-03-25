@@ -163,7 +163,7 @@ defmodule PrismaticTraits.Linguistic.Narrative do
 
       iex> instructions = PrismaticTraits.Linguistic.Narrative.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

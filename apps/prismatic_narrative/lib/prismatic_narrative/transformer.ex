@@ -390,7 +390,7 @@ defmodule PrismaticNarrative.Transformer do
       %{confidence: c} when is_number(c) -> c
       %{branches: branches} when is_list(branches) ->
         confidences = Enum.map(branches, &Map.get(&1, :confidence, 0.5))
-        if length(confidences) > 0, do: Enum.sum(confidences) / length(confidences), else: 0.5
+        if confidences != [], do: Enum.sum(confidences) / length(confidences), else: 0.5
       _ -> 0.5
     end
   end

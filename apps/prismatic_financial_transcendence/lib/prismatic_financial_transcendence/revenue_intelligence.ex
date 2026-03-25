@@ -268,7 +268,7 @@ defmodule PrismaticFinancialTranscendence.RevenueIntelligence do
     |> Enum.drop(1) # Skip first quarter (no growth rate)
     |> Enum.map(& &1[:growth_rate])
 
-    if length(growth_rates) > 0 do
+    if growth_rates != [] do
       Enum.sum(growth_rates) / length(growth_rates)
     else
       0

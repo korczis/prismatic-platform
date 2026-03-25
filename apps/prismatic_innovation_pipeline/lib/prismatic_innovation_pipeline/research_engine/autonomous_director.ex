@@ -195,7 +195,7 @@ defmodule PrismaticInnovationPipeline.ResearchEngine.AutonomousDirector do
   end
 
   defp calculate_breakthrough_readiness(investigations) do
-    if length(investigations) == 0 do
+    if investigations == [] do
       0.0
     else
       avg_potential = investigations

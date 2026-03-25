@@ -94,7 +94,7 @@ defmodule PrismaticSuppression.Detector do
              {:ok, evidence} <- collect_evidence(filtered, normalized),
              {:ok, recommendations} <- generate_recommendations(filtered, evidence) do
           result = %{
-            suppression_detected: length(filtered) > 0,
+            suppression_detected: filtered != [],
             patterns: filtered,
             confidence: calculate_overall_confidence(filtered),
             evidence: evidence,
@@ -268,7 +268,7 @@ defmodule PrismaticSuppression.Detector do
       {:ok,
        %{
          patterns: patterns,
-         monopoly_detected: length(monopolies) > 0,
+         monopoly_detected: monopolies != [],
          dominant_narratives: Enum.map(monopolies, & &1.narrative_id),
          concentration_index: calculate_concentration_index(dominance_map),
          plurality_score: 1.0 - calculate_concentration_index(dominance_map)
@@ -733,7 +733,7 @@ defmodule PrismaticSuppression.Detector do
         }
       end
 
-    overall = if length(pairs) > 0, do: Enum.sum(Enum.map(pairs, & &1.asymmetry_score)) / length(pairs), else: 0.0
+    overall = if pairs != [], do: Enum.sum(Enum.map(pairs, & &1.asymmetry_score)) / length(pairs), else: 0.0
 
     gini = calculate_gini(Map.values(actual))
 

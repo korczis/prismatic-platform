@@ -754,7 +754,7 @@ defmodule PrismaticCore.GitTrees do
 
       iex> {:ok, cache} = GitTrees.build_ast_cache("apps/")
       iex> {:ok, results} = GitTrees.semantic_search(cache, :function, "handle_*")
-      iex> length(results) > 0
+      iex> results != []
       true
 
       iex> {:ok, missing} = GitTrees.semantic_search(cache, :missing_spec)

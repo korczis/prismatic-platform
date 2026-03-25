@@ -414,7 +414,7 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
                       <.compliance_badge status={decision.compliance_status} />
                     </td>
                     <td class="py-2">
-                      <span :if={length(decision.violations) > 0} class="text-red-400">
+                      <span :if={decision.violations != []} class="text-red-400">
                         {length(decision.violations)}
                       </span>
                       <span :if={length(decision.violations) == 0} class="text-green-400">0</span>
@@ -677,7 +677,7 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
   end
 
   defp maybe_add_alert(socket, analysis) do
-    if length(analysis.violations || []) > 0 do
+    if analysis.violations || [] != [] do
       alert = %{
         id: "alert_#{System.unique_integer()}",
         message: "New #{analysis.decision_type} violation detected",

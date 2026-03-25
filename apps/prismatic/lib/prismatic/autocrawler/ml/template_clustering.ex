@@ -270,7 +270,7 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
     text_length = html |> String.replace(~r/<[^>]+>/, "") |> String.length()
 
     text_to_html_ratio =
-      if String.length(html) > 0, do: text_length / String.length(html), else: 0.0
+      if String.html != [], do: text_length / String.length(html), else: 0.0
 
     # ID and class attribute counts
     id_count = count_pattern(html, ~r/\sid\s*=/i)

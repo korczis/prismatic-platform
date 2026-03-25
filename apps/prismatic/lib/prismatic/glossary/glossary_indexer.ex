@@ -360,7 +360,7 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
     {terms, source} = load_terms_multi_source(state)
 
     case {terms, source} do
-      {terms, source} when is_list(terms) and length(terms) > 0 ->
+      {terms, source} when is_list(terms) and terms != [] ->
         store_terms_in_ets(state.terms_store, terms)
 
         :telemetry.execute(
@@ -397,19 +397,19 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
   defp load_terms_multi_source(state) do
     # Priority 1: Local files (works in dev, fails in prod Docker)
     case load_terms_from_files() do
-      {:ok, terms} when is_list(terms) and length(terms) > 0 ->
+      {:ok, terms} when is_list(terms) and terms != [] ->
         {terms, :files}
 
       _ ->
         # Priority 2: Meilisearch (works when configured and reachable)
         case load_terms_from_meilisearch(state) do
-          {:ok, terms} when is_list(terms) and length(terms) > 0 ->
+          {:ok, terms} when is_list(terms) and terms != [] ->
             {terms, :meilisearch}
 
           _ ->
             # Priority 3: Bundled JSON (always available in release)
             case load_terms_from_bundled_json() do
-              {:ok, terms} when is_list(terms) and length(terms) > 0 ->
+              {:ok, terms} when is_list(terms) and terms != [] ->
                 {terms, :bundled_json}
 
               _ ->
@@ -815,7 +815,7 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
           count == 0 ->
             {:error, :no_data}
 
-          length(sample) == 0 ->
+          sample == [] ->
             {:error, :empty_results}
 
           not Enum.all?(sample, &validate_term_structure/1) ->

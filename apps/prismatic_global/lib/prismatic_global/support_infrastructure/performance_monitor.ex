@@ -50,7 +50,7 @@ defmodule PrismaticGlobal.SupportInfrastructure.PerformanceMonitor do
   defp calculate_avg_response_time(zone_metrics) do
     values = Enum.map(zone_metrics, fn {_, m} -> m.response_time end)
 
-    if length(values) > 0 do
+    if values != [] do
       Enum.sum(values) / length(values)
     else
       0.0
@@ -60,7 +60,7 @@ defmodule PrismaticGlobal.SupportInfrastructure.PerformanceMonitor do
   defp calculate_avg_satisfaction(zone_metrics) do
     values = Enum.map(zone_metrics, fn {_, m} -> m.satisfaction end)
 
-    if length(values) > 0 do
+    if values != [] do
       Enum.sum(values) / length(values)
     else
       0.0

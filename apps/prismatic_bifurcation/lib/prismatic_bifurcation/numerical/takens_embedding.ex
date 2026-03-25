@@ -635,7 +635,7 @@ defmodule PrismaticBifurcation.Numerical.TakensEmbedding do
             |> Enum.reject(&is_nil/1)
 
             false_count = Enum.count(details, & &1.is_false_neighbor)
-            fnn_percentage = if length(details) > 0 do
+            fnn_percentage = if details != [] do
               false_count / length(details)
             else
               1.0
@@ -685,7 +685,7 @@ defmodule PrismaticBifurcation.Numerical.TakensEmbedding do
 
       iex> signal = for i <- 1..500, do: :math.sin(2 * :math.pi() * i / 20) + :rand.uniform() * 0.1
       iex> {:ok, result} = PrismaticBifurcation.Numerical.TakensEmbedding.reconstruct_attractor(signal)
-      iex> length(result.embedded) > 0
+      iex> result.embedded != []
       true
 
       iex> PrismaticBifurcation.Numerical.TakensEmbedding.reconstruct_attractor([])
@@ -870,7 +870,7 @@ defmodule PrismaticBifurcation.Numerical.TakensEmbedding do
           end
           |> Enum.reject(&is_nil/1)
 
-          if length(ratios) > 0 do
+          if ratios != [] do
             Enum.sum(ratios) / length(ratios)
           else
             1.0

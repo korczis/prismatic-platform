@@ -343,7 +343,7 @@ defmodule PrismaticApi.Health do
         else: blocking_issues
 
     blocking_issues =
-      if length(critical_failures) > 0,
+      if critical_failures != [],
         do: [
           %{
             type: :critical_failures,
@@ -355,7 +355,7 @@ defmodule PrismaticApi.Health do
         else: blocking_issues
 
     ready =
-      tier1_healthy and tier2_acceptable and overall_acceptable and length(critical_failures) == 0
+      tier1_healthy and tier2_acceptable and overall_acceptable and critical_failures == []
 
     %{
       ready: ready,
@@ -367,7 +367,7 @@ defmodule PrismaticApi.Health do
         tier1_healthy: tier1_healthy,
         tier2_acceptable: tier2_acceptable,
         overall_acceptable: overall_acceptable,
-        no_critical_failures: length(critical_failures) == 0
+        no_critical_failures: critical_failures == []
       },
       recommendation: if(ready, do: "DEPLOY", else: "BLOCK"),
       timestamp: DateTime.utc_now()

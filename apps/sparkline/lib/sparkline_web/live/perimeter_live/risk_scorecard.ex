@@ -543,7 +543,7 @@ defmodule SparklineWeb.PerimeterLive.RiskScorecard do
                           <% end %>
                         </div>
 
-                        <%= if length(factor.findings) > 0 do %>
+                        <%= if factor.findings != [] do %>
                           <div class="mt-4">
                             <h4 class="text-sm font-medium text-gray-700 mb-2">Top Findings</h4>
                             <ul class="space-y-2">
@@ -679,7 +679,7 @@ defmodule SparklineWeb.PerimeterLive.RiskScorecard do
           </div>
           
     <!-- Recommendations -->
-          <%= if @assessment.recommendations && length(@assessment.recommendations) > 0 do %>
+          <%= if @assessment.recommendations && @assessment.recommendations != [] do %>
             <div class="bg-white shadow rounded-lg">
               <div class="px-6 py-4 border-b border-gray-200">
                 <h2 class="text-lg font-semibold text-gray-900">Recommendations</h2>

@@ -207,7 +207,7 @@ defmodule PrismaticHealth.DeploymentGate do
     overall_score = get_overall_score(platform_health, tier_scores)
 
     critical_failures = Map.get(platform_health, :critical_failures, [])
-    has_critical_failures = length(critical_failures) > 0
+    has_critical_failures = critical_failures != []
 
     cond do
       # Block conditions
@@ -235,7 +235,7 @@ defmodule PrismaticHealth.DeploymentGate do
 
     # Check critical failures
     critical_failures = Map.get(platform_health, :critical_failures, [])
-    issues = if length(critical_failures) > 0 do
+    issues = if critical_failures != [] do
       [%{
         type: :critical_failures,
         severity: :blocking,
@@ -394,7 +394,7 @@ defmodule PrismaticHealth.DeploymentGate do
   end
 
   defp analyze_validation_results(deployment_id, validation_checks) do
-    if length(validation_checks) == 0 do
+    if validation_checks == [] do
       {:error, :no_validation_data}
     else
       # Analyze trends
@@ -414,7 +414,7 @@ defmodule PrismaticHealth.DeploymentGate do
         true -> :unknown
       end
 
-      avg_score = if length(overall_scores) > 0 do
+      avg_score = if overall_scores != [] do
         Enum.sum(overall_scores) / length(overall_scores)
       else
         0.0

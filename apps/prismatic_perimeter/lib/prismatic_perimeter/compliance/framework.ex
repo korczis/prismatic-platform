@@ -737,7 +737,7 @@ defmodule PrismaticPerimeter.Compliance.Framework do
 
     effectiveness =
       cond do
-        evidence_count >= 2 and length(findings) == 0 -> :effective
+        evidence_count >= 2 and findings == [] -> :effective
         evidence_count >= 1 -> :partially_effective
         true -> :not_implemented
       end

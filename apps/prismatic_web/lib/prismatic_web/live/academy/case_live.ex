@@ -602,7 +602,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
         </div>
         
     <!-- Evidence Types Required -->
-        <%= if length(@evidence_types) > 0 do %>
+        <%= if @evidence_types != [] do %>
           <div class="bg-white/[0.03] rounded-lg shadow p-6 border border-white/5">
             <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
               <svg class="w-5 h-5 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">

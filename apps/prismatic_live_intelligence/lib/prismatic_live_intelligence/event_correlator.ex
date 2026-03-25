@@ -334,7 +334,7 @@ defmodule PrismaticLiveIntelligence.EventCorrelator do
         # Find correlating events
         correlating_events = find_correlating_events(event, recent_events, rule)
 
-        if length(correlating_events) > 0 do
+        if correlating_events != [] do
           # Calculate correlation confidence
           confidence = calculate_correlation_confidence(event, correlating_events, rule)
 
@@ -475,7 +475,7 @@ defmodule PrismaticLiveIntelligence.EventCorrelator do
   defp calculate_temporal_bonus(trigger_event, correlating_events) do
     trigger_time = Map.get(trigger_event, :correlation_timestamp, 0)
 
-    if length(correlating_events) > 0 do
+    if correlating_events != [] do
       avg_time_diff = correlating_events
       |> Enum.map(fn event -> abs((Map.get(event, :correlation_timestamp, 0)) - trigger_time) end)
       |> Enum.sum()
@@ -497,7 +497,7 @@ defmodule PrismaticLiveIntelligence.EventCorrelator do
         event_entity && entities_match?(trigger_entity, event_entity)
       end)
 
-      if length(correlating_events) > 0 do
+      if correlating_events != [] do
         min(matching_count / length(correlating_events) * 0.15, 0.15)
       else
         0.0

@@ -113,7 +113,7 @@ defmodule PrismaticTraits.Cognitive.AnalyticalDetachment do
 
       iex> state = %{some_field: 0.8}
       iex> instructions = PrismaticTraits.Cognitive.AnalyticalDetachment.prompt_instructions(state)
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
       true
 
   """

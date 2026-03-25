@@ -142,7 +142,7 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.EmailExtractor do
 
         # Check username constraints
         username_valid =
-          String.length(username) > 0 and
+          String.username != [] and
           String.length(username) <= 64 and
           not String.starts_with?(username, ".") and
           not String.ends_with?(username, ".") and

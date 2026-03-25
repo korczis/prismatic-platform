@@ -324,7 +324,7 @@ defmodule PrismaticCore.Bifurcation do
       iex> dynamics = fn x, mu -> mu - x * x end
       iex> jacobian = fn x, _mu -> [[-2 * x]] end
       iex> result = PrismaticCore.Bifurcation.bifurcation_diagram(dynamics, jacobian, {-1, 2})
-      iex> length(result.points) > 0
+      iex> result.points != []
       true
   """
   @spec bifurcation_diagram(

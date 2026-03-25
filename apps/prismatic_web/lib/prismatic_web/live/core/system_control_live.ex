@@ -659,7 +659,7 @@ defmodule PrismaticWeb.Core.SystemControlLive do
                   </div>
                   
     <!-- Recent Issues -->
-                  <%= if length(health.recent_issues) > 0 do %>
+                  <%= if health.recent_issues != [] do %>
                     <div class="mt-2 pt-2 border-t border-gray-700">
                       <div class="text-xs text-gray-400 mb-1">Recent Issues</div>
                       <%= for issue <- Enum.take(health.recent_issues, 2) do %>

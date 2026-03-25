@@ -246,7 +246,7 @@ defmodule AiDrift.Enterprise.RegulatoryConstraints do
     )
 
     compliance_result = %{
-      compliant: length(violations) == 0,
+      compliant: violations == [],
       violations: violations,
       recommendations: recommendations,
       framework: constraints.framework,

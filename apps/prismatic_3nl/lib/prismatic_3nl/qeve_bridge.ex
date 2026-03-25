@@ -449,7 +449,7 @@ defmodule Prismatic3NL.QeveBridge do
     %{
       verified: confidence > 0.3,
       confidence_check: confidence,
-      logical_form_valid: String.length(translation.logical_form) > 0,
+      logical_form_valid: String.translation.logical_form != [],
       evidence_present: not Enum.empty?(translation.evidence)
     }
   end
@@ -537,7 +537,7 @@ defmodule Prismatic3NL.QeveBridge do
             |> hd()
             |> String.split(~r/[.;]/)
             |> Enum.map(&String.trim/1)
-            |> Enum.filter(&(String.length(&1) > 0))
+            |> Enum.filter(&(&1 != ""))
 
           conclusion = parts |> Enum.at(1) |> String.trim()
           {premises, conclusion}

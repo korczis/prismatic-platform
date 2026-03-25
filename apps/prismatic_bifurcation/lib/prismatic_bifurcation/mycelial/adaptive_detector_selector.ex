@@ -188,7 +188,7 @@ defmodule PrismaticBifurcation.Mycelial.AdaptiveDetectorSelector do
   end
 
   defp select_detector_from_patterns(pattern, similar, state) do
-    if length(similar) > 0 do
+    if similar != [] do
       {_, best, _} = hd(similar)
       best.detector_config
     else

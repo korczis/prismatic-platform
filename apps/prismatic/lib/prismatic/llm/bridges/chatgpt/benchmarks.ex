@@ -573,7 +573,7 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.Benchmarks do
     }
   end
 
-  defp percentile(sorted_list, p) when is_list(sorted_list) and length(sorted_list) > 0 do
+  defp percentile(sorted_list, p) when is_list(sorted_list) and sorted_list != [] do
     len = length(sorted_list)
     k = Float.floor(p / 100 * (len - 1))
     idx = trunc(k)

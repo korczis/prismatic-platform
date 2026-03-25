@@ -423,11 +423,11 @@ defmodule PrismaticWeb.DevTools.PerformanceCache do
           {succ, [{:timeout, :cache_refresh_timeout} | err]}
       end)
 
-    if length(errors) > 0 do
+    if errors != [] do
       Logger.warning("[PerformanceCache] Cache refresh had #{length(errors)} errors: #{inspect(errors)}")
     end
 
-    if length(successes) > 0 do
+    if successes != [] do
       Logger.debug("[PerformanceCache] Successfully refreshed #{length(successes)} cache entries")
       :ok
     else

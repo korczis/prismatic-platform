@@ -1273,7 +1273,7 @@ defmodule PrismaticTelemetry.QualityGatesMonitor do
   end
 
   defp calculate_overall_quality_score(quality_results) do
-    if length(quality_results) == 0 do
+    if quality_results == [] do
       100.0
     else
       # Calculate weighted score based on check results

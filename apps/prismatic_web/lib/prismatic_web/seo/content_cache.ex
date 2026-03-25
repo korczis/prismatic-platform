@@ -151,7 +151,7 @@ defmodule PrismaticWeb.SEO.ContentCache do
 
     Enum.each(expired_keys, &:ets.delete(@cache_table, &1))
 
-    if length(expired_keys) > 0 do
+    if expired_keys != [] do
       Logger.debug("[SEO.ContentCache] Cleaned up #{length(expired_keys)} expired entries")
     end
   end

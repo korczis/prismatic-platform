@@ -1108,7 +1108,7 @@ defmodule PrismaticBifurcation.Ensemble do
     failed = Enum.filter(detector_health, &(&1.status == :failed))
 
     recommendations =
-      if length(failed) > 0 do
+      if failed != [] do
         ["#{length(failed)} detector(s) have failed - consider removing or replacing" | recommendations]
       else
         recommendations
@@ -1131,7 +1131,7 @@ defmodule PrismaticBifurcation.Ensemble do
       end)
 
     recommendations =
-      if length(low_reliability) > 0 do
+      if low_reliability != [] do
         ["#{length(low_reliability)} detector(s) have low reliability - review configuration" | recommendations]
       else
         recommendations

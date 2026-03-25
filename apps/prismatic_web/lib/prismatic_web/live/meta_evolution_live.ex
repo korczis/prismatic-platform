@@ -333,7 +333,7 @@ defmodule PrismaticWeb.MetaEvolutionLive do
     message = "Safety level changed to: #{String.upcase(to_string(new_level))}"
 
     message =
-      if length(violations) > 0 do
+      if violations != [] do
         "#{message} (#{length(violations)} violations detected)"
       else
         message

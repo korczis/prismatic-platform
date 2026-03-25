@@ -319,7 +319,7 @@ defmodule PrismaticWeb.Intelligence.InvestigationLive do
   end
 
   defp calculate_average_confidence(investigations) do
-    if length(investigations) > 0 do
+    if investigations != [] do
       investigations
       |> Enum.map(& &1.attribution_confidence)
       |> Enum.sum()

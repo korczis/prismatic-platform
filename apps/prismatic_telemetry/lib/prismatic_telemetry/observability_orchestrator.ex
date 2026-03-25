@@ -792,7 +792,7 @@ defmodule PrismaticTelemetry.ObservabilityOrchestrator do
     violations = check_realtime_violations(event_name, measurements, state.performance_thresholds)
 
     # Process any immediate violations
-    alert_state = if length(violations) > 0 do
+    alert_state = if violations != [] do
       process_performance_violations(state, violations)
     else
       state
@@ -900,7 +900,7 @@ defmodule PrismaticTelemetry.ObservabilityOrchestrator do
       end)
       |> Enum.map(fn {id, _} -> id end)
 
-    recommendations = if length(bottleneck_components) > 0 do
+    recommendations = if bottleneck_components != [] do
       [%{
         type: :architecture,
         priority: :high,

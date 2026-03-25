@@ -254,14 +254,14 @@ defmodule PrismaticCustomerSuccess.TranscendentSuccessEngine.LoyaltyTranscendenc
     strategies = []
 
     # Add strategies for high-priority opportunities
-    strategies = if length(high_priority_ops) > 0 do
+    strategies = if high_priority_ops != [] do
       [:emotional_bonding_intensification, :trust_fortress_building, :value_lock_in_creation | strategies]
     else
       strategies
     end
 
     # Add strategies for medium-priority opportunities
-    strategies = if length(medium_priority_ops) > 0 do
+    strategies = if medium_priority_ops != [] do
       [:switching_barrier_elevation, :habit_integration_deepening | strategies]
     else
       strategies

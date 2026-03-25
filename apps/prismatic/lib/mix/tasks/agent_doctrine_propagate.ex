@@ -116,7 +116,7 @@ defmodule Mix.Tasks.AgentDoctrine.Propagate do
     ═══════════════════════════════════════
     """)
 
-    if length(without_enforcement) > 0 do
+    if without_enforcement != [] do
       Mix.shell().info("Agents needing updates:")
 
       for file <- without_enforcement |> Enum.take(10) do
@@ -139,7 +139,7 @@ defmodule Mix.Tasks.AgentDoctrine.Propagate do
     agent_files = get_agent_files()
     files_with_enforcement = Enum.filter(agent_files, &has_enforcement_block?/1)
 
-    if length(files_with_enforcement) == 0 do
+    if files_with_enforcement == [] do
       Mix.shell().info("✅ No enforcement blocks found to remove.")
     else
       Mix.shell().info("Found #{length(files_with_enforcement)} agents with enforcement blocks")
@@ -194,7 +194,7 @@ defmodule Mix.Tasks.AgentDoctrine.Propagate do
     agent_files = get_agent_files()
     files_needing_update = Enum.reject(agent_files, &has_enforcement_block?/1)
 
-    if length(files_needing_update) == 0 do
+    if files_needing_update == [] do
       Mix.shell().info("✅ All agents already have doctrine enforcement blocks.")
     else
       Mix.shell().info(

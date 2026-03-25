@@ -145,7 +145,7 @@ defmodule PrismaticTraits.Motivational.GoalOriented do
 
       iex> instructions = PrismaticTraits.Motivational.GoalOriented.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

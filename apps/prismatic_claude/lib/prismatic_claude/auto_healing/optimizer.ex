@@ -1040,7 +1040,7 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
 
         # Execute slow query analysis with comprehensive fallback handling
         case Prismatic.Repo.query(index_suggestions_query, [slow_query_threshold], timeout: 10_000) do
-          {:ok, %{rows: rows}} when is_list(rows) and length(rows) > 0 ->
+          {:ok, %{rows: rows}} when is_list(rows) and rows != [] ->
             slow_queries = Enum.map(rows, fn [query_text, mean_time, calls] ->
               %{
                 query: String.slice(query_text || "unknown", 0, 100),
@@ -1389,7 +1389,7 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
 
       # Execute database connection metrics query with fallback
       case repo.query(query, [], timeout: 5_000) do
-        {:ok, %{rows: rows}} when is_list(rows) and length(rows) > 0 ->
+        {:ok, %{rows: rows}} when is_list(rows) and rows != [] ->
           [total_conns, avg_active_time] = hd(rows)
 
           # Analyze connection patterns
@@ -1660,7 +1660,7 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
 
       # Execute pg_stat_statements query with comprehensive fallback
       case repo.query(query, [], timeout: 5_000) do
-        {:ok, %{rows: rows}} when is_list(rows) and length(rows) > 0 ->
+        {:ok, %{rows: rows}} when is_list(rows) and rows != [] ->
           [total_queries, slow_count, avg_time, max_time] = hd(rows)
 
           metrics = %{

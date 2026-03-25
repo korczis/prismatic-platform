@@ -429,7 +429,7 @@ defmodule PrismaticNarrative.Projector do
           end)
 
         primary_confidence = elem.confidence
-        avg_other = if length(other_confidences) > 0, do: Enum.sum(other_confidences) / length(other_confidences), else: 0
+        avg_other = if other_confidences != [], do: Enum.sum(other_confidences) / length(other_confidences), else: 0
         diff = abs(primary_confidence - avg_other)
 
         if diff > 0.2 do

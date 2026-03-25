@@ -346,7 +346,7 @@ defmodule PrismaticCore do
       true
 
       iex> info = PrismaticCore.info()
-      iex> length(info.schemas) > 0
+      iex> info.schemas != []
       true
 
       iex> info = PrismaticCore.info()

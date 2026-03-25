@@ -439,7 +439,7 @@ defmodule PrismaticOsintNetwork.NetworkGraph do
       edge_count: length(edges),
       node_types: count_node_types(nodes),
       relationship_types: count_relationship_types(edges),
-      average_degree: if(length(nodes) > 0, do: length(edges) * 2 / length(nodes), else: 0.0),
+      average_degree: if(nodes != [], do: length(edges) * 2 / length(nodes), else: 0.0),
       density: calculate_graph_density(nodes, edges)
     }
   end

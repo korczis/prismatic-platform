@@ -154,7 +154,7 @@ defmodule PrismaticWeb.Components.ExperimentResults do
       </div>
       
     <!-- Vulnerabilities -->
-      <%= if length(@results.vulnerabilities) > 0 do %>
+      <%= if @results.vulnerabilities != [] do %>
         <div class="bg-white/5 border border-white/10 rounded-xl p-6">
           <h4 class="font-semibold text-white mb-4">Vulnerabilities Detected</h4>
           <div class="space-y-3">

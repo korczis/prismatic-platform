@@ -233,14 +233,14 @@ defmodule PrismaticCustomerSuccess.TranscendentSuccessEngine.BreakthroughSatisfa
     strategies = []
 
     # Add strategies for high-priority opportunities
-    strategies = if length(high_priority_ops) > 0 do
+    strategies = if high_priority_ops != [] do
       [:autonomous_delight_moments, :predictive_need_fulfillment, :excellence_beyond_expectations | strategies]
     else
       strategies
     end
 
     # Add strategies for medium-priority opportunities
-    strategies = if length(medium_priority_ops) > 0 do
+    strategies = if medium_priority_ops != [] do
       [:personalized_experience_optimization, :value_amplification | strategies]
     else
       strategies
@@ -467,7 +467,7 @@ defmodule PrismaticCustomerSuccess.TranscendentSuccessEngine.BreakthroughSatisfa
 
     # High-impact improvements
     high_impact_results = Enum.filter(breakthrough_results, &(&1.impact_score > 0.85))
-    improvements = if length(high_impact_results) > 0 do
+    improvements = if high_impact_results != [] do
       ["Breakthrough satisfaction strategies deployed with exceptional results" | improvements]
     else
       improvements
@@ -475,7 +475,7 @@ defmodule PrismaticCustomerSuccess.TranscendentSuccessEngine.BreakthroughSatisfa
 
     # Emotional impact improvements
     emotional_results = Enum.filter(breakthrough_results, &(&1.emotional_impact in [:very_positive, :extremely_positive, :transcendent]))
-    improvements = if length(emotional_results) > 0 do
+    improvements = if emotional_results != [] do
       ["Deep emotional connection established with customer" | improvements]
     else
       improvements
@@ -483,7 +483,7 @@ defmodule PrismaticCustomerSuccess.TranscendentSuccessEngine.BreakthroughSatisfa
 
     # Predictive improvements
     predictive_results = Enum.filter(breakthrough_results, &(&1.strategy in [:predictive_need_fulfillment, :autonomous_delight_moments]))
-    improvements = if length(predictive_results) > 0 do
+    improvements = if predictive_results != [] do
       ["Proactive satisfaction management system operational" | improvements]
     else
       improvements
@@ -491,7 +491,7 @@ defmodule PrismaticCustomerSuccess.TranscendentSuccessEngine.BreakthroughSatisfa
 
     # Performance improvements
     performance_results = Enum.filter(breakthrough_results, &(&1.strategy == :excellence_beyond_expectations))
-    improvements = if length(performance_results) > 0 do
+    improvements = if performance_results != [] do
       ["Service excellence transcending industry standards achieved" | improvements]
     else
       improvements
@@ -526,7 +526,7 @@ defmodule PrismaticCustomerSuccess.TranscendentSuccessEngine.BreakthroughSatisfa
 
     # High-impact factor recommendations
     high_impact_factors = Enum.filter(breakthrough_factors, &(&1.impact_score > 0.90))
-    recommendations = if length(high_impact_factors) > 0 do
+    recommendations = if high_impact_factors != [] do
       ["Continue amplifying highest-impact satisfaction strategies" | recommendations]
     else
       recommendations
@@ -549,7 +549,7 @@ defmodule PrismaticCustomerSuccess.TranscendentSuccessEngine.BreakthroughSatisfa
 
     # Strategy-specific recommendations
     emotional_factors = Enum.filter(breakthrough_factors, &(&1.emotional_impact == :transcendent))
-    recommendations = if length(emotional_factors) > 0 do
+    recommendations = if emotional_factors != [] do
       ["Emotional transcendence achieved - expand to other satisfaction dimensions" | recommendations]
     else
       recommendations

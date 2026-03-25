@@ -64,7 +64,7 @@ defmodule PrismaticTraits.Personality.Cautious do
 
       iex> instructions = PrismaticTraits.Personality.Cautious.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

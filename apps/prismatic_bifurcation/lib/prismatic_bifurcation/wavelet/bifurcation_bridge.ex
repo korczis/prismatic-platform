@@ -394,7 +394,7 @@ defmodule PrismaticBifurcation.Wavelet.BifurcationBridge do
       iex> data = Stream.repeatedly(fn -> :rand.uniform() end) |> Stream.take(256)
       iex> stream = PrismaticBifurcation.Wavelet.BifurcationBridge.monitor_stream(data, window_size: 64, step_size: 32)
       iex> results = Enum.take(stream, 2)
-      iex> length(results) > 0
+      iex> results != []
       true
 
       # Stream with alert threshold

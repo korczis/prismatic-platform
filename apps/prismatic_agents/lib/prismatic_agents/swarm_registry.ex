@@ -542,7 +542,7 @@ defmodule PrismaticAgents.SwarmRegistry do
       mission_context
     )
 
-    if length(selected_agents) > 0 do
+    if selected_agents != [] do
       {:ok, selected_agents}
     else
       {:error, :no_capable_agents_available}
@@ -611,7 +611,7 @@ defmodule PrismaticAgents.SwarmRegistry do
   defp calculate_capability_match_score(agent, mission_context) do
     required_caps = mission_context.required_capabilities || []
 
-    if length(required_caps) == 0 do
+    if required_caps == [] do
       1.0
     else
       matches = Enum.count(required_caps, fn req_cap ->

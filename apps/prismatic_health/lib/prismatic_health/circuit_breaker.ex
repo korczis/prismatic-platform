@@ -416,7 +416,7 @@ defmodule PrismaticHealth.CircuitBreaker do
       :ets.delete(@ets_table, key)
     end)
 
-    if length(circuits_to_remove) > 0 do
+    if circuits_to_remove != [] do
       Logger.debug("Cleaned up #{length(circuits_to_remove)} old circuit breakers")
     end
   end

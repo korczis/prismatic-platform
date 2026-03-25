@@ -650,7 +650,7 @@ defmodule PrismaticWeb.Perimeter.AssetDetailLive do
                 </div>
                 
     <!-- Related Assets -->
-                <%= if length(@related_assets) > 0 do %>
+                <%= if @related_assets != [] do %>
                   <div class="bg-gray-800 rounded-lg shadow-lg border border-gray-700 p-6">
                     <h2 class="text-lg font-bold text-white mb-4">Related Assets</h2>
                     <div class="space-y-3">

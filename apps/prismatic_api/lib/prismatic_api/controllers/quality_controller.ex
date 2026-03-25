@@ -319,7 +319,7 @@ defmodule PrismaticApi.Controllers.QualityController do
   end
 
   defp calculate_aggregate_coverage(app_coverages) when is_list(app_coverages) do
-    if length(app_coverages) > 0 do
+    if app_coverages != [] do
       total_coverage = Enum.sum(Enum.map(app_coverages, & &1.coverage))
       average_coverage = total_coverage / length(app_coverages)
 
@@ -454,7 +454,7 @@ defmodule PrismaticApi.Controllers.QualityController do
   end
 
   defp calculate_dna_components(quality_dna_files) when is_list(quality_dna_files) do
-    if length(quality_dna_files) > 0 do
+    if quality_dna_files != [] do
       # Aggregate components from all quality DNA files
       %{
         quality_gates: calculate_component_average(quality_dna_files, "quality_gates", 98.5),
@@ -481,7 +481,7 @@ defmodule PrismaticApi.Controllers.QualityController do
       end)
       |> Enum.reject(&is_nil/1)
 
-    if length(values) > 0 do
+    if values != [] do
       Float.round(Enum.sum(values) / length(values), 1)
     else
       default_value
@@ -505,7 +505,7 @@ defmodule PrismaticApi.Controllers.QualityController do
   defp get_nested_value(_, _, default), do: default
 
   defp calculate_average_quality(quality_dna_files) do
-    if length(quality_dna_files) > 0 do
+    if quality_dna_files != [] do
       qualities =
         Enum.map(quality_dna_files, fn %{quality_data: data} ->
           get_quality_score(data)
@@ -571,7 +571,7 @@ defmodule PrismaticApi.Controllers.QualityController do
   defp transform_mutation_data(_), do: generate_fallback_mutation_data()
 
   defp calculate_platform_average(modules) when is_list(modules) do
-    if length(modules) > 0 do
+    if modules != [] do
       total = Enum.sum(Enum.map(modules, &get_score_from_module/1))
       Float.round(total / length(modules), 2)
     else
@@ -586,7 +586,7 @@ defmodule PrismaticApi.Controllers.QualityController do
   defp get_score_from_module(_), do: 0.0
 
   defp calculate_compliance_rate(modules) when is_list(modules) do
-    if length(modules) > 0 do
+    if modules != [] do
       compliant =
         Enum.count(modules, fn module ->
           score = get_score_from_module(module)
@@ -692,7 +692,7 @@ defmodule PrismaticApi.Controllers.QualityController do
   defp transform_app_coverage(raw_data) when is_map(raw_data) do
     source_files = Map.get(raw_data, "source_files", [])
 
-    if is_list(source_files) and length(source_files) > 0 do
+    if is_list(source_files) and source_files != [] do
       source_files
       |> Enum.group_by(&extract_app_name/1)
       |> Enum.map(fn {app_name, files} ->

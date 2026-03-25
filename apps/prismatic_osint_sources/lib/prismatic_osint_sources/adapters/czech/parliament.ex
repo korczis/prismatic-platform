@@ -214,7 +214,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Parliament do
 
       :miss ->
         case fetch_mp_list() do
-          {:ok, mps} when is_list(mps) and length(mps) > 0 ->
+          {:ok, mps} when is_list(mps) and mps != [] ->
             put_in_cache("mp_list", mps)
             {:ok, filter_and_limit(mps, party_filter, limit)}
 

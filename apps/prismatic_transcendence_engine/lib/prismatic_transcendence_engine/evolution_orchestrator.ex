@@ -314,7 +314,7 @@ defmodule PrismaticTranscendenceEngine.EvolutionOrchestrator do
     new_state = process_evolution_queue(state)
 
     # Schedule next queue processing if items remain
-    if length(new_state.evolution_queue) > 0 do
+    if new_state.evolution_queue != [] do
       Process.send_after(self(), :process_evolution_queue, 10_000)
     end
 
@@ -454,7 +454,7 @@ defmodule PrismaticTranscendenceEngine.EvolutionOrchestrator do
   end
 
   defp select_evolution_strategy(opportunities, strategies) do
-    if length(opportunities) == 0 do
+    if opportunities == [] do
       # Default maintenance evolution
       Enum.find(strategies, &(&1.type == :maintenance))
     else
@@ -551,7 +551,7 @@ defmodule PrismaticTranscendenceEngine.EvolutionOrchestrator do
 
     missing_fields = Enum.filter(required_fields, &(not Map.has_key?(spec, &1)))
 
-    if length(missing_fields) == 0 do
+    if missing_fields == [] do
       {:ok, spec}
     else
       {:error, {:missing_fields, missing_fields}}
@@ -603,7 +603,7 @@ defmodule PrismaticTranscendenceEngine.EvolutionOrchestrator do
   end
 
   defp calculate_history_score(history) do
-    if length(history) == 0 do
+    if history == [] do
       0.5
     else
       recent_improvements = Enum.take(history, 10)

@@ -805,7 +805,7 @@ defmodule PrismaticWeb.CrisisIntelligenceLive do
             Generated Crisis Scenarios
           </h3>
 
-          <%= if length(@generated_scenarios) > 0 do %>
+          <%= if @generated_scenarios != [] do %>
             <div class="space-y-4">
               <%= for scenario <- @generated_scenarios do %>
                 <div class="border-gray-600 border rounded-lg p-4">
@@ -885,7 +885,7 @@ defmodule PrismaticWeb.CrisisIntelligenceLive do
             Active Crisis Responses
           </h3>
 
-          <%= if length(@active_responses) > 0 do %>
+          <%= if @active_responses != [] do %>
             <div class="space-y-4">
               <%= for response <- @active_responses do %>
                 <div class="border-gray-600 border rounded-lg p-4">

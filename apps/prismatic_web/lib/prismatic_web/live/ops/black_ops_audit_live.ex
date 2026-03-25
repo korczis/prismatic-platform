@@ -197,7 +197,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
       </div>
       
     <!-- Anomaly Alerts -->
-      <%= if length(@anomaly_alerts) > 0 do %>
+      <%= if @anomaly_alerts != [] do %>
         <div class="bg-orange-50 bg-orange-500/20 rounded-lg p-6 mb-6">
           <h2 class="text-lg font-semibold text-orange-900 text-orange-300 mb-4">
             🚨 Anomaly Alerts

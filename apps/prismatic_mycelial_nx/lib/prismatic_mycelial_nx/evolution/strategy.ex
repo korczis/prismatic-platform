@@ -744,7 +744,7 @@ defmodule PrismaticMycelialNx.Evolution.Strategy do
         fan_in > 5
       end)
 
-    if length(critical_modules) > 0 do
+    if critical_modules != [] do
       [
         %{
           type: :documentation_update,

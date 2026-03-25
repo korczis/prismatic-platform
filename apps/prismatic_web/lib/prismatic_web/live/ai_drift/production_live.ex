@@ -412,7 +412,7 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
           <p class="text-gray-400">No active A/B tests</p>
         </div>
 
-        <div :if={length(@ab_tests || []) > 0} class="space-y-4">
+        <div :if={@ab_tests || [] != []} class="space-y-4">
           <%= for test <- @ab_tests do %>
             <div class="border border-gray-600 rounded-lg p-4">
               <div class="flex justify-between items-start">
@@ -514,7 +514,7 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
           <p class="text-gray-400">No active deployments</p>
         </div>
 
-        <div :if={length(@deployments || []) > 0} class="space-y-4">
+        <div :if={@deployments || [] != []} class="space-y-4">
           <%= for deployment <- @deployments do %>
             <div class="border border-gray-600 rounded-lg p-4">
               <div class="flex justify-between items-start mb-4">
@@ -919,7 +919,7 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
           <p class="text-gray-400">No active alerts</p>
         </div>
 
-        <div :if={length(@active_alerts || []) > 0} class="space-y-4">
+        <div :if={@active_alerts || [] != []} class="space-y-4">
           <%= for alert <- @active_alerts do %>
             <div class={[
               "border rounded-lg p-4",

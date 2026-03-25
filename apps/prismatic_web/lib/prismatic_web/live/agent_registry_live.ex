@@ -705,7 +705,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
       <%!-- Results Info --%>
       <div class="mb-4 flex items-center justify-between">
         <p class="text-sm text-gray-500" role="status" aria-live="polite">
-          <%= if length(@filtered_agents) > 0 do %>
+          <%= if @filtered_agents != [] do %>
             Showing {get_pagination_info(@filtered_agents, @page, @per_page)} agents
           <% else %>
             No results

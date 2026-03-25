@@ -1664,7 +1664,7 @@ defmodule PrismaticCore.AdaptiveSupervisor do
     end)
   end
 
-  defp calculate_pattern_confidence(patterns) when length(patterns) > 0 do
+  defp calculate_pattern_confidence(patterns) when patterns != [] do
     # Bayesian confidence estimation with uncertainty quantification
     confidence_scores = Enum.map(patterns, fn pattern ->
       support_count = pattern.occurrences
@@ -2029,7 +2029,7 @@ defmodule PrismaticCore.AdaptiveSupervisor do
 
   # Weighted Confidence Calculation
   defp calculate_weighted_confidence(scores, patterns) do
-    if length(scores) > 0 do
+    if scores != [] do
       weights = Enum.map(patterns, fn pattern ->
         # More recent patterns get higher weight
         recency_weight = calculate_recency_weight(pattern.timestamp)

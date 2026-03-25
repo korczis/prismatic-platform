@@ -148,7 +148,7 @@ defmodule PrismaticTraits.Interpersonal.Intolerance do
 
       iex> instructions = PrismaticTraits.Interpersonal.Intolerance.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

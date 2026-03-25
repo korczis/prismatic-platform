@@ -319,7 +319,7 @@ defmodule PrismaticMycelialNx.Sync.StreamProducer do
     {events, state} = take_events(state, demand)
 
     state =
-      if length(events) > 0 do
+      if events != [] do
         emit_telemetry(state, :emit, %{count: length(events)})
         update_stats(state, {:events_emitted, length(events)})
       else

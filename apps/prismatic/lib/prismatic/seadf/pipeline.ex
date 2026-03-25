@@ -1231,7 +1231,7 @@ defmodule Prismatic.SEADF.Pipeline do
         test "module exports expected functions" do
           exports = #{module_name}.__info__(:functions)
           assert is_list(exports)
-          assert length(exports) > 0
+          assert exports != []
         end
       end
 

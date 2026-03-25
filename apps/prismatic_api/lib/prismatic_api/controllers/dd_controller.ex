@@ -270,7 +270,7 @@ defmodule PrismaticApi.Controllers.DdController do
   defp query_kuzu_entities(limit, entity_types) do
     # Construct Cypher-like query for KuzuDB
     type_filter =
-      if entity_types && length(entity_types) > 0 do
+      if entity_types && entity_types != [] do
         type_list = Enum.join(entity_types, "', '")
         "WHERE n.type IN ['#{type_list}']"
       else

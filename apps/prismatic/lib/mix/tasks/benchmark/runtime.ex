@@ -360,21 +360,21 @@ defmodule Mix.Tasks.Benchmark.Runtime do
     utilizations = Enum.map(per_scheduler, & &1.utilization)
 
     avg_utilization =
-      if length(utilizations) > 0 do
+      if utilizations != [] do
         Float.round(Enum.sum(utilizations) / length(utilizations), 4)
       else
         0.0
       end
 
     max_utilization =
-      if length(utilizations) > 0 do
+      if utilizations != [] do
         Enum.max(utilizations)
       else
         0.0
       end
 
     min_utilization =
-      if length(utilizations) > 0 do
+      if utilizations != [] do
         Enum.min(utilizations)
       else
         0.0
@@ -1114,7 +1114,7 @@ defmodule Mix.Tasks.Benchmark.Runtime do
     recs = []
 
     # Check binary leak suspects
-    if is_list(recon.binary_leak_suspects) and length(recon.binary_leak_suspects) > 0 do
+    if is_list(recon.binary_leak_suspects) and recon.binary_leak_suspects != [] do
       top_suspect = List.first(recon.binary_leak_suspects)
 
       if top_suspect && top_suspect.binary_delta > 1_000_000 do
@@ -1368,7 +1368,7 @@ defmodule Mix.Tasks.Benchmark.Runtime do
       IO.puts("    #{String.pad_trailing(truncate(name, 40), 42)} #{format_number(proc.value)}")
     end)
 
-    if length(processes.large_message_queues) > 0 do
+    if processes.large_message_queues != [] do
       IO.puts("")
       IO.puts("  \e[1;33mProcesses with message queues:\e[0m")
 
@@ -1419,7 +1419,7 @@ defmodule Mix.Tasks.Benchmark.Runtime do
     IO.puts("\e[1m  RECON ANALYSIS\e[0m")
     IO.puts("\e[90m  " <> String.duplicate("-", 66) <> "\e[0m")
 
-    if length(recon.binary_leak_suspects) > 0 do
+    if recon.binary_leak_suspects != [] do
       IO.puts("  \e[1;33mBinary leak suspects:\e[0m")
 
       Enum.take(recon.binary_leak_suspects, 5)

@@ -356,7 +356,7 @@ defmodule PrismaticOsintNetwork.Tools.HttpProbe do
 
   defp validate_target(target) when is_binary(target) do
     cond do
-      String.length(target) == 0 ->
+      String.target == [] ->
         {:error, :invalid_target}
 
       not String.printable?(target) ->
@@ -399,7 +399,7 @@ defmodule PrismaticOsintNetwork.Tools.HttpProbe do
     # - Must have at least one segment
     # - IP addresses are also valid
     cond do
-      String.length(host) == 0 ->
+      String.host == [] ->
         false
 
       # Check if valid IP address

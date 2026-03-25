@@ -1003,7 +1003,7 @@ defmodule PrismaticTracking.OSINTRisk.Calculator do
         session_duration_min > 240 ->
           {55.0, "Extended session (#{session_duration_min} min) - prolonged exposure window"}
 
-        length(active_hours) <= 2 and length(active_hours) > 0 ->
+        length(active_hours) <= 2 and active_hours != [] ->
           {50.0, "Concentrated activity window (#{inspect(active_hours)}) - temporal fingerprint"}
 
         session_duration_min > 60 ->
@@ -1013,7 +1013,7 @@ defmodule PrismaticTracking.OSINTRisk.Calculator do
           {15.0, "Short or no temporal pattern data - low risk"}
       end
 
-    has_data = session_duration_min > 0 or length(active_hours) > 0
+    has_data = session_duration_min > 0 or active_hours != []
 
     factor = %{
       name: :temporal_patterns,
@@ -1585,7 +1585,7 @@ defmodule PrismaticTracking.OSINTRisk.Calculator do
     points = []
 
     detected = Map.get(tracking, :detected_trackers, [])
-    points = if length(detected) > 0, do: ["#{length(detected)} active trackers" | points], else: points
+    points = if detected != [], do: ["#{length(detected)} active trackers" | points], else: points
     points = if Map.get(browser, :local_storage_enabled, false), do: ["Local storage enabled" | points], else: points
 
     request_rate = Map.get(osint, :requests_per_minute, 0.0)
@@ -1622,13 +1622,13 @@ defmodule PrismaticTracking.OSINTRisk.Calculator do
     vectors = []
 
     services = Map.get(browser, :logged_in_services, [])
-    vectors = if length(services) > 0, do: ["Logged-in services: #{length(services)}" | vectors], else: vectors
+    vectors = if services != [], do: ["Logged-in services: #{length(services)}" | vectors], else: vectors
 
     uniqueness = Map.get(fp, :uniqueness_score, 0.0)
     vectors = if is_number(uniqueness) and uniqueness > 0.5, do: ["High fingerprint uniqueness" | vectors], else: vectors
 
     shared = Map.get(osint, :shared_identifiers, [])
-    vectors = if length(shared) > 0, do: ["Shared identifiers: #{length(shared)}" | vectors], else: vectors
+    vectors = if shared != [], do: ["Shared identifiers: #{length(shared)}" | vectors], else: vectors
 
     vectors = if Map.has_key?(browser, :timezone), do: ["Timezone metadata" | vectors], else: vectors
 

@@ -773,7 +773,7 @@ defmodule PrismaticWeb.Academy.DashboardLive do
       assigns.selected_difficulty != "all" or
       assigns.selected_lab_type != "all" or
       assigns.selected_duration_range != "all" or
-      length(assigns.selected_tags) > 0
+      assigns.selected_tags != []
   end
 
   # Data loading
@@ -794,7 +794,7 @@ defmodule PrismaticWeb.Academy.DashboardLive do
   @spec load_cases() :: [map()]
   defp load_cases do
     case PrismaticAcademy.list_cases() do
-      {:ok, cases} when is_list(cases) and length(cases) > 0 ->
+      {:ok, cases} when is_list(cases) and cases != [] ->
         cases
 
       {:ok, []} ->

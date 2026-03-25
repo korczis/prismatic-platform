@@ -157,7 +157,7 @@ defmodule PrismaticTraits.Conative.SelfReliance do
 
       iex> instructions = PrismaticTraits.Conative.SelfReliance.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

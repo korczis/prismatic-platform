@@ -543,7 +543,7 @@ defmodule PrismaticHealth.PlatformCoordinator do
   defp compute_tier_health(tier, state) do
     tier_apps = Map.get(state.tier_assignments, tier, [])
 
-    if length(tier_apps) == 0 do
+    if tier_apps == [] do
       {:ok, %{total: 0, healthy: 0, unhealthy: 0, degraded: 0, unknown: 0, score: 1.0}}
     else
       try do

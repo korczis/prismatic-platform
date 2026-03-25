@@ -128,7 +128,7 @@ defmodule Prismatic.Memory.Compression do
   """
   @spec compress_embeddings(list(), keyword()) :: {:ok, map()} | {:error, term()}
   def compress_embeddings(embeddings, options \\ []) when is_list(embeddings) do
-    if length(embeddings) == 0 do
+    if embeddings == [] do
       {:ok,
        %{
          centroids: [],
@@ -717,7 +717,7 @@ defmodule Prismatic.Memory.Compression do
         |> Map.get(cluster_id, [])
         |> Enum.map(fn {vector, _id} -> vector end)
 
-      if length(cluster_vectors) > 0 do
+      if cluster_vectors != [] do
         calculate_vector_mean(cluster_vectors)
       else
         # Empty cluster - use random vector or previous centroid
@@ -726,7 +726,7 @@ defmodule Prismatic.Memory.Compression do
     end
   end
 
-  defp calculate_vector_mean(vectors) when length(vectors) > 0 do
+  defp calculate_vector_mean(vectors) when vectors != [] do
     vector_length = length(List.first(vectors))
     count = length(vectors)
 

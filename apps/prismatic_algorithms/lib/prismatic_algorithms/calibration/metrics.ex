@@ -499,7 +499,7 @@ defmodule PrismaticAlgorithms.Calibration.Metrics do
                      pred >= lower and (pred <= upper or bin_idx == n_bins - 1)
                    end)
 
-      if length(bin_samples) > 0 do
+      if bin_samples != [] do
         predictions_in_bin = Enum.map(bin_samples, fn {{pred, _}, _} -> pred end)
         labels_in_bin = Enum.map(bin_samples, fn {{_, label}, _} -> label end)
 

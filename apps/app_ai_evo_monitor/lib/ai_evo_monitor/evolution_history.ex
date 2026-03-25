@@ -149,7 +149,7 @@ defmodule AppAiEvoMonitor.EvolutionHistory do
         |> Enum.filter(&is_number/1)
 
       value_stats =
-        if length(values) > 0 do
+        if values != [] do
           %{
             min: Float.round(Enum.min(values) / 1, 6),
             max: Float.round(Enum.max(values) / 1, 6),

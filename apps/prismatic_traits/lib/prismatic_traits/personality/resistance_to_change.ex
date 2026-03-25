@@ -161,7 +161,7 @@ defmodule PrismaticTraits.Personality.ResistanceToChange do
 
       iex> instructions = PrismaticTraits.Personality.ResistanceToChange.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

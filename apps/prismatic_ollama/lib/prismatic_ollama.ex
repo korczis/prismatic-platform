@@ -308,7 +308,7 @@ defmodule PrismaticOllama do
       true
 
       iex> ops = PrismaticOllama.supported_operations()
-      iex> is_list(ops) and length(ops) > 0
+      iex> is_list(ops) and ops != []
       true
 
   """

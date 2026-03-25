@@ -163,7 +163,7 @@ defmodule Mix.Tasks.Kuzudb.Seed do
       Duration: #{format_duration(duration_ms)}
     """)
 
-    if length(result.errors) > 0 do
+    if result.errors != [] do
       Mix.shell().info("\n#{IO.ANSI.yellow()}⚠️  ERRORS ENCOUNTERED:#{IO.ANSI.reset()}")
 
       result.errors

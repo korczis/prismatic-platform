@@ -155,7 +155,7 @@ defmodule PrismaticPerformance do
     %{
       count: length(tables),
       total_memory: Enum.sum(table_memories),
-      avg_memory_per_table: if(length(tables) > 0, do: Enum.sum(table_memories) / length(tables), else: 0)
+      avg_memory_per_table: if(tables != [], do: Enum.sum(table_memories) / length(tables), else: 0)
     }
   end
 

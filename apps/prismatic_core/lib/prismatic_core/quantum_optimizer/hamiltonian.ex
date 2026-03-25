@@ -217,7 +217,7 @@ defmodule PrismaticCore.QuantumOptimizer.Hamiltonian do
   defp determine_hamiltonian_type(objective_analysis, constraints) do
     # has_discrete_variables? and has_mixed_variables? currently always return false (stub implementations)
     cond do
-      length(constraints) > 0 ->
+      constraints != [] ->
         :constrained_continuous
 
       objective_analysis.is_convex ->

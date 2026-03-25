@@ -154,7 +154,7 @@ defmodule PrismaticTraits.Affective.Apathy do
 
       iex> instructions = PrismaticTraits.Affective.Apathy.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

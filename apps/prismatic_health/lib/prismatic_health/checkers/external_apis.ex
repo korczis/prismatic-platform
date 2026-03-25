@@ -156,7 +156,7 @@ defmodule PrismaticHealth.Checkers.ExternalAPIs do
       config = build_config(opts)
 
       # Validate endpoints
-      unless config.endpoints && length(config.endpoints) > 0 do
+      unless config.endpoints && config.endpoints != [] do
         raise ArgumentError, "at least one endpoint must be configured"
       end
 

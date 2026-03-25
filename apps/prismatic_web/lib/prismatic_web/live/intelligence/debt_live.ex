@@ -633,7 +633,7 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
       </div>
       
     <!-- Recent Alerts -->
-      <%= if length(@recent_alerts) > 0 do %>
+      <%= if @recent_alerts != [] do %>
         <div class="bg-white/[0.03] rounded-xl shadow-lg border border-amber-500/20 p-6">
           <div class="flex items-center justify-between mb-4">
             <div class="flex items-center space-x-3">
@@ -1037,7 +1037,7 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
             </div>
             <h2 class="text-xl font-semibold text-white">Priority Debt Alerts</h2>
           </div>
-          <%= if length(@recent_alerts) > 0 do %>
+          <%= if @recent_alerts != [] do %>
             <div class="space-y-2 max-h-[400px] overflow-y-auto">
               <%= for alert <- @recent_alerts do %>
                 <div class="flex items-start space-x-3 p-3 bg-white/[0.02] rounded-lg hover:bg-white/[0.04] transition-colors">

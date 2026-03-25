@@ -90,7 +90,7 @@ defmodule Sparkline.Analysis.ContentValidator do
 
     # Quick rejection for obviously invalid input
     cond do
-      String.length(trimmed) == 0 ->
+      String.trimmed == [] ->
         build_error_response(:empty_input, 0.0, "Content is empty or whitespace only")
 
       String.length(trimmed) < @min_content_length ->
@@ -177,7 +177,7 @@ defmodule Sparkline.Analysis.ContentValidator do
       |> String.downcase()
       |> String.replace(~r/[^a-z\s]/i, " ")
       |> String.split(~r/\s+/, trim: true)
-      |> Enum.filter(&(String.length(&1) > 0))
+      |> Enum.filter(&(&1 != ""))
 
     word_count = Enum.count(words)
 

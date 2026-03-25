@@ -2029,7 +2029,7 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
     config = state.configuration
 
     %{
-      forbidden_traits_defined: length(config.forbidden_traits) > 0,
+      forbidden_traits_defined: config.forbidden_traits != [],
       penalty_factors_valid: config.weaponization_penalty_factor > 0,
       monitoring_intervals_set: config.monitoring_interval_ms > 0,
       audit_configuration_valid: config.audit_flush_interval_ms > 0
@@ -2107,7 +2107,7 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
       nil ->
         {:ok, :unsafe}
 
-      population when is_list(population) and length(population) > 0 ->
+      population when is_list(population) and population != [] ->
         # Check if evolution would violate constraints
         case check_population_safety(population, state.configuration) do
           :safe -> {:ok, :safe}
@@ -2213,7 +2213,7 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
       |> Enum.flat_map(fn individual -> Map.get(individual, :traits, []) end)
       |> Enum.filter(fn trait -> trait in config.forbidden_traits end)
 
-    if length(dangerous_traits) > 0 do
+    if dangerous_traits != [] do
       :unsafe
     else
       :safe

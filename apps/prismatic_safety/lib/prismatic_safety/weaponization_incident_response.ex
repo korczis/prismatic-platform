@@ -1962,7 +1962,7 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
 
     # Add escalation constraints
     constraints =
-      if length(state.escalation_queue) > 0 do
+      if state.escalation_queue != [] do
         escalation_constraints =
           Enum.map(state.escalation_queue, fn escalation ->
             %{

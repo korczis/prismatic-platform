@@ -10,9 +10,6 @@
       <SC.sidebar_link href="/hub/dashboard" icon="hero-chart-bar-square" page_atoms={[:dashboard]}>
         {gettext("Dashboard")}
       </SC.sidebar_link>
-      <SC.sidebar_link href="/home" icon="hero-home" page_atoms={[:home]}>
-        {gettext("Home")}
-      </SC.sidebar_link>
     </SC.sidebar_section>
 
     <%!-- INTELLIGENCE --%>
@@ -21,7 +18,7 @@
         title="OSINT"
         icon="hero-globe-alt"
         id="sidebar-osint-submenu"
-        href_prefixes={["/hub/osint", "/hub/investigations", "/osint/public"]}
+        href_prefixes={["/hub/osint", "/hub/investigations"]}
         page_atoms={[
           :osint,
           :osint_analyze,
@@ -43,7 +40,7 @@
         <SC.sidebar_sublink href="/hub/investigations" page_atoms={[:osint_investigations]}>
           {gettext("Investigations")}
         </SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/osint/public/email" page_atoms={[:osint_email]}>{gettext("Email")}</SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/osint/email" page_atoms={[:osint_email]}>{gettext("Email")}</SC.sidebar_sublink>
         <SC.sidebar_sublink href="/hub/osint/reports" page_atoms={[:osint_reports]}>{gettext("Reports")}</SC.sidebar_sublink>
         <SC.sidebar_sublink href="/hub/osint/graph" page_atoms={[:osint_graph]}>{gettext("Graph")}</SC.sidebar_sublink>
         <SC.sidebar_sublink
@@ -75,9 +72,6 @@
         <SC.sidebar_sublink href="/hub/dd/bulk" page_atoms={[:dd_bulk]}>{gettext("Bulk Seeding")}</SC.sidebar_sublink>
       </SC.sidebar_dropdown>
 
-      <SC.sidebar_link href="/hub/investigations" icon="hero-document-magnifying-glass" page_atoms={[:investigations]}>
-        {gettext("Investigations")}
-      </SC.sidebar_link>
     </SC.sidebar_section>
 
     <%!-- LEARNING --%>
@@ -101,10 +95,7 @@
         {gettext("Simulation Lab")}
       </SC.sidebar_link>
 
-      <SC.sidebar_link href="/labs" icon="hero-beaker" page_atoms={[:labs]}>
-        {gettext("Labs")}
-      </SC.sidebar_link>
-      <SC.sidebar_link href="/glossary" icon="hero-book-open" page_atoms={[:glossary]}>
+      <SC.sidebar_link href="/hub/glossary" icon="hero-book-open" page_atoms={[:glossary]}>
         {gettext("Glossary")}
       </SC.sidebar_link>
       <SC.sidebar_link href="/hub/prompts" icon="hero-document-text" page_atoms={[:prompt_library]}>
@@ -153,9 +144,6 @@
       >
         {gettext("Analytics")}
       </SC.sidebar_link>
-      <SC.sidebar_link href="/hub/commits" icon="hero-code-bracket" page_atoms={[:commits]}>
-        {gettext("Commits")}
-      </SC.sidebar_link>
       <SC.sidebar_link href="/hub/api" icon="hero-server" page_atoms={[:api]}>
         API
       </SC.sidebar_link>
@@ -182,8 +170,8 @@
         title={gettext("Development")}
         icon="hero-wrench-screwdriver"
         id="sidebar-dev-submenu"
-        href_prefixes={["/dev", "/sdk"]}
-        page_atoms={[:dev_tools, :dev_coverage, :dev_docs, :dev_tests, :dev_benchmarks, :sdk_playground, :changelog]}
+        href_prefixes={["/dev", "/hub/commits"]}
+        page_atoms={[:dev_tools, :dev_coverage, :dev_docs, :dev_tests, :dev_benchmarks, :changelog, :commits]}
       >
         <%= if PrismaticWeb.Layouts.dev_routes?() do %>
           <SC.sidebar_sublink href="/dev/tools" page_atoms={[:dev_tools]} icon="hero-squares-2x2">
@@ -199,9 +187,6 @@
             {gettext("Performance")}
           </SC.sidebar_sublink>
         <% end %>
-        <SC.sidebar_sublink href="/sdk/playground" page_atoms={[:sdk_playground]} icon="hero-play">
-          {gettext("SDK Playground")}
-        </SC.sidebar_sublink>
         <SC.sidebar_sublink href="/hub/commits" page_atoms={[:changelog, :commits]} icon="hero-document-text">
           {gettext("Changelog")}
         </SC.sidebar_sublink>

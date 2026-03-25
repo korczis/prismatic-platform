@@ -508,7 +508,7 @@ defmodule PrismaticHealth.Checkers.Database do
     end)
 
     recommendations =
-      if length(failed_repos) > 0 do
+      if failed_repos != [] do
         failed_names = Enum.map(failed_repos, & &1.repo)
         ["Database connection issues detected: #{inspect(failed_names)}" | recommendations]
       else
@@ -522,7 +522,7 @@ defmodule PrismaticHealth.Checkers.Database do
     end)
 
     recommendations =
-      if length(slow_repos) > 0 do
+      if slow_repos != [] do
         slow_names = Enum.map(slow_repos, & &1.repo)
         ["Slow database responses detected: #{inspect(slow_names)}" | recommendations]
       else
@@ -535,7 +535,7 @@ defmodule PrismaticHealth.Checkers.Database do
     end)
 
     recommendations =
-      if length(postgres_repos) > 0 do
+      if postgres_repos != [] do
         # Check for blocking queries
         blocking_repos = Enum.filter(postgres_repos, fn repo_info ->
           locks_result = get_in(repo_info, [:adapter_checks, :locks_info, :result, :sample_rows])
@@ -545,7 +545,7 @@ defmodule PrismaticHealth.Checkers.Database do
           end
         end)
 
-        if length(blocking_repos) > 0 do
+        if blocking_repos != [] do
           ["High number of blocked queries detected in PostgreSQL" | recommendations]
         else
           recommendations

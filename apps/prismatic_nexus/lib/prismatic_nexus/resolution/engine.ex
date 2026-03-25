@@ -305,7 +305,7 @@ defmodule PrismaticNexus.Resolution.Engine do
     # Store the merged entity
     CanonicalStore.put(merged)
 
-    action = if length(conflicts) > 0, do: :merged, else: :updated
+    action = if conflicts != [], do: :merged, else: :updated
     {merged, action}
   end
 

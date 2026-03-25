@@ -621,9 +621,9 @@ defmodule PrismaticTelemetry.PerformanceAnalyzer do
     end
 
     # Anomaly-based recommendations
-    recommendations = if length(anomalies) > 0 do
+    recommendations = if anomalies != [] do
       critical_anomalies = Enum.filter(anomalies, & &1.severity in [:critical, :high])
-      if length(critical_anomalies) > 0 do
+      if critical_anomalies != [] do
         [%{
           type: :reliability,
           priority: :high,
@@ -641,9 +641,9 @@ defmodule PrismaticTelemetry.PerformanceAnalyzer do
     end
 
     # Regression-based recommendations
-    recommendations = if length(regressions) > 0 do
+    recommendations = if regressions != [] do
       critical_regressions = Enum.filter(regressions, & &1.severity in [:critical, :high])
-      if length(critical_regressions) > 0 do
+      if critical_regressions != [] do
         [%{
           type: :performance,
           priority: :critical,
@@ -830,9 +830,9 @@ defmodule PrismaticTelemetry.PerformanceAnalyzer do
     end
 
     # Bottleneck recommendations
-    recommendations = if length(bottlenecks) > 0 do
+    recommendations = if bottlenecks != [] do
       critical_bottlenecks = Enum.filter(bottlenecks, & &1.severity == :critical)
-      if length(critical_bottlenecks) > 0 do
+      if critical_bottlenecks != [] do
         [%{
           type: :architecture,
           priority: :critical,

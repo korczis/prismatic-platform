@@ -64,7 +64,7 @@ defmodule PrismaticTraits.Motivational.Altruism do
 
       iex> instructions = PrismaticTraits.Motivational.Altruism.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

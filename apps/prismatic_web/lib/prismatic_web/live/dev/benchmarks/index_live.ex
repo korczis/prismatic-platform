@@ -369,7 +369,7 @@ defmodule PrismaticWeb.DevTools.Benchmarks.IndexLive do
       </div>
       
     <!-- Top Performers -->
-      <%= if length(@results) > 0 do %>
+      <%= if @results != [] do %>
         <div class="bg-gray-800 border border-gray-700 rounded-lg p-6">
           <h3 class="text-lg font-medium text-white mb-4">Top Performers</h3>
           <div class="space-y-3">

@@ -551,7 +551,7 @@ defmodule PrismaticCustomerSuccess.TranscendentSuccessEngine.CustomerSupremacyEn
 
     # Strategy-specific achievements
     breakthrough_strategies = Enum.filter(strategy_results, &(&1.market_differentiation in [:breakthrough, :revolutionary]))
-    achievements = if length(breakthrough_strategies) > 0 do
+    achievements = if breakthrough_strategies != [] do
       [%{
         type: :breakthrough_innovation,
         achievement: "Breakthrough Customer Success Innovation Deployed",
@@ -583,7 +583,7 @@ defmodule PrismaticCustomerSuccess.TranscendentSuccessEngine.CustomerSupremacyEn
 
     # High-impact strategy advantages
     high_impact_strategies = Enum.filter(strategy_results, &(&1.competitive_advantage in [:very_high, :maximum]))
-    advantages = if length(high_impact_strategies) > 0 do
+    advantages = if high_impact_strategies != [] do
       [%{
         type: :strategic_superiority,
         description: "Strategic superiority in customer success capabilities",
@@ -610,7 +610,7 @@ defmodule PrismaticCustomerSuccess.TranscendentSuccessEngine.CustomerSupremacyEn
 
     # Innovation advantages
     innovation_strategies = Enum.filter(strategy_results, &(&1.market_differentiation == :revolutionary))
-    advantages = if length(innovation_strategies) > 0 do
+    advantages = if innovation_strategies != [] do
       [%{
         type: :innovation_leadership,
         description: "Revolutionary innovation in customer success",
@@ -824,7 +824,7 @@ defmodule PrismaticCustomerSuccess.TranscendentSuccessEngine.CustomerSupremacyEn
     weak_domains = engine_state.supremacy_baselines
     |> Enum.filter(fn {_domain, baseline} -> baseline.baseline_score < 85.0 end)
 
-    recommendations = if length(weak_domains) > 0 do
+    recommendations = if weak_domains != [] do
       ["Focus optimization efforts on underperforming domains: #{inspect(Enum.map(weak_domains, fn {domain, _} -> domain end))}" | recommendations]
     else
       recommendations
@@ -1092,14 +1092,14 @@ defmodule PrismaticCustomerSuccess.TranscendentSuccessEngine.CustomerSupremacyEn
     strategies = []
 
     # Address gaps
-    strategies = if length(competitive_gaps) > 0 do
+    strategies = if competitive_gaps != [] do
       ["Accelerate supremacy optimization to close competitive gaps" | strategies]
     else
       strategies
     end
 
     # Leverage advantages
-    strategies = if length(competitive_advantages) > 0 do
+    strategies = if competitive_advantages != [] do
       ["Amplify competitive advantages through strategic differentiation" | strategies]
     else
       strategies

@@ -114,7 +114,7 @@ defmodule PrismaticTraits.Cognitive.Confidence do
 
       iex> state = %{some_field: 0.8}
       iex> instructions = PrismaticTraits.Cognitive.Confidence.prompt_instructions(state)
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
       true
 
   """

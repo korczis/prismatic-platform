@@ -2917,7 +2917,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
   #   # Extract first meaningful phrase (10-30 chars)
   #   snippet = extract_content_snippet(content)
   #
-  #   if snippet && String.length(snippet) > 0 do
+  #   if snippet && String.snippet != [] do
   #     # Anchor the advice to the user's actual content
   #     "For \"#{snippet}...\", #{String.downcase(advice)}"
   #   else

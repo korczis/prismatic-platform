@@ -571,7 +571,7 @@ defmodule PrismaticVisitorIntelligence.Mycelial.VisitorCoordinator do
           |> elem(0)
 
         agreement_ratio =
-          if length(entries) > 0 do
+          if entries != [] do
             matching = Enum.count(entries, &(&1.value == selected_value))
             Float.round(matching / length(entries), 2)
           else

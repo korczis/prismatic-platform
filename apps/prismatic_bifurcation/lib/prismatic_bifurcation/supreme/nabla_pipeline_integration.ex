@@ -647,7 +647,7 @@ defmodule PrismaticBifurcation.Supreme.NABLAPipelineIntegration do
       beliefs
       |> Enum.map(fn b -> Map.get(b, :confidence, 0.5) end)
 
-    if length(confidences) > 0 do
+    if confidences != [] do
       Enum.sum(confidences) / length(confidences)
     else
       0.0
@@ -736,10 +736,10 @@ defmodule PrismaticBifurcation.Supreme.NABLAPipelineIntegration do
       signal_plurality: if(length(state.beliefs) >= 2, do: :satisfied, else: :violated),
       contradiction_evidence: :satisfied,
       absence_informative: :satisfied,
-      time_decay: if(length(state.timestamps) > 0, do: :satisfied, else: :violated),
+      time_decay: if(state.timestamps != [], do: :satisfied, else: :violated),
       unknown_valid: :satisfied,
       source_independence: :satisfied,
-      provenance_mandatory: if(length(state.provenance) > 0, do: :satisfied, else: :violated)
+      provenance_mandatory: if(state.provenance != [], do: :satisfied, else: :violated)
     }
   end
 

@@ -72,7 +72,7 @@ defmodule PrismaticTraits.Cognitive.Impulsivity do
 
       iex> state = %{some_field: 0.8}
       iex> instructions = PrismaticTraits.Cognitive.Impulsivity.prompt_instructions(state)
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
       true
 
   """

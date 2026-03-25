@@ -481,7 +481,7 @@ defmodule PrismaticAnalytics.AnomalyDetector do
 
   defp extract_numeric_metrics(data) do
     # Extract numeric fields from data points
-    if length(data) == 0 do
+    if data == [] do
       %{}
     else
       first_item = List.first(data)

@@ -277,7 +277,7 @@ defmodule Prismatic.ARCHER.Swarm.ConsensusEngine do
   end
 
   defp select_primary(nodes, view) do
-    if length(nodes) > 0 do
+    if nodes != [] do
       Enum.at(nodes, rem(view, length(nodes)))
     else
       "unknown_primary"

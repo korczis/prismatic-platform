@@ -109,7 +109,7 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegration do
       ...>   dialyzer_warnings: 0
       ...> }
       iex> {:pass_with_conditions, issues, _meta} = QualityGateIntegration.check_gate(:commit, context)
-      iex> length(issues) > 0
+      iex> issues != []
       true
 
   """

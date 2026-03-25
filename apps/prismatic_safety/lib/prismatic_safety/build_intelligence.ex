@@ -571,7 +571,7 @@ defmodule Prismatic.Safety.BuildIntelligence do
     start_time = System.monotonic_time(:millisecond)
     affected_apps = calculate_affected_applications(state)
 
-    if length(affected_apps) == 0 do
+    if affected_apps == [] do
       Logger.info("No applications need compilation")
 
       {:ok,
@@ -657,7 +657,7 @@ defmodule Prismatic.Safety.BuildIntelligence do
 
   @spec calculate_cache_hit_rate([String.t()], [String.t()]) :: float()
   defp calculate_cache_hit_rate(affected_apps, compiled_apps) do
-    if length(affected_apps) == 0 do
+    if affected_apps == [] do
       1.0
     else
       cached_apps = length(affected_apps) - length(compiled_apps)
@@ -1219,7 +1219,7 @@ defmodule Prismatic.Safety.BuildIntelligence do
     parallel_opportunities = calculate_parallelization_opportunities(state)
 
     recommendations =
-      if length(parallel_opportunities) > 0 do
+      if parallel_opportunities != [] do
         [
           %{
             type: :parallelization,
@@ -1280,7 +1280,7 @@ defmodule Prismatic.Safety.BuildIntelligence do
       efficiency: efficiency,
       opportunities: length(parallel_opportunities),
       max_parallel_apps:
-        if(length(parallel_opportunities) > 0,
+        if(parallel_opportunities != [],
           do: Enum.max(Enum.map(parallel_opportunities, &length(&1.apps))),
           else: 0
         )
@@ -1300,7 +1300,7 @@ defmodule Prismatic.Safety.BuildIntelligence do
       end)
 
     opportunities =
-      if length(frequently_changed_apps) > 0 do
+      if frequently_changed_apps != [] do
         [
           %{
             type: :frequent_changes,
@@ -1317,7 +1317,7 @@ defmodule Prismatic.Safety.BuildIntelligence do
     long_chains = find_long_dependency_chains(state.dependency_graph)
 
     opportunities =
-      if length(long_chains) > 0 do
+      if long_chains != [] do
         [
           %{
             type: :long_dependency_chains,
@@ -1415,12 +1415,12 @@ defmodule Prismatic.Safety.BuildIntelligence do
       direction: trend_direction,
       recent_builds: recent_performance,
       average_time:
-        if(length(recent_performance) > 0,
+        if(recent_performance != [],
           do: Enum.reduce(recent_performance, 0, &(&1.time + &2)) / length(recent_performance),
           else: 0
         ),
       average_cache_hit_rate:
-        if(length(recent_performance) > 0,
+        if(recent_performance != [],
           do:
             Enum.reduce(recent_performance, 0.0, &(&1.cache_hit_rate + &2)) /
               length(recent_performance),

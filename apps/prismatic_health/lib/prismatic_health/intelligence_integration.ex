@@ -531,7 +531,7 @@ defmodule PrismaticHealth.IntelligenceIntegration do
 
     cond do
       :unhealthy in pipeline_statuses -> :unhealthy
-      length(pipeline_statuses) == 0 -> :unknown
+      pipeline_statuses == [] -> :unknown
       :degraded in pipeline_statuses -> :degraded
       Enum.any?(pipeline_statuses, &(&1 == :healthy)) -> :healthy
       true -> :unknown

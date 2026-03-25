@@ -437,7 +437,7 @@ defmodule PrismaticWeb.Navigation.SupremeTestCoordinator do
 
     overall_status =
       cond do
-        total_failed == 0 and (not performance_strict or length(performance_violations) == 0) -> :pass
+        total_failed == 0 and (not performance_strict or performance_violations == []) -> :pass
         # Only performance violations
         total_failed == 0 -> :partial
         true -> :fail
@@ -467,7 +467,7 @@ defmodule PrismaticWeb.Navigation.SupremeTestCoordinator do
   end
 
   defp generate_performance_summary(%{performance_violations: violations}) do
-    if length(violations) == 0 do
+    if violations == [] do
       "✅ All links within performance limits"
     else
       "⚠️  #{length(violations)} performance violations detected"
@@ -480,7 +480,7 @@ defmodule PrismaticWeb.Navigation.SupremeTestCoordinator do
         Enum.filter(suite.results, &(&1.status == :fail))
       end)
 
-    if length(failed_results) == 0 do
+    if failed_results == [] do
       ""
     else
       "Failed Links:\n" <>

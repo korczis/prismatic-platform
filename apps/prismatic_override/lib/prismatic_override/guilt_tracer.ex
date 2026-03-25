@@ -204,7 +204,7 @@ defmodule PrismaticOverride.GuiltTracer do
       recommendations = generate_exposure_recommendations(patterns, gaps)
 
       result = %{
-        displacement_detected: length(patterns) > 0,
+        displacement_detected: patterns != [],
         patterns: patterns,
         responsibility_map: responsibility_map,
         original_source: find_original_source(chain),

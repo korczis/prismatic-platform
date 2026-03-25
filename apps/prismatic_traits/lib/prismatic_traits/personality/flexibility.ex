@@ -147,7 +147,7 @@ defmodule PrismaticTraits.Personality.Flexibility do
 
       iex> instructions = PrismaticTraits.Personality.Flexibility.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

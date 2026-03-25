@@ -687,7 +687,7 @@ defmodule AiDrift.Enterprise.ComplianceEngine do
 
     validation_result = %{
       framework: Map.get(rules, :framework, :unknown),
-      compliant: length(violations) == 0,
+      compliant: violations == [],
       violations: violations,
       validated_at: DateTime.utc_now()
     }

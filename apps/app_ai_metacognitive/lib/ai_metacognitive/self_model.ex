@@ -24,7 +24,7 @@ defmodule AppAiMetacognitive.SelfModel do
 
   """
   @spec build([map()]) :: {:ok, map()}
-  def build(traces) when is_list(traces) and length(traces) > 0 do
+  def build(traces) when is_list(traces) and traces != [] do
     all_steps = Enum.flat_map(traces, &Map.get(&1, :steps, []))
 
     strengths = identify_strengths(all_steps)
@@ -220,7 +220,7 @@ defmodule AppAiMetacognitive.SelfModel do
 
     # High average confidence
     avg_confidence =
-      if length(steps) > 0 do
+      if steps != [] do
         Enum.sum(Enum.map(steps, &Map.get(&1, :confidence, 0.5))) / length(steps)
       else
         0.0
@@ -291,7 +291,7 @@ defmodule AppAiMetacognitive.SelfModel do
 
     # Observational if dominated by observation steps
     obs_ratio =
-      if length(steps) > 0 do
+      if steps != [] do
         Enum.count(types, &(&1 == :observation)) / length(steps)
       else
         0.0
@@ -308,7 +308,7 @@ defmodule AppAiMetacognitive.SelfModel do
 
     # Check for confirmation bias susceptibility
     high_conf_ratio =
-      if length(steps) > 0 do
+      if steps != [] do
         Enum.count(steps, fn s -> Map.get(s, :confidence, 0) > 0.85 end) / length(steps)
       else
         0.0
@@ -321,7 +321,7 @@ defmodule AppAiMetacognitive.SelfModel do
 
     # Check for overconfidence susceptibility
     avg_conf =
-      if length(steps) > 0 do
+      if steps != [] do
         Enum.sum(Enum.map(steps, &Map.get(&1, :confidence, 0.5))) / length(steps)
       else
         0.0
@@ -337,7 +337,7 @@ defmodule AppAiMetacognitive.SelfModel do
 
   @spec compute_calibration([map()]) :: map()
   defp compute_calibration(steps) do
-    if length(steps) > 0 do
+    if steps != [] do
       avg = Enum.sum(Enum.map(steps, &Map.get(&1, :confidence, 0.5))) / length(steps)
       # Simulated actual accuracy (slightly lower than predicted for realism)
       actual = Float.round(avg * 0.92, 4)

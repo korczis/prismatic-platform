@@ -369,13 +369,13 @@ defmodule PrismaticBifurcation.Wavelet.DWT do
       iex> signal = for i <- 0..63, do: :math.sin(2 * :math.pi() * 0.1 * i)
       iex> {:ok, decomp} = PrismaticBifurcation.Wavelet.DWT.decompose(signal, :db4, levels: 2)
       iex> {:ok, reconstructed} = PrismaticBifurcation.Wavelet.DWT.reconstruct(decomp)
-      iex> length(reconstructed) > 0
+      iex> reconstructed != []
       true
 
       iex> signal = for i <- 0..31, do: i * 1.0
       iex> {:ok, decomp} = PrismaticBifurcation.Wavelet.DWT.decompose(signal, :db4, levels: 1)
       iex> {:ok, reconstructed} = PrismaticBifurcation.Wavelet.DWT.reconstruct(decomp)
-      iex> length(reconstructed) > 0
+      iex> reconstructed != []
       true
 
   """
@@ -455,7 +455,7 @@ defmodule PrismaticBifurcation.Wavelet.DWT do
       iex> step_signal = List.duplicate(0.0, 32) ++ List.duplicate(2.0, 32)
       iex> {:ok, decomp} = PrismaticBifurcation.Wavelet.DWT.decompose(step_signal, :db4, levels: 3)
       iex> {:ok, weak_signals} = PrismaticBifurcation.Wavelet.DWT.analyze_weak_signals(decomp, min_persistence: 1)
-      iex> if length(weak_signals) > 0, do: Map.has_key?(hd(weak_signals), :location), else: true
+      iex> if weak_signals != [], do: Map.has_key?(hd(weak_signals), :location), else: true
       true
 
       iex> signal = for i <- 0..127, do: :math.sin(2 * :math.pi() * 0.05 * i)
@@ -873,7 +873,7 @@ defmodule PrismaticBifurcation.Wavelet.DWT do
 
       iex> events = [1000, 2000, 3000, 4000, 5000]
       iex> {:ok, signal} = PrismaticBifurcation.Wavelet.DWT.events_to_signal(events, resolution: 1000)
-      iex> length(signal) > 0
+      iex> signal != []
       true
 
       iex> events = [{1000, 1.0}, {2000, 2.0}, {3000, 3.0}]

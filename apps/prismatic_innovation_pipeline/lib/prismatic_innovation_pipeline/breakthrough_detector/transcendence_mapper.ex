@@ -167,7 +167,7 @@ defmodule PrismaticInnovationPipeline.BreakthroughDetector.TranscendenceMapper d
         has_domain_overlap?(match.applicable_domains, template.domains)
       end)
 
-      if length(relevant_matches) > 0 do
+      if relevant_matches != [] do
         avg_confidence = relevant_matches |> Enum.map(& &1.pattern_confidence) |> Enum.sum() |> then(&(&1 / length(relevant_matches)))
         avg_transcendence = relevant_matches |> Enum.map(& &1.historical_transcendence_correlation) |> Enum.sum() |> then(&(&1 / length(relevant_matches)))
 

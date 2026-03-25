@@ -150,7 +150,7 @@ defmodule PrismaticTraits.Personality.CloseMindedness do
 
       iex> instructions = PrismaticTraits.Personality.CloseMindedness.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

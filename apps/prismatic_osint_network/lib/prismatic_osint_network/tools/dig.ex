@@ -293,8 +293,8 @@ defmodule PrismaticOsintNetwork.Tools.Dig do
     with {:ok, ds_result} <- execute_lookup(domain, :ds, dnssec_opts),
          {:ok, dnskey_result} <- execute_lookup(domain, :dnskey, dnssec_opts) do
       dnssec_enabled =
-        length(ds_result.answer) > 0 or
-          length(dnskey_result.answer) > 0
+        ds_result.answer != [] or
+          dnskey_result.answer != []
 
       {:ok,
        %{
@@ -377,7 +377,7 @@ defmodule PrismaticOsintNetwork.Tools.Dig do
 
   defp validate_target(target) when is_binary(target) do
     cond do
-      String.length(target) == 0 ->
+      String.target == [] ->
         {:error, :invalid_target}
 
       # IP address (for reverse lookups)
@@ -686,7 +686,7 @@ defmodule PrismaticOsintNetwork.Tools.Dig do
     types |> Enum.map(&Atom.to_string/1) |> Enum.map(&String.upcase/1) |> Enum.join(", ")
   end
 
-  defp format_answers(answers) when is_list(answers) and length(answers) > 0 do
+  defp format_answers(answers) when is_list(answers) and answers != [] do
     answers
     |> Enum.map(fn record ->
       priority_str = if record.priority, do: " (priority: #{record.priority})", else: ""
@@ -697,7 +697,7 @@ defmodule PrismaticOsintNetwork.Tools.Dig do
 
   defp format_answers(_), do: "_No records found_"
 
-  defp format_errors(errors) when is_list(errors) and length(errors) > 0 do
+  defp format_errors(errors) when is_list(errors) and errors != [] do
     """
 
     ## Errors

@@ -790,7 +790,7 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
           Map.get(result, :recovery_success, false)
       end)
 
-    if length(coordination_results) > 0 do
+    if coordination_results != [] do
       successful_coordinations / length(coordination_results) * 100
     else
       0.0
@@ -809,7 +809,7 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
         end
       end)
 
-    if length(completeness_scores) > 0 do
+    if completeness_scores != [] do
       Enum.sum(completeness_scores) / length(completeness_scores)
     else
       0.0
@@ -831,7 +831,7 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
 
   defp calculate_automation_percentage(coordination_results) do
     # All coordinations are autonomous
-    if length(coordination_results) > 0, do: 95.0, else: 0.0
+    if coordination_results != [], do: 95.0, else: 0.0
   end
 
   defp extract_threat_correlations(threats, _coordination_results) do
@@ -854,7 +854,7 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
   defp calculate_avg_response_time(coordination_results) do
     response_times = Enum.map(coordination_results, &Map.get(&1, :response_time, 100))
 
-    if length(response_times) > 0 do
+    if response_times != [] do
       Enum.sum(response_times) / length(response_times)
     else
       0
@@ -1043,7 +1043,7 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
   defp calculate_policy_coverage(policy_results) do
     successful_deployments = Enum.count(policy_results, &Map.get(&1, :deployment_success, false))
 
-    if length(policy_results) > 0 do
+    if policy_results != [] do
       successful_deployments / length(policy_results) * 100
     else
       0.0
@@ -1053,7 +1053,7 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
   defp assess_adaptation_accuracy(_policy_analysis, policy_results) do
     effectiveness_scores = Enum.map(policy_results, &Map.get(&1, :policy_effectiveness, 80.0))
 
-    if length(effectiveness_scores) > 0 do
+    if effectiveness_scores != [] do
       Enum.sum(effectiveness_scores) / length(effectiveness_scores)
     else
       0.0

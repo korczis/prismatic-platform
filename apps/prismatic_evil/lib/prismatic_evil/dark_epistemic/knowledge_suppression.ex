@@ -670,14 +670,14 @@ defmodule PrismaticEvil.DarkEpistemic.KnowledgeSuppression do
     recommendations = []
 
     recommendations =
-      if length(missing) > 0 do
+      if missing != [] do
         ["Seek additional sources covering: #{Enum.join(Enum.take(missing, 3), ", ")}" | recommendations]
       else
         recommendations
       end
 
     recommendations =
-      if length(partial) > 0 do
+      if partial != [] do
         ["Deepen coverage of partially addressed topics" | recommendations]
       else
         recommendations

@@ -317,7 +317,7 @@ defmodule PrismaticOverride.RationalizationAnalyzer do
     words = String.split(marker)
     significant_words = Enum.reject(words, &(&1 in ["the", "a", "to", "of", "it", "is"]))
 
-    if length(significant_words) > 0 do
+    if significant_words != [] do
       matches = Enum.count(significant_words, &String.contains?(text, &1))
       matches / length(significant_words) >= 0.5
     else

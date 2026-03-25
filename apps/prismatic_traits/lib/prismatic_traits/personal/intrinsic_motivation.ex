@@ -157,7 +157,7 @@ defmodule PrismaticTraits.Personal.IntrinsicMotivation do
 
       iex> instructions = PrismaticTraits.Personal.IntrinsicMotivation.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

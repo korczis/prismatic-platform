@@ -463,7 +463,7 @@ defmodule PrismaticOsintNetwork do
         function_exported?(module, :available?, 0) and module.available?()
       end)
 
-    if length(available) > 0, do: :ok, else: :degraded
+    if available != [], do: :ok, else: :degraded
   end
 
   defp risk_level_from_score(score) when score < 0.2, do: :minimal

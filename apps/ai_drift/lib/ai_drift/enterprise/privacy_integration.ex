@@ -809,7 +809,7 @@ defmodule AiDrift.Enterprise.PrivacyIntegration do
   end
 
   defp determine_consent_status(valid_consents) do
-    consent_exists = length(valid_consents) > 0
+    consent_exists = valid_consents != []
     {:ok, consent_exists}
   end
 

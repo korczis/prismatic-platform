@@ -110,7 +110,7 @@ defmodule PrismaticTraits.Cognitive.Planning do
 
       iex> state = %{some_field: 0.8}
       iex> instructions = PrismaticTraits.Cognitive.Planning.prompt_instructions(state)
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
       true
 
   """

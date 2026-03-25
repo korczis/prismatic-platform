@@ -404,7 +404,7 @@ defmodule PrismaticMycelialNx.Cache.ComputationalCache.FlowStage do
 
     # Process uncached items
     uncached_results =
-      if length(uncached) > 0 do
+      if uncached != [] do
         uncached_data = Enum.map(uncached, fn {_msg, data, _key} -> data end)
         results = processor.(uncached_data)
 

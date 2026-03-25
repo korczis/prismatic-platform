@@ -245,7 +245,7 @@ defmodule PrismaticBifurcation.Numerical.CorrelationDimension do
       iex> signal = for i <- 1..200, do: :math.sin(2 * :math.pi * i / 10) + 0.1 * :rand.uniform()
       iex> radii = [0.1, 0.2, 0.5, 1.0, 2.0]
       iex> {:ok, integral} = PrismaticBifurcation.Numerical.CorrelationDimension.correlation_integral(signal, radii)
-      iex> length(integral) > 0
+      iex> integral != []
       true
 
       iex> PrismaticBifurcation.Numerical.CorrelationDimension.correlation_integral([1.0, 2.0], [0.1])
@@ -269,7 +269,7 @@ defmodule PrismaticBifurcation.Numerical.CorrelationDimension do
 
       # Filter out any nil or invalid points
       embedded = Enum.filter(embedded_raw, fn point ->
-        is_list(point) and length(point) > 0 and Enum.all?(point, &is_number/1)
+        is_list(point) and point != [] and Enum.all?(point, &is_number/1)
       end)
 
       if length(embedded) < 20 do
@@ -381,7 +381,7 @@ defmodule PrismaticBifurcation.Numerical.CorrelationDimension do
 
         # Filter out any nil or invalid points
         embedded = Enum.filter(embedded_raw, fn point ->
-          is_list(point) and length(point) > 0 and Enum.all?(point, &is_number/1)
+          is_list(point) and point != [] and Enum.all?(point, &is_number/1)
         end)
 
         if length(embedded) < @min_pairs do
@@ -582,7 +582,7 @@ defmodule PrismaticBifurcation.Numerical.CorrelationDimension do
 
       # Filter out invalid points
       embedded = Enum.filter(embedded_raw, fn point ->
-        is_list(point) and length(point) > 0 and Enum.all?(point, &is_number/1)
+        is_list(point) and point != [] and Enum.all?(point, &is_number/1)
       end)
 
       if length(embedded) < 20 do
@@ -678,7 +678,7 @@ defmodule PrismaticBifurcation.Numerical.CorrelationDimension do
 
       # Filter out invalid points
       embedded = Enum.filter(embedded_raw, fn point ->
-        is_list(point) and length(point) > 0 and Enum.all?(point, &is_number/1)
+        is_list(point) and point != [] and Enum.all?(point, &is_number/1)
       end)
 
       num_points = length(embedded)
@@ -750,7 +750,7 @@ defmodule PrismaticBifurcation.Numerical.CorrelationDimension do
   defp count_pairs_within_radius(embedded, radius, theiler_window, distance_fn, _n) do
     # Filter to ensure we only have valid points
     valid_embedded = Enum.filter(embedded, fn point ->
-      is_list(point) and length(point) > 0 and Enum.all?(point, &is_number/1)
+      is_list(point) and point != [] and Enum.all?(point, &is_number/1)
     end)
 
     valid_n = length(valid_embedded)
@@ -943,7 +943,7 @@ defmodule PrismaticBifurcation.Numerical.CorrelationDimension do
   defp compute_bounding_box(embedded) do
     # Filter out any nil points and ensure all points are valid lists
     valid_embedded = Enum.filter(embedded, fn point ->
-      is_list(point) and length(point) > 0 and Enum.all?(point, &is_number/1)
+      is_list(point) and point != [] and Enum.all?(point, &is_number/1)
     end)
 
     if Enum.empty?(valid_embedded) do

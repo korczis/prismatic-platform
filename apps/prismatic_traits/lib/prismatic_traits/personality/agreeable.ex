@@ -148,7 +148,7 @@ defmodule PrismaticTraits.Personality.Agreeable do
 
       iex> instructions = PrismaticTraits.Personality.Agreeable.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

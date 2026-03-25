@@ -176,7 +176,7 @@ defmodule PrismaticWeb.API.QualityController do
   defp calculate_platform_average(raw_data) do
     modules = Map.get(raw_data, "modules", [])
 
-    if length(modules) > 0 do
+    if modules != [] do
       total = Enum.sum(Enum.map(modules, &Map.get(&1, "score", 0.0)))
       Float.round(total / length(modules), 2)
     else
@@ -187,7 +187,7 @@ defmodule PrismaticWeb.API.QualityController do
   defp calculate_compliance_rate(raw_data) do
     modules = Map.get(raw_data, "modules", [])
 
-    if length(modules) > 0 do
+    if modules != [] do
       compliant =
         Enum.count(modules, fn module ->
           score = Map.get(module, "score", 0.0)

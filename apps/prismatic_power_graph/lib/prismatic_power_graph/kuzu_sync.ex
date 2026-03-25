@@ -317,7 +317,7 @@ defmodule PrismaticPowerGraph.KuzuSync do
 
     final_result = Map.put(results, :duration_ms, duration_ms)
 
-    if length(final_result.errors) > 0 do
+    if final_result.errors != [] do
       {:error, {:batch_sync_partial_failure, final_result}}
     else
       {:ok, final_result}
@@ -360,7 +360,7 @@ defmodule PrismaticPowerGraph.KuzuSync do
         {_entity_id, {:error, _}} -> false
       end)
 
-    if length(valid_entities) == 0 do
+    if valid_entities == [] do
       error_list =
         Enum.map(load_errors, fn {entity_id, {:error, reason}} ->
           %{entity_id: entity_id, error: reason, stage: :load}
@@ -534,7 +534,7 @@ defmodule PrismaticPowerGraph.KuzuSync do
         {:error, _} -> true
       end)
 
-    if length(failed_creations) > 0 do
+    if failed_creations != [] do
       {:error, {:schema_creation_failed, failed_creations}}
     else
       :ok

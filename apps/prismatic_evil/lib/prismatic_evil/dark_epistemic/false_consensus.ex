@@ -648,7 +648,7 @@ defmodule PrismaticEvil.DarkEpistemic.FalseConsensus do
       |> Enum.take(10)
 
     %{
-      templates_detected: length(repeated) > 0,
+      templates_detected: repeated != [],
       repeated_phrases: Enum.map(repeated, fn {phrase, count} -> {phrase, count} end),
       template_ratio:
         if(Enum.empty?(messages), do: 0.0, else: length(repeated) / length(messages))
@@ -819,7 +819,7 @@ defmodule PrismaticEvil.DarkEpistemic.FalseConsensus do
       end
 
     steps =
-      if length(fabrication) > 0 do
+      if fabrication != [] do
         ["Scrutinize consensus claim - fabrication indicators detected" | steps]
       else
         steps

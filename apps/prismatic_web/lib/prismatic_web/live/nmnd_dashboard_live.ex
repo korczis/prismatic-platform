@@ -668,7 +668,7 @@ defmodule PrismaticWeb.NmndDashboardLive do
     <div class="bg-white rounded-lg shadow p-6">
       <h2 class="text-xl font-semibold text-gray-900 mb-4">Recent Alerts</h2>
 
-      <%= if length(@alerts) > 0 do %>
+      <%= if @alerts != [] do %>
         <div class="space-y-3">
           <%= for alert <- @alerts do %>
             <div class={[

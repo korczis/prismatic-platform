@@ -160,7 +160,7 @@ defmodule PrismaticTraits.Interpersonal.Collaboration do
 
       iex> instructions = PrismaticTraits.Interpersonal.Collaboration.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

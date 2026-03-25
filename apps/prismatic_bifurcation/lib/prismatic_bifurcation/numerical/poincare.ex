@@ -200,7 +200,7 @@ defmodule PrismaticBifurcation.Numerical.Poincare do
       iex> trajectory = for i <- 0..99, do: [:math.sin(2 * :math.pi() * i / 20), :math.cos(2 * :math.pi() * i / 20)]
       iex> section = PrismaticBifurcation.Numerical.Poincare.define_section(:coordinate, %{index: 0, value: 0.0})
       iex> {:ok, intersections} = PrismaticBifurcation.Numerical.Poincare.find_intersections(trajectory, section)
-      iex> length(intersections) > 0
+      iex> intersections != []
       true
 
       iex> PrismaticBifurcation.Numerical.Poincare.find_intersections([], %{type: :coordinate, index: 0, value: 0.0})
@@ -284,7 +284,7 @@ defmodule PrismaticBifurcation.Numerical.Poincare do
       iex> trajectory = for i <- 0..199, do: [:math.sin(2 * :math.pi() * i / 20), :math.cos(2 * :math.pi() * i / 20)]
       iex> section = PrismaticBifurcation.Numerical.Poincare.define_section(:coordinate, %{index: 0, value: 0.0})
       iex> {:ok, result} = PrismaticBifurcation.Numerical.Poincare.first_return_map(trajectory, section)
-      iex> length(result.pairs) > 0
+      iex> result.pairs != []
       true
 
   """
@@ -347,7 +347,7 @@ defmodule PrismaticBifurcation.Numerical.Poincare do
       iex> trajectory = for i <- 0..499, do: [:math.sin(2 * :math.pi() * i / 50), :math.cos(2 * :math.pi() * i / 50)]
       iex> section = PrismaticBifurcation.Numerical.Poincare.define_section(:coordinate, %{index: 0, value: 0.0})
       iex> {:ok, fixed_points} = PrismaticBifurcation.Numerical.Poincare.find_fixed_points(trajectory, section)
-      iex> length(fixed_points) > 0
+      iex> fixed_points != []
       true
 
   """
@@ -697,7 +697,7 @@ defmodule PrismaticBifurcation.Numerical.Poincare do
           |> Enum.chunk_every(2, 1, :discard)
           |> Enum.map(fn [t1, t2] -> t2 - t1 end)
 
-        if length(return_times) == 0 do
+        if return_times == [] do
           {:error, :insufficient_intersections}
         else
           mean = Enum.sum(return_times) / length(return_times)
@@ -779,7 +779,7 @@ defmodule PrismaticBifurcation.Numerical.Poincare do
           |> Enum.chunk_every(2, 1, :discard)
           |> Enum.map(fn [a1, a2] -> a2 - a1 end)
 
-        if length(rotations) == 0 do
+        if rotations == [] do
           {:error, :insufficient_intersections}
         else
           mean_rotation = Enum.sum(rotations) / length(rotations)
@@ -940,7 +940,7 @@ defmodule PrismaticBifurcation.Numerical.Poincare do
           end
           |> Enum.reject(&is_nil/1)
 
-          if length(deltas) > 0, do: Enum.sum(deltas) / length(deltas), else: 0.0
+          if deltas != [], do: Enum.sum(deltas) / length(deltas), else: 0.0
         end
       end
     end

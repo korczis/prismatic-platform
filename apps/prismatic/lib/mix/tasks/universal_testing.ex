@@ -331,7 +331,7 @@ defmodule Mix.Tasks.UniversalTesting do
     total = length(routes)
 
     benchmarked =
-      if length(benchmark_files) > 0 do
+      if benchmark_files != [] do
         bench_content = read_test_contents(benchmark_files)
 
         routes

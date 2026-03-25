@@ -256,7 +256,7 @@ defmodule PrismaticWeb.Security.DomainDetector do
         do: ["environment" | methods],
         else: methods
 
-    if length(methods) == 0,
+    if methods == [],
       do: ["local"],
       else: methods
   end

@@ -714,7 +714,7 @@ defmodule Prismatic.LLM.QualityGate do
 
   defp valid_markdown?(content) do
     # Basic markdown validation: non-empty and contains markdown structure
-    String.length(content) > 0 and
+    String.content != [] and
       (Regex.match?(~r/^#+\s/m, content) or
          Regex.match?(~r/^[-*+]\s/m, content) or
          Regex.match?(~r/\*\*.+?\*\*/, content) or

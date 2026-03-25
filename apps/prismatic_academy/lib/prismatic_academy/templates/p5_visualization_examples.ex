@@ -508,7 +508,7 @@ defmodule PrismaticAcademy.Templates.P5VisualizationExamples do
       </div>
 
       <!-- Stage Status -->
-      <%= if length(@stages) > 0 do %>
+      <%= if @stages != [] do %>
         <div class="mt-4 bg-gray-800 rounded-lg p-4">
           <h3 class="text-sm font-semibold text-gray-200 mb-3">Pipeline Stages</h3>
           <div class="grid grid-cols-5 gap-2">

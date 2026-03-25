@@ -460,7 +460,7 @@ defmodule PrismaticEmbodiment.Ontology do
       end
     end)
 
-    if length(lengths) > 0 do
+    if lengths != [] do
       Enum.sum(lengths) / length(lengths)
     else
       0
@@ -514,7 +514,7 @@ defmodule PrismaticEmbodiment.Ontology do
   end
 
   defp calculate_concept_coherence(concepts) do
-    if length(concepts) > 0 do
+    if concepts != [] do
       avg_confidence = Enum.sum(Enum.map(concepts, & &1.confidence)) / length(concepts)
       avg_confidence
     else

@@ -912,7 +912,7 @@ defmodule PrismaticQualityIntelligence.PerformanceOptimizer do
       |> Map.values()
       |> Enum.map(&(&1[:improvement] || 0))
 
-    if length(improvements) > 0 do
+    if improvements != [] do
       Enum.sum(improvements) / length(improvements)
     else
       0.0

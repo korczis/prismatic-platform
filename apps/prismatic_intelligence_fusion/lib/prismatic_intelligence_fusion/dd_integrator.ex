@@ -346,7 +346,7 @@ defmodule PrismaticIntelligenceFusion.DdIntegrator do
       try do
         relationships = extract_relationships_from_osint(osint_results)
 
-        if length(relationships) > 0 do
+        if relationships != [] do
           Logger.info(
             "Extracted #{length(relationships)} relationships for entity #{entity_id} in session #{session_id}"
           )

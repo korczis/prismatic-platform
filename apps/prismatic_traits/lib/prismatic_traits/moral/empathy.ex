@@ -161,7 +161,7 @@ defmodule PrismaticTraits.Moral.Empathy do
 
       iex> instructions = PrismaticTraits.Moral.Empathy.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

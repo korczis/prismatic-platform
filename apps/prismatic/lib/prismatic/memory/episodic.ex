@@ -520,7 +520,7 @@ defmodule Prismatic.Memory.Episodic do
         not Map.has_key?(session_data, field)
       end)
 
-    if length(missing_fields) == 0 do
+    if missing_fields == [] do
       {:ok, session_data}
     else
       {:error, {:missing_required_fields, missing_fields}}
@@ -536,7 +536,7 @@ defmodule Prismatic.Memory.Episodic do
       # Extract textual content from session data
       content = extract_textual_content(session_data)
 
-      if String.length(content) > 0 do
+      if String.content != [] do
         # In production, would call actual embedding API
         # For now, generate mock embedding
         embedding = generate_mock_embedding(content, get_config().embedding_dimensions)
@@ -588,7 +588,7 @@ defmodule Prismatic.Memory.Episodic do
 
     # Join all content
     content_parts
-    |> Enum.filter(fn part -> String.length(part) > 0 end)
+    |> Enum.filter(fn part -> String.part != [] end)
     |> Enum.join(" ")
     |> String.trim()
   end
@@ -925,7 +925,7 @@ defmodule Prismatic.Memory.Episodic do
         [] -> []
       end
 
-    if length(cached_snapshots) > 0 do
+    if cached_snapshots != [] do
       snapshot_ids = Enum.map(cached_snapshots, & &1.id)
       {:ok, snapshot_ids}
     else
@@ -1095,12 +1095,12 @@ defmodule Prismatic.Memory.Episodic do
 
     %{
       avg_content_length:
-        if(length(content_lengths) > 0,
+        if(content_lengths != [],
           do: Enum.sum(content_lengths) / length(content_lengths),
           else: 0
         ),
-      min_content_length: if(length(content_lengths) > 0, do: Enum.min(content_lengths), else: 0),
-      max_content_length: if(length(content_lengths) > 0, do: Enum.max(content_lengths), else: 0),
+      min_content_length: if(content_lengths != [], do: Enum.min(content_lengths), else: 0),
+      max_content_length: if(content_lengths != [], do: Enum.max(content_lengths), else: 0),
       content_growth: calculate_content_growth_trend(content_lengths)
     }
   end
@@ -1315,7 +1315,7 @@ defmodule Prismatic.Memory.Episodic do
     sample_embeddings = Repo.all(sample_query) |> Enum.reject(&is_nil/1)
 
     stats =
-      if length(sample_embeddings) > 0 do
+      if sample_embeddings != [] do
         # Would analyze actual embedding statistics
         %{
           total_embeddings: length(sample_embeddings),

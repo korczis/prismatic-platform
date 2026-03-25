@@ -451,7 +451,7 @@ defmodule PrismaticDeduction.BlackboardAdapter do
 
   @impl true
   def handle_info(:flush_buffer, state) do
-    if state.blackboard_available and length(state.event_buffer) > 0 do
+    if state.blackboard_available and state.event_buffer != [] do
       Enum.each(state.event_buffer, &publish_to_blackboard/1)
       {:noreply, %{state | event_buffer: []}}
     else

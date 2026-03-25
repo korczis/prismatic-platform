@@ -80,7 +80,7 @@ defmodule PrismaticCompetitiveIntelligence.Analyzer.PatternRecognizer do
   end
 
   defp generate_response_prediction(vendor, signal, matching_patterns) do
-    if length(matching_patterns) > 0 do
+    if matching_patterns != [] do
       primary_pattern = hd(matching_patterns)
 
       %{
@@ -106,7 +106,7 @@ defmodule PrismaticCompetitiveIntelligence.Analyzer.PatternRecognizer do
   end
 
   defp calculate_pattern_confidence(patterns) do
-    if length(patterns) > 0 do
+    if patterns != [] do
       average_frequency =
         patterns |> Enum.map(& &1.frequency) |> Enum.sum() |> Kernel./(length(patterns))
 

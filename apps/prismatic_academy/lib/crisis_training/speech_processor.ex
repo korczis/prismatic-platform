@@ -922,7 +922,7 @@ defmodule CrisisTraining.SpeechProcessor do
     words = String.split(text)
     complex_words = Enum.filter(words, &(String.length(&1) > 7))
 
-    if length(words) > 0, do: length(complex_words) / length(words), else: 0.0
+    if words != [], do: length(complex_words) / length(words), else: 0.0
   end
 
   defp count_caps_ratio(text) do

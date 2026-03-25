@@ -756,7 +756,7 @@ defmodule PrismaticWeb.Labs.ExperimentLive do
       ],
       compliance_status: %{
         "OWASP Top 10" => if(length(vulnerabilities) < 2, do: "Compliant", else: "Non-compliant"),
-        "PCI DSS" => if(length(vulnerabilities) == 0, do: "Compliant", else: "Needs Review")
+        "PCI DSS" => if(vulnerabilities == [], do: "Compliant", else: "Needs Review")
       }
     }
   end

@@ -1229,7 +1229,7 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
   end
 
   defp calculate_average_confidence(findings) do
-    if length(findings) > 0 do
+    if findings != [] do
       findings
       |> Enum.map(& &1.confidence)
       |> Enum.sum()

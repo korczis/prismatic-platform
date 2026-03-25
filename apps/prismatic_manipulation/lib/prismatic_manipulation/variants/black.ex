@@ -650,7 +650,7 @@ defmodule PrismaticManipulation.Variants.Black do
   defp generate_hunt_recommendations(results) do
     base = ["Continue monitoring for related indicators"]
 
-    if length(results.findings) > 0 do
+    if results.findings != [] do
       ["Investigate identified findings" | base]
     else
       base

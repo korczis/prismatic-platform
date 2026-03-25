@@ -238,7 +238,7 @@ defmodule Mix.Tasks.Performance.Monitor do
     Mix.Shell.IO.info("  Count:     #{ets.count}")
     Mix.Shell.IO.info("  Memory:    #{format_bytes(ets.total_memory)}")
 
-    if length(ets.largest_tables) > 0 do
+    if ets.largest_tables != [] do
       Mix.Shell.IO.info("  Largest:")
 
       Enum.take(ets.largest_tables, 5)
@@ -281,7 +281,7 @@ defmodule Mix.Tasks.Performance.Monitor do
     Mix.Shell.IO.info("")
     Mix.Shell.IO.info("📊 ETS TABLE DETAILS")
 
-    if length(metrics.ets.largest_tables) > 0 do
+    if metrics.ets.largest_tables != [] do
       Enum.take(metrics.ets.largest_tables, 10)
       |> Enum.with_index(1)
       |> Enum.each(fn {table, index} ->

@@ -409,7 +409,7 @@ defmodule PrismaticWeb.Hub.ObservabilityLive do
       </div>
 
       <%!-- Recent Alerts Strip --%>
-      <%= if length(@snapshot.active_alerts) > 0 do %>
+      <%= if @snapshot.active_alerts != [] do %>
         <div class="bg-gray-900 border border-red-900/50 rounded-xl p-5">
           <h2 class="text-sm font-medium text-red-400 uppercase tracking-wider mb-3">
             Active Alerts ({length(@snapshot.active_alerts)})

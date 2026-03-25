@@ -63,7 +63,7 @@ defmodule PrismaticOsintEuInstitutions.Domain.ProcurementMatcher do
   end
 
   defp calculate_average_value(contracts) do
-    if length(contracts) > 0 do
+    if contracts != [] do
       calculate_total_value(contracts) / length(contracts)
     else
       0

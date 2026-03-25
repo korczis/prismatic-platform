@@ -64,7 +64,7 @@ defmodule PrismaticTraits.Interpersonal.Leadership do
 
       iex> instructions = PrismaticTraits.Interpersonal.Leadership.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

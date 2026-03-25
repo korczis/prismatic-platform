@@ -300,7 +300,7 @@ defmodule PrismaticPowerGraph.OsintIngestion do
         0
       end
 
-    if length(entity_errors) > 0 do
+    if entity_errors != [] do
       Logger.debug(
         "OsintIngestion: #{length(entity_errors)} entity errors: #{inspect(entity_errors)}"
       )

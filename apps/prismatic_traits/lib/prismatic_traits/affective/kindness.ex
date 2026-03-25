@@ -160,7 +160,7 @@ defmodule PrismaticTraits.Affective.Kindness do
 
       iex> instructions = PrismaticTraits.Affective.Kindness.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

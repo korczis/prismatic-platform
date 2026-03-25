@@ -141,12 +141,12 @@ defmodule AppAiEvoMonitor.DriftDetector do
         second_half = Enum.drop(observations, div(n, 2))
 
         mean_first =
-          if length(first_half) > 0,
+          if first_half != [],
             do: Enum.sum(first_half) / length(first_half),
             else: overall_mean
 
         mean_second =
-          if length(second_half) > 0,
+          if second_half != [],
             do: Enum.sum(second_half) / length(second_half),
             else: overall_mean
 
@@ -348,10 +348,10 @@ defmodule AppAiEvoMonitor.DriftDetector do
     second_half = Enum.drop(observations, div(n, 2))
 
     mean_first =
-      if length(first_half) > 0, do: Enum.sum(first_half) / length(first_half), else: 0.0
+      if first_half != [], do: Enum.sum(first_half) / length(first_half), else: 0.0
 
     mean_second =
-      if length(second_half) > 0, do: Enum.sum(second_half) / length(second_half), else: 0.0
+      if second_half != [], do: Enum.sum(second_half) / length(second_half), else: 0.0
 
     Float.round(abs(mean_second - mean_first), 6)
   end

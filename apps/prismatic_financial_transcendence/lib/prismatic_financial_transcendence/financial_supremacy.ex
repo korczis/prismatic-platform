@@ -235,7 +235,7 @@ defmodule PrismaticFinancialTranscendence.FinancialSupremacy do
 
   defp calculate_section_score(section) when is_map(section) do
     scores = extract_scores_from_section(section)
-    if length(scores) > 0 do
+    if scores != [] do
       Enum.sum(scores) / length(scores)
     else
       0.85 # Default score if no specific scores found

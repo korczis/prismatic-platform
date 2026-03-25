@@ -238,7 +238,7 @@ defmodule PrismaticStorageKuzudb.Seeds.CzechSeedLoader do
         end
       end)
 
-    if length(errors) > 0 do
+    if errors != [] do
       {:error, Enum.reverse(errors)}
     else
       {:ok, Enum.reverse(records)}

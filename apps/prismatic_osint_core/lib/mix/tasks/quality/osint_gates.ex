@@ -503,7 +503,7 @@ defmodule Mix.Tasks.Quality.OsintGates do
     list_ms = list_time / 1000
 
     {get_time, _} =
-      if length(tools) > 0 do
+      if tools != [] do
         {_, config} = hd(tools)
         :timer.tc(&ToolRegistry.get_tool/1, [config.slug])
       else

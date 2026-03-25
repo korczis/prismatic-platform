@@ -568,7 +568,7 @@ defmodule PrismaticBifurcation.Detectors.PeriodDoubling do
       |> Enum.map(fn [a, b] -> b - a end)
 
     sign_changes = count_sign_changes(differences)
-    alternation_ratio = if length(differences) > 0, do: sign_changes / length(differences), else: 0.0
+    alternation_ratio = if differences != [], do: sign_changes / length(differences), else: 0.0
 
     # Strong alternation if sign changes on almost every step
     strong_alternation = alternation_ratio > (1.0 - detector.alternation_threshold)
@@ -612,7 +612,7 @@ defmodule PrismaticBifurcation.Detectors.PeriodDoubling do
           |> Enum.chunk_every(2, 1, :discard)
           |> Enum.map(fn [a, b] -> b - a end)
 
-        if length(intervals) > 0 do
+        if intervals != [] do
           avg_interval = Enum.sum(intervals) / length(intervals)
           # Period is approximately twice the zero-crossing interval for oscillations
           round(avg_interval * 2)
@@ -706,7 +706,7 @@ defmodule PrismaticBifurcation.Detectors.PeriodDoubling do
           |> Enum.map(fn [a, b] -> if b > 0, do: a / b, else: 0.0 end)
           |> Enum.filter(&(&1 > 0))
 
-        if length(ratios) > 0 do
+        if ratios != [] do
           Enum.sum(ratios) / length(ratios)
         else
           0.0
@@ -781,7 +781,7 @@ defmodule PrismaticBifurcation.Detectors.PeriodDoubling do
         end)
         |> Enum.reject(&is_nil/1)
 
-      if length(divergences) > 0 do
+      if divergences != [] do
         # Clamp to reasonable range
         estimate = Enum.sum(divergences) / length(divergences)
         max(min(estimate, 2.0), -2.0)

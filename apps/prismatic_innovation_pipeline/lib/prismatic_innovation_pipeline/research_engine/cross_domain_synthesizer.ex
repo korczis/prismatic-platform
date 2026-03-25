@@ -116,7 +116,7 @@ defmodule PrismaticInnovationPipeline.ResearchEngine.CrossDomainSynthesizer do
   end
 
   defp calculate_fusion_potential(experiments) do
-    if length(experiments) == 0 do
+    if experiments == [] do
       0.5
     else
       avg_potential = experiments

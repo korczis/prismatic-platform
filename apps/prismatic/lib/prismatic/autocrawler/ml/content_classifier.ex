@@ -676,7 +676,7 @@ defmodule Prismatic.AutoCrawler.ML.ContentClassifier do
       vocabulary_richness: if(word_count > 0, do: unique_words / word_count, else: 0.0),
       title_length: String.length(title || ""),
       title_word_count: Enum.count(String.split(title || "", ~r/\s+/, trim: true)),
-      has_title: if(title && String.length(title) > 0, do: 1.0, else: 0.0),
+      has_title: if(title && String.title != [], do: 1.0, else: 0.0),
       uppercase_ratio: calculate_uppercase_ratio(text),
       digit_ratio: calculate_digit_ratio(text),
       punctuation_ratio: calculate_punctuation_ratio(text),

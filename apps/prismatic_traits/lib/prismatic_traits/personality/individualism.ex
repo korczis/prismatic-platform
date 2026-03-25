@@ -158,7 +158,7 @@ defmodule PrismaticTraits.Personality.Individualism do
 
       iex> instructions = PrismaticTraits.Personality.Individualism.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

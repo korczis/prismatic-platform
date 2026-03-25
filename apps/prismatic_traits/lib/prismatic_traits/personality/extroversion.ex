@@ -162,7 +162,7 @@ defmodule PrismaticTraits.Personality.Extroversion do
 
       iex> instructions = PrismaticTraits.Personality.Extroversion.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

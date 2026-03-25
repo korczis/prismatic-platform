@@ -1815,7 +1815,7 @@ defmodule Prismatic.Safety.RealityTestingFramework do
 
     # Add hallucination constraints
     constraints =
-      if length(state.hallucination_log) > 0 do
+      if state.hallucination_log != [] do
         recent_hallucinations =
           state.hallucination_log
           |> Enum.filter(fn entry ->

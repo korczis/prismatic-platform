@@ -177,7 +177,7 @@ defmodule PrismaticTranscendenceEngine.BottleneckDetector do
       end
     end)
 
-    if length(bottleneck_processes) > 0 do
+    if bottleneck_processes != [] do
       [%{
         type: :message_queue_buildup,
         component: "genserver_processes",

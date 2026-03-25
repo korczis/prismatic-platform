@@ -249,7 +249,7 @@ defmodule AiDrift.Production.PerformanceOptimizer do
     }
   end
 
-  defp calculate_basic_stats(data) when is_list(data) and length(data) > 0 do
+  defp calculate_basic_stats(data) when is_list(data) and data != [] do
     size = length(data)
     mean = Enum.sum(data) / size
     sorted = Enum.sort(data)

@@ -428,7 +428,7 @@ defmodule PrismaticWeb.AcademyHoverDemoLive do
                 <h2 class="text-lg font-semibold">
                   Academy Topic Hover Cards ({length(@selected_topics)})
                 </h2>
-                <%= if length(@selected_topics) > 0 do %>
+                <%= if @selected_topics != [] do %>
                   <span class={[
                     "text-sm",
                     if(@theme == :light, do: "text-gray-600", else: "text-gray-400")
@@ -438,7 +438,7 @@ defmodule PrismaticWeb.AcademyHoverDemoLive do
                 <% end %>
               </div>
 
-              <%= if length(@selected_topics) > 0 do %>
+              <%= if @selected_topics != [] do %>
                 <!-- Individual Hover Cards -->
                 <div class="space-y-6">
                   <%= for topic <- @selected_topics do %>

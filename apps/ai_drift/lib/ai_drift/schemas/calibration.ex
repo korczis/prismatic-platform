@@ -253,7 +253,7 @@ defmodule AiDrift.Schemas.Calibration do
       required_keys = ["ece", "brier_score", "accuracy"]
       missing_keys = Enum.reject(required_keys, &Map.has_key?(current, &1))
 
-      if length(missing_keys) > 0 do
+      if missing_keys != [] do
         add_error(changeset, :validation_metrics, "current metrics missing keys: #{inspect(missing_keys)}")
       else
         changeset
@@ -287,7 +287,7 @@ defmodule AiDrift.Schemas.Calibration do
   defp validate_required_parameter_keys(changeset, required_keys, params) do
     missing_keys = Enum.reject(required_keys, &Map.has_key?(params, &1))
 
-    if length(missing_keys) > 0 do
+    if missing_keys != [] do
       add_error(changeset, :parameters, "missing required parameter keys: #{inspect(missing_keys)}")
     else
       changeset

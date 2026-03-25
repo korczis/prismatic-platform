@@ -160,7 +160,7 @@ defmodule PrismaticTraits.Ethical.Integrity do
 
       iex> instructions = PrismaticTraits.Ethical.Integrity.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

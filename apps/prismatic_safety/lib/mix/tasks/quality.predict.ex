@@ -343,7 +343,7 @@ defmodule Mix.Tasks.Quality.Predict do
           )
         end
 
-        if length(prediction.recommendations) > 0 do
+        if prediction.recommendations != [] do
           IO.puts("    Recommendations:")
 
           for rec <- Enum.take(prediction.recommendations, 3) do
@@ -377,7 +377,7 @@ defmodule Mix.Tasks.Quality.Predict do
     IO.puts("Model: #{prediction.model_type}")
     IO.puts("Features Used: #{Enum.join(prediction.features_used, ", ")}")
 
-    if Map.get(opts, :verbose) and length(prediction.recommendations) > 0 do
+    if Map.get(opts, :verbose) and prediction.recommendations != [] do
       IO.puts("")
       IO.puts("Recommendations:")
 
@@ -394,7 +394,7 @@ defmodule Mix.Tasks.Quality.Predict do
     IO.puts("Timestamp: #{DateTime.to_string(status.timestamp)}")
     IO.puts("")
 
-    if length(status.critical_predictions) > 0 do
+    if status.critical_predictions != [] do
       IO.puts("Critical Predictions:")
 
       for pred <- status.critical_predictions do
@@ -406,7 +406,7 @@ defmodule Mix.Tasks.Quality.Predict do
       IO.puts("")
     end
 
-    if length(status.recommendations) > 0 do
+    if status.recommendations != [] do
       IO.puts("Top Recommendations:")
 
       for rec <- Enum.take(status.recommendations, 5) do
@@ -418,7 +418,7 @@ defmodule Mix.Tasks.Quality.Predict do
   defp print_compact_alert_status(status) do
     IO.puts("Alert Level: #{format_alert_level(status.level)}")
 
-    if length(status.critical_predictions) > 0 do
+    if status.critical_predictions != [] do
       IO.puts("Critical: #{length(status.critical_predictions)} predictions")
     end
   end
@@ -522,7 +522,7 @@ defmodule Mix.Tasks.Quality.Predict do
       )
     end
 
-    if length(result.recommendations) > 0 do
+    if result.recommendations != [] do
       IO.puts("")
       IO.puts("Recommendations:")
 

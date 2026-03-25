@@ -199,7 +199,7 @@ defmodule Mix.Tasks.Test.Osint do
 
     # Test 2: Individual tool lookup
     result2 =
-      if length(tools) > 0 do
+      if tools != [] do
         {_, first_config} = hd(tools)
         {lookup_us, _} = :timer.tc(&ToolRegistry.get_tool/1, [first_config.slug])
         lookup_ms = lookup_us / 1000
@@ -285,7 +285,7 @@ defmodule Mix.Tasks.Test.Osint do
         |> Enum.reject(fn {condition, _} -> condition end)
         |> Enum.map(fn {_, message} -> message end)
 
-      if length(failed_gates) == 0 do
+      if failed_gates == [] do
         Mix.shell().info("  ✅ All quality gates passed")
         :ok
       else

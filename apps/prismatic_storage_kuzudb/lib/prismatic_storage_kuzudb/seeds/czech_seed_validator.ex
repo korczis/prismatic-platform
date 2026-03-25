@@ -75,7 +75,7 @@ defmodule PrismaticStorageKuzudb.Seeds.CzechSeedValidator do
         missing_details: missing_refs
       }
 
-      if length(missing_refs) > 0 do
+      if missing_refs != [] do
         {:error, {:cross_reference_validation_failed, result}}
       else
         {:ok, result}

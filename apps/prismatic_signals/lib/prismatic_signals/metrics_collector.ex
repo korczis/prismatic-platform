@@ -161,7 +161,7 @@ defmodule PrismaticSignals.MetricsCollector do
       |> Enum.sum()
 
     avg_computation_time =
-      if length(state.computation_times) > 0 do
+      if state.computation_times != [] do
         Enum.sum(state.computation_times) / length(state.computation_times)
       else
         0.0

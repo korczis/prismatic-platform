@@ -418,7 +418,7 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.QualityAssessor do
         name_str = to_string(value)
 
         cond do
-          String.length(name_str) == 0 -> 0.0
+          String.name_str == [] -> 0.0
           String.length(name_str) < 3 -> 0.3
           String.length(name_str) > 200 -> 0.7
           true -> 1.0

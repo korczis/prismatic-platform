@@ -150,7 +150,7 @@ defmodule PrismaticTraits.Moral.Justice do
 
       iex> instructions = PrismaticTraits.Moral.Justice.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

@@ -267,7 +267,7 @@ defmodule PrismaticWeb.Navigation.RouteValidator do
     %{
       test_files_found: length(test_files),
       test_coverage_percent: calculate_test_coverage(route_path),
-      meets_coverage_requirement: length(test_files) > 0
+      meets_coverage_requirement: test_files != []
     }
   end
 

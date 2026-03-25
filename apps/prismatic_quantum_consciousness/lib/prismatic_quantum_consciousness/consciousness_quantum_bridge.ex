@@ -619,7 +619,7 @@ defmodule PrismaticQuantumConsciousness.ConsciousnessQuantumBridge do
         # Validate quantum state vector normalization
         state_vector = Map.get(quantum_state, :state_vector, [])
 
-        if is_list(state_vector) and length(state_vector) > 0 do
+        if is_list(state_vector) and state_vector != [] do
           # Check if state vector is normalized (sum of squares = 1)
           normalization = Enum.reduce(state_vector, 0.0, fn component, acc ->
             acc + (component * component)
@@ -1018,7 +1018,7 @@ defmodule PrismaticQuantumConsciousness.ConsciousnessQuantumBridge do
 
   defp calculate_average_translation_time(performance_metrics) do
     times = performance_metrics.translation_times
-    if length(times) > 0 do
+    if times != [] do
       Enum.sum(times) / length(times)
     else
       0.0
@@ -1044,7 +1044,7 @@ defmodule PrismaticQuantumConsciousness.ConsciousnessQuantumBridge do
     updated_times = [duration_us | Enum.take(metrics.translation_times, 999)]
     updated_fidelities = [fidelity | Enum.take(metrics.fidelity_scores, 999)]
 
-    new_average_fidelity = if length(updated_fidelities) > 0 do
+    new_average_fidelity = if updated_fidelities != [] do
       Enum.sum(updated_fidelities) / length(updated_fidelities)
     else
       @bridge_fidelity_target
@@ -1281,7 +1281,7 @@ defmodule PrismaticQuantumConsciousness.ConsciousnessQuantumBridge do
   defp map_quantum_amplitudes_to_awareness(quantum_state), do: %{primary_awareness: calculate_primary_awareness(quantum_state)}
   defp derive_intentionality_from_phase(phase), do: abs(:math.sin(phase))
   defp extract_memory_from_entanglement(quantum_state), do: Map.get(quantum_state, :entanglement_capacity, 0.5)
-  defp calculate_perception_from_probabilities(probabilities), do: if(length(probabilities) > 0, do: Enum.max(probabilities), else: 0.5)
+  defp calculate_perception_from_probabilities(probabilities), do: if(probabilities != [], do: Enum.max(probabilities), else: 0.5)
   defp derive_cognition_from_coherence(quantum_state), do: Map.get(quantum_state, :coherence_time, 0.001) * 1000
   defp extract_emotion_from_energy(energy), do: min(1.0, energy / (@quantum_consciousness_constant * @neural_oscillation_freq * 3.0))
   defp calculate_meta_awareness(quantum_state), do: Map.get(quantum_state, :entanglement_capacity, 0.5)
@@ -1412,7 +1412,7 @@ defmodule PrismaticQuantumConsciousness.ConsciousnessQuantumBridge do
   end
 
   defp calculate_average_operation_time(operations) do
-    if length(operations) > 0 do
+    if operations != [] do
       total_time = Enum.reduce(operations, 0, fn {_, _, _, _, _, _, duration_us, _}, acc ->
         acc + duration_us
       end)
@@ -1423,7 +1423,7 @@ defmodule PrismaticQuantumConsciousness.ConsciousnessQuantumBridge do
   end
 
   defp calculate_average_fidelity(operations) do
-    if length(operations) > 0 do
+    if operations != [] do
       total_fidelity = Enum.reduce(operations, 0.0, fn {_, _, _, _, _, _, _, fidelity}, acc ->
         acc + fidelity
       end)

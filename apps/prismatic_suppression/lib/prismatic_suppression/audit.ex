@@ -397,7 +397,7 @@ defmodule PrismaticSuppression.Audit do
       :ets.delete(@audit_table, id)
     end)
 
-    if length(old_entries) > 0 do
+    if old_entries != [] do
       Logger.info("[PrismaticSuppression.Audit] Cleaned up #{length(old_entries)} old entries")
     end
   end

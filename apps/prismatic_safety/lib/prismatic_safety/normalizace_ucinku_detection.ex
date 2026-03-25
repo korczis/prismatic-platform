@@ -1153,7 +1153,7 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
 
     cond do
       has_czech -> :czech
-      String.length(text) > 0 -> :english
+      String.text != [] -> :english
       true -> :unknown
     end
   end
@@ -1878,7 +1878,7 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
 
     # Add baseline drift constraints
     constraints =
-      if length(state.drift_alerts) > 0 do
+      if state.drift_alerts != [] do
         drift_constraints =
           Enum.map(state.drift_alerts, fn alert ->
             %{type: :drift_constraint, domain: alert.domain, severity: alert.severity}

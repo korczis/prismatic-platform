@@ -148,7 +148,7 @@ defmodule PrismaticTraits.Moral.Cynicism do
 
       iex> instructions = PrismaticTraits.Moral.Cynicism.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

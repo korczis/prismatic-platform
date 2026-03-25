@@ -316,7 +316,7 @@ defmodule AiDrift.Optimization do
     end)
     |> Enum.filter(&(&1 != nil))
 
-    if length(solutions) > 0 do
+    if solutions != [] do
       # Find best solution
       best_solution = Enum.min_by(solutions, & &1.weighted_score)
 
@@ -467,7 +467,7 @@ defmodule AiDrift.Optimization do
     # Find Pareto front
     pareto_solutions = find_pareto_front(all_solutions)
 
-    if length(pareto_solutions) > 0 do
+    if pareto_solutions != [] do
       # Select a representative solution (closest to ideal point)
       best_solution = select_best_from_pareto_front(pareto_solutions)
 
@@ -765,7 +765,7 @@ defmodule AiDrift.Optimization do
 
   @spec assess_convergence_quality(map()) :: atom()
   defp assess_convergence_quality(result) do
-    if Map.has_key?(result, :convergence_history) and length(result.convergence_history) > 0 do
+    if Map.has_key?(result, :convergence_history) and result.convergence_history != [] do
       :monitored
     else
       :not_tracked

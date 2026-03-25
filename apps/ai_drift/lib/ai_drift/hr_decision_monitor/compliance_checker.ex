@@ -228,7 +228,7 @@ defmodule AiDrift.HrDecisionMonitor.ComplianceChecker do
 
     %{
       framework: :eeoc,
-      compliant: length(violations) == 0,
+      compliant: violations == [],
       violations: violations,
       requirements_checked: [:disparate_impact, :documentation, :reasonable_accommodation, :consistent_criteria],
       compliance_score: calculate_compliance_score(violations, 4)  # 4 requirements
@@ -255,7 +255,7 @@ defmodule AiDrift.HrDecisionMonitor.ComplianceChecker do
 
     %{
       framework: :gdpr,
-      compliant: length(violations) == 0,
+      compliant: violations == [],
       violations: violations,
       requirements_checked: [:consent, :data_minimization, :automated_decisions, :explanation_rights, :data_retention],
       compliance_score: calculate_compliance_score(violations, 5)
@@ -276,7 +276,7 @@ defmodule AiDrift.HrDecisionMonitor.ComplianceChecker do
 
     %{
       framework: :ada,
-      compliant: length(violations) == 0,
+      compliant: violations == [],
       violations: violations,
       requirements_checked: [:reasonable_accommodation, :essential_functions, :no_discrimination],
       compliance_score: calculate_compliance_score(violations, 3)
@@ -294,7 +294,7 @@ defmodule AiDrift.HrDecisionMonitor.ComplianceChecker do
 
     %{
       framework: :adea,
-      compliant: length(violations) == 0,
+      compliant: violations == [],
       violations: violations,
       requirements_checked: [:age_discrimination, :bfoq],
       compliance_score: calculate_compliance_score(violations, 2)
@@ -318,7 +318,7 @@ defmodule AiDrift.HrDecisionMonitor.ComplianceChecker do
 
     %{
       framework: :title_vii,
-      compliant: length(violations) == 0,
+      compliant: violations == [],
       violations: violations,
       requirements_checked: [:race_discrimination, :gender_discrimination, :religious_discrimination, :national_origin],
       compliance_score: calculate_compliance_score(violations, 4)
@@ -342,7 +342,7 @@ defmodule AiDrift.HrDecisionMonitor.ComplianceChecker do
 
     %{
       framework: :eu_ai_act,
-      compliant: length(violations) == 0,
+      compliant: violations == [],
       violations: violations,
       requirements_checked: [:high_risk_requirements, :human_oversight, :transparency, :risk_assessment],
       compliance_score: calculate_compliance_score(violations, 4)
@@ -377,7 +377,7 @@ defmodule AiDrift.HrDecisionMonitor.ComplianceChecker do
       not Map.has_key?(decision_data, field) or is_nil(decision_data[field])
     end)
 
-    if length(missing_documentation) > 0 do
+    if missing_documentation != [] do
       violation = %{
         type: :insufficient_documentation,
         severity: :medium,
@@ -424,7 +424,7 @@ defmodule AiDrift.HrDecisionMonitor.ComplianceChecker do
       |> Map.get(:violations, [])
       |> Enum.filter(&(Map.get(&1, :type) == :treatment_fairness))
 
-      if length(treatment_violations) > 0 do
+      if treatment_violations != [] do
         violation = %{
           type: :inconsistent_criteria,
           severity: :medium,

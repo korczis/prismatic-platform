@@ -1399,7 +1399,7 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
 
     # Add source for axiom violations
     sources =
-      if length(result.epistemic_analysis.axioms_violated) > 0,
+      if result.epistemic_analysis.axioms_violated != [],
         do: ["axiom_violations" | sources],
         else: sources
 

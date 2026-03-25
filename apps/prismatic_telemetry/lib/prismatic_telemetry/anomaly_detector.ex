@@ -127,7 +127,7 @@ defmodule PrismaticTelemetry.AnomalyDetector do
       # Extract numeric values from metric data
       values = extract_numeric_values(metric_data)
 
-      if length(values) > 0 do
+      if values != [] do
         # Update baseline statistics
         updated_baseline = update_baseline(
           Map.get(acc_detector.metric_baselines, metric_name),
@@ -167,7 +167,7 @@ defmodule PrismaticTelemetry.AnomalyDetector do
   defp detect_metric_anomalies(detector, metric_name, metric_data) do
     values = extract_numeric_values(metric_data)
 
-    if length(values) == 0 do
+    if values == [] do
       []
     else
       anomalies = []

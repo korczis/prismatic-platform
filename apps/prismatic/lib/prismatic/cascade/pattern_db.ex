@@ -370,7 +370,7 @@ defmodule Prismatic.CASCADE.PatternDB do
       fix_template: "{match} != []",
       confidence: 0.97,
       examples: [
-        %{before: "length(list) > 0", after: "list != []"}
+        %{before: "list != []", after: "list != []"}
       ]
     },
     %{

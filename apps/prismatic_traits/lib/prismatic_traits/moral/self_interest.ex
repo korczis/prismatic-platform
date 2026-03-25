@@ -167,7 +167,7 @@ defmodule PrismaticTraits.Moral.SelfInterest do
 
       iex> instructions = PrismaticTraits.Moral.SelfInterest.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

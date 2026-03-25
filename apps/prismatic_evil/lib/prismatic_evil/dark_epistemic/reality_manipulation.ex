@@ -1036,7 +1036,7 @@ defmodule PrismaticEvil.DarkEpistemic.RealityManipulation do
     recommendations = []
 
     recommendations =
-      if length(indicators) > 0 do
+      if indicators != [] do
         ["Investigate narrative discrepancies with independent sources" | recommendations]
       else
         recommendations

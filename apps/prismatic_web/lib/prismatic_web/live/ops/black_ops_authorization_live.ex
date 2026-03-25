@@ -195,7 +195,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLive do
       </div>
       
     <!-- Security Alerts -->
-      <%= if length(@security_alerts) > 0 do %>
+      <%= if @security_alerts != [] do %>
         <div class="bg-red-50 bg-red-500/20 rounded-lg p-6 mb-6">
           <h2 class="text-lg font-semibold text-red-900 text-red-300 mb-4">
             🚨 Security Alerts

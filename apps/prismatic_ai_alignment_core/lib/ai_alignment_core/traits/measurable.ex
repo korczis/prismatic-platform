@@ -108,7 +108,7 @@ defmodule PrismaticAiAlignmentCore.Traits.Measurable do
       is_number(value.value)
       true
       {:ok, history} = TestMeasurableAdapter.metric_history(adapter, "m1", [])
-      length(history) > 0
+      history != []
       true
 
   """

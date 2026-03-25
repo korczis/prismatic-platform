@@ -629,7 +629,7 @@ defmodule PrismaticPerimeter.Evidence.Manager do
     |> Base.encode16(case: :lower)
   end
 
-  defp compute_merkle_root(items) when length(items) == 0, do: ""
+  defp compute_merkle_root(items) when items == [], do: ""
 
   defp compute_merkle_root(items) do
     hashes = Enum.map(items, & &1.hash)

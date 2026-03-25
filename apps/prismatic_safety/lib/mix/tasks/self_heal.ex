@@ -225,7 +225,7 @@ defmodule Mix.Tasks.SelfHeal do
       end
 
       # Pending issues summary
-      if length(health.pending_issues) > 0 do
+      if health.pending_issues != [] do
         Mix.shell().info(
           "#{color(:red)}Pending Issues: #{length(health.pending_issues)}#{color(:reset)}"
         )

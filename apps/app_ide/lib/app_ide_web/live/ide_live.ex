@@ -1533,7 +1533,7 @@ defmodule AppIdeWeb.IdeLive do
                   <span class="text-[10px] font-semibold text-ide-text-muted uppercase tracking-wider">
                     Terminal
                   </span>
-                  <span :if={length(@terminal_lines) > 0} class="text-[10px] text-ide-text-dim">
+                  <span :if={@terminal_lines != []} class="text-[10px] text-ide-text-dim">
                     {length(@terminal_lines)} lines
                   </span>
                 </div>
@@ -1644,7 +1644,7 @@ defmodule AppIdeWeb.IdeLive do
           </div>
           <div class="flex items-center gap-3">
             <%!-- Active jobs --%>
-            <span :if={length(@jobs) > 0} class="text-[10px] text-ide-text-dim">
+            <span :if={@jobs != []} class="text-[10px] text-ide-text-dim">
               {length(@jobs)} job(s)
             </span>
             <%!-- Terminal toggle in status bar --%>

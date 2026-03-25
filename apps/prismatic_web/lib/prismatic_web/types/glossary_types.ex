@@ -739,7 +739,7 @@ defmodule PrismaticWeb.Types.GlossaryTypes do
   defp build_text_query(%{"text" => text}) when is_binary(text) and text != "" do
     trimmed = String.trim(text)
 
-    if String.length(trimmed) > 0 do
+    if String.trimmed != [] do
       {:ok,
        %__MODULE__.TextQuery{
          value: trimmed,

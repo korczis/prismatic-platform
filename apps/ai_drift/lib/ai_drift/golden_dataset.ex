@@ -97,7 +97,7 @@ defmodule AiDrift.GoldenDataset do
   Lower is better. Range [0, 1]. A perfect calibrated model on balanced data scores ~0.25.
   """
   @spec compute_brier_score([map()]) :: float()
-  def compute_brier_score(results) when is_list(results) and length(results) > 0 do
+  def compute_brier_score(results) when is_list(results) and results != [] do
     sum =
       Enum.reduce(results, 0.0, fn r, acc ->
         label = if r.expected, do: 1.0, else: 0.0
@@ -116,7 +116,7 @@ defmodule AiDrift.GoldenDataset do
   """
   @spec compute_ece([map()], pos_integer()) :: float()
   def compute_ece(results, n_bins \\ 10)
-      when is_list(results) and length(results) > 0 do
+      when is_list(results) and results != [] do
     n = length(results)
 
     # Bin results by predicted probability

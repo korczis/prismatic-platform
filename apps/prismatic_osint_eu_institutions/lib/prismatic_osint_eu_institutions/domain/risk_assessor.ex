@@ -71,7 +71,7 @@ defmodule PrismaticOsintEuInstitutions.Domain.RiskAssessor do
   defp assess_lobbying_risk(profile) do
     lobbying = Map.get(profile, :lobbying, [])
 
-    if length(lobbying) > 0 do
+    if lobbying != [] do
       %{type: :transparency_concern, weight: 0.15, description: "Significant lobbying activity"}
     else
       nil

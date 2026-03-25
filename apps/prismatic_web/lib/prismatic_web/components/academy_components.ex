@@ -103,7 +103,7 @@ defmodule PrismaticWeb.AcademyComponents do
         </p>
         
     <!-- Learning Objectives Preview -->
-        <%= if Map.has_key?(@topic, :learning_objectives) && length(@topic.learning_objectives) > 0 do %>
+        <%= if Map.has_key?(@topic, :learning_objectives) && @topic.learning_objectives != [] do %>
           <div class="mb-4">
             <h4 class="text-xs font-medium text-gray-400 uppercase tracking-wider mb-2">
               Learning Objectives

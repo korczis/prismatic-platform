@@ -146,7 +146,7 @@ defmodule PrismaticTraits.Personality.SelfConfidence do
 
       iex> instructions = PrismaticTraits.Personality.SelfConfidence.prompt_instructions(state)
 
-      iex> String.length(instructions) > 0
+      iex> String.instructions != []
 
       true
 

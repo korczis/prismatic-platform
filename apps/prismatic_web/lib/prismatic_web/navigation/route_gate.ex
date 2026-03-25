@@ -318,10 +318,10 @@ defmodule PrismaticWeb.Navigation.RouteGate do
     end
   end
 
-  defp empty_section?(%{links: links}) when is_list(links), do: length(links) == 0
-  defp empty_section?(%{dropdowns: dropdowns}) when is_list(dropdowns), do: length(dropdowns) == 0
+  defp empty_section?(%{links: links}) when is_list(links), do: links == []
+  defp empty_section?(%{dropdowns: dropdowns}) when is_list(dropdowns), do: dropdowns == []
   defp empty_section?(_), do: false
 
-  defp empty_dropdown?(%{links: links}) when is_list(links), do: length(links) == 0
+  defp empty_dropdown?(%{links: links}) when is_list(links), do: links == []
   defp empty_dropdown?(_), do: false
 end

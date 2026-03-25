@@ -311,7 +311,7 @@ defmodule PrismaticSingularity.SingularityMetrics do
       collection_period: state.collection_interval,
       uptime_seconds: uptime,
       snapshots_collected: length(state.metrics_history),
-      current_metrics: if(length(state.metrics_history) > 0, do: hd(state.metrics_history), else: %{}),
+      current_metrics: if(state.metrics_history != [], do: hd(state.metrics_history), else: %{}),
       evolution_summary: summarize_evolution_metrics(state.evolution_metrics),
       predictive_summary: summarize_predictive_metrics(state.predictive_metrics),
       consciousness_summary: summarize_consciousness_metrics(state.consciousness_metrics),

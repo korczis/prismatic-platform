@@ -218,7 +218,7 @@ defmodule PrismaticBifurcation.Numerical.FFT do
 
       iex> signal = for i <- 1..512, do: :math.sin(2 * :math.pi() * 0.1 * i)
       iex> {:ok, psd} = PrismaticBifurcation.Numerical.FFT.welch(signal, window_size: 64)
-      iex> length(psd) > 0
+      iex> psd != []
       true
 
       iex> {:ok, psd} = PrismaticBifurcation.Numerical.FFT.welch([1.0, 2.0, 3.0, 4.0])

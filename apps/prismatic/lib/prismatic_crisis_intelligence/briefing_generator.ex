@@ -289,7 +289,7 @@ defmodule PrismaticCrisisIntelligence.BriefingGenerator do
 
     case Enum.find(required_fields, fn field -> not Map.has_key?(data, field) end) do
       nil ->
-        if is_list(data.affected_systems) and length(data.affected_systems) > 0 do
+        if is_list(data.affected_systems) and data.affected_systems != [] do
           {:ok, data}
         else
           {:error, :empty_affected_systems}
@@ -613,7 +613,7 @@ defmodule PrismaticCrisisIntelligence.BriefingGenerator do
   end
 
   defp calculate_confidence_assessment(intelligence_sources) do
-    if length(intelligence_sources) == 0 do
+    if intelligence_sources == [] do
       %{overall_confidence: 0.5, source_reliability: :unknown, assessment_quality: :limited}
     else
       confidences =
@@ -713,7 +713,7 @@ defmodule PrismaticCrisisIntelligence.BriefingGenerator do
   end
 
   defp calculate_threat_level(intelligence_sources) do
-    if length(intelligence_sources) == 0 do
+    if intelligence_sources == [] do
       :unknown
     else
       high_severity_count =
@@ -792,7 +792,7 @@ defmodule PrismaticCrisisIntelligence.BriefingGenerator do
   end
 
   defp determine_source_reliability(intelligence_sources) do
-    if length(intelligence_sources) == 0 do
+    if intelligence_sources == [] do
       :unknown
     else
       reliable_count =
@@ -889,10 +889,10 @@ defmodule PrismaticCrisisIntelligence.BriefingGenerator do
         department: Map.get(stakeholder, :department),
         actions: Enum.map(relevant_actions, & &1.action),
         priority:
-          if(length(relevant_actions) > 0, do: hd(relevant_actions).priority, else: :normal)
+          if(relevant_actions != [], do: hd(relevant_actions).priority, else: :normal)
       }
     end)
-    |> Enum.filter(fn stakeholder -> length(stakeholder.actions) > 0 end)
+    |> Enum.filter(fn stakeholder -> stakeholder.actions != [] end)
   end
 
   defp generate_technical_details(intelligence_synthesis, options) do

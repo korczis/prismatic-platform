@@ -582,7 +582,7 @@ defmodule PrismaticWeb.AgentDiscovery do
         String.contains?(search_text, String.downcase(keyword))
       end)
 
-    if length(keywords) > 0 do
+    if keywords != [] do
       matching_keywords / length(keywords)
     else
       0.0

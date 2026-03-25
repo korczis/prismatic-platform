@@ -806,8 +806,8 @@ defmodule Prismatic.Safety.SelfHealing.CircuitBreakerRegistry do
       status =
         cond do
           length(open_circuits) > total * 0.3 -> :critical
-          length(open_circuits) > 0 -> :degraded
-          length(half_open_circuits) > 0 -> :recovering
+          open_circuits != [] -> :degraded
+          half_open_circuits != [] -> :recovering
           true -> :healthy
         end
 

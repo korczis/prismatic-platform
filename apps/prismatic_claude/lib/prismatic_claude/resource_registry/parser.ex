@@ -169,7 +169,7 @@ defmodule PrismaticClaude.ResourceRegistry.Parser do
       %{level: String.length(hashes), title: String.trim(title)}
     end)
 
-    if length(headings) > 0 do
+    if headings != [] do
       Map.put(metadata, "headings", headings)
     else
       metadata
@@ -214,7 +214,7 @@ defmodule PrismaticClaude.ResourceRegistry.Parser do
           |> Enum.reject(&(&1 == ""))
           |> Enum.map(&String.replace(&1, ~r/["\[\]]/, ""))
 
-          if length(tags) > 0 do
+          if tags != [] do
             Map.put(acc, "tags", tags)
           else
             acc
@@ -353,7 +353,7 @@ defmodule PrismaticClaude.ResourceRegistry.Parser do
         params = Regex.scan(~r/[-*]\s*`([^`]+)`[^:]*:\s*([^\n]+)/m, params_section)
         |> Enum.map(fn [_, param, desc] -> %{name: param, description: String.trim(desc)} end)
 
-        if length(params) > 0 do
+        if params != [] do
           Map.put(metadata, "parameters", params)
         else
           metadata
@@ -373,7 +373,7 @@ defmodule PrismaticClaude.ResourceRegistry.Parser do
         |> Enum.map(fn [_, example] -> String.trim(example) end)
         |> Enum.reject(&(&1 == ""))
 
-        if length(examples) > 0 do
+        if examples != [] do
           Map.put(metadata, "examples", examples)
         else
           metadata
@@ -412,7 +412,7 @@ defmodule PrismaticClaude.ResourceRegistry.Parser do
     |> Enum.map(fn [_, step] -> String.trim(step) end)
     |> Enum.reject(&(&1 == ""))
 
-    if length(steps) > 0 do
+    if steps != [] do
       Map.put(metadata, "steps", steps)
     else
       metadata

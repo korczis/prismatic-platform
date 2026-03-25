@@ -1063,7 +1063,7 @@ defmodule PrismaticTranscendence.ZeroTrustArchitect do
       Enum.filter(verification_results, &(Map.get(&1, :trust_score, 100) < 70))
 
     risk_indicators =
-      if length(low_trust_components) > 0 do
+      if low_trust_components != [] do
         risk_indicators ++ ["Low trust score components detected"]
       else
         risk_indicators

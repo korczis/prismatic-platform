@@ -365,7 +365,7 @@ defmodule PrismaticTrinityNexus.AgentOrchestrator do
       end)
     end)
 
-    if length(selected) > 0 do
+    if selected != [] do
       {:ok, selected}
     else
       {:error, :no_available_agents}
@@ -619,7 +619,7 @@ defmodule PrismaticTrinityNexus.AgentOrchestrator do
   end
 
   defp calculate_aggregate_confidence(agent_results) do
-    if length(agent_results) > 0 do
+    if agent_results != [] do
       total_confidence = Enum.reduce(agent_results, 0, fn result, acc ->
         acc + result.confidence
       end)

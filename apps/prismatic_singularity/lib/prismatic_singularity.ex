@@ -628,7 +628,7 @@ defmodule PrismaticSingularity do
 
   defp calculate_replication_potential(patterns) do
     # Calculate how easily patterns can be replicated across domains
-    if length(patterns) == 0 do
+    if patterns == [] do
       0.0
     else
       common_factors = patterns

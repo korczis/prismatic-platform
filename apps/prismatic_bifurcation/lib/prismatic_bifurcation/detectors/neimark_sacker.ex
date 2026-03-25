@@ -524,7 +524,7 @@ defmodule PrismaticBifurcation.Detectors.NeimarkSacker do
       |> Enum.chunk_every(2, 1, :discard)
       |> Enum.map(fn [a, b] -> normalize_angle(b - a) end)
 
-    if length(angle_diffs) > 0 do
+    if angle_diffs != [] do
       Enum.sum(angle_diffs) / length(angle_diffs)
     else
       0.0
@@ -920,7 +920,7 @@ defmodule PrismaticBifurcation.Detectors.NeimarkSacker do
       abs(r - rounded) > detector.incommensurability_threshold
     end)
 
-    is_quasi_periodic = length(lag_ratios) > 0 and non_integer_ratios > length(lag_ratios) * 0.3
+    is_quasi_periodic = lag_ratios != [] and non_integer_ratios > length(lag_ratios) * 0.3
 
     # Compute regularity of peak pattern
     regularity = compute_peak_regularity(peaks)
@@ -1035,7 +1035,7 @@ defmodule PrismaticBifurcation.Detectors.NeimarkSacker do
 
     # Average rotation per iteration
     rotation_number =
-      if length(increments) > 0 do
+      if increments != [] do
         total_rotation = Enum.sum(increments)
         avg_rotation = total_rotation / length(increments)
         # Normalize to [0, 1]
