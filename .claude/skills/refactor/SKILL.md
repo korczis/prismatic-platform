@@ -17,6 +17,45 @@ success-metrics: All tests passing, performance maintained or improved, zero reg
 quality-gates: Impact analysis, safety validation, test coverage, performance comparison
 ---
 
+## Core Workflow
+
+When `/refactor` is invoked with "$ARGS" (a target description like "extract common patterns from controllers"):
+
+### Step 1: Understand the Target
+- Parse $ARGS to identify what to refactor
+- Read the target files/modules
+- Identify the specific smell: duplication, long functions, god module, tight coupling, etc.
+
+### Step 2: Analyze Impact
+- Use Grep to find all callers of functions being refactored
+- Identify test files that cover the target code
+- Assess risk: how many files will change?
+
+### Step 3: Plan the Refactoring
+- Describe the transformation clearly (before -> after)
+- List all files that need to change
+- Identify the safe order of changes (dependencies first)
+
+### Step 4: Execute
+- Apply changes in dependency order
+- After EACH file change, run `mix compile` to catch errors immediately
+- Never change behavior - refactoring preserves semantics
+
+### Step 5: Verify
+- Run `mix compile --warnings-as-errors`
+- Run `mix test` for all affected test files
+- Compare before/after behavior is identical
+
+### Step 6: Report
+Output: What was refactored, why, files changed, tests passing.
+
+Key rules:
+- NEVER change behavior during refactoring
+- If tests fail, the refactoring is wrong - fix or revert
+- Prefer small, incremental changes over big-bang rewrites
+
+---
+
 ### Example 2: Extract Shared Components
 ```bash
 /refactor "navigation-components extract-shared"

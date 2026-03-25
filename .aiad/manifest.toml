@@ -23,14 +23,14 @@ features = [
   "deterministic_output"
 ]
 
-# Verified Entity Counts (2025-12-13)
+# Verified Entity Counts (2026-03-25)
 [project.entity_counts]
-agents = 282
-commands = 138
+agents = 286
+commands = 141
 pipelines = 37
 workflows = 21
 prompts = 14
-total = 492
+total = 499
 
 # Meta-Evolution Configuration (v2.0.0 - Living Intelligence Standard)
 [meta_evolution]
@@ -1619,7 +1619,7 @@ agents = [
   "strategic-command.agent.md"
 ]
 
-# AIAD Infrastructure Agents (14)
+# AIAD Infrastructure Agents (16)
 [agents_registry.aiad_infrastructure]
 agents = [
   "aiad-adaptation-engine.agent.md",
@@ -1635,7 +1635,9 @@ agents = [
   "aiad-verification-engine.agent.md",
   "auto-evolution-engine.agent.md",
   "auto-ultimate-orchestrator.agent.md",
-  "meta-evolution-orchestrator.agent.md"
+  "meta-evolution-orchestrator.agent.md",
+  "mcp-stdio-transport.agent.md",
+  "agent-dsl-compiler.agent.md"
 ]
 
 # Evolution & Intelligence Agents (10)
@@ -1653,7 +1655,7 @@ agents = [
   "formal-reasoning-specialist.agent.md"
 ]
 
-# Quality & Enforcement Agents (12)
+# Quality & Enforcement Agents (14)
 [agents_registry.quality_enforcement]
 agents = [
   "absolute-enforcement-commander-v6.agent.md",
@@ -1667,7 +1669,9 @@ agents = [
   "quality-gate-enforcer.agent.md",
   "quality-gates-specialist.agent.md",
   "unsafe-map-access-specialist.agent.md",
-  "ramon-mode-guardian.agent.md"
+  "ramon-mode-guardian.agent.md",
+  "ast-doctrine-enforcer.agent.md",
+  "doctrine-compliance-macro.agent.md"
 ]
 
 # Development Specialists (21)
@@ -2005,12 +2009,12 @@ agents = [
 
 # Agent Registry Statistics
 [agents_registry.statistics]
-total_agents = 258
+total_agents = 262
 categories = 26
 supreme_command = 5
-aiad_infrastructure = 14
+aiad_infrastructure = 16
 evolution_intelligence = 10
-quality_enforcement = 12
+quality_enforcement = 14
 development_specialists = 20
 database_storage = 12
 architecture = 15
@@ -2034,8 +2038,8 @@ chatgpt_integration = 5
 societies_coordination = 4
 rc1_release = 3
 testing_validation = 4
-last_updated = "2025-12-10"
-synchronization_source = "EVOLVE Phase 3 - Complete Registry Synchronization"
+last_updated = "2026-03-25"
+synchronization_source = "MCP + AST Doctrine + Agent DSL + Doctrine Macro feature additions"
 
 # ============================================================================
 # PROMPTS REGISTRY (14 prompts)

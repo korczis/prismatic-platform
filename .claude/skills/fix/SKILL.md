@@ -17,6 +17,39 @@ success-metrics: Error resolved, root cause identified, prevention strategy docu
 quality-gates: Root cause validation, solution verification, regression test creation
 ---
 
+## Core Workflow
+
+When `/fix` is invoked with "$ARGS" (an error message, bug description, or stack trace):
+
+### Step 1: Parse the Error
+- Extract the error type, message, file path, and line number from $ARGS
+- If $ARGS contains a stack trace, identify the top frame (the actual error location)
+
+### Step 2: Read the Source
+- Read the file at the error location
+- Read surrounding context (±20 lines)
+- If it's a FunctionClauseError, read the function head patterns
+
+### Step 3: Diagnose Root Cause
+- Identify why the error occurs (wrong type, missing pattern, nil access, etc.)
+- Check if it's a symptom of a deeper issue (wrong data flowing from upstream)
+- Use Grep to find similar patterns that might also be affected
+
+### Step 4: Fix
+- Apply the minimal fix that addresses the root cause
+- Ensure the fix handles edge cases (nil, empty list, wrong type)
+- Follow project conventions (Map.get for plain maps in HEEx, String.to_existing_atom not String.to_atom)
+
+### Step 5: Verify
+- Run `mix compile --warnings-as-errors` to verify clean compilation
+- Run targeted tests: `mix test <relevant_test_file>`
+- If this is a bug fix, verify a regression test exists or create one
+
+### Step 6: Report
+Output: Root cause, fix applied, files changed, test results.
+
+---
+
 ### Example 2: LiveView Error
 ```bash
 /fix "LiveView mount error: ** (FunctionClauseError) no function clause matching in PrismaticWeb.DashboardLive.mount/3"

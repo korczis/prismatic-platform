@@ -17,6 +17,43 @@ success-metrics: ≥90% test coverage, all edge cases covered, property tests in
 quality-gates: Test validity, coverage threshold, edge case detection, performance tests
 ---
 
+## Core Workflow
+
+When `/test` is invoked with "$ARGS" (a module name, file path, or description):
+
+### Step 1: Identify Target
+- Parse $ARGS to determine what to test
+- If a module name: find the source file with Glob
+- If a file path: read it directly
+- If a description: search for relevant modules with Grep
+
+### Step 2: Read the Source
+- Read the target module's source code
+- Identify all public functions (def, not defp)
+- Note @spec types, @doc examples, and edge cases
+
+### Step 3: Find Existing Tests
+- Check for existing test file at the conventional path (test/app_name/module_name_test.exs)
+- If exists, read it to understand current coverage and avoid duplicates
+
+### Step 4: Generate Tests
+- For each untested public function, generate ExUnit test cases:
+  - Happy path (valid inputs -> expected output)
+  - Edge cases (nil, empty list, empty string, boundary values)
+  - Error cases (invalid inputs -> expected error tuple)
+- Use `describe "function_name/arity" do` blocks
+- Follow project patterns: `use ExUnit.Case, async: true` when no shared state
+
+### Step 5: Write & Verify
+- Write the test file (create new or append to existing)
+- Run `mix test <test_file>` to verify all tests pass
+- If tests fail, fix them (not the source code)
+
+### Step 6: Report
+Output: N tests generated, N passing, coverage of public functions.
+
+---
+
 ### Example 2: LiveView Component Tests
 ```bash
 /test "PrismaticWeb.DashboardLive"

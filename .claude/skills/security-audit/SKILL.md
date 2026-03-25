@@ -17,6 +17,46 @@ success-metrics: Zero critical vulnerabilities, OWASP compliance, security best 
 quality-gates: Vulnerability severity assessment, OWASP Top 10 compliance, remediation validation
 ---
 
+## Core Workflow
+
+When `/security-audit` is invoked with optional "$ARGS" (scope like "apps/prismatic_web" or "all"):
+
+### Step 1: Determine Scope
+- Default: recently changed files (`git diff --name-only HEAD~10 -- '*.ex'`)
+- If $ARGS specifies a path: scan that directory
+- If $ARGS is "all": scan all lib/ directories
+
+### Step 2: SEAL Doctrine Scan
+Run these checks in parallel using Grep:
+- **SQL Injection**: `fragment(".*#\{` in Ecto queries
+- **Hardcoded Secrets**: patterns like `api_key = "sk-`, `password = "`, `token = "`
+- **Code Eval**: `Code.eval_string`, `Code.eval_quoted` with user input
+- **Command Injection**: `System.cmd` with interpolated user input
+
+### Step 3: ZERO Doctrine Scan
+- **Bare Rescue**: `rescue _ ->` or `rescue _e ->` without specific exception
+- **Unsafe Atoms**: `String.to_atom` (should be `String.to_existing_atom`)
+- **Unsafe Binary**: `:erlang.binary_to_term` without `[:safe]`
+
+### Step 4: Dependency Audit
+```bash
+mix hex.audit 2>&1 | head -20
+```
+
+### Step 5: Authentication/Authorization Check
+- Grep for routes without authentication plugs
+- Check for missing CSRF protection
+- Look for open admin endpoints
+
+### Step 6: Report
+Output findings grouped by severity:
+- CRITICAL: SQL injection, hardcoded secrets, code eval
+- HIGH: bare rescue, unsafe atoms, missing auth
+- MEDIUM: dependency vulnerabilities
+- LOW: style issues
+
+Include file:line references and fix suggestions for each finding.
+
 ### Example 2: API Endpoint Security
 ```bash
 /security-audit "api-endpoints"

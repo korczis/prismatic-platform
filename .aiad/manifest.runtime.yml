@@ -251,6 +251,72 @@ slos:
   reasoning_throughput_min_per_min: 12
   blackboard_throughput_min_per_min: 5000
 
+  - id: "infrastructure.mcp_stdio"
+    role: foundation
+    capabilities:
+      - "mcp_transport"
+      - "platform_introspection"
+      - "claude_code_integration"
+    priority: 80
+    authority: 60
+    topics_pub:
+      - "mcp:tool_result"
+    topics_sub:
+      - "mcp:tool_request"
+    mcp_required: false
+    health_check_interval_ms: 10000
+    max_inflight: 8
+    restart_strategy: "transient"
+
+  - id: "quality.ast_doctrine_enforcer"
+    role: tactical
+    capabilities:
+      - "ast_analysis"
+      - "doctrine_enforcement"
+      - "zero_perf_seal_checking"
+    priority: 90
+    authority: 80
+    topics_pub:
+      - "quality:doctrine_violations"
+    topics_sub:
+      - "quality:check_request"
+    mcp_required: false
+    health_check_interval_ms: 30000
+    max_inflight: 16
+    restart_strategy: "transient"
+
+  - id: "meta.agent_dsl_compiler"
+    role: tactical
+    capabilities:
+      - "agent_dsl"
+      - "compile_time_validation"
+      - "ets_registry"
+    priority: 60
+    authority: 50
+    topics_pub:
+      - "agent:registry_update"
+    topics_sub: []
+    mcp_required: false
+    health_check_interval_ms: 60000
+    max_inflight: 4
+    restart_strategy: "permanent"
+
+  - id: "quality.doctrine_compliance_macro"
+    role: foundation
+    capabilities:
+      - "compile_time_doctrine"
+      - "moduledoc_enforcement"
+      - "spec_enforcement"
+    priority: 70
+    authority: 60
+    topics_pub:
+      - "quality:compile_warnings"
+    topics_sub: []
+    mcp_required: false
+    health_check_interval_ms: 60000
+    max_inflight: 4
+    restart_strategy: "permanent"
+
 # Monitoring configuration
 monitoring:
   telemetry_enabled: true
@@ -276,6 +342,6 @@ monitoring:
 # Metadata
 metadata:
   created: "2025-11-11"
-  updated: "2025-11-11"
+  updated: "2026-03-25"
   version: "1.0.0"
   schema_version: "1.0.0"
