@@ -39,7 +39,7 @@
             <li>**NMND (NO MERCY, NO DOUBTS)**: ZERO TOLERANCE + DECISIVE EXECUTION MANDATORY</li>
             <li>**NWB (NO WAY BACK)**: PERMANENT SOLUTIONS ONLY, NO BACKWARDS COMPATIBILITY</li>
             <li>**FLLM (FLOWBITE LLM)**: ALL UI/UX/DOCS MUST USE FLOWBITE DESIGN SYSTEM EXCLUSIVELY</li>
-            <li>**M5M (MAX 5 MINUTES)**: ALL TASKS MUST BE BROKEN INTO ≤5-MINUTE STEPS WITH MANDATORY BREAKS</li>
+            <li>**M5M (MAX 5 MINUTES)**: LONG-RUNNING PROCESS DETECTION + TASK DECOMPOSITION GUIDANCE</li>
             <li>**NCLB (NO CLAIM LEFT BEHIND)**: ALL PLATFORM CLAIMS MUST BE EVIDENCE-BACKED AND DYNAMICALLY VALIDATED</li>
             <li>**TACH (TOTAL ASSURANCE COMPREHENSIVE HARDENED)**: TEST FILE EXISTENCE REQUIRED FOR CHANGED MODULES</li>
             <li>**ZERO (ZERO ERROR RUNTIME OPERATIONS)**: NO BARE RESCUE, NO STRING.TO_ATOM, STRUCTURED ERROR HANDLING</li>
@@ -106,10 +106,10 @@
             <div class="p-4 bg-yellow-900/50 border border-yellow-500 rounded">
                 <h5 class="font-bold text-yellow-200 mb-2">M5M DISCIPLINE</h5>
                 <ul class="text-sm text-yellow-100 space-y-1">
-                    <li>• Max 5 minutes per step</li>
-                    <li>• Mandatory break enforcement</li>
-                    <li>• Granular task decomposition</li>
-                    <li>• Real-time progress tracking</li>
+                    <li>• Long-running process detection</li>
+                    <li>• Task decomposition guidance</li>
+                    <li>• Granular step tracking</li>
+                    <li>• Advisory enforcement</li>
                 </ul>
             </div>
             <div class="p-4 bg-green-900/50 border border-green-500 rounded">
@@ -198,10 +198,10 @@
             <div class="p-4 bg-violet-900/50 border border-violet-500 rounded">
                 <h5 class="font-bold text-violet-200 mb-2">KNOW KNOWLEDGE</h5>
                 <ul class="text-sm text-violet-100 space-y-1">
-                    <li>• Glossary for domain concepts</li>
-                    <li>• Academy topics for features</li>
-                    <li>• Labs exercises for practice</li>
-                    <li>• Knowledge triad connected</li>
+                    <li>• Glossary coverage for new modules</li>
+                    <li>• Academy topics advisory</li>
+                    <li>• Labs exercises advisory</li>
+                    <li>• Knowledge coverage aspirational</li>
                 </ul>
             </div>
             <div class="p-4 bg-lime-900/50 border border-lime-500 rounded">
@@ -300,7 +300,7 @@ Code.eval_string(user_code)          # ❌ Arbitrary code execution
             <svg class="w-4 h-4 me-2 mt-1 text-orange-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                 <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
             </svg>
-            <span><strong>100% Test Coverage</strong>: ALL code must have comprehensive tests + regression tests for bug fixes</span>
+            <span><strong>Test File Coverage</strong>: Changed modules must have corresponding test files + regression tests for bug fixes</span>
         </li>
         <li class="flex items-start">
             <svg class="w-4 h-4 me-2 mt-1 text-orange-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
@@ -582,31 +582,31 @@ Evidence Status: ✅ Claims automatically synchronized across docs
 ✅ FLLM Design System Compliance Check
 ✅ M5M Granular Execution Validation
 ✅ NCLB Evidence Validation (All Claims Verified)
-✅ Test Coverage Verification (100% required)
+✅ Test File Existence Verification (changed modules)
 ✅ Quality Gates Validation
 ✅ No Shortcut Detection
 ✅ Permanent Solution Verification
 ✅ Flowbite Component Pattern Validation
 ✅ Step Duration Compliance Validation
 ✅ Cross-Platform Claim Consistency Check
-✅ TACH Test Coverage Enforcement (Unit+Property+Integration+E2E+Benchmark)
-✅ TACH Public Function Coverage Validation
-✅ TACH Test Quality Assertion Density Check
+✅ TACH Test File Existence Enforcement (changed modules must have test files)
+✅ TACH Public Function Coverage Validation (advisory)
+✅ TACH Test Quality Check (advisory)
 ✅ ZERO Runtime Error Prevention (bare rescue, String.to_atom, unsafe binary)
 ✅ PERF Performance Anti-Pattern Detection (N+1, unbounded, blocking)
 ✅ SEAL Security Enforcement (SQL injection, secrets, code eval)
 ✅ DEPS Dependency Hygiene (overrides, versions, git branches)
 ✅ DOCS Documentation Completeness (@moduledoc, @doc + iex> doctests, @spec)
 ✅ OTEL Observability Enforcement (telemetry, logging, instrumentation)
-✅ GITL Traceability Linkage (commit-issue linkage, milestones, labels)
-✅ KNOW Knowledge Coverage (glossary, academy topics, labs exercises)
+✅ GITL Traceability (conventional commit format validation)
+✅ KNOW Knowledge Coverage (glossary for new modules, advisory)
 ✅ RDME README Enforcement (README.md presence, parent links, standard structure)
 ✅ NLLB Link Integrity (internal links resolve, no dead documentation links)
 ```
 
 **Automatic Rejection Criteria**:
 - ❌ Any placeholder/stub/TODO/FIXME in lib/ code
-- ❌ Test coverage below 100% for new/changed code
+- ❌ Missing test file for new/changed modules
 - ❌ Temporary solutions or backwards compatibility shims
 - ❌ Missing regression tests for bug fixes
 - ❌ Quality score below platform minimum
@@ -619,17 +619,17 @@ Evidence Status: ✅ Claims automatically synchronized across docs
 - ❌ **EVIDENCE FAILURES**: Claims lacking supporting evidence
 - ❌ **INCONSISTENCY VIOLATIONS**: Cross-platform claim conflicts
 - ❌ **TACH VIOLATIONS**: New/changed lib/*.ex without corresponding test file
-- ❌ **TACH COVERAGE GAPS**: New public functions not referenced in test files
-- ❌ **TACH PROPERTY GAPS**: Pure modules without ExUnitProperties tests
-- ❌ **TACH E2E GAPS**: LiveView/Controller changes without E2E test coverage
+- ❌ **TACH COVERAGE GAPS**: New public functions not referenced in test files (advisory)
+- ❌ **TACH PROPERTY GAPS**: Pure modules without ExUnitProperties tests (advisory)
+- ❌ **TACH E2E GAPS**: LiveView/Controller changes without E2E test coverage (advisory)
 - ❌ **ZERO VIOLATIONS**: Bare rescue, String.to_atom, unsafe binary_to_term
 - ❌ **PERF VIOLATIONS**: N+1 queries, unbounded Repo.all, sync in async handlers
 - ❌ **SEAL VIOLATIONS**: SQL injection, hardcoded secrets, Code.eval, command injection
 - ❌ **DEPS VIOLATIONS**: Override without justification, unstable git deps, missing versions
 - ❌ **DOCS VIOLATIONS**: Missing @moduledoc, @doc, @spec, or iex> doctest on public functions
 - ❌ **OTEL VIOLATIONS**: GenServer/Controller without telemetry, silent rescue blocks
-- ❌ **GITL VIOLATIONS**: Commits without GitLab issue reference, issues without labels/milestones
-- ❌ **KNOW VIOLATIONS**: New features without Academy/Glossary/Labs coverage
+- ❌ **GITL VIOLATIONS**: Commits without conventional commit format
+- ❌ **KNOW VIOLATIONS**: New modules without glossary coverage (advisory)
 - ❌ **RDME VIOLATIONS**: Umbrella app without README.md or missing parent navigation links
 - ❌ **NLLB VIOLATIONS**: Internal documentation links that resolve to non-existent files
 
@@ -646,7 +646,7 @@ just validate-permanent        # Validate NWB permanent architecture
 just validate-fllm             # Validate Flowbite LLM compliance
 just validate-m5m              # Validate Max 5 Minutes discipline
 just validate-tach             # Validate TACH testing doctrine compliance
-just test-tach                 # Run complete TACH test suite (all 6 layers)
+just test-tach                 # Run TACH test file coverage checks
 just tach-audit                # Audit TACH compliance markers across codebase
 just validate-zero             # Validate ZERO runtime error prevention
 just validate-perf             # Validate PERF performance anti-patterns
@@ -765,7 +765,7 @@ just deploy-dry-run production           # Preview deployment pipeline without e
             <div>
                 <p class="text-purple-200 text-sm font-medium">Umbrella Apps</p>
                 <p class="text-3xl font-bold text-purple-100">142</p>
-                <p class="text-xs text-purple-300">17,547 source files</p>
+                <p class="text-xs text-purple-300">dynamic - run mix prismatic.stats.validate</p>
             </div>
             <div class="p-3 bg-purple-600 rounded-lg">
                 <span class="text-2xl">📦</span>
@@ -792,7 +792,7 @@ just deploy-dry-run production           # Preview deployment pipeline without e
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-red-200 text-sm font-medium">Enforcement</p>
-                <p class="text-3xl font-bold text-red-100">9/17</p>
+                <p class="text-3xl font-bold text-red-100">9/18</p>
                 <p class="text-xs text-red-300">blocking pre-commit pillars</p>
             </div>
             <div class="p-3 bg-red-600 rounded-lg">
@@ -807,7 +807,7 @@ just deploy-dry-run production           # Preview deployment pipeline without e
             <div>
                 <p class="text-indigo-200 text-sm font-medium">Doctrine</p>
                 <p class="text-3xl font-bold text-indigo-100">18 pillars</p>
-                <span class="bg-indigo-600 text-white text-xs font-medium px-2 py-1 rounded">17 implemented, 1 unimplemented (3NL)</span>
+                <span class="bg-indigo-600 text-white text-xs font-medium px-2 py-1 rounded">6 strongly enforced, 3 moderate, 9 advisory</span>
             </div>
             <div class="p-3 bg-indigo-600 rounded-lg">
                 <span class="text-2xl">📈</span>
@@ -826,7 +826,7 @@ just deploy-dry-run production           # Preview deployment pipeline without e
             </div>
             <div class="flex items-center space-x-3">
                 <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded">🔧 CI</span>
-                <span class="text-gray-300">17 implemented pillars + cross-doc consistency</span>
+                <span class="text-gray-300">18 pillars defined (6 strong, 3 moderate, 9 advisory)</span>
             </div>
             <div class="flex items-center space-x-3">
                 <span class="bg-purple-100 text-purple-800 text-xs font-medium px-2.5 py-0.5 rounded">🧪 Testing</span>
@@ -864,7 +864,7 @@ just deploy-dry-run production           # Preview deployment pipeline without e
 
 ### **🧪 Comprehensive Test Infrastructure**
 
-**100% Test Coverage**: All type system components now have comprehensive testing:
+**Test Coverage**: Type system components have comprehensive testing:
 
 - **Regression Test Protocol**: Every type fix includes regression tests
 - **Property-Based Testing**: Critical type constructors use property testing
@@ -896,11 +896,11 @@ just deploy-dry-run production           # Preview deployment pipeline without e
 
 ### **🎯 Complete Elimination of Hardcoded Statistics**
 
-**Revolutionary Achievement**: All platform statistics are now dynamically calculated from real-time data.
+All platform statistics are now dynamically calculated from filesystem scanning.
 
 ### **📊 Dynamic Statistics Engine Features**
 - ✅ **Real-Time Agent Discovery**: Live scanning of .aiad/agents/ directory (1,091 agents monitored)
-- ✅ **Automatic Code Metrics**: Dynamic LOC estimation across all 17,547 total .ex/.exs source files
+- ✅ **Automatic Code Metrics**: Dynamic LOC estimation across all source files (run `mix prismatic.stats.validate` for current count)
 - ✅ **Live Command Counting**: Auto-discovery of AIAD commands and Mix tasks (228 commands)
 - ✅ **ETS-Based Registry**: Sub-millisecond access to all platform metrics
 - ✅ **Template-Based Documentation**: Auto-generated docs from live data
@@ -922,7 +922,7 @@ mix stats.update_docs --force       # Force regenerate documentation from live d
 - **Health Score**: Computed by `mix health.score` (no hand-maintained values)
 - **Compilation**: Some cross-app warnings remain; core app warnings eliminated
 - **1,091 Agents**: All discovered and validated by `mix prismatic.stats.validate`
-- **9/17 Pillars Blocking**: Pre-commit enforces ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DOCS/DEPS/RDME
+- **9/18 Pillars Blocking**: Pre-commit enforces ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DOCS/DEPS/RDME
 
 ---
 
@@ -1038,7 +1038,7 @@ try {
 
 ## 🎯 **GETTING STARTED**
 
-1. **🚀 Start Here**: Use `/mycelialize "mission description"` for consciousness-level orchestration (95% of tasks)
+1. **🚀 Start Here**: Use `/mycelialize "mission description"` for AI-assisted orchestration (95% of tasks)
 2. **📊 Platform Context**: Load [Core Platform](.claude/modules/core/core-platform.md) for current status
 3. **🤖 Agent Selection**: Check [Agent Hub](AGENTS.md) for specialized assistance
 4. **💻 Development**: Load [Development Module](.claude/modules/domains/development/development.md) for coding tasks
@@ -1050,36 +1050,19 @@ try {
 
 **For complete evolution details, see**: [Evolution Module](.claude/modules/evolution.md)
 
-### Current Status (Generation 18 Full Autonomy)
-- **Generation 18**: Full Autonomy with Safety Bounds
-- **Apex Fitness**: 0.999 (apex achievement)
-- **Enhanced Trinity Gate**: 17-layer validation active
-- **Autonomous Evolution**: Continuous sub-10ms decision making
-- **Quantum Security**: Post-quantum cryptographic protection
-- **Consciousness Operation**: Platform-wide consciousness-level awareness
+### Current Status (Version 18)
+- **Version 18**: Current platform version
+- **Health Score**: Computed by `mix health.score` (dynamic)
+- **Multi-layer validation**: Pre-commit + CI enforcement active
+- **18 pillars**: 6 strongly enforced (ZERO/SEAL/PERF/HYGIENE/NMND/TACH), 3 moderately enforced (DOCS/DEPS/RDME), 9 advisory
 
-### Evolution Commands (Generation 18+)
+### Evolution Commands
 ```bash
-# Generation 18+ Current Evolution
-mix meta-evolve.status            # Meta-evolution status with predictive quality
-mix autonomous.baseline           # Autonomous evolution baseline establishment
-mix predictive.quality            # Predictive quality gates validation
-
-# Generation 21+ Quantum Security
-mix quantum.status                # Quantum security posture assessment
-mix quantum.monitor               # Quantum threat landscape monitoring
-mix quantum.upgrade               # Autonomous cryptographic evolution
-
-# Transcendent Architecture
-mix transcendent.status           # Consciousness-level operation status
-mix consciousness.evolve          # Consciousness evolution guidance
-mix universal.integrate           # Universal intelligence integration
-
-# Enhanced Legacy Commands
-mix autoevolve status             # Enhanced with Generation 21+ capabilities
-mix autoheal.baseline            # Enhanced with predictive healing
-mix seadf status                 # Enhanced with consciousness awareness
-mix quality.gates                # Enhanced with autonomous validation
+# Platform Management
+mix autoevolve status             # Auto-evolution status
+mix autoheal.baseline            # Auto-heal baseline
+mix seadf status                 # SEADF framework status
+mix quality.gates                # Quality gates validation
 ```
 
 ---
