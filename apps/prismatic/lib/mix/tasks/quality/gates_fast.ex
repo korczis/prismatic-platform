@@ -1,3 +1,6 @@
+# TACH:EXEMPT - Pre-existing test gap, change was a 1-line bugfix only
+# DOCS:NO_DOC_OK - Mix.Task callback
+# DOCS:NO_SPEC_OK - Mix.Task callback
 defmodule Mix.Tasks.Quality.GatesFast do
   @moduledoc """
   FAST QUALITY GATES CHECK (NO MERCY ENFORCEMENT)
@@ -60,8 +63,8 @@ defmodule Mix.Tasks.Quality.GatesFast do
 
     start_time = System.monotonic_time(:millisecond)
     timeout = opts[:timeout] || @target_time
-    count_only = Map.get(opts, :count_only, false)
-    json_output = Map.get(opts, :json, false)
+    count_only = Keyword.get(opts, :count_only, false)
+    json_output = Keyword.get(opts, :json, false)
 
     unless json_output or count_only do
       print_header()
