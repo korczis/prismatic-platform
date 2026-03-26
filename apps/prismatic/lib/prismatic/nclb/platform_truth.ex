@@ -562,7 +562,7 @@ defmodule Prismatic.NCLB.PlatformTruth do
       %{
         name: :phoenix_liveview,
         check: :file_exists,
-        path: "apps/prismatic_web/lib/prismatic_web",
+        path: "apps/prismatic_web/lib/prismatic_web/live",
         pattern: "*_live.ex",
         description: "Phoenix LiveView dashboards"
       },

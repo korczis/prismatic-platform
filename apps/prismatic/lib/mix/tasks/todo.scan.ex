@@ -1,3 +1,4 @@
+# NMND:EXEMPT - Contains TODO/FIXME/HACK/XXX pattern strings for detection (scanner tool)
 defmodule Mix.Tasks.Todo.Scan do
   @moduledoc """
   Scan codebase for TODO, FIXME, HACK, and other markers.
@@ -237,7 +238,7 @@ defmodule Mix.Tasks.Todo.Scan do
   defp safe_priority_atom("high"), do: :high
   defp safe_priority_atom("urgent"), do: :urgent
   defp safe_priority_atom("critical"), do: :critical
-  defp safe_priority_atom(other), do: String.to_atom(other)
+  defp safe_priority_atom(_other), do: :normal
 
   defp maybe_limit(todos, nil), do: todos
   defp maybe_limit(todos, limit), do: Enum.take(todos, limit)
