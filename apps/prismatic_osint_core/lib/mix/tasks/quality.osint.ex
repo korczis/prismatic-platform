@@ -326,11 +326,14 @@ defmodule Mix.Tasks.Quality.Osint do
     alias PrismaticOsintCore.ToolRegistry
 
     case ToolRegistry.list_tools() do
-      {:ok, tools} when length(tools) >= 127 ->
-        :ok
+      {:ok, tools} when is_list(tools) ->
+        count = Enum.count(tools)
 
-      {:ok, tools} ->
-        {:error, "Only #{length(tools)} tools registered, expected 127+"}
+        if count >= 127 do
+          :ok
+        else
+          {:error, "Only #{count} tools registered, expected 127+"}
+        end
 
       {:error, reason} ->
         {:error, "Tool registration failed: #{reason}"}

@@ -437,7 +437,7 @@ defmodule Prismatic.MCP.Tools.HealthCheck do
       {"MCP Server Module", Code.ensure_loaded?(Prismatic.MCP.Server)},
       {"Claude Services Module", Code.ensure_loaded?(Prismatic.MCP.Tools.ClaudeServices)},
       {"MCP Config File", File.exists?(".claude/mcp-servers.json")},
-      {"Tool Definitions", length(Prismatic.MCP.Tools.ClaudeServices.list_tools()) > 0}
+      {"Tool Definitions", match?([_ | _], Prismatic.MCP.Tools.ClaudeServices.list_tools())}
     ]
 
     passed = Enum.all?(checks, fn {_, result} -> result end)

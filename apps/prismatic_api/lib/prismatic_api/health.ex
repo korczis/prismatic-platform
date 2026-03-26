@@ -540,7 +540,7 @@ defmodule PrismaticApi.Health do
     # Check if recovery actions are available for this app
     case PlatformCoordinator.get_recovery_options(app_name) do
       {:ok, options} ->
-        length(Map.get(options, :recovery_actions, [])) > 0
+        Map.get(options, :recovery_actions, []) != []
 
       {:error, _} ->
         false

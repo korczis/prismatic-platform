@@ -497,7 +497,7 @@ defmodule PrismaticTelemetry.AlertManager do
   defp is_similar_alert?(alert1, alert2) do
     # Check if alerts are similar based on source, tags, and content
     source_match = alert1.source == alert2.source
-    tag_overlap = length(alert1.tags -- (alert1.tags -- alert2.tags)) > 0
+    tag_overlap = (alert1.tags -- (alert1.tags -- alert2.tags)) != []
     title_similarity = string_similarity(alert1.title, alert2.title) > 0.7
 
     source_match || tag_overlap || title_similarity

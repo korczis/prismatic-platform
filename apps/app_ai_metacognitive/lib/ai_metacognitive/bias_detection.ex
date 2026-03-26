@@ -185,7 +185,7 @@ defmodule AppAiMetacognitive.BiasDetection do
     low_evidence_count =
       Enum.count(steps, fn s ->
         evidence = Map.get(s, :evidence, [])
-        length(evidence) < 2 and Map.get(s, :confidence, 0) > 0.8
+        Enum.count(evidence) < 2 and Map.get(s, :confidence, 0) > 0.8
       end)
 
     if avg_confidence > 0.85 and low_evidence_count > 0 do
@@ -198,7 +198,7 @@ defmodule AppAiMetacognitive.BiasDetection do
           affected_steps:
             steps
             |> Enum.filter(fn s ->
-              length(Map.get(s, :evidence, [])) < 2 and Map.get(s, :confidence, 0) > 0.8
+              Enum.count(Map.get(s, :evidence, [])) < 2 and Map.get(s, :confidence, 0) > 0.8
             end)
             |> Enum.map(& &1.id)
         }

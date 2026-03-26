@@ -279,9 +279,10 @@ defmodule PrismaticTelemetry.PerformancePredictor do
   defp calculate_trend_coefficient(model, _config) do
     data_points = Enum.reverse(model.data_points)
 
-    if length(data_points) >= 10 do
+    n = Enum.count(data_points)
+
+    if n >= 10 do
       # Simple linear regression
-      n = length(data_points)
       x_values = Enum.with_index(data_points, fn _, i -> i end)
       y_values = Enum.map(data_points, & &1.value)
 

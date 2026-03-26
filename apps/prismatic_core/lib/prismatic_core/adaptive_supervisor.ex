@@ -1142,12 +1142,16 @@ defmodule PrismaticCore.AdaptiveSupervisor do
   Detects recurring patterns in historical performance data.
   """
   @spec detect_patterns([load_pattern()]) :: [%{pattern: map(), frequency: float(), impact: float()}]
-  def detect_patterns(historical_data) when length(historical_data) >= 10 do
-    historical_data
-    |> normalize_data()
-    |> find_recurring_sequences()
-    |> analyze_pattern_impacts()
-    |> rank_patterns_by_significance()
+  def detect_patterns(historical_data) when is_list(historical_data) do
+    if Enum.count(historical_data) >= 10 do
+      historical_data
+      |> normalize_data()
+      |> find_recurring_sequences()
+      |> analyze_pattern_impacts()
+      |> rank_patterns_by_significance()
+    else
+      []
+    end
   end
 
   def detect_patterns(_insufficient_data), do: []
@@ -1224,7 +1228,7 @@ defmodule PrismaticCore.AdaptiveSupervisor do
 
     # Update learned patterns if learning is enabled
     new_patterns =
-      if state.adaptation_config.enable_learning and length(new_history) >= 10 do
+      if state.adaptation_config.enable_learning and Enum.count(new_history) >= 10 do
         patterns = detect_patterns(new_history)
         Map.put(state.adaptation_state.learned_patterns, :current, patterns)
       else
@@ -1354,11 +1358,13 @@ defmodule PrismaticCore.AdaptiveSupervisor do
   defp calculate_trend(_insufficient_data), do: 0.0
 
   defp calculate_prediction_confidence(usage_trends) do
-    if length(usage_trends) >= 10 do
+    count = Enum.count(usage_trends)
+
+    if count >= 10 do
       # Calculate variance in the trends
       cpu_values = Enum.map(usage_trends, & &1.cpu_usage)
-      mean = Enum.sum(cpu_values) / length(cpu_values)
-      variance = Enum.sum(for v <- cpu_values, do: :math.pow(v - mean, 2)) / length(cpu_values)
+      mean = Enum.sum(cpu_values) / count
+      variance = Enum.sum(for v <- cpu_values, do: :math.pow(v - mean, 2)) / count
 
       # Lower variance = higher confidence
       max(0.1, min(1.0, 1.0 - variance / mean))
@@ -1705,27 +1711,33 @@ defmodule PrismaticCore.AdaptiveSupervisor do
 
   defp normalize_data(data), do: data
 
-  defp find_recurring_sequences(data) when length(data) >= 10 do
-    # Dynamic Time Warping (DTW) for sequence pattern detection
-    sequences = sliding_window_sequences(data, window_size: 5)
+  defp find_recurring_sequences(data) when is_list(data) do
+    data_count = Enum.count(data)
 
-    # Find similar sequences using DTW distance
-    pattern_groups = Enum.reduce(sequences, %{}, fn sequence, acc ->
-      best_match = find_best_sequence_match(sequence, Map.keys(acc))
+    if data_count < 10 do
+      []
+    else
+      # Dynamic Time Warping (DTW) for sequence pattern detection
+      sequences = sliding_window_sequences(data, window_size: 5)
 
-      # best_match currently always returns :no_match (stub implementation)
-      case best_match do
-        :no_match ->
-          Map.put(acc, generate_pattern_key(sequence), [sequence])
-      end
-    end)
+      # Find similar sequences using DTW distance
+      pattern_groups = Enum.reduce(sequences, %{}, fn sequence, acc ->
+        best_match = find_best_sequence_match(sequence, Map.keys(acc))
 
-    # Filter patterns by minimum occurrence frequency
-    min_occurrences = max(2, div(length(data), 20))
+        # best_match currently always returns :no_match (stub implementation)
+        case best_match do
+          :no_match ->
+            Map.put(acc, generate_pattern_key(sequence), [sequence])
+        end
+      end)
 
-    pattern_groups
-    |> Enum.filter(fn {_pattern, occurrences} -> length(occurrences) >= min_occurrences end)
-    |> Enum.map(fn {pattern, occurrences} -> %{pattern: pattern, count: length(occurrences)} end)
+      # Filter patterns by minimum occurrence frequency
+      min_occurrences = max(2, div(data_count, 20))
+
+      pattern_groups
+      |> Enum.filter(fn {_pattern, occurrences} -> Enum.count(occurrences) >= min_occurrences end)
+      |> Enum.map(fn {pattern, occurrences} -> %{pattern: pattern, count: Enum.count(occurrences)} end)
+    end
   end
 
   defp find_recurring_sequences(_insufficient_data), do: []
@@ -1971,17 +1983,23 @@ defmodule PrismaticCore.AdaptiveSupervisor do
   defp apply_principal_component_analysis(features), do: features
 
   # Optimal Cluster Count Finding (Elbow Method)
-  defp find_optimal_cluster_count(features) when length(features) >= 10 do
-    max_k = min(10, div(length(features), 3))
-    k_values = 2..max_k
+  defp find_optimal_cluster_count(features) when is_list(features) do
+    feature_count = Enum.count(features)
 
-    wcss_values = Enum.map(k_values, fn k ->
-      clusters = simple_kmeans(features, k)
-      within_cluster_sum_of_squares(clusters)
-    end)
+    if feature_count >= 10 do
+      max_k = min(10, div(feature_count, 3))
+      k_values = 2..max_k
 
-    # Find elbow using second derivative
-    find_elbow_point(k_values, wcss_values)
+      wcss_values = Enum.map(k_values, fn k ->
+        clusters = simple_kmeans(features, k)
+        within_cluster_sum_of_squares(clusters)
+      end)
+
+      # Find elbow using second derivative
+      find_elbow_point(k_values, wcss_values)
+    else
+      2
+    end
   end
 
   defp find_optimal_cluster_count(_features), do: 2

@@ -499,7 +499,7 @@ defmodule IRPVM.ArchitectureHardening do
     parts = String.split(key, ":")
 
     case parts do
-      [namespace | rest] when length(rest) >= 1 ->
+      [namespace | [_ | _] = rest] ->
         # Check if last part is a hash suffix (8 lowercase hex chars)
         {components, hash} =
           case List.last(rest) do

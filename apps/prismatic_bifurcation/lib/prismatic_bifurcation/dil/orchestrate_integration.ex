@@ -716,7 +716,7 @@ defmodule PrismaticBifurcation.DIL.OrchestrateIntegration do
     |> Enum.map(fn {_k, v} -> v end)
 
     # Ensure minimum data for analysis
-    if length(numerical_values) >= 10 do
+    if Enum.count(numerical_values) >= 10 do
       numerical_values
     else
       # Generate synthetic data if not enough

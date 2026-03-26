@@ -168,7 +168,7 @@ defmodule PrismaticNabla.Levels.BeliefFormation do
 
     # Form beliefs from each group
     Enum.flat_map(grouped, fn {_key, group_signals} ->
-      if length(group_signals) >= 1 do
+      if group_signals != [] do
         form_belief_from_group(group_signals, context)
       else
         []

@@ -1009,10 +1009,10 @@ defmodule PrismaticSafety.CrossAppIntegrationMapper do
 
     overall_health =
       cond do
-        length(cycles) >= 3 or length(hotspots) >= 5 or failure_rate > 0.05 ->
+        Enum.count(cycles) >= 3 or Enum.count(hotspots) >= 5 or failure_rate > 0.05 ->
           :critical
 
-        length(cycles) >= 1 or length(hotspots) >= 2 or failure_rate > 0.02 ->
+        cycles != [] or Enum.count(hotspots) >= 2 or failure_rate > 0.02 ->
           :warning
 
         true ->
@@ -1161,8 +1161,8 @@ defmodule PrismaticSafety.CrossAppIntegrationMapper do
       },
       healthStatus:
         cond do
-          length(cycles) >= 3 -> "CRITICAL"
-          length(cycles) >= 1 -> "WARNING"
+          Enum.count(cycles) >= 3 -> "CRITICAL"
+          cycles != [] -> "WARNING"
           true -> "HEALTHY"
         end,
       generatedAt: DateTime.to_iso8601(DateTime.utc_now())

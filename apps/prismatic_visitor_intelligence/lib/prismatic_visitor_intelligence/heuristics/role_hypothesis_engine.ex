@@ -1319,11 +1319,13 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine do
 
   defp calculate_depth_score(pages) do
     # Higher score for more pages viewed
+    page_count = Enum.count(pages)
+
     cond do
-      length(pages) >= 20 -> 1.0
-      length(pages) >= 10 -> 0.8
-      length(pages) >= 5 -> 0.6
-      length(pages) >= 3 -> 0.4
+      page_count >= 20 -> 1.0
+      page_count >= 10 -> 0.8
+      page_count >= 5 -> 0.6
+      page_count >= 3 -> 0.4
       true -> 0.2
     end
   end

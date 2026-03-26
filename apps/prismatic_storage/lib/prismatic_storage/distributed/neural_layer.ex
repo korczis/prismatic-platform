@@ -184,7 +184,7 @@ defmodule PrismaticStorage.Distributed.NeuralLayer do
 
       # Update models if enough new samples collected
       updated_models =
-        if length(updated_history) >= 10 and
+        if Enum.count(updated_history) >= 10 and
              should_retrain?(state.performance_metrics) do
           retrain_optimization_models(state.optimization_models, updated_history)
         else

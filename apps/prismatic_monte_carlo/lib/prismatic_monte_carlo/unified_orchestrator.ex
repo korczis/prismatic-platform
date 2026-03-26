@@ -777,7 +777,9 @@ defmodule PrismaticMonteCarlo.UnifiedOrchestrator do
   defp analyze_domain(data, iterations) do
     numeric_values = extract_numeric_series(data)
 
-    if length(numeric_values) >= 10 do
+    count = Enum.count(numeric_values)
+
+    if count >= 10 do
       samples =
         for _ <- 1..iterations do
           Enum.random(numeric_values)
@@ -785,7 +787,7 @@ defmodule PrismaticMonteCarlo.UnifiedOrchestrator do
 
       compute_statistics(samples)
     else
-      %{insufficient_data: true, count: length(numeric_values)}
+      %{insufficient_data: true, count: count}
     end
   end
 

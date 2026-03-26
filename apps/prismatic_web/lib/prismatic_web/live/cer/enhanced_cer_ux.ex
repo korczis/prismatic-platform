@@ -248,8 +248,7 @@ defmodule PrismaticWeb.Cer.EnhancedCerUX do
     ~H"""
     <div
       id="enhanced-vetting-modal"
-      class="fixed inset-0 z-50 overflow-y-auto"
-      style="display: none;"
+      class="fixed inset-0 z-50 overflow-y-auto hidden"
       data-test="vetting-modal"
     >
       <!-- Backdrop -->

@@ -1295,7 +1295,7 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
               |> Enum.chunk_every(2, 1, :discard)
               |> Enum.count(fn [a, b] -> b > a end)
 
-            increases / (length(values) - 1) > 0.7
+            increases / (Enum.count(values) - 1) > 0.7
         end
     end
   end

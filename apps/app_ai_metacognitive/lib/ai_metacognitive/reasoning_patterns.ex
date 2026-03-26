@@ -88,7 +88,7 @@ defmodule AppAiMetacognitive.ReasoningPatterns do
     conclusion_count = Enum.count(types, &(&1 == :conclusion))
 
     # Determine dominant type
-    has_deps = Enum.any?(steps, fn s -> length(Map.get(s, :depends_on, [])) > 0 end)
+    has_deps = Enum.any?(steps, fn s -> Map.get(s, :depends_on, []) != [] end)
 
     type =
       cond do
@@ -164,7 +164,7 @@ defmodule AppAiMetacognitive.ReasoningPatterns do
     # Evidence chain integrity
     evidence_coverage =
       if steps != [] do
-        with_evidence = Enum.count(steps, fn s -> length(Map.get(s, :evidence, [])) > 0 end)
+        with_evidence = Enum.count(steps, fn s -> Map.get(s, :evidence, []) != [] end)
         with_evidence / length(steps)
       else
         0.0

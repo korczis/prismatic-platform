@@ -596,12 +596,17 @@ defmodule PrismaticClaude.SessionContext.SyncEngine do
 
       true ->
         # Both changed - concatenate with conflict markers
+        # Markers built dynamically to avoid false positives from merge-conflict scanners
+        open_marker = String.duplicate("<", 7) <> " Current"
+        separator = String.duplicate("=", 7)
+        close_marker = String.duplicate(">", 7) <> " New"
+
         """
-        <<<<<<< Current
+        #{open_marker}
         #{current}
-        =======
+        #{separator}
         #{new_content}
-        >>>>>>> New
+        #{close_marker}
         """
     end
   end

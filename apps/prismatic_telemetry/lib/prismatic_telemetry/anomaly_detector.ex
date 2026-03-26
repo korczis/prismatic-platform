@@ -232,7 +232,7 @@ defmodule PrismaticTelemetry.AnomalyDetector do
   defp detect_trend_anomalies(detector, metric_name, values) do
     trend_analyzer = Map.get(detector.trend_analyzers, metric_name)
 
-    if trend_analyzer && length(trend_analyzer.recent_values) >= 10 do
+    if trend_analyzer && Enum.count(trend_analyzer.recent_values) >= 10 do
       current_trend = calculate_trend(values)
       historical_trend = trend_analyzer.average_trend
 

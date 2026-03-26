@@ -210,7 +210,7 @@ defmodule AppAiMetacognitive.SelfModel do
     # Inference steps with dependencies = deductive reasoning
     deductive_count =
       Enum.count(steps, fn s ->
-        Map.get(s, :type) == :inference and length(Map.get(s, :depends_on, [])) > 0
+        Map.get(s, :type) == :inference and Map.get(s, :depends_on, []) != []
       end)
 
     result =
@@ -240,7 +240,7 @@ defmodule AppAiMetacognitive.SelfModel do
 
     # Low evidence counts = data insufficiency
     low_evidence_count =
-      Enum.count(steps, fn s -> length(Map.get(s, :evidence, [])) == 0 end)
+      Enum.count(steps, fn s -> Map.get(s, :evidence, []) == [] end)
 
     result =
       if low_evidence_count > 0,
@@ -259,7 +259,7 @@ defmodule AppAiMetacognitive.SelfModel do
     has_abductive = Enum.any?(steps, fn s -> Map.get(s, :type) == :abduction end)
 
     result =
-      if not has_abductive and length(steps) > 2,
+      if not has_abductive and Enum.count(steps) > 2,
         do: [:abductive_reasoning | result],
         else: result
 
@@ -275,13 +275,13 @@ defmodule AppAiMetacognitive.SelfModel do
 
     # Sequential if steps have sequential dependencies
     has_sequential =
-      Enum.any?(steps, fn s -> length(Map.get(s, :depends_on, [])) > 0 end)
+      Enum.any?(steps, fn s -> Map.get(s, :depends_on, []) != [] end)
 
     result = if has_sequential, do: [:sequential | result], else: result
 
     # Evidence-based if multiple evidence sources
     has_multi_evidence =
-      Enum.any?(steps, fn s -> length(Map.get(s, :evidence, [])) >= 2 end)
+      Enum.any?(steps, fn s -> Enum.count(Map.get(s, :evidence, [])) >= 2 end)
 
     result = if has_multi_evidence, do: [:evidence_based | result], else: result
 

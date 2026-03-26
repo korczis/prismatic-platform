@@ -1377,8 +1377,7 @@ defmodule PrismaticWeb.CerDashboardLive do
               </div>
               <div class="w-full bg-white/10 rounded-full h-2.5">
                 <div
-                  class="bg-gradient-to-r from-green-500 via-yellow-500 to-red-500 h-2.5 rounded-full"
-                  style="width: 100%"
+                  class="bg-gradient-to-r from-green-500 via-yellow-500 to-red-500 h-2.5 rounded-full w-full"
                 >
                 </div>
               </div>

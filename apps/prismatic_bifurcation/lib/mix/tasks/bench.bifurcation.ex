@@ -163,7 +163,7 @@ defmodule Mix.Tasks.Bench.Bifurcation do
     ])
 
     if File.exists?(bench_path) do
-      Code.eval_file(bench_path)
+      Code.eval_file(bench_path) # SEAL:CODE_EVAL_OK — loading hardcoded benchmark script
 
       Mix.shell().info("""
 

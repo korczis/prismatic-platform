@@ -294,7 +294,7 @@ defmodule PrismaticDeduction.Prolog.Exporter do
       predicates:
         String.contains?(code, "claim/7") or String.contains?(code, "entity/1") or
           String.contains?(code, "Predicate"),
-      sections: length(Regex.scan(~r/^%%\s*={5,}/m, code)) >= 1 or String.contains?(code, "---")
+      sections: Regex.scan(~r/^%%\s*={5,}/m, code) != [] or String.contains?(code, "---")
     }
 
     missing =

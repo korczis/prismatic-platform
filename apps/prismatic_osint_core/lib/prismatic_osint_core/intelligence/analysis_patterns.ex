@@ -681,7 +681,7 @@ defmodule PrismaticOsintCore.Intelligence.AnalysisPatterns do
 
     # Adjust based on evidence volume
     volume_factor =
-      if length(evidence) >= 10 do
+      if Enum.count(evidence) >= 10 do
         1.1
       else
         0.9

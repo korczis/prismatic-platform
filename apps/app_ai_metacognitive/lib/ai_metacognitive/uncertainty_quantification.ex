@@ -206,7 +206,7 @@ defmodule AppAiMetacognitive.UncertaintyQuantification do
 
     # Check for evidence gaps
     has_evidence_gaps =
-      Enum.any?(steps, fn s -> length(Map.get(s, :evidence, [])) == 0 end)
+      Enum.any?(steps, fn s -> Map.get(s, :evidence, []) == [] end)
 
     result = if has_evidence_gaps, do: [:evidence_gaps | result], else: result
 

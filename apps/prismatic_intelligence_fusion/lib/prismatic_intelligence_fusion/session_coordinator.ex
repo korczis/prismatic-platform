@@ -694,7 +694,7 @@ defmodule PrismaticIntelligenceFusion.SessionCoordinator do
   @spec academy_phase_complete?(map()) :: boolean()
   defp academy_phase_complete?(state) do
     # Academy phase is complete when we have at least one case generated
-    length(state.academy_cases) >= 1
+    state.academy_cases != []
   end
 
   @spec subscribe_to_pubsub(String.t()) :: :ok
