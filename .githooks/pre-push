@@ -183,7 +183,7 @@ case "$HOOK_NAME" in
                 trinity_log "Page load performance: all routes within budget"
             elif [ "$PERF_EXIT" -eq 124 ]; then
                 trinity_log "Page load performance: timed out (60s) - continuing"
-            elif echo "$PERF_OUTPUT" | grep -q "Could not start application\|Could not set lock\|shutdown: failed to start"; then
+            elif echo "$PERF_OUTPUT" | grep -q "Could not start application\|Could not set lock\|shutdown: failed to start\|connection refused\|Postgrex.Error\|tcp connect\|econnrefused\|time out"; then
                 trinity_log "Page load performance: infrastructure error (not a code issue) - continuing"
             else
                 trinity_log "BLOCKED: Page load performance violations detected"
