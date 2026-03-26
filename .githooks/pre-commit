@@ -22,16 +22,16 @@ if [ -z "$STAGED_FILES" ]; then
 fi
 
 # Layer 1: Canonical Elixir enforcement
-# Block on critical runtime pillars (ZERO, SEAL, PERF) only.
-# Other pillars (DOCS, OTEL, TACH, FLLM) are advisory to allow
-# mechanical changes on files with pre-existing gaps.
+# Block on critical pillars: runtime safety + code quality + hygiene
+# ZERO/SEAL/PERF = runtime safety, NMND = no stubs, TACH = test coverage,
+# DOCS = documentation, HYGIENE = OS metadata prevention
 if command -v mix &>/dev/null; then
-  echo "Running mix check.doctrines --changed --pillar zero,seal,perf ..."
-  if mix check.doctrines --changed --pillar zero,seal,perf 2>/dev/null; then
-    echo "Doctrine enforcement passed (critical pillars)"
+  echo "Running mix check.doctrines --changed --pillar zero,seal,perf,hygiene,nmnd,tach,docs ..."
+  if mix check.doctrines --changed --pillar zero,seal,perf,hygiene,nmnd,tach,docs 2>/dev/null; then
+    echo "Doctrine enforcement passed (7 blocking pillars)"
     exit 0
   else
-    echo "Critical doctrine violations found (ZERO/SEAL/PERF)"
+    echo "Doctrine violations found (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DOCS)"
     exit 1
   fi
 fi
