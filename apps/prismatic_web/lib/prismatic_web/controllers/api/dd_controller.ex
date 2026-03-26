@@ -18,6 +18,8 @@ defmodule PrismaticWeb.API.DdController do
   alias Prismatic.DD.SourceRegistry
   alias PrismaticWeb.ErrorView
 
+  require Logger
+
   action_fallback PrismaticWeb.FallbackController
 
   @doc """
@@ -29,9 +31,9 @@ defmodule PrismaticWeb.API.DdController do
   interactive graph visualization in glossary.
   """
   def entities_graph_live(conn, params) do
-    limit = min(1000, String.to_integer(params["limit"] || "100"))
+    limit = min(1000, safe_to_integer(params["limit"], 100))
     center_entity = params["center_entity"]
-    depth = min(5, String.to_integer(params["depth"] || "2"))
+    depth = min(5, safe_to_integer(params["depth"], 2))
 
     case get_real_entity_graph(center_entity, limit, depth) do
       {:ok, graph_data} ->
@@ -57,7 +59,7 @@ defmodule PrismaticWeb.API.DdController do
   """
   def ownership_chains(conn, params) do
     target_entity = params["target_entity"]
-    max_depth = min(10, String.to_integer(params["max_depth"] || "5"))
+    max_depth = min(10, safe_to_integer(params["max_depth"], 5))
 
     case get_ownership_chains(target_entity, max_depth) do
       {:ok, chains} ->
@@ -123,7 +125,7 @@ defmodule PrismaticWeb.API.DdController do
   def search_entities(conn, params) do
     query = params["query"]
     entity_types = params["entity_types"] || []
-    limit = min(100, String.to_integer(params["limit"] || "20"))
+    limit = min(100, safe_to_integer(params["limit"], 20))
 
     case search_entities_in_graph(query, entity_types, limit) do
       {:ok, results} ->
@@ -152,8 +154,9 @@ defmodule PrismaticWeb.API.DdController do
         get_centered_graph(entity, depth, limit)
     end
   rescue
-    error ->
-      {:error, "Failed to query entity graph: #{inspect(error)}"}
+    e in [ArgumentError, RuntimeError, FunctionClauseError, ErlangError] ->
+      Logger.error("[DdController] Entity graph query failed: #{Exception.message(e)}")
+      {:error, "Failed to query entity graph: #{Exception.message(e)}"}
   end
 
   defp get_graph_sample(limit) do
@@ -522,8 +525,9 @@ defmodule PrismaticWeb.API.DdController do
        data_quality: calculate_data_quality_metrics()
      }}
   rescue
-    error ->
-      {:error, "Failed to get entity statistics: #{inspect(error)}"}
+    e in [ArgumentError, RuntimeError, FunctionClauseError, ErlangError] ->
+      Logger.error("[DdController] Entity statistics failed: #{Exception.message(e)}")
+      {:error, "Failed to get entity statistics: #{Exception.message(e)}"}
   end
 
   defp transform_stats_results(results) when is_list(results) do
@@ -550,14 +554,51 @@ defmodule PrismaticWeb.API.DdController do
   end
 
   defp calculate_data_quality_metrics do
+    # Dynamic quality assessment based on available data
+    entities = safe_entity_count()
+    relationships = safe_relationship_count()
+
+    completeness =
+      if entities > 0 and relationships > 0, do: min(100.0, entities / 10.0), else: 0.0
+
     %{
-      completeness: 94.2,
-      accuracy: 96.8,
-      consistency: 98.1,
-      timeliness: 92.5,
-      overall_score: 95.4
+      completeness: Float.round(completeness, 1),
+      entities_loaded: entities,
+      relationships_loaded: relationships,
+      source: "live_ets_data"
     }
   end
+
+  @spec safe_entity_count() :: non_neg_integer()
+  defp safe_entity_count do
+    length(PrismaticDd.list_entities())
+  rescue
+    e in [ArgumentError, RuntimeError, ErlangError, UndefinedFunctionError] ->
+      Logger.debug("[DdController] Entity count unavailable: #{Exception.message(e)}")
+      0
+  end
+
+  @spec safe_relationship_count() :: non_neg_integer()
+  defp safe_relationship_count do
+    length(PrismaticDd.list_relationships())
+  rescue
+    e in [ArgumentError, RuntimeError, ErlangError, UndefinedFunctionError] ->
+      Logger.debug("[DdController] Relationship count unavailable: #{Exception.message(e)}")
+      0
+  end
+
+  @spec safe_to_integer(String.t() | nil, integer()) :: integer()
+  defp safe_to_integer(nil, default), do: default
+
+  defp safe_to_integer(str, default) when is_binary(str) do
+    case Integer.parse(str) do
+      {val, _rest} -> val
+      :error -> default
+    end
+  end
+
+  defp safe_to_integer(val, _default) when is_integer(val), do: val
+  defp safe_to_integer(_, default), do: default
 
   defp search_entities_in_graph(query, entity_types, limit) when is_binary(query) do
     type_filter = if entity_types == [], do: "", else: build_type_filter(entity_types)
