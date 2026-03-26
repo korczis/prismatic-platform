@@ -8,6 +8,8 @@ defmodule PrismaticWeb.OsintInvestigateLive do
 
   use PrismaticWeb, :live_view
 
+  require Logger
+
   alias PrismaticWeb.Contexts.OsintPersistent
 
   # Enterprise configuration
@@ -18,8 +20,13 @@ defmodule PrismaticWeb.OsintInvestigateLive do
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to investigation updates
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "investigations")
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "osint_updates")
+      try do
+        Phoenix.PubSub.subscribe(Prismatic.PubSub, "investigations")
+        Phoenix.PubSub.subscribe(Prismatic.PubSub, "osint_updates")
+      rescue
+        e in [ArgumentError, RuntimeError] ->
+          Logger.warning("PubSub subscribe failed: #{inspect(e)}")
+      end
     end
 
     socket =
@@ -211,8 +218,15 @@ defmodule PrismaticWeb.OsintInvestigateLive do
   end
 
   defp load_investigation_details(socket, investigation) do
-    {:ok, details} = OsintPersistent.get_investigation_details(investigation.id)
-    assign(socket, :investigation_details, details)
+    case OsintPersistent.get_investigation_details(investigation.id) do
+      {:ok, details} ->
+        assign(socket, :investigation_details, details)
+
+      {:error, reason} ->
+        require Logger
+        Logger.warning("Failed to load investigation details for #{investigation.id}: #{inspect(reason)}")
+        assign(socket, :investigation_details, %{})
+    end
   end
 
   defp assign_metrics(socket) do

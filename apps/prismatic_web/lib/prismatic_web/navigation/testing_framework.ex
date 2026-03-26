@@ -108,7 +108,7 @@ defmodule PrismaticWeb.Navigation.TestingFramework do
     routes = RouteValidator.extract_sidebar_routes()
     {:ok, routes}
   rescue
-    error -> {:error, error}
+    error in [RuntimeError, ArgumentError] -> {:error, error}
   end
 
   defp discover_navigation_components do
@@ -342,7 +342,7 @@ defmodule PrismaticWeb.Navigation.TestingFramework do
         duration_ms: 1500
       }
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         %{
           status: :failed,
           error: error,
@@ -364,7 +364,7 @@ defmodule PrismaticWeb.Navigation.TestingFramework do
         duration_ms: 800
       }
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         %{
           status: :failed,
           error: error,
@@ -386,7 +386,7 @@ defmodule PrismaticWeb.Navigation.TestingFramework do
         duration_ms: 2200
       }
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         %{
           status: :failed,
           error: error,

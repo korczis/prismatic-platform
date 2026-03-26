@@ -12,15 +12,25 @@ defmodule PrismaticWeb.OsintCasesLive do
 
   use PrismaticWeb, :live_view
 
+  require Logger
+
   alias Prismatic.Investigations
   alias PrismaticWeb.Components.OsintInvestigationForm
+
+  @allowed_sort_fields ~w(identifier status priority inserted_at updated_at)
+  @allowed_filter_values ~w(initialized running completed failed low normal high critical email url ico person organization)
 
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to case updates for real-time synchronization
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "cases")
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "epistemic_runs")
+      try do
+        Phoenix.PubSub.subscribe(Prismatic.PubSub, "cases")
+        Phoenix.PubSub.subscribe(Prismatic.PubSub, "epistemic_runs")
+      rescue
+        e in [ArgumentError, RuntimeError] ->
+          Logger.warning("PubSub subscribe failed: #{inspect(e)}")
+      end
     end
 
     socket =
@@ -64,7 +74,7 @@ defmodule PrismaticWeb.OsintCasesLive do
   end
 
   def handle_event("sort", %{"field" => field}, socket) do
-    field_atom = String.to_existing_atom(field)
+    field_atom = safe_sort_field(field)
 
     # Toggle sort order if same field, otherwise default to desc
     sort_order =
@@ -218,7 +228,22 @@ defmodule PrismaticWeb.OsintCasesLive do
 
   defp parse_filter_value(""), do: nil
   defp parse_filter_value(nil), do: nil
-  defp parse_filter_value(value), do: String.to_existing_atom(value)
+
+  defp parse_filter_value(value) when is_binary(value) do
+    if value in @allowed_filter_values do
+      String.to_existing_atom(value)
+    else
+      nil
+    end
+  end
+
+  defp safe_sort_field(field_str) when is_binary(field_str) do
+    if field_str in @allowed_sort_fields do
+      String.to_existing_atom(field_str)
+    else
+      :inserted_at
+    end
+  end
 
   @impl true
   def render(assigns) do

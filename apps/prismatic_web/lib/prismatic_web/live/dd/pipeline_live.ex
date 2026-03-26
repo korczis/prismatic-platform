@@ -14,6 +14,8 @@ defmodule PrismaticWeb.DD.PipelineLive do
 
   use PrismaticWeb, :live_view
 
+  require Logger
+
   alias PrismaticDd.Client
   alias PrismaticDd.Loader
   alias PrismaticDd.Scheduler
@@ -37,7 +39,13 @@ defmodule PrismaticWeb.DD.PipelineLive do
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "dd:pipeline")
+      try do
+        Phoenix.PubSub.subscribe(Prismatic.PubSub, "dd:pipeline")
+      rescue
+        e in [ArgumentError, RuntimeError] ->
+          Logger.warning("PubSub subscribe failed: #{inspect(e)}")
+      end
+
       :timer.send_interval(@refresh_interval_ms, :refresh)
     end
 

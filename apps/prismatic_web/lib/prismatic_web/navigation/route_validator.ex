@@ -204,7 +204,7 @@ defmodule PrismaticWeb.Navigation.RouteValidator do
     router_routes = extract_router_routes()
     route_path in router_routes
   rescue
-    _ -> false
+    _e in [RuntimeError, ArgumentError] -> false
   end
 
   defp route_accessible?(route_path, opts) do
@@ -215,7 +215,7 @@ defmodule PrismaticWeb.Navigation.RouteValidator do
       # For now, assume all routes are accessible if they exist
       route_exists?(route_path)
     rescue
-      _ -> false
+      _e in [RuntimeError, ArgumentError] -> false
     end
   end
 
@@ -239,7 +239,7 @@ defmodule PrismaticWeb.Navigation.RouteValidator do
         meets_performance_requirement: response_time <= threshold
       }
     rescue
-      _ ->
+      _e in [RuntimeError, ArgumentError] ->
         %{
           response_time_ms: nil,
           threshold_ms: threshold,

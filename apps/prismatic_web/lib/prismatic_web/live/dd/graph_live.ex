@@ -14,9 +14,18 @@ defmodule PrismaticWeb.DD.GraphLive do
 
   use PrismaticWeb, :live_view
 
+  require Logger
+
   @impl true
   def mount(_params, _session, socket) do
-    entities = PrismaticDd.list_entities()
+    entities =
+      try do
+        PrismaticDd.list_entities()
+      rescue
+        e in [ArgumentError, RuntimeError, ErlangError] ->
+          Logger.warning("DD Graph mount failed: #{inspect(e)}")
+          []
+      end
 
     socket =
       socket
@@ -103,7 +112,7 @@ defmodule PrismaticWeb.DD.GraphLive do
 
   @impl true
   def handle_event("toggle_rel_type", %{"type" => type}, socket) do
-    type_atom = String.to_existing_atom(type)
+    type_atom = safe_rel_type_atom(type)
     current = socket.assigns.filter_rel_types
 
     updated =
@@ -167,7 +176,7 @@ defmodule PrismaticWeb.DD.GraphLive do
 
     filtered_edges =
       Enum.filter(full_payload.edges, fn edge ->
-        String.to_existing_atom(edge.type) in filter_types
+        safe_rel_type_atom(edge.type) in filter_types
       end)
 
     %{full_payload | edges: filtered_edges}
@@ -552,6 +561,18 @@ defmodule PrismaticWeb.DD.GraphLive do
       _ -> "📄"
     end
   end
+
+  @allowed_rel_types ~w(owns owned_by director_of has_director shareholder_of has_shareholder partner_with employee_of employs invested_in has_investor founded founded_by family_of related_to associated_with)
+
+  defp safe_rel_type_atom(type_str) when is_binary(type_str) do
+    if type_str in @allowed_rel_types do
+      String.to_existing_atom(type_str)
+    else
+      :related_to
+    end
+  end
+
+  defp safe_rel_type_atom(type_atom) when is_atom(type_atom), do: type_atom
 
   @rel_type_colors %{
     owns: "bg-blue-500/10 text-blue-300",

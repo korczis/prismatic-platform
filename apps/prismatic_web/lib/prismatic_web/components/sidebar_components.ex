@@ -44,6 +44,7 @@ defmodule PrismaticWeb.Components.SidebarComponents do
   attr :title, :string, required: true
   slot :inner_block, required: true
 
+  @doc "Renders a sidebar navigation section with title and collapsible content."
   @spec sidebar_section(map()) :: Rendered.t()
   def sidebar_section(assigns) do
     assigns = assign(assigns, :header_classes, @sidebar_section_header)
@@ -70,6 +71,7 @@ defmodule PrismaticWeb.Components.SidebarComponents do
   attr :page_atoms, :list, required: true
   slot :inner_block, required: true
 
+  @doc "Renders a sidebar navigation link with icon, label, and active state."
   @spec sidebar_link(map()) :: Rendered.t()
   def sidebar_link(assigns) do
     prefix = assigns[:href_prefix] || assigns.href
@@ -104,6 +106,7 @@ defmodule PrismaticWeb.Components.SidebarComponents do
   attr :page_atoms, :list, required: true
   slot :inner_block, required: true
 
+  @doc "Renders a collapsible sidebar dropdown menu with Flowbite toggle."
   @spec sidebar_dropdown(map()) :: Rendered.t()
   def sidebar_dropdown(assigns) do
     section_active? = RoutingContext.section_active?(assigns, assigns.href_prefixes, assigns.page_atoms)
@@ -164,6 +167,7 @@ defmodule PrismaticWeb.Components.SidebarComponents do
   attr :icon, :string, default: nil
   slot :inner_block, required: true
 
+  @doc "Renders a sidebar sub-link within a dropdown menu."
   @spec sidebar_sublink(map()) :: Rendered.t()
   def sidebar_sublink(assigns) do
     prefix = assigns[:href_prefix] || assigns.href

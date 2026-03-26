@@ -743,7 +743,7 @@ defmodule PrismaticWeb.Components.Navigation do
       _ref -> :ets.info(:mcp_instances, :size) || 0
     end
   rescue
-    _ -> 0
+    _e in [RuntimeError, ArgumentError, ErlangError] -> 0
   end
 
   defp count_active_agents do
@@ -752,7 +752,7 @@ defmodule PrismaticWeb.Components.Navigation do
       _ -> 0
     end
   rescue
-    _ -> 0
+    _e in [RuntimeError, ArgumentError, ErlangError] -> 0
   end
 
   defp count_mcp_alerts do
@@ -761,7 +761,7 @@ defmodule PrismaticWeb.Components.Navigation do
       _ -> 0
     end
   rescue
-    _ -> 0
+    _e in [RuntimeError, ArgumentError, ErlangError] -> 0
   end
 
   # ---------------------------------------------------------------------------
@@ -824,6 +824,7 @@ defmodule PrismaticWeb.Components.Navigation do
   attr :home_label, :string, default: "Home", doc: "Label for home link"
   attr :home_href, :string, default: "/", doc: "URL for home link"
 
+  @spec breadcrumb(map()) :: Phoenix.LiveView.Rendered.t()
   def breadcrumb(assigns) do
     # Determine breadcrumb items
     items =
@@ -1059,6 +1060,7 @@ defmodule PrismaticWeb.Components.Navigation do
 
   slot :inner_block, required: true
 
+  @spec fixed_sidebar(map()) :: Phoenix.LiveView.Rendered.t()
   def fixed_sidebar(assigns) do
     assigns = assign_new(assigns, :drawer_target, fn -> assigns.id end)
 
@@ -1130,6 +1132,7 @@ defmodule PrismaticWeb.Components.Navigation do
   slot :header, doc: "Optional header content with title and close button area"
   slot :inner_block, required: true
 
+  @spec drawer(map()) :: Phoenix.LiveView.Rendered.t()
   def drawer(assigns) do
     ~H"""
     <div
@@ -1227,6 +1230,7 @@ defmodule PrismaticWeb.Components.Navigation do
 
   slot :inner_block, required: true
 
+  @spec drawer_button(map()) :: Phoenix.LiveView.Rendered.t()
   def drawer_button(assigns) do
     ~H"""
     <button
@@ -1286,6 +1290,7 @@ defmodule PrismaticWeb.Components.Navigation do
   slot :main, required: true, doc: "Main content area"
   slot :sidebar, required: true, doc: "Sidebar content with widgets"
 
+  @spec content_sidebar(map()) :: Phoenix.LiveView.Rendered.t()
   def content_sidebar(assigns) do
     grid_cols =
       case assigns.ratio do
@@ -1350,6 +1355,7 @@ defmodule PrismaticWeb.Components.Navigation do
 
   slot :inner_block, required: true
 
+  @spec sidebar_widget(map()) :: Phoenix.LiveView.Rendered.t()
   def sidebar_widget(assigns) do
     ~H"""
     <div class={[
@@ -1657,6 +1663,7 @@ defmodule PrismaticWeb.Components.Navigation do
     attr :disabled, :boolean, doc: "Disable tab interaction"
   end
 
+  @spec nav_tabs(map()) :: Phoenix.LiveView.Rendered.t()
   def nav_tabs(assigns) do
     container_classes = tab_container_classes(assigns.style, assigns.size, assigns.responsive, assigns.class)
 
@@ -1834,6 +1841,7 @@ defmodule PrismaticWeb.Components.Navigation do
 
   slot :inner_block, required: true
 
+  @spec tab_panel(map()) :: Phoenix.LiveView.Rendered.t()
   def tab_panel(assigns) do
     ~H"""
     <div

@@ -14,6 +14,8 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
 
   use PrismaticWeb, :live_view
 
+  require Logger
+
   alias Phoenix.LiveView.Socket
   alias PrismaticStorageCore.Canonical.OsintReport
   alias PrismaticWeb.Contexts.OsintPersistent
@@ -23,7 +25,12 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to real-time report updates
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "osint_reports")
+      try do
+        Phoenix.PubSub.subscribe(Prismatic.PubSub, "osint_reports")
+      rescue
+        e in [ArgumentError, RuntimeError] ->
+          Logger.warning("PubSub subscribe failed: #{inspect(e)}")
+      end
     end
 
     socket =

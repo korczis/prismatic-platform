@@ -19,6 +19,8 @@ defmodule PrismaticWeb.TelemetryDashboardLive do
 
   use PrismaticWeb, :live_view
 
+  require Logger
+
   alias PrismaticWeb.Components.SystemStatusComponent
 
   @impl true
@@ -26,10 +28,15 @@ defmodule PrismaticWeb.TelemetryDashboardLive do
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to all telemetry PubSub topics
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "telemetry:heartbeat")
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:health")
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "storage:adapter_status")
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "crawler:ingestion")
+      try do
+        Phoenix.PubSub.subscribe(Prismatic.PubSub, "telemetry:heartbeat")
+        Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:health")
+        Phoenix.PubSub.subscribe(Prismatic.PubSub, "storage:adapter_status")
+        Phoenix.PubSub.subscribe(Prismatic.PubSub, "crawler:ingestion")
+      rescue
+        e in [ArgumentError, RuntimeError] ->
+          Logger.warning("PubSub subscribe failed: #{inspect(e)}")
+      end
 
       # Start periodic refresh for chart updates every 5 seconds
       :timer.send_interval(5000, self(), :refresh_dashboard)

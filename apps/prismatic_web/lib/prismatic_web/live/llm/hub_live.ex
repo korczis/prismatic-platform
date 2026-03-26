@@ -66,6 +66,15 @@ defmodule PrismaticWeb.LLM.HubLive do
 
   @default_provider :openai
   @recent_messages_limit 50
+  @allowed_providers ~w(openai anthropic ollama lm_studio mock)
+
+  defp safe_provider_atom(provider_str) when is_binary(provider_str) do
+    if provider_str in @allowed_providers do
+      String.to_existing_atom(provider_str)
+    else
+      @default_provider
+    end
+  end
 
   # ----------------------------------------------------------------------------
   # Lifecycle Callbacks
@@ -74,7 +83,7 @@ defmodule PrismaticWeb.LLM.HubLive do
   @impl true
   @spec mount(term(), term(), term()) :: term()
   def mount(%{"provider" => provider_str}, _session, socket) do
-    provider = String.to_existing_atom(provider_str)
+    provider = safe_provider_atom(provider_str)
 
     if connected?(socket) do
       # Subscribe to presence updates
@@ -103,7 +112,7 @@ defmodule PrismaticWeb.LLM.HubLive do
   @impl true
   @spec handle_params(term(), term(), term()) :: term()
   def handle_params(%{"provider" => provider_str}, _uri, socket) do
-    provider = String.to_existing_atom(provider_str)
+    provider = safe_provider_atom(provider_str)
 
     socket =
       if provider == socket.assigns.current_provider do
@@ -131,7 +140,7 @@ defmodule PrismaticWeb.LLM.HubLive do
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("change_provider", %{"provider" => provider_str}, socket) do
-    provider = String.to_existing_atom(provider_str)
+    provider = safe_provider_atom(provider_str)
 
     # Use push_navigate to preserve scroll position and state
     {:noreply, push_navigate(socket, to: ~p"/llm/#{provider}")}
