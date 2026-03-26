@@ -1,31 +1,38 @@
 ---
 name: commit
-description: Coordinates atomic, granular git commits with comprehensive commit messages following project best practices. Creates file-by-file or smallest-bulk commits with detailed bodies explaining changes, context, and impact.
+description: Atomic git commits with conventional messages, GitLab issue linking, and hook compliance.
+argument-hint: [+ git push | + /deploy]
+allowed-tools: Bash, Read, Grep
+version: 2.0.0
+category: development
+requires-user-input: false
+interactive: false
 ---
 
-# /commit - Git Commit Coordinator
+<command-name>commit</command-name>
+
+# /commit — Git Commit Coordinator
 
 Execute atomic commits with conventional messages, pre-commit hook compliance, and optional push/deploy.
 
 ## Core Workflow
 
-When `/commit` is invoked, execute these steps IN ORDER:
-
 ### Step 1: Gather State
 
-Run these commands in parallel:
+Run in parallel:
 ```bash
 git status -s                          # Unstaged + staged files
 git diff --stat                        # Summary of changes
 git diff --cached --stat               # Already staged changes
 git log --oneline -5                   # Recent commit style
+git branch --show-current              # Current branch name
 ```
 
 ### Step 2: Analyze Changes
 
 Group modified files by logical concern:
 - **By app**: Changes in the same `apps/` subdirectory belong together
-- **By type**: Separate lib/ changes from test/ changes from config/ changes
+- **By type**: Separate lib/ changes from test/ changes
 - **By purpose**: Feature code vs documentation vs infrastructure
 
 If user provided args like `+ git push` or `+ /deploy`, note these for post-commit actions.
@@ -39,13 +46,34 @@ git add path/to/file1.ex path/to/file2.ex
 
 ### Step 4: Compose Commit Message
 
-Format: conventional commit with HEREDOC for proper formatting:
+**Derive the scope** from the primary app changed:
+
+| Path Pattern | Scope |
+|---|---|
+| `apps/prismatic_web/` | `web` |
+| `apps/prismatic/` | `core` |
+| `apps/prismatic_agents/` | `agents` |
+| `apps/prismatic_osint*/` | `osint` |
+| `apps/sparkline/` | `sparkline` |
+| `config/`, `justfile`, `.githooks/` | `infra` |
+| `.claude/skills/`, `.claude/commands/` | `dx` |
+| `docs/`, `*.md` | `docs` |
+| Multiple apps | use the most significant one |
+
+**Derive GitLab issue reference**:
+1. Check branch name for issue number (e.g., `feature/1234-thing` -> `#1234`)
+2. Check conversation context for mentioned issues
+3. If none found, omit the `Refs:` line (the commit-msg hook will warn but not block for `chore`/`refactor` types)
+
+**Format** using HEREDOC:
 ```bash
 git commit -m "$(cat <<'EOF'
 type(scope): short summary (under 72 chars)
 
-What changed and why. Be specific about the motivation.
-List key changes as bullet points if multiple files.
+What changed and why. Be specific.
+List key changes as bullet points if multiple.
+
+Refs: #NNN
 
 Co-Authored-By: Claude Opus 4.6 (1M context) <noreply@anthropic.com>
 EOF
@@ -53,39 +81,33 @@ EOF
 ```
 
 **Types**: feat, fix, refactor, docs, test, chore, perf, style
-**Scopes**: Derive from the app name or domain (osint, web, agents, doctrine, etc.)
 
 ### Step 5: Handle Hook Failures
 
 If pre-commit hooks fail:
 1. Read the error output carefully
-2. Fix the issue (add compliance markers, fix violations, etc.)
+2. Fix the issue (doctrine violations, formatting, etc.)
 3. Re-stage the fixed files
-4. Create a NEW commit (never --amend after hook failure)
+4. Create a NEW commit (never `--amend` after hook failure)
+
+**Hook enforcement rules** (what the hooks check):
+- `pre-commit`: `mix check.doctrines --changed` (ZERO/SEAL/PERF/HYGIENE/NMND/DEPS/RDME)
+- `commit-msg`: Conventional format, line length <72, `fix()` requires test files staged
+- `pre-push`: Compilation + quality gates
 
 ### Step 6: Post-Commit Actions
 
 If user requested additional actions:
 - `+ git push`: Run `git push origin <branch>`
 - `+ /deploy`: Execute the deploy skill after push
-- `+ validate`: Run `just validate-all-doctrines`
+- `+ validate`: Run `/validate --strict`
 
 ## Rules
 
-- NEVER use `--no-verify` - fix hook violations instead
-- NEVER amend after hook failure - create NEW commit
+- NEVER use `--no-verify` — fix hook violations instead
+- NEVER amend after hook failure — create NEW commit
 - Use HEREDOC for commit messages (proper formatting)
 - Co-author footer is MANDATORY
 - Stage specific files, not `git add .`
-- If `fix()` type, the commit-msg hook requires test files to be staged too
-
-## Key Files
-
-- `.githooks/pre-commit` - Main pre-commit orchestrator
-- `.githooks/pre-commit.d/` - 17 doctrine enforcement hooks
-- `justfile` - Validation commands (`just validate-*`)
-
-## Related Skills
-
-- `deploy` - Post-commit deployment
-- `git-workflow` - Branch and merge conventions
+- `fix()` type requires test files staged (hook enforcement)
+- `refactor()` for non-bug changes (avoids regression test requirement)

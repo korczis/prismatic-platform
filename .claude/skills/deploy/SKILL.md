@@ -1,140 +1,137 @@
 ---
 name: deploy
-description: One-command deployment orchestration for Prismatic Platform to Fly.io with comprehensive pre-flight checks, intelligent error recovery, and automated health validation.
+description: Deploy Prismatic Platform to Fly.io with 4-phase workflow (pre-flight, deploy, verify, report).
+argument-hint: [staging | production | rollback]
+allowed-tools: Bash, Read
+version: 2.0.0
+category: infrastructure
+requires-user-input: false
+interactive: false
 ---
 
-# /deploy - Fly.io Deployment
+<command-name>deploy</command-name>
 
-Deploy the Prismatic Platform to Fly.io (staging or production) with health validation.
-
-## Infrastructure
-
-| Resource | App Name | Region | Status Check |
-|----------|----------|--------|-------------|
-| **Production** | `prismatic-prod` | fra | `fly status --app prismatic-prod` |
-| **Staging** | `prismatic-staging` | fra | `fly status --app prismatic-staging` |
-| **Database** | `prismatic-db` | fra | `fly status --app prismatic-db` |
-| **Promo Site** | GitHub Pages | - | `cd sites/promo && zola build` |
-
-## Core Workflow
-
-### Step 1: Pre-Flight Checks
-
-Run in parallel:
-```bash
-fly status --app prismatic-prod          # Current state
-fly releases --app prismatic-prod | head  # Recent releases
-git log --oneline -3                      # What we're deploying
-```
-
-Verify:
-- App is healthy (machines started, checks passing)
-- No uncommitted changes that should be included
-- Branch is pushed to remote
-
-### Step 2: Determine Target
+# /deploy — Fly.io Deployment
 
 Parse user args to determine target:
 - `/deploy` or `/deploy staging` -> `prismatic-staging`
-- `/deploy production` or `/deploy prod` -> `prismatic-prod` (ask for confirmation)
-- `/deploy promo` -> Zola promo site to GitHub Pages
+- `/deploy production` or `/deploy prod` -> `prismatic-prod` (**ask for confirmation first**)
+- `/deploy rollback` -> rollback to previous release
 
-### Step 3: Deploy to Fly.io
+Set `APP_NAME` and `DOMAIN` based on target:
+- staging: `prismatic-staging` / `prismatic-staging.fly.dev`
+- production: `prismatic-prod` / `prismatic-reality.com`
+
+---
+
+## Phase 1: PRE-FLIGHT
+
+Run in parallel:
+```bash
+fly status --app <APP_NAME>
+fly releases --app <APP_NAME> | head -5
+git status -s
+git log --oneline -3
+```
+
+**GO/NO-GO checks** (all must pass):
+1. App machines are `started` with checks passing
+2. No uncommitted changes (warn if dirty)
+3. Current branch is pushed to remote
+
+If any check fails, STOP and report. Do not proceed.
+
+---
+
+## Phase 2: DEPLOY
 
 ```bash
-# Deploy (Fly.io builds from Dockerfile)
 fly deploy --app <APP_NAME> --remote-only
 ```
 
-The pre-push hook runs compilation + quality gates automatically.
 Fly.io handles: Docker build, image push, blue-green rollout, health checks.
 
-### Step 4: Post-Deploy Validation
+If deploy fails, check logs:
+```bash
+fly logs --app <APP_NAME> | tail -30
+```
+
+---
+
+## Phase 3: VERIFY (5-point check)
+
+Run these checks after deploy completes. ALL must pass:
 
 ```bash
-# Health check
+# 1. Machines running
 fly status --app <APP_NAME>
 
-# Smoke test (4 endpoints)
-just smoke-test <environment>
+# 2. Health endpoint
+curl -sf https://<DOMAIN>/api/health | jq .
 
-# Or manual:
-curl -s https://prismatic-reality.com/api/health | jq .
-curl -s https://prismatic-reality.com/ | head -5
+# 3. Homepage loads
+curl -sf -o /dev/null -w "%{http_code}" https://<DOMAIN>/
+
+# 4. Recent logs clean
+fly logs --app <APP_NAME> | tail -20
+
+# 5. Version matches (check release list)
+fly releases --app <APP_NAME> | head -3
 ```
 
-### Step 5: Log Analysis (if issues)
-
+If verification fails, suggest rollback:
 ```bash
-# Fetch recent logs
-fly logs --app <APP_NAME> | tail -50
-
-# Check for errors
-fly logs --app <APP_NAME> | grep -i error | tail -20
-```
-
-### Step 6: Rollback (if needed)
-
-```bash
-# List releases to find last good version
-fly releases --app <APP_NAME>
-
-# Rollback to specific version
+fly releases --app <APP_NAME>  # Find previous version
 fly deploy --app <APP_NAME> --image <PREVIOUS_IMAGE>
 ```
 
-## Promo Site Deploy (GitHub Pages)
+---
 
-For changes to `sites/promo/` content (glossary, docs, etc.):
+## Phase 4: REPORT
 
-```bash
-# 1. Build
-cd sites/promo && zola build
+Output a summary:
 
-# 2. Deploy to GitHub Pages
-cd /private/tmp/prismatic-promo-fresh
-# If .git missing: git init && git remote add origin git@github.com:korczis/prismatic-promo.git
-rm -rf *
-cp -r /Users/korczis/dev/prismatic-platform/sites/promo/public/* .
-git add -A
-git commit -m "Deploy promo site"
-git push -f origin main
+```
+DEPLOY REPORT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Target:    <APP_NAME>
+Version:   v<N>
+Commits:   <last 3 commit summaries>
+
+Check           Status
+──────────────  ──────
+Machines        PASS/FAIL
+Health API      PASS/FAIL
+Homepage        PASS/FAIL
+Logs clean      PASS/FAIL
+Version match   PASS/FAIL
+──────────────  ──────
+
+Result: [DEPLOY SUCCESS | DEPLOY FAILED - rollback recommended]
 ```
 
-**Critical**: After ANY template change, rebuild TailwindCSS first:
+---
+
+## Rollback
+
+When `/deploy rollback` is invoked:
 ```bash
-cd sites/promo && npx tailwindcss -i static/css/tailwind-input.css -o static/css/tailwind.css --minify
+fly releases --app <APP_NAME> | head -5   # Show recent releases
+# Ask user which version to rollback to, then:
+fly deploy --app <APP_NAME> --image <SELECTED_IMAGE>
 ```
 
-## Decision Matrix
-
-| Change Type | Deploy Target | Command |
-|-------------|--------------|---------|
-| Elixir/Phoenix code | Fly.io (staging first) | `fly deploy --app prismatic-staging` |
-| LiveView / controllers | Fly.io production | `fly deploy --app prismatic-prod` |
-| Promo site content | GitHub Pages | `cd sites/promo && zola build` + git push |
-| Template / CSS changes | GitHub Pages (rebuild tailwind first) | See promo deploy above |
-| Infrastructure only (hooks, scripts) | No deploy needed | Just push to GitLab |
-| Mix tasks / config | Fly.io production | `fly deploy --app prismatic-prod` |
+---
 
 ## Rules
 
 - ALWAYS check `fly status` before deploying
-- ALWAYS deploy to staging first for risky changes
-- NEVER deploy without committed + pushed changes
 - Ask for confirmation before production deploys
+- NEVER deploy without committed + pushed changes
 - If deploy fails, check logs before retrying
-- Promo site: ALWAYS rebuild TailwindCSS after template changes
 
 ## Key Files
 
 - `fly.toml` - Fly.io configuration
-- `Dockerfile` - Production build definition
-- `sites/promo/config.toml` - Zola promo site config
-- `sites/promo/content` -> symlink to `apps/prismatic_web/priv/content`
+- `Dockerfile` - Production build
 - `justfile` - `just smoke-test`, `just production-status`
-
-## Related Skills
-
-- `commit` - Pre-deploy commit coordination
-- `docker-ops` - Container operations
