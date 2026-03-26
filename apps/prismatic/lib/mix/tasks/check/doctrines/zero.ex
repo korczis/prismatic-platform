@@ -24,7 +24,8 @@ defmodule Mix.Tasks.Check.Doctrines.Zero do
      "String.to_atom/1 (atom table exhaustion). Use String.to_existing_atom/1.",
      "ZERO:TO_ATOM_OK"},
     {:bare_raise, ~r/raise\s+"[^"]*"\s*$/, "BARE_RAISE",
-     "raise with bare string. Define structured exceptions (defexception).", "ZERO:BARE_RAISE_OK"},
+     "raise with bare string. Define structured exceptions (defexception).",
+     "ZERO:BARE_RAISE_OK"},
     {:unsafe_binary, ~r/:erlang\.binary_to_term\(/, "UNSAFE_DESERIALIZE",
      ":erlang.binary_to_term without [:safe]. Use :erlang.binary_to_term(data, [:safe]).",
      "ZERO:BINARY_TERM_OK"}
@@ -76,6 +77,7 @@ defmodule Mix.Tasks.Check.Doctrines.Zero do
 
       # Filter BARE_RESCUE false positives
       lines_list = String.split(scan_content, "\n")
+
       matches =
         if check_name == "BARE_RESCUE" do
           Enum.reject(matches, fn {line_num, _text} ->

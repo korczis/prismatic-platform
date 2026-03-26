@@ -196,9 +196,11 @@ defmodule Prismatic.Epistemic.SelfDeep.Pipeline do
     end
   end
 
-  @spec simulate_observer_perception(map(), Types.observer_model()) :: {:ok, map()} | {:error, term()}
+  @spec simulate_observer_perception(map(), Types.observer_model()) ::
+          {:ok, map()} | {:error, term()}
   @doc "Simulates how a specific observer type would perceive the subject."
-  def simulate_observer_perception(evidence_graph, observer_type) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  def simulate_observer_perception(evidence_graph, observer_type) do
     observer_model = ObserverModel.get(observer_type)
 
     with {:ok, kb} <- PrologLayer.init_knowledge_base(),

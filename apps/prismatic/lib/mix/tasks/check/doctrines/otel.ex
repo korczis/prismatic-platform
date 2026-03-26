@@ -40,8 +40,14 @@ defmodule Mix.Tasks.Check.Doctrines.Otel do
 
       if is_genserver and
            not Regex.match?(~r/:telemetry\.execute|Telemetry\.execute|telemetry_event/, content) do
-        [Helpers.violation(file, "GENSERVER_NO_TELEMETRY",
-          "GenServer without telemetry instrumentation.", :otel)]
+        [
+          Helpers.violation(
+            file,
+            "GENSERVER_NO_TELEMETRY",
+            "GenServer without telemetry instrumentation.",
+            :otel
+          )
+        ]
       else
         []
       end
@@ -58,7 +64,7 @@ defmodule Mix.Tasks.Check.Doctrines.Otel do
 
       {violations, _, _} =
         Enum.reduce(Enum.with_index(lines, 1), {[], in_rescue, nil}, fn {line, idx},
-                                                                         {acc, in_r, rescue_line} ->
+                                                                        {acc, in_r, rescue_line} ->
           trimmed = String.trim(line)
 
           cond do
@@ -69,8 +75,15 @@ defmodule Mix.Tasks.Check.Doctrines.Otel do
               {acc, false, nil}
 
             in_r and (Regex.match?(~r/^\s+end\b/, line) or Regex.match?(~r/^\s+after\b/, line)) ->
-              v = Helpers.violation(file, "SILENT_RESCUE",
-                "Rescue block without logging (line #{rescue_line}). Add Logger call.", :otel, rescue_line)
+              v =
+                Helpers.violation(
+                  file,
+                  "SILENT_RESCUE",
+                  "Rescue block without logging (line #{rescue_line}). Add Logger call.",
+                  :otel,
+                  rescue_line
+                )
+
               {[v | acc], false, nil}
 
             in_r and String.starts_with?(trimmed, "def ") ->

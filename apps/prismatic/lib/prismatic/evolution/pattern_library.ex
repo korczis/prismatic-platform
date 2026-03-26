@@ -139,7 +139,8 @@ defmodule Prismatic.Evolution.PatternLibrary do
 
   @spec simulate_propagation(map(), [String.t()]) :: map()
   @doc "Simulates pattern propagation across multiple files."
-  def simulate_propagation(pattern, files) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  def simulate_propagation(pattern, files) do
     results =
       Enum.map(files, fn file ->
         if File.exists?(file) do

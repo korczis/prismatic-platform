@@ -1537,7 +1537,8 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
     end)
   end
 
-  defp simulate_candidate_test(_candidate, _state) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_candidate_test(_candidate, _state) do
     # Simulate testing a candidate evolution
     # In production, this would run actual tests with the proposed changes
     %{

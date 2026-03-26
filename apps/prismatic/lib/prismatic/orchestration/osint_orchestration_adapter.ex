@@ -950,7 +950,8 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
   alias Prismatic.OSINT.RealIntelligenceSources
   alias Prismatic.Registries.AresClient
 
-  defp simulate_osint_agent_execution(agent_id, target, job_type, inputs, _context) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_osint_agent_execution(agent_id, target, job_type, inputs, _context) do
     # Production agent execution - uses real OSINT sources
     start_time = System.monotonic_time(:millisecond)
 
@@ -1307,7 +1308,8 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
   defp format_address_string(addr) when is_binary(addr), do: addr
   defp format_address_string(_), do: nil
 
-  defp simulate_email_intelligence(email, _inputs, _context) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_email_intelligence(email, _inputs, _context) do
     # Production email intelligence using real sources
     domain = extract_domain_from_email(email)
 
@@ -1384,7 +1386,8 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
     end
   end
 
-  defp simulate_business_intelligence(ico, _inputs, _context) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_business_intelligence(ico, _inputs, _context) do
     # Production Czech business intelligence using ARES
     case RealIntelligenceSources.gather_intelligence(ico, :ico, timeout: 20_000) do
       {:ok, intel} ->

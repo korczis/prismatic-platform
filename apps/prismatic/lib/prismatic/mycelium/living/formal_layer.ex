@@ -258,7 +258,8 @@ defmodule Prismatic.Mycelium.Living.FormalLayer do
     {:error, :lean4_integration_pending}
   end
 
-  defp simulate_lean4_verification(before_state, after_state, transformation) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_lean4_verification(before_state, after_state, transformation) do
     # Simulate verification based on heuristics
     proof = %{
       theorem: generate_theorem_name(transformation),
@@ -347,7 +348,8 @@ defmodule Prismatic.Mycelium.Living.FormalLayer do
     {:error, :prolog_integration_pending}
   end
 
-  defp simulate_prolog_reasoning(query, knowledge_base) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_prolog_reasoning(query, knowledge_base) do
     # Simulate Prolog-style reasoning
     result = %{
       query: query,
@@ -361,7 +363,8 @@ defmodule Prismatic.Mycelium.Living.FormalLayer do
     {:ok, result}
   end
 
-  defp simulate_query_result(query, knowledge_base) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_query_result(query, knowledge_base) do
     # Check if query matches any fact in knowledge base
     facts = Map.get(knowledge_base, :facts, [])
 
@@ -372,7 +375,8 @@ defmodule Prismatic.Mycelium.Living.FormalLayer do
     end
   end
 
-  defp simulate_bindings(query, _knowledge_base) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_bindings(query, _knowledge_base) do
     # Generate sample bindings
     case query do
       %{variables: vars} when is_list(vars) ->

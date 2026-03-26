@@ -160,25 +160,31 @@ defmodule Prismatic.Singularity.LessonsLearned do
         cond do
           # Pattern with no successful fixes -> needs new strategy
           total >= 3 and success_rate < 0.3 ->
-            [%{
-              type: :needs_new_strategy,
-              pattern_key: pattern_key,
-              message: "Pattern '#{pattern_key}' has #{failures} failures out of #{total} attempts (#{Float.round(success_rate * 100, 1)}% success). Consider a different remediation approach.",
-              priority: :high,
-              total_attempts: total,
-              success_rate: Float.round(success_rate * 100, 1)
-            }]
+            [
+              %{
+                type: :needs_new_strategy,
+                pattern_key: pattern_key,
+                message:
+                  "Pattern '#{pattern_key}' has #{failures} failures out of #{total} attempts (#{Float.round(success_rate * 100, 1)}% success). Consider a different remediation approach.",
+                priority: :high,
+                total_attempts: total,
+                success_rate: Float.round(success_rate * 100, 1)
+              }
+            ]
 
           # Recurring pattern despite fixes -> escalate
           total >= 5 ->
-            [%{
-              type: :recurring_pattern,
-              pattern_key: pattern_key,
-              message: "Pattern '#{pattern_key}' has been remediated #{total} times. Root cause investigation recommended.",
-              priority: :medium,
-              total_attempts: total,
-              success_rate: Float.round(success_rate * 100, 1)
-            }]
+            [
+              %{
+                type: :recurring_pattern,
+                pattern_key: pattern_key,
+                message:
+                  "Pattern '#{pattern_key}' has been remediated #{total} times. Root cause investigation recommended.",
+                priority: :medium,
+                total_attempts: total,
+                success_rate: Float.round(success_rate * 100, 1)
+              }
+            ]
 
           true ->
             []
@@ -228,11 +234,12 @@ defmodule Prismatic.Singularity.LessonsLearned do
               active_count: Map.get(p, :recent_count, p.count),
               historical_remediations: length(pattern_lessons),
               historical_failures: failures,
-              risk_level: cond do
-                failures > 3 -> :high
-                failures > 0 -> :medium
-                true -> :low
-              end
+              risk_level:
+                cond do
+                  failures > 3 -> :high
+                  failures > 0 -> :medium
+                  true -> :low
+                end
             }
           end)
           |> Enum.sort_by(fn r ->
@@ -275,7 +282,8 @@ defmodule Prismatic.Singularity.LessonsLearned do
        success_rate: if(total > 0, do: Float.round(successes / total * 100, 1), else: 0.0)
      }}
   rescue
-    ArgumentError -> {:ok, %{total_lessons: 0, successes: 0, failures: 0, unique_patterns: 0, success_rate: 0.0}}
+    ArgumentError ->
+      {:ok, %{total_lessons: 0, successes: 0, failures: 0, unique_patterns: 0, success_rate: 0.0}}
   end
 
   # GenServer Callbacks

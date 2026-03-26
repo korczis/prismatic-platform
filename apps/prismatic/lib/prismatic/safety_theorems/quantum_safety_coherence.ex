@@ -207,7 +207,8 @@ defmodule Prismatic.SafetyTheorems.QuantumSafetyCoherence do
     GenServer.call(__MODULE__, :get_status, 5_000)
   end
 
-  @spec check_superposition([complex()], [atom()], [boolean()]) :: {:ok, :safe} | {:error, :unsafe_basis_state, atom()}
+  @spec check_superposition([complex()], [atom()], [boolean()]) ::
+          {:ok, :safe} | {:error, :unsafe_basis_state, atom()}
   @doc "Check if a superposition is safe (all basis states are safe)."
   def check_superposition(amplitudes, basis_states, safety_flags) do
     amp_count = Enum.count(amplitudes)
@@ -232,7 +233,8 @@ defmodule Prismatic.SafetyTheorems.QuantumSafetyCoherence do
 
   @spec simulate_collapse(quantum_state()) :: {:ok, collapse_result()} | {:error, term()}
   @doc "Simulate a quantum collapse and verify safety preservation."
-  def simulate_collapse(quantum_state) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  def simulate_collapse(quantum_state) do
     GenServer.call(__MODULE__, {:simulate_collapse, quantum_state}, 10_000)
   end
 

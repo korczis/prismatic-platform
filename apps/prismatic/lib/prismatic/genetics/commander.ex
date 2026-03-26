@@ -1206,7 +1206,8 @@ defmodule Prismatic.Genetics.Commander do
   # Simulation helpers for realistic data generation
 
   @spec simulate_breeding(state()) :: map()
-  defp simulate_breeding(state) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_breeding(state) do
     population_size = if state.population, do: state.population.size, else: state.population_size
 
     %{
@@ -1224,7 +1225,8 @@ defmodule Prismatic.Genetics.Commander do
   end
 
   @spec simulate_mutation(float(), boolean(), state()) :: map()
-  defp simulate_mutation(mutation_rate, detailed, state) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_mutation(mutation_rate, detailed, state) do
     population_size = if state.population, do: state.population.size, else: state.population_size
     total_mutations = round(population_size * mutation_rate)
 
@@ -1257,7 +1259,8 @@ defmodule Prismatic.Genetics.Commander do
   end
 
   @spec simulate_crossover(float(), state()) :: map()
-  defp simulate_crossover(crossover_rate, state) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_crossover(crossover_rate, state) do
     population_size = if state.population, do: state.population.size, else: state.population_size
     total_crossovers = round(population_size * crossover_rate / 2)
 
@@ -1274,7 +1277,8 @@ defmodule Prismatic.Genetics.Commander do
   end
 
   @spec simulate_selection(float(), non_neg_integer(), state()) :: map()
-  defp simulate_selection(_fitness_threshold, elitism, state) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_selection(_fitness_threshold, elitism, state) do
     population_size = if state.population, do: state.population.size, else: state.population_size
     survivors = round(population_size * (0.65 + :rand.uniform() * 0.15))
 

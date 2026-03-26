@@ -44,8 +44,14 @@ defmodule Mix.Tasks.Check.Doctrines.Tach do
     test_path = lib_to_test_path(file)
 
     if test_path && not File.exists?(test_path) do
-      [Helpers.violation(file, "MISSING_TEST",
-        "No test file found. Expected: #{test_path}", :tach)]
+      [
+        Helpers.violation(
+          file,
+          "MISSING_TEST",
+          "No test file found. Expected: #{test_path}",
+          :tach
+        )
+      ]
     else
       []
     end
@@ -58,8 +64,14 @@ defmodule Mix.Tasks.Check.Doctrines.Tach do
       content = Helpers.read_file(test_path)
 
       if not Regex.match?(~r/\btest\b.*\bdo\b|describe\b.*\bdo\b/, content) do
-        [Helpers.violation(file, "EMPTY_TEST",
-          "Test file exists but has no test cases: #{test_path}", :tach)]
+        [
+          Helpers.violation(
+            file,
+            "EMPTY_TEST",
+            "Test file exists but has no test cases: #{test_path}",
+            :tach
+          )
+        ]
       else
         []
       end
@@ -89,9 +101,14 @@ defmodule Mix.Tasks.Check.Doctrines.Tach do
         if length(uncovered) >= threshold do
           sample = Enum.take(uncovered, 5) |> Enum.join(", ")
 
-          [Helpers.violation(file, "LOW_TEST_COVERAGE",
-            "#{length(uncovered)}/#{length(public_funcs)} public functions not in tests: #{sample}",
-            :tach)]
+          [
+            Helpers.violation(
+              file,
+              "LOW_TEST_COVERAGE",
+              "#{length(uncovered)}/#{length(public_funcs)} public functions not in tests: #{sample}",
+              :tach
+            )
+          ]
         else
           []
         end

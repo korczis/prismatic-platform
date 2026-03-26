@@ -719,7 +719,8 @@ defmodule Prismatic.Orchestrator.PVMExecutor do
 
   @doc false
   @spec simulate_pvm_execution(map(), map()) :: map()
-  defp simulate_pvm_execution(ir_result, session_context) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_pvm_execution(ir_result, session_context) do
     # Generate meaningful simulation based on IR result content
     analysis_count = count_analysis_results(ir_result)
     has_workflow = Map.has_key?(ir_result, :workflow_definition)
@@ -800,7 +801,8 @@ defmodule Prismatic.Orchestrator.PVMExecutor do
 
   @doc false
   @spec simulate_execution_outputs(map(), non_neg_integer()) :: map()
-  defp simulate_execution_outputs(ir_result, analysis_count) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_execution_outputs(ir_result, analysis_count) do
     execution_type = Map.get(ir_result, :execution_type, :standard)
     workflow_def = Map.get(ir_result, :workflow_definition)
 

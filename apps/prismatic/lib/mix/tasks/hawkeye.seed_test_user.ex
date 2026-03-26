@@ -33,7 +33,8 @@ defmodule Mix.Tasks.Hawkeye.SeedTestUser do
 
   @shortdoc "Creates or resets deterministic test user for HAWKEYE"
 
-  @test_email "test@test.com" # REAL:DOCTEST_OK - documentation/test example
+  # REAL:DOCTEST_OK - documentation/test example
+  @test_email "test@test.com"
   @test_password "Test123!"
   @test_name "Test User"
 

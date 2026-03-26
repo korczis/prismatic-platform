@@ -516,7 +516,8 @@ defmodule PrismaticPatterns.Adapters.NablaDomainAdapter do
   end
 
   @spec simulate_optimization_trajectory() :: [map()]
-  defp simulate_optimization_trajectory do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_optimization_trajectory do
     # Simulate gradient descent trajectory
     Enum.map(0..100, fn iteration ->
       %{
@@ -529,7 +530,8 @@ defmodule PrismaticPatterns.Adapters.NablaDomainAdapter do
   end
 
   @spec simulate_convergence_history() :: map()
-  defp simulate_convergence_history do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_convergence_history do
     # Simulate convergence with 95% probability
     convergence_achieved_at = if :rand.uniform() < 0.95, do: 95, else: nil
 
@@ -820,19 +822,24 @@ defmodule PrismaticPatterns.Adapters.NablaDomainAdapter do
 
   defp establish_numerical_risk_mitigation(_formulation), do: %{stability_monitoring: true}
 
-  defp simulate_point_at_iteration(iteration), # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_point_at_iteration(iteration),
     do: [2.0 + iteration / 1000.0, 1.5 + iteration / 800.0, 3.0 - iteration / 1200.0]
 
-  defp simulate_objective_value(iteration), do: :math.exp(-iteration / 50.0) + 0.002 # REAL:DEMO_OK - demo/simulation data generator
-  defp simulate_gradient_norm(iteration), do: :math.exp(-iteration / 30.0) + 1.0e-8 # REAL:DEMO_OK - demo/simulation data generator
-  defp simulate_parameter_change(iteration), do: 1.0 / (iteration + 1) # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_objective_value(iteration), do: :math.exp(-iteration / 50.0) + 0.002
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_gradient_norm(iteration), do: :math.exp(-iteration / 30.0) + 1.0e-8
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_parameter_change(iteration), do: 1.0 / (iteration + 1)
 
   defp assess_solution_quality(_results), do: :high
   defp assess_computational_efficiency(_stats), do: :good
   defp assess_convergence_speed(_stats), do: :acceptable
 
   defp determine_gradient_strategy(_mission), do: :steepest_descent
-  defp simulate_optimization_path(), do: [] # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_optimization_path(), do: []
   defp calculate_convergence_metrics(), do: %{}
 
   defp analyze_model_architecture(_model), do: %{layers: 5, parameters: 10_000}
@@ -842,10 +849,12 @@ defmodule PrismaticPatterns.Adapters.NablaDomainAdapter do
 
   defp design_validation_strategy(_mission), do: %{method: :k_fold, k: 5}
 
-  defp simulate_hyperparameter_optimization(), # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_hyperparameter_optimization(),
     do: %{iterations: 50, best_config: %{learning_rate: 0.01, batch_size: 64}}
 
-  defp simulate_validation_performance(), do: %{accuracy: 0.947, loss: 0.053} # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_validation_performance(), do: %{accuracy: 0.947, loss: 0.053}
   defp extract_optimal_hyperparameters(), do: %{learning_rate: 0.01, batch_size: 64, epochs: 100}
   defp compile_training_statistics(), do: %{final_loss: 0.053, training_time: "2.5 hours"}
 

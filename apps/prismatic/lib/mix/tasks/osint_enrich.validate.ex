@@ -174,7 +174,8 @@ defmodule Mix.Tasks.OsintEnrich.Validate do
 
   defp check_has_real_urls(content) do
     has_http = String.contains?(content, "http")
-    has_placeholder = String.contains?(content, ["example.com", "N/A", "Unknown"]) # REAL:DOCTEST_OK - documentation/test example
+    # REAL:DOCTEST_OK - documentation/test example
+    has_placeholder = String.contains?(content, ["example.com", "N/A", "Unknown"])
 
     %{
       name: "Has Real URLs",

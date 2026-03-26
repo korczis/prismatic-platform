@@ -63,8 +63,7 @@ defmodule Mix.Tasks.Check.Doctrines.Docs do
         if Regex.match?(~r/@doc/, preceding) do
           []
         else
-          [Helpers.violation(file, "MISSING_DOC",
-            "Public function missing @doc.", :docs, idx)]
+          [Helpers.violation(file, "MISSING_DOC", "Public function missing @doc.", :docs, idx)]
         end
       else
         []
@@ -73,7 +72,9 @@ defmodule Mix.Tasks.Check.Doctrines.Docs do
   end
 
   defp check_spec_on_public(file, content) do
-    if Helpers.has_marker?(content, "# DOCS:NO_SPEC_OK"), do: [], else: do_check_spec(file, content)
+    if Helpers.has_marker?(content, "# DOCS:NO_SPEC_OK"),
+      do: [],
+      else: do_check_spec(file, content)
   end
 
   defp do_check_spec(file, content) do
@@ -89,8 +90,15 @@ defmodule Mix.Tasks.Check.Doctrines.Docs do
             if Regex.match?(~r/@spec\s+#{Regex.escape(func_name)}/, content) do
               []
             else
-              [Helpers.violation(file, "MISSING_SPEC",
-                "Public function '#{func_name}' missing @spec.", :docs, idx)]
+              [
+                Helpers.violation(
+                  file,
+                  "MISSING_SPEC",
+                  "Public function '#{func_name}' missing @spec.",
+                  :docs,
+                  idx
+                )
+              ]
             end
 
           _ ->

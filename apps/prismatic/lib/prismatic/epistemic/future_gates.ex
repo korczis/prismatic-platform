@@ -253,7 +253,8 @@ defmodule Prismatic.Epistemic.FutureGates do
 
   @spec simulate_proof_verification(map()) :: {:ok, map()} | {:error, map()}
   @doc "Simulates proof verification (POC - actual verification requires Lean4)."
-  def simulate_proof_verification(obligation) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  def simulate_proof_verification(obligation) do
     # Simulate verification based on hypothesis properties
     results =
       Enum.map(obligation.propositions, fn prop ->

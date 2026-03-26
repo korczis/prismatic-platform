@@ -46,8 +46,13 @@ defmodule Mix.Tasks.Check.Doctrines.Deps do
     # Detect git deps pointing to non-main branches
     Helpers.scan_lines(content, ~r/git:.*branch:\s*"(?!main|master)/)
     |> Enum.map(fn {line, _} ->
-      Helpers.violation(file, "UNSTABLE_GIT_DEP",
-        "Git dependency on non-main branch. Pin to tag or main.", :deps, line)
+      Helpers.violation(
+        file,
+        "UNSTABLE_GIT_DEP",
+        "Git dependency on non-main branch. Pin to tag or main.",
+        :deps,
+        line
+      )
     end)
   end
 
@@ -68,8 +73,15 @@ defmodule Mix.Tasks.Check.Doctrines.Deps do
         if Regex.match?(~r/#.*override|#.*reason|#.*justif/i, context) do
           []
         else
-          [Helpers.violation(file, "OVERRIDE_NO_JUSTIFICATION",
-            "Dep override without justification comment. Add # reason.", :deps, line_num)]
+          [
+            Helpers.violation(
+              file,
+              "OVERRIDE_NO_JUSTIFICATION",
+              "Dep override without justification comment. Add # reason.",
+              :deps,
+              line_num
+            )
+          ]
         end
       end)
     end
@@ -79,8 +91,13 @@ defmodule Mix.Tasks.Check.Doctrines.Deps do
     # Look for deps without version constraint (bare atom deps)
     Helpers.scan_lines(content, ~r/\{:[a-z_]+\s*\}/)
     |> Enum.map(fn {line, _} ->
-      Helpers.violation(file, "MISSING_VERSION",
-        "Dependency without version constraint.", :deps, line)
+      Helpers.violation(
+        file,
+        "MISSING_VERSION",
+        "Dependency without version constraint.",
+        :deps,
+        line
+      )
     end)
   end
 end

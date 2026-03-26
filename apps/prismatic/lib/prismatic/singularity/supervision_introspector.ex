@@ -190,7 +190,9 @@ defmodule Prismatic.Singularity.SupervisionIntrospector do
 
     Enum.flat_map(apps, fn app ->
       case Application.get_application(app) do
-        nil -> []
+        nil ->
+          []
+
         _ ->
           # Try to find the application supervisor
           sup_name = Module.concat([Macro.camelize(Atom.to_string(app)), "Application"])
@@ -199,6 +201,7 @@ defmodule Prismatic.Singularity.SupervisionIntrospector do
             nil ->
               # Try alternative naming
               try_alternative_supervisors(app)
+
             pid ->
               [walk_supervisor(pid, sup_name)]
           end
@@ -354,6 +357,7 @@ defmodule Prismatic.Singularity.SupervisionIntrospector do
         patterns
         |> Enum.filter(fn p ->
           msg = Map.get(p, :reason_prefix, "")
+
           String.contains?(msg, "crash") or
             String.contains?(msg, "shutdown") or
             String.contains?(msg, "restart") or

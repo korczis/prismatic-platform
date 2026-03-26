@@ -712,7 +712,8 @@ defmodule Prismatic.PVM.Engine do
   end
 
   @spec simulate_osint_data(String.t()) :: map()
-  defp simulate_osint_data(operation) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_osint_data(operation) do
     %{
       operation: operation,
       sources: ["haveibeenpwned", "shodan", "virustotal"],
@@ -722,7 +723,8 @@ defmodule Prismatic.PVM.Engine do
   end
 
   @spec simulate_analysis(String.t(), [term()]) :: map()
-  defp simulate_analysis(operation, _inputs) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_analysis(operation, _inputs) do
     %{
       operation: operation,
       risk_level: :medium,

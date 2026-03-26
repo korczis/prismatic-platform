@@ -162,7 +162,15 @@ defmodule Prismatic.Singularity.RemediationRegistry do
          )
      }}
   rescue
-    ArgumentError -> {:ok, %{registered_fixes: 0, total_executions: 0, total_successes: 0, total_failures: 0, success_rate: 0.0}}
+    ArgumentError ->
+      {:ok,
+       %{
+         registered_fixes: 0,
+         total_executions: 0,
+         total_successes: 0,
+         total_failures: 0,
+         success_rate: 0.0
+       }}
   end
 
   @doc """
@@ -245,7 +253,10 @@ defmodule Prismatic.Singularity.RemediationRegistry do
           {_result, new_state} = execute_remediation(fix, state)
           {:noreply, new_state}
         else
-          Logger.warning("[RemediationRegistry] Hourly remediation limit reached, skipping: #{pattern_key}")
+          Logger.warning(
+            "[RemediationRegistry] Hourly remediation limit reached, skipping: #{pattern_key}"
+          )
+
           {:noreply, state}
         end
 
@@ -267,7 +278,10 @@ defmodule Prismatic.Singularity.RemediationRegistry do
         execute_action(fix.action, fix.params)
       rescue
         e ->
-          Logger.warning("[RemediationRegistry] Remediation failed for #{fix.pattern_key}: #{Exception.message(e)}")
+          Logger.warning(
+            "[RemediationRegistry] Remediation failed for #{fix.pattern_key}: #{Exception.message(e)}"
+          )
+
           {:error, Exception.message(e)}
       end
 
@@ -275,10 +289,20 @@ defmodule Prismatic.Singularity.RemediationRegistry do
     updated_fix =
       case result do
         {:ok, _} ->
-          %{fix | executions: fix.executions + 1, success_count: fix.success_count + 1, last_executed: DateTime.utc_now() |> DateTime.truncate(:second)}
+          %{
+            fix
+            | executions: fix.executions + 1,
+              success_count: fix.success_count + 1,
+              last_executed: DateTime.utc_now() |> DateTime.truncate(:second)
+          }
 
         {:error, _} ->
-          %{fix | executions: fix.executions + 1, failure_count: fix.failure_count + 1, last_executed: DateTime.utc_now() |> DateTime.truncate(:second)}
+          %{
+            fix
+            | executions: fix.executions + 1,
+              failure_count: fix.failure_count + 1,
+              last_executed: DateTime.utc_now() |> DateTime.truncate(:second)
+          }
       end
 
     :ets.insert(@ets_table, {fix.pattern_key, updated_fix})
@@ -317,7 +341,9 @@ defmodule Prismatic.Singularity.RemediationRegistry do
 
   defp execute_action(:run_disk_cleanup, _params) do
     case Process.whereis(Prismatic.DiskJanitor) do
-      nil -> {:error, "DiskJanitor not running"}
+      nil ->
+        {:error, "DiskJanitor not running"}
+
       _pid ->
         Prismatic.DiskJanitor.clean_now()
         {:ok, :cleanup_triggered}

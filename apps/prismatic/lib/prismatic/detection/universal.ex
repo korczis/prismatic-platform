@@ -416,7 +416,8 @@ defmodule Prismatic.Detection.Universal do
   end
 
   @spec mock_detection_result(input(), detector(), pos_integer()) :: {:ok, detection_result()}
-  defp mock_detection_result(input, detector, _timeout) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp mock_detection_result(input, detector, _timeout) do
     # Mock implementation - would be replaced with actual detector integrations
     case {input.type, detector} do
       {:email, :breach} ->

@@ -49,7 +49,8 @@ defmodule Prismatic.OrchestrationDemo do
       started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       metadata: %{
         operation: "osint_investigation",
-        target: "example.com", # REAL:DOCTEST_OK - documentation/test example
+        # REAL:DOCTEST_OK - documentation/test example
+        target: "example.com",
         priority: :high,
         investigator: "archer-supreme"
       }
@@ -368,7 +369,8 @@ defmodule Prismatic.OrchestrationDemo do
               issuer: "DigiCert Inc",
               valid_from: "2024-01-15",
               valid_until: "2025-01-14",
-              san: ["example.com", "www.example.com"] # REAL:DOCTEST_OK - documentation/test example
+              # REAL:DOCTEST_OK - documentation/test example
+              san: ["example.com", "www.example.com"]
             },
             ["ssl", "high-confidence"]
           ),

@@ -14,18 +14,13 @@ defmodule Mix.Tasks.Check.Doctrines.Seal do
      "SQL_INJECTION",
      "String interpolation in SQL query. Use parameterized: fragment(\"?\", ^value).",
      "SEAL:RAW_SQL_OK"},
-    {:code_eval, ~r/Code\.(eval_string|eval_quoted|compile_string)\(/,
-     "CODE_INJECTION",
+    {:code_eval, ~r/Code\.(eval_string|eval_quoted|compile_string)\(/, "CODE_INJECTION",
      "Code.eval detected (code injection risk). Use compile-time macros instead.",
      "SEAL:CODE_EVAL_OK"},
-    {:command_injection, ~r/(System\.cmd|:os\.cmd)\(.*#\{/,
-     "COMMAND_INJECTION",
-     "System.cmd with interpolated input. Use explicit arg list.",
-     "SEAL:SYSTEM_CMD_OK"},
-    {:open_redirect, ~r/redirect\(.*conn\.params\[|redirect\(.*params\["/,
-     "OPEN_REDIRECT",
-     "Redirect using user-supplied URL. Validate against allowed paths.",
-     "SEAL:REDIRECT_OK"}
+    {:command_injection, ~r/(System\.cmd|:os\.cmd)\(.*#\{/, "COMMAND_INJECTION",
+     "System.cmd with interpolated input. Use explicit arg list.", "SEAL:SYSTEM_CMD_OK"},
+    {:open_redirect, ~r/redirect\(.*conn\.params\[|redirect\(.*params\["/, "OPEN_REDIRECT",
+     "Redirect using user-supplied URL. Validate against allowed paths.", "SEAL:REDIRECT_OK"}
   ]
 
   @secret_pattern ~r/(password|secret|api_key|token|credential)\s*[:=]\s*"[^"]{8,}/i
@@ -67,8 +62,13 @@ defmodule Mix.Tasks.Check.Doctrines.Seal do
         else
           Helpers.scan_lines(scan_content, @secret_pattern)
           |> Enum.map(fn {line, _} ->
-            Helpers.violation(file, "HARDCODED_SECRET",
-              "Hardcoded secret detected. Use System.get_env/1.", :seal, line)
+            Helpers.violation(
+              file,
+              "HARDCODED_SECRET",
+              "Hardcoded secret detected. Use System.get_env/1.",
+              :seal,
+              line
+            )
           end)
         end
 
@@ -78,8 +78,13 @@ defmodule Mix.Tasks.Check.Doctrines.Seal do
         else
           Helpers.scan_lines(scan_content, @log_sensitive)
           |> Enum.map(fn {line, _} ->
-            Helpers.violation(file, "LOG_SENSITIVE",
-              "Sensitive data in log. Redact before logging.", :seal, line)
+            Helpers.violation(
+              file,
+              "LOG_SENSITIVE",
+              "Sensitive data in log. Redact before logging.",
+              :seal,
+              line
+            )
           end)
         end
 

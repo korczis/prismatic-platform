@@ -436,7 +436,8 @@ defmodule Prismatic.Autonomous.AIADOrchestrator do
     end
   end
 
-  defp simulate_command_execution(command, args) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_command_execution(command, args) do
     # Simulate command execution results
     %{
       command: command,

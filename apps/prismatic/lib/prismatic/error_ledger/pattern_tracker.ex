@@ -175,7 +175,8 @@ defmodule Prismatic.ErrorLedger.PatternTracker do
        errors_last_5min: recent_errors
      }}
   rescue
-    ArgumentError -> {:ok, %{total_patterns: 0, total_errors: 0, new_patterns: 0, errors_last_5min: 0}}
+    ArgumentError ->
+      {:ok, %{total_patterns: 0, total_errors: 0, new_patterns: 0, errors_last_5min: 0}}
   end
 
   # GenServer Callbacks

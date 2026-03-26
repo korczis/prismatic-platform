@@ -947,7 +947,8 @@ defmodule Prismatic.Memory.Linking do
     # Gather entity data from each specified system
     system_data =
       Enum.map(systems, fn system ->
-        {system, %{data: "placeholder", last_modified: DateTime.utc_now()}} # REAL:OK - fallback default value
+        # REAL:OK - fallback default value
+        {system, %{data: "placeholder", last_modified: DateTime.utc_now()}}
       end)
       |> Enum.into(%{})
 
@@ -1046,8 +1047,7 @@ defmodule Prismatic.Memory.Linking do
     confidences = Enum.map(links, fn {_id, link} -> link.metadata.confidence end)
 
     distribution = %{
-      mean:
-        if(confidences != [], do: Enum.sum(confidences) / length(confidences), else: 0.0),
+      mean: if(confidences != [], do: Enum.sum(confidences) / length(confidences), else: 0.0),
       min: if(confidences != [], do: Enum.min(confidences), else: 0.0),
       max: if(confidences != [], do: Enum.max(confidences), else: 0.0),
       count: length(confidences)

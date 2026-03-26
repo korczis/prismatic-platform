@@ -256,7 +256,11 @@ defmodule Prismatic.Prompts.PromptRunTest do
 
       assert Ecto.Changeset.get_field(changeset, :output) == "The answer is 42"
       assert Ecto.Changeset.get_field(changeset, :duration_ms) == 3500
-      assert Ecto.Changeset.get_field(changeset, :usage) == %{"input_tokens" => 200, "output_tokens" => 10}
+
+      assert Ecto.Changeset.get_field(changeset, :usage) == %{
+               "input_tokens" => 200,
+               "output_tokens" => 10
+             }
     end
   end
 

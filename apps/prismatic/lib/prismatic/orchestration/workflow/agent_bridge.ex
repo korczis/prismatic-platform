@@ -628,7 +628,8 @@ defmodule Prismatic.Orchestration.Workflow.AgentBridge do
         }
 
       "osint-dns-specialist" ->
-        domain = Map.get(inputs, :domain, "example.com") # REAL:DOCTEST_OK - documentation/test example
+        # REAL:DOCTEST_OK - documentation/test example
+        domain = Map.get(inputs, :domain, "example.com")
 
         %{
           dns_records: [
@@ -640,7 +641,8 @@ defmodule Prismatic.Orchestration.Workflow.AgentBridge do
         }
 
       "domain-intelligence-specialist" ->
-        domain = Map.get(inputs, :domain, "example.com") # REAL:DOCTEST_OK - documentation/test example
+        # REAL:DOCTEST_OK - documentation/test example
+        domain = Map.get(inputs, :domain, "example.com")
 
         %{
           whois_data: %{
@@ -673,7 +675,8 @@ defmodule Prismatic.Orchestration.Workflow.AgentBridge do
         }
 
       "subdomain-enumeration-specialist" ->
-        domain = Map.get(inputs, :domain, "example.com") # REAL:DOCTEST_OK - documentation/test example
+        # REAL:DOCTEST_OK - documentation/test example
+        domain = Map.get(inputs, :domain, "example.com")
 
         %{
           subdomains: [

@@ -252,7 +252,8 @@ defmodule Prismatic.Catch.Processing.OCR do
     end
   end
 
-  defp mock_extract_from_file(file_path, opts) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp mock_extract_from_file(file_path, opts) do
     # Mock implementation for when Tesseract is not available
     # Useful for development/testing without OCR infrastructure
 

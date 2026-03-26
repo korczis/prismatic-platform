@@ -418,7 +418,8 @@ defmodule PrismaticPatterns.ArcherSupreme.RiskStratifiedOperations do
   end
 
   @spec simulate_operation(map()) :: {:ok, map()} | {:error, term()}
-  defp simulate_operation(operation) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_operation(operation) do
     Logger.debug("Simulating operation", type: operation.type)
 
     {:ok,

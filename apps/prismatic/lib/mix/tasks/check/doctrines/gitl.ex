@@ -35,11 +35,21 @@ defmodule Mix.Tasks.Check.Doctrines.Gitl do
 
     # Check conventional commit format
     violations =
-      if not Regex.match?(~r/^(feat|fix|refactor|docs|test|chore|style|perf|ci|build|revert)\(/, message) and
+      if not Regex.match?(
+           ~r/^(feat|fix|refactor|docs|test|chore|style|perf|ci|build|revert)\(/,
+           message
+         ) and
            not Regex.match?(~r/^\[skip/, message) and
            not Regex.match?(~r/^Merge/, message) do
-        [Helpers.violation("git:commit", "NON_CONVENTIONAL",
-          "Commit '#{String.slice(message, 0, 50)}' not conventional format.", :gitl) | violations]
+        [
+          Helpers.violation(
+            "git:commit",
+            "NON_CONVENTIONAL",
+            "Commit '#{String.slice(message, 0, 50)}' not conventional format.",
+            :gitl
+          )
+          | violations
+        ]
       else
         violations
       end

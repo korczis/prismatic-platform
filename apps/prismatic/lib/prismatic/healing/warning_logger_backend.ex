@@ -130,7 +130,8 @@ defmodule Prismatic.Healing.WarningLoggerBackend do
         "todo",
         "fixme",
         "stub implementation",
-        "placeholder", # REAL:OK - fallback default value
+        # REAL:OK - fallback default value
+        "placeholder",
         "mock implementation",
         "temporary implementation",
         "needs implementation",

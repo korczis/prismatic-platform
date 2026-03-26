@@ -1052,7 +1052,8 @@ defmodule PrismaticCrisisIntelligence.PowerGraphIntegration do
     }
   end
 
-  defp simulate_propagation_timeline(network_graph, propagation_parameters, time_horizon) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_propagation_timeline(network_graph, propagation_parameters, time_horizon) do
     # Max 60 time steps
     time_steps = min(div(time_horizon, 60), 60)
     step_duration = div(time_horizon, time_steps)
@@ -1080,7 +1081,8 @@ defmodule PrismaticCrisisIntelligence.PowerGraphIntegration do
     {:ok, timeline}
   end
 
-  defp simulate_propagation_step(_network_graph, _propagation_parameters, step, _timestamp) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_propagation_step(_network_graph, _propagation_parameters, step, _timestamp) do
     # Simplified propagation simulation
     # In real implementation, this would model actual network propagation
     initial_count = 1

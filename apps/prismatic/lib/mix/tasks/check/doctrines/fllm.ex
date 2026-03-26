@@ -45,10 +45,18 @@ defmodule Mix.Tasks.Check.Doctrines.Fllm do
     if Helpers.has_marker?(content, "# FLLM:INLINE_OK") do
       []
     else
-      Helpers.scan_lines(content, ~r/style="[^"]*(?:background|color|font|margin|padding|width|height)/)
+      Helpers.scan_lines(
+        content,
+        ~r/style="[^"]*(?:background|color|font|margin|padding|width|height)/
+      )
       |> Enum.map(fn {line, _} ->
-        Helpers.violation(file, "INLINE_STYLE",
-          "Inline CSS style detected. Use Tailwind utility classes.", :fllm, line)
+        Helpers.violation(
+          file,
+          "INLINE_STYLE",
+          "Inline CSS style detected. Use Tailwind utility classes.",
+          :fllm,
+          line
+        )
       end)
     end
   end
@@ -59,8 +67,13 @@ defmodule Mix.Tasks.Check.Doctrines.Fllm do
     else
       Helpers.scan_lines(content, ~r/<style>|<style\s/)
       |> Enum.map(fn {line, _} ->
-        Helpers.violation(file, "CUSTOM_CSS",
-          "Custom <style> block. Use Tailwind/Flowbite classes instead.", :fllm, line)
+        Helpers.violation(
+          file,
+          "CUSTOM_CSS",
+          "Custom <style> block. Use Tailwind/Flowbite classes instead.",
+          :fllm,
+          line
+        )
       end)
     end
   end

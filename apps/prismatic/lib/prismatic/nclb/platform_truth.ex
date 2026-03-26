@@ -287,12 +287,9 @@ defmodule Prismatic.NCLB.PlatformTruth do
       end)
 
     %{
-      passed:
-        for({k, {:ok, v}} <- results, do: {k, v}),
-      drifted:
-        for({_k, {:drift, info}} <- results, do: {info.key, info}),
-      errors:
-        for({k, {:error, reason}} <- results, do: {k, reason})
+      passed: for({k, {:ok, v}} <- results, do: {k, v}),
+      drifted: for({_k, {:drift, info}} <- results, do: {info.key, info}),
+      errors: for({k, {:error, reason}} <- results, do: {k, reason})
     }
   end
 

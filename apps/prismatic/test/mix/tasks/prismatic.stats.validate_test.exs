@@ -179,7 +179,14 @@ defmodule Mix.Tasks.Prismatic.Stats.ValidateTest do
       counts = Validate.compute_actual_counts(project_root())
       assert is_map(counts)
 
-      expected_keys = [:umbrella_apps, :aiad_agents, :aiad_commands, :source_files, :test_files, :precommit_hooks]
+      expected_keys = [
+        :umbrella_apps,
+        :aiad_agents,
+        :aiad_commands,
+        :source_files,
+        :test_files,
+        :precommit_hooks
+      ]
 
       Enum.each(expected_keys, fn key ->
         assert Map.has_key?(counts, key), "Missing key: #{key}"

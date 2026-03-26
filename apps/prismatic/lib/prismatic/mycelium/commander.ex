@@ -684,7 +684,8 @@ defmodule Prismatic.Mycelium.Commander do
   end
 
   @spec simulate_propagation([atom()], [atom()], keyword()) :: {:ok, map()}
-  defp simulate_propagation(source_domains, target_domains, _opts) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_propagation(source_domains, target_domains, _opts) do
     # Simulate pattern discovery and propagation
     patterns_per_domain = 5 + :rand.uniform(10)
     total_patterns = length(source_domains) * patterns_per_domain

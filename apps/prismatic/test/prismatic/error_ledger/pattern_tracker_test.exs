@@ -134,8 +134,17 @@ defmodule Prismatic.ErrorLedger.PatternTrackerTest do
       event1 = %{level: :error, message: "Timeout error", component: "ModuleA"}
       event2 = %{level: :warning, message: "Memory warning", component: "ModuleB"}
 
-      send(tracker, %Phoenix.Socket.Broadcast{topic: "errors", event: "new_error", payload: event1})
-      send(tracker, %Phoenix.Socket.Broadcast{topic: "errors", event: "new_error", payload: event2})
+      send(tracker, %Phoenix.Socket.Broadcast{
+        topic: "errors",
+        event: "new_error",
+        payload: event1
+      })
+
+      send(tracker, %Phoenix.Socket.Broadcast{
+        topic: "errors",
+        event: "new_error",
+        payload: event2
+      })
 
       Process.sleep(50)
 
@@ -149,8 +158,17 @@ defmodule Prismatic.ErrorLedger.PatternTrackerTest do
       event1 = %{level: :error, message: "Process #PID<0.123.0> crashed", component: "Supervisor"}
       event2 = %{level: :error, message: "Process #PID<0.456.0> crashed", component: "Supervisor"}
 
-      send(tracker, %Phoenix.Socket.Broadcast{topic: "errors", event: "new_error", payload: event1})
-      send(tracker, %Phoenix.Socket.Broadcast{topic: "errors", event: "new_error", payload: event2})
+      send(tracker, %Phoenix.Socket.Broadcast{
+        topic: "errors",
+        event: "new_error",
+        payload: event1
+      })
+
+      send(tracker, %Phoenix.Socket.Broadcast{
+        topic: "errors",
+        event: "new_error",
+        payload: event2
+      })
 
       Process.sleep(50)
 

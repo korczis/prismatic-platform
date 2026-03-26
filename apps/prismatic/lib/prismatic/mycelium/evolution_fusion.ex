@@ -566,7 +566,8 @@ defmodule Prismatic.Mycelium.EvolutionFusion do
 
   @spec simulate_fusion_cycle(fusion_mode(), fusion_scope(), pos_integer()) ::
           {:ok, fusion_result()}
-  defp simulate_fusion_cycle(mode, scope, intelligence_level) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_fusion_cycle(mode, scope, intelligence_level) do
     {:ok,
      %{
        evolution: %{

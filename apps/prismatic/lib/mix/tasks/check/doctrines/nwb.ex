@@ -12,17 +12,13 @@ defmodule Mix.Tasks.Check.Doctrines.Nwb do
 
   @patterns [
     {~r/# (?:deprecated|backwards.?compat|legacy.?support|rollback)/i, "BACKWARDS_COMPAT",
-     "Backwards compatibility code detected. NWB requires permanent solutions.",
-     "NWB:COMPAT_OK"},
+     "Backwards compatibility code detected. NWB requires permanent solutions.", "NWB:COMPAT_OK"},
     {~r/defdelegate.*#.*deprecated/i, "DEPRECATED_DELEGATE",
-     "Deprecated delegate. Remove and update callers.",
-     "NWB:DELEGATE_OK"},
+     "Deprecated delegate. Remove and update callers.", "NWB:DELEGATE_OK"},
     {~r/@deprecated/, "DEPRECATED_ATTR",
-     "@deprecated attribute. Remove deprecated code entirely.",
-     "NWB:DEPRECATED_OK"},
+     "@deprecated attribute. Remove deprecated code entirely.", "NWB:DEPRECATED_OK"},
     {~r/# temporary|# workaround|# compat shim/i, "TEMP_WORKAROUND",
-     "Temporary workaround comment. Implement permanent solution.",
-     "NWB:TEMP_OK"}
+     "Temporary workaround comment. Implement permanent solution.", "NWB:TEMP_OK"}
   ]
 
   @spec check([String.t()], keyword()) :: Helpers.check_result()

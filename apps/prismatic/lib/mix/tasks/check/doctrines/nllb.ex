@@ -43,8 +43,14 @@ defmodule Mix.Tasks.Check.Doctrines.Nllb do
 
         # If function calls itself but has only 1 clause (no base case), warn
         if self_calls > definitions and definitions == 1 do
-          [Helpers.violation(file, "POSSIBLE_INFINITE_RECURSION",
-            "Function '#{func_name}' is recursive with single clause (no base case?).", :nllb)]
+          [
+            Helpers.violation(
+              file,
+              "POSSIBLE_INFINITE_RECURSION",
+              "Function '#{func_name}' is recursive with single clause (no base case?).",
+              :nllb
+            )
+          ]
         else
           []
         end

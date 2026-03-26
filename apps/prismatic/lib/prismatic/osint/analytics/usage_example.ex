@@ -83,7 +83,8 @@ defmodule Prismatic.OSINT.Analytics.UsageExample do
   def run_sample_investigations do
     investigations = [
       {:email, "test1@example.com"},
-      {:domain, "example.com"}, # REAL:DOCTEST_OK - documentation/test example
+      # REAL:DOCTEST_OK - documentation/test example
+      {:domain, "example.com"},
       {:email, "test2@example.com"},
       {:ip, "192.0.2.1"},
       {:email, "test3@example.com"}

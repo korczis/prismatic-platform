@@ -5,12 +5,13 @@ defmodule Prismatic.Singularity.RemediationRegistryTest do
 
   describe "register_fix/4" do
     test "registers a fix successfully" do
-      assert :ok = RemediationRegistry.register_fix(
-        "TestModule:test_error_#{System.unique_integer([:positive])}",
-        :log_and_monitor,
-        %{message: "test"},
-        "Test fix"
-      )
+      assert :ok =
+               RemediationRegistry.register_fix(
+                 "TestModule:test_error_#{System.unique_integer([:positive])}",
+                 :log_and_monitor,
+                 %{message: "test"},
+                 "Test fix"
+               )
     end
   end
 

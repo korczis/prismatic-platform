@@ -87,8 +87,14 @@ defmodule Mix.Tasks.Check.Doctrines.Rdme do
       if File.exists?(readme) do
         []
       else
-        [Helpers.violation(readme, "MISSING_README",
-          "App directory missing README.md. Run with --fix to generate.", :rdme)]
+        [
+          Helpers.violation(
+            readme,
+            "MISSING_README",
+            "App directory missing README.md. Run with --fix to generate.",
+            :rdme
+          )
+        ]
       end
     end)
   end
@@ -107,8 +113,15 @@ defmodule Mix.Tasks.Check.Doctrines.Rdme do
 
           violations =
             if not Regex.match?(@required_heading, content) do
-              [Helpers.violation(readme, "NO_TITLE",
-                "README.md missing title heading (# Title).", :rdme) | violations]
+              [
+                Helpers.violation(
+                  readme,
+                  "NO_TITLE",
+                  "README.md missing title heading (# Title).",
+                  :rdme
+                )
+                | violations
+              ]
             else
               violations
             end
@@ -120,17 +133,30 @@ defmodule Mix.Tasks.Check.Doctrines.Rdme do
 
           violations =
             if non_empty_lines < @min_content_lines do
-              [Helpers.violation(readme, "MINIMAL_CONTENT",
-                "README.md has only #{non_empty_lines} lines. Add purpose and usage.", :rdme)
-               | violations]
+              [
+                Helpers.violation(
+                  readme,
+                  "MINIMAL_CONTENT",
+                  "README.md has only #{non_empty_lines} lines. Add purpose and usage.",
+                  :rdme
+                )
+                | violations
+              ]
             else
               violations
             end
 
           violations =
             if not Regex.match?(@parent_link, content) do
-              [Helpers.violation(readme, "NO_PARENT_LINK",
-                "README.md missing parent link. Add [Parent](../README.md).", :rdme) | violations]
+              [
+                Helpers.violation(
+                  readme,
+                  "NO_PARENT_LINK",
+                  "README.md missing parent link. Add [Parent](../README.md).",
+                  :rdme
+                )
+                | violations
+              ]
             else
               violations
             end
@@ -175,8 +201,14 @@ defmodule Mix.Tasks.Check.Doctrines.Rdme do
                 sample = Enum.take(missing, 5) |> Enum.join(", ")
                 rest = if length(missing) > 5, do: " (+#{length(missing) - 5} more)", else: ""
 
-                [Helpers.violation(readme, "STALE_MISSING_MODULES",
-                  "README missing #{length(missing)} module(s): #{sample}#{rest}", :rdme)]
+                [
+                  Helpers.violation(
+                    readme,
+                    "STALE_MISSING_MODULES",
+                    "README missing #{length(missing)} module(s): #{sample}#{rest}",
+                    :rdme
+                  )
+                ]
               else
                 []
               end
@@ -186,8 +218,14 @@ defmodule Mix.Tasks.Check.Doctrines.Rdme do
               if length(stale) > 3 do
                 sample = Enum.take(stale, 5) |> Enum.join(", ")
 
-                [Helpers.violation(readme, "STALE_REMOVED_MODULES",
-                  "README references #{length(stale)} removed module(s): #{sample}", :rdme)]
+                [
+                  Helpers.violation(
+                    readme,
+                    "STALE_REMOVED_MODULES",
+                    "README references #{length(stale)} removed module(s): #{sample}",
+                    :rdme
+                  )
+                ]
               else
                 []
               end
@@ -231,9 +269,14 @@ defmodule Mix.Tasks.Check.Doctrines.Rdme do
             end)
 
           if missing_children != [] do
-            [Helpers.violation(readme, "MISSING_CHILD_LINKS",
-              "README doesn't reference #{length(missing_children)} child dirs: #{Enum.join(missing_children, ", ")}",
-              :rdme)]
+            [
+              Helpers.violation(
+                readme,
+                "MISSING_CHILD_LINKS",
+                "README doesn't reference #{length(missing_children)} child dirs: #{Enum.join(missing_children, ", ")}",
+                :rdme
+              )
+            ]
           else
             []
           end

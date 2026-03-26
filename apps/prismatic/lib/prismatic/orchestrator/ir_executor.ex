@@ -525,7 +525,8 @@ defmodule Prismatic.Orchestrator.IRExecutor do
 
   @doc false
   @spec simulate_source_availability(atom() | String.t()) :: boolean()
-  defp simulate_source_availability(source) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_source_availability(source) do
     # Simulate source availability based on source type
     # In fallback mode, we simulate that most sources are available
     case source do

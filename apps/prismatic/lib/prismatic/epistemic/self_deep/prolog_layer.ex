@@ -111,7 +111,8 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
   # HYPOTHESIS GENERATION
   # ===========================================================================
 
-  @spec generate_perception_hypotheses(knowledge_base(), observer_type()) :: {:ok, [PerceptionHypothesis.t()]} | {:error, term()}
+  @spec generate_perception_hypotheses(knowledge_base(), observer_type()) ::
+          {:ok, [PerceptionHypothesis.t()]} | {:error, term()}
   @doc "Generates perception hypotheses for a specific observer type."
   def generate_perception_hypotheses(kb, observer_type) do
     observer_model = ObserverModel.get(observer_type)
@@ -138,7 +139,8 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
     {:ok, hypotheses}
   end
 
-  @spec generate_reputation_hypotheses(knowledge_base(), atom()) :: {:ok, [ReputationHypothesis.t()]} | {:error, term()}
+  @spec generate_reputation_hypotheses(knowledge_base(), atom()) ::
+          {:ok, [ReputationHypothesis.t()]} | {:error, term()}
   @doc "Generates reputation hypotheses across domains."
   def generate_reputation_hypotheses(kb, domain) do
     # Query for reputation signals in domain
@@ -169,7 +171,8 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
     {:ok, hypotheses}
   end
 
-  @spec generate_role_hypotheses(knowledge_base()) :: {:ok, [RoleHypothesis.t()]} | {:error, term()}
+  @spec generate_role_hypotheses(knowledge_base()) ::
+          {:ok, [RoleHypothesis.t()]} | {:error, term()}
   @doc "Generates role hypotheses from evidence patterns."
   def generate_role_hypotheses(kb) do
     # Query for role indicators
@@ -275,9 +278,11 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
   # OBSERVER SIMULATION
   # ===========================================================================
 
-  @spec simulate_multi_observer(knowledge_base(), [observer_type()]) :: {:ok, map()} | {:error, term()}
+  @spec simulate_multi_observer(knowledge_base(), [observer_type()]) ::
+          {:ok, map()} | {:error, term()}
   @doc "Simulates perception from multiple observer perspectives."
-  def simulate_multi_observer(kb, observer_types) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  def simulate_multi_observer(kb, observer_types) do
     results =
       observer_types
       |> Enum.map(fn observer_type ->

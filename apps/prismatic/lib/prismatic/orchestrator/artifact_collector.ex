@@ -1952,7 +1952,8 @@ defmodule Prismatic.Orchestrator.ArtifactCollector do
       :high -> "4-8 hours"
       :medium -> "1-2 days"
       :low -> "1-2 weeks"
-      _ -> "TBD" # REAL:OK - fallback default value
+      # REAL:OK - fallback default value
+      _ -> "TBD"
     end
   end
 

@@ -591,7 +591,8 @@ defmodule Prismatic.StreamProcessing.Broadway.Pipeline do
 
   # Simulation helper functions
 
-  defp simulate_coordination_action(action, society_id, event_count) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_coordination_action(action, society_id, event_count) do
     Logger.debug(
       "[Broadway.Pipeline] Simulating #{action} for society #{society_id} (#{event_count} events)"
     )
@@ -606,7 +607,8 @@ defmodule Prismatic.StreamProcessing.Broadway.Pipeline do
     end
   end
 
-  defp simulate_optimization_step(step, strategy, event_count) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_optimization_step(step, strategy, event_count) do
     Logger.debug("[Broadway.Pipeline] Simulating #{step} for #{strategy} (#{event_count} events)")
 
     # ARCHER SUPREME FIX: Async simulation with receive/after instead of blocking Process.sleep

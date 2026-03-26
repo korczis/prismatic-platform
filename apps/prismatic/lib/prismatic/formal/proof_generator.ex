@@ -984,7 +984,8 @@ defmodule Prismatic.Formal.ProofGenerator do
     {result, %{state | generated_proofs: new_proofs, metrics: new_metrics}}
   end
 
-  defp simulate_verification(proof) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_verification(proof) do
     # Simulate Lean4 verification
     # In production, would actually compile and check the proof
     if String.contains?(proof.lean4_code, "sorry") do

@@ -317,15 +317,18 @@ defmodule Prismatic.Orchestrator.PVMInvariants do
 
   defp validate_stack_operations(_pvm_data, _opts), do: :ok
 
-  defp simulate_stack_depth(program) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_stack_depth(program) do
     simulate_stack_depth(program, 0, 0, 0)
   end
 
-  defp simulate_stack_depth([], _index, depth, _max_depth) when depth == 0 do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_stack_depth([], _index, depth, _max_depth) when depth == 0 do
     {:ok, depth}
   end
 
-  defp simulate_stack_depth([], _index, depth, _max_depth) when depth != 0 do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_stack_depth([], _index, depth, _max_depth) when depth != 0 do
     {:error,
      %{
        type: :stack_imbalance,
@@ -336,7 +339,8 @@ defmodule Prismatic.Orchestrator.PVMInvariants do
      }}
   end
 
-  defp simulate_stack_depth([{opcode, _args} | rest], index, depth, max_depth) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_stack_depth([{opcode, _args} | rest], index, depth, max_depth) do
     new_depth =
       case opcode do
         :push -> depth + 1

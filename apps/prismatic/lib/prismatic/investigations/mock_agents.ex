@@ -533,7 +533,8 @@ defmodule Prismatic.Investigations.MockAgents do
   defp extract_domain(email) do
     case String.split(email, "@") do
       [_user, domain] -> domain
-      _ -> "example.com" # REAL:DOCTEST_OK - documentation/test example
+      # REAL:DOCTEST_OK - documentation/test example
+      _ -> "example.com"
     end
   end
 

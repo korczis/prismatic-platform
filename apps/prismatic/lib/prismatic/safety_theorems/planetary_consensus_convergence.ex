@@ -555,7 +555,8 @@ defmodule Prismatic.SafetyTheorems.PlanetaryConsensusConvergence do
     |> Enum.uniq()
   end
 
-  defp simulate_consensus_rounds(agents, _proposal, max_rounds) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_consensus_rounds(agents, _proposal, max_rounds) do
     # Simulate Byzantine consensus convergence
     honest_fraction = 1.0 - byzantine_fraction(agents)
 

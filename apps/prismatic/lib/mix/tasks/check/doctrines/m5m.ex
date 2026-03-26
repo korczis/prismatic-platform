@@ -42,8 +42,15 @@ defmodule Mix.Tasks.Check.Doctrines.M5m do
             ms = ms_str |> String.replace("_", "") |> String.to_integer()
 
             if ms > 300_000 do
-              [Helpers.violation(file, "LONG_SLEEP",
-                "Process.sleep(#{ms_str}) exceeds 5 minutes. Break into smaller steps.", :m5m, line_num)]
+              [
+                Helpers.violation(
+                  file,
+                  "LONG_SLEEP",
+                  "Process.sleep(#{ms_str}) exceeds 5 minutes. Break into smaller steps.",
+                  :m5m,
+                  line_num
+                )
+              ]
             else
               []
             end
@@ -65,7 +72,7 @@ defmodule Mix.Tasks.Check.Doctrines.M5m do
 
       {violations, _, _} =
         Enum.reduce(Enum.with_index(lines, 1), {[], in_receive, nil}, fn {line, idx},
-                                                                          {acc, in_r, recv_line} ->
+                                                                         {acc, in_r, recv_line} ->
           trimmed = String.trim(line)
 
           cond do
@@ -76,8 +83,15 @@ defmodule Mix.Tasks.Check.Doctrines.M5m do
               {acc, false, nil}
 
             in_r and trimmed == "end" ->
-              v = Helpers.violation(file, "INFINITE_RECEIVE",
-                "receive without after clause (unbounded wait).", :m5m, recv_line)
+              v =
+                Helpers.violation(
+                  file,
+                  "INFINITE_RECEIVE",
+                  "receive without after clause (unbounded wait).",
+                  :m5m,
+                  recv_line
+                )
+
               {[v | acc], false, nil}
 
             true ->

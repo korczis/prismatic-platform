@@ -576,7 +576,8 @@ defmodule Prismatic.Adapters do
   end
 
   # Private helper to simulate health checks
-  defp simulate_health_check(adapter) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_health_check(adapter) do
     # Simulate different health states based on adapter type
     case adapter.type do
       # ETS is usually always healthy

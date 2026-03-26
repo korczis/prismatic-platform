@@ -74,7 +74,13 @@ defmodule Mix.Tasks.Check.DoctrinesTest do
     test "app_dirs discovers umbrella apps" do
       # app_dirs uses relative paths, so works from project root
       # In umbrella tests, Mix.Project.deps_paths gives us the root
-      root = Mix.Project.deps_paths() |> Map.values() |> List.first() |> Path.dirname() |> Path.dirname()
+      root =
+        Mix.Project.deps_paths()
+        |> Map.values()
+        |> List.first()
+        |> Path.dirname()
+        |> Path.dirname()
+
       dirs = Path.wildcard(Path.join(root, "apps/*/mix.exs")) |> Enum.map(&Path.dirname/1)
 
       assert is_list(dirs)
@@ -94,11 +100,12 @@ defmodule Mix.Tasks.Check.DoctrinesTest do
 
   describe "Zero pillar" do
     test "detects String.to_atom" do
-      file = create_temp_file("""
-      defmodule Foo do
-        def bar(x), do: String.to_atom(x)
-      end
-      """)
+      file =
+        create_temp_file("""
+        defmodule Foo do
+          def bar(x), do: String.to_atom(x)
+        end
+        """)
 
       assert {:violations, violations} = Zero.check([file], [])
       assert Enum.any?(violations, &(&1.check == "STRING_TO_ATOM"))
@@ -107,11 +114,12 @@ defmodule Mix.Tasks.Check.DoctrinesTest do
     end
 
     test "passes with String.to_existing_atom" do
-      file = create_temp_file("""
-      defmodule Foo do
-        def bar(x), do: String.to_existing_atom(x)
-      end
-      """)
+      file =
+        create_temp_file("""
+        defmodule Foo do
+          def bar(x), do: String.to_existing_atom(x)
+        end
+        """)
 
       assert :ok = Zero.check([file], [])
     after
@@ -119,15 +127,16 @@ defmodule Mix.Tasks.Check.DoctrinesTest do
     end
 
     test "detects bare rescue" do
-      file = create_temp_file("""
-      defmodule Foo do
-        def bar do
-          something()
-        rescue
-          _ -> :error
+      file =
+        create_temp_file("""
+        defmodule Foo do
+          def bar do
+            something()
+          rescue
+            _ -> :error
+          end
         end
-      end
-      """)
+        """)
 
       assert {:violations, violations} = Zero.check([file], [])
       assert Enum.any?(violations, &(&1.check == "BARE_RESCUE"))
@@ -136,12 +145,13 @@ defmodule Mix.Tasks.Check.DoctrinesTest do
     end
 
     test "respects ZERO:EXEMPT marker" do
-      file = create_temp_file("""
-      # ZERO:EXEMPT
-      defmodule Foo do
-        def bar(x), do: String.to_atom(x)
-      end
-      """)
+      file =
+        create_temp_file("""
+        # ZERO:EXEMPT
+        defmodule Foo do
+          def bar(x), do: String.to_atom(x)
+        end
+        """)
 
       assert :ok = Zero.check([file], [])
     after
@@ -149,11 +159,12 @@ defmodule Mix.Tasks.Check.DoctrinesTest do
     end
 
     test "detects unsafe binary_to_term" do
-      file = create_temp_file("""
-      defmodule Foo do
-        def bar(data), do: :erlang.binary_to_term(data)
-      end
-      """)
+      file =
+        create_temp_file("""
+        defmodule Foo do
+          def bar(data), do: :erlang.binary_to_term(data)
+        end
+        """)
 
       assert {:violations, violations} = Zero.check([file], [])
       assert Enum.any?(violations, &(&1.check == "UNSAFE_DESERIALIZE"))
@@ -162,11 +173,12 @@ defmodule Mix.Tasks.Check.DoctrinesTest do
     end
 
     test "passes with safe binary_to_term" do
-      file = create_temp_file("""
-      defmodule Foo do
-        def bar(data), do: :erlang.binary_to_term(data, [:safe])
-      end
-      """)
+      file =
+        create_temp_file("""
+        defmodule Foo do
+          def bar(data), do: :erlang.binary_to_term(data, [:safe])
+        end
+        """)
 
       assert :ok = Zero.check([file], [])
     after
@@ -180,13 +192,14 @@ defmodule Mix.Tasks.Check.DoctrinesTest do
 
   describe "Perf pillar" do
     test "detects Enum.count for emptiness" do
-      file = create_temp_file("""
-      defmodule Foo do
-        def bar(list) do
-          if Enum.count(list) == 0, do: :empty
+      file =
+        create_temp_file("""
+        defmodule Foo do
+          def bar(list) do
+            if Enum.count(list) == 0, do: :empty
+          end
         end
-      end
-      """)
+        """)
 
       assert {:violations, violations} = Perf.check([file], [])
       assert Enum.any?(violations, &(&1.check == "ENUM_COUNT_EMPTY"))
@@ -195,13 +208,14 @@ defmodule Mix.Tasks.Check.DoctrinesTest do
     end
 
     test "detects unbounded Repo.all" do
-      file = create_temp_file("""
-      defmodule Foo do
-        def bar do
-          Repo.all(query)
+      file =
+        create_temp_file("""
+        defmodule Foo do
+          def bar do
+            Repo.all(query)
+          end
         end
-      end
-      """)
+        """)
 
       assert {:violations, violations} = Perf.check([file], [])
       assert Enum.any?(violations, &(&1.check == "UNBOUNDED_QUERY"))
@@ -210,15 +224,16 @@ defmodule Mix.Tasks.Check.DoctrinesTest do
     end
 
     test "passes Repo.all with limit" do
-      file = create_temp_file("""
-      defmodule Foo do
-        def bar do
-          query
-          |> limit(100)
-          |> Repo.all()
+      file =
+        create_temp_file("""
+        defmodule Foo do
+          def bar do
+            query
+            |> limit(100)
+            |> Repo.all()
+          end
         end
-      end
-      """)
+        """)
 
       assert :ok = Perf.check([file], [])
     after
@@ -232,13 +247,14 @@ defmodule Mix.Tasks.Check.DoctrinesTest do
 
   describe "Seal pillar" do
     test "detects SQL injection via fragment" do
-      file = create_temp_file("""
-      defmodule Foo do
-        def bar(value) do
-          fragment("column = '\#{value}'")
+      file =
+        create_temp_file("""
+        defmodule Foo do
+          def bar(value) do
+            fragment("column = '\#{value}'")
+          end
         end
-      end
-      """)
+        """)
 
       assert {:violations, violations} = Seal.check([file], [])
       assert Enum.any?(violations, &(&1.check == "SQL_INJECTION"))
@@ -247,11 +263,12 @@ defmodule Mix.Tasks.Check.DoctrinesTest do
     end
 
     test "detects Code.eval_string" do
-      file = create_temp_file("""
-      defmodule Foo do
-        def bar(code), do: Code.eval_string(code)
-      end
-      """)
+      file =
+        create_temp_file("""
+        defmodule Foo do
+          def bar(code), do: Code.eval_string(code)
+        end
+        """)
 
       assert {:violations, violations} = Seal.check([file], [])
       assert Enum.any?(violations, &(&1.check == "CODE_INJECTION"))
@@ -266,11 +283,12 @@ defmodule Mix.Tasks.Check.DoctrinesTest do
 
   describe "Docs pillar" do
     test "detects missing @moduledoc" do
-      file = create_temp_file("""
-      defmodule Foo do
-        def bar, do: :ok
-      end
-      """)
+      file =
+        create_temp_file("""
+        defmodule Foo do
+          def bar, do: :ok
+        end
+        """)
 
       assert {:violations, violations} = Docs.check([file], [])
       assert Enum.any?(violations, &(&1.check == "MISSING_MODULEDOC"))
@@ -279,15 +297,16 @@ defmodule Mix.Tasks.Check.DoctrinesTest do
     end
 
     test "passes with @moduledoc" do
-      file = create_temp_file("""
-      defmodule Foo do
-        @moduledoc "Foo module"
+      file =
+        create_temp_file("""
+        defmodule Foo do
+          @moduledoc "Foo module"
 
-        @doc "Does bar"
-        @spec bar() :: :ok
-        def bar, do: :ok
-      end
-      """)
+          @doc "Does bar"
+          @spec bar() :: :ok
+          def bar, do: :ok
+        end
+        """)
 
       result = Docs.check([file], [])
       # Should not have MISSING_MODULEDOC
@@ -306,13 +325,14 @@ defmodule Mix.Tasks.Check.DoctrinesTest do
 
   describe "Nmnd pillar" do
     test "detects TODO in code" do
-      file = create_temp_file("""
-      defmodule Foo do
-        def bar do
-          TODO implement this
+      file =
+        create_temp_file("""
+        defmodule Foo do
+          def bar do
+            TODO implement this
+          end
         end
-      end
-      """)
+        """)
 
       assert {:violations, violations} = Nmnd.check([file], [])
       assert Enum.any?(violations, &(&1.check == "TODO"))
@@ -321,12 +341,13 @@ defmodule Mix.Tasks.Check.DoctrinesTest do
     end
 
     test "allows TODO in comments" do
-      file = create_temp_file("""
-      defmodule Foo do
-        # TODO: this is fine in a comment
-        def bar, do: :ok
-      end
-      """)
+      file =
+        create_temp_file("""
+        defmodule Foo do
+          # TODO: this is fine in a comment
+          def bar, do: :ok
+        end
+        """)
 
       assert :ok = Nmnd.check([file], [])
     after

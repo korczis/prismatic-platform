@@ -93,7 +93,9 @@ defmodule Prismatic.Singularity.LessonsLearnedTest do
     end
 
     test "returns empty list for unknown patterns" do
-      {:ok, lessons} = LessonsLearned.for_pattern("nonexistent:xyz_#{System.unique_integer([:positive])}")
+      {:ok, lessons} =
+        LessonsLearned.for_pattern("nonexistent:xyz_#{System.unique_integer([:positive])}")
+
       assert lessons == []
     end
   end

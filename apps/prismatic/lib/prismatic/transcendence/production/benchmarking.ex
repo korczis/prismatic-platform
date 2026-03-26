@@ -917,7 +917,8 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
   # Simulation Functions
   # ============================================================================
 
-  defp simulate_meta_evolution_operation(parameters) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_meta_evolution_operation(parameters) do
     # Simulate MetaEvolutionEngine operation
     # 1-3 seconds
     base_delay = 1000 + :rand.uniform(2000)
@@ -937,7 +938,8 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
      }}
   end
 
-  defp simulate_safety_bridge_operation(parameters, _safety_opts) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_safety_bridge_operation(parameters, _safety_opts) do
     # Simulate MetaEvolutionSafetyBridge operation
     # 50-150ms
     base_delay = 50 + :rand.uniform(100)
@@ -956,7 +958,8 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
      }}
   end
 
-  defp simulate_safety_coordinator_operation(iteration) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_safety_coordinator_operation(iteration) do
     # Simulate SafetyCoordinator operation
     # 25-75ms
     delay = 25 + :rand.uniform(50)
@@ -975,7 +978,8 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
      }}
   end
 
-  defp simulate_orchestrator_operation(context) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_orchestrator_operation(context) do
     # Simulate Orchestrator operation
     # 500ms-2s
     delay = 500 + :rand.uniform(1500)
@@ -994,7 +998,8 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
      }}
   end
 
-  defp simulate_quality_floor_operation(iteration) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_quality_floor_operation(iteration) do
     # 10-30ms
     delay = 10 + :rand.uniform(20)
     # ARCHER SUPREME: Non-blocking simulation delay using receive/after
@@ -1006,7 +1011,8 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
     {:ok, %{quality_score: 100.0, iteration: iteration}}
   end
 
-  defp simulate_emergence_containment_operation(iteration) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_emergence_containment_operation(iteration) do
     # 15-40ms
     delay = 15 + :rand.uniform(25)
     # ARCHER SUPREME: Non-blocking simulation delay using receive/after
@@ -1018,7 +1024,8 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
     {:ok, %{containment_status: :contained, iteration: iteration}}
   end
 
-  defp simulate_emergency_rollback_operation(iteration) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_emergency_rollback_operation(iteration) do
     # 30-100ms
     delay = 30 + :rand.uniform(70)
     # ARCHER SUPREME: Non-blocking simulation delay using receive/after
@@ -1030,7 +1037,8 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
     {:ok, %{rollback_status: :ready, iteration: iteration}}
   end
 
-  defp simulate_integrity_preservation_operation(iteration) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_integrity_preservation_operation(iteration) do
     # 20-50ms
     delay = 20 + :rand.uniform(30)
     # ARCHER SUPREME: Non-blocking simulation delay using receive/after
@@ -1042,7 +1050,8 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
     {:ok, %{integrity_status: :preserved, iteration: iteration}}
   end
 
-  defp simulate_complete_transcendence_cycle(iteration) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_complete_transcendence_cycle(iteration) do
     # Simulate complete end-to-end transcendence
     # 5-10 seconds
     delay = 5000 + :rand.uniform(5000)
@@ -1061,7 +1070,8 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
      }}
   end
 
-  defp simulate_safety_evolution_coordination(iteration) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_safety_evolution_coordination(iteration) do
     # Simulate coordination between safety and evolution systems
     # 200-500ms
     delay = 200 + :rand.uniform(300)
@@ -1079,7 +1089,8 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
      }}
   end
 
-  defp simulate_emergency_response(threat_level, iteration) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_emergency_response(threat_level, iteration) do
     # Response time varies by threat level
     base_delay =
       case threat_level do

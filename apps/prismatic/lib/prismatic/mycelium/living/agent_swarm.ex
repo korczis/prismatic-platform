@@ -534,7 +534,8 @@ defmodule Prismatic.Mycelium.Living.AgentSwarm do
 
   # === Private Functions - Emergence Detection ===
 
-  defp simulate_emergence(results, _state) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_emergence(results, _state) do
     # Simulate 2 rounds of influence
     round1 =
       Enum.map(results, fn result ->

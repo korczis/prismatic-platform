@@ -470,7 +470,8 @@ defmodule Prismatic.Evolution.Mechanisms.Mycelial do
     end
   end
 
-  defp simulate_propagation(population, _state) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_propagation(population, _state) do
     %{
       patterns_discovered: Enum.count(population),
       success_rate: 0.92 + :rand.uniform() * 0.08,

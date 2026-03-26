@@ -5,7 +5,11 @@ defmodule Prismatic.Singularity.LessonsLearnedTest do
 
   describe "record/4" do
     test "records a lesson" do
-      assert :ok = LessonsLearned.record("TestModule:test_error", :restart_process, :success, %{duration_ms: 100})
+      assert :ok =
+               LessonsLearned.record("TestModule:test_error", :restart_process, :success, %{
+                 duration_ms: 100
+               })
+
       # Allow async cast to complete
       Process.sleep(50)
     end
@@ -24,7 +28,11 @@ defmodule Prismatic.Singularity.LessonsLearnedTest do
     end
 
     test "returns empty list for unknown pattern" do
-      {:ok, lessons} = LessonsLearned.for_pattern("nonexistent_pattern_xyz_#{System.unique_integer([:positive])}")
+      {:ok, lessons} =
+        LessonsLearned.for_pattern(
+          "nonexistent_pattern_xyz_#{System.unique_integer([:positive])}"
+        )
+
       assert lessons == []
     end
   end

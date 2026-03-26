@@ -40,7 +40,8 @@ defmodule Mix.Tasks.Check.Doctrines.DoctestAnalyzer do
   @ecto_callbacks ~w(changeset)a
   @mix_callbacks ~w(run)a
 
-  @all_callbacks @otp_callbacks ++ @phoenix_callbacks ++ @plug_callbacks ++ @ecto_callbacks ++ @mix_callbacks
+  @all_callbacks @otp_callbacks ++
+                   @phoenix_callbacks ++ @plug_callbacks ++ @ecto_callbacks ++ @mix_callbacks
 
   @doc """
   Analyzes source code to extract public functions with documentation metadata.
@@ -167,12 +168,23 @@ defmodule Mix.Tasks.Check.Doctrines.DoctestAnalyzer do
       end)
 
     cond do
-      impl_nearby -> true
-      name in @all_callbacks -> true
-      String.starts_with?(to_string(name), "__") -> true
-      uses_phoenix_controller?(uses) and name not in ~w(index show new create edit update delete)a -> false
-      uses_phoenix_controller?(uses) -> true
-      true -> false
+      impl_nearby ->
+        true
+
+      name in @all_callbacks ->
+        true
+
+      String.starts_with?(to_string(name), "__") ->
+        true
+
+      uses_phoenix_controller?(uses) and name not in ~w(index show new create edit update delete)a ->
+        false
+
+      uses_phoenix_controller?(uses) ->
+        true
+
+      true ->
+        false
     end
   end
 
@@ -220,7 +232,7 @@ defmodule Mix.Tasks.Check.Doctrines.DoctestAnalyzer do
   # Stops at another def/defp boundary to avoid cross-contamination
   defp has_doctest?(lines, def_line) do
     doc_start =
-      (def_line - 2)..max(0, def_line - 50)//(-1)
+      (def_line - 2)..max(0, def_line - 50)//-1
       |> Enum.reduce_while(nil, fn idx, _acc ->
         case Enum.at(lines, idx) do
           nil ->
@@ -254,7 +266,7 @@ defmodule Mix.Tasks.Check.Doctrines.DoctestAnalyzer do
   end
 
   defp scan_backwards_for(lines, def_line, pattern, window) do
-    (def_line - 2)..max(0, def_line - window - 1)//(-1)
+    (def_line - 2)..max(0, def_line - window - 1)//-1
     |> Enum.reduce_while(false, fn idx, _acc ->
       case Enum.at(lines, idx) do
         nil ->

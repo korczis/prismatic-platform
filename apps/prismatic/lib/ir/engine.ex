@@ -451,7 +451,8 @@ defmodule IR.Engine do
       :osint_investigation ->
         [
           %{id: "entity-1", type: :email, value: "target@example.com", confidence: 0.95},
-          %{id: "entity-2", type: :domain, value: "example.com", confidence: 0.88}, # REAL:DOCTEST_OK - documentation/test example
+          # REAL:DOCTEST_OK - documentation/test example
+          %{id: "entity-2", type: :domain, value: "example.com", confidence: 0.88},
           %{id: "entity-3", type: :person, value: "John Doe", confidence: 0.72}
         ]
 

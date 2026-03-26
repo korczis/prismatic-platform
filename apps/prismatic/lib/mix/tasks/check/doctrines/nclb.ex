@@ -17,12 +17,13 @@ defmodule Mix.Tasks.Check.Doctrines.Nclb do
       :ok
     else
       # Only run when documentation files are present or full scan
-      doc_files = Enum.filter(files, fn f ->
-        String.ends_with?(f, ".md") and
-          (String.contains?(f, "CLAUDE") or
-           String.contains?(f, "README") or
-           String.contains?(f, "AGENTS"))
-      end)
+      doc_files =
+        Enum.filter(files, fn f ->
+          String.ends_with?(f, ".md") and
+            (String.contains?(f, "CLAUDE") or
+               String.contains?(f, "README") or
+               String.contains?(f, "AGENTS"))
+        end)
 
       if doc_files == [] and files != [] do
         :ok
@@ -61,8 +62,14 @@ defmodule Mix.Tasks.Check.Doctrines.Nclb do
         claimed = extract_claimed_value(content, metric)
 
         if claimed && abs(claimed - actual) > div(actual, 10) do
-          [Helpers.violation(doc_file, "STALE_CLAIM",
-            "#{metric}: claimed #{claimed}, actual #{actual} (>10% drift).", :nclb)]
+          [
+            Helpers.violation(
+              doc_file,
+              "STALE_CLAIM",
+              "#{metric}: claimed #{claimed}, actual #{actual} (>10% drift).",
+              :nclb
+            )
+          ]
         else
           []
         end

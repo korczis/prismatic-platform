@@ -699,7 +699,8 @@ defmodule Prismatic.Evolution.HotQuantumEvolution do
   end
 
   @spec simulate_evolution(map(), evolution_plan()) :: map()
-  defp simulate_evolution(current_state, plan) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_evolution(current_state, plan) do
     # Apply evolution transformation
     evolution_fn = Map.get(plan, :evolution_fn, fn state -> state end)
 

@@ -72,8 +72,14 @@ defmodule Mix.Tasks.Check.Doctrines.Know do
     if has_glossary or domain in ~w(web mix tasks test) do
       []
     else
-      [Helpers.violation(file, "MISSING_GLOSSARY",
-        "New module in '#{domain}' domain without glossary coverage.", :know)]
+      [
+        Helpers.violation(
+          file,
+          "MISSING_GLOSSARY",
+          "New module in '#{domain}' domain without glossary coverage.",
+          :know
+        )
+      ]
     end
   end
 end

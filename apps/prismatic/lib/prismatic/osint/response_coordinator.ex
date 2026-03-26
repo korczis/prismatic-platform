@@ -653,7 +653,8 @@ defmodule Prismatic.OSINT.ResponseCoordinator do
   end
 
   @spec simulate_task_result(String.t(), map()) :: map()
-  defp simulate_task_result("intelligence_gathering", _czech_coordination) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_task_result("intelligence_gathering", _czech_coordination) do
     %{
       intelligence_collected: true,
       data_points: :rand.uniform(10) + 5,
@@ -663,7 +664,8 @@ defmodule Prismatic.OSINT.ResponseCoordinator do
     }
   end
 
-  defp simulate_task_result("threat_analysis", _czech_coordination) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_task_result("threat_analysis", _czech_coordination) do
     %{
       threat_assessed: true,
       threat_level: Enum.random([:low, :medium, :high]),
@@ -673,7 +675,8 @@ defmodule Prismatic.OSINT.ResponseCoordinator do
     }
   end
 
-  defp simulate_task_result("czech_business_intelligence", czech_coordination) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_task_result("czech_business_intelligence", czech_coordination) do
     %{
       business_intelligence_gathered: true,
       ares_data_available: Map.get(czech_coordination, :ares_integration, false),
@@ -682,7 +685,8 @@ defmodule Prismatic.OSINT.ResponseCoordinator do
     }
   end
 
-  defp simulate_task_result("threat_containment", _czech_coordination) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_task_result("threat_containment", _czech_coordination) do
     %{
       containment_executed: true,
       # 70-100%
@@ -691,7 +695,8 @@ defmodule Prismatic.OSINT.ResponseCoordinator do
     }
   end
 
-  defp simulate_task_result(_task_type, _czech_coordination) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_task_result(_task_type, _czech_coordination) do
     %{
       task_completed: true,
       success: true,

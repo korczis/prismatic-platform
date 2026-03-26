@@ -1194,11 +1194,13 @@ defmodule Mix.Tasks.Blackboard.Validate do
   defp check_encryption_standards(_config),
     do: mock_passed_check("Encryption standards compliant")
 
-  defp mock_passed_check(message) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp mock_passed_check(message) do
     %{status: :passed, message: message}
   end
 
-  defp mock_warning_check(message) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp mock_warning_check(message) do
     %{status: :warning, message: message, severity: :minor}
   end
 
