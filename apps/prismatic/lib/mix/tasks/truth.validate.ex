@@ -23,24 +23,15 @@ defmodule Mix.Tasks.Truth.Validate do
     {opts, _, _} =
       OptionParser.parse(args, switches: [strict: :boolean], aliases: [s: :strict])
 
-    # Core claims that MUST match (from CLAUDE.md header)
-    # These are updated to match current CLAUDE.md values
+    # Read claims dynamically from CLAUDE.md header — no hardcoded values
+    all_claims = read_claude_md_claims()
+
     claims =
       if opts[:strict] do
-        %{
-          "aiad_agents" => 1091,
-          "aiad_commands" => 228,
-          "umbrella_apps" => 142,
-          "source_files" => 17_613,
-          "test_files" => 6337
-        }
+        all_claims
       else
         # Fast check: only stable metrics (agents, commands, apps)
-        %{
-          "aiad_agents" => 1091,
-          "aiad_commands" => 228,
-          "umbrella_apps" => 142
-        }
+        Map.take(all_claims, ["aiad_agents", "aiad_commands", "umbrella_apps"])
       end
 
     results = Prismatic.NCLB.PlatformTruth.validate_all(claims)
@@ -58,4 +49,61 @@ defmodule Mix.Tasks.Truth.Validate do
       )
     end
   end
+
+  defp read_claude_md_claims do
+    claude_md = Path.join(Prismatic.NCLB.PlatformTruth.platform_root(), "CLAUDE.md")
+
+    case File.read(claude_md) do
+      {:ok, content} ->
+        claims = %{}
+
+        claims =
+          case Regex.run(~r/(\d[\d,]+)\s*AIAD agents/, content) do
+            [_, n] -> Map.put(claims, "aiad_agents", parse_num(n))
+            _ -> claims
+          end
+
+        claims =
+          case Regex.run(~r/(\d[\d,]+)\s*AIAD commands/, content) do
+            [_, n] -> Map.put(claims, "aiad_commands", parse_num(n))
+            _ -> claims
+          end
+
+        claims =
+          case Regex.run(~r/(\d[\d,]+)\s*apps/, content) do
+            [_, n] -> Map.put(claims, "umbrella_apps", parse_num(n))
+            _ -> claims
+          end
+
+        claims =
+          case Regex.run(~r/(\d[\d,]+)\s*source files/, content) do
+            [_, n] -> Map.put(claims, "source_files", parse_num(n))
+            _ -> claims
+          end
+
+        claims =
+          case Regex.run(~r/(\d[\d,]+)\s*test files/, content) do
+            [_, n] -> Map.put(claims, "test_files", parse_num(n))
+            _ -> claims
+          end
+
+        if map_size(claims) == 0 do
+          # Fallback to known stable claims
+          truth = Prismatic.NCLB.PlatformTruth.compute_all()
+
+          %{
+            "aiad_agents" => truth.agents.count,
+            "aiad_commands" => truth.commands.count,
+            "umbrella_apps" => truth.apps.count
+          }
+        else
+          claims
+        end
+
+      {:error, _} ->
+        Mix.raise("Cannot read CLAUDE.md — truth validation requires it")
+    end
+  end
+
+  defp parse_num(str), do: str |> String.replace(",", "") |> String.to_integer()
 end

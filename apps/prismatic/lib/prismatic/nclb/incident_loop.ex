@@ -1,5 +1,6 @@
 # TACH:EXEMPT - Infrastructure module
 # DOCS:NO_DOC_OK - Internal enforcement infrastructure
+# DOCS:NO_DOCTEST_OK - Functions perform filesystem/compilation side effects
 defmodule Prismatic.NCLB.IncidentLoop do
   @moduledoc """
   Closed-loop incident detection, evidence collection, and remediation tracking.
@@ -80,13 +81,15 @@ defmodule Prismatic.NCLB.IncidentLoop do
   """
   @spec detect_claim_drift_incidents(map()) :: [incident()]
   def detect_claim_drift_incidents(truth) do
-    # Check documented claims against truth
+    # Read documented claims from CLAUDE.md dynamically — no hardcoded values
+    documented = read_documented_claims_from_claude_md()
+
     claim_checks = [
-      {"aiad_agents", 1091, truth.agents.count},
-      {"aiad_commands", 228, truth.commands.count},
-      {"umbrella_apps", 142, truth.apps.count},
-      {"source_files", 17_613, truth.source_files.count},
-      {"test_files", 6337, truth.test_files.count}
+      {"aiad_agents", Map.get(documented, "aiad_agents", 0), truth.agents.count},
+      {"aiad_commands", Map.get(documented, "aiad_commands", 0), truth.commands.count},
+      {"umbrella_apps", Map.get(documented, "umbrella_apps", 0), truth.apps.count},
+      {"source_files", Map.get(documented, "source_files", 0), truth.source_files.count},
+      {"test_files", Map.get(documented, "test_files", 0), truth.test_files.count}
     ]
 
     for {name, documented, actual} <- claim_checks,
@@ -94,7 +97,8 @@ defmodule Prismatic.NCLB.IncidentLoop do
       %{
         id: "DRIFT-#{name}-#{System.unique_integer([:positive])}",
         type: :claim_drift,
-        description: "#{name}: documented=#{documented} actual=#{actual} (delta=#{actual - documented})",
+        description:
+          "#{name}: documented=#{documented} actual=#{actual} (delta=#{actual - documented})",
         detected_at: DateTime.utc_now(),
         evidence: %{
           claim_key: name,
@@ -247,4 +251,51 @@ defmodule Prismatic.NCLB.IncidentLoop do
 
     header <> incidents_text
   end
+
+  defp read_documented_claims_from_claude_md do
+    root = Prismatic.NCLB.PlatformTruth.platform_root()
+    claude_md = Path.join(root, "CLAUDE.md")
+
+    case File.read(claude_md) do
+      {:ok, content} ->
+        claims = %{}
+
+        claims =
+          case Regex.run(~r/(\d[\d,]+)\s*AIAD agents/, content) do
+            [_, n] -> Map.put(claims, "aiad_agents", parse_num(n))
+            _ -> claims
+          end
+
+        claims =
+          case Regex.run(~r/(\d[\d,]+)\s*AIAD commands/, content) do
+            [_, n] -> Map.put(claims, "aiad_commands", parse_num(n))
+            _ -> claims
+          end
+
+        claims =
+          case Regex.run(~r/(\d[\d,]+)\s*apps/, content) do
+            [_, n] -> Map.put(claims, "umbrella_apps", parse_num(n))
+            _ -> claims
+          end
+
+        claims =
+          case Regex.run(~r/(\d[\d,]+)\s*source files/, content) do
+            [_, n] -> Map.put(claims, "source_files", parse_num(n))
+            _ -> claims
+          end
+
+        claims =
+          case Regex.run(~r/(\d[\d,]+)\s*test files/, content) do
+            [_, n] -> Map.put(claims, "test_files", parse_num(n))
+            _ -> claims
+          end
+
+        claims
+
+      {:error, _} ->
+        %{}
+    end
+  end
+
+  defp parse_num(str), do: str |> String.replace(",", "") |> String.to_integer()
 end
