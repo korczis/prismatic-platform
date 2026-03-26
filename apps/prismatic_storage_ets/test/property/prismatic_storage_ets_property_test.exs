@@ -34,10 +34,10 @@ defmodule PrismaticStorageEtsPropertyTest do
     check all(
             adapter <- StreamData.term(),
             key <- StreamData.term(),
-            _opts <- StreamData.keyword_of(StreamData.term())
+            opts <- StreamData.keyword_of(StreamData.term())
           ) do
       # Type preservation: function returns without crashing
-      result = PrismaticStorageEts.get(adapter, key, _opts)
+      result = PrismaticStorageEts.get(adapter, key, opts)
       assert result != nil or is_nil(result)
     end
   end
@@ -61,10 +61,10 @@ defmodule PrismaticStorageEtsPropertyTest do
     check all(
             adapter <- StreamData.term(),
             key <- StreamData.term(),
-            _opts <- StreamData.keyword_of(StreamData.term())
+            opts <- StreamData.keyword_of(StreamData.term())
           ) do
       # Type preservation: function returns without crashing
-      result = PrismaticStorageEts.delete(adapter, key, _opts)
+      result = PrismaticStorageEts.delete(adapter, key, opts)
       assert result != nil or is_nil(result)
     end
   end
@@ -74,10 +74,10 @@ defmodule PrismaticStorageEtsPropertyTest do
     check all(
             adapter <- StreamData.term(),
             keys <- StreamData.term(),
-            _opts <- StreamData.keyword_of(StreamData.term())
+            opts <- StreamData.keyword_of(StreamData.term())
           ) do
       # Type preservation: function returns without crashing
-      result = PrismaticStorageEts.get_batch(adapter, keys, _opts)
+      result = PrismaticStorageEts.get_batch(adapter, keys, opts)
       assert result != nil or is_nil(result)
     end
   end
@@ -100,46 +100,17 @@ defmodule PrismaticStorageEtsPropertyTest do
   end
 
   @tag :property
-  property "validate_key/1 satisfies properties" do
+  property "validate_key/1 with atom keys satisfies properties" do
     check all(arg <- StreamData.atom(:alphanumeric)) do
-      # Type preservation: function returns without crashing
       result = PrismaticStorageEts.validate_key(arg)
       assert result != nil or is_nil(result)
     end
   end
 
   @tag :property
-  property "validate_key/1 satisfies properties" do
+  property "validate_key/1 with arbitrary keys satisfies properties" do
     check all(key <- StreamData.term()) do
-      # Type preservation: function returns without crashing
       result = PrismaticStorageEts.validate_key(key)
-      assert result != nil or is_nil(result)
-    end
-  end
-
-  @tag :property
-  property "validate_key/1 satisfies properties" do
-    check all(key <- StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PrismaticStorageEts.validate_key(key)
-      assert result != nil or is_nil(result)
-    end
-  end
-
-  @tag :property
-  property "validate_key/1 satisfies properties" do
-    check all(key <- StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PrismaticStorageEts.validate_key(key)
-      assert result != nil or is_nil(result)
-    end
-  end
-
-  @tag :property
-  property "validate_key/1 satisfies properties" do
-    check all(_ <- StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PrismaticStorageEts.validate_key(_)
       assert result != nil or is_nil(result)
     end
   end
@@ -147,21 +118,6 @@ defmodule PrismaticStorageEtsPropertyTest do
   @tag :property
   property "normalize_key/1 satisfies properties" do
     check all(key <- StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PrismaticStorageEts.normalize_key(key)
-      assert result != nil or is_nil(result)
-
-      # Idempotency: f(f(x)) == f(x)
-      result1 = PrismaticStorageEts.normalize_key(key)
-      result2 = PrismaticStorageEts.normalize_key(result1)
-      assert result1 == result2
-    end
-  end
-
-  @tag :property
-  property "normalize_key/1 satisfies properties" do
-    check all(key <- StreamData.term()) do
-      # Type preservation: function returns without crashing
       result = PrismaticStorageEts.normalize_key(key)
       assert result != nil or is_nil(result)
 
@@ -179,71 +135,18 @@ defmodule PrismaticStorageEtsPropertyTest do
             query_spec <- StreamData.term(),
             opts <- StreamData.keyword_of(StreamData.term())
           ) do
-      # Type preservation: function returns without crashing
       result = PrismaticStorageEts.query(adapter, query_spec, opts)
       assert result != nil or is_nil(result)
     end
   end
 
   @tag :property
-  property "query/3 satisfies properties" do
-    check all(
-            arg <- StreamData.term(),
-            arg <- StreamData.atom(:alphanumeric),
-            _opts <- StreamData.keyword_of(StreamData.term())
-          ) do
-      # Type preservation: function returns without crashing
-      result = PrismaticStorageEts.query(arg, arg, _opts)
-      assert result != nil or is_nil(result)
-    end
-  end
-
-  @tag :property
-  property "query/3 satisfies properties" do
-    check all(
-            arg <- StreamData.term(),
-            arg <- StreamData.term(),
-            _opts <- StreamData.keyword_of(StreamData.term())
-          ) do
-      # Type preservation: function returns without crashing
-      result = PrismaticStorageEts.query(arg, arg, _opts)
-      assert result != nil or is_nil(result)
-    end
-  end
-
-  @tag :property
-  property "query/3 satisfies properties" do
-    check all(
-            _adapter <- StreamData.term(),
-            _query_spec <- StreamData.term(),
-            _opts <- StreamData.keyword_of(StreamData.term())
-          ) do
-      # Type preservation: function returns without crashing
-      result = PrismaticStorageEts.query(_adapter, _query_spec, _opts)
-      assert result != nil or is_nil(result)
-    end
-  end
-
-  @tag :property
   property "count/2 satisfies properties" do
     check all(
-            arg <- StreamData.term(),
-            arg <- StreamData.atom(:alphanumeric)
+            adapter <- StreamData.term(),
+            filter <- StreamData.term()
           ) do
-      # Type preservation: function returns without crashing
-      result = PrismaticStorageEts.count(arg, arg)
-      assert result != nil or is_nil(result)
-    end
-  end
-
-  @tag :property
-  property "count/2 satisfies properties" do
-    check all(
-            arg <- StreamData.term(),
-            arg <- StreamData.term()
-          ) do
-      # Type preservation: function returns without crashing
-      result = PrismaticStorageEts.count(arg, arg)
+      result = PrismaticStorageEts.count(adapter, filter)
       assert result != nil or is_nil(result)
     end
   end
