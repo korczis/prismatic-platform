@@ -22,7 +22,7 @@ NCLB (No Claim Left Behind) was the sixth doctrine pillar added. The platform no
 | `mix truth.validate` | WORKING | Validates CLAUDE.md claims vs computed truth. In pre-commit and CI |
 | `mix prismatic.stats.validate` | WORKING | Cross-doc validation (CLAUDE.md, README.md, AGENTS.md). In CI |
 | `mix health.score` | WORKING | Computes health score dynamically |
-| Pre-commit doctrine check | WORKING | 9 blocking pillars via `mix check.doctrines` |
+| Pre-commit doctrine check | WORKING | 6 blocking + 4 advisory pillars via `mix check.doctrines` |
 | CI doctrine enforcement | WORKING | All 17 implemented pillars checked |
 
 ### What Does NOT Work (Dead Code)
@@ -55,7 +55,7 @@ components (`PlatformTruth`, `HealthScore`) are correctly placed in `apps/prisma
 
 ### Enforcement State
 
-- **Pre-commit**: 9/17 pillars blocking (ZERO, SEAL, PERF, HYGIENE, NMND, TACH, DOCS, DEPS, RDME)
+- **Pre-commit**: 6 blocking (ZERO, SEAL, HYGIENE, NMND, DEPS, RDME) + 4 advisory (PERF, TACH, DOCS, FLLM)
 - **CI**: 17/17 implemented pillars checked
 - **Not implemented**: 3NL (no enforcement module exists)
 - **Effective confidence-weighted enforcement**: ~50%

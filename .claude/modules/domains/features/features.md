@@ -3,7 +3,7 @@
 ## Platform Features
 
 ### OSINT Toolbox
-- 157 self-registering OSINT adapters across 7 categories
+- 128 self-registering OSINT adapters across 7 categories
 - LiveView UI at `/osint/toolbox` with real-time search and execution
 - API at `/api/v1/osint/*` via PrismaticAPI auto-discovery
 

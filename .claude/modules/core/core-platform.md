@@ -3,7 +3,7 @@
 ## Platform Statistics (Dynamically Validated)
 - **AIAD Agents**: 1,091 (all domains + real-time discovery)
 - **AIAD Commands**: 228 verified commands
-- **Umbrella Apps**: 142 (17,534 total .ex/.exs per `mix prismatic.stats.validate`)
+- **Umbrella Apps**: 142 (17,547 total .ex/.exs per `mix prismatic.stats.validate`)
 - **Source Files**: 17,534
 - **Test Files**: 6,313
 - **OSS Packages**: 17

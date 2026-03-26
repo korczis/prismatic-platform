@@ -38,7 +38,7 @@
             <li>**3NL (THREE-NESTED-LOOPS)**: ALL SESSIONS MUST OPERATE L1+L2+L3 SIMULTANEOUSLY</li>
             <li>**NMND (NO MERCY, NO DOUBTS)**: ZERO TOLERANCE + DECISIVE EXECUTION MANDATORY</li>
             <li>**NWB (NO WAY BACK)**: PERMANENT SOLUTIONS ONLY, NO BACKWARDS COMPATIBILITY</li>
-            <li>**FLLM (FLOWBITE LLM)**: ALL UI/UX/DOCS MUST USE FLOWBITE DESIGN SYSTEM EXCLUSIVELY</li>
+            <li>**FLLM (FLOWBITE LLM)**: CSS hygiene enforcement - no inline styles, no custom CSS classes, Tailwind utilities preferred</li>
             <li>**M5M (MAX 5 MINUTES)**: LONG-RUNNING PROCESS DETECTION + TASK DECOMPOSITION GUIDANCE</li>
             <li>**NCLB (NO CLAIM LEFT BEHIND)**: ALL PLATFORM CLAIMS MUST BE EVIDENCE-BACKED AND DYNAMICALLY VALIDATED</li>
             <li>**TACH (TOTAL ASSURANCE COMPREHENSIVE HARDENED)**: TEST FILE EXISTENCE REQUIRED FOR CHANGED MODULES</li>
@@ -95,12 +95,12 @@
                 </ul>
             </div>
             <div class="p-4 bg-blue-900/50 border border-blue-500 rounded">
-                <h5 class="font-bold text-blue-200 mb-2">FLLM COMPLIANCE</h5>
+                <h5 class="font-bold text-blue-200 mb-2">FLLM CSS HYGIENE</h5>
                 <ul class="text-sm text-blue-100 space-y-1">
-                    <li>• Flowbite design system mandatory</li>
-                    <li>• Component pattern enforcement</li>
-                    <li>• UI/UX consistency absolute</li>
-                    <li>• Documentation standards mandatory</li>
+                    <li>• No inline CSS style= attributes</li>
+                    <li>• No custom &lt;style&gt; blocks</li>
+                    <li>• No custom CSS class definitions</li>
+                    <li>• Tailwind utility classes preferred</li>
                 </ul>
             </div>
             <div class="p-4 bg-yellow-900/50 border border-yellow-500 rounded">
@@ -364,37 +364,37 @@ Code.eval_string(user_code)          # ❌ Arbitrary code execution
     </ul>
 </div>
 
-### **FLLM (FLOWBITE LLM)** - ABSOLUTE DESIGN SYSTEM ENFORCEMENT
+### **FLLM (FLOWBITE LLM)** - CSS HYGIENE ENFORCEMENT
 
 <div class="p-6 bg-blue-900/30 border border-blue-600 rounded-lg">
     <div class="flex items-center mb-3">
         <span class="bg-blue-600 text-white text-xs font-medium me-2 px-2.5 py-0.5 rounded">FLLM</span>
-        <h4 class="text-lg font-semibold text-blue-200">Flowbite LLM Design System Mandatory</h4>
+        <h4 class="text-lg font-semibold text-blue-200">CSS Hygiene for Tailwind/Flowbite Consistency</h4>
     </div>
     <ul class="space-y-2 text-blue-200">
         <li class="flex items-start">
             <svg class="w-4 h-4 me-2 mt-1 text-blue-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                 <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
             </svg>
-            <span><strong>Universal Compliance</strong>: All UI, UX, and documentation MUST use Flowbite design system exclusively</span>
+            <span><strong>No Inline Styles</strong>: Detects `style="..."` attributes in LiveView/HEEx files - use Tailwind utility classes</span>
         </li>
         <li class="flex items-start">
             <svg class="w-4 h-4 me-2 mt-1 text-blue-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                 <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
             </svg>
-            <span><strong>Component Purity</strong>: NO custom components unless Flowbite-compliant, NO style deviations</span>
+            <span><strong>No Style Blocks</strong>: Detects `&lt;style&gt;` tags in templates - use Tailwind/Flowbite classes</span>
         </li>
         <li class="flex items-start">
             <svg class="w-4 h-4 me-2 mt-1 text-blue-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                 <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
             </svg>
-            <span><strong>LLM Integration</strong>: All AI-generated UI MUST use Flowbite LLM patterns and documentation</span>
+            <span><strong>No Custom CSS Classes</strong>: Detects custom class definitions in .css source files - use Tailwind utilities or @apply</span>
         </li>
         <li class="flex items-start">
             <svg class="w-4 h-4 me-2 mt-1 text-blue-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                 <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
             </svg>
-            <span><strong>Enforcement</strong>: Pre-commit hooks MUST validate FLLM compliance across all documentation and code</span>
+            <span><strong>Enforcement</strong>: Pre-commit advisory + CI blocking. Does NOT verify specific Flowbite component usage.</span>
         </li>
     </ul>
 </div>
@@ -792,8 +792,8 @@ just deploy-dry-run production           # Preview deployment pipeline without e
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-red-200 text-sm font-medium">Enforcement</p>
-                <p class="text-3xl font-bold text-red-100">9/18</p>
-                <p class="text-xs text-red-300">blocking pre-commit pillars</p>
+                <p class="text-3xl font-bold text-red-100">6+4</p>
+                <p class="text-xs text-red-300">blocking + advisory pre-commit pillars</p>
             </div>
             <div class="p-3 bg-red-600 rounded-lg">
                 <span class="text-2xl">🔐</span>
@@ -822,7 +822,7 @@ just deploy-dry-run production           # Preview deployment pipeline without e
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="flex items-center space-x-3">
                 <span class="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded">⚡ Pre-commit</span>
-                <span class="text-gray-300">9 blocking pillars (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DOCS/DEPS/RDME)</span>
+                <span class="text-gray-300">6 blocking + 4 advisory pre-commit pillars (ZERO/SEAL/HYGIENE/NMND/DEPS/RDME blocking; PERF/TACH/DOCS/FLLM advisory)</span>
             </div>
             <div class="flex items-center space-x-3">
                 <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded">🔧 CI</span>
