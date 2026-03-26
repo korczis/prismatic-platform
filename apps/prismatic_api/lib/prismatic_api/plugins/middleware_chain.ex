@@ -244,7 +244,7 @@ defmodule PrismaticApi.Plugins.MiddlewareChain do
 
     result
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError] ->
       {:error, error}
   end
 

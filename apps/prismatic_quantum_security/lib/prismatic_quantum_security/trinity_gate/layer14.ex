@@ -228,7 +228,7 @@ defmodule PrismaticQuantumSecurity.TrinityGate.Layer14 do
     # Create ETS table for validation cache
     # Generate unique table name to avoid conflicts in tests
     table_suffix = :erlang.unique_integer([:positive])
-    table_name = String.to_atom("#{@table_name_prefix}_#{table_suffix}")
+    table_name = String.to_existing_atom("#{@table_name_prefix}_#{table_suffix}")
 
     table = :ets.new(table_name, [:set, :protected, :named_table])
 

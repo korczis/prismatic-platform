@@ -179,7 +179,7 @@ defmodule PrismaticCompliance.RiskContext do
       Logger.info("Created risk #{risk_id}: #{risk.title}")
       {:reply, {:ok, risk}, new_state}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("Failed to create risk: #{Exception.message(error)}")
         {:reply, {:error, :creation_failed}, state}
     end
@@ -239,7 +239,7 @@ defmodule PrismaticCompliance.RiskContext do
               {:reply, {:error, {:invalid_transition, reason}}, state}
           end
         rescue
-          error ->
+          error in [RuntimeError, ArgumentError] ->
             Logger.error("Failed to update risk status #{risk_id}: #{Exception.message(error)}")
             {:reply, {:error, :update_failed}, state}
         end
@@ -291,7 +291,7 @@ defmodule PrismaticCompliance.RiskContext do
           Logger.info("Updated risk assessment #{risk_id}: impact=#{impact}, likelihood=#{likelihood}, score=#{risk_score}")
           {:reply, {:ok, updated_risk}, new_state}
         rescue
-          error ->
+          error in [RuntimeError, ArgumentError] ->
             Logger.error("Failed to assess risk #{risk_id}: #{Exception.message(error)}")
             {:reply, {:error, :assessment_failed}, state}
         end
@@ -309,7 +309,7 @@ defmodule PrismaticCompliance.RiskContext do
 
       {:reply, {:ok, risks}, state}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("Failed to list risks: #{Exception.message(error)}")
         {:reply, {:error, :list_failed}, state}
     end
@@ -387,7 +387,7 @@ defmodule PrismaticCompliance.RiskContext do
           Logger.info("Linked risk #{risk_id} to incident #{incident_id} (link: #{link.id})")
           {:reply, {:ok, updated_risk}, new_state}
         rescue
-          error ->
+          error in [RuntimeError, ArgumentError] ->
             Logger.error("Failed to link risk #{risk_id} to incident #{incident_id}: #{Exception.message(error)}")
             {:reply, {:error, :link_failed}, state}
         end
@@ -460,7 +460,7 @@ defmodule PrismaticCompliance.RiskContext do
       Logger.info("Cleaned up #{archived_count} closed risks, #{total_remaining} remaining")
       {:reply, {:ok, {archived_count, total_remaining}}, new_state}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("Failed to cleanup risks: #{Exception.message(error)}")
         {:reply, {:error, :cleanup_failed}, state}
     end
@@ -484,7 +484,7 @@ defmodule PrismaticCompliance.RiskContext do
 
       {:reply, {:ok, stats}, state}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("Failed to get risk statistics: #{Exception.message(error)}")
         {:reply, {:error, :statistics_failed}, state}
     end
@@ -499,7 +499,7 @@ defmodule PrismaticCompliance.RiskContext do
       try do
         GenServer.call(caller_pid, :cleanup_risks, 15_000)
       rescue
-        error ->
+        error in [RuntimeError, ArgumentError] ->
           Logger.warning("Periodic cleanup failed: #{Exception.message(error)}")
       end
     end)

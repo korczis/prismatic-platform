@@ -392,7 +392,7 @@ defmodule PrismaticApi.Cache.ResponseCache do
 
     length(to_delete)
   rescue
-    _ -> 0
+    _e in [RuntimeError, ArgumentError] -> 0
   end
 
   defp invalidate_by_namespace(_namespace) do
@@ -414,7 +414,7 @@ defmodule PrismaticApi.Cache.ResponseCache do
       :ets.delete(@ets_meta, key)
     end)
   rescue
-    _ -> :ok
+    _e in [RuntimeError, ArgumentError] -> :ok
   end
 
   defp maybe_evict_lru(max_entries) do
@@ -435,7 +435,7 @@ defmodule PrismaticApi.Cache.ResponseCache do
       end)
     end
   rescue
-    _ -> :ok
+    _e in [RuntimeError, ArgumentError] -> :ok
   end
 
   defp schedule_cleanup do

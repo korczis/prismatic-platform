@@ -353,7 +353,8 @@ defmodule PrismaticClaude.SessionContext.QueryEngine do
   """
   @spec aggregate_stats() :: map()
   def aggregate_stats do
-    sessions = PrismaticClaude.Repo.all(Metadata)
+    import Ecto.Query
+    sessions = PrismaticClaude.Repo.all(from(m in Metadata, limit: 10_000))
 
     total = length(sessions)
 

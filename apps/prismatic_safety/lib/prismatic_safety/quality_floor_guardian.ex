@@ -304,7 +304,7 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
       try do
         perform_quality_check(state)
       rescue
-        e ->
+        e in [RuntimeError, ArgumentError, ErlangError] ->
           Logger.warning(
             "[QualityFloorGuardian] Quality check failed (non-fatal): #{Exception.message(e)}"
           )
@@ -331,7 +331,7 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
       try do
         perform_quality_check(state)
       rescue
-        e ->
+        e in [RuntimeError, ArgumentError, ErlangError] ->
           Logger.warning(
             "[QualityFloorGuardian] Quality check failed (non-fatal): #{Exception.message(e)}"
           )
@@ -582,7 +582,7 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
 
             %{score: score, details: details}
           rescue
-            e ->
+            e in [RuntimeError, ArgumentError, ErlangError] ->
               Logger.warning("Quality gates task failed: #{inspect(e)}")
               run_fallback_quality_result()
           end
@@ -791,7 +791,7 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
               "Autoevolve completed: exit_code=#{exit_code}, output_size=#{String.length(output)}"
             )
           rescue
-            e -> Logger.warning("Autoevolve task failed: #{inspect(e)}")
+            e in [RuntimeError, ErlangError] -> Logger.warning("Autoevolve task failed: #{inspect(e)}")
           end
         end
       )
@@ -1212,7 +1212,7 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
 
       {:ok, discrepancies}
     rescue
-      e -> {:error, e}
+      e in [RuntimeError, ArgumentError, ErlangError] -> {:error, e}
     end
   end
 

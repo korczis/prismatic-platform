@@ -539,7 +539,7 @@ defmodule PrismaticDeduction.Storage do
         else
           binary
         end
-        |> :erlang.binary_to_term()
+        |> :erlang.binary_to_term([:safe])
 
       # Rebuild claims map
       claims_map =

@@ -152,7 +152,7 @@ defmodule PrismaticCompliance.MonitoringContext do
               }}
           end
         rescue
-          error ->
+          error in [RuntimeError, ErlangError] ->
             response_time = System.monotonic_time(:millisecond) - start_time
             {:ok, %{
               status: :unhealthy,
@@ -172,7 +172,7 @@ defmodule PrismaticCompliance.MonitoringContext do
               PrismaticCompliance.IRContext.InMemoryImplementation.get_system_health()
           end
         rescue
-          _error ->
+          _error in [RuntimeError, ErlangError] ->
             {:error, :service_unavailable}
         end
       end
@@ -393,7 +393,7 @@ defmodule PrismaticCompliance.MonitoringContext do
       Logger.info("Registered health adapter: #{adapter_id} (#{adapter_name})")
       {:reply, :ok, new_state}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.warning("Failed to validate adapter #{adapter_module}: #{Exception.message(error)}")
         {:reply, {:error, :invalid_adapter}, state}
     end
@@ -537,7 +537,7 @@ defmodule PrismaticCompliance.MonitoringContext do
           }
       end
     rescue
-      error ->
+      error in [RuntimeError, ErlangError] ->
         response_time = System.monotonic_time(:millisecond) - start_time
         %{
           status: :unhealthy,

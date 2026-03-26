@@ -775,7 +775,7 @@ defmodule Prismatic3NL.L2Learning.NeuralEngine do
   defp do_load_model(path, _opts) do
     try do
       binary = File.read!(path)
-      %{model: model, params: params_binary, metadata: _} = :erlang.binary_to_term(binary)
+      %{model: model, params: params_binary, metadata: _} = :erlang.binary_to_term(binary, [:safe])
       params = Nx.deserialize(params_binary)
 
       {:ok, model_id} = ModelRegistry.register(model, params, type: :loaded)

@@ -495,7 +495,7 @@ defmodule PrismaticClaude.SessionContext.PVMStorage do
   # === ETF Operations ===
 
   defp deserialize_etf(binary) do
-    program = :erlang.binary_to_term(binary)
+    program = :erlang.binary_to_term(binary, [:safe])
 
     # Reconstruct Program struct with atom keys
     reconstructed = %Program{

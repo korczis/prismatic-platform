@@ -68,8 +68,8 @@ defmodule PrismaticTracking.Fingerprint.Network do
       Logger.debug("[Network] Network fingerprint collected: #{network_data.timezone}")
       {:ok, network_data}
     rescue
-      error ->
-        Logger.error("[Network] Network collection failed: #{inspect(error)}")
+      e in [RuntimeError, ArgumentError] ->
+        Logger.error("[Network] Network collection failed: #{inspect(e)}")
         {:error, :network_collection_failed}
     end
   end

@@ -424,7 +424,7 @@ defmodule PrismaticCrawler.StateManager do
     case File.read(@backup_file) do
       {:ok, content} ->
         try do
-          data = :erlang.binary_to_term(content)
+          data = :erlang.binary_to_term(content, [:safe])
           Enum.each(data, fn {session_id, session_state} ->
             :ets.insert(@table_name, {session_id, session_state})
           end)

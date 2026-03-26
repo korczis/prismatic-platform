@@ -65,7 +65,7 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
     # This limits atoms to 2^64 possibilities (more than enough for IDs)
     hash = :crypto.hash(:md5, id) |> Base.encode16(case: :lower) |> binary_part(0, 16)
     # credo:disable-for-next-line Prismatic.Credo.Check.MemorySafety
-    String.to_atom("id_#{hash}")
+    String.to_existing_atom("id_#{hash}")
   end
 
   @type knowledge_base :: pid()

@@ -217,7 +217,7 @@ defmodule PrismaticCompliance.Mapping.EvidenceExtractor do
   defp extract_evidence(ir_result) do
     Evidence.from_ir_result(ir_result)
   rescue
-    e ->
+    e in [RuntimeError, ArgumentError] ->
       Logger.warning("Failed to extract evidence: #{inspect(e)}")
       nil
   end

@@ -791,7 +791,7 @@ defmodule Prismatic.KnowledgeSaver do
             end
 
           :etf ->
-            {:ok, :erlang.binary_to_term(content)}
+            {:ok, :erlang.binary_to_term(content, [:safe])}
         end
 
       {:error, reason} ->

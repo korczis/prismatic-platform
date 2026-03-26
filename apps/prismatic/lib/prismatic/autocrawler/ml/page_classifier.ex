@@ -1270,8 +1270,8 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
 
     with {:ok, params_binary} <- File.read(params_path),
          {:ok, stats_binary} <- File.read(stats_path) do
-      params = :erlang.binary_to_term(params_binary)
-      stats = :erlang.binary_to_term(stats_binary)
+      params = :erlang.binary_to_term(params_binary, [:safe])
+      stats = :erlang.binary_to_term(stats_binary, [:safe])
       {:ok, params, stats}
     else
       {:error, :enoent} -> {:error, :not_found}

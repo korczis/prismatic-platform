@@ -507,7 +507,7 @@ defmodule Prismatic.Evolution.AIADValidator do
         _ -> Prismatic.Evolution.AIADValidator.Validators
       end
 
-    function = String.to_atom(validator_def.function)
+    function = String.to_existing_atom(validator_def.function)
     merged_opts = Keyword.merge(validator_def.args, opts)
 
     task =

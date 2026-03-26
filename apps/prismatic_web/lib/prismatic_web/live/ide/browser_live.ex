@@ -455,9 +455,21 @@ defmodule PrismaticWeb.IdeLive.Browser do
         )
       )
 
-    # For each thread, count turns
+    # PERF: Batch query for turn counts (eliminates N+1)
+    thread_ids = Enum.map(threads, & &1.id)
+
+    turn_counts =
+      from(turn in LlmTurns,
+        where: turn.thread_id in ^thread_ids,
+        group_by: turn.thread_id,
+        select: {turn.thread_id, count(turn.id)},
+        limit: 1000
+      )
+      |> Repo.all()
+      |> Map.new()
+
     Enum.map(threads, fn thread ->
-      turn_count = Repo.one(from(turn in LlmTurns, where: turn.thread_id == ^thread.id, select: count(turn.id))) || 0
+      turn_count = Map.get(turn_counts, thread.id, 0)
 
       %{
         id: "thread-#{thread.id}",

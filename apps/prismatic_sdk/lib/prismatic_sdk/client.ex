@@ -286,7 +286,7 @@ defmodule PrismaticSDK.Client do
       overall_status = if all_checks_pass?(health), do: :healthy, else: :degraded
       {:ok, %{health | status: overall_status}}
     rescue
-      error ->
+      error in [RuntimeError, ErlangError] ->
         {:error, {:health_check_failed, error}}
     end
   end

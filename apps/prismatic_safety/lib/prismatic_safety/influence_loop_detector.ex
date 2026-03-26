@@ -229,7 +229,7 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
 
       {:reply, analysis_result, new_state}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("Error analyzing operation: #{inspect(error)}")
         {:reply, {:error, :analysis_failed}, state}
     end
@@ -244,7 +244,7 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
 
       {:reply, result, state}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("Error in loop detection: #{inspect(error)}")
         {:reply, {:error, :detection_failed}, state}
     end
@@ -278,7 +278,7 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
 
       {:reply, result, new_state}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("Error breaking loop: #{inspect(error)}")
         {:reply, {:intervention_failed, :application_error}, state}
     end
@@ -408,7 +408,7 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
         echo_chamber: analyze_echo_chamber_formation(safe_history)
       }
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("Error in historical pattern analysis: #{inspect(error)}")
         # Return safe defaults
         %{
@@ -513,7 +513,7 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
             converged_to_single: converged_to_single
           }
         rescue
-          _error ->
+          _error in [RuntimeError, ArgumentError, ArithmeticError] ->
             # Ultra-defensive: Return safe defaults on any error
             %{diversity_index: 1.0, risk_level: :low}
         end
@@ -582,7 +582,7 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
               }
           end
         rescue
-          _error ->
+          _error in [RuntimeError, ArgumentError, ArithmeticError] ->
             # Ultra-defensive: Return safe defaults on any error
             %{amplification_factor: 1.0, risk_level: :low}
         end

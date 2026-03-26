@@ -351,7 +351,7 @@ defmodule PrismaticAiRouter.CapabilityMatcher do
         {:ok, sorted_models}
       end
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("[CapabilityMatcher] Error finding models: #{inspect(error)}")
         {:error, {:matching_error, error}}
     end

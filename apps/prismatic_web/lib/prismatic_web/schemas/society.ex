@@ -236,7 +236,7 @@ defmodule PrismaticWeb.Schemas.Society do
   """
   @spec list_societies() :: [t()]
   def list_societies do
-    Repo.all(__MODULE__)
+    Repo.all(from(s in __MODULE__, limit: 1_000))
   end
 
   @doc """

@@ -588,7 +588,7 @@ defmodule PrismaticApi.Types.Mapper do
         {:ok, schema}
     end
   rescue
-    e -> {:error, Exception.message(e)}
+    e in [RuntimeError, ArgumentError] -> {:error, Exception.message(e)}
   end
 
   @doc """

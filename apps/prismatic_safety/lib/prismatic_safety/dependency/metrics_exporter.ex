@@ -612,7 +612,7 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
 
       {:ok, %{status: :active, last_export: nil}}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError, ErlangError] ->
         {:error, {:prometheus_init_failed, error}}
     end
   end
@@ -860,7 +860,7 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
       Logger.debug("Exported #{get_sample_size(data)} samples to Prometheus")
       :ok
     rescue
-      error ->
+      error in [RuntimeError, ErlangError] ->
         Logger.warning("Prometheus export failed: #{inspect(error)}")
         {:error, :prometheus_export_failed}
     end

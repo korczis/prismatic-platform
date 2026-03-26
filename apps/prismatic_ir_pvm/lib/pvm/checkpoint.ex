@@ -572,7 +572,7 @@ defmodule PVM.Checkpoint do
 
   defp decompress_state({:compressed, compressed}) do
     binary = :zlib.uncompress(compressed)
-    :erlang.binary_to_term(binary)
+    :erlang.binary_to_term(binary, [:safe])
   end
 
   defp decompress_state(state), do: state

@@ -246,7 +246,7 @@ defmodule PrismaticApi.SDK.Publisher do
 
     {:ok, build_dir}
   rescue
-    error -> {:error, error}
+    error in [RuntimeError, ArgumentError, File.Error] -> {:error, error}
   end
 
   defp update_version_in_content(content, version, :npm) do

@@ -207,7 +207,7 @@ defmodule PrismaticApi.Controllers.EvolutionController do
 
       {:ok, fitness_data}
     rescue
-      e ->
+      e in [RuntimeError, Ecto.QueryError, ArgumentError] ->
         Logger.error("Exception in get_current_fitness_metrics: #{Exception.message(e)}")
         {:error, "Failed to collect fitness metrics: #{Exception.message(e)}"}
     end
@@ -526,7 +526,7 @@ defmodule PrismaticApi.Controllers.EvolutionController do
 
       {:ok, system_data}
     rescue
-      e ->
+      e in [RuntimeError, Ecto.QueryError, ArgumentError] ->
         Logger.error("Exception in get_evolution_system_status: #{Exception.message(e)}")
         {:error, "Failed to get evolution system status: #{Exception.message(e)}"}
     end
@@ -653,7 +653,7 @@ defmodule PrismaticApi.Controllers.EvolutionController do
 
       {:ok, components_data}
     rescue
-      e ->
+      e in [RuntimeError, Ecto.QueryError, ArgumentError] ->
         Logger.error("Exception in get_evolution_components: #{Exception.message(e)}")
         {:error, "Failed to get evolution components: #{Exception.message(e)}"}
     end

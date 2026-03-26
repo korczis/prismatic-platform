@@ -117,7 +117,7 @@ defmodule PrismaticClaude.Repo do
     |> Module.split()
     |> List.last()
     |> Macro.underscore()
-    |> String.to_atom()
+    |> String.to_existing_atom()
   end
 
   # ============================================================================

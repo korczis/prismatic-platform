@@ -68,8 +68,8 @@ defmodule PrismaticTracking.Fingerprint.Audio do
       Logger.debug("[Audio] Audio fingerprint collected: #{audio_data.hash}")
       {:ok, audio_data}
     rescue
-      error ->
-        Logger.error("[Audio] Audio collection failed: #{inspect(error)}")
+      e in [RuntimeError, ArgumentError] ->
+        Logger.error("[Audio] Audio collection failed: #{inspect(e)}")
         {:error, :audio_collection_failed}
     end
   end

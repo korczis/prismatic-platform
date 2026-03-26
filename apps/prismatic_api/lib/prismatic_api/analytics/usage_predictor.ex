@@ -580,7 +580,7 @@ defmodule PrismaticApi.Analytics.UsagePredictor do
       Logger.warning("Usage anomaly detected: #{inspect(anomaly)}")
     end
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError, ErlangError] ->
       Logger.error("Usage analysis failed: #{inspect(error)}")
   end
 

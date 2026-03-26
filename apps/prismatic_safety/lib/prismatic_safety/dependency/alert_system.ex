@@ -823,7 +823,7 @@ defmodule PrismaticSafety.Dependency.AlertSystem do
           {:error, :unknown_channel}
       end
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError, ErlangError] ->
         Logger.warning("Alert delivery failed for channel #{channel}: #{inspect(error)}")
         {:error, :delivery_exception}
     end

@@ -70,8 +70,8 @@ defmodule PrismaticTracking.Fingerprint.Hardware do
       Logger.debug("[Hardware] Hardware fingerprint collected: #{hardware_data.cpu_cores} cores, #{hardware_data.memory_gb}GB RAM")
       {:ok, hardware_data}
     rescue
-      error ->
-        Logger.error("[Hardware] Hardware collection failed: #{inspect(error)}")
+      e in [RuntimeError, ArgumentError] ->
+        Logger.error("[Hardware] Hardware collection failed: #{inspect(e)}")
         {:error, :hardware_collection_failed}
     end
   end

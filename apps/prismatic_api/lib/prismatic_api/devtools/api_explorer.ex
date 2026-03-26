@@ -248,7 +248,7 @@ defmodule PrismaticApi.DevTools.ApiExplorer do
         data -> {:ok, 200, PrismaticApi.Plugs.Serializer.serialize(data)}
       end
     rescue
-      e ->
+      e in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
         {:error, 500, Exception.message(e)}
     end
   end

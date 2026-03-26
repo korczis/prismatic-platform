@@ -422,7 +422,7 @@ defmodule PrismaticApi.Cache.CacheManager do
       evict_oldest_l2(evict_count)
     end
   rescue
-    _ -> :ok
+    _e in [RuntimeError, ArgumentError] -> :ok
   end
 
   defp evict_oldest_l2(count) do
@@ -439,7 +439,7 @@ defmodule PrismaticApi.Cache.CacheManager do
 
     emit_eviction(:l2, length(entries))
   rescue
-    _ -> :ok
+    _e in [RuntimeError, ArgumentError] -> :ok
   end
 
   defp cleanup_expired_entries do
@@ -455,7 +455,7 @@ defmodule PrismaticApi.Cache.CacheManager do
 
     length(expired)
   rescue
-    _ -> 0
+    _e in [RuntimeError, ArgumentError] -> 0
   end
 
   # L3: Redis cache (optional, distributed)
@@ -501,7 +501,7 @@ defmodule PrismaticApi.Cache.CacheManager do
   defp maybe_decompress(value, true) do
     value
     |> :zlib.uncompress()
-    |> :erlang.binary_to_term()
+    |> :erlang.binary_to_term([:safe])
   end
 
   defp maybe_decompress(value, false), do: value
@@ -519,7 +519,7 @@ defmodule PrismaticApi.Cache.CacheManager do
 
     Logger.debug("Warmed #{length(endpoints)} registry entries")
   rescue
-    _ -> :ok
+    _e in [RuntimeError, ArgumentError] -> :ok
   end
 
   defp warm_type_cache do

@@ -457,7 +457,7 @@ defmodule PrismaticSafety.TestGeneration.TestGenerator do
     |> Enum.map(fn line ->
       # Extract function name from def/defp line
       case Regex.run(~r/def[p]?\s+(\w+)/, line) do
-        [_, name] -> String.to_atom(name)
+        [_, name] -> String.to_existing_atom(name)
         _ -> nil
       end
     end)
@@ -644,7 +644,7 @@ defmodule PrismaticSafety.TestGeneration.TestGenerator do
   defp parse_tested_function(test_name) do
     # Try to extract function/arity from test name
     case Regex.run(~r/(\w+)\/(\d+)/, test_name) do
-      [_, name, arity] -> [{String.to_atom(name), String.to_integer(arity)}]
+      [_, name, arity] -> [{String.to_existing_atom(name), String.to_integer(arity)}]
       _ -> []
     end
   end

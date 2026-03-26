@@ -21,7 +21,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   """
   @spec list_entities() :: list()
   def list_entities do
-    Repo.all(EnterpriseEntity)
+    Repo.all(from(e in EnterpriseEntity, limit: 1_000))
   end
 
   @doc """

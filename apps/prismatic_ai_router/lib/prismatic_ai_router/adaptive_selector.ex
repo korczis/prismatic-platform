@@ -356,7 +356,7 @@ defmodule PrismaticAiRouter.AdaptiveSelector do
 
       {:reply, {:ok, ranked_candidates}, updated_state}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("[AdaptiveSelector] Ranking failed: #{inspect(error)}")
         {:reply, {:error, {:ranking_failed, error}}, state}
     end
@@ -455,7 +455,7 @@ defmodule PrismaticAiRouter.AdaptiveSelector do
 
       {:noreply, updated_state}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("[AdaptiveSelector] Model update failed: #{inspect(error)}")
         {:noreply, state}
     end

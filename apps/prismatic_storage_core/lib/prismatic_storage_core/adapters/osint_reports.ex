@@ -382,7 +382,7 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
           stream when is_function(stream) ->
             # Map the stream to deserialize reports
             Stream.map(stream, fn {_key, serialized_value} ->
-              :erlang.binary_to_term(serialized_value)
+              :erlang.binary_to_term(serialized_value, [:safe])
             end)
 
           {:error, reason} ->
@@ -837,7 +837,7 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
         # Retrieve from cache and deserialize
         case backend_adapter.__struct__.get(backend_adapter, "osint_reports", key) do
           {:ok, serialized_report} ->
-            report = :erlang.binary_to_term(serialized_report)
+            report = :erlang.binary_to_term(serialized_report, [:safe])
             {:ok, report}
 
           {:error, :not_found} ->
@@ -859,7 +859,7 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
         # Retrieve from primary storage and deserialize
         case backend_adapter.__struct__.get(backend_adapter, "osint_reports", key) do
           {:ok, serialized_report} ->
-            report = :erlang.binary_to_term(serialized_report)
+            report = :erlang.binary_to_term(serialized_report, [:safe])
             {:ok, report}
 
           {:error, :not_found} ->
@@ -1087,8 +1087,8 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
             # Deserialize all reports
             reports =
               Enum.map(results, fn
-                {_key, serialized_value} -> :erlang.binary_to_term(serialized_value)
-                serialized_value -> :erlang.binary_to_term(serialized_value)
+                {_key, serialized_value} -> :erlang.binary_to_term(serialized_value, [:safe])
+                serialized_value -> :erlang.binary_to_term(serialized_value, [:safe])
               end)
 
             {:ok, reports}
@@ -1101,10 +1101,10 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
             reports =
               Enum.map(results, fn
                 {_key, serialized_value} ->
-                  :erlang.binary_to_term(serialized_value)
+                  :erlang.binary_to_term(serialized_value, [:safe])
 
                 serialized_value when is_binary(serialized_value) ->
-                  :erlang.binary_to_term(serialized_value)
+                  :erlang.binary_to_term(serialized_value, [:safe])
 
                 report ->
                   report

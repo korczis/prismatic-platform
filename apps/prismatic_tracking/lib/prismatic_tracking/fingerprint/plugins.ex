@@ -67,8 +67,8 @@ defmodule PrismaticTracking.Fingerprint.Plugins do
       Logger.debug("[Plugins] Plugin fingerprint collected: #{plugins_data.plugin_count} plugins detected")
       {:ok, plugins_data}
     rescue
-      error ->
-        Logger.error("[Plugins] Plugin collection failed: #{inspect(error)}")
+      e in [RuntimeError, ArgumentError] ->
+        Logger.error("[Plugins] Plugin collection failed: #{inspect(e)}")
         {:error, :plugin_collection_failed}
     end
   end

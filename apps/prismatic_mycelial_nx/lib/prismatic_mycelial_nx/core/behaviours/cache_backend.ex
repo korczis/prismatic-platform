@@ -41,7 +41,7 @@ defmodule PrismaticMycelialNx.Core.Behaviours.CacheBackend do
         def get(state, key) do
           case Redix.command(:redix, ["GET", key]) do
             {:ok, nil} -> {:error, :not_found}
-            {:ok, value} -> {:ok, :erlang.binary_to_term(value)}
+            {:ok, value} -> {:ok, :erlang.binary_to_term(value, [:safe])}
             {:error, _} = error -> error
           end
         end

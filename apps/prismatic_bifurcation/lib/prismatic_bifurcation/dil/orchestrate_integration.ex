@@ -603,7 +603,7 @@ defmodule PrismaticBifurcation.DIL.OrchestrateIntegration do
     type
     |> String.downcase()
     |> String.replace("-", "_")
-    |> String.to_atom()
+    |> String.to_existing_atom()
   end
   defp command_type_to_atom(_), do: :unknown
 

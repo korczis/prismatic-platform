@@ -142,7 +142,7 @@ defmodule PrismaticPluginKit.Generator.ModuleNaming do
       ArgumentError ->
         # SAFE: Plugin generator - controlled atom creation during development only
         # credo:disable-next-line Credo.Check.Warning.UnsafeToAtom
-        String.to_atom(identifier)
+        String.to_existing_atom(identifier)
     end
   end
 

@@ -279,7 +279,7 @@ defmodule PrismaticApi.Errors.RetryHandler do
           other -> {:ok, other}
         end
       rescue
-        e ->
+        e in [RuntimeError, ArgumentError, ErlangError] ->
           {:error, {:exception, Exception.message(e)}}
       catch
         :exit, reason ->

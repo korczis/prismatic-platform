@@ -160,7 +160,7 @@ defmodule PrismaticCompliance.Telemetry do
       emit_api_called(event_name, duration, result_type, metadata)
       result
     rescue
-      e ->
+      e in [RuntimeError, ArgumentError] ->
         duration = System.monotonic_time(:millisecond) - start_time
         emit_api_called(event_name, duration, :error, Map.put(metadata, :error, inspect(e)))
         reraise e, __STACKTRACE__

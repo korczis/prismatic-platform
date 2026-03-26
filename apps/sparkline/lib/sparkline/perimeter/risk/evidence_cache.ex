@@ -397,7 +397,7 @@ defmodule Sparkline.Perimeter.Risk.EvidenceCache do
   defp maybe_decompress({:compressed, compressed_data}) do
     compressed_data
     |> :zlib.uncompress()
-    |> :erlang.binary_to_term()
+    |> :erlang.binary_to_term([:safe])
   end
 
   defp maybe_decompress(data), do: data

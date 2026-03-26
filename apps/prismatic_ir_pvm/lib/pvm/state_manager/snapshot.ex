@@ -100,7 +100,7 @@ defmodule PVM.StateManager.Snapshot do
   @spec deserialize(binary()) :: {:ok, t()} | {:error, term()}
   def deserialize(binary) when is_binary(binary) do
     try do
-      snapshot = :erlang.binary_to_term(binary)
+      snapshot = :erlang.binary_to_term(binary, [:safe])
 
       case validate(snapshot) do
         :ok -> {:ok, snapshot}

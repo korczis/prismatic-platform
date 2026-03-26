@@ -363,7 +363,7 @@ defmodule PrismaticAiRouter.PerformanceTracker do
       updated_state = %{state | aggregation_count: state.aggregation_count + 1}
       {:noreply, updated_state}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("[PerformanceTracker] Aggregation failed: #{inspect(error)}")
         {:noreply, state}
     end
@@ -434,7 +434,7 @@ defmodule PrismaticAiRouter.PerformanceTracker do
       schedule_cleanup(state.config.cleanup_interval_ms)
       {:noreply, updated_state}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("[PerformanceTracker] Cleanup failed: #{inspect(error)}")
         schedule_cleanup(state.config.cleanup_interval_ms)
         {:noreply, state}

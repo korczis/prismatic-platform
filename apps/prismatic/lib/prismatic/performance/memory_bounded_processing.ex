@@ -482,7 +482,7 @@ defmodule Prismatic.Performance.MemoryBoundedProcessing do
     max(gc_frequency_pressure, memory_pressure)
   rescue
     # Default moderate pressure if calculation fails
-    _ -> 0.3
+    _e in [ArithmeticError, ArgumentError] -> 0.3
   end
 
   defp force_garbage_collection do

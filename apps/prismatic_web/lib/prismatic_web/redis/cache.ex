@@ -423,7 +423,7 @@ defmodule PrismaticWeb.Redis.Cache do
   defp decode_value(nil), do: {:ok, nil}
 
   defp decode_value(encoded) when is_binary(encoded) do
-    {:ok, :erlang.binary_to_term(encoded)}
+    {:ok, :erlang.binary_to_term(encoded, [:safe])}
   rescue
     error -> {:error, {:decoding_error, error}}
   end

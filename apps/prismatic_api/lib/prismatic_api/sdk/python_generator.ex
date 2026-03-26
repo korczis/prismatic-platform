@@ -99,7 +99,7 @@ defmodule PrismaticApi.SDK.PythonGenerator do
 
     :ok
   rescue
-    error -> {:error, error}
+    error in [RuntimeError, ArgumentError, File.Error] -> {:error, error}
   end
 
   # Private Functions - Init Generation

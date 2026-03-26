@@ -195,7 +195,7 @@ defmodule PrismaticApi.Security.RBACEnforcer do
       [] -> nil
     end
   rescue
-    _ -> nil
+    _e in [RuntimeError] -> nil
   end
 
   @doc """
@@ -238,7 +238,7 @@ defmodule PrismaticApi.Security.RBACEnforcer do
   def list_roles do
     :ets.foldl(fn {role, _}, acc -> [role | acc] end, [], @roles_table)
   rescue
-    _ -> []
+    _e in [RuntimeError] -> []
   end
 
   @doc """
@@ -351,7 +351,7 @@ defmodule PrismaticApi.Security.RBACEnforcer do
         false
     end
   rescue
-    _ -> false
+    _e in [RuntimeError] -> false
   end
 
   defp apply_custom_rules(context, resource, action) do
@@ -364,7 +364,7 @@ defmodule PrismaticApi.Security.RBACEnforcer do
       end
     end)
   rescue
-    _ -> :allow
+    _e in [RuntimeError] -> :allow
   end
 
   defp build_context_from_conn(conn) do
@@ -383,7 +383,7 @@ defmodule PrismaticApi.Security.RBACEnforcer do
       [] -> conn.remote_ip |> :inet.ntoa() |> to_string()
     end
   rescue
-    _ -> "unknown"
+    _e in [RuntimeError] -> "unknown"
   end
 
   defp infer_action(action_name) do

@@ -369,7 +369,7 @@ defmodule PrismaticAiRouter.AIRouter do
       Logger.info("[AIRouter] Configuration updated successfully")
       {:reply, :ok, updated_state}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("[AIRouter] Failed to update configuration: #{inspect(error)}")
         {:reply, {:error, error}, state}
     end

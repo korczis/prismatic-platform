@@ -678,7 +678,7 @@ defmodule PrismaticCompliance.MonitoringOrchestrator do
         trigger_context: extract_trigger_context(workflow, health_status)
       }
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         %{
           id: "exec-#{System.unique_integer([:positive])}",
           workflow_id: workflow.id,
@@ -715,7 +715,7 @@ defmodule PrismaticCompliance.MonitoringOrchestrator do
 
       %{success: true, type: :create_compliance_event, result: event}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("Failed to create compliance event: #{Exception.message(error)}")
         %{success: false, type: :create_compliance_event, error: Exception.message(error)}
     end
@@ -772,7 +772,7 @@ defmodule PrismaticCompliance.MonitoringOrchestrator do
           end
       end
     rescue
-      error ->
+      error in [RuntimeError, ErlangError] ->
         Logger.error("Failed to create incident: #{Exception.message(error)}")
         %{success: false, type: :create_incident, error: Exception.message(error)}
     end
@@ -787,7 +787,7 @@ defmodule PrismaticCompliance.MonitoringOrchestrator do
 
       %{success: true, type: :log_alert, result: %{level: level, message: message}}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         %{success: false, type: :log_alert, error: Exception.message(error)}
     end
   end
@@ -816,7 +816,7 @@ defmodule PrismaticCompliance.MonitoringOrchestrator do
           %{success: false, type: :send_webhook, error: "Invalid webhook URL: #{reason}"}
       end
     rescue
-      error ->
+      error in [RuntimeError, ErlangError] ->
         %{success: false, type: :send_webhook, error: Exception.message(error)}
     end
   end

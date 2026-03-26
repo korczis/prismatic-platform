@@ -298,7 +298,7 @@ defmodule PrismaticSDK.CircuitBreaker do
       new_state = handle_success(state)
       {:reply, {:ok, result}, new_state}
     rescue
-      error ->
+      error in [RuntimeError, ErlangError] ->
         new_state = handle_failure(state, error)
         {:reply, {:error, error}, new_state}
     catch

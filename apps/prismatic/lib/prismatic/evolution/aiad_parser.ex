@@ -706,7 +706,7 @@ defmodule Prismatic.Evolution.AIADParser do
       |> String.split(", ")
       |> Enum.map(fn part ->
         case String.split(part, ": ", parts: 2) do
-          [key, value] -> {String.downcase(key) |> String.to_atom(), String.trim(value)}
+          [key, value] -> {String.downcase(key) |> String.to_existing_atom(), String.trim(value)}
           _ -> nil
         end
       end)
@@ -800,10 +800,10 @@ defmodule Prismatic.Evolution.AIADParser do
     module =
       validator_def.module
       |> String.split(".")
-      |> Enum.map(&String.to_atom/1)
+      |> Enum.map(&String.to_existing_atom/1)
       |> Module.concat()
 
-    function = String.to_atom(validator_def.function)
+    function = String.to_existing_atom(validator_def.function)
 
     {module, function}
   end
@@ -837,7 +837,7 @@ defmodule Prismatic.Evolution.AIADParser do
   defp atomize_keys(map) do
     Map.new(map, fn
       {key, value} when is_binary(key) ->
-        atom_key = key |> String.downcase() |> String.replace(" ", "_") |> String.to_atom()
+        atom_key = key |> String.downcase() |> String.replace(" ", "_") |> String.to_existing_atom()
         {atom_key, value}
 
       {key, value} ->
@@ -891,7 +891,7 @@ defmodule Prismatic.Evolution.AIADParser do
     |> Enum.map(fn pair ->
       case String.split(pair, ": ", parts: 2) do
         [key, value] ->
-          {String.to_atom(key), parse_arg_value(value)}
+          {String.to_existing_atom(key), parse_arg_value(value)}
 
         _ ->
           nil
@@ -906,7 +906,7 @@ defmodule Prismatic.Evolution.AIADParser do
     cond do
       value == "true" -> true
       value == "false" -> false
-      String.starts_with?(value, ":") -> String.to_atom(String.trim_leading(value, ":"))
+      String.starts_with?(value, ":") -> String.to_existing_atom(String.trim_leading(value, ":"))
       String.starts_with?(value, "[") -> parse_list_value(value)
       match?({_, ""}, Integer.parse(value)) -> String.to_integer(value)
       true -> strip_quotes(value)
@@ -922,7 +922,7 @@ defmodule Prismatic.Evolution.AIADParser do
       item = String.trim(item)
 
       cond do
-        String.starts_with?(item, ":") -> String.to_atom(String.trim_leading(item, ":"))
+        String.starts_with?(item, ":") -> String.to_existing_atom(String.trim_leading(item, ":"))
         true -> strip_quotes(item)
       end
     end)

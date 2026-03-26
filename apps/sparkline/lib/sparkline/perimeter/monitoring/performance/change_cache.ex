@@ -625,7 +625,7 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.ChangeCache do
 
   defp decompress_value(compressed) do
     binary = :zlib.uncompress(compressed)
-    :erlang.binary_to_term(binary)
+    :erlang.binary_to_term(binary, [:safe])
   end
 
   defp decompress_if_needed(value) do

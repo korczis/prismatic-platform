@@ -93,7 +93,7 @@ defmodule PrismaticVisitorIntelligence.GDPR.SuppressionList do
   defp load_persisted_list do
     case File.read(@persistence_file) do
       {:ok, binary} ->
-        entries = :erlang.binary_to_term(binary)
+        entries = :erlang.binary_to_term(binary, [:safe])
         Enum.each(entries, fn entry -> :ets.insert(@table_name, entry) end)
         Logger.info("Loaded #{length(entries)} entries from suppression list")
 

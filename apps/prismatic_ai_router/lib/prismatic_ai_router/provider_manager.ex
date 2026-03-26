@@ -555,7 +555,7 @@ defmodule PrismaticAiRouter.ProviderManager do
            }}
       end
     rescue
-      error ->
+      error in [RuntimeError, ErlangError] ->
         end_time = System.monotonic_time(:microsecond)
         response_time_ms = (end_time - start_time) / 1000
 

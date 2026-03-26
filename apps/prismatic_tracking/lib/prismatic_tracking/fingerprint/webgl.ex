@@ -67,8 +67,8 @@ defmodule PrismaticTracking.Fingerprint.WebGL do
       Logger.debug("[WebGL] WebGL fingerprint collected: #{webgl_data.renderer_hash}")
       {:ok, webgl_data}
     rescue
-      error ->
-        Logger.error("[WebGL] WebGL collection failed: #{inspect(error)}")
+      e in [RuntimeError, ArgumentError] ->
+        Logger.error("[WebGL] WebGL collection failed: #{inspect(e)}")
         {:error, :webgl_collection_failed}
     end
   end

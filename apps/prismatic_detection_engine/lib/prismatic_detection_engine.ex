@@ -386,7 +386,7 @@ defmodule PrismaticDetectionEngine do
 
       {:ok, result}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("Detection analysis failed: #{inspect(error)}")
         {:error, {:detection_failed, error}}
     end

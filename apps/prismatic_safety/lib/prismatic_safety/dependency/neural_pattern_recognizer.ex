@@ -228,7 +228,7 @@ defmodule PrismaticSafety.Dependency.NeuralPatternRecognizer do
 
       {:ok, features}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         {:error, {:feature_extraction_failed, error}}
     end
   end
@@ -303,7 +303,7 @@ defmodule PrismaticSafety.Dependency.NeuralPatternRecognizer do
           {:reply, {:error, reason}, state}
       end
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("[DependencyDetector.Neural] Analysis error: #{inspect(error)}")
         {:reply, {:error, :analysis_failed}, state}
     end

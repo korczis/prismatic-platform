@@ -703,7 +703,7 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
           {:reply, {:error, reason}, state}
       end
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("Failed to start safe evolution: #{inspect(error)}")
         {:reply, {:error, :session_creation_failed}, state}
     end
@@ -726,7 +726,7 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
 
       {:reply, result, final_state}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("Mutation evaluation failed: #{inspect(error)}")
         {:reply, {:error, :evaluation_failed}, state}
     end
@@ -747,7 +747,7 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
 
       {:reply, {:ok, constrained_fitness}, updated_state}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("Fitness calculation failed: #{inspect(error)}")
         {:reply, {:error, :fitness_calculation_failed}, state}
     end
@@ -792,7 +792,7 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
 
           {:reply, {:ok, checkpoint_id}, updated_state}
         rescue
-          error ->
+          error in [RuntimeError, ArgumentError] ->
             Logger.error("Checkpoint creation failed: #{inspect(error)}")
             {:reply, {:error, :checkpoint_creation_failed}, state}
         end
@@ -823,7 +823,7 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
           {:reply, {:ok, rollback_details}, updated_state}
       end
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("Rollback failed: #{inspect(error)}")
         {:reply, {:error, :rollback_failed}, state}
     end
@@ -1770,7 +1770,7 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
 
   defp deep_copy(data) do
     # Simple deep copy for Elixir data structures
-    :erlang.binary_to_term(:erlang.term_to_binary(data))
+    :erlang.binary_to_term(:erlang.term_to_binary(data), [:safe])
   end
 
   defp capture_safety_state(session) do

@@ -453,7 +453,7 @@ defmodule Prismatic.Chaos.Injectors.SocialDisguise do
   end
 
   @spec deep_copy(term()) :: term()
-  defp deep_copy(term), do: :erlang.term_to_binary(term) |> :erlang.binary_to_term()
+  defp deep_copy(term), do: :erlang.term_to_binary(term) |> :erlang.binary_to_term([:safe])
 
   @spec create_chaos_event(map(), map()) :: Types.chaos_event()
   defp create_chaos_event(frame, payload) do

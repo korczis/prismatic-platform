@@ -205,7 +205,7 @@ defmodule PrismaticApi.Controllers.QualityController do
           {:error, "Quality gates command failed: #{error_output}"}
       end
     rescue
-      e ->
+      e in [RuntimeError, Ecto.QueryError, ArgumentError] ->
         Logger.error("Exception in get_real_mutation_scores: #{Exception.message(e)}")
         {:error, "Failed to execute quality gates command: #{Exception.message(e)}"}
     end
@@ -244,7 +244,7 @@ defmodule PrismaticApi.Controllers.QualityController do
           analyze_app_coverage(platform_root)
       end
     rescue
-      e ->
+      e in [RuntimeError, Ecto.QueryError, ArgumentError] ->
         Logger.error("Exception in get_real_test_coverage: #{Exception.message(e)}")
         {:error, "Failed to execute coverage analysis: #{Exception.message(e)}"}
     end
@@ -365,7 +365,7 @@ defmodule PrismaticApi.Controllers.QualityController do
 
       {:ok, evolution_data}
     rescue
-      e ->
+      e in [RuntimeError, Ecto.QueryError, ArgumentError] ->
         Logger.error("Exception in get_quality_dna_evolution: #{Exception.message(e)}")
         {:error, "Failed to analyze quality DNA evolution: #{Exception.message(e)}"}
     end

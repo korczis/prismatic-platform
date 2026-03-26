@@ -675,7 +675,7 @@ defmodule PrismaticMycelialNx.Cache.ComputationalCache do
 
     case File.read(file_path) do
       {:ok, binary} ->
-        {:ok, :erlang.binary_to_term(binary)}
+        {:ok, :erlang.binary_to_term(binary, [:safe])}
 
       {:error, :enoent} ->
         {:error, :not_found}
@@ -769,7 +769,7 @@ defmodule PrismaticMycelialNx.Cache.ComputationalCache do
 
   defp maybe_decompress(_state, {:compressed, algorithm, data}) do
     decompressed = Compressor.decompress(data, algorithm)
-    :erlang.binary_to_term(decompressed)
+    :erlang.binary_to_term(decompressed, [:safe])
   end
 
   defp maybe_decompress(_state, value), do: value

@@ -379,7 +379,7 @@ defmodule PrismaticWeb.Redis.RateLimiter do
         {:ok, initial_tokens}
 
       {:ok, encoded} ->
-        bucket_data = :erlang.binary_to_term(encoded)
+        bucket_data = :erlang.binary_to_term(encoded, [:safe])
         time_passed = now - bucket_data.last_refill
 
         # Refill tokens based on time passed

@@ -200,7 +200,7 @@ defmodule PrismaticCompliance.ComplianceContext do
           {:reply, {:error, {:invalid_framework, reason}}, state}
       end
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("Failed to create assessment: #{Exception.message(error)}")
         {:reply, {:error, :creation_failed}, state}
     end
@@ -261,7 +261,7 @@ defmodule PrismaticCompliance.ComplianceContext do
               {:reply, {:error, {:invalid_transition, reason}}, state}
           end
         rescue
-          error ->
+          error in [RuntimeError, ArgumentError] ->
             Logger.error("Failed to update assessment status #{assessment_id}: #{Exception.message(error)}")
             {:reply, {:error, :update_failed}, state}
         end
@@ -324,7 +324,7 @@ defmodule PrismaticCompliance.ComplianceContext do
           Logger.info("Completed compliance assessment #{assessment_id}: score=#{compliance_scores.compliance_score}")
           {:reply, {:ok, updated_assessment}, new_state}
         rescue
-          error ->
+          error in [RuntimeError, ArgumentError] ->
             Logger.error("Failed to assess compliance #{assessment_id}: #{Exception.message(error)}")
             {:reply, {:error, :assessment_failed}, state}
         end
@@ -342,7 +342,7 @@ defmodule PrismaticCompliance.ComplianceContext do
 
       {:reply, {:ok, assessments}, state}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("Failed to list assessments: #{Exception.message(error)}")
         {:reply, {:error, :list_failed}, state}
     end
@@ -440,7 +440,7 @@ defmodule PrismaticCompliance.ComplianceContext do
           Logger.info("Linked assessment #{assessment_id} to risk #{risk_id} (link: #{link.id})")
           {:reply, {:ok, updated_assessment}, new_state}
         rescue
-          error ->
+          error in [RuntimeError, ArgumentError] ->
             Logger.error("Failed to link assessment #{assessment_id} to risk #{risk_id}: #{Exception.message(error)}")
             {:reply, {:error, :link_failed}, state}
         end
@@ -501,7 +501,7 @@ defmodule PrismaticCompliance.ComplianceContext do
               Logger.info("Linked finding #{finding_id} to incident #{incident_id} (link: #{link.id})")
               {:reply, {:ok, updated_finding}, new_state}
             rescue
-              error ->
+              error in [RuntimeError, ArgumentError] ->
                 Logger.error("Failed to link finding #{finding_id} to incident #{incident_id}: #{Exception.message(error)}")
                 {:reply, {:error, :link_failed}, state}
             end
@@ -537,7 +537,7 @@ defmodule PrismaticCompliance.ComplianceContext do
 
       {:reply, {:ok, dashboard}, state}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("Failed to generate compliance dashboard: #{Exception.message(error)}")
         {:reply, {:error, :dashboard_failed}, state}
     end
@@ -556,7 +556,7 @@ defmodule PrismaticCompliance.ComplianceContext do
 
         {:reply, {:ok, deadlines}, state}
       rescue
-        error ->
+        error in [RuntimeError, ArgumentError] ->
           Logger.error("Failed to get regulatory deadlines: #{Exception.message(error)}")
           {:reply, {:error, :deadlines_failed}, state}
       end
@@ -590,7 +590,7 @@ defmodule PrismaticCompliance.ComplianceContext do
       Logger.info("Cleaned up #{archived_count} completed assessments, #{total_remaining} remaining")
       {:reply, {:ok, {archived_count, total_remaining}}, new_state}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("Failed to cleanup assessments: #{Exception.message(error)}")
         {:reply, {:error, :cleanup_failed}, state}
     end
@@ -619,7 +619,7 @@ defmodule PrismaticCompliance.ComplianceContext do
 
       {:reply, {:ok, stats}, state}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("Failed to get compliance statistics: #{Exception.message(error)}")
         {:reply, {:error, :statistics_failed}, state}
     end
@@ -634,7 +634,7 @@ defmodule PrismaticCompliance.ComplianceContext do
       try do
         GenServer.call(caller_pid, :cleanup_assessments, 20_000)
       rescue
-        error ->
+        error in [RuntimeError, ArgumentError] ->
           Logger.warning("Periodic cleanup failed: #{Exception.message(error)}")
       end
     end)
@@ -658,7 +658,7 @@ defmodule PrismaticCompliance.ComplianceContext do
             Logger.warning("Urgent compliance deadlines approaching: #{length(urgent_deadlines)} items")
           end
         rescue
-          error ->
+          error in [RuntimeError, ArgumentError] ->
             Logger.warning("Deadline check failed: #{Exception.message(error)}")
         end
       end)

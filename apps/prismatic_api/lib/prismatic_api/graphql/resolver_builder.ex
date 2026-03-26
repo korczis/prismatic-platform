@@ -182,7 +182,7 @@ defmodule PrismaticApi.GraphQL.ResolverBuilder do
           result -> {:ok, Serializer.serialize(result)}
         end
       rescue
-        e -> {:error, "Internal error: " <> Exception.message(e)}
+        e in [RuntimeError, ArgumentError, Ecto.QueryError] -> {:error, "Internal error: " <> Exception.message(e)}
       end
 
       defp format_error(reason) when is_binary(reason), do: reason

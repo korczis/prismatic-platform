@@ -103,7 +103,7 @@ defmodule PrismaticApi.SDK.ElixirGenerator do
 
     :ok
   rescue
-    error -> {:error, error}
+    error in [RuntimeError, ArgumentError, File.Error] -> {:error, error}
   end
 
   # Private Functions - Main Module Generation

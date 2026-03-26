@@ -68,8 +68,8 @@ defmodule PrismaticTracking.Fingerprint.Behavioral do
       Logger.debug("[Behavioral] Behavioral fingerprint collected for session: #{session_id}")
       {:ok, behavioral_data}
     rescue
-      error ->
-        Logger.error("[Behavioral] Behavioral collection failed: #{inspect(error)}")
+      e in [RuntimeError, ArgumentError] ->
+        Logger.error("[Behavioral] Behavioral collection failed: #{inspect(e)}")
         {:error, :behavioral_collection_failed}
     end
   end

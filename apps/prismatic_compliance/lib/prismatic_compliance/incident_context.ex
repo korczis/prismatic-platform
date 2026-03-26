@@ -132,7 +132,7 @@ defmodule PrismaticCompliance.IncidentContext do
       Logger.info("Created incident #{incident_id}: #{incident.title}")
       {:reply, {:ok, incident}, new_state}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("Failed to create incident: #{Exception.message(error)}")
         {:reply, {:error, :creation_failed}, state}
     end
@@ -186,7 +186,7 @@ defmodule PrismaticCompliance.IncidentContext do
           Logger.info("Updated incident #{incident_id}: #{incident.state} -> #{new_state}")
           {:reply, {:ok, updated_incident}, new_server_state}
         rescue
-          error ->
+          error in [RuntimeError, ArgumentError] ->
             Logger.error("Failed to update incident #{incident_id}: #{Exception.message(error)}")
             {:reply, {:error, :update_failed}, state}
         end
@@ -204,7 +204,7 @@ defmodule PrismaticCompliance.IncidentContext do
 
       {:reply, {:ok, incidents}, state}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("Failed to list incidents: #{Exception.message(error)}")
         {:reply, {:error, :list_failed}, state}
     end
@@ -292,7 +292,7 @@ defmodule PrismaticCompliance.IncidentContext do
       Logger.info("Cleaned up #{archived_count} resolved incidents, #{total_remaining} remaining")
       {:reply, {:ok, {archived_count, total_remaining}}, new_state}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("Failed to cleanup incidents: #{Exception.message(error)}")
         {:reply, {:error, :cleanup_failed}, state}
     end
@@ -307,7 +307,7 @@ defmodule PrismaticCompliance.IncidentContext do
       try do
         GenServer.call(caller_pid, :cleanup_incidents, 10_000)
       rescue
-        error ->
+        error in [RuntimeError, ArgumentError] ->
           Logger.warning("Periodic cleanup failed: #{Exception.message(error)}")
       end
     end)

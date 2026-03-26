@@ -38,7 +38,7 @@ defmodule PrismaticWeb.Auth.Guardian do
   """
   @spec decode_and_verify(term(), term()) :: term()
   def decode_and_verify(token, expected_claims \\ %{}) do
-    payload = :erlang.binary_to_term(Base.url_decode64!(token))
+    payload = :erlang.binary_to_term(Base.url_decode64!(token), [:safe])
 
     # Check expiration
     now = System.system_time(:second)

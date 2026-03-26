@@ -306,7 +306,7 @@ defmodule Prismatic.Safety.NMNDCoordinator do
       try do
         perform_periodic_health_check(state)
       rescue
-        error ->
+        error in [RuntimeError, ArgumentError, ErlangError] ->
           Logger.warning("[NMNDCoordinator] Health check failed: #{inspect(error)}")
           state
       catch
@@ -447,7 +447,7 @@ defmodule Prismatic.Safety.NMNDCoordinator do
           {:ok, %{initialized: false, reason: reason}}
       end
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError, ErlangError] ->
         {:error, error}
     end
   end
@@ -508,7 +508,7 @@ defmodule Prismatic.Safety.NMNDCoordinator do
         }
       end
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError, ErlangError] ->
         %{status: :error, error: inspect(error)}
     catch
       :exit, reason ->
@@ -597,7 +597,7 @@ defmodule Prismatic.Safety.NMNDCoordinator do
           %{status: :no_validation_available}
       end
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError, ErlangError] ->
         %{status: :validation_failed, error: inspect(error)}
     end
   end
@@ -659,7 +659,7 @@ defmodule Prismatic.Safety.NMNDCoordinator do
           result = check_fn.(state)
           {check_name, result}
         rescue
-          error ->
+          error in [RuntimeError, ArgumentError, ErlangError] ->
             {check_name, %{status: :error, reason: inspect(error)}}
         end
       end)
@@ -870,7 +870,7 @@ defmodule Prismatic.Safety.NMNDCoordinator do
           %{status: :no_emergency_brake_available}
       end
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError, ErlangError] ->
         %{status: :brake_activation_failed, error: inspect(error)}
     end
   end
@@ -927,7 +927,7 @@ defmodule Prismatic.Safety.NMNDCoordinator do
           end
       end
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError, ErlangError] ->
         %{status: :halt_failed, error: inspect(error)}
     end
   end
@@ -971,7 +971,7 @@ defmodule Prismatic.Safety.NMNDCoordinator do
 
           {name, result}
         rescue
-          error ->
+          error in [RuntimeError, ArgumentError, ErlangError] ->
             {name, %{status: :lockdown_failed, error: inspect(error)}}
         end
       end)
@@ -1191,7 +1191,7 @@ defmodule Prismatic.Safety.NMNDCoordinator do
           evidence = collector_fn.(state)
           {source, %{status: :collected, data: evidence}}
         rescue
-          error ->
+          error in [RuntimeError, ArgumentError, ErlangError] ->
             {source, %{status: :collection_failed, error: inspect(error)}}
         end
       end)
@@ -1332,7 +1332,7 @@ defmodule Prismatic.Safety.NMNDCoordinator do
           %{status: :no_validation_available}
       end
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError, ErlangError] ->
         %{status: :validation_error, error: inspect(error)}
     end
   end
@@ -1423,7 +1423,7 @@ defmodule Prismatic.Safety.NMNDCoordinator do
           %{status: :no_health_check_available}
       end
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError, ErlangError] ->
         %{status: :unhealthy, error: inspect(error)}
     catch
       kind, reason ->

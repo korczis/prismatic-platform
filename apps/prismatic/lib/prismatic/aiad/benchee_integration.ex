@@ -437,7 +437,7 @@ defmodule Prismatic.AIAD.BencheeIntegration do
 
       case File.read(full_path) do
         {:ok, data} ->
-          suite = :erlang.binary_to_term(data)
+          suite = :erlang.binary_to_term(data, [:safe])
           Logger.info("[AIAD Benchee] Loaded baseline from: #{full_path}")
           {:ok, suite}
 

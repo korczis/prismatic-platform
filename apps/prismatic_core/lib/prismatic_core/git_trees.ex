@@ -1052,7 +1052,7 @@ defmodule PrismaticCore.GitTrees do
   defp load_ast_cache(cache_file) do
     case File.read(cache_file) do
       {:ok, binary} ->
-        cache = :erlang.binary_to_term(binary)
+        cache = :erlang.binary_to_term(binary, [:safe])
         {:ok, cache}
 
       {:error, reason} ->

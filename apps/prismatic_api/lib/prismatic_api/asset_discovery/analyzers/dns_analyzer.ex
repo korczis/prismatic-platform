@@ -49,7 +49,7 @@ defmodule PrismaticApi.AssetDiscovery.Analyzers.DnsAnalyzer do
         {:error, {:a_lookup_failed, error}}
     end
   rescue
-    e ->
+    e in [RuntimeError, ErlangError, ArgumentError] ->
       {:error, {:a_lookup_exception, e}}
   end
 
@@ -70,7 +70,7 @@ defmodule PrismaticApi.AssetDiscovery.Analyzers.DnsAnalyzer do
         {:error, {:mx_lookup_failed, error}}
     end
   rescue
-    e ->
+    e in [RuntimeError, ErlangError, ArgumentError] ->
       {:error, {:mx_lookup_exception, e}}
   end
 
@@ -87,7 +87,7 @@ defmodule PrismaticApi.AssetDiscovery.Analyzers.DnsAnalyzer do
         {:error, {:ns_lookup_failed, error}}
     end
   rescue
-    e ->
+    e in [RuntimeError, ErlangError, ArgumentError] ->
       {:error, {:ns_lookup_exception, e}}
   end
 end

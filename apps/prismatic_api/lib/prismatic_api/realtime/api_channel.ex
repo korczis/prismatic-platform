@@ -213,7 +213,7 @@ defmodule PrismaticApi.Realtime.ApiChannel do
           result = apply(endpoint_def.module, endpoint_def.function, args)
           normalize_result(result)
         rescue
-          e ->
+          e in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
             Logger.error("WebSocket API call error: #{Exception.message(e)}")
             {:error, "internal_error"}
         end

@@ -189,7 +189,7 @@ defmodule PrismaticPropertyIntelligence.ML.ValuationModel do
   @spec load_model(term()) :: term()
   def load_model(path) do
     with {:ok, binary} <- File.read(path) do
-      params = :erlang.binary_to_term(binary)
+      params = :erlang.binary_to_term(binary, [:safe])
       {:ok, params}
     end
   end

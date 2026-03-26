@@ -204,7 +204,7 @@ defmodule PrismaticApi.Controllers.TelemetryController do
 
       {:ok, performance_data}
     rescue
-      e ->
+      e in [RuntimeError, Ecto.QueryError, ArgumentError] ->
         Logger.error("Exception in get_live_performance_metrics: #{Exception.message(e)}")
         {:error, "Failed to collect performance metrics: #{Exception.message(e)}"}
     end
@@ -339,7 +339,7 @@ defmodule PrismaticApi.Controllers.TelemetryController do
 
       {:ok, health_data}
     rescue
-      e ->
+      e in [RuntimeError, Ecto.QueryError, ArgumentError] ->
         Logger.error("Exception in get_system_health_metrics: #{Exception.message(e)}")
         {:error, "Failed to collect health metrics: #{Exception.message(e)}"}
     end
@@ -475,7 +475,7 @@ defmodule PrismaticApi.Controllers.TelemetryController do
 
       {:ok, liveview_data}
     rescue
-      e ->
+      e in [RuntimeError, Ecto.QueryError, ArgumentError] ->
         Logger.error("Exception in get_liveview_metrics: #{Exception.message(e)}")
         {:error, "Failed to collect LiveView metrics: #{Exception.message(e)}"}
     end

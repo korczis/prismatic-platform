@@ -345,7 +345,7 @@ defmodule PrismaticWeb.QualityReports.Store do
     String.to_existing_atom(app)
   rescue
     # ZERO:SAFE - Internal-only app name normalization, not user input
-    ArgumentError -> String.to_atom(app)
+    ArgumentError -> String.to_existing_atom(app)
   end
 
   defp aggregate_totals(apps) do

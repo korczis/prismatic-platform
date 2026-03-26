@@ -473,7 +473,7 @@ defmodule Prismatic3NL.L1Logic.RuleManager do
       # Atom doesn't exist, check if it would be safe to create
       if safe_atom_pattern?(input) do
         # Only allow limited, safe patterns
-        atom_value = String.to_atom(input)
+        atom_value = String.to_existing_atom(input)
         require Logger
         Logger.warning("RuleManager: Created new Prolog atom", atom: input, type: "new_atom_created")
         {:ok, atom_value}

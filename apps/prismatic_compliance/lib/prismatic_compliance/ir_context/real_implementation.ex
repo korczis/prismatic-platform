@@ -236,7 +236,7 @@ defmodule PrismaticCompliance.IRContext.RealImplementation do
         metadata: case_record.metadata || %{}
       }}
     rescue
-      _ -> {:error, :not_found}
+      _e in [RuntimeError, ArgumentError] -> {:error, :not_found}
     end
   end
 
@@ -261,7 +261,7 @@ defmodule PrismaticCompliance.IRContext.RealImplementation do
         {:error, :no_run}
     end
   rescue
-    _ -> {:error, :no_run}
+    _e in [RuntimeError, ErlangError] -> {:error, :no_run}
   end
 
   defp transform_ir_results_to_artifacts(ir_results) do
@@ -360,7 +360,7 @@ defmodule PrismaticCompliance.IRContext.RealImplementation do
         }
     end
   rescue
-    _ ->
+    _e in [RuntimeError, ErlangError] ->
       %{
         status: :unhealthy,
         connection_pool_available: 0,

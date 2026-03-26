@@ -319,7 +319,7 @@ defmodule PrismaticAiRouter.Analytics do
           generate_fresh_analytics(opts, cache_key, state, start_time)
       end
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("[Analytics] Analytics generation failed: #{inspect(error)}")
         {:reply, {:error, {:analytics_generation_failed, error}}, state}
     end
@@ -339,7 +339,7 @@ defmodule PrismaticAiRouter.Analytics do
 
       {:reply, {:ok, report}, updated_state}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("[Analytics] Report generation failed: #{inspect(error)}")
         {:reply, {:error, {:report_generation_failed, error}}, state}
     end
@@ -351,7 +351,7 @@ defmodule PrismaticAiRouter.Analytics do
       dashboard_data = generate_dashboard_data(state)
       {:reply, {:ok, dashboard_data}, state}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("[Analytics] Dashboard data generation failed: #{inspect(error)}")
         {:reply, {:error, {:dashboard_generation_failed, error}}, state}
     end
@@ -363,7 +363,7 @@ defmodule PrismaticAiRouter.Analytics do
       recommendations = generate_cost_optimization_recommendations(opts, state)
       {:reply, {:ok, recommendations}, state}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("[Analytics] Cost optimization recommendations failed: #{inspect(error)}")
         {:reply, {:error, {:optimization_failed, error}}, state}
     end
@@ -379,7 +379,7 @@ defmodule PrismaticAiRouter.Analytics do
         {:reply, {:error, :predictive_modeling_disabled}, state}
       end
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("[Analytics] Performance predictions failed: #{inspect(error)}")
         {:reply, {:error, {:prediction_failed, error}}, state}
     end
@@ -394,7 +394,7 @@ defmodule PrismaticAiRouter.Analytics do
       schedule_report_generation(state.config.report_generation_interval_ms)
       {:noreply, state}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("[Analytics] Scheduled report generation failed: #{inspect(error)}")
         schedule_report_generation(state.config.report_generation_interval_ms)
         {:noreply, state}

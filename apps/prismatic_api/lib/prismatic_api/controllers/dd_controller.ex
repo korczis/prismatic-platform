@@ -227,7 +227,7 @@ defmodule PrismaticApi.Controllers.DdController do
         {:error, "DD modules not available"}
       end
     rescue
-      e ->
+      e in [RuntimeError, Ecto.QueryError, ArgumentError] ->
         Logger.error("Exception in get_live_entity_graph: #{Exception.message(e)}")
         {:error, "Failed to fetch entity graph: #{Exception.message(e)}"}
     end
@@ -513,7 +513,7 @@ defmodule PrismaticApi.Controllers.DdController do
         {:ok, generate_fallback_pipeline_status()}
       end
     rescue
-      e ->
+      e in [RuntimeError, Ecto.QueryError, ArgumentError] ->
         Logger.error("Exception in get_pipeline_status: #{Exception.message(e)}")
         {:error, "Failed to get pipeline status: #{Exception.message(e)}"}
     end
@@ -589,7 +589,7 @@ defmodule PrismaticApi.Controllers.DdController do
       search_results = generate_search_results(query, limit)
       {:ok, search_results}
     rescue
-      e ->
+      e in [RuntimeError, Ecto.QueryError, ArgumentError] ->
         Logger.error("Exception in search_entities_by_query: #{Exception.message(e)}")
         {:error, "Failed to search entities: #{Exception.message(e)}"}
     end
@@ -871,7 +871,7 @@ defmodule PrismaticApi.Controllers.DdController do
         try do
           PrismaticDd.create_case(name, attrs)
         rescue
-          e ->
+          e in [RuntimeError, Ecto.QueryError, ArgumentError] ->
             Logger.warning("[DdController] create_case error: #{inspect(e)}")
             {:error, :service_unavailable}
         catch
@@ -930,7 +930,7 @@ defmodule PrismaticApi.Controllers.DdController do
           PrismaticDd.update_case(updated)
         end
       rescue
-        e ->
+        e in [RuntimeError, Ecto.QueryError, ArgumentError] ->
           Logger.warning("[DdController] update_case error: #{inspect(e)}")
           {:error, :service_unavailable}
       catch

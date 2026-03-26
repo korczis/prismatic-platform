@@ -362,7 +362,7 @@ defmodule PrismaticSystem.AutoHeal do
           new_state = record_recovery(result, request, state)
           {:ok, result, new_state}
         rescue
-          error ->
+          error in [RuntimeError, ArgumentError] ->
             end_time = System.system_time(:millisecond)
 
             result = %{

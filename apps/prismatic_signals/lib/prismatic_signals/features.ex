@@ -381,7 +381,7 @@ defmodule PrismaticSignals.Features do
 
   defp compute_variance_component(features) do
     # Compute variance of strength across scales
-    if length(features.scale_energies) == 0 do
+    if features.scale_energies == [] do
       0.0
     else
       strengths = Enum.map(features.scale_energies, fn %{statistics: stats} ->

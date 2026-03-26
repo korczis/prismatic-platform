@@ -201,7 +201,7 @@ defmodule PrismaticPatterns.ContentDiff.Manager do
     cache =
       case File.read(file_path) do
         {:ok, binary} ->
-          :erlang.binary_to_term(binary)
+          :erlang.binary_to_term(binary, [:safe])
 
         {:error, :enoent} ->
           %{}

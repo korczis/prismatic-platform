@@ -199,7 +199,7 @@ defmodule PrismaticPerimeter.Security.BreachSecurityHardening do
         false
       ) do
         decrypted when is_binary(decrypted) ->
-          data = :erlang.binary_to_term(decrypted)
+          data = :erlang.binary_to_term(decrypted, [:safe])
           log_security_event(:data_decryption_success, %{data_size: byte_size(decrypted)})
           {:ok, data}
 

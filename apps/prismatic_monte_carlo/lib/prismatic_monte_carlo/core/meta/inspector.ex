@@ -436,7 +436,7 @@ defmodule PrismaticMonteCarlo.Core.Meta.Inspector do
     |> Module.split()
     |> List.last()
     |> Macro.underscore()
-    |> String.to_atom()
+    |> String.to_existing_atom()
   end
 
   defp infer_name(%{__struct__: module}), do: infer_name(module)

@@ -168,7 +168,7 @@ defmodule PrismaticTranscendenceEngine.EvolutionOrchestrator do
         new_state = %{state | evolution_queue: new_queue}
 
         # Trigger immediate processing if queue was empty
-        if length(state.evolution_queue) == 0 do
+        if state.evolution_queue == [] do
           send(self(), :process_evolution_queue)
         end
 
@@ -672,7 +672,7 @@ defmodule PrismaticTranscendenceEngine.EvolutionOrchestrator do
       time_since_last > 60 ->
         %{needs_evolution: true, reason: "scheduled_maintenance", urgency: :low}
 
-      map_size(state.active_evolutions) == 0 and length(state.evolution_queue) == 0 ->
+      map_size(state.active_evolutions) == 0 and state.evolution_queue == [] ->
         %{needs_evolution: true, reason: "no_active_evolutions", urgency: :medium}
 
       true ->

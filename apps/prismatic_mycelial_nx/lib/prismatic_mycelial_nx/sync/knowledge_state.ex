@@ -498,7 +498,7 @@ defmodule PrismaticMycelialNx.Sync.KnowledgeState do
   """
   @spec decode(binary()) :: {:ok, t()} | {:error, term()}
   def decode(binary) do
-    case :erlang.binary_to_term(binary) do
+    case :erlang.binary_to_term(binary, [:safe]) do
       {:knowledge_state, 1, payload} ->
         decode_payload(payload)
 
@@ -622,7 +622,7 @@ defmodule PrismaticMycelialNx.Sync.KnowledgeState do
         payload.data
       end
 
-    data = :erlang.binary_to_term(data_binary)
+    data = :erlang.binary_to_term(data_binary, [:safe])
 
     {:ok, created_at, _} = DateTime.from_iso8601(payload.created_at)
     {:ok, updated_at, _} = DateTime.from_iso8601(payload.updated_at)

@@ -682,7 +682,7 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
         {:reply, response, new_state}
       end
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("Error processing modification request: #{inspect(error)}")
         {:reply, {:rejected, :evaluation_error}, state}
     end

@@ -285,7 +285,7 @@ defmodule PrismaticApi.Plugins.PluginManager do
       {:ok, plugin_id}
     end
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
       Logger.error("Failed to load plugin #{module}: #{inspect(error)}")
       {:error, error}
   end
@@ -313,7 +313,7 @@ defmodule PrismaticApi.Plugins.PluginManager do
        dependencies: info[:dependencies] || []
      }}
   rescue
-    _ -> {:error, :invalid_plugin_metadata}
+    _e in [RuntimeError, UndefinedFunctionError, FunctionClauseError] -> {:error, :invalid_plugin_metadata}
   end
 
   defp check_dependencies([]), do: :ok
@@ -394,7 +394,7 @@ defmodule PrismaticApi.Plugins.PluginManager do
         {:error, :not_found}
     end
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
       Logger.error("Failed to unload plugin #{plugin_id}: #{inspect(error)}")
       {:error, error}
   end
@@ -410,7 +410,7 @@ defmodule PrismaticApi.Plugins.PluginManager do
       @hooks_table
     )
   rescue
-    _ -> :ok
+    _e in [RuntimeError, ArgumentError] -> :ok
   end
 
   # Private Functions - Plugin Reload
@@ -508,7 +508,7 @@ defmodule PrismaticApi.Plugins.PluginManager do
         :skip
     end
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError, UndefinedFunctionError, FunctionClauseError] ->
       Logger.error("Plugin #{plugin_id} hook #{hook} raised: #{inspect(error)}")
       mark_plugin_error(plugin_id, error)
       :skip
@@ -548,7 +548,7 @@ defmodule PrismaticApi.Plugins.PluginManager do
         :skip
     end
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError, UndefinedFunctionError, FunctionClauseError] ->
       Logger.error("Plugin #{plugin_id} conn hook #{hook} raised: #{inspect(error)}")
       mark_plugin_error(plugin_id, error)
       :skip

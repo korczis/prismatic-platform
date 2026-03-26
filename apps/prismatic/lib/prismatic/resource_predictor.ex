@@ -272,7 +272,7 @@ defmodule Prismatic.ResourcePredictor do
     if File.exists?(model_path) do
       try do
         model_binary = File.read!(model_path)
-        {:ok, :erlang.binary_to_term(model_binary)}
+        {:ok, :erlang.binary_to_term(model_binary, [:safe])}
       rescue
         e ->
           Logger.warning("Failed to load LSTM model from #{model_path}: #{inspect(e)}")

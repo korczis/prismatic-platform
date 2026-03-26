@@ -931,7 +931,7 @@ defmodule Prismatic.Memory.Compression do
 
   defp decompress_value(compressed_data) do
     try do
-      decompressed = :erlang.binary_to_term(compressed_data)
+      decompressed = :erlang.binary_to_term(compressed_data, [:safe])
       {:ok, decompressed}
     rescue
       error -> {:error, {:decompression_failed, error}}

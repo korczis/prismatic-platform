@@ -163,7 +163,7 @@ defmodule PrismaticMycelialNx.Sync.CRDT do
     @impl true
     @spec decode(binary(), String.t()) :: {:ok, t()} | {:error, term()}
     def decode(binary, node_id) do
-      case :erlang.binary_to_term(binary) do
+      case :erlang.binary_to_term(binary, [:safe]) do
         {:gcounter, 1, counters} ->
           {:ok, %__MODULE__{node_id: to_string(node_id), counters: counters}}
 
@@ -267,7 +267,7 @@ defmodule PrismaticMycelialNx.Sync.CRDT do
     @impl true
     @spec decode(binary(), String.t()) :: {:ok, t()} | {:error, term()}
     def decode(binary, node_id) do
-      case :erlang.binary_to_term(binary) do
+      case :erlang.binary_to_term(binary, [:safe]) do
         {:pncounter, 1, pos, neg} ->
           {:ok, %__MODULE__{node_id: to_string(node_id), positive: pos, negative: neg}}
 
@@ -367,7 +367,7 @@ defmodule PrismaticMycelialNx.Sync.CRDT do
     @impl true
     @spec decode(binary(), String.t()) :: {:ok, t()} | {:error, term()}
     def decode(binary, node_id) do
-      case :erlang.binary_to_term(binary) do
+      case :erlang.binary_to_term(binary, [:safe]) do
         {:gset, 1, list} ->
           {:ok, %__MODULE__{node_id: to_string(node_id), elements: MapSet.new(list)}}
 
@@ -542,7 +542,7 @@ defmodule PrismaticMycelialNx.Sync.CRDT do
     @impl true
     @spec decode(binary(), String.t()) :: {:ok, t()} | {:error, term()}
     def decode(binary, node_id) do
-      case :erlang.binary_to_term(binary) do
+      case :erlang.binary_to_term(binary, [:safe]) do
         {:orset, 1, entries_list, tombstones_list, counter} ->
           entries =
             Enum.reduce(entries_list, %{}, fn {elem, tags_list}, acc ->
@@ -645,7 +645,7 @@ defmodule PrismaticMycelialNx.Sync.CRDT do
     @impl true
     @spec decode(binary(), String.t()) :: {:ok, t()} | {:error, term()}
     def decode(binary, node_id) do
-      case :erlang.binary_to_term(binary) do
+      case :erlang.binary_to_term(binary, [:safe]) do
         {:lwwreg, 1, value, timestamp} ->
           {:ok, %__MODULE__{node_id: to_string(node_id), value: value, timestamp: timestamp}}
 
@@ -792,7 +792,7 @@ defmodule PrismaticMycelialNx.Sync.CRDT do
     @impl true
     @spec decode(binary(), String.t()) :: {:ok, t()} | {:error, term()}
     def decode(binary, node_id) do
-      case :erlang.binary_to_term(binary) do
+      case :erlang.binary_to_term(binary, [:safe]) do
         {:mvreg, 1, values_encoded, clock_encoded} ->
           values =
             Enum.map(values_encoded, fn {val, vc_binary} ->

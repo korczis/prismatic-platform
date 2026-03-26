@@ -78,7 +78,7 @@ defmodule Prismatic.Formal.Acceleration.TrinityCache.L4Persistence do
             value =
               compressed_value
               |> :zlib.uncompress()
-              |> :erlang.binary_to_term()
+              |> :erlang.binary_to_term([:safe])
 
             Task.start(fn -> increment_hit_count(cache_key) end)
             {:hit, value}

@@ -293,7 +293,7 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataDeletionService do
     else
       # Fallback: decode Base64
       try do
-        data = token |> Base.url_decode64!() |> :erlang.binary_to_term()
+        data = token |> Base.url_decode64!() |> :erlang.binary_to_term([:safe])
         {:ok, data}
       rescue
         _ -> {:error, :invalid}

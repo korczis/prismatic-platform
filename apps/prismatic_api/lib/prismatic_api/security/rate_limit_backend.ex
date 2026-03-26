@@ -271,7 +271,7 @@ defmodule PrismaticApi.Security.RateLimitBackend.Redis do
     {:ok, value} = redis_command(["GET", key])
 
     if is_binary(value) do
-      :erlang.binary_to_term(value)
+      :erlang.binary_to_term(value, [:safe])
     else
       nil
     end
@@ -374,7 +374,7 @@ defmodule PrismaticApi.Security.RateLimitBackend.Postgres do
 
     case Repo.one(query) do
       nil -> nil
-      binary_value -> :erlang.binary_to_term(binary_value)
+      binary_value -> :erlang.binary_to_term(binary_value, [:safe])
     end
   rescue
     _ -> nil
@@ -423,7 +423,7 @@ defmodule PrismaticApi.Security.RateLimitBackend.Postgres do
 
     case result.rows do
       [[binary_value]] ->
-        value = :erlang.binary_to_term(binary_value)
+        value = :erlang.binary_to_term(binary_value, [:safe])
         if is_integer(value), do: value, else: 1
 
       _ ->

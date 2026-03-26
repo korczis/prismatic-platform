@@ -425,7 +425,7 @@ defmodule Prismatic.Agents.Validation.PrologEngine do
   defp wait_for_initialization(port, timeout) do
     receive do
       {^port, {:data, data}} ->
-        case :erlang.binary_to_term(data) do
+        case :erlang.binary_to_term(data, [:safe]) do
           {:ready} -> :ok
           {:error, reason} -> {:error, reason}
           _ -> wait_for_initialization(port, timeout)
@@ -510,7 +510,7 @@ defmodule Prismatic.Agents.Validation.PrologEngine do
 
     receive do
       {^port, {:data, response_data}} ->
-        response = :erlang.binary_to_term(response_data)
+        response = :erlang.binary_to_term(response_data, [:safe])
         {:ok, response}
 
       {^port, {:exit_status, status}} ->

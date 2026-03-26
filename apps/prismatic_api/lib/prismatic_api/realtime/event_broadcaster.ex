@@ -160,7 +160,7 @@ defmodule PrismaticApi.Realtime.EventBroadcaster do
         error
     end
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError] ->
       Logger.error("Broadcast error: #{inspect(error)}")
       {:error, error}
   end

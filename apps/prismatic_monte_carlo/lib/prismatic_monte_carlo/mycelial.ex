@@ -1298,7 +1298,7 @@ defmodule PrismaticMonteCarlo.Mycelial do
   defp encode_function(other), do: other
 
   defp decode_function({:function, binary}) do
-    :erlang.binary_to_term(binary)
+    :erlang.binary_to_term(binary, [:safe])
   end
 
   defp decode_function({:mfa, {m, f, a}}) do

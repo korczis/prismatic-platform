@@ -149,7 +149,7 @@ defmodule PrismaticMycelialNx.Core.Behaviours.Node do
 
       @impl true
       def deserialize(binary) do
-        {:ok, :erlang.binary_to_term(binary)}
+        {:ok, :erlang.binary_to_term(binary, [:safe])}
       rescue
         _ -> {:error, :invalid_binary}
       end

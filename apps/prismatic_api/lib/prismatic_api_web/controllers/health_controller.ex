@@ -291,7 +291,7 @@ defmodule PrismaticApiWeb.HealthController do
         message: "Health data refresh completed"
       })
     rescue
-      error ->
+      error in [RuntimeError, Ecto.QueryError, ArgumentError] ->
         Logger.error("Health refresh failed: #{inspect(error)}")
 
         conn

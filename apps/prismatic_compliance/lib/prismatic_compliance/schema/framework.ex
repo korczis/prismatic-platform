@@ -182,7 +182,7 @@ defmodule PrismaticCompliance.Schema.Framework do
     # In production, you might want a dedicated GenServer for framework caching
     Registry.register(PrismaticCompliance.FrameworkRegistry, id, framework)
   rescue
-    _ -> :ok
+    _e in [RuntimeError, ArgumentError] -> :ok
   end
 
   defp load_from_definition(:nis2) do

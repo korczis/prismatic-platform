@@ -181,7 +181,7 @@ defmodule PrismaticSDK.Telemetry do
 
       result
     rescue
-      error ->
+      error in [RuntimeError, ErlangError] ->
         end_time = System.monotonic_time(:microsecond)
         duration = end_time - start_time
 

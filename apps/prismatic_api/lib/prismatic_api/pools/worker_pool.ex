@@ -333,7 +333,7 @@ defmodule PrismaticApi.Pools.WorkerPool do
       try do
         fun.()
       rescue
-        e -> {:error, Exception.message(e)}
+        e in [RuntimeError, ArgumentError, ErlangError] -> {:error, Exception.message(e)}
       end
     end)
   end

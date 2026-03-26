@@ -78,8 +78,8 @@ defmodule PrismaticTracking.Fingerprint.Fonts do
       Logger.debug("[Fonts] Font fingerprint collected: #{fonts_data.font_count} fonts detected")
       {:ok, fonts_data}
     rescue
-      error ->
-        Logger.error("[Fonts] Font collection failed: #{inspect(error)}")
+      e in [RuntimeError, ArgumentError] ->
+        Logger.error("[Fonts] Font collection failed: #{inspect(e)}")
         {:error, :font_collection_failed}
     end
   end

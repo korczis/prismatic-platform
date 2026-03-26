@@ -65,7 +65,7 @@ defmodule PrismaticApi.AssetDiscovery.Analyzers.HttpAnalyzer do
         {:error, {:request_failed, reason}}
     end
   rescue
-    e ->
+    e in [RuntimeError, ErlangError, ArgumentError] ->
       {:error, {:http_exception, e}}
   end
 

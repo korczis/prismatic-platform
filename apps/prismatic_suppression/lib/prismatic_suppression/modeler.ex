@@ -212,7 +212,7 @@ defmodule PrismaticSuppression.Modeler do
     copy =
       system
       |> :erlang.term_to_binary()
-      |> :erlang.binary_to_term()
+      |> :erlang.binary_to_term([:safe])
       |> Map.put(:_read_only, true)
       |> Map.put(:_copy_created_at, DateTime.utc_now())
 

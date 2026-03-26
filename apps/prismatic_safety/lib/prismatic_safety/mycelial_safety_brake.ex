@@ -420,7 +420,7 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
 
       {:reply, analysis_result, updated_state}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("Pre-execution check failed: #{inspect(error)}")
         {:reply, {:error, :analysis_failed}, state}
     end
@@ -473,7 +473,7 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
 
       {:reply, {:brake_activated, brake_id}, updated_state}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("Failed to activate emergency brake: #{inspect(error)}")
         {:reply, {:error, :brake_activation_failed}, state}
     end
@@ -531,7 +531,7 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
 
           {:reply, {:brake_released, brake_context.operation_id}, updated_state}
         rescue
-          error ->
+          error in [RuntimeError, ArgumentError] ->
             Logger.error("Failed to release brake: #{inspect(error)}")
             {:reply, {:error, :brake_release_failed}, state}
         end

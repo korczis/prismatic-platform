@@ -503,7 +503,7 @@ defmodule Prismatic.Safety.RealityTestingFramework do
           {:ok, status}
       end
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         {:error, {:status_check_failed, error}}
     catch
       :exit, reason ->
@@ -567,7 +567,7 @@ defmodule Prismatic.Safety.RealityTestingFramework do
           {:reply, {:error, reason}, state}
       end
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("Anchor registration failed: #{inspect(error)}")
         {:reply, {:error, :registration_failed}, state}
     end
@@ -601,7 +601,7 @@ defmodule Prismatic.Safety.RealityTestingFramework do
           {:reply, format_verification_result(result), new_state}
       end
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("Claim verification failed: #{inspect(error)}")
         {:reply, {:unverified, :verification_error}, state}
     end
@@ -644,7 +644,7 @@ defmodule Prismatic.Safety.RealityTestingFramework do
 
       {:reply, result, new_state}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("Hallucination check failed: #{inspect(error)}")
         {:reply, {:potential_hallucination, [:analysis_error]}, state}
     end
@@ -685,7 +685,7 @@ defmodule Prismatic.Safety.RealityTestingFramework do
 
       {:reply, result, new_state}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("Decision validation failed: #{inspect(error)}")
         {:reply, {:needs_verification, [:validation_error]}, state}
     end
@@ -796,7 +796,7 @@ defmodule Prismatic.Safety.RealityTestingFramework do
 
       {:reply, result, state}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("Comprehensive reality check failed: #{inspect(error)}")
         {:reply, %{overall_status: :error, error: inspect(error)}, state}
     end
@@ -835,7 +835,7 @@ defmodule Prismatic.Safety.RealityTestingFramework do
 
       {:reply, result, state}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("Evidence validation failed: #{inspect(error)}")
         {:reply, {:invalid, %{error: inspect(error)}}, state}
     end

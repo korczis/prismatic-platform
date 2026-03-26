@@ -520,7 +520,7 @@ defmodule Prismatic.Safety.BuildIntelligence do
   @spec determine_build_strategy(t()) :: build_strategy()
   defp determine_build_strategy(state) do
     cond do
-      length(state.changed_dependencies) == 0 -> :incremental
+      state.changed_dependencies == [] -> :incremental
       length(state.changed_dependencies) < 5 -> :selective
       length(state.changed_dependencies) < 20 -> :full
       true -> :emergency

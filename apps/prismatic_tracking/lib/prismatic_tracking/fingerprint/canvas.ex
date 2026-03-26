@@ -103,8 +103,8 @@ defmodule PrismaticTracking.Fingerprint.Canvas do
       Logger.debug("[Canvas] Canvas fingerprint collected: #{canvas_data.hash}")
       {:ok, canvas_data}
     rescue
-      error ->
-        Logger.error("[Canvas] Canvas collection failed: #{inspect(error)}")
+      e in [RuntimeError, ArgumentError] ->
+        Logger.error("[Canvas] Canvas collection failed: #{inspect(e)}")
         {:error, :canvas_collection_failed}
     end
   end

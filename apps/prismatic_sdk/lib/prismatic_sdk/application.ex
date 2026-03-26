@@ -46,7 +46,7 @@ defmodule PrismaticSDK.Application do
         timestamp: DateTime.utc_now()
       }}
     rescue
-      error ->
+      error in [RuntimeError, ErlangError] ->
         {:error, {:health_check_failed, error}}
     end
   end

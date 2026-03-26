@@ -345,7 +345,7 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
 
       {:reply, {:ok, analysis}, updated_state}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("[InteractionAnalyzer] Analysis failed: #{inspect(error)}")
         {:reply, {:error, :analysis_failed}, state}
     end
@@ -369,7 +369,7 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
 
       {:reply, {:ok, comprehensive_result}, state}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("[InteractionAnalyzer] Sequence analysis failed: #{inspect(error)}")
         {:reply, {:error, :sequence_analysis_failed}, state}
     end
@@ -389,7 +389,7 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
         {:reply, {:error, :insufficient_data}, state}
       end
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("[InteractionAnalyzer] Prediction failed: #{inspect(error)}")
         {:reply, {:error, :prediction_failed}, state}
     end
@@ -407,7 +407,7 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
         {:reply, {:error, :user_not_found}, state}
       end
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("[InteractionAnalyzer] Fingerprint extraction failed: #{inspect(error)}")
         {:reply, {:error, :fingerprint_failed}, state}
     end
@@ -425,7 +425,7 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
         {:reply, {:error, :user_not_found}, state}
       end
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("[InteractionAnalyzer] Intervention optimization failed: #{inspect(error)}")
         {:reply, {:error, :optimization_failed}, state}
     end

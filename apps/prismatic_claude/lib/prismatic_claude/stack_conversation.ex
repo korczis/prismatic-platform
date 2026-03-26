@@ -937,7 +937,7 @@ defmodule PrismaticClaude.StackConversation do
 
     case File.read(file_path) do
       {:ok, binary} ->
-        data = :erlang.binary_to_term(binary)
+        data = :erlang.binary_to_term(binary, [:safe])
 
         # Restore frames
         Enum.each(Map.get(data, :frames, []), fn entry ->

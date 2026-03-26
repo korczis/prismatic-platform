@@ -104,7 +104,7 @@ defmodule PrismaticApi.SDK.TypeScriptGenerator do
 
     :ok
   rescue
-    error -> {:error, error}
+    error in [RuntimeError, ArgumentError, File.Error] -> {:error, error}
   end
 
   @doc """

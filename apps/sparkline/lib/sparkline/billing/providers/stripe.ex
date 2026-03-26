@@ -484,7 +484,8 @@ defmodule Sparkline.Billing.Providers.Stripe do
                 from pm in PaymentMethod,
                   where: pm.workspace_id == ^workspace.id,
                   where: pm.status == "active",
-                  order_by: [desc: pm.is_default, desc: pm.inserted_at]
+                  order_by: [desc: pm.is_default, desc: pm.inserted_at],
+                  limit: 1_000
               )
 
             {:ok, payment_methods}
@@ -498,7 +499,8 @@ defmodule Sparkline.Billing.Providers.Stripe do
             from pm in PaymentMethod,
               where: pm.workspace_id == ^workspace.id,
               where: pm.status == "active",
-              order_by: [desc: pm.is_default, desc: pm.inserted_at]
+              order_by: [desc: pm.is_default, desc: pm.inserted_at],
+              limit: 1_000
           )
 
         {:ok, payment_methods}
@@ -612,7 +614,8 @@ defmodule Sparkline.Billing.Providers.Stripe do
               where: i.workspace_id == ^workspace.id,
               where: i.inserted_at >= ^start_date,
               where: i.inserted_at <= ^end_date,
-              order_by: [desc: i.inserted_at]
+              order_by: [desc: i.inserted_at],
+              limit: 1_000
           )
 
         {:ok, invoices}
@@ -1223,11 +1226,20 @@ defmodule Sparkline.Billing.Providers.Stripe do
   defp sync_payment_methods(_workspace, []), do: :ok
 
   defp sync_payment_methods(workspace, stripe_methods) do
-    Enum.each(stripe_methods, fn stripe_pm ->
-      existing =
-        Repo.one(from(pm in PaymentMethod, where: pm.external_id == ^stripe_pm.id, limit: 1))
+    # PERF: Pre-fetch all existing payment methods by external_id (eliminates N+1)
+    stripe_external_ids = Enum.map(stripe_methods, & &1.id)
 
-      if is_nil(existing) do
+    existing_ids =
+      from(pm in PaymentMethod,
+        where: pm.external_id in ^stripe_external_ids,
+        select: pm.external_id,
+        limit: 10_000
+      )
+      |> Repo.all()
+      |> MapSet.new()
+
+    Enum.each(stripe_methods, fn stripe_pm ->
+      if stripe_pm.id not in existing_ids do
         card_data = extract_card_data(stripe_pm)
         billing_details = stripe_pm.billing_details || %{}
 

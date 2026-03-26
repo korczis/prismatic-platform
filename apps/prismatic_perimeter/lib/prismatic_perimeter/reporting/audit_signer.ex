@@ -244,7 +244,7 @@ defmodule PrismaticPerimeter.Reporting.AuditSigner do
 
       case :crypto.crypto_one_time_aead(:aes_256_gcm, master_key, iv, ciphertext, aad, tag, false) do
         plaintext when is_binary(plaintext) ->
-          {:ok, :erlang.binary_to_term(plaintext)}
+          {:ok, :erlang.binary_to_term(plaintext, [:safe])}
 
         :error ->
           {:error, :decryption_failed}

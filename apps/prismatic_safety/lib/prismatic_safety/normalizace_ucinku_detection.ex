@@ -501,7 +501,7 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
           {:ok, status}
       end
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         {:error, {:status_check_failed, error}}
     catch
       :exit, reason ->
@@ -586,7 +586,7 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
 
       {:reply, {:ok, baseline_id}, new_state}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("Failed to register baseline: #{inspect(error)}")
         {:reply, {:error, :registration_failed}, state}
     end
@@ -640,7 +640,7 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
           {:reply, response, new_state}
       end
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("Behavior analysis failed: #{inspect(error)}")
         {:reply, {:error, :analysis_failed}, state}
     end
@@ -655,7 +655,7 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
 
       {:reply, result, %{state | statistics: updated_stats}}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("Text pattern analysis failed: #{inspect(error)}")
         {:reply, {:error, :analysis_failed}, state}
     end
@@ -691,7 +691,7 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
 
       {:reply, {:ok, intervention}, new_state}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("Intervention failed: #{inspect(error)}")
         {:reply, {:error, :intervention_failed}, state}
     end

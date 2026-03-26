@@ -360,7 +360,7 @@ defmodule Prismatic.SessionSnapshot do
   def decompress(%__MODULE__{compressed_data: compressed_data}) do
     try do
       # Decompress using binary_to_term (handles compressed binaries automatically)
-      state = :erlang.binary_to_term(compressed_data)
+      state = :erlang.binary_to_term(compressed_data, [:safe])
       {:ok, state}
     rescue
       e ->

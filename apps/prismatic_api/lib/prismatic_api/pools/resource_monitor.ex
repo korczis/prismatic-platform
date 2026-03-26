@@ -294,7 +294,7 @@ defmodule PrismaticApi.Pools.ResourceMonitor do
       binary_mb: Float.round(Keyword.get(memory, :binary, 0) / 1_048_576, 2)
     }
   rescue
-    _ ->
+    _e in [RuntimeError, ArithmeticError] ->
       %{
         total_mb: 0,
         total_bytes: 0,
@@ -326,7 +326,7 @@ defmodule PrismaticApi.Pools.ResourceMonitor do
       load_average: Float.round(load, 1)
     }
   rescue
-    _ ->
+    _e in [RuntimeError, ArithmeticError, ErlangError] ->
       %{
         percent: 0.0,
         scheduler_utilization: 0.0,

@@ -392,7 +392,7 @@ defmodule Prismatic.AutoCrawler.ML.Training do
   def load_model(path) do
     try do
       binary = File.read!(path)
-      model_data = :erlang.binary_to_term(binary)
+      model_data = :erlang.binary_to_term(binary, [:safe])
 
       params = deserialize_params(model_data.params)
 

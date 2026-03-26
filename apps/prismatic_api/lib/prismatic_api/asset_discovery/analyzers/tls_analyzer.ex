@@ -55,7 +55,7 @@ defmodule PrismaticApi.AssetDiscovery.Analyzers.TlsAnalyzer do
         {:error, {:connection_failed, reason}}
     end
   rescue
-    e ->
+    e in [RuntimeError, ErlangError, MatchError] ->
       {:error, {:tls_connect_exception, e}}
   end
 
@@ -69,7 +69,7 @@ defmodule PrismaticApi.AssetDiscovery.Analyzers.TlsAnalyzer do
         {:error, {:peercert_failed, reason}}
     end
   rescue
-    e ->
+    e in [RuntimeError, ErlangError, MatchError] ->
       {:error, {:cert_decode_exception, e}}
   end
 
@@ -113,7 +113,7 @@ defmodule PrismaticApi.AssetDiscovery.Analyzers.TlsAnalyzer do
          discovered_at: DateTime.utc_now() |> DateTime.truncate(:second)
        }}
     rescue
-      e ->
+      e in [RuntimeError, ErlangError, MatchError, ArgumentError] ->
         {:error, {:cert_parse_exception, e}}
     end
   end

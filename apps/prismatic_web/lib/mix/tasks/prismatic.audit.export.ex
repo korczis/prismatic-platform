@@ -18,7 +18,8 @@ defmodule Mix.Tasks.Prismatic.Audit.Export do
   def run([format, file_path]) do
     Mix.Task.run("app.start")
 
-    events = Repo.all(AuditEvent)
+    import Ecto.Query
+    events = Repo.all(from(a in AuditEvent, limit: 10_000))
 
     content =
       case format do
