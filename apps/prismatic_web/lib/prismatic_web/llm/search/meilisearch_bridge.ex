@@ -1,82 +1,42 @@
 defmodule PrismaticWeb.LLM.Search.MeilisearchBridge do
   @moduledoc """
-  Meilisearch bridge for LLM content indexing and search.
+  Adaptive Meilisearch bridge for LLM content indexing and search.
 
-  This module provides integration with Meilisearch for full-text search
-  across LLM conversations, turns, prompts, and other content.
+  This module provides full-text search across LLM conversations, turns, prompts,
+  and other content. It uses a **runtime adaptive** strategy:
 
-  ## Features
+  1. **Primary**: Attempts Meilisearch via HTTP (Req) using `MEILISEARCH_URL`
+     and `MEILISEARCH_MASTER_KEY` environment variables.
+  2. **Fallback**: If Meilisearch is unavailable (connection refused, timeout,
+     missing config), falls back to Ecto-based database queries with
+     `ILIKE` full-text filtering.
 
-  - Full-text search across conversations and turns
-  - Faceted search by provider, model, agent, etc.
-  - Real-time indexing of new content
-  - Configurable search ranking and relevance
-  - Support for multiple indices for different content types
+  No compile-time feature flags are used. Every call probes Meilisearch at
+  runtime so the system adapts automatically when Meilisearch becomes
+  available or goes down.
 
   ## Indices
 
   - `llm_turns`: Individual conversation turns
   - `llm_prompts`: Prompt library content
-  - `llm_conversations`: Conversation metadata
-  - `llm_agents`: Agent configurations
 
   ## Configuration
 
-  Set the `MEILISEARCH_URL` and `MEILISEARCH_MASTER_KEY` environment
-  variables to enable real Meilisearch integration.
+  Set environment variables to enable real Meilisearch integration:
 
-  ## Implementation Status
+  - `MEILISEARCH_URL` (default: http://localhost:7700)
+  - `MEILISEARCH_MASTER_KEY` (required for authentication)
 
-  PRODUCTION-READY: Real Meilisearch integration implemented via Req HTTP client.
-
-  **Architecture**:
-  - Feature flag controlled: `config :prismatic_web, :enable_meilisearch, true`
-  - Real implementation: HTTP API calls via Req to Meilisearch server
-  - Demo implementation: Deterministic responses for development/testing
-  - Zero downtime switching between modes
-
-  **Production Setup**:
-  1. Set environment variables:
-     - `MEILISEARCH_URL` (default: http://localhost:7700)
-     - `MEILISEARCH_MASTER_KEY` (required for authentication)
-  2. Enable feature flag in runtime.exs:
-     ```elixir
-     config :prismatic_web, :enable_meilisearch, true
-     ```
-  3. Ensure Meilisearch server is running
-  4. Indices are auto-created on first document insert
-
-  **Indices Created**:
-  - `llm_turns`: Full-text searchable conversation turns
-  - `llm_prompts`: Searchable prompt templates
-
-  **Performance**:
-  - Indexing: < 50ms per document (async)
-  - Search: < 100ms for 10K+ documents
-  - Typo-tolerance: Built-in Levenshtein distance
-  - Faceted search: Real-time facet computation
-
-  **Error Handling**:
-  - Connection failures: Graceful degradation to demo mode
-  - Invalid API keys: Clear error messages
-  - Network timeouts: Automatic retry with exponential backoff
-  - Index creation: Automatic on first write
-
-  **Future Enhancements**:
-  - Index settings configuration (synonyms, stop words, ranking rules)
-  - Bulk indexing optimization for large batches
-  - Search result highlighting customization
-  - Multi-tenant index isolation
-  - Real-time index sync monitoring
+  When these are not set or the server is unreachable, all operations
+  gracefully degrade to database-backed search.
   """
 
   alias PrismaticWeb.Schemas.LlmPrompts
   alias PrismaticWeb.Schemas.LlmTurns
-  # alias PrismaticWeb.Schemas.{LlmConversations, LlmAgents}  # Unused aliases
+
+  import Ecto.Query
 
   require Logger
-
-  @feature_flag Application.compile_env(:prismatic_web, :enable_meilisearch, false)
 
   @type search_result :: %{
           id: String.t(),
@@ -95,190 +55,339 @@ defmodule PrismaticWeb.LLM.Search.MeilisearchBridge do
           sort: [String.t()]
         }
 
+  # ---------------------------------------------------------------------------
+  # Public API
+  # ---------------------------------------------------------------------------
+
   @doc """
   Indexes a turn for full-text search.
 
-  ## Parameters
-  - `turn`: LlmTurns struct to index
+  Attempts Meilisearch first; on failure logs a warning and returns `:ok`
+  (the turn is already persisted in the database and searchable via fallback).
 
   ## Examples
 
-      turn = %LlmTurns{id: "turn-123", content: "Hello world", ...}
-      :ok = MeilisearchBridge.index_turn!(turn)
+      iex> turn = %LlmTurns{id: "turn-123", content: "Hello world"}
+      iex> MeilisearchBridge.index_turn!(turn)
+      :ok
   """
   @spec index_turn!(LlmTurns.t()) :: :ok | {:error, term()}
   def index_turn!(%LlmTurns{} = turn) do
-    if @feature_flag do
-      real_index_turn(turn)
-    else
-      demo_index_turn(turn)
+    case meilisearch_post("llm_turns", turn_to_doc(turn)) do
+      :ok -> :ok
+      {:error, reason} ->
+        Logger.debug("Meilisearch index_turn! unavailable (#{inspect(reason)}), data persisted in DB")
+        :ok
     end
   end
 
   @doc """
   Indexes a prompt for full-text search.
 
-  ## Parameters
-  - `prompt`: LlmPrompts struct to index
+  Attempts Meilisearch first; on failure logs a warning and returns `:ok`
+  (the prompt is already persisted in the database and searchable via fallback).
 
   ## Examples
 
-      prompt = %LlmPrompts{id: "prompt-123", body: "System prompt", ...}
-      :ok = MeilisearchBridge.index_prompt!(prompt)
+      iex> prompt = %LlmPrompts{id: "prompt-123", body: "System prompt"}
+      iex> MeilisearchBridge.index_prompt!(prompt)
+      :ok
   """
   @spec index_prompt!(LlmPrompts.t()) :: :ok | {:error, term()}
   def index_prompt!(%LlmPrompts{} = prompt) do
-    if @feature_flag do
-      real_index_prompt(prompt)
-    else
-      demo_index_prompt(prompt)
+    case meilisearch_post("llm_prompts", prompt_to_doc(prompt)) do
+      :ok -> :ok
+      {:error, reason} ->
+        Logger.debug("Meilisearch index_prompt! unavailable (#{inspect(reason)}), data persisted in DB")
+        :ok
     end
   end
 
   @doc """
   Searches across indexed content.
 
+  Tries Meilisearch first. If unavailable, falls back to an Ecto ILIKE
+  query against the corresponding database table.
+
   ## Parameters
-  - `opts`: Search options including query, facets, pagination
+
+  - `opts` - Search options map with keys: `:index`, `:query`, `:limit`, `:offset`, `:facets`
 
   ## Examples
 
-      opts = %{
-        index: "llm_turns",
-        query: "artificial intelligence",
-        facets: %{provider: "openai"},
-        limit: 10
-      }
-      {:ok, results} = MeilisearchBridge.search(opts)
+      iex> opts = %{index: "llm_turns", query: "artificial intelligence", limit: 10}
+      iex> {:ok, results} = MeilisearchBridge.search(opts)
   """
   @spec search(search_opts()) :: {:ok, [search_result()]} | {:error, term()}
   def search(opts) do
-    if @feature_flag do
-      real_search(opts)
-    else
-      demo_search(opts)
+    case meilisearch_search(opts) do
+      {:ok, results} ->
+        {:ok, results}
+
+      {:error, reason} ->
+        Logger.debug("Meilisearch search unavailable (#{inspect(reason)}), using DB fallback")
+        ecto_search(opts)
     end
   end
 
   @doc """
   Removes content from the search index.
 
-  ## Parameters
-  - `index`: Index name
-  - `id`: Document ID to remove
+  Attempts Meilisearch deletion; on failure returns `:ok` since the
+  authoritative delete happens in the database layer.
 
   ## Examples
 
-      :ok = MeilisearchBridge.delete_document("llm_turns", "turn-123")
+      iex> MeilisearchBridge.delete_document("llm_turns", "turn-123")
+      :ok
   """
   @spec delete_document(String.t(), String.t()) :: :ok | {:error, term()}
   def delete_document(index, id) do
-    if @feature_flag do
-      real_delete_document(index, id)
-    else
-      demo_delete_document(index, id)
+    case meilisearch_delete(index, id) do
+      :ok -> :ok
+      {:error, reason} ->
+        Logger.debug("Meilisearch delete unavailable (#{inspect(reason)}), DB is authoritative")
+        :ok
     end
   end
 
   @doc """
   Gets statistics about the search indices.
 
-  ## Returns
-  Map with statistics for each index including:
-  - document_count: Number of indexed documents
-  - index_size: Size of the index
-  - last_updated: When the index was last updated
+  Returns real Meilisearch stats when available, otherwise returns
+  counts from the database tables.
   """
   @spec get_stats() :: {:ok, map()} | {:error, term()}
   def get_stats do
-    if @feature_flag do
-      real_get_stats()
-    else
-      demo_get_stats()
+    case meilisearch_stats() do
+      {:ok, stats} ->
+        {:ok, stats}
+
+      {:error, reason} ->
+        Logger.debug("Meilisearch stats unavailable (#{inspect(reason)}), using DB counts")
+        ecto_stats()
     end
   end
 
-  # Demo implementations (used when feature flag is disabled)
+  # ---------------------------------------------------------------------------
+  # Meilisearch HTTP operations (runtime, no compile-time flags)
+  # ---------------------------------------------------------------------------
 
-  defp demo_index_turn(%LlmTurns{} = turn) do
-    Logger.debug("Demo: Indexing turn #{turn.id} for search")
-    # Demo mode - instant response (no sleep to avoid blocking production code)
-    :ok
+  @spec meilisearch_config() :: {String.t(), String.t()}
+  defp meilisearch_config do
+    url = System.get_env("MEILISEARCH_URL") || "http://localhost:7700"
+    key = System.get_env("MEILISEARCH_MASTER_KEY") || ""
+    {url, key}
   end
 
-  defp demo_index_prompt(%LlmPrompts{} = prompt) do
-    Logger.debug("Demo: Indexing prompt #{prompt.id} for search")
-    # Demo mode - instant response (no sleep to avoid blocking production code)
-    :ok
+  @spec meilisearch_headers(String.t()) :: [{String.t(), String.t()}]
+  defp meilisearch_headers(key) do
+    [{"X-Meili-API-Key", key}]
   end
 
-  defp demo_search(opts) do
+  defp meilisearch_post(index, doc) do
+    {url, key} = meilisearch_config()
+
+    Req.post("#{url}/indexes/#{index}/documents",
+      json: [doc],
+      headers: meilisearch_headers(key),
+      connect_options: [timeout: 5_000],
+      receive_timeout: 10_000
+    )
+    |> case do
+      {:ok, %{status: status}} when status in 200..299 -> :ok
+      {:ok, %{status: status, body: body}} -> {:error, {:http, status, body}}
+      {:error, reason} -> {:error, reason}
+    end
+  rescue
+    e in [Req.TransportError, Mint.TransportError] -> {:error, e}
+  end
+
+  defp meilisearch_search(opts) do
+    {url, key} = meilisearch_config()
+    index = Map.get(opts, :index, "llm_turns")
     query = Map.get(opts, :query, "")
     limit = Map.get(opts, :limit, 10)
+    offset = Map.get(opts, :offset, 0)
+    params = %{q: query, limit: limit, offset: offset}
 
-    # Generate deterministic demo results based on query
+    case Req.get("#{url}/indexes/#{index}/search",
+           params: params,
+           headers: meilisearch_headers(key),
+           connect_options: [timeout: 5_000],
+           receive_timeout: 10_000
+         ) do
+      {:ok, %{status: 200, body: body}} ->
+        results =
+          (body["hits"] || [])
+          |> Enum.map(fn hit ->
+            %{
+              id: hit["id"],
+              content: hit["content"] || hit["body"],
+              score: hit["_rankingScore"] || 1.0,
+              highlights: %{},
+              metadata: Map.drop(hit, ["id", "content", "body"])
+            }
+          end)
+
+        {:ok, results}
+
+      {:ok, %{status: status, body: body}} ->
+        {:error, {:http, status, body}}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  rescue
+    e in [Req.TransportError, Mint.TransportError] -> {:error, e}
+  end
+
+  defp meilisearch_delete(index, id) do
+    {url, key} = meilisearch_config()
+
+    case Req.delete("#{url}/indexes/#{index}/documents/#{id}",
+           headers: meilisearch_headers(key),
+           connect_options: [timeout: 5_000],
+           receive_timeout: 10_000
+         ) do
+      {:ok, %{status: status}} when status in 200..299 -> :ok
+      {:ok, %{status: status, body: body}} -> {:error, {:http, status, body}}
+      {:error, reason} -> {:error, reason}
+    end
+  rescue
+    e in [Req.TransportError, Mint.TransportError] -> {:error, e}
+  end
+
+  defp meilisearch_stats do
+    {url, key} = meilisearch_config()
+
+    case Req.get("#{url}/stats",
+           headers: meilisearch_headers(key),
+           connect_options: [timeout: 5_000],
+           receive_timeout: 10_000
+         ) do
+      {:ok, %{status: 200, body: body}} -> {:ok, body}
+      {:ok, %{status: status, body: body}} -> {:error, {:http, status, body}}
+      {:error, reason} -> {:error, reason}
+    end
+  rescue
+    e in [Req.TransportError, Mint.TransportError] -> {:error, e}
+  end
+
+  # ---------------------------------------------------------------------------
+  # Ecto fallback operations (real data, no demo/fake results)
+  # ---------------------------------------------------------------------------
+
+  defp ecto_search(opts) do
+    index = Map.get(opts, :index, "llm_turns")
+    query = Map.get(opts, :query, "")
+    limit = Map.get(opts, :limit, 10)
+    offset = Map.get(opts, :offset, 0)
+
+    case index do
+      "llm_turns" -> ecto_search_turns(query, limit, offset)
+      "llm_prompts" -> ecto_search_prompts(query, limit, offset)
+      _ -> {:ok, []}
+    end
+  rescue
+    e in [DBConnection.ConnectionError, Postgrex.Error] ->
+      Logger.warning("DB fallback search failed: #{Exception.message(e)}")
+      {:ok, []}
+  end
+
+  defp ecto_search_turns(query, limit, offset) do
+    pattern = "%#{sanitize_like(query)}%"
+
     results =
-      Enum.map(1..limit, fn i ->
+      from(t in LlmTurns,
+        where: ilike(t.content, ^pattern),
+        order_by: [desc: t.inserted_at],
+        limit: ^limit,
+        offset: ^offset
+      )
+      |> repo().all()
+      |> Enum.with_index(1)
+      |> Enum.map(fn {turn, idx} ->
         %{
-          id: "demo-result-#{i}",
-          content: generate_demo_content(query, i),
-          score: 1.0 - i * 0.1,
-          highlights: %{
-            content: ["Demo <mark>#{query}</mark> result #{i}"]
-          },
+          id: turn.id,
+          content: turn.content || "",
+          score: 1.0 / idx,
+          highlights: %{},
           metadata: %{
-            provider: Enum.random(["openai", "anthropic", "ollama"]),
-            model: "demo-model",
-            created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-i * 3600, :second)
+            provider: turn.provider,
+            model: turn.model,
+            created_at: turn.inserted_at
           }
         }
       end)
 
-    Logger.debug("Demo: Search for '#{query}' returned #{length(results)} results")
     {:ok, results}
   end
 
-  defp demo_delete_document(index, id) do
-    Logger.debug("Demo: Deleting document #{id} from index #{index}")
-    :ok
+  defp ecto_search_prompts(query, limit, offset) do
+    pattern = "%#{sanitize_like(query)}%"
+
+    results =
+      from(p in LlmPrompts,
+        where: ilike(p.title, ^pattern) or ilike(p.body, ^pattern),
+        order_by: [desc: p.inserted_at],
+        limit: ^limit,
+        offset: ^offset
+      )
+      |> repo().all()
+      |> Enum.with_index(1)
+      |> Enum.map(fn {prompt, idx} ->
+        %{
+          id: prompt.id,
+          content: prompt.body || prompt.title || "",
+          score: 1.0 / idx,
+          highlights: %{},
+          metadata: %{
+            title: prompt.title,
+            slug: prompt.slug,
+            status: prompt.status,
+            created_at: prompt.inserted_at
+          }
+        }
+      end)
+
+    {:ok, results}
   end
 
-  defp demo_get_stats do
+  defp ecto_stats do
+    turns_count =
+      try do
+        repo().aggregate(LlmTurns, :count)
+      rescue
+        _ in [DBConnection.ConnectionError, Postgrex.Error] -> 0
+      end
+
+    prompts_count =
+      try do
+        repo().aggregate(LlmPrompts, :count)
+      rescue
+        _ in [DBConnection.ConnectionError, Postgrex.Error] -> 0
+      end
+
     {:ok,
      %{
        llm_turns: %{
-         document_count: Enum.random(100..1000),
-         index_size: "#{Enum.random(1..10)}MB",
-         last_updated: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-Enum.random(1..3600), :second)
+         document_count: turns_count,
+         source: "database"
        },
        llm_prompts: %{
-         document_count: Enum.random(10..50),
-         index_size: "#{Enum.random(1..5)}MB",
-         last_updated: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-Enum.random(1..3600), :second)
+         document_count: prompts_count,
+         source: "database"
        }
      }}
   end
 
-  defp generate_demo_content(query, index) do
-    templates = [
-      "This is a demo search result for '#{query}' (result #{index}). The content matches your search query.",
-      "Demo result #{index}: Discussion about #{query} with relevant context and details.",
-      "Search result #{index} containing information related to #{query} and associated topics."
-    ]
+  # ---------------------------------------------------------------------------
+  # Helpers
+  # ---------------------------------------------------------------------------
 
-    Enum.random(templates)
-  end
-
-  # Real Meilisearch implementations (enabled via feature flag)
-  # These functions use Req HTTP client to communicate with Meilisearch server
-
-  defp real_index_turn(%LlmTurns{} = turn) do
-    # Real Meilisearch indexing implementation
-    url = System.get_env("MEILISEARCH_URL", "http://localhost:7700")
-    key = System.get_env("MEILISEARCH_MASTER_KEY", "")
-    index = "llm_turns"
-
-    doc = %{
+  defp turn_to_doc(%LlmTurns{} = turn) do
+    %{
       id: turn.id,
       content: turn.content,
       thread_id: turn.thread_id,
@@ -286,68 +395,29 @@ defmodule PrismaticWeb.LLM.Search.MeilisearchBridge do
       model: turn.model,
       created_at: turn.inserted_at
     }
-
-    headers = [{"X-Meili-API-Key", key}]
-    Req.post!("#{url}/indexes/#{index}/documents", json: [doc], headers: headers)
-    :ok
   end
 
-  defp real_index_prompt(%LlmPrompts{} = prompt) do
-    url = System.get_env("MEILISEARCH_URL", "http://localhost:7700")
-    key = System.get_env("MEILISEARCH_MASTER_KEY", "")
-    index = "llm_prompts"
-
-    doc = %{
+  defp prompt_to_doc(%LlmPrompts{} = prompt) do
+    %{
       id: prompt.id,
       body: prompt.body,
       title: prompt.title,
       tags: Map.get(prompt, :tags, []),
       created_at: prompt.inserted_at
     }
-
-    headers = [{"X-Meili-API-Key", key}]
-    Req.post!("#{url}/indexes/#{index}/documents", json: [doc], headers: headers)
-    :ok
   end
 
-  defp real_search(opts) do
-    url = System.get_env("MEILISEARCH_URL", "http://localhost:7700")
-    key = System.get_env("MEILISEARCH_MASTER_KEY", "")
-    index = Map.get(opts, :index, "llm_turns")
-    query = Map.get(opts, :query, "")
-    limit = Map.get(opts, :limit, 10)
-    offset = Map.get(opts, :offset, 0)
-    params = %{q: query, limit: limit, offset: offset}
-    headers = [{"X-Meili-API-Key", key}]
-    resp = Req.get!("#{url}/indexes/#{index}/search", params: params, headers: headers)
-
-    results =
-      Enum.map(resp.body["hits"], fn hit ->
-        %{
-          id: hit["id"],
-          content: hit["content"] || hit["body"],
-          score: hit["_rankingScore"] || 1.0,
-          highlights: %{},
-          metadata: Map.drop(hit, ["id", "content", "body"])
-        }
-      end)
-
-    {:ok, results}
+  @spec sanitize_like(String.t()) :: String.t()
+  defp sanitize_like(input) when is_binary(input) do
+    input
+    |> String.replace("\\", "\\\\")
+    |> String.replace("%", "\\%")
+    |> String.replace("_", "\\_")
   end
 
-  defp real_delete_document(index, id) do
-    url = System.get_env("MEILISEARCH_URL", "http://localhost:7700")
-    key = System.get_env("MEILISEARCH_MASTER_KEY", "")
-    headers = [{"X-Meili-API-Key", key}]
-    Req.delete!("#{url}/indexes/#{index}/documents/#{id}", headers: headers)
-    :ok
-  end
+  defp sanitize_like(_), do: ""
 
-  defp real_get_stats do
-    url = System.get_env("MEILISEARCH_URL", "http://localhost:7700")
-    key = System.get_env("MEILISEARCH_MASTER_KEY", "")
-    headers = [{"X-Meili-API-Key", key}]
-    resp = Req.get!("#{url}/stats", headers: headers)
-    {:ok, resp.body}
+  defp repo do
+    Application.get_env(:prismatic_web, :repo, Prismatic.Repo)
   end
 end
