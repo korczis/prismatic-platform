@@ -15,6 +15,19 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
 
   use PrismaticWeb, :live_view
 
+  # ZERO: Bounded allowlists for export parameters
+  @known_scopes %{
+    "full" => :full, "recent" => :recent, "agents" => :agents,
+    "reports" => :reports, "osint" => :osint, "monetization" => :monetization
+  }
+  @known_formats %{
+    "json" => :json, "yaml" => :yaml, "markdown" => :markdown, "html" => :html, "csv" => :csv
+  }
+  @known_models %{
+    "comprehensive" => :comprehensive, "summary" => :summary, "detailed" => :detailed,
+    "executive" => :executive, "technical" => :technical
+  }
+
   alias Phoenix.PubSub
   alias PrismaticWeb.Intelligence.Exporter
 
@@ -143,21 +156,24 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("update_scope", %{"scope" => scope}, socket) do
-    scope_atom = String.to_existing_atom(scope)
+    # ZERO: Use allowlist map instead of String.to_existing_atom
+    scope_atom = Map.get(@known_scopes, scope, :full)
     {:noreply, assign(socket, :selected_scope, scope_atom)}
   end
 
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("update_format", %{"format" => format}, socket) do
-    format_atom = String.to_existing_atom(format)
+    # ZERO: Use allowlist map instead of String.to_existing_atom
+    format_atom = Map.get(@known_formats, format, :json)
     {:noreply, assign(socket, :selected_format, format_atom)}
   end
 
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("update_model", %{"model" => model}, socket) do
-    model_atom = String.to_existing_atom(model)
+    # ZERO: Use allowlist map instead of String.to_existing_atom
+    model_atom = Map.get(@known_models, model, :comprehensive)
     {:noreply, assign(socket, :selected_model, model_atom)}
   end
 

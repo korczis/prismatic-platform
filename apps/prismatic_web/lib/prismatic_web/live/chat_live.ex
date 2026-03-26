@@ -56,6 +56,8 @@ defmodule PrismaticWeb.ChatLive do
     %{id: :anthropic, name: "Anthropic", icon: "brain", color: "purple"},
     %{id: :lm_studio, name: "LM Studio", icon: "desktop-computer", color: "orange"}
   ]
+  # ZERO: Bounded allowlist for provider selection
+  @known_chat_providers Map.new(@providers, fn p -> {Atom.to_string(p.id), p.id} end)
 
   @default_provider :ollama
   @max_message_length 4000
@@ -200,9 +202,10 @@ defmodule PrismaticWeb.ChatLive do
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_provider", %{"provider" => provider_str}, socket) do
-    provider = String.to_existing_atom(provider_str)
+    # ZERO: Use allowlist map instead of String.to_existing_atom
+    provider = Map.get(@known_chat_providers, provider_str)
 
-    if provider in Enum.map(@providers, & &1.id) do
+    if provider && provider in Enum.map(@providers, & &1.id) do
       {:noreply, assign(socket, :selected_provider, provider)}
     else
       {:noreply, socket}

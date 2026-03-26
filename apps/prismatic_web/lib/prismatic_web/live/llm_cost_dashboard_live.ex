@@ -27,6 +27,11 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
 
   use PrismaticWeb, :live_view
 
+  # ZERO: Bounded allowlist for time periods
+  @known_periods %{
+    "daily" => :daily, "weekly" => :weekly, "monthly" => :monthly, "yearly" => :yearly
+  }
+
   alias Prismatic.LLM.CostTracker
 
   require Logger
@@ -64,7 +69,8 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
   @impl true
   def handle_params(params, _uri, socket) do
     tenant_id = Map.get(params, "tenant_id")
-    period = params |> Map.get("period", "daily") |> String.to_existing_atom()
+    # ZERO: Use allowlist map instead of String.to_existing_atom
+    period = params |> Map.get("period", "daily") |> then(&Map.get(@known_periods, &1, :daily))
 
     socket =
       socket
@@ -82,7 +88,8 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
   def handle_event("change_period", %{"period" => period}, socket) do
     socket =
       socket
-      |> assign(:selected_period, String.to_existing_atom(period))
+      # ZERO: Use allowlist map instead of String.to_existing_atom
+      |> assign(:selected_period, Map.get(@known_periods, period, :daily))
       |> load_dashboard_data()
 
     {:noreply, socket}
