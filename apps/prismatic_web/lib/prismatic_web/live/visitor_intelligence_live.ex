@@ -166,7 +166,9 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
           _ -> default_analytics()
         end
       rescue
-        _ -> default_analytics()
+        e in [ArgumentError, MatchError, FunctionClauseError, RuntimeError] ->
+          Logger.warning("Failed to get visitor analytics: #{inspect(e)}")
+          default_analytics()
       end
 
     assign(socket, :analytics, analytics)
@@ -181,9 +183,13 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
           _ -> []
         end
       rescue
-        _ -> []
+        e in [ArgumentError, MatchError, FunctionClauseError, RuntimeError] ->
+          Logger.warning("Failed to list active sessions: #{inspect(e)}")
+          []
       catch
-        :exit, _ -> []
+        :exit, reason ->
+          Logger.warning("Exit while listing active sessions: #{inspect(reason)}")
+          []
       end
 
     assign(socket, :sessions, sessions)
@@ -198,9 +204,13 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
           _ -> []
         end
       rescue
-        _ -> []
+        e in [ArgumentError, MatchError, FunctionClauseError, RuntimeError] ->
+          Logger.warning("Failed to list high-intent visitors: #{inspect(e)}")
+          []
       catch
-        :exit, _ -> []
+        :exit, reason ->
+          Logger.warning("Exit while listing high-intent visitors: #{inspect(reason)}")
+          []
       end
 
     high_intent = Enum.filter(sessions, fn s -> Map.get(s, :intent_score, 0) >= @high_intent_threshold end)
@@ -225,7 +235,9 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
           _ -> []
         end
       rescue
-        _ -> []
+        e in [ArgumentError, MatchError, FunctionClauseError, RuntimeError] ->
+          Logger.warning("Failed to search visitors: #{inspect(e)}")
+          []
       end
 
     assign(socket, :sessions, results)
@@ -274,7 +286,9 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
         put_flash(socket, :error, "Session not found")
     end
   rescue
-    _ -> put_flash(socket, :error, "Session not found")
+    e in [ArgumentError, MatchError, FunctionClauseError, KeyError, RuntimeError] ->
+      Logger.warning("Failed to select session #{session_id}: #{inspect(e)}")
+      put_flash(socket, :error, "Session not found")
   end
 
   defp extract_inferred_roles(%{role_inference: role_inference}) when is_map(role_inference) do
@@ -304,40 +318,8 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
     candidates
   end
 
-  defp extract_scored_candidates(_), do: generate_mock_candidates()
-
-  # Generate mock candidates for demonstration (remove in production)
-  defp generate_mock_candidates do
-    [
-      %{
-        name: "Sarah Johnson",
-        title: "Head of Sales",
-        company: "TechCorp Inc.",
-        match_score: 0.72,
-        match_reasons: ["Viewed pricing 3x", "Downloaded case study", "15+ min on site"],
-        linkedin_url: "https://linkedin.com/in/example1",
-        status: "active"
-      },
-      %{
-        name: "Michael Chen",
-        title: "VP of Operations",
-        company: "DataSystems LLC",
-        match_score: 0.65,
-        match_reasons: ["Viewed demo video", "Visited /features", "Return visitor"],
-        linkedin_url: "https://linkedin.com/in/example2",
-        status: "engaged"
-      },
-      %{
-        name: "Anonymous Profile",
-        title: "Engineering Manager",
-        company: nil,
-        match_score: 0.48,
-        match_reasons: ["Technical pages viewed", "API docs accessed"],
-        linkedin_url: nil,
-        status: "qualified"
-      }
-    ]
-  end
+  # No candidate data available - Hawkeye visitor intelligence is Phase 3
+  defp extract_scored_candidates(_), do: []
 
   defp export_json(socket) do
     # Export functionality will be implemented in next iteration

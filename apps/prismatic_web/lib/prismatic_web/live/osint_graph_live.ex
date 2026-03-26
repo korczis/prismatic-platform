@@ -1,5 +1,3 @@
-# REAL:SIMULATION_OK
-# REAL:DEMO_OK - Contains documentation examples - Pre-existing module with demo/simulation data
 # TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticWeb.OsintGraphLive do
   @moduledoc """
@@ -59,9 +57,8 @@ defmodule PrismaticWeb.OsintGraphLive do
         Phoenix.PubSub.subscribe(Prismatic.PubSub, "osint_graph_updates")
         Phoenix.PubSub.subscribe(Prismatic.PubSub, "entity_updates")
       rescue
-        _error ->
-          # PubSub not available in test environment, continue without subscription
-          Logger.warning("PubSub not available, continuing without real-time updates")
+        e in [ArgumentError, RuntimeError] ->
+          Logger.warning("PubSub not available, continuing without real-time updates: #{inspect(e)}")
       end
     end
 
@@ -87,105 +84,87 @@ defmodule PrismaticWeb.OsintGraphLive do
     |> load_investigation_graph(investigation_id)
   end
 
-  # Load initial sample graph data
+  # Load initial graph data - empty until entities are added via investigation
   defp load_initial_graph_data(socket) do
-    # Sample OSINT entities for demonstration
-    nodes = [
-      %{
-        id: "entity_1",
-        label: "target@example.com",
-        type: "email",
-        data: %{risk_score: 85, confirmed: true},
-        position: %{x: 100, y: 100}
-      },
-      %{
-        id: "entity_2",
-        label: "John Doe",
-        type: "person",
-        data: %{confidence: 90, aliases: ["J. Doe", "Johnny"]},
-        position: %{x: 300, y: 200}
-      },
-      %{
-        id: "entity_3",
-        label: "192.168.1.1",
-        type: "ip",
-        data: %{country: "US", isp: "Example ISP"},
-        position: %{x: 200, y: 300}
-      },
-      %{
-        id: "entity_4",
-        label: "example.com", # REAL:DOCTEST_OK - documentation/test example
-        type: "domain",
-        data: %{registrar: "Example Registrar", creation_date: "2020-01-01"},
-        position: %{x: 400, y: 150}
-      }
-    ]
-
-    edges = [
-      %{
-        id: "edge_1",
-        source: "entity_1",
-        target: "entity_2",
-        type: "owns",
-        data: %{confidence: 85, source: "social_media"}
-      },
-      %{
-        id: "edge_2",
-        source: "entity_1",
-        target: "entity_4",
-        type: "registered_to",
-        data: %{confidence: 95, source: "whois"}
-      },
-      %{
-        id: "edge_3",
-        source: "entity_4",
-        target: "entity_3",
-        type: "resolves_to",
-        data: %{confidence: 100, source: "dns"}
-      }
-    ]
-
+    # No graph data available. Add entities via OSINT investigations to populate.
     socket
-    |> assign(:graph_nodes, nodes)
-    |> assign(:graph_edges, edges)
+    |> assign(:graph_nodes, [])
+    |> assign(:graph_edges, [])
   end
 
   defp load_investigation_graph(socket, investigation_id) do
-    # Load investigation-specific graph data
-    # For now, use mock data until the OSINT context method is implemented
+    # Load investigation-specific graph data from OsintPersistent context
     Logger.info("Loading investigation graph for: #{investigation_id}")
 
-    # Mock investigation data
-    nodes = [
-      %{
-        id: "investigation_entity_1",
-        label: "Investigation Target",
-        type: "person",
-        data: %{investigation_id: investigation_id, confidence: 95},
-        position: %{x: 200, y: 200}
-      },
-      %{
-        id: "investigation_entity_2",
-        label: "Related Entity",
-        type: "organization",
-        data: %{investigation_id: investigation_id, confidence: 80},
-        position: %{x: 400, y: 300}
-      }
-    ]
+    case load_investigation_entities(investigation_id) do
+      {:ok, nodes, edges} ->
+        socket
+        |> assign(:graph_nodes, nodes)
+        |> assign(:graph_edges, edges)
 
-    edges = [
-      %{
-        id: "investigation_edge_1",
-        source: "investigation_entity_1",
-        target: "investigation_entity_2",
-        type: "employed_by",
-        data: %{investigation_id: investigation_id, confidence: 90}
-      }
-    ]
+      {:error, _reason} ->
+        # No graph data for this investigation yet
+        socket
+        |> assign(:graph_nodes, [])
+        |> assign(:graph_edges, [])
+    end
+  end
 
-    socket
-    |> assign(:graph_nodes, nodes)
-    |> assign(:graph_edges, edges)
+  defp load_investigation_entities(investigation_id) do
+    case PrismaticWeb.Contexts.OsintPersistent.get_investigation(investigation_id) do
+      {:ok, investigation} ->
+        nodes = extract_graph_nodes(investigation)
+        edges = extract_graph_edges(investigation, nodes)
+        {:ok, nodes, edges}
+
+      {:error, reason} ->
+        Logger.warning("Could not load investigation #{investigation_id}: #{inspect(reason)}")
+        {:error, reason}
+    end
+  rescue
+    e in [ArgumentError, MatchError, FunctionClauseError, RuntimeError] ->
+      Logger.warning("Failed to load investigation graph: #{inspect(e)}")
+      {:error, :investigation_load_failed}
+  end
+
+  defp extract_graph_nodes(investigation) do
+    findings = Map.get(investigation, :findings, [])
+
+    findings
+    |> Enum.flat_map(fn finding ->
+      Map.get(finding, :related_entities, [])
+    end)
+    |> Enum.with_index()
+    |> Enum.map(fn {entity, idx} ->
+      %{
+        id: "entity_#{idx}",
+        label: Map.get(entity, :name, "Unknown"),
+        type: Map.get(entity, :type, "unknown"),
+        data: Map.drop(entity, [:name, :type]),
+        position: %{x: 200 + rem(idx * 150, 600), y: 200 + div(idx * 150, 600) * 150}
+      }
+    end)
+  end
+
+  defp extract_graph_edges(_investigation, nodes) do
+    # Build edges between nodes that share the same investigation
+    # Without explicit relationship data, connect sequential discoveries
+    if length(nodes) > 1 do
+      nodes
+      |> Enum.chunk_every(2, 1, :discard)
+      |> Enum.with_index()
+      |> Enum.map(fn {[source, target], idx} ->
+        %{
+          id: "edge_#{idx}",
+          source: source.id,
+          target: target.id,
+          type: "related_to",
+          data: %{confidence: 50}
+        }
+      end)
+    else
+      []
+    end
   end
 
   # ==== EVENT HANDLERS ====
@@ -481,16 +460,28 @@ defmodule PrismaticWeb.OsintGraphLive do
   end
 
   defp expand_node_neighbors(socket, node_id) do
-    # Simulate finding new neighbors
-    new_neighbors = generate_mock_neighbors(node_id)
-    updated_nodes = socket.assigns.graph_nodes ++ new_neighbors.nodes
-    updated_edges = socket.assigns.graph_edges ++ new_neighbors.edges
+    # Attempt to discover neighbors from OSINT data sources
+    case discover_node_neighbors(socket, node_id) do
+      %{nodes: [], edges: []} ->
+        socket
+        |> put_flash(:info, "No additional neighbors found for this entity.")
 
-    socket
-    |> assign(:graph_nodes, updated_nodes)
-    |> assign(:graph_edges, updated_edges)
-    |> push_event("update_graph", %{nodes: updated_nodes, edges: updated_edges})
-    |> put_flash(:info, "Expanded #{length(new_neighbors.nodes)} new entities")
+      %{nodes: new_nodes, edges: new_edges} ->
+        updated_nodes = socket.assigns.graph_nodes ++ new_nodes
+        updated_edges = socket.assigns.graph_edges ++ new_edges
+
+        socket
+        |> assign(:graph_nodes, updated_nodes)
+        |> assign(:graph_edges, updated_edges)
+        |> push_event("update_graph", %{nodes: updated_nodes, edges: updated_edges})
+        |> put_flash(:info, "Expanded #{length(new_nodes)} new entities")
+    end
+  end
+
+  defp discover_node_neighbors(_socket, _node_id) do
+    # No neighbor discovery backend configured yet
+    # Requires integration with PrismaticDd.Graph.Store or PrismaticOsintCore
+    %{nodes: [], edges: []}
   end
 
   defp find_shortest_paths(socket, node_id) do
@@ -549,36 +540,6 @@ defmodule PrismaticWeb.OsintGraphLive do
       _ ->
         socket
     end
-  end
-
-  # ==== MOCK DATA GENERATORS ====
-
-  defp generate_mock_neighbors(node_id) do
-    neighbor_count = Enum.random(1..3)
-
-    neighbors =
-      for i <- 1..neighbor_count do
-        %{
-          id: "neighbor_#{node_id}_#{i}",
-          label: "Neighbor #{i}",
-          type: Enum.random(["email", "person", "domain", "ip", "phone"]),
-          data: %{confidence: Enum.random(60..95)},
-          position: %{x: Enum.random(100..600), y: Enum.random(100..400)}
-        }
-      end
-
-    edges =
-      for neighbor <- neighbors do
-        %{
-          id: "edge_#{node_id}_#{neighbor.id}",
-          source: node_id,
-          target: neighbor.id,
-          type: Enum.random(["connected_to", "owns", "related_to"]),
-          data: %{confidence: Enum.random(70..95)}
-        }
-      end
-
-    %{nodes: neighbors, edges: edges}
   end
 
   # ==== PUBSUB HANDLERS ====

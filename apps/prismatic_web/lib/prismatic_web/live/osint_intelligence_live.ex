@@ -224,10 +224,7 @@ defmodule PrismaticWeb.OSINTIntelligenceLive do
     performance_data = generate_performance_chart_data()
     distribution_data = generate_distribution_chart_data()
 
-    system_health = %{
-      status: :healthy,
-      score: 98
-    }
+    system_health = get_system_health_from_telemetry()
 
     {:ok,
      %{
@@ -243,9 +240,25 @@ defmodule PrismaticWeb.OSINTIntelligenceLive do
        system_health: system_health
      }}
   rescue
-    error ->
-      Logger.error("Error getting OSINT metrics: #{inspect(error)}")
-      {:error, error}
+    e in [ArgumentError, MatchError, ErlangError, RuntimeError, KeyError] ->
+      Logger.error("Error getting OSINT metrics: #{inspect(e)}")
+      {:error, e}
+  end
+
+  defp get_system_health_from_telemetry do
+    case :ets.lookup(:osint_metrics, :system_health) do
+      [{:system_health, health}] when is_map(health) ->
+        %{
+          status: Map.get(health, :status, :unknown),
+          score: Map.get(health, :score, 0)
+        }
+
+      _ ->
+        %{status: :unknown, score: 0}
+    end
+  rescue
+    _e in [ArgumentError] ->
+      %{status: :unknown, score: 0}
   end
 
   # Data integration functions - query real OSINT data
@@ -264,9 +277,8 @@ defmodule PrismaticWeb.OSINTIntelligenceLive do
         count_active_investigations_from_list()
     end
   rescue
-    error ->
-      Logger.warning("Failed to query investigations database: #{inspect(error)}")
-      # Conservative fallback estimate
+    e in [ArgumentError, MatchError, FunctionClauseError, ErlangError, RuntimeError] ->
+      Logger.warning("Failed to query investigations database: #{inspect(e)}")
       count_active_investigations_from_list()
   end
 
@@ -279,11 +291,13 @@ defmodule PrismaticWeb.OSINTIntelligenceLive do
         |> length()
 
       _ ->
-        # Final fallback to conservative estimate
-        42
+        # No active investigations data available
+        0
     end
   rescue
-    _ -> 42
+    e in [ArgumentError, MatchError, ErlangError] ->
+      Logger.warning("Failed to count active investigations from list: #{inspect(e)}")
+      0
   end
 
   # Query entities discovered since midnight from investigations and reports
@@ -301,9 +315,8 @@ defmodule PrismaticWeb.OSINTIntelligenceLive do
     # Total unique entities discovered
     investigation_entities + report_entities
   rescue
-    error ->
-      Logger.warning("Failed to count entities discovered today: #{inspect(error)}")
-      # Fallback to telemetry data
+    e in [ArgumentError, MatchError, FunctionClauseError, RuntimeError] ->
+      Logger.warning("Failed to count entities discovered today: #{inspect(e)}")
       count_entities_from_telemetry()
   end
 
@@ -328,7 +341,9 @@ defmodule PrismaticWeb.OSINTIntelligenceLive do
         0
     end
   rescue
-    _ -> 0
+    e in [ArgumentError, MatchError, FunctionClauseError, KeyError] ->
+      Logger.warning("Failed to count entities from investigations: #{inspect(e)}")
+      0
   end
 
   defp count_entities_from_reports_since(since_datetime) do
@@ -350,7 +365,9 @@ defmodule PrismaticWeb.OSINTIntelligenceLive do
         0
     end
   rescue
-    _ -> 0
+    e in [ArgumentError, MatchError, FunctionClauseError, KeyError] ->
+      Logger.warning("Failed to count entities from reports: #{inspect(e)}")
+      0
   end
 
   defp extract_entities_from_findings(findings) when is_list(findings) do
@@ -388,8 +405,8 @@ defmodule PrismaticWeb.OSINTIntelligenceLive do
         count
 
       _ ->
-        # Final fallback to conservative estimate
-        1_234
+        # No telemetry data for entity count
+        0
     end
   end
 
@@ -420,8 +437,8 @@ defmodule PrismaticWeb.OSINTIntelligenceLive do
         recent_count
 
       [] ->
-        # No data available, return conservative estimate
-        24
+        # No query rate data available
+        0
     end
   end
 
@@ -445,19 +462,8 @@ defmodule PrismaticWeb.OSINTIntelligenceLive do
   end
 
   defp calculate_fallback_verification_rate do
-    # Base rate calculation from OSINT source reliability
-    # Conservative baseline
-    base_rate = 0.847
-
-    # Adjust based on system health indicators
-    case :ets.lookup(:osint_metrics, :system_health) do
-      [{:system_health, health}] ->
-        health_factor = Map.get(health, :score, 0.85)
-        Float.round(base_rate * health_factor, 3)
-
-      [] ->
-        base_rate
-    end
+    # No verification data available - return zero until real data arrives
+    0.0
   end
 
   defp get_top_performing_sources(limit) do
@@ -507,18 +513,9 @@ defmodule PrismaticWeb.OSINTIntelligenceLive do
     }
   end
 
-  defp get_baseline_source_performance(limit) do
-    # Baseline performance data for when no telemetry available
-    Enum.take(
-      [
-        %{name: "Czech Commercial Register", queries: 1_456, success_rate: 0.95},
-        %{name: "ISIR Insolvency Register", queries: 1_203, success_rate: 0.91},
-        %{name: "Court Cases Database", queries: 987, success_rate: 0.88},
-        %{name: "Property Cadastre", queries: 756, success_rate: 0.93},
-        %{name: "Company Executives DB", queries: 654, success_rate: 0.85}
-      ],
-      limit
-    )
+  defp get_baseline_source_performance(_limit) do
+    # No source performance data available - populates from OSINT source telemetry
+    []
   end
 
   # Get real recent entity discoveries from investigations and reports
@@ -534,9 +531,8 @@ defmodule PrismaticWeb.OSINTIntelligenceLive do
     |> Enum.sort_by(& &1.discovered_at, {:desc, DateTime})
     |> Enum.take(limit)
   rescue
-    error ->
-      Logger.warning("Failed to get recent entity discoveries: #{inspect(error)}")
-      # Fallback to telemetry data
+    e in [ArgumentError, MatchError, FunctionClauseError, KeyError, RuntimeError] ->
+      Logger.warning("Failed to get recent entity discoveries: #{inspect(e)}")
       get_discoveries_from_telemetry(limit)
   end
 
@@ -556,7 +552,9 @@ defmodule PrismaticWeb.OSINTIntelligenceLive do
         []
     end
   rescue
-    _ -> []
+    e in [ArgumentError, MatchError, FunctionClauseError, KeyError] ->
+      Logger.warning("Failed to get discoveries from investigations: #{inspect(e)}")
+      []
   end
 
   defp entities_from_investigation(investigation) do
@@ -640,7 +638,9 @@ defmodule PrismaticWeb.OSINTIntelligenceLive do
         []
     end
   rescue
-    _ -> []
+    e in [ArgumentError, MatchError, FunctionClauseError, KeyError] ->
+      Logger.warning("Failed to get discoveries from reports: #{inspect(e)}")
+      []
   end
 
   defp detect_entity_type(entity) when is_map(entity) do
@@ -694,83 +694,25 @@ defmodule PrismaticWeb.OSINTIntelligenceLive do
     end
   end
 
-  defp get_mock_recent_discoveries(limit) do
-    # Development fallback data
-    Enum.take(
-      [
-        %{
-          type: "company",
-          name: "ABC Corp s.r.o.",
-          discovered_at: DateTime.truncate(DateTime.utc_now(), :second),
-          verified: true
-        },
-        %{
-          type: "person",
-          name: "Jan Novák",
-          discovered_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-300),
-          verified: true
-        },
-        %{
-          type: "email",
-          name: "contact@example.cz",
-          discovered_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-600),
-          verified: false
-        },
-        %{
-          type: "phone",
-          name: "+420 123 456 789",
-          discovered_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-900),
-          verified: true
-        },
-        %{
-          type: "company",
-          name: "XYZ Limited",
-          discovered_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-1200),
-          verified: true
-        }
-      ],
-      limit
-    )
+  defp get_mock_recent_discoveries(_limit) do
+    # No telemetry data available - return honest empty state
+    # Run an OSINT investigation to populate discoveries
+    []
   end
 
   defp generate_activity_chart_data do
-    # Generate sample time series data
-    now = DateTime.truncate(DateTime.utc_now(), :second)
-
-    0..19
-    |> Enum.map(fn i ->
-      # Every minute
-      timestamp = DateTime.add(now, -i * 60)
-
-      %{
-        timestamp: timestamp,
-        investigations: 40 + :rand.uniform(20),
-        discoveries: 1200 + :rand.uniform(200)
-      }
-    end)
-    |> Enum.reverse()
+    # No activity data available - charts will populate from live PubSub events
+    []
   end
 
   defp generate_performance_chart_data do
-    # Sample source performance data
-    [
-      %{source: "Commercial Register", performance: 95},
-      %{source: "ISIR Database", performance: 91},
-      %{source: "Court Cases", performance: 88},
-      %{source: "Property Cadastre", performance: 93},
-      %{source: "Executives DB", performance: 85}
-    ]
+    # No performance data available - populates from OSINT source telemetry
+    []
   end
 
   defp generate_distribution_chart_data do
-    # Sample entity type distribution
-    [
-      %{type: "Companies", count: 567, color: "#3b82f6"},
-      %{type: "Persons", count: 432, color: "#10b981"},
-      %{type: "Emails", count: 234, color: "#f59e0b"},
-      %{type: "Phones", count: 156, color: "#ef4444"},
-      %{type: "Addresses", count: 123, color: "#8b5cf6"}
-    ]
+    # No distribution data available - populates from entity discovery events
+    []
   end
 
   defp prepare_export_data(assigns) do
