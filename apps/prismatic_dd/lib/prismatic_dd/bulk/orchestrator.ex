@@ -577,7 +577,7 @@ defmodule PrismaticDd.Bulk.Orchestrator do
         {:error, {:module_not_loaded, module, reason}}
     end
   rescue
-    e ->
+    e in [RuntimeError, ArgumentError, FunctionClauseError, UndefinedFunctionError, MatchError] ->
       Logger.warning("Adapter #{inspect(module)} raised for :#{group}: #{Exception.message(e)}")
       {:error, {:adapter_error, module, Exception.message(e)}}
   catch

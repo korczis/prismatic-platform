@@ -169,7 +169,7 @@ defmodule PrismaticDd.AiAnalysis do
           error -> error
         end
       rescue
-        e -> {:error, Exception.message(e)}
+        e in [RuntimeError, ArgumentError, UndefinedFunctionError, ErlangError] -> {:error, Exception.message(e)}
       end
     else
       {:error, :ollama_not_available}

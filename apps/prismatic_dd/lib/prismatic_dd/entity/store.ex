@@ -191,7 +191,7 @@ defmodule PrismaticDd.Entity.Store do
         try do
           do_load_from_postgres()
         rescue
-          e ->
+          e in [DBConnection.ConnectionError, Ecto.QueryError, RuntimeError, ArgumentError] ->
             Logger.error("[EntityStore] Error loading from PostgreSQL: #{inspect(e)}")
             Logger.info("[EntityStore] Falling back to disk load due to DB error")
             load_all_from_disk()
@@ -274,7 +274,9 @@ defmodule PrismaticDd.Entity.Store do
       try do
         PrismaticDd.KuzuSync.sync_entity(entity)
       rescue
-        _ -> :ok
+        e in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
+          Logger.debug("[EntityStore] KuzuSync failed: #{Exception.message(e)}")
+          :ok
       end
     end
   end

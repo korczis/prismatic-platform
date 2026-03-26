@@ -656,7 +656,9 @@ defmodule PrismaticDd.Bulk.InfluenceScorer do
     GraphStore.connected_to(entity_id)
     |> length()
   rescue
-    _ -> 0
+    e in [ArgumentError, RuntimeError, ErlangError] ->
+      Logger.debug("[InfluenceScorer] count_entity_connections failed for #{entity_id}: #{Exception.message(e)}")
+      0
   end
 
   @spec apply_type_filter([entity_rank()], atom()) :: [entity_rank()]

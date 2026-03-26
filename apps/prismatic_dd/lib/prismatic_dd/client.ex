@@ -207,6 +207,8 @@ defmodule PrismaticDd.Client do
       message
     )
   rescue
-    _ -> :ok
+    e in [ArgumentError, RuntimeError] ->
+      Logger.debug("[DD.Client] PubSub broadcast failed: #{Exception.message(e)}")
+      :ok
   end
 end

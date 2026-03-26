@@ -137,7 +137,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
 
           {:noreply, socket}
         rescue
-          e ->
+          e in [MatchError, ArgumentError, RuntimeError, KeyError, FunctionClauseError, ErlangError] ->
             Logger.warning("[CasesLiveNew] Error loading case detail #{case_id}: #{inspect(e)}")
             {:noreply, socket |> put_flash(:error, "Error loading case details") |> assign(:view, :detail) |> assign(:case_data, case_data) |> assign(:case_entities, []) |> assign(:case_graph, []) |> assign(:readme, "") |> assign(:agents_md, "") |> assign(:active_tab, :overview) |> assign(:timeline_entries, []) |> assign(:digital_footprint_aggregate, %{contributing_entities: []}) |> assign(:progress_percentage, 0) |> assign(:show_add_entity, false) |> assign(:available_entities, []) |> assign(:editing_notes, false) |> assign(:editing_description, false) |> assign(:editing_tags, false) |> assign(:entity_search_query, "") |> assign(:entity_filter, :all)}
         end
@@ -662,8 +662,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   end
 
   @impl true
-  def handle_event("view_academy_content", %{"case_id" => case_id}, socket) do
-    {:noreply, push_navigate(socket, to: ~p"/hub/academy/cases?case_id=#{case_id}")}
+  def handle_event("view_academy_content", %{"case_id" => _case_id}, socket) do
+    {:noreply, push_navigate(socket, to: ~p"/hub/academy")}
   end
 
   # Digital Footprint Overview Cards event handlers
@@ -1305,6 +1305,14 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             <.case_timeline entries={@timeline_entries} />
         <% end %>
       </div>
+
+      <.digital_footprint_modal
+        show_footprint_modal={@show_footprint_modal}
+        digital_footprint_aggregate={@digital_footprint_aggregate}
+        case_entities={@case_entities}
+        entities={@case_entities}
+        footprint_focus={assigns[:footprint_focus] || :overview}
+      />
     </div>
     """
   end
@@ -3696,8 +3704,14 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
         <% end %>
       </ol>
     <% end %>
+    """
+  end
 
-    <!-- Digital Footprint Details Modal -->
+  # Digital Footprint Modal - extracted from case_timeline to avoid missing assigns crash.
+  # This component requires @show_footprint_modal, @digital_footprint_aggregate,
+  # @case_entities, @entities, @footprint_focus which are only available in the parent.
+  defp digital_footprint_modal(assigns) do
+    ~H"""
     <%= if @show_footprint_modal do %>
       <div
         class="fixed inset-0 z-50 overflow-y-auto"

@@ -246,7 +246,7 @@ defmodule PrismaticDd.Graph.Store do
       load_graph()
       {:noreply, state}
     rescue
-      e ->
+      e in [DBConnection.ConnectionError, Ecto.QueryError, RuntimeError, ArgumentError, File.Error, Jason.DecodeError] ->
         attempts = state.load_attempts
 
         if attempts < 5 do
@@ -356,7 +356,9 @@ defmodule PrismaticDd.Graph.Store do
       try do
         PrismaticDd.KuzuSync.sync_relationship(rel)
       rescue
-        _ -> :ok
+        e in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
+          Logger.debug("[GraphStore] KuzuSync failed: #{Exception.message(e)}")
+          :ok
       end
     end
   end

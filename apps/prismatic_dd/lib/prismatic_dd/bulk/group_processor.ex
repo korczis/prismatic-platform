@@ -336,7 +336,7 @@ defmodule PrismaticDd.Bulk.GroupProcessor do
         %{name: name, entity_id: nil, status: :error, error: reason}
     end
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError, FunctionClauseError, MatchError, KeyError, UndefinedFunctionError] ->
       name = seed_entity |> Map.get(:name, "unknown") |> ensure_printable()
 
       Logger.error(
@@ -529,7 +529,7 @@ defmodule PrismaticDd.Bulk.GroupProcessor do
         {:ok, %{status: :failed, error: reason, findings: []}}
     end
   rescue
-    e ->
+    e in [RuntimeError, ArgumentError, FunctionClauseError, MatchError, UndefinedFunctionError, ErlangError] ->
       Logger.warning(
         "[GroupProcessor] OSINT exception for #{dd_entity.name}: #{Exception.message(e)}"
       )
@@ -572,7 +572,7 @@ defmodule PrismaticDd.Bulk.GroupProcessor do
         {:ok, %{hit: false, error: reason, risk_level: :minimal, matches: []}}
     end
   rescue
-    e ->
+    e in [RuntimeError, ArgumentError, FunctionClauseError, MatchError, UndefinedFunctionError, ErlangError] ->
       name = Map.get(seed_entity, :name, "unknown")
       Logger.warning("[GroupProcessor] Sanctions exception for #{name}: #{Exception.message(e)}")
       {:ok, %{hit: false, error: Exception.message(e), risk_level: :minimal, matches: []}}

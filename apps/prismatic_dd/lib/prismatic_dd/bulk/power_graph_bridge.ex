@@ -368,7 +368,7 @@ defmodule PrismaticDd.Bulk.PowerGraphBridge do
     PrismaticDd.add_analysis(dd_entity.id, "power_graph_bridge", %{results: cross_ref})
     :ok
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError, MatchError, KeyError, Ecto.QueryError] ->
       Logger.warning(
         "[PowerGraphBridge] Failed to store cross-reference for #{dd_entity.id}: #{inspect(error)}"
       )
