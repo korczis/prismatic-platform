@@ -2,12 +2,23 @@ defmodule PrismaticStorageKuzudb do
   @moduledoc """
   KuzuDB graph database storage adapter for Prismatic Storage system.
 
-  This adapter provides graph database capabilities using KuzuDB via the
-  kuzu_nif NIF driver for managing complex relationships, network analysis,
-  and graph traversal operations, making it ideal for knowledge graphs, social
-  networks, and relationship-heavy data structures.
+  **Production Status**: DISABLED since 2025-12-03. The kuzu_nif NIF driver
+  requires GLIBC 2.38, but the production Docker image (Debian bookworm-slim)
+  provides GLIBC 2.36. The OTP application starts an empty supervisor unless
+  `KUZU_ENABLED=true` is explicitly set.
 
-  ## Features
+  ## Fallback Behavior
+
+  When the KuzuNif module cannot be loaded (NIF unavailable or GLIBC mismatch),
+  the adapter automatically falls back to JSON file-based storage. In this mode:
+
+  - Basic key-value operations (put/get/delete) work via `fallback_data.json`
+  - Graph-specific operations (relationships, Cypher queries, path finding) are unavailable
+  - The `config.fallback_mode` flag is set to `true`
+
+  Graph visualizations elsewhere in the platform use ETS data, not KuzuDB.
+
+  ## Features (when NIF is available)
 
   - **Graph Queries**: Cypher query support for relationship traversal
   - **Efficient Relationships**: Native edge and node management
@@ -33,7 +44,7 @@ defmodule PrismaticStorageKuzudb do
       PrismaticStorageKuzudb.put(adapter, "user:123", %{name: "John", role: "admin"})
       {:ok, user} = PrismaticStorageKuzudb.get(adapter, "user:123")
 
-      # Graph operations
+      # Graph operations (requires NIF - unavailable in production)
       PrismaticStorageKuzudb.create_relationship(adapter, "user:123", "follows", "user:456")
       {:ok, followers} = PrismaticStorageKuzudb.query(adapter,
         "MATCH (u:User {id: $id})<-[:follows]-(f) RETURN f", %{"id" => "user:123"})
@@ -46,12 +57,19 @@ defmodule PrismaticStorageKuzudb do
 
   ## Implementation Status
 
-  **Status**: PRODUCTION-READY
+  **Code Status**: Production-ready (feature-complete, tested)
+  **Runtime Status**: Disabled in production due to GLIBC 2.38 incompatibility
   **Version**: 0.1.0
   **Driver**: kuzu_nif v0.10.1 (Rust-based NIF)
-  **Integration**: COMPLETE (2025-12-03)
+  **Integration**: Code complete (2025-12-03), disabled same day
 
-  ### Capabilities
+  ### Potential Fixes
+
+  - Upgrade Docker base image to Debian trixie (GLIBC 2.38+)
+  - Use a KuzuDB HTTP server instead of NIF driver
+  - Build kuzu_nif targeting the production GLIBC version
+
+  ### Capabilities (when NIF available)
 
   - Real database operations (put/get/delete/query)
   - Cypher query execution via NIF driver
@@ -67,6 +85,12 @@ defmodule PrismaticStorageKuzudb do
 
   ```
   Elixir App -> kuzu_nif (Rust NIF) -> KuzuDB (C++ Core)
+  ```
+
+  When NIF is unavailable, the fallback path is:
+
+  ```
+  Elixir App -> JSON file storage (fallback_data.json)
   ```
   """
 

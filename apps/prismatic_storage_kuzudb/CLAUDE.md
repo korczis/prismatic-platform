@@ -1,16 +1,39 @@
 # PrismaticStorageKuzudb Documentation
 
-**Status**: PRODUCTION-READY
+**Status**: DISABLED IN PRODUCTION (code is production-ready, blocked by GLIBC incompatibility)
 **Version**: 0.1.0
 **Driver**: kuzu_nif v0.10.1 (Rust-based NIF)
 **Integration Date**: 2025-12-03
+**Disabled Since**: 2025-12-03 (same day as integration)
 **Traits**: Storable, Identifiable, Queryable, Streamable, Transactional
+
+## Production Status
+
+KuzuDB is **disabled in production** since 2025-12-03. The kuzu_nif NIF driver requires
+GLIBC 2.38, but the production Docker image (Debian bookworm-slim) provides GLIBC 2.36.
+The application starts an empty supervisor unless `KUZU_ENABLED=true` is set.
+
+**Current behavior in production**:
+- The OTP application starts with an empty supervisor (no KuzuDB processes)
+- When the adapter is instantiated directly, it detects the NIF failure and falls back to
+  JSON file-based storage (`fallback_data.json` in the db_path directory)
+- Graph visualizations elsewhere in the platform use ETS data, not KuzuDB
+
+**Root cause**: `version 'GLIBC_2.38' not found` when loading the kuzu_nif shared library.
+
+**Potential fixes**:
+- Upgrade Docker base image to Debian trixie (provides GLIBC 2.38+)
+- Use a KuzuDB HTTP server instead of NIF-based driver
+- Build kuzu_nif against the target GLIBC version
 
 ## Overview
 
-PrismaticStorageKuzudb is a production-ready graph database storage adapter using KuzuDB via the kuzu_nif NIF driver for the Prismatic Storage system. It provides efficient graph operations, relationship management, and Cypher query execution for complex network structures.
+PrismaticStorageKuzudb is a graph database storage adapter using KuzuDB via the kuzu_nif
+NIF driver for the Prismatic Storage system. The code is feature-complete for graph
+operations, relationship management, and Cypher query execution, but cannot run in
+production due to the GLIBC incompatibility described above.
 
-**ALPHA SQUAD ACHIEVEMENT**: Successfully transitioned from 100% stub implementation to production-ready driver with kuzu_nif v0.10.1 integration. Real database operations now functional including put/get/delete/query with verified CRUD operations.
+**ALPHA SQUAD ACHIEVEMENT**: Successfully transitioned from 100% stub implementation to working driver with kuzu_nif v0.10.1 integration. Real database operations functional in development including put/get/delete/query with verified CRUD operations.
 
 **ARCHER SUPREME TIER 1-B ACHIEVEMENT**: Includes advanced graph query library with 40x capability for entity relationship analysis, including path finding, cycle detection, centrality measures, and OSINT-specific intelligence operations.
 
@@ -302,10 +325,12 @@ lib/prismatic_storage_kuzudb/
 
 ## Limitations & Considerations
 
-1. **KuzuDB Maturity**: Still in active development; check compatibility
-2. **Schema Design**: Pre-define node/relationship types for optimal performance
-3. **Memory Usage**: In-memory graph index; consider dataset size
-4. **Query Timeout**: Default 15s; adjust for complex traversals
+1. **GLIBC Incompatibility**: Disabled in production since 2025-12-03. kuzu_nif requires GLIBC 2.38; Docker image (bookworm-slim) has 2.36. Set `KUZU_ENABLED=true` only when the host provides GLIBC 2.38+.
+2. **Fallback Mode**: When NIF is unavailable, the adapter silently falls back to JSON file storage (`fallback_data.json`). This provides basic key-value operations but no graph queries, path finding, or relationship traversal.
+3. **KuzuDB Maturity**: Still in active development; check compatibility
+4. **Schema Design**: Pre-define node/relationship types for optimal performance
+5. **Memory Usage**: In-memory graph index; consider dataset size
+6. **Query Timeout**: Default 15s; adjust for complex traversals
 
 ## Recent Enhancements (ARCHER SUPREME TIER 1-B)
 

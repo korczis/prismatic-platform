@@ -5,13 +5,21 @@ defmodule PrismaticStorageKuzudb.Application do
   Starts the supervision tree for the KuzuDB storage adapter, including
   connection pool supervision, health monitoring, and graph database setup.
 
+  ## Production Status
+
+  KuzuDB has been **disabled in production since 2025-12-03**. The kuzu_nif
+  NIF driver requires GLIBC 2.38, but the production Docker image (Debian
+  bookworm-slim) provides only GLIBC 2.36. When disabled, this application
+  starts an empty supervisor to satisfy the OTP application contract.
+
   ## Configuration
 
-  The application can be disabled in production via environment variable:
+  The application is disabled by default. To enable, set the environment variable:
 
-      KUZU_ENABLED=false mix phx.server
+      KUZU_ENABLED=true mix phx.server
 
-  This is useful when the NIF library has compatibility issues (e.g., GLIBC version mismatches).
+  When `KUZU_ENABLED` is not set or is any value other than `"true"`, the
+  application starts an empty supervisor with no children.
   """
 
   use Application
