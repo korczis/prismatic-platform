@@ -20,6 +20,10 @@ defmodule Prismatic.NCLB.PlatformTruthTest do
       assert Map.has_key?(result, :mix_tasks)
       assert Map.has_key?(result, :doctrines)
       assert Map.has_key?(result, :dependencies)
+      assert Map.has_key?(result, :osint_adapters)
+      assert Map.has_key?(result, :glossary_terms)
+      assert Map.has_key?(result, :playwright_specs)
+      assert Map.has_key?(result, :ci_blocking_pillars)
     end
 
     test "computed_at is a valid ISO 8601 timestamp" do
@@ -107,6 +111,39 @@ defmodule Prismatic.NCLB.PlatformTruthTest do
     end
   end
 
+  describe "compute_osint_adapters/0" do
+    test "returns positive OSINT adapter count" do
+      result = PlatformTruth.compute_osint_adapters()
+      assert result.count > 50
+    end
+  end
+
+  describe "compute_glossary_terms/0" do
+    test "returns positive glossary term count" do
+      result = PlatformTruth.compute_glossary_terms()
+      assert result.count > 100
+    end
+  end
+
+  describe "compute_playwright_specs/0" do
+    test "returns positive playwright spec count" do
+      result = PlatformTruth.compute_playwright_specs()
+      assert result.count > 20
+    end
+  end
+
+  describe "compute_ci_blocking_pillars/0" do
+    test "returns CI blocking pillars from mix.exs" do
+      result = PlatformTruth.compute_ci_blocking_pillars()
+      assert result.count > 5
+      assert is_list(result.pillars)
+      assert length(result.pillars) == result.count
+      # Known pillars that should be in CI
+      assert "zero" in result.pillars
+      assert "seal" in result.pillars
+    end
+  end
+
   describe "validate_claim/2" do
     test "returns :ok for correct claim" do
       actual_apps = PlatformTruth.compute_apps().count
@@ -121,6 +158,26 @@ defmodule Prismatic.NCLB.PlatformTruthTest do
 
     test "returns :error for unknown claim key" do
       assert {:error, _} = PlatformTruth.validate_claim("nonexistent", 42)
+    end
+
+    test "validates osint_adapters claim" do
+      actual = PlatformTruth.compute_osint_adapters().count
+      assert {:ok, ^actual} = PlatformTruth.validate_claim("osint_adapters", actual)
+    end
+
+    test "validates glossary_terms claim" do
+      actual = PlatformTruth.compute_glossary_terms().count
+      assert {:ok, ^actual} = PlatformTruth.validate_claim("glossary_terms", actual)
+    end
+
+    test "validates playwright_specs claim" do
+      actual = PlatformTruth.compute_playwright_specs().count
+      assert {:ok, ^actual} = PlatformTruth.validate_claim("playwright_specs", actual)
+    end
+
+    test "validates ci_blocking_pillars claim" do
+      actual = PlatformTruth.compute_ci_blocking_pillars().count
+      assert {:ok, ^actual} = PlatformTruth.validate_claim("ci_blocking_pillars", actual)
     end
   end
 
@@ -141,6 +198,48 @@ defmodule Prismatic.NCLB.PlatformTruthTest do
     end
   end
 
+  describe "validate_all_claims/0" do
+    test "returns proper structure with passed, drifted, errors, sources_checked" do
+      results = PlatformTruth.validate_all_claims()
+
+      assert is_list(results.passed)
+      assert is_list(results.drifted)
+      assert is_list(results.errors)
+      assert is_list(results.sources_checked)
+      assert "CLAUDE.md" in results.sources_checked
+      assert "README.md" in results.sources_checked
+      assert "AGENTS.md" in results.sources_checked
+    end
+
+    test "each result has required fields" do
+      results = PlatformTruth.validate_all_claims()
+
+      for item <- results.passed do
+        assert Map.has_key?(item, :status)
+        assert Map.has_key?(item, :file)
+        assert Map.has_key?(item, :key)
+        assert item.status == :passed
+      end
+
+      for item <- results.drifted do
+        assert Map.has_key?(item, :status)
+        assert Map.has_key?(item, :file)
+        assert Map.has_key?(item, :key)
+        assert Map.has_key?(item, :claimed)
+        assert Map.has_key?(item, :actual)
+        assert item.status == :drifted
+      end
+    end
+
+    test "total results cover multiple docs" do
+      results = PlatformTruth.validate_all_claims()
+      all_items = results.passed ++ results.drifted ++ results.errors
+      files = all_items |> Enum.map(& &1.file) |> Enum.uniq()
+      # At least CLAUDE.md should produce claims
+      assert "CLAUDE.md" in files
+    end
+  end
+
   describe "report/0" do
     test "returns a string with key metrics" do
       report = PlatformTruth.report()
@@ -148,6 +247,10 @@ defmodule Prismatic.NCLB.PlatformTruthTest do
       assert String.contains?(report, "PLATFORM TRUTH REPORT")
       assert String.contains?(report, "APPS:")
       assert String.contains?(report, "AIAD AGENTS:")
+      assert String.contains?(report, "OSINT ADAPTERS:")
+      assert String.contains?(report, "GLOSSARY TERMS:")
+      assert String.contains?(report, "PLAYWRIGHT SPECS:")
+      assert String.contains?(report, "CI BLOCKING:")
     end
   end
 
@@ -161,6 +264,10 @@ defmodule Prismatic.NCLB.PlatformTruthTest do
       assert truth1.commands.count == truth2.commands.count
       assert truth1.source_files.count == truth2.source_files.count
       assert truth1.test_files.count == truth2.test_files.count
+      assert truth1.osint_adapters.count == truth2.osint_adapters.count
+      assert truth1.glossary_terms.count == truth2.glossary_terms.count
+      assert truth1.playwright_specs.count == truth2.playwright_specs.count
+      assert truth1.ci_blocking_pillars.count == truth2.ci_blocking_pillars.count
     end
   end
 end

@@ -9,6 +9,8 @@ defmodule Mix.Tasks.Health.Score do
 
       mix health.score              # Human-readable report
       mix health.score --json       # JSON output for dashboards
+      mix health.score --min 50     # Exit non-zero if score < 50 (for CI gating)
+      mix health.score --json --min 60  # JSON + threshold gating
   """
 
   use Mix.Task
@@ -18,13 +20,32 @@ defmodule Mix.Tasks.Health.Score do
   @impl Mix.Task
   def run(args) do
     {opts, _, _} =
-      OptionParser.parse(args, switches: [json: :boolean], aliases: [j: :json])
+      OptionParser.parse(args,
+        switches: [json: :boolean, min: :integer],
+        aliases: [j: :json, m: :min]
+      )
+
+    health = Prismatic.NCLB.HealthScore.compute()
 
     if opts[:json] do
-      health = Prismatic.NCLB.HealthScore.compute()
       Mix.shell().info(Jason.encode!(health, pretty: true))
     else
       Mix.shell().info(Prismatic.NCLB.HealthScore.report())
+    end
+
+    if opts[:min] do
+      threshold = opts[:min]
+
+      if health.score < threshold do
+        Mix.raise(
+          "Health score #{health.score}/100 is below minimum threshold #{threshold}. " <>
+            "Grade: #{health.grade}. Run `mix health.score` for details."
+        )
+      else
+        Mix.shell().info(
+          "Health gate passed: #{health.score}/100 >= #{threshold} (#{health.grade})"
+        )
+      end
     end
   end
 end

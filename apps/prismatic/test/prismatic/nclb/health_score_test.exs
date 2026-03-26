@@ -83,4 +83,50 @@ defmodule Prismatic.NCLB.HealthScoreTest do
              "Scores should be within 2 points: #{score1} vs #{score2}"
     end
   end
+
+  describe "JSON serialization" do
+    test "compute output is JSON-encodable" do
+      health = HealthScore.compute()
+      assert {:ok, json} = Jason.encode(health)
+      assert is_binary(json)
+
+      {:ok, decoded} = Jason.decode(json)
+      assert is_number(decoded["score"])
+      assert decoded["grade"] in ["A", "B", "C", "D", "F"]
+      assert is_map(decoded["components"])
+    end
+  end
+
+  describe "grade/1" do
+    test "returns correct grades for boundary values" do
+      # Test via compute - grade is derived from score
+      health = HealthScore.compute()
+      score = health.score
+
+      expected_grade =
+        cond do
+          score >= 90 -> "A"
+          score >= 80 -> "B"
+          score >= 70 -> "C"
+          score >= 60 -> "D"
+          true -> "F"
+        end
+
+      assert health.grade == expected_grade
+    end
+  end
+
+  describe "component weights" do
+    test "weights sum to 1.0" do
+      health = HealthScore.compute()
+
+      total_weight =
+        health.components
+        |> Map.values()
+        |> Enum.map(& &1.weight)
+        |> Enum.sum()
+
+      assert_in_delta total_weight, 1.0, 0.001
+    end
+  end
 end

@@ -66,7 +66,158 @@ defmodule Prismatic.NCLB.PlatformTruth do
       mix_tasks: compute_mix_tasks(),
       doctrines: compute_doctrines(),
       enforcement: compute_enforcement(),
-      dependencies: compute_dependencies()
+      dependencies: compute_dependencies(),
+      osint_adapters: compute_osint_adapters(),
+      glossary_terms: compute_glossary_terms(),
+      playwright_specs: compute_playwright_specs(),
+      ci_blocking_pillars: compute_ci_blocking_pillars()
+    }
+  end
+
+  @doc """
+  Count OSINT adapter modules under apps/prismatic_osint_sources/lib/**/adapters/.
+  """
+  @spec compute_osint_adapters() :: %{count: non_neg_integer()}
+  def compute_osint_adapters do
+    adapters_dir =
+      Path.join(
+        platform_root(),
+        "apps/prismatic_osint_sources/lib/prismatic_osint_sources/adapters"
+      )
+
+    count = count_files_recursive(adapters_dir, [".ex"])
+    %{count: count}
+  end
+
+  @doc """
+  Count glossary terms from the glossary JSON data file.
+
+  Reads `apps/prismatic/priv/glossary/terms.json` and counts entries.
+  Returns 0 if the file is missing or unparseable.
+  """
+  @spec compute_glossary_terms() :: %{count: non_neg_integer()}
+  def compute_glossary_terms do
+    terms_path = Path.join(platform_root(), "apps/prismatic/priv/glossary/terms.json")
+
+    count =
+      case File.read(terms_path) do
+        {:ok, content} ->
+          case Jason.decode(content) do
+            {:ok, terms} when is_list(terms) -> length(terms)
+            _ -> 0
+          end
+
+        {:error, _} ->
+          0
+      end
+
+    %{count: count}
+  end
+
+  @doc """
+  Count Playwright spec files under playwright/.
+
+  Matches files with `.spec.ts` or `.spec.js` extensions.
+  """
+  @spec compute_playwright_specs() :: %{count: non_neg_integer()}
+  def compute_playwright_specs do
+    playwright_dir = Path.join(platform_root(), "playwright")
+
+    count =
+      count_files_matching(playwright_dir, fn path ->
+        String.contains?(path, ".spec.ts") or String.contains?(path, ".spec.js")
+      end)
+
+    %{count: count}
+  end
+
+  @doc """
+  Count CI-blocking doctrine pillars by parsing the root mix.exs `check.ci` alias.
+  """
+  @spec compute_ci_blocking_pillars() :: %{count: non_neg_integer(), pillars: [String.t()]}
+  def compute_ci_blocking_pillars do
+    mix_exs = Path.join(platform_root(), "mix.exs")
+
+    pillars =
+      case File.read(mix_exs) do
+        {:ok, content} ->
+          case Regex.run(~r/check\.doctrines\s+--pillar\s+([\w,]+)/, content) do
+            [_, pillars_str] -> String.split(pillars_str, ",", trim: true)
+            _ -> []
+          end
+
+        {:error, _} ->
+          []
+      end
+
+    %{count: length(pillars), pillars: pillars}
+  end
+
+  @doc """
+  Validate all documented claims across CLAUDE.md, README.md, and AGENTS.md.
+
+  Parses numeric claims from documentation headers and validates each against
+  computed truth values.
+  """
+  @spec validate_all_claims() :: %{
+          passed: [map()],
+          drifted: [map()],
+          errors: [map()],
+          sources_checked: [String.t()]
+        }
+  def validate_all_claims do
+    root = platform_root()
+    doc_files = ["CLAUDE.md", "README.md", "AGENTS.md"]
+
+    all_results =
+      Enum.flat_map(doc_files, fn file ->
+        path = Path.join(root, file)
+
+        case File.read(path) do
+          {:ok, content} ->
+            claims = extract_numeric_claims(content)
+
+            Enum.map(claims, fn {claim_key, claimed_value} ->
+              case validate_claim(claim_key, claimed_value) do
+                {:ok, actual} ->
+                  %{
+                    status: :passed,
+                    file: file,
+                    key: claim_key,
+                    claimed: claimed_value,
+                    actual: actual
+                  }
+
+                {:drift, info} ->
+                  %{
+                    status: :drifted,
+                    file: file,
+                    key: claim_key,
+                    claimed: info.claimed,
+                    actual: info.actual
+                  }
+
+                {:error, reason} ->
+                  %{
+                    status: :error,
+                    file: file,
+                    key: claim_key,
+                    claimed: claimed_value,
+                    reason: reason
+                  }
+              end
+            end)
+
+          {:error, _} ->
+            []
+        end
+      end)
+
+    %{
+      passed: Enum.filter(all_results, &(&1.status == :passed)),
+      drifted: Enum.filter(all_results, &(&1.status == :drifted)),
+      errors: Enum.filter(all_results, &(&1.status == :error)),
+      sources_checked: doc_files
     }
   end
 
@@ -118,19 +269,33 @@ defmodule Prismatic.NCLB.PlatformTruth do
   """
   @spec compute_source_files() :: %{count: non_neg_integer()}
   def compute_source_files do
-    count = count_files_recursive(Path.join(platform_root(), "apps"), [".ex", ".exs"])
-    %{count: count}
+    root = platform_root()
+
+    ex_count =
+      Path.join([root, "apps", "**", "*.ex"])
+      |> Path.wildcard()
+      |> length()
+
+    exs_count =
+      Path.join([root, "apps", "**", "*.exs"])
+      |> Path.wildcard()
+      |> length()
+
+    %{count: ex_count + exs_count}
   end
 
   @doc """
-  Count test files (*_test.exs) under apps/.
+  Count test files (*_test.exs) under apps/*/test/.
+  Uses same glob as prismatic.stats.validate for consistency.
   """
   @spec compute_test_files() :: %{count: non_neg_integer()}
   def compute_test_files do
+    root = platform_root()
+
     count =
-      count_files_matching(Path.join(platform_root(), "apps"), fn path ->
-        String.ends_with?(path, "_test.exs")
-      end)
+      Path.join([root, "apps", "*", "test", "**", "*_test.exs"])
+      |> Path.wildcard()
+      |> length()
 
     %{count: count}
   end
@@ -317,6 +482,10 @@ defmodule Prismatic.NCLB.PlatformTruth do
   def compute_claim("mix_task_files"), do: {:ok, compute_mix_tasks().file_count}
   def compute_claim("hex_dependencies"), do: {:ok, compute_dependencies().count}
   def compute_claim("doctrine_pillars"), do: {:ok, compute_doctrines().pillar_count}
+  def compute_claim("osint_adapters"), do: {:ok, compute_osint_adapters().count}
+  def compute_claim("glossary_terms"), do: {:ok, compute_glossary_terms().count}
+  def compute_claim("playwright_specs"), do: {:ok, compute_playwright_specs().count}
+  def compute_claim("ci_blocking_pillars"), do: {:ok, compute_ci_blocking_pillars().count}
   def compute_claim(key), do: {:error, "unknown claim key: #{key}"}
 
   @doc """
@@ -349,20 +518,26 @@ defmodule Prismatic.NCLB.PlatformTruth do
   def report do
     truth = compute_all()
 
+    ci_pillars = Enum.join(truth.ci_blocking_pillars.pillars, ",")
+
     """
     PLATFORM TRUTH REPORT
     =====================
     Computed: #{truth.computed_at}
 
-    APPS:           #{truth.apps.count}
-    AIAD AGENTS:    #{truth.agents.count}
-    AIAD COMMANDS:  #{truth.commands.count}
-    SOURCE FILES:   #{truth.source_files.count}
-    TEST FILES:     #{truth.test_files.count}
-    PRE-COMMIT:     #{truth.hooks.pre_commit_count} hooks
-    MIX TASK FILES: #{truth.mix_tasks.file_count}
-    HEX DEPS:       #{truth.dependencies.count}
-    DOCTRINE:       #{truth.doctrines.pillar_count} pillars
+    APPS:              #{truth.apps.count}
+    AIAD AGENTS:       #{truth.agents.count}
+    AIAD COMMANDS:     #{truth.commands.count}
+    SOURCE FILES:      #{truth.source_files.count}
+    TEST FILES:        #{truth.test_files.count}
+    PRE-COMMIT:        #{truth.hooks.pre_commit_count} hooks
+    MIX TASK FILES:    #{truth.mix_tasks.file_count}
+    HEX DEPS:          #{truth.dependencies.count}
+    DOCTRINE:          #{truth.doctrines.pillar_count} pillars
+    OSINT ADAPTERS:    #{truth.osint_adapters.count}
+    GLOSSARY TERMS:    #{truth.glossary_terms.count}
+    PLAYWRIGHT SPECS:  #{truth.playwright_specs.count}
+    CI BLOCKING:       #{truth.ci_blocking_pillars.count} pillars (#{ci_pillars})
     """
   end
 
@@ -436,5 +611,26 @@ defmodule Prismatic.NCLB.PlatformTruth do
       String.contains?(filename, "real-enforcement") -> "REAL"
       true -> nil
     end
+  end
+
+  defp extract_numeric_claims(content) do
+    patterns = [
+      {~r/(\d[\d,]*)\s*AIAD agents/i, "aiad_agents"},
+      {~r/(\d[\d,]*)\s*AIAD commands/i, "aiad_commands"},
+      {~r/(\d[\d,]*)\s*(?:umbrella )?apps/i, "umbrella_apps"},
+      {~r/([\d,]+)\s*source files/i, "source_files"},
+      {~r/([\d,]+)\s*test files/i, "test_files"}
+    ]
+
+    Enum.reduce(patterns, %{}, fn {regex, key}, acc ->
+      case Regex.run(regex, content) do
+        [_, num_str] ->
+          value = num_str |> String.replace(",", "") |> String.to_integer()
+          Map.put(acc, key, value)
+
+        _ ->
+          acc
+      end
+    end)
   end
 end

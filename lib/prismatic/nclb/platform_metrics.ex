@@ -279,12 +279,10 @@ defmodule Prismatic.NCLB.PlatformMetrics do
   end
 
   defp format_metric(value, :default) when is_number(value) do
-    if value >= 1_000_000 do
-      "#{Float.round(value / 1_000_000, 1)}M"
-    elsif value >= 1_000 do
-      "#{Float.round(value / 1_000, 1)}K"
-    else
-      to_string(value)
+    cond do
+      value >= 1_000_000 -> "#{Float.round(value / 1_000_000, 1)}M"
+      value >= 1_000 -> "#{Float.round(value / 1_000, 1)}K"
+      true -> to_string(value)
     end
   end
 
@@ -298,10 +296,17 @@ defmodule Prismatic.NCLB.PlatformMetrics do
 
   defp calculate_dynamic_quality_score do
     # Calculate from actual system state, never hardcoded
+    # nil means "unavailable" — only count components we can actually measure
     warning_score = if count_compilation_warnings() == 0, do: 25, else: 0
-    coverage_score = calculate_test_coverage() * 0.25
-    quality_score = calculate_code_quality_score() * 0.25
-    doc_score = calculate_documentation_coverage() * 0.25
+
+    coverage = calculate_test_coverage()
+    coverage_score = if is_number(coverage), do: coverage * 0.25, else: 0
+
+    quality = calculate_code_quality_score()
+    quality_score = if is_number(quality), do: quality * 0.25, else: 0
+
+    doc_cov = calculate_documentation_coverage()
+    doc_score = if is_number(doc_cov), do: doc_cov * 0.25, else: 0
 
     round(warning_score + coverage_score + quality_score + doc_score)
   end
@@ -321,7 +326,7 @@ defmodule Prismatic.NCLB.PlatformMetrics do
 
       warning_count
     rescue
-      _ -> 0  # Graceful fallback
+      _ in [ErlangError, RuntimeError, File.Error] -> 0
     end
   end
 
@@ -335,36 +340,42 @@ defmodule Prismatic.NCLB.PlatformMetrics do
           |> get_in(["coverage"])
           |> case do
             coverage when is_number(coverage) -> round(coverage)
-            _ -> 95  # Conservative estimate when data unavailable
+            _ -> nil
           end
 
-        {:error, _} -> 95  # Conservative fallback
+        {:error, _} -> nil
       end
     rescue
-      _ -> 95  # Graceful fallback
+      _ in [Jason.DecodeError, File.Error, RuntimeError] -> nil
     end
   end
 
   defp calculate_code_quality_score do
     # Calculate from Credo analysis
     try do
-      {output, status} = System.cmd("mix", ["credo", "--strict", "--format", "json"],
-        stderr_to_stdout: true, cd: File.cwd!)
+      {output, status} =
+        System.cmd("mix", ["credo", "--strict", "--format", "json"],
+          stderr_to_stdout: true,
+          cd: File.cwd!()
+        )
 
       if status == 0 do
         case Jason.decode(output) do
           {:ok, %{"summary" => %{"total" => total, "issues" => issues}}} when total > 0 ->
-            quality_percentage = ((total - length(issues)) / total) * 100
+            quality_percentage = (total - length(issues)) / total * 100
             round(quality_percentage)
 
-          {:ok, _} -> 100  # No issues found
-          {:error, _} -> 95  # Parse error, conservative estimate
+          {:ok, _} ->
+            100
+
+          {:error, _} ->
+            nil
         end
       else
-        95  # Credo execution failed, conservative estimate
+        nil
       end
     rescue
-      _ -> 95  # Graceful fallback
+      _ in [ErlangError, RuntimeError] -> nil
     end
   end
 
@@ -373,28 +384,30 @@ defmodule Prismatic.NCLB.PlatformMetrics do
     try do
       doc_files = Path.wildcard("lib/**/*.ex")
 
-      total_modules = 0
-      documented_modules = 0
+      {total_modules, documented_modules} =
+        Enum.reduce(doc_files, {0, 0}, fn file, {total, documented} ->
+          case File.read(file) do
+            {:ok, content} ->
+              module_count =
+                content |> String.split("\n") |> Enum.count(&String.contains?(&1, "defmodule"))
 
-      {total_modules, documented_modules} = Enum.reduce(doc_files, {0, 0}, fn file, {total, documented} ->
-        case File.read(file) do
-          {:ok, content} ->
-            module_count = content |> String.split("\n") |> Enum.count(&String.contains?(&1, "defmodule"))
-            doc_count = content |> String.split("\n") |> Enum.count(&String.contains?(&1, "@moduledoc"))
+              doc_count =
+                content |> String.split("\n") |> Enum.count(&String.contains?(&1, "@moduledoc"))
 
-            {total + module_count, documented + doc_count}
+              {total + module_count, documented + doc_count}
 
-          {:error, _} -> {total, documented}
-        end
-      end)
+            {:error, _} ->
+              {total, documented}
+          end
+        end)
 
       if total_modules > 0 do
-        round((documented_modules / total_modules) * 100)
+        round(documented_modules / total_modules * 100)
       else
-        95  # No modules found, conservative estimate
+        nil
       end
     rescue
-      _ -> 95  # Graceful fallback
+      _ in [File.Error, RuntimeError] -> nil
     end
   end
 end

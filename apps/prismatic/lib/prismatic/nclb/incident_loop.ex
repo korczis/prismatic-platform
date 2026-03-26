@@ -116,31 +116,72 @@ defmodule Prismatic.NCLB.IncidentLoop do
 
   @doc """
   Detect incidents from doctrine enforcement gaps.
+
+  Categorizes pillars by enforcement strength:
+  - **Decorative**: 3NL (no enforcement module exists), NLLB (checks recursion depth, not actual link resolution)
+  - **Weak**: GITL (only validates commit message format), KNOW (only checks glossary term count), M5M (only checks for sleep/receive patterns)
+  - Advisory pillars with real checks but not in pre-commit blocking path are informational.
   """
   @spec detect_doctrine_gap_incidents() :: [incident()]
   def detect_doctrine_gap_incidents do
-    # Known decorative doctrines (from enforcement matrix audit)
-    decorative = ["NWB", "FLLM", "M5M", "NCLB"]
+    # Decorative: no meaningful enforcement exists
+    decorative = [
+      {"3NL", "No enforcement module exists — declared only"},
+      {"NLLB", "Checks recursion depth heuristic, not actual link resolution"}
+    ]
 
-    for pillar <- decorative do
-      %{
-        id: "DOCTRINE-#{pillar}-#{System.unique_integer([:positive])}",
-        type: :doctrine_gap,
-        description: "#{pillar} doctrine is declared but only decoratively enforced",
-        detected_at: DateTime.utc_now(),
-        evidence: %{
-          pillar: pillar,
-          enforcement_level: :decorative,
-          has_bash_hook: true,
-          has_mix_task: true,
-          material_enforcement: false,
-          source: "doctrine_enforcement_matrix.json"
-        },
-        classification: nil,
-        remediation: nil,
-        status: :detected
-      }
-    end
+    # Weak: enforcement exists but checks are superficial
+    weak = [
+      {"GITL", "Only validates commit message format, not issue-commit linkage"},
+      {"KNOW", "Only checks glossary term count, not feature-knowledge coverage"},
+      {"M5M", "Only checks for sleep/receive patterns, not actual time discipline"}
+    ]
+
+    decorative_incidents =
+      for {pillar, reason} <- decorative do
+        %{
+          id: "DOCTRINE-#{pillar}-#{System.unique_integer([:positive])}",
+          type: :doctrine_gap,
+          description: "#{pillar} doctrine is decorative: #{reason}",
+          detected_at: DateTime.utc_now(),
+          evidence: %{
+            pillar: pillar,
+            enforcement_level: :decorative,
+            has_bash_hook: pillar != "3NL",
+            has_mix_task: pillar != "3NL",
+            material_enforcement: false,
+            reason: reason,
+            source: "enforcement_matrix_audit"
+          },
+          classification: nil,
+          remediation: nil,
+          status: :detected
+        }
+      end
+
+    weak_incidents =
+      for {pillar, reason} <- weak do
+        %{
+          id: "DOCTRINE-#{pillar}-#{System.unique_integer([:positive])}",
+          type: :doctrine_gap,
+          description: "#{pillar} doctrine is weak: #{reason}",
+          detected_at: DateTime.utc_now(),
+          evidence: %{
+            pillar: pillar,
+            enforcement_level: :weak,
+            has_bash_hook: true,
+            has_mix_task: true,
+            material_enforcement: false,
+            reason: reason,
+            source: "enforcement_matrix_audit"
+          },
+          classification: nil,
+          remediation: nil,
+          status: :detected
+        }
+      end
+
+    decorative_incidents ++ weak_incidents
   end
 
   @doc """

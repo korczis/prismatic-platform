@@ -40,13 +40,18 @@ defmodule Prismatic.NCLB.IncidentLoopTest do
   end
 
   describe "detect_doctrine_gap_incidents/0" do
-    test "detects known decorative doctrines" do
+    test "detects known decorative and weak doctrines" do
       incidents = IncidentLoop.detect_doctrine_gap_incidents()
-      assert length(incidents) == 4
+      assert length(incidents) == 5
 
       pillar_names = Enum.map(incidents, & &1.evidence.pillar)
-      assert "NWB" in pillar_names
+      # Decorative: 3NL, NLLB
+      assert "3NL" in pillar_names
+      assert "NLLB" in pillar_names
+      # Weak: GITL, KNOW, M5M
       assert "M5M" in pillar_names
+      assert "GITL" in pillar_names
+      assert "KNOW" in pillar_names
     end
   end
 
