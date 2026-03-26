@@ -369,7 +369,7 @@ defmodule PrismaticWeb.DD.GraphLive do
               <span class="w-3 h-3 rounded bg-blue-500 inline-block"></span> Company
             </span>
             <span class="flex items-center gap-1">
-              <span class="w-3 h-3 bg-emerald-500 inline-block" style="transform:rotate(45deg)"></span> Domain
+              <span class="w-3 h-3 bg-emerald-500 inline-block rotate-45"></span> Domain
             </span>
           </div>
         </div>

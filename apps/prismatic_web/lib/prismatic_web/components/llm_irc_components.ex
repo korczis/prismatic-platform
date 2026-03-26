@@ -753,9 +753,9 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
         <.icon name="hero-sparkles" class="w-5 h-5 text-white" />
       </div>
       <div class="flex gap-1 px-4 py-3 bg-white/5 rounded-lg">
-        <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0ms"></div>
-        <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 150ms"></div>
-        <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 300ms"></div>
+        <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
+        <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce [animation-delay:150ms]"></div>
+        <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce [animation-delay:300ms]"></div>
       </div>
     </div>
     """

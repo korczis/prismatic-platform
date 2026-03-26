@@ -16,9 +16,6 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
 
   require Logger
 
-  # Valid diagnostic categories for safe atom conversion
-  @valid_diagnostic_categories ~w(build test performance security general)a
-
   # ZERO: Bounded allowlist for tab navigation
   @known_tabs %{
     "overview" => :overview, "checks" => :checks, "performance" => :performance,

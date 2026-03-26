@@ -737,16 +737,8 @@ defmodule PrismaticWeb.CatchLive do
                       <.icon name="hero-cpu-chip" class="w-4 h-4 text-blue-600 text-blue-400" />
                       <div class="flex space-x-2" aria-hidden="true">
                         <div class="w-2 h-2 bg-blue-600 rounded-full animate-bounce"></div>
-                        <div
-                          class="w-2 h-2 bg-blue-600 rounded-full animate-bounce"
-                          style="animation-delay: 0.1s"
-                        >
-                        </div>
-                        <div
-                          class="w-2 h-2 bg-blue-600 rounded-full animate-bounce"
-                          style="animation-delay: 0.2s"
-                        >
-                        </div>
+                        <div class="w-2 h-2 bg-blue-600 rounded-full animate-bounce [animation-delay:100ms]"></div>
+                        <div class="w-2 h-2 bg-blue-600 rounded-full animate-bounce [animation-delay:200ms]"></div>
                       </div>
                       <span class="text-xs text-gray-400">Přemýšlím...</span>
                     </div>

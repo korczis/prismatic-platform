@@ -19,6 +19,8 @@ defmodule PrismaticWeb.GlossaryTermLive do
 
   use PrismaticWeb, :live_view
 
+  require Logger
+
   alias Phoenix.LiveView.Socket
   alias PrismaticWeb.Contexts.GlossaryContext
 
@@ -30,8 +32,11 @@ defmodule PrismaticWeb.GlossaryTermLive do
       |> assign(:page_title, "Glossary Term")
       |> assign(:term, nil)
       |> assign(:related_terms, [])
+      |> assign(:related_terms_count, 0)
       |> assign(:academy_courses, [])
+      |> assign(:academy_courses_count, 0)
       |> assign(:labs_exercises, [])
+      |> assign(:labs_exercises_count, 0)
       |> assign(:interconnections, [])
       |> assign(:analytics_data, %{})
       |> assign(:references, [])
@@ -43,8 +48,13 @@ defmodule PrismaticWeb.GlossaryTermLive do
   @impl true
   @spec handle_params(map(), String.t(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_params(%{"slug" => slug}, _uri, socket) do
+    start_time = System.monotonic_time(:microsecond)
+
     case GlossaryContext.get_glossary_term_by_slug(slug) do
       {:ok, term} ->
+        duration_us = System.monotonic_time(:microsecond) - start_time
+        Logger.debug("[GlossaryTermLive] Loaded term '#{slug}' in #{duration_us}us")
+
         socket =
           socket
           |> assign(:term, term)
@@ -57,6 +67,8 @@ defmodule PrismaticWeb.GlossaryTermLive do
         {:noreply, socket}
 
       {:error, :not_found} ->
+        Logger.warning("[GlossaryTermLive] Term not found: '#{slug}'")
+
         socket =
           socket
           |> put_flash(:error, "Term '#{slug}' not found")
@@ -67,6 +79,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
   end
 
   @impl true
+  @spec render(map()) :: Phoenix.LiveView.Rendered.t()
   def render(assigns) do
     ~H"""
     <%= if @loading do %>
@@ -211,27 +224,26 @@ defmodule PrismaticWeb.GlossaryTermLive do
                   <.icon name="hero-chart-bar" class="w-6 h-6 mr-3" /> Term Analytics
                 </h2>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <!-- Usage Trends Chart -->
+                  <!-- Domain Distribution Chart -->
                   <div class="bg-gray-800 rounded-lg p-6">
-                    <h3 class="text-lg font-semibold text-white mb-4">Usage Trends</h3>
+                    <h3 class="text-lg font-semibold text-white mb-4">Domain Distribution</h3>
                     <canvas
-                      id="usage-trends-chart"
+                      id="domain-distribution-chart"
                       phx-hook="TermAnalyticsChart"
-                      data-chart-type="line"
-                      data-chart-data={Jason.encode!(@analytics_data.usage_trends || %{})}
+                      data-chart-type="bar"
+                      data-chart-data={Jason.encode!(Map.get(@analytics_data, :domain_distribution, %{}))}
                       class="w-full h-64"
                     >
                     </canvas>
                   </div>
-                  
-    <!-- Complexity Distribution -->
+                  <!-- Complexity Distribution -->
                   <div class="bg-gray-800 rounded-lg p-6">
                     <h3 class="text-lg font-semibold text-white mb-4">Complexity Distribution</h3>
                     <canvas
                       id="complexity-chart"
                       phx-hook="TermAnalyticsChart"
                       data-chart-type="doughnut"
-                      data-chart-data={Jason.encode!(@analytics_data.complexity_distribution || %{})}
+                      data-chart-data={Jason.encode!(Map.get(@analytics_data, :complexity_distribution, %{}))}
                       class="w-full h-64"
                     >
                     </canvas>
@@ -284,9 +296,9 @@ defmodule PrismaticWeb.GlossaryTermLive do
                             </div>
                           </a>
                         <% end %>
-                        <%= if Enum.count(@academy_courses) > 3 do %>
+                        <%= if @academy_courses_count > 3 do %>
                           <a href={"/academy?search=#{@term.title}"} class="text-emerald-400 hover:text-emerald-300 text-sm">
-                            View all {Enum.count(@academy_courses)} related courses →
+                            View all {@academy_courses_count} related courses →
                           </a>
                         <% end %>
                       </div>
@@ -309,9 +321,9 @@ defmodule PrismaticWeb.GlossaryTermLive do
                             <div class="text-sm text-cyan-400">{exercise.type} • {exercise.duration}</div>
                           </a>
                         <% end %>
-                        <%= if Enum.count(@labs_exercises) > 3 do %>
+                        <%= if @labs_exercises_count > 3 do %>
                           <a href={"/labs?search=#{@term.title}"} class="text-cyan-400 hover:text-cyan-300 text-sm">
-                            View all {Enum.count(@labs_exercises)} exercises →
+                            View all {@labs_exercises_count} exercises →
                           </a>
                         <% end %>
                       </div>
@@ -396,12 +408,12 @@ defmodule PrismaticWeb.GlossaryTermLive do
                   </div>
                   <div class="flex justify-between items-center">
                     <span class="text-gray-400">Related Terms</span>
-                    <span class="text-white font-medium">{Enum.count(@related_terms)}</span>
+                    <span class="text-white font-medium">{@related_terms_count}</span>
                   </div>
                   <%= if is_list(@term.tags) && @term.tags != [] do %>
                     <div class="flex justify-between items-center">
                       <span class="text-gray-400">Tags</span>
-                      <span class="text-white font-medium">{Enum.count(@term.tags)}</span>
+                      <span class="text-white font-medium">{length(@term.tags)}</span>
                     </div>
                   <% end %>
                 </div>
@@ -421,7 +433,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
                         <div class="text-sm text-gray-400">{term.domain}</div>
                       </a>
                     <% end %>
-                    <%= if Enum.count(@related_terms) > 8 do %>
+                    <%= if @related_terms_count > 8 do %>
                       <a href={"/glossary?domain=#{@term.domain}"} class="text-indigo-400 hover:text-indigo-300 text-sm">
                         View all related terms →
                       </a>
@@ -495,7 +507,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
     domain_counts = Enum.frequencies_by(all_terms, & &1.domain)
 
     analytics_data = %{
-      usage_trends: build_domain_distribution(domain_counts, term.domain),
+      domain_distribution: build_domain_distribution(domain_counts, term.domain),
       complexity_distribution: build_complexity_distribution(complexity_counts)
     }
 
@@ -510,6 +522,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
     socket
     |> assign(:interconnections, interconnections)
     |> assign(:related_terms, related_terms)
+    |> assign(:related_terms_count, length(related_terms))
   end
 
   defp load_cross_system_resources(socket, term) do
@@ -523,11 +536,13 @@ defmodule PrismaticWeb.GlossaryTermLive do
 
     # Labs exercises - for now return empty list as this system is not fully implemented
     labs_exercises = []
-    references = extract_references(term.id)
+    references = extract_references_from(term.id, cross_system)
 
     socket
     |> assign(:academy_courses, academy_courses)
+    |> assign(:academy_courses_count, length(academy_courses))
     |> assign(:labs_exercises, labs_exercises)
+    |> assign(:labs_exercises_count, length(labs_exercises))
     |> assign(:references, references)
   end
 
@@ -579,9 +594,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
     }
   end
 
-  defp extract_references(term_id) do
-    cross_system = GlossaryContext.get_cross_system_resources(term_id)
-
+  defp extract_references_from(term_id, cross_system) do
     api_ref = %{
       title: "API Reference - #{term_id}",
       url: "/api/v1/glossary/#{term_id}",

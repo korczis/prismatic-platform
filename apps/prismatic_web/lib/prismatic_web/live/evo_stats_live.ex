@@ -204,7 +204,7 @@ defmodule PrismaticWeb.EvoStatsLive do
           </h3>
         </div>
         <div class="p-4">
-          <canvas id="fitness-chart" phx-hook="FitnessChart" width="400" height="300"></canvas>
+          <div class="h-64"><canvas id="fitness-chart" phx-hook="FitnessChart"></canvas></div>
         </div>
       </div>
       
@@ -216,7 +216,7 @@ defmodule PrismaticWeb.EvoStatsLive do
           </h3>
         </div>
         <div class="p-4">
-          <canvas id="diversity-chart" phx-hook="DiversityChart" width="400" height="300"></canvas>
+          <div class="h-64"><canvas id="diversity-chart" phx-hook="DiversityChart"></canvas></div>
         </div>
       </div>
       
@@ -282,7 +282,7 @@ defmodule PrismaticWeb.EvoStatsLive do
         </h3>
       </div>
       <div class="p-4">
-        <canvas id="population-chart" phx-hook="PopulationChart" width="800" height="600"></canvas>
+        <div class="h-64"><canvas id="population-chart" phx-hook="PopulationChart"></canvas></div>
       </div>
     </div>
     """
@@ -297,7 +297,7 @@ defmodule PrismaticWeb.EvoStatsLive do
         </h3>
       </div>
       <div class="p-4">
-        <canvas id="pareto-chart" phx-hook="ParetoChart" width="800" height="600"></canvas>
+        <div class="h-64"><canvas id="pareto-chart" phx-hook="ParetoChart"></canvas></div>
       </div>
     </div>
     """

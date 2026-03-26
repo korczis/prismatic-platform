@@ -585,22 +585,26 @@ defmodule PrismaticWeb.API.PerformanceController do
 
   defp analyze_regressions(hours, metric_type) do
     case get_trend_data(hours, metric_type) do
-      data when length(data) >= 10 ->
-        recent = Enum.take(data, -5)
-        baseline = Enum.take(data, 5)
+      data when is_list(data) ->
+        if Enum.count(data) >= 10 do
+          recent = Enum.take(data, -5)
+          baseline = Enum.take(data, 5)
 
-        recent_avg = Enum.sum(Enum.map(recent, &Map.get(&1, :value))) / length(recent)
-        baseline_avg = Enum.sum(Enum.map(baseline, &Map.get(&1, :value))) / length(baseline)
+          recent_avg = Enum.sum(Enum.map(recent, &Map.get(&1, :value))) / Enum.count(recent)
+          baseline_avg = Enum.sum(Enum.map(baseline, &Map.get(&1, :value))) / Enum.count(baseline)
 
-        change_percent = (recent_avg - baseline_avg) / baseline_avg * 100
+          change_percent = (recent_avg - baseline_avg) / baseline_avg * 100
 
-        %{
-          detected: abs(change_percent) > 10,
-          change_percent: Float.round(change_percent, 2),
-          severity: get_regression_severity(change_percent),
-          recent_average: Float.round(recent_avg, 2),
-          baseline_average: Float.round(baseline_avg, 2)
-        }
+          %{
+            detected: abs(change_percent) > 10,
+            change_percent: Float.round(change_percent, 2),
+            severity: get_regression_severity(change_percent),
+            recent_average: Float.round(recent_avg, 2),
+            baseline_average: Float.round(baseline_avg, 2)
+          }
+        else
+          %{detected: false, change_percent: 0.0, severity: :none, recent_average: 0.0, baseline_average: 0.0}
+        end
 
       _ ->
         %{detected: false, change_percent: 0.0, severity: "none"}

@@ -55,6 +55,7 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
       |> assign(:selected_auth_filter, :all)
       |> assign(:loading, true)
       |> assign(:error, nil)
+      |> assign(:category_tool_counts, %{})
       |> assign_seo_metadata()
 
     # Defer expensive ToolRegistry calls to connected socket only
@@ -189,7 +190,12 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
       |> filter_by_auth(socket.assigns.selected_auth_filter)
       |> sort_tools()
 
-    assign(socket, :filtered_tools, filtered)
+    # Precompute category counts to avoid Enum.count() in templates (PERF doctrine)
+    category_tool_counts = Enum.frequencies_by(socket.assigns.tools, & &1.category)
+
+    socket
+    |> assign(:filtered_tools, filtered)
+    |> assign(:category_tool_counts, category_tool_counts)
   end
 
   defp filter_by_search(tools, "") do

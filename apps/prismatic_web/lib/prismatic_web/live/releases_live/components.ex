@@ -678,7 +678,7 @@ defmodule PrismaticWeb.ReleasesLive.Components do
             </div>
             
     <!-- Load More -->
-            <%= if length(@releases) >= 10 do %>
+            <%= if Enum.count(@releases) >= 10 do %>
               <div class="text-center pt-6">
                 <.button class="bg-gray-600 hover:bg-gray-500 text-white">
                   Load More Releases

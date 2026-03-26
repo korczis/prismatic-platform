@@ -492,6 +492,7 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
             </h3>
             <div
               id="visitor-timeline-chart"
+              class="h-64"
               phx-hook="VisitorTimelineChart"
               data-timeline={Jason.encode!(@visitor_timeline)}
             >

@@ -3,7 +3,6 @@
 # DOCS:EXEMPT - Phoenix component module, public functions documented via @doc on key components
 # ZERO:BARE_RESCUE_OK - MCP status helpers use defensive rescue for graceful degradation
 # OTEL:EXEMPT - UI component module, telemetry handled at controller/LiveView level
-# NLLB:RECURSION_OK - breadcrumb uses Enum.reduce, not actual recursion
 defmodule PrismaticWeb.Components.Navigation do
   @moduledoc """
   Navigation components for the Prismatic Web interface.

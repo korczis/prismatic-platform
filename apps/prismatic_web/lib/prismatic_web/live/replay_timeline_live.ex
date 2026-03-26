@@ -28,6 +28,11 @@ defmodule PrismaticWeb.ReplayTimelineLive do
   ## Architecture
 
   - Integrates with `Prismatic.KnowledgeLoader` for session data
+  - Uses Phoenix PubSub for real-time replay updates
+  - Maintains replay state in LiveView assigns
+  - Provides JavaScript hooks for timeline interaction
+  - Streams events for large sessions
+  """
 
   # ZERO: Bounded allowlists for safe atom conversion from user input
   @known_replay_modes %{"realtime" => :realtime, "step" => :step, "fast" => :fast, "slow" => :slow}
@@ -37,11 +42,6 @@ defmodule PrismaticWeb.ReplayTimelineLive do
     "warning" => :warning, "debug" => :debug, "system" => :system, "user" => :user,
     "tool_call" => :tool_call, "tool_result" => :tool_result, "thinking" => :thinking
   }
-  - Uses Phoenix PubSub for real-time replay updates
-  - Maintains replay state in LiveView assigns
-  - Provides JavaScript hooks for timeline interaction
-  - Streams events for large sessions
-  """
 
   use PrismaticWeb, :live_view
 

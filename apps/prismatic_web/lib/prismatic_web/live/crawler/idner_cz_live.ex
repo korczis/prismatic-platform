@@ -433,7 +433,7 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
           Crawl History (Last 50 Jobs)
         </h2>
 
-        <div id="crawl-history-chart" phx-hook="CrawlHistoryChart" phx-update="ignore">
+        <div id="crawl-history-chart" class="h-64" phx-hook="CrawlHistoryChart" phx-update="ignore">
           <canvas id="crawl-history-canvas"></canvas>
         </div>
       </div>

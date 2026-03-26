@@ -83,7 +83,7 @@
               All ({length(@filtered_commands)})
             </button>
             <%= for domain <- @domains do %>
-              <% domain_count = Enum.count(@commands, &(&1.domain == domain)) %>
+              <% domain_count = Map.get(@domain_counts, domain, 0) %>
               <%= if domain_count > 0 do %>
                 <button
                   phx-click="filter_domain"
@@ -124,7 +124,7 @@
             All Levels
           </button>
           <%= for {complexity, _info} <- @complexity_levels do %>
-            <% complexity_count = Enum.count(@commands, &(&1.complexity == complexity)) %>
+            <% complexity_count = Map.get(@complexity_counts, complexity, 0) %>
             <%= if complexity_count > 0 do %>
               <button
                 phx-click="filter_complexity"
@@ -178,13 +178,13 @@
           </div>
           <div class="bg-gray-800/50 backdrop-blur rounded-xl p-4 border border-gray-700">
             <div class="text-2xl font-bold text-green-400">
-              {Enum.count(@filtered_commands, &(&1.complexity in ["beginner", "intermediate"]))}
+              {@accessible_count}
             </div>
             <div class="text-sm text-gray-400">Accessible</div>
           </div>
           <div class="bg-gray-800/50 backdrop-blur rounded-xl p-4 border border-gray-700">
             <div class="text-2xl font-bold text-purple-400">
-              {Enum.count(@filtered_commands, &(&1.popularity >= 80))}
+              {@popular_count}
             </div>
             <div class="text-sm text-gray-400">Popular</div>
           </div>

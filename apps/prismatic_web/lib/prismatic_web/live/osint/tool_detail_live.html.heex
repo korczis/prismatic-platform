@@ -288,7 +288,7 @@
                   <span class="text-xs text-gray-400 font-mono">
                     {run.id}
                   </span>
-                  <% {status_class, status_text} = execution_state_badge(String.to_atom(to_string(run.status))) %>
+                  <% {status_class, status_text} = execution_state_badge(String.to_existing_atom(to_string(run.status))) %>
                   <span class={"px-2 py-1 text-xs font-medium rounded #{status_class}"}>
                     {status_text}
                   </span>

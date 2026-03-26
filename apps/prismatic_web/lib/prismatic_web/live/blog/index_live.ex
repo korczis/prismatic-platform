@@ -10,9 +10,6 @@ defmodule PrismaticWeb.Blog.IndexLive do
 
   alias PrismaticWeb.Blog.Articles
 
-  # Memory Safety: Known blog category atoms - exhaustive whitelist
-  @known_categories ~w(evolution engineering architecture intelligence security)a
-
   @impl true
   @doc false
   @spec mount(term(), term(), term()) :: term()
@@ -52,6 +49,9 @@ defmodule PrismaticWeb.Blog.IndexLive do
        filtered_articles: filtered
      )}
   end
+
+  # Memory Safety: Known blog category atoms - exhaustive whitelist
+  @known_categories ~w(evolution engineering architecture intelligence security)a
 
   defp safe_to_category_atom(category) when is_binary(category) do
     category_map = Enum.into(@known_categories, %{}, fn a -> {Atom.to_string(a), a} end)

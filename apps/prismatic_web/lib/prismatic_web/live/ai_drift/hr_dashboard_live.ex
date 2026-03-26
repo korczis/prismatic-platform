@@ -281,7 +281,7 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
           <!-- Decision Trends Chart -->
           <div class="xl:col-span-2 bg-gray-800 rounded-lg p-6">
             <h3 class="text-lg font-semibold mb-4">Decision Analysis Trends</h3>
-            <canvas id="trends-chart" phx-hook="TrendsChart" class="w-full h-64"></canvas>
+            <div class="h-64"><canvas id="trends-chart" phx-hook="TrendsChart" class="w-full"></canvas></div>
           </div>
           
     <!-- Active Alerts -->

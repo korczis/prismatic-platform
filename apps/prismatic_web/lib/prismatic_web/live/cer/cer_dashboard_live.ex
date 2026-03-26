@@ -2294,7 +2294,7 @@ defmodule PrismaticWeb.CerDashboardLive do
               <% end %>
               
     <!-- Evidence Against Nominee -->
-              <%= if safe_get_nested(@vetting, :nominee_risk_assessment, :evidence_against_nominee) && length(safe_get_nested(@vetting, :nominee_risk_assessment, :evidence_against_nominee) || []) > 0 do %>
+              <%= if safe_get_nested(@vetting, :nominee_risk_assessment, :evidence_against_nominee) && (safe_get_nested(@vetting, :nominee_risk_assessment, :evidence_against_nominee) || []) != [] do %>
                 <div class="mt-4">
                   <h5 class="text-sm font-medium text-green-800 text-green-300 mb-2">
                     {if @locale == "cs",
@@ -2324,7 +2324,7 @@ defmodule PrismaticWeb.CerDashboardLive do
               <% end %>
               
     <!-- Recommendations -->
-              <%= if safe_get_nested(@vetting, :nominee_risk_assessment, :recommendations) && length(safe_get_nested(@vetting, :nominee_risk_assessment, :recommendations) || []) > 0 do %>
+              <%= if safe_get_nested(@vetting, :nominee_risk_assessment, :recommendations) && (safe_get_nested(@vetting, :nominee_risk_assessment, :recommendations) || []) != [] do %>
                 <div class="mt-4">
                   <h5 class="text-sm font-medium text-blue-800 text-blue-300 mb-2">
                     {if @locale == "cs", do: "Doporučení:", else: "Recommendations:"}
@@ -2352,7 +2352,7 @@ defmodule PrismaticWeb.CerDashboardLive do
               <% end %>
               
     <!-- Missing Verifications -->
-              <%= if safe_get_nested(@vetting, :nominee_risk_assessment, :missing_verifications) && length(safe_get_nested(@vetting, :nominee_risk_assessment, :missing_verifications) || []) > 0 do %>
+              <%= if safe_get_nested(@vetting, :nominee_risk_assessment, :missing_verifications) && (safe_get_nested(@vetting, :nominee_risk_assessment, :missing_verifications) || []) != [] do %>
                 <div class="mt-4">
                   <h5 class="text-sm font-medium text-orange-800 text-orange-300 mb-2">
                     {if @locale == "cs", do: "Chybějící ověření:", else: "Missing Verifications:"}
@@ -2866,7 +2866,7 @@ defmodule PrismaticWeb.CerDashboardLive do
               <% end %>
               
     <!-- Evidence Against Nominee -->
-              <%= if safe_get_nested(@vetting, :nominee_risk_assessment, :evidence_against_nominee) && length(safe_get_nested(@vetting, :nominee_risk_assessment, :evidence_against_nominee) || []) > 0 do %>
+              <%= if safe_get_nested(@vetting, :nominee_risk_assessment, :evidence_against_nominee) && (safe_get_nested(@vetting, :nominee_risk_assessment, :evidence_against_nominee) || []) != [] do %>
                 <div class="mt-4">
                   <h5 class="text-sm font-medium text-green-800 text-green-300 mb-2">
                     {if @locale == "cs",
@@ -2896,7 +2896,7 @@ defmodule PrismaticWeb.CerDashboardLive do
               <% end %>
               
     <!-- Recommendations -->
-              <%= if safe_get_nested(@vetting, :nominee_risk_assessment, :recommendations) && length(safe_get_nested(@vetting, :nominee_risk_assessment, :recommendations) || []) > 0 do %>
+              <%= if safe_get_nested(@vetting, :nominee_risk_assessment, :recommendations) && (safe_get_nested(@vetting, :nominee_risk_assessment, :recommendations) || []) != [] do %>
                 <div class="mt-4">
                   <h5 class="text-sm font-medium text-blue-800 text-blue-300 mb-2">
                     {if @locale == "cs", do: "Doporučení:", else: "Recommendations:"}
@@ -2924,7 +2924,7 @@ defmodule PrismaticWeb.CerDashboardLive do
               <% end %>
               
     <!-- Missing Verifications -->
-              <%= if safe_get_nested(@vetting, :nominee_risk_assessment, :missing_verifications) && length(safe_get_nested(@vetting, :nominee_risk_assessment, :missing_verifications) || []) > 0 do %>
+              <%= if safe_get_nested(@vetting, :nominee_risk_assessment, :missing_verifications) && (safe_get_nested(@vetting, :nominee_risk_assessment, :missing_verifications) || []) != [] do %>
                 <div class="mt-4">
                   <h5 class="text-sm font-medium text-orange-800 text-orange-300 mb-2">
                     {if @locale == "cs", do: "Chybějící ověření:", else: "Missing Verifications:"}

@@ -105,11 +105,10 @@ defmodule PrismaticWeb.Components.Flowbite.CircularProgress do
             stroke-dashoffset={@stroke_offset}
             stroke-linecap="round"
             class={[
-              "fill-none transition-all duration-1000 ease-out",
+              "fill-none transition-all duration-1000 ease-out -rotate-90 origin-center",
               if(@animate, do: "animate-dash", else: ""),
               @colors.stroke
             ]}
-            style="transform: rotate(-90deg); transform-origin: center;"
           />
         </svg>
         

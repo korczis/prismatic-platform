@@ -587,21 +587,9 @@ defmodule PrismaticWeb.LLM.RoomLive do
           <%= if @typing_users != [] do %>
             <div class="flex items-center space-x-2 text-sm text-gray-400 italic">
               <div class="flex space-x-1">
-                <div
-                  class="w-2 h-2 bg-gray-400 rounded-full animate-bounce"
-                  style="animation-delay: 0ms"
-                >
-                </div>
-                <div
-                  class="w-2 h-2 bg-gray-400 rounded-full animate-bounce"
-                  style="animation-delay: 150ms"
-                >
-                </div>
-                <div
-                  class="w-2 h-2 bg-gray-400 rounded-full animate-bounce"
-                  style="animation-delay: 300ms"
-                >
-                </div>
+                <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
+                <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce [animation-delay:150ms]"></div>
+                <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce [animation-delay:300ms]"></div>
               </div>
               <span>
                 {typing_indicator_text(@typing_users)}

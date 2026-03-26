@@ -27,7 +27,7 @@ defmodule PrismaticWeb.GlossaryLiveClickTest do
 
       # Term links should have navigate behavior via data-phx-link
       assert html =~ ~s(data-phx-link="redirect")
-      assert html =~ ~r{href="/glossary/[^"]+"}
+      assert html =~ ~r|href="/glossary/[^"]+"|
     end
 
     test "glossary page mounts successfully", %{conn: conn} do

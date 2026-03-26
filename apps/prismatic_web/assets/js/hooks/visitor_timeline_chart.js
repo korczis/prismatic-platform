@@ -144,8 +144,6 @@ export default {
       }
     });
 
-    // Set canvas height
-    canvas.style.height = '300px';
   },
 
   updateChart(newData) {

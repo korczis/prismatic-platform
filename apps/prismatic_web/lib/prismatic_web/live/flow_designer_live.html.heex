@@ -208,7 +208,7 @@
                         cx={node.x + 35}
                         cy={node.y - 15}
                         r="6"
-                        class={"#{provider_health_color(@provider_health[String.to_atom(node.id)])} opacity-90"}
+                        class={"#{provider_health_color(Map.get(@provider_health, String.to_existing_atom(node.id), :unknown))} opacity-90"}
                         fill="currentColor"
                       />
                     <% end %>

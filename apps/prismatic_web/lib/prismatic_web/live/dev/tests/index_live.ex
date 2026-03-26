@@ -561,7 +561,7 @@ defmodule PrismaticWeb.DevTools.Tests.IndexLive do
       </div>
     </div>
 
-    <%= if length(filtered_results(@results, @search_query, @filter_status)) == 0 do %>
+    <%= if filtered_results(@results, @search_query, @filter_status) == [] do %>
       <div class="text-center py-16">
         <.icon name="hero-beaker" class="w-16 h-16 text-gray-600 mx-auto mb-4" />
         <h3 class="text-lg font-medium text-white mb-2">No test results found</h3>

@@ -404,7 +404,7 @@ defmodule PrismaticWeb.DevTools.Docs.IndexLive do
       <% end %>
     </div>
 
-    <%= if length(filtered_sorted_apps(@apps, @filter_status, @sort_by)) == 0 do %>
+    <%= if filtered_sorted_apps(@apps, @filter_status, @sort_by) == [] do %>
       <div class="text-center py-16">
         <.icon name="hero-book-open" class="w-16 h-16 text-gray-600 mx-auto mb-4" />
         <h3 class="text-lg font-medium text-white mb-2">No documentation found</h3>

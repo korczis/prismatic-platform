@@ -56,6 +56,7 @@ export const DDChart = {
                     ticks: { color: '#6b7280' }
                 },
                 y: {
+                    beginAtZero: true,
                     grid: { color: 'rgba(255, 255, 255, 0.05)' },
                     ticks: { color: '#6b7280' }
                 }

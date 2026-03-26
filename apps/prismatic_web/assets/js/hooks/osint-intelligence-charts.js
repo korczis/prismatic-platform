@@ -42,6 +42,7 @@ const DARK_THEME_DEFAULTS = {
       }
     },
     y: {
+      beginAtZero: true,
       grid: {
         color: '#374151' // gray-700
       },

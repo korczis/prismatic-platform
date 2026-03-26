@@ -249,7 +249,7 @@ defmodule PrismaticWeb.Hub.ObservabilityLive do
               ]}
             >
               {label}
-              <%= if tab == :alerts && length(active_alerts_unacknowledged(@snapshot.active_alerts)) > 0 do %>
+              <%= if tab == :alerts && active_alerts_unacknowledged(@snapshot.active_alerts) != [] do %>
                 <span class="ml-1.5 bg-red-500 text-white text-xs rounded-full px-1.5 py-0.5">
                   {length(active_alerts_unacknowledged(@snapshot.active_alerts))}
                 </span>
@@ -329,9 +329,9 @@ defmodule PrismaticWeb.Hub.ObservabilityLive do
         />
         <.kpi_card
           label="Active Alerts"
-          value={"#{length(active_alerts_unacknowledged(@snapshot.active_alerts))}"}
+          value={"#{Enum.count(active_alerts_unacknowledged(@snapshot.active_alerts))}"}
           sub="unacknowledged"
-          color={if length(active_alerts_unacknowledged(@snapshot.active_alerts)) > 0, do: "red", else: "gray"}
+          color={if active_alerts_unacknowledged(@snapshot.active_alerts) != [], do: "red", else: "gray"}
         />
       </div>
 

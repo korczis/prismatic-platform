@@ -53,6 +53,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       |> assign(:entity_search_query, "")
       |> assign(:entity_filter, :all)
       |> assign(:social_meta, %{})
+      |> assign(:case_investigations, [])
       |> load_cases()
 
     {:ok, socket}
@@ -134,12 +135,13 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             |> assign(:progress_percentage, progress_percentage)
             |> assign(:entity_search_query, "")
             |> assign(:entity_filter, :all)
+            |> assign(:case_investigations, load_case_investigations(case_id))
 
           {:noreply, socket}
         rescue
           e in [MatchError, ArgumentError, RuntimeError, KeyError, FunctionClauseError, ErlangError] ->
             Logger.warning("[CasesLiveNew] Error loading case detail #{case_id}: #{inspect(e)}")
-            {:noreply, socket |> put_flash(:error, "Error loading case details") |> assign(:view, :detail) |> assign(:case_data, case_data) |> assign(:case_entities, []) |> assign(:case_graph, []) |> assign(:readme, "") |> assign(:agents_md, "") |> assign(:active_tab, :overview) |> assign(:timeline_entries, []) |> assign(:digital_footprint_aggregate, %{contributing_entities: []}) |> assign(:progress_percentage, 0) |> assign(:show_add_entity, false) |> assign(:available_entities, []) |> assign(:editing_notes, false) |> assign(:editing_description, false) |> assign(:editing_tags, false) |> assign(:entity_search_query, "") |> assign(:entity_filter, :all)}
+            {:noreply, socket |> put_flash(:error, "Error loading case details") |> assign(:view, :detail) |> assign(:case_data, case_data) |> assign(:case_entities, []) |> assign(:case_graph, []) |> assign(:readme, "") |> assign(:agents_md, "") |> assign(:active_tab, :overview) |> assign(:timeline_entries, []) |> assign(:digital_footprint_aggregate, %{contributing_entities: []}) |> assign(:progress_percentage, 0) |> assign(:show_add_entity, false) |> assign(:available_entities, []) |> assign(:editing_notes, false) |> assign(:editing_description, false) |> assign(:editing_tags, false) |> assign(:entity_search_query, "") |> assign(:entity_filter, :all) |> assign(:case_investigations, [])}
         end
 
       {:error, _reason} ->
@@ -1260,6 +1262,29 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
               {length(@timeline_entries)}
             </span>
           </button>
+          <button
+            phx-click="switch_tab"
+            phx-value-tab="investigations"
+            role="tab"
+            aria-selected={@active_tab == :investigations}
+            class={tab_class(@active_tab, :investigations)}
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
+            </svg>
+            Investigations
+            <span class={[
+              "ml-1.5 px-1.5 py-0.5 text-[10px] font-semibold rounded-full",
+              if(@active_tab == :investigations, do: "bg-blue-500/20 text-blue-300", else: "bg-white/10 text-gray-400")
+            ]}>
+              {length(@case_investigations)}
+            </span>
+          </button>
         </nav>
       </div>
       
@@ -1303,6 +1328,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             <.markdown_tab content={@agents_md} title="AGENTS.md" tab="agents" />
           <% :timeline -> %>
             <.case_timeline entries={@timeline_entries} />
+          <% :investigations -> %>
+            <.investigations_tab investigations={@case_investigations} case_id={@case_data.id} />
         <% end %>
       </div>
 
@@ -3530,7 +3557,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
               <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded bg-blue-500 inline-block"></span> Company
             </span>
             <span class="flex items-center gap-1">
-              <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rotate-45 bg-emerald-500 inline-block" style="transform:rotate(45deg)">
+              <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rotate-45 bg-emerald-500 inline-block">
               </span>
               Domain
             </span>
@@ -4167,7 +4194,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       content |> Phoenix.HTML.html_escape() |> Phoenix.HTML.safe_to_string() |> Phoenix.HTML.raw()
   end
 
-  @valid_tabs ~w(overview entities graph readme agents timeline)a
+  @valid_tabs ~w(overview entities graph readme agents timeline investigations)a
 
   defp parse_tab_param(tab_str) when is_binary(tab_str) do
     tab_atom = String.to_existing_atom(tab_str)
@@ -4674,4 +4701,141 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   end
 
   defp platform_url(_platform, _entity), do: "#"
+
+  # -- Investigations Tab --
+
+  @spec load_case_investigations(String.t()) :: [map()]
+  defp load_case_investigations(case_id) do
+    try do
+      PrismaticDd.Persistence.list_investigations_for_case(case_id)
+    rescue
+      e in [Ecto.QueryError, DBConnection.ConnectionError, Postgrex.Error] ->
+        Logger.warning("[CasesLiveNew] Failed to load investigations: #{inspect(e)}")
+        []
+    end
+  end
+
+  defp investigations_tab(assigns) do
+    ~H"""
+    <div class="space-y-4">
+      <%= if @investigations == [] do %>
+        <div class="text-center py-12">
+          <svg class="w-12 h-12 mx-auto text-gray-600 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <p class="text-gray-400 text-sm mb-3">No investigations yet</p>
+          <.link
+            navigate={~p"/hub/dd/cases/#{@case_id}/investigate"}
+            class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-indigo-600 text-white rounded-lg hover:bg-indigo-500 transition-colors"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            Run Investigation
+          </.link>
+        </div>
+      <% else %>
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-semibold text-white">
+            {length(@investigations)} Investigation(s) — Persisted Results
+          </h3>
+          <.link
+            navigate={~p"/hub/dd/cases/#{@case_id}/investigate"}
+            class="px-3 py-1.5 text-xs font-medium bg-indigo-600 text-white rounded-lg hover:bg-indigo-500"
+          >
+            + New Investigation
+          </.link>
+        </div>
+
+        <%= for investigation <- @investigations do %>
+          <div class="bg-gray-800/50 rounded-lg border border-white/10 p-4 space-y-3">
+            <!-- Investigation Header -->
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <span class={[
+                  "px-2 py-0.5 text-xs font-medium rounded",
+                  investigation_status_class(investigation.status)
+                ]}>
+                  {investigation.status}
+                </span>
+                <span class="text-white font-medium">{investigation.target_display_name}</span>
+                <span class="text-gray-500 text-xs">({investigation.target_type})</span>
+              </div>
+              <span class="text-gray-500 text-xs">
+                {format_investigation_time(investigation.completed_at || investigation.inserted_at)}
+              </span>
+            </div>
+
+            <!-- Investigation Stats -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div>
+                <div class="text-lg font-bold text-white">{investigation.total_findings}</div>
+                <div class="text-xs text-gray-500">Findings</div>
+              </div>
+              <div>
+                <div class="text-lg font-bold text-white">{investigation.sources_queried}</div>
+                <div class="text-xs text-gray-500">Sources Queried</div>
+              </div>
+              <div>
+                <div class="text-lg font-bold text-white">{length(investigation.successful_sources)}</div>
+                <div class="text-xs text-gray-500">Successful</div>
+              </div>
+              <div>
+                <div class="text-lg font-bold text-white">
+                  {if investigation.duration_ms, do: "#{div(investigation.duration_ms, 1000)}s", else: "-"}
+                </div>
+                <div class="text-xs text-gray-500">Duration</div>
+              </div>
+            </div>
+
+            <!-- Findings List -->
+            <%= if investigation.findings != [] do %>
+              <div class="mt-3 pt-3 border-t border-white/5">
+                <h4 class="text-sm font-medium text-gray-300 mb-2">Findings</h4>
+                <div class="space-y-1.5 max-h-64 overflow-y-auto">
+                  <%= for finding <- investigation.findings do %>
+                    <div class="flex items-start gap-2 p-2 bg-gray-900/50 rounded text-sm">
+                      <span class={[
+                        "mt-0.5 px-1.5 py-0.5 text-[10px] font-bold rounded",
+                        finding_risk_class(finding.risk_level)
+                      ]}>
+                        {finding.risk_level}
+                      </span>
+                      <div class="flex-1 min-w-0">
+                        <div class="text-white text-sm truncate">{finding.title}</div>
+                        <%= if finding.snippet do %>
+                          <div class="text-gray-500 text-xs truncate">{finding.snippet}</div>
+                        <% end %>
+                      </div>
+                      <span class="text-gray-600 text-xs whitespace-nowrap">{finding.category}</span>
+                    </div>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+    """
+  end
+
+  @spec investigation_status_class(String.t()) :: String.t()
+  defp investigation_status_class("completed"), do: "bg-green-500/20 text-green-400"
+  defp investigation_status_class("running"), do: "bg-blue-500/20 text-blue-400"
+  defp investigation_status_class("failed"), do: "bg-red-500/20 text-red-400"
+  defp investigation_status_class(_), do: "bg-gray-500/20 text-gray-400"
+
+  @spec finding_risk_class(String.t()) :: String.t()
+  defp finding_risk_class("critical"), do: "bg-red-600 text-white"
+  defp finding_risk_class("high"), do: "bg-orange-500/20 text-orange-400"
+  defp finding_risk_class("medium"), do: "bg-yellow-500/20 text-yellow-400"
+  defp finding_risk_class("low"), do: "bg-green-500/20 text-green-400"
+  defp finding_risk_class(_), do: "bg-gray-500/20 text-gray-400"
+
+  @spec format_investigation_time(DateTime.t() | nil) :: String.t()
+  defp format_investigation_time(nil), do: "-"
+  defp format_investigation_time(dt) do
+    Calendar.strftime(dt, "%Y-%m-%d %H:%M")
+  end
 end

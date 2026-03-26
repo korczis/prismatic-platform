@@ -28,6 +28,8 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
   alias PrismaticDd.TargetResolver
   alias PrismaticOsintCore.Schemas.Finding
 
+  require Logger
+
   @compile {:no_warn_undefined, [Finding]}
 
   @impl true
@@ -141,7 +143,9 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
 
       case PrismaticDd.SessionSupervisor.start_session(
              target: target,
-             sources: source_modules
+             sources: source_modules,
+             create_case: true,
+             case_id: socket.assigns.dd_case_id
            ) do
         {:ok, pid, session_id} ->
           # Subscribe to session updates
@@ -349,11 +353,20 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
   end
 
   @impl true
-  def handle_info({:session_completed, _summary}, socket) do
+  def handle_info({:case_created, case_id}, socket) do
+    {:noreply, assign(socket, :dd_case_id, case_id)}
+  end
+
+  @impl true
+  def handle_info({:session_completed, summary}, socket) do
+    # Pick up case_id from summary if auto-created
+    case_id = Map.get(summary, :created_case_id) || socket.assigns.dd_case_id
+
     socket =
       socket
       |> assign(:session_status, :completed)
       |> assign(:running, false)
+      |> assign(:dd_case_id, case_id)
       |> load_past_investigations()
 
     {:noreply, socket}
@@ -556,6 +569,14 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
                         <%= if inv.inserted_at do %>
                           <span>{format_relative_time(inv.inserted_at)}</span>
                         <% end %>
+                        <%= if inv.case_id do %>
+                          <.link
+                            navigate={~p"/hub/dd/cases/#{inv.case_id}?tab=investigations"}
+                            class="text-indigo-400 hover:text-indigo-300"
+                          >
+                            View Case
+                          </.link>
+                        <% end %>
                       </div>
                     </div>
                   <% end %>
@@ -689,6 +710,21 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
                     <div class="text-xs text-gray-500">Highest Risk</div>
                   </div>
                 </div>
+
+                <!-- View Case Link -->
+                <%= if @dd_case_id do %>
+                  <div class="mt-3">
+                    <.link
+                      navigate={~p"/hub/dd/cases/#{@dd_case_id}"}
+                      class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-green-600/10 text-green-400 border border-green-500/20 hover:bg-green-600/20 hover:border-green-500/30 transition-all"
+                    >
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                      </svg>
+                      View DD Case — Persisted Findings & Report
+                    </.link>
+                  </div>
+                <% end %>
 
                 <!-- Iterative DD: Add Related Entity -->
                 <div class="mt-4 pt-4 border-t border-white/10">
@@ -875,7 +911,9 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
       try do
         PrismaticDd.Persistence.list_investigations(limit: 10)
       rescue
-        _ -> []
+        e in [Ecto.QueryError, DBConnection.ConnectionError, Postgrex.Error] ->
+          Logger.warning("[DD.QuickInvestigate] Failed to load past investigations: #{inspect(e)}")
+          []
       end
 
     assign(socket, :past_investigations, investigations)

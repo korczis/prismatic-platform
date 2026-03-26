@@ -82,6 +82,10 @@ defmodule PrismaticWeb.Commands.IndexLive do
       |> assign(:showing_start, 0)
       |> assign(:showing_end, 0)
       |> assign(:total_commands, 0)
+      |> assign(:domain_counts, %{})
+      |> assign(:complexity_counts, %{})
+      |> assign(:accessible_count, 0)
+      |> assign(:popular_count, 0)
 
     {:ok, socket}
   end
@@ -93,8 +97,8 @@ defmodule PrismaticWeb.Commands.IndexLive do
     socket =
       socket
       |> assign(:commands, commands)
-      |> assign(:filtered_commands, commands)
       |> assign(:loading, false)
+      |> apply_filters()
       |> calculate_pagination()
 
     {:noreply, socket}
@@ -206,14 +210,30 @@ defmodule PrismaticWeb.Commands.IndexLive do
   # Private functions
 
   defp apply_filters(socket) do
+    commands = socket.assigns.commands
+
     filtered =
-      socket.assigns.commands
+      commands
       |> filter_by_search(socket.assigns.search_query)
       |> filter_by_domain(socket.assigns.selected_domain)
       |> filter_by_complexity(socket.assigns.selected_complexity)
       |> sort_commands(socket.assigns.sort_by, socket.assigns.sort_order)
 
-    assign(socket, :filtered_commands, filtered)
+    # Precompute counts to avoid Enum.count() in templates (PERF doctrine)
+    domain_counts = Enum.frequencies_by(commands, & &1.domain)
+    complexity_counts = Enum.frequencies_by(commands, & &1.complexity)
+
+    accessible_count =
+      Enum.count(filtered, &(&1.complexity in ["beginner", "intermediate"]))
+
+    popular_count = Enum.count(filtered, &(&1.popularity >= 80))
+
+    socket
+    |> assign(:filtered_commands, filtered)
+    |> assign(:domain_counts, domain_counts)
+    |> assign(:complexity_counts, complexity_counts)
+    |> assign(:accessible_count, accessible_count)
+    |> assign(:popular_count, popular_count)
   end
 
   defp filter_by_search(commands, ""), do: commands
