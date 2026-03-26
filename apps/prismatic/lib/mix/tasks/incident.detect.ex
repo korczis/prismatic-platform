@@ -55,7 +55,7 @@ defmodule Mix.Tasks.Incident.Detect do
       Mix.shell().info(IncidentLoop.report())
     end
 
-    if opts[:fail] and result.summary.critical > 0 do
+    if opts[:fail] == true and result.summary.critical > 0 do
       Mix.raise(
         "#{result.summary.critical} critical incident(s) detected. " <>
           "Run `mix incident.detect` for details."
