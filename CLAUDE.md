@@ -1,9 +1,9 @@
 # CLAUDE.md - Prismatic Platform Navigation Hub
 
-**Version**: 18.3.0 (REALITY ALIGNMENT)
-**Last Updated**: 2026-03-25
-**Platform Statistics**: 1,091 AIAD agents | 228 AIAD commands | 142 apps | 17,613 source files | 6,337 test files | **Health Score: 61.6/100** | Validated by `mix truth.validate`
-**Doctrine**: **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB** - 17-pillar enforcement: architecture, execution, permanence, design system, time discipline, evidence validation, testing assurance, runtime safety, performance gates, security locks, dependency hygiene, documentation completeness, observability enforcement, traceability linkage, knowledge coverage, README enforcement, link integrity
+**Version**: 18.4.0 (REALITY ALIGNMENT)
+**Last Updated**: 2026-03-26
+**Platform Statistics**: 1,091 AIAD agents | 228 AIAD commands | 142 apps | 17,622 source files | 6,341 test files | **Health Score: 75.4/100** | Validated by `mix truth.validate`
+**Doctrine**: **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE** - 18-pillar enforcement: architecture, execution, permanence, design system, time discipline, evidence validation, testing assurance, runtime safety, performance gates, security locks, dependency hygiene, documentation completeness, observability enforcement, traceability linkage, knowledge coverage, README enforcement, link integrity, repository hygiene
 
 ---
 
