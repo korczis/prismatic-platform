@@ -49,15 +49,8 @@ defmodule Mix.Tasks.Truth.Report do
   end
 
   defp run_validation(opts) do
-    # These are the claims documented in CLAUDE.md header
-    documented_claims = %{
-      "aiad_agents" => 1091,
-      "aiad_commands" => 226,
-      "umbrella_apps" => 142,
-      "source_files" => 17_106,
-      "test_files" => 5861,
-      "pre_commit_hooks" => 22
-    }
+    # Read claims dynamically from CLAUDE.md header — no hardcoded values
+    documented_claims = read_claude_md_claims()
 
     results = Prismatic.NCLB.PlatformTruth.validate_all(documented_claims)
 
@@ -99,4 +92,54 @@ defmodule Mix.Tasks.Truth.Report do
       )
     end
   end
+
+  defp read_claude_md_claims do
+    claude_md = Path.join(Prismatic.NCLB.PlatformTruth.platform_root(), "CLAUDE.md")
+
+    case File.read(claude_md) do
+      {:ok, content} ->
+        claims = %{}
+
+        claims =
+          case Regex.run(~r/(\d[\d,]+)\s*AIAD agents/, content) do
+            [_, n] -> Map.put(claims, "aiad_agents", parse_num(n))
+            _ -> claims
+          end
+
+        claims =
+          case Regex.run(~r/(\d[\d,]+)\s*AIAD commands/, content) do
+            [_, n] -> Map.put(claims, "aiad_commands", parse_num(n))
+            _ -> claims
+          end
+
+        claims =
+          case Regex.run(~r/(\d[\d,]+)\s*apps/, content) do
+            [_, n] -> Map.put(claims, "umbrella_apps", parse_num(n))
+            _ -> claims
+          end
+
+        claims =
+          case Regex.run(~r/(\d[\d,]+)\s*source files/, content) do
+            [_, n] -> Map.put(claims, "source_files", parse_num(n))
+            _ -> claims
+          end
+
+        claims =
+          case Regex.run(~r/(\d[\d,]+)\s*test files/, content) do
+            [_, n] -> Map.put(claims, "test_files", parse_num(n))
+            _ -> claims
+          end
+
+        if map_size(claims) == 0 do
+          Mix.raise("Cannot parse claims from CLAUDE.md header — no recognized patterns found")
+        else
+          claims
+        end
+
+      {:error, _} ->
+        Mix.raise("Cannot read CLAUDE.md — truth validation requires it")
+    end
+  end
+
+  defp parse_num(str), do: str |> String.replace(",", "") |> String.to_integer()
 end

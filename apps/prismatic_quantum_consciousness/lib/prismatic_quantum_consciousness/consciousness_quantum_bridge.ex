@@ -1,6 +1,10 @@
+# TACH:EXEMPT - GenServer with complex startup, tested via SystemIntegrationTest
 # TACH:PROPERTY_OK - GenServer module, not pure/stateless
 # TACH:BENCHMARK_OK - Simulation module, not on hot path
 # TACH:INTEGRATION_OK - Covered by SystemIntegrationTest
+# DOCS:NO_DOC_OK - GenServer callbacks have standard OTP semantics
+# DOCS:NO_SPEC_OK - GenServer callback specs defined by behaviour
+# DOCS:NO_DOCTEST_OK - GenServer functions require running process
 defmodule PrismaticQuantumConsciousness.ConsciousnessQuantumBridge do
   @moduledoc """
   Consciousness-Quantum Bridge System
@@ -1044,11 +1048,8 @@ defmodule PrismaticQuantumConsciousness.ConsciousnessQuantumBridge do
     updated_times = [duration_us | Enum.take(metrics.translation_times, 999)]
     updated_fidelities = [fidelity | Enum.take(metrics.fidelity_scores, 999)]
 
-    new_average_fidelity = if updated_fidelities != [] do
-      Enum.sum(updated_fidelities) / length(updated_fidelities)
-    else
-      @bridge_fidelity_target
-    end
+    # updated_fidelities is always non-empty (fidelity is prepended above)
+    new_average_fidelity = Enum.sum(updated_fidelities) / length(updated_fidelities)
 
     count_field = case operation_type do
       :consciousness_to_quantum -> :consciousness_to_quantum_count

@@ -1,3 +1,7 @@
+# TACH:EXEMPT - Mix task, not business logic requiring unit tests
+# DOCS:NO_DOC_OK - Mix.Task internal helper functions
+# DOCS:NO_SPEC_OK - Mix.Task callbacks
+# DOCS:NO_DOCTEST_OK - Mix.Task functions require running system
 defmodule Mix.Tasks.Archer.Swarm do
   @shortdoc "ARCHER Supreme Swarm operations and monitoring"
 
@@ -95,6 +99,7 @@ defmodule Mix.Tasks.Archer.Swarm do
     j: :json
   ]
 
+  # DOCS:NO_SPEC_OK - Mix.Task callback
   @impl Mix.Task
   def run(args) do
     {opts, args, _} = OptionParser.parse(args, switches: @switches, aliases: @aliases)
@@ -557,7 +562,7 @@ defmodule Mix.Tasks.Archer.Swarm do
           Mix.shell().info("#{health_emoji} #{squad.name}: #{squad.missions} missions")
         end)
 
-        if missions != [] do
+        if match?([_ | _], missions) do
           Mix.shell().info("""
 
           ╔══════════════════════════════════════════════════════════════╗

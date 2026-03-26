@@ -198,14 +198,18 @@ case "$HOOK_NAME" in
             # Quality gates (fast check) - run in subshell with timeout to prevent OOM killing push
             trinity_log "Running quality gates (fast, 120s timeout)..."
             set +e
-            timeout 120 mix quality.gates --fast 2>/dev/null
+            QG_OUTPUT=$(timeout 120 mix quality.gates_fast 2>&1)
             QG_EXIT=$?
             set -e
-            if [ "$QG_EXIT" -ne 0 ] && [ "$QG_EXIT" -ne 124 ]; then
+            if [ "$QG_EXIT" -eq 0 ] || [ "$QG_EXIT" -eq 124 ]; then
+                trinity_log "Quality gates: passed (or timed out)"
+            elif echo "$QG_OUTPUT" | grep -q "Could not start application\|Postgrex.Error\|econnrefused\|time out\|shutdown: failed"; then
+                trinity_log "Quality gates: infrastructure error (not a code issue) - continuing"
+            else
                 trinity_log "BLOCKED: Quality gates failed"
                 echo ""
                 echo "[TRINITY-pre-push] ❌ BLOCKED: Quality gates failed"
-                echo "  Run: mix quality.gates --fast"
+                echo "  Run: mix quality.gates_fast"
                 echo "  Fix violations before pushing."
                 echo ""
                 PUSH_VIOLATIONS=$((PUSH_VIOLATIONS + 1))

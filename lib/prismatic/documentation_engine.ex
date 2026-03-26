@@ -230,15 +230,15 @@ defmodule Prismatic.DocumentationEngine do
     end
 
     %{
-      "app_count" => Map.get(platform_stats, :total_apps, 140), # NCLB:HARDCODED_OK - fallback value
+      "app_count" => Map.get(platform_stats, :total_apps, 142), # NCLB:HARDCODED_OK - fallback value
       "prismatic_app_count" => Map.get(platform_stats, :prismatic_apps, 124), # NCLB:HARDCODED_OK - fallback value
       "loc_count" => format_loc_count(Map.get(platform_stats, :total_loc, 3_200_000)), # NCLB:HARDCODED_OK - fallback value
-      "agent_count" => Map.get(agent_stats, :total, 1_084), # NCLB:HARDCODED_OK - fallback value
-      "aiad_agent_count" => Map.get(agent_stats, :aiad, 545), # NCLB:HARDCODED_OK - fallback value
+      "agent_count" => Map.get(agent_stats, :total, 1_091), # NCLB:HARDCODED_OK - fallback value
+      "aiad_agent_count" => Map.get(agent_stats, :aiad, 552), # NCLB:HARDCODED_OK - fallback value
       "claude_agent_count" => Map.get(agent_stats, :claude, 539), # NCLB:HARDCODED_OK - fallback value
-      "command_count" => Map.get(platform_stats, :total_commands, 225), # NCLB:HARDCODED_OK - fallback value
+      "command_count" => Map.get(platform_stats, :total_commands, 228), # NCLB:HARDCODED_OK - fallback value
       "mix_task_count" => Map.get(platform_stats, :mix_tasks, 145),
-      "quality_score" => "100/100",
+      "quality_score" => "see mix health.score",
       "generation" => "18",
       "osint_tool_count" => Map.get(platform_stats, :osint_tools, 131),
       "last_updated" => DateTime.utc_now() |> DateTime.to_iso8601()

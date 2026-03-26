@@ -487,7 +487,9 @@ defmodule Prismatic.Umbrella.MixProject do
         "format --check-formatted",
         "compile --warnings-as-errors --force",
         "truth.validate --strict",
-        "check.doctrines --pillar zero,seal,perf,hygiene,nmnd,tach,docs",
+        "prismatic.stats.validate",
+        "check.consistency",
+        "check.doctrines --pillar zero,seal,perf,hygiene,nmnd,tach,docs,deps,rdme",
         "credo --mute-exit-status",
         "test --exclude integration --exclude e2e --exclude slow --exclude property --exclude performance --exclude external"
       ],

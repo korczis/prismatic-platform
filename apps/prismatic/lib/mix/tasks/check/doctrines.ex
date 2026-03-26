@@ -3,7 +3,7 @@
 # DOCS:NO_SPEC_OK - Mix.Task callback
 defmodule Mix.Tasks.Check.Doctrines do
   @moduledoc """
-  Canonical doctrine enforcement — single source of truth for all 16 pillars.
+  Canonical doctrine enforcement — single source of truth for all 17 implemented pillars.
 
   Used by pre-commit hooks, CI pipeline, and `just validate-all-doctrines`.
   Replaces bash-based grep enforcement with AST-aware Elixir analysis.
@@ -30,7 +30,7 @@ defmodule Mix.Tasks.Check.Doctrines do
 
   use Mix.Task
 
-  @shortdoc "Enforce all 16 doctrine pillars (canonical source of truth)"
+  @shortdoc "Enforce all 17 doctrine pillars (canonical source of truth)"
 
   alias Mix.Tasks.Check.Doctrines.{
     Helpers,

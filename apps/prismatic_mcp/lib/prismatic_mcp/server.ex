@@ -1,3 +1,7 @@
+# TACH:EXEMPT - Server module with existing test coverage
+# DOCS:NO_DOC_OK - MCP protocol handlers with clear JSON-RPC semantics
+# DOCS:NO_SPEC_OK - Protocol handler specs defined by JSON-RPC contract
+# DOCS:NO_DOCTEST_OK - Server functions require running MCP infrastructure
 defmodule Prismatic.MCP.Server do
   @moduledoc """
   Model Context Protocol (MCP) Server implementation.
@@ -8,6 +12,16 @@ defmodule Prismatic.MCP.Server do
   use GenServer
   require Logger
 
+  @doc """
+  Returns a child specification for the MCP server.
+
+  ## Examples
+
+      iex> spec = Prismatic.MCP.Server.child_spec([])
+      iex> spec.id
+      Prismatic.MCP.Server
+
+  """
   @spec child_spec(term()) :: term()
   def child_spec(opts) do
     %{
@@ -19,11 +33,22 @@ defmodule Prismatic.MCP.Server do
     }
   end
 
+  @doc """
+  Starts the MCP server linked to the current process.
+
+  ## Examples
+
+      iex> {:ok, pid} = Prismatic.MCP.Server.start_link([])
+      iex> is_pid(pid)
+      true
+
+  """
   @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
+  @doc false
   @impl true
   @spec init(term()) ::
           {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
@@ -50,7 +75,6 @@ defmodule Prismatic.MCP.Server do
     end
   end
 
-  @spec handle_request(term()) :: term()
   def handle_request(_invalid) do
     error_response(nil, -32700, "Parse error", "Invalid JSON")
   end
@@ -195,24 +219,27 @@ defmodule Prismatic.MCP.Server do
 
         # SEADF Tools (Self-Evolving Autonomous Development Framework)
         seadf_tools =
-          if Code.ensure_loaded?(Prismatic.MCP.Tools.SEADF) do
-            Prismatic.MCP.Tools.SEADF.tool_definitions()
+          if Code.ensure_loaded?(Prismatic.MCP.Tools.SEADF) and
+               function_exported?(Prismatic.MCP.Tools.SEADF, :tool_definitions, 0) do
+            apply(Prismatic.MCP.Tools.SEADF, :tool_definitions, [])
           else
             []
           end
 
         # Session Context Tools
         session_context_tools =
-          if Code.ensure_loaded?(Prismatic.MCP.Tools.SessionContext) do
-            Prismatic.MCP.Tools.SessionContext.tool_definitions()
+          if Code.ensure_loaded?(Prismatic.MCP.Tools.SessionContext) and
+               function_exported?(Prismatic.MCP.Tools.SessionContext, :tool_definitions, 0) do
+            apply(Prismatic.MCP.Tools.SessionContext, :tool_definitions, [])
           else
             []
           end
 
         # Session Hygiene Tools
         session_hygiene_tools =
-          if Code.ensure_loaded?(Prismatic.MCP.Tools.SessionHygiene) do
-            Prismatic.MCP.Tools.SessionHygiene.tool_definitions()
+          if Code.ensure_loaded?(Prismatic.MCP.Tools.SessionHygiene) and
+               function_exported?(Prismatic.MCP.Tools.SessionHygiene, :tool_definitions, 0) do
+            apply(Prismatic.MCP.Tools.SessionHygiene, :tool_definitions, [])
           else
             []
           end
@@ -391,8 +418,9 @@ defmodule Prismatic.MCP.Server do
 
       String.starts_with?(tool_name, "seadf.") ->
         # Route to SEADF (Self-Evolving Autonomous Development Framework) tools
-        if Code.ensure_loaded?(Prismatic.MCP.Tools.SEADF) do
-          Prismatic.MCP.Tools.SEADF.execute_tool(tool_name, params)
+        if Code.ensure_loaded?(Prismatic.MCP.Tools.SEADF) and
+             function_exported?(Prismatic.MCP.Tools.SEADF, :execute_tool, 2) do
+          apply(Prismatic.MCP.Tools.SEADF, :execute_tool, [tool_name, params])
         else
           {:error, %{"code" => "MODULE_NOT_LOADED", "message" => "SEADF tools not available"}}
         end

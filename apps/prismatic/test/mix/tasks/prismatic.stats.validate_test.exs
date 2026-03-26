@@ -134,6 +134,18 @@ defmodule Mix.Tasks.Prismatic.Stats.ValidateTest do
 
       assert Validate.count_precommit_hooks(tmp) == 1
     end
+
+    test "skips markdown files in hooks directory" do
+      tmp = Path.join(System.tmp_dir!(), "stats_validate_test_#{:rand.uniform(1_000_000)}")
+      hooks_dir = Path.join([tmp, ".githooks", "pre-commit.d"])
+      File.mkdir_p!(hooks_dir)
+      File.write!(Path.join(hooks_dir, "01-check"), "#!/bin/bash")
+      File.write!(Path.join(hooks_dir, "README.md"), "# Hooks documentation")
+
+      on_exit(fn -> File.rm_rf!(tmp) end)
+
+      assert Validate.count_precommit_hooks(tmp) == 1
+    end
   end
 
   describe "count_source_files/1" do

@@ -32,7 +32,12 @@ defmodule Mix.Tasks.Prismatic.Archive do
 
   @exclude_patterns [
     "_build", "deps", "node_modules", "tmp", ".git", "cover", "*.log",
-    "erl_crash.dump", ".elixir_ls"
+    "erl_crash.dump", ".elixir_ls",
+    # OS metadata (AppleDouble, macOS, Windows)
+    "._*", ".DS_Store", ".DS_Store?", ".AppleDouble", ".LSOverride",
+    ".Spotlight-*", ".Trashes", ".fseventsd", ".apdisk",
+    ".VolumeIcon.icns", "__MACOSX",
+    "Thumbs.db", "desktop.ini"
   ]
 
   @archive_dir "archives"

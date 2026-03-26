@@ -2,5 +2,57 @@ defmodule PrismaticMcp.ServerTest do
   use ExUnit.Case, async: true
   doctest Prismatic.MCP.Server
 
-  # Add your tests here
+  alias Prismatic.MCP.Server
+
+  describe "child_spec/1" do
+    test "returns valid child spec with correct id" do
+      spec = Server.child_spec([])
+      assert spec.id == Prismatic.MCP.Server
+      assert spec.type == :worker
+      assert spec.restart == :permanent
+    end
+  end
+
+  describe "handle_request/1" do
+    test "handles ping request" do
+      request = %{"jsonrpc" => "2.0", "method" => "ping", "id" => 1}
+      result = Server.handle_request(request)
+      assert result["jsonrpc"] == "2.0"
+      assert result["result"] == "pong"
+      assert result["id"] == 1
+    end
+
+    test "handles initialize request" do
+      request = %{"jsonrpc" => "2.0", "method" => "initialize", "id" => 2}
+      result = Server.handle_request(request)
+      assert result["jsonrpc"] == "2.0"
+      assert result["result"]["protocolVersion"] == "2024-11-05"
+      assert result["result"]["serverInfo"]["name"] == "prismatic-mcp-server"
+    end
+
+    test "returns error for unknown method" do
+      request = %{"jsonrpc" => "2.0", "method" => "nonexistent", "id" => 3}
+      result = Server.handle_request(request)
+      assert result["error"]["code"] == -32601
+      assert result["error"]["message"] == "Method not found"
+    end
+
+    test "returns error for missing id" do
+      request = %{"jsonrpc" => "2.0", "method" => "ping"}
+      result = Server.handle_request(request)
+      assert result["error"]["code"] == -32600
+    end
+
+    test "returns parse error for non-map input" do
+      result = Server.handle_request("not a map")
+      assert result["error"]["code"] == -32700
+      assert result["error"]["message"] == "Parse error"
+    end
+
+    test "returns error for invalid jsonrpc version" do
+      request = %{"jsonrpc" => "1.0", "method" => "ping", "id" => 4}
+      result = Server.handle_request(request)
+      assert result["error"]["code"] == -32600
+    end
+  end
 end
