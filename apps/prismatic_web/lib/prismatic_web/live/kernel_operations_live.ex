@@ -15,19 +15,19 @@ defmodule PrismaticWeb.KernelOperationsLive do
 
   alias PrismaticKernel.Operations.Manager
 
+  require Logger
+
   @impl true
-  @spec mount(term(), term(), term()) :: term()
+  @spec mount(map(), map(), Phoenix.LiveView.Socket.t()) :: {:ok, Phoenix.LiveView.Socket.t()}
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      # Subscribe to kernel operations updates (with fallback)
       try do
         Phoenix.PubSub.subscribe(PrismaticKernel.PubSub, "kernel:operations")
       rescue
-        _ ->
+        ArgumentError ->
           Phoenix.PubSub.subscribe(Prismatic.PubSub, "kernel:operations")
       end
 
-      # Start periodic updates
       Process.send_after(self(), :update_operations, 2000)
     end
 
@@ -45,7 +45,8 @@ defmodule PrismaticWeb.KernelOperationsLive do
   end
 
   @impl true
-  @spec handle_params(term(), term(), term()) :: term()
+  @spec handle_params(map(), binary(), Phoenix.LiveView.Socket.t()) ::
+          {:noreply, Phoenix.LiveView.Socket.t()}
   def handle_params(%{"id" => operation_id}, _uri, socket) do
     case Manager.get_operation_status(operation_id) do
       {:ok, operation} ->
@@ -63,25 +64,15 @@ defmodule PrismaticWeb.KernelOperationsLive do
     end
   rescue
     UndefinedFunctionError ->
-      # Find mock operation
-      mock_operation = find_mock_operation_by_id(operation_id)
+      Logger.debug("KernelOperationsLive: Manager not available, operation #{operation_id} not found")
 
-      if mock_operation do
-        {:noreply,
-         socket
-         |> assign(:selected_operation, mock_operation)
-         |> assign(:show_details, true)
-         |> assign(:page_title, "Operation Details")}
-      else
-        {:noreply,
-         socket
-         |> put_flash(:error, "Operation not found")
-         |> push_navigate(to: "/kernel/operations")}
-      end
+      {:noreply,
+       socket
+       |> put_flash(:error, "Operations manager not available")
+       |> push_navigate(to: "/kernel/operations")}
   end
 
   @impl true
-  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _uri, socket) do
     {:noreply,
      socket
@@ -158,10 +149,10 @@ defmodule PrismaticWeb.KernelOperationsLive do
     end
   rescue
     UndefinedFunctionError ->
+      Logger.warning("KernelOperationsLive: Manager.cancel_operation/1 not available")
+
       {:noreply,
-       socket
-       |> put_flash(:info, "Operation cancelled successfully (demo mode)")
-       |> load_operations()}
+       put_flash(socket, :error, "Operations manager not available — cannot cancel")}
   end
 
   @impl true
@@ -193,17 +184,19 @@ defmodule PrismaticWeb.KernelOperationsLive do
      |> put_flash(:info, "Operations refreshed")}
   end
 
+  # Loads operations from the Manager if available, otherwise returns empty list.
+  # No fabricated data is ever shown to the user.
+  @spec load_operations(Phoenix.LiveView.Socket.t()) :: Phoenix.LiveView.Socket.t()
   defp load_operations(socket) do
-    # Get operations from manager (with fallback to mock data)
     all_operations =
       try do
         Manager.list_operation_history(100)
       rescue
         UndefinedFunctionError ->
-          generate_mock_operations()
+          Logger.debug("KernelOperationsLive: Manager.list_operation_history/1 not available")
+          []
       end
 
-    # Apply filters
     filtered_operations =
       all_operations
       |> filter_by_status(socket.assigns.filter_status)
@@ -212,53 +205,6 @@ defmodule PrismaticWeb.KernelOperationsLive do
       |> Enum.sort_by(& &1.started_at, {:desc, DateTime})
 
     assign(socket, :operations, filtered_operations)
-  end
-
-  defp generate_mock_operations do
-    now = DateTime.truncate(DateTime.utc_now(), :second)
-
-    [
-      %{
-        operation_id: "op_demo_001",
-        operation_type: "health_check",
-        status: "completed",
-        started_at: DateTime.add(now, -3600, :second),
-        completed_at: DateTime.add(now, -3500, :second),
-        mode: "assist",
-        issue_description: "Routine system health check completed successfully"
-      },
-      %{
-        operation_id: "op_demo_002",
-        operation_type: "heal",
-        status: "completed",
-        started_at: DateTime.add(now, -7200, :second),
-        completed_at: DateTime.add(now, -7100, :second),
-        mode: "assist",
-        issue_description: "Automated healing operation for dependency vulnerabilities"
-      },
-      %{
-        operation_id: "op_demo_003",
-        operation_type: "rollback",
-        status: "failed",
-        started_at: DateTime.add(now, -10_800, :second),
-        completed_at: DateTime.add(now, -10_700, :second),
-        mode: "auto",
-        issue_description: "Rollback operation failed due to missing rollback point"
-      },
-      %{
-        operation_id: "op_demo_004",
-        operation_type: "fix",
-        status: "running",
-        started_at: DateTime.add(now, -300, :second),
-        completed_at: nil,
-        mode: "drive",
-        issue_description: "Manual fix operation for performance optimization"
-      }
-    ]
-  end
-
-  defp find_mock_operation_by_id(operation_id) do
-    Enum.find(generate_mock_operations(), &(&1.operation_id == operation_id))
   end
 
   defp filter_by_status(operations, "all"), do: operations

@@ -13,10 +13,12 @@ defmodule PrismaticWeb.AgentDetailLive do
 
   use PrismaticWeb, :live_view
 
+  require Logger
+
   alias PrismaticWeb.Contexts.AgentRegistry
 
   @impl true
-  @spec mount(term(), term(), term()) :: term()
+  @spec mount(map(), map(), Phoenix.LiveView.Socket.t()) :: {:ok, Phoenix.LiveView.Socket.t()}
   def mount(%{"id" => agent_id}, _session, socket) do
     case AgentRegistry.get_agent(agent_id) do
       nil ->
@@ -32,8 +34,8 @@ defmodule PrismaticWeb.AgentDetailLive do
          |> assign(:active_tab, "overview")
          |> assign(:chat_messages, [])
          |> assign(:chat_input, "")
-         |> assign(:performance_metrics, get_mock_performance_metrics())
-         |> assign(:interaction_history, get_mock_interaction_history())}
+         |> assign(:performance_metrics, get_empty_performance_metrics())
+         |> assign(:interaction_history, [])}
     end
   end
 
@@ -50,9 +52,9 @@ defmodule PrismaticWeb.AgentDetailLive do
   end
 
   @impl true
-  @spec handle_event(term(), term(), term()) :: term()
+  @spec handle_event(binary(), map(), Phoenix.LiveView.Socket.t()) ::
+          {:noreply, Phoenix.LiveView.Socket.t()}
   def handle_event("send_message", %{"message" => message}, socket) when message != "" do
-    # Mock chat functionality - in real implementation, this would interact with the agent
     user_message = %{
       id: System.unique_integer([:positive]),
       type: "user",
@@ -60,14 +62,14 @@ defmodule PrismaticWeb.AgentDetailLive do
       timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
-    agent_response = %{
+    system_message = %{
       id: System.unique_integer([:positive]),
       type: "agent",
-      content: generate_mock_response(message, socket.assigns.agent),
+      content: "LLM backend not configured. Agent chat requires a connected language model service.",
       timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
-    updated_messages = socket.assigns.chat_messages ++ [user_message, agent_response]
+    updated_messages = socket.assigns.chat_messages ++ [user_message, system_message]
 
     {:noreply,
      socket
@@ -436,8 +438,8 @@ defmodule PrismaticWeb.AgentDetailLive do
       <h3 class="text-lg font-semibold text-white mb-4">Performance Overview</h3>
       <div class="text-center py-12 text-gray-400">
         <.icon name="hero-chart-bar" class="w-12 h-12 mx-auto mb-2 opacity-50" />
-        <p>Performance charts and detailed metrics would be displayed here</p>
-        <p class="text-sm">Integration with monitoring systems required</p>
+        <p>No telemetry data source configured for this agent.</p>
+        <p class="text-sm mt-2">Connect a telemetry backend to see real performance metrics.</p>
       </div>
     </div>
     """
@@ -449,37 +451,45 @@ defmodule PrismaticWeb.AgentDetailLive do
       <div class="px-6 py-4 border-b border-white/5">
         <h3 class="text-lg font-semibold text-white">Interaction History</h3>
       </div>
-      <div class="divide-y divide-white/5">
-        <%= for interaction <- @history do %>
-          <div class="px-6 py-4">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center space-x-3">
-                <div class={[
-                  "w-2 h-2 rounded-full",
-                  case interaction.type do
-                    "success" -> "bg-green-400"
-                    "error" -> "bg-red-400"
-                    "warning" -> "bg-yellow-400"
-                    _ -> "bg-blue-400"
-                  end
-                ]}>
+      <%= if @history == [] do %>
+        <div class="text-center py-12 text-gray-400">
+          <.icon name="hero-clock" class="w-12 h-12 mx-auto mb-2 opacity-50" />
+          <p>No interactions recorded.</p>
+          <p class="text-sm mt-1">Interactions will appear here once this agent processes requests.</p>
+        </div>
+      <% else %>
+        <div class="divide-y divide-white/5">
+          <%= for interaction <- @history do %>
+            <div class="px-6 py-4">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                  <div class={[
+                    "w-2 h-2 rounded-full",
+                    case interaction.type do
+                      "success" -> "bg-green-400"
+                      "error" -> "bg-red-400"
+                      "warning" -> "bg-yellow-400"
+                      _ -> "bg-blue-400"
+                    end
+                  ]}>
+                  </div>
+                  <div>
+                    <p class="text-sm font-medium text-white">
+                      {interaction.action}
+                    </p>
+                    <p class="text-sm text-gray-400">
+                      {interaction.description}
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <p class="text-sm font-medium text-white">
-                    {interaction.action}
-                  </p>
-                  <p class="text-sm text-gray-400">
-                    {interaction.description}
-                  </p>
+                <div class="text-sm text-gray-400">
+                  {interaction.timestamp}
                 </div>
-              </div>
-              <div class="text-sm text-gray-400">
-                {interaction.timestamp}
               </div>
             </div>
-          </div>
-        <% end %>
-      </div>
+          <% end %>
+        </div>
+      <% end %>
     </div>
     """
   end
@@ -493,77 +503,34 @@ defmodule PrismaticWeb.AgentDetailLive do
   defp status_badge_class("INACTIVE"), do: "bg-red-500/10 text-red-300"
   defp status_badge_class(_), do: "bg-white/5 text-gray-300"
 
-  defp generate_mock_response(message, agent) do
-    responses = [
-      "I understand your request regarding '#{String.slice(message, 0, 20)}...'. As #{agent.name}, I can help you with #{agent.specialization}.",
-      "Thank you for reaching out. Based on my expertise in #{agent.specialization}, I can provide insights on your query.",
-      "I'm processing your request. My capabilities include #{(agent.capabilities || []) |> Enum.take(2) |> Enum.join(" and ")}.",
-      "As a #{agent.classification} agent, I'm well-equipped to handle this type of inquiry. Let me analyze your request."
-    ]
-
-    Enum.random(responses)
-  end
-
-  defp get_mock_performance_metrics do
+  # Returns empty performance metric cards indicating no telemetry data is available.
+  # These are honest placeholders — no fabricated numbers.
+  @spec get_empty_performance_metrics() :: [map()]
+  defp get_empty_performance_metrics do
     [
       %{
         name: "Response Time",
-        value: "1.2s",
+        value: "N/A",
         icon: "hero-clock",
-        color: "bg-blue-500"
+        color: "bg-gray-600"
       },
       %{
         name: "Success Rate",
-        value: "98.5%",
+        value: "N/A",
         icon: "hero-check-circle",
-        color: "bg-green-500"
+        color: "bg-gray-600"
       },
       %{
         name: "Total Queries",
-        value: "1,247",
+        value: "0",
         icon: "hero-chat-bubble-left-right",
-        color: "bg-purple-500"
+        color: "bg-gray-600"
       },
       %{
         name: "Uptime",
-        value: "99.9%",
+        value: "N/A",
         icon: "hero-signal",
-        color: "bg-indigo-500"
-      }
-    ]
-  end
-
-  defp get_mock_interaction_history do
-    [
-      %{
-        action: "Query Processed",
-        description: "Successfully processed OSINT query for business intelligence",
-        timestamp: "2 hours ago",
-        type: "success"
-      },
-      %{
-        action: "Configuration Updated",
-        description: "Agent parameters updated by system administrator",
-        timestamp: "1 day ago",
-        type: "info"
-      },
-      %{
-        action: "Performance Alert",
-        description: "Response time exceeded threshold for 5 minutes",
-        timestamp: "2 days ago",
-        type: "warning"
-      },
-      %{
-        action: "System Integration",
-        description: "Successfully integrated with new data source",
-        timestamp: "3 days ago",
-        type: "success"
-      },
-      %{
-        action: "Error Recovered",
-        description: "Temporary connection issue resolved automatically",
-        timestamp: "1 week ago",
-        type: "error"
+        color: "bg-gray-600"
       }
     ]
   end

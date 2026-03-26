@@ -138,16 +138,9 @@ defmodule PrismaticBlackboard.ProductionErrorHandling do
   @spec handle_call(atom(), term(), map() | term()) ::
           {:reply, term(), term()} | {:noreply, term()}
   @doc """
-  Handles call given  from and given state.
+  Handles call given from and given state.
 
-    iex> CircuitBreaker.handle_call(:value, arg_1, %{})
-    result
-
-    iex> CircuitBreaker.handle_call(:value, arg_2, %{})
-    result
-
-    iex> CircuitBreaker.handle_call(:value, arg_3, %{})
-    result
+  Supports `:check_state` to get the current circuit breaker state.
   """
   def handle_call(:check_state, _from, state) do
     new_state = maybe_half_open(state)

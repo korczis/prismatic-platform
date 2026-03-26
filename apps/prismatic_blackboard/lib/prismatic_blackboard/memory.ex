@@ -303,16 +303,9 @@ defmodule PrismaticBlackboard.Memory do
   @spec handle_call(term(), term(), map() | term()) ::
           {:reply, term(), term()} | {:noreply, term()}
   @doc """
-  Handles call given  from and given state.
+  Handles call given from and given state.
 
-    iex> State.handle_call(arg_1, arg_1, %{})
-    result
-
-    iex> State.handle_call(arg_2, arg_2, %{})
-    result
-
-    iex> State.handle_call(arg_3, arg_3, %{})
-    result
+  Returns statistics for all memory tiers.
   """
   def handle_call(:get_statistics, _from, state) do
     stats = %{

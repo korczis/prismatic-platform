@@ -135,16 +135,7 @@ defmodule PrismaticBlackboard.Telemetry do
   end
 
   @doc """
-  Executes detach handler.
-
-    iex> PrismaticBlackboard.Telemetry.detach_handler("id_1")
-    result
-
-    iex> PrismaticBlackboard.Telemetry.detach_handler("id_2")
-    result
-
-    iex> PrismaticBlackboard.Telemetry.detach_handler("id_3")
-    result
+  Detaches a telemetry handler by its handler ID.
   """
   @spec detach_handler(String.t() | integer()) :: term()
   def detach_handler(handler_id) do
@@ -371,16 +362,9 @@ defmodule PrismaticBlackboard.Telemetry do
   @spec handle_call(atom(), term(), map() | term()) ::
           {:reply, term(), term()} | {:noreply, term()}
   @doc """
-  Handles call given  from and given state.
+  Handles call given from and given state.
 
-    iex> PrismaticBlackboard.Telemetry.handle_call(:value, arg_1, %{})
-    result
-
-    iex> PrismaticBlackboard.Telemetry.handle_call(:value, arg_2, %{})
-    result
-
-    iex> PrismaticBlackboard.Telemetry.handle_call(:value, arg_3, %{})
-    result
+  Supports `:get_sampling_rate` to retrieve the current telemetry sampling rate.
   """
   def handle_call(:get_sampling_rate, _from, state) do
     {:reply, state.sampling_rate, state}
