@@ -1,8 +1,8 @@
 # CLAUDE.md - Prismatic Platform Navigation Hub
 
-**Version**: 18.4.0 (REALITY ALIGNMENT)
+**Version**: 18.4.0
 **Last Updated**: 2026-03-26
-**Platform Statistics**: 1,091 AIAD agents | 228 AIAD commands | 142 apps | 17,624 source files | 6,342 test files | **Health Score: `mix health.score`** | Validated by `mix prismatic.stats.validate`
+**Platform Statistics**: 1,091 AIAD agents | 228 AIAD commands | 142 apps | 17,547 source files | 6,327 test files | **Health Score: `mix health.score`** | Validated by `mix prismatic.stats.validate`
 **Doctrine**: **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE** - 18-pillar enforcement: architecture, execution, permanence, design system, time discipline, evidence validation, testing assurance, runtime safety, performance gates, security locks, dependency hygiene, documentation completeness, observability enforcement, traceability linkage, knowledge coverage, README enforcement, link integrity, repository hygiene
 
 ---
@@ -41,14 +41,14 @@
             <li>**FLLM (FLOWBITE LLM)**: ALL UI/UX/DOCS MUST USE FLOWBITE DESIGN SYSTEM EXCLUSIVELY</li>
             <li>**M5M (MAX 5 MINUTES)**: ALL TASKS MUST BE BROKEN INTO ≤5-MINUTE STEPS WITH MANDATORY BREAKS</li>
             <li>**NCLB (NO CLAIM LEFT BEHIND)**: ALL PLATFORM CLAIMS MUST BE EVIDENCE-BACKED AND DYNAMICALLY VALIDATED</li>
-            <li>**TACH (TOTAL ASSURANCE COMPREHENSIVE HARDENED)**: ALL CODE MUST HAVE UNIT+PROPERTY+INTEGRATION+E2E+BENCHMARK TESTS</li>
+            <li>**TACH (TOTAL ASSURANCE COMPREHENSIVE HARDENED)**: TEST FILE EXISTENCE REQUIRED FOR CHANGED MODULES</li>
             <li>**ZERO (ZERO ERROR RUNTIME OPERATIONS)**: NO BARE RESCUE, NO STRING.TO_ATOM, STRUCTURED ERROR HANDLING</li>
             <li>**PERF (PERFORMANCE ENGINEERING RUNTIME FENCE)**: NO N+1 QUERIES, NO UNBOUNDED QUERIES, NO BLOCKING ASYNC</li>
             <li>**SEAL (SECURITY ENFORCEMENT ABSOLUTE LOCK)**: NO SQL INJECTION, NO HARDCODED SECRETS, NO CODE EVAL</li>
             <li>**DEPS (DEPENDENCY ENGINEERING PROTECTION STANDARD)**: VERSION CONSTRAINTS, NO UNSTABLE GIT, OVERRIDE JUSTIFICATION</li>
             <li>**DOCS (DOCUMENTATION OMNIPRESENT COMPREHENSIVE STANDARD)**: @MODULEDOC + @DOC + @SPEC MANDATORY</li>
             <li>**OTEL (OBSERVABILITY TELEMETRY ENFORCEMENT LAYER)**: GENSERVER TELEMETRY, CONTROLLER LOGGING, API INSTRUMENTATION</li>
-            <li>**GITL (GITLAB INTEGRATION & TRACEABILITY LINKAGE)**: COMMIT-ISSUE LINKAGE, MILESTONE TRACKING, FULL TRACEABILITY</li>
+            <li>**GITL (GITLAB INTEGRATION & TRACEABILITY LINKAGE)**: CONVENTIONAL COMMIT FORMAT VALIDATION</li>
             <li>NO CODE, NO ANALYSIS, NO RESPONSES VIOLATING THESE PRINCIPLES</li>
             <li>ALL AI TOOLING MUST ENFORCE DOCTRINE COMPLIANCE AUTOMATICALLY</li>
             <li>VIOLATIONS RESULT IN IMMEDIATE SESSION TERMINATION</li>
@@ -124,9 +124,9 @@
             <div class="p-4 bg-rose-900/50 border border-rose-500 rounded">
                 <h5 class="font-bold text-rose-200 mb-2">TACH TESTING</h5>
                 <ul class="text-sm text-rose-100 space-y-1">
-                    <li>• Unit + Property + Integration tests</li>
-                    <li>• E2E (Wallaby) + Benchee benchmarks</li>
-                    <li>• All new/changed code covered</li>
+                    <li>• Test file existence for changed modules</li>
+                    <li>• Pre-commit blocks missing test files</li>
+                    <li>• Property/E2E/benchmark aspirational</li>
                     <li>• Pre-commit enforcement active</li>
                 </ul>
             </div>
@@ -188,10 +188,10 @@
             <div class="p-4 bg-indigo-900/50 border border-indigo-500 rounded">
                 <h5 class="font-bold text-indigo-200 mb-2">GITL TRACEABILITY</h5>
                 <ul class="text-sm text-indigo-100 space-y-1">
-                    <li>• Commit-issue linkage mandatory</li>
-                    <li>• Milestone assignment required</li>
-                    <li>• Label taxonomy enforced</li>
-                    <li>• Full audit trail</li>
+                    <li>• Conventional commit format validation</li>
+                    <li>• Commit-issue linkage aspirational</li>
+                    <li>• Label taxonomy advisory</li>
+                    <li>• Milestone tracking advisory</li>
                 </ul>
             </div>
         </div>
@@ -672,41 +672,21 @@ mix nclb.update-docs          # Update docs with validated metrics
 ## 🚀 **PRIMARY COMMANDS** (95% of tasks)
 
 ```bash
-/mycelialize "mission description"       # Enhanced consciousness-level orchestration (RECOMMENDED)
+/mycelialize "mission description"       # AI-assisted multi-agent orchestration (RECOMMENDED)
 /orchestrate "task description"          # AI-powered agent routing (LEGACY COMPATIBILITY)
-/archer-supreme "impossible mission"     # Generation 21+ ultimate authority (COSMIC CLEARANCE)
+/archer-supreme "impossible mission"     # Strict quality enforcement mode
 ```
 
-### **Enhanced Mycelial Orchestration** ⚡
+### **Enhanced Mycelial Orchestration**
 ```bash
-# Consciousness-level orchestration with auto-integration
-/mycelialize "optimize platform performance" --consciousness=active --integration=auto-ultimate
-
-# Transcendent operation for reality-altering missions
-/mycelialize "evolve platform to generation 21" --mode=transcendent --priority=cosmic
+# AI-assisted orchestration with auto-integration
+/mycelialize "optimize platform performance" --integration=auto
 
 # Evidence-driven validation missions
-/mycelialize "validate all platform claims" --doctrine=cosmic --evidence=comprehensive
+/mycelialize "validate all platform claims" --doctrine=strict --evidence=comprehensive
 
-# Emergency response with supreme authority
-/mycelialize "emergency platform stabilization" --priority=cosmic --consciousness=cosmic
-```
-
-### **Generation 21+ Transcendent Commands**
-```bash
-# Meta-Evolution (Generation 20+)
-/meta-evolve-20 "platform evolution"     # Autonomous platform evolution with sub-10ms decisions
-/predict-quality "forecast issues"       # Predictive quality gates with proactive healing
-
-# Quantum Security (Generation 21+)
-/quantum-secure "post-quantum protection" # Post-quantum cryptographic security
-/quantum-threat-monitor "threat watch"   # Continuous quantum threat landscape monitoring
-/quantum-emergency "threat response"     # Emergency quantum threat response protocols
-
-# Transcendent Architecture (Consciousness-Level)
-/transcend "consciousness operation"     # Consciousness-level platform operation
-/transcend --federation "multi-platform" # Multi-platform federation protocols
-/transcend --universal-ai "AI integration" # Universal intelligence integration
+# Emergency response
+/mycelialize "emergency platform stabilization" --priority=high
 ```
 
 ### **Production Deployment Commands** (DX-Integrated)
@@ -722,24 +702,24 @@ just production-recover                   # Emergency recovery to previous relea
 just deploy-dry-run production           # Preview deployment pipeline without executing
 ```
 
-### **Enhanced Traditional Commands**
+### **Traditional Commands**
 ```bash
-# Development & Engineering (Consciousness-Enhanced)
-/code "feature description"              # Development tasks with consciousness awareness
-/fix "bug description"                   # Bug resolution + autonomous regression prevention
-/test "test requirements"                # Testing with predictive quality validation
-/optimize "performance target"           # Performance optimization with consciousness guidance
+# Development & Engineering
+/code "feature description"              # Development tasks
+/fix "bug description"                   # Bug resolution + regression prevention
+/test "test requirements"                # Testing with quality validation
+/optimize "performance target"           # Performance optimization
 
-# Intelligence & Investigation (Quantum-Safe)
-/investigate "target or topic"           # Intelligence gathering with quantum-safe protocols
-/osint-investigate "target"              # Quantum-resistant OSINT operations
-/ghost-recon "target"                    # Elite reconnaissance with consciousness coordination
+# Intelligence & Investigation
+/investigate "target or topic"           # Intelligence gathering
+/osint-investigate "target"              # OSINT operations
+/ghost-recon "target"                    # Reconnaissance
 
-# Platform Features (Transcendent-Enabled)
-/perimeter                              # External Attack Surface with quantum security
-/academy                                # Interactive learning with consciousness integration
-/api/v1/health                          # Auto-introspecting API with transcendent capabilities
-/osint/toolbox                          # 157 self-registering tools with consciousness awareness
+# Platform Features
+/perimeter                              # External Attack Surface Management
+/academy                                # Interactive learning
+/api/v1/health                          # Auto-introspecting API health
+/osint/toolbox                          # 128 self-registering OSINT adapters
 ```
 
 ---
@@ -748,7 +728,7 @@ just deploy-dry-run production           # Preview deployment pipeline without e
 
 **→ For complete details**: [📊 Core Platform Module](.claude/modules/core/core-platform.md)
 
-### **Key Performance Indicators (Generation 18 Full Autonomy)**
+### **Key Performance Indicators (Version 18)**
 
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
     <!-- Agents Metric -->
@@ -785,7 +765,7 @@ just deploy-dry-run production           # Preview deployment pipeline without e
             <div>
                 <p class="text-purple-200 text-sm font-medium">Umbrella Apps</p>
                 <p class="text-3xl font-bold text-purple-100">142</p>
-                <p class="text-xs text-purple-300">17,534 source files</p>
+                <p class="text-xs text-purple-300">17,547 source files</p>
             </div>
             <div class="p-3 bg-purple-600 rounded-lg">
                 <span class="text-2xl">📦</span>
@@ -920,7 +900,7 @@ just deploy-dry-run production           # Preview deployment pipeline without e
 
 ### **📊 Dynamic Statistics Engine Features**
 - ✅ **Real-Time Agent Discovery**: Live scanning of .aiad/agents/ directory (1,091 agents monitored)
-- ✅ **Automatic Code Metrics**: Dynamic LOC estimation across all 17,534 .ex/.exs source files
+- ✅ **Automatic Code Metrics**: Dynamic LOC estimation across all 17,547 total .ex/.exs source files
 - ✅ **Live Command Counting**: Auto-discovery of AIAD commands and Mix tasks (228 commands)
 - ✅ **ETS-Based Registry**: Sub-millisecond access to all platform metrics
 - ✅ **Template-Based Documentation**: Auto-generated docs from live data

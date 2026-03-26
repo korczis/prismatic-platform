@@ -20,8 +20,8 @@ Prismatic is a monorepo intelligence platform with **142 OTP applications** in a
 | Metric | Value |
 |--------|-------|
 | **Umbrella Apps** | 142 |
-| **Source Files** | 17,624 `.ex`/`.exs` files |
-| **Test Files** | 6,342 |
+| **Source Files** | 17,547 `.ex`/`.exs` files |
+| **Test Files** | 6,327 |
 | **AIAD Agents** | 1,091 |
 | **AIAD Commands** | 228 |
 | **Mix Task Files** | 615 |
@@ -91,7 +91,7 @@ apps/
 ├── prismatic_dd/                 # Due diligence investigation system
 │
 ├── prismatic_osint_core/         # OSINT framework
-├── prismatic_osint_sources/      # 120+ OSINT adapters (self-registering)
+├── prismatic_osint_sources/      # 128 OSINT adapters (self-registering)
 ├── prismatic_osint_network/      # Network reconnaissance tools
 ├── prismatic_osint_eu_institutions/ # EU institutional data
 │
@@ -136,7 +136,7 @@ apps/
 
 ### OSINT Intelligence
 
-120+ self-registering OSINT adapters across 7 categories:
+128 self-registering OSINT adapters across 7 categories:
 
 | Category | Count | Examples |
 |----------|-------|---------|
