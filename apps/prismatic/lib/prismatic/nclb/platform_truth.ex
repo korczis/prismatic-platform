@@ -65,6 +65,7 @@ defmodule Prismatic.NCLB.PlatformTruth do
       hooks: compute_hooks(),
       mix_tasks: compute_mix_tasks(),
       doctrines: compute_doctrines(),
+      enforcement: compute_enforcement(),
       dependencies: compute_dependencies()
     }
   end
@@ -210,6 +211,52 @@ defmodule Prismatic.NCLB.PlatformTruth do
       end
 
     %{pillar_count: length(pillars), pillars: pillars}
+  end
+
+  @doc """
+  Compute enforcement breakdown: which pillars are blocking at pre-commit vs CI-only.
+
+  Reads the pre-commit hook to determine which pillars are in the --pillar flag.
+  All pillars listed in @all_pillars of Mix.Tasks.Check.Doctrines are CI-blocking.
+  """
+  @spec compute_enforcement() :: map()
+  def compute_enforcement do
+    pre_commit = Path.join(platform_root(), ".githooks/pre-commit")
+
+    blocking_pillars =
+      case File.read(pre_commit) do
+        {:ok, content} ->
+          case Regex.run(~r/--pillar\s+([\w,]+)/, content) do
+            [_, pillars_str] -> String.split(pillars_str, ",")
+            _ -> []
+          end
+
+        {:error, _} ->
+          []
+      end
+
+    # All implemented pillars from check.doctrines @all_pillars
+    all_implemented =
+      ~w(zero perf seal deps docs otel rdme tach nmnd nwb fllm m5m nclb nllb gitl know hygiene)
+
+    # 3NL is declared but has no enforcement module
+    declared_count = 18
+    implemented_count = length(all_implemented)
+
+    advisory_pillars =
+      Enum.reject(all_implemented, fn p -> p in blocking_pillars end)
+
+    %{
+      declared_pillars: declared_count,
+      implemented_pillars: implemented_count,
+      blocking_precommit: length(blocking_pillars),
+      blocking_precommit_list: blocking_pillars,
+      advisory_or_ci_only: length(advisory_pillars),
+      advisory_or_ci_only_list: advisory_pillars,
+      not_implemented: ["3nl"],
+      precommit_rate: Float.round(length(blocking_pillars) / declared_count * 100, 1),
+      ci_rate: Float.round(implemented_count / declared_count * 100, 1)
+    }
   end
 
   @doc """

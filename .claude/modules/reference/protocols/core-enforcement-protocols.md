@@ -1,8 +1,8 @@
 # Core Enforcement Protocols
 
-## 17-Pillar Doctrine (ALL SESSIONS)
+## 18-Pillar Doctrine (ALL SESSIONS)
 
-Every session must enforce all 17 pillars simultaneously:
+Every session must enforce all 18 pillars simultaneously (17 implemented, 3NL has no enforcement module):
 
 | Pillar | Enforcement | Validation Command |
 |--------|------------|-------------------|
