@@ -388,27 +388,17 @@ defmodule Prismatic.NCLB.PlatformTruth do
   """
   @spec compute_enforcement() :: map()
   def compute_enforcement do
-    pre_commit = Path.join(platform_root(), ".githooks/pre-commit")
+    blocking_pillars = parse_precommit_blocking_pillars()
 
-    blocking_pillars =
-      case File.read(pre_commit) do
-        {:ok, content} ->
-          case Regex.run(~r/--pillar\s+([\w,]+)/, content) do
-            [_, pillars_str] -> String.split(pillars_str, ",")
-            _ -> []
-          end
-
-        {:error, _} ->
-          []
-      end
-
-    # All implemented pillars from check.doctrines @all_pillars
+    # Canonical pillar list from Mix.Tasks.Check.Doctrines (single source of truth)
     all_implemented =
-      ~w(zero perf seal deps docs otel rdme tach nmnd nwb fllm m5m nclb nllb gitl know hygiene)
+      Mix.Tasks.Check.Doctrines.all_pillars()
+      |> Enum.map(&Atom.to_string/1)
 
-    # 3NL is declared but has no enforcement module
-    declared_count = 18
+    # 3NL is declared in documentation but has no static enforcement module.
+    # Declared count = implemented + 1 (for 3NL).
     implemented_count = length(all_implemented)
+    declared_count = implemented_count + 1
 
     advisory_pillars =
       Enum.reject(all_implemented, fn p -> p in blocking_pillars end)
@@ -714,21 +704,12 @@ defmodule Prismatic.NCLB.PlatformTruth do
           []
       end
 
-    hook_path = Path.join(root, ".githooks/pre-commit")
-
-    blocking =
-      case File.read(hook_path) do
-        {:ok, content} ->
-          case Regex.run(~r/--pillar\s+([\w,]+)/, content) do
-            [_, pillars] -> String.split(pillars, ",", trim: true)
-            _ -> []
-          end
-
-        {:error, _} ->
-          []
-      end
+    blocking = parse_precommit_blocking_pillars()
 
     ci_pillars = compute_ci_blocking_pillars()
+
+    # Canonical pillar count from Mix.Tasks.Check.Doctrines + 1 for 3NL (declared but unimplemented)
+    implemented_count = length(Mix.Tasks.Check.Doctrines.all_pillars())
 
     %{
       doctrine_checker_modules: checkers,
@@ -737,7 +718,7 @@ defmodule Prismatic.NCLB.PlatformTruth do
       precommit_blocking_count: length(blocking),
       ci_blocking: ci_pillars.pillars,
       ci_blocking_count: ci_pillars.count,
-      total_declared: 18,
+      total_declared: implemented_count + 1,
       not_implemented: ["3nl"]
     }
   end
@@ -778,6 +759,29 @@ defmodule Prismatic.NCLB.PlatformTruth do
       capability_claims: capabilities,
       enforcement_claims: enforcement
     }
+  end
+
+  @doc """
+  Parse the pre-commit hook to extract blocking doctrine pillars.
+
+  Returns the list of pillar name strings found in the `--pillar` flag
+  of `.githooks/pre-commit`. Used by both PlatformTruth and HealthScore
+  to avoid duplicating this parsing logic.
+  """
+  @spec parse_precommit_blocking_pillars() :: [String.t()]
+  def parse_precommit_blocking_pillars do
+    pre_commit = Path.join(platform_root(), ".githooks/pre-commit")
+
+    case File.read(pre_commit) do
+      {:ok, content} ->
+        case Regex.run(~r/--pillar\s+([\w,]+)/, content) do
+          [_, pillars_str] -> String.split(pillars_str, ",", trim: true)
+          _ -> []
+        end
+
+      {:error, _} ->
+        []
+    end
   end
 
   # --- Private helpers ---

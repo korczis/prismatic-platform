@@ -31,8 +31,8 @@ defmodule Prismatic.OSINT.GoogleDorks do
     # Check if pagination is requested
     case {Keyword.get(opts, :page), Keyword.get(opts, :per_page)} do
       {nil, nil} ->
-        # Return simple list without pagination
-        Repo.all(query)
+        # Return simple list without pagination (bounded to prevent OOM)
+        Repo.all(from q in query, limit: 5000)
 
       {page, per_page} ->
         # Return paginated results
@@ -119,7 +119,8 @@ defmodule Prismatic.OSINT.GoogleDorks do
   """
   @spec get_google_dork_by_slug(term()) :: {:ok, term()} | {:error, term()}
   def get_google_dork_by_slug(slug) do
-    Repo.all(GoogleDork)
+    from(g in GoogleDork, limit: 10_000)
+    |> Repo.all()
     |> Enum.find(fn dork -> GoogleDork.slug_from_name(dork.name) == slug end)
   end
 

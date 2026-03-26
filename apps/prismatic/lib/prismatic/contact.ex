@@ -28,7 +28,7 @@ defmodule Prismatic.Contact do
   """
   @spec list_inquiries() :: [Inquiry.t()]
   def list_inquiries do
-    Repo.all(from i in Inquiry, order_by: [desc: i.inserted_at])
+    Repo.all(from i in Inquiry, order_by: [desc: i.inserted_at], limit: 1000)
   end
 
   @doc """
@@ -42,7 +42,7 @@ defmodule Prismatic.Contact do
   """
   @spec list_inquiries_by_status(status()) :: [Inquiry.t()]
   def list_inquiries_by_status(status) do
-    Repo.all(from i in Inquiry, where: i.status == ^status, order_by: [desc: i.inserted_at])
+    Repo.all(from i in Inquiry, where: i.status == ^status, order_by: [desc: i.inserted_at], limit: 1000)
   end
 
   @doc """

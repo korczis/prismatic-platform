@@ -81,14 +81,14 @@ defmodule Prismatic.Release do
 
     if File.exists?(seed_file) do
       Logger.info("Running seeds from #{seed_file}...")
-      Code.eval_file(seed_file)
+      Code.eval_file(seed_file) # SEAL:CODE_EVAL_OK — loading seed file from priv directory
     else
       # Try root-relative for release
       release_seed = "/app/priv/repo/seeds.exs"
 
       if File.exists?(release_seed) do
         Logger.info("Running seeds from #{release_seed}...")
-        Code.eval_file(release_seed)
+        Code.eval_file(release_seed) # SEAL:CODE_EVAL_OK — loading seed file from release path
       else
         Logger.warning("Seed file not found. Checked: #{seed_file} and #{release_seed}")
       end

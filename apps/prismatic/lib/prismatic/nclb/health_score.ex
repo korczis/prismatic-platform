@@ -303,29 +303,21 @@ defmodule Prismatic.NCLB.HealthScore do
     str |> String.replace(",", "") |> String.to_integer()
   end
 
-  # Dynamically count enforced doctrine pillars from pre-commit hook
+  # Dynamically count enforced doctrine pillars from pre-commit hook.
+  # Uses PlatformTruth.parse_precommit_blocking_pillars/0 as single source of truth
+  # for pre-commit parsing logic.
   defp count_enforced_pillars do
-    root = PlatformTruth.platform_root()
-    hook_path = Path.join(root, ".githooks/pre-commit")
-
-    blocking =
-      case File.read(hook_path) do
-        {:ok, content} ->
-          case Regex.run(~r/--pillar\s+([a-z,]+)/, content) do
-            [_, pillars] ->
-              pillars |> String.split(",", trim: true) |> length()
-
-            _ ->
-              0
-          end
-
-        _ ->
-          0
-      end
+    blocking_pillars = PlatformTruth.parse_precommit_blocking_pillars()
+    blocking = length(blocking_pillars)
 
     # Advisory = pillars with real check modules but not in blocking path
     total_with_code =
-      Path.wildcard(Path.join([root, "apps/prismatic/lib/mix/tasks/check/doctrines/*.ex"]))
+      Path.wildcard(
+        Path.join([
+          PlatformTruth.platform_root(),
+          "apps/prismatic/lib/mix/tasks/check/doctrines/*.ex"
+        ])
+      )
       |> Enum.reject(&String.ends_with?(&1, "helpers.ex"))
       |> Enum.reject(&String.ends_with?(&1, "doctest_analyzer.ex"))
       |> length()
