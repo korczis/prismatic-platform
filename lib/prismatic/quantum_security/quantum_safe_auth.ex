@@ -535,7 +535,7 @@ defmodule Prismatic.QuantumSecurity.QuantumSafeAuth do
           case verify_token_signature(payload_binary, token_data, state) do
             {:ok, _verification_result} ->
               # Parse payload
-              token_payload = :erlang.binary_to_term(payload_binary)
+              token_payload = :erlang.binary_to_term(payload_binary, [:safe])
 
               # Check expiration
               if DateTime.before?(DateTime.utc_now(), token_payload.expires_at) do

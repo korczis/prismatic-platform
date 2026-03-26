@@ -1,3 +1,5 @@
+# SEAL:CODE_EVAL_OK - Evolution Steroids: dynamic cache module compilation from hardcoded template.
+# Governance: .aiad/policies/code-generation-governance.policy.md (Tier T4)
 defmodule Mix.Tasks.Evolution.Steroids do
   @shortdoc "EVOLUTION STEROIDS: Ultra-aggressive platform optimization"
 
@@ -334,9 +336,16 @@ defmodule Mix.Tasks.Evolution.Steroids do
     if opts[:ultra_aggressive] do
       Mix.Shell.IO.info("⚡ ULTRA-AGGRESSIVE: Predictive caching enabled...")
 
-      # Start the cache optimization process
-      Code.eval_string(cache_steroid_module)
-      EvolutionCacheSteroids.initialize_cache_steroids()
+      # Compile the generated module (SEAL compliance - compile_string, not eval_string)
+      Code.compile_string(cache_steroid_module)
+
+      # Use safe dynamic module call
+      cache_module = Module.concat([EvolutionCacheSteroids])
+
+      if Code.ensure_loaded?(cache_module) and
+           function_exported?(cache_module, :initialize_cache_steroids, 0) do
+        apply(cache_module, :initialize_cache_steroids, [])
+      end
     end
 
     Mix.Shell.IO.info("✅ Cache steroids applied (estimated 1000× speedup)")

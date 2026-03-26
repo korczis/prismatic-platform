@@ -677,10 +677,21 @@ defmodule Mix.Tasks.Mendel.Seed do
         %{}
     end
 
-    # Load custom config file if provided
+    # Load custom config file if provided (SEAL: path validated against project root)
+    # Governance: .aiad/policies/code-generation-governance.policy.md (Tier T5)
     file_config = if config_file && File.exists?(config_file) do
-      {config, _} = Code.eval_file(config_file)
-      config
+      # Validate config path is within project directory (prevent path traversal)
+      abs_config = Path.expand(config_file)
+      abs_root = Path.expand(".")
+
+      if String.starts_with?(abs_config, abs_root) and String.ends_with?(abs_config, ".exs") do
+        # SEAL:CODE_EVAL_OK - MENDEL config loading from validated project-local .exs file
+        {config, _} = Code.eval_file(config_file)
+        config
+      else
+        Mix.shell().error("Config file must be within project directory and end with .exs: #{config_file}")
+        %{}
+      end
     else
       %{}
     end
