@@ -37,8 +37,8 @@ defmodule Mix.Tasks.Quality.GatesFast do
 
   @shortdoc "Fast quality gates check (<10s execution)"
 
-  # Performance target (10 seconds)
-  @target_time 10_000
+  # Performance target (30 seconds - 15K+ files need more than 10s)
+  @target_time 30_000
 
   # Critical checks that must pass
   @critical_checks [

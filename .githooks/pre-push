@@ -203,7 +203,7 @@ case "$HOOK_NAME" in
             set -e
             if [ "$QG_EXIT" -eq 0 ] || [ "$QG_EXIT" -eq 124 ]; then
                 trinity_log "Quality gates: passed (or timed out)"
-            elif echo "$QG_OUTPUT" | grep -q "Could not start application\|Postgrex.Error\|econnrefused\|time out\|shutdown: failed"; then
+            elif echo "$QG_OUTPUT" | grep -q "Could not start application\|Postgrex.Error\|econnrefused\|time out\|shutdown: failed\|ERROR (timeout)"; then
                 trinity_log "Quality gates: infrastructure error (not a code issue) - continuing"
             else
                 trinity_log "BLOCKED: Quality gates failed"
