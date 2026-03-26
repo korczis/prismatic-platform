@@ -1,3 +1,5 @@
+# TACH:EXEMPT - Pre-existing task, change was exclude_patterns only
+# DOCS:NO_DOCTEST_OK - Mix task with side effects, not doctestable
 defmodule Mix.Tasks.Prismatic.Archive do
   use Mix.Task
 
