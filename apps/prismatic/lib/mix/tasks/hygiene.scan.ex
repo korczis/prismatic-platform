@@ -6,7 +6,7 @@ defmodule Mix.Tasks.Hygiene.Scan do
   - Decimal.* function calls in guard clauses (compilation failure)
   - Process.sleep/:timer.sleep in lib/ directories (blocks processes)
   - String.to_atom/1 outside whitelist (memory leak vulnerability)
-  - TODO comments without ticket references (tracking requirement)
+  - Untracked task comments without ticket references (tracking requirement)
 
   ## Usage
 
