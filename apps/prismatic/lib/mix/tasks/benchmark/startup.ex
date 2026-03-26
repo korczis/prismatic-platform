@@ -239,10 +239,14 @@ defmodule Mix.Tasks.Benchmark.Startup do
           mix_file = Path.join([apps_path, dir, "mix.exs"])
           File.exists?(mix_file)
         end)
-        |> Enum.map(fn dir ->
-          dir
-          |> String.replace("-", "_")
-          |> String.to_atom()
+        |> Enum.flat_map(fn dir ->
+          name = String.replace(dir, "-", "_")
+
+          try do
+            [String.to_existing_atom(name)]
+          rescue
+            ArgumentError -> []
+          end
         end)
         |> Enum.sort()
 
@@ -256,7 +260,7 @@ defmodule Mix.Tasks.Benchmark.Startup do
     try do
       Mix.Task.run("app.start", ["--no-compile"])
     rescue
-      _ -> :ok
+      _e in [RuntimeError, ArgumentError] -> :ok
     catch
       _, _ -> :ok
     end
@@ -396,7 +400,7 @@ defmodule Mix.Tasks.Benchmark.Startup do
           write_concurrency: Keyword.get(info, :write_concurrency, false)
         }
       rescue
-        _ -> nil
+        _e in [RuntimeError, ArgumentError] -> nil
       catch
         _, _ -> nil
       end

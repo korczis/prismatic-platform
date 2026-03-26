@@ -149,7 +149,7 @@ defmodule Mix.Tasks.Prismatic.Gen.Plugin do
         end
 
       app_str ->
-        String.to_atom(app_str)
+        String.to_existing_atom(app_str)
     end
   end
 

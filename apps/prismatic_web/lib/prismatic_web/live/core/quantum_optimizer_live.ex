@@ -292,7 +292,7 @@ defmodule PrismaticWeb.Core.QuantumOptimizerLive do
             <h2 class="text-lg font-semibold text-indigo-400 mb-3">🎯 Active Optimizations</h2>
 
             <div class="space-y-3 max-h-80 overflow-y-auto">
-              <%= if length(@active_optimizations) == 0 do %>
+              <%= if @active_optimizations == [] do %>
                 <div class="text-center py-8 text-gray-500">
                   <div class="text-4xl mb-2">🔍</div>
                   <div class="text-sm">No active optimizations</div>

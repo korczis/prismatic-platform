@@ -261,7 +261,7 @@ defmodule Mix.Tasks.SelfHeal do
   end
 
   defp handle_heal(component, opts) do
-    component_atom = String.to_atom(component)
+    component_atom = String.to_existing_atom(component)
 
     unless Map.get(opts, :quiet) do
       Mix.shell().info("Triggering healing for #{component}...")
@@ -366,9 +366,16 @@ defmodule Mix.Tasks.SelfHeal do
   end
 
   defp handle_set_mode(mode_str, opts) do
-    mode = String.to_atom(mode_str)
+    mode =
+      case mode_str do
+        "autonomous" -> :autonomous
+        "supervised" -> :supervised
+        "manual" -> :manual
+        "emergency" -> :emergency
+        _ -> nil
+      end
 
-    unless mode in [:autonomous, :supervised, :manual, :emergency] do
+    unless mode do
       Mix.shell().error("Invalid mode: #{mode_str}")
       Mix.shell().error("Valid modes: autonomous, supervised, manual, emergency")
       exit({:shutdown, 1})

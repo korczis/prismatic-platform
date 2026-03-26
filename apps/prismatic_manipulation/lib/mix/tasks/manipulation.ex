@@ -279,7 +279,13 @@ defmodule Mix.Tasks.Manipulation.Analyze do
 
     analysis_opts = [
       variant: :gray,
-      depth: String.to_atom(opts[:depth] || "standard"),
+      depth:
+        case opts[:depth] || "standard" do
+          "standard" -> :standard
+          "deep" -> :deep
+          "shallow" -> :shallow
+          other -> String.to_existing_atom(other)
+        end,
       include_modeling: Map.get(opts, :include_modeling, false)
     ]
 
@@ -465,14 +471,14 @@ defmodule Mix.Tasks.Manipulation.Techniques do
 
     filter_opts =
       if Map.get(opts, :category) do
-        Keyword.put(filter_opts, :category, String.to_atom(Map.get(opts, :category)))
+        Keyword.put(filter_opts, :category, String.to_existing_atom(Map.get(opts, :category)))
       else
         filter_opts
       end
 
     filter_opts =
       if Map.get(opts, :severity) do
-        Keyword.put(filter_opts, :severity, String.to_atom(Map.get(opts, :severity)))
+        Keyword.put(filter_opts, :severity, String.to_existing_atom(Map.get(opts, :severity)))
       else
         filter_opts
       end

@@ -162,7 +162,7 @@ defmodule Mix.Tasks.Agents.Version do
     else
       case rest do
         [command | command_args] when command in @commands ->
-          execute_command(String.to_atom(command), command_args, opts)
+          execute_command(String.to_existing_atom(command), command_args, opts)
 
         [unknown_command | _] ->
           Mix.shell().error("Unknown command: #{unknown_command}")

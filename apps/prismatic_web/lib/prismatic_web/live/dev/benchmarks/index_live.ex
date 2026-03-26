@@ -295,7 +295,7 @@ defmodule PrismaticWeb.DevTools.Benchmarks.IndexLive do
       <% end %>
     </div>
 
-    <%= if length(@files) == 0 do %>
+    <%= if @files == [] do %>
       <div class="text-center py-16">
         <.icon name="hero-chart-bar" class="w-16 h-16 text-gray-600 mx-auto mb-4" />
         <h3 class="text-lg font-medium text-white mb-2">No benchmark files found</h3>
@@ -348,7 +348,7 @@ defmodule PrismaticWeb.DevTools.Benchmarks.IndexLive do
       </div>
     </div>
 
-    <%= if length(@results) == 0 do %>
+    <%= if @results == [] do %>
       <div class="text-center py-16">
         <.icon name="hero-chart-bar-square" class="w-16 h-16 text-gray-600 mx-auto mb-4" />
         <h3 class="text-lg font-medium text-white mb-2">No benchmark results</h3>
@@ -432,7 +432,7 @@ defmodule PrismaticWeb.DevTools.Benchmarks.IndexLive do
         </div>
       <% end %>
 
-      <%= if length(@results) == 0 do %>
+      <%= if @results == [] do %>
         <div class="text-center py-16">
           <.icon name="hero-chart-bar" class="w-16 h-16 text-gray-600 mx-auto mb-4" />
           <h3 class="text-lg font-medium text-white mb-2">No benchmark results</h3>

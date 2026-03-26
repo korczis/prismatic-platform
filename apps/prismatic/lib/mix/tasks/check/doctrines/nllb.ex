@@ -1,60 +1,159 @@
 # TACH:EXEMPT - Enforcement infrastructure
+# KNOW:INTERNAL - Internal doctrine enforcement tool
 defmodule Mix.Tasks.Check.Doctrines.Nllb do
   @moduledoc """
-  NLLB (No Logical Loops Behind) enforcement.
+  NLLB (No Link Left Behind) doctrine enforcement.
 
-  Detects: infinite recursion without base case, unbounded loops,
-  recursive calls without termination conditions.
+  Validates internal link integrity across all markdown documentation files.
+  Every `[text](relative/path)` link in markdown files must resolve to an
+  existing file on disk. External URLs (http/https) are ignored.
+
+  ## Scanned locations
+
+  - Root: CLAUDE.md, README.md, AGENTS.md
+  - docs/**/*.md
+  - .claude/**/*.md
+  - .aiad/**/*.md
+
+  ## Exemptions
+
+  Files containing `# NLLB:EXEMPT` are skipped entirely.
+
+  ## Modes
+
+  - `--changed` (pre-commit): only checks staged .md files
+  - Full (CI): checks all markdown files in scanned locations
   """
 
   alias Mix.Tasks.Check.Doctrines.Helpers
 
+  @md_globs [
+    "CLAUDE.md",
+    "README.md",
+    "AGENTS.md",
+    "docs/**/*.md",
+    ".claude/**/*.md",
+    ".aiad/**/*.md"
+  ]
+
+  @doc """
+  Checks internal link integrity in markdown files.
+
+  In `--changed` mode, only staged .md files are checked.
+  In full mode, all markdown files matching the configured globs are checked.
+
+  Returns `:ok` when no broken links are found, or
+  `{:violations, list}` with one violation per broken link.
+  """
   @spec check([String.t()], keyword()) :: Helpers.check_result()
   def check(files, opts) do
-    files
-    |> Helpers.lib_files_only()
-    |> Enum.flat_map(&check_file(&1, opts))
+    target_files = collect_markdown_files(files, opts)
+
+    target_files
+    |> Enum.flat_map(&check_file/1)
     |> Helpers.to_result()
   end
 
-  defp check_file(file, _opts) do
-    content = Helpers.read_file(file)
+  @doc """
+  Collects markdown files to check based on mode.
 
-    if Helpers.exempt?(content, file, :nllb) or Helpers.comment_only_changes?(file) do
-      []
+  In `--changed` mode, filters the staged file list to only .md files
+  within the scanned locations. In full mode, expands all configured globs.
+  """
+  @spec collect_markdown_files([String.t()], keyword()) :: [String.t()]
+  def collect_markdown_files(files, opts) do
+    if opts[:changed] == true do
+      staged = if files != [], do: files, else: Helpers.staged_files()
+
+      Enum.filter(staged, fn f ->
+        String.ends_with?(f, ".md") and in_scanned_location?(f)
+      end)
     else
-      check_infinite_recursion(file, content)
+      @md_globs
+      |> Enum.flat_map(&Path.wildcard/1)
+      |> Enum.uniq()
+      |> Enum.sort()
     end
   end
 
-  defp check_infinite_recursion(file, content) do
-    if Helpers.has_marker?(content, "# NLLB:RECURSION_OK") do
+  @doc """
+  Extracts internal markdown links from content.
+
+  Returns a list of `{line_number, link_text, target_path}` tuples.
+  Skips external URLs (http://, https://, mailto:), anchor-only links (#...),
+  and absolute paths (/...) which are typically web routes.
+  """
+  @spec extract_internal_links(String.t()) :: [{pos_integer(), String.t(), String.t()}]
+  def extract_internal_links(content) do
+    content
+    |> String.split("\n")
+    |> Enum.with_index(1)
+    |> Enum.flat_map(fn {line, line_number} ->
+      Regex.scan(~r/\[([^\]]*)\]\(([^)]+)\)/, line)
+      |> Enum.flat_map(fn [_full, text, target] ->
+        target = strip_anchor(target)
+
+        if external_or_anchor?(target) or target == "" do
+          []
+        else
+          [{line_number, text, target}]
+        end
+      end)
+    end)
+  end
+
+  # --- Private ---
+
+  defp check_file(file) do
+    content = Helpers.read_file(file)
+
+    if Helpers.exempt?(content, file, :nllb) do
       []
     else
-      # Find recursive function definitions (function calls itself)
-      # This is a heuristic - look for def name... name( pattern
-      Regex.scan(~r/def\s+([a-z_][a-z0-9_?!]*)\s*\(/, content)
-      |> Enum.map(fn [_, func_name] -> func_name end)
-      |> Enum.uniq()
-      |> Enum.flat_map(fn func_name ->
-        # Count definitions (clauses) and self-calls
-        definitions = Regex.scan(~r/def\s+#{Regex.escape(func_name)}\s*\(/, content) |> length()
-        self_calls = Regex.scan(~r/(?<!def\s)#{Regex.escape(func_name)}\(/, content) |> length()
+      base_dir = Path.dirname(file)
 
-        # If function calls itself but has only 1 clause (no base case), warn
-        if self_calls > definitions and definitions == 1 do
+      content
+      |> extract_internal_links()
+      |> Enum.flat_map(fn {line_number, _text, target} ->
+        resolved = Path.expand(target, base_dir)
+
+        if File.exists?(resolved) do
+          []
+        else
           [
             Helpers.violation(
               file,
-              "POSSIBLE_INFINITE_RECURSION",
-              "Function '#{func_name}' is recursive with single clause (no base case?).",
-              :nllb
+              "BROKEN_LINK",
+              "Link target '#{target}' does not exist (resolved to #{resolved}).",
+              :nllb,
+              line_number
             )
           ]
-        else
-          []
         end
       end)
+    end
+  end
+
+  defp in_scanned_location?(path) do
+    # Root-level .md files
+    not String.contains?(path, "/") and String.ends_with?(path, ".md") or
+      String.starts_with?(path, "docs/") or
+      String.starts_with?(path, ".claude/") or
+      String.starts_with?(path, ".aiad/")
+  end
+
+  defp external_or_anchor?(target) do
+    String.starts_with?(target, "http://") or
+      String.starts_with?(target, "https://") or
+      String.starts_with?(target, "mailto:") or
+      String.starts_with?(target, "#") or
+      String.starts_with?(target, "/")
+  end
+
+  defp strip_anchor(target) do
+    case String.split(target, "#", parts: 2) do
+      [path, _anchor] -> path
+      [path] -> path
     end
   end
 end

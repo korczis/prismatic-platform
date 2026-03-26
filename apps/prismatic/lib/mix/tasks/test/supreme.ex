@@ -169,7 +169,7 @@ defmodule Mix.Tasks.Test.Supreme do
   end
 
   defp initialize_mission_context(opts) do
-    profile = Keyword.get(opts, :profile, "dev") |> String.to_atom()
+    profile = Keyword.get(opts, :profile, "dev") |> String.to_existing_atom()
     profile_config = @execution_profiles[profile] || @execution_profiles[:dev]
 
     apps = parse_apps_filter(Keyword.get(opts, :apps))

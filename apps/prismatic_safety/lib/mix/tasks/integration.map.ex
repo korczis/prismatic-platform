@@ -270,7 +270,7 @@ defmodule Mix.Tasks.Integration.Map do
   end
 
   defp handle_impact(app_name, opts) do
-    app_atom = String.to_atom(app_name)
+    app_atom = String.to_existing_atom(app_name)
     {:ok, impact} = CrossAppIntegrationMapper.analyze_impact(app_atom)
 
     if Map.get(opts, :json) do

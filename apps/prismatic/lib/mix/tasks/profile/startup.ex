@@ -617,7 +617,7 @@ defmodule Mix.Tasks.Profile.Startup do
         File.write!(svg_output, svg_content)
         IO.puts("Flame graph SVG: #{svg_output}")
       rescue
-        error ->
+        error in [RuntimeError, ArgumentError] ->
           IO.puts("[WARN] Could not generate SVG: #{inspect(error)}")
           IO.puts("Raw trace file available at: #{trace_output}")
           IO.puts("Convert manually with: flamegraph.pl < #{trace_output} > #{svg_output}")
@@ -647,7 +647,7 @@ defmodule Mix.Tasks.Profile.Startup do
       try do
         {:ok, _started} = Application.ensure_all_started(app)
       rescue
-        error ->
+        error in [RuntimeError, ArgumentError] ->
           IO.puts("  [WARN] Could not start #{app}: #{Exception.message(error)}")
       end
     end)
@@ -662,7 +662,7 @@ defmodule Mix.Tasks.Profile.Startup do
     try do
       {:ok, _started} = Application.ensure_all_started(app_atom)
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         IO.puts("  [ERROR] Could not start #{app_name}: #{Exception.message(error)}")
     end
   end
@@ -678,7 +678,7 @@ defmodule Mix.Tasks.Profile.Startup do
         Map.keys(apps_paths)
     end
   rescue
-    _ -> [:prismatic]
+    _e in [RuntimeError, ArgumentError] -> [:prismatic]
   end
 
   # ---------------------------------------------------------------------------
@@ -699,17 +699,12 @@ defmodule Mix.Tasks.Profile.Startup do
   defp parse_app(nil), do: nil
 
   defp parse_app(app_string) do
-    # Validate the app exists
-    app_atom =
-      try do
-        String.to_existing_atom(app_string)
-      rescue
-        ArgumentError ->
-          IO.puts("[WARN] App '#{app_string}' is not a known atom; will attempt startup anyway.")
-          String.to_atom(app_string)
-      end
-
-    to_string(app_atom)
+    String.to_existing_atom(app_string)
+    app_string
+  rescue
+    ArgumentError ->
+      IO.puts("[WARN] App '#{app_string}' is not a known atom; skipping.")
+      nil
   end
 
   # ---------------------------------------------------------------------------

@@ -122,7 +122,7 @@ defmodule Mix.Tasks.Product.Test do
   end
 
   defp test_specific_product(product_name, validate, verbose) do
-    product = String.to_atom(product_name)
+    product = String.to_existing_atom(product_name)
     IO.puts("Testing product: #{product}\n")
 
     System.put_env("PRISMATIC_PRODUCT", product_name)

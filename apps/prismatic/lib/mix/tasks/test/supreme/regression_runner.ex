@@ -994,7 +994,7 @@ defmodule Mix.Tasks.Test.Supreme.RegressionRunner do
 
     # Update regression baselines if no regressions detected
     baseline_path =
-      if results.success and length(results.breaking_changes) == 0 do
+      if results.success and results.breaking_changes == [] do
         update_regression_baselines(results)
       else
         nil

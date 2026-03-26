@@ -223,7 +223,7 @@ defmodule PrismaticWeb.Core.EvolutionControlLive do
             <h2 class="text-lg font-semibold text-blue-400 mb-3">🔄 Active Evolutions</h2>
 
             <div class="space-y-3 max-h-64 overflow-y-auto">
-              <%= if length(@active_evolutions) == 0 do %>
+              <%= if @active_evolutions == [] do %>
                 <div class="text-center py-8 text-gray-500">
                   <div class="text-4xl mb-2">💤</div>
                   <div class="text-sm">No active evolutions</div>

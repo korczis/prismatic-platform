@@ -70,7 +70,7 @@ defmodule Mix.Tasks.Check.Consistency do
       report_issues(all_issues)
     end
 
-    if length(all_issues) > 0 do
+    if all_issues != [] do
       Mix.raise("Cross-document consistency check failed: #{length(all_issues)} issue(s) found")
     end
   end

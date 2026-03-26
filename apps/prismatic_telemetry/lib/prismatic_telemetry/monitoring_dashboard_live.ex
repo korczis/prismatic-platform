@@ -835,7 +835,7 @@ defmodule PrismaticTelemetry.MonitoringDashboardLive do
   defp render_alerts(assigns) do
     ~H"""
     <div class="space-y-6">
-      <%= if length(@active_alerts) == 0 do %>
+      <%= if @active_alerts == [] do %>
         <div class="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-6 text-center">
           <svg class="mx-auto h-12 w-12 text-green-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />

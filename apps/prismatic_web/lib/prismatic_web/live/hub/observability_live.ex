@@ -502,7 +502,7 @@ defmodule PrismaticWeb.Hub.ObservabilityLive do
 
       <%!-- Alert list --%>
       <div class="bg-gray-900 border border-white/10 rounded-xl overflow-hidden">
-        <%= if length(@snapshot.active_alerts) == 0 do %>
+        <%= if @snapshot.active_alerts == [] do %>
           <div class="flex flex-col items-center justify-center py-16 text-gray-500">
             <.icon name="hero-check-circle" class="w-12 h-12 mb-3 text-green-500" />
             <p class="text-base font-medium text-gray-300">No active alerts</p>
@@ -536,7 +536,7 @@ defmodule PrismaticWeb.Hub.ObservabilityLive do
           <span class="text-xs text-gray-500">Based on {length(@snapshot.predictions)} trend signals</span>
         </div>
 
-        <%= if length(@snapshot.predictions) == 0 do %>
+        <%= if @snapshot.predictions == [] do %>
           <div class="flex flex-col items-center justify-center py-12 text-gray-500">
             <.icon name="hero-chart-bar" class="w-10 h-10 mb-3 text-gray-600" />
             <p class="text-sm text-gray-400">Insufficient data for predictions</p>

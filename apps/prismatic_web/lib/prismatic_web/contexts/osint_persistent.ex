@@ -734,7 +734,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
         error
     end
   rescue
-    e ->
+    e in [RuntimeError, ArgumentError] ->
       Logger.warning("[OsintPersistent] Failed to list investigations: #{inspect(e)}")
       {:error, "Database query failed: #{Exception.message(e)}"}
   end
@@ -766,15 +766,18 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   """
   @spec get_investigation_details(term()) :: {:ok, term()} | {:error, term()}
   def get_investigation_details(_id) do
-    # Mock implementation
-    {:ok,
-     %{
-       sources_analyzed: 25,
-       verification_results: [],
-       analysis_timeline: [],
-       risk_assessment: %{},
-       recommendations: []
-     }}
+    # Mock implementation - returns static data until real implementation
+    details = %{
+      sources_analyzed: 25,
+      verification_results: [],
+      analysis_timeline: [],
+      risk_assessment: %{},
+      recommendations: []
+    }
+
+    {:ok, details}
+  rescue
+    e in [RuntimeError, ArgumentError] -> {:error, Exception.message(e)}
   end
 
   @doc """
@@ -784,7 +787,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   def get_investigation_metrics do
     Investigations.get_investigation_metrics()
   rescue
-    e ->
+    e in [RuntimeError, ArgumentError] ->
       Logger.warning("[OsintPersistent] Failed to get investigation metrics: #{inspect(e)}")
 
       {:ok,

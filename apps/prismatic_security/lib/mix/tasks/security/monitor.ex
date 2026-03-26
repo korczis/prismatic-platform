@@ -339,7 +339,13 @@ defmodule Mix.Tasks.Security.Monitor do
   end
 
   defp handle_export_audit_trail(opts) do
-    format = String.to_atom(opts[:format] || "json")
+    format =
+      case opts[:format] || "json" do
+        "json" -> :json
+        "csv" -> :csv
+        "xml" -> :xml
+        other -> String.to_existing_atom(other)
+      end
     output_file = Map.get(opts, :output)
 
     Mix.shell().info("Exporting audit trail in #{format} format...")

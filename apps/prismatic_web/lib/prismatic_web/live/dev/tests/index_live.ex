@@ -614,7 +614,7 @@ defmodule PrismaticWeb.DevTools.Tests.IndexLive do
         </div>
       <% end %>
 
-      <%= if length(@history) == 0 do %>
+      <%= if @history == [] do %>
         <div class="text-center py-16">
           <.icon name="hero-clock" class="w-16 h-16 text-gray-600 mx-auto mb-4" />
           <h3 class="text-lg font-medium text-white mb-2">No test history</h3>

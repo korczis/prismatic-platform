@@ -138,7 +138,13 @@ defmodule Mix.Tasks.Quality.Predict do
   defp show_horizon_prediction(horizon_str, opts) do
     alias Prismatic.Safety.Prediction.QualityPredictionEngine
 
-    horizon = String.to_atom(horizon_str)
+    horizon =
+      case horizon_str do
+        "short" -> :short
+        "medium" -> :medium
+        "long" -> :long
+        _ -> String.to_existing_atom(horizon_str)
+      end
 
     case QualityPredictionEngine.get_prediction(horizon) do
       {:ok, prediction} ->

@@ -440,7 +440,7 @@ defmodule PrismaticTelemetry.ObservabilityDashboardLive do
                 </div>
               <% end %>
 
-              <%= if length(@alerts) == 0 do %>
+              <%= if @alerts == [] do %>
                 <div class="text-center py-8">
                   <p class="text-gray-400">No active alerts</p>
                 </div>
@@ -584,7 +584,7 @@ defmodule PrismaticTelemetry.ObservabilityDashboardLive do
             </tbody>
           </table>
 
-          <%= if length(@alerts) == 0 do %>
+          <%= if @alerts == [] do %>
             <div class="text-center py-12">
               <div class="text-gray-400">
                 <svg class="mx-auto h-12 w-12 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">

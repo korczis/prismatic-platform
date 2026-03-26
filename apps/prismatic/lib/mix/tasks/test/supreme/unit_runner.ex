@@ -220,7 +220,7 @@ defmodule Mix.Tasks.Test.Supreme.UnitRunner do
       source_files: source_files,
       test_count: length(test_files),
       source_count: length(source_files),
-      has_tests: length(test_files) > 0,
+      has_tests: test_files != [],
       categories: categorize_app(app_name, test_files)
     }
   end

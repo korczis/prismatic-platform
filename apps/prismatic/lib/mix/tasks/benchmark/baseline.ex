@@ -235,7 +235,7 @@ defmodule Mix.Tasks.Benchmark.Baseline do
   defp print_baseline_details(path) do
     case File.read(path) do
       {:ok, data} ->
-        suite = :erlang.binary_to_term(data)
+        suite = :erlang.binary_to_term(data, [:safe])
 
         Enum.each(suite.scenarios, fn scenario ->
           stats = scenario.run_time_data.statistics

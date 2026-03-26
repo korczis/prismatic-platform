@@ -468,7 +468,7 @@ defmodule PrismaticWeb.DevTools.Docs.IndexLive do
       <% end %>
     </div>
 
-    <%= if length(@docs) == 0 do %>
+    <%= if @docs == [] do %>
       <div class="text-center py-16">
         <.icon name="hero-document-text" class="w-16 h-16 text-gray-600 mx-auto mb-4" />
         <h3 class="text-lg font-medium text-white mb-2">No documentation found</h3>

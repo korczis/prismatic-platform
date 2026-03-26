@@ -1032,13 +1032,13 @@ defmodule Prismatic.SEADF.SelfModification.CodeGenerator do
   end
 
   defp compile_in_sandbox(ast, _name) do
-    # Compile in isolated environment
-    {module, _} = Code.eval_quoted(ast)
+    # Compile in isolated environment using compile_quoted (SEAL: no eval_quoted)
+    [{module, _}] = Code.compile_quoted(ast)
     module
   end
 
   defp compile_directly(ast) do
-    {module, _} = Code.eval_quoted(ast)
+    [{module, _}] = Code.compile_quoted(ast)
     module
   end
 

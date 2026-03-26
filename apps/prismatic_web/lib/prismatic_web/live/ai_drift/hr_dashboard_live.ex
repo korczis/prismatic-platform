@@ -310,7 +310,7 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
                   </button>
                 </div>
               </div>
-              <div :if={length(@active_alerts) == 0} class="text-gray-400 text-center py-4">
+              <div :if={@active_alerts == []} class="text-gray-400 text-center py-4">
                 No active alerts
               </div>
             </div>
@@ -417,7 +417,7 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
                       <span :if={decision.violations != []} class="text-red-400">
                         {length(decision.violations)}
                       </span>
-                      <span :if={length(decision.violations) == 0} class="text-green-400">0</span>
+                      <span :if={decision.violations == []} class="text-green-400">0</span>
                     </td>
                     <td class="py-2 text-gray-400">
                       {format_time_ago(decision.timestamp)}

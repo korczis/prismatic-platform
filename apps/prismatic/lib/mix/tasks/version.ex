@@ -38,7 +38,7 @@ defmodule Mix.Tasks.Version do
   end
 
   def run(["bump", type]) when type in ["patch", "minor", "major"] do
-    type_atom = String.to_atom(type)
+    type_atom = String.to_existing_atom(type)
     old_version = get_current_version()
     new_version = bump_version(old_version, type_atom)
 

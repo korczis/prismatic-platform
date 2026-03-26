@@ -101,7 +101,13 @@ defmodule Mix.Tasks.GeneticEvolve do
     end
 
     target = parse_target(List.first(args))
-    scope = String.to_atom(Keyword.get(options, :scope, "platform"))
+    scope =
+      case Keyword.get(options, :scope, "platform") do
+        "platform" -> :platform
+        "module" -> :module
+        "function" -> :function
+        other -> String.to_existing_atom(other)
+      end
     population_size = Keyword.get(options, :population_size, 50)
     generations = Keyword.get(options, :generations, 10)
     fitness_threshold = Keyword.get(options, :fitness_threshold, 80.0)

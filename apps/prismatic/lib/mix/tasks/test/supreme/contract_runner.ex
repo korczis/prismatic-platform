@@ -67,7 +67,7 @@ defmodule Mix.Tasks.Test.Supreme.ContractRunner do
     violations = Enum.flat_map(results, & &1.violations)
     validated = Enum.sum(Enum.map(results, & &1.passed))
 
-    if nmnd in [:blocking, :supreme] and length(violations) > 0 do
+    if nmnd in [:blocking, :supreme] and violations != [] do
       Logger.error(
         "[ContractRunner] NM/ND VIOLATION: #{length(violations)} contract violations detected"
       )

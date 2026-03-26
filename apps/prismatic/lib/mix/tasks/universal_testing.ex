@@ -137,11 +137,15 @@ defmodule Mix.Tasks.UniversalTesting do
     router_modules =
       apps
       |> Enum.flat_map(fn app ->
-        app_atom = String.to_atom(app)
+        try do
+          app_atom = String.to_existing_atom(app)
 
-        case Application.spec(app_atom, :modules) do
-          nil -> []
-          modules -> Enum.filter(modules, &router_module?/1)
+          case Application.spec(app_atom, :modules) do
+            nil -> []
+            modules -> Enum.filter(modules, &router_module?/1)
+          end
+        rescue
+          ArgumentError -> []
         end
       end)
 
@@ -172,17 +176,22 @@ defmodule Mix.Tasks.UniversalTesting do
       []
     end
   rescue
-    _ -> []
+    UndefinedFunctionError -> []
+    RuntimeError -> []
   end
 
   defp discover_public_modules(apps) do
     apps
     |> Enum.flat_map(fn app ->
-      app_atom = String.to_atom(app)
+      try do
+        app_atom = String.to_existing_atom(app)
 
-      case Application.spec(app_atom, :modules) do
-        nil -> []
-        modules -> modules
+        case Application.spec(app_atom, :modules) do
+          nil -> []
+          modules -> modules
+        end
+      rescue
+        ArgumentError -> []
       end
     end)
     |> Enum.filter(fn mod ->
@@ -200,7 +209,7 @@ defmodule Mix.Tasks.UniversalTesting do
       not String.starts_with?(to_string(name), "_")
     end)
   rescue
-    _ -> false
+    _e in [RuntimeError, ArgumentError] -> false
   end
 
   defp test_module?(module) do
@@ -216,11 +225,15 @@ defmodule Mix.Tasks.UniversalTesting do
   defp discover_genservers(apps) do
     apps
     |> Enum.flat_map(fn app ->
-      app_atom = String.to_atom(app)
+      try do
+        app_atom = String.to_existing_atom(app)
 
-      case Application.spec(app_atom, :modules) do
-        nil -> []
-        modules -> Enum.filter(modules, &genserver_module?/1)
+        case Application.spec(app_atom, :modules) do
+          nil -> []
+          modules -> Enum.filter(modules, &genserver_module?/1)
+        end
+      rescue
+        ArgumentError -> []
       end
     end)
     |> Enum.sort()
@@ -240,7 +253,7 @@ defmodule Mix.Tasks.UniversalTesting do
 
     behaviour in behaviours
   rescue
-    _ -> false
+    _e in [RuntimeError, ArgumentError] -> false
   end
 
   # --- Coverage Analysis ---
@@ -351,7 +364,7 @@ defmodule Mix.Tasks.UniversalTesting do
     |> Enum.map(&File.read!/1)
     |> Enum.join("\n")
   rescue
-    _ -> ""
+    _e in [RuntimeError, ArgumentError] -> ""
   end
 
   defp module_to_test_path(module) do

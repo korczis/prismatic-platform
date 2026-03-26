@@ -603,5 +603,5 @@ defmodule Mix.Tasks.Invariants.Check do
   defp safe_level_atom("L0"), do: :L0
   defp safe_level_atom("L1"), do: :L1
   defp safe_level_atom("L2"), do: :L2
-  defp safe_level_atom(other), do: String.to_atom(other)
+  defp safe_level_atom(_other), do: :L0
 end

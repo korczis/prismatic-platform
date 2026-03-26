@@ -408,7 +408,7 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
       <div class="bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">Active A/B Tests</h3>
 
-        <div :if={length(@ab_tests || []) == 0} class="text-center py-8">
+        <div :if={(@ab_tests || []) == []} class="text-center py-8">
           <p class="text-gray-400">No active A/B tests</p>
         </div>
 
@@ -510,7 +510,7 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
       <div class="bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">Active Deployments</h3>
 
-        <div :if={length(@deployments || []) == 0} class="text-center py-8">
+        <div :if={(@deployments || []) == []} class="text-center py-8">
           <p class="text-gray-400">No active deployments</p>
         </div>
 
@@ -915,7 +915,7 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
       <div class="bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">Active Alerts</h3>
 
-        <div :if={length(@active_alerts || []) == 0} class="text-center py-8">
+        <div :if={(@active_alerts || []) == []} class="text-center py-8">
           <p class="text-gray-400">No active alerts</p>
         </div>
 

@@ -82,7 +82,10 @@ defmodule Mix.Tasks.Check.Doctrines.Zero do
         if check_name == "BARE_RESCUE" do
           Enum.reject(matches, fn {line_num, _text} ->
             next = Enum.at(lines_list, line_num)
-            next != nil and Regex.match?(~r/^\s+\w+\s+in\s+\[/, next)
+
+            next != nil and
+              (Regex.match?(~r/^\s+\w+\s+in\s+\[/, next) or
+                 Regex.match?(~r/^\s+[A-Z]\w+(\.\w+)*\s*->/, next))
           end)
         else
           matches

@@ -263,13 +263,10 @@ defmodule Mix.Tasks.Storage.Import do
       end
     rescue
       ArgumentError ->
-        # Atom doesn't exist, check if it's in our allowed list by string comparison
-        allowed_strings = Enum.map(allowed_atoms, &Atom.to_string/1)
-
-        if string in allowed_strings do
-          String.to_atom(string)
-        else
-          raise ArgumentError, "Invalid atom: #{string}. Allowed: #{inspect(allowed_atoms)}"
+        # Atom doesn't exist, find matching atom from allowed list
+        case Enum.find(allowed_atoms, fn a -> Atom.to_string(a) == string end) do
+          nil -> raise ArgumentError, "Invalid atom: #{string}. Allowed: #{inspect(allowed_atoms)}"
+          atom -> atom
         end
     end
   end

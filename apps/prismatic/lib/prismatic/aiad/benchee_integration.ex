@@ -546,7 +546,9 @@ defmodule Prismatic.AIAD.BencheeIntegration do
       |> String.downcase()
       |> String.replace(~r/[^a-z0-9]+/, "_")
       |> String.trim("_")
-      |> String.to_atom()
+      |> String.to_existing_atom()
+    rescue
+      ArgumentError -> :unknown_scenario
     end
 
     @spec output_path(String.t()) :: String.t()

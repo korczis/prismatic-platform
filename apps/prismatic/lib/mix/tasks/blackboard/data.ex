@@ -831,7 +831,7 @@ defmodule Mix.Tasks.Blackboard.Import do
         Jason.decode!(content)
 
       :binary ->
-        :erlang.binary_to_term(content)
+        :erlang.binary_to_term(content, [:safe])
 
       :yaml ->
         decode_yaml(content)

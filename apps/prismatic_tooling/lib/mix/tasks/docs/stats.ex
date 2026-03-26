@@ -178,7 +178,7 @@ defmodule Mix.Tasks.Docs.Stats do
     Mix.shell().info("Applications with Missing Documentation:")
     Mix.shell().info("")
 
-    if length(stats.missing_files) == 0 do
+    if stats.missing_files == [] do
       Mix.shell().info("  All applications have complete documentation!")
     else
       for missing <- stats.missing_files do

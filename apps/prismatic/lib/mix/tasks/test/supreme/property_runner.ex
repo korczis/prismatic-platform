@@ -125,7 +125,7 @@ defmodule Mix.Tasks.Test.Supreme.PropertyRunner do
       %{
         app: app_name,
         path: app_path,
-        has_property_tests: length(property_files) > 0,
+        has_property_tests: property_files != [],
         should_have_property_tests: should_have,
         property_test_files: property_files,
         source_candidate_modules: candidate_modules
@@ -307,7 +307,7 @@ defmodule Mix.Tasks.Test.Supreme.PropertyRunner do
 
     Logger.info("[PropertyRunner] Total properties exercised: #{total_props}")
 
-    if length(failed_apps) > 0 do
+    if failed_apps != [] do
       Logger.warning("[PropertyRunner] FAILED apps: #{Enum.join(failed_apps, ", ")}")
     end
 
@@ -316,7 +316,7 @@ defmodule Mix.Tasks.Test.Supreme.PropertyRunner do
       |> Enum.reject(fn a -> Enum.any?(apps_with, &(&1.app == a.app)) end)
       |> Enum.map(& &1.app)
 
-    if length(gaps) > 0 do
+    if gaps != [] do
       severity = if nmnd in [:blocking, :supreme], do: :error, else: :warning
 
       Logger.log(

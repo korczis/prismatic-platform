@@ -281,8 +281,12 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
   # Component parsers
   defp parse_components(nil), do: [:coordinator, :logic, :neural, :linguistic, :trinity_gate]
 
+  @valid_components ~w(coordinator logic neural linguistic trinity_gate)a
   defp parse_components(component) when is_binary(component) do
-    [String.to_atom(component)]
+    atom = String.to_existing_atom(component)
+    if atom in @valid_components, do: [atom], else: @valid_components
+  rescue
+    ArgumentError -> @valid_components
   end
 
   defp parse_node_sizes(nil), do: @default_node_sizes
@@ -296,7 +300,9 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
   defp parse_scenarios(nil), do: @default_scenarios
 
   defp parse_scenarios(scenario) when is_binary(scenario) do
-    [String.to_atom(scenario)]
+    [String.to_existing_atom(scenario)]
+  rescue
+    ArgumentError -> @default_scenarios
   end
 
   # Benchmark environment setup

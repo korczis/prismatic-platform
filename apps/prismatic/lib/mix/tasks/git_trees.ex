@@ -566,7 +566,7 @@ defmodule Mix.Tasks.GitTrees do
 
       [query | _] ->
         cache_file = Keyword.get(opts, :cache, "git_trees_cache.json")
-        search_type = Keyword.get(opts, :type, "function") |> String.to_atom()
+        search_type = Keyword.get(opts, :type, "function") |> safe_type_atom()
 
         case load_cache(cache_file) do
           {:ok, cache} ->
@@ -690,7 +690,7 @@ defmodule Mix.Tasks.GitTrees do
 
       [query | _] ->
         cache_file = Keyword.get(opts, :cache, "git_trees_cache.json")
-        lookup_type = Keyword.get(opts, :type, "files_by_function") |> String.to_atom()
+        lookup_type = Keyword.get(opts, :type, "files_by_function") |> safe_type_atom()
 
         case load_cache(cache_file) do
           {:ok, cache} ->
@@ -1163,4 +1163,12 @@ defmodule Mix.Tasks.GitTrees do
   end
 
   defp sanitize_for_json(data), do: data
+
+  @valid_types ~w(function module files_by_function modules_by_pattern)a
+  defp safe_type_atom(str) when is_binary(str) do
+    atom = String.to_existing_atom(str)
+    if atom in @valid_types, do: atom, else: :function
+  rescue
+    ArgumentError -> :function
+  end
 end
