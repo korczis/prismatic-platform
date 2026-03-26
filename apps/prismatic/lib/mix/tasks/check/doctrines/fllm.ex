@@ -22,6 +22,16 @@ defmodule Mix.Tasks.Check.Doctrines.Fllm do
     "phoenix.css"
   ]
 
+  @doc """
+  Check the given list of files for FLLM CSS hygiene violations.
+
+  Returns `:ok` if no violations found, or `{:violations, list}` with details.
+
+  ## Examples
+
+      iex> Mix.Tasks.Check.Doctrines.Fllm.check([], [])
+      :ok
+  """
   @spec check([String.t()], keyword()) :: Helpers.check_result()
   def check(files, _opts) do
     # Filter template/LiveView files from input

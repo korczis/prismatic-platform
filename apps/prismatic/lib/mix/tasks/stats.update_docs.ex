@@ -156,19 +156,17 @@ defmodule Mix.Tasks.Stats.UpdateDocs do
 
     {updated, change_count} =
       Enum.reduce(replacements, {original, 0}, fn {regex, replacement}, {content, count} ->
-        matches = Regex.scan(regex, content) |> length()
+        scan_results = Regex.scan(regex, content)
 
-        if matches > 0 do
+        if scan_results != [] do
           new_content = Regex.replace(regex, content, replacement)
 
           if new_content != content do
             actual_changes =
-              Regex.scan(regex, content)
-              |> Enum.count(fn [match | _] -> match != replacement end)
+              Enum.count(scan_results, fn [match | _] -> match != replacement end)
 
             if opts[:verbose] && actual_changes > 0 do
-              Regex.scan(regex, content)
-              |> Enum.each(fn [match | _] ->
+              Enum.each(scan_results, fn [match | _] ->
                 if match != replacement do
                   Mix.shell().info("  #{rel_path}: \"#{match}\" -> \"#{replacement}\"")
                 end

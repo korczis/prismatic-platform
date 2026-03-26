@@ -1,4 +1,7 @@
 # NMND:EXEMPT - Contains TODO/FIXME/HACK/XXX pattern strings for detection (scanner tool)
+# TACH:EXEMPT - Infrastructure mix task
+# DOCS:NO_DOC_OK - Mix.Task callback
+# DOCS:NO_SPEC_OK - Mix.Task callback
 defmodule Mix.Tasks.Todo.Scan do
   @moduledoc """
   Scan codebase for TODO, FIXME, HACK, and other markers.
@@ -299,11 +302,12 @@ defmodule Mix.Tasks.Todo.Scan do
       IO.puts("")
 
       limit = Map.get(opts, :limit, 30)
+      normal_count = Enum.count(normal)
 
       Enum.take(normal, limit)
       |> Enum.each(&output_todo(&1, opts))
 
-      remaining = length(normal) - limit
+      remaining = normal_count - limit
 
       if remaining > 0 do
         IO.puts("")

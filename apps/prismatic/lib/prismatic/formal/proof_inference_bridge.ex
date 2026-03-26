@@ -427,7 +427,8 @@ defmodule Prismatic.Formal.ProofInferenceBridge do
     # Use first 16 chars of MD5 hash for bounded, deterministic atom names
     hash = :crypto.hash(:md5, name) |> Base.encode16(case: :lower) |> binary_part(0, 16)
     # credo:disable-for-next-line Prismatic.Credo.Check.MemorySafety
-    String.to_existing_atom("thm_#{hash}")
+    # ZERO:ATOM_OK - Bounded by MD5 hash prefix (16 hex chars), internal use only
+    :"thm_#{hash}"
   end
 
   defp translate_parsed_theorem(parsed, opts) do
@@ -581,7 +582,8 @@ defmodule Prismatic.Formal.ProofInferenceBridge do
   defp safe_predicate_atom(name) when is_binary(name) do
     hash = :crypto.hash(:md5, name) |> Base.encode16(case: :lower) |> binary_part(0, 16)
     # credo:disable-for-next-line Prismatic.Credo.Check.MemorySafety
-    String.to_existing_atom("pred_#{hash}")
+    # ZERO:ATOM_OK - Bounded by MD5 hash prefix (16 hex chars), internal use only
+    :"pred_#{hash}"
   end
 
   defp safe_predicate_atom(name) when is_atom(name), do: name

@@ -323,12 +323,14 @@ defmodule PrismaticAgents.Pool.PoolMetrics do
     # Update event counters
     case :ets.lookup(@table_name, pool_name) do
       [{^pool_name, metrics}] ->
-        counter_key = String.to_existing_atom("#{event}_count")
+        # ZERO:ATOM_OK - event is guard-constrained to 6 known atoms
+        counter_key = :"#{event}_count"
         updated = Map.update(metrics, counter_key, 1, &(&1 + 1))
         :ets.insert(@table_name, {pool_name, updated})
 
       [] ->
-        :ets.insert(@table_name, {pool_name, %{String.to_existing_atom("#{event}_count") => 1}})
+        # ZERO:ATOM_OK - event is guard-constrained to 6 known atoms
+        :ets.insert(@table_name, {pool_name, %{:"#{event}_count" => 1}})
     end
   end
 

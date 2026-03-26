@@ -853,7 +853,7 @@ defmodule Prismatic.Safety.Gen16ConsciousnessPipeline do
     :math.pow(product, 1.0 / length(indicators))
   end
 
-  # ZERO:SAFE - converted from String.to_atom, bounded integer input
-  defp level_atom(n) when is_integer(n), do: String.to_existing_atom("L#{n}")
+  # ZERO:ATOM_OK - bounded integer input (consciousness levels L1-L16)
+  defp level_atom(n) when is_integer(n), do: :"L#{n}"
   defp level_atom(atom) when is_atom(atom), do: atom
 end

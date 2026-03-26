@@ -46,6 +46,20 @@ defmodule Prismatic.NCLB.PlatformMetrics do
 
   # Client API
 
+  @doc """
+  Start the PlatformMetrics GenServer.
+
+  ## Options
+
+    * `:collection_interval_ms` - interval between metric collections (default: 30_000)
+
+  ## Examples
+
+      iex> Prismatic.NCLB.PlatformMetrics.start_link()
+      {:ok, pid}
+
+  """
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -53,6 +67,7 @@ defmodule Prismatic.NCLB.PlatformMetrics do
   @doc """
   Get all current platform metrics as a map.
   """
+  @spec get_metrics() :: {:ok, map()} | {:error, :metrics_not_ready}
   def get_metrics do
     case :ets.lookup(@table_name, :metrics) do
       [{:metrics, metrics}] -> {:ok, metrics}
@@ -63,6 +78,7 @@ defmodule Prismatic.NCLB.PlatformMetrics do
   @doc """
   Get specific metric by category and key.
   """
+  @spec get_metric(atom(), atom()) :: {:ok, term()} | {:error, :metric_not_found | :metrics_not_ready}
   def get_metric(category, key) when category in @metric_categories do
     case get_metrics() do
       {:ok, metrics} ->
@@ -77,6 +93,7 @@ defmodule Prismatic.NCLB.PlatformMetrics do
   @doc """
   Get metric with fallback value if not found.
   """
+  @spec get_metric(atom(), atom(), term()) :: term()
   def get_metric(category, key, fallback) do
     case get_metric(category, key) do
       {:ok, value} -> value
@@ -87,6 +104,7 @@ defmodule Prismatic.NCLB.PlatformMetrics do
   @doc """
   Get formatted metric string for documentation templates.
   """
+  @spec get_metric_string(atom(), atom(), :default | :raw | :percentage) :: String.t()
   def get_metric_string(category, key, format \\ :default) do
     case get_metric(category, key) do
       {:ok, value} -> format_metric(value, format)
@@ -97,6 +115,7 @@ defmodule Prismatic.NCLB.PlatformMetrics do
   @doc """
   Force immediate metric collection.
   """
+  @spec collect_now() :: :ok
   def collect_now do
     GenServer.cast(__MODULE__, :collect_metrics)
   end
@@ -104,6 +123,7 @@ defmodule Prismatic.NCLB.PlatformMetrics do
   @doc """
   Get metric collection status and last update time.
   """
+  @spec get_status() :: map()
   def get_status do
     GenServer.call(__MODULE__, :get_status)
   end
@@ -111,6 +131,7 @@ defmodule Prismatic.NCLB.PlatformMetrics do
   @doc """
   Subscribe to metric update notifications.
   """
+  @spec subscribe() :: :ok | {:error, term()}
   def subscribe do
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "platform_metrics")
   end
@@ -140,6 +161,12 @@ defmodule Prismatic.NCLB.PlatformMetrics do
       collecting: false
     }
 
+    :telemetry.execute(
+      [:prismatic, :nclb, :platform_metrics, :init],
+      %{system_time: System.system_time()},
+      %{collection_interval_ms: interval}
+    )
+
     Logger.info("PlatformMetrics started with #{interval}ms collection interval")
     {:ok, state}
   end
@@ -160,8 +187,8 @@ defmodule Prismatic.NCLB.PlatformMetrics do
   def handle_info(:collect_metrics, %{collecting: true} = state) do
     # Skip if already collecting
     Logger.debug("Metric collection already in progress, skipping")
-    schedule_next_collection(state)
-    {:noreply, state}
+    updated_state = schedule_next_collection(state)
+    {:noreply, updated_state}
   end
 
   def handle_info(:collect_metrics, state) do
@@ -174,7 +201,7 @@ defmodule Prismatic.NCLB.PlatformMetrics do
     task = Task.async(fn -> collect_all_metrics() end)
 
     # Update timer for next collection
-    schedule_next_collection(state)
+    state = schedule_next_collection(state)
 
     {:noreply, Map.put(state, :collection_task, task)}
   end
@@ -197,12 +224,24 @@ defmodule Prismatic.NCLB.PlatformMetrics do
     # Broadcast update
     Phoenix.PubSub.broadcast(Prismatic.PubSub, "platform_metrics", {:metrics_updated, metrics})
 
+    :telemetry.execute(
+      [:prismatic, :nclb, :platform_metrics, :collection, :complete],
+      %{collection_count: status.collection_count},
+      %{collected_at: status.last_collection}
+    )
+
     Logger.debug("Platform metrics collection completed successfully")
     {:noreply, %{state | collecting: false, collection_task: nil}}
   end
 
   def handle_info({:DOWN, ref, :process, _pid, reason}, state) when is_reference(ref) do
     # Collection task failed
+    :telemetry.execute(
+      [:prismatic, :nclb, :platform_metrics, :collection, :error],
+      %{system_time: System.system_time()},
+      %{reason: reason}
+    )
+
     Logger.error("Platform metrics collection failed: #{inspect(reason)}")
 
     # Update status with error
