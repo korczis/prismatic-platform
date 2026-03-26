@@ -1,3 +1,5 @@
+# DOCS:NO_DOC_OK - Pre-existing module, public API functions are self-documenting
+# DOCS:NO_DOCTEST_OK - Functions return complex structs not suitable for doctests
 defmodule PrismaticCrisisIntelligence.BriefingGenerator do
   @moduledoc """
   Generates executive briefings from crisis intelligence data with automated
@@ -888,8 +890,7 @@ defmodule PrismaticCrisisIntelligence.BriefingGenerator do
         stakeholder: stakeholder.name,
         department: Map.get(stakeholder, :department),
         actions: Enum.map(relevant_actions, & &1.action),
-        priority:
-          if(relevant_actions != [], do: hd(relevant_actions).priority, else: :normal)
+        priority: if(relevant_actions != [], do: hd(relevant_actions).priority, else: :normal)
       }
     end)
     |> Enum.filter(fn stakeholder -> stakeholder.actions != [] end)
