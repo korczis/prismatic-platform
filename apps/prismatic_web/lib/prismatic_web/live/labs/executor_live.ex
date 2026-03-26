@@ -20,6 +20,8 @@ defmodule PrismaticWeb.Labs.ExecutorLive do
   require Logger
 
   @impl true
+  @doc false
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     agents = load_agents()
     commands = load_commands()
@@ -47,6 +49,8 @@ defmodule PrismaticWeb.Labs.ExecutorLive do
   end
 
   @impl true
+  @doc false
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _uri, socket) do
     {:noreply, socket}
   end
@@ -59,6 +63,8 @@ defmodule PrismaticWeb.Labs.ExecutorLive do
   # Memory Safety: Whitelist for item type atom conversion
   @known_item_types ~w(agent command)a
 
+  @doc false
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     tab_atom = safe_to_tab_atom(tab)
 
@@ -77,6 +83,8 @@ defmodule PrismaticWeb.Labs.ExecutorLive do
   end
 
   # Search filtering
+  @doc false
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search", %{"query" => query}, socket) do
     query_lower = String.downcase(String.trim(query))
 
@@ -89,6 +97,8 @@ defmodule PrismaticWeb.Labs.ExecutorLive do
   end
 
   # Select an agent or command
+  @doc false
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_item", %{"id" => id, "type" => type}, socket) do
     item =
       case type do
@@ -112,6 +122,8 @@ defmodule PrismaticWeb.Labs.ExecutorLive do
   end
 
   # Deselect
+  @doc false
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("deselect", _params, socket) do
     socket =
       socket
@@ -124,6 +136,8 @@ defmodule PrismaticWeb.Labs.ExecutorLive do
   end
 
   # Execute agent task
+  @doc false
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("execute_agent", %{"task" => task}, socket) do
     if String.trim(task) == "" do
       {:noreply, put_flash(socket, :error, "Please enter a task description")}
@@ -142,6 +156,8 @@ defmodule PrismaticWeb.Labs.ExecutorLive do
   end
 
   # Execute command
+  @doc false
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("execute_command", %{"args" => args}, socket) do
     socket =
       socket
@@ -156,6 +172,8 @@ defmodule PrismaticWeb.Labs.ExecutorLive do
   end
 
   # Clear results
+  @doc false
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("clear_results", _params, socket) do
     socket =
       socket
@@ -169,6 +187,8 @@ defmodule PrismaticWeb.Labs.ExecutorLive do
 
   # Async agent execution
   @impl true
+  @doc false
+  @spec handle_info(term(), Phoenix.LiveView.Socket.t()) :: {:noreply, Phoenix.LiveView.Socket.t()}
   def handle_info({:execute_agent_task, agent, task}, socket) do
     start = socket.assigns.execution_start
     agent_id = agent.id
@@ -211,6 +231,8 @@ defmodule PrismaticWeb.Labs.ExecutorLive do
     {:noreply, socket}
   end
 
+  @doc false
+  @spec handle_info(term(), Phoenix.LiveView.Socket.t()) :: {:noreply, Phoenix.LiveView.Socket.t()}
   def handle_info({:execute_command, command, args}, socket) do
     start = socket.assigns.execution_start
     command_name = command.id
@@ -244,6 +266,8 @@ defmodule PrismaticWeb.Labs.ExecutorLive do
     {:noreply, socket}
   end
 
+  @doc false
+  @spec handle_info(term(), Phoenix.LiveView.Socket.t()) :: {:noreply, Phoenix.LiveView.Socket.t()}
   def handle_info(_msg, socket), do: {:noreply, socket}
 
   # ============================================================================
@@ -251,6 +275,8 @@ defmodule PrismaticWeb.Labs.ExecutorLive do
   # ============================================================================
 
   @impl true
+  @doc false
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-950 p-6" data-test="labs-executor-live">

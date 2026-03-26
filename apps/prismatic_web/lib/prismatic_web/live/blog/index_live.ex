@@ -14,6 +14,8 @@ defmodule PrismaticWeb.Blog.IndexLive do
   @known_categories ~w(evolution engineering architecture intelligence security)a
 
   @impl true
+  @doc false
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     articles = Articles.list_articles()
     categories = Articles.categories()
@@ -29,6 +31,8 @@ defmodule PrismaticWeb.Blog.IndexLive do
   end
 
   @impl true
+  @doc false
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _uri, socket) do
     category = params["category"]
 
@@ -55,6 +59,8 @@ defmodule PrismaticWeb.Blog.IndexLive do
   end
 
   @impl true
+  @doc false
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_category", %{"category" => category}, socket) do
     path =
       if category == "" do
@@ -67,6 +73,8 @@ defmodule PrismaticWeb.Blog.IndexLive do
   end
 
   @impl true
+  @doc false
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-950">

@@ -8,6 +8,8 @@ defmodule PrismaticWeb.Security.SecurityDashboardLive do
   require Logger
 
   @impl true
+  @doc false
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     security_metrics =
       try do
@@ -22,6 +24,8 @@ defmodule PrismaticWeb.Security.SecurityDashboardLive do
   end
 
   @impl true
+  @doc false
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-900">

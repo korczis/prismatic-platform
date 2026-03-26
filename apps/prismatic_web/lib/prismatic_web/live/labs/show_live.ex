@@ -31,6 +31,7 @@ defmodule PrismaticWeb.Labs.ShowLive do
   }
 
   @impl true
+  @doc false
   @spec mount(term(), term(), term()) :: term()
   def mount(%{"id" => lab_id}, _session, socket) do
     if connected?(socket) do
@@ -87,6 +88,7 @@ defmodule PrismaticWeb.Labs.ShowLive do
   end
 
   @impl true
+  @doc false
   @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     tab = params["tab"] || "overview"
@@ -94,12 +96,14 @@ defmodule PrismaticWeb.Labs.ShowLive do
   end
 
   @impl true
+  @doc false
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     {:noreply, assign(socket, :active_tab, tab)}
   end
 
   @impl true
+  @doc false
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("start_experiment", %{"experiment" => experiment_params}, socket) do
     execution_data = %{
@@ -150,6 +154,7 @@ defmodule PrismaticWeb.Labs.ShowLive do
   end
 
   @impl true
+  @doc false
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_data", _params, socket) do
     # Reload lab data
@@ -172,6 +177,8 @@ defmodule PrismaticWeb.Labs.ShowLive do
   end
 
   @impl true
+  @doc false
+  @spec handle_info(term(), Phoenix.LiveView.Socket.t()) :: {:noreply, Phoenix.LiveView.Socket.t()}
   def handle_info(:update_lab_metrics, socket) do
     # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
     socket =
@@ -189,6 +196,7 @@ defmodule PrismaticWeb.Labs.ShowLive do
   end
 
   @impl true
+  @doc false
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""

@@ -10,6 +10,8 @@ defmodule PrismaticWeb.CerResultsLive do
   alias PrismaticCer.Reports
 
   @impl true
+  @doc false
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     socket =
       socket
@@ -31,6 +33,8 @@ defmodule PrismaticWeb.CerResultsLive do
   end
 
   @impl true
+  @doc false
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(%{"id" => report_id}, _uri, socket) do
     # Show detail view
     # NOTE: get_report/1 is currently a stub returning only {:error, :not_found}
@@ -47,23 +51,31 @@ defmodule PrismaticWeb.CerResultsLive do
     end
   end
 
+  @doc false
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _uri, socket) do
     # List view
     {:noreply, assign(socket, :selected_report, nil)}
   end
 
   @impl true
+  @doc false
+  @spec handle_info(term(), Phoenix.LiveView.Socket.t()) :: {:noreply, Phoenix.LiveView.Socket.t()}
   def handle_info(:load_reports, socket) do
     reports = load_all_reports()
     {:noreply, assign(socket, reports: reports, loading: false)}
   end
 
+  @doc false
+  @spec handle_info(term(), Phoenix.LiveView.Socket.t()) :: {:noreply, Phoenix.LiveView.Socket.t()}
   def handle_info(:refresh, socket) do
     reports = load_all_reports()
     {:noreply, assign(socket, :reports, reports)}
   end
 
   @impl true
+  @doc false
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("back_to_list", _params, socket) do
     {:noreply, push_patch(socket, to: ~p"/cer/results")}
   end
@@ -76,12 +88,16 @@ defmodule PrismaticWeb.CerResultsLive do
     "risk" => :risk
   }
 
+  @doc false
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     tab_atom = Map.get(@known_tabs, tab, :overview)
     {:noreply, assign(socket, :active_tab, tab_atom)}
   end
 
   @impl true
+  @doc false
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="p-6">

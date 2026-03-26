@@ -23,6 +23,8 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
   require Logger
 
   @impl true
+  @doc false
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     {:ok,
      socket
@@ -44,6 +46,8 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
   end
 
   @impl true
+  @doc false
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_faq", %{"index" => index}, socket) do
     index = String.to_integer(index)
     current = socket.assigns.faq_open
@@ -52,16 +56,22 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
   end
 
   @impl true
+  @doc false
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("open_contact_modal", _params, socket) do
     {:noreply, assign(socket, :show_contact_modal, true)}
   end
 
   @impl true
+  @doc false
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("close_contact_modal", _params, socket) do
     {:noreply, assign(socket, :show_contact_modal, false)}
   end
 
   @impl true
+  @doc false
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("update_lead_form", %{"field" => field, "value" => value}, socket) do
     field_atom = safe_to_lead_field_atom(field)
     lead_form = Map.put(socket.assigns.lead_form, field_atom, value)
@@ -69,6 +79,8 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
   end
 
   @impl true
+  @doc false
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("submit_lead", _params, socket) do
     lead_form = socket.assigns.lead_form
 
@@ -103,6 +115,8 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
   end
 
   @impl true
+  @doc false
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("start_pilot_checkout", _params, socket) do
     {:noreply,
      socket
@@ -111,6 +125,8 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
   end
 
   @impl true
+  @doc false
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-white">

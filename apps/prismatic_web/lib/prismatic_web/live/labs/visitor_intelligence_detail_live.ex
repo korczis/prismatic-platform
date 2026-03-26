@@ -44,6 +44,8 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
   }
 
   @impl true
+  @doc false
+  @spec mount(term(), term(), term()) :: term()
   def mount(%{"visitor_id" => visitor_id}, _session, socket) do
     if connected?(socket) do
       PubSub.subscribe(Prismatic.PubSub, @pubsub_topic)
@@ -80,6 +82,8 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
   end
 
   @impl true
+  @doc false
+  @spec handle_info(term(), Phoenix.LiveView.Socket.t()) :: {:noreply, Phoenix.LiveView.Socket.t()}
   def handle_info({:visitor_event, event}, socket) do
     if get_event_visitor_id(event) == socket.assigns.visitor_id do
       live_events = Enum.take([event | socket.assigns.live_events], 100)
@@ -99,6 +103,8 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
   end
 
   @impl true
+  @doc false
+  @spec handle_info(term(), Phoenix.LiveView.Socket.t()) :: {:noreply, Phoenix.LiveView.Socket.t()}
   def handle_info(:refresh_data, socket) do
     # Reload data periodically
     visitor_data = load_visitor_data(socket.assigns.visitor_id)
@@ -114,16 +120,22 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
   end
 
   @impl true
+  @doc false
+  @spec handle_info(term(), Phoenix.LiveView.Socket.t()) :: {:noreply, Phoenix.LiveView.Socket.t()}
   def handle_info({:clear_copied, _field}, socket) do
     {:noreply, assign(socket, :copied_field, nil)}
   end
 
   @impl true
+  @doc false
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     {:noreply, assign(socket, :active_tab, tab)}
   end
 
   @impl true
+  @doc false
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("copy_to_clipboard", %{"value" => _value, "field" => field}, socket) do
     # Set copied field for visual feedback (clears after 2 seconds)
     # Note: Actual clipboard copy happens via JS hook, we just track UI state
@@ -132,17 +144,23 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
   end
 
   @impl true
+  @doc false
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_raw_data", _params, socket) do
     {:noreply, assign(socket, :show_raw_data, !socket.assigns.show_raw_data)}
   end
 
   @impl true
+  @doc false
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_data", _params, socket) do
     send(self(), :refresh_data)
     {:noreply, socket}
   end
 
   @impl true
+  @doc false
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-950">
