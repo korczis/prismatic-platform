@@ -22,6 +22,13 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
 
   require Logger
 
+  # ZERO: Bounded allowlist for enterprise tabs
+  @known_tabs %{
+    "overview" => :overview, "financial" => :financial, "revenue" => :revenue,
+    "risk" => :risk, "market" => :market, "dependencies" => :dependencies,
+    "due_diligence" => :due_diligence
+  }
+
   # 5 seconds for real-time updates
   @update_interval 5_000
 
@@ -153,7 +160,8 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
-    tab_atom = String.to_existing_atom(tab)
+    # ZERO: Use allowlist map instead of String.to_existing_atom
+    tab_atom = Map.get(@known_tabs, tab, :overview)
     {:noreply, assign(socket, :active_tab, tab_atom)}
   end
 

@@ -8,7 +8,7 @@
     <!-- Subtle grid background -->
     <div
       class="absolute inset-0 opacity-[0.03]"
-      style="background-image: radial-gradient(circle at 1px 1px, white 1px, transparent 0); background-size: 40px 40px;"
+      style="background-image: radial-gradient(circle at 1px 1px, white 1px, transparent 0); background-size: 40px 40px;" <%!-- FLLM:EXEMPT radial-gradient not expressible in Tailwind --%>
     >
     </div>
 
@@ -102,9 +102,8 @@
                   <span class="text-xs text-gray-500 w-32 truncate">{dimension.name}</span>
                   <div class="flex-1 mx-3 h-1.5 bg-white/5 rounded-full overflow-hidden">
                     <div
-                      class="h-full rounded-full transition-all duration-1000 ease-out bg-emerald-500"
+                      class="h-full rounded-full transition-all duration-1000 ease-out bg-emerald-500 w-0"
                       id={"dimension-bar-#{index}"}
-                      style="width: 0%"
                     >
                     </div>
                   </div>

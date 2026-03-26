@@ -27,6 +27,13 @@ defmodule PrismaticWeb.EliminatorLive do
 
   @refresh_interval to_timeout(second: 5)
 
+  # ZERO: Bounded allowlist for sort fields
+  @known_sort_fields %{
+    "name" => :name, "status" => :status, "started_at" => :started_at,
+    "completed_at" => :completed_at, "duration" => :duration, "result" => :result,
+    "inserted_at" => :inserted_at, "updated_at" => :updated_at
+  }
+
   ## LiveView Callbacks
 
   @impl true
@@ -145,7 +152,8 @@ defmodule PrismaticWeb.EliminatorLive do
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("sort", %{"by" => field}, socket) do
-    field_atom = String.to_existing_atom(field)
+    # ZERO: Use allowlist map instead of String.to_existing_atom
+    field_atom = Map.get(@known_sort_fields, field, :inserted_at)
     current_sort_by = socket.assigns.sort_by
     current_sort_order = socket.assigns.sort_order
 

@@ -226,8 +226,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
                     <% else %>
                       <div class="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
                         <div
-                          class="h-full bg-purple-500/30 rounded-full group-hover:bg-purple-500/50 transition-colors"
-                          style="width: 0%"
+                          class="h-full bg-purple-500/30 rounded-full group-hover:bg-purple-500/50 transition-colors w-0"
                         >
                         </div>
                       </div>

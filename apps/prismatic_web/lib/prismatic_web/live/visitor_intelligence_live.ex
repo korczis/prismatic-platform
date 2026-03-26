@@ -24,6 +24,12 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
 
   use PrismaticWeb, :live_view
 
+  # ZERO: Bounded allowlist for visitor filter types
+  @known_filters %{
+    "all" => :all, "active" => :active, "new" => :new, "returning" => :returning,
+    "high_value" => :high_value, "identified" => :identified, "anonymous" => :anonymous
+  }
+
   alias PrismaticVisitorIntelligence.Context
   alias PrismaticVisitorIntelligence.Guards.EpistemicGuard
   alias PrismaticWeb.Components.CandidateShortlistPanel
@@ -78,7 +84,8 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
 
   @impl true
   def handle_event("filter", %{"type" => filter_type}, socket) do
-    filter = String.to_existing_atom(filter_type)
+    # ZERO: Use allowlist map instead of String.to_existing_atom
+    filter = Map.get(@known_filters, filter_type, :all)
     {:noreply, apply_filter(socket, filter)}
   end
 

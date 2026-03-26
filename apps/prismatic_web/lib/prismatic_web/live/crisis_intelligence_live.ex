@@ -683,7 +683,7 @@ defmodule PrismaticWeb.CrisisIntelligenceLive do
                   </span>
                 </div>
                 <div class="mt-1 bg-gray-200 rounded-full h-2">
-                  <div class="bg-green-500 h-2 rounded-full" style="width: 62%"></div>
+                  <div class="bg-green-500 h-2 rounded-full w-[62%]"></div>
                 </div>
               </div>
 
@@ -693,7 +693,7 @@ defmodule PrismaticWeb.CrisisIntelligenceLive do
                   <span class="text-blue-600 font-semibold">{@performance_metrics[:success_rate] || "0"}%</span>
                 </div>
                 <div class="mt-1 bg-gray-200 rounded-full h-2">
-                  <div class="bg-blue-500 h-2 rounded-full" style="width: 94%"></div>
+                  <div class="bg-blue-500 h-2 rounded-full w-[94%]"></div>
                 </div>
               </div>
 

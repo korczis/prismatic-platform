@@ -426,8 +426,8 @@ defmodule Sparkline.Analysis.CounterfactualContractFixer do
       # Use stratified.all if available and non-empty (canonical UI-ready list)
       is_map(extensions_cf) &&
         is_list(get_in(extensions_cf, ["stratified", "all"])) &&
-          length(get_in(extensions_cf, ["stratified", "all"])) > 0 ->
-        length(get_in(extensions_cf, ["stratified", "all"]))
+          get_in(extensions_cf, ["stratified", "all"]) != [] ->
+        Enum.count(get_in(extensions_cf, ["stratified", "all"]))
 
       # Fallback to items_all if non-empty
       is_map(extensions_cf) &&

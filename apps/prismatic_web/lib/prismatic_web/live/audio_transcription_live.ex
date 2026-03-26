@@ -27,6 +27,7 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
   require Logger
 
   @providers [:deepgram, :assembly_ai, :whisper_local]
+  @known_providers Map.new(@providers, fn p -> {Atom.to_string(p), p} end)
   @languages [
     {"English", "en"},
     {"Czech", "cs"},
@@ -123,9 +124,10 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
   # ============================================================================
 
   def handle_event("select_provider", %{"provider" => provider}, socket) do
-    provider_atom = String.to_existing_atom(provider)
+    # ZERO: Use allowlist map instead of String.to_existing_atom
+    provider_atom = Map.get(@known_providers, provider)
 
-    if provider_atom in @providers do
+    if provider_atom && provider_atom in @providers do
       socket =
         socket
         |> assign(:selected_provider, provider_atom)
