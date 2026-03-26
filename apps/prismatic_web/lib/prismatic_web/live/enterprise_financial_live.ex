@@ -152,91 +152,76 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-950">
-      <!-- Breadcrumbs -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <.auto_breadcrumb
-          current_page={:enterprise_financial}
-          current_path="/enterprise/financial"
-          page_title="Enterprise Financial Intelligence"
-        />
-      </div>
-      
-    <!-- Page Header -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div class="md:flex md:items-center md:justify-between">
-          <.page_header
-            title="💰 Enterprise Financial Intelligence"
-            subtitle="Real-time Financial Analytics & Performance Monitoring"
-          />
+    <.page_chrome
+      title="Enterprise Financial Intelligence"
+      subtitle="Real-time Financial Analytics & Performance Monitoring"
+      breadcrumbs={[%{label: "Enterprise", href: "/hub/enterprise"}, %{label: "Financial Intelligence"}]}
+    >
+      <:actions>
+        <div class="flex items-center space-x-3">
+          <div class="flex items-center space-x-4 text-sm text-gray-400">
+            <span class="flex items-center">
+              <div class="w-2 h-2 bg-green-400 rounded-full mr-2 animate-pulse"></div>
+              Live Data
+            </span>
+            <span>
+              Updated: {Calendar.strftime(@last_updated, "%H:%M:%S")}
+            </span>
+          </div>
 
-          <div class="mt-4 md:mt-0 flex items-center space-x-3">
-            <!-- Status Indicators -->
-            <div class="flex items-center space-x-4 text-sm text-gray-400">
-              <span class="flex items-center">
-                <div class="w-2 h-2 bg-green-400 rounded-full mr-2 animate-pulse"></div>
-                Live Data
-              </span>
-              <span>
-                Updated: {Calendar.strftime(@last_updated, "%H:%M:%S")}
-              </span>
-            </div>
-            
-    <!-- Action Buttons -->
+          <button
+            phx-click="refresh_data"
+            disabled={@loading}
+            class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-200 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5 disabled:opacity-50"
+          >
+            <.icon name="arrow-path" class={"w-4 h-4 mr-2 #{if @loading, do: "animate-spin"}"} />
+            {if @loading, do: "Refreshing...", else: "Refresh"}
+          </button>
+
+          <div class="relative">
             <button
-              phx-click="refresh_data"
-              disabled={@loading}
-              class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-200 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5 disabled:opacity-50"
+              id="dropdownExportButton"
+              data-dropdown-toggle="dropdownExport"
+              type="button"
+              class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-500/50 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
             >
-              <.icon name="arrow-path" class={"w-4 h-4 mr-2 #{if @loading, do: "animate-spin"}"} />
-              {if @loading, do: "Refreshing...", else: "Refresh"}
+              <.icon name="document-arrow-down" class="w-4 h-4 mr-2" /> Export Report
+              <.icon name="chevron-down" class="w-4 h-4 ml-2" />
             </button>
 
-            <div class="relative">
-              <button
-                id="dropdownExportButton"
-                data-dropdown-toggle="dropdownExport"
-                type="button"
-                class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-500/50 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
-              >
-                <.icon name="document-arrow-down" class="w-4 h-4 mr-2" /> Export Report
-                <.icon name="chevron-down" class="w-4 h-4 ml-2" />
-              </button>
-
-              <div
-                id="dropdownExport"
-                class="z-10 hidden bg-white divide-y divide-gray-100 rounded-lg shadow w-56 bg-white/5 divide-white/5"
-              >
-                <div class="py-2">
-                  <button
-                    phx-click="export_financial_report"
-                    phx-value-format="pdf"
-                    class="flex items-center w-full px-4 py-2 text-sm text-gray-300 hover:bg-white/5 text-gray-200 hover:text-white"
-                  >
-                    <.icon name="document" class="w-4 h-4 mr-3" /> Financial PDF Report
-                  </button>
-                  <button
-                    phx-click="export_financial_report"
-                    phx-value-format="excel"
-                    class="flex items-center w-full px-4 py-2 text-sm text-gray-300 hover:bg-white/5 text-gray-200 hover:text-white"
-                  >
-                    <.icon name="chart-bar-square" class="w-4 h-4 mr-3" /> Excel Workbook
-                  </button>
-                  <button
-                    phx-click="export_financial_report"
-                    phx-value-format="csv"
-                    class="flex items-center w-full px-4 py-2 text-sm text-gray-300 hover:bg-white/5 text-gray-200 hover:text-white"
-                  >
-                    <.icon name="table-cells" class="w-4 h-4 mr-3" /> CSV Data Export
-                  </button>
-                </div>
+            <div
+              id="dropdownExport"
+              class="z-10 hidden bg-white divide-y divide-gray-100 rounded-lg shadow w-56 bg-white/5 divide-white/5"
+            >
+              <div class="py-2">
+                <button
+                  phx-click="export_financial_report"
+                  phx-value-format="pdf"
+                  class="flex items-center w-full px-4 py-2 text-sm text-gray-300 hover:bg-white/5 text-gray-200 hover:text-white"
+                >
+                  <.icon name="document" class="w-4 h-4 mr-3" /> Financial PDF Report
+                </button>
+                <button
+                  phx-click="export_financial_report"
+                  phx-value-format="excel"
+                  class="flex items-center w-full px-4 py-2 text-sm text-gray-300 hover:bg-white/5 text-gray-200 hover:text-white"
+                >
+                  <.icon name="chart-bar-square" class="w-4 h-4 mr-3" /> Excel Workbook
+                </button>
+                <button
+                  phx-click="export_financial_report"
+                  phx-value-format="csv"
+                  class="flex items-center w-full px-4 py-2 text-sm text-gray-300 hover:bg-white/5 text-gray-200 hover:text-white"
+                >
+                  <.icon name="table-cells" class="w-4 h-4 mr-3" /> CSV Data Export
+                </button>
               </div>
             </div>
           </div>
         </div>
-      </div>
-      
-    <!-- Tab Navigation -->
+      </:actions>
+
+      <!-- Tab Navigation -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="bg-white/[0.03] border-b border-white/5">
           <nav
@@ -260,7 +245,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
                 )
               ]}
             >
-              📊 Overview
+              Overview
             </button>
 
             <button
@@ -279,7 +264,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
                 )
               ]}
             >
-              💰 Revenue
+              Revenue
             </button>
 
             <button
@@ -298,7 +283,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
                 )
               ]}
             >
-              📉 Costs
+              Costs
             </button>
 
             <button
@@ -317,7 +302,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
                 )
               ]}
             >
-              💸 Cash Flow
+              Cash Flow
             </button>
 
             <button
@@ -336,7 +321,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
                 )
               ]}
             >
-              📈 Ratios
+              Ratios
             </button>
 
             <button
@@ -355,13 +340,13 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
                 )
               ]}
             >
-              🔮 Forecasting
+              Forecasting
             </button>
           </nav>
         </div>
       </div>
-      
-    <!-- Tab Content -->
+
+      <!-- Tab Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <%= if @selected_tab == "overview" do %>
           <div id="overview-panel" role="tabpanel" aria-labelledby="overview-tab">
@@ -399,7 +384,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
           </div>
         <% end %>
       </div>
-    </div>
+    </.page_chrome>
     """
   end
 

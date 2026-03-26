@@ -881,22 +881,11 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
   @spec render(term()) :: term()
   def render(%{view: :index} = assigns) do
     ~H"""
-    <div class="min-h-screen bg-gradient-to-br from-gray-50 to-indigo-50 from-gray-950 to-indigo-900">
-      <!-- Enhanced Header -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <.auto_breadcrumb
-          current_page={:kernel}
-          current_path="/kernel/diagnostics"
-          page_title="Enhanced Kernel Diagnostics"
-        />
-      </div>
-
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <.page_header
-          title="🔬 Enhanced Kernel Diagnostics"
-          subtitle="AI-powered comprehensive system health analysis with predictive insights and self-healing capabilities"
-        />
-      </div>
+    <.page_chrome
+      title="Enhanced Kernel Diagnostics"
+      subtitle="AI-powered comprehensive system health analysis with predictive insights and self-healing capabilities"
+      breadcrumbs={[%{label: "Kernel", href: "/kernel/overview"}, %{label: "Diagnostics"}]}
+    >
       
     <!-- Enhanced Alerts -->
       <%= if @alerts != [] do %>
@@ -979,7 +968,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
             <.overview_tab {assigns} />
         <% end %>
       </div>
-    </div>
+    </.page_chrome>
     """
   end
 

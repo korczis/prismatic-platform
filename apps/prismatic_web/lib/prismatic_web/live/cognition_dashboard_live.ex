@@ -459,23 +459,11 @@ defmodule PrismaticWeb.CognitionDashboardLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-950">
-      <!-- Breadcrumbs -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <.auto_breadcrumb
-          current_page={:cognition}
-          current_path="/cognition"
-          page_title="Cognition Dashboard"
-        />
-      </div>
-      
-    <!-- Page Header -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <.page_header
-          title="🧠 Cognition Management Dashboard"
-          subtitle="Monitor and manage traits, modalities, and cognitive states across all entities"
-        />
-      </div>
+    <.page_chrome
+      title="Cognition Management Dashboard"
+      subtitle="Monitor and manage traits, modalities, and cognitive states across all entities"
+      breadcrumbs={[%{label: "Cognition", href: "/hub/cognition"}, %{label: "Dashboard"}]}
+    >
       
     <!-- Navigation Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
@@ -514,7 +502,7 @@ defmodule PrismaticWeb.CognitionDashboardLive do
           <% end %>
         <% end %>
       </div>
-    </div>
+    </.page_chrome>
     """
   end
 

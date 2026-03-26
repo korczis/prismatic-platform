@@ -307,23 +307,11 @@ defmodule PrismaticWeb.EnterpriseRevenueStreamLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-950">
-      <!-- 1. BREADCRUMBS -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <.auto_breadcrumb
-          current_page={:enterprise_revenue_stream}
-          current_path={~p"/enterprise/revenue/streams/#{@stream_id}"}
-          page_title={@page_title}
-        />
-      </div>
-      
-    <!-- 2. PAGE HEADER -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <.page_header
-          title={@stream_data.name}
-          subtitle="Detailed revenue stream analytics with performance metrics and optimization"
-        />
-      </div>
+    <.page_chrome
+      title={@stream_data.name}
+      subtitle="Detailed revenue stream analytics with performance metrics and optimization"
+      breadcrumbs={[%{label: "Enterprise", href: "/hub/enterprise"}, %{label: "Revenue", href: "/enterprise/revenue/overview"}, %{label: @page_title}]}
+    >
       
     <!-- 3. MAIN CONTENT -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
@@ -333,7 +321,7 @@ defmodule PrismaticWeb.EnterpriseRevenueStreamLive do
           </p>
         </div>
       </div>
-    </div>
+    </.page_chrome>
     """
   end
 end

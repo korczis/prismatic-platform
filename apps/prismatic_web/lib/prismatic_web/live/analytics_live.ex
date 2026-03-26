@@ -302,28 +302,13 @@ defmodule PrismaticWeb.AnalyticsLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-950">
-      <!-- 1. BREADCRUMBS -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <.auto_breadcrumb
-          current_page={:analytics}
-          current_path={"/analytics/#{@analytics_type}"}
-          page_title={@page_title}
-        />
-      </div>
-      
-    <!-- 2. PAGE HEADER -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <.page_header
-          title={@page_title}
-          subtitle={"Detailed analytics and performance insights for #{String.replace(@analytics_type, "_", " ")}"}
-        />
-      </div>
-      
-    <!-- 3. MAIN CONTENT -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
-        <!-- Quick actions -->
-        <div class="mb-6 flex justify-between items-center">
+    <.page_chrome
+      title={@page_title}
+      subtitle={"Detailed analytics and performance insights for #{String.replace(@analytics_type, "_", " ")}"}
+      breadcrumbs={[%{label: "Analytics", href: "/analytics"}, %{label: @page_title}]}
+    >
+      <!-- Quick actions -->
+      <div class="mb-6 flex justify-between items-center">
           <div class="flex space-x-4">
             <button
               phx-click="refresh"
@@ -616,8 +601,7 @@ defmodule PrismaticWeb.AnalyticsLive do
             </div>
           </div>
         </div>
-      </div>
-    </div>
+    </.page_chrome>
     """
   end
 end

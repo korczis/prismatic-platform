@@ -72,25 +72,11 @@ defmodule PrismaticWeb.Apps.TelemetryLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-950">
-      <!-- Breadcrumbs -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <.auto_breadcrumb
-          current_page={:apps}
-          current_path={"/apps/#{@app_id}/telemetry"}
-          page_title="App Telemetry"
-        />
-      </div>
-      
-    <!-- Page Header -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <.page_header
-          title={"📊 Telemetry: #{@app_data.name}"}
-          subtitle="Real-time application monitoring and performance analytics"
-        />
-      </div>
-      
-    <!-- Main Content -->
+    <.page_chrome
+      title={"Telemetry: #{@app_data.name}"}
+      subtitle="Real-time application monitoring and performance analytics"
+      breadcrumbs={[%{label: "Apps", href: "/hub/apps"}, %{label: "Telemetry"}]}
+    >
       <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
         <%= if @loading do %>
           <.loading_spinner />
@@ -98,7 +84,7 @@ defmodule PrismaticWeb.Apps.TelemetryLive do
           <.telemetry_content {assigns} />
         <% end %>
       </div>
-    </div>
+    </.page_chrome>
     """
   end
 

@@ -356,25 +356,12 @@ defmodule PrismaticWeb.KernelDashboardLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-950">
-      <!-- Breadcrumbs -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <.auto_breadcrumb
-          current_page={:kernel}
-          current_path="/kernel"
-          page_title="Kernel Dashboard"
-        />
-      </div>
-      
-    <!-- Page Header -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <.page_header
-          title="Prismatic Self-Healing Kernel"
-          subtitle="Real-time monitoring and control of the autonomous system health management"
-        />
-      </div>
-      
-    <!-- Main Content -->
+    <.page_chrome
+      title="Prismatic Self-Healing Kernel"
+      subtitle="Real-time monitoring and control of the autonomous system health management"
+      breadcrumbs={[%{label: "Kernel", href: "/kernel/overview"}, %{label: "Dashboard"}]}
+    >
+      <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <!-- Alerts Section -->
         <%= if @alerts != [] do %>
@@ -621,7 +608,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
           </div>
         </div>
       </div>
-    </div>
+    </.page_chrome>
     """
   end
 

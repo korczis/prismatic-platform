@@ -494,27 +494,12 @@ defmodule PrismaticWeb.KernelAdrLive do
   @spec render(term()) :: term()
   def render(%{view: :index} = assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-950">
-      <!-- Breadcrumbs -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <.auto_breadcrumb
-          current_page={:kernel}
-          current_path="/kernel/adr"
-          page_title="Kernel ADRs"
-        />
-      </div>
-      
-    <!-- Page Header -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <.page_header
-          title="Architecture Decision Records"
-          subtitle="Track and manage kernel architecture decisions with AI-powered analysis and deep insights"
-        />
-      </div>
-      
-    <!-- Main Content -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
-        <!-- Search and Filters -->
+    <.page_chrome
+      title="Architecture Decision Records"
+      subtitle="Track and manage kernel architecture decisions with AI-powered analysis and deep insights"
+      breadcrumbs={[%{label: "Kernel", href: "/kernel/overview"}, %{label: "ADRs"}]}
+    >
+      <!-- Search and Filters -->
         <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6 mb-8">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-4 sm:space-y-0">
             <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
@@ -618,8 +603,7 @@ defmodule PrismaticWeb.KernelAdrLive do
             </div>
           <% end %>
         </div>
-      </div>
-    </div>
+    </.page_chrome>
     """
   end
 
@@ -627,33 +611,16 @@ defmodule PrismaticWeb.KernelAdrLive do
   @spec render(term()) :: term()
   def render(%{view: :show} = assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-950">
-      <!-- Breadcrumbs -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <.auto_breadcrumb
-          current_page={:kernel}
-          current_path="/kernel/adr"
-          page_title="ADR Details"
-        />
-      </div>
-      
-    <!-- Page Header -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div class="flex items-center justify-between">
-          <div>
-            <.page_header
-              title={@selected_adr.title}
-              subtitle={"ADR #{@selected_adr.id} - #{String.capitalize(@selected_adr.category)} Decision"}
-            />
-          </div>
-          <.link navigate="/kernel/adr" class="text-sm text-indigo-600 hover:text-indigo-500">
-            ← Back to ADRs
-          </.link>
-        </div>
-      </div>
-      
-    <!-- Main Content -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+    <.page_chrome
+      title={@selected_adr.title}
+      subtitle={"ADR #{@selected_adr.id} - #{String.capitalize(@selected_adr.category)} Decision"}
+      breadcrumbs={[%{label: "Kernel", href: "/kernel/overview"}, %{label: "ADRs", href: "/kernel/adr"}, %{label: "Details"}]}
+    >
+      <:actions>
+        <.link navigate="/kernel/adr" class="text-sm text-indigo-600 hover:text-indigo-500">
+          ← Back to ADRs
+        </.link>
+      </:actions>
         <!-- ADR Summary Card -->
         <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6 mb-8">
           <div class="flex items-center justify-between mb-6">
@@ -750,8 +717,7 @@ defmodule PrismaticWeb.KernelAdrLive do
         <% else %>
           {render_adr_analysis_tab(assigns, @active_tab)}
         <% end %>
-      </div>
-    </div>
+    </.page_chrome>
     """
   end
 

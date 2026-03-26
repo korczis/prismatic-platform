@@ -181,23 +181,11 @@ defmodule PrismaticWeb.CognitionModalitiesLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-950">
-      <!-- Breadcrumbs -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <.auto_breadcrumb
-          current_page={:cognition}
-          current_path="/cognition/modalities"
-          page_title="Cognition Modalities"
-        />
-      </div>
-      
-    <!-- Page Header -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <.page_header
-          title="📊 Cognition Modalities Management"
-          subtitle="Monitor and control dynamic state variables across all cognitive entities"
-        />
-      </div>
+    <.page_chrome
+      title="Cognition Modalities Management"
+      subtitle="Monitor and control dynamic state variables across all cognitive entities"
+      breadcrumbs={[%{label: "Cognition", href: "/hub/cognition"}, %{label: "Modalities"}]}
+    >
       
     <!-- Navigation Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
@@ -238,7 +226,7 @@ defmodule PrismaticWeb.CognitionModalitiesLive do
       <%= if @show_create_modal do %>
         <.create_modality_modal {assigns} />
       <% end %>
-    </div>
+    </.page_chrome>
     """
   end
 

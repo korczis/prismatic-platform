@@ -142,23 +142,11 @@ defmodule PrismaticWeb.CognitionEntityLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-950">
-      <!-- Breadcrumbs -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <.auto_breadcrumb
-          current_page={:cognition}
-          current_path={"/cognition/entities/#{@entity_type}/#{@entity_id}"}
-          page_title={"Entity: #{@entity_type}:#{@entity_id}"}
-        />
-      </div>
-      
-    <!-- Page Header -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <.page_header
-          title={"🎯 Entity: #{String.capitalize(to_string(@entity_type))}"}
-          subtitle={"Detailed cognitive profile for #{@entity_id}"}
-        />
-      </div>
+    <.page_chrome
+      title={"Entity: #{String.capitalize(to_string(@entity_type))}"}
+      subtitle={"Detailed cognitive profile for #{@entity_id}"}
+      breadcrumbs={[%{label: "Cognition", href: "/hub/cognition"}, %{label: "Entities", href: "/cognition/entities"}, %{label: "#{@entity_type}:#{@entity_id}"}]}
+    >
       
     <!-- Navigation Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
@@ -199,7 +187,7 @@ defmodule PrismaticWeb.CognitionEntityLive do
       <%= if @show_update_modal do %>
         <.update_modality_modal {assigns} />
       <% end %>
-    </div>
+    </.page_chrome>
     """
   end
 

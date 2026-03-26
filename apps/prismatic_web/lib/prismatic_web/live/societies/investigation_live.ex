@@ -149,38 +149,21 @@ defmodule PrismaticWeb.Societies.InvestigationLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-950">
-      <!-- Breadcrumbs -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <.auto_breadcrumb
-          current_page={:societies}
-          current_path={"/societies/#{@society_id}/investigations"}
-          page_title="Society Investigations"
-        />
-      </div>
-      
-    <!-- Page Header -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <.page_header
-          title={"🔍 Investigations: #{@society_data.name}"}
-          subtitle="Manage and monitor society-based investigations"
-        />
-      </div>
-      
-    <!-- Main Content -->
-      <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-        <%= if @loading do %>
-          <.loading_spinner />
-        <% else %>
-          <.investigations_content {assigns} />
-        <% end %>
-      </div>
-      
-    <!-- Create Investigation Modal -->
+    <.page_chrome
+      title={"Investigations: #{@society_data.name}"}
+      subtitle="Manage and monitor society-based investigations"
+      breadcrumbs={[%{label: "Societies", href: "/hub/societies"}, %{label: "Investigations"}]}
+    >
+      <%= if @loading do %>
+        <.loading_spinner />
+      <% else %>
+        <.investigations_content {assigns} />
+      <% end %>
+
       <%= if @show_create_modal do %>
         <.create_investigation_modal {assigns} />
       <% end %>
-    </div>
+    </.page_chrome>
     """
   end
 

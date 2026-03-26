@@ -405,71 +405,53 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-      <PrismaticWeb.Components.Navigation.auto_breadcrumb
-        current_page={:kernel_ai_platform}
-        current_path="/kernel/ai-platform"
-        page_title="Kernel AI Platform"
-      />
-      
-    <!-- Page Header -->
-      <div class="bg-gray-950 shadow-lg rounded-lg border border-white/5 p-6 mb-8">
-        <div class="flex items-start justify-between">
-          <div class="flex-1">
-            <h1 class="text-3xl font-bold text-white mb-2">
-              🚀 Kernel AI Platform Integration
-            </h1>
-            <p class="text-lg text-gray-400">
-              Comprehensive AI system coordination and automated platform development
-            </p>
-          </div>
-
-          <div class="flex items-center space-x-4 ml-6">
-            <!-- Auto Mode Toggle -->
-            <div class="flex items-center">
-              <label class="inline-flex items-center">
-                <input
-                  type="checkbox"
-                  checked={@auto_mode}
-                  phx-click="toggle_auto_mode"
-                  class="form-checkbox h-5 w-5 text-indigo-600 transition duration-150 ease-in-out"
-                />
-                <span class="ml-2 text-sm font-medium text-gray-300">
-                  Auto Mode
-                </span>
-              </label>
-            </div>
-            
-    <!-- Platform Status -->
-            <div class="flex items-center space-x-2">
-              <div class={[
-                "w-3 h-3 rounded-full",
-                case @platform_status do
-                  :healthy -> "bg-green-400"
-                  :warning -> "bg-yellow-400"
-                  :critical -> "bg-red-400"
-                  :emergency_stopped -> "bg-gray-400"
-                  _ -> "bg-blue-400"
-                end
-              ]}>
-              </div>
-              <span class="text-sm font-medium text-gray-300">
-                {String.capitalize(to_string(@platform_status))}
-              </span>
-            </div>
-            
-    <!-- Emergency Stop -->
-            <button
-              phx-click="emergency_stop"
-              class="inline-flex items-center px-3 py-2 border border-red-300 shadow-sm text-sm leading-4 font-medium rounded-md text-red-700 bg-white hover:bg-red-50 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-red-500 bg-red-500/10 text-red-300 border-red-700 hover:bg-red-800"
-            >
-              <.icon name="hero-stop" class="w-4 h-4 mr-2" /> Emergency Stop
-            </button>
-          </div>
+    <.page_chrome
+      title="Kernel AI Platform Integration"
+      subtitle="Comprehensive AI system coordination and automated platform development"
+      breadcrumbs={[%{label: "Kernel", href: "/kernel/overview"}, %{label: "AI Platform"}]}
+    >
+      <:actions>
+        <!-- Auto Mode Toggle -->
+        <div class="flex items-center">
+          <label class="inline-flex items-center">
+            <input
+              type="checkbox"
+              checked={@auto_mode}
+              phx-click="toggle_auto_mode"
+              class="form-checkbox h-5 w-5 text-indigo-600 transition duration-150 ease-in-out"
+            />
+            <span class="ml-2 text-sm font-medium text-gray-300">
+              Auto Mode
+            </span>
+          </label>
         </div>
-      </div>
-      
-    <!-- Tab Navigation -->
+        <!-- Platform Status -->
+        <div class="flex items-center space-x-2">
+          <div class={[
+            "w-3 h-3 rounded-full",
+            case @platform_status do
+              :healthy -> "bg-green-400"
+              :warning -> "bg-yellow-400"
+              :critical -> "bg-red-400"
+              :emergency_stopped -> "bg-gray-400"
+              _ -> "bg-blue-400"
+            end
+          ]}>
+          </div>
+          <span class="text-sm font-medium text-gray-300">
+            {String.capitalize(to_string(@platform_status))}
+          </span>
+        </div>
+        <!-- Emergency Stop -->
+        <button
+          phx-click="emergency_stop"
+          class="inline-flex items-center px-3 py-2 border border-red-300 shadow-sm text-sm leading-4 font-medium rounded-md text-red-700 bg-white hover:bg-red-50 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-red-500 bg-red-500/10 text-red-300 border-red-700 hover:bg-red-800"
+        >
+          <.icon name="hero-stop" class="w-4 h-4 mr-2" /> Emergency Stop
+        </button>
+      </:actions>
+
+      <!-- Tab Navigation -->
       <div class="border-b border-white/5 mb-6">
         <nav class="-mb-px flex space-x-8">
           <.tab_link active={@active_tab == "overview"} tab="overview">
@@ -522,7 +504,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
             />
         <% end %>
       </div>
-    </div>
+    </.page_chrome>
     """
   end
 

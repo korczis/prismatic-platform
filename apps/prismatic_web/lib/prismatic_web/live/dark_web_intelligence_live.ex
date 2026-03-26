@@ -21,8 +21,6 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
 
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.PageHeader
-
   require Logger
 
   # 15 seconds for threat data updates
@@ -792,19 +790,11 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-950">
-      <!-- Breadcrumb Navigation -->
-      <PrismaticWeb.Components.Navigation.auto_breadcrumb
-        current_page={:osint}
-        current_path="/osint/darkweb"
-        page_title={@page_title}
-      />
-      
-    <!-- Page Header -->
-      <.page_header
-        title="🕵️ Dark Web Intelligence Hub"
-        subtitle="Advanced threat intelligence and dark web monitoring platform"
-      />
+    <.page_chrome
+      title="Dark Web Intelligence Hub"
+      subtitle="Advanced threat intelligence and dark web monitoring platform"
+      breadcrumbs={[%{label: "Intelligence", href: "/hub/intelligence"}, %{label: "Dark Web"}]}
+    >
       
     <!-- Sub-navigation Tabs -->
       <div class="bg-white/[0.03]-sm border-b border-white/5 bg-white/[0.03] border-white/5">
@@ -902,7 +892,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
         class="hidden"
       >
       </div>
-    </div>
+    </.page_chrome>
     """
   end
 

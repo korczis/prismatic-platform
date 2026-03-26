@@ -987,23 +987,11 @@ defmodule PrismaticWeb.EnterpriseMarketLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-950">
-      <!-- 1. BREADCRUMBS -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <.auto_breadcrumb
-          current_page={:enterprise_market}
-          current_path="/enterprise/market"
-          page_title="Enterprise Market Intelligence"
-        />
-      </div>
-      
-    <!-- 2. PAGE HEADER -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <.page_header
-          title="Enterprise Market Intelligence"
-          subtitle="Advanced market analysis, competitive intelligence, and positioning"
-        />
-      </div>
+    <.page_chrome
+      title="Enterprise Market Intelligence"
+      subtitle="Advanced market analysis, competitive intelligence, and positioning"
+      breadcrumbs={[%{label: "Enterprise", href: "/hub/enterprise"}, %{label: "Market Intelligence"}]}
+    >
       
     <!-- 3. MAIN CONTENT -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
@@ -1017,7 +1005,7 @@ defmodule PrismaticWeb.EnterpriseMarketLive do
           </div>
         <% end %>
       </div>
-    </div>
+    </.page_chrome>
     """
   end
 end

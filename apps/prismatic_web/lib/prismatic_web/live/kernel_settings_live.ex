@@ -191,26 +191,11 @@ defmodule PrismaticWeb.KernelSettingsLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-950">
-      <!-- Breadcrumbs -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <.auto_breadcrumb
-          current_page={:kernel}
-          current_path="/kernel/settings"
-          page_title="Kernel Settings"
-        />
-      </div>
-      
-    <!-- Page Header -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <.page_header
-          title="Kernel Configuration"
-          subtitle="Manage kernel settings, operational modes, and system preferences"
-        />
-      </div>
-      
-    <!-- Main Content -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+    <.page_chrome
+      title="Kernel Configuration"
+      subtitle="Manage kernel settings, operational modes, and system preferences"
+      breadcrumbs={[%{label: "Kernel", href: "/kernel/overview"}, %{label: "Settings"}]}
+    >
         <!-- Save/Reset Actions -->
         <%= if @unsaved_changes do %>
           <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
@@ -297,8 +282,7 @@ defmodule PrismaticWeb.KernelSettingsLive do
           <% :advanced -> %>
             {render_advanced_settings(assigns)}
         <% end %>
-      </div>
-    </div>
+    </.page_chrome>
     """
   end
 

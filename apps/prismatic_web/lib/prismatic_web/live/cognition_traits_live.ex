@@ -101,23 +101,11 @@ defmodule PrismaticWeb.CognitionTraitsLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-950">
-      <!-- Breadcrumbs -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <.auto_breadcrumb
-          current_page={:cognition}
-          current_path="/cognition/traits"
-          page_title="Cognition Traits"
-        />
-      </div>
-      
-    <!-- Page Header -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <.page_header
-          title="🏷️ Cognition Traits Management"
-          subtitle="Define, assign, and monitor behavioral traits across cognitive entities"
-        />
-      </div>
+    <.page_chrome
+      title="Cognition Traits Management"
+      subtitle="Define, assign, and monitor behavioral traits across cognitive entities"
+      breadcrumbs={[%{label: "Cognition", href: "/hub/cognition"}, %{label: "Traits"}]}
+    >
       
     <!-- Navigation Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
@@ -163,7 +151,7 @@ defmodule PrismaticWeb.CognitionTraitsLive do
       <%= if @show_assign_modal do %>
         <.assign_trait_modal {assigns} />
       <% end %>
-    </div>
+    </.page_chrome>
     """
   end
 

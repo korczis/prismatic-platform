@@ -196,67 +196,54 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-950">
-      <!-- 1. BREADCRUMBS -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <.auto_breadcrumb
-          current_page={:enterprise_intelligence}
-          current_path="/enterprise/intelligence"
-          page_title="Enterprise Intelligence"
-        />
-      </div>
-      
-    <!-- 2. PAGE HEADER -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div class="md:flex md:items-center md:justify-between">
-          <.page_header
-            title="💼 Enterprise Intelligence Command Center"
-            subtitle="Advanced financial analytics and business intelligence operations"
-          />
-          <div class="flex items-center space-x-4 mt-4 md:mt-0">
-            <div class={[
-              "flex items-center px-3 py-2 rounded-lg text-sm font-medium",
-              case @operation_status do
-                :ready ->
-                  "bg-white/5 text-gray-300"
+    <.page_chrome
+      title="Enterprise Intelligence Command Center"
+      subtitle="Advanced financial analytics and business intelligence operations"
+      breadcrumbs={[%{label: "Enterprise Intelligence"}]}
+    >
+      <:actions>
+        <div class={[
+          "flex items-center px-3 py-2 rounded-lg text-sm font-medium",
+          case @operation_status do
+            :ready ->
+              "bg-white/5 text-gray-300"
 
-                :active ->
-                  "bg-green-500/10 text-green-300 animate-pulse"
+            :active ->
+              "bg-green-500/10 text-green-300 animate-pulse"
 
-                :completed ->
-                  "bg-green-500/10 text-green-300"
+            :completed ->
+              "bg-green-500/10 text-green-300"
 
-                :cancelled ->
-                  "bg-red-500/10 text-red-300"
-              end
-            ]}>
-              <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                <path
-                  fill-rule="evenodd"
-                  d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                  clip-rule="evenodd"
-                />
-              </svg>
-              {String.capitalize(to_string(@operation_status))}
-            </div>
-            <button
-              phx-click="refresh_charts"
-              class="inline-flex items-center text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-300 font-medium rounded-lg text-sm px-4 py-2 transition-all duration-200 bg-indigo-600 hover:bg-indigo-700 focus:ring-indigo-800"
-            >
-              <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-                />
-              </svg>
-              Refresh Analytics
-            </button>
-          </div>
+            :cancelled ->
+              "bg-red-500/10 text-red-300"
+          end
+        ]}>
+          <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+            <path
+              fill-rule="evenodd"
+              d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+              clip-rule="evenodd"
+            />
+          </svg>
+          {String.capitalize(to_string(@operation_status))}
         </div>
-        
-    <!-- Target and Operation Info -->
+        <button
+          phx-click="refresh_charts"
+          class="inline-flex items-center text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-300 font-medium rounded-lg text-sm px-4 py-2 transition-all duration-200 bg-indigo-600 hover:bg-indigo-700 focus:ring-indigo-800"
+        >
+          <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+            />
+          </svg>
+          Refresh Analytics
+        </button>
+      </:actions>
+
+      <!-- Target and Operation Info -->
         <div class="mt-4 flex items-center flex-wrap gap-4 text-sm text-gray-400">
           <div class="flex items-center">
             <span class="font-semibold mr-2">Target:</span>
@@ -293,10 +280,8 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
             <% end %>
           </div>
         <% end %>
-      </div>
-      
-    <!-- 3. MAIN CONTENT -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+
+      <!-- Main Content -->
         
     <!-- Financial Intelligence Operational Control Panel -->
         <%= if @operation_status in [:ready, :cancelled] do %>
@@ -669,10 +654,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
             </div>
           </div>
         <% end %>
-      </div>
-      <!-- Close main content -->
-    </div>
-    <!-- Close outer container -->
+    </.page_chrome>
     """
   end
 

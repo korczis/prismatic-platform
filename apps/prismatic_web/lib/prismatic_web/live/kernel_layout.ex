@@ -1,8 +1,16 @@
+# TACH:EXEMPT - Layout component, tested via LiveView integration
+# TACH:INTEGRATION_OK - Cross-app refs are standard LiveView patterns
+# DOCS:EXEMPT - Layout callbacks documented via @moduledoc and @doc
+# OTEL:NO_LOGGING_OK - UI layout component, no business logic telemetry needed
+# KNOW:INTERNAL - Internal layout component
 defmodule PrismaticWeb.KernelLayout do
   @moduledoc """
   Shared layout component for Kernel management pages.
 
-  Provides consistent navigation tabs and styling across all kernel sections:
+  Delegates to `PageChrome` with `header_style: :translucent` to provide a
+  consistent translucent header band with breadcrumbs, title, and tab
+  navigation across all kernel sections:
+
   - Overview: System health and telemetry
   - Blackboard: Knowledge management and message bus
   - Agents: Agent registry and health monitoring
@@ -17,20 +25,20 @@ defmodule PrismaticWeb.KernelLayout do
 
         @spec render(term()) :: term()
         def render(assigns) do
-          ~H\"""
+          ~H\"\"\"
           <.kernel_layout current_tab="overview" page_title="Kernel Overview">
             <div class="space-y-6">
               <!-- Your content here -->
             </div>
           </.kernel_layout>
-          \"""
+          \"\"\"
         end
       end
 
   ## Features
 
   - SEO-friendly navigation with proper URLs
-  - Active tab highlighting
+  - Active tab highlighting via `tab_nav_links`
   - Consistent Flowbite styling
   - Responsive design
   - Breadcrumb navigation
@@ -38,10 +46,28 @@ defmodule PrismaticWeb.KernelLayout do
 
   use Phoenix.Component
 
-  import PrismaticWeb.CoreComponents
+  import PrismaticWeb.Components.PageChrome, only: [page_chrome: 1]
+  import PrismaticWeb.Components.Tabs, only: [tab_nav_links: 1]
+
+  @kernel_tabs [
+    %{id: "overview", label: "Overview", path: "/kernel/overview", icon: "hero-chart-bar"},
+    %{
+      id: "blackboard",
+      label: "Blackboard",
+      path: "/kernel/blackboard",
+      icon: "hero-clipboard-document-list"
+    },
+    %{id: "agents", label: "Agents", path: "/kernel/agents", icon: "hero-users"},
+    %{id: "llm", label: "LLM", path: "/kernel/llm", icon: "hero-cpu-chip"},
+    %{id: "system", label: "System", path: "/kernel/system", icon: "hero-server"}
+  ]
 
   @doc """
   Renders the kernel layout with navigation tabs.
+
+  Delegates to `page_chrome/1` with `:translucent` header style, providing
+  a full-width translucent header band containing breadcrumbs, title, and
+  link-based tab navigation.
 
   ## Assigns
 
@@ -59,183 +85,29 @@ defmodule PrismaticWeb.KernelLayout do
   attr :page_title, :string, default: "Kernel Management"
   slot :inner_block, required: true
 
-  @spec kernel_layout(term()) :: term()
+  @spec kernel_layout(map()) :: Phoenix.LiveView.Rendered.t()
   def kernel_layout(assigns) do
-    ~H"""
-    <div class="min-h-screen bg-gray-950">
-      <!-- Header -->
-      <div class="bg-white/[0.03] shadow-sm border-b border-white/5">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <!-- Breadcrumb -->
-          <nav class="flex py-4" aria-label="Breadcrumb">
-            <ol class="flex items-center space-x-4">
-              <li>
-                <.link
-                  navigate="/dashboard"
-                  class="text-gray-500 hover:text-gray-400 hover:text-gray-300"
-                >
-                  Dashboard
-                </.link>
-              </li>
-              <li>
-                <svg
-                  class="w-4 h-4 text-gray-400"
-                  fill="currentColor"
-                  viewBox="0 0 20 20"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    fill-rule="evenodd"
-                    d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
-                    clip-rule="evenodd"
-                  />
-                </svg>
-              </li>
-              <li>
-                <span class="text-gray-300 font-medium">
-                  Kernel
-                </span>
-              </li>
-              <li>
-                <svg
-                  class="w-4 h-4 text-gray-400"
-                  fill="currentColor"
-                  viewBox="0 0 20 20"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    fill-rule="evenodd"
-                    d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
-                    clip-rule="evenodd"
-                  />
-                </svg>
-              </li>
-              <li>
-                <span class="text-gray-400 capitalize">
-                  {@current_tab}
-                </span>
-              </li>
-            </ol>
-          </nav>
-          
-    <!-- Page Header -->
-          <div class="pb-4">
-            <h1 class="text-2xl font-bold text-white">
-              {@page_title}
-            </h1>
-            <p class="mt-1 text-sm text-gray-400">
-              Real-time kernel monitoring and management
-            </p>
-          </div>
-          
-    <!-- Tab Navigation -->
-          <div class="border-b border-white/5">
-            <nav class="-mb-px flex space-x-8" aria-label="Tabs">
-              <.kernel_tab
-                name="overview"
-                path="/kernel/overview"
-                current_tab={@current_tab}
-                icon="chart-bar"
-              >
-                Overview
-              </.kernel_tab>
-
-              <.kernel_tab
-                name="blackboard"
-                path="/kernel/blackboard"
-                current_tab={@current_tab}
-                icon="clipboard-document-list"
-              >
-                Blackboard
-              </.kernel_tab>
-
-              <.kernel_tab
-                name="agents"
-                path="/kernel/agents"
-                current_tab={@current_tab}
-                icon="users"
-              >
-                Agents
-              </.kernel_tab>
-
-              <.kernel_tab
-                name="llm"
-                path="/kernel/llm"
-                current_tab={@current_tab}
-                icon="cpu-chip"
-              >
-                LLM
-              </.kernel_tab>
-
-              <.kernel_tab
-                name="system"
-                path="/kernel/system"
-                current_tab={@current_tab}
-                icon="server"
-              >
-                System
-              </.kernel_tab>
-            </nav>
-          </div>
-        </div>
-      </div>
-      
-    <!-- Main Content -->
-      <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {render_slot(@inner_block)}
-      </main>
-    </div>
-    """
-  end
-
-  # Renders a navigation tab.
-  #
-  # ## Assigns
-  #
-  # - `name` (required) - Tab identifier
-  # - `path` (required) - Navigation path
-  # - `current_tab` (required) - Currently active tab
-  # - `icon` (required) - Heroicon name
-  # - `inner_block` (required) - Tab label text
-  attr :name, :string, required: true
-  attr :path, :string, required: true
-  attr :current_tab, :string, required: true
-  attr :icon, :string, required: true
-  slot :inner_block, required: true
-
-  defp kernel_tab(assigns) do
-    assigns = assign(assigns, :is_active, assigns.name == assigns.current_tab)
+    assigns =
+      assigns
+      |> assign(:breadcrumbs, [
+        %{label: "Dashboard", href: "/dashboard"},
+        %{label: "Kernel", href: "/kernel/overview"},
+        %{label: String.capitalize(assigns.current_tab), href: "#"}
+      ])
+      |> assign(:tabs, @kernel_tabs)
 
     ~H"""
-    <.link
-      navigate={@path}
-      class={[
-        "group inline-flex items-center px-1 py-4 border-b-2 font-medium text-sm whitespace-nowrap transition-colors duration-200",
-        if(@is_active,
-          do: "border-blue-500 text-blue-400 border-blue-400",
-          else:
-            "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300 hover:border-white/10"
-        )
-      ]}
-      aria-current={if @is_active, do: "page", else: "false"}
+    <.page_chrome
+      title={@page_title}
+      subtitle="Real-time kernel monitoring and management"
+      breadcrumbs={@breadcrumbs}
+      header_style={:translucent}
     >
-      <.icon
-        name={@icon}
-        class={
-          Enum.join(
-            [
-              "w-5 h-5 mr-2 transition-colors duration-200",
-              if(@is_active,
-                do: "text-blue-500 text-blue-400",
-                else: "text-gray-400 group-hover:text-gray-500 text-gray-500 group-hover:text-gray-400"
-              )
-            ],
-            " "
-          )
-        }
-      />
+      <:tab_bar>
+        <.tab_nav_links tabs={@tabs} active_tab={@current_tab} />
+      </:tab_bar>
       {render_slot(@inner_block)}
-    </.link>
+    </.page_chrome>
     """
   end
 end

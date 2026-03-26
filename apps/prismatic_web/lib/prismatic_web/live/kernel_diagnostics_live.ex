@@ -586,26 +586,11 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
   @spec render(term()) :: term()
   def render(%{view: :index} = assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-950">
-      <!-- Breadcrumbs -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <.auto_breadcrumb
-          current_page={:kernel}
-          current_path="/kernel/diagnostics"
-          page_title="Kernel Diagnostics"
-        />
-      </div>
-      
-    <!-- Page Header -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <.page_header
-          title="Kernel Diagnostics"
-          subtitle="Comprehensive system health analysis with deep diagnostic capabilities and AI-powered insights"
-        />
-      </div>
-      
-    <!-- Main Content -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+    <.page_chrome
+      title="Kernel Diagnostics"
+      subtitle="Comprehensive system health analysis with deep diagnostic capabilities and AI-powered insights"
+      breadcrumbs={[%{label: "Kernel Diagnostics"}]}
+    >
         <!-- Quick Actions -->
         <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6 mb-8">
           <div class="flex items-center justify-between">
@@ -702,8 +687,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
             </div>
           <% end %>
         </div>
-      </div>
-    </div>
+    </.page_chrome>
     """
   end
 
@@ -713,33 +697,16 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
     assigns = assign(assigns, :diagnostic_categories, Map.keys(assigns.selected_diagnostic.categories))
 
     ~H"""
-    <div class="min-h-screen bg-gray-950">
-      <!-- Breadcrumbs -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <.auto_breadcrumb
-          current_page={:kernel}
-          current_path="/kernel/diagnostics"
-          page_title="Diagnostic Details"
-        />
-      </div>
-      
-    <!-- Page Header -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div class="flex items-center justify-between">
-          <div>
-            <.page_header
-              title="Diagnostic Analysis"
-              subtitle={"Detailed analysis from #{format_timestamp(@selected_diagnostic.timestamp)}"}
-            />
-          </div>
-          <.link navigate="/kernel/diagnostics" class="text-sm text-indigo-600 hover:text-indigo-500">
-            ← Back to Diagnostics
-          </.link>
-        </div>
-      </div>
-      
-    <!-- Main Content -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+    <.page_chrome
+      title="Diagnostic Analysis"
+      subtitle={"Detailed analysis from #{format_timestamp(@selected_diagnostic.timestamp)}"}
+      breadcrumbs={[%{label: "Kernel Diagnostics", href: "/kernel/diagnostics"}, %{label: "Details"}]}
+    >
+      <:actions>
+        <.link navigate="/kernel/diagnostics" class="text-sm text-indigo-600 hover:text-indigo-500">
+          Back to Diagnostics
+        </.link>
+      </:actions>
         <!-- Summary Card -->
         <div class={"bg-white/[0.03] rounded-lg shadow-md border-2 p-6 mb-8 #{get_status_bg(@selected_diagnostic.overall_status)}"}>
           <div class="flex items-center justify-between mb-4">
@@ -826,8 +793,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
         <% else %>
           {render_category_tab(assigns, @active_tab)}
         <% end %>
-      </div>
-    </div>
+    </.page_chrome>
     """
   end
 

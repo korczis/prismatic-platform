@@ -7,7 +7,10 @@ defmodule PrismaticWeb.DD.DDLayout do
   @moduledoc """
   Shared layout component for Due Diligence pages.
 
-  Provides consistent navigation tabs and styling across all DD sections:
+  Delegates to `PageChrome` with `header_style: :translucent` to provide a
+  consistent translucent header band with breadcrumbs, title, and tab
+  navigation across all DD sections:
+
   - Dashboard: Overview stats and recent activity
   - Cases: Investigation case management
   - Entities: Person, company, domain management
@@ -36,7 +39,7 @@ defmodule PrismaticWeb.DD.DDLayout do
   ## Features
 
   - SEO-friendly navigation with proper URLs
-  - Active tab highlighting
+  - Active tab highlighting via `tab_nav_links`
   - Consistent Flowbite dark theme styling
   - Responsive design
   - Breadcrumb navigation (Home > DD > current page)
@@ -44,10 +47,24 @@ defmodule PrismaticWeb.DD.DDLayout do
 
   use Phoenix.Component
 
-  import PrismaticWeb.CoreComponents
+  import PrismaticWeb.Components.PageChrome, only: [page_chrome: 1]
+  import PrismaticWeb.Components.Tabs, only: [tab_nav_links: 1]
+
+  @dd_tabs [
+    %{id: "dashboard", label: "Dashboard", path: "/hub/dd", icon: "hero-chart-bar"},
+    %{id: "cases", label: "Cases", path: "/hub/dd/cases", icon: "hero-briefcase"},
+    %{id: "entities", label: "Entities", path: "/hub/dd/entities", icon: "hero-users"},
+    %{id: "graph", label: "Graph", path: "/hub/dd/graph", icon: "hero-share"},
+    %{id: "pipeline", label: "Pipeline", path: "/hub/dd/pipeline", icon: "hero-arrow-path"},
+    %{id: "capital", label: "Capital", path: "/hub/dd/capital", icon: "hero-building-library"}
+  ]
 
   @doc """
   Renders the DD layout with breadcrumb navigation and tab bar.
+
+  Delegates to `page_chrome/1` with `:translucent` header style, providing
+  a full-width translucent header band containing breadcrumbs, title, and
+  link-based tab navigation.
 
   ## Assigns
 
@@ -65,195 +82,29 @@ defmodule PrismaticWeb.DD.DDLayout do
   attr :page_title, :string, default: "Due Diligence"
   slot :inner_block, required: true
 
-  @spec dd_layout(term()) :: term()
+  @spec dd_layout(map()) :: Phoenix.LiveView.Rendered.t()
   def dd_layout(assigns) do
-    ~H"""
-    <div class="min-h-screen bg-gray-950">
-      <!-- Header -->
-      <div class="bg-white/[0.03] shadow-sm border-b border-white/5">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <!-- Breadcrumb -->
-          <nav class="flex py-4" aria-label="Breadcrumb">
-            <ol class="flex items-center space-x-4">
-              <li>
-                <.link
-                  navigate="/dashboard"
-                  class="text-gray-500 hover:text-gray-400 hover:text-gray-300"
-                >
-                  Dashboard
-                </.link>
-              </li>
-              <li>
-                <svg
-                  class="w-4 h-4 text-gray-400"
-                  fill="currentColor"
-                  viewBox="0 0 20 20"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    fill-rule="evenodd"
-                    d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
-                    clip-rule="evenodd"
-                  />
-                </svg>
-              </li>
-              <li>
-                <.link
-                  navigate="/hub/dd"
-                  class="text-gray-400 hover:text-gray-300 font-medium"
-                >
-                  DD
-                </.link>
-              </li>
-              <li>
-                <svg
-                  class="w-4 h-4 text-gray-400"
-                  fill="currentColor"
-                  viewBox="0 0 20 20"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    fill-rule="evenodd"
-                    d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
-                    clip-rule="evenodd"
-                  />
-                </svg>
-              </li>
-              <li>
-                <span class="text-gray-400 capitalize">
-                  {@current_tab}
-                </span>
-              </li>
-            </ol>
-          </nav>
-
-    <!-- Page Header -->
-          <div class="pb-4">
-            <h1 class="text-2xl font-bold text-white">
-              {@page_title}
-            </h1>
-            <p class="mt-1 text-sm text-gray-400">
-              Entity-centric investigations with graph exploration
-            </p>
-          </div>
-
-    <!-- Tab Navigation -->
-          <div class="border-b border-white/5">
-            <nav class="-mb-px flex space-x-8" aria-label="Tabs">
-              <.dd_tab
-                name="dashboard"
-                path="/hub/dd"
-                current_tab={@current_tab}
-                icon="chart-bar"
-              >
-                Dashboard
-              </.dd_tab>
-
-              <.dd_tab
-                name="cases"
-                path="/hub/dd/cases"
-                current_tab={@current_tab}
-                icon="briefcase"
-              >
-                Cases
-              </.dd_tab>
-
-              <.dd_tab
-                name="entities"
-                path="/hub/dd/entities"
-                current_tab={@current_tab}
-                icon="users"
-              >
-                Entities
-              </.dd_tab>
-
-              <.dd_tab
-                name="graph"
-                path="/hub/dd/graph"
-                current_tab={@current_tab}
-                icon="share"
-              >
-                Graph
-              </.dd_tab>
-
-              <.dd_tab
-                name="pipeline"
-                path="/hub/dd/pipeline"
-                current_tab={@current_tab}
-                icon="arrow-path"
-              >
-                Pipeline
-              </.dd_tab>
-
-              <.dd_tab
-                name="capital"
-                path="/hub/dd/capital"
-                current_tab={@current_tab}
-                icon="building-library"
-              >
-                Capital
-              </.dd_tab>
-            </nav>
-          </div>
-        </div>
-      </div>
-
-    <!-- Main Content -->
-      <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {render_slot(@inner_block)}
-      </main>
-    </div>
-    """
-  end
-
-  # Renders a navigation tab for the DD section.
-  #
-  # ## Assigns
-  #
-  # - `name` (required) - Tab identifier
-  # - `path` (required) - Navigation path
-  # - `current_tab` (required) - Currently active tab
-  # - `icon` (required) - Heroicon name
-  # - `inner_block` (required) - Tab label text
-  attr :name, :string, required: true
-  attr :path, :string, required: true
-  attr :current_tab, :string, required: true
-  attr :icon, :string, required: true
-  slot :inner_block, required: true
-
-  defp dd_tab(assigns) do
-    assigns = assign(assigns, :is_active, assigns.name == assigns.current_tab)
+    assigns =
+      assigns
+      |> assign(:breadcrumbs, [
+        %{label: "Dashboard", href: "/dashboard"},
+        %{label: "DD", href: "/hub/dd"},
+        %{label: String.capitalize(assigns.current_tab), href: "#"}
+      ])
+      |> assign(:tabs, @dd_tabs)
 
     ~H"""
-    <.link
-      navigate={@path}
-      class={[
-        "group inline-flex items-center px-1 py-4 border-b-2 font-medium text-sm whitespace-nowrap transition-colors duration-200",
-        if(@is_active,
-          do: "border-blue-500 text-blue-400 border-blue-400",
-          else:
-            "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300 hover:border-white/10"
-        )
-      ]}
-      aria-current={if @is_active, do: "page", else: "false"}
+    <.page_chrome
+      title={@page_title}
+      subtitle="Entity-centric investigations with graph exploration"
+      breadcrumbs={@breadcrumbs}
+      header_style={:translucent}
     >
-      <.icon
-        name={@icon}
-        class={
-          Enum.join(
-            [
-              "w-5 h-5 mr-2 transition-colors duration-200",
-              if(@is_active,
-                do: "text-blue-500 text-blue-400",
-                else: "text-gray-400 group-hover:text-gray-500 text-gray-500 group-hover:text-gray-400"
-              )
-            ],
-            " "
-          )
-        }
-      />
+      <:tab_bar>
+        <.tab_nav_links tabs={@tabs} active_tab={@current_tab} />
+      </:tab_bar>
       {render_slot(@inner_block)}
-    </.link>
+    </.page_chrome>
     """
   end
 end

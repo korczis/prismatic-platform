@@ -64,25 +64,11 @@ defmodule PrismaticWeb.Apps.SettingsLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-950">
-      <!-- Breadcrumbs -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <.auto_breadcrumb
-          current_page={:apps}
-          current_path={"/apps/#{@app_id}/settings"}
-          page_title="App Settings"
-        />
-      </div>
-      
-    <!-- Page Header -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <.page_header
-          title={"⚙️ Settings: #{@app_data.name}"}
-          subtitle="Configure application settings and preferences"
-        />
-      </div>
-      
-    <!-- Main Content -->
+    <.page_chrome
+      title={"Settings: #{@app_data.name}"}
+      subtitle="Configure application settings and preferences"
+      breadcrumbs={[%{label: "Apps", href: "/hub/apps"}, %{label: "Settings"}]}
+    >
       <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
         <%= if @loading do %>
           <.loading_spinner />
@@ -90,7 +76,7 @@ defmodule PrismaticWeb.Apps.SettingsLive do
           <.settings_content {assigns} />
         <% end %>
       </div>
-    </div>
+    </.page_chrome>
     """
   end
 

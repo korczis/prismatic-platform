@@ -202,26 +202,11 @@ defmodule PrismaticWeb.EnterpriseDependenciesLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-950">
-      <!-- 1. BREADCRUMBS -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <.auto_breadcrumb
-          current_page={:enterprise_dependencies}
-          current_path="/enterprise/dependencies"
-          page_title="Enterprise Dependencies"
-        />
-      </div>
-      
-    <!-- 2. PAGE HEADER -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <.page_header
-          title="Enterprise Dependencies Management"
-          subtitle="Comprehensive dependency mapping, risk assessment, and relationship analysis"
-        />
-      </div>
-      
-    <!-- 3. MAIN CONTENT -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+    <.page_chrome
+      title="Enterprise Dependencies Management"
+      subtitle="Comprehensive dependency mapping, risk assessment, and relationship analysis"
+      breadcrumbs={[%{label: "Enterprise Dependencies"}]}
+    >
         <!-- Tab Navigation -->
         <div class="mb-8">
           <nav class="flex space-x-8" aria-label="Tabs">
@@ -315,8 +300,7 @@ defmodule PrismaticWeb.EnterpriseDependenciesLive do
             Last updated: {DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_string()}
           </div>
         </div>
-      </div>
-    </div>
+    </.page_chrome>
     """
   end
 

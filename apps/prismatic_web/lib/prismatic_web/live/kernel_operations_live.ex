@@ -339,26 +339,11 @@ defmodule PrismaticWeb.KernelOperationsLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-950">
-      <!-- Breadcrumbs -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <.auto_breadcrumb
-          current_page={:kernel}
-          current_path="/kernel/operations"
-          page_title="Kernel Operations"
-        />
-      </div>
-      
-    <!-- Page Header -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <.page_header
-          title={@page_title}
-          subtitle="Monitor and manage kernel operations, view detailed logs, and track system healing activities"
-        />
-      </div>
-      
-    <!-- Main Content -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+    <.page_chrome
+      title={@page_title}
+      subtitle="Monitor and manage kernel operations, view detailed logs, and track system healing activities"
+      breadcrumbs={[%{label: "Kernel", href: "/kernel/overview"}, %{label: "Operations"}]}
+    >
         <%= if @show_details && @selected_operation do %>
           <!-- Operation Details View -->
           <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 mb-8">
@@ -663,8 +648,7 @@ defmodule PrismaticWeb.KernelOperationsLive do
             <% end %>
           </div>
         <% end %>
-      </div>
-    </div>
+    </.page_chrome>
     """
   end
 end

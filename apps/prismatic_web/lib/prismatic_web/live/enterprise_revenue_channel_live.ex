@@ -59,23 +59,11 @@ defmodule PrismaticWeb.EnterpriseRevenueChannelLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-950">
-      <!-- 1. BREADCRUMBS -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <.auto_breadcrumb
-          current_page={:enterprise_revenue_channel}
-          current_path={~p"/enterprise/revenue/channels/#{@channel_id}"}
-          page_title={@page_title}
-        />
-      </div>
-      
-    <!-- 2. PAGE HEADER -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <.page_header
-          title={@page_title}
-          subtitle="Detailed channel analytics for revenue performance and customer acquisition analysis"
-        />
-      </div>
+    <.page_chrome
+      title={@page_title}
+      subtitle="Detailed channel analytics for revenue performance and customer acquisition analysis"
+      breadcrumbs={[%{label: "Enterprise", href: "/hub/enterprise"}, %{label: "Revenue", href: "/enterprise/revenue/overview"}, %{label: "Channel"}]}
+    >
       
     <!-- 3. MAIN CONTENT -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
@@ -186,7 +174,7 @@ defmodule PrismaticWeb.EnterpriseRevenueChannelLive do
           </div>
         </div>
       </div>
-    </div>
+    </.page_chrome>
     """
   end
 
