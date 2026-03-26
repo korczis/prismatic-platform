@@ -14,6 +14,12 @@ defmodule PrismaticWeb.KernelDashboardLive do
   """
   use PrismaticWeb, :live_view
 
+  # ZERO: Bounded allowlist for kernel modes
+  @known_modes %{
+    "normal" => :normal, "maintenance" => :maintenance, "emergency" => :emergency,
+    "degraded" => :degraded, "recovery" => :recovery, "standby" => :standby
+  }
+
   alias PrismaticKernel.Core.ModeManager
   alias PrismaticKernel.Health.Monitor
   alias PrismaticKernel.Operations.Manager
@@ -123,7 +129,8 @@ defmodule PrismaticWeb.KernelDashboardLive do
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("change_mode", %{"mode" => mode}, socket) do
-    mode_atom = String.to_existing_atom(mode)
+    # ZERO: Use allowlist map instead of String.to_existing_atom
+    mode_atom = Map.get(@known_modes, mode, :normal)
 
     try do
       case ModeManager.set_mode(mode_atom, reason: "Dashboard mode change") do

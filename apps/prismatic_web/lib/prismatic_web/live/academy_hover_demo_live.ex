@@ -20,6 +20,9 @@ defmodule PrismaticWeb.AcademyHoverDemoLive do
 
   use PrismaticWeb, :live_view
 
+  # ZERO: Bounded allowlist for hover card sizes
+  @known_sizes %{"small" => :small, "medium" => :medium, "large" => :large}
+
   alias PrismaticAcademy.TopicRegistry
   alias PrismaticWeb.Components.AcademyTopicHoverComponent
 
@@ -78,7 +81,8 @@ defmodule PrismaticWeb.AcademyHoverDemoLive do
 
   @impl true
   def handle_event("change_size", %{"size" => size_str}, socket) do
-    size = String.to_existing_atom(size_str)
+    # ZERO: Use allowlist map instead of String.to_existing_atom
+    size = Map.get(@known_sizes, size_str, :medium)
     {:noreply, assign(socket, :size, size)}
   end
 

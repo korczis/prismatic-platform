@@ -16,6 +16,12 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
 
   require Logger
 
+  # ZERO: Bounded allowlist for LLM runtime selection
+  @known_runtimes %{
+    "ollama" => :ollama, "openai" => :openai, "anthropic" => :anthropic,
+    "lm_studio" => :lm_studio, "local" => :local
+  }
+
   @impl true
   @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
@@ -170,7 +176,8 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_runtime", %{"value" => runtime}, socket) do
     # K1: Assigns runtime to socket; full model fetching in K2
-    runtime_atom = String.to_existing_atom(runtime)
+    # ZERO: Use allowlist map instead of String.to_existing_atom
+    runtime_atom = Map.get(@known_runtimes, runtime, :ollama)
 
     {:noreply,
      socket
