@@ -24,6 +24,12 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
 
   require Logger
 
+  # ZERO: Bounded allowlist for tab navigation
+  @known_tabs %{
+    "overview" => :overview, "engagement" => :engagement, "intent" => :intent,
+    "time" => :time, "pages" => :pages, "companies" => :companies
+  }
+
   @refresh_interval 5_000
 
   @impl true
@@ -63,7 +69,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
   def handle_event("change_tab", %{"tab" => tab}, socket) do
     {:noreply,
      socket
-     |> assign(:selected_tab, String.to_existing_atom(tab))
+     |> assign(:selected_tab, Map.get(@known_tabs, tab, :overview))
      |> push_patch(to: ~p"/hawkeye/analytics?tab=#{tab}")}
   end
 

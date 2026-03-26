@@ -32,6 +32,13 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
 
   @debt_categories ~w(code_debt documentation_debt test_debt architectural_debt dependency_debt)a
 
+  # ZERO: Bounded allowlist for tab navigation
+  @known_tabs %{
+    "overview" => :overview, "items" => :items, "trends" => :trends,
+    "heatmap" => :heatmap, "alerts" => :alerts, "todo" => :todo,
+    "complexity" => :complexity, "velocity" => :velocity
+  }
+
   @qdp_total_eliminated 905
   @qdp_cascade_patterns ~w(type_mismatch dead_code empty_check timer_replacement nuclear_cache unsafe_map_access)
 
@@ -131,7 +138,7 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
   end
 
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
-    {:noreply, assign(socket, :active_tab, String.to_existing_atom(tab))}
+    {:noreply, assign(socket, :active_tab, Map.get(@known_tabs, tab, :overview))}
   end
 
   def handle_event("filter_category", %{"category" => "all"}, socket) do

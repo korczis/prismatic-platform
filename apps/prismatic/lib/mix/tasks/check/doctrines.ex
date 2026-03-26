@@ -47,6 +47,18 @@ defmodule Mix.Tasks.Check.Doctrines do
 
   @all_pillars ~w(zero perf seal deps docs otel rdme tach nmnd nwb fllm m5m nclb nllb gitl know hygiene)a
 
+  @doc """
+  Returns the canonical list of all implemented doctrine pillars.
+
+  This is the single source of truth for pillar names across the platform.
+  Used by PlatformTruth, HealthScore, and enforcement infrastructure.
+
+  Note: 3NL is declared in documentation but has no static enforcement module,
+  so it is not included in this list.
+  """
+  @spec all_pillars() :: [atom()]
+  def all_pillars, do: @all_pillars
+
   @pillar_modules %{
     zero: Zero,
     perf: Perf,

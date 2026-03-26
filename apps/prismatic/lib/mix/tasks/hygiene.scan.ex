@@ -139,7 +139,7 @@ defmodule Mix.Tasks.Hygiene.Scan do
 
   defp load_whitelist do
     if File.exists?(@whitelist_config) do
-      {config, _} = Code.eval_file(@whitelist_config)
+      {config, _} = Code.eval_file(@whitelist_config) # SEAL:CODE_EVAL_OK — loading hardcoded whitelist config
       config
     else
       %{}

@@ -19,6 +19,13 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
   # Valid diagnostic categories for safe atom conversion
   @valid_diagnostic_categories ~w(build test performance security general)a
 
+  # ZERO: Bounded allowlist for tab navigation
+  @known_tabs %{
+    "overview" => :overview, "checks" => :checks, "performance" => :performance,
+    "recommendations" => :recommendations, "deep_analysis" => :deep_analysis,
+    "history" => :history
+  }
+
   @impl true
   @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
@@ -155,7 +162,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
-    {:noreply, assign(socket, :active_tab, String.to_existing_atom(tab))}
+    {:noreply, assign(socket, :active_tab, Map.get(@known_tabs, tab, :overview))}
   end
 
   @impl true
@@ -230,10 +237,13 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
   end
 
   defp safe_diagnostic_category(category_string) when is_binary(category_string) do
-    atom = String.to_existing_atom(category_string)
-    if atom in @valid_diagnostic_categories, do: atom, else: :general
-  rescue
-    ArgumentError -> :general
+    # ZERO: Use allowlist map instead of String.to_existing_atom + rescue
+    known_categories = %{
+      "build" => :build, "test" => :test, "performance" => :performance,
+      "security" => :security, "general" => :general
+    }
+
+    Map.get(known_categories, category_string, :general)
   end
 
   defp safe_diagnostic_category(_), do: :general

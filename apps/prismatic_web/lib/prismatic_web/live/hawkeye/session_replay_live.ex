@@ -24,6 +24,10 @@ defmodule PrismaticWeb.Hawkeye.SessionReplayLive do
 
   require Logger
 
+  # ZERO: Bounded allowlists for safe atom conversion
+  @known_tabs %{"timeline" => :timeline, "heatmap" => :heatmap, "navigation" => :navigation, "intent" => :intent, "export" => :export}
+  @known_formats %{"json" => :json, "csv" => :csv, "html" => :html, "pdf" => :pdf}
+
   @impl true
   def mount(%{"session_id" => session_id}, _session, socket) do
     if connected?(socket) do
@@ -53,7 +57,7 @@ defmodule PrismaticWeb.Hawkeye.SessionReplayLive do
 
   @impl true
   def handle_event("change_tab", %{"tab" => tab}, socket) do
-    {:noreply, assign(socket, :selected_tab, String.to_existing_atom(tab))}
+    {:noreply, assign(socket, :selected_tab, Map.get(@known_tabs, tab, :timeline))}
   end
 
   @impl true
@@ -83,7 +87,7 @@ defmodule PrismaticWeb.Hawkeye.SessionReplayLive do
 
   @impl true
   def handle_event("export_replay", %{"format" => format}, socket) do
-    case SessionReplay.export_replay(socket.assigns.session_id, String.to_existing_atom(format)) do
+    case SessionReplay.export_replay(socket.assigns.session_id, Map.get(@known_formats, format, :json)) do
       {:ok, data} ->
         {:noreply,
          push_event(socket, "download", %{

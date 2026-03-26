@@ -193,9 +193,8 @@ defmodule PrismaticTraits.TraitBehaviour do
       {derived_trait_type, derived_category} =
         case Module.split(__MODULE__) do
           ["PrismaticTraits", type_str, category_str | _] ->
-            # Safe: finite controlled set - trait types and categories are internal module naming conventions
-            # NOTE: String.to_atom is correct here (not to_existing_atom) because these atoms
-            # may not exist yet during fresh compilation of the trait modules themselves.
+            # ZERO:ATOM_OK - Safe: finite set from internal module naming (43 categories, ~949 traits)
+            # Must use to_atom since trait atoms don't exist until first compilation
             type_atom = type_str |> Macro.underscore() |> String.to_atom()
             category_atom = category_str |> Macro.underscore() |> String.to_atom()
             {type_atom, category_atom}

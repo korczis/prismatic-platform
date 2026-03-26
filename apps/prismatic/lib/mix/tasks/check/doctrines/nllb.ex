@@ -36,6 +36,13 @@ defmodule Mix.Tasks.Check.Doctrines.Nllb do
     ".aiad/**/*.md"
   ]
 
+  @excluded_dirs [
+    ".aiad/agents/backups/",
+    ".claude/session-context-archive/",
+    ".claude/session-context/",
+    ".claude/stack-conversation/"
+  ]
+
   @doc """
   Checks internal link integrity in markdown files.
 
@@ -71,6 +78,7 @@ defmodule Mix.Tasks.Check.Doctrines.Nllb do
     else
       @md_globs
       |> Enum.flat_map(&Path.wildcard/1)
+      |> Enum.reject(&in_excluded_dir?/1)
       |> Enum.uniq()
       |> Enum.sort()
     end
@@ -132,6 +140,10 @@ defmodule Mix.Tasks.Check.Doctrines.Nllb do
         end
       end)
     end
+  end
+
+  defp in_excluded_dir?(path) do
+    Enum.any?(@excluded_dirs, &String.starts_with?(path, &1))
   end
 
   defp in_scanned_location?(path) do

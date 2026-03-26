@@ -10,7 +10,7 @@ Pre-commit validation pipeline for the 18-pillar doctrine enforcement system.
 
 The main pre-commit hook (`.githooks/pre-commit`) uses `mix check.doctrines` with a two-tier system:
 
-### Tier 1: BLOCKING (commit rejected on violation)
+### Tier 1: BLOCKING (12 pillars - commit rejected on violation)
 
 | Pillar | Scope |
 |--------|-------|
@@ -20,19 +20,22 @@ The main pre-commit hook (`.githooks/pre-commit`) uses `mix check.doctrines` wit
 | NMND | No Mercy No Doubts (TODO/FIXME/HACK/stub in lib/) |
 | DEPS | Dependency hygiene (overrides, version constraints, unstable git deps) |
 | RDME | README enforcement (README.md presence in umbrella apps) |
-
-### Tier 2: ADVISORY (warnings only, does not block)
-
-| Pillar | Scope |
-|--------|-------|
 | PERF | Performance anti-patterns (N+1, unbounded queries, length==0) |
 | TACH | Test coverage enforcement (unit, property, integration) |
 | DOCS | Documentation completeness (@moduledoc, @doc, @spec) |
-| FLLM | Flowbite design system compliance |
-| OTEL | Observability enforcement (telemetry, logging) |
-| GITL | Traceability linkage (commit-issue linkage) |
 | NWB | Permanent architecture validation |
 | NCLB | Evidence-based claim validation |
+| FLLM | Flowbite design system compliance |
+
+### Tier 2: ADVISORY (5 pillars - warnings only, does not block)
+
+| Pillar | Scope |
+|--------|-------|
+| OTEL | Observability enforcement (telemetry, logging) |
+| GITL | Traceability linkage (commit-issue linkage) |
+| KNOW | Knowledge coverage (glossary, academy topics, labs) |
+| M5M | Max 5 minutes execution discipline |
+| NLLB | No Link Left Behind (internal link integrity) |
 
 ## Bash Fallback Scripts
 

@@ -14,7 +14,7 @@ defmodule Mix.Tasks.Check.Doctrines.Seal do
      "SQL_INJECTION",
      "String interpolation in SQL query. Use parameterized: fragment(\"?\", ^value).",
      "SEAL:RAW_SQL_OK"},
-    {:code_eval, ~r/Code\.(eval_string|eval_quoted|compile_string)\(/, "CODE_INJECTION",
+    {:code_eval, ~r/Code\.(eval_string|eval_quoted|eval_file|compile_string)\(/, "CODE_INJECTION",
      "Code.eval detected (code injection risk). Use compile-time macros instead.",
      "SEAL:CODE_EVAL_OK"},
     {:command_injection, ~r/(System\.cmd|:os\.cmd)\(.*#\{/, "COMMAND_INJECTION",

@@ -957,7 +957,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
           <p class="text-2xl font-bold text-white mt-2">€8.2M</p>
           <p class="text-sm text-gray-400">vs. €6.9M target</p>
           <div class="w-full bg-gray-700 rounded-full h-2 mt-2">
-            <div class="bg-green-500 h-2 rounded-full transition-all" style="width: 119%"></div>
+            <div class="bg-green-500 h-2 rounded-full transition-all w-full"></div>
           </div>
         </div>
 
@@ -969,7 +969,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
           <p class="text-2xl font-bold text-white mt-2">€5.6M</p>
           <p class="text-sm text-gray-400">vs. €5.0M target</p>
           <div class="w-full bg-gray-700 rounded-full h-2 mt-2">
-            <div class="bg-green-500 h-2 rounded-full transition-all" style="width: 112%"></div>
+            <div class="bg-green-500 h-2 rounded-full transition-all w-full"></div>
           </div>
         </div>
 
@@ -981,7 +981,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
           <p class="text-2xl font-bold text-white mt-2">91.8%</p>
           <p class="text-sm text-gray-400">vs. 95% target</p>
           <div class="w-full bg-gray-700 rounded-full h-2 mt-2">
-            <div class="bg-orange-500 h-2 rounded-full transition-all" style="width: 92%"></div>
+            <div class="bg-orange-500 h-2 rounded-full transition-all w-[92%]"></div>
           </div>
         </div>
 
@@ -993,7 +993,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
           <p class="text-2xl font-bold text-white mt-2">88.5%</p>
           <p class="text-sm text-gray-400">vs. 85% target</p>
           <div class="w-full bg-gray-700 rounded-full h-2 mt-2">
-            <div class="bg-green-500 h-2 rounded-full transition-all" style="width: 104%"></div>
+            <div class="bg-green-500 h-2 rounded-full transition-all w-full"></div>
           </div>
         </div>
       </div>

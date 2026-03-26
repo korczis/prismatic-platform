@@ -28,6 +28,15 @@ defmodule PrismaticWeb.ReplayTimelineLive do
   ## Architecture
 
   - Integrates with `Prismatic.KnowledgeLoader` for session data
+
+  # ZERO: Bounded allowlists for safe atom conversion from user input
+  @known_replay_modes %{"realtime" => :realtime, "step" => :step, "fast" => :fast, "slow" => :slow}
+  @known_timeline_views %{"timeline" => :timeline, "table" => :table, "graph" => :graph, "compact" => :compact}
+  @known_event_types %{
+    "query" => :query, "response" => :response, "error" => :error, "info" => :info,
+    "warning" => :warning, "debug" => :debug, "system" => :system, "user" => :user,
+    "tool_call" => :tool_call, "tool_result" => :tool_result, "thinking" => :thinking
+  }
   - Uses Phoenix PubSub for real-time replay updates
   - Maintains replay state in LiveView assigns
   - Provides JavaScript hooks for timeline interaction
@@ -121,7 +130,7 @@ defmodule PrismaticWeb.ReplayTimelineLive do
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("start_replay", %{"mode" => mode}, socket) do
-    replay_mode = String.to_existing_atom(mode)
+    replay_mode = Map.get(@known_replay_modes, mode, :realtime)
 
     case KnowledgeLoader.start_replay(socket.assigns.selected_session, %{
            mode: replay_mode,
@@ -245,7 +254,7 @@ defmodule PrismaticWeb.ReplayTimelineLive do
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_event_filter", %{"event_type" => event_type_str}, socket) do
-    event_type = String.to_existing_atom(event_type_str)
+    event_type = Map.get(@known_event_types, event_type_str, :unknown)
     current_filter = socket.assigns.event_filter
 
     updated_filter =
@@ -304,7 +313,7 @@ defmodule PrismaticWeb.ReplayTimelineLive do
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("change_timeline_view", %{"view" => view}, socket) do
-    timeline_view = String.to_existing_atom(view)
+    timeline_view = Map.get(@known_timeline_views, view, :timeline)
     {:noreply, assign(socket, :timeline_view, timeline_view)}
   end
 
@@ -423,7 +432,7 @@ defmodule PrismaticWeb.ReplayTimelineLive do
 
   defp filter_by_types(events, event_filter) do
     Enum.filter(events, fn event ->
-      String.to_existing_atom(event["type"]) in event_filter
+      Map.get(@known_event_types, event["type"], :unknown) in event_filter
     end)
   end
 

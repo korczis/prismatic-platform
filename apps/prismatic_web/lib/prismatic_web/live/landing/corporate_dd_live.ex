@@ -243,7 +243,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
                       </div>
                       <div class="flex items-center gap-2">
                         <div class="flex-1 bg-slate-600 rounded-full h-2">
-                          <div class="bg-emerald-500 h-2 rounded-full" style="width: 100%"></div>
+                          <div class="bg-emerald-500 h-2 rounded-full w-full"></div>
                         </div>
                         <span class="text-slate-400 text-sm">5 layers</span>
                       </div>

@@ -17,6 +17,12 @@ defmodule PrismaticWeb.KernelAdrLive do
 
   require Logger
 
+  # ZERO: Bounded allowlist for tab navigation
+  @known_tabs %{
+    "overview" => :overview, "decisions" => :decisions, "search" => :search,
+    "analytics" => :analytics, "history" => :history, "relationships" => :relationships
+  }
+
   # ARCHER SUPREME SECURITY: Import category validator for secure ADR analysis
   @impl true
   @spec mount(term(), term(), term()) :: term()
@@ -146,7 +152,7 @@ defmodule PrismaticWeb.KernelAdrLive do
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
-    {:noreply, assign(socket, :active_tab, String.to_existing_atom(tab))}
+    {:noreply, assign(socket, :active_tab, Map.get(@known_tabs, tab, :overview))}
   end
 
   @impl true

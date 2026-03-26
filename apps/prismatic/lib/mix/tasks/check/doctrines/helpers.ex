@@ -17,7 +17,6 @@ defmodule Mix.Tasks.Check.Doctrines.Helpers do
 
   @type check_result :: :ok | {:violations, [violation()]}
 
-  # NLLB:RECURSION_OK - Functions are not recursive, NLLB heuristic false positive
   @excluded_path_segments ~w(
     _build deps/ node_modules .elixir_ls .git/ .cache
     /tmp/ cover/ .pack enforcement/ doctrine/ /migrations/

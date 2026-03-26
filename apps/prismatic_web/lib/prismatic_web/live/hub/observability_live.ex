@@ -45,6 +45,16 @@ defmodule PrismaticWeb.Hub.ObservabilityLive do
     infra: "Infrastructure"
   }
 
+  # ZERO: Bounded allowlists for safe atom conversion
+  @known_tabs %{
+    "overview" => :overview, "domains" => :domains, "alerts" => :alerts,
+    "predictions" => :predictions, "history" => :history
+  }
+  @known_domains %{
+    "quality" => :quality, "performance" => :performance, "business" => :business,
+    "security" => :security, "infra" => :infra
+  }
+
   # ============================================================================
   # Mount
   # ============================================================================
@@ -123,11 +133,11 @@ defmodule PrismaticWeb.Hub.ObservabilityLive do
 
   @impl true
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
-    {:noreply, assign(socket, :active_tab, String.to_existing_atom(tab))}
+    {:noreply, assign(socket, :active_tab, Map.get(@known_tabs, tab, :overview))}
   end
 
   def handle_event("select_domain", %{"domain" => domain}, socket) do
-    domain_atom = String.to_existing_atom(domain)
+    domain_atom = Map.get(@known_domains, domain, :quality)
 
     :telemetry.execute(
       [:prismatic_web, :hub, :observability, :domain_selected],

@@ -2,6 +2,9 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
   @moduledoc false
   use PrismaticWeb, :live_view
 
+  # ZERO: Bounded allowlist for tab navigation
+  @known_tabs %{"snapshot" => :snapshot, "coverage" => :coverage, "routes" => :routes, "diagnostics" => :diagnostics}
+
   @impl true
   @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
@@ -31,7 +34,7 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
 
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_tab", %{"tab" => tab}, socket) do
-    {:noreply, assign(socket, :selected_tab, String.to_existing_atom(tab))}
+    {:noreply, assign(socket, :selected_tab, Map.get(@known_tabs, tab, :snapshot))}
   end
 
   @spec handle_event(term(), term(), term()) :: term()

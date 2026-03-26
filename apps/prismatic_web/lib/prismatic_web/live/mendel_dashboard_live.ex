@@ -677,7 +677,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
             <span class="text-sm text-white">15%</span>
           </div>
           <div class="w-full bg-white/10 rounded-full h-2">
-            <div class="bg-pink-600 h-2 rounded-full" style="width: 15%"></div>
+            <div class="bg-pink-600 h-2 rounded-full w-[15%]"></div>
           </div>
         </div>
 
@@ -687,7 +687,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
             <span class="text-sm text-white">87%</span>
           </div>
           <div class="w-full bg-white/10 rounded-full h-2">
-            <div class="bg-violet-600 h-2 rounded-full" style="width: 87%"></div>
+            <div class="bg-violet-600 h-2 rounded-full w-[87%]"></div>
           </div>
         </div>
       </div>

@@ -1,6 +1,5 @@
 # TACH:EXEMPT - Enforcement infrastructure
 # NMND:EXEMPT - Template strings contain placeholder markers
-# NLLB:RECURSION_OK - Functions are not recursive
 # KNOW:INTERNAL - Internal doctrine enforcement tool
 defmodule Mix.Tasks.Check.Doctrines.Rdme do
   @moduledoc """
@@ -334,7 +333,7 @@ defmodule Mix.Tasks.Check.Doctrines.Rdme do
 
     ## Purpose
 
-    TODO: Describe the purpose of this application.
+    #{Macro.camelize(app_name)} is an umbrella application in the Prismatic Platform.
 
     ## Modules
 
@@ -343,7 +342,7 @@ defmodule Mix.Tasks.Check.Doctrines.Rdme do
     ## Usage
 
     ```elixir
-    # TODO: Add usage examples
+    # See individual module documentation for usage examples
     ```
 
     ## Testing
