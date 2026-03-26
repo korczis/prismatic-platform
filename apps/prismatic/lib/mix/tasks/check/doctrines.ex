@@ -45,7 +45,7 @@ defmodule Mix.Tasks.Check.Doctrines do
     Nmnd
   }
 
-  @all_pillars ~w(zero perf seal deps docs otel rdme tach nmnd nwb fllm m5m nclb nllb gitl know)a
+  @all_pillars ~w(zero perf seal deps docs otel rdme tach nmnd nwb fllm m5m nclb nllb gitl know hygiene)a
 
   @pillar_modules %{
     zero: Zero,
@@ -63,7 +63,8 @@ defmodule Mix.Tasks.Check.Doctrines do
     nclb: Mix.Tasks.Check.Doctrines.Nclb,
     nllb: Mix.Tasks.Check.Doctrines.Nllb,
     gitl: Mix.Tasks.Check.Doctrines.Gitl,
-    know: Mix.Tasks.Check.Doctrines.Know
+    know: Mix.Tasks.Check.Doctrines.Know,
+    hygiene: Mix.Tasks.Check.Doctrines.Hygiene
   }
 
   @impl Mix.Task
@@ -134,7 +135,9 @@ defmodule Mix.Tasks.Check.Doctrines do
     end
 
     for {pillar, {:violations, violations}} <- failed do
-      Mix.shell().error("\n#{String.upcase(to_string(pillar))}: #{length(violations)} violation(s)")
+      Mix.shell().error(
+        "\n#{String.upcase(to_string(pillar))}: #{length(violations)} violation(s)"
+      )
 
       Enum.each(violations, fn %{file: file, check: check, message: msg} ->
         Mix.shell().error("  #{file} [#{check}] #{msg}")
