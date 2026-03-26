@@ -747,53 +747,17 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-950">
-      <!-- BREADCRUMBS -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <nav class="flex" aria-label="Breadcrumb">
-          <ol class="inline-flex items-center space-x-1 md:space-x-3">
-            <li class="inline-flex items-center">
-              <.link
-                navigate="/"
-                class="inline-flex items-center text-sm font-medium text-gray-300 hover:text-blue-600 text-gray-400 hover:text-white"
-              >
-                <.icon name="hero-home" class="w-4 h-4 mr-2" /> Home
-              </.link>
-            </li>
-            <li>
-              <div class="flex items-center">
-                <.icon name="hero-chevron-right" class="w-4 h-4 text-gray-400" />
-                <.link
-                  navigate="/archer-supreme"
-                  class="ml-1 text-sm font-medium text-gray-300 hover:text-blue-600 md:ml-2 text-gray-400 hover:text-white"
-                >
-                  ARCHER SUPREME
-                </.link>
-              </div>
-            </li>
-            <li aria-current="page">
-              <div class="flex items-center">
-                <.icon name="hero-chevron-right" class="w-4 h-4 text-gray-400" />
-                <span class="ml-1 text-sm font-medium text-gray-500 md:ml-2 text-gray-400">
-                  Mission Orchestration
-                </span>
-              </div>
-            </li>
-          </ol>
-        </nav>
-      </div>
-      
-    <!-- PAGE HEADER -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div class="md:flex md:items-center md:justify-between">
-          <div class="flex-1 min-w-0">
-            <h1 class="text-3xl font-bold text-white">
-              {@page_title}
-            </h1>
-            <p class="mt-2 text-sm text-gray-400">
-              Real-time monitoring and control for impossible mission execution across all 5 ARCHER SUPREME phases
-            </p>
-          </div>
-          <div class="mt-4 flex md:mt-0 md:ml-4 space-x-3">
+        <.page_chrome
+          title={@page_title}
+          subtitle="Real-time monitoring and control for impossible mission execution across all 5 ARCHER SUPREME phases"
+          breadcrumbs={[
+            %{label: "Home", href: "/"},
+            %{label: "ARCHER SUPREME", href: "/archer-supreme"},
+            %{label: "Mission Orchestration", href: "/archer-supreme/mission-orchestration"}
+          ]}
+        >
+          <:actions>
             <button
               phx-click="refresh"
               class="inline-flex items-center px-4 py-2 border border-white/10 rounded-lg shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500 bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
@@ -807,9 +771,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
             >
               <.icon name="hero-plus" class="w-4 h-4 mr-2" /> Start New Mission
             </button>
-          </div>
-        </div>
-      </div>
+          </:actions>
       
     <!-- LIVE STATUS INDICATOR -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-4">
@@ -1150,6 +1112,8 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
             </table>
           </div>
         </div>
+      </div>
+        </.page_chrome>
       </div>
     </div>
 
