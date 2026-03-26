@@ -181,4 +181,130 @@ defmodule PrismaticDd.PersistenceTest do
       end
     end
   end
+
+  describe "list_investigations_for_case/1" do
+    test "returns investigations for a specific case", context do
+      if context[:repo_available] do
+        case_id = Ecto.UUID.generate()
+        session_id = Ecto.UUID.generate()
+        session_state = %{@test_session_state | id: session_id, case_id: case_id}
+        {:ok, _record} = Persistence.persist_session(session_state)
+
+        results = Persistence.list_investigations_for_case(case_id)
+        assert length(results) == 1
+        assert hd(results).case_id == case_id
+      end
+    end
+
+    test "returns empty list for unknown case", context do
+      if context[:repo_available] do
+        results = Persistence.list_investigations_for_case(Ecto.UUID.generate())
+        assert results == []
+      end
+    end
+  end
+
+  describe "list_investigations_for_entity/1" do
+    test "returns investigations for a specific entity", context do
+      if context[:repo_available] do
+        entity_id = Ecto.UUID.generate()
+        session_id = Ecto.UUID.generate()
+        session_state = %{@test_session_state | id: session_id, entity_id: entity_id}
+        {:ok, _record} = Persistence.persist_session(session_state)
+
+        results = Persistence.list_investigations_for_entity(entity_id)
+        assert length(results) == 1
+        assert hd(results).entity_id == entity_id
+      end
+    end
+  end
+
+  describe "FindingRecord.from_osint_finding/2 - raw map handling" do
+    alias PrismaticDd.Schemas.FindingRecord
+
+    test "converts a raw map with atom keys" do
+      finding = %{
+        title: "Insolvency record found",
+        category: :legal,
+        risk_level: :high,
+        confidence: 0.9,
+        snippet: "Active insolvency proceeding",
+        metadata: %{}
+      }
+
+      changeset = FindingRecord.from_osint_finding(finding, Ecto.UUID.generate())
+      assert changeset.valid?
+      assert Ecto.Changeset.get_field(changeset, :title) == "Insolvency record found"
+      assert Ecto.Changeset.get_field(changeset, :category) == "legal"
+      assert Ecto.Changeset.get_field(changeset, :risk_level) == "high"
+    end
+
+    test "normalizes nil fields with defaults" do
+      finding = %{title: "Minimal", metadata: %{}}
+
+      changeset = FindingRecord.from_osint_finding(finding, Ecto.UUID.generate())
+      assert changeset.valid?
+      assert Ecto.Changeset.get_field(changeset, :category) == "activity"
+      assert Ecto.Changeset.get_field(changeset, :risk_level) == "low"
+      assert Ecto.Changeset.get_field(changeset, :confidence) == 0.5
+    end
+
+    test "handles integer confidence normalization" do
+      finding = %{title: "Finding", category: :financial, risk_level: :low, confidence: 85, metadata: %{}}
+
+      changeset = FindingRecord.from_osint_finding(finding, Ecto.UUID.generate())
+      assert Ecto.Changeset.get_field(changeset, :confidence) == 0.85
+    end
+
+    test "handles invalid category gracefully" do
+      finding = %{title: "Finding", category: :nonexistent_category, risk_level: :low, confidence: 0.5, metadata: %{}}
+
+      changeset = FindingRecord.from_osint_finding(finding, Ecto.UUID.generate())
+      assert Ecto.Changeset.get_field(changeset, :category) == "activity"
+    end
+
+    test "generates UUID for finding without id" do
+      finding = %{title: "No ID finding", category: :legal, risk_level: :low, confidence: 0.5, metadata: %{}}
+
+      changeset = FindingRecord.from_osint_finding(finding, Ecto.UUID.generate())
+      id = Ecto.Changeset.get_field(changeset, :id)
+      assert is_binary(id)
+      assert String.length(id) == 36
+    end
+
+    test "persists raw map findings through full pipeline", context do
+      if context[:repo_available] do
+        session_id = Ecto.UUID.generate()
+
+        raw_findings = [
+          %{
+            title: "Raw map finding 1",
+            category: :financial,
+            risk_level: :medium,
+            confidence: 0.75,
+            snippet: "Found via raw map",
+            metadata: %{source_module: "TestSource"}
+          },
+          %{
+            title: "Raw map finding 2",
+            category: :legal,
+            risk_level: :high,
+            confidence: 0.9,
+            metadata: %{}
+          }
+        ]
+
+        session_state = %{@test_session_state | id: session_id, findings: raw_findings}
+
+        assert {:ok, record} = Persistence.persist_session(session_state)
+        assert record.total_findings == 2
+
+        findings = Persistence.get_findings(session_id)
+        assert length(findings) == 2
+        titles = Enum.map(findings, & &1.title)
+        assert "Raw map finding 1" in titles
+        assert "Raw map finding 2" in titles
+      end
+    end
+  end
 end

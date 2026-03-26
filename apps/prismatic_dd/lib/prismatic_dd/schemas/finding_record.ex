@@ -49,26 +49,76 @@ defmodule PrismaticDd.Schemas.FindingRecord do
   end
 
   @doc """
-  Creates a finding record from an OSINT Finding struct.
+  Creates a finding record from an OSINT Finding struct or a raw map.
+
+  Handles both `PrismaticOsintCore.Schemas.Finding` structs (from Orchestrator)
+  and raw maps (from Session accumulation), normalizing field access.
   """
-  @spec from_osint_finding(PrismaticOsintCore.Schemas.Finding.t(), String.t()) ::
-          Ecto.Changeset.t()
+  @spec from_osint_finding(struct() | map(), String.t()) :: Ecto.Changeset.t()
   def from_osint_finding(finding, investigation_id) do
     attrs = %{
-      id: finding.id || Ecto.UUID.generate(),
+      id: fetch_field_value(finding, :id) || Ecto.UUID.generate(),
       investigation_id: investigation_id,
-      title: finding.title,
-      snippet: finding.snippet,
-      category: to_string(finding.category),
-      source_type: finding.source_type && to_string(finding.source_type),
-      source_ref: finding.source_ref,
-      source_module: source_module_name(finding.metadata),
-      risk_level: to_string(finding.risk_level),
-      confidence: finding.confidence,
-      metadata: sanitize_metadata(finding.metadata)
+      title: fetch_field_value(finding, :title) || "Untitled finding",
+      snippet: fetch_field_value(finding, :snippet),
+      category: normalize_category(fetch_field_value(finding, :category)),
+      source_type: safe_to_string(fetch_field_value(finding, :source_type)),
+      source_ref: fetch_field_value(finding, :source_ref),
+      source_module: extract_source_module(finding),
+      risk_level: normalize_risk_level(fetch_field_value(finding, :risk_level)),
+      confidence: normalize_confidence(fetch_field_value(finding, :confidence)),
+      metadata: sanitize_metadata(fetch_field_value(finding, :metadata) || %{})
     }
 
     changeset(%__MODULE__{}, attrs)
+  end
+
+  @spec fetch_field_value(struct() | map(), atom()) :: term()
+  defp fetch_field_value(%{__struct__: _} = struct, key), do: Map.get(struct, key)
+  defp fetch_field_value(map, key) when is_map(map) do
+    Map.get(map, key) || Map.get(map, to_string(key))
+  end
+
+  @spec normalize_category(term()) :: String.t()
+  defp normalize_category(nil), do: "activity"
+  defp normalize_category(cat) when cat in @valid_categories, do: cat
+  defp normalize_category(cat) when is_atom(cat) do
+    str = to_string(cat)
+    if str in @valid_categories, do: str, else: "activity"
+  end
+  defp normalize_category(cat) when is_binary(cat) do
+    if cat in @valid_categories, do: cat, else: "activity"
+  end
+  defp normalize_category(_), do: "activity"
+
+  @spec normalize_risk_level(term()) :: String.t()
+  defp normalize_risk_level(nil), do: "low"
+  defp normalize_risk_level(level) when level in @valid_risk_levels, do: level
+  defp normalize_risk_level(level) when is_atom(level) do
+    str = to_string(level)
+    if str in @valid_risk_levels, do: str, else: "low"
+  end
+  defp normalize_risk_level(level) when is_binary(level) do
+    if level in @valid_risk_levels, do: level, else: "low"
+  end
+  defp normalize_risk_level(_), do: "low"
+
+  @spec normalize_confidence(term()) :: float()
+  defp normalize_confidence(nil), do: 0.5
+  defp normalize_confidence(c) when is_float(c) and c >= 0.0 and c <= 1.0, do: c
+  defp normalize_confidence(c) when is_integer(c), do: min(max(c / 100.0, 0.0), 1.0)
+  defp normalize_confidence(_), do: 0.5
+
+  @spec safe_to_string(term()) :: String.t() | nil
+  defp safe_to_string(nil), do: nil
+  defp safe_to_string(v) when is_atom(v), do: to_string(v)
+  defp safe_to_string(v) when is_binary(v), do: v
+  defp safe_to_string(v), do: inspect(v)
+
+  @spec extract_source_module(struct() | map()) :: String.t() | nil
+  defp extract_source_module(finding) do
+    metadata = fetch_field_value(finding, :metadata) || %{}
+    source_module_name(metadata)
   end
 
   @spec source_module_name(map()) :: String.t() | nil

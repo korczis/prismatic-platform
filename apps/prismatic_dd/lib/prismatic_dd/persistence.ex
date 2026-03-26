@@ -33,33 +33,46 @@ defmodule PrismaticDd.Persistence do
     repo = repo()
 
     repo.transaction(fn ->
-      # Insert investigation record
       investigation_changeset = InvestigationRecord.from_session_state(session_state)
 
       case repo.insert(investigation_changeset) do
         {:ok, investigation} ->
-          # Insert all findings
+          findings = Map.get(session_state, :findings, [])
+
           findings_count =
-            session_state.findings
+            findings
             |> Enum.map(fn finding ->
               finding_changeset = FindingRecord.from_osint_finding(finding, investigation.id)
 
               case repo.insert(finding_changeset) do
-                {:ok, _record} -> :ok
+                {:ok, _record} ->
+                  :ok
+
                 {:error, changeset} ->
                   Logger.warning(
                     "[DD.Persistence] Failed to persist finding: #{inspect(changeset.errors)}"
                   )
+
                   :error
               end
             end)
             |> Enum.count(&(&1 == :ok))
 
-          Logger.info(
-            "[DD.Persistence] Persisted investigation #{investigation.id} with #{findings_count} findings"
-          )
+          # Update investigation with actual persisted findings count
+          investigation_changeset =
+            InvestigationRecord.changeset(investigation, %{total_findings: findings_count})
 
-          investigation
+          case repo.update(investigation_changeset) do
+            {:ok, updated} ->
+              Logger.info(
+                "[DD.Persistence] Persisted investigation #{updated.id} with #{findings_count}/#{length(findings)} findings"
+              )
+
+              updated
+
+            {:error, _} ->
+              investigation
+          end
 
         {:error, changeset} ->
           Logger.error(
@@ -106,6 +119,32 @@ defmodule PrismaticDd.Persistence do
       end
 
     repo().all(query)
+  end
+
+  @doc """
+  Lists investigations for a specific DD case.
+  """
+  @spec list_investigations_for_case(String.t()) :: [InvestigationRecord.t()]
+  def list_investigations_for_case(case_id) do
+    from(i in InvestigationRecord,
+      where: i.case_id == ^case_id,
+      order_by: [desc: i.inserted_at],
+      preload: [:findings]
+    )
+    |> repo().all()
+  end
+
+  @doc """
+  Lists investigations for a specific entity.
+  """
+  @spec list_investigations_for_entity(String.t()) :: [InvestigationRecord.t()]
+  def list_investigations_for_entity(entity_id) do
+    from(i in InvestigationRecord,
+      where: i.entity_id == ^entity_id,
+      order_by: [desc: i.inserted_at],
+      preload: [:findings]
+    )
+    |> repo().all()
   end
 
   @doc """
