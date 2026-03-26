@@ -121,9 +121,9 @@ defmodule PrismaticDd.Integration.EnhancedPipelineDemoTest do
     # Generate mock findings to demonstrate the structure
     mock_findings = generate_mock_findings(@test_subject, @test_region)
 
-    Enum.with_index(mock_findings, 1) do
-      {finding, idx} ->
-        # Generate individual finding report
+    mock_findings
+    |> Enum.with_index(1)
+    |> Enum.each(fn {finding, idx} ->
         finding_content = ReportGenerator.generate_finding_report(finding)
         finding_filename = "#{Date.to_iso8601(Date.utc_today())}-#{String.pad_leading("#{idx}", 2, "0")}-#{finding.source_id}.md"
         :ok = CaseStore.save_finding(case_metadata.id, finding_filename, finding_content)
@@ -137,7 +137,7 @@ defmodule PrismaticDd.Integration.EnhancedPipelineDemoTest do
 
         IO.puts("   #{status_emoji} #{finding.source_name}: #{finding.status |> Atom.to_string() |> String.upcase()}")
         IO.puts("      └─ findings/#{finding_filename}")
-    end
+    end)
 
     # Save structured findings as JSON for programmatic access
     findings_data = Enum.map(mock_findings, &FindingRecord.to_map/1)
