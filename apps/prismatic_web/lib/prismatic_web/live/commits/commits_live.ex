@@ -64,87 +64,57 @@ defmodule PrismaticWeb.Commits.CommitsLive do
   def render(assigns) do
     ~H"""
     <div class="p-6 bg-gray-950 min-h-screen">
-      <!-- Breadcrumb -->
-      <nav class="flex mb-4" aria-label="Breadcrumb">
-        <ol class="inline-flex items-center space-x-1 md:space-x-3">
-          <li class="inline-flex items-center">
-            <span class="inline-flex items-center text-sm font-medium text-gray-300">
-              <svg
-                class="w-3 h-3 mr-2.5"
-                aria-hidden="true"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke-width="1.5"
-                stroke="currentColor"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M17.25 6.75 22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3-4.5 16.5"
-                />
-              </svg>
-              Commits
-            </span>
-          </li>
-        </ol>
-      </nav>
-      
-    <!-- Header -->
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
-        <div>
-          <h1 class="text-3xl font-bold text-white">
-            Git Commits
-          </h1>
-          <p class="mt-1 text-sm text-gray-400">
-            {@total} commits in repository history
-          </p>
-        </div>
-        
-    <!-- Search -->
-        <form phx-submit="search" class="flex items-center gap-2">
-          <div class="relative">
-            <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-              <svg
-                class="w-4 h-4 text-gray-400"
-                aria-hidden="true"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke-width="1.5"
-                stroke="currentColor"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"
-                />
-              </svg>
+      <.page_chrome
+        title="Git Commits"
+        subtitle={"#{@total} commits in repository history"}
+        breadcrumbs={[
+          %{label: "Commits", href: ~p"/commits"}
+        ]}
+      >
+        <:actions>
+          <form phx-submit="search" class="flex items-center gap-2">
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                <svg
+                  class="w-4 h-4 text-gray-400"
+                  aria-hidden="true"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke-width="1.5"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"
+                  />
+                </svg>
+              </div>
+              <input
+                type="text"
+                name="search"
+                value={@search}
+                placeholder="Search commit messages..."
+                class="block w-64 pl-10 pr-3 py-2 text-sm text-white border border-white/10 rounded-lg bg-white focus:ring-blue-500 focus:border-blue-500 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
+              />
             </div>
-            <input
-              type="text"
-              name="search"
-              value={@search}
-              placeholder="Search commit messages..."
-              class="block w-64 pl-10 pr-3 py-2 text-sm text-white border border-white/10 rounded-lg bg-white focus:ring-blue-500 focus:border-blue-500 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
-            />
-          </div>
-          <button
-            type="submit"
-            class="px-4 py-2 text-sm font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:ring-blue-500/50 bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
-          >
-            Search
-          </button>
-          <button
-            :if={@search != ""}
-            type="button"
-            phx-click="clear_search"
-            class="px-3 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
-          >
-            Clear
-          </button>
-        </form>
-      </div>
+            <button
+              type="submit"
+              class="px-4 py-2 text-sm font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:ring-blue-500/50 bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
+            >
+              Search
+            </button>
+            <button
+              :if={@search != ""}
+              type="button"
+              phx-click="clear_search"
+              class="px-3 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
+            >
+              Clear
+            </button>
+          </form>
+        </:actions>
       
     <!-- Search active indicator -->
       <div :if={@search != ""} class="mb-4 flex items-center gap-2 text-sm text-gray-400">
@@ -258,6 +228,7 @@ defmodule PrismaticWeb.Commits.CommitsLive do
           </div>
         </div>
       </div>
+      </.page_chrome>
     </div>
     """
   end

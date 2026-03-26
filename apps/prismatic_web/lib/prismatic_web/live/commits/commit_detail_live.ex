@@ -88,56 +88,19 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
   def render(assigns) do
     ~H"""
     <div class="p-6 bg-gray-950 min-h-screen">
-      <!-- Breadcrumb -->
-      <nav class="flex mb-4" aria-label="Breadcrumb">
-        <ol class="inline-flex items-center space-x-1 md:space-x-3">
-          <li class="inline-flex items-center">
-            <.link
-              navigate={~p"/commits"}
-              class="inline-flex items-center text-sm font-medium text-gray-300 hover:text-blue-600 text-gray-300 hover:text-blue-400"
-            >
-              <svg
-                class="w-3 h-3 mr-2.5"
-                aria-hidden="true"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke-width="1.5"
-                stroke="currentColor"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M17.25 6.75 22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3-4.5 16.5"
-                />
-              </svg>
-              Commits
-            </.link>
-          </li>
-          <li :if={@commit}>
-            <div class="flex items-center">
-              <svg
-                class="w-3 h-3 text-gray-400 mx-1"
-                aria-hidden="true"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 6 10"
-              >
-                <path
-                  stroke="currentColor"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="m1 9 4-4-4-4"
-                />
-              </svg>
-              <span class="ml-1 text-sm font-medium text-gray-400 font-mono">
-                {String.slice(@commit.short_sha, 0, 8)}
-              </span>
-            </div>
-          </li>
-        </ol>
-      </nav>
+      <.page_chrome
+        title={if @commit, do: String.slice(@commit.short_sha, 0, 8), else: "Commit Detail"}
+        breadcrumbs={
+          if @commit do
+            [
+              %{label: "Commits", href: ~p"/commits"},
+              %{label: String.slice(@commit.short_sha, 0, 8), href: ~p"/commits/#{@commit.short_sha}"}
+            ]
+          else
+            [%{label: "Commits", href: ~p"/commits"}]
+          end
+        }
+      >
       
     <!-- Not Found State -->
       <div :if={is_nil(@commit)} class="bg-white/[0.03] rounded-lg shadow p-12 text-center">
@@ -403,6 +366,7 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
           </.link>
         </div>
       </div>
+      </.page_chrome>
     </div>
     """
   end

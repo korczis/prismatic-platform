@@ -417,75 +417,34 @@ defmodule PrismaticWeb.DD.BulkLive do
   def render(assigns) do
     ~H"""
     <div class="px-3 py-4 sm:px-4 md:p-6 bg-gray-950 min-h-screen">
-      <!-- Breadcrumb -->
-      <nav class="flex mb-3 sm:mb-4" aria-label="Breadcrumb">
-        <ol class="inline-flex items-center space-x-1 md:space-x-3">
-          <li class="inline-flex items-center">
-            <.link
-              navigate={~p"/"}
-              class="inline-flex items-center text-sm font-medium text-gray-400 hover:text-blue-400"
-            >
-              <svg class="w-3 h-3 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
-              </svg>
-              Home
-            </.link>
-          </li>
-          <li>
-            <div class="flex items-center">
-              <svg class="w-3 h-3 mx-1 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-              </svg>
-              <.link
-                navigate={~p"/hub/dd"}
-                class="ml-1 text-sm font-medium text-gray-400 hover:text-blue-400"
-              >
-                Due Diligence
-              </.link>
-            </div>
-          </li>
-          <li>
-            <div class="flex items-center">
-              <svg class="w-3 h-3 mx-1 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-              </svg>
-              <span class="ml-1 text-sm font-medium text-gray-200">Bulk Seeding</span>
-            </div>
-          </li>
-        </ol>
-      </nav>
-      
-    <!-- Header -->
-      <div class="mb-6">
-        <div class="flex items-center justify-between">
-          <div>
-            <h1 class="text-2xl sm:text-3xl font-bold text-white">Bulk Seeding Dashboard</h1>
-            <p class="mt-1 text-sm text-gray-400">
-              Entity group seeding status and progress across all DD data sources
-            </p>
-          </div>
-          <div class="flex items-center gap-3">
-            <!-- Global Seed All Button -->
-            <button
-              phx-click="seed_all"
-              disabled={not Enum.empty?(@active_seedings)}
-              class="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <.icon name="hero-play-solid" class="w-4 h-4 mr-2 inline" /> Seed All Groups
-            </button>
+      <.page_chrome
+        title="Bulk Seeding Dashboard"
+        subtitle="Entity group seeding status and progress across all DD data sources"
+        breadcrumbs={[
+          %{label: "Home", href: ~p"/"},
+          %{label: "Due Diligence", href: ~p"/hub/dd"},
+          %{label: "Bulk Seeding", href: ~p"/hub/dd/bulk"}
+        ]}
+      >
+        <:actions>
+          <button
+            phx-click="seed_all"
+            disabled={not Enum.empty?(@active_seedings)}
+            class="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <.icon name="hero-play-solid" class="w-4 h-4 mr-2 inline" /> Seed All Groups
+          </button>
 
-            <div class="flex items-center gap-2 text-xs text-gray-500">
-              <span class={"inline-block w-2 h-2 rounded-full #{if @postgres_enabled, do: "bg-green-400", else: "bg-yellow-400"}"}>
-              </span>
-              <span>{if @postgres_enabled, do: "PostgreSQL", else: "ETS Only"}</span>
-            </div>
-            <div class="text-xs text-gray-500">
-              Updated {format_time(@last_refreshed)}
-            </div>
+          <div class="flex items-center gap-2 text-xs text-gray-500">
+            <span class={"inline-block w-2 h-2 rounded-full #{if @postgres_enabled, do: "bg-green-400", else: "bg-yellow-400"}"}>
+            </span>
+            <span>{if @postgres_enabled, do: "PostgreSQL", else: "ETS Only"}</span>
           </div>
-        </div>
-      </div>
-      
+          <div class="text-xs text-gray-500">
+            Updated {format_time(@last_refreshed)}
+          </div>
+        </:actions>
+
     <!-- Active Seeding Alert -->
       <%= if not Enum.empty?(@active_seedings) do %>
         <div class="mb-4 bg-yellow-500/10 border border-yellow-500/20 rounded-lg p-4">
@@ -649,6 +608,7 @@ defmodule PrismaticWeb.DD.BulkLive do
         Auto-refreshes every {div(@refresh_interval_ms, 1_000)} seconds.
         Data source: {if @postgres_enabled, do: "PostgreSQL (write-through)", else: "ETS (in-memory)"}.
       </div>
+      </.page_chrome>
     </div>
     """
   end

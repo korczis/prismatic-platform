@@ -28,55 +28,14 @@ defmodule PrismaticWeb.Academy.CasesLive do
   def render(assigns) do
     ~H"""
     <div class="p-6 bg-gray-950 min-h-screen">
-      <!-- Breadcrumb -->
-      <nav class="flex mb-4" aria-label="Breadcrumb">
-        <ol class="inline-flex items-center space-x-1 md:space-x-3">
-          <li class="inline-flex items-center">
-            <.link
-              navigate={~p"/hub/academy"}
-              class="inline-flex items-center text-sm font-medium text-gray-300 hover:text-blue-600 text-gray-300 hover:text-blue-400"
-            >
-              <svg
-                class="w-3 h-3 mr-2.5"
-                aria-hidden="true"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="currentColor"
-                viewBox="0 0 20 20"
-              >
-                <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
-              </svg>
-              Academy
-            </.link>
-          </li>
-          <li>
-            <div class="flex items-center">
-              <svg
-                class="w-3 h-3 mx-1 text-gray-400"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M9 5l7 7-7 7"
-                />
-              </svg>
-              <span class="text-sm font-medium text-gray-400">Cases</span>
-            </div>
-          </li>
-        </ol>
-      </nav>
-      <!-- Header -->
-      <div class="mb-8">
-        <h1 class="text-3xl font-bold text-white">
-          Academy Cases
-        </h1>
-        <p class="mt-2 text-gray-400">
-          Browse and start interactive learning cases
-        </p>
-      </div>
+      <.page_chrome
+        title="Academy Cases"
+        subtitle="Browse and start interactive learning cases"
+        breadcrumbs={[
+          %{label: "Academy", href: ~p"/hub/academy"},
+          %{label: "Cases", href: ~p"/hub/academy/cases"}
+        ]}
+      >
       <!-- Cases Grid (Flowbite Cards) -->
       <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
         <%= for academy_case <- @cases do %>
@@ -135,6 +94,7 @@ defmodule PrismaticWeb.Academy.CasesLive do
           </.link>
         <% end %>
       </div>
+      </.page_chrome>
     </div>
     """
   end

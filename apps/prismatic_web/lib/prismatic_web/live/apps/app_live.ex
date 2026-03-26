@@ -252,38 +252,14 @@ defmodule PrismaticWeb.Apps.AppLive do
     <div class="min-h-screen bg-gray-950">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="space-y-6">
-          <!-- Breadcrumb Navigation -->
-          <nav class="flex" aria-label="Breadcrumb">
-            <ol class="inline-flex items-center space-x-1 md:space-x-3">
-              <li class="inline-flex items-center">
-                <.link
-                  navigate={~p"/"}
-                  class="inline-flex items-center text-sm font-medium text-gray-300 hover:text-indigo-600 text-gray-400 hover:text-white"
-                >
-                  <.icon name="hero-home" class="w-3 h-3 mr-2.5" /> Home
-                </.link>
-              </li>
-              <li>
-                <div class="flex items-center">
-                  <.icon name="hero-chevron-right" class="w-3 h-3 text-gray-400 mx-1" />
-                  <.link
-                    navigate={~p"/apps"}
-                    class="ml-1 text-sm font-medium text-gray-300 hover:text-indigo-600 md:ml-2 text-gray-400 hover:text-white"
-                  >
-                    Apps
-                  </.link>
-                </div>
-              </li>
-              <li aria-current="page">
-                <div class="flex items-center">
-                  <.icon name="hero-chevron-right" class="w-3 h-3 text-gray-400 mx-1" />
-                  <span class="ml-1 text-sm font-medium text-gray-500 md:ml-2 text-gray-400">
-                    {@app.name}
-                  </span>
-                </div>
-              </li>
-            </ol>
-          </nav>
+          <.page_chrome
+            title={@app.name}
+            breadcrumbs={[
+              %{label: "Home", href: ~p"/"},
+              %{label: "Apps", href: ~p"/apps"},
+              %{label: @app.name, href: ~p"/apps/#{@app.slug}"}
+            ]}
+          >
           
     <!-- App Header -->
           <div class="bg-white/[0.03] shadow-sm rounded-lg border border-white/5">
@@ -471,6 +447,7 @@ defmodule PrismaticWeb.Apps.AppLive do
               <% end %>
             </div>
           </div>
+          </.page_chrome>
         </div>
       </div>
     </div>

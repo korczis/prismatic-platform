@@ -292,42 +292,16 @@ defmodule PrismaticWeb.DD.PipelineLive do
   def render(assigns) do
     ~H"""
     <div class="px-3 py-4 sm:px-4 md:p-6 bg-gray-950 min-h-screen">
-      <%!-- Breadcrumb --%>
-      <nav class="flex mb-3" aria-label="Breadcrumb">
-        <ol class="inline-flex items-center space-x-1 md:space-x-3">
-          <li class="inline-flex items-center">
-            <.link navigate={~p"/"} class="inline-flex items-center text-sm font-medium text-gray-400 hover:text-blue-400">
-              <.icon name="hero-home-solid" class="w-3 h-3 mr-1.5" /> Home
-            </.link>
-          </li>
-          <li>
-            <div class="flex items-center">
-              <.icon name="hero-chevron-right-mini" class="w-4 h-4 text-gray-500" />
-              <.link navigate={~p"/hub/dd"} class="ml-1 text-sm font-medium text-gray-400 hover:text-blue-400">
-                Due Diligence
-              </.link>
-            </div>
-          </li>
-          <li>
-            <div class="flex items-center">
-              <.icon name="hero-chevron-right-mini" class="w-4 h-4 text-gray-500" />
-              <span class="ml-1 text-sm font-medium text-gray-200">Pipeline</span>
-            </div>
-          </li>
-        </ol>
-      </nav>
-
-      <%!-- Header --%>
-      <div class="flex items-center justify-between mb-4">
-        <div>
-          <h1 class="text-2xl font-bold text-white flex items-center gap-2">
-            <.icon name="hero-bolt-solid" class="w-6 h-6 text-blue-400" /> Pipeline Dashboard
-          </h1>
-          <p class="mt-0.5 text-xs text-gray-500">
-            Client/Loader pipeline — {@total_sources} sources — Updated {format_time(@last_refreshed)}
-          </p>
-        </div>
-        <div class="flex items-center gap-2">
+      <.page_chrome
+        title="Pipeline Dashboard"
+        subtitle={"Client/Loader pipeline — #{@total_sources} sources — Updated #{format_time(@last_refreshed)}"}
+        breadcrumbs={[
+          %{label: "Home", href: ~p"/"},
+          %{label: "Due Diligence", href: ~p"/hub/dd"},
+          %{label: "Pipeline", href: ~p"/hub/dd/pipeline"}
+        ]}
+      >
+        <:actions>
           <button
             phx-click="toggle_view"
             class="p-1.5 rounded text-gray-400 hover:text-white hover:bg-white/5"
@@ -360,8 +334,7 @@ defmodule PrismaticWeb.DD.PipelineLive do
               <.icon name="hero-pause-solid" class="w-3.5 h-3.5" /> Pause
             </button>
           <% end %>
-        </div>
-      </div>
+        </:actions>
 
       <%!-- Summary Strip --%>
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-2 mb-4">
@@ -704,6 +677,7 @@ defmodule PrismaticWeb.DD.PipelineLive do
           </span>
         </div>
       </div>
+      </.page_chrome>
     </div>
     """
   end
