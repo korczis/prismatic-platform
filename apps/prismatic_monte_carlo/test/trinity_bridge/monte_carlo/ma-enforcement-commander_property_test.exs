@@ -100,7 +100,7 @@ defmodule TrinityBridge.MonteCarlo.MaEnforcementCommanderPropertyTest do
         entity = %{id: @entity_id, verification_level: level}
         proofs = required_proofs(entity)
         assert is_list(proofs)
-        assert length(proofs) >= 0
+        assert is_list(proofs)
       end
     end
   end
