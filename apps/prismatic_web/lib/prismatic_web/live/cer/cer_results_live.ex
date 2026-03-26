@@ -68,8 +68,17 @@ defmodule PrismaticWeb.CerResultsLive do
     {:noreply, push_patch(socket, to: ~p"/cer/results")}
   end
 
+  # Memory Safety: Whitelist for tab atom conversion
+  @known_tabs %{
+    "overview" => :overview,
+    "employees" => :employees,
+    "suppliers" => :suppliers,
+    "risk" => :risk
+  }
+
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
-    {:noreply, assign(socket, :active_tab, String.to_existing_atom(tab))}
+    tab_atom = Map.get(@known_tabs, tab, :overview)
+    {:noreply, assign(socket, :active_tab, tab_atom)}
   end
 
   @impl true

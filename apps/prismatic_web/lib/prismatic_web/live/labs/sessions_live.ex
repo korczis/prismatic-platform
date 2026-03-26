@@ -420,8 +420,7 @@ defmodule PrismaticWeb.Labs.SessionsLive do
         </div>
         <div class="w-full bg-white/10 rounded-full h-2.5">
           <div
-            class="bg-gradient-to-r from-blue-500 to-indigo-600 h-2.5 rounded-full transition-all duration-500"
-            style={"width: #{@session.progress}%"}
+            class={"bg-gradient-to-r from-blue-500 to-indigo-600 h-2.5 rounded-full transition-all duration-500 w-[#{@session.progress}%]"}
           >
           </div>
         </div>

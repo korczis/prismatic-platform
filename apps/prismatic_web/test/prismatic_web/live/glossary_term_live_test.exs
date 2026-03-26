@@ -162,7 +162,7 @@ defmodule PrismaticWeb.GlossaryTermLiveTest do
     test "loads analytics data for charts", %{conn: conn} do
       {:ok, _view, html} = live(conn, "/glossary/actor-model")
 
-      assert html =~ "usage-trends-chart"
+      assert html =~ "domain-distribution-chart"
       assert html =~ "complexity-chart"
       assert html =~ "interconnections-chart"
     end
@@ -382,12 +382,12 @@ defmodule PrismaticWeb.GlossaryTermLiveTest do
   # ===========================================================================
 
   describe "render/1 - chart.js hooks" do
-    test "renders usage trends chart with hook", %{conn: conn} do
+    test "renders domain distribution chart with hook", %{conn: conn} do
       {:ok, _view, html} = live(conn, "/glossary/actor-model")
 
       assert html =~ "phx-hook=\"TermAnalyticsChart\""
-      assert html =~ "usage-trends-chart"
-      assert html =~ "data-chart-type=\"line\""
+      assert html =~ "domain-distribution-chart"
+      assert html =~ "data-chart-type=\"bar\""
     end
 
     test "renders complexity distribution chart with hook", %{conn: conn} do

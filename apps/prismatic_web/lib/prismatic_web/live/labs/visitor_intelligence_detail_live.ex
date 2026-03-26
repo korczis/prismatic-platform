@@ -281,8 +281,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
               aria-valuemax="100"
             >
               <div
-                class={"h-full rounded-full transition-all duration-1000 #{risk_bar_color(@risk_score)}"}
-                style={"width: #{@risk_score}%"}
+                class={"h-full rounded-full transition-all duration-1000 #{risk_bar_color(@risk_score)} w-[#{@risk_score}%]"}
               >
               </div>
             </div>
@@ -306,8 +305,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
               aria-valuemax="100"
             >
               <div
-                class="h-full bg-gradient-to-r from-cyan-500 to-purple-500 rounded-full transition-all duration-1000"
-                style={"width: #{@uniqueness_score}%"}
+                class={"h-full bg-gradient-to-r from-cyan-500 to-purple-500 rounded-full transition-all duration-1000 w-[#{@uniqueness_score}%]"}
               >
               </div>
             </div>
@@ -522,8 +520,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
                       aria-valuemax="50"
                     >
                       <div
-                        class="h-full bg-gradient-to-r from-purple-500 via-pink-500 to-rose-500 rounded-full transition-all duration-1000"
-                        style={"width: #{min((fp.entropy || 0) * 2, 100)}%"}
+                        class={"h-full bg-gradient-to-r from-purple-500 via-pink-500 to-rose-500 rounded-full transition-all duration-1000 w-[#{min((fp.entropy || 0) * 2, 100)}%]"}
                       >
                       </div>
                     </div>
@@ -582,8 +579,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
           <% end %>
         </div>
         <div
-          class="p-4 max-h-[600px] overflow-y-auto"
-          style="scrollbar-width: thin; scrollbar-color: rgb(34 197 94 / 0.3) transparent;"
+          class="p-4 max-h-[600px] overflow-y-auto scrollbar-thin scrollbar-thumb-green-500/30 scrollbar-track-transparent"
           role="log"
           aria-live="polite"
           aria-label="Live events feed"
@@ -632,8 +628,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
           </span>
         </div>
         <div
-          class="p-4 max-h-[600px] overflow-y-auto"
-          style="scrollbar-width: thin; scrollbar-color: rgb(59 130 246 / 0.3) transparent;"
+          class="p-4 max-h-[600px] overflow-y-auto scrollbar-thin scrollbar-thumb-blue-500/30 scrollbar-track-transparent"
         >
           <%= if @events == [] do %>
             <div class="text-center py-12">
@@ -827,8 +822,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
                       aria-valuemax={@event_stats.total}
                     >
                       <div
-                        class={"h-full rounded-full #{event_type_bar_color(type)}"}
-                        style={"width: #{if @event_stats.total > 0, do: count / @event_stats.total * 100, else: 0}%"}
+                        class={"h-full rounded-full #{event_type_bar_color(type)} w-[#{if @event_stats.total > 0, do: trunc(count / @event_stats.total * 100), else: 0}%]"}
                       >
                       </div>
                     </div>

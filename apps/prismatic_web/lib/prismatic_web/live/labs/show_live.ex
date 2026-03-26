@@ -391,7 +391,7 @@ defmodule PrismaticWeb.Labs.ShowLive do
         <span class="text-lg font-bold text-white">{@value}%</span>
       </div>
       <div class="w-full bg-white/10 rounded-full h-3">
-        <div class={[@bar_class, "h-3 rounded-full transition-all duration-500"]} style={"width: #{@value}%"}></div>
+        <div class={[@bar_class, "h-3 rounded-full transition-all duration-500", "w-[#{@value}%]"]}></div>
       </div>
     </div>
     """
@@ -422,8 +422,7 @@ defmodule PrismaticWeb.Labs.ShowLive do
         </div>
         <div class="w-full bg-white/10 rounded-full h-2.5">
           <div
-            class="bg-gradient-to-r from-blue-500 to-indigo-600 h-2.5 rounded-full transition-all duration-500"
-            style={"width: #{@experiment.progress}%"}
+            class={"bg-gradient-to-r from-blue-500 to-indigo-600 h-2.5 rounded-full transition-all duration-500 w-[#{@experiment.progress}%]"}
           >
           </div>
         </div>

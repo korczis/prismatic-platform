@@ -63,7 +63,8 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
 
   @impl true
   def handle_event("update_lead_form", %{"field" => field, "value" => value}, socket) do
-    lead_form = Map.put(socket.assigns.lead_form, String.to_existing_atom(field), value)
+    field_atom = safe_to_lead_field_atom(field)
+    lead_form = Map.put(socket.assigns.lead_form, field_atom, value)
     {:noreply, assign(socket, :lead_form, lead_form)}
   end
 
@@ -960,4 +961,25 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
       }
     ]
   end
+
+  # Memory Safety: Known lead form field atoms - exhaustive whitelist
+  @known_lead_fields MapSet.new([:name, :email, :company, :phone, :use_case, :submitted])
+
+  defp safe_to_lead_field_atom(field_str) when is_binary(field_str) do
+    field_atom =
+      try do
+        String.to_existing_atom(field_str)
+      rescue
+        ArgumentError -> nil
+      end
+
+    if field_atom && MapSet.member?(@known_lead_fields, field_atom) do
+      field_atom
+    else
+      Logger.warning("HrScreeningLive: Unknown lead form field rejected: #{inspect(field_str)}")
+      :name
+    end
+  end
+
+  defp safe_to_lead_field_atom(_), do: :name
 end

@@ -4,10 +4,10 @@
 # Version: 3.0.0
 #
 # Two-tier enforcement:
-#   Tier 1 (BLOCKING): Pillars that detect NEW violations only
-#     ZERO/SEAL/HYGIENE/NMND/DEPS/RDME - these scan for specific banned patterns
-#   Tier 2 (ADVISORY): Pillars that scan entire files (catch pre-existing debt)
-#     PERF/TACH/DOCS/FLLM/OTEL/GITL/NWB/NCLB - reported but do not block commits
+#   Tier 1 (BLOCKING): Pillars that block commits on violation
+#     ZERO/SEAL/HYGIENE/NMND/DEPS/RDME/PERF/NWB
+#   Tier 2 (ADVISORY): Pillars reported but do not block commits
+#     OTEL/GITL/KNOW/M5M/NLLB/FLLM/TACH/DOCS/NCLB
 #   Layer 2: Bash hooks in pre-commit.d/ (fast pattern grep, fallback)
 
 echo "Doctrine enforcement (pre-commit)..."
@@ -26,24 +26,22 @@ fi
 
 # Layer 1: Canonical Elixir enforcement
 if command -v mix &>/dev/null; then
-  # Tier 1: BLOCKING pillars (detect specific banned patterns)
-  # These reliably catch NEW violations without false positives from pre-existing debt
-  echo "Tier 1 (blocking): ZERO/SEAL/HYGIENE/NMND/DEPS/RDME ..."
-  if ! mix check.doctrines --changed --pillar zero,seal,hygiene,nmnd,deps,rdme 2>/dev/null; then
-    echo "BLOCKED: Doctrine violations in ZERO/SEAL/HYGIENE/NMND/DEPS/RDME"
-    echo "Run: mix check.doctrines --changed --pillar zero,seal,hygiene,nmnd,deps,rdme"
+  # Tier 1: BLOCKING pillars (12 pillars - commit rejected on violation)
+  echo "Tier 1 (8 blocking): ZERO/SEAL/HYGIENE/NMND/DEPS/RDME/PERF/NWB ..."
+  if ! mix check.doctrines --changed --pillar zero,seal,hygiene,nmnd,deps,rdme,perf,nwb 2>/dev/null; then
+    echo "BLOCKED: Doctrine violations in ZERO/SEAL/HYGIENE/NMND/DEPS/RDME/PERF/NWB"
+    echo "Run: mix check.doctrines --changed --pillar zero,seal,hygiene,nmnd,deps,rdme,perf,nwb"
     exit 1
   fi
 
-  # Tier 2: ADVISORY pillars (scan entire files, may catch pre-existing debt)
-  # PERF/TACH/DOCS/FLLM/OTEL/GITL/NWB/NCLB report violations but do NOT block commits
-  echo "Tier 2 (advisory): PERF/TACH/DOCS/FLLM/OTEL/GITL/NWB/NCLB ..."
-  if ! mix check.doctrines --changed --pillar perf,tach,docs,fllm,otel,gitl,nwb,nclb 2>/dev/null; then
-    echo "WARNING: Advisory violations found in PERF/TACH/DOCS/FLLM/OTEL/GITL/NWB/NCLB (not blocking)"
-    echo "Run: mix check.doctrines --changed --pillar perf,tach,docs,fllm,otel,gitl,nwb,nclb"
+  # Tier 2: ADVISORY pillars (5 pillars - warnings only, do not block)
+  echo "Tier 2 (9 advisory): OTEL/GITL/KNOW/M5M/NLLB/FLLM/TACH/DOCS/NCLB ..."
+  if ! mix check.doctrines --changed --pillar otel,gitl,know,m5m,nllb,fllm,tach,docs,nclb 2>/dev/null; then
+    echo "WARNING: Advisory violations found in OTEL/GITL/KNOW/M5M/NLLB/FLLM/TACH/DOCS/NCLB (not blocking)"
+    echo "Run: mix check.doctrines --changed --pillar otel,gitl,know,m5m,nllb,fllm,tach,docs,nclb"
   fi
 
-  echo "Doctrine enforcement passed (6 blocking + 8 advisory pillars)"
+  echo "Doctrine enforcement passed (8 blocking + 9 advisory pillars)"
   exit 0
 fi
 

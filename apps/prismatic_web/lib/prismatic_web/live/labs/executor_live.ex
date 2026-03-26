@@ -53,8 +53,14 @@ defmodule PrismaticWeb.Labs.ExecutorLive do
 
   # Tab switching
   @impl true
+  # Memory Safety: Whitelist for tab atom conversion
+  @known_tabs ~w(agents commands)a
+
+  # Memory Safety: Whitelist for item type atom conversion
+  @known_item_types ~w(agent command)a
+
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
-    tab_atom = String.to_existing_atom(tab)
+    tab_atom = safe_to_tab_atom(tab)
 
     socket =
       socket
@@ -95,7 +101,7 @@ defmodule PrismaticWeb.Labs.ExecutorLive do
 
     socket =
       socket
-      |> assign(:selected_item, item && Map.put(item, :item_type, String.to_existing_atom(type)))
+      |> assign(:selected_item, item && Map.put(item, :item_type, safe_to_item_type_atom(type)))
       |> assign(:execution_state, :idle)
       |> assign(:execution_result, nil)
       |> assign(:execution_error, nil)
@@ -672,4 +678,14 @@ defmodule PrismaticWeb.Labs.ExecutorLive do
   defp format_duration(ms) when ms < 1000, do: "#{ms}ms"
   defp format_duration(ms) when ms < 60_000, do: "#{Float.round(ms / 1000, 1)}s"
   defp format_duration(ms), do: "#{div(ms, 60_000)}m #{rem(div(ms, 1000), 60)}s"
+
+  defp safe_to_tab_atom(tab) when is_binary(tab) do
+    tab_atoms = Enum.into(@known_tabs, %{}, fn a -> {Atom.to_string(a), a} end)
+    Map.get(tab_atoms, tab, :agents)
+  end
+
+  defp safe_to_item_type_atom(type) when is_binary(type) do
+    type_atoms = Enum.into(@known_item_types, %{}, fn a -> {Atom.to_string(a), a} end)
+    Map.get(type_atoms, type, :agent)
+  end
 end

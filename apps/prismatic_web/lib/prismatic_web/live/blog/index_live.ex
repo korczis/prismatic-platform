@@ -10,6 +10,9 @@ defmodule PrismaticWeb.Blog.IndexLive do
 
   alias PrismaticWeb.Blog.Articles
 
+  # Memory Safety: Known blog category atoms - exhaustive whitelist
+  @known_categories ~w(evolution engineering architecture intelligence security)a
+
   @impl true
   def mount(_params, _session, socket) do
     articles = Articles.list_articles()
@@ -31,8 +34,10 @@ defmodule PrismaticWeb.Blog.IndexLive do
 
     filtered =
       if category do
-        cat_atom = String.to_existing_atom(category)
-        Articles.list_by_category(cat_atom)
+        case safe_to_category_atom(category) do
+          nil -> socket.assigns.articles
+          cat_atom -> Articles.list_by_category(cat_atom)
+        end
       else
         socket.assigns.articles
       end
@@ -42,9 +47,11 @@ defmodule PrismaticWeb.Blog.IndexLive do
        active_category: category,
        filtered_articles: filtered
      )}
-  rescue
-    ArgumentError ->
-      {:noreply, assign(socket, active_category: nil, filtered_articles: socket.assigns.articles)}
+  end
+
+  defp safe_to_category_atom(category) when is_binary(category) do
+    category_map = Enum.into(@known_categories, %{}, fn a -> {Atom.to_string(a), a} end)
+    Map.get(category_map, category)
   end
 
   @impl true

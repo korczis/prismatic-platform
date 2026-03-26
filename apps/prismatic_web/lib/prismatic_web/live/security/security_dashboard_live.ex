@@ -13,7 +13,7 @@ defmodule PrismaticWeb.Security.SecurityDashboardLive do
       try do
         get_security_metrics()
       rescue
-        e ->
+        e in [RuntimeError, ArgumentError, KeyError] ->
           Logger.warning("SecurityDashboardLive mount data load failed: #{inspect(e)}")
           %{security_score: 0, threats_detected: 0, compliance_status: :unknown}
       end
@@ -104,7 +104,7 @@ defmodule PrismaticWeb.Security.SecurityDashboardLive do
         last_assessment: Map.get(compliance_status, :last_assessment)
       }
     rescue
-      e ->
+      e in [RuntimeError, ArgumentError, KeyError, UndefinedFunctionError] ->
         Logger.warning("SecurityDashboard get_security_metrics failed: #{inspect(e)}")
 
         %{
