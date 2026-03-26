@@ -459,9 +459,11 @@ defmodule Prismatic.Mycelium.Bootstrap do
 
   @spec validate_mcp_health() :: :ok | {:error, term()}
   defp validate_mcp_health do
+    url = mcp_health_url()
+
     case :httpc.request(
            :get,
-           {~c"http://localhost:4000/api/mcp/health", []},
+           {String.to_charlist(url), []},
            [{:timeout, 5000}],
            []
          ) do
@@ -482,11 +484,13 @@ defmodule Prismatic.Mycelium.Bootstrap do
 
   @spec initialize_mcp_coordination() :: :ok
   defp initialize_mcp_coordination do
-    # Broadcast bootstrap completion to MCP network
+    url = mcp_exec_url()
+
     try do
       :httpc.request(
         :post,
-        {~c"http://localhost:4000/api/mcp/exec", [{~c"Content-Type", ~c"application/json"}],
+        {String.to_charlist(url),
+         [{~c"Content-Type", ~c"application/json"}],
          ~c"application/json",
          Jason.encode!(%{
            tool: "blackboard.broadcast",
@@ -507,12 +511,26 @@ defmodule Prismatic.Mycelium.Bootstrap do
         []
       )
     rescue
-      _e ->
-        Logger.debug("[MyceliumBootstrap] MCP coordination broadcast failed (non-critical)")
+      e in [ArgumentError, ErlangError] ->
+        Logger.debug(
+          "[MyceliumBootstrap] MCP coordination broadcast failed: #{Exception.message(e)}"
+        )
     end
 
     :ok
   end
+
+  defp mcp_base_url do
+    Application.get_env(:prismatic, :mcp_base_url) ||
+      System.get_env("MCP_BASE_URL") ||
+      if(System.get_env("FLY_APP_NAME"),
+        do: "http://#{System.get_env("FLY_APP_NAME")}.internal:4000",
+        else: "http://localhost:4000"
+      )
+  end
+
+  defp mcp_health_url, do: "#{mcp_base_url()}/api/mcp/health"
+  defp mcp_exec_url, do: "#{mcp_base_url()}/api/mcp/exec"
 
   @spec mcp_status() :: map()
   defp mcp_status do

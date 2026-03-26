@@ -195,7 +195,7 @@ defmodule Prismatic.Mycelium.MCPCoordinator do
 
     health =
       if time_since_activity > 30 do
-        Logger.warning("[MCPCoordinator] No activity for #{time_since_activity} minutes")
+        Logger.debug("[MCPCoordinator] No activity for #{time_since_activity} minutes")
         :stale
       else
         :healthy

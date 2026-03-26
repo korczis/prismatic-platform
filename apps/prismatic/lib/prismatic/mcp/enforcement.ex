@@ -442,7 +442,16 @@ defmodule Prismatic.MCP.Enforcement do
   defp get_mcp_base_url do
     Application.get_env(:prismatic, :mcp_base_url) ||
       System.get_env("MCP_BASE_URL") ||
+      default_mcp_url()
+  end
+
+  defp default_mcp_url do
+    if System.get_env("FLY_APP_NAME") do
+      # Production on Fly.io - use internal service discovery
+      "http://#{System.get_env("FLY_APP_NAME")}.internal:4000/api/mcp"
+    else
       "http://localhost:4000/api/mcp"
+    end
   end
 
   defp generate_deployment_id(agent_name) do

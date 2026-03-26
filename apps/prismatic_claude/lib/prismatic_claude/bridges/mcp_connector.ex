@@ -555,7 +555,10 @@ defmodule PrismaticClaude.Bridges.McpConnector do
   defp get_mcp_base_url do
     Application.get_env(:prismatic_claude, :mcp_base_url) ||
       System.get_env("MCP_BASE_URL") ||
-      "http://localhost:4000/api/mcp"
+      if(System.get_env("FLY_APP_NAME"),
+        do: "http://#{System.get_env("FLY_APP_NAME")}.internal:4000/api/mcp",
+        else: "http://localhost:4000/api/mcp"
+      )
   end
 
   defp emit_telemetry(event, metadata) do

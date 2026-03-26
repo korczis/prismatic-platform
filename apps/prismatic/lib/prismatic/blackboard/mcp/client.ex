@@ -691,6 +691,9 @@ defmodule PrismaticBlackboard.MCP.Client do
     Application.get_env(:prismatic, :mcp_base_url) ||
       Map.get(env_config, :blackboard_base_url) ||
       System.get_env("MCP_BASE_URL") ||
-      "http://localhost:4000"
+      if(System.get_env("FLY_APP_NAME"),
+        do: "http://#{System.get_env("FLY_APP_NAME")}.internal:4000",
+        else: "http://localhost:4000"
+      )
   end
 end

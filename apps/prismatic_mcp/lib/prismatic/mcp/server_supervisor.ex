@@ -43,16 +43,27 @@ defmodule Prismatic.MCP.ServerSupervisor do
   @recovery_backoff_base 1_000
   @max_recovery_attempts 5
 
-  # Server registry for tracking managed servers
-  @servers [
-    # Internal Prismatic MCP servers
-    {:prismatic_mcp, "http://localhost:4000/api/mcp", priority: 1, critical: true},
-    {:prismatic_agents, "http://localhost:4000/api/mcp/agents", priority: 2, critical: true},
-    {:prismatic_osint, "http://localhost:4000/api/mcp/osint", priority: 3, critical: false},
-    {:prismatic_analytics, "http://localhost:4000/api/mcp/analytics",
-     priority: 4, critical: false},
-    {:prismatic_storage, "http://localhost:4000/api/mcp/storage", priority: 5, critical: false}
-  ]
+  # Server registry built dynamically from base URL
+  defp servers do
+    base = mcp_base_url()
+
+    [
+      {:prismatic_mcp, "#{base}/api/mcp", priority: 1, critical: true},
+      {:prismatic_agents, "#{base}/api/mcp/agents", priority: 2, critical: true},
+      {:prismatic_osint, "#{base}/api/mcp/osint", priority: 3, critical: false},
+      {:prismatic_analytics, "#{base}/api/mcp/analytics", priority: 4, critical: false},
+      {:prismatic_storage, "#{base}/api/mcp/storage", priority: 5, critical: false}
+    ]
+  end
+
+  defp mcp_base_url do
+    Application.get_env(:prismatic, :mcp_base_url) ||
+      System.get_env("MCP_BASE_URL") ||
+      if(System.get_env("FLY_APP_NAME"),
+        do: "http://#{System.get_env("FLY_APP_NAME")}.internal:4000",
+        else: "http://localhost:4000"
+      )
+  end
 
   # Client API
 
@@ -93,7 +104,7 @@ defmodule Prismatic.MCP.ServerSupervisor do
   """
   @spec list_servers() :: [map()]
   def list_servers do
-    Enum.map(@servers, fn {id, url, opts} ->
+    Enum.map(servers(), fn {id, url, opts} ->
       %{
         id: id,
         url: url,
@@ -107,16 +118,18 @@ defmodule Prismatic.MCP.ServerSupervisor do
 
   @impl true
   def init(_opts) do
+    server_list = servers()
+
     children = [
       # Health Monitor GenServer
       {Prismatic.MCP.ServerHealthMonitor,
-       servers: @servers,
+       servers: server_list,
        health_check_interval: @health_check_interval,
        recovery_backoff_base: @recovery_backoff_base,
        max_recovery_attempts: @max_recovery_attempts}
     ]
 
-    Logger.info("[MCP.ServerSupervisor] Starting with #{length(@servers)} managed servers")
+    Logger.info("[MCP.ServerSupervisor] Starting with #{length(server_list)} managed servers")
 
     Supervisor.init(children,
       strategy: :one_for_one,

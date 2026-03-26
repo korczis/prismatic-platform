@@ -355,9 +355,13 @@ defmodule PrismaticQuantumSecurity.TrinityGate.Layer14 do
               validation_count: state.validation_count + 1
           }
 
+        {:error, :no_algorithms_registered} ->
+          # Expected state when no quantum algorithms are configured - not a failure
+          Logger.debug("[TrinityGate.Layer14] No algorithms registered, skipping validation")
+          state
+
         {:error, reason} ->
           Logger.warning("[TrinityGate.Layer14] Auto-validation failed: #{inspect(reason)}")
-
           %{state | status: :failed, failure_count: state.failure_count + 1}
       end
 
