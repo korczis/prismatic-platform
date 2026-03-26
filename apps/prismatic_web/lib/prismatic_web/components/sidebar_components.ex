@@ -44,7 +44,7 @@ defmodule PrismaticWeb.Components.SidebarComponents do
   attr :title, :string, required: true
   slot :inner_block, required: true
 
-  @doc "Renders a sidebar navigation section with title and collapsible content."
+  @doc "Renders a sidebar navigation section with a title and collapsible content."
   @spec sidebar_section(map()) :: Rendered.t()
   def sidebar_section(assigns) do
     assigns = assign(assigns, :header_classes, @sidebar_section_header)
