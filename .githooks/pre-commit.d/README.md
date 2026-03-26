@@ -1,6 +1,6 @@
 # Pre-Commit Hooks
 
-Pre-commit validation pipeline for the 16-pillar doctrine enforcement system.
+Pre-commit validation pipeline for the 18-pillar doctrine enforcement system.
 
 ## Navigation
 

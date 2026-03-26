@@ -1,20 +1,20 @@
 # .aiad/ - AI-Assisted Development Standard
 
-> **UNIVERSAL GOVERNING DOCTRINE: 15-PILLAR ENFORCEMENT** | **COSMIC CLEARANCE** | **ALL SESSIONS MANDATORY** | **ZERO EXCEPTIONS**
+> **UNIVERSAL GOVERNING DOCTRINE: 18-PILLAR ENFORCEMENT** | **COSMIC CLEARANCE** | **ALL SESSIONS MANDATORY** | **ZERO EXCEPTIONS**
 >
-> **15 PILLARS**: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW
+> **18 PILLARS**: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE
 >
 > **Core**: [3NL](../docs/reports/archive/UNIVERSAL_PROJECT_INSTRUCTIONS_3NL.md) + [NMND](doctrine/no-mercy-no-doubts.doctrine.md) + [NWB](../CLAUDE.md#no-way-back-nwb---permanent-solution-doctrine) + [FLLM](policies/flowbite-llm-compliance.policy.md) + [M5M](policies/m5m-universal-enforcement.policy.md) + [NCLB](policies/nclb-universal-enforcement.policy.md)
 > **Engineering**: [TACH](policies/tach-testing-doctrine.policy.md) + [ZERO](policies/zero-runtime-error-prevention.policy.md) + [PERF](policies/perf-performance-enforcement.policy.md) + [SEAL](policies/seal-security-enforcement.policy.md) + [DEPS](policies/deps-dependency-hygiene.policy.md) + [DOCS](policies/docs-documentation-standard.policy.md) + [OTEL](policies/otel-observability-enforcement.policy.md) + [GITL](policies/gitl-traceability-doctrine.policy.md) + [KNOW](../CLAUDE.md#know-knowledge)
 >
-> All AIAD components operate under absolute 15-pillar doctrine enforcement. Every component MUST comply or be rejected.
+> All AIAD components operate under absolute 18-pillar doctrine enforcement. Every component MUST comply or be rejected.
 >
 > **References**: [Platform CLAUDE.md](../CLAUDE.md) | [AGENTS.md](../AGENTS.md) | [ARCHER SUPREME](doctrine/archer-supreme-anti-shortcut.doctrine.md)
 
-**Version**: 7.0.0 (15-PILLAR DOCTRINE ENFORCEMENT)
-**Status**: Production Ready (Generation 18+ Full Autonomy + 15-Pillar Doctrine + COSMIC CLEARANCE)
-**Last Updated**: 2026-03-24
-**Achievement**: 100/100 Quality Score, 141 umbrella apps, 1,090 agents, 225 AIAD commands, 230 Claude skills, 660 mix tasks, 22 pre-commit hooks (15-pillar), 17,106 source files, 5,861 test files, ZERO compilation warnings
+**Version**: 7.1.0 (18-PILLAR DOCTRINE ENFORCEMENT)
+**Status**: Production Ready (Generation 18+ Full Autonomy + 18-Pillar Doctrine + COSMIC CLEARANCE)
+**Last Updated**: 2026-03-26
+**Achievement**: 142 umbrella apps, 1,091 agents, 228 AIAD commands, 21 pre-commit hooks (18-pillar), 17,534 source files, 6,313 test files
 **Doctrine**: **[NO MERCY, NO DOUBTS v2.0.0](doctrine/no-mercy-no-doubts.doctrine.md)** + **[Addiction Preservation v1.0.0](doctrine/addiction-preservation.doctrine.md)** + **[ARCHER SUPREME Anti-Shortcut](doctrine/archer-supreme-anti-shortcut.doctrine.md)** - Absolute execution with epistemological integrity
 
 ### Garden Integration
@@ -81,14 +81,14 @@ enforcement:
 
 ### Evidence: Platform Results
 
-| Metric | Before NM/ND | After NM/ND |
-|--------|--------------|-------------|
-| Quality Score | ~60-80/100 | **100/100** |
-| QDP (Quality Debt) | 905+ | **0** |
-| Compilation Warnings | 100+ | **0** |
-| Regression Rate | Variable | **0%** |
+| Metric | Status | Source |
+|--------|--------|--------|
+| Health Score | Run `mix health.score` for current value | `Prismatic.NCLB.HealthScore` |
+| Platform Truth | Run `mix truth.report` for all metrics | `Prismatic.NCLB.PlatformTruth` |
+| Compilation Warnings | Some remain (cross-app deps) | `mix compile --warnings-as-errors` |
+| Doctrine Enforcement | 7/17 pillars blocking at pre-commit | `.githooks/pre-commit` |
 
-**This is not marketing. This is a safeguard against internal system decay.**
+**Run `mix truth.report` for dynamically computed metrics. Do not hand-maintain values here.**
 
 **Documentation**: [doctrine/no-mercy-no-doubts.doctrine.md](doctrine/no-mercy-no-doubts.doctrine.md) | [policies/no-mercy-no-doubts-enforcement.policy.md](policies/no-mercy-no-doubts-enforcement.policy.md) | [fragments/no-mercy-no-doubts.frag.md](fragments/no-mercy-no-doubts.frag.md)
 

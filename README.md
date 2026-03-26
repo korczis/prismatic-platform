@@ -11,7 +11,7 @@
 
 ## What is Prismatic?
 
-Prismatic is a monorepo intelligence platform with **142 OTP applications** in a single Elixir umbrella, covering OSINT, due diligence, security analysis, and AI-orchestrated development. It uses Phoenix LiveView for real-time dashboards, OTP supervision trees for fault tolerance, and a 16-pillar automated governance system that validates every commit.
+Prismatic is a monorepo intelligence platform with **142 OTP applications** in a single Elixir umbrella, covering OSINT, due diligence, security analysis, and AI-orchestrated development. It uses Phoenix LiveView for real-time dashboards, OTP supervision trees for fault tolerance, and an 18-pillar automated governance system that validates every commit.
 
 ### At a Glance
 
@@ -20,8 +20,8 @@ Prismatic is a monorepo intelligence platform with **142 OTP applications** in a
 | Metric | Value |
 |--------|-------|
 | **Umbrella Apps** | 142 |
-| **Source Files** | 17,613 `.ex`/`.exs` files |
-| **Test Files** | 6,337 |
+| **Source Files** | 17,534 `.ex`/`.exs` files |
+| **Test Files** | 6,313 |
 | **AIAD Agents** | 1,091 |
 | **AIAD Commands** | 228 |
 | **Mix Task Files** | 615 |
@@ -73,13 +73,13 @@ mix phx.server
 Frontend : Phoenix LiveView, TailwindCSS, Flowbite, Alpine.js, Chart.js, Cytoscape.js
 Backend  : Elixir 1.19, Phoenix 1.7, OTP 28, GenServer, Supervision Trees
 Storage  : PostgreSQL, ETS, Meilisearch, KuzuDB (graph), DuckDB
-AI/ML    : 1,090 AIAD agents, MCP servers, Ollama, Claude integration
+AI/ML    : 1,091 AIAD agents, MCP servers, Ollama, Claude integration
 DevOps   : GitLab CI/CD, GitHub Actions, Fly.io, Docker
 ```
 
 ### Umbrella Structure
 
-The platform is organized as an Elixir umbrella with 141 applications grouped by domain:
+The platform is organized as an Elixir umbrella with 142 applications grouped by domain:
 
 ```
 apps/
@@ -207,12 +207,12 @@ just setup              # Full environment setup
 just serve              # Dev server (port 4000)
 just quality            # Quality gates (compilation + credo + tests)
 just test               # Full test suite
-just validate-doctrine  # 15-pillar doctrine validation
+just validate-doctrine  # 18-pillar doctrine validation
 ```
 
 ### Quality Gates
 
-Every commit passes through 22 pre-commit hooks enforcing 15 doctrine pillars:
+Every commit passes through 21 pre-commit hooks enforcing 18 doctrine pillars:
 
 | Pillar | What It Enforces |
 |--------|-----------------|
@@ -273,8 +273,8 @@ The platform uses [AIAD (AI-Assisted Development)](.aiad/README.md) — a vendor
 
 ```
 .aiad/
-├── agents/     # 1,090 agent specifications (.agent.md)
-├── commands/   # 225 command definitions (.cmd.md)
+├── agents/     # 1,091 agent specifications (.agent.md)
+├── commands/   # 228 command definitions (.cmd.md)
 ├── doctrine/   # Enforcement doctrines
 ├── policies/   # Quality and compliance policies
 ├── workflows/  # 79 workflow definitions
@@ -343,12 +343,12 @@ docker run -p 4000:4000 prismatic
 
 ```
 prismatic-platform/
-├── apps/                       # 141 umbrella applications
+├── apps/                       # 142 umbrella applications
 ├── config/                     # Shared configuration
 ├── priv/                       # Static assets and migrations
 ├── .aiad/                      # AIAD agent ecosystem
-│   ├── agents/                 # 1,090 agent specs
-│   ├── commands/               # 225 commands
+│   ├── agents/                 # 1,091 agent specs
+│   ├── commands/               # 228 commands
 │   ├── policies/               # Quality policies
 │   └── doctrine/               # Enforcement doctrines
 ├── .claude/                    # Claude Code integration
@@ -356,7 +356,7 @@ prismatic-platform/
 │   ├── skills/                 # 340+ slash commands
 │   ├── workflows/              # 79 workflows
 │   └── AGENT_REGISTRY.md       # Agent catalog
-├── .githooks/                  # 22 pre-commit hooks
+├── .githooks/                  # 21 pre-commit hooks
 │   └── pre-commit.d/           # Hook scripts
 ├── docs/                       # Developer documentation
 │   ├── development/            # Best practices guide
@@ -379,7 +379,7 @@ prismatic-platform/
 |----------|-------------|
 | [CLAUDE.md](CLAUDE.md) | AI agent development guide + doctrine enforcement |
 | [AGENTS.md](AGENTS.md) | Agent ecosystem navigation hub |
-| [.claude/AGENT_REGISTRY.md](.claude/AGENT_REGISTRY.md) | 1,090-agent searchable catalog |
+| [.claude/AGENT_REGISTRY.md](.claude/AGENT_REGISTRY.md) | 1,091-agent searchable catalog |
 | [.claude/COMMAND_REGISTRY.md](.claude/COMMAND_REGISTRY.md) | Complete command reference |
 | [.aiad/README.md](.aiad/README.md) | AIAD standard specification |
 | [docs/development/ULTIMATE_BEST_PRACTICES_GUIDE.md](docs/development/ULTIMATE_BEST_PRACTICES_GUIDE.md) | Elixir/Phoenix/LiveView best practices |
@@ -403,7 +403,7 @@ git checkout -b feature/your-feature
 just quality                    # Must pass
 mix test                        # Must pass
 
-# Commit (pre-commit hooks enforce all 15 doctrines)
+# Commit (pre-commit hooks enforce 7 blocking pillars; CI enforces all 17 implemented pillars)
 git commit -m "feat(scope): description"
 ```
 

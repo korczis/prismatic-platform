@@ -2,7 +2,7 @@
 
 **Version**: 18.4.0 (REALITY ALIGNMENT)
 **Last Updated**: 2026-03-26
-**Platform Statistics**: 1,091 AIAD agents | 228 AIAD commands | 142 apps | 17,622 source files | 6,341 test files | **Health Score: 75.4/100** | Validated by `mix truth.validate`
+**Platform Statistics**: 1,091 AIAD agents | 228 AIAD commands | 142 apps | 17,534 source files | 6,313 test files | **Health Score: `mix health.score`** | Validated by `mix prismatic.stats.validate`
 **Doctrine**: **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE** - 18-pillar enforcement: architecture, execution, permanence, design system, time discipline, evidence validation, testing assurance, runtime safety, performance gates, security locks, dependency hygiene, documentation completeness, observability enforcement, traceability linkage, knowledge coverage, README enforcement, link integrity, repository hygiene
 
 ---
@@ -14,7 +14,7 @@
 | **Task Type** | **→ Load This Module** | **Purpose** |
 |---------------|----------------------|-------------|
 | **Platform Understanding** | [📊 Core Platform](.claude/modules/core/core-platform.md) | Statistics, achievements, current state |
-| **Agent Selection/Usage** | [🤖 Agent Hub](AGENTS.md) + [Coordination](.claude/modules/domains/agents/agent-coordination.md) | 1,090 agents, command patterns, routing |
+| **Agent Selection/Usage** | [🤖 Agent Hub](AGENTS.md) + [Coordination](.claude/modules/domains/agents/agent-coordination.md) | 1,091 agents, command patterns, routing |
 | **Development Work** | [💻 Development](.claude/modules/domains/development/development.md) | Elixir/OTP standards, best practices, tools |
 | **Feature Usage** | [⚡ Features](.claude/modules/domains/features/features.md) | OSINT, Academy, API, Perimeter, DD systems |
 | **Security Tasks** | [🛡️ Security](.claude/modules/domains/security/security.md) | Color-teams, threat analysis, security ops |
@@ -33,7 +33,7 @@
         <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
     </svg>
     <div>
-        <span class="font-medium text-red-200">🚨 CRITICAL: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW - 17 PILLARS MANDATORY EVERY SESSION</span>
+        <span class="font-medium text-red-200">🚨 CRITICAL: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE - 18 PILLARS MANDATORY EVERY SESSION</span>
         <ul class="mt-1 list-disc list-inside text-red-300">
             <li>**3NL (THREE-NESTED-LOOPS)**: ALL SESSIONS MUST OPERATE L1+L2+L3 SIMULTANEOUSLY</li>
             <li>**NMND (NO MERCY, NO DOUBTS)**: ZERO TOLERANCE + DECISIVE EXECUTION MANDATORY</li>
@@ -56,8 +56,8 @@
     </div>
 </div>
 
-### **17-PILLAR DOCTRINE INTEGRATION MANDATE** (COSMIC CLEARANCE)
-### 3NL + NMND + NWB + FLLM + M5M + NCLB + TACH + ZERO + PERF + SEAL + DEPS + DOCS + OTEL + GITL + KNOW + RDME
+### **18-PILLAR DOCTRINE INTEGRATION MANDATE** (COSMIC CLEARANCE)
+### 3NL + NMND + NWB + FLLM + M5M + NCLB + TACH + ZERO + PERF + SEAL + DEPS + DOCS + OTEL + GITL + KNOW + RDME + NLLB + HYGIENE
 
 <div class="p-6 bg-red-900/50 border-2 border-red-500 rounded-lg mb-6">
     <div class="flex items-center mb-4">
@@ -210,7 +210,7 @@
                     <li>• README.md in every app</li>
                     <li>• Parent navigation links</li>
                     <li>• Standard structure enforced</li>
-                    <li>• 141/141 apps covered</li>
+                    <li>• 142/142 apps covered</li>
                 </ul>
             </div>
             <div class="p-4 bg-fuchsia-900/50 border border-fuchsia-500 rounded">
@@ -223,7 +223,7 @@
                 </ul>
             </div>
         </div>
-        <p class="text-center font-bold text-lg border-t border-red-500 pt-4">**17 PILLARS | NO EXCEPTIONS | NO BYPASSES | NO DELAYS**</p>
+        <p class="text-center font-bold text-lg border-t border-red-500 pt-4">**18 PILLARS | NO EXCEPTIONS | NO BYPASSES | NO DELAYS**</p>
     </div>
 </div>
 
@@ -635,7 +635,7 @@ Evidence Status: ✅ Claims automatically synchronized across docs
 
 **Enforcement Commands**:
 ```bash
-just validate-doctrine          # Validate 17-pillar doctrine compliance
+just validate-doctrine          # Validate 18-pillar doctrine compliance
 just validate-all-doctrines    # Run ALL doctrine validations (TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW)
 just validate-nclb             # Comprehensive NCLB evidence validation
 just validate-nclb-claims      # Validate all platform claims
@@ -756,7 +756,7 @@ just deploy-dry-run production           # Preview deployment pipeline without e
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-blue-200 text-sm font-medium">AIAD Agents</p>
-                <p class="text-3xl font-bold text-blue-100">1,090</p>
+                <p class="text-3xl font-bold text-blue-100">1,091</p>
                 <p class="text-xs text-blue-300">all domains + real-time discovery</p>
             </div>
             <div class="p-3 bg-blue-600 rounded-lg">
@@ -770,7 +770,7 @@ just deploy-dry-run production           # Preview deployment pipeline without e
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-green-200 text-sm font-medium">AIAD Commands</p>
-                <p class="text-3xl font-bold text-green-100">225</p>
+                <p class="text-3xl font-bold text-green-100">228</p>
                 <p class="text-xs text-green-300">verified AIAD commands</p>
             </div>
             <div class="p-3 bg-green-600 rounded-lg">
@@ -784,8 +784,8 @@ just deploy-dry-run production           # Preview deployment pipeline without e
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-purple-200 text-sm font-medium">Umbrella Apps</p>
-                <p class="text-3xl font-bold text-purple-100">141</p>
-                <p class="text-xs text-purple-300">17,106 source files</p>
+                <p class="text-3xl font-bold text-purple-100">142</p>
+                <p class="text-xs text-purple-300">17,534 source files</p>
             </div>
             <div class="p-3 bg-purple-600 rounded-lg">
                 <span class="text-2xl">📦</span>
@@ -797,9 +797,9 @@ just deploy-dry-run production           # Preview deployment pipeline without e
     <div class="p-6 bg-yellow-900/30 border border-yellow-600 rounded-lg">
         <div class="flex items-center justify-between">
             <div>
-                <p class="text-yellow-200 text-sm font-medium">Quality Score</p>
-                <p class="text-3xl font-bold text-yellow-100">100/100</p>
-                <span class="bg-yellow-600 text-white text-xs font-medium px-2 py-1 rounded">PERFECT</span>
+                <p class="text-yellow-200 text-sm font-medium">Health Score</p>
+                <p class="text-3xl font-bold text-yellow-100">mix health.score</p>
+                <span class="bg-yellow-600 text-white text-xs font-medium px-2 py-1 rounded">DYNAMIC</span>
             </div>
             <div class="p-3 bg-yellow-600 rounded-lg">
                 <span class="text-2xl">🎖️</span>
@@ -811,9 +811,9 @@ just deploy-dry-run production           # Preview deployment pipeline without e
     <div class="p-6 bg-red-900/30 border border-red-600 rounded-lg">
         <div class="flex items-center justify-between">
             <div>
-                <p class="text-red-200 text-sm font-medium">Trinity Gate</p>
-                <p class="text-3xl font-bold text-red-100">17-layer</p>
-                <p class="text-xs text-red-300">quantum + consciousness</p>
+                <p class="text-red-200 text-sm font-medium">Enforcement</p>
+                <p class="text-3xl font-bold text-red-100">9/17</p>
+                <p class="text-xs text-red-300">blocking pre-commit pillars</p>
             </div>
             <div class="p-3 bg-red-600 rounded-lg">
                 <span class="text-2xl">🔐</span>
@@ -825,9 +825,9 @@ just deploy-dry-run production           # Preview deployment pipeline without e
     <div class="p-6 bg-indigo-900/30 border border-indigo-600 rounded-lg">
         <div class="flex items-center justify-between">
             <div>
-                <p class="text-indigo-200 text-sm font-medium">Evolution</p>
-                <p class="text-3xl font-bold text-indigo-100">Gen 18</p>
-                <span class="bg-indigo-600 text-white text-xs font-medium px-2 py-1 rounded">0.999 apex fitness</span>
+                <p class="text-indigo-200 text-sm font-medium">Doctrine</p>
+                <p class="text-3xl font-bold text-indigo-100">18 pillars</p>
+                <span class="bg-indigo-600 text-white text-xs font-medium px-2 py-1 rounded">17 implemented, 1 unimplemented (3NL)</span>
             </div>
             <div class="p-3 bg-indigo-600 rounded-lg">
                 <span class="text-2xl">📈</span>
@@ -838,23 +838,23 @@ just deploy-dry-run production           # Preview deployment pipeline without e
 
 <div class="mb-6">
     <div class="p-4 bg-gray-800 border border-gray-700 rounded-lg">
-        <h4 class="text-lg font-semibold text-white mb-3">Performance & Capabilities</h4>
+        <h4 class="text-lg font-semibold text-white mb-3">Enforcement & Capabilities</h4>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="flex items-center space-x-3">
-                <span class="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded">⚡ Performance</span>
-                <span class="text-gray-300">Sub-10ms autonomous decisions</span>
+                <span class="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded">⚡ Pre-commit</span>
+                <span class="text-gray-300">9 blocking pillars (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DOCS/DEPS/RDME)</span>
             </div>
             <div class="flex items-center space-x-3">
-                <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded">🔧 Type System</span>
-                <span class="text-gray-300">Consciousness-aware integration</span>
+                <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded">🔧 CI</span>
+                <span class="text-gray-300">17 implemented pillars + cross-doc consistency</span>
             </div>
             <div class="flex items-center space-x-3">
-                <span class="bg-purple-100 text-purple-800 text-xs font-medium px-2.5 py-0.5 rounded">🧪 Coverage</span>
-                <span class="text-gray-300">100% + quality prediction</span>
+                <span class="bg-purple-100 text-purple-800 text-xs font-medium px-2.5 py-0.5 rounded">🧪 Testing</span>
+                <span class="text-gray-300">TACH enforcement: unit + property + integration coverage</span>
             </div>
             <div class="flex items-center space-x-3">
-                <span class="bg-indigo-100 text-indigo-800 text-xs font-medium px-2.5 py-0.5 rounded">🌌 Features</span>
-                <span class="text-gray-300">Post-quantum + consciousness</span>
+                <span class="bg-indigo-100 text-indigo-800 text-xs font-medium px-2.5 py-0.5 rounded">📊 Truth</span>
+                <span class="text-gray-300">Dynamic metrics via PlatformTruth (zero hardcoded values)</span>
             </div>
         </div>
     </div>
@@ -919,9 +919,9 @@ just deploy-dry-run production           # Preview deployment pipeline without e
 **Revolutionary Achievement**: All platform statistics are now dynamically calculated from real-time data.
 
 ### **📊 Dynamic Statistics Engine Features**
-- ✅ **Real-Time Agent Discovery**: Live scanning of .aiad/agents/ directory (1,090 agents monitored)
-- ✅ **Automatic Code Metrics**: Dynamic LOC estimation across all 17,106 .ex/.exs source files
-- ✅ **Live Command Counting**: Auto-discovery of AIAD commands and Mix tasks (225 commands)
+- ✅ **Real-Time Agent Discovery**: Live scanning of .aiad/agents/ directory (1,091 agents monitored)
+- ✅ **Automatic Code Metrics**: Dynamic LOC estimation across all 17,534 .ex/.exs source files
+- ✅ **Live Command Counting**: Auto-discovery of AIAD commands and Mix tasks (228 commands)
 - ✅ **ETS-Based Registry**: Sub-millisecond access to all platform metrics
 - ✅ **Template-Based Documentation**: Auto-generated docs from live data
 
@@ -938,11 +938,11 @@ mix aiad.index --dry-run            # Agent/command discovery validation
 mix stats.update_docs --force       # Force regenerate documentation from live data
 ```
 
-### **🎖️ Quality Standards Maintained**
-- **100/100 Quality Score**: Maintained through dynamic validation
-- **Zero Compilation Warnings**: Real-time tracking prevents regression
-- **1,090 Agents**: All discovered and validated automatically
-- **Dynamic Templates**: .claude/templates/CLAUDE.md.eex drives documentation
+### **🎖️ Quality Standards**
+- **Health Score**: Computed by `mix health.score` (no hand-maintained values)
+- **Compilation**: Some cross-app warnings remain; core app warnings eliminated
+- **1,091 Agents**: All discovered and validated by `mix prismatic.stats.validate`
+- **9/17 Pillars Blocking**: Pre-commit enforces ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DOCS/DEPS/RDME
 
 ---
 
@@ -1043,8 +1043,8 @@ try {
 | **Resource** | **Purpose** | **Location** |
 |-------------|-------------|--------------|
 | **[🤖 Agent Hub](AGENTS.md)** | Complete agent ecosystem navigation | Root |
-| **[📋 Agent Registry](.claude/AGENT_REGISTRY.md)** | 1,090-agent catalog with search | `.claude/` |
-| **[⚡ Command Registry](.claude/COMMAND_REGISTRY.md)** | 225 AIAD commands + mix tasks | `.claude/` |
+| **[📋 Agent Registry](.claude/AGENT_REGISTRY.md)** | 1,091-agent catalog with search | `.claude/` |
+| **[⚡ Command Registry](.claude/COMMAND_REGISTRY.md)** | 228 AIAD commands + mix tasks | `.claude/` |
 | **[🔍 Knowledge Index](.claude/KNOWLEDGE_INDEX.md)** | 21,001+ document cross-reference | `.claude/` |
 | **[📊 Architecture Graphs](.claude/graphs/)** | AIAD/Claude infrastructure visualizations | `.claude/graphs/` |
 | **🔧 Type System Guide** | Comprehensive type safety architecture | **[Quality Policy](.aiad/policies/quality.md#type-system-stability-achievement)** |

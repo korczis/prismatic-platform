@@ -77,13 +77,14 @@ workflow:
     - if: $CI_PIPELINE_SOURCE == "api"
     # PRIORITY: Scheduled pipelines - always run
     - if: $CI_PIPELINE_SOURCE == "schedule"
-    # Skip for documentation-only changes (only for push events)
+    # Documentation-only changes: run pipeline (stats validation catches drift)
+    # Previously skipped with `when: never` — removed to prevent silent doc drift.
+    # The pipeline runs mix prismatic.stats.validate via check.ci to catch stale claims.
     - if: $CI_COMMIT_BRANCH && $CI_PIPELINE_SOURCE == "push"
       changes:
         - "**/*.md"
         - "docs/**/*"
         - ".aiad/docs/**/*"
-      when: never
     # Merge request pipelines
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     # Branch pipelines for default branch

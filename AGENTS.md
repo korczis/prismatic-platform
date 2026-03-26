@@ -1,8 +1,8 @@
 # AGENTS.md - Agent Navigation Hub
 
-**Version**: 14.1.0 (17-PILLAR DOCTRINE: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB)
-**Last Updated**: 2026-03-25
-**Stats**: 1,091 agents | 226 commands | 142 apps | 22 pre-commit hooks
+**Version**: 14.2.0 (18-PILLAR DOCTRINE: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE)
+**Last Updated**: 2026-03-26
+**Stats**: 1,091 agents | 228 commands | 142 apps | 21 pre-commit hooks
 
 <div class="flex p-4 mb-6 text-sm text-red-300 rounded-lg bg-red-900/50 border border-red-700" role="alert">
     <svg class="flex-shrink-0 inline w-4 h-4 me-3 mt-[2px]" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20">
@@ -11,9 +11,9 @@
     <div>
         <span class="font-medium text-red-200">🚨 UNIVERSAL DOCTRINE ENFORCEMENT - ALL SESSIONS 🚨</span>
         <div class="mt-2 space-y-1">
-            <p><strong>17-PILLAR DOCTRINE</strong>: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB</p>
+            <p><strong>18-PILLAR DOCTRINE</strong>: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB</p>
             <p><strong>🛡️ MANDATORY EVERY SESSION | ALL AI TOOLING BOUND | ZERO EXCEPTIONS</strong></p>
-            <p><strong>⚠️ NO CODE, NO ANALYSIS, NO RESPONSES VIOLATING 17-PILLAR DOCTRINE</strong></p>
+            <p><strong>⚠️ NO CODE, NO ANALYSIS, NO RESPONSES VIOLATING 18-PILLAR DOCTRINE</strong></p>
             <p><strong>🔧 Engineering pillars: [TACH](.aiad/policies/tach-testing-doctrine.policy.md) + [ZERO](.aiad/policies/zero-runtime-error-prevention.policy.md) + [PERF](.aiad/policies/perf-performance-enforcement.policy.md) + [SEAL](.aiad/policies/seal-security-enforcement.policy.md) + [DEPS](.aiad/policies/deps-dependency-hygiene.policy.md) + [DOCS](.aiad/policies/docs-documentation-standard.policy.md) + [OTEL](.aiad/policies/otel-observability-enforcement.policy.md) + [GITL](.aiad/policies/gitl-traceability-doctrine.policy.md)</strong></p>
             <p><strong>🔍 ALL AGENT CLAIMS MUST BE EVIDENCE-BACKED | REAL-TIME VALIDATION ENFORCED</strong></p>
             <p><strong>⛔ BANNED: String.to_atom/1, bare rescue, Process.sleep in GenServers, length(x)==0, unbounded Repo.all, hardcoded secrets, Code.eval with user input</strong></p>
@@ -58,7 +58,7 @@
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-blue-200 text-sm font-medium">AIAD Agents</p>
-                <p class="text-3xl font-bold text-blue-100">1,090</p>
+                <p class="text-3xl font-bold text-blue-100">1,091</p>
                 <p class="text-xs text-blue-300">all domains + real-time discovery</p>
             </div>
             <div class="p-3 bg-blue-600 rounded-lg">
@@ -100,8 +100,8 @@
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-purple-200 text-sm font-medium">AIAD Commands</p>
-                <p class="text-3xl font-bold text-purple-100">225</p>
-                <p class="text-xs text-purple-300">consciousness-level automation</p>
+                <p class="text-3xl font-bold text-purple-100">228</p>
+                <p class="text-xs text-purple-300">verified AIAD commands</p>
             </div>
             <div class="p-3 bg-purple-600 rounded-lg">
                 <span class="text-2xl">📋</span>
@@ -440,9 +440,9 @@ Every Elixir agent MUST enforce:
 5. **Document usage patterns** and domain integration
 
 ### **Agent Resources**
-- **[📋 Agent Registry](.claude/AGENT_REGISTRY.md)** - Complete 1,090-agent catalog
+- **[📋 Agent Registry](.claude/AGENT_REGISTRY.md)** - Complete 1,091-agent catalog
 - **[📋 AIAD Standard](.aiad/README.md)** - AI-Assisted Development protocols
-- **[🔧 Command Registry](.claude/COMMAND_REGISTRY.md)** - 225 commands with usage patterns
+- **[🔧 Command Registry](.claude/COMMAND_REGISTRY.md)** - 228 commands with usage patterns
 
 ---
 
@@ -611,14 +611,14 @@ constraints:
 
 ### Agent System Documentation
 
-- **[Complete Agent Registry](.claude/AGENT_REGISTRY.md)** - Detailed specifications for all 1,090 AIAD agents
+- **[Complete Agent Registry](.claude/AGENT_REGISTRY.md)** - Detailed specifications for all 1,091 AIAD agents
 - **[Agents Module](.claude/modules/agents.md)** - Comprehensive agent system overview
 - **[AIAD Standard](.aiad/README.md)** - Vendor-neutral AI-assisted development standard
 
 ### Platform Integration
 
 - **[Platform Documentation](CLAUDE.md)** - Complete platform overview and capabilities
-- **[Command System](.claude/COMMAND_REGISTRY.md)** - 225 AIAD commands with agent integration
+- **[Command System](.claude/COMMAND_REGISTRY.md)** - 228 AIAD commands with agent integration
 - **[Workflow System](.claude/workflows/)** - 79 workflows leveraging agent coordination
 
 ### Operational Documentation
@@ -640,7 +640,7 @@ constraints:
 **Statistics Source**: `.claude/AGENT_REGISTRY.md` (verified against filesystem)
 **Last Updated**: 2026-03-16 (Modular architecture implementation)
 **Documentation Standard**: AIAD 2.0 + Modular Integration
-**Verification Method**: `find .aiad/agents/ -name '*.agent.md' | wc -l` = 1,090 | `find .aiad/commands/ -name '*.cmd.md' | wc -l` = 225
+**Verification Method**: `find .aiad/agents/ -name '*.agent.md' | wc -l` = 1,091 | `find .aiad/commands/ -name '*.cmd.md' | wc -l` = 225
 
 ---
 

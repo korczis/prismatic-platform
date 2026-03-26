@@ -50,18 +50,18 @@ just test      # Full test suite + coverage
 - `Code.eval_string(user_input)` -> controlled execution (code injection)
 
 ## Architecture Patterns
-- Umbrella app structure: 141 apps in apps/
+- Umbrella app structure: 142 apps in apps/
 - Feature-grouped organization (not file-type grouped)
 - Composition over inheritance
 - Behaviour-based abstractions for pluggable backends
 
 ## Doctrine Validation Engine (2026-03-25)
 ```bash
-mix check.doctrines                    # Run all 16 pillar checks
+mix check.doctrines                    # Run all 18 pillar checks
 mix check.doctrines --pillar zero      # Single pillar
 mix check.doctrines --fix              # Auto-fix where possible
 ```
-16 enforceable pillars: NMND, NWB, FLLM, M5M, NCLB, TACH, ZERO, PERF, SEAL, DEPS, DOCS, OTEL, GITL, KNOW, RDME, NLLB
+18 enforceable pillars: 3NL, NMND, NWB, FLLM, M5M, NCLB, TACH, ZERO, PERF, SEAL, DEPS, DOCS, OTEL, GITL, KNOW, RDME, NLLB, HYGIENE
 (3NL is architectural meta-pillar without dedicated checker)
 
 ## Repository Hygiene (2026-03-25)

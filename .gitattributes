@@ -1,0 +1,13 @@
+# Prevent archive pollution
+.pack/ export-ignore
+garden/ export-ignore
+.claude/ export-ignore
+.aiad/ export-ignore
+
+# Block OS metadata from git archive exports
+._* export-ignore
+.DS_Store export-ignore
+.AppleDouble export-ignore
+__MACOSX export-ignore
+Thumbs.db export-ignore
+desktop.ini export-ignore
