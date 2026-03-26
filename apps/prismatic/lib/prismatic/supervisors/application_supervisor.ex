@@ -95,6 +95,7 @@ defmodule Prismatic.Supervisors.ApplicationSupervisor do
   @doc """
   Returns child specification for this supervisor.
   """
+  @spec child_spec(keyword()) :: Supervisor.child_spec()
   def child_spec(opts) do
     %{
       id: __MODULE__,
@@ -297,6 +298,9 @@ defmodule Prismatic.Supervisors.ApplicationSupervisor do
       else
         children
       end
+
+    # Auto GitLab development loop (always started, idle by default)
+    children = children ++ [Prismatic.Auto.Supervisor]
 
     children
   end

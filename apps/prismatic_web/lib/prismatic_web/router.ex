@@ -826,6 +826,10 @@ defmodule PrismaticWeb.Router do
       # Bifurcation Dashboard - Real-time platform bifurcation monitoring (Supreme Integration)
       live "/bifurcation", BifurcationDashboardLive, :index
 
+      # Auto Development Loop - Autonomous GitLab issue processing
+      live "/auto", AutoDashboardLive, :index
+      live "/auto/:tab", AutoDashboardLive, :tab
+
       # AutoEvolve Dashboard - Autonomous self-evolving development with genetic algorithms
       live "/autoevolve", AutoevolveDashboardLive, :index
       live "/autoevolve/:tab", AutoevolveDashboardLive, :tab

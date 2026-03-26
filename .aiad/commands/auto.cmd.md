@@ -82,14 +82,82 @@ PHASE 4: VALIDATION
     - Log evolution metrics
 ```
 
+## GitLab Issue Integration (v2.0)
+
+The `/auto` command integrates with GitLab issues for autonomous development:
+
+### GitLab-Driven Development Loop
+
+```
+/auto gitlab
+    |
+    v
+PICK ISSUE (priority::critical > high > medium > low)
+    |
+    v
+ANALYZE (read issue, classify, plan implementation)
+    |
+    v
+IMPLEMENT (create branch auto/{iid}-{slug}, apply changes)
+    |
+    v
+TEST (mix compile + mix test + mix check.doctrines)
+    |
+    v
+COMMIT (conventional format + Refs: #NNN)
+    |
+    v
+SYNC TO GITLAB (comment, update labels, optionally close)
+    |
+    v
+LOOP -> pick next issue
+```
+
+### Dashboard
+
+Real-time monitoring at `/hub/auto`:
+- Current work item with phase indicator
+- Queue of upcoming issues sorted by priority
+- History of completed/failed items
+- Real-time progress log
+- Start/Stop/Pause controls
+
+### API
+
+```elixir
+Prismatic.Auto.Coordinator.start_loop()    # Begin auto loop
+Prismatic.Auto.Coordinator.stop_loop()     # Stop after current item
+Prismatic.Auto.Coordinator.pause_loop()    # Pause after current item
+Prismatic.Auto.Coordinator.get_state()     # Get full state
+Prismatic.Auto.Coordinator.refresh_queue() # Re-fetch from GitLab
+```
+
+### Configuration
+
+Requires `GITLAB_TOKEN` environment variable. Optional:
+- `GITLAB_PROJECT_ID` (default: "korczis/prismatic-platform")
+
+### Modules
+
+- `Prismatic.Auto.Coordinator` - GenServer orchestrating the loop
+- `Prismatic.Auto.Picker` - Fetches and ranks GitLab issues
+- `Prismatic.Auto.Executor` - Analyze + test + validate
+- `Prismatic.Auto.Committer` - Git operations with GITL compliance
+- `Prismatic.Auto.GitLabSync` - Writeback to GitLab issues
+- `Prismatic.Auto.WorkItem` - Struct + state machine
+- `Prismatic.Auto.Supervisor` - OTP supervision
+
 ## Quality Preservation
 
-- Maintains 100/100 quality score - Zero regression policy - Automatic rollback on failures - Test
-coverage requirements
+- Maintains quality score via doctrine checks
+- Zero regression policy - tests must pass before commit
+- Automatic rollback on failures
+- GITL doctrine compliance (all commits reference issues)
+- TACH compliance (test coverage for changed modules)
 
 ---
 
-**Migration Information**: - **Source**: .claude/commands/auto.cmd.md - **AIAD Version**: 1.0.0
+**Migration Information**: - **Source**: .claude/commands/auto.cmd.md - **AIAD Version**: 2.0.0
 
 ---
 
