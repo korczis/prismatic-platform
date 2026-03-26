@@ -203,28 +203,13 @@ defmodule PrismaticWeb.SystemHealthLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-950">
-      <!-- 1. BREADCRUMBS -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <.auto_breadcrumb
-          current_page={:system}
-          current_path={"/system/#{@system_type}"}
-          page_title={@page_title}
-        />
-      </div>
-      
-    <!-- 2. PAGE HEADER -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <.page_header
-          title={@page_title}
-          subtitle={"Real-time monitoring and detailed analysis of #{String.replace(@system_type, "_", " ")} metrics"}
-        />
-      </div>
-      
-    <!-- 3. MAIN CONTENT -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
-        <!-- Quick actions -->
-        <div class="mb-6 flex justify-between items-center">
+    <.page_chrome
+      title={@page_title}
+      subtitle={"Real-time monitoring and detailed analysis of #{String.replace(@system_type, "_", " ")} metrics"}
+      breadcrumbs={[%{label: @page_title}]}
+    >
+      <!-- Quick actions -->
+      <div class="mb-6 flex justify-between items-center">
           <div class="flex space-x-4">
             <button
               phx-click="refresh"
@@ -471,8 +456,7 @@ defmodule PrismaticWeb.SystemHealthLive do
             </div>
           </div>
         </div>
-      </div>
-    </div>
+    </.page_chrome>
     """
   end
 end

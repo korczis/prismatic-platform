@@ -755,37 +755,25 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   @spec render(term()) :: term()
   def render(%{live_action: :index} = assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-950">
-      <!-- 1. BREADCRUMBS -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <.auto_breadcrumb
-          current_page={:osint}
-          current_path="/osint/analyze"
-          page_title="Intelligence Analysis"
-        />
-      </div>
-      
-    <!-- 2. PAGE HEADER -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <.page_header
-          title="🧠 Cognitive Intelligence Analysis"
-          subtitle="Prismatic's agentic simulation platform for mind-driven intelligence analysis"
-        />
-        <div class="flex items-center space-x-4 text-sm text-gray-400 mt-4">
-          <span class="flex items-center">
-            <.icon name="hero-cpu-chip" class="w-4 h-4 mr-1" /> Agent-Based Analysis
-          </span>
-          <span class="flex items-center">
-            <.icon name="hero-light-bulb" class="w-4 h-4 mr-1" /> Cognitive Simulation
-          </span>
-          <span class="flex items-center">
-            <.icon name="hero-chart-bar" class="w-4 h-4 mr-1" /> Epistemic Modeling
-          </span>
-        </div>
-      </div>
-      
-    <!-- 3. QUICK START -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-4">
+    <.page_chrome
+      title="Cognitive Intelligence Analysis"
+      subtitle="Prismatic's agentic simulation platform for mind-driven intelligence analysis"
+      breadcrumbs={[%{label: "OSINT", href: "/hub/osint"}, %{label: "Intelligence Analysis"}]}
+    >
+      <:actions>
+        <span class="flex items-center text-sm text-gray-400">
+          <.icon name="hero-cpu-chip" class="w-4 h-4 mr-1" /> Agent-Based Analysis
+        </span>
+        <span class="flex items-center text-sm text-gray-400">
+          <.icon name="hero-light-bulb" class="w-4 h-4 mr-1" /> Cognitive Simulation
+        </span>
+        <span class="flex items-center text-sm text-gray-400">
+          <.icon name="hero-chart-bar" class="w-4 h-4 mr-1" /> Epistemic Modeling
+        </span>
+      </:actions>
+
+      <!-- QUICK START -->
+      <div class="mb-4">
         <div class="bg-white/[0.03] border border-white/5 rounded-xl p-6">
           <.form for={%{}} as={:quick_start} phx-submit="start_analysis" class="flex flex-col sm:flex-row gap-4">
             <input type="hidden" name="type" value="general" />
@@ -1001,7 +989,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
           <% end %>
         </div>
       </div>
-    </div>
+    </.page_chrome>
     """
   end
 
