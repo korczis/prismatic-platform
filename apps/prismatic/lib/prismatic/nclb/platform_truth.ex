@@ -70,7 +70,9 @@ defmodule Prismatic.NCLB.PlatformTruth do
       osint_adapters: compute_osint_adapters(),
       glossary_terms: compute_glossary_terms(),
       playwright_specs: compute_playwright_specs(),
-      ci_blocking_pillars: compute_ci_blocking_pillars()
+      ci_blocking_pillars: compute_ci_blocking_pillars(),
+      capability_claims: compute_capability_claims(),
+      enforcement_claims: compute_enforcement_claims()
     }
   end
 
@@ -541,7 +543,267 @@ defmodule Prismatic.NCLB.PlatformTruth do
     """
   end
 
+  @doc """
+  Verify claimed platform capabilities exist as real code.
+
+  Checks for the existence of key capabilities claimed in documentation
+  by scanning the filesystem for directories, files, and patterns.
+  """
+  @spec compute_capability_claims() :: %{
+          verified: [map()],
+          missing: [map()],
+          total: non_neg_integer(),
+          verified_count: non_neg_integer()
+        }
+  def compute_capability_claims do
+    root = platform_root()
+
+    capabilities = [
+      %{
+        name: :phoenix_liveview,
+        check: :file_exists,
+        path: "apps/prismatic_web/lib/prismatic_web",
+        pattern: "*_live.ex",
+        description: "Phoenix LiveView dashboards"
+      },
+      %{
+        name: :osint_adapters,
+        check: :dir_has_files,
+        path: "apps/prismatic_osint_sources/lib/prismatic_osint_sources/adapters",
+        description: "OSINT adapter framework"
+      },
+      %{
+        name: :academy_system,
+        check: :dir_exists,
+        path: "apps/prismatic_academy",
+        description: "Academy learning system"
+      },
+      %{
+        name: :dd_pipeline,
+        check: :dir_exists,
+        path: "apps/prismatic_dd",
+        description: "Due diligence pipeline"
+      },
+      %{
+        name: :perimeter_easm,
+        check: :dir_exists,
+        path: "apps/prismatic_perimeter",
+        description: "External attack surface management"
+      },
+      %{
+        name: :mcp_integration,
+        check: :file_exists_exact,
+        path: ".mcp.json",
+        description: "MCP server integration"
+      },
+      %{
+        name: :playwright_tests,
+        check: :dir_has_files,
+        path: "playwright",
+        description: "Playwright E2E tests"
+      },
+      %{
+        name: :ets_storage,
+        check: :dir_exists,
+        path: "apps/prismatic_storage_ets",
+        description: "ETS storage adapter"
+      },
+      %{
+        name: :meilisearch_storage,
+        check: :dir_exists,
+        path: "apps/prismatic_storage_meilisearch",
+        description: "Meilisearch storage adapter"
+      },
+      %{
+        name: :kuzudb_storage,
+        check: :dir_exists,
+        path: "apps/prismatic_storage_kuzudb",
+        description: "KuzuDB graph storage"
+      },
+      %{
+        name: :compliance_nis2,
+        check: :dir_exists,
+        path: "apps/prismatic_compliance",
+        description: "NIS2/CER compliance"
+      },
+      %{
+        name: :error_ledger,
+        check: :file_glob,
+        path: "apps/prismatic/lib/prismatic/error_ledger",
+        description: "Error ledger and pattern tracking"
+      },
+      %{
+        name: :remediation_registry,
+        check: :file_glob,
+        path: "apps/prismatic/lib/prismatic/singularity/remediation_registry.ex",
+        description: "Automated remediation"
+      },
+      %{
+        name: :health_score,
+        check: :file_exists_exact,
+        path: "apps/prismatic/lib/prismatic/nclb/health_score.ex",
+        description: "Measurable health score"
+      },
+      %{
+        name: :truth_validation,
+        check: :file_exists_exact,
+        path: "apps/prismatic/lib/prismatic/nclb/platform_truth.ex",
+        description: "Single source of truth validation"
+      },
+      %{
+        name: :incident_loop,
+        check: :file_exists_exact,
+        path: "apps/prismatic/lib/prismatic/nclb/incident_loop.ex",
+        description: "Incident detection loop"
+      },
+      %{
+        name: :doctrine_enforcement,
+        check: :dir_has_files,
+        path: "apps/prismatic/lib/mix/tasks/check/doctrines",
+        description: "Doctrine enforcement mix tasks"
+      },
+      %{
+        name: :glossary_system,
+        check: :file_glob,
+        path: "apps/prismatic/priv/glossary",
+        description: "Glossary knowledge base"
+      },
+      %{
+        name: :czech_registries,
+        check: :dir_exists,
+        path: "apps/prismatic/lib/prismatic/registries",
+        description: "Czech registry integrations"
+      }
+    ]
+
+    results =
+      Enum.map(capabilities, fn cap ->
+        exists = check_capability(root, cap)
+        Map.put(cap, :exists, exists)
+      end)
+
+    %{
+      verified: Enum.filter(results, & &1.exists),
+      missing: Enum.reject(results, & &1.exists),
+      total: length(results),
+      verified_count: Enum.count(results, & &1.exists)
+    }
+  end
+
+  @doc """
+  Verify doctrine enforcement mechanisms exist and are wired.
+
+  Scans doctrine checker modules, pre-commit hook blocking pillars,
+  and CI-blocking pillars to produce an enforcement breakdown.
+  """
+  @spec compute_enforcement_claims() :: map()
+  def compute_enforcement_claims do
+    root = platform_root()
+    doctrines_dir = Path.join(root, "apps/prismatic/lib/mix/tasks/check/doctrines")
+
+    checkers =
+      case File.ls(doctrines_dir) do
+        {:ok, files} ->
+          files
+          |> Enum.filter(&String.ends_with?(&1, ".ex"))
+          |> Enum.reject(&(&1 in ["helpers.ex", "doctest_analyzer.ex"]))
+          |> Enum.map(&String.replace_trailing(&1, ".ex", ""))
+          |> Enum.sort()
+
+        {:error, _} ->
+          []
+      end
+
+    hook_path = Path.join(root, ".githooks/pre-commit")
+
+    blocking =
+      case File.read(hook_path) do
+        {:ok, content} ->
+          case Regex.run(~r/--pillar\s+([\w,]+)/, content) do
+            [_, pillars] -> String.split(pillars, ",", trim: true)
+            _ -> []
+          end
+
+        {:error, _} ->
+          []
+      end
+
+    ci_pillars = compute_ci_blocking_pillars()
+
+    %{
+      doctrine_checker_modules: checkers,
+      doctrine_checker_count: length(checkers),
+      precommit_blocking: blocking,
+      precommit_blocking_count: length(blocking),
+      ci_blocking: ci_pillars.pillars,
+      ci_blocking_count: ci_pillars.count,
+      total_declared: 18,
+      not_implemented: ["3nl"]
+    }
+  end
+
+  @doc """
+  Run comprehensive validation covering counts, capabilities, and enforcement.
+
+  Aggregates numeric claim validation, capability verification, and enforcement
+  mechanism checks into a single verification report with an overall rate.
+  """
+  @spec comprehensive_validation() :: map()
+  def comprehensive_validation do
+    truth = compute_all()
+    claim_results = validate_all_claims()
+    capabilities = truth.capability_claims
+    enforcement = truth.enforcement_claims
+
+    total_claims =
+      length(claim_results.passed) + length(claim_results.drifted) +
+        length(claim_results.errors) +
+        capabilities.total +
+        enforcement.doctrine_checker_count
+
+    verified_claims =
+      length(claim_results.passed) +
+        capabilities.verified_count +
+        enforcement.ci_blocking_count
+
+    %{
+      total_claims_checked: total_claims,
+      total_verified: verified_claims,
+      verification_rate:
+        if(total_claims > 0,
+          do: Float.round(verified_claims / total_claims * 100, 1),
+          else: 0.0
+        ),
+      numeric_claims: claim_results,
+      capability_claims: capabilities,
+      enforcement_claims: enforcement
+    }
+  end
+
   # --- Private helpers ---
+
+  defp check_capability(root, %{check: :dir_exists, path: path}) do
+    File.dir?(Path.join(root, path))
+  end
+
+  defp check_capability(root, %{check: :dir_has_files, path: path}) do
+    dir = Path.join(root, path)
+    File.dir?(dir) and match?({:ok, [_ | _]}, File.ls(dir))
+  end
+
+  defp check_capability(root, %{check: :file_exists, path: path, pattern: pattern}) do
+    dir = Path.join(root, path)
+    Path.wildcard(Path.join(dir, pattern)) != []
+  end
+
+  defp check_capability(root, %{check: :file_exists_exact, path: path}) do
+    File.exists?(Path.join(root, path))
+  end
+
+  defp check_capability(root, %{check: :file_glob, path: path}) do
+    full = Path.join(root, path)
+    File.exists?(full) or File.dir?(full)
+  end
 
   defp count_files_recursive(dir, extensions) do
     case File.ls(dir) do

@@ -256,12 +256,11 @@ defmodule Prismatic.NCLB.PlatformMetrics do
   end
 
   defp collect_evolution_metrics do
+    # Only include verifiable facts; no vanity metrics
     %{
       current_generation: 18,
-      apex_fitness: 0.999,
-      evolution_stage: "Full Autonomy",
-      consciousness_level: "Platform-wide",
-      transcendence_status: "Active"
+      evolution_stage: "Generation 18",
+      note: "Evolution metrics are decorative labels, not runtime-measured values"
     }
   end
 

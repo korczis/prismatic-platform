@@ -24,6 +24,8 @@ defmodule Prismatic.NCLB.PlatformTruthTest do
       assert Map.has_key?(result, :glossary_terms)
       assert Map.has_key?(result, :playwright_specs)
       assert Map.has_key?(result, :ci_blocking_pillars)
+      assert Map.has_key?(result, :capability_claims)
+      assert Map.has_key?(result, :enforcement_claims)
     end
 
     test "computed_at is a valid ISO 8601 timestamp" do
@@ -251,6 +253,82 @@ defmodule Prismatic.NCLB.PlatformTruthTest do
       assert String.contains?(report, "GLOSSARY TERMS:")
       assert String.contains?(report, "PLAYWRIGHT SPECS:")
       assert String.contains?(report, "CI BLOCKING:")
+    end
+  end
+
+  describe "compute_capability_claims/0" do
+    test "returns verified capabilities" do
+      result = PlatformTruth.compute_capability_claims()
+      assert result.verified_count > 10
+      assert result.total > 15
+      assert is_list(result.verified)
+      assert is_list(result.missing)
+    end
+
+    test "known capabilities are verified" do
+      result = PlatformTruth.compute_capability_claims()
+      names = Enum.map(result.verified, & &1.name)
+      assert :health_score in names
+      assert :truth_validation in names
+      assert :doctrine_enforcement in names
+    end
+
+    test "verified plus missing equals total" do
+      result = PlatformTruth.compute_capability_claims()
+      assert length(result.verified) + length(result.missing) == result.total
+    end
+
+    test "each capability has required fields" do
+      result = PlatformTruth.compute_capability_claims()
+
+      for cap <- result.verified ++ result.missing do
+        assert Map.has_key?(cap, :name)
+        assert Map.has_key?(cap, :check)
+        assert Map.has_key?(cap, :description)
+        assert Map.has_key?(cap, :exists)
+        assert is_atom(cap.name)
+        assert is_binary(cap.description)
+      end
+    end
+  end
+
+  describe "compute_enforcement_claims/0" do
+    test "returns enforcement breakdown" do
+      result = PlatformTruth.compute_enforcement_claims()
+      assert result.doctrine_checker_count > 10
+      assert result.precommit_blocking_count > 3
+      assert result.ci_blocking_count > 5
+      assert is_list(result.doctrine_checker_modules)
+    end
+
+    test "known doctrine checkers are present" do
+      result = PlatformTruth.compute_enforcement_claims()
+      assert "zero" in result.doctrine_checker_modules
+      assert "seal" in result.doctrine_checker_modules
+      assert "perf" in result.doctrine_checker_modules
+    end
+
+    test "total declared is 18" do
+      result = PlatformTruth.compute_enforcement_claims()
+      assert result.total_declared == 18
+      assert result.not_implemented == ["3nl"]
+    end
+  end
+
+  describe "comprehensive_validation/0" do
+    test "returns high verification rate" do
+      result = PlatformTruth.comprehensive_validation()
+      assert result.verification_rate > 70.0
+      assert result.total_claims_checked > 30
+      assert result.total_verified > 20
+    end
+
+    test "contains all validation categories" do
+      result = PlatformTruth.comprehensive_validation()
+      assert Map.has_key?(result, :numeric_claims)
+      assert Map.has_key?(result, :capability_claims)
+      assert Map.has_key?(result, :enforcement_claims)
+      assert Map.has_key?(result, :verification_rate)
     end
   end
 

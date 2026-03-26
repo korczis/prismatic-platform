@@ -99,16 +99,19 @@ defmodule Mix.Tasks.Docs.Sync do
 
     case File.read(path) do
       {:ok, content} ->
+        # Replace README table values line by line to avoid regex corruption
         updated =
           content
-          |> replace_table_value("Umbrella Apps", Integer.to_string(truth.apps.count))
-          |> replace_table_value(
-            "Source Files",
-            "#{format_num(truth.source_files.count)} `.ex`/`.exs` files"
-          )
-          |> replace_table_value("Test Files", format_num(truth.test_files.count))
-          |> replace_table_value("AIAD Agents", format_num(truth.agents.count))
-          |> replace_table_value("AIAD Commands", format_num(truth.commands.count))
+          |> String.split("\n")
+          |> Enum.map(fn line ->
+            line
+            |> replace_table_line("Umbrella Apps", Integer.to_string(truth.apps.count))
+            |> replace_table_line("Source Files", "#{format_num(truth.source_files.count)} `.ex`/`.exs` files")
+            |> replace_table_line("Test Files", format_num(truth.test_files.count))
+            |> replace_table_line("AIAD Agents", format_num(truth.agents.count))
+            |> replace_table_line("AIAD Commands", format_num(truth.commands.count))
+          end)
+          |> Enum.join("\n")
 
         if updated == content do
           [{"README.md", :unchanged}]
@@ -128,12 +131,14 @@ defmodule Mix.Tasks.Docs.Sync do
 
     case File.read(path) do
       {:ok, content} ->
-        # Replace the stats header line: **Stats**: 1,091 agents | 228 commands | 142 apps | 21 pre-commit hooks
+        # Replace the stats header line: **Stats**: N agents | N commands | N apps | N pre-commit hooks
+        # Must preserve the **Stats**: prefix exactly
+        stats_regex = ~r/^\*\*Stats\*\*:\s*.+$/m
+
         updated =
-          Regex.replace(
-            ~r/(\*\*Stats\*\*:\s*)[\d,]+\s*agents\s*\|\s*[\d,]+\s*commands\s*\|\s*[\d,]+\s*apps\s*\|\s*[\d,]+\s*pre-commit hooks/,
-            content,
-            "\\1#{format_num(truth.agents.count)} agents | #{format_num(truth.commands.count)} commands | #{truth.apps.count} apps | #{truth.hooks.pre_commit_count} pre-commit hooks"
+          Regex.replace(stats_regex, content,
+            "**Stats**: #{format_num(truth.agents.count)} agents | #{format_num(truth.commands.count)} commands | #{truth.apps.count} apps | #{truth.hooks.pre_commit_count} pre-commit hooks",
+            global: false
           )
 
         if updated == content do
@@ -153,10 +158,15 @@ defmodule Mix.Tasks.Docs.Sync do
     Regex.replace(regex, content, "#{new_value}\\2", global: false)
   end
 
-  defp replace_table_value(content, label, new_value) do
-    # Match: | **Label** | old value |  (with optional bold markers)
-    regex = ~r/(\|\s*\*?\*?#{Regex.escape(label)}\*?\*?\s*\|\s*).+?(\s*\|)/
-    Regex.replace(regex, content, "\\1#{new_value}\\2", global: false)
+  # Replace a value in a markdown table line like: | **Label** | value |
+  # Only operates on a single line to prevent corruption
+  defp replace_table_line(line, label, new_value) do
+    if String.contains?(line, "**#{label}**") and String.starts_with?(String.trim(line), "|") do
+      # Reconstruct the line: | **Label** | new_value |
+      "| **#{label}** | #{new_value} |"
+    else
+      line
+    end
   end
 
   defp format_num(n) when n >= 1000 do
