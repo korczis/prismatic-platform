@@ -7,7 +7,7 @@
 #   Tier 1 (BLOCKING): Pillars that detect NEW violations only
 #     ZERO/SEAL/HYGIENE/NMND/DEPS/RDME - these scan for specific banned patterns
 #   Tier 2 (ADVISORY): Pillars that scan entire files (catch pre-existing debt)
-#     PERF/TACH/DOCS/FLLM - reported but do not block commits
+#     PERF/TACH/DOCS/FLLM/OTEL/GITL/NWB/NCLB - reported but do not block commits
 #   Layer 2: Bash hooks in pre-commit.d/ (fast pattern grep, fallback)
 
 echo "Doctrine enforcement (pre-commit)..."
@@ -36,14 +36,14 @@ if command -v mix &>/dev/null; then
   fi
 
   # Tier 2: ADVISORY pillars (scan entire files, may catch pre-existing debt)
-  # PERF/TACH/DOCS/FLLM report violations but do NOT block commits
-  echo "Tier 2 (advisory): PERF/TACH/DOCS/FLLM ..."
-  if ! mix check.doctrines --changed --pillar perf,tach,docs,fllm 2>/dev/null; then
-    echo "WARNING: Advisory violations found in PERF/TACH/DOCS/FLLM (not blocking)"
-    echo "Run: mix check.doctrines --changed --pillar perf,tach,docs,fllm"
+  # PERF/TACH/DOCS/FLLM/OTEL/GITL/NWB/NCLB report violations but do NOT block commits
+  echo "Tier 2 (advisory): PERF/TACH/DOCS/FLLM/OTEL/GITL/NWB/NCLB ..."
+  if ! mix check.doctrines --changed --pillar perf,tach,docs,fllm,otel,gitl,nwb,nclb 2>/dev/null; then
+    echo "WARNING: Advisory violations found in PERF/TACH/DOCS/FLLM/OTEL/GITL/NWB/NCLB (not blocking)"
+    echo "Run: mix check.doctrines --changed --pillar perf,tach,docs,fllm,otel,gitl,nwb,nclb"
   fi
 
-  echo "Doctrine enforcement passed (6 blocking + 4 advisory pillars)"
+  echo "Doctrine enforcement passed (6 blocking + 8 advisory pillars)"
   exit 0
 fi
 

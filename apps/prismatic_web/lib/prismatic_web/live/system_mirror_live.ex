@@ -304,7 +304,6 @@ defmodule PrismaticWeb.SystemMirrorLive do
 
   # --- Real data collection functions ---
 
-  # Refreshes all system data assigns on the socket.
   @spec load_system_data(Phoenix.LiveView.Socket.t()) :: Phoenix.LiveView.Socket.t()
   defp load_system_data(socket) do
     socket
