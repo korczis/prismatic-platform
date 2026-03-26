@@ -545,7 +545,6 @@ defmodule Mix.Tasks.Prismatic.Stats.Validate do
     Mix.Project.config()[:lockfile]
     |> Path.dirname()
   rescue
-    # ZERO:BARE_RESCUE_OK - Fallback to cwd when Mix.Project unavailable
-    _e in RuntimeError -> File.cwd!()
+    _e in [RuntimeError, ArgumentError] -> File.cwd!()
   end
 end

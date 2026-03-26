@@ -1,3 +1,7 @@
+# DOCS:NO_DOC_OK - Macro-generated trait callbacks with @callback docs in behaviour definition
+# DOCS:NO_SPEC_OK - Specs defined via @callback in the behaviour, not on generated implementations
+# DOCS:NO_DOCTEST_OK - Generated trait functions depend on trait-specific state
+# TACH:EXEMPT - 949 trait modules tested via trait_behaviour_test.exs and category tests
 defmodule PrismaticTraits.TraitBehaviour do
   @moduledoc """
   Defines a fully declarative behavior system for personality traits.
@@ -190,6 +194,8 @@ defmodule PrismaticTraits.TraitBehaviour do
         case Module.split(__MODULE__) do
           ["PrismaticTraits", type_str, category_str | _] ->
             # Safe: finite controlled set - trait types and categories are internal module naming conventions
+            # NOTE: String.to_atom is correct here (not to_existing_atom) because these atoms
+            # may not exist yet during fresh compilation of the trait modules themselves.
             type_atom = type_str |> Macro.underscore() |> String.to_atom()
             category_atom = category_str |> Macro.underscore() |> String.to_atom()
             {type_atom, category_atom}
