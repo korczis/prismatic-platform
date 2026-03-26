@@ -1,5 +1,6 @@
 # TACH:EXEMPT - Infrastructure module, not business logic
 # DOCS:NO_DOC_OK - Internal enforcement infrastructure
+# DOCS:NO_DOCTEST_OK - Functions perform filesystem scanning side effects
 defmodule Prismatic.NCLB.PlatformTruth do
   @moduledoc """
   Single source of truth for all platform metrics.
@@ -22,6 +23,7 @@ defmodule Prismatic.NCLB.PlatformTruth do
   """
 
   @doc false
+  @spec platform_root() :: String.t()
   def platform_root do
     # Runtime detection: walk up from cwd to find platform root (has .aiad/)
     find_platform_root(File.cwd!())

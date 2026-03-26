@@ -1,5 +1,6 @@
 # TACH:EXEMPT - Enforcement infrastructure, not business logic
 # DOCS:NO_DOC_OK - Mix.Task pillar module
+# DOCS:NO_DOCTEST_OK - Functions perform git/filesystem side effects
 defmodule Mix.Tasks.Check.Doctrines.Hygiene do
   @moduledoc """
   HYGIENE doctrine enforcement — repository artifact contamination prevention.
