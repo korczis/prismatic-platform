@@ -25,8 +25,9 @@
         title={gettext("Cases")}
         icon="hero-folder-open"
         id="sidebar-cases-submenu"
-        href_prefixes={["/hub/dd/cases", "/hub/osint/cases", "/hub/investigations"]}
+        href_prefixes={["/hub/cases", "/hub/dd/cases", "/hub/osint/cases", "/hub/investigations"]}
         page_atoms={[
+          :unified_cases,
           :dd_cases,
           :osint_cases,
           :osint_investigations,
@@ -35,6 +36,9 @@
           :investigation_detail
         ]}
       >
+        <SC.sidebar_sublink href="/hub/cases" page_atoms={[:unified_cases]}>
+          {gettext("All Cases")}
+        </SC.sidebar_sublink>
         <SC.sidebar_sublink href="/hub/dd/cases" page_atoms={[:dd_cases]}>
           {gettext("DD Cases")}
         </SC.sidebar_sublink>

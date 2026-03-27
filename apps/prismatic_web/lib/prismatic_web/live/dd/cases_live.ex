@@ -27,6 +27,7 @@ defmodule PrismaticWeb.DD.CasesLive do
       |> assign(:show_modal, false)
       |> assign(:search_query, "")
       |> assign(:form, to_form(%{"name" => "", "subject" => "", "subject_type" => "company", "tags" => ""}))
+      |> assign(:show_inspect, false)
       |> load_cases()
 
     {:ok, socket}
@@ -132,6 +133,16 @@ defmodule PrismaticWeb.DD.CasesLive do
   @impl true
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     {:noreply, assign(socket, :active_tab, String.to_existing_atom(tab))}
+  end
+
+  @impl true
+  def handle_event("toggle_inspect", _params, socket) do
+    {:noreply, update(socket, :show_inspect, &(!&1))}
+  end
+
+  @impl true
+  def handle_event("close_inspect", _params, socket) do
+    {:noreply, assign(socket, :show_inspect, false)}
   end
 
   @impl true
@@ -381,6 +392,31 @@ defmodule PrismaticWeb.DD.CasesLive do
           document.getElementById('save-form').requestSubmit();
         });
       </script>
+
+      <%!-- Inspect Panel (Cmd+I) --%>
+      <button
+        phx-click="toggle_inspect"
+        class="fixed bottom-4 right-4 z-50 p-3 bg-gray-800 hover:bg-gray-700 rounded-full shadow-lg border border-white/10 transition-colors"
+        title="Toggle Inspector (Cmd+I)"
+      >
+        <.icon name="hero-eye" class="w-5 h-5 text-indigo-400" />
+      </button>
+
+      <.inspect_panel show={@show_inspect} on_close="close_inspect" title={"Inspector: #{@case_data.metadata.name}"}>
+        <:data>
+          <pre class="text-xs text-gray-300 bg-gray-800/50 rounded p-3 overflow-x-auto max-h-96"><%= Jason.encode!(%{
+            id: @case_data.metadata.id,
+            name: @case_data.metadata.name,
+            status: @case_data.metadata.status,
+            risk_level: @case_data.metadata.risk_level,
+            subject: Map.get(@case_data.metadata, :subject, ""),
+            subject_type: Map.get(@case_data.metadata, :subject_type, ""),
+            tags: Map.get(@case_data.metadata, :tags, []),
+            created_at: @case_data.metadata.created_at,
+            updated_at: @case_data.metadata.updated_at
+          }, pretty: true) %></pre>
+        </:data>
+      </.inspect_panel>
     </div>
     """
   end

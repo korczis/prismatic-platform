@@ -99,6 +99,7 @@ defmodule PrismaticWeb do
       import PrismaticWeb.Components.CommandPalette
       import PrismaticWeb.Components.DegradedModeBanner
       import PrismaticWeb.Components.HeroSection
+      import PrismaticWeb.Components.InspectPanel
       import PrismaticWeb.Components.Navigation
       import PrismaticWeb.Components.PageChrome, only: [page_chrome: 1]
       import PrismaticWeb.Components.PageHeader

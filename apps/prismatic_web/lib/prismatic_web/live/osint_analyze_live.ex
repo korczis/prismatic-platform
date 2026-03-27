@@ -29,6 +29,8 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
       |> assign(:analysis_running, false)
       |> assign(:analysis_progress, 0)
       |> assign(:analysis_id, nil)
+      |> assign(:show_inspect, false)
+      |> assign(:agent_activities, [])
 
     {:ok, socket}
   rescue
@@ -103,6 +105,16 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
       |> assign(:page_title, "Analysis")
       |> assign(:analysis_type, action)
       |> assign(:form_data, %{})
+  end
+
+  @impl true
+  def handle_event("toggle_inspect", _params, socket) do
+    {:noreply, update(socket, :show_inspect, &(!&1))}
+  end
+
+  @impl true
+  def handle_event("close_inspect", _params, socket) do
+    {:noreply, assign(socket, :show_inspect, false)}
   end
 
   @impl true
@@ -718,6 +730,49 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
           </div>
         <% end %>
       </div>
+
+      <%!-- Inspect Panel (Cmd+I) --%>
+      <button
+        phx-click="toggle_inspect"
+        class="fixed bottom-4 right-4 z-50 p-3 bg-gray-800 hover:bg-gray-700 rounded-full shadow-lg border border-white/10 transition-colors"
+        title="Toggle Inspector (Cmd+I)"
+      >
+        <.icon name="hero-eye" class="w-5 h-5 text-indigo-400" />
+      </button>
+
+      <.inspect_panel show={@show_inspect} on_close="close_inspect" title="OSINT Inspector">
+        <:agents>
+          <%= if @agent_activities != [] do %>
+            <div class="space-y-2">
+              <%= for activity <- Enum.take(@agent_activities, 20) do %>
+                <div class="flex items-start gap-2 text-xs">
+                  <span class="text-gray-500 flex-shrink-0">{Calendar.strftime(activity.timestamp, "%H:%M:%S")}</span>
+                  <span class="text-indigo-400 font-medium flex-shrink-0">{activity.agent}</span>
+                  <span class="text-gray-300">{activity.activity}</span>
+                </div>
+              <% end %>
+            </div>
+          <% else %>
+            <p class="text-xs text-gray-500">No agent activity recorded yet. Start an analysis to see activity.</p>
+          <% end %>
+        </:agents>
+        <:pipeline>
+          <div class="space-y-3">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-gray-400">Status</span>
+              <span class={if @analysis_running, do: "text-green-400", else: "text-gray-500"}>
+                {if @analysis_running, do: "Running", else: "Idle"}
+              </span>
+            </div>
+            <%= if @analysis_running do %>
+              <div class="w-full bg-gray-800 rounded-full h-2">
+                <div class="bg-indigo-500 h-2 rounded-full transition-all" style={"width: #{@analysis_progress}%"}></div>
+              </div>
+              <p class="text-xs text-gray-500 text-center">{@analysis_progress}% complete</p>
+            <% end %>
+          </div>
+        </:pipeline>
+      </.inspect_panel>
     </div>
     """
   end
@@ -2515,12 +2570,15 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   end
 
   defp add_agent_activity(socket, agent, activity) do
-    # In a real implementation, this would update the activity stream
-    # For now, we'll just log it
-    require Logger
+    entry = %{
+      agent: agent,
+      activity: activity,
+      timestamp: DateTime.utc_now()
+    }
 
-    Logger.info("Agent Activity - #{agent}: #{activity}")
-    socket
+    activities = Enum.take([entry | Map.get(socket.assigns, :agent_activities, [])], 50)
+
+    assign(socket, :agent_activities, activities)
   end
 
   defp validate_email_format(email) do

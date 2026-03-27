@@ -154,6 +154,10 @@ defmodule PrismaticWeb.Components.CommandPalette do
 
   @spec nav_items() :: [map()]
   defp nav_items do
+    static_items() ++ glossary_items() ++ agent_items()
+  end
+
+  defp static_items do
     [
       # Investigate
       %{label: "Dashboard", path: "/hub/dashboard", section: "Investigate", icon: "📊"},
@@ -190,5 +194,44 @@ defmodule PrismaticWeb.Components.CommandPalette do
       %{label: "Kernel", path: "/hub/kernel", section: "System", icon: "⚙"},
       %{label: "Settings", path: "/hub/kernel/settings", section: "System", icon: "🔧"}
     ]
+  end
+
+  defp glossary_items do
+    PrismaticWeb.Contexts.GlossaryContext.list_glossary_terms()
+    |> Enum.take(100)
+    |> Enum.map(fn term ->
+      %{
+        label: Map.get(term, :title, Map.get(term, :id, "")),
+        path: "/glossary/#{Map.get(term, :id, "")}",
+        section: "Glossary",
+        icon: "📖"
+      }
+    end)
+  rescue
+    _e -> []
+  end
+
+  defp agent_items do
+    case PrismaticWeb.Contexts.AgentRegistry.list_agents() do
+      agents when is_list(agents) ->
+        agents
+        |> Enum.take(50)
+        |> Enum.map(fn agent ->
+          id = Map.get(agent, :id, Map.get(agent, "id", ""))
+          name = Map.get(agent, :name, Map.get(agent, "name", id))
+
+          %{
+            label: name,
+            path: "/hub/agents/#{id}",
+            section: "Agents",
+            icon: "🤖"
+          }
+        end)
+
+      _ ->
+        []
+    end
+  rescue
+    _e -> []
   end
 end

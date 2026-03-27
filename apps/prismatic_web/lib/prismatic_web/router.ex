@@ -1143,6 +1143,9 @@ defmodule PrismaticWeb.Router do
       # DD Quick Investigate - Generic investigation entry point (any target)
       live "/dd/investigate", DD.QuickInvestigateLive, :index
 
+      # Unified Cases - Merged DD + OSINT cases view
+      live "/cases", Cases.UnifiedCasesLive, :index
+
       # DD Cases - Investigation case management
       live "/dd/cases", DD.CasesLiveNew, :index
       live "/dd/cases/new", DD.CasesLiveNew, :new
