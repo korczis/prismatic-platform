@@ -6,6 +6,8 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   @moduledoc false
   use PrismaticWeb, :live_view
 
+  import PrismaticWeb.Components.FeatureCards
+
   # PrismaticCrawler.StateManager is a planned module not yet implemented;
   # calls are wrapped in rescue blocks for graceful fallback.
   alias PrismaticWeb.Contexts.Investigations
@@ -19,7 +21,6 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   # ARCHER SUPREME SECURITY: Import analysis type validator for secure OSINT operations
   @impl true
   @spec mount(term(), term(), term()) :: term()
-  # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
   def mount(_params, _session, socket) do
     socket =
       socket
@@ -31,7 +32,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
 
     {:ok, socket}
   rescue
-    e ->
+    e in [RuntimeError, ArgumentError, KeyError] ->
       Logger.warning("#{__MODULE__} mount failed: #{inspect(e)}")
       {:ok, assign(socket, :error, true)}
   end
@@ -64,7 +65,6 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     |> assign(:analysis_type, type)
   end
 
-  # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
   defp apply_action(socket, :results, %{"id" => investigation_id}) do
     case Investigations.get_investigation_by_investigation_id(investigation_id) do
       nil ->
@@ -81,7 +81,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
         |> assign(:analysis_id, investigation.investigation_id)
     end
   rescue
-    e ->
+    e in [Postgrex.Error, DBConnection.ConnectionError, Ecto.QueryError, RuntimeError] ->
       Logger.warning("#{__MODULE__} apply_action(:results) failed: #{inspect(e)}")
 
       socket
@@ -90,14 +90,13 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
       |> put_flash(:error, "Failed to load investigation results")
   end
 
-  # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
   defp apply_action(socket, action, _params) when action in [:email, :domain, :ip, :text, :phone, :social, :bulk] do
     socket
     |> assign(:page_title, "#{action |> Atom.to_string() |> String.capitalize()} Analysis")
     |> assign(:analysis_type, action)
     |> assign(:form_data, %{})
   rescue
-    e ->
+    e in [RuntimeError, ArgumentError] ->
       Logger.warning("#{__MODULE__} apply_action(#{action}) failed: #{inspect(e)}")
 
       socket
@@ -418,7 +417,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
         Osint.complete_investigation(analysis_id, socket.assigns.analysis_results)
 
         investigation_id = socket.assigns[:investigation] && socket.assigns.investigation.investigation_id
-        {:noreply, push_navigate(socket, to: ~p"/osint/analyze/results/#{investigation_id}")}
+        {:noreply, push_navigate(socket, to: ~p"/hub/osint/analyze/results/#{investigation_id}")}
       end
     else
       {:noreply, socket}
@@ -484,7 +483,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
         end
 
         investigation_id = socket.assigns[:investigation] && socket.assigns.investigation.investigation_id
-        {:noreply, push_navigate(socket, to: ~p"/osint/analyze/results/#{investigation_id}")}
+        {:noreply, push_navigate(socket, to: ~p"/hub/osint/analyze/results/#{investigation_id}")}
       end
     else
       {:noreply, socket}
@@ -519,7 +518,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
         end
 
         investigation_id = socket.assigns[:investigation] && socket.assigns.investigation.investigation_id
-        {:noreply, push_navigate(socket, to: ~p"/osint/analyze/results/#{investigation_id}")}
+        {:noreply, push_navigate(socket, to: ~p"/hub/osint/analyze/results/#{investigation_id}")}
       end
     else
       {:noreply, socket}
@@ -566,7 +565,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
         <!-- Breadcrumbs -->
         <nav class="flex mb-6" aria-label="Breadcrumb">
           <ol class="inline-flex items-center space-x-1 md:space-x-3">
-            <li><.link navigate={~p"/osint/analyze"} class="text-gray-400 hover:text-white">OSINT Analysis</.link></li>
+            <li><.link navigate={~p"/hub/osint/analyze"} class="text-gray-400 hover:text-white">OSINT Analysis</.link></li>
             <li class="flex items-center">
               <span class="mx-2 text-gray-500">/</span><span class="text-gray-300">Results</span>
             </li>
@@ -685,7 +684,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     <!-- Actions -->
             <div class="flex flex-wrap gap-4">
               <.link
-                navigate={~p"/osint/analyze"}
+                navigate={~p"/hub/osint/analyze"}
                 class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors"
               >
                 New Analysis
@@ -698,7 +697,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               </button>
               <%= if @investigation_result.type do %>
                 <.link
-                  navigate={~p"/osint/analyze/#{@investigation_result.type}"}
+                  navigate={~p"/hub/osint/analyze/#{@investigation_result.type}"}
                   class="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg text-sm font-medium transition-colors inline-flex items-center"
                 >
                   <.icon name="hero-arrow-path" class="w-4 h-4 me-2" /> Rerun Same Type
@@ -711,7 +710,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
             <h2 class="text-xl font-semibold text-white mb-2">Investigation Not Found</h2>
             <p class="text-gray-400 mb-6">The requested investigation could not be found or may have been deleted.</p>
             <.link
-              navigate={~p"/osint/analyze"}
+              navigate={~p"/hub/osint/analyze"}
               class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors"
             >
               Start New Analysis
@@ -819,8 +818,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
         <h2 class="text-lg font-semibold text-white mb-4">Choose Analysis Type</h2>
         <!-- Analysis Type Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          <.analysis_card
-            type="email"
+          <.feature_card
             title="🎭 Persona Analysis"
             description="Agent-based cognitive modeling of email personas including behavioral patterns, communication styles, and psychological traits"
             icon="user-circle"
@@ -830,12 +828,11 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               "Behavioral modeling",
               "Social graph simulation"
             ]}
-            href={~p"/osint/analyze/email"}
+            href={~p"/hub/osint/analyze/email"}
             color="from-blue-600 to-blue-700"
           />
 
-          <.analysis_card
-            type="domain"
+          <.feature_card
             title="🏗️ Infrastructure Simulation"
             description="Multi-agent domain intelligence with infrastructure modeling and threat scenario simulation"
             icon="building-office"
@@ -845,12 +842,11 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               "Threat actor profiling",
               "Risk assessment"
             ]}
-            href={~p"/osint/analyze/domain"}
+            href={~p"/hub/osint/analyze/domain"}
             color="from-green-600 to-green-700"
           />
 
-          <.analysis_card
-            type="ip"
+          <.feature_card
             title="🌐 Network Psychology"
             description="Agentic network analysis that models human behavior patterns within digital infrastructure"
             icon="globe-americas"
@@ -860,12 +856,11 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               "Anomaly detection",
               "Social correlation"
             ]}
-            href={~p"/osint/analyze/ip"}
+            href={~p"/hub/osint/analyze/ip"}
             color="from-indigo-600 to-indigo-700"
           />
 
-          <.analysis_card
-            type="text"
+          <.feature_card
             title="📖 Cognitive Text Analysis"
             description="LLM-powered epistemic analysis that understands context, intent, and cognitive biases in communication"
             icon="academic-cap"
@@ -875,12 +870,11 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               "Epistemic analysis",
               "Narrative reconstruction"
             ]}
-            href={~p"/osint/analyze/text"}
+            href={~p"/hub/osint/analyze/text"}
             color="from-yellow-500 to-yellow-600"
           />
 
-          <.analysis_card
-            type="phone"
+          <.feature_card
             title="📱 Identity Simulation"
             description="Agent-based phone number investigation with identity correlation and behavioral prediction"
             icon="device-phone-mobile"
@@ -890,12 +884,11 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               "Social pattern analysis",
               "Communication mapping"
             ]}
-            href={~p"/osint/analyze/phone"}
+            href={~p"/hub/osint/analyze/phone"}
             color="from-red-600 to-red-700"
           />
 
-          <.analysis_card
-            type="social"
+          <.feature_card
             title="🧠 Social Cognition Lab"
             description="Multi-agent social media analysis with psychological profiling and influence network modeling"
             icon="users"
@@ -905,12 +898,11 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               "Engagement simulation",
               "Cognitive bias analysis"
             ]}
-            href={~p"/osint/analyze/social"}
+            href={~p"/hub/osint/analyze/social"}
             color="from-purple-600 to-purple-700"
           />
 
-          <.analysis_card
-            type="bulk"
+          <.feature_card
             title="🏭 Cognitive Factory"
             description="Large-scale agent orchestration for mass cognitive analysis and pattern discovery"
             icon="cog-6-tooth"
@@ -920,7 +912,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               "Collective intelligence",
               "Behavioral clustering"
             ]}
-            href={~p"/osint/analyze/bulk"}
+            href={~p"/hub/osint/analyze/bulk"}
             color="from-gray-600 to-gray-700"
           />
         </div>
@@ -955,7 +947,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                       <td class="px-6 py-4 text-sm text-gray-400">{format_datetime(inv.inserted_at)}</td>
                       <td class="px-6 py-4">
                         <.link
-                          navigate={~p"/osint/analyze/results/#{inv.investigation_id}"}
+                          navigate={~p"/hub/osint/analyze/results/#{inv.investigation_id}"}
                           class="text-blue-400 hover:text-blue-300 text-sm"
                         >
                           View
@@ -975,7 +967,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                   You haven't run any analyses yet. Choose an analysis type above or use the quick-start bar to begin your first investigation.
                 </p>
                 <.link
-                  navigate={~p"/osint/analyze/email"}
+                  navigate={~p"/hub/osint/analyze/email"}
                   class="inline-flex items-center text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:ring-blue-500/30 font-medium rounded-lg text-sm px-5 py-2.5"
                 >
                   <.icon name="hero-play" class="w-4 h-4 me-2" /> Start Your First Analysis
@@ -1116,42 +1108,6 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     """
   end
 
-  defp analysis_card(assigns) do
-    assigns = assign_new(assigns, :color, fn -> "from-blue-600 to-blue-700" end)
-
-    ~H"""
-    <.link
-      navigate={@href}
-      class="block p-6 bg-white/[0.03] border border-white/5 rounded-lg shadow hover:shadow-xl transition-all duration-200 group hover:border-blue-300 hover:border-blue-600 hover:scale-[1.02]"
-    >
-      <div class="flex items-center mb-4">
-        <div class={"w-12 h-12 rounded-lg bg-gradient-to-br #{@color} flex items-center justify-center mr-4 shadow-md group-hover:shadow-lg transition-shadow duration-200"}>
-          <.icon name={"hero-#{@icon}"} class="w-6 h-6 text-white" />
-        </div>
-        <div class="flex-1">
-          <h3 class="text-lg font-semibold text-white group-hover:text-blue-600 group-hover:text-blue-400 transition-colors duration-200">
-            {@title}
-          </h3>
-        </div>
-      </div>
-      <p class="text-gray-400 text-sm mb-4 leading-relaxed">
-        {@description}
-      </p>
-      <ul class="space-y-2">
-        <%= for feature <- @features do %>
-          <li class="flex items-center text-sm text-gray-400">
-            <.icon
-              name="hero-check-circle"
-              class="w-4 h-4 text-green-500 text-green-400 mr-3 flex-shrink-0"
-            />
-            <span class="leading-relaxed">{feature}</span>
-          </li>
-        <% end %>
-      </ul>
-    </.link>
-    """
-  end
-
   defp analysis_form(assigns) do
     ~H"""
     <!-- Header with Flowbite Breadcrumb -->
@@ -1160,7 +1116,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
         <ol class="inline-flex items-center space-x-1 md:space-x-2 rtl:space-x-reverse">
           <li class="inline-flex items-center">
             <.link
-              navigate={~p"/osint"}
+              navigate={~p"/hub/osint"}
               class="inline-flex items-center text-sm font-medium text-gray-300 hover:text-blue-600 text-gray-400 hover:text-white"
             >
               <.icon name="hero-home" class="w-3 h-3 me-2.5" /> OSINT
@@ -1170,7 +1126,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
             <div class="flex items-center">
               <.icon name="hero-chevron-right" class="rtl:rotate-180 w-3 h-3 text-gray-400 mx-1" />
               <.link
-                navigate={~p"/osint/analyze"}
+                navigate={~p"/hub/osint/analyze"}
                 class="ms-1 text-sm font-medium text-gray-300 hover:text-blue-600 md:ms-2 text-gray-400 hover:text-white"
               >
                 Analysis Hub
@@ -1316,7 +1272,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     <!-- Action Buttons -->
               <div class="flex items-center justify-between pt-4 border-t border-white/5">
                 <.link
-                  navigate={~p"/osint/analyze"}
+                  navigate={~p"/hub/osint/analyze"}
                   class="text-gray-500 bg-white hover:bg-white/5 focus:ring-4 focus:ring-gray-500/50 font-medium rounded-lg text-sm px-5 py-2.5 bg-white/[0.03] text-gray-400 border-white/5 hover:bg-white/5 hover:text-white focus:ring-white/10 border border-white/10"
                 >
                   <.icon name="hero-arrow-left" class="w-4 h-4 me-2 inline" /> Back to Hub
@@ -1345,7 +1301,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     <div class="flex items-center justify-between mb-8">
       <div>
         <.link
-          navigate={~p"/osint/analyze"}
+          navigate={~p"/hub/osint/analyze"}
           class="text-blue-600 hover:text-blue-700 text-blue-400 font-medium mb-2 inline-block"
         >
           ← Back to Analysis Hub
@@ -1516,7 +1472,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     <div class="flex items-center justify-between mb-8">
       <div>
         <.link
-          navigate={~p"/osint/analyze"}
+          navigate={~p"/hub/osint/analyze"}
           class="text-blue-600 hover:text-blue-700 text-blue-400 font-medium mb-2 inline-block"
         >
           ← Back to Analysis Hub
@@ -1685,7 +1641,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     <div class="flex items-center justify-between mb-8">
       <div>
         <.link
-          navigate={~p"/osint/analyze"}
+          navigate={~p"/hub/osint/analyze"}
           class="text-blue-600 hover:text-blue-700 text-blue-400 font-medium mb-2 inline-block"
         >
           ← Back to Analysis Hub
@@ -2164,64 +2120,34 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
       
     <!-- Real-time Results Grid -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <.intelligence_card
+        <.stat_badge_card
           title="🌐 Social Media"
           count="7"
-          status="active"
+          status={:active}
           description="Profiles discovered across platforms"
         />
-        <.intelligence_card
+        <.stat_badge_card
           title="🛡️ Security Breaches"
           count="2"
-          status="warning"
+          status={:warning}
           description="Email found in data breaches"
         />
-        <.intelligence_card
+        <.stat_badge_card
           title="🏢 Corporate Links"
           count="3"
-          status="info"
+          status={:info}
           description="Business associations identified"
         />
-        <.intelligence_card
+        <.stat_badge_card
           title="📍 Geographic Data"
           count="5"
-          status="success"
+          status={:success}
           description="Location data points found"
         />
       </div>
     </div>
     """
   end
-
-  defp intelligence_card(assigns) do
-    ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow p-6">
-      <div class="flex items-center justify-between mb-2">
-        <h4 class="text-lg font-semibold text-white">{@title}</h4>
-        <span class={"inline-flex items-center px-2 py-1 rounded-full text-xs font-medium #{status_class(@status)}"}>
-          {status_text(@status)}
-        </span>
-      </div>
-      <div class="text-3xl font-bold text-white mb-1">{@count}</div>
-      <p class="text-sm text-gray-300">{@description}</p>
-    </div>
-    """
-  end
-
-  defp status_class("active"), do: "bg-blue-500/10 text-blue-300"
-  defp status_class("warning"), do: "bg-red-500/10 text-red-300"
-
-  defp status_class("info"), do: "bg-purple-500/10 text-purple-300"
-
-  defp status_class("success"), do: "bg-green-500/10 text-green-300"
-
-  defp status_class(_), do: "bg-gray-950 text-gray-300"
-
-  defp status_text("active"), do: "🔄 Active"
-  defp status_text("warning"), do: "⚠️ Alert"
-  defp status_text("info"), do: "ℹ️ Info"
-  defp status_text("success"), do: "✅ Good"
-  defp status_text(_), do: "➖ Neutral"
 
   defp progress_display(assigns) do
     ~H"""
@@ -2855,7 +2781,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
         <ol class="inline-flex items-center space-x-1 md:space-x-2 rtl:space-x-reverse">
           <li class="inline-flex items-center">
             <.link
-              navigate={~p"/osint"}
+              navigate={~p"/hub/osint"}
               class="inline-flex items-center text-sm font-medium text-gray-300 hover:text-blue-600 text-gray-400 hover:text-white"
             >
               <.icon name="hero-home" class="w-3 h-3 me-2.5" /> OSINT Hub
@@ -2865,7 +2791,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
             <div class="flex items-center">
               <.icon name="hero-chevron-right" class="rtl:rotate-180 w-3 h-3 text-gray-400 mx-1" />
               <.link
-                navigate={~p"/osint/analyze"}
+                navigate={~p"/hub/osint/analyze"}
                 class="ms-1 text-sm font-medium text-gray-300 hover:text-blue-600 md:ms-2 text-gray-400 hover:text-white"
               >
                 Analysis Hub
@@ -3136,7 +3062,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     <!-- Action Buttons -->
               <div class="flex items-center justify-between pt-6 border-t border-white/5">
                 <.link
-                  navigate={~p"/osint/analyze"}
+                  navigate={~p"/hub/osint/analyze"}
                   class="text-gray-500 bg-white hover:bg-white/5 focus:ring-4 focus:ring-gray-500/50 font-medium rounded-lg text-sm px-5 py-2.5 bg-white/[0.03] text-gray-400 border-white/5 hover:bg-white/5 hover:text-white focus:ring-white/10 border border-white/10"
                 >
                   <.icon name="hero-arrow-left" class="w-4 h-4 me-2 inline" /> Back to Hub
@@ -3352,60 +3278,30 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
       
     <!-- Real-time Results Grid -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <.domain_intelligence_card
+        <.status_card
           title="🌐 DNS Health"
-          status={if @progress >= 15, do: "healthy", else: "checking"}
+          status={if @progress >= 15, do: :healthy, else: :checking}
           description="DNS configuration and propagation"
         />
-        <.domain_intelligence_card
+        <.status_card
           title="🔒 SSL Security"
-          status={if @progress >= 55, do: "secure", else: "checking"}
+          status={if @progress >= 55, do: :secure, else: :checking}
           description="Certificate validity and configuration"
         />
-        <.domain_intelligence_card
+        <.status_card
           title="🛡️ Security Posture"
-          status={if @progress >= 65, do: "clean", else: "checking"}
+          status={if @progress >= 65, do: :clean, else: :checking}
           description="Security headers and vulnerabilities"
         />
-        <.domain_intelligence_card
+        <.status_card
           title="⚠️ Threat Intelligence"
-          status={if @progress >= 80, do: "clean", else: "checking"}
+          status={if @progress >= 80, do: :clean, else: :checking}
           description="Blacklist and reputation status"
         />
       </div>
     </div>
     """
   end
-
-  defp domain_intelligence_card(assigns) do
-    ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow p-6">
-      <div class="flex items-center justify-between mb-2">
-        <h4 class="text-lg font-semibold text-white">{@title}</h4>
-        <span class={"inline-flex items-center px-2 py-1 rounded-full text-xs font-medium #{domain_status_class(@status)}"}>
-          {domain_status_text(@status)}
-        </span>
-      </div>
-      <p class="text-sm text-gray-300">{@description}</p>
-    </div>
-    """
-  end
-
-  defp domain_status_class("healthy"), do: "bg-green-500/10 text-green-300"
-
-  defp domain_status_class("secure"), do: "bg-blue-500/10 text-blue-300"
-
-  defp domain_status_class("clean"), do: "bg-green-500/10 text-green-300"
-
-  defp domain_status_class("checking"), do: "bg-yellow-500/10 text-yellow-300"
-
-  defp domain_status_class(_), do: "bg-gray-950 text-gray-300"
-
-  defp domain_status_text("healthy"), do: "✅ Healthy"
-  defp domain_status_text("secure"), do: "🔒 Secure"
-  defp domain_status_text("clean"), do: "✅ Clean"
-  defp domain_status_text("checking"), do: "🔍 Checking"
-  defp domain_status_text(_), do: "❓ Unknown"
 
   defp domain_intelligence_capabilities(assigns) do
     ~H"""
@@ -3491,7 +3387,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
           <button class="text-xs text-blue-600 hover:text-blue-700">View Report</button>
         </div>
         <div class="text-center">
-          <.link navigate={~p"/osint/reports"} class="text-sm text-blue-600 hover:text-blue-700">
+          <.link navigate={~p"/hub/osint/reports"} class="text-sm text-blue-600 hover:text-blue-700">
             View All Reports
           </.link>
         </div>
