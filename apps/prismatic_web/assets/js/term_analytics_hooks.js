@@ -12,8 +12,8 @@
  * - InterconnectionsNetwork: D3.js force-directed network visualization
  */
 
-import Chart from 'chart.js/auto';
-// d3 loaded dynamically via app.js to prevent SES lockdown crashes (MetaMask extension).
+// Chart.js and D3 loaded dynamically via app.js to prevent SES lockdown crashes
+// (MetaMask extension). Access via window.Chart / window.d3 at call time.
 
 /**
  * TermAnalyticsChart Hook
@@ -23,11 +23,13 @@ import Chart from 'chart.js/auto';
  */
 export const TermAnalyticsChart = {
   mounted() {
-    // Try multiple ways to access Chart.js for maximum compatibility
-    const ChartJS = window.Chart || Chart;
+    const ChartJS = window.Chart;
     if (!ChartJS) {
-      this.el.textContent = 'Charts unavailable - Chart.js not loaded';
-      this.el.className = 'text-center p-4 text-gray-400';
+      // Chart.js not yet loaded via dynamic import - wait for it
+      this._chartjsHandler = () => {
+        this.mounted();
+      };
+      window.addEventListener('chartjs:loaded', this._chartjsHandler, { once: true });
       return;
     }
 
@@ -79,6 +81,10 @@ export const TermAnalyticsChart = {
   },
 
   destroyed() {
+    if (this._chartjsHandler) {
+      window.removeEventListener('chartjs:loaded', this._chartjsHandler);
+    }
+
     if (this.handleResize) {
       window.removeEventListener('resize', this.handleResize);
     }
@@ -214,6 +220,13 @@ export const InterconnectionsNetwork = {
   },
 
   destroyed() {
+    if (this._d3Handler) {
+      window.removeEventListener('d3:loaded', this._d3Handler);
+    }
+    if (this._d3UnavailableHandler) {
+      window.removeEventListener('d3:unavailable', this._d3UnavailableHandler);
+    }
+
     if (this.simulation) {
       this.simulation.stop();
     }
@@ -227,8 +240,16 @@ export const InterconnectionsNetwork = {
     // d3 loaded dynamically by app.js - resolve from window at call time
     const d3 = window.d3;
     if (!d3) {
-      this.el.textContent = 'Network visualization unavailable';
-      this.el.className = 'text-center p-4 text-gray-400';
+      // D3 not yet loaded - wait for dynamic import to complete
+      this._d3Handler = () => {
+        this.initializeNetwork();
+      };
+      this._d3UnavailableHandler = () => {
+        this.el.textContent = 'Network visualization unavailable (D3.js blocked by browser extension)';
+        this.el.className = 'text-center p-4 text-gray-400';
+      };
+      window.addEventListener('d3:loaded', this._d3Handler, { once: true });
+      window.addEventListener('d3:unavailable', this._d3UnavailableHandler, { once: true });
       return;
     }
 

@@ -14,6 +14,7 @@ defmodule PrismaticWeb.GlossaryChartRegressionTest do
 
   use PrismaticWeb.ConnCase
 
+  alias PrismaticWeb.Contexts.GlossaryContext
   alias PrismaticWeb.Security.ContentSecurityPolicy
 
   describe "glossary chart data structures" do
@@ -85,6 +86,53 @@ defmodule PrismaticWeb.GlossaryChartRegressionTest do
       json = Jason.encode!([])
       assert json == "[]"
       assert Jason.decode!(json) == []
+    end
+  end
+
+  describe "interconnections loading (regression 2026-03-27)" do
+    test "get_term_interconnections returns list for known terms" do
+      result = GlossaryContext.get_term_interconnections("osint")
+      assert is_list(result)
+    end
+
+    test "get_term_interconnections returns empty list for unknown terms" do
+      result = GlossaryContext.get_term_interconnections("nonexistent-xyz-999")
+      assert result == []
+    end
+
+    test "interconnection entries have required keys" do
+      result = GlossaryContext.get_term_interconnections("osint")
+
+      for conn <- result do
+        assert Map.has_key?(conn, :target_id)
+        assert Map.has_key?(conn, :relationship_type)
+        assert Map.has_key?(conn, :strength)
+      end
+    end
+  end
+
+  describe "Chart.js hook static import removed (regression 2026-03-27)" do
+    test "term_analytics_hooks.js uses dynamic Chart.js loading" do
+      hooks_path = Path.join([File.cwd!(), "apps/prismatic_web/assets/js/term_analytics_hooks.js"])
+      {:ok, content} = File.read(hooks_path)
+
+      refute content =~ "import Chart from 'chart.js/auto'"
+      assert content =~ "window.Chart"
+    end
+
+    test "InterconnectionsNetwork container is div not canvas" do
+      source_path = Path.join([File.cwd!(), "apps/prismatic_web/lib/prismatic_web/live/glossary_term_live.ex"])
+      {:ok, content} = File.read(source_path)
+
+      assert content =~ ~s(id="interconnections-chart"\n)
+      refute content =~ ~s(<canvas\n                    id="interconnections-chart")
+    end
+
+    test "not-found redirect goes to /hub/glossary" do
+      source_path = Path.join([File.cwd!(), "apps/prismatic_web/lib/prismatic_web/live/glossary_term_live.ex"])
+      {:ok, content} = File.read(source_path)
+
+      assert content =~ ~s[redirect(to: "/hub/glossary")]
     end
   end
 

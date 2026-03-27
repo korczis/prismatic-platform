@@ -912,10 +912,12 @@ defmodule PrismaticWeb.GlossaryLive do
       page: page
     } = socket.assigns
 
+    per_page = Map.get(socket.assigns, :per_page, @per_page)
+
     # Fetch from DB with filters
     base_terms = fetch_terms(search, domain_filter, complexity_filter)
     sorted = sort_terms(base_terms, sort_field, sort_direction)
-    page_data = paginate(sorted, page)
+    page_data = paginate(sorted, page, per_page)
 
     socket
     |> assign(:filtered_terms, sorted)
@@ -935,9 +937,10 @@ defmodule PrismaticWeb.GlossaryLive do
       page: page
     } = socket.assigns
 
+    per_page = Map.get(socket.assigns, :per_page, @per_page)
     base_terms = fetch_terms(search, domain_filter, complexity_filter)
     sorted = sort_terms(base_terms, sort_field, sort_direction)
-    page_data = paginate(sorted, page)
+    page_data = paginate(sorted, page, per_page)
 
     socket
     |> assign(:filtered_terms, sorted)
@@ -1041,17 +1044,17 @@ defmodule PrismaticWeb.GlossaryLive do
   # Private: Pagination
   # ---------------------------------------------------------------------------
 
-  @spec paginate([map()], pos_integer()) :: %{
+  @spec paginate([map()], pos_integer(), pos_integer()) :: %{
           entries: [map()],
           total_pages: non_neg_integer(),
           total_count: non_neg_integer()
         }
-  defp paginate(terms, page) do
+  defp paginate(terms, page, per_page \\ @per_page) do
     total = length(terms)
-    total_pages = max(ceil(total / @per_page), 1)
+    total_pages = max(ceil(total / per_page), 1)
     safe_page = max(1, min(page, total_pages))
-    offset = (safe_page - 1) * @per_page
-    entries = Enum.slice(terms, offset, @per_page)
+    offset = (safe_page - 1) * per_page
+    entries = Enum.slice(terms, offset, per_page)
 
     %{
       entries: entries,

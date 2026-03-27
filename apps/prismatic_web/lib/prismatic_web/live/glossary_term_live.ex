@@ -72,7 +72,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
         socket =
           socket
           |> put_flash(:error, "Term '#{slug}' not found")
-          |> redirect(to: "/glossary")
+          |> redirect(to: "/hub/glossary")
 
         {:noreply, socket}
     end
@@ -257,14 +257,14 @@ defmodule PrismaticWeb.GlossaryTermLive do
                   <.icon name="hero-share" class="w-6 h-6 mr-3" /> Interconnections Network
                 </h2>
                 <div class="bg-gray-800 rounded-lg p-6">
-                  <canvas
+                  <div
                     id="interconnections-chart"
                     phx-hook="InterconnectionsNetwork"
                     data-interconnections={Jason.encode!(@interconnections)}
                     data-current-term={@term.id}
                     class="w-full h-96"
                   >
-                  </canvas>
+                  </div>
                   <p class="text-sm text-gray-400 mt-4 text-center">
                     Interactive network showing relationships between terms. Click nodes to explore connected concepts.
                   </p>
@@ -515,8 +515,20 @@ defmodule PrismaticWeb.GlossaryTermLive do
   end
 
   defp load_interconnections(socket, term) do
-    # Note: Using empty list for interconnections as get_term_interconnections/1 is not implemented
-    interconnections = []
+    raw_interconnections = GlossaryContext.get_term_interconnections(term.id)
+
+    # Transform context format (target_id/target_title) to JS hook format (from/to/label)
+    interconnections =
+      Enum.map(raw_interconnections, fn conn ->
+        %{
+          from: term.id,
+          to: Map.get(conn, :target_id),
+          label: Map.get(conn, :target_title, ""),
+          type: Map.get(conn, :relationship_type, "related"),
+          strength: Map.get(conn, :strength, 0.5)
+        }
+      end)
+
     related_terms = GlossaryContext.get_related_terms(term.id)
 
     socket
