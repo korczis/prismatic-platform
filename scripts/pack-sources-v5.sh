@@ -125,15 +125,18 @@ mkdir -p "$OUTDIR" || die "Cannot create outdir: $OUTDIR"
 PACK_CANDIDATES=( ./scripts/pack-sources* )
 [[ -e "${PACK_CANDIDATES[0]}" ]] || die "No ./scripts/pack-sources* found."
 
+SELF_BASENAME="$(basename "${BASH_SOURCE[0]}")"
 PACK_SCRIPT=""
 best_score=-1
 for f in "${PACK_CANDIDATES[@]}"; do
   [[ -f "$f" ]] || continue
   base="$(basename "$f")"
+  # Skip ourselves (this is the wrapper, not a packer)
+  [[ "$base" == "$SELF_BASENAME" ]] && continue
   score=0
-  if [[ "$base" =~ ^pack-sources-v([0-9]+)$ ]]; then
+  if [[ "$base" =~ ^pack-sources-v([0-9]+)\. ]]; then
     score=$(( 1000 + 10 * BASH_REMATCH[1] ))
-  elif [[ "$base" == "pack-sources" ]]; then
+  elif [[ "$base" == pack-sources.sh ]]; then
     score=900
   else
     score=1

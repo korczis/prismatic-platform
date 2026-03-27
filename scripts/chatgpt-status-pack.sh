@@ -73,10 +73,11 @@ RECENT_7D=$(git log --since="7 days ago" --oneline 2>/dev/null | wc -l | tr -d '
 # Health score (if available)
 HEALTH_SCORE=$(mix health.score 2>/dev/null | grep -oE '[0-9]+\.[0-9]+' | head -1 || echo "N/A")
 
-# Compilation status
+# Compilation status (single compile, capture output once)
 COMPILE_STATUS="unknown"
-if mix compile 2>&1 | grep -q "warning:"; then
-  COMPILE_WARNINGS=$(mix compile 2>&1 | grep -c "warning:" || echo 0)
+COMPILE_OUTPUT=$(mix compile 2>&1 || true)
+COMPILE_WARNINGS=$(echo "$COMPILE_OUTPUT" | grep -c "warning:" || echo 0)
+if [[ "$COMPILE_WARNINGS" -gt 0 ]]; then
   COMPILE_STATUS="$COMPILE_WARNINGS warnings"
 else
   COMPILE_STATUS="CLEAN"

@@ -61,6 +61,7 @@ GENERATE_MANIFEST=true
 PROFILE=""
 JSON_OUTPUT=false
 VERIFY_ARCHIVE=""
+DIFF_MANIFEST=""
 
 # Incremental options
 SINCE_REF=""
@@ -75,6 +76,7 @@ MAX_SIZE_MB=512
 INCLUDE_TESTS=true
 INCLUDE_DOCS=true
 INCLUDE_AIAD=true
+INCLUDE_CLAUDE_CONTEXT=true
 INCLUDE_SESSION=true
 INCLUDE_INFRA=true
 
@@ -263,11 +265,12 @@ apply_profile() {
       COMPRESSION_LEVEL=6
       ;;
     chatgpt)
-      # Optimized for ChatGPT upload: zip, no tests, no session
+      # Optimized for ChatGPT upload: zip, source + app CLAUDE.md only, lean
       FORMAT="zip"
       INCLUDE_TESTS=false
-      INCLUDE_DOCS=true
+      INCLUDE_DOCS=false
       INCLUDE_AIAD=false
+      INCLUDE_CLAUDE_CONTEXT=false
       INCLUDE_SESSION=false
       INCLUDE_INFRA=false
       INCLUDE_GIT=false
@@ -428,14 +431,16 @@ CORE_FILES
       get_tracked_files '^\.aiad/' >> "$list_file"
     fi
 
-    # Claude context
-    {
-      get_tracked_files '^\.claude/agents/'
-      get_tracked_files '^\.claude/commands/'
-      get_tracked_files '^\.claude/workflows/'
-      get_tracked_files '^\.claude/protocols/'
-      $INCLUDE_SESSION && get_tracked_files '^\.claude/session-context/'
-    } >> "$list_file"
+    # Claude context (.claude/ agents, commands, workflows, protocols)
+    if $INCLUDE_CLAUDE_CONTEXT; then
+      {
+        get_tracked_files '^\.claude/agents/'
+        get_tracked_files '^\.claude/commands/'
+        get_tracked_files '^\.claude/workflows/'
+        get_tracked_files '^\.claude/protocols/'
+        $INCLUDE_SESSION && get_tracked_files '^\.claude/session-context/'
+      } >> "$list_file"
+    fi
 
     # Documentation
     if $INCLUDE_DOCS; then
@@ -453,9 +458,13 @@ CORE_FILES
     fi
   fi
 
-  # Deduplicate, sort deterministically, filter to existing files
+  # Exclude known junk/cache files that inflate archives without value
+  # PHASE_B2 cache transcripts: 5.8MB + 0.5MB of zero-value debugging artifacts
+  local exclude_pattern='(PHASE_B2_|\.cache_fix\.txt$|\.fail_baseline\.txt$)'
+
+  # Deduplicate, sort deterministically, filter to existing files, exclude junk
   sort -u "$list_file" | while IFS= read -r f; do
-    [[ -n "$f" ]] && [[ -e "$f" ]] && echo "$f"
+    [[ -n "$f" ]] && [[ -e "$f" ]] && ! echo "$f" | grep -qE "$exclude_pattern" && echo "$f"
   done > "${list_file}.clean"
 
   mv "${list_file}.clean" "$list_file"
@@ -684,6 +693,7 @@ generate_manifest() {
     "include_tests": $INCLUDE_TESTS,
     "include_docs": $INCLUDE_DOCS,
     "include_aiad": $INCLUDE_AIAD,
+    "include_claude_context": $INCLUDE_CLAUDE_CONTEXT,
     "include_infra": $INCLUDE_INFRA,
     "include_session": $INCLUDE_SESSION,
     "parallel_jobs": $PARALLEL_JOBS,
@@ -880,6 +890,89 @@ verify_archive() {
 }
 
 # ─────────────────────────────────────────────────────────────────────────────
+# MANIFEST DIFF
+# ─────────────────────────────────────────────────────────────────────────────
+
+diff_against_manifest() {
+  local file_list="$1"
+  local prev_manifest="$2"
+
+  if [[ ! -f "$prev_manifest" ]]; then
+    log_err "Previous manifest not found: $prev_manifest"
+    return 1
+  fi
+
+  header "Manifest Diff"
+  log "Comparing current file list against: $(basename "$prev_manifest")"
+
+  # Extract file list from previous archive by listing the archive referenced in manifest
+  local prev_archive_name prev_archive_dir prev_archive
+  prev_archive_name=$(grep -o '"name": "[^"]*"' "$prev_manifest" | head -1 | cut -d'"' -f4)
+  prev_archive_dir=$(dirname "$prev_manifest")
+  prev_archive="${prev_archive_dir}/${prev_archive_name}"
+
+  local prev_files
+  prev_files=$(mktemp)
+
+  if [[ -f "$prev_archive" ]]; then
+    # Extract file list from archive
+    case "$prev_archive" in
+      *.tar.gz|*.tgz) tar -tf "$prev_archive" 2>/dev/null | sort > "$prev_files" ;;
+      *.zip) unzip -l "$prev_archive" 2>/dev/null | awk 'NR>3{print $4}' | grep -v '^$' | sort > "$prev_files" ;;
+      *) log_warn "Unsupported archive format for diff"; rm -f "$prev_files"; return 1 ;;
+    esac
+  else
+    log_warn "Previous archive not found at $prev_archive, using manifest metadata only"
+    # Fall back to manifest file count comparison only
+    local prev_count
+    prev_count=$(grep -o '"file_count": [0-9]*' "$prev_manifest" | grep -o '[0-9]*')
+    local curr_count
+    curr_count=$(wc -l < "$file_list" | tr -d ' ')
+    echo -e "  Previous: ${C_BOLD}$prev_count${C_RESET} files"
+    echo -e "  Current:  ${C_BOLD}$curr_count${C_RESET} files"
+    echo -e "  Delta:    ${C_BOLD}$((curr_count - prev_count))${C_RESET} files"
+    rm -f "$prev_files"
+    return 0
+  fi
+
+  local curr_sorted
+  curr_sorted=$(mktemp)
+  sort "$file_list" > "$curr_sorted"
+
+  # Compute diffs
+  local added removed
+  added=$(comm -13 "$prev_files" "$curr_sorted" | wc -l | tr -d ' ')
+  removed=$(comm -23 "$prev_files" "$curr_sorted" | wc -l | tr -d ' ')
+  local prev_total curr_total
+  prev_total=$(wc -l < "$prev_files" | tr -d ' ')
+  curr_total=$(wc -l < "$curr_sorted" | tr -d ' ')
+
+  echo -e "${C_BOLD}Summary:${C_RESET}"
+  echo -e "  Previous: ${C_BOLD}$prev_total${C_RESET} files"
+  echo -e "  Current:  ${C_BOLD}$curr_total${C_RESET} files"
+  echo -e "  Added:    ${C_GREEN}+$added${C_RESET}"
+  echo -e "  Removed:  ${C_RED}-$removed${C_RESET}"
+  echo ""
+
+  if ((added > 0)); then
+    echo -e "${C_BOLD}Added (first 20):${C_RESET}"
+    comm -13 "$prev_files" "$curr_sorted" | head -20 | sed "s/^/  ${C_GREEN}+ /"
+    ((added > 20)) && echo -e "  ${C_DIM}... and $((added - 20)) more${C_RESET}"
+    echo ""
+  fi
+
+  if ((removed > 0)); then
+    echo -e "${C_BOLD}Removed (first 20):${C_RESET}"
+    comm -23 "$prev_files" "$curr_sorted" | head -20 | sed "s/^/  ${C_RED}- /"
+    ((removed > 20)) && echo -e "  ${C_DIM}... and $((removed - 20)) more${C_RESET}"
+    echo ""
+  fi
+
+  rm -f "$prev_files" "$curr_sorted"
+  log_ok "Diff complete"
+}
+
+# ─────────────────────────────────────────────────────────────────────────────
 # DRY-RUN / REPORT MODE
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -933,6 +1026,7 @@ dry_run_report() {
     "tests": $INCLUDE_TESTS,
     "docs": $INCLUDE_DOCS,
     "aiad": $INCLUDE_AIAD,
+    "claude_context": $INCLUDE_CLAUDE_CONTEXT,
     "infra": $INCLUDE_INFRA,
     "session": $INCLUDE_SESSION,
     "git": $INCLUDE_GIT
@@ -1033,6 +1127,7 @@ CONTENT OPTIONS:
   --no-tests          Exclude test files
   --no-docs           Exclude documentation
   --no-aiad           Exclude .aiad/ directory
+  --no-claude-context Exclude .claude/ agents/commands/workflows/protocols
   --no-session        Exclude session context
   --no-infra          Exclude infrastructure (CI, scripts)
 
@@ -1040,6 +1135,11 @@ VERIFICATION:
   --verify ARCHIVE    Verify an existing archive
                       Checks: integrity, checksum, duplicates,
                       forbidden files, symlinks, critical files
+
+COMPARISON:
+  --diff-manifest F   Compare current file list against a previous
+                      manifest. Shows added/removed files. Combine
+                      with --dry-run for preview without packing.
 
 REPORTING:
   --dry-run           Show what would be packed (human-readable)
@@ -1158,16 +1258,21 @@ parse_args() {
         shift 2 ;;
 
       # Content
-      --no-tests)   INCLUDE_TESTS=false; shift ;;
-      --no-docs)    INCLUDE_DOCS=false; shift ;;
-      --no-aiad)    INCLUDE_AIAD=false; shift ;;
-      --no-session) INCLUDE_SESSION=false; shift ;;
-      --no-infra)   INCLUDE_INFRA=false; shift ;;
+      --no-tests)          INCLUDE_TESTS=false; shift ;;
+      --no-docs)           INCLUDE_DOCS=false; shift ;;
+      --no-aiad)           INCLUDE_AIAD=false; shift ;;
+      --no-claude-context) INCLUDE_CLAUDE_CONTEXT=false; shift ;;
+      --no-session)        INCLUDE_SESSION=false; shift ;;
+      --no-infra)          INCLUDE_INFRA=false; shift ;;
 
-      # Verify
+      # Verify / Diff
       --verify)
         [[ -z "${2:-}" ]] && die "--verify requires archive path"
         VERIFY_ARCHIVE="$2"
+        shift 2 ;;
+      --diff-manifest)
+        [[ -z "${2:-}" ]] && die "--diff-manifest requires path to previous manifest"
+        DIFF_MANIFEST="$2"
         shift 2 ;;
 
       # Performance
@@ -1206,6 +1311,11 @@ main() {
     exit $?
   fi
 
+  # In JSON mode, suppress human-readable output early (before profile log)
+  if $JSON_OUTPUT; then
+    QUIET=true
+  fi
+
   # Apply profile if set (after parsing, so explicit flags can override)
   [[ -n "$PROFILE" ]] && apply_profile "$PROFILE"
 
@@ -1240,10 +1350,7 @@ main() {
     *)       die "Unknown format: $FORMAT" ;;
   esac
 
-  # In JSON mode, suppress all human-readable output
-  if $JSON_OUTPUT; then
-    QUIET=true
-  fi
+  # (QUIET already set above for JSON mode)
 
   # Header
   if ! $JSON_OUTPUT; then
@@ -1261,6 +1368,7 @@ main() {
     echo -e "  Tests:       $($INCLUDE_TESTS && echo "${C_GREEN}yes${C_RESET}" || echo "${C_YELLOW}no${C_RESET}")"
     echo -e "  Docs:        $($INCLUDE_DOCS && echo "${C_GREEN}yes${C_RESET}" || echo "${C_YELLOW}no${C_RESET}")"
     echo -e "  AIAD:        $($INCLUDE_AIAD && echo "${C_GREEN}yes${C_RESET}" || echo "${C_YELLOW}no${C_RESET}")"
+    echo -e "  Claude ctx:  $($INCLUDE_CLAUDE_CONTEXT && echo "${C_GREEN}yes${C_RESET}" || echo "${C_YELLOW}no${C_RESET}")"
     echo -e "  Infra:       $($INCLUDE_INFRA && echo "${C_GREEN}yes${C_RESET}" || echo "${C_YELLOW}no${C_RESET}")"
     [[ -n "$SINCE_REF" ]] && echo -e "  Since:       ${C_CYAN}$SINCE_REF${C_RESET}"
     $CHANGED_MODE && echo -e "  Changed:     ${C_CYAN}vs HEAD~1${C_RESET}"
@@ -1272,7 +1380,11 @@ main() {
     echo -e "${C_BOLD}Compressors:${C_RESET}"
     $PIGZ_AVAILABLE && echo -e "  ${C_GREEN}✓${C_RESET} pigz (parallel gzip)" || echo -e "  ${C_DIM}○ pigz${C_RESET}"
     $ZSTD_AVAILABLE && echo -e "  ${C_GREEN}✓${C_RESET} zstd" || echo -e "  ${C_DIM}○ zstd${C_RESET}"
-    $GTAR_AVAILABLE && echo -e "  ${C_GREEN}✓${C_RESET} gtar (GNU tar, deterministic)" || echo -e "  ${C_DIM}○ gtar${C_RESET}"
+    if $GTAR_AVAILABLE; then
+      echo -e "  ${C_GREEN}✓${C_RESET} gtar (GNU tar, deterministic)"
+    else
+      echo -e "  ${C_YELLOW}○${C_RESET} gtar ${C_DIM}(install for deterministic archives: brew install gnu-tar)${C_RESET}"
+    fi
     echo ""
   fi
 
@@ -1288,6 +1400,11 @@ main() {
   start_time=$(date +%s)
 
   generate_file_list "$file_list"
+
+  # Manifest diff (before dry-run or archive creation)
+  if [[ -n "$DIFF_MANIFEST" ]]; then
+    diff_against_manifest "$file_list" "$DIFF_MANIFEST"
+  fi
 
   # Dry run
   if $DRY_RUN; then
