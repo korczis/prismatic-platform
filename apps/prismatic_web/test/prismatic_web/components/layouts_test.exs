@@ -20,7 +20,7 @@ defmodule PrismaticWeb.LayoutsTest do
       result = Layouts.sidebar_link_classes(assigns, "/dashboard", [:dashboard])
 
       assert result =~ "text-white"
-      assert result =~ "bg-white/10"
+      assert result =~ "bg-indigo-600/20"
       assert result =~ "font-medium"
     end
 
@@ -30,7 +30,7 @@ defmodule PrismaticWeb.LayoutsTest do
 
       assert result =~ "text-gray-400"
       assert result =~ "hover:text-white"
-      assert result =~ "hover:bg-white/5"
+      assert result =~ "hover:bg-white/8"
     end
 
     test "matches by URI prefix when current_page is nil" do
@@ -38,7 +38,7 @@ defmodule PrismaticWeb.LayoutsTest do
       result = Layouts.sidebar_link_classes(assigns, "/dashboard", [])
 
       assert result =~ "text-white"
-      assert result =~ "bg-white/10"
+      assert result =~ "bg-indigo-600/20"
     end
 
     test "returns inactive when URI does not match prefix" do
@@ -82,7 +82,7 @@ defmodule PrismaticWeb.LayoutsTest do
 
       assert result =~ "flex items-center"
       assert result =~ "rounded-lg"
-      assert result =~ "transition-colors"
+      assert result =~ "transition-all"
     end
   end
 
@@ -96,7 +96,7 @@ defmodule PrismaticWeb.LayoutsTest do
       result = Layouts.sidebar_collapse_button_classes(assigns, ["/hub/dd"], [:dd, :dd_cases])
 
       assert result =~ "text-white"
-      assert result =~ "bg-white/10"
+      assert result =~ "bg-indigo-600/20"
     end
 
     test "returns active classes when URI matches any prefix" do

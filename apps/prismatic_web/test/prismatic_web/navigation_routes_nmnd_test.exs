@@ -16,88 +16,86 @@ defmodule PrismaticWeb.NavigationRoutesNMNDTest do
 
   @router PrismaticWeb.Router
 
-  # All sidebar navigation links extracted from app.html.heex
+  # All sidebar navigation links extracted from app.html.heex (5-section redesign 2026-03-27)
   @sidebar_links [
-    # MAIN
+    # 1. INVESTIGATE — Find out what you need to know
     {"/hub/dashboard", "Dashboard"},
-    {"/home", "Home"},
-    # INTELLIGENCE - OSINT
-    {"/hub/osint", "OSINT Hub"},
-    {"/hub/osint/analyze", "OSINT Analyze"},
+    {"/hub/dd/investigate", "New Investigation"},
+    {"/hub/dd/cases", "DD Cases"},
     {"/hub/osint/cases", "OSINT Cases"},
     {"/hub/investigations", "Investigations"},
-    {"/osint/public/email", "Email OSINT"},
-    {"/hub/osint/reports", "OSINT Reports"},
-    {"/hub/osint/graph", "OSINT Graph"},
+    {"/hub/dd/entities", "Entity Registry"},
+    {"/hub/czech-entities", "Czech Entities"},
+    {"/hub/dd/graph", "Evidence Graph"},
+    {"/hub/osint/tools", "OSINT Tools"},
     {"/hub/osint/eu/providers", "EU Providers"},
-    {"/hub/osint/toolbox", "OSINT Toolbox"},
     {"/hub/osint/google-dorks", "Google Dorks"},
-    # INTELLIGENCE - DD
-    {"/hub/dd", "DD Dashboard"},
-    {"/hub/dd/investigate", "DD Investigate"},
-    {"/hub/dd/cases", "DD Cases"},
-    {"/hub/dd/entities", "DD Entities"},
-    {"/hub/dd/graph", "DD Graph"},
-    {"/hub/dd/pipeline", "DD Pipeline"},
-    {"/hub/dd/bulk", "DD Bulk"},
-    # LEARNING
+    {"/hub/osint/reports", "Reports"},
+    # 2. MONITOR — Know the moment something changes
+    {"/hub/perimeter/assets", "Attack Surface Assets"},
+    {"/hub/perimeter/easm", "EASM Dashboard"},
+    {"/hub/perimeter/compliance", "Compliance"},
+    {"/hub/osint/breach", "Breach Detection"},
+    {"/hub/ai-drift/dashboard", "Drift Detection"},
+    {"/hub/intelligence/live", "Activity Feed"},
+    # 3. DECIDE — Score risk, compare options, act
+    {"/hub/enterprise/risk", "Risk Dashboard"},
+    {"/hub/dd/capital", "Vendor Assessment"},
+    {"/hub/enterprise/market", "Market Intelligence"},
+    {"/hub/analytics/dashboard", "Analytics"},
+    # 4. LEARN — Understand the evidence
     {"/hub/academy", "Academy"},
-    {"/hub/academy/cases", "Academy Cases"},
-    {"/hub/crisis/simulation-lab", "Crisis Simulation Lab"},
-    {"/hub/crisis/negotiation-trainer", "Crisis Negotiation Trainer"},
-    {"/hub/crisis/emergency-response", "Crisis Emergency Response"},
-    {"/labs", "Labs"},
-    {"/glossary", "Glossary"},
+    {"/hub/glossary", "Glossary"},
+    {"/hub/crisis/simulation-lab", "Simulation Lab"},
     {"/hub/prompts", "Prompt Library"},
-    # SECURITY
-    {"/hub/perimeter", "Perimeter Dashboard"},
-    {"/hub/perimeter/assets", "Perimeter Assets"},
-    {"/hub/perimeter/compliance", "Perimeter Compliance"},
-    {"/hub/perimeter/easm", "Perimeter EASM"},
-    # PLATFORM
-    {"/hub/agents", "Agents"},
-    {"/hub/kernel", "Kernel"},
+    # 5. SYSTEM — Configure, build, extend
+    # System > Overview
+    {"/hub/health-dashboard", "Health"},
+    {"/hub/observability/platform", "Observability"},
+    {"/hub/telemetry/dashboard", "Telemetry"},
+    {"/hub/system/command-center", "Command Center"},
+    # System > Agents
+    {"/hub/agents", "Agent Registry"},
+    {"/hub/agent-builder", "Agent Builder"},
+    {"/hub/agent-monitoring", "Agent Monitoring"},
+    {"/hub/societies", "Societies"},
+    # System > Pipelines
     {"/hub/mcp", "MCP"},
+    {"/hub/dd/pipeline", "DD Pipeline"},
+    {"/hub/dd/bulk", "Bulk Processing"},
+    # System > Knowledge
     {"/hub/blackboard", "Blackboard"},
-    {"/hub/analytics/dashboard", "Analytics Dashboard"},
-    {"/hub/commits", "Commits"},
-    {"/hub/api", "API Dashboard"},
-    # TOOLS
+    {"/hub/power-graph", "Knowledge Graph"},
+    {"/hub/prolog", "Prolog Engine"},
+    # System > LLM
     {"/hub/llm", "LLM Hub"},
     {"/hub/ide-revamped", "IDE"},
-    # DEVELOPER TOOLS
-    {"/dev/tools", "Dev Tools Overview"},
-    {"/dev/coverage", "Dev Coverage"},
-    {"/dev/docs", "Dev Documentation"},
-    {"/dev/tests", "Dev Test Dashboard"},
-    {"/dev/benchmarks", "Dev Benchmarks"},
-    {"/sdk/playground", "SDK Playground"},
-    # MONITORING
-    {"/hub/health-dashboard", "Health Dashboard"},
-    {"/hub/observability", "Observability"},
-    {"/hub/observability/platform", "Platform Observability"},
-    {"/hub/telemetry/dashboard", "Telemetry Dashboard"},
-    {"/hub/system/command-center", "Command Center"},
-    # OPERATIONS
+    {"/hub/prompt-ide", "Prompt IDE"},
+    # System > Operations
     {"/hub/ops/center", "Ops Center"},
-    {"/hub/mycelial/dashboard", "Mycelial Dashboard"},
-    {"/hub/mycelial/network", "Mycelial Network"},
-    {"/hub/mycelial/living", "Living Intelligence"},
+    {"/hub/mycelial/dashboard", "Mycelial"},
     {"/hub/autoevolve", "AutoEvolve"},
     {"/hub/autoheal", "AutoHeal"},
-    # ADMIN
-    {"/hub/system/health", "System Health"},
-    {"/hub/database/performance", "Database Performance"},
+    # System > Admin
+    {"/hub/kernel", "Kernel"},
     {"/hub/adapters", "Adapters"},
-    {"/hub/kernel/routes", "Routes Diagnostics"},
-    {"/hub/kernel/settings", "Kernel Settings"}
+    {"/hub/database/performance", "Database"},
+    {"/hub/kernel/routes", "Routes"},
+    {"/hub/kernel/settings", "Settings"},
+    {"/hub/api", "API"},
+    {"/hub/quality/reports", "Quality Reports"},
+    # System > Developer (dev-only, conditional)
+    {"/dev/tools", "Dev Overview"},
+    {"/dev/docs", "Dev Documentation"},
+    {"/dev/tests", "Dev Tests"},
+    {"/dev/benchmarks", "Dev Benchmarks"},
+    {"/hub/commits", "Changelog"}
   ]
 
-  # Platform Quick Links from platform_quick_links.ex
+  # Quick Links bar removed in 5-section redesign (2026-03-27)
+  # Keeping routes for backwards-compatible route existence verification
   @quick_links [
-    {"/labs", "Labs"},
     {"/hub/academy", "Academy"},
-    {"/hub/ide-revamped", "IDE"},
     {"/hub/dd/cases", "DD Cases"},
     {"/hub/llm", "LLM"},
     {"/hub/prompts", "Prompts"},
@@ -135,15 +133,15 @@ defmodule PrismaticWeb.NavigationRoutesNMNDTest do
 
   describe "Navigation Link Coverage" do
     @tag :navigation
-    test "all sidebar links are accounted for (minimum 62)" do
-      assert length(@sidebar_links) >= 62,
-             "Expected at least 62 sidebar links, got #{length(@sidebar_links)}"
+    test "all sidebar links are accounted for (minimum 56)" do
+      assert length(@sidebar_links) >= 56,
+             "Expected at least 56 sidebar links, got #{length(@sidebar_links)}"
     end
 
     @tag :navigation
-    test "all quick links are accounted for (minimum 9)" do
-      assert length(@quick_links) >= 9,
-             "Expected at least 9 quick links, got #{length(@quick_links)}"
+    test "all quick links are accounted for (minimum 7)" do
+      assert length(@quick_links) >= 7,
+             "Expected at least 7 quick links, got #{length(@quick_links)}"
     end
 
     @tag :navigation
