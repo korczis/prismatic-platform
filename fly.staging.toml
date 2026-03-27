@@ -59,7 +59,7 @@ kill_timeout = '30s'
   QUANTUM_SECURITY_LEVEL = 'high'
 
 [[mounts]]
-  source = 'prismatic_prod_data'
+  source = 'prismatic_staging_data'
   destination = '/app/data'
   initial_size = '5gb'
 
