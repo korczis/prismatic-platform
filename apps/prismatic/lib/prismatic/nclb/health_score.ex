@@ -86,17 +86,21 @@ defmodule Prismatic.NCLB.HealthScore do
 
   @doc """
   Compute doctrine enforcement coverage: ratio of materially enforced pillars.
+
+  Distinguishes between pre-commit blocking (strongest enforcement) and
+  CI-only enforcement (blocks in CI but not at commit time).
   """
   @spec compute_doctrine_coverage(map()) :: %{score: float(), detail: String.t()}
   def compute_doctrine_coverage(truth) do
     total_pillars = truth.doctrines.pillar_count
 
-    # Dynamically compute enforcement by checking pre-commit hook config
-    {blocking, advisory} = count_enforced_pillars()
+    # Dynamically compute enforcement at each layer
+    {precommit_blocking, ci_only, unenforced} = count_enforced_pillars()
 
+    # Scoring: pre-commit blocking = full weight, CI-only = 0.7 weight, unenforced = 0
     score =
       if total_pillars > 0 do
-        (blocking + advisory * 0.5) / total_pillars
+        (precommit_blocking + ci_only * 0.7) / total_pillars
       else
         0.0
       end
@@ -104,7 +108,8 @@ defmodule Prismatic.NCLB.HealthScore do
     %{
       score: Float.round(min(score, 1.0), 3),
       weight: 0.25,
-      detail: "#{blocking} blocking + #{advisory} advisory of #{total_pillars} pillars"
+      detail:
+        "#{precommit_blocking} pre-commit blocking + #{ci_only} CI-only + #{unenforced} unenforced of #{total_pillars} pillars"
     }
   end
 
@@ -275,27 +280,15 @@ defmodule Prismatic.NCLB.HealthScore do
           end
 
         if map_size(claims) == 0 do
-          # Fallback: use PlatformTruth as both claimed and actual (score = 1.0)
-          truth = PlatformTruth.compute_all()
-
-          %{
-            "aiad_agents" => truth.agents.count,
-            "aiad_commands" => truth.commands.count,
-            "umbrella_apps" => truth.apps.count
-          }
+          # No parseable claims found - return empty map (score will be 0.0)
+          %{}
         else
           claims
         end
 
       {:error, _} ->
-        # Can't read CLAUDE.md - use truth values as claims (neutral score)
-        truth = PlatformTruth.compute_all()
-
-        %{
-          "aiad_agents" => truth.agents.count,
-          "aiad_commands" => truth.commands.count,
-          "umbrella_apps" => truth.apps.count
-        }
+        # Can't read CLAUDE.md - no claims can be validated, accuracy is zero
+        %{}
     end
   end
 
@@ -303,14 +296,23 @@ defmodule Prismatic.NCLB.HealthScore do
     str |> String.replace(",", "") |> String.to_integer()
   end
 
-  # Dynamically count enforced doctrine pillars from pre-commit hook.
-  # Uses PlatformTruth.parse_precommit_blocking_pillars/0 as single source of truth
-  # for pre-commit parsing logic.
+  # Dynamically count enforced doctrine pillars at each enforcement layer.
+  #
+  # Returns {precommit_blocking, ci_only, unenforced} where:
+  # - precommit_blocking: pillars that block at git commit time (strongest)
+  # - ci_only: pillars enforced in CI but not pre-commit
+  # - unenforced: declared pillars with no enforcement
   defp count_enforced_pillars do
-    blocking_pillars = PlatformTruth.parse_precommit_blocking_pillars()
-    blocking = length(blocking_pillars)
+    precommit_pillars = PlatformTruth.parse_precommit_blocking_pillars()
+    ci_pillars = PlatformTruth.parse_ci_doctrine_pillars()
 
-    # Advisory = pillars with real check modules but not in blocking path
+    precommit_blocking = length(precommit_pillars)
+
+    # CI-only = pillars in CI but NOT in pre-commit
+    ci_only_pillars = ci_pillars -- precommit_pillars
+    ci_only = length(ci_only_pillars)
+
+    # Total with code = all implemented doctrine checker modules
     total_with_code =
       Path.wildcard(
         Path.join([
@@ -322,8 +324,10 @@ defmodule Prismatic.NCLB.HealthScore do
       |> Enum.reject(&String.ends_with?(&1, "doctest_analyzer.ex"))
       |> length()
 
-    advisory = max(0, total_with_code - blocking)
+    # Unenforced = implemented modules not in any enforcement path
+    total_enforced = length(Enum.uniq(precommit_pillars ++ ci_pillars))
+    unenforced = max(0, total_with_code - total_enforced)
 
-    {blocking, advisory}
+    {precommit_blocking, ci_only, unenforced}
   end
 end

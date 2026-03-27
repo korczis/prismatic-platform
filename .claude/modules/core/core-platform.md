@@ -1,9 +1,9 @@
 # Core Platform Module
 
 ## Platform Statistics (Dynamically Validated)
-- **AIAD Agents**: 1,091 (all domains + real-time discovery)
+- **AIAD Agents**: 552 (all domains + real-time discovery)
 - **AIAD Commands**: 228 verified commands
-- **Umbrella Apps**: 142 (run `mix truth.report` for current .ex/.exs counts)
+- **Umbrella Apps**: 110 (run `mix truth.report` for current .ex/.exs counts)
 - **Source Files**: Run `mix truth.report` (canonical source: PlatformTruth.compute_source_files/0)
 - **Test Files**: Run `mix truth.report` (canonical source: PlatformTruth.compute_test_files/0)
 - **Quality Score**: Run `mix health.score` (canonical source: HealthScore.compute/0)
@@ -23,12 +23,12 @@ All statistics dynamically calculated via `mix stats --summary`. No hardcoded va
 - 18-Pillar Doctrine Engine (2026-03-26): `mix check.doctrines` with RDME+NLLB+HYGIENE (18 enforceable pillars)
 - i18n Complete (2026-03-25): Czech/English locale switching with Gettext + LocaleController
 - Quality Reports Dashboard (2026-03-25): /hub/quality-reports with ExUnit/Benchee formatters
-- 100% README Coverage (2026-03-25): All 142 apps have READMEs with parent links
-- 100% LiveView Tests (2026-03-25): 428/428 routes tested
+- 100% README Coverage (2026-03-25): All 94 apps have READMEs with parent links
+- 100% LiveView Tests (2026-03-25): 428/428 routes tested (snapshot from 2026-03-25, not continuously validated)
 - Benchee 363 Routes (2026-03-25): 10 benchmark files across all route categories
 - Singularity Self-Healing (2026-03-24): SupervisionIntrospector + RemediationRegistry
 - Error Feed (2026-03-24): Real-time at /admin/error-feed with PatternTracker
-- Playwright Complete (2026-03-24): 31 specs, ~880 tests, 97.8% crawl
+- Playwright Complete (2026-03-24): 46 specs, ~1,059 tests, 97.8% crawl
 - Anti-Drift (2026-03-24): `mix prismatic.stats.validate` with 15/15 claims
 - Zero Warnings (2026-03-25): Core app warnings eliminated (some cross-app warnings remain in prismatic_mcp)
 - DD Cases REST API (2026-03-19): CRUD at /api/v1/dd/cases + iterative DD workflow

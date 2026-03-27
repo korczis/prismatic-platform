@@ -140,20 +140,7 @@ defmodule Prismatic.NCLB.PlatformTruth do
   """
   @spec compute_ci_blocking_pillars() :: %{count: non_neg_integer(), pillars: [String.t()]}
   def compute_ci_blocking_pillars do
-    mix_exs = Path.join(platform_root(), "mix.exs")
-
-    pillars =
-      case File.read(mix_exs) do
-        {:ok, content} ->
-          case Regex.run(~r/check\.doctrines\s+--pillar\s+([\w,]+)/, content) do
-            [_, pillars_str] -> String.split(pillars_str, ",", trim: true)
-            _ -> []
-          end
-
-        {:error, _} ->
-          []
-      end
-
+    pillars = parse_ci_doctrine_pillars()
     %{count: length(pillars), pillars: pillars}
   end
 
@@ -249,12 +236,17 @@ defmodule Prismatic.NCLB.PlatformTruth do
   end
 
   @doc """
-  Count AIAD agents (.agent.md files in .aiad/agents/).
+  Count AIAD agents (.agent.md files in .aiad/agents/, excluding backups/).
   """
   @spec compute_agents() :: %{count: non_neg_integer()}
   def compute_agents do
     agents_dir = Path.join(platform_root(), ".aiad/agents")
-    count = count_files_matching(agents_dir, &String.ends_with?(&1, ".agent.md"))
+
+    count =
+      count_files_matching(agents_dir, fn path ->
+        String.ends_with?(path, ".agent.md") and not String.contains?(path, "/backups/")
+      end)
+
     %{count: count}
   end
 
@@ -791,9 +783,13 @@ defmodule Prismatic.NCLB.PlatformTruth do
 
     case File.read(mix_exs) do
       {:ok, content} ->
-        # Look for check.doctrines --pillar in the check.ci alias
-        case Regex.run(~r/check\.doctrines\s+--pillar\s+([\w,]+)/, content) do
-          [_, pillars_str] -> String.split(pillars_str, ",", trim: true)
+        # Match check.doctrines --pillar WITHOUT --changed (CI alias).
+        # The pre-commit alias uses --changed --pillar, so we scan all matches
+        # and pick the one that starts directly with --pillar (no --changed prefix).
+        Regex.scan(~r/check\.doctrines\s+(.*?)--pillar\s+([\w,]+)/, content)
+        |> Enum.find(fn [_, flags, _] -> not String.contains?(flags, "--changed") end)
+        |> case do
+          [_, _, pillars_str] -> String.split(pillars_str, ",", trim: true)
           _ -> []
         end
 
@@ -803,16 +799,35 @@ defmodule Prismatic.NCLB.PlatformTruth do
   end
 
   @doc """
-  Parse the pre-commit hook to extract blocking doctrine pillars.
+  Parse the pre-commit alias to extract blocking doctrine pillars.
 
-  DEPRECATED: The pre-commit hook no longer uses --pillar flags.
-  Use parse_ci_doctrine_pillars/0 for the canonical CI enforcement list.
-  Kept for backwards compatibility with HealthScore.
+  Reads the `check.precommit` alias from mix.exs and extracts the pillar list
+  from the `check.doctrines --pillar` flag. This is a subset of CI pillars,
+  representing what actually blocks at commit time.
+
+  Returns the list of pillar name strings (e.g. ["zero", "seal", "perf", ...]).
   """
   @spec parse_precommit_blocking_pillars() :: [String.t()]
   def parse_precommit_blocking_pillars do
-    # Delegate to CI pillars - pre-commit no longer has --pillar flags
-    parse_ci_doctrine_pillars()
+    mix_exs = Path.join(platform_root(), "mix.exs")
+
+    case File.read(mix_exs) do
+      {:ok, content} ->
+        # Extract the check.precommit alias block and find its --pillar flag.
+        # The alias is defined as a list of strings under "check.precommit":
+        # We look for check.doctrines lines that follow the check.precommit key
+        # and use --changed (which distinguishes it from check.ci).
+        case Regex.run(
+               ~r/check\.doctrines\s+--changed\s+--pillar\s+([\w,]+)/,
+               content
+             ) do
+          [_, pillars_str] -> String.split(pillars_str, ",", trim: true)
+          _ -> []
+        end
+
+      {:error, _} ->
+        []
+    end
   end
 
   @doc """

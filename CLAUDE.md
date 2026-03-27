@@ -2,7 +2,7 @@
 
 **Version**: 18.4.0
 **Last Updated**: 2026-03-26
-**Platform Statistics**: 1,091 AIAD agents | 228 AIAD commands | 142 apps | 17,606 source files | 6,377 test files | **Health Score: `mix health.score`** | Validated by `mix prismatic.stats.validate`
+**Platform Statistics**: 552 AIAD agents | 228 AIAD commands | 94 apps | 14,768 source files | 6,045 test files | **Health Score: `mix health.score`** | Validated by `mix prismatic.stats.validate`
 **Doctrine**: **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE** - 18-pillar enforcement: architecture, execution, permanence, design system, time discipline, evidence validation, testing assurance, runtime safety, performance gates, security locks, dependency hygiene, documentation completeness, observability enforcement, traceability linkage, knowledge coverage, README enforcement, link integrity, repository hygiene
 
 ---
@@ -14,7 +14,7 @@
 | **Task Type** | **→ Load This Module** | **Purpose** |
 |---------------|----------------------|-------------|
 | **Platform Understanding** | [📊 Core Platform](.claude/modules/core/core-platform.md) | Statistics, achievements, current state |
-| **Agent Selection/Usage** | [🤖 Agent Hub](AGENTS.md) + [Coordination](.claude/modules/domains/agents/agent-coordination.md) | 1,091 agents, command patterns, routing |
+| **Agent Selection/Usage** | [🤖 Agent Hub](AGENTS.md) + [Coordination](.claude/modules/domains/agents/agent-coordination.md) | 552 agents, command patterns, routing |
 | **Development Work** | [💻 Development](.claude/modules/domains/development/development.md) | Elixir/OTP standards, best practices, tools |
 | **Feature Usage** | [⚡ Features](.claude/modules/domains/features/features.md) | OSINT, Academy, API, Perimeter, DD systems |
 | **Security Tasks** | [🛡️ Security](.claude/modules/domains/security/security.md) | Color-teams, threat analysis, security ops |
@@ -210,7 +210,7 @@
                     <li>• README.md in every app</li>
                     <li>• Parent navigation links</li>
                     <li>• Standard structure enforced</li>
-                    <li>• 142/142 apps covered</li>
+                    <li>• 110/94 apps covered</li>
                 </ul>
             </div>
             <div class="p-4 bg-fuchsia-900/50 border border-fuchsia-500 rounded">
@@ -573,35 +573,24 @@ Evidence Status: ✅ Claims automatically synchronized across docs
 
 ### **🛡️ COMMIT VALIDATION & ENFORCEMENT** (AUTOMATIC REJECTION)
 
-**Pre-Commit Hook Validation** (MANDATORY):
+**Pre-Commit Hook Validation** (what actually runs at commit time):
 ```bash
-# All commits automatically validated against:
-✅ 3NL Architecture Compliance Check
-✅ NMND Doctrine Compliance Check
-✅ NWB Architecture Validation
-✅ FLLM Design System Compliance Check
-✅ M5M Granular Execution Validation
-✅ NCLB Evidence Validation (All Claims Verified)
-✅ Test File Existence Verification (changed modules)
-✅ Quality Gates Validation
-✅ No Shortcut Detection
-✅ Permanent Solution Verification
-✅ Flowbite Component Pattern Validation
-✅ Step Duration Compliance Validation
-✅ Cross-Platform Claim Consistency Check
-✅ TACH Test File Existence Enforcement (changed modules must have test files)
-✅ TACH Public Function Coverage Validation (advisory)
-✅ TACH Test Quality Check (advisory)
-✅ ZERO Runtime Error Prevention (bare rescue, String.to_atom, unsafe binary)
-✅ PERF Performance Anti-Pattern Detection (N+1, unbounded, blocking)
-✅ SEAL Security Enforcement (SQL injection, secrets, code eval)
-✅ DEPS Dependency Hygiene (overrides, versions, git branches)
-✅ DOCS Documentation Completeness (@moduledoc, @doc + iex> doctests, @spec)
-✅ OTEL Observability Enforcement (telemetry, logging, instrumentation)
-✅ GITL Traceability (conventional commit format validation)
-✅ KNOW Knowledge Coverage (glossary for new modules, advisory)
-✅ RDME README Enforcement (README.md presence, parent links, standard structure)
-✅ NLLB Link Integrity (internal links resolve, no dead documentation links)
+# Pre-commit (grep-based, fast):
+✅ ZERO: grep scan for String.to_atom in staged lib/ files — BLOCKS
+✅ SEAL: grep scan for hardcoded secret patterns in staged files — BLOCKS
+
+# Pre-commit (mix tasks):
+✅ mix format --check-formatted — BLOCKS
+✅ mix compile --warnings-as-errors --force — BLOCKS
+✅ mix truth.validate — BLOCKS
+✅ mix credo --mute-exit-status — ADVISORY
+```
+
+**CI Doctrine Validation** (runs via `mix check.doctrines` in CI pipeline):
+```bash
+# Full 17-pillar doctrine enforcement (3NL has no enforcement module):
+✅ NMND, NWB, FLLM, M5M, NCLB, TACH, ZERO, PERF, SEAL,
+   DEPS, DOCS, OTEL, GITL, KNOW, RDME, NLLB, HYGIENE
 ```
 
 **Automatic Rejection Criteria**:
@@ -719,7 +708,7 @@ just deploy-dry-run production           # Preview deployment pipeline without e
 /perimeter                              # External Attack Surface Management
 /academy                                # Interactive learning
 /api/v1/health                          # Auto-introspecting API health
-/osint/toolbox                          # 128 self-registering OSINT adapters
+/osint/toolbox                          # 123+ self-registering OSINT adapters
 ```
 
 ---
@@ -736,7 +725,7 @@ just deploy-dry-run production           # Preview deployment pipeline without e
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-blue-200 text-sm font-medium">AIAD Agents</p>
-                <p class="text-3xl font-bold text-blue-100">1,091</p>
+                <p class="text-3xl font-bold text-blue-100">552</p>
                 <p class="text-xs text-blue-300">all domains + real-time discovery</p>
             </div>
             <div class="p-3 bg-blue-600 rounded-lg">
@@ -764,7 +753,7 @@ just deploy-dry-run production           # Preview deployment pipeline without e
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-purple-200 text-sm font-medium">Umbrella Apps</p>
-                <p class="text-3xl font-bold text-purple-100">142</p>
+                <p class="text-3xl font-bold text-purple-100">110</p>
                 <p class="text-xs text-purple-300">dynamic - run mix prismatic.stats.validate</p>
             </div>
             <div class="p-3 bg-purple-600 rounded-lg">
@@ -792,8 +781,8 @@ just deploy-dry-run production           # Preview deployment pipeline without e
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-red-200 text-sm font-medium">Enforcement</p>
-                <p class="text-3xl font-bold text-red-100">2+16</p>
-                <p class="text-xs text-red-300">pre-commit layers + CI doctrine pillars</p>
+                <p class="text-3xl font-bold text-red-100">9+17</p>
+                <p class="text-xs text-red-300">pre-commit blocking pillars + CI doctrine pillars</p>
             </div>
             <div class="p-3 bg-red-600 rounded-lg">
                 <span class="text-2xl">🔐</span>
@@ -822,11 +811,11 @@ just deploy-dry-run production           # Preview deployment pipeline without e
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="flex items-center space-x-3">
                 <span class="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded">⚡ Pre-commit</span>
-                <span class="text-gray-300">Pre-commit: grep ZERO/SEAL + mix check.precommit (format, compile, truth.validate). CI: 16 doctrine pillars via mix check.doctrines</span>
+                <span class="text-gray-300">Pre-commit: 9 blocking pillars (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DOCS/DEPS/RDME). CI: 17 doctrine pillars via mix check.doctrines</span>
             </div>
             <div class="flex items-center space-x-3">
                 <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded">🔧 CI</span>
-                <span class="text-gray-300">18 pillars defined (6 strong, 3 moderate, 9 advisory)</span>
+                <span class="text-gray-300">18 pillars defined, 17 enforced in CI (3NL has no enforcement module)</span>
             </div>
             <div class="flex items-center space-x-3">
                 <span class="bg-purple-100 text-purple-800 text-xs font-medium px-2.5 py-0.5 rounded">🧪 Testing</span>
@@ -899,7 +888,7 @@ just deploy-dry-run production           # Preview deployment pipeline without e
 All platform statistics are now dynamically calculated from filesystem scanning.
 
 ### **📊 Dynamic Statistics Engine Features**
-- ✅ **Real-Time Agent Discovery**: Live scanning of .aiad/agents/ directory (1,091 agents monitored)
+- ✅ **Real-Time Agent Discovery**: Live scanning of .aiad/agents/ directory (552 agents monitored)
 - ✅ **Automatic Code Metrics**: Dynamic LOC estimation across all source files (run `mix prismatic.stats.validate` for current count)
 - ✅ **Live Command Counting**: Auto-discovery of AIAD commands and Mix tasks (228 commands)
 - ✅ **ETS-Based Registry**: Sub-millisecond access to all platform metrics
@@ -921,8 +910,8 @@ mix stats.update_docs --force       # Force regenerate documentation from live d
 ### **🎖️ Quality Standards**
 - **Health Score**: Computed by `mix health.score` (no hand-maintained values)
 - **Compilation**: Some cross-app warnings remain; core app warnings eliminated
-- **1,091 Agents**: All discovered and validated by `mix prismatic.stats.validate`
-- **9/18 Pillars Blocking**: Pre-commit enforces ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DOCS/DEPS/RDME
+- **552 Agents**: All discovered and validated by `mix prismatic.stats.validate`
+- **9/18 Pillars Blocking**: Pre-commit enforces ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DOCS/DEPS/RDME. CI enforces 17 pillars (3NL has no enforcement module).
 
 ---
 
@@ -1023,7 +1012,7 @@ try {
 | **Resource** | **Purpose** | **Location** |
 |-------------|-------------|--------------|
 | **[🤖 Agent Hub](AGENTS.md)** | Complete agent ecosystem navigation | Root |
-| **[📋 Agent Registry](.claude/AGENT_REGISTRY.md)** | 1,091-agent catalog with search | `.claude/` |
+| **[📋 Agent Registry](.claude/AGENT_REGISTRY.md)** | 552-agent catalog with search | `.claude/` |
 | **[⚡ Command Registry](.claude/COMMAND_REGISTRY.md)** | 228 AIAD commands + mix tasks | `.claude/` |
 | **[🔍 Knowledge Index](.claude/KNOWLEDGE_INDEX.md)** | 21,001+ document cross-reference | `.claude/` |
 | **[📊 Architecture Graphs](.claude/graphs/)** | AIAD/Claude infrastructure visualizations | `.claude/graphs/` |
@@ -1054,7 +1043,7 @@ try {
 - **Version 18**: Current platform version
 - **Health Score**: Computed by `mix health.score` (dynamic)
 - **Multi-layer validation**: Pre-commit + CI enforcement active
-- **18 pillars**: Pre-commit enforces ZERO/SEAL (grep) + format/compile/truth.validate (mix). CI enforces 16 pillars via mix check.doctrines. 3NL has no enforcement module.
+- **18 pillars**: Pre-commit blocks 9 pillars (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DOCS/DEPS/RDME). CI enforces 17 pillars via mix check.doctrines. 3NL has no enforcement module.
 
 ### Evolution Commands
 ```bash
@@ -1077,4 +1066,4 @@ mix quality.gates                # Quality gates validation
 ---
 
 *Built with precision. Ready for the future.*
-*Version 18.0.0 | Modular Architecture | Claude Opus 4.6 | 2026-03-24*
+*Version 18.4.0 | Modular Architecture | Claude Opus 4.6 | 2026-03-27*

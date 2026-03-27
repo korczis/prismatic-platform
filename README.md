@@ -11,7 +11,7 @@
 
 ## What is Prismatic?
 
-Prismatic is a monorepo intelligence platform with **142 OTP applications** in a single Elixir umbrella, covering OSINT, due diligence, security analysis, and AI-orchestrated development. It uses Phoenix LiveView for real-time dashboards, OTP supervision trees for fault tolerance, and an 18-pillar automated governance system that validates every commit.
+Prismatic is a monorepo intelligence platform with **110 OTP applications** in a single Elixir umbrella, covering OSINT, due diligence, security analysis, and AI-orchestrated development. It uses Phoenix LiveView for real-time dashboards, OTP supervision trees for fault tolerance, and an 18-pillar automated governance system that validates every commit.
 
 ### At a Glance
 
@@ -19,12 +19,12 @@ Prismatic is a monorepo intelligence platform with **142 OTP applications** in a
 
 | Metric | Value |
 |--------|-------|
-| **Umbrella Apps** | 142 |
-| **Source Files** | 17,606 `.ex`/`.exs` files |
-| **Test Files** | 6,377 |
-| **AIAD Agents** | 1,091 |
+| **Umbrella Apps** | 110 |
+| **Source Files** | 14,768 `.ex`/`.exs` files |
+| **Test Files** | 6,045 |
+| **AIAD Agents** | 552 |
 | **AIAD Commands** | 228 |
-| **Mix Task Files** | 615 |
+| **Mix Task Files** | 506 |
 | **Pre-commit Hooks** | 21 scripts |
 | **Hex Dependencies** | 237 |
 | **Elixir** | 1.19+ / OTP 28 |
@@ -73,17 +73,17 @@ mix phx.server
 Frontend : Phoenix LiveView, TailwindCSS, Flowbite, Alpine.js, Chart.js, Cytoscape.js
 Backend  : Elixir 1.19, Phoenix 1.7, OTP 28, GenServer, Supervision Trees
 Storage  : PostgreSQL, ETS, Meilisearch, KuzuDB (graph), DuckDB
-AI/ML    : 1,091 AIAD agents, MCP servers, Ollama, Claude integration
+AI/ML    : 552 AIAD agents, MCP servers, Ollama, Claude integration
 DevOps   : GitLab CI/CD, GitHub Actions, Fly.io, Docker
 ```
 
 ### Umbrella Structure
 
-The platform is organized as an Elixir umbrella with 142 applications grouped by domain:
+The platform is organized as an Elixir umbrella with 110 applications grouped by domain:
 
 ```
 apps/
-├── prismatic/                    # Core business logic (32K LOC)
+├── prismatic/                    # Core business logic
 ├── prismatic_web/                # Phoenix LiveView dashboards
 ├── prismatic_api/                # REST API with OpenAPI auto-discovery
 ├── prismatic_agents/             # Agent runtime and coordination
@@ -91,7 +91,7 @@ apps/
 ├── prismatic_dd/                 # Due diligence investigation system
 │
 ├── prismatic_osint_core/         # OSINT framework
-├── prismatic_osint_sources/      # 128 OSINT adapters (self-registering)
+├── prismatic_osint_sources/      # 123+ OSINT adapters (self-registering)
 ├── prismatic_osint_network/      # Network reconnaissance tools
 ├── prismatic_osint_eu_institutions/ # EU institutional data
 │
@@ -136,7 +136,7 @@ apps/
 
 ### OSINT Intelligence
 
-128 self-registering OSINT adapters across 7 categories:
+123+ self-registering OSINT adapters across 7 categories:
 
 | Category | Count | Examples |
 |----------|-------|---------|
@@ -273,7 +273,7 @@ The platform uses [AIAD (AI-Assisted Development)](.aiad/README.md) — a vendor
 
 ```
 .aiad/
-├── agents/     # 1,091 agent specifications (.agent.md)
+├── agents/     # 552 agent specifications (.agent.md)
 ├── commands/   # 228 command definitions (.cmd.md)
 ├── doctrine/   # Enforcement doctrines
 ├── policies/   # Quality and compliance policies
@@ -343,18 +343,18 @@ docker run -p 4000:4000 prismatic
 
 ```
 prismatic-platform/
-├── apps/                       # 142 umbrella applications
+├── apps/                       # 110 umbrella applications
 ├── config/                     # Shared configuration
 ├── priv/                       # Static assets and migrations
 ├── .aiad/                      # AIAD agent ecosystem
-│   ├── agents/                 # 1,091 agent specs
+│   ├── agents/                 # 552 agent specs
 │   ├── commands/               # 228 commands
 │   ├── policies/               # Quality policies
 │   └── doctrine/               # Enforcement doctrines
 ├── .claude/                    # Claude Code integration
 │   ├── modules/                # Modular documentation
 │   ├── skills/                 # 340+ slash commands
-│   ├── workflows/              # 79 workflows
+│   ├── workflows/              # 43 workflows
 │   └── AGENT_REGISTRY.md       # Agent catalog
 ├── .githooks/                  # 21 pre-commit hooks
 │   └── pre-commit.d/           # Hook scripts
@@ -379,7 +379,7 @@ prismatic-platform/
 |----------|-------------|
 | [CLAUDE.md](CLAUDE.md) | AI agent development guide + doctrine enforcement |
 | [AGENTS.md](AGENTS.md) | Agent ecosystem navigation hub |
-| [.claude/AGENT_REGISTRY.md](.claude/AGENT_REGISTRY.md) | 1,091-agent searchable catalog |
+| [.claude/AGENT_REGISTRY.md](.claude/AGENT_REGISTRY.md) | 552-agent searchable catalog |
 | [.claude/COMMAND_REGISTRY.md](.claude/COMMAND_REGISTRY.md) | Complete command reference |
 | [.aiad/README.md](.aiad/README.md) | AIAD standard specification |
 | [docs/development/ULTIMATE_BEST_PRACTICES_GUIDE.md](docs/development/ULTIMATE_BEST_PRACTICES_GUIDE.md) | Elixir/Phoenix/LiveView best practices |

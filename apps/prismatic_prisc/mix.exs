@@ -52,7 +52,6 @@ defmodule PrismaticPrisc.MixProject do
       # Umbrella dependencies
       {:prismatic_core, in_umbrella: true},
       {:prismatic_blackboard, in_umbrella: true},
-      {:social_vault, in_umbrella: true},
 
       # Database
       {:ecto_sql, "~> 3.12"},
