@@ -636,6 +636,22 @@ if is_prod do
     host: meilisearch_host,
     api_key: meilisearch_api_key
 
+  config :prismatic_dd, :scheduler,
+    enabled: System.get_env("DD_SCHEDULER_ENABLED", "true") == "true",
+    intervals: %{
+      forbes: 168,
+      parliament: 24,
+      senate: 24,
+      local_gov: 168,
+      sanctions: 24,
+      pep: 24,
+      top_firms: 24,
+      ares_sweep: 24,
+      isir: 24,
+      isds: 168,
+      court_parties: 24
+    }
+
   # ============================================================================
   # DUE DILIGENCE (DD) CONFIGURATION
   # ============================================================================
@@ -645,12 +661,9 @@ if is_prod do
   config :prismatic_dd,
     data_dir: System.get_env("DD_DATA_DIR") || "/app/data/dd",
     persist_to_postgres: System.get_env("DD_PERSIST_TO_POSTGRES", "true") == "true",
+    # ============================================================================
+    # MEILISEARCH CONFIGURATION
     repo: Prismatic.Repo
-
-  config :prismatic_hawkeye, PrismaticHawkeye.Repo, hawkeye_db_config
-
-  # ============================================================================
-  # MEILISEARCH CONFIGURATION
 
   # ============================================================================
   # ============================================================================
@@ -659,11 +672,13 @@ if is_prod do
   # ============================================================================
   # Env var fallback chain: MEILISEARCH_HOST (Fly secret) > MEILISEARCH_URL (fly.toml) > localhost
   # PrismaticIrPvm shares the same database as the main repos
-  # API key: MEILISEARCH_API_KEY (Fly secret) > MEILISEARCH_MASTER_KEY (legacy)
+  config :prismatic_hawkeye, PrismaticHawkeye.Repo, hawkeye_db_config
 
   config :prismatic_ir_pvm, PrismaticIrPvm.Repo, db_config
 
   # ============================================================================
+  # API key: MEILISEARCH_API_KEY (Fly secret) > MEILISEARCH_MASTER_KEY (legacy)
+
   # OSINT SOURCES API KEYS CONFIGURATION
   # ============================================================================
   # Hlídač státu (Czech State Watchdog) - Public contracts and transparency data

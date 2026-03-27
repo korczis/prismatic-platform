@@ -37,9 +37,14 @@ defmodule PrismaticDd.Scheduler do
   """
 
   use GenServer
-  require Logger
 
-  alias PrismaticDd.{Client, Loader}
+  alias Ecto.Adapters.SQL
+  alias Ecto.Query.CompileError
+  alias PrismaticDd.Client
+  alias PrismaticDd.Loader
+  alias PrismaticDd.Schemas.LoadRun
+
+  require Logger
 
   @default_intervals %{
     sanctions: 1,
@@ -116,7 +121,9 @@ defmodule PrismaticDd.Scheduler do
 
     state =
       if enabled do
-        schedule_all_with_persistence(state)
+        state = schedule_all_with_persistence(state)
+        # Trigger initial seed for groups that have never run
+        schedule_initial_seed(state)
       else
         Logger.info("[DD.Scheduler] Disabled by configuration")
         state
@@ -197,10 +204,11 @@ defmodule PrismaticDd.Scheduler do
     state = %{
       state
       | active_runs: MapSet.delete(state.active_runs, group),
-        last_runs: Map.put(state.last_runs, group, %{
-          completed_at: DateTime.utc_now(),
-          result: result
-        })
+        last_runs:
+          Map.put(state.last_runs, group, %{
+            completed_at: DateTime.utc_now(),
+            result: result
+          })
     }
 
     broadcast({:schedule_tick, group, Map.get(state.next_runs, group)})
@@ -267,10 +275,11 @@ defmodule PrismaticDd.Scheduler do
     persisted_next_run = Map.get(state.next_runs, group)
 
     {next_run, delay_ms} =
-      if persisted_next_run && DateTime.compare(persisted_next_run, now) == :gt do
+      if persisted_next_run && DateTime.after?(persisted_next_run, now) do
         # Use persisted time and calculate remaining delay
         delay = DateTime.diff(persisted_next_run, now, :millisecond)
-        delay = max(0, delay)  # Ensure non-negative
+        # Ensure non-negative
+        delay = max(0, delay)
         {persisted_next_run, delay}
       else
         # Schedule for next interval
@@ -296,6 +305,26 @@ defmodule PrismaticDd.Scheduler do
     }
   end
 
+  @initial_seed_groups [:forbes, :parliament, :senate, :local_gov]
+
+  defp schedule_initial_seed(state) do
+    never_run_groups =
+      Enum.reject(@initial_seed_groups, fn group -> Map.has_key?(state.last_runs, group) end)
+
+    if never_run_groups != [] do
+      Logger.info("[DD.Scheduler] Initial seed scheduled for groups with no history: #{inspect(never_run_groups)}")
+
+      # Stagger initial seeds: 10s, 20s, 30s, 40s to avoid thundering herd
+      never_run_groups
+      |> Enum.with_index(1)
+      |> Enum.each(fn {group, index} ->
+        Process.send_after(self(), {:scheduled_run, group}, index * 10_000)
+      end)
+    end
+
+    state
+  end
+
   defp cancel_all_timers(state) do
     Enum.each(state.timers, fn {_group, timer} ->
       Process.cancel_timer(timer)
@@ -313,114 +342,117 @@ defmodule PrismaticDd.Scheduler do
   defp broadcast(message) do
     Phoenix.PubSub.broadcast(Prismatic.PubSub, "dd:pipeline", message)
   rescue
-    _ -> :ok
+    e in [ArgumentError, RuntimeError] ->
+      Logger.warning("[DD.Scheduler] Broadcast failed: #{Exception.message(e)}")
+      :ok
   end
 
   # Persistence functions for surviving restarts
 
   defp restore_next_runs do
-    try do
-      # Query latest load runs to determine when each group last ran + interval
-      query = """
-      SELECT source_group, MAX(started_at) as last_run_at
-      FROM dd_load_runs
-      WHERE status = 'completed'
-      GROUP BY source_group
-      """
+    # Query latest load runs to determine when each group last ran + interval
+    query = """
+    SELECT source_group, MAX(started_at) as last_run_at
+    FROM dd_load_runs
+    WHERE status = 'completed'
+    GROUP BY source_group
+    """
 
-      results = Ecto.Adapters.SQL.query!(Prismatic.Repo, query)
+    results = SQL.query!(Prismatic.Repo, query)
 
-      last_runs =
-        Enum.into(results.rows, %{}, fn [group, last_run_at] ->
-          {String.to_existing_atom(group), last_run_at}
-        end)
-
-      # Calculate next run times based on intervals
-      Enum.into(@default_intervals, %{}, fn {group, hours} ->
-        case Map.get(last_runs, group) do
-          nil ->
-            # No previous run, schedule for now
-            {group, DateTime.utc_now()}
-
-          last_run ->
-            # Add interval to last run time
-            next_run = DateTime.add(last_run, hours * 3600, :second)
-            {group, next_run}
-        end
+    last_runs =
+      Map.new(results.rows, fn [group, last_run_at] ->
+        {String.to_existing_atom(group), last_run_at}
       end)
-    rescue
-      error in Ecto.Query.CompileError ->
-        Logger.debug("[DD.Scheduler] Database schema not ready for next runs restoration: #{inspect(error)}")
-        %{}
-      error in Postgrex.Error ->
-        Logger.debug("[DD.Scheduler] Database connection not available for next runs: #{inspect(error)}")
-        %{}
-      error in DBConnection.ConnectionError ->
-        Logger.debug("[DD.Scheduler] Database not connected for next runs restoration: #{inspect(error)}")
-        %{}
-      error ->
-        Logger.debug("[DD.Scheduler] Database query failed for next runs restoration: #{inspect(error)}")
-        %{}
-    end
+
+    # Calculate next run times based on intervals
+    Map.new(@default_intervals, fn {group, hours} ->
+      case Map.get(last_runs, group) do
+        nil ->
+          # No previous run, schedule for now
+          {group, DateTime.utc_now()}
+
+        last_run ->
+          # Add interval to last run time
+          next_run = DateTime.add(last_run, hours * 3600, :second)
+          {group, next_run}
+      end
+    end)
+  rescue
+    error in CompileError ->
+      Logger.debug("[DD.Scheduler] Database schema not ready for next runs restoration: #{inspect(error)}")
+      %{}
+
+    error in Postgrex.Error ->
+      Logger.debug("[DD.Scheduler] Database connection not available for next runs: #{inspect(error)}")
+      %{}
+
+    error in DBConnection.ConnectionError ->
+      Logger.debug("[DD.Scheduler] Database not connected for next runs restoration: #{inspect(error)}")
+      %{}
+
+    error ->
+      Logger.debug("[DD.Scheduler] Database query failed for next runs restoration: #{inspect(error)}")
+      %{}
   end
 
   defp restore_last_runs do
-    try do
-      # Query latest completed runs with stats
-      query = """
-      SELECT source_group, started_at, completed_at, stats
-      FROM dd_load_runs
-      WHERE status = 'completed'
-        AND source_group IN (#{Enum.map_join(@default_intervals, ",", fn {g, _} -> "'#{g}'" end)})
-      ORDER BY completed_at DESC
-      LIMIT 50
-      """
+    # Query latest completed runs with stats
+    query = """
+    SELECT source_group, started_at, completed_at, stats
+    FROM dd_load_runs
+    WHERE status = 'completed'
+      AND source_group IN (#{Enum.map_join(@default_intervals, ",", fn {g, _} -> "'#{g}'" end)})
+    ORDER BY completed_at DESC
+    LIMIT 50
+    """
 
-      results = Ecto.Adapters.SQL.query!(Prismatic.Repo, query)
+    results = SQL.query!(Prismatic.Repo, query)
 
-      last_runs =
-        Enum.into(results.rows, %{}, fn [group, _started_at, completed_at, stats] ->
-          {String.to_existing_atom(group), %{
-            completed_at: completed_at,
-            result: {:ok, stats}
-          }}
-        end)
+    last_runs =
+      Map.new(results.rows, fn [group, _started_at, completed_at, stats] ->
+        {String.to_existing_atom(group),
+         %{
+           completed_at: completed_at,
+           result: {:ok, stats}
+         }}
+      end)
 
-      last_runs
-    rescue
-      error in Ecto.Query.CompileError ->
-        Logger.debug("[DD.Scheduler] Database schema not ready for last runs restoration: #{inspect(error)}")
-        %{}
-      error in Postgrex.Error ->
-        Logger.debug("[DD.Scheduler] Database connection not available for last runs: #{inspect(error)}")
-        %{}
-      error in DBConnection.ConnectionError ->
-        Logger.debug("[DD.Scheduler] Database not connected for last runs restoration: #{inspect(error)}")
-        %{}
-      error ->
-        Logger.debug("[DD.Scheduler] Database query failed for last runs restoration: #{inspect(error)}")
-        %{}
-    end
+    last_runs
+  rescue
+    error in CompileError ->
+      Logger.debug("[DD.Scheduler] Database schema not ready for last runs restoration: #{inspect(error)}")
+      %{}
+
+    error in Postgrex.Error ->
+      Logger.debug("[DD.Scheduler] Database connection not available for last runs: #{inspect(error)}")
+      %{}
+
+    error in DBConnection.ConnectionError ->
+      Logger.debug("[DD.Scheduler] Database not connected for last runs restoration: #{inspect(error)}")
+      %{}
+
+    error ->
+      Logger.debug("[DD.Scheduler] Database query failed for last runs restoration: #{inspect(error)}")
+      %{}
   end
 
+  # Store next run time in dd_load_runs table as metadata
   defp persist_next_run(group, next_run) do
-    # Store next run time in dd_load_runs table as metadata
-    try do
-      attrs = %{
-        source_group: to_string(group),
-        phase: "scheduled",
-        status: "pending",
-        started_at: DateTime.utc_now() |> DateTime.truncate(:second),
-        stats: %{next_run_at: next_run, scheduled_by: "scheduler"}
-      }
+    attrs = %{
+      source_group: to_string(group),
+      phase: "scheduled",
+      status: "pending",
+      started_at: DateTime.truncate(DateTime.utc_now(), :second),
+      stats: %{next_run_at: next_run, scheduled_by: "scheduler"}
+    }
 
-      %PrismaticDd.Schemas.LoadRun{}
-      |> PrismaticDd.Schemas.LoadRun.changeset(attrs)
-      |> PrismaticDd.Repo.repo().insert!(on_conflict: :replace_all, conflict_target: [:source_group, :phase])
-    rescue
-      _ ->
-        # Non-critical failure, continue without persistence
-        :ok
-    end
+    %LoadRun{}
+    |> LoadRun.changeset(attrs)
+    |> PrismaticDd.Repo.repo().insert!(on_conflict: :replace_all, conflict_target: [:source_group, :phase])
+  rescue
+    _ ->
+      # Non-critical failure, continue without persistence
+      :ok
   end
 end
