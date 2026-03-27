@@ -62,13 +62,15 @@ import PowerGraphCytoscape from './hooks/power-graph-cytoscape';
 import { TermAnalyticsChart, InterconnectionsNetwork, SocialSharing } from './term_analytics_hooks';
 // Glossary hover LiveView hook
 import GlossaryHover from './hooks/glossary_hover_hook';
+// Global command palette hook (Cmd+K)
+import { GlobalCommandPalette } from './hooks/command_palette_hook';
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute('content');
 
 const liveSocket = new LiveSocket('/live', Socket, {
   longPollFallbackMs: 2500,
   params: { _csrf_token: csrfToken },
-  hooks: { ...Hooks, ...LearnHooks, RiskGauge, CounterAnimation, CopyToClipboard, OsintFormValidator, OsintKeyboardShortcuts, OsintFavorites, JsonResultViewer, PowerGraphCytoscape, TermAnalyticsChart, InterconnectionsNetwork, SocialSharing, GlossaryHover },
+  hooks: { ...Hooks, ...LearnHooks, RiskGauge, CounterAnimation, CopyToClipboard, OsintFormValidator, OsintKeyboardShortcuts, OsintFavorites, JsonResultViewer, PowerGraphCytoscape, TermAnalyticsChart, InterconnectionsNetwork, SocialSharing, GlossaryHover, GlobalCommandPalette },
   timeout: 30000, // Push event timeout for VET modal loading
   heartbeatIntervalMs: 15000, // 15s heartbeat — must be well under Fly.io idle timeout (60s)
 });

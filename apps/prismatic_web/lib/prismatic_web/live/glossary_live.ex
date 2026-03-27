@@ -290,36 +290,14 @@ defmodule PrismaticWeb.GlossaryLive do
             <%!-- Related Resources --%>
             <.sidebar_card title="Related" icon="hero-squares-2x2">
               <div class="flex flex-wrap gap-1.5">
-                <a
-                  href="/glossary"
-                  class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors"
-                >
-                  AIAD
-                </a>
-                <a
-                  href="/glossary"
-                  class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors"
-                >
-                  OSINT
-                </a>
-                <a
-                  href="/glossary"
-                  class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors"
-                >
-                  NM/ND
-                </a>
-                <a
-                  href="/glossary"
-                  class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors"
-                >
-                  Trinity Gate
-                </a>
-                <a
-                  href="/glossary"
-                  class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors"
-                >
-                  Elixir
-                </a>
+                <%= for {label, slug} <- [{"AIAD", "aiad"}, {"OSINT", "osint"}, {"NM/ND", "no-mercy-no-doubts"}, {"Trinity Gate", "trinity-gate"}, {"Elixir", "elixir"}] do %>
+                  <.link
+                    navigate={"/glossary/#{slug}"}
+                    class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors"
+                  >
+                    {label}
+                  </.link>
+                <% end %>
               </div>
             </.sidebar_card>
           </div>
@@ -561,7 +539,7 @@ defmodule PrismaticWeb.GlossaryLive do
       <div>
         <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Definition</h4>
         <div class="text-sm text-gray-300 leading-relaxed">
-          <%= if @term.rendered_content && @term.rendered_content != "" do %>
+          <%= if has_rendered_content?(@term.rendered_content) do %>
             {@term.rendered_content}
           <% else %>
             <p>{@term.description}</p>
@@ -1167,4 +1145,9 @@ defmodule PrismaticWeb.GlossaryLive do
   defp display_date(date) when is_binary(date), do: date
   defp display_date(%DateTime{} = dt), do: Calendar.strftime(dt, "%Y-%m-%d %H:%M UTC")
   defp display_date(%NaiveDateTime{} = dt), do: Calendar.strftime(dt, "%Y-%m-%d %H:%M UTC")
+
+  defp has_rendered_content?({:safe, content}) when is_list(content), do: content != []
+  defp has_rendered_content?({:safe, content}) when is_binary(content), do: content != ""
+  defp has_rendered_content?(content) when is_binary(content), do: content != ""
+  defp has_rendered_content?(_), do: false
 end

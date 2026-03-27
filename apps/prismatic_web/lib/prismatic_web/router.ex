@@ -1198,10 +1198,6 @@ defmodule PrismaticWeb.Router do
       live "/crisis/negotiation-trainer", Crisis.NegotiationTrainerLive, :index
       live "/crisis/emergency-response", Crisis.EmergencyResponseLive, :index
 
-      # Glossary - Platform terminology browser
-      live "/glossary", GlossaryLive, :index
-      live "/glossary/:slug", GlossaryTermLive, :show
-
       # API Dashboard - REST API overview and documentation links
       live "/api", ApiDashboardLive, :index
 
