@@ -414,6 +414,7 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
   def list_active do
     from(c in __MODULE__, where: c.status == "active")
     |> order_by([c], desc: c.started_at)
+    |> limit(1000)
     |> Repo.all()
   end
 
@@ -424,6 +425,7 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
   def list_by_participant(user_id) do
     from(c in __MODULE__, where: ^user_id in c.participants)
     |> order_by([c], desc: c.started_at)
+    |> limit(1000)
     |> Repo.all()
   end
 

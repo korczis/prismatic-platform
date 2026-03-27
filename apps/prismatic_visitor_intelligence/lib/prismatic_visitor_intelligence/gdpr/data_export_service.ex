@@ -148,7 +148,7 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataExportService do
           }
         )
 
-      case Repo.all(events_query) do
+      case Repo.all(from q in events_query, limit: 10_000) do
         [] ->
           # Fallback to cache
           case Cache.get(:visitor_events, visitor_id) do
@@ -188,7 +188,7 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataExportService do
           }
         )
 
-      case Repo.all(inferences_query) do
+      case Repo.all(from q in inferences_query, limit: 10_000) do
         [] ->
           # Fallback: extract inferences from enrichment cache
           case Cache.get(:visitor_enrichment_cache, visitor_id) do
@@ -265,7 +265,7 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataExportService do
           }
         )
 
-      Repo.all(consent_query)
+      Repo.all(from q in consent_query, limit: 10_000)
     rescue
       _ -> []
     end

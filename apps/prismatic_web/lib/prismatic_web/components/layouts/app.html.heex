@@ -5,48 +5,81 @@
   aria-label="Sidebar"
 >
   <div class="h-full px-3 py-4 overflow-y-auto bg-gray-950 border-r border-white/5">
-    <%!-- MAIN --%>
-    <SC.sidebar_section title={gettext("Main")}>
+    <%!-- ═══════════════════════════════════════════════════════════════════ --%>
+    <%!-- 1. INVESTIGATE — Find out what you need to know                   --%>
+    <%!-- ═══════════════════════════════════════════════════════════════════ --%>
+    <SC.sidebar_section title={gettext("Investigate")}>
       <SC.sidebar_link href="/hub/dashboard" icon="hero-chart-bar-square" page_atoms={[:dashboard]}>
         {gettext("Dashboard")}
       </SC.sidebar_link>
-    </SC.sidebar_section>
 
-    <%!-- INTELLIGENCE --%>
-    <SC.sidebar_section title={gettext("Intelligence")}>
+      <SC.sidebar_link
+        href="/hub/dd/investigate"
+        icon="hero-magnifying-glass-plus"
+        page_atoms={[:dd_investigate]}
+      >
+        {gettext("New Investigation")}
+      </SC.sidebar_link>
+
       <SC.sidebar_dropdown
-        title="OSINT"
-        icon="hero-globe-alt"
-        id="sidebar-osint-submenu"
-        href_prefixes={["/hub/osint", "/hub/investigations"]}
+        title={gettext("Cases")}
+        icon="hero-folder-open"
+        id="sidebar-cases-submenu"
+        href_prefixes={["/hub/dd/cases", "/hub/osint/cases", "/hub/investigations"]}
         page_atoms={[
-          :osint,
-          :osint_analyze,
+          :dd_cases,
           :osint_cases,
           :osint_investigations,
-          :osint_email,
-          :osint_graph,
-          :osint_reports,
-          :osint_toolbox,
-          :osint_eu_providers,
-          :osint_google_dorks,
-          :osint_breach,
-          :osint_darkweb
+          :investigations,
+          :investigation_cases,
+          :investigation_detail
         ]}
       >
-        <SC.sidebar_sublink href="/hub/osint" page_atoms={[:osint]}>{gettext("Hub")}</SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/hub/osint/analyze" page_atoms={[:osint_analyze]}>
-          {gettext("Analyze")}
+        <SC.sidebar_sublink href="/hub/dd/cases" page_atoms={[:dd_cases]}>
+          {gettext("DD Cases")}
         </SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/hub/osint/cases" page_atoms={[:osint_cases]}>{gettext("Cases")}</SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/hub/investigations" page_atoms={[:osint_investigations]}>
+        <SC.sidebar_sublink href="/hub/osint/cases" page_atoms={[:osint_cases]}>
+          {gettext("OSINT Cases")}
+        </SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/investigations" page_atoms={[:osint_investigations, :investigations]}>
           {gettext("Investigations")}
         </SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/hub/osint/email" page_atoms={[:osint_email]}>{gettext("Email")}</SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/hub/osint/reports" page_atoms={[:osint_reports]}>
-          {gettext("Reports")}
+      </SC.sidebar_dropdown>
+
+      <SC.sidebar_dropdown
+        title={gettext("Entities")}
+        icon="hero-user-circle"
+        id="sidebar-entities-submenu"
+        href_prefixes={["/hub/dd/entities", "/hub/czech-entities"]}
+        page_atoms={[:dd_entities, :czech_entities]}
+      >
+        <SC.sidebar_sublink href="/hub/dd/entities" page_atoms={[:dd_entities]}>
+          {gettext("Entity Registry")}
         </SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/hub/osint/graph" page_atoms={[:osint_graph]}>{gettext("Graph")}</SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/czech-entities" page_atoms={[:czech_entities]}>
+          {gettext("Czech Entities")}
+        </SC.sidebar_sublink>
+      </SC.sidebar_dropdown>
+
+      <SC.sidebar_link
+        href="/hub/dd/graph"
+        icon="hero-share"
+        href_prefix="/hub/dd/graph"
+        page_atoms={[:dd_graph, :osint_graph]}
+      >
+        {gettext("Evidence Graph")}
+      </SC.sidebar_link>
+
+      <SC.sidebar_dropdown
+        title={gettext("Sources")}
+        icon="hero-globe-alt"
+        id="sidebar-sources-submenu"
+        href_prefixes={["/hub/osint/tools", "/hub/osint/toolbox", "/hub/osint/eu", "/hub/osint/google-dorks"]}
+        page_atoms={[:osint_toolbox, :osint_eu_providers, :osint_google_dorks]}
+      >
+        <SC.sidebar_sublink href="/hub/osint/tools" page_atoms={[:osint_toolbox]}>
+          {gettext("OSINT Tools")}
+        </SC.sidebar_sublink>
         <SC.sidebar_sublink
           href="/hub/osint/eu/providers"
           href_prefix="/hub/osint/eu"
@@ -54,72 +87,26 @@
         >
           {gettext("EU Providers")}
         </SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/hub/osint/toolbox" page_atoms={[:osint_toolbox]}>
-          {gettext("Toolbox")}
-        </SC.sidebar_sublink>
         <SC.sidebar_sublink href="/hub/osint/google-dorks" page_atoms={[:osint_google_dorks]}>
           {gettext("Google Dorks")}
         </SC.sidebar_sublink>
       </SC.sidebar_dropdown>
 
-      <SC.sidebar_dropdown
-        title={gettext("DD Platform")}
-        icon="hero-magnifying-glass-circle"
-        id="sidebar-dd-submenu"
-        href_prefixes={["/hub/dd"]}
-        page_atoms={[:dd, :due_diligence, :dd_cases, :dd_investigate, :dd_entities, :dd_graph, :dd_pipeline, :dd_bulk]}
-      >
-        <SC.sidebar_sublink href="/hub/dd" page_atoms={[:dd, :due_diligence]}>{gettext("Overview")}</SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/hub/dd/investigate" page_atoms={[:dd_investigate]}>
-          {gettext("Investigate")}
-        </SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/hub/dd/cases" page_atoms={[:dd_cases]}>{gettext("Cases")}</SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/hub/dd/entities" page_atoms={[:dd_entities]}>
-          {gettext("Entities")}
-        </SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/hub/dd/graph" page_atoms={[:dd_graph]}>{gettext("Graph")}</SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/hub/dd/pipeline" page_atoms={[:dd_pipeline]}>
-          {gettext("Pipeline")}
-        </SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/hub/dd/bulk" page_atoms={[:dd_bulk]}>{gettext("Bulk Seeding")}</SC.sidebar_sublink>
-      </SC.sidebar_dropdown>
-    </SC.sidebar_section>
-
-    <%!-- LEARNING --%>
-    <SC.sidebar_section title={gettext("Learning")}>
-      <SC.sidebar_dropdown
-        title={gettext("Academy")}
-        icon="hero-academic-cap"
-        id="sidebar-academy-submenu"
-        href_prefixes={["/hub/academy"]}
-        page_atoms={[:academy, :academy_cases]}
-      >
-        <SC.sidebar_sublink href="/hub/academy" page_atoms={[:academy]}>{gettext("Overview")}</SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/hub/academy/cases" page_atoms={[:academy_cases]}>
-          {gettext("Cases")}
-        </SC.sidebar_sublink>
-      </SC.sidebar_dropdown>
-
       <SC.sidebar_link
-        href="/hub/crisis/simulation-lab"
-        icon="hero-academic-cap"
-        page_atoms={[:crisis_simulation_lab]}
+        href="/hub/osint/reports"
+        icon="hero-document-chart-bar"
+        page_atoms={[:osint_reports]}
       >
-        {gettext("Simulation Lab")}
-      </SC.sidebar_link>
-
-      <SC.sidebar_link href="/hub/glossary" icon="hero-book-open" page_atoms={[:glossary]}>
-        {gettext("Glossary")}
-      </SC.sidebar_link>
-      <SC.sidebar_link href="/hub/prompts" icon="hero-document-text" page_atoms={[:prompt_library]}>
-        {gettext("Prompt Library")}
+        {gettext("Reports")}
       </SC.sidebar_link>
     </SC.sidebar_section>
 
-    <%!-- SECURITY --%>
-    <SC.sidebar_section title={gettext("Security")}>
+    <%!-- ═══════════════════════════════════════════════════════════════════ --%>
+    <%!-- 2. MONITOR — Know the moment something changes                   --%>
+    <%!-- ═══════════════════════════════════════════════════════════════════ --%>
+    <SC.sidebar_section title={gettext("Monitor")}>
       <SC.sidebar_dropdown
-        title={gettext("Perimeter EASM")}
+        title={gettext("Attack Surface")}
         icon="hero-shield-check"
         id="sidebar-perimeter-submenu"
         href_prefixes={["/hub/perimeter"]}
@@ -128,29 +115,71 @@
         <SC.sidebar_sublink href="/hub/perimeter/assets" page_atoms={[:perimeter_assets]}>
           {gettext("Assets")}
         </SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/hub/perimeter/compliance" page_atoms={[:perimeter_compliance]}>
-          {gettext("Compliance")}
-        </SC.sidebar_sublink>
         <SC.sidebar_sublink href="/hub/perimeter/easm" page_atoms={[:perimeter_easm]}>
           {gettext("EASM Dashboard")}
         </SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/perimeter/compliance" page_atoms={[:perimeter_compliance]}>
+          {gettext("Compliance")}
+        </SC.sidebar_sublink>
       </SC.sidebar_dropdown>
+
+      <SC.sidebar_link
+        href="/hub/osint/breach"
+        icon="hero-exclamation-triangle"
+        page_atoms={[:osint_breach]}
+      >
+        {gettext("Breach Detection")}
+      </SC.sidebar_link>
+
+      <SC.sidebar_link
+        href="/hub/ai-drift/dashboard"
+        icon="hero-arrow-trending-down"
+        href_prefix="/hub/ai-drift"
+        page_atoms={[:ai_drift]}
+      >
+        {gettext("Drift Detection")}
+      </SC.sidebar_link>
+
+      <SC.sidebar_link
+        href="/hub/intelligence/live"
+        icon="hero-bolt"
+        page_atoms={[:intelligence_live]}
+      >
+        {gettext("Activity Feed")}
+      </SC.sidebar_link>
     </SC.sidebar_section>
 
-    <%!-- PLATFORM --%>
-    <SC.sidebar_section title={gettext("Platform")}>
-      <SC.sidebar_link href="/hub/agents" icon="hero-user-group" page_atoms={[:agents]}>
-        {gettext("Agents")}
+    <%!-- ═══════════════════════════════════════════════════════════════════ --%>
+    <%!-- 3. DECIDE — Score risk, compare options, act                     --%>
+    <%!-- ═══════════════════════════════════════════════════════════════════ --%>
+    <SC.sidebar_section title={gettext("Decide")}>
+      <SC.sidebar_link
+        href="/hub/enterprise/risk"
+        icon="hero-chart-bar"
+        href_prefix="/hub/enterprise/risk"
+        page_atoms={[:enterprise_risk]}
+      >
+        {gettext("Risk Dashboard")}
       </SC.sidebar_link>
-      <SC.sidebar_link href="/hub/kernel" icon="hero-cpu-chip" page_atoms={[:kernel]}>
-        {gettext("Kernel")}
+
+      <SC.sidebar_link
+        href="/hub/dd/capital"
+        icon="hero-scale"
+        href_prefix="/hub/dd/capital"
+        page_atoms={[:dd_capital]}
+      >
+        {gettext("Vendor Assessment")}
       </SC.sidebar_link>
-      <SC.sidebar_link href="/hub/mcp" icon="hero-server-stack" page_atoms={[:mcp]}>
-        MCP
+
+      <SC.sidebar_link
+        href="/hub/enterprise/market"
+        icon="hero-globe-americas"
+        href_prefix="/hub/enterprise/market"
+        page_atoms={[:enterprise_market]}
+      >
+        {gettext("Market Intelligence")}
       </SC.sidebar_link>
-      <SC.sidebar_link href="/hub/blackboard" icon="hero-clipboard-document-list" page_atoms={[:blackboard]}>
-        {gettext("Blackboard")}
-      </SC.sidebar_link>
+
       <SC.sidebar_link
         href="/hub/analytics/dashboard"
         icon="hero-chart-pie"
@@ -159,149 +188,225 @@
       >
         {gettext("Analytics")}
       </SC.sidebar_link>
-      <SC.sidebar_link href="/hub/api" icon="hero-server" page_atoms={[:api]}>
-        API
-      </SC.sidebar_link>
     </SC.sidebar_section>
 
-    <%!-- TOOLS --%>
-    <SC.sidebar_section title={gettext("Tools")}>
-      <SC.sidebar_link href="/hub/llm" icon="hero-chat-bubble-left-right" page_atoms={[:llm]}>
-        {gettext("LLM Hub")}
-      </SC.sidebar_link>
+    <%!-- ═══════════════════════════════════════════════════════════════════ --%>
+    <%!-- 4. LEARN — Understand the evidence                               --%>
+    <%!-- ═══════════════════════════════════════════════════════════════════ --%>
+    <SC.sidebar_section title={gettext("Learn")}>
       <SC.sidebar_link
-        href="/hub/ide-revamped"
-        icon="hero-code-bracket-square"
-        href_prefix="/hub/ide"
-        page_atoms={[:ide, :prompt_ide]}
+        href="/hub/academy"
+        icon="hero-academic-cap"
+        href_prefix="/hub/academy"
+        page_atoms={[:academy, :academy_cases]}
       >
-        IDE
+        {gettext("Academy")}
+      </SC.sidebar_link>
+
+      <SC.sidebar_link href="/hub/glossary" icon="hero-book-open" page_atoms={[:glossary]}>
+        {gettext("Glossary")}
+      </SC.sidebar_link>
+
+      <SC.sidebar_link href="/hub/crisis/simulation-lab" icon="hero-beaker" page_atoms={[:crisis_simulation_lab]}>
+        {gettext("Simulation Lab")}
+      </SC.sidebar_link>
+
+      <SC.sidebar_link href="/hub/prompts" icon="hero-document-text" page_atoms={[:prompt_library]}>
+        {gettext("Prompt Library")}
       </SC.sidebar_link>
     </SC.sidebar_section>
 
-    <%!-- DEVELOPER TOOLS --%>
-    <SC.sidebar_section title={gettext("Developer Tools")}>
+    <%!-- ═══════════════════════════════════════════════════════════════════ --%>
+    <%!-- 5. SYSTEM — Configure, build, extend (power users)               --%>
+    <%!-- ═══════════════════════════════════════════════════════════════════ --%>
+    <SC.sidebar_section title={gettext("System")}>
       <SC.sidebar_dropdown
-        title={gettext("Development")}
-        icon="hero-wrench-screwdriver"
-        id="sidebar-dev-submenu"
-        href_prefixes={["/dev", "/hub/commits"]}
-        page_atoms={[:dev_tools, :dev_coverage, :dev_docs, :dev_tests, :dev_benchmarks, :changelog, :commits]}
+        title={gettext("Overview")}
+        icon="hero-heart"
+        id="sidebar-system-health-submenu"
+        href_prefixes={["/hub/health", "/hub/observability", "/hub/telemetry", "/hub/system"]}
+        page_atoms={[:health_dashboard, :observability, :platform_health, :telemetry, :command_center, :system_health]}
       >
-        <%= if PrismaticWeb.Layouts.dev_routes?() do %>
-          <SC.sidebar_sublink href="/dev/tools" page_atoms={[:dev_tools]} icon="hero-squares-2x2">
+        <SC.sidebar_sublink href="/hub/health-dashboard" page_atoms={[:health_dashboard]}>
+          {gettext("Health")}
+        </SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/observability/platform" page_atoms={[:platform_health]}>
+          {gettext("Observability")}
+        </SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/telemetry/dashboard" page_atoms={[:telemetry]}>
+          {gettext("Telemetry")}
+        </SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/system/command-center" page_atoms={[:command_center]}>
+          {gettext("Command Center")}
+        </SC.sidebar_sublink>
+      </SC.sidebar_dropdown>
+
+      <SC.sidebar_dropdown
+        title={gettext("Agents")}
+        icon="hero-user-group"
+        id="sidebar-agents-submenu"
+        href_prefixes={["/hub/agents", "/hub/agent-", "/hub/societies"]}
+        page_atoms={[:agents, :agent_builder, :agent_monitoring, :societies]}
+      >
+        <SC.sidebar_sublink href="/hub/agents" page_atoms={[:agents]}>
+          {gettext("Registry")}
+        </SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/agent-builder" page_atoms={[:agent_builder]}>
+          {gettext("Builder")}
+        </SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/agent-monitoring" page_atoms={[:agent_monitoring]}>
+          {gettext("Monitoring")}
+        </SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/societies" page_atoms={[:societies]}>
+          {gettext("Societies")}
+        </SC.sidebar_sublink>
+      </SC.sidebar_dropdown>
+
+      <SC.sidebar_dropdown
+        title={gettext("Pipelines")}
+        icon="hero-server-stack"
+        id="sidebar-pipelines-submenu"
+        href_prefixes={["/hub/mcp", "/hub/workflows", "/hub/queue", "/hub/dd/pipeline"]}
+        page_atoms={[:mcp, :workflows, :queue, :dd_pipeline]}
+      >
+        <SC.sidebar_sublink href="/hub/mcp" page_atoms={[:mcp]}>
+          MCP
+        </SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/dd/pipeline" page_atoms={[:dd_pipeline]}>
+          {gettext("DD Pipeline")}
+        </SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/dd/bulk" page_atoms={[:dd_bulk]}>
+          {gettext("Bulk Processing")}
+        </SC.sidebar_sublink>
+      </SC.sidebar_dropdown>
+
+      <SC.sidebar_dropdown
+        title={gettext("Knowledge")}
+        icon="hero-clipboard-document-list"
+        id="sidebar-knowledge-submenu"
+        href_prefixes={["/hub/blackboard", "/hub/knowledge", "/hub/prolog"]}
+        page_atoms={[:blackboard, :knowledge, :prolog]}
+      >
+        <SC.sidebar_sublink href="/hub/blackboard" page_atoms={[:blackboard]}>
+          {gettext("Blackboard")}
+        </SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/power-graph" page_atoms={[:power_graph]}>
+          {gettext("Knowledge Graph")}
+        </SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/prolog" page_atoms={[:prolog]}>
+          {gettext("Prolog Engine")}
+        </SC.sidebar_sublink>
+      </SC.sidebar_dropdown>
+
+      <SC.sidebar_dropdown
+        title={gettext("LLM")}
+        icon="hero-chat-bubble-left-right"
+        id="sidebar-llm-submenu"
+        href_prefixes={["/hub/llm", "/hub/ide", "/hub/prompt-ide"]}
+        page_atoms={[:llm, :ide, :prompt_ide]}
+      >
+        <SC.sidebar_sublink href="/hub/llm" page_atoms={[:llm]}>
+          {gettext("Hub")}
+        </SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/ide-revamped" page_atoms={[:ide]}>
+          IDE
+        </SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/prompt-ide" page_atoms={[:prompt_ide]}>
+          {gettext("Prompt IDE")}
+        </SC.sidebar_sublink>
+      </SC.sidebar_dropdown>
+
+      <SC.sidebar_dropdown
+        title={gettext("Operations")}
+        icon="hero-cog-6-tooth"
+        id="sidebar-ops-submenu"
+        href_prefixes={["/hub/ops", "/hub/mycelial", "/hub/autoevolve", "/hub/autoheal"]}
+        page_atoms={[
+          :ops,
+          :ops_center,
+          :mycelial,
+          :mycelial_dashboard,
+          :mycelial_network,
+          :mycelial_living,
+          :autoevolve,
+          :autoheal
+        ]}
+      >
+        <SC.sidebar_sublink href="/hub/ops/center" page_atoms={[:ops, :ops_center]}>
+          {gettext("Ops Center")}
+        </SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/mycelial/dashboard" page_atoms={[:mycelial_dashboard]}>
+          {gettext("Mycelial")}
+        </SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/autoevolve" page_atoms={[:autoevolve]}>
+          AutoEvolve
+        </SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/autoheal" page_atoms={[:autoheal]}>
+          AutoHeal
+        </SC.sidebar_sublink>
+      </SC.sidebar_dropdown>
+
+      <SC.sidebar_dropdown
+        title={gettext("Admin")}
+        icon="hero-adjustments-horizontal"
+        id="sidebar-admin-submenu"
+        href_prefixes={["/hub/kernel", "/hub/adapters", "/hub/database", "/hub/settings"]}
+        page_atoms={[:kernel, :adapters, :database, :kernel_settings, :routes_diagnostics, :system_health]}
+      >
+        <SC.sidebar_sublink href="/hub/kernel" page_atoms={[:kernel]}>
+          {gettext("Kernel")}
+        </SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/adapters" page_atoms={[:adapters]}>
+          {gettext("Adapters")}
+        </SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/database/performance" page_atoms={[:database]}>
+          {gettext("Database")}
+        </SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/kernel/routes" page_atoms={[:routes_diagnostics]}>
+          {gettext("Routes")}
+        </SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/kernel/settings" page_atoms={[:kernel_settings]}>
+          {gettext("Settings")}
+        </SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/api" page_atoms={[:api]}>
+          API
+        </SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/quality/reports" page_atoms={[:quality_reports]}>
+          {gettext("Quality Reports")}
+        </SC.sidebar_sublink>
+      </SC.sidebar_dropdown>
+
+      <%= if PrismaticWeb.Layouts.dev_routes?() do %>
+        <SC.sidebar_dropdown
+          title={gettext("Developer")}
+          icon="hero-wrench-screwdriver"
+          id="sidebar-dev-submenu"
+          href_prefixes={["/dev", "/hub/commits"]}
+          page_atoms={[:dev_tools, :dev_docs, :dev_tests, :dev_benchmarks, :changelog, :commits]}
+        >
+          <SC.sidebar_sublink href="/dev/tools" page_atoms={[:dev_tools]}>
             {gettext("Overview")}
           </SC.sidebar_sublink>
-          <SC.sidebar_sublink href="/dev/docs" page_atoms={[:dev_docs]} icon="hero-book-open">
+          <SC.sidebar_sublink href="/dev/docs" page_atoms={[:dev_docs]}>
             {gettext("Documentation")}
           </SC.sidebar_sublink>
-          <SC.sidebar_sublink href="/dev/tests" page_atoms={[:dev_tests]} icon="hero-beaker">
-            {gettext("Test Dashboard")}
+          <SC.sidebar_sublink href="/dev/tests" page_atoms={[:dev_tests]}>
+            {gettext("Tests")}
           </SC.sidebar_sublink>
-          <SC.sidebar_sublink href="/dev/benchmarks" page_atoms={[:dev_benchmarks]} icon="hero-chart-bar">
-            {gettext("Performance")}
+          <SC.sidebar_sublink href="/dev/benchmarks" page_atoms={[:dev_benchmarks]}>
+            {gettext("Benchmarks")}
           </SC.sidebar_sublink>
-        <% end %>
-        <SC.sidebar_sublink href="/hub/commits" page_atoms={[:changelog, :commits]} icon="hero-document-text">
-          {gettext("Changelog")}
-        </SC.sidebar_sublink>
-      </SC.sidebar_dropdown>
-    </SC.sidebar_section>
-
-    <%!-- MONITORING --%>
-    <SC.sidebar_section title={gettext("Monitoring")}>
-      <SC.sidebar_link href="/hub/health-dashboard" icon="hero-heart" page_atoms={[:health_dashboard]}>
-        {gettext("Health")}
-      </SC.sidebar_link>
-      <SC.sidebar_link href="/hub/observability" icon="hero-eye" page_atoms={[:observability]}>
-        {gettext("Observability")}
-      </SC.sidebar_link>
-      <SC.sidebar_link href="/hub/observability/platform" icon="hero-chart-bar" page_atoms={[:platform_health]}>
-        {gettext("Platform Health")}
-      </SC.sidebar_link>
-      <SC.sidebar_link
-        href="/hub/telemetry/dashboard"
-        icon="hero-signal"
-        href_prefix="/hub/telemetry"
-        page_atoms={[:telemetry]}
-      >
-        {gettext("Telemetry")}
-      </SC.sidebar_link>
-      <SC.sidebar_link href="/hub/system/command-center" icon="hero-tv" page_atoms={[:command_center]}>
-        {gettext("Command Center")}
-      </SC.sidebar_link>
-      <SC.sidebar_link href="/hub/quality/reports" icon="hero-beaker" page_atoms={[:quality_reports]}>
-        {gettext("Quality Reports")}
-      </SC.sidebar_link>
-    </SC.sidebar_section>
-
-    <%!-- OPERATIONS --%>
-    <SC.sidebar_section title={gettext("Operations")}>
-      <SC.sidebar_link
-        href="/hub/ops/center"
-        icon="hero-cog-6-tooth"
-        href_prefix="/hub/ops"
-        page_atoms={[:ops, :ops_center]}
-      >
-        {gettext("Ops Center")}
-      </SC.sidebar_link>
-
-      <SC.sidebar_dropdown
-        title={gettext("Mycelial")}
-        icon="hero-sparkles"
-        id="sidebar-mycelial-submenu"
-        href_prefixes={["/hub/mycelial"]}
-        page_atoms={[:mycelial, :mycelial_dashboard, :mycelial_network, :mycelial_living]}
-      >
-        <SC.sidebar_sublink href="/hub/mycelial/dashboard" page_atoms={[:mycelial_dashboard]}>
-          {gettext("Dashboard")}
-        </SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/hub/mycelial/network" page_atoms={[:mycelial_network]}>
-          {gettext("Network")}
-        </SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/hub/mycelial/living" page_atoms={[:mycelial_living]}>
-          {gettext("Living Intelligence")}
-        </SC.sidebar_sublink>
-      </SC.sidebar_dropdown>
-
-      <SC.sidebar_link href="/hub/autoevolve" icon="hero-arrow-path-rounded-square" page_atoms={[:autoevolve]}>
-        AutoEvolve
-      </SC.sidebar_link>
-      <SC.sidebar_link href="/hub/autoheal" icon="hero-wrench-screwdriver" page_atoms={[:autoheal]}>
-        AutoHeal
-      </SC.sidebar_link>
-    </SC.sidebar_section>
-
-    <%!-- ADMIN --%>
-    <SC.sidebar_section title={gettext("Admin")}>
-      <SC.sidebar_link href="/hub/system/health" icon="hero-server" page_atoms={[:system_health]}>
-        {gettext("System")}
-      </SC.sidebar_link>
-      <SC.sidebar_link
-        href="/hub/database/performance"
-        icon="hero-circle-stack"
-        href_prefix="/hub/database"
-        page_atoms={[:database]}
-      >
-        {gettext("Database")}
-      </SC.sidebar_link>
-      <SC.sidebar_link href="/hub/adapters" icon="hero-puzzle-piece" page_atoms={[:adapters]}>
-        {gettext("Adapters")}
-      </SC.sidebar_link>
-      <SC.sidebar_link href="/hub/kernel/routes" icon="hero-map" page_atoms={[:routes_diagnostics]}>
-        {gettext("Routes")}
-      </SC.sidebar_link>
-      <SC.sidebar_link href="/hub/kernel/settings" icon="hero-adjustments-horizontal" page_atoms={[:kernel_settings]}>
-        {gettext("Settings")}
-      </SC.sidebar_link>
+          <SC.sidebar_sublink href="/hub/commits" page_atoms={[:changelog, :commits]}>
+            {gettext("Changelog")}
+          </SC.sidebar_sublink>
+        </SC.sidebar_dropdown>
+      <% end %>
     </SC.sidebar_section>
   </div>
 </aside>
 
 <%!-- Main Content Area (offset by sidebar width) --%>
 <div class="sm:ml-64">
-  <%!-- Platform Quick Links - unified cross-section navigation --%>
-  <.platform_quick_links active={active_quick_link(assigns)} />
   <div class="p-4 bg-gray-950 min-h-screen">
     {Map.get(assigns, :inner_content, "")}
   </div>

@@ -504,7 +504,7 @@ defmodule PrismaticWeb.Contexts.Disclosure do
           q
       end)
 
-    Repo.all(query)
+    Repo.all(from(q in query, limit: 1000))
   end
 
   @doc """

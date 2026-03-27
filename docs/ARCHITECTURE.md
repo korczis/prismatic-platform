@@ -3,7 +3,7 @@
 **Version**: 2.0.0
 **Date**: 2026-01-27
 **Status**: Living Document
-**Generation**: 18 (Full Autonomy + 0.999 Apex Fitness)
+**Generation**: 18 (Full Autonomy). Run `mix health.score` for current health.
 
 ## Overview
 

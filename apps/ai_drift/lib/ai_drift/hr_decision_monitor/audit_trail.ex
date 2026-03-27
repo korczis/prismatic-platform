@@ -404,7 +404,8 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
       from(r in AuditRecord,
         where: r.created_at >= ^DateTime.new!(start_date, ~T[00:00:00], "Etc/UTC") and
                r.created_at <= ^DateTime.new!(end_date, ~T[23:59:59], "Etc/UTC"),
-        order_by: [desc: r.created_at]
+        order_by: [desc: r.created_at],
+        limit: 10_000
       )
       |> Repo.all()
     else
@@ -615,11 +616,7 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
 
       # Get records to verify
       query = from(r in AuditRecord, order_by: [desc: r.created_at])
-      query = if Keyword.has_key?(opts, :limit) do
-        limit(query, ^Keyword.get(opts, :limit))
-      else
-        query
-      end
+      query = limit(query, ^Keyword.get(opts, :limit, 10_000))
 
       Repo.all(query)
     else
@@ -880,7 +877,8 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
       from(r in AuditRecord,
         where: r.created_at >= ^DateTime.new!(start_date, ~T[00:00:00], "Etc/UTC") and
                r.created_at <= ^DateTime.new!(end_date, ~T[23:59:59], "Etc/UTC"),
-        order_by: [asc: r.created_at]
+        order_by: [asc: r.created_at],
+        limit: 10_000
       )
       |> Repo.all()
     else

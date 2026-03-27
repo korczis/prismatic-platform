@@ -12,7 +12,9 @@
     "*.json",
     ".claude/**/*.json",
     ".aiad/**/*.json",
-    "priv/**/*.json"
+    "priv/repo/**/*.json",
+    "priv/static/**/*.json",
+    "priv/glossary/**/*.json"
   ],
   subdirectories: ["apps/*"],
   # TailwindFormatter configuration

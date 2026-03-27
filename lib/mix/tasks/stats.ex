@@ -112,15 +112,15 @@ defmodule Mix.Tasks.Stats do
         {:module, _} ->
           %{
             generation: 18,
-            apex_fitness: 0.999,
+            apex_fitness: nil,
             status: :full_autonomy,
             last_evolution: DateTime.utc_now()
           }
         {:error, _} ->
-          %{generation: 18, apex_fitness: 0.999, status: :full_autonomy}
+          %{generation: 18, apex_fitness: nil, status: :full_autonomy}
       end
     rescue
-      _ -> %{generation: 18, apex_fitness: 0.999, status: :full_autonomy}
+      _ -> %{generation: 18, apex_fitness: nil, status: :full_autonomy}
     end
   end
 
@@ -223,7 +223,7 @@ defmodule Mix.Tasks.Stats do
   defp show_evolution_stats(evolution) when is_map(evolution) do
     Mix.shell().info("📈 EVOLUTION STATUS")
     Mix.shell().info("   Generation: #{Map.get(evolution, :generation, 18)}")
-    Mix.shell().info("   Apex Fitness: #{Map.get(evolution, :apex_fitness, 0.999)}")
+    Mix.shell().info("   Health Score: run `mix health.score` for canonical value")
     Mix.shell().info("   Status: #{Map.get(evolution, :status, :full_autonomy)}")
     Mix.shell().info("")
   end

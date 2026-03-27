@@ -71,8 +71,8 @@ defmodule Mix.Tasks.MetaEvolve.Status do
     %{
       current_generation: 18,
       evolution_phase: :full_autonomy,
-      apex_fitness_achieved: true,
-      apex_fitness_score: 0.999,
+      apex_fitness_achieved: false,
+      apex_fitness_score: nil,
       evolutionary_pressure: :optimal,
       adaptation_rate: 0.97,
       stability_index: 0.94,

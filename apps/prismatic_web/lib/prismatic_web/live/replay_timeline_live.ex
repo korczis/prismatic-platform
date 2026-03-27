@@ -34,7 +34,9 @@ defmodule PrismaticWeb.ReplayTimelineLive do
   - Streams events for large sessions
   """
   use PrismaticWeb, :live_view
+
   alias Prismatic.KnowledgeLoader
+
   require Logger
 
   # ZERO: Bounded allowlists for safe atom conversion from user input

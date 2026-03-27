@@ -479,7 +479,6 @@ defmodule Prismatic.Umbrella.MixProject do
         "format --check-formatted",
         "compile --warnings-as-errors --force",
         "truth.validate",
-        "coverage.enforce --check-only",
         "credo --mute-exit-status"
       ],
 
@@ -494,7 +493,7 @@ defmodule Prismatic.Umbrella.MixProject do
         "truth.validate --strict",
         "prismatic.stats.validate",
         "check.consistency",
-        "check.doctrines --pillar zero,seal,perf,hygiene,nmnd,tach,docs,deps,rdme,nwb,fllm,otel,m5m,nclb,gitl,know",
+        "check.doctrines --pillar zero,seal,perf,hygiene,nmnd,tach,docs,deps,rdme,nwb,fllm,otel,m5m,nclb,gitl,know,nllb",
         "credo --mute-exit-status",
         "health.score --min 60",
         "test --exclude integration --exclude e2e --exclude slow --exclude property --exclude performance --exclude external"

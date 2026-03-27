@@ -32,7 +32,7 @@ defmodule PrismaticIrPvm.Stores.ExecutionStore do
     tenant_id
     |> base_query()
     |> apply_filters(opts)
-    |> apply_limit(Map.get(opts, :limit))
+    |> apply_limit(Map.get(opts, :limit, 1000))
     |> apply_preloads(Map.get(opts, :preload))
     |> Repo.all()
   end
@@ -238,7 +238,7 @@ defmodule PrismaticIrPvm.Stores.ExecutionStore do
         order_by: [desc: e.started_at],
         preload: [program: :ir_case, started_by_user: []]
 
-    Repo.all(query)
+    Repo.all(from q in query, limit: 1000)
   end
 
   @doc """

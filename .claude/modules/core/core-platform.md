@@ -3,13 +3,11 @@
 ## Platform Statistics (Dynamically Validated)
 - **AIAD Agents**: 1,091 (all domains + real-time discovery)
 - **AIAD Commands**: 228 verified commands
-- **Umbrella Apps**: 142 (17,562 total .ex/.exs per `mix prismatic.stats.validate`)
-- **Source Files**: 17,534
-- **Test Files**: 6,313
-- **OSS Packages**: 17
-- **Quality Score**: not mechanically validated (no canonical `mix quality.score` task)
+- **Umbrella Apps**: 142 (run `mix truth.report` for current .ex/.exs counts)
+- **Source Files**: Run `mix truth.report` (canonical source: PlatformTruth.compute_source_files/0)
+- **Test Files**: Run `mix truth.report` (canonical source: PlatformTruth.compute_test_files/0)
+- **Quality Score**: Run `mix health.score` (canonical source: HealthScore.compute/0)
 - **Evolution Generation**: 18 (Full Autonomy + Safety Bounded)
-- **Apex Fitness**: 0.999
 
 ## Dynamic Statistics Engine
 All statistics dynamically calculated via `mix stats --summary`. No hardcoded values.

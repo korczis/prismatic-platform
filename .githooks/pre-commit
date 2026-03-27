@@ -1,14 +1,16 @@
 #!/bin/bash
 # Universal Doctrine Enforcement Pre-Commit Hook
 # Authority: ARCHER SUPREME (COSMIC CLEARANCE)
-# Version: 3.0.0
+# Version: 4.0.0
 #
-# Two-tier enforcement:
-#   Tier 1 (BLOCKING): Pillars that block commits on violation
-#     ZERO/SEAL/HYGIENE/NMND/DEPS/RDME/PERF/NWB
-#   Tier 2 (ADVISORY): Pillars reported but do not block commits
-#     OTEL/GITL/KNOW/M5M/NLLB/FLLM/TACH/DOCS/NCLB
-#   Layer 2: Bash hooks in pre-commit.d/ (fast pattern grep, fallback)
+# Two-layer enforcement:
+#   Layer 1 (FAST): grep-based ZERO/SEAL scan on staged .ex/.exs files (~1s)
+#   Layer 2 (CANONICAL): mix check.precommit if mix is available (~30-60s)
+#     Includes: format, compile --warnings-as-errors, truth.validate, coverage.enforce
+#
+# Reality: Only Layer 1 + Layer 2 checks actually block. If mix is unavailable,
+# only Layer 1 grep checks run. Full doctrine enforcement happens in CI via
+# mix check.ci which runs mix check.doctrines with 16 pillars.
 
 echo "Doctrine enforcement (pre-commit)..."
 
@@ -24,8 +26,8 @@ if [ -z "$STAGED_FILES" ]; then
   exit 0
 fi
 
-# Layer 1: Fast grep-based enforcement (avoids full umbrella compilation)
-# Uses staged files only - grep patterns for ZERO/SEAL violations
+# Layer 1: Fast grep-based enforcement (~1s)
+# Catches the most critical violations before slower checks
 ZERO_VIOLATIONS=0
 SEAL_VIOLATIONS=0
 
@@ -51,35 +53,27 @@ if [ $ZERO_VIOLATIONS -gt 0 ] || [ $SEAL_VIOLATIONS -gt 0 ]; then
   exit 1
 fi
 
-echo "Fast doctrine check passed (grep-based ZERO/SEAL on staged files)"
-# Skip Layer 2 bash hooks - Layer 1 grep check is sufficient
-exit 0
+echo "Layer 1 passed (grep-based ZERO/SEAL)"
 
-# Layer 2: Bash fallback (when mix unavailable)
-echo "mix unavailable, using bash hooks..."
-
-ELIXIR_FILES=$(echo "$STAGED_FILES" | grep "\.ex$\|\.exs$")
-if [ -n "$ELIXIR_FILES" ]; then
-  for FILE in $ELIXIR_FILES; do
-    if [ -f "$FILE" ] && echo "$FILE" | grep -q "/lib/"; then
-      if grep -n "TODO\|FIXME\|HACK\|XXX" "$FILE" | grep -v "^#" | head -3; then
-        echo "COMMIT REJECTED: Found TODO/FIXME in $FILE"
-        exit 1
-      fi
-    fi
-  done
-fi
-
-if [ -d ".githooks/pre-commit.d" ]; then
-  for script in .githooks/pre-commit.d/*; do
-    if [ -x "$script" ]; then
-      echo "Running $(basename $script)..."
-      "$script"
-      if [ $? -ne 0 ]; then
-        exit 1
-      fi
-    fi
-  done
+# Layer 2: Canonical mix-based enforcement
+# Runs mix check.precommit which includes:
+#   - format --check-formatted
+#   - compile --warnings-as-errors --force
+#   - truth.validate (catches stale doc claims)
+#   - coverage.enforce --check-only
+#   - credo --mute-exit-status (advisory)
+if command -v mix &>/dev/null && [ -f "mix.exs" ]; then
+  echo "Layer 2: Running mix check.precommit..."
+  if ! mix check.precommit 2>&1; then
+    echo ""
+    echo "BLOCKED: mix check.precommit failed"
+    echo "Fix violations above, then re-commit."
+    echo "To see full doctrine status: mix check.doctrines"
+    exit 1
+  fi
+  echo "Layer 2 passed (mix check.precommit)"
+else
+  echo "Layer 2 skipped (mix unavailable)"
 fi
 
 echo "Doctrine enforcement passed"

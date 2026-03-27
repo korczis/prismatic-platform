@@ -28,6 +28,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
   alias PrismaticVisitorIntelligence.Guards.EpistemicGuard
   alias PrismaticWeb.Components.CandidateShortlistPanel
   alias PrismaticWeb.Components.InferredRolesPanel
+
   require Logger
 
   # ZERO: Bounded allowlist for visitor filter types

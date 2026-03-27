@@ -387,7 +387,7 @@ defmodule PrismaticApi.Security.ApiKeyManager do
         query
       end
 
-    Repo.all(query)
+    Repo.all(from(q in query, limit: 1000))
     |> Enum.map(&format_key_for_listing/1)
   end
 

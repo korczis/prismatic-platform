@@ -792,8 +792,8 @@ just deploy-dry-run production           # Preview deployment pipeline without e
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-red-200 text-sm font-medium">Enforcement</p>
-                <p class="text-3xl font-bold text-red-100">6+4</p>
-                <p class="text-xs text-red-300">blocking + advisory pre-commit pillars</p>
+                <p class="text-3xl font-bold text-red-100">2+16</p>
+                <p class="text-xs text-red-300">pre-commit layers + CI doctrine pillars</p>
             </div>
             <div class="p-3 bg-red-600 rounded-lg">
                 <span class="text-2xl">🔐</span>
@@ -822,7 +822,7 @@ just deploy-dry-run production           # Preview deployment pipeline without e
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="flex items-center space-x-3">
                 <span class="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded">⚡ Pre-commit</span>
-                <span class="text-gray-300">6 blocking + 4 advisory pre-commit pillars (ZERO/SEAL/HYGIENE/NMND/DEPS/RDME blocking; PERF/TACH/DOCS/FLLM advisory)</span>
+                <span class="text-gray-300">Pre-commit: grep ZERO/SEAL + mix check.precommit (format, compile, truth.validate). CI: 16 doctrine pillars via mix check.doctrines</span>
             </div>
             <div class="flex items-center space-x-3">
                 <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded">🔧 CI</span>
@@ -1054,7 +1054,7 @@ try {
 - **Version 18**: Current platform version
 - **Health Score**: Computed by `mix health.score` (dynamic)
 - **Multi-layer validation**: Pre-commit + CI enforcement active
-- **18 pillars**: 6 strongly enforced (ZERO/SEAL/PERF/HYGIENE/NMND/TACH), 3 moderately enforced (DOCS/DEPS/RDME), 9 advisory
+- **18 pillars**: Pre-commit enforces ZERO/SEAL (grep) + format/compile/truth.validate (mix). CI enforces 16 pillars via mix check.doctrines. 3NL has no enforcement module.
 
 ### Evolution Commands
 ```bash

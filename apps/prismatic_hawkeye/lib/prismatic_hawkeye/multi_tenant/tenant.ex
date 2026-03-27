@@ -194,7 +194,7 @@ defmodule PrismaticHawkeye.MultiTenant.Tenant do
     query = maybe_limit(query, Map.get(opts, :limit))
     query = maybe_offset(query, Map.get(opts, :offset))
 
-    {:ok, Repo.all(query)}
+    {:ok, Repo.all(from q in query, limit: ^Keyword.get(opts, :limit, 1000))}
   end
 
   @doc """
@@ -214,7 +214,7 @@ defmodule PrismaticHawkeye.MultiTenant.Tenant do
             group_by: t.status,
             select: {t.status, count(t.id)}
 
-    counts = Repo.all(query) |> Enum.into(%{})
+    counts = Repo.all(from q in query, limit: 100) |> Enum.into(%{})
 
     {:ok, counts}
   end

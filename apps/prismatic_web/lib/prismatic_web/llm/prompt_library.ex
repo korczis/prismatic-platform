@@ -308,7 +308,7 @@ defmodule PrismaticWeb.PromptLibrary do
         order_by: [desc: v.created_at]
       )
 
-    {:ok, Repo.all(query)}
+    {:ok, Repo.all(from(q in query, limit: 1000))}
   end
 
   @doc """

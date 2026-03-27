@@ -350,14 +350,15 @@ defmodule AiDrift.Enterprise do
                  a.inserted_at <= ^end_date,
           order_by: [desc: a.inserted_at]
 
-      audit_logs = Repo.all(audit_logs)
+      audit_logs = Repo.all(from q in audit_logs, limit: 10_000)
 
       deployments =
         from d in Deployment,
           where: d.policy_id == ^policy_id and
                  d.started_at >= ^start_date and
                  d.started_at <= ^end_date,
-          order_by: [desc: d.started_at]
+          order_by: [desc: d.started_at],
+          limit: 1000
 
       deployments = Repo.all(deployments)
 
@@ -366,7 +367,8 @@ defmodule AiDrift.Enterprise do
           where: v.policy_id == ^policy_id and
                  v.inserted_at >= ^start_date and
                  v.inserted_at <= ^end_date,
-          order_by: [desc: v.inserted_at]
+          order_by: [desc: v.inserted_at],
+          limit: 1000
 
       versions = Repo.all(versions)
 

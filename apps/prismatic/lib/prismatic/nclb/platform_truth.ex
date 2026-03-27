@@ -72,7 +72,9 @@ defmodule Prismatic.NCLB.PlatformTruth do
       playwright_specs: compute_playwright_specs(),
       ci_blocking_pillars: compute_ci_blocking_pillars(),
       capability_claims: compute_capability_claims(),
-      enforcement_claims: compute_enforcement_claims()
+      enforcement_claims: compute_enforcement_claims(),
+      docs_consistency: compute_docs_consistency(),
+      manifest_consistency: compute_manifest_consistency()
     }
   end
 
@@ -381,14 +383,19 @@ defmodule Prismatic.NCLB.PlatformTruth do
   end
 
   @doc """
-  Compute enforcement breakdown: which pillars are blocking at pre-commit vs CI-only.
+  Compute enforcement breakdown across all enforcement layers.
 
-  Reads the pre-commit hook to determine which pillars are in the --pillar flag.
-  All pillars listed in @all_pillars of Mix.Tasks.Check.Doctrines are CI-blocking.
+  Enforcement layers (from fastest to most comprehensive):
+  1. Pre-commit grep: ZERO/SEAL pattern scan on staged files (~1s)
+  2. Pre-commit mix: format, compile --warnings-as-errors, truth.validate (~30-60s)
+  3. CI doctrine: mix check.doctrines with --pillar flag (parsed from mix.exs check.ci alias)
+  4. CI full: tests, health.score --min, stats.validate, consistency checks
+
+  Canonical pillar list comes from Mix.Tasks.Check.Doctrines.all_pillars/0.
   """
   @spec compute_enforcement() :: map()
   def compute_enforcement do
-    blocking_pillars = parse_precommit_blocking_pillars()
+    ci_blocking_pillars = parse_ci_doctrine_pillars()
 
     # Canonical pillar list from Mix.Tasks.Check.Doctrines (single source of truth)
     all_implemented =
@@ -400,19 +407,29 @@ defmodule Prismatic.NCLB.PlatformTruth do
     implemented_count = length(all_implemented)
     declared_count = implemented_count + 1
 
-    advisory_pillars =
-      Enum.reject(all_implemented, fn p -> p in blocking_pillars end)
+    # Pre-commit grep layer only checks ZERO and SEAL patterns
+    precommit_grep = ["zero", "seal"]
+
+    # Pillars not in CI doctrine enforcement
+    ci_only_missing =
+      Enum.reject(all_implemented, fn p -> p in ci_blocking_pillars end)
 
     %{
       declared_pillars: declared_count,
       implemented_pillars: implemented_count,
-      blocking_precommit: length(blocking_pillars),
-      blocking_precommit_list: blocking_pillars,
-      advisory_or_ci_only: length(advisory_pillars),
-      advisory_or_ci_only_list: advisory_pillars,
+      precommit_grep_checks: precommit_grep,
+      precommit_mix_checks: [
+        "format",
+        "compile_warnings_as_errors",
+        "truth_validate",
+        "coverage_enforce"
+      ],
+      ci_doctrine_pillars: length(ci_blocking_pillars),
+      ci_doctrine_pillar_list: ci_blocking_pillars,
+      ci_not_covered: ci_only_missing,
       not_implemented: ["3nl"],
-      precommit_rate: Float.round(length(blocking_pillars) / declared_count * 100, 1),
-      ci_rate: Float.round(implemented_count / declared_count * 100, 1)
+      ci_doctrine_rate: Float.round(length(ci_blocking_pillars) / declared_count * 100, 1),
+      implementation_rate: Float.round(implemented_count / declared_count * 100, 1)
     }
   end
 
@@ -704,9 +721,7 @@ defmodule Prismatic.NCLB.PlatformTruth do
           []
       end
 
-    blocking = parse_precommit_blocking_pillars()
-
-    ci_pillars = compute_ci_blocking_pillars()
+    ci_pillars = parse_ci_doctrine_pillars()
 
     # Canonical pillar count from Mix.Tasks.Check.Doctrines + 1 for 3NL (declared but unimplemented)
     implemented_count = length(Mix.Tasks.Check.Doctrines.all_pillars())
@@ -714,10 +729,10 @@ defmodule Prismatic.NCLB.PlatformTruth do
     %{
       doctrine_checker_modules: checkers,
       doctrine_checker_count: length(checkers),
-      precommit_blocking: blocking,
-      precommit_blocking_count: length(blocking),
-      ci_blocking: ci_pillars.pillars,
-      ci_blocking_count: ci_pillars.count,
+      precommit_grep_checks: ["zero", "seal"],
+      precommit_mix_checks: ["format", "compile", "truth_validate", "coverage_enforce"],
+      ci_doctrine_pillars: ci_pillars,
+      ci_doctrine_pillar_count: length(ci_pillars),
       total_declared: implemented_count + 1,
       not_implemented: ["3nl"]
     }
@@ -745,7 +760,7 @@ defmodule Prismatic.NCLB.PlatformTruth do
     verified_claims =
       length(claim_results.passed) +
         capabilities.verified_count +
-        enforcement.ci_blocking_count
+        enforcement.ci_doctrine_pillar_count
 
     %{
       total_claims_checked: total_claims,
@@ -762,25 +777,130 @@ defmodule Prismatic.NCLB.PlatformTruth do
   end
 
   @doc """
-  Parse the pre-commit hook to extract blocking doctrine pillars.
+  Parse the CI doctrine pillar list from the mix.exs check.ci alias.
 
   Returns the list of pillar name strings found in the `--pillar` flag
-  of `.githooks/pre-commit`. Used by both PlatformTruth and HealthScore
-  to avoid duplicating this parsing logic.
-  """
-  @spec parse_precommit_blocking_pillars() :: [String.t()]
-  def parse_precommit_blocking_pillars do
-    pre_commit = Path.join(platform_root(), ".githooks/pre-commit")
+  of the `check.ci` alias in mix.exs. This is the canonical list of
+  pillars enforced in CI.
 
-    case File.read(pre_commit) do
+  Also used by HealthScore for doctrine coverage computation.
+  """
+  @spec parse_ci_doctrine_pillars() :: [String.t()]
+  def parse_ci_doctrine_pillars do
+    mix_exs = Path.join(platform_root(), "mix.exs")
+
+    case File.read(mix_exs) do
       {:ok, content} ->
-        case Regex.run(~r/--pillar\s+([\w,]+)/, content) do
+        # Look for check.doctrines --pillar in the check.ci alias
+        case Regex.run(~r/check\.doctrines\s+--pillar\s+([\w,]+)/, content) do
           [_, pillars_str] -> String.split(pillars_str, ",", trim: true)
           _ -> []
         end
 
       {:error, _} ->
         []
+    end
+  end
+
+  @doc """
+  Parse the pre-commit hook to extract blocking doctrine pillars.
+
+  DEPRECATED: The pre-commit hook no longer uses --pillar flags.
+  Use parse_ci_doctrine_pillars/0 for the canonical CI enforcement list.
+  Kept for backwards compatibility with HealthScore.
+  """
+  @spec parse_precommit_blocking_pillars() :: [String.t()]
+  def parse_precommit_blocking_pillars do
+    # Delegate to CI pillars - pre-commit no longer has --pillar flags
+    parse_ci_doctrine_pillars()
+  end
+
+  @doc """
+  Check consistency of documented claims across major doc surfaces.
+
+  Reads CLAUDE.md, README.md, AGENTS.md, and .aiad/README.md for numeric claims
+  and validates each against computed truth. Returns a summary of consistent
+  and drifted claims.
+  """
+  @spec compute_docs_consistency() :: %{
+          status: atom(),
+          consistent: non_neg_integer(),
+          drifted: non_neg_integer(),
+          details: [map()]
+        }
+  def compute_docs_consistency do
+    results = validate_all_claims()
+    consistent = length(results.passed)
+    drifted = length(results.drifted)
+
+    status =
+      cond do
+        drifted == 0 -> :consistent
+        drifted <= 2 -> :minor_drift
+        true -> :major_drift
+      end
+
+    details =
+      Enum.map(results.drifted, fn drift ->
+        %{
+          file: drift.file,
+          key: drift.key,
+          claimed: drift.claimed,
+          actual: drift.actual
+        }
+      end)
+
+    %{
+      status: status,
+      consistent: consistent,
+      drifted: drifted,
+      details: details,
+      sources_checked: results.sources_checked
+    }
+  end
+
+  @doc """
+  Check consistency of .aiad/manifest.toml against computed truth.
+
+  Parses key metrics from the manifest and validates against PlatformTruth values.
+  """
+  @spec compute_manifest_consistency() :: %{
+          status: atom(),
+          checked: non_neg_integer(),
+          mismatches: [map()]
+        }
+  def compute_manifest_consistency do
+    manifest_path = Path.join(platform_root(), ".aiad/manifest.toml")
+
+    case File.read(manifest_path) do
+      {:ok, content} ->
+        checks = [
+          {"agents", ~r/agents\s*=\s*(\d+)/, compute_agents().count},
+          {"commands", ~r/commands\s*=\s*(\d+)/, compute_commands().count}
+        ]
+
+        mismatches =
+          Enum.reduce(checks, [], fn {name, regex, actual}, acc ->
+            case Regex.run(regex, content) do
+              [_, claimed_str] ->
+                claimed = String.to_integer(claimed_str)
+
+                if claimed != actual do
+                  [%{field: name, manifest_value: claimed, actual_value: actual} | acc]
+                else
+                  acc
+                end
+
+              _ ->
+                acc
+            end
+          end)
+
+        status = if mismatches == [], do: :consistent, else: :drift
+        %{status: status, checked: length(checks), mismatches: mismatches}
+
+      {:error, _} ->
+        %{status: :missing, checked: 0, mismatches: []}
     end
   end
 

@@ -31,6 +31,7 @@ defmodule PrismaticIrPvm.Stores.CaseStore do
     |> base_query()
     |> apply_filters(opts)
     |> apply_preloads(Map.get(opts, :preload))
+    |> limit(^Keyword.get(opts, :limit, 1000))
     |> Repo.all()
   end
 
@@ -277,7 +278,7 @@ defmodule PrismaticIrPvm.Stores.CaseStore do
         group_by: c.status,
         select: {c.status, count(c.id)}
 
-    stats = Repo.all(query) |> Enum.into(%{})
+    stats = Repo.all(from q in query, limit: 100) |> Enum.into(%{})
 
     %{
       total: Enum.sum(Map.values(stats)),

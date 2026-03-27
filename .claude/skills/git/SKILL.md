@@ -50,8 +50,8 @@ Recent commits:
   def5678 feat(nclb): extend PlatformTruth
   ghi9012 chore(docs): sync reports
 
-Hooks:  6 blocking + 4 advisory pillars
-        .githooks/pre-commit installed
+Hooks:  ZERO/SEAL grep + mix check.precommit
+        .githooks/pre-commit installed (CI: 17 pillars)
 ```
 
 ---
