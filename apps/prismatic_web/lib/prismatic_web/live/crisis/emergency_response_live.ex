@@ -228,6 +228,7 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
       rescue
         e ->
           require Logger
+
           Logger.warning("EmergencyResponseLive mount data load failed: #{inspect(e)}")
           @emergency_types
       end

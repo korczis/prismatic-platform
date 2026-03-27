@@ -226,8 +226,7 @@ defmodule CrisisTraining.VideoRegistry do
           do: Enum.sum(session_durations) / length(session_durations),
           else: 0
         ),
-      longest_session:
-        if(session_durations != [], do: Enum.max(session_durations), else: 0),
+      longest_session: if(session_durations != [], do: Enum.max(session_durations), else: 0),
       registry_memory_usage: :erts_debug.size(__MODULE__) * :erlang.system_info(:wordsize)
     }
   end

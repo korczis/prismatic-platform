@@ -14,39 +14,37 @@ defmodule PrismaticWeb.Billing.DashboardLive do
 
   use PrismaticWeb, :live_view
 
-  require Logger
-
   alias PrismaticWeb.Billing
   alias PrismaticWeb.Billing.Subscription
+
+  require Logger
 
   @impl true
   @spec mount(term(), term(), term()) :: term()
   # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
   def mount(_params, _session, socket) do
-    try do
-      _user = Map.get(socket.assigns, :current_user)
-      tenant = Map.get(socket.assigns, :current_tenant)
+    _user = Map.get(socket.assigns, :current_user)
+    tenant = Map.get(socket.assigns, :current_tenant)
 
-      if connected?(socket) do
-        # Subscribe to billing updates
-        Phoenix.PubSub.subscribe(Prismatic.PubSub, "billing:tenant:#{tenant.id}")
-        Phoenix.PubSub.subscribe(Prismatic.PubSub, "usage:tenant:#{tenant.id}")
-      end
-
-      socket =
-        socket
-        |> assign(:page_title, "Billing & Usage")
-        |> load_subscription_data(tenant)
-        |> load_usage_data(tenant)
-        |> load_invoice_data(tenant)
-        |> load_payment_methods(tenant)
-
-      {:ok, socket}
-    rescue
-      e ->
-        Logger.warning("#{__MODULE__} mount failed: #{inspect(e)}")
-        {:ok, assign(socket, :error, true)}
+    if connected?(socket) do
+      # Subscribe to billing updates
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "billing:tenant:#{tenant.id}")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "usage:tenant:#{tenant.id}")
     end
+
+    socket =
+      socket
+      |> assign(:page_title, "Billing & Usage")
+      |> load_subscription_data(tenant)
+      |> load_usage_data(tenant)
+      |> load_invoice_data(tenant)
+      |> load_payment_methods(tenant)
+
+    {:ok, socket}
+  rescue
+    e ->
+      Logger.warning("#{__MODULE__} mount failed: #{inspect(e)}")
+      {:ok, assign(socket, :error, true)}
   end
 
   @impl true

@@ -28,7 +28,9 @@
         <p class="text-sm text-gray-400 mb-3">{desc}</p>
         <div class="flex flex-wrap gap-1.5">
           <%= for app <- String.split(apps, ", ") do %>
-            <span class="px-2 py-0.5 text-xs font-mono bg-violet-500/10 text-violet-400 border border-violet-500/20 rounded">{app}</span>
+            <span class="px-2 py-0.5 text-xs font-mono bg-violet-500/10 text-violet-400 border border-violet-500/20 rounded">
+              {app}
+            </span>
           <% end %>
         </div>
       </div>

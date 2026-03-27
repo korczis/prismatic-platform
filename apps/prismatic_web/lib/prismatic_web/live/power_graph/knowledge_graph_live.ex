@@ -22,6 +22,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
 
   Subscribes to `"power_graph:updated"` for real-time graph updates.
   """
+
   # TACH:EXEMPT - Knowledge graph LiveView tested via power graph integration suite
 
   use PrismaticWeb, :live_view

@@ -309,7 +309,10 @@ defmodule PrismaticWeb.Hub.QualityReportsLive do
             "p-2.5 rounded-lg",
             if(avg_coverage_float(@coverage) >= 80, do: "bg-green-500/10", else: "bg-yellow-500/10")
           ]}>
-            <.icon name="hero-shield-check" class={"w-6 h-6 #{if(avg_coverage_float(@coverage) >= 80, do: "text-green-400", else: "text-yellow-400")}"} />
+            <.icon
+              name="hero-shield-check"
+              class={"w-6 h-6 #{if(avg_coverage_float(@coverage) >= 80, do: "text-green-400", else: "text-yellow-400")}"}
+            />
           </div>
         </div>
         <div class="mt-3 text-xs text-gray-400">
@@ -366,14 +369,14 @@ defmodule PrismaticWeb.Hub.QualityReportsLive do
 
   defp tests_tab(assigns) do
     filtered_apps =
-      if assigns.search_query != "" do
+      if assigns.search_query == "" do
+        assigns.tests.apps
+      else
         query = String.downcase(assigns.search_query)
 
         Enum.filter(assigns.tests.apps, fn app ->
           app.app |> to_string() |> String.downcase() |> String.contains?(query)
         end)
-      else
-        assigns.tests.apps
       end
 
     sorted_apps = sort_apps(filtered_apps, assigns.sort_field, assigns.sort_dir)
@@ -425,7 +428,7 @@ defmodule PrismaticWeb.Hub.QualityReportsLive do
           </tr>
         </thead>
         <tbody>
-          <tr :if={@filtered_apps == []} >
+          <tr :if={@filtered_apps == []}>
             <td colspan="7" class="px-4 py-8 text-center text-gray-500">
               No test results available
             </td>
@@ -587,7 +590,11 @@ defmodule PrismaticWeb.Hub.QualityReportsLive do
             <th class="px-4 py-3 cursor-pointer hover:text-white" phx-click="sort" phx-value-field="percentage">
               Coverage {sort_indicator(:percentage, @sort_field, @sort_dir)}
             </th>
-            <th class="px-4 py-3 text-right cursor-pointer hover:text-white" phx-click="sort" phx-value-field="lines_covered">
+            <th
+              class="px-4 py-3 text-right cursor-pointer hover:text-white"
+              phx-click="sort"
+              phx-value-field="lines_covered"
+            >
               Lines {sort_indicator(:lines_covered, @sort_field, @sort_dir)}
             </th>
             <th class="px-4 py-3 text-right">Files</th>
@@ -642,7 +649,7 @@ defmodule PrismaticWeb.Hub.QualityReportsLive do
   defp tab_label(other), do: String.capitalize(other)
 
   defp pass_rate(%{total: 0}), do: "0.0"
-  defp pass_rate(%{passed: passed, total: total}), do: Float.round(passed / total * 100, 1) |> to_string()
+  defp pass_rate(%{passed: passed, total: total}), do: (passed / total * 100) |> Float.round(1) |> to_string()
   defp pass_rate(_), do: "0.0"
 
   defp pass_rate_float(%{total: 0}), do: 0.0
@@ -673,7 +680,7 @@ defmodule PrismaticWeb.Hub.QualityReportsLive do
 
   defp avg_coverage(coverage) do
     total = Enum.sum(Enum.map(coverage, &Map.get(&1, :percentage, 0)))
-    Float.round(total / length(coverage), 1) |> to_string()
+    (total / length(coverage)) |> Float.round(1) |> to_string()
   end
 
   defp avg_coverage_float([]), do: 0.0
@@ -700,7 +707,7 @@ defmodule PrismaticWeb.Hub.QualityReportsLive do
   defp format_ips(0), do: "0"
   defp format_ips(ips) when ips >= 1_000_000, do: "#{Float.round(ips / 1_000_000, 2)}M"
   defp format_ips(ips) when ips >= 1_000, do: "#{Float.round(ips / 1_000, 1)}K"
-  defp format_ips(ips) when is_float(ips), do: Float.round(ips, 2) |> to_string()
+  defp format_ips(ips) when is_float(ips), do: ips |> Float.round(2) |> to_string()
   defp format_ips(ips), do: to_string(ips)
 
   defp format_time_us(0), do: "-"
@@ -728,12 +735,15 @@ defmodule PrismaticWeb.Hub.QualityReportsLive do
   defp sort_fn(:desc), do: :desc
 
   defp sort_apps(apps, field, dir) do
-    Enum.sort_by(apps, fn app ->
-      case field do
-        :app -> to_string(app.app)
-        f -> Map.get(app, f, 0)
-      end
-    end, sort_fn(dir))
+    Enum.sort_by(
+      apps,
+      fn app ->
+        case field do
+          :app -> to_string(app.app)
+          f -> Map.get(app, f, 0)
+        end
+      end,
+      sort_fn(dir)
+    )
   end
-
 end

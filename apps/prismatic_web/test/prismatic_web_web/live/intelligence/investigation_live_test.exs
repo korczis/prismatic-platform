@@ -2,17 +2,19 @@ defmodule PrismaticWeb.Intelligence.InvestigationLiveTest do
   @moduledoc false
   use PrismaticWeb.ConnCase
 
+  alias PrismaticWeb.Intelligence.InvestigationLive
+
   describe "module" do
     test "module exists and is loaded" do
-      assert Code.ensure_loaded?(PrismaticWeb.Intelligence.InvestigationLive)
+      assert Code.ensure_loaded?(InvestigationLive)
     end
 
     test "has mount/3 callback" do
-      assert function_exported?(PrismaticWeb.Intelligence.InvestigationLive, :mount, 3)
+      assert function_exported?(InvestigationLive, :mount, 3)
     end
 
     test "has render/1 callback" do
-      assert function_exported?(PrismaticWeb.Intelligence.InvestigationLive, :render, 1)
+      assert function_exported?(InvestigationLive, :render, 1)
     end
   end
 end

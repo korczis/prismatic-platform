@@ -18,8 +18,11 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
 
   # ZERO: Bounded allowlist for tab navigation
   @known_tabs %{
-    "overview" => :overview, "checks" => :checks, "performance" => :performance,
-    "recommendations" => :recommendations, "deep_analysis" => :deep_analysis,
+    "overview" => :overview,
+    "checks" => :checks,
+    "performance" => :performance,
+    "recommendations" => :recommendations,
+    "deep_analysis" => :deep_analysis,
     "history" => :history
   }
 
@@ -236,8 +239,11 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
   defp safe_diagnostic_category(category_string) when is_binary(category_string) do
     # ZERO: Use allowlist map instead of String.to_existing_atom + rescue
     known_categories = %{
-      "build" => :build, "test" => :test, "performance" => :performance,
-      "security" => :security, "general" => :general
+      "build" => :build,
+      "test" => :test,
+      "performance" => :performance,
+      "security" => :security,
+      "general" => :general
     }
 
     Map.get(known_categories, category_string, :general)
@@ -598,102 +604,102 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
       subtitle="Comprehensive system health analysis with deep diagnostic capabilities and AI-powered insights"
       breadcrumbs={[%{label: "Kernel Diagnostics"}]}
     >
-        <!-- Quick Actions -->
-        <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6 mb-8">
-          <div class="flex items-center justify-between">
-            <h3 class="text-lg font-semibold text-white">Diagnostic Controls</h3>
-            <div class="flex space-x-4">
-              <button
-                phx-click="run_diagnostics"
-                class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
-              >
-                <.icon name="hero-magnifying-glass" class="w-4 h-4 mr-2" /> Run Full Diagnostics
-              </button>
+      <!-- Quick Actions -->
+      <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6 mb-8">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-semibold text-white">Diagnostic Controls</h3>
+          <div class="flex space-x-4">
+            <button
+              phx-click="run_diagnostics"
+              class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
+            >
+              <.icon name="hero-magnifying-glass" class="w-4 h-4 mr-2" /> Run Full Diagnostics
+            </button>
 
-              <button
-                phx-click="refresh"
-                class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
-              >
-                <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
-              </button>
-            </div>
+            <button
+              phx-click="refresh"
+              class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
+            >
+              <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
+            </button>
           </div>
         </div>
-        
+      </div>
+      
     <!-- Diagnostic Results -->
-        <div class="space-y-6">
-          <%= for diagnostic <- @diagnostic_results do %>
-            <div class={"bg-white/[0.03] rounded-lg shadow-md border-2 p-6 #{get_status_bg(diagnostic.overall_status)}"}>
-              <div class="flex items-center justify-between mb-4">
-                <div class="flex items-center space-x-3">
-                  <.icon
-                    name="hero-clipboard-document-check"
-                    class={"w-6 h-6 #{get_status_color(diagnostic.overall_status)}"}
-                  />
-                  <div>
-                    <h3 class="text-lg font-semibold text-white">
-                      Diagnostic Check - {format_timestamp(diagnostic.timestamp)}
-                    </h3>
-                    <p class="text-sm text-gray-500">
-                      Duration: {format_duration(diagnostic.duration_ms)} | Score: {Float.round(
-                        diagnostic.overall_score,
-                        1
-                      )}%
-                    </p>
-                  </div>
-                </div>
-                <div class="flex items-center space-x-3">
-                  <span class={"inline-flex items-center px-3 py-1 rounded-full text-sm font-medium #{get_status_bg(diagnostic.overall_status)}"}>
-                    {String.capitalize(to_string(diagnostic.overall_status))}
-                  </span>
-                  <.link
-                    navigate={"/kernel/diagnostics/#{diagnostic.id}"}
-                    class="text-sm text-indigo-600 hover:text-indigo-500"
-                  >
-                    View Details →
-                  </.link>
+      <div class="space-y-6">
+        <%= for diagnostic <- @diagnostic_results do %>
+          <div class={"bg-white/[0.03] rounded-lg shadow-md border-2 p-6 #{get_status_bg(diagnostic.overall_status)}"}>
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center space-x-3">
+                <.icon
+                  name="hero-clipboard-document-check"
+                  class={"w-6 h-6 #{get_status_color(diagnostic.overall_status)}"}
+                />
+                <div>
+                  <h3 class="text-lg font-semibold text-white">
+                    Diagnostic Check - {format_timestamp(diagnostic.timestamp)}
+                  </h3>
+                  <p class="text-sm text-gray-500">
+                    Duration: {format_duration(diagnostic.duration_ms)} | Score: {Float.round(
+                      diagnostic.overall_score,
+                      1
+                    )}%
+                  </p>
                 </div>
               </div>
-              
+              <div class="flex items-center space-x-3">
+                <span class={"inline-flex items-center px-3 py-1 rounded-full text-sm font-medium #{get_status_bg(diagnostic.overall_status)}"}>
+                  {String.capitalize(to_string(diagnostic.overall_status))}
+                </span>
+                <.link
+                  navigate={"/kernel/diagnostics/#{diagnostic.id}"}
+                  class="text-sm text-indigo-600 hover:text-indigo-500"
+                >
+                  View Details →
+                </.link>
+              </div>
+            </div>
+            
     <!-- Category Summary -->
-              <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-                <%= for {category, checks} <- diagnostic.categories do %>
-                  <div class="text-center">
-                    <.icon
-                      name={get_category_icon(category)}
-                      class="w-6 h-6 mx-auto mb-2 text-gray-500"
-                    />
-                    <p class="text-xs font-medium text-gray-600">
-                      {String.capitalize(to_string(category))}
-                    </p>
-                    <p class={"text-sm font-bold #{get_status_color(List.first(checks).status)}"}>
-                      {String.capitalize(List.first(checks).status)}
-                    </p>
-                  </div>
-                <% end %>
-              </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+              <%= for {category, checks} <- diagnostic.categories do %>
+                <div class="text-center">
+                  <.icon
+                    name={get_category_icon(category)}
+                    class="w-6 h-6 mx-auto mb-2 text-gray-500"
+                  />
+                  <p class="text-xs font-medium text-gray-600">
+                    {String.capitalize(to_string(category))}
+                  </p>
+                  <p class={"text-sm font-bold #{get_status_color(List.first(checks).status)}"}>
+                    {String.capitalize(List.first(checks).status)}
+                  </p>
+                </div>
+              <% end %>
             </div>
-          <% end %>
+          </div>
+        <% end %>
 
-          <%= if @diagnostic_results == [] do %>
-            <div class="text-center py-12 bg-white/[0.03] rounded-lg shadow-md border border-white/5">
-              <.icon
-                name="hero-clipboard-document-check"
-                class="w-12 h-12 text-gray-400 mx-auto mb-4"
-              />
-              <h3 class="text-sm font-medium text-white mb-2">No diagnostic results</h3>
-              <p class="text-sm text-gray-500 mb-4">
-                Run your first diagnostic check to see system health analysis
-              </p>
-              <button
-                phx-click="run_diagnostics"
-                class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700"
-              >
-                <.icon name="hero-magnifying-glass" class="w-4 h-4 mr-2" /> Run Diagnostics
-              </button>
-            </div>
-          <% end %>
-        </div>
+        <%= if @diagnostic_results == [] do %>
+          <div class="text-center py-12 bg-white/[0.03] rounded-lg shadow-md border border-white/5">
+            <.icon
+              name="hero-clipboard-document-check"
+              class="w-12 h-12 text-gray-400 mx-auto mb-4"
+            />
+            <h3 class="text-sm font-medium text-white mb-2">No diagnostic results</h3>
+            <p class="text-sm text-gray-500 mb-4">
+              Run your first diagnostic check to see system health analysis
+            </p>
+            <button
+              phx-click="run_diagnostics"
+              class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700"
+            >
+              <.icon name="hero-magnifying-glass" class="w-4 h-4 mr-2" /> Run Diagnostics
+            </button>
+          </div>
+        <% end %>
+      </div>
     </.page_chrome>
     """
   end
@@ -714,92 +720,92 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
           Back to Diagnostics
         </.link>
       </:actions>
-        <!-- Summary Card -->
-        <div class={"bg-white/[0.03] rounded-lg shadow-md border-2 p-6 mb-8 #{get_status_bg(@selected_diagnostic.overall_status)}"}>
-          <div class="flex items-center justify-between mb-4">
-            <div class="flex items-center space-x-3">
-              <.icon
-                name="hero-clipboard-document-check"
-                class={"w-8 h-8 #{get_status_color(@selected_diagnostic.overall_status)}"}
-              />
-              <div>
-                <h2 class="text-xl font-semibold text-white">
-                  System Health Diagnostic
-                </h2>
-                <p class="text-sm text-gray-500">
-                  Overall Score: {Float.round(@selected_diagnostic.overall_score, 1)}% |
-                  Duration: {format_duration(@selected_diagnostic.duration_ms)}
-                </p>
-              </div>
-            </div>
-            <div class="flex items-center space-x-3">
-              <button
-                phx-click="export_diagnostic"
-                phx-value-format="pdf"
-                class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium"
-              >
-                📄 Export PDF
-              </button>
-              <button
-                phx-click="export_diagnostic"
-                phx-value-format="json"
-                class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 text-sm font-medium"
-              >
-                💾 Export JSON
-              </button>
+      <!-- Summary Card -->
+      <div class={"bg-white/[0.03] rounded-lg shadow-md border-2 p-6 mb-8 #{get_status_bg(@selected_diagnostic.overall_status)}"}>
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center space-x-3">
+            <.icon
+              name="hero-clipboard-document-check"
+              class={"w-8 h-8 #{get_status_color(@selected_diagnostic.overall_status)}"}
+            />
+            <div>
+              <h2 class="text-xl font-semibold text-white">
+                System Health Diagnostic
+              </h2>
+              <p class="text-sm text-gray-500">
+                Overall Score: {Float.round(@selected_diagnostic.overall_score, 1)}% |
+                Duration: {format_duration(@selected_diagnostic.duration_ms)}
+              </p>
             </div>
           </div>
-          
-    <!-- Recommendations -->
-          <div class="mt-4">
-            <h4 class="text-sm font-medium text-white mb-2">Recommendations</h4>
-            <ul class="space-y-1">
-              <%= for recommendation <- @selected_diagnostic.recommendations do %>
-                <li class="text-sm text-gray-600 flex items-center">
-                  <.icon name="hero-light-bulb" class="w-4 h-4 mr-2 text-yellow-500" />
-                  {recommendation}
-                </li>
-              <% end %>
-            </ul>
+          <div class="flex items-center space-x-3">
+            <button
+              phx-click="export_diagnostic"
+              phx-value-format="pdf"
+              class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium"
+            >
+              📄 Export PDF
+            </button>
+            <button
+              phx-click="export_diagnostic"
+              phx-value-format="json"
+              class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 text-sm font-medium"
+            >
+              💾 Export JSON
+            </button>
           </div>
         </div>
         
+    <!-- Recommendations -->
+        <div class="mt-4">
+          <h4 class="text-sm font-medium text-white mb-2">Recommendations</h4>
+          <ul class="space-y-1">
+            <%= for recommendation <- @selected_diagnostic.recommendations do %>
+              <li class="text-sm text-gray-600 flex items-center">
+                <.icon name="hero-light-bulb" class="w-4 h-4 mr-2 text-yellow-500" />
+                {recommendation}
+              </li>
+            <% end %>
+          </ul>
+        </div>
+      </div>
+      
     <!-- Tabbed Interface -->
-        <div class="mb-6">
-          <div class="border-b border-white/5">
-            <nav class="flex space-x-8" aria-label="Tabs">
+      <div class="mb-6">
+        <div class="border-b border-white/5">
+          <nav class="flex space-x-8" aria-label="Tabs">
+            <button
+              phx-click="switch_tab"
+              phx-value-tab="overview"
+              class={"#{if @active_tab == :overview, do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
+            >
+              📊 Overview
+            </button>
+
+            <%= for category <- @diagnostic_categories do %>
+              <% checks = Map.get(@selected_diagnostic.categories, category, []) %>
               <button
                 phx-click="switch_tab"
-                phx-value-tab="overview"
-                class={"#{if @active_tab == :overview, do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
+                phx-value-tab={to_string(category)}
+                class={"#{if @active_tab == category, do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
               >
-                📊 Overview
+                <.icon name={get_category_icon(category)} class="w-4 h-4 inline mr-1" />
+                {String.capitalize(to_string(category))}
+                <span class="ml-2 py-0.5 px-2.5 rounded-full text-xs font-medium bg-gray-500/10 text-gray-300">
+                  {length(checks)}
+                </span>
               </button>
-
-              <%= for category <- @diagnostic_categories do %>
-                <% checks = Map.get(@selected_diagnostic.categories, category, []) %>
-                <button
-                  phx-click="switch_tab"
-                  phx-value-tab={to_string(category)}
-                  class={"#{if @active_tab == category, do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
-                >
-                  <.icon name={get_category_icon(category)} class="w-4 h-4 inline mr-1" />
-                  {String.capitalize(to_string(category))}
-                  <span class="ml-2 py-0.5 px-2.5 rounded-full text-xs font-medium bg-gray-500/10 text-gray-300">
-                    {length(checks)}
-                  </span>
-                </button>
-              <% end %>
-            </nav>
-          </div>
+            <% end %>
+          </nav>
         </div>
-        
+      </div>
+      
     <!-- Tab Content -->
-        <%= if @active_tab == :overview do %>
-          {render_overview_tab(assigns)}
-        <% else %>
-          {render_category_tab(assigns, @active_tab)}
-        <% end %>
+      <%= if @active_tab == :overview do %>
+        {render_overview_tab(assigns)}
+      <% else %>
+        {render_category_tab(assigns, @active_tab)}
+      <% end %>
     </.page_chrome>
     """
   end

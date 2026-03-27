@@ -310,7 +310,11 @@ defmodule PrismaticWeb.EnterpriseRevenueStreamLive do
     <.page_chrome
       title={@stream_data.name}
       subtitle="Detailed revenue stream analytics with performance metrics and optimization"
-      breadcrumbs={[%{label: "Enterprise", href: "/hub/enterprise"}, %{label: "Revenue", href: "/enterprise/revenue/overview"}, %{label: @page_title}]}
+      breadcrumbs={[
+        %{label: "Enterprise", href: "/hub/enterprise"},
+        %{label: "Revenue", href: "/enterprise/revenue/overview"},
+        %{label: @page_title}
+      ]}
     >
       
     <!-- 3. MAIN CONTENT -->

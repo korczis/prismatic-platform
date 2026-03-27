@@ -78,7 +78,8 @@ defmodule Prismatic.Auto.ExecutorTest do
         WorkItem.new(%{
           gitlab_iid: 2,
           title: "Big feature",
-          description: String.duplicate("This is a complex feature that requires extensive work. ", 20)
+          description:
+            String.duplicate("This is a complex feature that requires extensive work. ", 20)
         })
 
       {:ok, short_analyzed} = Executor.analyze(short_item, %{})

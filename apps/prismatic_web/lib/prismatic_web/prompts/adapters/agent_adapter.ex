@@ -264,7 +264,8 @@ defmodule PrismaticWeb.Prompts.Adapters.AgentAdapter do
     end
   end
 
-  defp mock_get_agent_info(agent_id) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp mock_get_agent_info(agent_id) do
     # Mock agent registry - replace with actual agent system integration
     case agent_id do
       "reasoning-agent-001" ->
@@ -305,7 +306,8 @@ defmodule PrismaticWeb.Prompts.Adapters.AgentAdapter do
     end
   end
 
-  defp mock_agent_execute(rendered_text, opts, agent_info) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp mock_agent_execute(rendered_text, opts, agent_info) do
     # Mock implementation for testing - replace with actual agent integration
     # Simulate agent processing time
     # ARCHER SUPREME: Async delay with cancellation support
@@ -359,7 +361,8 @@ defmodule PrismaticWeb.Prompts.Adapters.AgentAdapter do
     end
   end
 
-  defp mock_stream_agent_execute(rendered_text, opts, agent_info, stream_ref, start_time) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp mock_stream_agent_execute(rendered_text, opts, agent_info, stream_ref, start_time) do
     run_id = opts.run_id
 
     # Mock streaming response - replace with actual agent streaming

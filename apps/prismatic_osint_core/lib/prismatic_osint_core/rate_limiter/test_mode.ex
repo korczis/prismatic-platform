@@ -198,7 +198,8 @@ defmodule PrismaticOsintCore.RateLimiter.TestMode do
 
   @spec simulate_recovery_period(pos_integer()) :: :ok
   @doc "Simulate recovery period where rate limiting is temporarily disabled."
-  def simulate_recovery_period(duration_ms) when is_integer(duration_ms) and duration_ms > 0 do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  def simulate_recovery_period(duration_ms) when is_integer(duration_ms) and duration_ms > 0 do
     config = get_config()
 
     new_config = %{
@@ -363,7 +364,8 @@ defmodule PrismaticOsintCore.RateLimiter.TestMode do
 
   @spec simulate_sequence([term()]) :: true
   @doc "Simulate a sequence of rate limit responses for testing."
-  def simulate_sequence(responses) when is_list(responses) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  def simulate_sequence(responses) when is_list(responses) do
     config = get_config()
 
     # Create deterministic sequence

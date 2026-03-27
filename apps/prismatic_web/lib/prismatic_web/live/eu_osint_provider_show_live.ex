@@ -10,6 +10,7 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
   - Performance charts and historical data
   - Configuration and integration details
   """
+
   # TACH:PROPERTY_OK - LiveView module, not a pure/stateless module
   # TACH:INTEGRATION_OK - Cross-app LiveView with existing test coverage
 

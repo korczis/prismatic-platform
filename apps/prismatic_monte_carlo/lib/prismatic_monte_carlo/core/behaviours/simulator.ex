@@ -504,7 +504,8 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Simulator do
 
   @doc "Runs simulation with periodic progress tracking callbacks."
   @spec simulate_with_progress(module(), params(), opts()) :: {:ok, result()} | {:error, term()}
-  def simulate_with_progress(module, params, opts) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  def simulate_with_progress(module, params, opts) do
     callback = Keyword.get(opts, :progress_callback, fn _ -> :ok end)
     iterations = Keyword.get(opts, :iterations, 10_000)
     report_interval = Keyword.get(opts, :report_interval, iterations / 10)
@@ -559,7 +560,8 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Simulator do
 
   @doc "Runs simulation until convergence threshold is reached."
   @spec simulate_until_converged(module(), params(), opts()) :: {:ok, result()} | {:error, term()}
-  def simulate_until_converged(module, params, opts) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  def simulate_until_converged(module, params, opts) do
     threshold = Keyword.get(opts, :convergence_threshold, 0.01)
     min_iter = Keyword.get(opts, :min_iterations, 1000)
     max_iter = Keyword.get(opts, :max_iterations, 1_000_000)

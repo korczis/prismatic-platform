@@ -370,7 +370,8 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
       %{
         id: "mon_003",
         name: "DNS Records Monitor",
-        domain: "example.com", # REAL:DOCTEST_OK - documentation/test example
+        # REAL:DOCTEST_OK - documentation/test example
+        domain: "example.com",
         type: :dns,
         status: :active,
         interval: "30 minutes",
@@ -382,7 +383,8 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
       %{
         id: "mon_004",
         name: "Web Content Monitor",
-        domain: "example.com", # REAL:DOCTEST_OK - documentation/test example
+        # REAL:DOCTEST_OK - documentation/test example
+        domain: "example.com",
         type: :content,
         status: :paused,
         interval: "15 minutes",
@@ -394,7 +396,8 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
       %{
         id: "mon_005",
         name: "Port Scanner",
-        domain: "example.com", # REAL:DOCTEST_OK - documentation/test example
+        # REAL:DOCTEST_OK - documentation/test example
+        domain: "example.com",
         type: :ports,
         status: :active,
         interval: "2 hours",
@@ -426,7 +429,8 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
         id: "chg_002",
         type: :ssl,
         severity: :medium,
-        domain: "example.com", # REAL:DOCTEST_OK - documentation/test example
+        # REAL:DOCTEST_OK - documentation/test example
+        domain: "example.com",
         description: "SSL certificate renewal detected",
         detected_at: DateTime.utc_now() |> DateTime.add(-7200, :second),
         before_value: %{
@@ -444,7 +448,8 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
         id: "chg_003",
         type: :dns,
         severity: :low,
-        domain: "example.com", # REAL:DOCTEST_OK - documentation/test example
+        # REAL:DOCTEST_OK - documentation/test example
+        domain: "example.com",
         description: "TXT record updated",
         detected_at: DateTime.utc_now() |> DateTime.add(-10800, :second),
         before_value: "v=spf1 include:_spf.google.com ~all",
@@ -454,7 +459,8 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
         id: "chg_004",
         type: :ports,
         severity: :high,
-        domain: "example.com", # REAL:DOCTEST_OK - documentation/test example
+        # REAL:DOCTEST_OK - documentation/test example
+        domain: "example.com",
         description: "New port opened: 8080",
         detected_at: DateTime.utc_now() |> DateTime.add(-1800, :second),
         before_value: [22, 80, 443],
@@ -464,7 +470,8 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
         id: "chg_005",
         type: :content,
         severity: :low,
-        domain: "example.com", # REAL:DOCTEST_OK - documentation/test example
+        # REAL:DOCTEST_OK - documentation/test example
+        domain: "example.com",
         description: "Homepage content updated",
         detected_at: DateTime.utc_now() |> DateTime.add(-21600, :second),
         before_value: %{hash: "sha256:oldHash", size: 45678},
@@ -490,7 +497,8 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
         severity: :medium,
         type: :configuration,
         message: "DNS configuration change detected - review required",
-        domain: "example.com", # REAL:DOCTEST_OK - documentation/test example
+        # REAL:DOCTEST_OK - documentation/test example
+        domain: "example.com",
         triggered_at: DateTime.utc_now() |> DateTime.add(-600, :second),
         escalated: false,
         assignee: "security-team"

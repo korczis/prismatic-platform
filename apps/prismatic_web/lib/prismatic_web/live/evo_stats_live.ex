@@ -690,13 +690,15 @@ defmodule PrismaticWeb.EvoStatsLive do
     }
   end
 
-  defp simulate_fitness_improvement(current_fitness) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_fitness_improvement(current_fitness) do
     improvement = 0.01 * :rand.uniform() + 0.005
     trend = if current_fitness > 0.9, do: -0.002, else: 0.002
     max(0.0, min(1.0, current_fitness + improvement + trend + :rand.normal() * 0.005))
   end
 
-  defp simulate_diversity_change do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_diversity_change do
     0.3 + 0.4 * :rand.uniform() + 0.2 * :math.sin(:rand.uniform() * 2 * :math.pi())
   end
 end

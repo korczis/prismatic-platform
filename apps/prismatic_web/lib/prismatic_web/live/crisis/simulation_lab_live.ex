@@ -418,7 +418,13 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
             step: d.step,
             option_id: d.option_id,
             timestamp: DateTime.to_iso8601(d.timestamp),
-            consequence: if(d.consequence, do: %{impact: d.consequence.impact, text: Map.get(d.consequence, :brief) || Map.get(d.consequence, :text, "")}, else: nil)
+            consequence:
+              if(d.consequence,
+                do: %{
+                  impact: d.consequence.impact,
+                  text: Map.get(d.consequence, :brief) || Map.get(d.consequence, :text, "")
+                }
+              )
           }
         end),
       exported_at: DateTime.to_iso8601(DateTime.utc_now())
@@ -427,8 +433,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
     json = Jason.encode!(replay_data, pretty: true)
 
     socket =
-      socket
-      |> push_event("download", %{
+      push_event(socket, "download", %{
         filename: "crisis-replay-#{socket.assigns.selected_scenario}-#{Date.to_iso8601(Date.utc_today())}.json",
         content: json,
         mimetype: "application/json"
@@ -439,31 +444,36 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
 
   @impl true
   def handle_event("export_replay_text", _params, socket) do
-    decisions = socket.assigns.decisions_made |> Enum.reverse()
+    decisions = Enum.reverse(socket.assigns.decisions_made)
 
     text =
-      [
-        "Crisis Simulation Replay Report",
-        "================================",
-        "",
-        "Scenario: #{socket.assigns.scenario_data.name}",
-        "Final Score: #{socket.assigns.performance_score}%",
-        "Decisions Made: #{length(decisions)}",
-        "Time Elapsed: #{format_time(socket.assigns.scenario_data.duration * 60 - socket.assigns.time_remaining)}",
-        "",
-        "Decision Timeline",
-        "-----------------",
-        ""
-        | Enum.map(decisions, fn d ->
-            consequence_text = if d.consequence, do: "  Result: #{Map.get(d.consequence, :brief) || Map.get(d.consequence, :text, "N/A")}", else: ""
-            "Step #{d.step}: Decision #{d.option_id}\n#{consequence_text}\n"
-          end)
-      ]
-      |> Enum.join("\n")
+      Enum.join(
+        [
+          "Crisis Simulation Replay Report",
+          "================================",
+          "",
+          "Scenario: #{socket.assigns.scenario_data.name}",
+          "Final Score: #{socket.assigns.performance_score}%",
+          "Decisions Made: #{length(decisions)}",
+          "Time Elapsed: #{format_time(socket.assigns.scenario_data.duration * 60 - socket.assigns.time_remaining)}",
+          "",
+          "Decision Timeline",
+          "-----------------",
+          ""
+          | Enum.map(decisions, fn d ->
+              consequence_text =
+                if d.consequence,
+                  do: "  Result: #{Map.get(d.consequence, :brief) || Map.get(d.consequence, :text, "N/A")}",
+                  else: ""
+
+              "Step #{d.step}: Decision #{d.option_id}\n#{consequence_text}\n"
+            end)
+        ],
+        "\n"
+      )
 
     socket =
-      socket
-      |> push_event("download", %{
+      push_event(socket, "download", %{
         filename: "crisis-replay-#{socket.assigns.selected_scenario}-#{Date.to_iso8601(Date.utc_today())}.txt",
         content: text,
         mimetype: "text/plain"
@@ -496,7 +506,12 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div id="simulation-lab" phx-hook="Download" class="min-h-screen bg-gray-950 text-gray-100" x-data="{ showFullScreen: false }">
+    <div
+      id="simulation-lab"
+      phx-hook="Download"
+      class="min-h-screen bg-gray-950 text-gray-100"
+      x-data="{ showFullScreen: false }"
+    >
       <!-- Header -->
       <nav class="bg-gray-900 border-b border-gray-800 px-6 py-4">
         <div class="flex items-center justify-between">
@@ -636,9 +651,17 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
         </p>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8" role="list" aria-label="Crisis simulation scenarios">
+      <div
+        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8"
+        role="list"
+        aria-label="Crisis simulation scenarios"
+      >
         <%= for {scenario_type, scenario} <- @scenario_types do %>
-          <article class="bg-gray-900 rounded-xl border border-gray-800 hover:border-gray-700 transition-all duration-200 overflow-hidden group" role="listitem" aria-label={scenario.name}>
+          <article
+            class="bg-gray-900 rounded-xl border border-gray-800 hover:border-gray-700 transition-all duration-200 overflow-hidden group"
+            role="listitem"
+            aria-label={scenario.name}
+          >
             <header class={scenario_header_class(scenario.color)}>
               <div class="flex items-center justify-between p-6">
                 <div class="flex items-center gap-3">
@@ -657,7 +680,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
 
             <div class="p-6">
               <p class="text-gray-400 mb-4">{scenario.description}</p>
-
+              
     <!-- Scenario Stats -->
               <dl class="space-y-2 mb-4">
                 <div class="flex items-center justify-between text-sm">
@@ -1086,7 +1109,9 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
                 <div class="space-y-2 text-xs">
                   <div class="flex items-center justify-between">
                     <span class="text-gray-500">Speed</span>
-                    <span class={score_color_class(calculate_speed_score(@decisions_made, @time_remaining, @scenario_data))}>{calculate_speed_score(@decisions_made, @time_remaining, @scenario_data)}%</span>
+                    <span class={score_color_class(calculate_speed_score(@decisions_made, @time_remaining, @scenario_data))}>
+                      {calculate_speed_score(@decisions_made, @time_remaining, @scenario_data)}%
+                    </span>
                   </div>
                   <div class="flex items-center justify-between">
                     <span class="text-gray-500">Quality</span>
@@ -1094,7 +1119,9 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
                   </div>
                   <div class="flex items-center justify-between">
                     <span class="text-gray-500">Progress</span>
-                    <span class="text-blue-400">{if @total_steps > 0, do: round(@current_step / @total_steps * 100), else: 0}%</span>
+                    <span class="text-blue-400">
+                      {if @total_steps > 0, do: round(@current_step / @total_steps * 100), else: 0}%
+                    </span>
                   </div>
                 </div>
               </div>
@@ -1165,7 +1192,11 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-300">Avg. Speed:</span>
-                <span class="text-green-400">{if @decisions_made != [], do: "#{round((@scenario_data.duration * 60 - @time_remaining) / length(@decisions_made))}s", else: "—"}</span>
+                <span class="text-green-400">
+                  {if @decisions_made != [],
+                    do: "#{round((@scenario_data.duration * 60 - @time_remaining) / length(@decisions_made))}s",
+                    else: "—"}
+                </span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-300">Quality:</span>
@@ -1291,7 +1322,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
             <% speed_score = calculate_speed_score(@decisions_made, @time_remaining, @scenario_data) %>
             <div class="flex items-center justify-between mb-2">
               <span class="text-gray-400">Decision Speed</span>
-              <span class={score_color_class(speed_score)}><%= speed_score %>%</span>
+              <span class={score_color_class(speed_score)}>{speed_score}%</span>
             </div>
             <div class="w-full bg-gray-800 rounded-full h-2 mb-2">
               <div class={score_bar_class(speed_score)} style={"width: #{speed_score}%"}></div>
@@ -1499,10 +1530,16 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
                 Replay complete - {length(@decisions_made)} decisions reviewed
               </div>
               <div class="flex items-center gap-2">
-                <button phx-click="export_replay" class="px-3 py-1 bg-gray-700 text-gray-300 text-sm rounded hover:bg-gray-600 transition-colors">
+                <button
+                  phx-click="export_replay"
+                  class="px-3 py-1 bg-gray-700 text-gray-300 text-sm rounded hover:bg-gray-600 transition-colors"
+                >
                   Export JSON
                 </button>
-                <button phx-click="export_replay_text" class="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors">
+                <button
+                  phx-click="export_replay_text"
+                  class="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors"
+                >
                   Export Text
                 </button>
               </div>
@@ -1624,10 +1661,10 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
   defp calculate_average_score(progress) do
     scores = progress |> Map.get(:scenario_scores, %{}) |> Map.values()
 
-    if scores != [] do
-      round(Enum.sum(scores) / length(scores))
-    else
+    if scores == [] do
       0
+    else
+      round(Enum.sum(scores) / length(scores))
     end
   end
 

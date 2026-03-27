@@ -131,7 +131,8 @@ defmodule Prismatic.Umbrella.MixProject do
       {:excoveralls, "~> 0.18", only: :test},
 
       # Property-based testing
-      {:stream_data, "~> 1.1", only: [:test, :dev], override: true}, # DEPS:OVERRIDE_OK - multiple umbrella apps need unified stream_data version
+      # DEPS:OVERRIDE_OK - multiple umbrella apps need unified stream_data version
+      {:stream_data, "~> 1.1", only: [:test, :dev], override: true},
       {:propcheck, "~> 1.4", only: [:test, :dev]},
 
       # Mocking for tests
@@ -302,6 +303,7 @@ defmodule Prismatic.Umbrella.MixProject do
       # Skip generating docs for internal modules
       filter_modules: fn mod, _meta ->
         mod_name = Atom.to_string(mod)
+
         not String.contains?(mod_name, ".Migrations.") and
           not String.contains?(mod_name, ".Seeds.") and
           not String.ends_with?(mod_name, ".Repo")
@@ -335,24 +337,27 @@ defmodule Prismatic.Umbrella.MixProject do
   defp docs_head_tag(_), do: ""
 
   defp docs_extras do
-    [
-      # Overview
-      "README.md",
-      "CLAUDE.md",
-      "AGENTS.md",
-      # Guides
-      "docs/guides/api.md",
-      "docs/guides/deployment.md",
-      "docs/guides/backends.md",
-      # Development
-      "docs/development/ULTIMATE_BEST_PRACTICES_GUIDE.md",
-      # Architecture
-      "docs/agent_coordination_architecture.md",
-      # Policies
-      ".aiad/policies/tach-testing-doctrine.policy.md",
-      ".aiad/policies/docs-documentation-standard.policy.md"
-    ]
-    |> Enum.filter(&File.exists?/1)
+    Enum.filter(
+      [
+        "README.md",
+        "CLAUDE.md",
+        "AGENTS.md",
+        "docs/guides/api.md",
+        "docs/guides/deployment.md",
+        "docs/guides/backends.md",
+        "docs/development/ULTIMATE_BEST_PRACTICES_GUIDE.md",
+        "docs/agent_coordination_architecture.md",
+        ".aiad/policies/tach-testing-doctrine.policy.md",
+        ".aiad/policies/docs-documentation-standard.policy.md"
+      ],
+      &File.exists?/1
+    )
+
+    # Overview
+    # Guides
+    # Development
+    # Architecture
+    # Policies
   end
 
   defp docs_extra_groups do
@@ -390,29 +395,29 @@ defmodule Prismatic.Umbrella.MixProject do
       "Due Diligence": ~r/^PrismaticDd/,
       "Power Graph": ~r/^PrismaticPowerGraph/,
       # Security & Compliance
-      "Authentication": ~r/^PrismaticAuth/,
-      "Security": ~r/^PrismaticSecurity/,
+      Authentication: ~r/^PrismaticAuth/,
+      Security: ~r/^PrismaticSecurity/,
       "Perimeter (EASM)": ~r/^PrismaticPerimeter/,
-      "Compliance": ~r/^PrismaticCompliance/,
+      Compliance: ~r/^PrismaticCompliance/,
       # AI & Agents
       "Agent Framework": ~r/^PrismaticAgents/,
       "Claude Integration": ~r/^PrismaticClaude/,
       "MCP Protocol": ~r/^PrismaticMcp/,
-      "Ollama": ~r/^PrismaticOllama/,
+      Ollama: ~r/^PrismaticOllama/,
       # Education
-      "Academy": ~r/^PrismaticAcademy/,
-      "Labs": ~r/^PrismaticLabs/,
+      Academy: ~r/^PrismaticAcademy/,
+      Labs: ~r/^PrismaticLabs/,
       # Infrastructure
-      "Supervisor": ~r/^PrismaticSupervisor/,
-      "Telemetry": ~r/^PrismaticTelemetry/,
-      "Health": ~r/^PrismaticHealth/,
-      "Performance": ~r/^PrismaticPerformance/,
+      Supervisor: ~r/^PrismaticSupervisor/,
+      Telemetry: ~r/^PrismaticTelemetry/,
+      Health: ~r/^PrismaticHealth/,
+      Performance: ~r/^PrismaticPerformance/,
       # AI Safety & Evolution
       "AI Safety": ~r/^(AppAiSafety|PrismaticSafety)/,
       "AI Evolution": ~r/^PrismaticAiEvolution/,
-      "Transcendence": ~r/^PrismaticTranscendence/,
+      Transcendence: ~r/^PrismaticTranscendence/,
       # Analytics
-      "Analytics": ~r/^PrismaticAnalytics/,
+      Analytics: ~r/^PrismaticAnalytics/,
       "Hawkeye Intelligence": ~r/^PrismaticHawkeye/,
       "Visitor Intelligence": ~r/^PrismaticVisitorIntelligence/,
       # Other

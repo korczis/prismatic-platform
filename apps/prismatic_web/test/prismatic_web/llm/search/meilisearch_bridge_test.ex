@@ -112,9 +112,7 @@ defmodule PrismaticWeb.LLM.Search.MeilisearchBridgeTest do
   describe "no compile-time feature flag" do
     test "module does not use Application.compile_env" do
       {:ok, source} =
-        File.read(
-          "lib/prismatic_web/llm/search/meilisearch_bridge.ex"
-        )
+        File.read("lib/prismatic_web/llm/search/meilisearch_bridge.ex")
 
       refute String.contains?(source, "Application.compile_env")
       refute String.contains?(source, "@feature_flag")
@@ -122,9 +120,7 @@ defmodule PrismaticWeb.LLM.Search.MeilisearchBridgeTest do
 
     test "module does not contain demo_search or generate_demo_content" do
       {:ok, source} =
-        File.read(
-          "lib/prismatic_web/llm/search/meilisearch_bridge.ex"
-        )
+        File.read("lib/prismatic_web/llm/search/meilisearch_bridge.ex")
 
       refute String.contains?(source, "demo_search")
       refute String.contains?(source, "generate_demo_content")

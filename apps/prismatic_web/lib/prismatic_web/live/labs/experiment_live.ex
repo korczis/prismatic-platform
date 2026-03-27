@@ -13,6 +13,8 @@ defmodule PrismaticWeb.Labs.ExperimentLive do
   """
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
+
   require Logger
 
   # Map of SEO-friendly static routes to experiment IDs
@@ -29,7 +31,7 @@ defmodule PrismaticWeb.Labs.ExperimentLive do
   end
 
   @doc false
-  @spec mount(map(), map(), Phoenix.LiveView.Socket.t()) :: {:ok, Phoenix.LiveView.Socket.t()}
+  @spec mount(map(), map(), Socket.t()) :: {:ok, Socket.t()}
   def mount(_params, _session, socket) do
     # SEO-friendly routes without :id param - defer to handle_params
     socket =

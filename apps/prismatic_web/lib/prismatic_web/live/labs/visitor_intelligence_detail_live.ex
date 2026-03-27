@@ -24,6 +24,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
   alias Phoenix.PubSub
 
   @pubsub_topic "visitor_intelligence"
@@ -83,7 +84,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
 
   @impl true
   @doc false
-  @spec handle_info(term(), Phoenix.LiveView.Socket.t()) :: {:noreply, Phoenix.LiveView.Socket.t()}
+  @spec handle_info(term(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_info({:visitor_event, event}, socket) do
     if get_event_visitor_id(event) == socket.assigns.visitor_id do
       live_events = Enum.take([event | socket.assigns.live_events], 100)
@@ -104,7 +105,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
 
   @impl true
   @doc false
-  @spec handle_info(term(), Phoenix.LiveView.Socket.t()) :: {:noreply, Phoenix.LiveView.Socket.t()}
+  @spec handle_info(term(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_info(:refresh_data, socket) do
     # Reload data periodically
     visitor_data = load_visitor_data(socket.assigns.visitor_id)
@@ -121,7 +122,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
 
   @impl true
   @doc false
-  @spec handle_info(term(), Phoenix.LiveView.Socket.t()) :: {:noreply, Phoenix.LiveView.Socket.t()}
+  @spec handle_info(term(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_info({:clear_copied, _field}, socket) do
     {:noreply, assign(socket, :copied_field, nil)}
   end
@@ -298,9 +299,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
               aria-valuemin="0"
               aria-valuemax="100"
             >
-              <div
-                class={"h-full rounded-full transition-all duration-1000 #{risk_bar_color(@risk_score)} w-[#{@risk_score}%]"}
-              >
+              <div class={"h-full rounded-full transition-all duration-1000 #{risk_bar_color(@risk_score)} w-[#{@risk_score}%]"}>
               </div>
             </div>
           </div>
@@ -322,9 +321,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
               aria-valuemin="0"
               aria-valuemax="100"
             >
-              <div
-                class={"h-full bg-gradient-to-r from-cyan-500 to-purple-500 rounded-full transition-all duration-1000 w-[#{@uniqueness_score}%]"}
-              >
+              <div class={"h-full bg-gradient-to-r from-cyan-500 to-purple-500 rounded-full transition-all duration-1000 w-[#{@uniqueness_score}%]"}>
               </div>
             </div>
           </div>
@@ -537,9 +534,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
                       aria-valuemin="0"
                       aria-valuemax="50"
                     >
-                      <div
-                        class={"h-full bg-gradient-to-r from-purple-500 via-pink-500 to-rose-500 rounded-full transition-all duration-1000 w-[#{min((fp.entropy || 0) * 2, 100)}%]"}
-                      >
+                      <div class={"h-full bg-gradient-to-r from-purple-500 via-pink-500 to-rose-500 rounded-full transition-all duration-1000 w-[#{min((fp.entropy || 0) * 2, 100)}%]"}>
                       </div>
                     </div>
                     <div class="flex justify-between text-xs text-gray-400 mt-1">
@@ -645,9 +640,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
             {length(@events)} total
           </span>
         </div>
-        <div
-          class="p-4 max-h-[600px] overflow-y-auto scrollbar-thin scrollbar-thumb-blue-500/30 scrollbar-track-transparent"
-        >
+        <div class="p-4 max-h-[600px] overflow-y-auto scrollbar-thin scrollbar-thumb-blue-500/30 scrollbar-track-transparent">
           <%= if @events == [] do %>
             <div class="text-center py-12">
               <div class="w-16 h-16 bg-gray-100 bg-gray-950/50 rounded-full flex items-center justify-center mx-auto border border-white/5">
@@ -839,9 +832,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
                       aria-valuemin="0"
                       aria-valuemax={@event_stats.total}
                     >
-                      <div
-                        class={"h-full rounded-full #{event_type_bar_color(type)} w-[#{if @event_stats.total > 0, do: trunc(count / @event_stats.total * 100), else: 0}%]"}
-                      >
+                      <div class={"h-full rounded-full #{event_type_bar_color(type)} w-[#{if @event_stats.total > 0, do: trunc(count / @event_stats.total * 100), else: 0}%]"}>
                       </div>
                     </div>
                   </div>

@@ -37,43 +37,41 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
   @spec mount(term(), term(), term()) :: term()
   # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
   def mount(_params, _session, socket) do
-    try do
-      if connected?(socket) do
-        # Subscribe to all relevant system events for real-time updates
-        Phoenix.PubSub.subscribe(Prismatic.PubSub, "telemetry:system")
-        Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:status")
-        Phoenix.PubSub.subscribe(Prismatic.PubSub, "blackboard:frames")
-        Phoenix.PubSub.subscribe(Prismatic.PubSub, "agents:lifecycle")
-        Phoenix.PubSub.subscribe(Prismatic.PubSub, "quality:reports")
+    if connected?(socket) do
+      # Subscribe to all relevant system events for real-time updates
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "telemetry:system")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:status")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "blackboard:frames")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "agents:lifecycle")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "quality:reports")
 
-        # Trigger periodic system health checks
-        :timer.send_interval(5_000, self(), :refresh_system_metrics)
-        :timer.send_interval(3_000, self(), :simulate_activity)
-      end
-
-      socket =
-        socket
-        |> assign(:page_title, "Unified Console")
-        |> assign(:current_view, :overview)
-        |> assign(:search_query, "")
-        |> assign(:filter_category, :all)
-        |> assign(:sidebar_collapsed, false)
-        # Reasoning Sandbox state
-        |> assign(:editor_content, "HYGIENE_CHECK → COMPILE → VALIDATE → REPORT")
-        |> assign(:compilation_result, nil)
-        |> assign(:compiling, false)
-        |> assign(:macro_suggestions, [])
-        # Database Explorer state
-        |> assign(:selected_table, "")
-        |> assign(:table_data, [])
-        |> safe_refresh_all_metrics()
-
-      {:ok, socket}
-    rescue
-      e ->
-        Logger.warning("#{__MODULE__} mount failed: #{inspect(e)}")
-        {:ok, assign(socket, :error, true)}
+      # Trigger periodic system health checks
+      :timer.send_interval(5_000, self(), :refresh_system_metrics)
+      :timer.send_interval(3_000, self(), :simulate_activity)
     end
+
+    socket =
+      socket
+      |> assign(:page_title, "Unified Console")
+      |> assign(:current_view, :overview)
+      |> assign(:search_query, "")
+      |> assign(:filter_category, :all)
+      |> assign(:sidebar_collapsed, false)
+      # Reasoning Sandbox state
+      |> assign(:editor_content, "HYGIENE_CHECK → COMPILE → VALIDATE → REPORT")
+      |> assign(:compilation_result, nil)
+      |> assign(:compiling, false)
+      |> assign(:macro_suggestions, [])
+      # Database Explorer state
+      |> assign(:selected_table, "")
+      |> assign(:table_data, [])
+      |> safe_refresh_all_metrics()
+
+    {:ok, socket}
+  rescue
+    e ->
+      Logger.warning("#{__MODULE__} mount failed: #{inspect(e)}")
+      {:ok, assign(socket, :error, true)}
   end
 
   @impl true
@@ -277,49 +275,49 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
         </div>
       </div>
     <% else %>
-    <div class="min-h-screen bg-gray-950">
-      <!-- Unified Navigation Header -->
-      <.unified_header
-        current_view={@current_view}
-        search_query={@search_query}
-        sidebar_collapsed={@sidebar_collapsed}
-      />
-
-      <div class="flex">
-        <!-- Collapsible Navigation Sidebar -->
-        <.navigation_sidebar
+      <div class="min-h-screen bg-gray-950">
+        <!-- Unified Navigation Header -->
+        <.unified_header
           current_view={@current_view}
-          collapsed={@sidebar_collapsed}
+          search_query={@search_query}
+          sidebar_collapsed={@sidebar_collapsed}
         />
 
+        <div class="flex">
+          <!-- Collapsible Navigation Sidebar -->
+          <.navigation_sidebar
+            current_view={@current_view}
+            collapsed={@sidebar_collapsed}
+          />
+          
     <!-- Main Content Area -->
-        <main class={[
-          "flex-1 transition-all duration-200",
-          if(@sidebar_collapsed, do: "ml-16", else: "ml-64")
-        ]}>
-          <!-- Global Search Results -->
-          <%= if @current_view == :search do %>
-            <.search_results results={@search_results} query={@search_query} />
-          <% else %>
-            <!-- Dynamic View Content -->
-            <.dynamic_view
-              view={@current_view}
-              assigns={assigns}
-            />
-          <% end %>
-        </main>
-
+          <main class={[
+            "flex-1 transition-all duration-200",
+            if(@sidebar_collapsed, do: "ml-16", else: "ml-64")
+          ]}>
+            <!-- Global Search Results -->
+            <%= if @current_view == :search do %>
+              <.search_results results={@search_results} query={@search_query} />
+            <% else %>
+              <!-- Dynamic View Content -->
+              <.dynamic_view
+                view={@current_view}
+                assigns={assigns}
+              />
+            <% end %>
+          </main>
+          
     <!-- Context Panel (Right Sidebar) -->
-        <.context_panel
-          current_view={@current_view}
-          system_health={@system_health}
-          active_alerts={@active_alerts}
-        />
-      </div>
-
+          <.context_panel
+            current_view={@current_view}
+            system_health={@system_health}
+            active_alerts={@active_alerts}
+          />
+        </div>
+        
     <!-- Global Action Bar -->
-      <.global_action_bar />
-    </div>
+        <.global_action_bar />
+      </div>
     <% end %>
     """
   end
@@ -537,6 +535,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
 
   defp dynamic_view(%{view: :overview, assigns: parent} = assigns) do
     assigns = assign(assigns, Map.take(parent, [:system_metrics, :system_health, :recent_activity]))
+
     ~H"""
     <.overview_dashboard
       system_metrics={@system_metrics}
@@ -548,6 +547,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
 
   defp dynamic_view(%{view: :health, assigns: parent} = assigns) do
     assigns = assign(assigns, Map.take(parent, [:system_metrics, :system_health, :recent_activity]))
+
     ~H"""
     <.overview_dashboard
       system_metrics={@system_metrics}
@@ -559,6 +559,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
 
   defp dynamic_view(%{view: :telemetry, assigns: parent} = assigns) do
     assigns = assign(assigns, Map.take(parent, [:system_metrics]))
+
     ~H"""
     <.telemetry_dashboard telemetry_metrics={@system_metrics} />
     """
@@ -566,6 +567,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
 
   defp dynamic_view(%{view: :agents, assigns: parent} = assigns) do
     assigns = assign(assigns, Map.take(parent, [:agents, :societies, :coordination_status]))
+
     ~H"""
     <.agents_management
       agents={@agents}
@@ -577,6 +579,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
 
   defp dynamic_view(%{view: :reasoning, assigns: parent} = assigns) do
     assigns = assign(assigns, Map.take(parent, [:editor_content, :compilation_result, :compiling, :macro_suggestions]))
+
     ~H"""
     <.reasoning_sandbox
       editor_content={@editor_content}
@@ -589,6 +592,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
 
   defp dynamic_view(%{view: :blackboard, assigns: parent} = assigns) do
     assigns = assign(assigns, Map.take(parent, [:blackboard_frames, :blackboard_topics, :recent_blackboard_activity]))
+
     ~H"""
     <.blackboard_introspection
       frames={@blackboard_frames}
@@ -600,6 +604,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
 
   defp dynamic_view(%{view: :storage, assigns: parent} = assigns) do
     assigns = assign(assigns, Map.take(parent, [:selected_table, :table_data, :storage_adapters]))
+
     ~H"""
     <.database_explorer
       selected_table={@selected_table}
@@ -610,7 +615,9 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
   end
 
   defp dynamic_view(%{view: :quality, assigns: parent} = assigns) do
-    assigns = assign(assigns, Map.take(parent, [:compilation_status, :static_analysis, :todo_metrics, :performance_profiles]))
+    assigns =
+      assign(assigns, Map.take(parent, [:compilation_status, :static_analysis, :todo_metrics, :performance_profiles]))
+
     ~H"""
     <.quality_operations
       compilation_status={@compilation_status}
@@ -623,6 +630,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
 
   defp dynamic_view(%{view: :config, assigns: parent} = assigns) do
     assigns = assign(assigns, Map.take(parent, [:mcp_servers, :feature_flags, :environment_vars]))
+
     ~H"""
     <.configuration_management
       mcp_servers={@mcp_servers}
@@ -656,23 +664,21 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
   # ============================================================================
 
   defp safe_refresh_all_metrics(socket) do
-    try do
-      refresh_all_metrics(socket)
-    rescue
-      e ->
-        Logger.warning("UnifiedConsoleLive refresh_all_metrics failed: #{inspect(e)}")
+    refresh_all_metrics(socket)
+  rescue
+    e ->
+      Logger.warning("UnifiedConsoleLive refresh_all_metrics failed: #{inspect(e)}")
 
-        socket
-        |> assign(:system_metrics, %{cpu_usage: 0, memory_usage: 0, active_processes: 0, uptime: 0})
-        |> assign(:system_health, %{overall: :unknown, domains: %{}, healthy_count: 0, total_count: 0})
-        |> assign(:agents, [])
-        |> assign(:societies, [])
-        |> assign(:mcp_servers, [])
-        |> assign(:blackboard_frames, [])
-        |> assign(:recent_activity, [])
-        |> assign(:active_alerts, [])
-        |> assign(:latest_quality_report, nil)
-    end
+      socket
+      |> assign(:system_metrics, %{cpu_usage: 0, memory_usage: 0, active_processes: 0, uptime: 0})
+      |> assign(:system_health, %{overall: :unknown, domains: %{}, healthy_count: 0, total_count: 0})
+      |> assign(:agents, [])
+      |> assign(:societies, [])
+      |> assign(:mcp_servers, [])
+      |> assign(:blackboard_frames, [])
+      |> assign(:recent_activity, [])
+      |> assign(:active_alerts, [])
+      |> assign(:latest_quality_report, nil)
   end
 
   defp refresh_all_metrics(socket) do

@@ -27,14 +27,16 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
 
   use PrismaticWeb, :live_view
 
+  alias Prismatic.LLM.CostTracker
+  require Logger
+
   # ZERO: Bounded allowlist for time periods
   @known_periods %{
-    "daily" => :daily, "weekly" => :weekly, "monthly" => :monthly, "yearly" => :yearly
+    "daily" => :daily,
+    "weekly" => :weekly,
+    "monthly" => :monthly,
+    "yearly" => :yearly
   }
-
-  alias Prismatic.LLM.CostTracker
-
-  require Logger
 
   @refresh_interval 30_000
 

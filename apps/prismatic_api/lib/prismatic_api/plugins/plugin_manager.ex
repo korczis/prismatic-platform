@@ -313,7 +313,8 @@ defmodule PrismaticApi.Plugins.PluginManager do
        dependencies: info[:dependencies] || []
      }}
   rescue
-    _e in [RuntimeError, UndefinedFunctionError, FunctionClauseError] -> {:error, :invalid_plugin_metadata}
+    _e in [RuntimeError, UndefinedFunctionError, FunctionClauseError] ->
+      {:error, :invalid_plugin_metadata}
   end
 
   defp check_dependencies([]), do: :ok

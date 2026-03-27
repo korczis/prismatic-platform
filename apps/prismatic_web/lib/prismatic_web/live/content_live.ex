@@ -71,7 +71,12 @@ defmodule PrismaticWeb.ContentLive do
         <div class="flex flex-col items-center justify-center min-h-[60vh] text-center px-4">
           <div class="w-16 h-16 bg-gray-800 rounded-2xl flex items-center justify-center mb-6">
             <svg class="w-8 h-8 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
             </svg>
           </div>
           <h1 class="text-3xl font-bold text-white mb-3">Page Not Found</h1>
@@ -79,10 +84,16 @@ defmodule PrismaticWeb.ContentLive do
             This content page doesn't exist yet or is being migrated from the old site.
           </p>
           <div class="flex gap-4">
-            <.link navigate={~p"/hub/dashboard"} class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-medium transition-colors">
+            <.link
+              navigate={~p"/hub/dashboard"}
+              class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-medium transition-colors"
+            >
               Go to Dashboard
             </.link>
-            <.link navigate={~p"/blog"} class="px-6 py-3 bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white rounded-xl font-medium transition-colors border border-gray-700">
+            <.link
+              navigate={~p"/blog"}
+              class="px-6 py-3 bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white rounded-xl font-medium transition-colors border border-gray-700"
+            >
               Visit Blog
             </.link>
           </div>

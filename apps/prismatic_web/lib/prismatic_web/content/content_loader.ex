@@ -70,7 +70,8 @@ defmodule PrismaticWeb.Content.ContentLoader do
   def load(path) do
     cache_key = "content_page:#{path}"
 
-    ContentCache.get_or_compute("content_loader", cache_key, @cache_ttl, fn ->
+    "content_loader"
+    |> ContentCache.get_or_compute(cache_key, @cache_ttl, fn ->
       do_load(path)
     end)
     |> case do
@@ -148,7 +149,7 @@ defmodule PrismaticWeb.Content.ContentLoader do
   end
 
   defp find_file(path) do
-    if File.regular?(path), do: path, else: nil
+    if File.regular?(path), do: path
   end
 
   defp parse_and_render(file_path, url_path) do
@@ -232,12 +233,12 @@ defmodule PrismaticWeb.Content.ContentLoader do
 
   defp parse_toml_value("\"" <> rest) do
     # Quoted string
-    rest |> String.trim_trailing("\"")
+    String.trim_trailing(rest, "\"")
   end
 
   defp parse_toml_value("'" <> rest) do
     # Single-quoted string
-    rest |> String.trim_trailing("'")
+    String.trim_trailing(rest, "'")
   end
 
   defp parse_toml_value("true"), do: true

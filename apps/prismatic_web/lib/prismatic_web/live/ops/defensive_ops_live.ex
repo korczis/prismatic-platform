@@ -735,7 +735,8 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
     end
   end
 
-  defp simulate_operation_execution(operation_id, params) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_operation_execution(operation_id, params) do
     # ARCHER SUPREME FIX: Non-blocking simulation delay
     delay_ms = :rand.uniform(5000) + 3000
 

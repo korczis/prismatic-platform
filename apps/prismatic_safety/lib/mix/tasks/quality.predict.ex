@@ -211,7 +211,8 @@ defmodule Mix.Tasks.Quality.Predict do
     end
   end
 
-  defp simulate_score(score, opts) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_score(score, opts) do
     alias Prismatic.Safety.Prediction.QualityPredictionEngine
 
     case QualityPredictionEngine.simulate_score(score) do

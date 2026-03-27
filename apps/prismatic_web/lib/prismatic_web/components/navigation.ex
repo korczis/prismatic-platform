@@ -22,6 +22,7 @@ defmodule PrismaticWeb.Components.Navigation do
   import Phoenix.HTML, only: [raw: 1]
   import PrismaticWeb.CoreComponents, only: [icon: 1]
 
+  alias Phoenix.LiveView.Rendered
   alias Prismatic.MCP.Blackboard
   alias PrismaticWeb.RoutingContext
 
@@ -823,7 +824,7 @@ defmodule PrismaticWeb.Components.Navigation do
   attr :home_label, :string, default: "Home", doc: "Label for home link"
   attr :home_href, :string, default: "/", doc: "URL for home link"
 
-  @spec breadcrumb(map()) :: Phoenix.LiveView.Rendered.t()
+  @spec breadcrumb(map()) :: Rendered.t()
   def breadcrumb(assigns) do
     # Determine breadcrumb items
     items =
@@ -1059,7 +1060,7 @@ defmodule PrismaticWeb.Components.Navigation do
 
   slot :inner_block, required: true
 
-  @spec fixed_sidebar(map()) :: Phoenix.LiveView.Rendered.t()
+  @spec fixed_sidebar(map()) :: Rendered.t()
   def fixed_sidebar(assigns) do
     assigns = assign_new(assigns, :drawer_target, fn -> assigns.id end)
 
@@ -1131,7 +1132,7 @@ defmodule PrismaticWeb.Components.Navigation do
   slot :header, doc: "Optional header content with title and close button area"
   slot :inner_block, required: true
 
-  @spec drawer(map()) :: Phoenix.LiveView.Rendered.t()
+  @spec drawer(map()) :: Rendered.t()
   def drawer(assigns) do
     ~H"""
     <div
@@ -1229,7 +1230,7 @@ defmodule PrismaticWeb.Components.Navigation do
 
   slot :inner_block, required: true
 
-  @spec drawer_button(map()) :: Phoenix.LiveView.Rendered.t()
+  @spec drawer_button(map()) :: Rendered.t()
   def drawer_button(assigns) do
     ~H"""
     <button
@@ -1289,7 +1290,7 @@ defmodule PrismaticWeb.Components.Navigation do
   slot :main, required: true, doc: "Main content area"
   slot :sidebar, required: true, doc: "Sidebar content with widgets"
 
-  @spec content_sidebar(map()) :: Phoenix.LiveView.Rendered.t()
+  @spec content_sidebar(map()) :: Rendered.t()
   def content_sidebar(assigns) do
     grid_cols =
       case assigns.ratio do
@@ -1354,7 +1355,7 @@ defmodule PrismaticWeb.Components.Navigation do
 
   slot :inner_block, required: true
 
-  @spec sidebar_widget(map()) :: Phoenix.LiveView.Rendered.t()
+  @spec sidebar_widget(map()) :: Rendered.t()
   def sidebar_widget(assigns) do
     ~H"""
     <div class={[
@@ -1662,7 +1663,7 @@ defmodule PrismaticWeb.Components.Navigation do
     attr :disabled, :boolean, doc: "Disable tab interaction"
   end
 
-  @spec nav_tabs(map()) :: Phoenix.LiveView.Rendered.t()
+  @spec nav_tabs(map()) :: Rendered.t()
   def nav_tabs(assigns) do
     container_classes = tab_container_classes(assigns.style, assigns.size, assigns.responsive, assigns.class)
 
@@ -1840,7 +1841,7 @@ defmodule PrismaticWeb.Components.Navigation do
 
   slot :inner_block, required: true
 
-  @spec tab_panel(map()) :: Phoenix.LiveView.Rendered.t()
+  @spec tab_panel(map()) :: Rendered.t()
   def tab_panel(assigns) do
     ~H"""
     <div

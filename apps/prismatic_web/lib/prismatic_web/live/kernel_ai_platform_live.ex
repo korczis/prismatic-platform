@@ -450,8 +450,8 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
           <.icon name="hero-stop" class="w-4 h-4 mr-2" /> Emergency Stop
         </button>
       </:actions>
-
-      <!-- Tab Navigation -->
+      
+    <!-- Tab Navigation -->
       <div class="border-b border-white/5 mb-6">
         <nav class="-mb-px flex space-x-8">
           <.tab_link active={@active_tab == "overview"} tab="overview">

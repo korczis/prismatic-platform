@@ -14,6 +14,8 @@ defmodule PrismaticWeb.Labs.ShowLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
+
   require Logger
 
   # Memory Safety: Whitelist for session status atom conversion
@@ -74,7 +76,16 @@ defmodule PrismaticWeb.Labs.ShowLive do
           |> assign(:loading, false)
           |> assign(:error, "Failed to load lab data")
           |> assign(:show_experiment_modal, false)
-          |> assign(:lab_data, %{id: lab_id, name: "Unknown Lab", domain: "unknown", status: :error, description: nil, model_type: nil, priority: nil, created_at: nil})
+          |> assign(:lab_data, %{
+            id: lab_id,
+            name: "Unknown Lab",
+            domain: "unknown",
+            status: :error,
+            description: nil,
+            model_type: nil,
+            priority: nil,
+            created_at: nil
+          })
           |> assign(:running_experiments, [])
           |> assign(:running_experiments_count, 0)
           |> assign(:total_experiments, 0)
@@ -178,7 +189,7 @@ defmodule PrismaticWeb.Labs.ShowLive do
 
   @impl true
   @doc false
-  @spec handle_info(term(), Phoenix.LiveView.Socket.t()) :: {:noreply, Phoenix.LiveView.Socket.t()}
+  @spec handle_info(term(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_info(:update_lab_metrics, socket) do
     # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
     socket =
@@ -429,9 +440,7 @@ defmodule PrismaticWeb.Labs.ShowLive do
           <span class="font-semibold text-white">{@experiment.progress}%</span>
         </div>
         <div class="w-full bg-white/10 rounded-full h-2.5">
-          <div
-            class={"bg-gradient-to-r from-blue-500 to-indigo-600 h-2.5 rounded-full transition-all duration-500 w-[#{@experiment.progress}%]"}
-          >
+          <div class={"bg-gradient-to-r from-blue-500 to-indigo-600 h-2.5 rounded-full transition-all duration-500 w-[#{@experiment.progress}%]"}>
           </div>
         </div>
       </div>
@@ -523,7 +532,16 @@ defmodule PrismaticWeb.Labs.ShowLive do
         }
 
       {:error, _} ->
-        %{id: lab_id, name: "Lab Not Found", domain: "unknown", status: :error, description: nil, model_type: nil, priority: nil, created_at: nil}
+        %{
+          id: lab_id,
+          name: "Lab Not Found",
+          domain: "unknown",
+          status: :error,
+          description: nil,
+          model_type: nil,
+          priority: nil,
+          created_at: nil
+        }
     end
   end
 

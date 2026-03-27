@@ -17,6 +17,8 @@ defmodule PrismaticWeb.Labs.ExecutorLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
+
   require Logger
 
   @impl true
@@ -188,7 +190,7 @@ defmodule PrismaticWeb.Labs.ExecutorLive do
   # Async agent execution
   @impl true
   @doc false
-  @spec handle_info(term(), Phoenix.LiveView.Socket.t()) :: {:noreply, Phoenix.LiveView.Socket.t()}
+  @spec handle_info(term(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_info({:execute_agent_task, agent, task}, socket) do
     start = socket.assigns.execution_start
     agent_id = agent.id
@@ -232,7 +234,7 @@ defmodule PrismaticWeb.Labs.ExecutorLive do
   end
 
   @doc false
-  @spec handle_info(term(), Phoenix.LiveView.Socket.t()) :: {:noreply, Phoenix.LiveView.Socket.t()}
+  @spec handle_info(term(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_info({:execute_command, command, args}, socket) do
     start = socket.assigns.execution_start
     command_name = command.id
@@ -267,7 +269,7 @@ defmodule PrismaticWeb.Labs.ExecutorLive do
   end
 
   @doc false
-  @spec handle_info(term(), Phoenix.LiveView.Socket.t()) :: {:noreply, Phoenix.LiveView.Socket.t()}
+  @spec handle_info(term(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_info(_msg, socket), do: {:noreply, socket}
 
   # ============================================================================
@@ -706,12 +708,12 @@ defmodule PrismaticWeb.Labs.ExecutorLive do
   defp format_duration(ms), do: "#{div(ms, 60_000)}m #{rem(div(ms, 1000), 60)}s"
 
   defp safe_to_tab_atom(tab) when is_binary(tab) do
-    tab_atoms = Enum.into(@known_tabs, %{}, fn a -> {Atom.to_string(a), a} end)
+    tab_atoms = Map.new(@known_tabs, fn a -> {Atom.to_string(a), a} end)
     Map.get(tab_atoms, tab, :agents)
   end
 
   defp safe_to_item_type_atom(type) when is_binary(type) do
-    type_atoms = Enum.into(@known_item_types, %{}, fn a -> {Atom.to_string(a), a} end)
+    type_atoms = Map.new(@known_item_types, fn a -> {Atom.to_string(a), a} end)
     Map.get(type_atoms, type, :agent)
   end
 end

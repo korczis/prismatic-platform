@@ -733,21 +733,19 @@ defmodule PrismaticWeb.LlmHubLive do
   # Private functions
 
   defp load_initial_data(socket) do
-    try do
-      societies = load_societies()
-      prompts = load_prompts()
+    societies = load_societies()
+    prompts = load_prompts()
+
+    socket
+    |> assign(:societies, societies)
+    |> assign(:prompts, prompts)
+  rescue
+    e ->
+      Logger.warning("LlmHubLive load_initial_data failed: #{inspect(e)}")
 
       socket
-      |> assign(:societies, societies)
-      |> assign(:prompts, prompts)
-    rescue
-      e ->
-        Logger.warning("LlmHubLive load_initial_data failed: #{inspect(e)}")
-
-        socket
-        |> assign(:societies, [])
-        |> assign(:prompts, [])
-    end
+      |> assign(:societies, [])
+      |> assign(:prompts, [])
   end
 
   defp load_societies do

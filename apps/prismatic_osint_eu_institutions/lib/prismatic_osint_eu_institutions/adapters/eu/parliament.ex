@@ -166,7 +166,8 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.Parliament do
     {:ok, details}
   end
 
-  defp mock_voting_record(_mep_id, _from, _to) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp mock_voting_record(_mep_id, _from, _to) do
     Enum.map(1..5, fn i ->
       %{
         vote_id: "#{i}",

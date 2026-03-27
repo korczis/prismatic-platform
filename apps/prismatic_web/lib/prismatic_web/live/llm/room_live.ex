@@ -731,11 +731,15 @@ defmodule PrismaticWeb.LLM.RoomLive do
     Calendar.strftime(timestamp, "%H:%M")
   end
 
-  defp typing_indicator_text(users) do
-    case length(users) do
-      1 -> "#{hd(users).name} is typing..."
-      2 -> "#{hd(users).name} and #{hd(tl(users)).name} are typing..."
-      n -> "#{n} people are typing..."
-    end
+  defp typing_indicator_text([user]) do
+    "#{user.name} is typing..."
+  end
+
+  defp typing_indicator_text([user1, user2]) do
+    "#{user1.name} and #{user2.name} are typing..."
+  end
+
+  defp typing_indicator_text(users) when is_list(users) do
+    "#{length(users)} people are typing..."
   end
 end

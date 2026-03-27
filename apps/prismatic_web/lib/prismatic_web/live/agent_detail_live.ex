@@ -13,12 +13,13 @@ defmodule PrismaticWeb.AgentDetailLive do
 
   use PrismaticWeb, :live_view
 
-  require Logger
-
+  alias Phoenix.LiveView.Socket
   alias PrismaticWeb.Contexts.AgentRegistry
 
+  require Logger
+
   @impl true
-  @spec mount(map(), map(), Phoenix.LiveView.Socket.t()) :: {:ok, Phoenix.LiveView.Socket.t()}
+  @spec mount(map(), map(), Socket.t()) :: {:ok, Socket.t()}
   def mount(%{"id" => agent_id}, _session, socket) do
     case AgentRegistry.get_agent(agent_id) do
       nil ->
@@ -52,8 +53,8 @@ defmodule PrismaticWeb.AgentDetailLive do
   end
 
   @impl true
-  @spec handle_event(binary(), map(), Phoenix.LiveView.Socket.t()) ::
-          {:noreply, Phoenix.LiveView.Socket.t()}
+  @spec handle_event(binary(), map(), Socket.t()) ::
+          {:noreply, Socket.t()}
   def handle_event("send_message", %{"message" => message}, socket) when message != "" do
     user_message = %{
       id: System.unique_integer([:positive]),

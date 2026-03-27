@@ -8,8 +8,8 @@ defmodule PrismaticWeb.Crisis.SimulationLabLiveTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticWeb.Crisis.SimulationLabLive
   alias PrismaticCrisis.ScenarioEngine
+  alias PrismaticWeb.Crisis.SimulationLabLive
 
   describe "module structure" do
     test "module exports mount/3" do
@@ -127,7 +127,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLiveTest do
         # time_cost is NOT part of ScenarioEngine options
         assert Map.get(option, :time_cost) == nil
         # risk_level IS present
-        assert Map.get(option, :risk_level) != nil
+        assert Map.get(option, :risk_level)
       end
 
       ScenarioEngine.cleanup_scenario(sim.id)
@@ -149,7 +149,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLiveTest do
       assert Map.has_key?(consequence, :text)
       refute Map.has_key?(consequence, :brief)
       # Fallback logic should work
-      assert (Map.get(consequence, :brief) || Map.get(consequence, :text)) != nil
+      assert Map.get(consequence, :brief) || Map.get(consequence, :text)
 
       ScenarioEngine.cleanup_scenario(sim.id)
     end
@@ -247,6 +247,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLiveTest do
         end)
 
       unique_narratives = Enum.uniq(all_narratives)
+
       assert length(unique_narratives) == length(all_narratives),
              "Narratives should be unique per step, got duplicates"
 

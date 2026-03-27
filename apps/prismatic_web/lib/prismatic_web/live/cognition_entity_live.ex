@@ -145,7 +145,11 @@ defmodule PrismaticWeb.CognitionEntityLive do
     <.page_chrome
       title={"Entity: #{String.capitalize(to_string(@entity_type))}"}
       subtitle={"Detailed cognitive profile for #{@entity_id}"}
-      breadcrumbs={[%{label: "Cognition", href: "/hub/cognition"}, %{label: "Entities", href: "/cognition/entities"}, %{label: "#{@entity_type}:#{@entity_id}"}]}
+      breadcrumbs={[
+        %{label: "Cognition", href: "/hub/cognition"},
+        %{label: "Entities", href: "/cognition/entities"},
+        %{label: "#{@entity_type}:#{@entity_id}"}
+      ]}
     >
       
     <!-- Navigation Tabs -->

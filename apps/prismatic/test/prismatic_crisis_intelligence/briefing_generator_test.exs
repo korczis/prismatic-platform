@@ -29,7 +29,8 @@ defmodule PrismaticCrisisIntelligence.BriefingGeneratorTest do
 
   describe "generate_executive_briefing/3" do
     test "returns {:ok, briefing} with valid data and :public classification" do
-      assert {:ok, briefing} = BriefingGenerator.generate_executive_briefing(@valid_briefing_data, :public)
+      assert {:ok, briefing} =
+               BriefingGenerator.generate_executive_briefing(@valid_briefing_data, :public)
 
       assert is_binary(briefing.id)
       assert String.starts_with?(briefing.id, "briefing_")
@@ -200,7 +201,10 @@ defmodule PrismaticCrisisIntelligence.BriefingGeneratorTest do
   describe "generate_rapid_response_briefing/2" do
     test "returns {:ok, briefing} for immediate urgency" do
       assert {:ok, briefing} =
-               BriefingGenerator.generate_rapid_response_briefing(@valid_briefing_data, :immediate)
+               BriefingGenerator.generate_rapid_response_briefing(
+                 @valid_briefing_data,
+                 :immediate
+               )
 
       assert briefing.classification == :restricted
     end
@@ -214,7 +218,10 @@ defmodule PrismaticCrisisIntelligence.BriefingGeneratorTest do
 
     test "does not include technical appendix" do
       assert {:ok, briefing} =
-               BriefingGenerator.generate_rapid_response_briefing(@valid_briefing_data, :immediate)
+               BriefingGenerator.generate_rapid_response_briefing(
+                 @valid_briefing_data,
+                 :immediate
+               )
 
       assert is_nil(briefing.technical_details)
     end

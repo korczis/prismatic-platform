@@ -333,11 +333,11 @@ defmodule PrismaticApi.Monitoring.PrometheusMetrics do
 
   @doc false
   def handle_telemetry_event(
-         [:prismatic_api, :dispatch, status],
-         measurements,
-         metadata,
-         _config
-       ) do
+        [:prismatic_api, :dispatch, status],
+        measurements,
+        metadata,
+        _config
+      ) do
     labels = [
       app_name: Map.get(metadata, :app_name, "unknown"),
       action_name: Map.get(metadata, :action_name, "unknown"),
@@ -358,40 +358,40 @@ defmodule PrismaticApi.Monitoring.PrometheusMetrics do
   end
 
   def handle_telemetry_event(
-         [:prismatic_api, :cache, operation],
-         _measurements,
-         metadata,
-         _config
-       ) do
+        [:prismatic_api, :cache, operation],
+        _measurements,
+        metadata,
+        _config
+      ) do
     labels = [level: Map.get(metadata, :level, :unknown)]
     record_cache(:cache_manager, operation, labels)
   end
 
   def handle_telemetry_event(
-         [:prismatic_api, :response_cache, operation],
-         _measurements,
-         _metadata,
-         _config
-       ) do
+        [:prismatic_api, :response_cache, operation],
+        _measurements,
+        _metadata,
+        _config
+      ) do
     record_cache(:response_cache, operation, [])
   end
 
   def handle_telemetry_event(
-         [:prismatic_api, :registry_cache, operation],
-         _measurements,
-         metadata,
-         _config
-       ) do
+        [:prismatic_api, :registry_cache, operation],
+        _measurements,
+        metadata,
+        _config
+      ) do
     labels = [level: Map.get(metadata, :level, :unknown)]
     record_cache(:registry_cache, operation, labels)
   end
 
   def handle_telemetry_event(
-         [:prismatic_api, :worker_pool, :execute, status],
-         measurements,
-         _metadata,
-         _config
-       ) do
+        [:prismatic_api, :worker_pool, :execute, status],
+        measurements,
+        _metadata,
+        _config
+      ) do
     inc_counter(:worker_pool_executed_total, status: status)
 
     if Map.has_key?(measurements, :duration) do
@@ -402,11 +402,11 @@ defmodule PrismaticApi.Monitoring.PrometheusMetrics do
   end
 
   def handle_telemetry_event(
-         [:prismatic_api, :resource_monitor, :circuit, action],
-         _measurements,
-         metadata,
-         _config
-       ) do
+        [:prismatic_api, :resource_monitor, :circuit, action],
+        _measurements,
+        metadata,
+        _config
+      ) do
     reason = Map.get(metadata, :reason, :unknown)
     inc_counter(:circuit_breaker_events_total, action: action, reason: reason)
   end

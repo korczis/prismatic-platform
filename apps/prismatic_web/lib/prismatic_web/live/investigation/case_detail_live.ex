@@ -205,261 +205,260 @@ defmodule PrismaticWeb.Investigation.CaseDetailLive do
           %{label: @page_title, href: "#"}
         ]}
       >
+        <%= if @loading do %>
+          <div class="flex items-center justify-center p-12">
+            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+            <span class="ml-3 text-gray-400">Loading case details...</span>
+          </div>
+        <% else %>
+          <!-- Case Header -->
+          <div class="bg-white/[0.03] shadow rounded-lg p-6 mb-6">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between">
+              <div class="flex-1">
+                <div class="flex items-center gap-3 mb-2">
+                  <h1 class="text-2xl font-bold text-white">
+                    {@case.identifier}
+                  </h1>
+                  <span class={"inline-flex items-center px-3 py-1 rounded-full text-sm font-medium #{status_badge_class(@case.status)}"}>
+                    {@case.status}
+                  </span>
+                  <span class={"inline-flex items-center px-3 py-1 rounded-full text-sm font-medium #{priority_badge_class(@case.priority)}"}>
+                    {@case.priority}
+                  </span>
+                </div>
 
-      <%= if @loading do %>
-        <div class="flex items-center justify-center p-12">
-          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-          <span class="ml-3 text-gray-400">Loading case details...</span>
-        </div>
-      <% else %>
-        <!-- Case Header -->
-        <div class="bg-white/[0.03] shadow rounded-lg p-6 mb-6">
-          <div class="flex flex-col md:flex-row md:items-center md:justify-between">
-            <div class="flex-1">
-              <div class="flex items-center gap-3 mb-2">
-                <h1 class="text-2xl font-bold text-white">
-                  {@case.identifier}
-                </h1>
-                <span class={"inline-flex items-center px-3 py-1 rounded-full text-sm font-medium #{status_badge_class(@case.status)}"}>
-                  {@case.status}
-                </span>
-                <span class={"inline-flex items-center px-3 py-1 rounded-full text-sm font-medium #{priority_badge_class(@case.priority)}"}>
-                  {@case.priority}
-                </span>
+                <dl class="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-4">
+                  <div>
+                    <dt class="text-sm font-medium text-gray-400">
+                      Identifier Type
+                    </dt>
+                    <dd class="mt-1 text-sm text-white capitalize">
+                      {@case.identifier_type}
+                    </dd>
+                  </div>
+
+                  <div>
+                    <dt class="text-sm font-medium text-gray-400">
+                      Created
+                    </dt>
+                    <dd class="mt-1 text-sm text-white">
+                      {Calendar.strftime(@case.inserted_at, "%Y-%m-%d %H:%M:%S")}
+                    </dd>
+                  </div>
+
+                  <div>
+                    <dt class="text-sm font-medium text-gray-400">
+                      Last Updated
+                    </dt>
+                    <dd class="mt-1 text-sm text-white">
+                      {Calendar.strftime(@case.updated_at, "%Y-%m-%d %H:%M:%S")}
+                    </dd>
+                  </div>
+                </dl>
+
+                <%= if @case.tags && @case.tags != [] do %>
+                  <div class="mt-4">
+                    <dt class="text-sm font-medium text-gray-400 mb-2">
+                      Tags
+                    </dt>
+                    <div class="flex flex-wrap gap-2">
+                      <%= for tag <- @case.tags do %>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-500/10 text-blue-300">
+                          {tag}
+                        </span>
+                      <% end %>
+                    </div>
+                  </div>
+                <% end %>
               </div>
 
-              <dl class="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-4">
-                <div>
-                  <dt class="text-sm font-medium text-gray-400">
-                    Identifier Type
-                  </dt>
-                  <dd class="mt-1 text-sm text-white capitalize">
-                    {@case.identifier_type}
-                  </dd>
-                </div>
-
-                <div>
-                  <dt class="text-sm font-medium text-gray-400">
-                    Created
-                  </dt>
-                  <dd class="mt-1 text-sm text-white">
-                    {Calendar.strftime(@case.inserted_at, "%Y-%m-%d %H:%M:%S")}
-                  </dd>
-                </div>
-
-                <div>
-                  <dt class="text-sm font-medium text-gray-400">
-                    Last Updated
-                  </dt>
-                  <dd class="mt-1 text-sm text-white">
-                    {Calendar.strftime(@case.updated_at, "%Y-%m-%d %H:%M:%S")}
-                  </dd>
-                </div>
-              </dl>
-
-              <%= if @case.tags && @case.tags != [] do %>
-                <div class="mt-4">
-                  <dt class="text-sm font-medium text-gray-400 mb-2">
-                    Tags
-                  </dt>
-                  <div class="flex flex-wrap gap-2">
-                    <%= for tag <- @case.tags do %>
-                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-500/10 text-blue-300">
-                        {tag}
-                      </span>
-                    <% end %>
-                  </div>
-                </div>
-              <% end %>
-            </div>
-
-            <div class="mt-4 md:mt-0 md:ml-6 flex flex-col gap-2">
-              <button
-                phx-click="start_run"
-                disabled={@starting_run || @case.status == :archived}
-                class="inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <%= if @starting_run do %>
-                  <svg class="animate-spin -ml-1 mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24">
-                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
-                    <path
-                      class="opacity-75"
-                      fill="currentColor"
-                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                    />
-                  </svg>
-                  Starting...
-                <% else %>
-                  <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"
-                    />
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                    />
-                  </svg>
-                  Start New Run
-                <% end %>
-              </button>
-
-              <div class="relative">
+              <div class="mt-4 md:mt-0 md:ml-6 flex flex-col gap-2">
                 <button
-                  id="export-menu-button"
-                  type="button"
-                  class="inline-flex items-center justify-center w-full px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-md shadow-sm hover:bg-white/5 focus:outline-none bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
+                  phx-click="start_run"
+                  disabled={@starting_run || @case.status == :archived}
+                  class="inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <%= if @starting_run do %>
+                    <svg class="animate-spin -ml-1 mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24">
+                      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+                      <path
+                        class="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                      />
+                    </svg>
+                    Starting...
+                  <% else %>
+                    <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"
+                      />
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                      />
+                    </svg>
+                    Start New Run
+                  <% end %>
+                </button>
+
+                <div class="relative">
+                  <button
+                    id="export-menu-button"
+                    type="button"
+                    class="inline-flex items-center justify-center w-full px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-md shadow-sm hover:bg-white/5 focus:outline-none bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
+                  >
+                    <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10"
+                      />
+                    </svg>
+                    Export
+                  </button>
+                </div>
+
+                <button
+                  phx-click="archive_case"
+                  data-confirm="Are you sure you want to archive this case?"
+                  class="inline-flex items-center justify-center px-4 py-2 border border-red-300 text-sm font-medium rounded-md text-red-700 bg-white hover:bg-red-50 focus:outline-none bg-white/[0.03] text-red-400 border-red-600 hover:bg-red-900"
                 >
                   <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
                       stroke-linejoin="round"
                       stroke-width="2"
-                      d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10"
+                      d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"
                     />
                   </svg>
-                  Export
+                  Archive Case
                 </button>
               </div>
+            </div>
+          </div>
+          
+    <!-- Runs Timeline -->
+          <div class="bg-white/[0.03] shadow rounded-lg p-6">
+            <h2 class="text-lg font-medium text-white mb-4">
+              Epistemic Runs Timeline
+            </h2>
 
-              <button
-                phx-click="archive_case"
-                data-confirm="Are you sure you want to archive this case?"
-                class="inline-flex items-center justify-center px-4 py-2 border border-red-300 text-sm font-medium rounded-md text-red-700 bg-white hover:bg-red-50 focus:outline-none bg-white/[0.03] text-red-400 border-red-600 hover:bg-red-900"
-              >
-                <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <%= if Enum.empty?(@runs) do %>
+              <div class="text-center py-12">
+                <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
                     stroke-linecap="round"
                     stroke-linejoin="round"
                     stroke-width="2"
-                    d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"
+                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
                   />
                 </svg>
-                Archive Case
-              </button>
-            </div>
-          </div>
-        </div>
-        
-    <!-- Runs Timeline -->
-        <div class="bg-white/[0.03] shadow rounded-lg p-6">
-          <h2 class="text-lg font-medium text-white mb-4">
-            Epistemic Runs Timeline
-          </h2>
+                <h3 class="mt-2 text-sm font-medium text-white">
+                  No runs yet
+                </h3>
+                <p class="mt-1 text-sm text-gray-400">
+                  Start your first epistemic OSINT run to begin investigation.
+                </p>
+              </div>
+            <% else %>
+              <div class="flow-root">
+                <ul role="list" class="-mb-8">
+                  <%= for {run, idx} <- Enum.with_index(@runs) do %>
+                    <li>
+                      <div class="relative pb-8">
+                        <%= if idx < length(@runs) - 1 do %>
+                          <span
+                            class="absolute top-4 left-4 -ml-px h-full w-0.5 bg-white/10"
+                            aria-hidden="true"
+                          />
+                        <% end %>
 
-          <%= if Enum.empty?(@runs) do %>
-            <div class="text-center py-12">
-              <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
-                />
-              </svg>
-              <h3 class="mt-2 text-sm font-medium text-white">
-                No runs yet
-              </h3>
-              <p class="mt-1 text-sm text-gray-400">
-                Start your first epistemic OSINT run to begin investigation.
-              </p>
-            </div>
-          <% else %>
-            <div class="flow-root">
-              <ul role="list" class="-mb-8">
-                <%= for {run, idx} <- Enum.with_index(@runs) do %>
-                  <li>
-                    <div class="relative pb-8">
-                      <%= if idx < length(@runs) - 1 do %>
-                        <span
-                          class="absolute top-4 left-4 -ml-px h-full w-0.5 bg-white/10"
-                          aria-hidden="true"
-                        />
-                      <% end %>
-
-                      <div class="relative flex space-x-3">
-                        <div>
-                          <span class={"h-8 w-8 rounded-full flex items-center justify-center ring-8 ring-white ring-white/5 #{run_status_badge_class(run.status)}"}>
-                            <%= if run.status == :completed do %>
-                              <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
-                                <path
-                                  fill-rule="evenodd"
-                                  d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                                  clip-rule="evenodd"
-                                />
-                              </svg>
-                            <% else %>
-                              <%= if run.status == :failed do %>
+                        <div class="relative flex space-x-3">
+                          <div>
+                            <span class={"h-8 w-8 rounded-full flex items-center justify-center ring-8 ring-white ring-white/5 #{run_status_badge_class(run.status)}"}>
+                              <%= if run.status == :completed do %>
                                 <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
                                   <path
                                     fill-rule="evenodd"
-                                    d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
                                     clip-rule="evenodd"
                                   />
                                 </svg>
                               <% else %>
-                                <div class="h-2 w-2 rounded-full bg-current" />
+                                <%= if run.status == :failed do %>
+                                  <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path
+                                      fill-rule="evenodd"
+                                      d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                                      clip-rule="evenodd"
+                                    />
+                                  </svg>
+                                <% else %>
+                                  <div class="h-2 w-2 rounded-full bg-current" />
+                                <% end %>
                               <% end %>
-                            <% end %>
-                          </span>
-                        </div>
-
-                        <div class="flex min-w-0 flex-1 justify-between space-x-4 pt-1.5">
-                          <div>
-                            <p class="text-sm text-gray-400">
-                              <.link
-                                navigate={~p"/investigations/runs/#{run.id}"}
-                                class="font-medium text-white hover:text-blue-600 hover:text-blue-400"
-                              >
-                                Run #{String.slice(run.id, 0, 8)}
-                              </.link>
-                              <span class="ml-2">
-                                <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{run_status_badge_class(run.status)}"}>
-                                  {run.status}
-                                </span>
-                              </span>
-                            </p>
-
-                            <%= if run.progress do %>
-                              <div class="mt-2 flex items-center gap-2">
-                                <div class="w-48 bg-white/10 rounded-full h-2 bg-white/5">
-                                  <div
-                                    class="bg-blue-600 h-2 rounded-full"
-                                    style={"width: #{Map.get(run.progress, "completion_pct", 0)}%"}
-                                  />
-                                </div>
-                                <span class="text-xs text-gray-400">
-                                  {Map.get(run.progress, "completion_pct", 0)}%
-                                </span>
-                              </div>
-                            <% end %>
+                            </span>
                           </div>
 
-                          <div class="whitespace-nowrap text-right text-sm text-gray-400">
-                            <time datetime={run.inserted_at}>
-                              {Calendar.strftime(run.inserted_at, "%Y-%m-%d %H:%M")}
-                            </time>
-
-                            <%= if run.duration_ms do %>
-                              <p class="mt-1 text-xs">
-                                Duration: {format_duration(run.duration_ms)}
+                          <div class="flex min-w-0 flex-1 justify-between space-x-4 pt-1.5">
+                            <div>
+                              <p class="text-sm text-gray-400">
+                                <.link
+                                  navigate={~p"/investigations/runs/#{run.id}"}
+                                  class="font-medium text-white hover:text-blue-600 hover:text-blue-400"
+                                >
+                                  Run #{String.slice(run.id, 0, 8)}
+                                </.link>
+                                <span class="ml-2">
+                                  <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{run_status_badge_class(run.status)}"}>
+                                    {run.status}
+                                  </span>
+                                </span>
                               </p>
-                            <% end %>
+
+                              <%= if run.progress do %>
+                                <div class="mt-2 flex items-center gap-2">
+                                  <div class="w-48 bg-white/10 rounded-full h-2 bg-white/5">
+                                    <div
+                                      class="bg-blue-600 h-2 rounded-full"
+                                      style={"width: #{Map.get(run.progress, "completion_pct", 0)}%"}
+                                    />
+                                  </div>
+                                  <span class="text-xs text-gray-400">
+                                    {Map.get(run.progress, "completion_pct", 0)}%
+                                  </span>
+                                </div>
+                              <% end %>
+                            </div>
+
+                            <div class="whitespace-nowrap text-right text-sm text-gray-400">
+                              <time datetime={run.inserted_at}>
+                                {Calendar.strftime(run.inserted_at, "%Y-%m-%d %H:%M")}
+                              </time>
+
+                              <%= if run.duration_ms do %>
+                                <p class="mt-1 text-xs">
+                                  Duration: {format_duration(run.duration_ms)}
+                                </p>
+                              <% end %>
+                            </div>
                           </div>
                         </div>
                       </div>
-                    </div>
-                  </li>
-                <% end %>
-              </ul>
-            </div>
-          <% end %>
-        </div>
-      <% end %>
+                    </li>
+                  <% end %>
+                </ul>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
       </.page_chrome>
     </div>
     """

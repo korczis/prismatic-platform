@@ -394,7 +394,8 @@ defmodule PrismaticWeb.OSINT.GraphLive do
         },
         %{
           id: "4",
-          label: "example.com", # REAL:DOCTEST_OK - documentation/test example
+          # REAL:DOCTEST_OK - documentation/test example
+          label: "example.com",
           type: "domain",
           connection_count: 6,
           trust_score: 78,

@@ -357,7 +357,8 @@ defmodule PrismaticOsintCore.RateLimiter.CircuitBreaker do
 
   @spec simulate_failures(t(), pos_integer()) :: t()
   @doc "Simulate multiple failures for testing."
-  def simulate_failures(cb, count) when is_integer(count) and count > 0 do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  def simulate_failures(cb, count) when is_integer(count) and count > 0 do
     Enum.reduce(1..count, cb, fn _, acc_cb ->
       record_result(acc_cb, {:error, :test_failure})
     end)
@@ -365,7 +366,8 @@ defmodule PrismaticOsintCore.RateLimiter.CircuitBreaker do
 
   @spec simulate_successes(t(), pos_integer()) :: t()
   @doc "Simulate multiple successes for testing."
-  def simulate_successes(cb, count) when is_integer(count) and count > 0 do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  def simulate_successes(cb, count) when is_integer(count) and count > 0 do
     Enum.reduce(1..count, cb, fn _, acc_cb ->
       record_result(acc_cb, {:ok, :test_success})
     end)

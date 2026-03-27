@@ -4,6 +4,26 @@
 import Config
 
 # ============================================================================
+# OPTIMIZED DATABASE POOL CONFIGURATION
+# ============================================================================
+
+alias Ecto.Adapters.SQL.Sandbox
+
+# Test Database Pool Optimization
+# Dynamically sized pools based on test category and CPU cores
+optimized_pool_size = max(System.schedulers_online() * 2, 20)
+# 3 minutes
+optimized_ownership_timeout = 180_000
+
+# ChromicPDF test optimization
+config :chromic_pdf,
+  # Disable Chrome in test environment
+  on_demand: false,
+  discard: true,
+  # Disable PDF generation completely
+  offline: true
+
+# ============================================================================
 # M5M TEST PERFORMANCE OPTIMIZATION
 # ============================================================================
 
@@ -22,49 +42,13 @@ config :ex_unit,
   # Show slowest tests for optimization opportunities
   slowest: 20
 
-# ============================================================================
-# OPTIMIZED DATABASE POOL CONFIGURATION
-# ============================================================================
-
-# Test Database Pool Optimization
-# Dynamically sized pools based on test category and CPU cores
-optimized_pool_size = max(System.schedulers_online() * 2, 20)
-optimized_ownership_timeout = 180_000  # 3 minutes
-
-# Prismatic Main Database
-config :prismatic, Prismatic.Repo,
-  username: "postgres",
-  password: "postgres",
-  hostname: System.get_env("POSTGRES_HOST") || "localhost",
-  database: "prismatic_test#{System.get_env("MIX_TEST_PARTITION")}",
-  pool: Ecto.Adapters.SQL.Sandbox,
-  # Optimized pool size for parallel execution
-  pool_size: optimized_pool_size,
-  # Extended ownership timeout for complex tests
-  ownership_timeout: optimized_ownership_timeout,
-  # Reduced queue target for faster test execution
-  queue_target: 2_000,
-  queue_interval: 500,
-  # Disable migration logging in tests
-  log: false,
-  # Optimized connection settings
-  timeout: 30_000,
-  # Prepare statements for better performance
-  prepare: :named
-
-# Customer Success Database
-config :prismatic_customer_success, PrismaticCustomerSuccess.Repo,
-  username: "postgres",
-  password: "postgres",
-  hostname: System.get_env("POSTGRES_HOST") || "localhost",
-  database: "prismatic_customer_success_test#{System.get_env("MIX_TEST_PARTITION")}",
-  pool: Ecto.Adapters.SQL.Sandbox,
-  pool_size: optimized_pool_size,
-  ownership_timeout: optimized_ownership_timeout,
-  queue_target: 2_000,
-  queue_interval: 500,
-  log: false,
-  timeout: 30_000
+# Disable Finch HTTP client pools in tests (use mocks)
+config :finch,
+  # Minimal configuration for tests
+  default_pool_config: %{
+    size: 2,
+    count: 1
+  }
 
 # Hawkeye Database
 config :hawkeye, Hawkeye.Repo,
@@ -72,34 +56,10 @@ config :hawkeye, Hawkeye.Repo,
   password: "postgres",
   hostname: System.get_env("POSTGRES_HOST") || "localhost",
   database: "hawkeye_test#{System.get_env("MIX_TEST_PARTITION")}",
-  pool: Ecto.Adapters.SQL.Sandbox,
+  pool: Sandbox,
   pool_size: optimized_pool_size,
   ownership_timeout: optimized_ownership_timeout,
   queue_target: 2_000,
-  log: false,
-  timeout: 30_000
-
-# IR PVM Database
-config :prismatic_ir_pvm, PrismaticIrPvm.Repo,
-  username: "postgres",
-  password: "postgres",
-  hostname: System.get_env("POSTGRES_HOST") || "localhost",
-  database: "prismatic_ir_pvm_test#{System.get_env("MIX_TEST_PARTITION")}",
-  pool: Ecto.Adapters.SQL.Sandbox,
-  pool_size: optimized_pool_size,
-  ownership_timeout: optimized_ownership_timeout,
-  queue_target: 2_000,
-  log: false,
-  timeout: 30_000
-
-# Sparkline Database
-config :sparkline, Sparkline.Repo,
-  username: "postgres",
-  password: "postgres",
-  hostname: System.get_env("POSTGRES_HOST") || "localhost",
-  database: "sparkline_test#{System.get_env("MIX_TEST_PARTITION")}",
-  pool: Ecto.Adapters.SQL.Sandbox,
-  pool_size: optimized_pool_size,
   log: false,
   timeout: 30_000
 
@@ -115,19 +75,49 @@ config :kernel,
   # Optimize process memory
   spawn_opt: [:link, :monitor, {:min_heap_size, 233}]
 
-# Phoenix Endpoint Optimization for Tests
-config :prismatic_web, PrismaticWeb.Endpoint,
-  http: [ip: {127, 0, 0, 1}, port: 4002],
-  secret_key_base: "test_secret_key_base_at_least_64_bytes_long_for_testing_environment_optimization",
-  server: false,
-  # Disable live reloading in tests
-  live_reload: [
-    enabled: false
+# ============================================================================
+# LOGGING OPTIMIZATION
+# ============================================================================
+
+# Minimal logging for test performance
+config :logger,
+  level: :warning,
+  compile_time_purge_matching: [
+    [level_lower_than: :warning]
   ],
-  # Optimize static file serving
-  static_url: [host: "localhost", port: 4002],
-  # Disable HTTPS redirects in tests
-  force_ssl: false
+  # Disable console output except for critical errors
+  backends: []
+
+# Disable PDF generation in tests
+config :pdf_generator,
+  raise_on_missing_wkhtmltopdf_binary: false,
+  # Disable actual PDF generation
+  disable_pdf_generation: true
+
+# Disable Phoenix request logging
+config :phoenix,
+  logger: false
+
+# Prismatic Main Database
+config :prismatic, Prismatic.Repo,
+  username: "postgres",
+  password: "postgres",
+  hostname: System.get_env("POSTGRES_HOST") || "localhost",
+  database: "prismatic_test#{System.get_env("MIX_TEST_PARTITION")}",
+  pool: Sandbox,
+  # Optimized pool size for parallel execution
+  pool_size: optimized_pool_size,
+  # Extended ownership timeout for complex tests
+  ownership_timeout: optimized_ownership_timeout,
+  # Reduced queue target for faster test execution
+  queue_target: 2_000,
+  queue_interval: 500,
+  # Disable migration logging in tests
+  log: false,
+  # Optimized connection settings
+  timeout: 30_000,
+  # Prepare statements for better performance
+  prepare: :named
 
 # ============================================================================
 # SERVICE OPTIMIZATION FOR TESTS
@@ -144,62 +134,72 @@ config :prismatic,
   # Enable test mode optimizations
   test_mode_optimizations: true
 
-# Disable PDF generation in tests
-config :pdf_generator,
-  raise_on_missing_wkhtmltopdf_binary: false,
-  # Disable actual PDF generation
-  disable_pdf_generation: true
+# Customer Success Database
+config :prismatic_customer_success, PrismaticCustomerSuccess.Repo,
+  username: "postgres",
+  password: "postgres",
+  hostname: System.get_env("POSTGRES_HOST") || "localhost",
+  database: "prismatic_customer_success_test#{System.get_env("MIX_TEST_PARTITION")}",
+  pool: Sandbox,
+  pool_size: optimized_pool_size,
+  ownership_timeout: optimized_ownership_timeout,
+  queue_target: 2_000,
+  queue_interval: 500,
+  log: false,
+  timeout: 30_000
 
-# ChromicPDF test optimization
-config :chromic_pdf,
-  # Disable Chrome in test environment
-  on_demand: false,
-  discard: true,
-  # Disable PDF generation completely
-  offline: true
+# IR PVM Database
+config :prismatic_ir_pvm, PrismaticIrPvm.Repo,
+  username: "postgres",
+  password: "postgres",
+  hostname: System.get_env("POSTGRES_HOST") || "localhost",
+  database: "prismatic_ir_pvm_test#{System.get_env("MIX_TEST_PARTITION")}",
+  pool: Sandbox,
+  pool_size: optimized_pool_size,
+  ownership_timeout: optimized_ownership_timeout,
+  queue_target: 2_000,
+  log: false,
+  timeout: 30_000
 
-# Disable Finch HTTP client pools in tests (use mocks)
-config :finch,
-  # Minimal configuration for tests
-  default_pool_config: %{
-    size: 2,
-    count: 1
-  }
-
-# ============================================================================
-# LOGGING OPTIMIZATION
-# ============================================================================
-
-# Minimal logging for test performance
-config :logger,
-  level: :warning,
-  compile_time_purge_matching: [
-    [level_lower_than: :warning]
+# Phoenix Endpoint Optimization for Tests
+config :prismatic_web, PrismaticWeb.Endpoint,
+  http: [ip: {127, 0, 0, 1}, port: 4002],
+  secret_key_base: "test_secret_key_base_at_least_64_bytes_long_for_testing_environment_optimization",
+  server: false,
+  # Disable live reloading in tests
+  live_reload: [
+    enabled: false
   ],
-  # Disable console output except for critical errors
-  backends: []
+  # Optimize static file serving
+  static_url: [host: "localhost", port: 4002],
 
-# Disable Phoenix request logging
-config :phoenix,
-  logger: false
+  # ============================================================================
+  # Disable HTTPS redirects in tests
+  # TEST CATEGORY CONFIGURATION
+  # ============================================================================
 
-# ============================================================================
-# TEST CATEGORY CONFIGURATION
-# ============================================================================
+  force_ssl: false
 
 # Configure test environment variables for category-based execution
+
+# Sparkline Database
+config :sparkline, Sparkline.Repo,
+  username: "postgres",
+  password: "postgres",
+  hostname: System.get_env("POSTGRES_HOST") || "localhost",
+  database: "sparkline_test#{System.get_env("MIX_TEST_PARTITION")}",
+  # Disable Broadway in tests
+  pool: Sandbox,
+  pool_size: optimized_pool_size,
+  # Minimal configuration
+  log: false,
+  timeout: 30_000
+
 System.put_env("TEST_CATEGORY", System.get_env("TEST_CATEGORY") || "unit")
 System.put_env("PARALLEL_EXECUTION", "true")
 System.put_env("OPTIMIZE_MEMORY", "true")
 
-# Performance monitoring configuration
-config :telemetry,
-  # Disable telemetry in tests unless explicitly needed
-  enabled: false
-
-# Disable Broadway in tests
 config :broadway,
-  # Minimal configuration
   test_mode: true
 
 # ============================================================================
@@ -221,9 +221,14 @@ config :prismatic, :test_performance,
   # Enable automatic optimization
   auto_optimization_enabled: true
 
-# ============================================================================
-# ENVIRONMENT-SPECIFIC OPTIMIZATIONS
-# ============================================================================
+# Performance monitoring configuration
+config :telemetry,
+  # ============================================================================
+  # Disable telemetry in tests unless explicitly needed
+  # ENVIRONMENT-SPECIFIC OPTIMIZATIONS
+  # ============================================================================
+
+  enabled: false
 
 # CI/CD Environment Optimizations
 if System.get_env("CI") do

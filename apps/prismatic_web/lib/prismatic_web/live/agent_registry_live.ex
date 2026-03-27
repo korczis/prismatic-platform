@@ -14,6 +14,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
   import PrismaticWeb.Components.Flowbite.ToastNotification
   import PrismaticWeb.CoreComponents
 
+  alias Phoenix.LiveView.Socket
   alias PrismaticAgents.Health.Monitor
   alias PrismaticWeb.Contexts.AgentRegistryCache
 
@@ -33,16 +34,19 @@ defmodule PrismaticWeb.AgentRegistryLive do
         rescue
           e in [MatchError] ->
             require Logger
+
             Logger.error("[AgentRegistry] MatchError loading agents: #{inspect(e)}")
             {[], default_stats()}
 
           e in [RuntimeError, ArgumentError, KeyError, FunctionClauseError] ->
             require Logger
+
             Logger.error("[AgentRegistry] Error loading agents: #{Exception.message(e)}")
             {[], default_stats()}
         catch
           :exit, reason ->
             require Logger
+
             Logger.error("[AgentRegistry] Exit loading agents: #{inspect(reason)}")
             {[], default_stats()}
         end
@@ -77,6 +81,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
         rescue
           e in [RuntimeError, ArgumentError, KeyError, MatchError, FunctionClauseError] ->
             require Logger
+
             Logger.warning("[AgentRegistry] Error loading performance data: #{Exception.message(e)}")
             default_perf
         end
@@ -91,6 +96,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
         rescue
           e in [RuntimeError, ArgumentError, KeyError, MatchError, FunctionClauseError] ->
             require Logger
+
             Logger.warning("[AgentRegistry] Error loading health data: #{Exception.message(e)}")
             default_health
         end
@@ -497,7 +503,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
 
   @impl true
   @doc false
-  @spec handle_info(term(), Phoenix.LiveView.Socket.t()) :: {:noreply, Phoenix.LiveView.Socket.t()}
+  @spec handle_info(term(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_info(:update_performance, socket) do
     performance_data = load_performance_data(socket.assigns.agents)
     health_data = load_health_data()
@@ -664,7 +670,8 @@ defmodule PrismaticWeb.AgentRegistryLive do
               "px-3 py-2.5 text-sm font-medium flex items-center gap-1.5 rounded-l-lg border",
               if(@view_mode == "table",
                 do: "text-blue-700 bg-blue-50 border-blue-300 dark:bg-blue-900 dark:text-blue-300 dark:border-blue-700",
-                else: "text-gray-900 bg-white border-gray-200 hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700 dark:hover:bg-gray-700 dark:hover:text-white"
+                else:
+                  "text-gray-900 bg-white border-gray-200 hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700 dark:hover:bg-gray-700 dark:hover:text-white"
               )
             ]}
           >
@@ -680,7 +687,8 @@ defmodule PrismaticWeb.AgentRegistryLive do
               "px-3 py-2.5 text-sm font-medium flex items-center gap-1.5 border-t border-b",
               if(@view_mode == "grid",
                 do: "text-blue-700 bg-blue-50 border-blue-300 dark:bg-blue-900 dark:text-blue-300 dark:border-blue-700",
-                else: "text-gray-900 bg-white border-gray-200 hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700 dark:hover:bg-gray-700 dark:hover:text-white"
+                else:
+                  "text-gray-900 bg-white border-gray-200 hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700 dark:hover:bg-gray-700 dark:hover:text-white"
               )
             ]}
           >
@@ -695,7 +703,8 @@ defmodule PrismaticWeb.AgentRegistryLive do
               "px-3 py-2.5 text-sm font-medium flex items-center gap-1.5 rounded-r-lg border",
               if(@view_mode == "list",
                 do: "text-blue-700 bg-blue-50 border-blue-300 dark:bg-blue-900 dark:text-blue-300 dark:border-blue-700",
-                else: "text-gray-900 bg-white border-gray-200 hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700 dark:hover:bg-gray-700 dark:hover:text-white"
+                else:
+                  "text-gray-900 bg-white border-gray-200 hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700 dark:hover:bg-gray-700 dark:hover:text-white"
               )
             ]}
           >
@@ -856,7 +865,9 @@ defmodule PrismaticWeb.AgentRegistryLive do
               <%= for {classification, count} <- @stats.by_classification do %>
                 <div class="flex items-center justify-between">
                   <span class="text-xs text-gray-600 dark:text-gray-400">{format_classification(classification)}</span>
-                  <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2 py-0.5 rounded-full dark:bg-blue-900 dark:text-blue-300">{count}</span>
+                  <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2 py-0.5 rounded-full dark:bg-blue-900 dark:text-blue-300">
+                    {count}
+                  </span>
                 </div>
               <% end %>
             </div>
@@ -1267,7 +1278,8 @@ defmodule PrismaticWeb.AgentRegistryLive do
 
   defp status_badge_class("ACTIVE"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
 
-  defp status_badge_class("PENDING_CREATION"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+  defp status_badge_class("PENDING_CREATION"),
+    do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
 
   defp status_badge_class("INACTIVE"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
 
@@ -1346,7 +1358,11 @@ defmodule PrismaticWeb.AgentRegistryLive do
   defp agents_table(assigns) do
     ~H"""
     <div class="relative overflow-x-auto shadow-md sm:rounded-lg">
-      <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400" data-sort-field={@sort_by} data-sort-order={@sort_order}>
+      <table
+        class="w-full text-sm text-left text-gray-500 dark:text-gray-400"
+        data-sort-field={@sort_by}
+        data-sort-order={@sort_order}
+      >
         <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
           <tr>
             <th scope="col" class="px-4 py-3">
@@ -1413,7 +1429,9 @@ defmodule PrismaticWeb.AgentRegistryLive do
                 </div>
                 <div>
                   <span class="font-medium">{agent.name}</span>
-                  <div class="text-xs text-gray-500 dark:text-gray-400 truncate max-w-[200px] font-normal">ID: {agent.id}</div>
+                  <div class="text-xs text-gray-500 dark:text-gray-400 truncate max-w-[200px] font-normal">
+                    ID: {agent.id}
+                  </div>
                 </div>
               </div>
             </th>
@@ -1426,7 +1444,9 @@ defmodule PrismaticWeb.AgentRegistryLive do
               </span>
             </td>
             <td class="px-4 py-3 hidden lg:table-cell max-w-xs">
-              <p class="text-gray-500 dark:text-gray-400 line-clamp-2 text-sm">{agent.specialization || "General Purpose"}</p>
+              <p class="text-gray-500 dark:text-gray-400 line-clamp-2 text-sm">
+                {agent.specialization || "General Purpose"}
+              </p>
             </td>
             <td class="px-4 py-3">
               <%= if agent.tier do %>
@@ -1512,7 +1532,9 @@ defmodule PrismaticWeb.AgentRegistryLive do
             {format_status(agent.status)}
           </span>
         </div>
-        <p class="text-sm text-gray-500 dark:text-gray-400 line-clamp-3 mb-3">{agent.specialization || "General Purpose"}</p>
+        <p class="text-sm text-gray-500 dark:text-gray-400 line-clamp-3 mb-3">
+          {agent.specialization || "General Purpose"}
+        </p>
         <div class="flex flex-wrap gap-2 items-center">
           <span class={[
             "px-2 py-0.5 text-xs font-medium rounded-full",
@@ -1538,7 +1560,11 @@ defmodule PrismaticWeb.AgentRegistryLive do
 
   defp agents_list(assigns) do
     ~H"""
-    <div id="agents-list" phx-update="stream" class="bg-white rounded-lg border border-gray-200 dark:bg-gray-800 dark:border-gray-700 overflow-hidden">
+    <div
+      id="agents-list"
+      phx-update="stream"
+      class="bg-white rounded-lg border border-gray-200 dark:bg-gray-800 dark:border-gray-700 overflow-hidden"
+    >
       <div
         :for={{id, agent} <- @agents_stream}
         id={id}
@@ -1575,7 +1601,9 @@ defmodule PrismaticWeb.AgentRegistryLive do
               <span class="text-xs text-gray-500 dark:text-gray-400">{format_status(agent.status)}</span>
             </div>
           </div>
-          <p class="text-sm text-gray-500 dark:text-gray-400 truncate mt-0.5">{agent.specialization || "General Purpose"}</p>
+          <p class="text-sm text-gray-500 dark:text-gray-400 truncate mt-0.5">
+            {agent.specialization || "General Purpose"}
+          </p>
         </div>
         <.icon name="hero-chevron-right" class="w-4 h-4 text-gray-400 dark:text-gray-500 shrink-0" />
       </div>
@@ -1608,7 +1636,11 @@ defmodule PrismaticWeb.AgentRegistryLive do
 
     ~H"""
     <%= if @total_pages > 1 do %>
-      <nav class="mt-6 flex items-center justify-center gap-1" aria-label="Page navigation" data-testid="pagination-controls">
+      <nav
+        class="mt-6 flex items-center justify-center gap-1"
+        aria-label="Page navigation"
+        data-testid="pagination-controls"
+      >
         <%!-- Previous --%>
         <button
           phx-click="paginate"
@@ -1619,7 +1651,8 @@ defmodule PrismaticWeb.AgentRegistryLive do
             "px-3 py-2 text-sm font-medium rounded-lg transition-colors",
             if(@page <= 1,
               do: "text-gray-400 dark:text-gray-600 cursor-not-allowed",
-              else: "text-gray-700 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-700"
+              else:
+                "text-gray-700 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-700"
             )
           ]}
         >
@@ -1658,7 +1691,8 @@ defmodule PrismaticWeb.AgentRegistryLive do
             "px-3 py-2 text-sm font-medium rounded-lg transition-colors",
             if(@page >= @total_pages,
               do: "text-gray-400 dark:text-gray-600 cursor-not-allowed",
-              else: "text-gray-700 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-700"
+              else:
+                "text-gray-700 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-700"
             )
           ]}
         >
@@ -1689,11 +1723,14 @@ defmodule PrismaticWeb.AgentRegistryLive do
 
   defp get_agent_avatar_class("INTELLIGENCE_COMMANDER"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
 
-  defp get_agent_avatar_class("COORDINATOR"), do: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300"
+  defp get_agent_avatar_class("COORDINATOR"),
+    do: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300"
 
-  defp get_agent_avatar_class("TACTICAL_SQUAD"), do: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300"
+  defp get_agent_avatar_class("TACTICAL_SQUAD"),
+    do: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300"
 
-  defp get_agent_avatar_class("OSINT_SOURCE_AGENT"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+  defp get_agent_avatar_class("OSINT_SOURCE_AGENT"),
+    do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
 
   defp get_agent_avatar_class(_), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
 
@@ -1707,13 +1744,17 @@ defmodule PrismaticWeb.AgentRegistryLive do
     end
   end
 
-  defp get_classification_badge_class("INTELLIGENCE_COMMANDER"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+  defp get_classification_badge_class("INTELLIGENCE_COMMANDER"),
+    do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
 
-  defp get_classification_badge_class("COORDINATOR"), do: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300"
+  defp get_classification_badge_class("COORDINATOR"),
+    do: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300"
 
-  defp get_classification_badge_class("TACTICAL_SQUAD"), do: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300"
+  defp get_classification_badge_class("TACTICAL_SQUAD"),
+    do: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300"
 
-  defp get_classification_badge_class("OSINT_SOURCE_AGENT"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+  defp get_classification_badge_class("OSINT_SOURCE_AGENT"),
+    do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
 
   defp get_classification_badge_class("STANDARD"), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
   defp get_classification_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"

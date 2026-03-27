@@ -608,7 +608,8 @@ defmodule PrismaticWeb.GoogleDorksLive do
     ["credentials", "authentication", "files", "databases", "directories", "social", "documents", "errors"]
   end
 
-  defp simulate_google_search(query) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_google_search(query) do
     # Simulate search results (replace with actual Google Custom Search API)
     # ARCHER SUPREME FIX: Replace blocking Process.sleep with async receive/after
     # This prevents blocking HTTP threads during OSINT search simulation

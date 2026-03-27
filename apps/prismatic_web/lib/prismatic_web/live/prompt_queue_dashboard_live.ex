@@ -36,6 +36,8 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
   @impl true
   @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
+    require Logger
+
     if connected?(socket) do
       # Subscribe to queue telemetry events
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "prompt_queue:telemetry")
@@ -43,8 +45,6 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
       # Start periodic updates every 2 seconds
       :timer.send_interval(2000, self(), :update_queue_dashboard)
     end
-
-    require Logger
 
     {queue_stats, execution_history} =
       try do
@@ -259,7 +259,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
                       Success Rate
                     </div>
                   </div>
-
+                  
     <!-- Average Latency -->
                   <div class="text-center">
                     <div class="text-4xl font-bold text-blue-400 mb-2">
@@ -269,7 +269,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
                       Avg Latency
                     </div>
                   </div>
-
+                  
     <!-- Total Cost -->
                   <div class="text-center">
                     <div class="text-4xl font-bold text-purple-400 mb-2">

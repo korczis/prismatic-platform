@@ -19,6 +19,9 @@ defmodule PrismaticWeb.PromptLibraryRunLiveTest do
   # Page Rendering
   # ---------------------------------------------------------------------------
 
+  alias Prismatic.LLM.Client
+  alias Prismatic.Prompts.PromptRun
+
   describe "GET /hub/prompts/:prompt_id" do
     test "redirects to library for non-existent prompt", %{conn: conn} do
       assert {:error, {:live_redirect, %{to: "/hub/prompts", flash: flash}}} =
@@ -198,7 +201,7 @@ defmodule PrismaticWeb.PromptLibraryRunLiveTest do
 
       assert provider_atom == :claude
       # Verify :claude is a valid provider
-      assert :claude in Prismatic.LLM.Client.list_providers()
+      assert :claude in Client.list_providers()
     end
 
     test "openai maps to :openai atom" do
@@ -211,7 +214,7 @@ defmodule PrismaticWeb.PromptLibraryRunLiveTest do
         end
 
       assert provider_atom == :openai
-      assert :openai in Prismatic.LLM.Client.list_providers()
+      assert :openai in Client.list_providers()
     end
 
     test "ollama maps to :local atom" do
@@ -224,7 +227,7 @@ defmodule PrismaticWeb.PromptLibraryRunLiveTest do
         end
 
       assert provider_atom == :local
-      assert :local in Prismatic.LLM.Client.list_providers()
+      assert :local in Client.list_providers()
     end
 
     test "unknown provider defaults to :claude" do
@@ -241,7 +244,7 @@ defmodule PrismaticWeb.PromptLibraryRunLiveTest do
 
     test ":anthropic is NOT a valid provider (regression)" do
       # This regression test ensures the old bug doesn't come back
-      refute :anthropic in Prismatic.LLM.Client.list_providers()
+      refute :anthropic in Client.list_providers()
     end
   end
 
@@ -258,7 +261,7 @@ defmodule PrismaticWeb.PromptLibraryRunLiveTest do
         vars: %{"name" => "Alice"},
         rendered_content: "Hello Alice, this is a test",
         status: "running",
-        started_at: DateTime.utc_now() |> DateTime.truncate(:microsecond),
+        started_at: DateTime.truncate(DateTime.utc_now(), :microsecond),
         metadata: %{
           "provider" => "claude",
           "model" => "claude-opus-4-6",
@@ -266,7 +269,7 @@ defmodule PrismaticWeb.PromptLibraryRunLiveTest do
         }
       }
 
-      changeset = Prismatic.Prompts.PromptRun.create_changeset(run_attrs)
+      changeset = PromptRun.create_changeset(run_attrs)
       assert changeset.valid?
 
       # Verify correct field names are used
@@ -274,6 +277,7 @@ defmodule PrismaticWeb.PromptLibraryRunLiveTest do
       assert Ecto.Changeset.get_field(changeset, :executor_ref) == "Test Prompt Title"
       assert Ecto.Changeset.get_field(changeset, :vars) == %{"name" => "Alice"}
       assert Ecto.Changeset.get_field(changeset, :rendered_content) == "Hello Alice, this is a test"
+
       assert Ecto.Changeset.get_field(changeset, :metadata) == %{
                "provider" => "claude",
                "model" => "claude-opus-4-6",
@@ -291,7 +295,7 @@ defmodule PrismaticWeb.PromptLibraryRunLiveTest do
         status: "running"
       }
 
-      changeset = Prismatic.Prompts.PromptRun.changeset(%Prismatic.Prompts.PromptRun{}, old_attrs)
+      changeset = PromptRun.changeset(%PromptRun{}, old_attrs)
 
       # Old fields should NOT be cast (they don't exist in schema)
       refute Ecto.Changeset.get_change(changeset, :prompt_name)

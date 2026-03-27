@@ -143,12 +143,12 @@ defmodule PrismaticWeb.DevTools.TestRunnerTool do
     # Get failed tests and re-run them
     failed_results = Enum.filter(TestRunner.get_test_results(), &(&1.status == :failed))
 
-    if failed_results != [] do
+    if failed_results == [] do
+      {:ok, %{message: "No failed tests to re-run"}}
+    else
       failed_apps = failed_results |> Enum.map(& &1.app) |> Enum.uniq()
       TestRunner.run_tests(%{apps: failed_apps, parallel: true})
       :ok
-    else
-      {:ok, %{message: "No failed tests to re-run"}}
     end
   rescue
     error ->

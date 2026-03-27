@@ -261,7 +261,8 @@ defmodule PrismaticWeb.Prompts.Adapters.ProviderAdapter do
     end
   end
 
-  defp mock_provider_execute(rendered_text, opts, _provider_config) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp mock_provider_execute(rendered_text, opts, _provider_config) do
     # Mock implementation for testing - replace with actual provider integration
     # Simulate API call latency
     # ARCHER SUPREME: Async delay with cancellation support
@@ -314,7 +315,8 @@ defmodule PrismaticWeb.Prompts.Adapters.ProviderAdapter do
     end
   end
 
-  defp mock_stream_provider_execute(rendered_text, opts, _provider_config, stream_ref, start_time) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp mock_stream_provider_execute(rendered_text, opts, _provider_config, stream_ref, start_time) do
     run_id = opts.run_id
 
     # Mock streaming response - replace with actual provider streaming

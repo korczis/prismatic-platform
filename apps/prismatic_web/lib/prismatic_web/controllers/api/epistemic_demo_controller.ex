@@ -55,7 +55,8 @@ defmodule PrismaticWeb.API.EpistemicDemoController do
 
     test_entities = [
       %{type: :email, address: "demo@example.com"},
-      %{type: :domain, name: "example.com"}, # REAL:DOCTEST_OK - documentation/test example
+      # REAL:DOCTEST_OK - documentation/test example
+      %{type: :domain, name: "example.com"},
       %{type: :company, ico: "12345678", name: "Demo Company"}
     ]
 

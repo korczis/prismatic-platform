@@ -19,10 +19,10 @@ defmodule PrismaticWeb.GlossaryTermLive do
 
   use PrismaticWeb, :live_view
 
-  require Logger
-
   alias Phoenix.LiveView.Socket
   alias PrismaticWeb.Contexts.GlossaryContext
+
+  require Logger
 
   @impl true
   @spec mount(map(), map(), Socket.t()) :: {:ok, Socket.t()}

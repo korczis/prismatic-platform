@@ -15,6 +15,7 @@ defmodule PrismaticWeb.Components.DataTables do
   - Column customization
   - Dark mode support
   """
+
   # TACH:EXEMPT - Reusable component, tested via LiveView integration tests
 
   use PrismaticWeb, :html

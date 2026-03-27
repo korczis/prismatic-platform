@@ -85,7 +85,7 @@ defmodule PrismaticWeb.Admin.ErrorFeedLiveTest do
         level: :error,
         message: "Test GenServer crash in production",
         component: "Elixir.TestModule",
-        ts: DateTime.utc_now() |> DateTime.to_iso8601()
+        ts: DateTime.to_iso8601(DateTime.utc_now())
       })
 
       # Wait for message to arrive

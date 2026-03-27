@@ -261,5 +261,4 @@ defmodule PrismaticWeb.Flowbite.LLM do
         nil
     end
   end
-
 end

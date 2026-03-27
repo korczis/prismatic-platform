@@ -221,7 +221,7 @@ defmodule Mix.Tasks.Realtime do
 
   @spec run_test(keyword()) :: :ok
   defp run_test(opts) do
-    scope = Keyword.get(opts, :scope, "global") |> String.to_existing_atom()
+    scope = opts |> Keyword.get(:scope, "global") |> String.to_existing_atom()
     key = Keyword.get(opts, :key, "test_#{:rand.uniform(1000)}")
     update_count = Keyword.get(opts, :updates, 10)
 
@@ -289,7 +289,7 @@ defmodule Mix.Tasks.Realtime do
 
   @spec broadcast_test(keyword()) :: :ok
   defp broadcast_test(opts) do
-    scope = Keyword.get(opts, :scope, "global") |> String.to_existing_atom()
+    scope = opts |> Keyword.get(:scope, "global") |> String.to_existing_atom()
     key = Keyword.get(opts, :key, "test_broadcast")
 
     Mix.shell().info("📡 Broadcasting Test Message")
@@ -715,9 +715,9 @@ defmodule Mix.Tasks.Realtime do
 
     %{
       success_rate: success_rate,
-      average_latency_ms: if(latencies != [], do: Enum.sum(latencies) / length(latencies), else: 0),
-      min_latency_ms: if(latencies != [], do: Enum.min(latencies), else: 0),
-      max_latency_ms: if(latencies != [], do: Enum.max(latencies), else: 0),
+      average_latency_ms: if(latencies == [], do: 0, else: Enum.sum(latencies) / length(latencies)),
+      min_latency_ms: if(latencies == [], do: 0, else: Enum.min(latencies)),
+      max_latency_ms: if(latencies == [], do: 0, else: Enum.max(latencies)),
       total_time_ms: total_time,
       error_count: length(errors),
       errors: Enum.reverse(errors)

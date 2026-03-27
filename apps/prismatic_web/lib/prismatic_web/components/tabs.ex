@@ -52,6 +52,8 @@ defmodule PrismaticWeb.Components.Tabs do
   # Button-based tab navigation (phx-click)
   # ---------------------------------------------------------------------------
 
+  alias Phoenix.LiveView.Rendered
+
   @doc """
   Renders an accessible, Flowbite dark-theme tab bar using buttons.
 
@@ -81,7 +83,7 @@ defmodule PrismaticWeb.Components.Tabs do
   attr :label, :string, default: "Tabs"
   attr :class, :string, default: ""
 
-  @spec tab_nav(map()) :: Phoenix.LiveView.Rendered.t()
+  @spec tab_nav(map()) :: Rendered.t()
   def tab_nav(assigns) do
     ~H"""
     <div class="border-b border-white/5">
@@ -147,7 +149,7 @@ defmodule PrismaticWeb.Components.Tabs do
   attr :label, :string, default: "Tabs"
   attr :class, :string, default: ""
 
-  @spec tab_nav_links(map()) :: Phoenix.LiveView.Rendered.t()
+  @spec tab_nav_links(map()) :: Rendered.t()
   def tab_nav_links(assigns) do
     ~H"""
     <div class="border-b border-white/5">

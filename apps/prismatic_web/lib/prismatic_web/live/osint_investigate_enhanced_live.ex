@@ -751,7 +751,8 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
 
   defp placeholder_for_type(:person), do: "john.doe@example.com or John Doe"
   defp placeholder_for_type(:company), do: "Example Corp or 12345678"
-  defp placeholder_for_type(:domain), do: "example.com" # REAL:DOCTEST_OK - documentation/test example
+  # REAL:DOCTEST_OK - documentation/test example
+  defp placeholder_for_type(:domain), do: "example.com"
   defp placeholder_for_type(:email), do: "user@example.com"
   defp placeholder_for_type(:ip), do: "8.8.8.8"
   defp placeholder_for_type(:phone), do: "+420123456789"

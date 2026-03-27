@@ -2,17 +2,19 @@ defmodule PrismaticWeb.DevTools.TestsLiveTest do
   @moduledoc false
   use PrismaticWeb.ConnCase
 
+  alias PrismaticWeb.DevTools.TestsLive
+
   describe "module" do
     test "module exists and is loaded" do
-      assert Code.ensure_loaded?(PrismaticWeb.DevTools.TestsLive)
+      assert Code.ensure_loaded?(TestsLive)
     end
 
     test "has mount/3 callback" do
-      assert function_exported?(PrismaticWeb.DevTools.TestsLive, :mount, 3)
+      assert function_exported?(TestsLive, :mount, 3)
     end
 
     test "has render/1 callback" do
-      assert function_exported?(PrismaticWeb.DevTools.TestsLive, :render, 1)
+      assert function_exported?(TestsLive, :render, 1)
     end
   end
 end

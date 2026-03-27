@@ -290,9 +290,7 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
             risk_level: calculate_worst_risk(socket.assigns.findings)
           }
 
-          investigated =
-            socket.assigns.investigated_entities
-            |> List.replace_at(index, current)
+          investigated = List.replace_at(socket.assigns.investigated_entities, index, current)
 
           assign(socket, :investigated_entities, investigated)
         else
@@ -710,8 +708,8 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
                     <div class="text-xs text-gray-500">Highest Risk</div>
                   </div>
                 </div>
-
-                <!-- View Case Link -->
+                
+    <!-- View Case Link -->
                 <%= if @dd_case_id do %>
                   <div class="mt-3">
                     <.link
@@ -719,14 +717,19 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
                       class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-green-600/10 text-green-400 border border-green-500/20 hover:bg-green-600/20 hover:border-green-500/30 transition-all"
                     >
                       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                        />
                       </svg>
                       View DD Case — Persisted Findings & Report
                     </.link>
                   </div>
                 <% end %>
-
-                <!-- Iterative DD: Add Related Entity -->
+                
+    <!-- Iterative DD: Add Related Entity -->
                 <div class="mt-4 pt-4 border-t border-white/10">
                   <%= if @show_add_entity do %>
                     <div class="flex gap-2">
@@ -768,8 +771,8 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
                   <% end %>
                 </div>
               </div>
-
-              <!-- Investigated Entities Timeline -->
+              
+    <!-- Investigated Entities Timeline -->
               <%= if @investigated_entities != [] do %>
                 <div class="bg-gray-900 rounded-xl border border-white/10 p-4">
                   <h2 class="text-sm font-semibold text-white mb-3">
@@ -1048,7 +1051,7 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
 
   defp ensure_dd_case(socket) do
     target = socket.assigns.resolved_target
-    case_name = "DD: #{target && target.display_name || "Investigation"} (#{Date.to_string(Date.utc_today())})"
+    case_name = "DD: #{(target && target.display_name) || "Investigation"} (#{Date.to_string(Date.utc_today())})"
 
     case PrismaticDd.create_case(case_name, %{
            status: :active,

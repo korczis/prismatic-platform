@@ -40,7 +40,8 @@ defmodule PrismaticApi.AI.ExampleGenerator do
         }
 
   # Domain-specific example data patterns
-  @email_domains ["example.com", "test.org", "demo.io", "sample.net"] # REAL:DOCTEST_OK - documentation/test example
+  # REAL:DOCTEST_OK - documentation/test example
+  @email_domains ["example.com", "test.org", "demo.io", "sample.net"]
   @first_names ["Alice", "Bob", "Carol", "David", "Emma", "Frank", "Grace", "Henry"]
   @last_names ["Smith", "Johnson", "Williams", "Brown", "Jones", "Garcia", "Miller", "Davis"]
   @companies ["Acme Corp", "TechStart Inc", "DataFlow LLC", "CloudBase Ltd"]

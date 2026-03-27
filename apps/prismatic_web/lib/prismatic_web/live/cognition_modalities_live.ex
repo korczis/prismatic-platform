@@ -47,6 +47,7 @@ defmodule PrismaticWeb.CognitionModalitiesLive do
       rescue
         e ->
           require Logger
+
           Logger.warning("CognitionModalitiesLive mount data load failed: #{inspect(e)}")
 
           socket

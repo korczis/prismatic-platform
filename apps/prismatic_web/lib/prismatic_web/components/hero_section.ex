@@ -45,11 +45,14 @@ defmodule PrismaticWeb.Components.HeroSection do
   """
 
   use Phoenix.Component
+
   import PrismaticWeb.CoreComponents, only: [icon: 1]
 
   # ---------------------------------------------------------------------------
   # hero_section/1 - Unified hero for ALL pages
   # ---------------------------------------------------------------------------
+
+  alias Phoenix.LiveView.Rendered
 
   @doc """
   Renders a hero section with consistent Able-inspired styling.
@@ -63,8 +66,15 @@ defmodule PrismaticWeb.Components.HeroSection do
   attr :accent, :string, default: nil, doc: "Word(s) in the title to render with gradient text"
   attr :subtitle, :string, default: nil
   attr :variant, :string, default: "primary", values: ["primary", "compact"]
-  attr :accent_gradient, :string, default: "from-blue-500 to-cyan-500", doc: "Gradient for accent text (e.g. from-purple-500 to-pink-500)"
-  attr :bg_gradient, :string, default: "from-indigo-900 via-blue-800 to-slate-900", doc: "Background gradient (primary variant only)"
+
+  attr :accent_gradient, :string,
+    default: "from-blue-500 to-cyan-500",
+    doc: "Gradient for accent text (e.g. from-purple-500 to-pink-500)"
+
+  attr :bg_gradient, :string,
+    default: "from-indigo-900 via-blue-800 to-slate-900",
+    doc: "Background gradient (primary variant only)"
+
   attr :icon, :string, default: nil, doc: "Heroicon name for compact variant (e.g. hero-academic-cap)"
   attr :container_width, :string, default: "max-w-5xl"
   attr :class, :string, default: ""
@@ -72,6 +82,7 @@ defmodule PrismaticWeb.Components.HeroSection do
 
   slot :badge, doc: "Optional badge/pill above the title"
   slot :cta, doc: "Call-to-action buttons below subtitle"
+
   slot :stat, doc: "Stat cards below hero (compact variant)" do
     attr :value, :string, required: true
     attr :label, :string, required: true
@@ -81,7 +92,7 @@ defmodule PrismaticWeb.Components.HeroSection do
   slot :visual, doc: "Optional right-side visual element (primary variant)"
   slot :inner_block, doc: "Additional content below hero"
 
-  @spec hero_section(map()) :: Phoenix.LiveView.Rendered.t()
+  @spec hero_section(map()) :: Rendered.t()
   def hero_section(assigns) do
     has_visual = assigns.visual != []
 
@@ -253,7 +264,7 @@ defmodule PrismaticWeb.Components.HeroSection do
   attr :rest, :global
   slot :inner_block, required: true
 
-  @spec hero_cta_primary(map()) :: Phoenix.LiveView.Rendered.t()
+  @spec hero_cta_primary(map()) :: Rendered.t()
   def hero_cta_primary(assigns) do
     ~H"""
     <.link
@@ -282,7 +293,7 @@ defmodule PrismaticWeb.Components.HeroSection do
   attr :rest, :global
   slot :inner_block, required: true
 
-  @spec hero_cta_secondary(map()) :: Phoenix.LiveView.Rendered.t()
+  @spec hero_cta_secondary(map()) :: Rendered.t()
   def hero_cta_secondary(assigns) do
     ~H"""
     <.link

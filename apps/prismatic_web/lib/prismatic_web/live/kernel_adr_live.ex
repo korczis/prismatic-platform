@@ -19,8 +19,12 @@ defmodule PrismaticWeb.KernelAdrLive do
 
   # ZERO: Bounded allowlist for tab navigation
   @known_tabs %{
-    "overview" => :overview, "decisions" => :decisions, "search" => :search,
-    "analytics" => :analytics, "history" => :history, "relationships" => :relationships
+    "overview" => :overview,
+    "decisions" => :decisions,
+    "search" => :search,
+    "analytics" => :analytics,
+    "history" => :history,
+    "relationships" => :relationships
   }
 
   # ARCHER SUPREME SECURITY: Import category validator for secure ADR analysis
@@ -506,109 +510,109 @@ defmodule PrismaticWeb.KernelAdrLive do
       breadcrumbs={[%{label: "Kernel", href: "/kernel/overview"}, %{label: "ADRs"}]}
     >
       <!-- Search and Filters -->
-        <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6 mb-8">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-4 sm:space-y-0">
-            <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
-              <!-- Search -->
-              <div>
-                <label class="block text-sm font-medium text-gray-300 mb-1">Search ADRs</label>
-                <input
-                  type="text"
-                  phx-change="search"
-                  name="query"
-                  value={@search_query}
-                  placeholder="Search by title, context, or decision..."
-                  class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm text-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-                />
-              </div>
-              
+      <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6 mb-8">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-4 sm:space-y-0">
+          <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
+            <!-- Search -->
+            <div>
+              <label class="block text-sm font-medium text-gray-300 mb-1">Search ADRs</label>
+              <input
+                type="text"
+                phx-change="search"
+                name="query"
+                value={@search_query}
+                placeholder="Search by title, context, or decision..."
+                class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm text-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+              />
+            </div>
+            
     <!-- Status Filter -->
-              <div>
-                <label class="block text-sm font-medium text-gray-300 mb-1">Status</label>
-                <select
-                  phx-change="filter_status"
-                  name="status"
-                  class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm text-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-                >
-                  <option value="all" selected={@filter_status == "all"}>All Status</option>
-                  <option value="draft" selected={@filter_status == "draft"}>Draft</option>
-                  <option value="proposed" selected={@filter_status == "proposed"}>Proposed</option>
-                  <option value="accepted" selected={@filter_status == "accepted"}>Accepted</option>
-                  <option value="rejected" selected={@filter_status == "rejected"}>Rejected</option>
-                  <option value="superseded" selected={@filter_status == "superseded"}>
-                    Superseded
-                  </option>
-                </select>
-              </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-300 mb-1">Status</label>
+              <select
+                phx-change="filter_status"
+                name="status"
+                class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm text-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+              >
+                <option value="all" selected={@filter_status == "all"}>All Status</option>
+                <option value="draft" selected={@filter_status == "draft"}>Draft</option>
+                <option value="proposed" selected={@filter_status == "proposed"}>Proposed</option>
+                <option value="accepted" selected={@filter_status == "accepted"}>Accepted</option>
+                <option value="rejected" selected={@filter_status == "rejected"}>Rejected</option>
+                <option value="superseded" selected={@filter_status == "superseded"}>
+                  Superseded
+                </option>
+              </select>
             </div>
-
-            <button
-              phx-click="refresh"
-              class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
-            >
-              <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
-            </button>
           </div>
+
+          <button
+            phx-click="refresh"
+            class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
+          >
+            <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
+          </button>
         </div>
-        
+      </div>
+      
     <!-- ADR List -->
-        <div class="space-y-6">
-          <%= for adr <- @adrs do %>
-            <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6 hover:shadow-lg transition-shadow">
-              <div class="flex items-start justify-between">
-                <div class="flex-1">
-                  <div class="flex items-center space-x-3 mb-3">
-                    <.icon name={get_category_icon(adr.category)} class="w-5 h-5 text-indigo-500" />
-                    <h3 class="text-lg font-semibold text-white">{adr.title}</h3>
-                    <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{get_status_bg(adr.status)}"}>
-                      {String.upcase(adr.status)}
-                    </span>
-                    <span class={"text-xs font-medium #{get_impact_color(adr.impact)}"}>
-                      {String.upcase(adr.impact)} IMPACT
-                    </span>
-                  </div>
-
-                  <p class="text-sm text-gray-600 mb-3">{adr.context}</p>
-
-                  <div class="flex items-center space-x-4 text-xs text-gray-500">
-                    <span>ID: {adr.id}</span>
-                    <span>•</span>
-                    <span>Created: {format_timestamp(adr.created_at)}</span>
-                    <span>•</span>
-                    <span>Author: {adr.author}</span>
-                    <%= if adr.related_operations != [] do %>
-                      <span>•</span>
-                      <span>{length(adr.related_operations)} related operations</span>
-                    <% end %>
-                  </div>
+      <div class="space-y-6">
+        <%= for adr <- @adrs do %>
+          <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6 hover:shadow-lg transition-shadow">
+            <div class="flex items-start justify-between">
+              <div class="flex-1">
+                <div class="flex items-center space-x-3 mb-3">
+                  <.icon name={get_category_icon(adr.category)} class="w-5 h-5 text-indigo-500" />
+                  <h3 class="text-lg font-semibold text-white">{adr.title}</h3>
+                  <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{get_status_bg(adr.status)}"}>
+                    {String.upcase(adr.status)}
+                  </span>
+                  <span class={"text-xs font-medium #{get_impact_color(adr.impact)}"}>
+                    {String.upcase(adr.impact)} IMPACT
+                  </span>
                 </div>
 
-                <div class="ml-4">
-                  <.link
-                    navigate={"/kernel/adr/#{adr.id}"}
-                    class="inline-flex items-center px-3 py-2 border border-indigo-300 rounded-md text-sm font-medium text-indigo-700 bg-white hover:bg-indigo-50"
-                  >
-                    View Details →
-                  </.link>
+                <p class="text-sm text-gray-600 mb-3">{adr.context}</p>
+
+                <div class="flex items-center space-x-4 text-xs text-gray-500">
+                  <span>ID: {adr.id}</span>
+                  <span>•</span>
+                  <span>Created: {format_timestamp(adr.created_at)}</span>
+                  <span>•</span>
+                  <span>Author: {adr.author}</span>
+                  <%= if adr.related_operations != [] do %>
+                    <span>•</span>
+                    <span>{length(adr.related_operations)} related operations</span>
+                  <% end %>
                 </div>
               </div>
-            </div>
-          <% end %>
 
-          <%= if @adrs == [] do %>
-            <div class="text-center py-12 bg-white/[0.03] rounded-lg shadow-md border border-white/5">
-              <.icon name="hero-document-text" class="w-12 h-12 text-gray-400 mx-auto mb-4" />
-              <h3 class="text-sm font-medium text-white mb-2">No ADRs found</h3>
-              <p class="text-sm text-gray-500">
-                <%= if @search_query != "" || @filter_status != "all" do %>
-                  Try adjusting your search or filter criteria.
-                <% else %>
-                  Architecture Decision Records will appear here as the kernel makes decisions.
-                <% end %>
-              </p>
+              <div class="ml-4">
+                <.link
+                  navigate={"/kernel/adr/#{adr.id}"}
+                  class="inline-flex items-center px-3 py-2 border border-indigo-300 rounded-md text-sm font-medium text-indigo-700 bg-white hover:bg-indigo-50"
+                >
+                  View Details →
+                </.link>
+              </div>
             </div>
-          <% end %>
-        </div>
+          </div>
+        <% end %>
+
+        <%= if @adrs == [] do %>
+          <div class="text-center py-12 bg-white/[0.03] rounded-lg shadow-md border border-white/5">
+            <.icon name="hero-document-text" class="w-12 h-12 text-gray-400 mx-auto mb-4" />
+            <h3 class="text-sm font-medium text-white mb-2">No ADRs found</h3>
+            <p class="text-sm text-gray-500">
+              <%= if @search_query != "" || @filter_status != "all" do %>
+                Try adjusting your search or filter criteria.
+              <% else %>
+                Architecture Decision Records will appear here as the kernel makes decisions.
+              <% end %>
+            </p>
+          </div>
+        <% end %>
+      </div>
     </.page_chrome>
     """
   end
@@ -620,109 +624,113 @@ defmodule PrismaticWeb.KernelAdrLive do
     <.page_chrome
       title={@selected_adr.title}
       subtitle={"ADR #{@selected_adr.id} - #{String.capitalize(@selected_adr.category)} Decision"}
-      breadcrumbs={[%{label: "Kernel", href: "/kernel/overview"}, %{label: "ADRs", href: "/kernel/adr"}, %{label: "Details"}]}
+      breadcrumbs={[
+        %{label: "Kernel", href: "/kernel/overview"},
+        %{label: "ADRs", href: "/kernel/adr"},
+        %{label: "Details"}
+      ]}
     >
       <:actions>
         <.link navigate="/kernel/adr" class="text-sm text-indigo-600 hover:text-indigo-500">
           ← Back to ADRs
         </.link>
       </:actions>
-        <!-- ADR Summary Card -->
-        <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6 mb-8">
-          <div class="flex items-center justify-between mb-6">
-            <div class="flex items-center space-x-3">
-              <.icon name={get_category_icon(@selected_adr.category)} class="w-8 h-8 text-indigo-500" />
-              <div>
-                <h2 class="text-xl font-semibold text-white">{@selected_adr.title}</h2>
-                <p class="text-sm text-gray-500">
-                  {String.capitalize(@selected_adr.category)} • {String.capitalize(@selected_adr.impact)} Impact
-                </p>
-              </div>
-            </div>
-            <div class="flex items-center space-x-3">
-              <span class={"inline-flex items-center px-3 py-1 rounded-full text-sm font-medium #{get_status_bg(@selected_adr.status)}"}>
-                {String.upcase(@selected_adr.status)}
-              </span>
-              <button
-                phx-click="trigger_prompt_analysis"
-                disabled={@prompt_analysis_running}
-                class={"px-4 py-2 rounded-lg text-sm font-medium #{if @prompt_analysis_running, do: "bg-gray-400 text-white cursor-not-allowed", else: "bg-purple-600 text-white hover:bg-purple-700"}"}
-              >
-                <%= if @prompt_analysis_running do %>
-                  <.icon name="hero-arrow-path" class="w-4 h-4 mr-2 animate-spin" /> Analyzing...
-                <% else %>
-                  🤖 AI Analysis
-                <% end %>
-              </button>
+      <!-- ADR Summary Card -->
+      <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6 mb-8">
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center space-x-3">
+            <.icon name={get_category_icon(@selected_adr.category)} class="w-8 h-8 text-indigo-500" />
+            <div>
+              <h2 class="text-xl font-semibold text-white">{@selected_adr.title}</h2>
+              <p class="text-sm text-gray-500">
+                {String.capitalize(@selected_adr.category)} • {String.capitalize(@selected_adr.impact)} Impact
+              </p>
             </div>
           </div>
-          
+          <div class="flex items-center space-x-3">
+            <span class={"inline-flex items-center px-3 py-1 rounded-full text-sm font-medium #{get_status_bg(@selected_adr.status)}"}>
+              {String.upcase(@selected_adr.status)}
+            </span>
+            <button
+              phx-click="trigger_prompt_analysis"
+              disabled={@prompt_analysis_running}
+              class={"px-4 py-2 rounded-lg text-sm font-medium #{if @prompt_analysis_running, do: "bg-gray-400 text-white cursor-not-allowed", else: "bg-purple-600 text-white hover:bg-purple-700"}"}
+            >
+              <%= if @prompt_analysis_running do %>
+                <.icon name="hero-arrow-path" class="w-4 h-4 mr-2 animate-spin" /> Analyzing...
+              <% else %>
+                🤖 AI Analysis
+              <% end %>
+            </button>
+          </div>
+        </div>
+        
     <!-- ADR Metadata -->
-          <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
-            <div>
-              <p class="text-sm text-gray-500">Created</p>
-              <p class="font-medium text-white">{format_timestamp(@selected_adr.created_at)}</p>
-            </div>
-            <div>
-              <p class="text-sm text-gray-500">Author</p>
-              <p class="font-medium text-white">{@selected_adr.author}</p>
-            </div>
-            <div>
-              <p class="text-sm text-gray-500">Last Updated</p>
-              <p class="font-medium text-white">{format_timestamp(@selected_adr.updated_at)}</p>
-            </div>
-            <div>
-              <p class="text-sm text-gray-500">Related Operations</p>
-              <p class="font-medium text-white">{length(@selected_adr.related_operations)}</p>
-            </div>
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
+          <div>
+            <p class="text-sm text-gray-500">Created</p>
+            <p class="font-medium text-white">{format_timestamp(@selected_adr.created_at)}</p>
+          </div>
+          <div>
+            <p class="text-sm text-gray-500">Author</p>
+            <p class="font-medium text-white">{@selected_adr.author}</p>
+          </div>
+          <div>
+            <p class="text-sm text-gray-500">Last Updated</p>
+            <p class="font-medium text-white">{format_timestamp(@selected_adr.updated_at)}</p>
+          </div>
+          <div>
+            <p class="text-sm text-gray-500">Related Operations</p>
+            <p class="font-medium text-white">{length(@selected_adr.related_operations)}</p>
           </div>
         </div>
-        
+      </div>
+      
     <!-- Tabbed Interface -->
-        <div class="mb-6">
-          <div class="border-b border-white/5">
-            <nav class="flex space-x-8" aria-label="Tabs">
-              <button
-                phx-click="switch_tab"
-                phx-value-tab="overview"
-                class={"#{if @active_tab == :overview, do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
-              >
-                📋 Overview
-              </button>
+      <div class="mb-6">
+        <div class="border-b border-white/5">
+          <nav class="flex space-x-8" aria-label="Tabs">
+            <button
+              phx-click="switch_tab"
+              phx-value-tab="overview"
+              class={"#{if @active_tab == :overview, do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
+            >
+              📋 Overview
+            </button>
 
-              <button
-                phx-click="switch_tab"
-                phx-value-tab="impact"
-                class={"#{if @active_tab == :impact, do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
-              >
-                📊 Impact Analysis
-              </button>
+            <button
+              phx-click="switch_tab"
+              phx-value-tab="impact"
+              class={"#{if @active_tab == :impact, do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
+            >
+              📊 Impact Analysis
+            </button>
 
-              <button
-                phx-click="switch_tab"
-                phx-value-tab="alternatives"
-                class={"#{if @active_tab == :alternatives, do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
-              >
-                🔄 Alternatives
-              </button>
+            <button
+              phx-click="switch_tab"
+              phx-value-tab="alternatives"
+              class={"#{if @active_tab == :alternatives, do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
+            >
+              🔄 Alternatives
+            </button>
 
-              <button
-                phx-click="switch_tab"
-                phx-value-tab="implementation"
-                class={"#{if @active_tab == :implementation, do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
-              >
-                ⚙️ Implementation
-              </button>
-            </nav>
-          </div>
+            <button
+              phx-click="switch_tab"
+              phx-value-tab="implementation"
+              class={"#{if @active_tab == :implementation, do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
+            >
+              ⚙️ Implementation
+            </button>
+          </nav>
         </div>
-        
+      </div>
+      
     <!-- Tab Content -->
-        <%= if @active_tab == :overview do %>
-          {render_adr_overview_tab(assigns)}
-        <% else %>
-          {render_adr_analysis_tab(assigns, @active_tab)}
-        <% end %>
+      <%= if @active_tab == :overview do %>
+        {render_adr_overview_tab(assigns)}
+      <% else %>
+        {render_adr_analysis_tab(assigns, @active_tab)}
+      <% end %>
     </.page_chrome>
     """
   end

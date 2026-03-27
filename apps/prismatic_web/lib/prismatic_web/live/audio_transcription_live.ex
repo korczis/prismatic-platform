@@ -18,6 +18,7 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
   - Language selection for STT configuration
   - Export transcript as plain text
   """
+
   # TACH:PROPERTY_OK - LiveView module, not a pure/stateless module
 
   use PrismaticWeb, :live_view

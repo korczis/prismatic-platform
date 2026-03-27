@@ -60,9 +60,7 @@ defmodule Mix.Tasks.Truth.Validate do
         file_results = PlatformTruth.validate_all(file_claims)
 
         if file_results.drifted == [] do
-          Mix.shell().info(
-            "  #{filename}: #{length(file_results.passed)} claims verified"
-          )
+          Mix.shell().info("  #{filename}: #{length(file_results.passed)} claims verified")
         else
           for {key, info} <- file_results.drifted do
             Mix.shell().error(
@@ -74,7 +72,9 @@ defmodule Mix.Tasks.Truth.Validate do
     end
 
     if results.drifted == [] do
-      Mix.shell().info("Truth validation: #{length(results.passed)} claims verified across #{length(claims_by_file)} file(s)")
+      Mix.shell().info(
+        "Truth validation: #{length(results.passed)} claims verified across #{length(claims_by_file)} file(s)"
+      )
     else
       for {key, info} <- results.drifted do
         Mix.shell().error("DRIFT: #{key} claimed=#{info.claimed} actual=#{info.actual}")
@@ -107,11 +107,46 @@ defmodule Mix.Tasks.Truth.Validate do
         claims = %{}
 
         # README has a table format: | **Umbrella Apps** | 142 |
-        claims = extract_table_claim(claims, content, ~r/Umbrella Apps\*?\*?\s*\|\s*(\d[\d,]+)/, "umbrella_apps")
-        claims = extract_table_claim(claims, content, ~r/Source Files\*?\*?\s*\|\s*(\d[\d,]+)/, "source_files")
-        claims = extract_table_claim(claims, content, ~r/Test Files\*?\*?\s*\|\s*(\d[\d,]+)/, "test_files")
-        claims = extract_table_claim(claims, content, ~r/AIAD Agents\*?\*?\s*\|\s*(\d[\d,]+)/, "aiad_agents")
-        claims = extract_table_claim(claims, content, ~r/AIAD Commands\*?\*?\s*\|\s*(\d[\d,]+)/, "aiad_commands")
+        claims =
+          extract_table_claim(
+            claims,
+            content,
+            ~r/Umbrella Apps\*?\*?\s*\|\s*(\d[\d,]+)/,
+            "umbrella_apps"
+          )
+
+        claims =
+          extract_table_claim(
+            claims,
+            content,
+            ~r/Source Files\*?\*?\s*\|\s*(\d[\d,]+)/,
+            "source_files"
+          )
+
+        claims =
+          extract_table_claim(
+            claims,
+            content,
+            ~r/Test Files\*?\*?\s*\|\s*(\d[\d,]+)/,
+            "test_files"
+          )
+
+        claims =
+          extract_table_claim(
+            claims,
+            content,
+            ~r/AIAD Agents\*?\*?\s*\|\s*(\d[\d,]+)/,
+            "aiad_agents"
+          )
+
+        claims =
+          extract_table_claim(
+            claims,
+            content,
+            ~r/AIAD Commands\*?\*?\s*\|\s*(\d[\d,]+)/,
+            "aiad_commands"
+          )
+
         claims
 
       {:error, _} ->

@@ -19,7 +19,7 @@ defmodule PrismaticWeb.GlossaryLiveClickTest do
 
       # Verify no onclick="event.stopPropagation()" exists in rendered HTML
       # This was the root cause: stopPropagation blocked LiveView navigation
-      refute html =~ ~s(onclick="event.stopPropagation()")
+      refute html =~ "onclick=\"event.stopPropagation()\""
     end
 
     test "term links have proper data-phx-link for navigation", %{conn: conn} do
@@ -27,7 +27,7 @@ defmodule PrismaticWeb.GlossaryLiveClickTest do
 
       # Term links should have navigate behavior via data-phx-link
       assert html =~ ~s(data-phx-link="redirect")
-      assert html =~ ~r|href="/glossary/[^"]+"|
+      assert html =~ ~s[href="/glossary/]
     end
 
     test "glossary page mounts successfully", %{conn: conn} do

@@ -837,7 +837,9 @@ defmodule Prismatic.Evolution.AIADParser do
   defp atomize_keys(map) do
     Map.new(map, fn
       {key, value} when is_binary(key) ->
-        atom_key = key |> String.downcase() |> String.replace(" ", "_") |> String.to_existing_atom()
+        atom_key =
+          key |> String.downcase() |> String.replace(" ", "_") |> String.to_existing_atom()
+
         {atom_key, value}
 
       {key, value} ->

@@ -521,7 +521,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.Cedr do
 
   ## Sample Data Functions (development fallback before live CEDR API integration)
 
-  defp mock_search_results(query, opts) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp mock_search_results(query, opts) do
     year = Keyword.get(opts, :year, 2024)
 
     [
@@ -558,7 +559,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.Cedr do
     ]
   end
 
-  defp mock_subsidies_by_ico(ico) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp mock_subsidies_by_ico(ico) do
     [
       %{
         id: "CEDR-12345-2024",
@@ -578,7 +580,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.Cedr do
     ]
   end
 
-  defp mock_subsidy_details(subsidy_id) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp mock_subsidy_details(subsidy_id) do
     %{
       id: subsidy_id,
       recipient: %{
@@ -614,7 +617,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.Cedr do
     }
   end
 
-  defp mock_subsidies_by_provider(provider_name) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp mock_subsidies_by_provider(provider_name) do
     [
       %{
         id: "CEDR-11111-2024",
@@ -629,7 +633,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.Cedr do
     ]
   end
 
-  defp mock_subsidies_by_program(program_name) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp mock_subsidies_by_program(program_name) do
     [
       %{
         id: "CEDR-22222-2024",

@@ -54,7 +54,7 @@ defmodule PrismaticWeb.Blog.IndexLive do
   @known_categories ~w(evolution engineering architecture intelligence security)a
 
   defp safe_to_category_atom(category) when is_binary(category) do
-    category_map = Enum.into(@known_categories, %{}, fn a -> {Atom.to_string(a), a} end)
+    category_map = Map.new(@known_categories, fn a -> {Atom.to_string(a), a} end)
     Map.get(category_map, category)
   end
 

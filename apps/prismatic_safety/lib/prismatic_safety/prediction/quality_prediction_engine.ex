@@ -338,7 +338,8 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngine do
 
   @doc "Simulates quality score to see predicted alert level and recommendations."
   @spec simulate_score(float()) :: {:ok, map()} | {:error, term()}
-  def simulate_score(score) when is_number(score) and score >= 0 and score <= 100 do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  def simulate_score(score) when is_number(score) and score >= 0 and score <= 100 do
     GenServer.call(__MODULE__, {:simulate_score, score})
   end
 
@@ -1535,7 +1536,8 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngine do
     }
   end
 
-  defp simulate_quality_score(score, state) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_quality_score(score, state) do
     alert_level = score_to_alert_level(score)
 
     recommendations =

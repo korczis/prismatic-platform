@@ -212,11 +212,12 @@ defmodule Prismatic.MCP.Tools.PlatformIntrospection do
            env: [{"MIX_ENV", "test"}]
          ) do
       {output, code} ->
-        {:ok, %{
-          exit_code: code,
-          passed: code == 0,
-          output: String.slice(output, -3000, 3000)
-        }}
+        {:ok,
+         %{
+           exit_code: code,
+           passed: code == 0,
+           output: String.slice(output, -3000, 3000)
+         }}
     end
   end
 
@@ -300,12 +301,13 @@ defmodule Prismatic.MCP.Tools.PlatformIntrospection do
             []
         end
 
-      {:ok, %{
-        module: module_name,
-        functions: Enum.map(functions, fn {name, arity} -> "#{name}/#{arity}" end),
-        docs: docs,
-        behaviours: behaviours
-      }}
+      {:ok,
+       %{
+         module: module_name,
+         functions: Enum.map(functions, fn {name, arity} -> "#{name}/#{arity}" end),
+         docs: docs,
+         behaviours: behaviours
+       }}
     else
       {:error, "Module #{module_name} not found or not loaded"}
     end
@@ -313,7 +315,10 @@ defmodule Prismatic.MCP.Tools.PlatformIntrospection do
 
   defp do_execute_tool("xref_graph", args) do
     extra_args = []
-    extra_args = if args["source"], do: ["--source", args["source"] | extra_args], else: extra_args
+
+    extra_args =
+      if args["source"], do: ["--source", args["source"] | extra_args], else: extra_args
+
     extra_args = if args["sink"], do: ["--sink", args["sink"] | extra_args], else: extra_args
     label = args["label"] || "all"
     extra_args = ["--label", label | extra_args]

@@ -515,11 +515,11 @@ defmodule PrismaticApi.Monitoring.DashboardData do
 
   @doc false
   def handle_telemetry_event(
-         [:prismatic_api, :dispatch, status],
-         %{duration: duration},
-         metadata,
-         _config
-       ) do
+        [:prismatic_api, :dispatch, status],
+        %{duration: duration},
+        metadata,
+        _config
+      ) do
     app = Map.get(metadata, :app_name, "unknown")
     action = Map.get(metadata, :action_name, "unknown")
     record_request(app, action, duration, status)

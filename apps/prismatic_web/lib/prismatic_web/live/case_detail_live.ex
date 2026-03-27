@@ -349,14 +349,22 @@ defmodule PrismaticWeb.CaseDetailLive do
   defp format_agents_list(nil), do: "—"
   defp format_agents_list([]), do: "None"
 
-  defp format_agents_list(agents) when length(agents) <= 3 do
-    Enum.join(agents, ", ")
-  end
-
   defp format_agents_list(agents) do
-    first_three = agents |> Enum.take(3) |> Enum.join(", ")
-    remaining = length(agents) - 3
-    "#{first_three}, +#{remaining} more"
+    case agents do
+      [_] ->
+        Enum.join(agents, ", ")
+
+      [_, _] ->
+        Enum.join(agents, ", ")
+
+      [_, _, _] ->
+        Enum.join(agents, ", ")
+
+      _ ->
+        first_three = agents |> Enum.take(3) |> Enum.join(", ")
+        remaining = length(agents) - 3
+        "#{first_three}, +#{remaining} more"
+    end
   end
 
   @spec calculate_progress_percentage(map() | nil) :: integer()

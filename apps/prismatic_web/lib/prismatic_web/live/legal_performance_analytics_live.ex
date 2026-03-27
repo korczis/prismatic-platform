@@ -198,7 +198,8 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
     }
   end
 
-  defp simulate_argument_load_testing do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_argument_load_testing do
     %{
       test_scenarios: [
         %{

@@ -41,7 +41,8 @@ defmodule PrismaticOsintSources.Adapters.Global.Onyphe do
         name: :query,
         type: :text,
         label: "Search Query",
-        placeholder: "example.com", # REAL:DOCTEST_OK - documentation/test example
+        # REAL:DOCTEST_OK - documentation/test example
+        placeholder: "example.com",
         required: true
       }
     ],

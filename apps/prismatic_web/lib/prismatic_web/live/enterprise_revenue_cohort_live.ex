@@ -62,7 +62,11 @@ defmodule PrismaticWeb.EnterpriseRevenueCohortLive do
     <.page_chrome
       title={@page_title}
       subtitle="Detailed cohort analytics for revenue performance and customer lifetime value analysis"
-      breadcrumbs={[%{label: "Enterprise", href: "/hub/enterprise"}, %{label: "Revenue", href: "/enterprise/revenue/overview"}, %{label: "Cohort"}]}
+      breadcrumbs={[
+        %{label: "Enterprise", href: "/hub/enterprise"},
+        %{label: "Revenue", href: "/enterprise/revenue/overview"},
+        %{label: "Cohort"}
+      ]}
     >
       
     <!-- 3. MAIN CONTENT -->

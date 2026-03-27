@@ -314,7 +314,8 @@ defmodule CrisisTraining.SpeechProcessor do
     end
   end
 
-  defp mock_transcribe(audio_data, format) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp mock_transcribe(audio_data, format) do
     # Mock transcription for development
     # In production, this would call external speech recognition API
 

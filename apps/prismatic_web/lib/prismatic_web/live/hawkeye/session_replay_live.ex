@@ -25,7 +25,13 @@ defmodule PrismaticWeb.Hawkeye.SessionReplayLive do
   require Logger
 
   # ZERO: Bounded allowlists for safe atom conversion
-  @known_tabs %{"timeline" => :timeline, "heatmap" => :heatmap, "navigation" => :navigation, "intent" => :intent, "export" => :export}
+  @known_tabs %{
+    "timeline" => :timeline,
+    "heatmap" => :heatmap,
+    "navigation" => :navigation,
+    "intent" => :intent,
+    "export" => :export
+  }
   @known_formats %{"json" => :json, "csv" => :csv, "html" => :html, "pdf" => :pdf}
 
   @impl true

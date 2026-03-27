@@ -301,8 +301,10 @@ defmodule PrismaticWeb.LandingLiveTest do
   describe "hero_section name conflict (regression)" do
     test "LandingLive does not define conflicting hero_section/1" do
       source = File.read!("lib/prismatic_web/live/landing_live.ex")
+
       refute source =~ ~r/defp hero_section\(/,
              "hero_section/1 conflicts with imported HeroSection - use landing_hero_section/1"
+
       assert source =~ ~r/defp landing_hero_section\(/
     end
   end

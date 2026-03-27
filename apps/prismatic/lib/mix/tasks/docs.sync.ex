@@ -106,7 +106,10 @@ defmodule Mix.Tasks.Docs.Sync do
           |> Enum.map(fn line ->
             line
             |> replace_table_line("Umbrella Apps", Integer.to_string(truth.apps.count))
-            |> replace_table_line("Source Files", "#{format_num(truth.source_files.count)} `.ex`/`.exs` files")
+            |> replace_table_line(
+              "Source Files",
+              "#{format_num(truth.source_files.count)} `.ex`/`.exs` files"
+            )
             |> replace_table_line("Test Files", format_num(truth.test_files.count))
             |> replace_table_line("AIAD Agents", format_num(truth.agents.count))
             |> replace_table_line("AIAD Commands", format_num(truth.commands.count))
@@ -136,7 +139,9 @@ defmodule Mix.Tasks.Docs.Sync do
         stats_regex = ~r/^\*\*Stats\*\*:\s*.+$/m
 
         updated =
-          Regex.replace(stats_regex, content,
+          Regex.replace(
+            stats_regex,
+            content,
             "**Stats**: #{format_num(truth.agents.count)} agents | #{format_num(truth.commands.count)} commands | #{truth.apps.count} apps | #{truth.hooks.pre_commit_count} pre-commit hooks",
             global: false
           )

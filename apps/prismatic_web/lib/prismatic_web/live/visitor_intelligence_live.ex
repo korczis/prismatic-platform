@@ -24,18 +24,22 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
 
   use PrismaticWeb, :live_view
 
-  # ZERO: Bounded allowlist for visitor filter types
-  @known_filters %{
-    "all" => :all, "active" => :active, "new" => :new, "returning" => :returning,
-    "high_value" => :high_value, "identified" => :identified, "anonymous" => :anonymous
-  }
-
   alias PrismaticVisitorIntelligence.Context
   alias PrismaticVisitorIntelligence.Guards.EpistemicGuard
   alias PrismaticWeb.Components.CandidateShortlistPanel
   alias PrismaticWeb.Components.InferredRolesPanel
-
   require Logger
+
+  # ZERO: Bounded allowlist for visitor filter types
+  @known_filters %{
+    "all" => :all,
+    "active" => :active,
+    "new" => :new,
+    "returning" => :returning,
+    "high_value" => :high_value,
+    "identified" => :identified,
+    "anonymous" => :anonymous
+  }
 
   @refresh_interval 3_000
   @high_intent_threshold 0.6

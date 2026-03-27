@@ -41,7 +41,8 @@ defmodule PrismaticOsintSources.Adapters.Global.WaybackMachine do
         name: :query,
         type: :domain,
         label: "URL or Domain",
-        placeholder: "example.com", # REAL:DOCTEST_OK - documentation/test example
+        # REAL:DOCTEST_OK - documentation/test example
+        placeholder: "example.com",
         required: true
       }
     ],

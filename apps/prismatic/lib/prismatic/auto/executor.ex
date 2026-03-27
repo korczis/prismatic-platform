@@ -47,7 +47,9 @@ defmodule Prismatic.Auto.Executor do
     item =
       item
       |> Map.put(:analysis, analysis)
-      |> WorkItem.log("Analysis complete: #{analysis.issue_type} (#{analysis.estimated_complexity})")
+      |> WorkItem.log(
+        "Analysis complete: #{analysis.issue_type} (#{analysis.estimated_complexity})"
+      )
 
     {:ok, item}
   end
@@ -110,7 +112,8 @@ defmodule Prismatic.Auto.Executor do
         error_msg = "Compilation failed: #{String.slice(output, 0, 300)}"
         {:error, %{WorkItem.log(item, error_msg) | error: error_msg}}
     end
-  rescue e in [RuntimeError] ->
+  rescue
+    e in [RuntimeError] ->
       error_msg = "Compilation timeout: #{Exception.message(e)}"
       {:error, %{WorkItem.log(item, error_msg) | error: error_msg}}
   end
@@ -129,7 +132,8 @@ defmodule Prismatic.Auto.Executor do
         error_msg = "Tests failed: #{extract_test_summary(output)}"
         {:error, %{WorkItem.log(item, error_msg) | error: error_msg}}
     end
-  rescue e in [RuntimeError] ->
+  rescue
+    e in [RuntimeError] ->
       error_msg = "Test timeout: #{Exception.message(e)}"
       {:error, %{WorkItem.log(item, error_msg) | error: error_msg}}
   end

@@ -99,6 +99,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
       rescue
         e ->
           require Logger
+
           Logger.warning("CognitivePlaygroundLive mount data load failed: #{inspect(e)}")
           socket
       end

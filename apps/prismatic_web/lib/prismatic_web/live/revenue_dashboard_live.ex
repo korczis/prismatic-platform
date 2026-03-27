@@ -39,12 +39,16 @@ defmodule PrismaticWeb.RevenueDashboardLive do
       rescue
         e ->
           require Logger
+
           Logger.warning("RevenueDashboardLive mount data load failed: #{inspect(e)}")
 
           socket
           |> assign(:revenue_dashboard, %{
             revenue_metrics: %{mrr: 0, arr: 0, growth_rate: 0, churn_rate: 0},
-            conversion_metrics: %{funnel_conversion_rates: %{visitor_to_lead: 0, lead_to_trial: 0, trial_to_paid: 0, overall_conversion: 0}, top_conversion_sources: []},
+            conversion_metrics: %{
+              funnel_conversion_rates: %{visitor_to_lead: 0, lead_to_trial: 0, trial_to_paid: 0, overall_conversion: 0},
+              top_conversion_sources: []
+            },
             customer_metrics: %{total_customers: 0, average_health_score: 0}
           })
           |> assign(:optimization_recommendations, [])

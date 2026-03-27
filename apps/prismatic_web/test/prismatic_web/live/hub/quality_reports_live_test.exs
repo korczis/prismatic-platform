@@ -119,7 +119,15 @@ defmodule PrismaticWeb.Hub.QualityReportsLiveTest do
   describe "sorting" do
     test "sorts test results by app name", %{conn: conn} do
       Store.store_test_results(:beta_app, %{passed: 5, failed: 0, skipped: 0, total: 5, duration_ms: 100, details: []})
-      Store.store_test_results(:alpha_app, %{passed: 10, failed: 0, skipped: 0, total: 10, duration_ms: 200, details: []})
+
+      Store.store_test_results(:alpha_app, %{
+        passed: 10,
+        failed: 0,
+        skipped: 0,
+        total: 10,
+        duration_ms: 200,
+        details: []
+      })
 
       Process.sleep(50)
 
@@ -128,13 +136,20 @@ defmodule PrismaticWeb.Hub.QualityReportsLiveTest do
 
       # Default sort is by app asc - alpha should be first
       html = render(view)
-      alpha_pos = :binary.match(html, "alpha_app") |> elem(0)
-      beta_pos = :binary.match(html, "beta_app") |> elem(0)
+      alpha_pos = html |> :binary.match("alpha_app") |> elem(0)
+      beta_pos = html |> :binary.match("beta_app") |> elem(0)
       assert alpha_pos < beta_pos
     end
 
     test "toggles sort direction", %{conn: conn} do
-      Store.store_test_results(:prismatic, %{passed: 10, failed: 0, skipped: 0, total: 10, duration_ms: 100, details: []})
+      Store.store_test_results(:prismatic, %{
+        passed: 10,
+        failed: 0,
+        skipped: 0,
+        total: 10,
+        duration_ms: 100,
+        details: []
+      })
 
       Process.sleep(50)
 

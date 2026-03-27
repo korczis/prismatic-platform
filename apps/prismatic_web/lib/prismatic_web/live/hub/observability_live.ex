@@ -47,12 +47,18 @@ defmodule PrismaticWeb.Hub.ObservabilityLive do
 
   # ZERO: Bounded allowlists for safe atom conversion
   @known_tabs %{
-    "overview" => :overview, "domains" => :domains, "alerts" => :alerts,
-    "predictions" => :predictions, "history" => :history
+    "overview" => :overview,
+    "domains" => :domains,
+    "alerts" => :alerts,
+    "predictions" => :predictions,
+    "history" => :history
   }
   @known_domains %{
-    "quality" => :quality, "performance" => :performance, "business" => :business,
-    "security" => :security, "infra" => :infra
+    "quality" => :quality,
+    "performance" => :performance,
+    "business" => :business,
+    "security" => :security,
+    "infra" => :infra
   }
 
   # ============================================================================

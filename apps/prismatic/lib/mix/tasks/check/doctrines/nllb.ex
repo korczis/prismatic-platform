@@ -148,7 +148,7 @@ defmodule Mix.Tasks.Check.Doctrines.Nllb do
 
   defp in_scanned_location?(path) do
     # Root-level .md files
-    not String.contains?(path, "/") and String.ends_with?(path, ".md") or
+    (not String.contains?(path, "/") and String.ends_with?(path, ".md")) or
       String.starts_with?(path, "docs/") or
       String.starts_with?(path, ".claude/") or
       String.starts_with?(path, ".aiad/")

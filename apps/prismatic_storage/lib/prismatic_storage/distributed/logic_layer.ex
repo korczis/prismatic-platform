@@ -463,7 +463,8 @@ defmodule PrismaticStorage.Distributed.LogicLayer do
     end
   end
 
-  defp simulate_consensus(proposal, consensus_state) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_consensus(proposal, consensus_state) do
     # Simplified consensus simulation
     # In real implementation, this would involve distributed communication
 

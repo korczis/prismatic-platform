@@ -296,28 +296,26 @@ defmodule PrismaticWeb.LLM.DashboardLive do
   # Private Functions - Data Loading
 
   defp load_dashboard_data(socket) do
-    try do
-      socket
-      |> load_provider_health()
-      |> load_orchestrator_status()
-      |> load_provider_info()
-      |> load_cost_metrics()
-      |> load_cache_metrics()
-      |> load_routing_metrics()
-      |> load_society_status()
-    rescue
-      e ->
-        Logger.warning("LLM.DashboardLive load_dashboard_data failed: #{inspect(e)}")
+    socket
+    |> load_provider_health()
+    |> load_orchestrator_status()
+    |> load_provider_info()
+    |> load_cost_metrics()
+    |> load_cache_metrics()
+    |> load_routing_metrics()
+    |> load_society_status()
+  rescue
+    e ->
+      Logger.warning("LLM.DashboardLive load_dashboard_data failed: #{inspect(e)}")
 
-        socket
-        |> assign(:provider_health, %{})
-        |> assign(:orchestrator_status, %{})
-        |> assign(:provider_info, [])
-        |> assign(:cost_metrics, %{})
-        |> assign(:cache_metrics, %{})
-        |> assign(:routing_metrics, %{})
-        |> assign(:society_status, %{})
-    end
+      socket
+      |> assign(:provider_health, %{})
+      |> assign(:orchestrator_status, %{})
+      |> assign(:provider_info, [])
+      |> assign(:cost_metrics, %{})
+      |> assign(:cache_metrics, %{})
+      |> assign(:routing_metrics, %{})
+      |> assign(:society_status, %{})
   end
 
   defp load_provider_health(socket) do

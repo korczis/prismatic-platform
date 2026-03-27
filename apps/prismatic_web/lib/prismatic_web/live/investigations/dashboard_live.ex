@@ -12,10 +12,10 @@ defmodule PrismaticWeb.Investigations.DashboardLive do
 
   use PrismaticWeb, :live_view
 
-  require Logger
-
   alias Prismatic.Investigations.Investigation
   alias Prismatic.Reports.Builder
+
+  require Logger
 
   @impl true
   @spec mount(term(), term(), term()) :: term()

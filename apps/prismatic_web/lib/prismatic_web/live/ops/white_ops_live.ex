@@ -99,13 +99,14 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
       send(self(), :check_society_status)
     end
 
-    applications = try do
-      load_applications()
-    rescue
-      e ->
-        Logger.warning("WhiteOpsLive load_applications failed: #{inspect(e)}")
-        []
-    end
+    applications =
+      try do
+        load_applications()
+      rescue
+        e ->
+          Logger.warning("WhiteOpsLive load_applications failed: #{inspect(e)}")
+          []
+      end
 
     {:ok,
      socket
@@ -121,25 +122,23 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
 
   @impl true
   @spec handle_params(term(), term(), term()) :: term()
+  # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
   def handle_params(params, _url, socket) do
-    # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
-    try do
-      app_id = params["app"]
-      prompt_id = params["prompt"]
+    app_id = params["app"]
+    prompt_id = params["prompt"]
 
-      socket =
-        if app_id do
-          select_application(socket, app_id, prompt_id)
-        else
-          socket
-        end
+    socket =
+      if app_id do
+        select_application(socket, app_id, prompt_id)
+      else
+        socket
+      end
 
+    {:noreply, socket}
+  rescue
+    e ->
+      Logger.warning("#{__MODULE__} handle_params failed: #{inspect(e)}")
       {:noreply, socket}
-    rescue
-      e ->
-        Logger.warning("#{__MODULE__} handle_params failed: #{inspect(e)}")
-        {:noreply, socket}
-    end
   end
 
   @impl true

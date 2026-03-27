@@ -7,7 +7,7 @@ defmodule PrismaticWeb.Admin.SupervisionTreeLiveTest do
   describe "mount" do
     test "renders supervision tree page", %{conn: conn} do
       # REAL:FALLBACK_OK - Test may run without full supervision tree
-      conn = conn |> log_in_admin_user()
+      conn = log_in_admin_user(conn)
 
       case live(conn, "/admin/supervision-tree") do
         {:ok, _view, html} ->
@@ -26,13 +26,11 @@ defmodule PrismaticWeb.Admin.SupervisionTreeLiveTest do
     end
   end
 
+  # Use existing auth helper if available, otherwise pass through
   defp log_in_admin_user(conn) do
-    # Use existing auth helper if available, otherwise pass through
-    try do
-      user = Prismatic.AccountsFixtures.user_fixture(%{role: :admin})
-      PrismaticWeb.ConnCase.log_in_user(conn, user)
-    rescue
-      _ -> conn
-    end
+    user = Prismatic.AccountsFixtures.user_fixture(%{role: :admin})
+    PrismaticWeb.ConnCase.log_in_user(conn, user)
+  rescue
+    _ -> conn
   end
 end

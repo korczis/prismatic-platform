@@ -851,7 +851,8 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MultiModelOrchestration do
     {:ok, execution_id}
   end
 
-  defp simulate_stage_work(execution_id, stage) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_stage_work(execution_id, stage) do
     # Simulate work with progress updates and metrics
     progress_steps = 10
     duration_per_step = stage.duration_estimate_minutes * 60 * 1000 / progress_steps

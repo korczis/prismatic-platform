@@ -37,8 +37,7 @@ defmodule PrismaticOsintSources.Adapters.Global.Pulsedive do
     api_style: :provider,
     input_fields: [
       # REAL:DOCTEST_OK - documentation/test example
-      %{name: :query, type: :text, label: "IOC Value", required: true,
-        placeholder: "example.com"}
+      %{name: :query, type: :text, label: "IOC Value", required: true, placeholder: "example.com"}
     ],
     requires_auth: true,
     auth_env_var: "PULSEDIVE_API_KEY",

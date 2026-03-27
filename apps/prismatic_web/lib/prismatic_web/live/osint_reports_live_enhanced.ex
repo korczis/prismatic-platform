@@ -14,11 +14,11 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
 
   use PrismaticWeb, :live_view
 
-  require Logger
-
   alias Phoenix.LiveView.Socket
   alias PrismaticStorageCore.Canonical.OsintReport
   alias PrismaticWeb.Contexts.OsintPersistent
+
+  require Logger
 
   @impl true
   @spec mount(term(), term(), term()) :: term()

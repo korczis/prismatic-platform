@@ -629,7 +629,8 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
         severity: Enum.random([:critical, :high, :medium, :low]),
         status: :resolved,
         message: "Historical alert ##{i}",
-        domain: "example.com", # REAL:DOCTEST_OK - documentation/test example
+        # REAL:DOCTEST_OK - documentation/test example
+        domain: "example.com",
         triggered_at: triggered_at,
         resolved_at: resolved_at,
         escalated: :rand.uniform() < 0.2,

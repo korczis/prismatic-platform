@@ -8,6 +8,7 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
   - Manage agent classifications and capabilities
   - Support agent search and filtering
   """
+
   # TACH:PROPERTY_OK - Context module with complex side effects (file I/O, ETS), not pure/stateless
   # TACH:BENCHMARK_OK - Performance profiled via AgentRegistryCache GenServer metrics
 

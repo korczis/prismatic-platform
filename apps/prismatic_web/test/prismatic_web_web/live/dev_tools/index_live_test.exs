@@ -2,17 +2,19 @@ defmodule PrismaticWeb.DevTools.IndexLiveTest do
   @moduledoc false
   use PrismaticWeb.ConnCase
 
+  alias PrismaticWeb.DevTools.IndexLive
+
   describe "module" do
     test "module exists and is loaded" do
-      assert Code.ensure_loaded?(PrismaticWeb.DevTools.IndexLive)
+      assert Code.ensure_loaded?(IndexLive)
     end
 
     test "has mount/3 callback" do
-      assert function_exported?(PrismaticWeb.DevTools.IndexLive, :mount, 3)
+      assert function_exported?(IndexLive, :mount, 3)
     end
 
     test "has render/1 callback" do
-      assert function_exported?(PrismaticWeb.DevTools.IndexLive, :render, 1)
+      assert function_exported?(IndexLive, :render, 1)
     end
   end
 end

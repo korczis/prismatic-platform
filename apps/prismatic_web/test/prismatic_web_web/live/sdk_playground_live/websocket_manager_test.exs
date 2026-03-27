@@ -23,7 +23,8 @@ defmodule PrismaticWeb.SdkPlaygroundLive.WebSocketManagerTest do
 
     test "is a GenServer" do
       behaviours =
-        WebSocketManager.__info__(:attributes)
+        :attributes
+        |> WebSocketManager.__info__()
         |> Keyword.get_values(:behaviour)
         |> List.flatten()
 

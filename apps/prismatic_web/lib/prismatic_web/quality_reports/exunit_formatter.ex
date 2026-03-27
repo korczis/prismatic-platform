@@ -27,9 +27,9 @@ defmodule PrismaticWeb.QualityReports.ExUnitFormatter do
 
   use GenServer
 
-  require Logger
-
   alias PrismaticWeb.QualityReports.Store
+
+  require Logger
 
   @doc """
   Starts the formatter GenServer. Called by ExUnit automatically.
@@ -97,7 +97,7 @@ defmodule PrismaticWeb.QualityReports.ExUnitFormatter do
 
     # Store results per app
     Enum.each(state.results, fn {app, results} ->
-      app_duration = Enum.sum(Enum.map(results.details, &Map.get(&1, :time_us, 0))) |> div(1000)
+      app_duration = results.details |> Enum.map(&Map.get(&1, :time_us, 0)) |> Enum.sum() |> div(1000)
 
       Store.store_test_results(app, %{
         passed: results.passed,

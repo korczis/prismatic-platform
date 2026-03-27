@@ -20,6 +20,8 @@ defmodule PrismaticWeb.PromptLibraryResultLiveTest do
   # Page Rendering
   # ---------------------------------------------------------------------------
 
+  alias Prismatic.Prompts.PromptRun
+
   describe "GET /hub/prompts/:prompt_id/runs/:run_id" do
     test "shows not found for invalid UUID run_id", %{conn: conn} do
       {:ok, _view, html} =
@@ -192,50 +194,50 @@ defmodule PrismaticWeb.PromptLibraryResultLiveTest do
 
   describe "result page DB field access (regression)" do
     test "PromptRun struct has output field (not virtual result)" do
-      run = %Prismatic.Prompts.PromptRun{}
+      run = %PromptRun{}
       assert Map.has_key?(run, :output)
       refute Map.has_key?(run, :result)
     end
 
     test "PromptRun struct has rendered_content (not virtual resolved_prompt)" do
-      run = %Prismatic.Prompts.PromptRun{}
+      run = %PromptRun{}
       assert Map.has_key?(run, :rendered_content)
       refute Map.has_key?(run, :resolved_prompt)
     end
 
     test "PromptRun struct has vars (not params_used)" do
-      run = %Prismatic.Prompts.PromptRun{}
+      run = %PromptRun{}
       assert Map.has_key?(run, :vars)
       refute Map.has_key?(run, :params_used)
     end
 
     test "PromptRun struct has executor_ref (not prompt_name)" do
-      run = %Prismatic.Prompts.PromptRun{}
+      run = %PromptRun{}
       assert Map.has_key?(run, :executor_ref)
       refute Map.has_key?(run, :prompt_name)
     end
 
     test "PromptRun struct has duration_ms (not latency_ms)" do
-      run = %Prismatic.Prompts.PromptRun{}
+      run = %PromptRun{}
       assert Map.has_key?(run, :duration_ms)
       refute Map.has_key?(run, :latency_ms)
     end
 
     test "PromptRun struct has completed_at (not finished_at)" do
-      run = %Prismatic.Prompts.PromptRun{}
+      run = %PromptRun{}
       assert Map.has_key?(run, :completed_at)
       refute Map.has_key?(run, :finished_at)
     end
 
     test "PromptRun struct has usage map (not tokens_in/tokens_out)" do
-      run = %Prismatic.Prompts.PromptRun{}
+      run = %PromptRun{}
       assert Map.has_key?(run, :usage)
       refute Map.has_key?(run, :tokens_in)
       refute Map.has_key?(run, :tokens_out)
     end
 
     test "PromptRun struct has metadata map for provider/model" do
-      run = %Prismatic.Prompts.PromptRun{}
+      run = %PromptRun{}
       assert Map.has_key?(run, :metadata)
     end
   end

@@ -92,23 +92,21 @@ defmodule PrismaticWeb.Lab.GlossaryLive do
   end
 
   @impl true
+  # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
   def handle_params(params, _uri, socket) do
-    # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
-    try do
-      tab = Map.get(params, "tab", "search")
-      term_id = Map.get(params, "term_id")
+    tab = Map.get(params, "tab", "search")
+    term_id = Map.get(params, "term_id")
 
-      socket =
-        socket
-        |> assign(:active_tab, tab)
-        |> maybe_load_term(term_id)
+    socket =
+      socket
+      |> assign(:active_tab, tab)
+      |> maybe_load_term(term_id)
 
-      {:noreply, socket}
-    rescue
-      e ->
-        Logger.warning("#{__MODULE__} handle_params failed: #{inspect(e)}")
-        {:noreply, assign(socket, :active_tab, "search")}
-    end
+    {:noreply, socket}
+  rescue
+    e ->
+      Logger.warning("#{__MODULE__} handle_params failed: #{inspect(e)}")
+      {:noreply, assign(socket, :active_tab, "search")}
   end
 
   @impl true
@@ -210,16 +208,14 @@ defmodule PrismaticWeb.Lab.GlossaryLive do
   end
 
   @impl true
+  # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
   def handle_info(:load_initial_stats, socket) do
-    # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
-    try do
-      stats = GlossaryTest.get_glossary_statistics()
-      {:noreply, assign(socket, :glossary_stats, stats)}
-    rescue
-      e ->
-        Logger.warning("#{__MODULE__} load_initial_stats failed: #{inspect(e)}")
-        {:noreply, socket}
-    end
+    stats = GlossaryTest.get_glossary_statistics()
+    {:noreply, assign(socket, :glossary_stats, stats)}
+  rescue
+    e ->
+      Logger.warning("#{__MODULE__} load_initial_stats failed: #{inspect(e)}")
+      {:noreply, socket}
   end
 
   def handle_info({:execute_term_search, query, filters}, socket) do

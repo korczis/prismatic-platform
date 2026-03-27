@@ -159,7 +159,12 @@ defmodule Prismatic.Auto.Coordinator do
   def handle_call(:refresh_queue, _from, state) do
     case fetch_queue(state.config) do
       {:ok, items} ->
-        state = %{state | queue: items, last_sync_at: DateTime.truncate(DateTime.utc_now(), :second)}
+        state = %{
+          state
+          | queue: items,
+            last_sync_at: DateTime.truncate(DateTime.utc_now(), :second)
+        }
+
         broadcast_queue(state)
         {:reply, {:ok, length(items)}, state}
 
@@ -188,7 +193,8 @@ defmodule Prismatic.Auto.Coordinator do
   end
 
   @impl true
-  def handle_info(:execute_next, %{status: status} = state) when status in [:stopping, :paused, :idle] do
+  def handle_info(:execute_next, %{status: status} = state)
+      when status in [:stopping, :paused, :idle] do
     state = if status == :stopping, do: %{state | status: :idle}, else: state
     broadcast_status(state)
     {:noreply, state}
@@ -256,6 +262,7 @@ defmodule Prismatic.Auto.Coordinator do
           gitlab_iid: completed_item.gitlab_iid,
           duration: Prismatic.Auto.WorkItem.duration(completed_item)
         })
+
         Logger.info("[Auto.Coordinator] Completed issue ##{completed_item.gitlab_iid}")
         finalize_item(state, completed_item)
 
@@ -264,14 +271,19 @@ defmodule Prismatic.Auto.Coordinator do
           gitlab_iid: failed_item.gitlab_iid,
           error: failed_item.error
         })
-        Logger.warning("[Auto.Coordinator] Failed issue ##{failed_item.gitlab_iid}: #{failed_item.error}")
+
+        Logger.warning(
+          "[Auto.Coordinator] Failed issue ##{failed_item.gitlab_iid}: #{failed_item.error}"
+        )
 
         # Try to report failure to GitLab (non-blocking)
         try do
           GitLabSync.update_issue_failed(config, failed_item)
         rescue
           e in [ArgumentError, RuntimeError, ErlangError] ->
-            Logger.warning("[Auto.Coordinator] Failed to report issue failure to GitLab: #{Exception.message(e)}")
+            Logger.warning(
+              "[Auto.Coordinator] Failed to report issue failure to GitLab: #{Exception.message(e)}"
+            )
         end
 
         finalize_item(state, failed_item)
@@ -290,7 +302,8 @@ defmodule Prismatic.Auto.Coordinator do
       state
       | current_item: nil,
         history: [item | Enum.take(state.history, 99)],
-        error_count: if(item.status == :failed, do: state.error_count + 1, else: state.error_count)
+        error_count:
+          if(item.status == :failed, do: state.error_count + 1, else: state.error_count)
     }
 
     broadcast_work_item(state)
@@ -397,13 +410,18 @@ defmodule Prismatic.Auto.Coordinator do
   # ============================================================================
 
   defp broadcast_status(state) do
-    Phoenix.PubSub.broadcast(@pubsub, "auto:status", {:auto_status_changed, %{
-      status: state.status,
-      cycle_count: state.cycle_count,
-      queue_size: length(state.queue),
-      error_count: state.error_count,
-      last_sync_at: state.last_sync_at
-    }})
+    Phoenix.PubSub.broadcast(
+      @pubsub,
+      "auto:status",
+      {:auto_status_changed,
+       %{
+         status: state.status,
+         cycle_count: state.cycle_count,
+         queue_size: length(state.queue),
+         error_count: state.error_count,
+         last_sync_at: state.last_sync_at
+       }}
+    )
   end
 
   defp broadcast_work_item(state) do
@@ -415,17 +433,26 @@ defmodule Prismatic.Auto.Coordinator do
   end
 
   defp broadcast_history(state) do
-    Phoenix.PubSub.broadcast(@pubsub, "auto:history", {:history_updated, Enum.take(state.history, 20)})
+    Phoenix.PubSub.broadcast(
+      @pubsub,
+      "auto:history",
+      {:history_updated, Enum.take(state.history, 20)}
+    )
   end
 
   defp broadcast_progress(item, message) do
-    Phoenix.PubSub.broadcast(@pubsub, "auto:progress", {:progress_log, %{
-      item_id: item.id,
-      gitlab_iid: item.gitlab_iid,
-      message: message,
-      status: item.status,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
-    }})
+    Phoenix.PubSub.broadcast(
+      @pubsub,
+      "auto:progress",
+      {:progress_log,
+       %{
+         item_id: item.id,
+         gitlab_iid: item.gitlab_iid,
+         message: message,
+         status: item.status,
+         timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+       }}
+    )
   end
 
   # ============================================================================
@@ -437,13 +464,24 @@ defmodule Prismatic.Auto.Coordinator do
 
     %{
       gitlab: %{
-        token: Keyword.get(opts, :gitlab_token) || Keyword.get(app_config, :gitlab_token) || System.get_env("GITLAB_TOKEN"),
-        project_id: Keyword.get(opts, :gitlab_project_id) || Keyword.get(app_config, :gitlab_project_id) || System.get_env("GITLAB_PROJECT_ID") || "korczis/prismatic-platform",
-        base_url: Keyword.get(opts, :gitlab_base_url) || Keyword.get(app_config, :gitlab_base_url) || "https://gitlab.com/api/v4"
+        token:
+          Keyword.get(opts, :gitlab_token) || Keyword.get(app_config, :gitlab_token) ||
+            System.get_env("GITLAB_TOKEN"),
+        project_id:
+          Keyword.get(opts, :gitlab_project_id) || Keyword.get(app_config, :gitlab_project_id) ||
+            System.get_env("GITLAB_PROJECT_ID") || "korczis/prismatic-platform",
+        base_url:
+          Keyword.get(opts, :gitlab_base_url) || Keyword.get(app_config, :gitlab_base_url) ||
+            "https://gitlab.com/api/v4"
       },
-      max_cycles: Keyword.get(opts, :max_cycles) || Keyword.get(app_config, :max_cycles, :infinity),
-      cycle_delay_ms: Keyword.get(opts, :cycle_delay_ms) || Keyword.get(app_config, :cycle_delay_ms, @default_cycle_delay),
-      auto_close_issues: Keyword.get(opts, :auto_close_issues) || Keyword.get(app_config, :auto_close_issues, false)
+      max_cycles:
+        Keyword.get(opts, :max_cycles) || Keyword.get(app_config, :max_cycles, :infinity),
+      cycle_delay_ms:
+        Keyword.get(opts, :cycle_delay_ms) ||
+          Keyword.get(app_config, :cycle_delay_ms, @default_cycle_delay),
+      auto_close_issues:
+        Keyword.get(opts, :auto_close_issues) ||
+          Keyword.get(app_config, :auto_close_issues, false)
     }
   end
 

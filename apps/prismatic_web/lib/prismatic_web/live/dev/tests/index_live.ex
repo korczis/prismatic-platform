@@ -103,7 +103,10 @@ defmodule PrismaticWeb.DevTools.Tests.IndexLive do
   def handle_event("run_failed_tests", _params, socket) do
     failed_results = Enum.filter(socket.assigns.results, &(&1.status == :failed))
 
-    if failed_results != [] do
+    if failed_results == [] do
+      socket = put_flash(socket, :info, "No failed tests to re-run")
+      {:noreply, socket}
+    else
       failed_apps = failed_results |> Enum.map(& &1.app) |> Enum.uniq()
 
       options = %{
@@ -116,9 +119,6 @@ defmodule PrismaticWeb.DevTools.Tests.IndexLive do
       TestRunner.run_tests(options)
 
       socket = put_flash(socket, :info, "Re-running failed tests...")
-      {:noreply, socket}
-    else
-      socket = put_flash(socket, :info, "No failed tests to re-run")
       {:noreply, socket}
     end
   end

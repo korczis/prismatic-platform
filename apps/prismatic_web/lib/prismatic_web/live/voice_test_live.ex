@@ -236,9 +236,7 @@ defmodule PrismaticWeb.VoiceTestLive do
                 </h3>
 
                 <%!-- Waveform Canvas --%>
-                <div
-                  class="bg-gray-900 bg-gray-950 rounded-lg overflow-hidden mb-3 h-24 sm:h-28 md:h-32"
-                >
+                <div class="bg-gray-900 bg-gray-950 rounded-lg overflow-hidden mb-3 h-24 sm:h-28 md:h-32">
                   <canvas id="waveform-canvas" phx-update="ignore"></canvas>
                 </div>
 

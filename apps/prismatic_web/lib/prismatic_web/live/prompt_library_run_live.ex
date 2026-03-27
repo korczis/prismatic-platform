@@ -373,7 +373,7 @@ defmodule PrismaticWeb.PromptLibraryRunLive do
         vars: socket.assigns.variable_values,
         rendered_content: resolved,
         status: "running",
-        started_at: DateTime.utc_now() |> DateTime.truncate(:microsecond),
+        started_at: DateTime.truncate(DateTime.utc_now(), :microsecond),
         metadata: %{
           "provider" => socket.assigns.provider,
           "model" => socket.assigns.model,
@@ -497,28 +497,26 @@ defmodule PrismaticWeb.PromptLibraryRunLive do
 
   @spec try_enqueue_or_execute(String.t(), String.t(), String.t(), String.t()) :: :ok
   defp try_enqueue_or_execute(run_id, resolved_prompt, provider, model) do
-    try do
-      PromptQueue.enqueue(%{
-        uuid: run_id,
-        source: "prompt_library",
-        client: "web",
-        priority: 100,
-        payload: %{
-          "prompt" => resolved_prompt,
-          "provider" => provider,
-          "model" => model,
-          "run_id" => run_id
-        }
-      })
+    PromptQueue.enqueue(%{
+      uuid: run_id,
+      source: "prompt_library",
+      client: "web",
+      priority: 100,
+      payload: %{
+        "prompt" => resolved_prompt,
+        "provider" => provider,
+        "model" => model,
+        "run_id" => run_id
+      }
+    })
 
+    :ok
+  rescue
+    e ->
+      # Queue not running, execute asynchronously
+      Logger.debug("[PromptLibrary] Queue unavailable (#{inspect(e)}), using async execution")
+      spawn_async_execution(run_id, resolved_prompt, provider, model)
       :ok
-    rescue
-      e ->
-        # Queue not running, execute asynchronously
-        Logger.debug("[PromptLibrary] Queue unavailable (#{inspect(e)}), using async execution")
-        spawn_async_execution(run_id, resolved_prompt, provider, model)
-        :ok
-    end
   end
 
   @spec spawn_async_execution(String.t(), String.t(), String.t(), String.t()) :: :ok

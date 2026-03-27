@@ -62,7 +62,11 @@ defmodule PrismaticWeb.EnterpriseRevenueChannelLive do
     <.page_chrome
       title={@page_title}
       subtitle="Detailed channel analytics for revenue performance and customer acquisition analysis"
-      breadcrumbs={[%{label: "Enterprise", href: "/hub/enterprise"}, %{label: "Revenue", href: "/enterprise/revenue/overview"}, %{label: "Channel"}]}
+      breadcrumbs={[
+        %{label: "Enterprise", href: "/hub/enterprise"},
+        %{label: "Revenue", href: "/enterprise/revenue/overview"},
+        %{label: "Channel"}
+      ]}
     >
       
     <!-- 3. MAIN CONTENT -->

@@ -32,8 +32,7 @@ defmodule PrismaticWeb.LocaleController do
   end
 
   def switch(conn, _params) do
-    conn
-    |> redirect(to: redirect_path(conn))
+    redirect(conn, to: redirect_path(conn))
   end
 
   defp redirect_path(conn) do

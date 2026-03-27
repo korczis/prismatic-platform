@@ -1782,7 +1782,8 @@ defmodule Prismatic.Safety.RealityTestingFramework do
       end)
 
     cond do
-      total_anchors == 0 -> :critical  # No reality anchors
+      # No reality anchors
+      total_anchors == 0 -> :critical
       critical_deviations > 0 -> :critical
       deviation_score > 0.8 -> :critical
       recent_hallucinations > 5 -> :warning
@@ -1809,6 +1810,7 @@ defmodule Prismatic.Safety.RealityTestingFramework do
       case calculate_current_deviation_score(state) do
         score when score > 0.5 ->
           [%{type: :reality_deviation, score: score, severity: :warning} | constraints]
+
         _ ->
           constraints
       end
@@ -1856,6 +1858,7 @@ defmodule Prismatic.Safety.RealityTestingFramework do
     case state.deviation_history do
       [] ->
         0.0
+
       history ->
         recent_deviations =
           history
@@ -1866,9 +1869,10 @@ defmodule Prismatic.Safety.RealityTestingFramework do
         case recent_deviations do
           [] ->
             0.0
+
           recent ->
             recent
-            |> Enum.map(&(&1.score))
+            |> Enum.map(& &1.score)
             |> Enum.sum()
             |> Kernel./(length(recent))
         end

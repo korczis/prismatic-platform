@@ -19,9 +19,9 @@ defmodule PrismaticWeb.TelemetryDashboardLive do
 
   use PrismaticWeb, :live_view
 
-  require Logger
-
   alias PrismaticWeb.Components.SystemStatusComponent
+
+  require Logger
 
   @impl true
   @spec mount(term(), term(), term()) :: term()

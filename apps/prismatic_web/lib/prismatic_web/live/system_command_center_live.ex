@@ -105,7 +105,7 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
           </div>
         </div>
       </div>
-
+      
     <!-- System Alerts Section -->
       <%= if @active_alerts != [] do %>
         <div class="bg-red-500/20 rounded-lg p-6 mb-6">
@@ -135,7 +135,7 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
           </div>
         </div>
       <% end %>
-
+      
     <!-- Command Execution Section -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <!-- Quick Commands -->
@@ -182,7 +182,7 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
             <% end %>
           </div>
         </div>
-
+        
     <!-- Running Services -->
         <div class="bg-white/[0.03] rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold text-white mb-4">
@@ -209,7 +209,7 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Real-time Charts -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <!-- CPU Usage Chart -->
@@ -237,7 +237,7 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
             </canvas>
           </div>
         </div>
-
+        
     <!-- Memory Usage Chart -->
         <div class="bg-white/[0.03] rounded-lg shadow p-6">
           <h3 class="text-lg font-semibold text-white mb-4">Memory Usage</h3>
@@ -264,7 +264,7 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Recent Command History -->
       <div class="bg-white/[0.03] rounded-lg shadow p-6">
         <h2 class="text-lg font-semibold text-white mb-4">
@@ -392,7 +392,7 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
     %{
       status: "operational",
       uptime: :wall_clock |> :erlang.statistics() |> elem(0) |> div(1000),
-      version: Application.spec(:prismatic_web, :vsn) |> to_string(),
+      version: :prismatic_web |> Application.spec(:vsn) |> to_string(),
       environment: env
     }
   end
@@ -404,7 +404,8 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
 
     cpu =
       try do
-        :erlang.statistics(:scheduler_wall_time)
+        :scheduler_wall_time
+        |> :erlang.statistics()
         |> Enum.map(fn {_id, active, total} ->
           if total > 0, do: round(active / total * 100), else: 0
         end)
@@ -439,12 +440,17 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
 
     alerts =
       if health.memory_usage > 80,
-        do: [%{id: "mem-high", severity: "CRITICAL", message: "Memory usage at #{health.memory_usage}%", timestamp: now} | alerts],
+        do: [
+          %{id: "mem-high", severity: "CRITICAL", message: "Memory usage at #{health.memory_usage}%", timestamp: now}
+          | alerts
+        ],
         else: alerts
 
     alerts =
       if health.cpu_usage > 80,
-        do: [%{id: "cpu-high", severity: "WARNING", message: "CPU usage at #{health.cpu_usage}%", timestamp: now} | alerts],
+        do: [
+          %{id: "cpu-high", severity: "WARNING", message: "CPU usage at #{health.cpu_usage}%", timestamp: now} | alerts
+        ],
         else: alerts
 
     alerts
@@ -501,7 +507,8 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
 
     cpu =
       try do
-        :erlang.statistics(:scheduler_wall_time)
+        :scheduler_wall_time
+        |> :erlang.statistics()
         |> Enum.map(fn {_id, active, total} ->
           if total > 0, do: round(active / total * 100), else: 0
         end)
@@ -564,7 +571,12 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
     case command do
       "system_status" ->
         health = get_real_system_health()
-        %{status: "success", output: "CPU: #{health.cpu_usage}%, Memory: #{health.memory_usage}%, Processes: #{:erlang.system_info(:process_count)}"}
+
+        %{
+          status: "success",
+          output:
+            "CPU: #{health.cpu_usage}%, Memory: #{health.memory_usage}%, Processes: #{:erlang.system_info(:process_count)}"
+        }
 
       "memory_cleanup" ->
         :erlang.garbage_collect()

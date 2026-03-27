@@ -234,7 +234,8 @@ defmodule PrismaticWeb.SdkPlaygroundLive.AuthManager do
   end
 
   @spec simulate_auth_validation(list()) :: {:ok, map()} | {:error, term()}
-  defp simulate_auth_validation(auth_headers) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_auth_validation(auth_headers) do
     case Enum.find(auth_headers, &(elem(&1, 0) in ["Authorization", "X-API-Key"])) do
       {"Authorization", "Bearer " <> token} ->
         simulate_bearer_validation(token)
@@ -248,7 +249,8 @@ defmodule PrismaticWeb.SdkPlaygroundLive.AuthManager do
   end
 
   @spec simulate_bearer_validation(String.t()) :: {:ok, map()}
-  defp simulate_bearer_validation(token) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_bearer_validation(token) do
     # Basic simulation: tokens starting with "valid" are considered valid
     if String.starts_with?(token, "valid") or String.length(token) > 20 do
       {:ok,
@@ -274,7 +276,8 @@ defmodule PrismaticWeb.SdkPlaygroundLive.AuthManager do
   end
 
   @spec simulate_api_key_validation(String.t()) :: {:ok, map()}
-  defp simulate_api_key_validation(api_key) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_api_key_validation(api_key) do
     # Basic simulation: keys starting with "pk_" are considered valid
     if String.starts_with?(api_key, "pk_") or String.length(api_key) > 15 do
       {:ok,

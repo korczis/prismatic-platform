@@ -575,20 +575,32 @@ defmodule Prismatic.MCP.SemanticRouter do
 
         {:ok, []} ->
           # No instances available yet - this is normal during startup
-          Logger.debug("No agent instances available for embedding initialization, using fallback routing")
+          Logger.debug(
+            "No agent instances available for embedding initialization, using fallback routing"
+          )
+
           {:ok, %{state | agent_embeddings: %{}, strategy: :load_balanced}}
 
         {:error, reason} ->
-          Logger.warning("Discovery service not ready for embeddings, falling back to simple routing: #{inspect(reason)}")
+          Logger.warning(
+            "Discovery service not ready for embeddings, falling back to simple routing: #{inspect(reason)}"
+          )
+
           {:ok, %{state | agent_embeddings: %{}, strategy: :load_balanced}}
 
         other ->
-          Logger.warning("Unexpected discovery response during embeddings initialization: #{inspect(other)}, using simple routing")
+          Logger.warning(
+            "Unexpected discovery response during embeddings initialization: #{inspect(other)}, using simple routing"
+          )
+
           {:ok, %{state | agent_embeddings: %{}, strategy: :load_balanced}}
       end
     rescue
       error ->
-        Logger.warning("Embeddings initialization failed, falling back to simple routing: #{inspect(error)}")
+        Logger.warning(
+          "Embeddings initialization failed, falling back to simple routing: #{inspect(error)}"
+        )
+
         {:ok, %{state | agent_embeddings: %{}, strategy: :load_balanced}}
     end
   end

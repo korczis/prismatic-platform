@@ -36,7 +36,8 @@ defmodule PrismaticOsintSources.Adapters.Global.Whoisology do
     category: :global,
     api_style: :provider,
     input_fields: [
-      %{name: :query, type: :domain, label: "Domain", required: true, placeholder: "example.com"} # REAL:DOCTEST_OK - documentation/test example
+      # REAL:DOCTEST_OK - documentation/test example
+      %{name: :query, type: :domain, label: "Domain", required: true, placeholder: "example.com"}
     ],
     requires_auth: true,
     auth_env_var: "WHOISOLOGY_API_KEY",

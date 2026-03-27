@@ -10,6 +10,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
 
   Route: /dd/entities
   """
+
   # TACH:EXEMPT - DD entities LiveView tested via DD integration suite
 
   use PrismaticWeb, :live_view
@@ -47,68 +48,66 @@ defmodule PrismaticWeb.DD.EntitiesLive do
   end
 
   @impl true
+  # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
   def handle_params(%{"id" => entity_id}, _uri, socket) do
-    # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
-    try do
-      case PrismaticDd.get_entity(entity_id) do
-        {:ok, entity} ->
-          relationships = PrismaticDd.relationships_for(entity_id)
-          exploration = PrismaticDd.explore(entity_id, depth: 2)
+    case PrismaticDd.get_entity(entity_id) do
+      {:ok, entity} ->
+        relationships = PrismaticDd.relationships_for(entity_id)
+        exploration = PrismaticDd.explore(entity_id, depth: 2)
 
-          # Pre-load related entities to avoid N+1 in relationship template
-          related_ids =
-            relationships
-            |> Enum.flat_map(fn rel -> [rel.from_id, rel.to_id] end)
-            |> Enum.uniq()
-            |> Enum.reject(&(&1 == entity_id))
+        # Pre-load related entities to avoid N+1 in relationship template
+        related_ids =
+          relationships
+          |> Enum.flat_map(fn rel -> [rel.from_id, rel.to_id] end)
+          |> Enum.uniq()
+          |> Enum.reject(&(&1 == entity_id))
 
-          related_entity_map =
-            Enum.reduce(related_ids, %{}, fn id, acc ->
-              case PrismaticDd.get_entity(id) do
-                {:ok, e} -> Map.put(acc, id, e)
-                _ -> acc
-              end
-            end)
-
-          socket =
-            socket
-            |> assign(:page_title, "Entity: #{entity.name}")
-            |> assign(:view, :detail)
-            |> assign(:entity, entity)
-            |> assign(:relationships, relationships)
-            |> assign(:exploration, exploration)
-            |> assign(:related_entity_map, related_entity_map)
-            |> assign(:active_tab, :overview)
-            |> assign(:show_rel_form, false)
-            |> assign(:show_doc_form, false)
-            |> assign(:show_analysis_form, false)
-            |> assign(:show_identifier_form, false)
-            |> assign(:show_attr_form, false)
-            |> assign(:all_entities, PrismaticDd.list_entities())
-            |> assign(:editing, false)
-            |> assign(:edit_name, entity.name)
-
-          {:noreply, socket}
-
-        {:error, :not_found} ->
-          socket =
-            socket
-            |> put_flash(:error, "Entity not found")
-            |> push_navigate(to: ~p"/hub/dd/entities")
-
-          {:noreply, socket}
-      end
-    rescue
-      e ->
-        Logger.warning("#{__MODULE__} handle_params(:show) failed: #{inspect(e)}")
+        related_entity_map =
+          Enum.reduce(related_ids, %{}, fn id, acc ->
+            case PrismaticDd.get_entity(id) do
+              {:ok, e} -> Map.put(acc, id, e)
+              _ -> acc
+            end
+          end)
 
         socket =
           socket
-          |> put_flash(:error, "Failed to load entity details")
+          |> assign(:page_title, "Entity: #{entity.name}")
+          |> assign(:view, :detail)
+          |> assign(:entity, entity)
+          |> assign(:relationships, relationships)
+          |> assign(:exploration, exploration)
+          |> assign(:related_entity_map, related_entity_map)
+          |> assign(:active_tab, :overview)
+          |> assign(:show_rel_form, false)
+          |> assign(:show_doc_form, false)
+          |> assign(:show_analysis_form, false)
+          |> assign(:show_identifier_form, false)
+          |> assign(:show_attr_form, false)
+          |> assign(:all_entities, PrismaticDd.list_entities())
+          |> assign(:editing, false)
+          |> assign(:edit_name, entity.name)
+
+        {:noreply, socket}
+
+      {:error, :not_found} ->
+        socket =
+          socket
+          |> put_flash(:error, "Entity not found")
           |> push_navigate(to: ~p"/hub/dd/entities")
 
         {:noreply, socket}
     end
+  rescue
+    e ->
+      Logger.warning("#{__MODULE__} handle_params(:show) failed: #{inspect(e)}")
+
+      socket =
+        socket
+        |> put_flash(:error, "Failed to load entity details")
+        |> push_navigate(to: ~p"/hub/dd/entities")
+
+      {:noreply, socket}
   end
 
   @impl true
@@ -1867,7 +1866,11 @@ defmodule PrismaticWeb.DD.EntitiesLive do
             </span>
           </div>
         </div>
-        <div data-graph-container class="w-full rounded-lg border border-gray-700 bg-gray-950 h-64 sm:h-80 md:h-96 lg:h-[500px]"></div>
+        <div
+          data-graph-container
+          class="w-full rounded-lg border border-gray-700 bg-gray-950 h-64 sm:h-80 md:h-96 lg:h-[500px]"
+        >
+        </div>
         <details class="mt-4">
           <summary class="text-sm font-medium text-gray-400 cursor-pointer hover:text-gray-300">
             Entity list ({length(@exploration.related)} related)

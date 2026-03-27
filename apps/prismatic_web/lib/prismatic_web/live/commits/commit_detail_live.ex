@@ -101,271 +101,271 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
           end
         }
       >
-      
+        
     <!-- Not Found State -->
-      <div :if={is_nil(@commit)} class="bg-white/[0.03] rounded-lg shadow p-12 text-center">
-        <svg
-          class="mx-auto h-12 w-12 text-gray-400"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke-width="1.5"
-          stroke="currentColor"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"
-          />
-        </svg>
-        <h3 class="mt-2 text-sm font-semibold text-white">Commit not found</h3>
-        <p class="mt-1 text-sm text-gray-400">
-          The requested commit could not be loaded.
-        </p>
-        <div class="mt-6">
-          <.link navigate={~p"/commits"} class="text-sm font-medium text-blue-600 hover:text-blue-500 text-blue-400">
-            Back to commits
-          </.link>
+        <div :if={is_nil(@commit)} class="bg-white/[0.03] rounded-lg shadow p-12 text-center">
+          <svg
+            class="mx-auto h-12 w-12 text-gray-400"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="1.5"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"
+            />
+          </svg>
+          <h3 class="mt-2 text-sm font-semibold text-white">Commit not found</h3>
+          <p class="mt-1 text-sm text-gray-400">
+            The requested commit could not be loaded.
+          </p>
+          <div class="mt-6">
+            <.link navigate={~p"/commits"} class="text-sm font-medium text-blue-600 hover:text-blue-500 text-blue-400">
+              Back to commits
+            </.link>
+          </div>
         </div>
-      </div>
-      
+        
     <!-- Commit Detail -->
-      <div :if={@commit} class="space-y-6">
-        <!-- Header Card -->
-        <div class="bg-white/[0.03] rounded-lg shadow">
-          <div class="p-6">
-            <h1 class="text-xl font-bold text-white mb-4">
-              {@commit.subject}
-            </h1>
+        <div :if={@commit} class="space-y-6">
+          <!-- Header Card -->
+          <div class="bg-white/[0.03] rounded-lg shadow">
+            <div class="p-6">
+              <h1 class="text-xl font-bold text-white mb-4">
+                {@commit.subject}
+              </h1>
 
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-sm">
-              <!-- SHA -->
-              <div class="flex items-center gap-2">
-                <span class="text-gray-400 w-20 shrink-0">SHA</span>
-                <code class="font-mono text-xs text-gray-200 bg-white/5 px-2 py-1 rounded select-all break-all">
-                  {@commit.sha}
-                </code>
-                <button
-                  phx-click="copy_sha"
-                  class="p-1 text-gray-400 hover:text-gray-600 hover:text-gray-300 rounded hover:bg-white/5 transition-colors"
-                  title="Copy SHA to clipboard"
-                  id="copy-sha-btn"
-                  phx-hook="CopyToClipboardHook"
-                >
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      d="M15.666 3.888A2.25 2.25 0 0 0 13.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 0 1-.75.75H9.75a.75.75 0 0 1-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 0 1-2.25 2.25H6.75A2.25 2.25 0 0 1 4.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 0 1 1.927-.184"
-                    />
-                  </svg>
-                </button>
-              </div>
-              
-    <!-- Author -->
-              <div class="flex items-center gap-2">
-                <span class="text-gray-400 w-20 shrink-0">Author</span>
-                <span class="text-white">{@commit.author}</span>
-                <span class="text-gray-400 text-xs">&lt;{@commit.author_email}&gt;</span>
-              </div>
-              
-    <!-- Date -->
-              <div class="flex items-center gap-2">
-                <span class="text-gray-400 w-20 shrink-0">Date</span>
-                <span class="text-white">{format_date(@commit.date)}</span>
-                <span class="text-gray-400 text-xs">({@commit.date_relative})</span>
-              </div>
-              
-    <!-- Parents -->
-              <div :if={@commit.parents != []} class="flex items-center gap-2">
-                <span class="text-gray-400 w-20 shrink-0">Parents</span>
-                <div class="flex items-center gap-1 flex-wrap">
-                  <.link
-                    :for={parent <- @commit.parents}
-                    navigate={~p"/commits/#{parent}"}
-                    class="font-mono text-xs text-blue-400 hover:underline bg-white/5 px-1.5 py-0.5 rounded"
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-sm">
+                <!-- SHA -->
+                <div class="flex items-center gap-2">
+                  <span class="text-gray-400 w-20 shrink-0">SHA</span>
+                  <code class="font-mono text-xs text-gray-200 bg-white/5 px-2 py-1 rounded select-all break-all">
+                    {@commit.sha}
+                  </code>
+                  <button
+                    phx-click="copy_sha"
+                    class="p-1 text-gray-400 hover:text-gray-600 hover:text-gray-300 rounded hover:bg-white/5 transition-colors"
+                    title="Copy SHA to clipboard"
+                    id="copy-sha-btn"
+                    phx-hook="CopyToClipboardHook"
                   >
-                    {String.slice(parent, 0, 8)}
-                  </.link>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        
-    <!-- Commit Message (Markdown rendered) -->
-        <div :if={@commit.body != ""} class="bg-white/[0.03] rounded-lg shadow">
-          <div class="px-6 py-4 border-b border-white/5">
-            <h2 class="text-sm font-semibold text-white flex items-center gap-2">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"
-                />
-              </svg>
-              Commit Message
-            </h2>
-          </div>
-          <div class="p-6">
-            <div
-              id="commit-message-markdown"
-              phx-hook="CommitMarkdownRenderer"
-              data-content={@commit.body}
-              class="prose prose-sm prose-invert max-w-none"
-            >
-              <pre class="whitespace-pre-wrap text-sm text-gray-300">{@commit.body}</pre>
-            </div>
-          </div>
-        </div>
-        
-    <!-- Stats Card -->
-        <div class="bg-white/[0.03] rounded-lg shadow">
-          <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
-            <h2 class="text-sm font-semibold text-white flex items-center gap-2">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z"
-                />
-              </svg>
-              Changes
-            </h2>
-            <div class="flex items-center gap-4 text-sm">
-              <span class="text-gray-400">
-                {@commit.stats.files_changed} files changed
-              </span>
-              <span class="text-green-400 font-mono">
-                +{@commit.stats.insertions}
-              </span>
-              <span class="text-red-400 font-mono">
-                -{@commit.stats.deletions}
-              </span>
-            </div>
-          </div>
-          
-    <!-- File controls -->
-          <div :if={@commit.files != []} class="px-6 py-2 border-b border-white/5 flex items-center gap-2">
-            <button
-              phx-click="expand_all"
-              class="text-xs text-blue-400 hover:underline"
-            >
-              Expand all
-            </button>
-            <span class="text-gray-300 text-gray-500">|</span>
-            <button
-              phx-click="collapse_all"
-              class="text-xs text-blue-400 hover:underline"
-            >
-              Collapse all
-            </button>
-            <span class="text-gray-300 text-gray-500">|</span>
-            <button
-              phx-click="toggle_full_diff"
-              class="text-xs text-blue-400 hover:underline"
-            >
-              {if @show_full_diff, do: "Hide", else: "Show"} full diff
-            </button>
-          </div>
-          
-    <!-- Full diff -->
-          <div :if={@show_full_diff && @full_diff} class="px-6 py-4 border-b border-white/5">
-            <pre class="text-xs font-mono overflow-x-auto bg-gray-950 rounded-lg p-4 max-h-[600px] overflow-y-auto"><%= render_diff_lines(@full_diff) %></pre>
-          </div>
-          
-    <!-- File List -->
-          <div class="divide-y divide-white/5">
-            <div :for={file <- @commit.files} class="group">
-              <!-- File header -->
-              <button
-                phx-click="toggle_file"
-                phx-value-path={file.path}
-                class="w-full px-6 py-3 flex items-center gap-3 text-left hover:bg-white/5/50 transition-colors"
-              >
-                <!-- Expand/collapse arrow -->
-                <svg
-                  class={"w-3 h-3 text-gray-400 transition-transform #{if MapSet.member?(@expanded_files, file.path), do: "rotate-90", else: ""}"}
-                  fill="currentColor"
-                  viewBox="0 0 20 20"
-                >
-                  <path
-                    fill-rule="evenodd"
-                    d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"
-                    clip-rule="evenodd"
-                  />
-                </svg>
-                
-    <!-- Status badge -->
-                <span class={[
-                  "inline-flex items-center justify-center w-5 h-5 text-xs font-bold rounded",
-                  status_badge_class(file.status)
-                ]}>
-                  {file.status}
-                </span>
-                
-    <!-- File path -->
-                <span class="font-mono text-sm text-gray-200 truncate flex-1">
-                  {file.path}
-                </span>
-                
-    <!-- Stats -->
-                <div class="flex items-center gap-2 text-xs font-mono shrink-0">
-                  <span :if={file.insertions > 0} class="text-green-400">+{file.insertions}</span>
-                  <span :if={file.deletions > 0} class="text-red-400">-{file.deletions}</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M15.666 3.888A2.25 2.25 0 0 0 13.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 0 1-.75.75H9.75a.75.75 0 0 1-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 0 1-2.25 2.25H6.75A2.25 2.25 0 0 1 4.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 0 1 1.927-.184"
+                      />
+                    </svg>
+                  </button>
                 </div>
                 
-    <!-- Change bar -->
-                <div class="w-20 h-2 bg-white/10 rounded-full overflow-hidden shrink-0">
-                  <div class="h-full flex">
-                    <div
-                      class="bg-green-500"
-                      style={"width: #{change_bar_pct(file.insertions, file.deletions, :ins)}%"}
-                    />
-                    <div
-                      class="bg-red-500"
-                      style={"width: #{change_bar_pct(file.insertions, file.deletions, :del)}%"}
-                    />
+    <!-- Author -->
+                <div class="flex items-center gap-2">
+                  <span class="text-gray-400 w-20 shrink-0">Author</span>
+                  <span class="text-white">{@commit.author}</span>
+                  <span class="text-gray-400 text-xs">&lt;{@commit.author_email}&gt;</span>
+                </div>
+                
+    <!-- Date -->
+                <div class="flex items-center gap-2">
+                  <span class="text-gray-400 w-20 shrink-0">Date</span>
+                  <span class="text-white">{format_date(@commit.date)}</span>
+                  <span class="text-gray-400 text-xs">({@commit.date_relative})</span>
+                </div>
+                
+    <!-- Parents -->
+                <div :if={@commit.parents != []} class="flex items-center gap-2">
+                  <span class="text-gray-400 w-20 shrink-0">Parents</span>
+                  <div class="flex items-center gap-1 flex-wrap">
+                    <.link
+                      :for={parent <- @commit.parents}
+                      navigate={~p"/commits/#{parent}"}
+                      class="font-mono text-xs text-blue-400 hover:underline bg-white/5 px-1.5 py-0.5 rounded"
+                    >
+                      {String.slice(parent, 0, 8)}
+                    </.link>
                   </div>
                 </div>
-              </button>
-              
-    <!-- Expanded diff -->
-              <div :if={MapSet.member?(@expanded_files, file.path)} class="px-6 pb-4">
-                <div
-                  :if={Map.has_key?(@file_diffs, file.path)}
-                  class="rounded-lg overflow-hidden border border-white/5"
-                >
-                  <pre class="text-xs font-mono overflow-x-auto bg-gray-950 p-4 max-h-[500px] overflow-y-auto"><%= render_diff_lines(@file_diffs[file.path]) %></pre>
-                </div>
-                <div
-                  :if={!Map.has_key?(@file_diffs, file.path)}
-                  class="text-sm text-gray-400 italic py-2"
-                >
-                  Loading diff...
-                </div>
               </div>
             </div>
           </div>
           
+    <!-- Commit Message (Markdown rendered) -->
+          <div :if={@commit.body != ""} class="bg-white/[0.03] rounded-lg shadow">
+            <div class="px-6 py-4 border-b border-white/5">
+              <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"
+                  />
+                </svg>
+                Commit Message
+              </h2>
+            </div>
+            <div class="p-6">
+              <div
+                id="commit-message-markdown"
+                phx-hook="CommitMarkdownRenderer"
+                data-content={@commit.body}
+                class="prose prose-sm prose-invert max-w-none"
+              >
+                <pre class="whitespace-pre-wrap text-sm text-gray-300">{@commit.body}</pre>
+              </div>
+            </div>
+          </div>
+          
+    <!-- Stats Card -->
+          <div class="bg-white/[0.03] rounded-lg shadow">
+            <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
+              <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z"
+                  />
+                </svg>
+                Changes
+              </h2>
+              <div class="flex items-center gap-4 text-sm">
+                <span class="text-gray-400">
+                  {@commit.stats.files_changed} files changed
+                </span>
+                <span class="text-green-400 font-mono">
+                  +{@commit.stats.insertions}
+                </span>
+                <span class="text-red-400 font-mono">
+                  -{@commit.stats.deletions}
+                </span>
+              </div>
+            </div>
+            
+    <!-- File controls -->
+            <div :if={@commit.files != []} class="px-6 py-2 border-b border-white/5 flex items-center gap-2">
+              <button
+                phx-click="expand_all"
+                class="text-xs text-blue-400 hover:underline"
+              >
+                Expand all
+              </button>
+              <span class="text-gray-300 text-gray-500">|</span>
+              <button
+                phx-click="collapse_all"
+                class="text-xs text-blue-400 hover:underline"
+              >
+                Collapse all
+              </button>
+              <span class="text-gray-300 text-gray-500">|</span>
+              <button
+                phx-click="toggle_full_diff"
+                class="text-xs text-blue-400 hover:underline"
+              >
+                {if @show_full_diff, do: "Hide", else: "Show"} full diff
+              </button>
+            </div>
+            
+    <!-- Full diff -->
+            <div :if={@show_full_diff && @full_diff} class="px-6 py-4 border-b border-white/5">
+              <pre class="text-xs font-mono overflow-x-auto bg-gray-950 rounded-lg p-4 max-h-[600px] overflow-y-auto"><%= render_diff_lines(@full_diff) %></pre>
+            </div>
+            
+    <!-- File List -->
+            <div class="divide-y divide-white/5">
+              <div :for={file <- @commit.files} class="group">
+                <!-- File header -->
+                <button
+                  phx-click="toggle_file"
+                  phx-value-path={file.path}
+                  class="w-full px-6 py-3 flex items-center gap-3 text-left hover:bg-white/5/50 transition-colors"
+                >
+                  <!-- Expand/collapse arrow -->
+                  <svg
+                    class={"w-3 h-3 text-gray-400 transition-transform #{if MapSet.member?(@expanded_files, file.path), do: "rotate-90", else: ""}"}
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                  >
+                    <path
+                      fill-rule="evenodd"
+                      d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
+                  
+    <!-- Status badge -->
+                  <span class={[
+                    "inline-flex items-center justify-center w-5 h-5 text-xs font-bold rounded",
+                    status_badge_class(file.status)
+                  ]}>
+                    {file.status}
+                  </span>
+                  
+    <!-- File path -->
+                  <span class="font-mono text-sm text-gray-200 truncate flex-1">
+                    {file.path}
+                  </span>
+                  
+    <!-- Stats -->
+                  <div class="flex items-center gap-2 text-xs font-mono shrink-0">
+                    <span :if={file.insertions > 0} class="text-green-400">+{file.insertions}</span>
+                    <span :if={file.deletions > 0} class="text-red-400">-{file.deletions}</span>
+                  </div>
+                  
+    <!-- Change bar -->
+                  <div class="w-20 h-2 bg-white/10 rounded-full overflow-hidden shrink-0">
+                    <div class="h-full flex">
+                      <div
+                        class="bg-green-500"
+                        style={"width: #{change_bar_pct(file.insertions, file.deletions, :ins)}%"}
+                      />
+                      <div
+                        class="bg-red-500"
+                        style={"width: #{change_bar_pct(file.insertions, file.deletions, :del)}%"}
+                      />
+                    </div>
+                  </div>
+                </button>
+                
+    <!-- Expanded diff -->
+                <div :if={MapSet.member?(@expanded_files, file.path)} class="px-6 pb-4">
+                  <div
+                    :if={Map.has_key?(@file_diffs, file.path)}
+                    class="rounded-lg overflow-hidden border border-white/5"
+                  >
+                    <pre class="text-xs font-mono overflow-x-auto bg-gray-950 p-4 max-h-[500px] overflow-y-auto"><%= render_diff_lines(@file_diffs[file.path]) %></pre>
+                  </div>
+                  <div
+                    :if={!Map.has_key?(@file_diffs, file.path)}
+                    class="text-sm text-gray-400 italic py-2"
+                  >
+                    Loading diff...
+                  </div>
+                </div>
+              </div>
+            </div>
+            
     <!-- Empty file list -->
-          <div :if={@commit.files == []} class="p-8 text-center text-sm text-gray-400">
-            No file changes in this commit.
+            <div :if={@commit.files == []} class="p-8 text-center text-sm text-gray-400">
+              No file changes in this commit.
+            </div>
+          </div>
+          
+    <!-- Back link -->
+          <div class="flex justify-start">
+            <.link
+              navigate={~p"/commits"}
+              class="inline-flex items-center gap-1.5 text-sm font-medium text-blue-400 hover:underline"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+              </svg>
+              Back to commits
+            </.link>
           </div>
         </div>
-        
-    <!-- Back link -->
-        <div class="flex justify-start">
-          <.link
-            navigate={~p"/commits"}
-            class="inline-flex items-center gap-1.5 text-sm font-medium text-blue-400 hover:underline"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
-            </svg>
-            Back to commits
-          </.link>
-        </div>
-      </div>
       </.page_chrome>
     </div>
     """

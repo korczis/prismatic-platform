@@ -95,6 +95,8 @@ defmodule PrismaticWeb.Components.PageChrome do
   # page_chrome/1 - Unified page layout composition
   # ---------------------------------------------------------------------------
 
+  alias Phoenix.LiveView.Rendered
+
   @doc """
   Renders a complete page chrome with optional breadcrumbs, header, tabs,
   sidebar, and main content area.
@@ -143,7 +145,7 @@ defmodule PrismaticWeb.Components.PageChrome do
   slot :sidebar_content, doc: "Right sidebar content blocks"
   slot :inner_block, required: true, doc: "Main page content"
 
-  @spec page_chrome(map()) :: Phoenix.LiveView.Rendered.t()
+  @spec page_chrome(map()) :: Rendered.t()
   def page_chrome(assigns) do
     breadcrumb_items = prepare_breadcrumb_items(assigns.breadcrumbs)
     has_tabs = is_list(assigns.tabs) and assigns.tabs != []
@@ -163,7 +165,7 @@ defmodule PrismaticWeb.Components.PageChrome do
     end
   end
 
-  @spec page_chrome_card(map()) :: Phoenix.LiveView.Rendered.t()
+  @spec page_chrome_card(map()) :: Rendered.t()
   defp page_chrome_card(assigns) do
     ~H"""
     <div class={["min-h-screen", @class]}>
@@ -221,7 +223,7 @@ defmodule PrismaticWeb.Components.PageChrome do
     """
   end
 
-  @spec page_chrome_translucent(map()) :: Phoenix.LiveView.Rendered.t()
+  @spec page_chrome_translucent(map()) :: Rendered.t()
   defp page_chrome_translucent(assigns) do
     ~H"""
     <div class={["min-h-screen bg-gray-950", @class]}>
@@ -309,7 +311,7 @@ defmodule PrismaticWeb.Components.PageChrome do
 
   slot :inner_block, required: true
 
-  @spec sidebar_card(map()) :: Phoenix.LiveView.Rendered.t()
+  @spec sidebar_card(map()) :: Rendered.t()
   def sidebar_card(assigns) do
     ~H"""
     <div class={["bg-gray-900/50 border border-white/5 rounded-lg p-4", @class]}>

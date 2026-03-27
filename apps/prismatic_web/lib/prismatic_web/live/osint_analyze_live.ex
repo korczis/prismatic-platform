@@ -21,21 +21,19 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   @spec mount(term(), term(), term()) :: term()
   # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
   def mount(_params, _session, socket) do
-    try do
-      socket =
-        socket
-        |> assign(:analysis_type, nil)
-        |> assign(:form_data, %{})
-        |> assign(:analysis_running, false)
-        |> assign(:analysis_progress, 0)
-        |> assign(:analysis_id, nil)
+    socket =
+      socket
+      |> assign(:analysis_type, nil)
+      |> assign(:form_data, %{})
+      |> assign(:analysis_running, false)
+      |> assign(:analysis_progress, 0)
+      |> assign(:analysis_id, nil)
 
-      {:ok, socket}
-    rescue
-      e ->
-        Logger.warning("#{__MODULE__} mount failed: #{inspect(e)}")
-        {:ok, assign(socket, :error, true)}
-    end
+    {:ok, socket}
+  rescue
+    e ->
+      Logger.warning("#{__MODULE__} mount failed: #{inspect(e)}")
+      {:ok, assign(socket, :error, true)}
   end
 
   @impl true
@@ -66,50 +64,46 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     |> assign(:analysis_type, type)
   end
 
+  # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
   defp apply_action(socket, :results, %{"id" => investigation_id}) do
-    # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
-    try do
-      case Investigations.get_investigation_by_investigation_id(investigation_id) do
-        nil ->
-          socket
-          |> assign(:page_title, "Investigation Not Found")
-          |> assign(:investigation_result, nil)
-          |> put_flash(:error, "Investigation not found")
-
-        investigation ->
-          socket
-          |> assign(:page_title, "#{String.capitalize(investigation.type || "OSINT")} Analysis Results")
-          |> assign(:investigation_result, investigation)
-          |> assign(:analysis_results, investigation.results || %{})
-          |> assign(:analysis_id, investigation.investigation_id)
-      end
-    rescue
-      e ->
-        Logger.warning("#{__MODULE__} apply_action(:results) failed: #{inspect(e)}")
-
+    case Investigations.get_investigation_by_investigation_id(investigation_id) do
+      nil ->
         socket
-        |> assign(:page_title, "Investigation Error")
+        |> assign(:page_title, "Investigation Not Found")
         |> assign(:investigation_result, nil)
-        |> put_flash(:error, "Failed to load investigation results")
+        |> put_flash(:error, "Investigation not found")
+
+      investigation ->
+        socket
+        |> assign(:page_title, "#{String.capitalize(investigation.type || "OSINT")} Analysis Results")
+        |> assign(:investigation_result, investigation)
+        |> assign(:analysis_results, investigation.results || %{})
+        |> assign(:analysis_id, investigation.investigation_id)
     end
+  rescue
+    e ->
+      Logger.warning("#{__MODULE__} apply_action(:results) failed: #{inspect(e)}")
+
+      socket
+      |> assign(:page_title, "Investigation Error")
+      |> assign(:investigation_result, nil)
+      |> put_flash(:error, "Failed to load investigation results")
   end
 
+  # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
   defp apply_action(socket, action, _params) when action in [:email, :domain, :ip, :text, :phone, :social, :bulk] do
-    # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
-    try do
+    socket
+    |> assign(:page_title, "#{action |> Atom.to_string() |> String.capitalize()} Analysis")
+    |> assign(:analysis_type, action)
+    |> assign(:form_data, %{})
+  rescue
+    e ->
+      Logger.warning("#{__MODULE__} apply_action(#{action}) failed: #{inspect(e)}")
+
       socket
-      |> assign(:page_title, "#{action |> Atom.to_string() |> String.capitalize()} Analysis")
+      |> assign(:page_title, "Analysis")
       |> assign(:analysis_type, action)
       |> assign(:form_data, %{})
-    rescue
-      e ->
-        Logger.warning("#{__MODULE__} apply_action(#{action}) failed: #{inspect(e)}")
-
-        socket
-        |> assign(:page_title, "Analysis")
-        |> assign(:analysis_type, action)
-        |> assign(:form_data, %{})
-    end
   end
 
   @impl true
@@ -638,7 +632,9 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                           <dl class="space-y-2">
                             <%= for {k, v} <- value do %>
                               <div class="flex justify-between items-start gap-2">
-                                <dt class="text-xs text-gray-500 shrink-0">{k |> to_string() |> String.replace("_", " ")}</dt>
+                                <dt class="text-xs text-gray-500 shrink-0">
+                                  {k |> to_string() |> String.replace("_", " ")}
+                                </dt>
                                 <dd class="text-sm text-gray-200 text-right truncate">{inspect(v)}</dd>
                               </div>
                             <% end %>
@@ -771,8 +767,8 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
           <.icon name="hero-chart-bar" class="w-4 h-4 mr-1" /> Epistemic Modeling
         </span>
       </:actions>
-
-      <!-- QUICK START -->
+      
+    <!-- QUICK START -->
       <div class="mb-4">
         <div class="bg-white/[0.03] border border-white/5 rounded-xl p-6">
           <.form for={%{}} as={:quick_start} phx-submit="start_analysis" class="flex flex-col sm:flex-row gap-4">
@@ -795,7 +791,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
           </.form>
         </div>
       </div>
-
+      
     <!-- 4. STATS BAR -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6">
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -817,11 +813,11 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
           </div>
         </div>
       </div>
-
+      
     <!-- 5. MAIN CONTENT -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <h2 class="text-lg font-semibold text-white mb-4">Choose Analysis Type</h2>
-    <!-- Analysis Type Cards -->
+        <!-- Analysis Type Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           <.analysis_card
             type="email"
@@ -2431,7 +2427,8 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     end)
   end
 
-  defp simulate_social_media_discovery(analysis_id, target_email) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_social_media_discovery(analysis_id, target_email) do
     # Event-driven social media discovery simulation (replaces Process.sleep)
     parent_pid = self()
 
@@ -2447,7 +2444,8 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     ])
   end
 
-  defp simulate_breach_analysis(analysis_id, target_email) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_breach_analysis(analysis_id, target_email) do
     # Event-driven breach analysis simulation (replaces Process.sleep)
     parent_pid = self()
 
@@ -2461,7 +2459,8 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     ])
   end
 
-  defp simulate_domain_analysis(analysis_id, target_email) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_domain_analysis(analysis_id, target_email) do
     # Event-driven domain analysis simulation (replaces Process.sleep)
     domain = target_email |> String.split("@") |> List.last()
     parent_pid = self()
@@ -2479,7 +2478,8 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     ])
   end
 
-  defp simulate_corporate_analysis(analysis_id, _target_email) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_corporate_analysis(analysis_id, _target_email) do
     # Event-driven corporate analysis simulation (replaces Process.sleep)
     parent_pid = self()
 
@@ -2493,7 +2493,8 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     ])
   end
 
-  defp simulate_geolocation_analysis(analysis_id, _target_email) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_geolocation_analysis(analysis_id, _target_email) do
     # Event-driven geolocation analysis simulation (replaces Process.sleep)
     parent_pid = self()
 
@@ -2510,7 +2511,8 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     ])
   end
 
-  defp simulate_reputation_analysis(analysis_id, _target_email) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_reputation_analysis(analysis_id, _target_email) do
     # Event-driven reputation analysis simulation (replaces Process.sleep)
     parent_pid = self()
 
@@ -2634,7 +2636,8 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     end)
   end
 
-  defp simulate_dns_analysis(analysis_id, _domain) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_dns_analysis(analysis_id, _domain) do
     # Event-driven DNS analysis simulation (replaces Process.sleep)
     Support.Scheduler.schedule_after(
       self(),
@@ -2651,7 +2654,8 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     )
   end
 
-  defp simulate_whois_analysis(analysis_id, domain) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_whois_analysis(analysis_id, domain) do
     # Event-driven WHOIS analysis simulation (replaces Process.sleep)
     Support.Scheduler.schedule_after(
       self(),
@@ -2670,7 +2674,8 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     )
   end
 
-  defp simulate_ssl_analysis(analysis_id, domain) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_ssl_analysis(analysis_id, domain) do
     # Event-driven SSL analysis simulation (replaces Process.sleep)
     Support.Scheduler.schedule_after(
       self(),
@@ -2690,7 +2695,8 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     )
   end
 
-  defp simulate_security_analysis(analysis_id, _domain) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_security_analysis(analysis_id, _domain) do
     # Event-driven security analysis simulation (replaces Process.sleep)
     Support.Scheduler.schedule_after(
       self(),
@@ -2711,7 +2717,8 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     )
   end
 
-  defp simulate_threat_intelligence(analysis_id, _domain) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_threat_intelligence(analysis_id, _domain) do
     # Event-driven threat intelligence simulation (replaces Process.sleep)
     Support.Scheduler.schedule_after(
       self(),
@@ -2731,7 +2738,8 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     )
   end
 
-  defp simulate_subdomain_enumeration(analysis_id, domain) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_subdomain_enumeration(analysis_id, domain) do
     # Event-driven subdomain enumeration simulation (replaces Process.sleep)
     Support.Scheduler.schedule_after(
       self(),
@@ -2745,7 +2753,8 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     )
   end
 
-  defp simulate_technology_detection(analysis_id, _domain) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_technology_detection(analysis_id, _domain) do
     # Event-driven technology detection simulation (replaces Process.sleep)
     Support.Scheduler.schedule_after(
       self(),

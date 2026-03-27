@@ -47,7 +47,7 @@ defmodule PrismaticWeb.BrowserTasksLive do
         {:noreply, assign(socket, selected_task: task, view: :detail)}
 
       {:error, :not_found} ->
-        {:noreply, assign(socket, view: :list) |> put_flash(:error, "Task not found")}
+        {:noreply, socket |> assign(view: :list) |> put_flash(:error, "Task not found")}
     end
   end
 
@@ -144,19 +144,21 @@ defmodule PrismaticWeb.BrowserTasksLive do
     <div class="p-6 max-w-7xl mx-auto">
       <div class="mb-6">
         <h1 class="text-2xl font-bold text-white">Browser Tasks</h1>
-        <p class="text-gray-400 text-sm mt-1">Policy-gated browser orchestration with typed actions and human approval gates</p>
+        <p class="text-gray-400 text-sm mt-1">
+          Policy-gated browser orchestration with typed actions and human approval gates
+        </p>
       </div>
 
       <%= if @pending_approvals != [] do %>
         <div class="mb-6 p-4 bg-yellow-900/30 border border-yellow-600 rounded-lg">
-          <h2 class="text-lg font-semibold text-yellow-200 mb-3">Pending Approvals (<%= length(@pending_approvals) %>)</h2>
+          <h2 class="text-lg font-semibold text-yellow-200 mb-3">Pending Approvals ({length(@pending_approvals)})</h2>
           <div class="space-y-3">
             <%= for approval <- @pending_approvals do %>
               <div class="flex items-center justify-between p-3 bg-gray-800 rounded-lg">
                 <div>
-                  <span class="text-white font-medium"><%= approval.action.type %></span>
-                  <span class="text-gray-400 text-sm ml-2"><%= approval.policy_decision.reason %></span>
-                  <div class="text-xs text-gray-500 mt-1">Task: <%= approval.task_id %></div>
+                  <span class="text-white font-medium">{approval.action.type}</span>
+                  <span class="text-gray-400 text-sm ml-2">{approval.policy_decision.reason}</span>
+                  <div class="text-xs text-gray-500 mt-1">Task: {approval.task_id}</div>
                 </div>
                 <div class="flex gap-2">
                   <button
@@ -207,15 +209,15 @@ defmodule PrismaticWeb.BrowserTasksLive do
           >
             <div class="flex items-center justify-between">
               <div>
-                <span class="text-white font-medium"><%= task.goal %></span>
+                <span class="text-white font-medium">{task.goal}</span>
                 <div class="flex items-center gap-3 mt-1">
                   <.status_badge status={task.status} />
-                  <span class="text-gray-400 text-xs"><%= task.start_url %></span>
-                  <span class="text-gray-500 text-xs"><%= length(task.steps) %> steps</span>
+                  <span class="text-gray-400 text-xs">{task.start_url}</span>
+                  <span class="text-gray-500 text-xs">{length(task.steps)} steps</span>
                 </div>
               </div>
               <div class="text-gray-500 text-xs">
-                <%= task.id %>
+                {task.id}
               </div>
             </div>
           </div>
@@ -235,25 +237,25 @@ defmodule PrismaticWeb.BrowserTasksLive do
       <%= if @task do %>
         <div class="bg-gray-800 rounded-lg border border-gray-700 p-6 mb-6">
           <div class="flex items-center justify-between mb-4">
-            <h2 class="text-xl font-bold text-white"><%= @task.goal %></h2>
+            <h2 class="text-xl font-bold text-white">{@task.goal}</h2>
             <.status_badge status={@task.status} />
           </div>
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
             <div>
               <span class="text-gray-400">Task ID</span>
-              <div class="text-white font-mono text-xs"><%= @task.id %></div>
+              <div class="text-white font-mono text-xs">{@task.id}</div>
             </div>
             <div>
               <span class="text-gray-400">Current URL</span>
-              <div class="text-white text-xs truncate"><%= @task.current_url || @task.start_url %></div>
+              <div class="text-white text-xs truncate">{@task.current_url || @task.start_url}</div>
             </div>
             <div>
               <span class="text-gray-400">Steps</span>
-              <div class="text-white"><%= length(@task.steps) %> / <%= @task.max_steps %></div>
+              <div class="text-white">{length(@task.steps)} / {@task.max_steps}</div>
             </div>
             <div>
               <span class="text-gray-400">Domains</span>
-              <div class="text-white text-xs"><%= Enum.join(@task.allowed_domains, ", ") %></div>
+              <div class="text-white text-xs">{Enum.join(@task.allowed_domains, ", ")}</div>
             </div>
           </div>
         </div>
@@ -267,24 +269,24 @@ defmodule PrismaticWeb.BrowserTasksLive do
               <div class={"p-3 rounded-lg border #{step_border_class(step.status)}"}>
                 <div class="flex items-center justify-between">
                   <div class="flex items-center gap-3">
-                    <span class="text-gray-500 text-xs font-mono w-6">#<%= step.index %></span>
+                    <span class="text-gray-500 text-xs font-mono w-6">#{step.index}</span>
                     <.step_status_icon status={step.status} />
-                    <span class="text-white font-medium"><%= step.action.type %></span>
-                    <span class="text-gray-400 text-sm"><%= step.action.reason %></span>
+                    <span class="text-white font-medium">{step.action.type}</span>
+                    <span class="text-gray-400 text-sm">{step.action.reason}</span>
                   </div>
                   <div class="flex items-center gap-3">
                     <%= if step.duration_ms do %>
-                      <span class="text-gray-500 text-xs"><%= step.duration_ms %>ms</span>
+                      <span class="text-gray-500 text-xs">{step.duration_ms}ms</span>
                     <% end %>
                     <.risk_badge risk={step.action.risk} />
                   </div>
                 </div>
                 <%= if step.error do %>
-                  <div class="mt-2 text-red-400 text-xs bg-red-900/20 p-2 rounded"><%= step.error %></div>
+                  <div class="mt-2 text-red-400 text-xs bg-red-900/20 p-2 rounded">{step.error}</div>
                 <% end %>
                 <%= if step.extracted_data do %>
                   <div class="mt-2 text-green-400 text-xs bg-green-900/20 p-2 rounded font-mono">
-                    <%= inspect(step.extracted_data, pretty: true, limit: 200) %>
+                    {inspect(step.extracted_data, pretty: true, limit: 200)}
                   </div>
                 <% end %>
               </div>
@@ -296,7 +298,7 @@ defmodule PrismaticWeb.BrowserTasksLive do
           <h3 class="text-lg font-semibold text-red-400 mt-6 mb-3">Errors</h3>
           <div class="space-y-1">
             <%= for error <- @task.errors do %>
-              <div class="text-red-300 text-sm bg-red-900/20 p-2 rounded"><%= error %></div>
+              <div class="text-red-300 text-sm bg-red-900/20 p-2 rounded">{error}</div>
             <% end %>
           </div>
         <% end %>
@@ -313,7 +315,7 @@ defmodule PrismaticWeb.BrowserTasksLive do
     assigns = assign(assigns, color: color, label: label)
 
     ~H"""
-    <span class={"px-2 py-0.5 text-xs font-medium rounded #{@color}"}><%= @label %></span>
+    <span class={"px-2 py-0.5 text-xs font-medium rounded #{@color}"}>{@label}</span>
     """
   end
 
@@ -332,8 +334,12 @@ defmodule PrismaticWeb.BrowserTasksLive do
   defp step_status_icon(%{status: :running} = assigns), do: ~H|<span class="text-cyan-400 animate-pulse">&#9679;</span>|
   defp step_status_icon(assigns), do: ~H|<span class="text-gray-400">&#9675;</span>|
 
-  defp risk_badge(%{risk: :high} = assigns), do: ~H|<span class="px-1.5 py-0.5 text-xs bg-red-900 text-red-300 rounded">HIGH</span>|
-  defp risk_badge(%{risk: :medium} = assigns), do: ~H|<span class="px-1.5 py-0.5 text-xs bg-yellow-900 text-yellow-300 rounded">MED</span>|
+  defp risk_badge(%{risk: :high} = assigns),
+    do: ~H|<span class="px-1.5 py-0.5 text-xs bg-red-900 text-red-300 rounded">HIGH</span>|
+
+  defp risk_badge(%{risk: :medium} = assigns),
+    do: ~H|<span class="px-1.5 py-0.5 text-xs bg-yellow-900 text-yellow-300 rounded">MED</span>|
+
   defp risk_badge(assigns), do: ~H|<span></span>|
 
   defp step_border_class(:completed), do: "bg-gray-800 border-green-800"
@@ -345,27 +351,21 @@ defmodule PrismaticWeb.BrowserTasksLive do
   # Data helpers
 
   defp list_tasks do
-    try do
-      PrismaticBrowserOrchestrator.list_tasks()
-    rescue
-      _ -> []
-    end
+    PrismaticBrowserOrchestrator.list_tasks()
+  rescue
+    _ -> []
   end
 
   defp get_task(task_id) do
-    try do
-      PrismaticBrowserOrchestrator.get_task(task_id)
-    rescue
-      _ -> {:error, :not_found}
-    end
+    PrismaticBrowserOrchestrator.get_task(task_id)
+  rescue
+    _ -> {:error, :not_found}
   end
 
   defp list_pending_approvals do
-    try do
-      PrismaticBrowserOrchestrator.ApprovalGate.list_pending()
-    rescue
-      _ -> []
-    end
+    PrismaticBrowserOrchestrator.ApprovalGate.list_pending()
+  rescue
+    _ -> []
   end
 
   defp update_selected_task(socket) do

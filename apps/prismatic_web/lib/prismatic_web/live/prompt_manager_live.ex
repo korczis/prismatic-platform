@@ -86,15 +86,13 @@ defmodule PrismaticWeb.PromptManagerLive do
 
   @impl true
   @spec handle_params(term(), term(), term()) :: term()
+  # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
   def handle_params(%{"id" => prompt_id}, _uri, socket) do
-    # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
-    try do
-      {:noreply, load_and_select_prompt(socket, prompt_id)}
-    rescue
-      e ->
-        Logger.warning("#{__MODULE__} handle_params failed: #{inspect(e)}")
-        {:noreply, assign(socket, :error, "Failed to load prompt")}
-    end
+    {:noreply, load_and_select_prompt(socket, prompt_id)}
+  rescue
+    e ->
+      Logger.warning("#{__MODULE__} handle_params failed: #{inspect(e)}")
+      {:noreply, assign(socket, :error, "Failed to load prompt")}
   end
 
   @spec handle_params(term(), term(), term()) :: term()

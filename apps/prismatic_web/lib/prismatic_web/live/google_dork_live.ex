@@ -16,11 +16,11 @@ defmodule PrismaticWeb.GoogleDorkLive do
 
   use PrismaticWeb, :live_view
 
-  require Logger
-
   alias Phoenix.LiveView.Socket
   alias Prismatic.OSINT.GoogleDork
   alias Prismatic.OSINT.GoogleDorks
+
+  require Logger
 
   @impl true
   @spec mount(term(), term(), term()) :: term()
@@ -179,13 +179,15 @@ defmodule PrismaticWeb.GoogleDorkLive do
             url: "https://example.com/document.pdf",
             snippet:
               "This is a mock search result for the query: #{query}. In a real implementation, this would be actual search results from Google.",
-            display_url: "example.com" # REAL:DOCTEST_OK - documentation/test example
+            # REAL:DOCTEST_OK - documentation/test example
+            display_url: "example.com"
           },
           %{
             title: "Another Result - PDF File",
             url: "https://example.org/file.pdf",
             snippet: "Another example result showing how the search interface would display actual findings.",
-            display_url: "example.org" # REAL:DOCTEST_OK - documentation/test example
+            # REAL:DOCTEST_OK - documentation/test example
+            display_url: "example.org"
           },
           %{
             title: "Third Example Result",

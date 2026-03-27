@@ -279,12 +279,19 @@ defmodule PrismaticWeb.CzechLegalResultsLive do
         end
       end)
 
-    case length(indicators) do
-      0 -> 0
-      count when count <= 2 -> 25
-      count when count <= 5 -> 50
-      count when count <= 10 -> 75
-      _ -> 100
+    case indicators do
+      [] ->
+        0
+
+      _ ->
+        count = length(indicators)
+
+        cond do
+          count <= 2 -> 25
+          count <= 5 -> 50
+          count <= 10 -> 75
+          true -> 100
+        end
     end
   end
 

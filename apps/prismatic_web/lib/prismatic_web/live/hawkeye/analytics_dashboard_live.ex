@@ -26,8 +26,12 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
 
   # ZERO: Bounded allowlist for tab navigation
   @known_tabs %{
-    "overview" => :overview, "engagement" => :engagement, "intent" => :intent,
-    "time" => :time, "pages" => :pages, "companies" => :companies
+    "overview" => :overview,
+    "engagement" => :engagement,
+    "intent" => :intent,
+    "time" => :time,
+    "pages" => :pages,
+    "companies" => :companies
   }
 
   @refresh_interval 5_000

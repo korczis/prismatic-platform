@@ -12,12 +12,12 @@ defmodule PrismaticWeb.AgentRegistryGitTreesFixTest do
 
   use ExUnit.Case, async: true
 
+  alias PrismaticWeb.Contexts.AgentRegistry
+
   describe "AgentRegistry.load_agents_recursively/2 handles GitTrees errors" do
     test "agent registry context handles {:error, _} from GitTrees without crash" do
       source =
-        File.read!(
-          "lib/prismatic_web/contexts/agent_registry.ex"
-        )
+        File.read!("lib/prismatic_web/contexts/agent_registry.ex")
 
       # Should NOT have bare pattern match that crashes on error
       refute source =~ ~s|{:ok, files} = PrismaticCore.GitTrees.list_files|
@@ -38,9 +38,7 @@ defmodule PrismaticWeb.AgentRegistryGitTreesFixTest do
   describe "AgentRegistryLive mount error handling (ZERO doctrine)" do
     test "mount does not use bare rescue" do
       source =
-        File.read!(
-          "lib/prismatic_web/live/agent_registry_live.ex"
-        )
+        File.read!("lib/prismatic_web/live/agent_registry_live.ex")
 
       # Should NOT have bare rescue _ -> pattern
       refute source =~ ~r/rescue\s+_ ->/
@@ -54,9 +52,7 @@ defmodule PrismaticWeb.AgentRegistryGitTreesFixTest do
 
     test "performance data loading does not use bare rescue" do
       source =
-        File.read!(
-          "lib/prismatic_web/live/agent_registry_live.ex"
-        )
+        File.read!("lib/prismatic_web/live/agent_registry_live.ex")
 
       # Should log warning for performance errors
       assert source =~ ~s|"[AgentRegistry] Error loading performance data:|
@@ -65,7 +61,7 @@ defmodule PrismaticWeb.AgentRegistryGitTreesFixTest do
 
   describe "AgentRegistry can load agents from file system" do
     test "list_agents returns a non-empty list" do
-      agents = PrismaticWeb.Contexts.AgentRegistry.list_agents()
+      agents = AgentRegistry.list_agents()
 
       assert is_list(agents)
       # In test environment, should find agents in .aiad/agents/ or .claude/agents/
@@ -74,7 +70,7 @@ defmodule PrismaticWeb.AgentRegistryGitTreesFixTest do
     end
 
     test "get_agent_stats returns valid stats map" do
-      stats = PrismaticWeb.Contexts.AgentRegistry.get_agent_stats()
+      stats = AgentRegistry.get_agent_stats()
 
       assert is_map(stats)
       assert Map.has_key?(stats, :total)

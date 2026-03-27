@@ -60,6 +60,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
       rescue
         e ->
           require Logger
+
           Logger.warning("OperationsDashboardLive mount data load failed: #{inspect(e)}")
           socket
       end
@@ -1194,7 +1195,8 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
         trend: :up,
         change_description: "↑15% from yesterday",
         icon: "hero-users",
-        trend_data: [118, 125, 132, 138, 140, 142] # NCLB:HARDCODED_OK - UI sparkline demo data
+        # NCLB:HARDCODED_OK - UI sparkline demo data
+        trend_data: [118, 125, 132, 138, 140, 142]
       }
     ]
   end

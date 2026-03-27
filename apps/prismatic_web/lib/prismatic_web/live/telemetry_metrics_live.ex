@@ -34,10 +34,6 @@ defmodule PrismaticWeb.TelemetryMetricsLive do
   """
   use PrismaticWeb, :live_view
 
-  require Logger
-
-  # Note: PrismaticClaude.Telemetry.Metrics is called dynamically via apply/3
-  # to avoid compile-time dependency warnings (cross-app compilation order)
   alias PrismaticClaude.Telemetry.Metrics
   alias PrismaticWeb.Components.Telemetry.AbStatisticsComponent
   alias PrismaticWeb.Components.Telemetry.ConnectionHeartbeatComponent
@@ -45,48 +41,50 @@ defmodule PrismaticWeb.TelemetryMetricsLive do
   alias PrismaticWeb.Components.Telemetry.StoragePerformanceComponent
   alias PrismaticWeb.Components.Telemetry.ViolationMetricsComponent
 
+  require Logger
+
+  # Note: PrismaticClaude.Telemetry.Metrics is called dynamically via apply/3
+  # to avoid compile-time dependency warnings (cross-app compilation order)
   @impl true
   @spec mount(term(), term(), term()) :: term()
   # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
   def mount(_params, _session, socket) do
-    try do
+    if connected?(socket) do
+      # Subscribe to telemetry metrics updates
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "telemetry:metrics")
+    end
+
+    # Load initial metrics (nutrient acquisition)
+    # Using apply/3 to avoid compile-time dependency warnings
+    violation_summary = safe_get_violation_summary()
+    storage_performance = safe_get_storage_performance()
+    ab_statistics = safe_get_ab_statistics()
+
+    socket =
+      socket
+      |> assign(:page_title, "Telemetry Metrics")
+      |> assign(:violation_summary, violation_summary)
+      |> assign(:storage_performance, storage_performance)
+      |> assign(:ab_statistics, ab_statistics)
+      |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
+      |> assign(:connected, connected?(socket))
+      # Default: 10 seconds
+      |> assign(:refresh_interval, 10_000)
+      |> assign(:refresh_timer_ref, nil)
+
+    # Schedule initial auto-refresh if connected
+    socket =
       if connected?(socket) do
-        # Subscribe to telemetry metrics updates
-        Phoenix.PubSub.subscribe(Prismatic.PubSub, "telemetry:metrics")
+        schedule_refresh(socket)
+      else
+        socket
       end
 
-      # Load initial metrics (nutrient acquisition)
-      # Using apply/3 to avoid compile-time dependency warnings
-      violation_summary = safe_get_violation_summary()
-      storage_performance = safe_get_storage_performance()
-      ab_statistics = safe_get_ab_statistics()
-
-      socket =
-        socket
-        |> assign(:page_title, "Telemetry Metrics")
-        |> assign(:violation_summary, violation_summary)
-        |> assign(:storage_performance, storage_performance)
-        |> assign(:ab_statistics, ab_statistics)
-        |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
-        |> assign(:connected, connected?(socket))
-        # Default: 10 seconds
-        |> assign(:refresh_interval, 10_000)
-        |> assign(:refresh_timer_ref, nil)
-
-      # Schedule initial auto-refresh if connected
-      socket =
-        if connected?(socket) do
-          schedule_refresh(socket)
-        else
-          socket
-        end
-
-      {:ok, socket}
-    rescue
-      e ->
-        Logger.warning("#{__MODULE__} mount failed: #{inspect(e)}")
-        {:ok, assign(socket, :error, true)}
-    end
+    {:ok, socket}
+  rescue
+    e ->
+      Logger.warning("#{__MODULE__} mount failed: #{inspect(e)}")
+      {:ok, assign(socket, :error, true)}
   end
 
   # PubSub Event Handlers - Nutrient Distribution

@@ -239,7 +239,8 @@ defmodule Sparkline.Examples.DecisionLayerUsage do
 
   # Private helper functions
 
-  defp simulate_engine_analysis(content, platform) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_engine_analysis(content, platform) do
     # Simulate realistic engine output
     # In production, this would come from actual Prismatic engine
 

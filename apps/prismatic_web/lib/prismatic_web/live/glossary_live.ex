@@ -23,13 +23,13 @@ defmodule PrismaticWeb.GlossaryLive do
 
   use PrismaticWeb, :live_view
 
-  require Logger
-
   import PrismaticWeb.Components.UnifiedTable, except: [sidebar_link: 1]
 
   alias Phoenix.LiveView.Socket
   alias PrismaticWeb.Components.UnifiedTable
   alias PrismaticWeb.Contexts.GlossaryContext
+
+  require Logger
 
   @per_page 20
 
@@ -394,7 +394,6 @@ defmodule PrismaticWeb.GlossaryLive do
                 <.link
                   navigate={~p"/glossary/#{term.id}"}
                   class="font-medium text-white hover:text-indigo-300 transition-colors"
-
                 >
                   {term.title}
                 </.link>
@@ -970,28 +969,36 @@ defmodule PrismaticWeb.GlossaryLive do
   defp safe_list_terms(opts) do
     GlossaryContext.list_glossary_terms(opts)
   rescue
-    e in [RuntimeError, ArgumentError, KeyError] -> Logger.warning("Glossary error: #{inspect(e)}"); []
+    e in [RuntimeError, ArgumentError, KeyError] ->
+      Logger.warning("Glossary error: #{inspect(e)}")
+      []
   end
 
   @spec safe_search_terms(String.t()) :: [map()]
   defp safe_search_terms(query) do
     GlossaryContext.search_glossary_terms(query)
   rescue
-    e in [RuntimeError, ArgumentError, KeyError] -> Logger.warning("Glossary error: #{inspect(e)}"); []
+    e in [RuntimeError, ArgumentError, KeyError] ->
+      Logger.warning("Glossary error: #{inspect(e)}")
+      []
   end
 
   @spec safe_get_term(binary()) :: map() | nil
   defp safe_get_term(id) do
     GlossaryContext.get_glossary_term!(id)
   rescue
-    e in [RuntimeError, ArgumentError, KeyError] -> Logger.warning("Glossary error: #{inspect(e)}"); nil
+    e in [RuntimeError, ArgumentError, KeyError] ->
+      Logger.warning("Glossary error: #{inspect(e)}")
+      nil
   end
 
   @spec safe_get_term_by_slug(String.t()) :: {:ok, map()} | {:error, :not_found}
   defp safe_get_term_by_slug(slug) do
     GlossaryContext.get_glossary_term_by_slug(slug)
   rescue
-    e in [RuntimeError, ArgumentError, KeyError] -> Logger.warning("Glossary error: #{inspect(e)}"); {:error, :not_found}
+    e in [RuntimeError, ArgumentError, KeyError] ->
+      Logger.warning("Glossary error: #{inspect(e)}")
+      {:error, :not_found}
   end
 
   # ---------------------------------------------------------------------------

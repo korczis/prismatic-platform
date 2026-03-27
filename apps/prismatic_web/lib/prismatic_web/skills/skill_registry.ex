@@ -322,11 +322,11 @@ defmodule PrismaticWeb.Skills.SkillRegistry do
   end
 
   defp calculate_average_usage(skills) do
-    if skills != [] do
+    if skills == [] do
+      0.0
+    else
       total_usage = Enum.sum(Enum.map(skills, & &1.usage_frequency))
       total_usage / length(skills)
-    else
-      0.0
     end
   end
 

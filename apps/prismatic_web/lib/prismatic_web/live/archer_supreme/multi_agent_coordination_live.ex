@@ -20,6 +20,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
   - Phases: reconnaissance_agents → tactical_agents → specialist_agents
   - Coordination: Task.async parallel deployment with confidence assessment
   """
+
   # TACH:PROPERTY_OK - LiveView module, not a pure/stateless module
 
   use PrismaticWeb, :live_view
@@ -368,7 +369,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
 
     # Add some specialist-to-specialist collaboration edges
     specialist_collaboration =
-      if length(specialist_nodes) > 1 do
+      if match?([_, _ | _], specialist_nodes) do
         specialist_nodes
         |> Enum.chunk_every(2, 1, :discard)
         |> Enum.take(3)
@@ -602,371 +603,369 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
               <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
             </button>
           </:actions>
-      
+          
     <!-- LIVE STATUS INDICATOR -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-4">
-        <div class="flex items-center space-x-2">
-          <div class="flex h-2 w-2 items-center">
-            <div class="animate-pulse h-2 w-2 rounded-full bg-green-500"></div>
-          </div>
-          <span class="text-sm text-gray-400">Live network updates every 1.5 seconds</span>
-        </div>
-      </div>
-      
-    <!-- MAIN CONTENT -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
-        <!-- COORDINATION OVERVIEW -->
-        <%= if @active_coordination do %>
-          <div class="mb-8">
-            <h2 class="text-xl font-semibold text-white mb-4">
-              Active Coordination
-            </h2>
-
-            <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
-              <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-4">
-                <div>
-                  <p class="text-sm font-medium text-gray-400">Mission</p>
-                  <p class="text-base font-semibold text-white">
-                    {@active_coordination.mission_objective}
-                  </p>
-                </div>
-                <div>
-                  <p class="text-sm font-medium text-gray-400">Current Phase</p>
-                  <p class="text-base font-semibold text-white">
-                    {get_phase_name(@active_coordination.current_phase)}
-                  </p>
-                </div>
-                <div>
-                  <p class="text-sm font-medium text-gray-400">Agents Deployed</p>
-                  <p class="text-base font-semibold text-white">
-                    {@active_coordination.agents_deployed}
-                  </p>
-                </div>
-                <div>
-                  <p class="text-sm font-medium text-gray-400">Overall Confidence</p>
-                  <p class={"text-base font-semibold #{get_confidence_color(@active_coordination.overall_confidence)}"}>
-                    {trunc(@active_coordination.overall_confidence * 100)}%
-                  </p>
-                </div>
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-4">
+            <div class="flex items-center space-x-2">
+              <div class="flex h-2 w-2 items-center">
+                <div class="animate-pulse h-2 w-2 rounded-full bg-green-500"></div>
               </div>
-              
-    <!-- Phase Progress -->
-              <div>
-                <div class="flex items-center justify-between mb-2">
-                  <span class="text-sm font-medium text-gray-300">
-                    Phase Progress: {@active_coordination.phases_completed}/{@active_coordination.total_phases}
-                  </span>
-                  <span class="text-sm text-gray-400">
-                    {trunc(@active_coordination.phases_completed / @active_coordination.total_phases * 100)}%
-                  </span>
-                </div>
-                <div class="w-full bg-white/10 rounded-full h-2.5 bg-white/5">
-                  <div
-                    class="bg-blue-600 h-2.5 rounded-full transition-all duration-500"
-                    style={"width: #{@active_coordination.phases_completed / @active_coordination.total_phases * 100}%"}
-                  >
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        <% end %>
-        
-    <!-- PHASE FILTER -->
-        <div class="mb-6">
-          <label class="text-sm font-medium text-gray-300 mb-2 block">
-            Filter by Phase:
-          </label>
-          <div class="flex space-x-2">
-            <button
-              phx-click="filter_by_phase"
-              phx-value-phase="all"
-              class={"px-4 py-2 rounded-lg text-sm font-medium #{if @phase_filter == :all, do: "bg-blue-600 text-white", else: "bg-white text-gray-300 border border-white/10 hover:bg-white/5"} bg-white/[0.03] text-gray-300 border-white/5"}
-            >
-              All Phases
-            </button>
-            <button
-              phx-click="filter_by_phase"
-              phx-value-phase="reconnaissance_agents"
-              class={"px-4 py-2 rounded-lg text-sm font-medium #{if @phase_filter == :reconnaissance_agents, do: "bg-blue-600 text-white", else: "bg-white text-gray-300 border border-white/10 hover:bg-white/5"} bg-white/[0.03] text-gray-300 border-white/5"}
-            >
-              Reconnaissance
-            </button>
-            <button
-              phx-click="filter_by_phase"
-              phx-value-phase="tactical_agents"
-              class={"px-4 py-2 rounded-lg text-sm font-medium #{if @phase_filter == :tactical_agents, do: "bg-purple-600 text-white", else: "bg-white text-gray-300 border border-white/10 hover:bg-white/5"} bg-white/[0.03] text-gray-300 border-white/5"}
-            >
-              Tactical
-            </button>
-            <button
-              phx-click="filter_by_phase"
-              phx-value-phase="specialist_agents"
-              class={"px-4 py-2 rounded-lg text-sm font-medium #{if @phase_filter == :specialist_agents, do: "bg-green-600 text-white", else: "bg-white text-gray-300 border border-white/10 hover:bg-white/5"} bg-white/[0.03] text-gray-300 border-white/5"}
-            >
-              Specialist
-            </button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <!-- AGENT NETWORK VISUALIZATION (Left - 2/3 width) -->
-          <div class="lg:col-span-2">
-            <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
-              <h3 class="text-lg font-semibold text-white mb-4">
-                Agent Network Topology
-              </h3>
-              
-    <!-- Network Canvas -->
-              <div
-                class="bg-gray-950 rounded-lg border border-white/5 p-4 h-64 sm:h-80 md:h-96 lg:h-[500px]"
-              >
-                <div id="agent-network-canvas" phx-hook="AgentNetworkVisualization" class="w-full h-full">
-                  <!-- D3.js or Cytoscape.js visualization will be injected here -->
-                  <div class="flex items-center justify-center h-full text-gray-400">
-                    <div class="text-center">
-                      <.icon name="hero-cpu-chip" class="w-16 h-16 mx-auto mb-4" />
-                      <p class="text-sm">Network visualization loading...</p>
-                      <p class="text-xs mt-2">
-                        {length(@agent_network.nodes)} agents, {length(@agent_network.edges)} connections
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              
-    <!-- Legend -->
-              <div class="mt-4 flex items-center justify-center space-x-6">
-                <div class="flex items-center space-x-2">
-                  <div class="w-3 h-3 rounded-full bg-blue-500"></div>
-                  <span class="text-xs text-gray-400">Reconnaissance</span>
-                </div>
-                <div class="flex items-center space-x-2">
-                  <div class="w-3 h-3 rounded-full bg-purple-500"></div>
-                  <span class="text-xs text-gray-400">Tactical</span>
-                </div>
-                <div class="flex items-center space-x-2">
-                  <div class="w-3 h-3 rounded-full bg-green-500"></div>
-                  <span class="text-xs text-gray-400">Specialist</span>
-                </div>
-              </div>
+              <span class="text-sm text-gray-400">Live network updates every 1.5 seconds</span>
             </div>
           </div>
           
-    <!-- AGENT DETAILS (Right - 1/3 width) -->
-          <div class="lg:col-span-1">
-            <%= if @selected_agent do %>
-              <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
-                <div class="flex items-start justify-between mb-4">
-                  <h3 class="text-lg font-semibold text-white">
-                    Agent Details
-                  </h3>
-                  <button
-                    phx-click="clear_selection"
-                    class="text-gray-400 hover:text-gray-600 hover:text-gray-300"
-                  >
-                    <.icon name="hero-x-mark" class="w-5 h-5" />
-                  </button>
-                </div>
+    <!-- MAIN CONTENT -->
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+            <!-- COORDINATION OVERVIEW -->
+            <%= if @active_coordination do %>
+              <div class="mb-8">
+                <h2 class="text-xl font-semibold text-white mb-4">
+                  Active Coordination
+                </h2>
 
-                <div class="space-y-4">
-                  <div>
-                    <p class="text-sm font-medium text-gray-400">Agent ID</p>
-                    <p class="text-base font-mono text-white">{@selected_agent.id}</p>
+                <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+                  <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-4">
+                    <div>
+                      <p class="text-sm font-medium text-gray-400">Mission</p>
+                      <p class="text-base font-semibold text-white">
+                        {@active_coordination.mission_objective}
+                      </p>
+                    </div>
+                    <div>
+                      <p class="text-sm font-medium text-gray-400">Current Phase</p>
+                      <p class="text-base font-semibold text-white">
+                        {get_phase_name(@active_coordination.current_phase)}
+                      </p>
+                    </div>
+                    <div>
+                      <p class="text-sm font-medium text-gray-400">Agents Deployed</p>
+                      <p class="text-base font-semibold text-white">
+                        {@active_coordination.agents_deployed}
+                      </p>
+                    </div>
+                    <div>
+                      <p class="text-sm font-medium text-gray-400">Overall Confidence</p>
+                      <p class={"text-base font-semibold #{get_confidence_color(@active_coordination.overall_confidence)}"}>
+                        {trunc(@active_coordination.overall_confidence * 100)}%
+                      </p>
+                    </div>
                   </div>
-
+                  
+    <!-- Phase Progress -->
                   <div>
-                    <p class="text-sm font-medium text-gray-400">Name</p>
-                    <p class="text-base text-white">{@selected_agent.name}</p>
-                  </div>
-
-                  <div>
-                    <p class="text-sm font-medium text-gray-400">Type</p>
-                    <span class={"px-3 py-1 rounded-full text-xs font-medium #{get_agent_type_color(@selected_agent.type)}"}>
-                      {String.upcase(to_string(@selected_agent.type))}
-                    </span>
-                  </div>
-
-                  <div>
-                    <p class="text-sm font-medium text-gray-400">Phase</p>
-                    <p class="text-base text-white">{get_phase_name(@selected_agent.phase)}</p>
-                  </div>
-
-                  <div>
-                    <p class="text-sm font-medium text-gray-400">Status</p>
-                    <span class="px-3 py-1 rounded-full text-xs font-medium bg-green-500/10 text-green-300">
-                      {String.upcase(to_string(@selected_agent.status))}
-                    </span>
-                  </div>
-
-                  <div>
-                    <p class="text-sm font-medium text-gray-400">Confidence Score</p>
-                    <div class="flex items-center space-x-2">
-                      <div class="flex-1 bg-white/10 rounded-full h-2 bg-white/5">
-                        <div
-                          class="bg-blue-600 h-2 rounded-full"
-                          style={"width: #{@selected_agent.confidence * 100}%"}
-                        >
-                        </div>
-                      </div>
-                      <span class={"text-sm font-semibold #{get_confidence_color(@selected_agent.confidence)}"}>
-                        {trunc(@selected_agent.confidence * 100)}%
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="text-sm font-medium text-gray-300">
+                        Phase Progress: {@active_coordination.phases_completed}/{@active_coordination.total_phases}
+                      </span>
+                      <span class="text-sm text-gray-400">
+                        {trunc(@active_coordination.phases_completed / @active_coordination.total_phases * 100)}%
                       </span>
                     </div>
-                  </div>
-
-                  <div>
-                    <p class="text-sm font-medium text-gray-400">Tasks Completed</p>
-                    <p class="text-2xl font-bold text-white">{@selected_agent.tasks_completed}</p>
-                  </div>
-
-                  <div>
-                    <p class="text-sm font-medium text-gray-400 mb-2">Connections</p>
-                    <div class="space-y-1">
-                      <%= for connection_id <- @selected_agent.connections do %>
-                        <div class="text-xs font-mono text-gray-300 bg-white/[0.03] rounded px-2 py-1">
-                          {connection_id}
-                        </div>
-                      <% end %>
+                    <div class="w-full bg-white/10 rounded-full h-2.5 bg-white/5">
+                      <div
+                        class="bg-blue-600 h-2.5 rounded-full transition-all duration-500"
+                        style={"width: #{@active_coordination.phases_completed / @active_coordination.total_phases * 100}%"}
+                      >
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
-            <% else %>
-              <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6 text-center">
-                <.icon name="hero-cursor-arrow-ripple" class="w-12 h-12 mx-auto mb-3 text-gray-400" />
-                <p class="text-sm text-gray-400">
-                  Click on an agent in the network to view details
-                </p>
-              </div>
             <% end %>
-          </div>
-        </div>
-        
-    <!-- COORDINATION METRICS -->
-        <div class="mt-8">
-          <h2 class="text-xl font-semibold text-white mb-4">
-            Coordination Metrics
-          </h2>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
-              <div class="flex items-center justify-between">
-                <div>
-                  <p class="text-sm font-medium text-gray-400">Total Agents</p>
-                  <p class="text-3xl font-bold text-white">
-                    {@coordination_metrics.total_agents}
-                  </p>
-                </div>
-                <.icon name="hero-users" class="w-12 h-12 text-blue-500" />
+            
+    <!-- PHASE FILTER -->
+            <div class="mb-6">
+              <label class="text-sm font-medium text-gray-300 mb-2 block">
+                Filter by Phase:
+              </label>
+              <div class="flex space-x-2">
+                <button
+                  phx-click="filter_by_phase"
+                  phx-value-phase="all"
+                  class={"px-4 py-2 rounded-lg text-sm font-medium #{if @phase_filter == :all, do: "bg-blue-600 text-white", else: "bg-white text-gray-300 border border-white/10 hover:bg-white/5"} bg-white/[0.03] text-gray-300 border-white/5"}
+                >
+                  All Phases
+                </button>
+                <button
+                  phx-click="filter_by_phase"
+                  phx-value-phase="reconnaissance_agents"
+                  class={"px-4 py-2 rounded-lg text-sm font-medium #{if @phase_filter == :reconnaissance_agents, do: "bg-blue-600 text-white", else: "bg-white text-gray-300 border border-white/10 hover:bg-white/5"} bg-white/[0.03] text-gray-300 border-white/5"}
+                >
+                  Reconnaissance
+                </button>
+                <button
+                  phx-click="filter_by_phase"
+                  phx-value-phase="tactical_agents"
+                  class={"px-4 py-2 rounded-lg text-sm font-medium #{if @phase_filter == :tactical_agents, do: "bg-purple-600 text-white", else: "bg-white text-gray-300 border border-white/10 hover:bg-white/5"} bg-white/[0.03] text-gray-300 border-white/5"}
+                >
+                  Tactical
+                </button>
+                <button
+                  phx-click="filter_by_phase"
+                  phx-value-phase="specialist_agents"
+                  class={"px-4 py-2 rounded-lg text-sm font-medium #{if @phase_filter == :specialist_agents, do: "bg-green-600 text-white", else: "bg-white text-gray-300 border border-white/10 hover:bg-white/5"} bg-white/[0.03] text-gray-300 border-white/5"}
+                >
+                  Specialist
+                </button>
               </div>
             </div>
 
-            <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
-              <div class="flex items-center justify-between">
-                <div>
-                  <p class="text-sm font-medium text-gray-400">Active Agents</p>
-                  <p class="text-3xl font-bold text-white">
-                    {@coordination_metrics.active_agents}
-                  </p>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+              <!-- AGENT NETWORK VISUALIZATION (Left - 2/3 width) -->
+              <div class="lg:col-span-2">
+                <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+                  <h3 class="text-lg font-semibold text-white mb-4">
+                    Agent Network Topology
+                  </h3>
+                  
+    <!-- Network Canvas -->
+                  <div class="bg-gray-950 rounded-lg border border-white/5 p-4 h-64 sm:h-80 md:h-96 lg:h-[500px]">
+                    <div id="agent-network-canvas" phx-hook="AgentNetworkVisualization" class="w-full h-full">
+                      <!-- D3.js or Cytoscape.js visualization will be injected here -->
+                      <div class="flex items-center justify-center h-full text-gray-400">
+                        <div class="text-center">
+                          <.icon name="hero-cpu-chip" class="w-16 h-16 mx-auto mb-4" />
+                          <p class="text-sm">Network visualization loading...</p>
+                          <p class="text-xs mt-2">
+                            {length(@agent_network.nodes)} agents, {length(@agent_network.edges)} connections
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  
+    <!-- Legend -->
+                  <div class="mt-4 flex items-center justify-center space-x-6">
+                    <div class="flex items-center space-x-2">
+                      <div class="w-3 h-3 rounded-full bg-blue-500"></div>
+                      <span class="text-xs text-gray-400">Reconnaissance</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                      <div class="w-3 h-3 rounded-full bg-purple-500"></div>
+                      <span class="text-xs text-gray-400">Tactical</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                      <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                      <span class="text-xs text-gray-400">Specialist</span>
+                    </div>
+                  </div>
                 </div>
-                <.icon name="hero-bolt" class="w-12 h-12 text-green-500" />
               </div>
-            </div>
+              
+    <!-- AGENT DETAILS (Right - 1/3 width) -->
+              <div class="lg:col-span-1">
+                <%= if @selected_agent do %>
+                  <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+                    <div class="flex items-start justify-between mb-4">
+                      <h3 class="text-lg font-semibold text-white">
+                        Agent Details
+                      </h3>
+                      <button
+                        phx-click="clear_selection"
+                        class="text-gray-400 hover:text-gray-600 hover:text-gray-300"
+                      >
+                        <.icon name="hero-x-mark" class="w-5 h-5" />
+                      </button>
+                    </div>
 
-            <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
-              <div class="flex items-center justify-between">
-                <div>
-                  <p class="text-sm font-medium text-gray-400">Tasks Completed</p>
-                  <p class="text-3xl font-bold text-white">
-                    {@coordination_metrics.total_tasks_completed}
-                  </p>
-                </div>
-                <.icon name="hero-check-circle" class="w-12 h-12 text-purple-500" />
-              </div>
-            </div>
+                    <div class="space-y-4">
+                      <div>
+                        <p class="text-sm font-medium text-gray-400">Agent ID</p>
+                        <p class="text-base font-mono text-white">{@selected_agent.id}</p>
+                      </div>
 
-            <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
-              <div class="flex items-center justify-between">
-                <div>
-                  <p class="text-sm font-medium text-gray-400">Communication Efficiency</p>
-                  <p class="text-3xl font-bold text-white">
-                    {trunc(@coordination_metrics.communication_efficiency * 100)}%
-                  </p>
-                </div>
-                <.icon name="hero-signal" class="w-12 h-12 text-orange-500" />
-              </div>
-            </div>
-          </div>
-        </div>
-        
-    <!-- RECENT COMMUNICATION FLOWS -->
-        <div class="mt-8">
-          <h2 class="text-xl font-semibold text-white mb-4">
-            Recent Communication Flows
-          </h2>
+                      <div>
+                        <p class="text-sm font-medium text-gray-400">Name</p>
+                        <p class="text-base text-white">{@selected_agent.name}</p>
+                      </div>
 
-          <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 overflow-hidden">
-            <table class="min-w-full divide-y divide-white/5">
-              <thead class="bg-white/[0.03]">
-                <tr>
-                  <th
-                    scope="col"
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
-                  >
-                    From
-                  </th>
-                  <th
-                    scope="col"
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
-                  >
-                    To
-                  </th>
-                  <th
-                    scope="col"
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
-                  >
-                    Message Type
-                  </th>
-                  <th
-                    scope="col"
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
-                  >
-                    Size
-                  </th>
-                  <th
-                    scope="col"
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
-                  >
-                    Timestamp
-                  </th>
-                </tr>
-              </thead>
-              <tbody class="bg-white/[0.03] divide-y divide-white/5">
-                <%= for flow <- @communication_flows do %>
-                  <tr class="hover:bg-white/5">
-                    <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-white">
-                      {flow.from}
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-white">
-                      {flow.to}
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
-                      {String.replace(to_string(flow.message_type), "_", " ") |> String.capitalize()}
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
-                      {flow.size_bytes} bytes
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
-                      {format_datetime(flow.timestamp)}
-                    </td>
-                  </tr>
+                      <div>
+                        <p class="text-sm font-medium text-gray-400">Type</p>
+                        <span class={"px-3 py-1 rounded-full text-xs font-medium #{get_agent_type_color(@selected_agent.type)}"}>
+                          {String.upcase(to_string(@selected_agent.type))}
+                        </span>
+                      </div>
+
+                      <div>
+                        <p class="text-sm font-medium text-gray-400">Phase</p>
+                        <p class="text-base text-white">{get_phase_name(@selected_agent.phase)}</p>
+                      </div>
+
+                      <div>
+                        <p class="text-sm font-medium text-gray-400">Status</p>
+                        <span class="px-3 py-1 rounded-full text-xs font-medium bg-green-500/10 text-green-300">
+                          {String.upcase(to_string(@selected_agent.status))}
+                        </span>
+                      </div>
+
+                      <div>
+                        <p class="text-sm font-medium text-gray-400">Confidence Score</p>
+                        <div class="flex items-center space-x-2">
+                          <div class="flex-1 bg-white/10 rounded-full h-2 bg-white/5">
+                            <div
+                              class="bg-blue-600 h-2 rounded-full"
+                              style={"width: #{@selected_agent.confidence * 100}%"}
+                            >
+                            </div>
+                          </div>
+                          <span class={"text-sm font-semibold #{get_confidence_color(@selected_agent.confidence)}"}>
+                            {trunc(@selected_agent.confidence * 100)}%
+                          </span>
+                        </div>
+                      </div>
+
+                      <div>
+                        <p class="text-sm font-medium text-gray-400">Tasks Completed</p>
+                        <p class="text-2xl font-bold text-white">{@selected_agent.tasks_completed}</p>
+                      </div>
+
+                      <div>
+                        <p class="text-sm font-medium text-gray-400 mb-2">Connections</p>
+                        <div class="space-y-1">
+                          <%= for connection_id <- @selected_agent.connections do %>
+                            <div class="text-xs font-mono text-gray-300 bg-white/[0.03] rounded px-2 py-1">
+                              {connection_id}
+                            </div>
+                          <% end %>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                <% else %>
+                  <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6 text-center">
+                    <.icon name="hero-cursor-arrow-ripple" class="w-12 h-12 mx-auto mb-3 text-gray-400" />
+                    <p class="text-sm text-gray-400">
+                      Click on an agent in the network to view details
+                    </p>
+                  </div>
                 <% end %>
-              </tbody>
-            </table>
+              </div>
+            </div>
+            
+    <!-- COORDINATION METRICS -->
+            <div class="mt-8">
+              <h2 class="text-xl font-semibold text-white mb-4">
+                Coordination Metrics
+              </h2>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="text-sm font-medium text-gray-400">Total Agents</p>
+                      <p class="text-3xl font-bold text-white">
+                        {@coordination_metrics.total_agents}
+                      </p>
+                    </div>
+                    <.icon name="hero-users" class="w-12 h-12 text-blue-500" />
+                  </div>
+                </div>
+
+                <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="text-sm font-medium text-gray-400">Active Agents</p>
+                      <p class="text-3xl font-bold text-white">
+                        {@coordination_metrics.active_agents}
+                      </p>
+                    </div>
+                    <.icon name="hero-bolt" class="w-12 h-12 text-green-500" />
+                  </div>
+                </div>
+
+                <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="text-sm font-medium text-gray-400">Tasks Completed</p>
+                      <p class="text-3xl font-bold text-white">
+                        {@coordination_metrics.total_tasks_completed}
+                      </p>
+                    </div>
+                    <.icon name="hero-check-circle" class="w-12 h-12 text-purple-500" />
+                  </div>
+                </div>
+
+                <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="text-sm font-medium text-gray-400">Communication Efficiency</p>
+                      <p class="text-3xl font-bold text-white">
+                        {trunc(@coordination_metrics.communication_efficiency * 100)}%
+                      </p>
+                    </div>
+                    <.icon name="hero-signal" class="w-12 h-12 text-orange-500" />
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+    <!-- RECENT COMMUNICATION FLOWS -->
+            <div class="mt-8">
+              <h2 class="text-xl font-semibold text-white mb-4">
+                Recent Communication Flows
+              </h2>
+
+              <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 overflow-hidden">
+                <table class="min-w-full divide-y divide-white/5">
+                  <thead class="bg-white/[0.03]">
+                    <tr>
+                      <th
+                        scope="col"
+                        class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
+                      >
+                        From
+                      </th>
+                      <th
+                        scope="col"
+                        class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
+                      >
+                        To
+                      </th>
+                      <th
+                        scope="col"
+                        class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
+                      >
+                        Message Type
+                      </th>
+                      <th
+                        scope="col"
+                        class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
+                      >
+                        Size
+                      </th>
+                      <th
+                        scope="col"
+                        class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
+                      >
+                        Timestamp
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody class="bg-white/[0.03] divide-y divide-white/5">
+                    <%= for flow <- @communication_flows do %>
+                      <tr class="hover:bg-white/5">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-white">
+                          {flow.from}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-white">
+                          {flow.to}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
+                          {String.replace(to_string(flow.message_type), "_", " ") |> String.capitalize()}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
+                          {flow.size_bytes} bytes
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
+                          {format_datetime(flow.timestamp)}
+                        </td>
+                      </tr>
+                    <% end %>
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
         </.page_chrome>
       </div>
     </div>

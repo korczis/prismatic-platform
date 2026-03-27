@@ -158,9 +158,11 @@ defmodule PrismaticMonteCarlo.Distributions.Hypergeometric do
     simulate_draws(n_total, k_success, n_draws, 0)
   end
 
-  defp simulate_draws(_n_total, _k_success, 0, successes), do: successes # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_draws(_n_total, _k_success, 0, successes), do: successes
 
-  defp simulate_draws(n_total, k_success, n_remaining, successes) when n_total > 0 do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_draws(n_total, k_success, n_remaining, successes) when n_total > 0 do
     # Probability of drawing a success
     prob = k_success / n_total
     drawn_success = :rand.uniform() < prob
@@ -172,7 +174,8 @@ defmodule PrismaticMonteCarlo.Distributions.Hypergeometric do
     end
   end
 
-  defp simulate_draws(_, _, _, successes), do: successes # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_draws(_, _, _, successes), do: successes
 
   # ============================================================================
   # Statistical Behaviour Implementation

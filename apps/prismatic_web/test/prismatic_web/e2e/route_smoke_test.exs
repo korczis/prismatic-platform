@@ -246,6 +246,7 @@ defmodule PrismaticWeb.E2E.RouteSmokeTest do
       @tag route: route
       test "GET #{route} returns valid response", %{conn: conn} do
         conn = get(conn, unquote(route))
+
         assert conn.status in [200, 204, 301, 302, 404],
                "API route #{unquote(route)} returned unexpected HTTP #{conn.status}"
       end

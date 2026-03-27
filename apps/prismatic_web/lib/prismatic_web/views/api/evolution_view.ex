@@ -572,7 +572,9 @@ defmodule PrismaticWeb.API.EvolutionView do
   defp assess_overall_component_health(components) do
     scores = Enum.map(components, fn {_name, data} -> Map.get(data, :score, 0) end)
 
-    if scores != [] do
+    if scores == [] do
+      %{average_score: 0, components_above_95: 0, components_below_90: 0, overall_grade: "F", balance_score: 0}
+    else
       avg_score = Enum.sum(scores) / length(scores)
 
       %{
@@ -582,8 +584,6 @@ defmodule PrismaticWeb.API.EvolutionView do
         overall_grade: grade_component_performance(avg_score),
         balance_score: calculate_component_balance_score(scores)
       }
-    else
-      %{average_score: 0, components_above_95: 0, components_below_90: 0, overall_grade: "F", balance_score: 0}
     end
   end
 

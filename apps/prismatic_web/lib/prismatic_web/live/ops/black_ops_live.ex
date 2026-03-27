@@ -45,6 +45,7 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
       rescue
         e ->
           require Logger
+
           Logger.warning("BlackOpsLive mount data load failed: #{inspect(e)}")
           {%{}, %{}}
       end

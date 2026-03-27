@@ -328,7 +328,8 @@ defmodule PrismaticOsintCore.Infrastructure.ProductionReadiness do
       check_detail(
         "Domain Validation Works",
         :security,
-        check_validation(:domain, "example.com"), # REAL:DOCTEST_OK - documentation/test example
+        # REAL:DOCTEST_OK - documentation/test example
+        check_validation(:domain, "example.com"),
         :critical
       ),
       check_detail(

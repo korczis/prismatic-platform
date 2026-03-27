@@ -397,8 +397,8 @@ defmodule PrismaticWeb.Security.SecurityMonitoring do
   end
 
   def handle_telemetry_event([:prismatic_web, :security, :threat_detected], _measurements, metadata, %{
-         monitoring_pid: pid
-       }) do
+        monitoring_pid: pid
+      }) do
     threat_type = Map.get(metadata, :threat_type, :unknown_threat)
     GenServer.cast(pid, {:log_event, threat_type, metadata, System.system_time(:millisecond)})
   end

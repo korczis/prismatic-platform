@@ -24,7 +24,8 @@ defmodule PrismaticWeb.Plugs.ExDocStaticRegressionTest do
   describe "ExDocStatic plug routing" do
     test "passes through non-docs requests unchanged" do
       conn =
-        Plug.Test.conn(:get, "/api/health")
+        :get
+        |> Plug.Test.conn("/api/health")
         |> Map.put(:path_info, ["api", "health"])
 
       result = ExDocStatic.call(conn, [])
@@ -33,7 +34,8 @@ defmodule PrismaticWeb.Plugs.ExDocStaticRegressionTest do
 
     test "handles /docs path - serves or redirects" do
       conn =
-        Plug.Test.conn(:get, "/docs")
+        :get
+        |> Plug.Test.conn("/docs")
         |> Map.put(:path_info, ["docs"])
 
       result = ExDocStatic.call(conn, [])
@@ -45,7 +47,8 @@ defmodule PrismaticWeb.Plugs.ExDocStaticRegressionTest do
 
     test "non-existent file within docs falls through to router" do
       conn =
-        Plug.Test.conn(:get, "/docs/nonexistent_deeply_nested_path_xyz")
+        :get
+        |> Plug.Test.conn("/docs/nonexistent_deeply_nested_path_xyz")
         |> Map.put(:path_info, ["docs", "nonexistent_deeply_nested_path_xyz"])
 
       result = ExDocStatic.call(conn, [])
@@ -66,8 +69,9 @@ defmodule PrismaticWeb.Plugs.ExDocStaticRegressionTest do
       # look for index.html, fail, and return 404 instead of redirecting.
       # Without the directory, plug correctly redirects /docs -> /api/perimeter/docs
       dockerfile = File.read!(Path.join(find_project_root(), "Dockerfile"))
+
       refute dockerfile =~ "mkdir -p /app/doc",
-        "Dockerfile must not create empty doc/ directory (causes /docs 404)"
+             "Dockerfile must not create empty doc/ directory (causes /docs 404)"
     end
   end
 
@@ -79,36 +83,42 @@ defmodule PrismaticWeb.Plugs.ExDocStaticRegressionTest do
   describe "ExDoc umbrella project configuration (file-based)" do
     test "umbrella root must NOT have app: key (breaks release build)" do
       mix_exs = File.read!(Path.join(find_project_root(), "mix.exs"))
+
       refute mix_exs =~ ~r/^\s+app:\s+:/m,
-        "Umbrella root mix.exs must NOT have `app:` key (breaks mix release)"
+             "Umbrella root mix.exs must NOT have `app:` key (breaks mix release)"
     end
 
     test "umbrella root has docs_config with name" do
       mix_exs = File.read!(Path.join(find_project_root(), "mix.exs"))
+
       assert mix_exs =~ "docs: docs_config()",
-        "Umbrella root must have docs: docs_config()"
+             "Umbrella root must have docs: docs_config()"
+
       assert mix_exs =~ ~s(name: "Prismatic Platform"),
-        "docs_config must set name to Prismatic Platform"
+             "docs_config must set name to Prismatic Platform"
     end
   end
 
   describe "dependency scoping regression prevention (file-based)" do
     test "exvcr is test-only in root mix.exs" do
       mix_exs = File.read!(Path.join(find_project_root(), "mix.exs"))
+
       assert mix_exs =~ ~r/\{:exvcr,.*only: :test/,
-        "exvcr must be scoped to only: :test (was shipping to production)"
+             "exvcr must be scoped to only: :test (was shipping to production)"
     end
 
     test "ex_doc has runtime: false" do
       mix_exs = File.read!(Path.join(find_project_root(), "mix.exs"))
+
       assert mix_exs =~ ~r/\{:ex_doc,.*runtime: false/,
-        "ex_doc must have runtime: false"
+             "ex_doc must have runtime: false"
     end
 
     test "benchee is dev/test only" do
       mix_exs = File.read!(Path.join(find_project_root(), "mix.exs"))
+
       assert mix_exs =~ ~r/\{:benchee,.*only: \[:dev, :test\]/,
-        "benchee must be scoped to only: [:dev, :test]"
+             "benchee must be scoped to only: [:dev, :test]"
     end
   end
 end

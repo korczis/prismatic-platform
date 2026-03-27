@@ -1,0 +1,299 @@
+# Page snapshot
+
+```yaml
+- generic [active] [ref=e1]:
+  - navigation [ref=e2]:
+    - generic [ref=e3]:
+      - link "Prismatic" [ref=e5] [cursor=pointer]:
+        - /url: /
+        - img [ref=e7]
+        - generic [ref=e9]: Prismatic
+      - generic [ref=e10]:
+        - link "MCP Status" [ref=e11] [cursor=pointer]:
+          - /url: /hub/mcp
+          - generic [ref=e12]: MCP Status
+          - img [ref=e13]
+        - link "GitHub" [ref=e15] [cursor=pointer]:
+          - /url: https://github.com/korczis/prismatic-platform
+          - img [ref=e16]
+          - text: GitHub
+        - link "v0.6.0 (fly:01KMGYGJ56TR0GKBQ94VPDJFT2)" [ref=e18] [cursor=pointer]:
+          - /url: /hub/commits
+        - button "Language" [ref=e20] [cursor=pointer]:
+          - generic [ref=e21]: 🇬🇧
+          - generic [ref=e22]: English
+          - img [ref=e23]
+        - link "Sign In" [ref=e25] [cursor=pointer]:
+          - /url: /login
+      - list [ref=e27]:
+        - listitem [ref=e28]:
+          - button "Platform" [ref=e29] [cursor=pointer]:
+            - img [ref=e30]
+            - text: Platform
+            - img [ref=e32]
+        - listitem [ref=e34]:
+          - button "Developers" [ref=e35] [cursor=pointer]:
+            - img [ref=e36]
+            - text: Developers
+            - img [ref=e38]
+        - listitem [ref=e40]:
+          - button "Learn" [ref=e41] [cursor=pointer]:
+            - img [ref=e42]
+            - text: Learn
+            - img [ref=e44]
+        - listitem [ref=e46]:
+          - button "System" [ref=e47] [cursor=pointer]:
+            - img [ref=e48]
+            - text: System
+            - img [ref=e50]
+  - main [ref=e53]:
+    - generic:
+      - alert [ref=e54]:
+        - generic [ref=e55]:
+          - generic [ref=e57]:
+            - paragraph [ref=e58]: We can't find the internet
+            - paragraph [ref=e59]: Attempting to reconnect
+          - button "close" [ref=e61] [cursor=pointer]
+      - alert [ref=e63]:
+        - generic [ref=e64]:
+          - generic [ref=e66]:
+            - paragraph [ref=e67]: Something went wrong!
+            - paragraph [ref=e68]: Attempting to reconnect
+          - button "close" [ref=e70] [cursor=pointer]
+    - generic [ref=e72]:
+      - complementary [ref=e73]:
+        - generic [ref=e74]:
+          - generic [ref=e75]:
+            - text: Main
+            - list [ref=e76]:
+              - listitem [ref=e77]:
+                - link [ref=e78] [cursor=pointer]:
+                  - /url: /hub/dashboard
+                  - generic [ref=e80]: Dashboard
+              - listitem [ref=e81]:
+                - link [ref=e82] [cursor=pointer]:
+                  - /url: /home
+                  - generic [ref=e84]: Home
+          - generic [ref=e85]:
+            - text: Intelligence
+            - list [ref=e86]:
+              - listitem [ref=e87]:
+                - button [ref=e88] [cursor=pointer]:
+                  - generic [ref=e90]: OSINT
+                  - img [ref=e91]
+              - listitem [ref=e93]:
+                - button [ref=e94] [cursor=pointer]:
+                  - generic [ref=e96]: DD Platform
+                  - img [ref=e97]
+              - listitem [ref=e99]:
+                - link [ref=e100] [cursor=pointer]:
+                  - /url: /hub/investigations
+                  - generic [ref=e102]: Investigations
+          - generic [ref=e103]:
+            - text: Learning
+            - list [ref=e104]:
+              - listitem [ref=e105]:
+                - button [ref=e106] [cursor=pointer]:
+                  - generic [ref=e108]: Academy
+                  - img [ref=e109]
+              - listitem [ref=e111]:
+                - link [ref=e112] [cursor=pointer]:
+                  - /url: /hub/crisis/simulation-lab
+                  - generic [ref=e114]: Simulation Lab
+              - listitem [ref=e115]:
+                - link [ref=e116] [cursor=pointer]:
+                  - /url: /labs
+                  - generic [ref=e118]: Labs
+              - listitem [ref=e119]:
+                - link [ref=e120] [cursor=pointer]:
+                  - /url: /glossary
+                  - generic [ref=e122]: Glossary
+              - listitem [ref=e123]:
+                - link [ref=e124] [cursor=pointer]:
+                  - /url: /hub/prompts
+                  - generic [ref=e126]: Prompt Library
+          - generic [ref=e127]:
+            - text: Security
+            - list [ref=e128]:
+              - listitem [ref=e129]:
+                - button [ref=e130] [cursor=pointer]:
+                  - generic [ref=e132]: Perimeter EASM
+                  - img [ref=e133]
+          - generic [ref=e135]:
+            - text: Platform
+            - list [ref=e136]:
+              - listitem [ref=e137]:
+                - link [ref=e138] [cursor=pointer]:
+                  - /url: /hub/agents
+                  - generic [ref=e140]: Agents
+              - listitem [ref=e141]:
+                - link [ref=e142] [cursor=pointer]:
+                  - /url: /hub/kernel
+                  - generic [ref=e144]: Kernel
+              - listitem [ref=e145]:
+                - link [ref=e146] [cursor=pointer]:
+                  - /url: /hub/mcp
+                  - generic [ref=e148]: MCP
+              - listitem [ref=e149]:
+                - link [ref=e150] [cursor=pointer]:
+                  - /url: /hub/blackboard
+                  - generic [ref=e152]: Blackboard
+              - listitem [ref=e153]:
+                - link [ref=e154] [cursor=pointer]:
+                  - /url: /hub/analytics/dashboard
+                  - generic [ref=e156]: Analytics
+              - listitem [ref=e157]:
+                - link [ref=e158] [cursor=pointer]:
+                  - /url: /hub/commits
+                  - generic [ref=e160]: Commits
+              - listitem [ref=e161]:
+                - link [ref=e162] [cursor=pointer]:
+                  - /url: /hub/api
+                  - generic [ref=e164]: API
+          - generic [ref=e165]:
+            - text: Tools
+            - list [ref=e166]:
+              - listitem [ref=e167]:
+                - link [ref=e168] [cursor=pointer]:
+                  - /url: /hub/llm
+                  - generic [ref=e170]: LLM Hub
+              - listitem [ref=e171]:
+                - link [ref=e172] [cursor=pointer]:
+                  - /url: /hub/ide-revamped
+                  - generic [ref=e174]: IDE
+          - generic [ref=e175]:
+            - text: Developer Tools
+            - list [ref=e176]:
+              - listitem [ref=e177]:
+                - button [ref=e178] [cursor=pointer]:
+                  - generic [ref=e180]: Development
+                  - img [ref=e181]
+          - generic [ref=e183]:
+            - text: Monitoring
+            - list [ref=e184]:
+              - listitem [ref=e185]:
+                - link [ref=e186] [cursor=pointer]:
+                  - /url: /hub/health-dashboard
+                  - generic [ref=e188]: Health
+              - listitem [ref=e189]:
+                - link [ref=e190] [cursor=pointer]:
+                  - /url: /hub/observability
+                  - generic [ref=e192]: Observability
+              - listitem [ref=e193]:
+                - link [ref=e194] [cursor=pointer]:
+                  - /url: /hub/observability/platform
+                  - generic [ref=e196]: Platform Health
+              - listitem [ref=e197]:
+                - link [ref=e198] [cursor=pointer]:
+                  - /url: /hub/telemetry/dashboard
+                  - generic [ref=e200]: Telemetry
+              - listitem [ref=e201]:
+                - link [ref=e202] [cursor=pointer]:
+                  - /url: /hub/system/command-center
+                  - generic [ref=e204]: Command Center
+              - listitem [ref=e205]:
+                - link [ref=e206] [cursor=pointer]:
+                  - /url: /hub/quality/reports
+                  - generic [ref=e208]: Quality Reports
+          - generic [ref=e209]:
+            - text: Operations
+            - list [ref=e210]:
+              - listitem [ref=e211]:
+                - link [ref=e212] [cursor=pointer]:
+                  - /url: /hub/ops/center
+                  - generic [ref=e214]: Ops Center
+              - listitem [ref=e215]:
+                - button [ref=e216] [cursor=pointer]:
+                  - generic [ref=e218]: Mycelial
+                  - img [ref=e219]
+              - listitem [ref=e221]:
+                - link [ref=e222] [cursor=pointer]:
+                  - /url: /hub/autoevolve
+                  - generic [ref=e224]: AutoEvolve
+              - listitem [ref=e225]:
+                - link [ref=e226] [cursor=pointer]:
+                  - /url: /hub/autoheal
+                  - generic [ref=e228]: AutoHeal
+          - generic [ref=e229]:
+            - text: Admin
+            - list [ref=e230]:
+              - listitem [ref=e231]:
+                - link [ref=e232] [cursor=pointer]:
+                  - /url: /hub/system/health
+                  - generic [ref=e234]: System
+              - listitem [ref=e235]:
+                - link [ref=e236] [cursor=pointer]:
+                  - /url: /hub/database/performance
+                  - generic [ref=e238]: Database
+              - listitem [ref=e239]:
+                - link [ref=e240] [cursor=pointer]:
+                  - /url: /hub/adapters
+                  - generic [ref=e242]: Adapters
+              - listitem [ref=e243]:
+                - link [ref=e244] [cursor=pointer]:
+                  - /url: /hub/kernel/routes
+                  - generic [ref=e246]: Routes
+              - listitem [ref=e247]:
+                - link [ref=e248] [cursor=pointer]:
+                  - /url: /hub/kernel/settings
+                  - generic [ref=e250]: Settings
+      - generic [ref=e251]:
+        - navigation "Platform Quick Links" [ref=e252]:
+          - link "Labs" [ref=e253] [cursor=pointer]:
+            - /url: /labs
+            - img [ref=e254]
+            - text: Labs
+          - link "Academy" [ref=e256] [cursor=pointer]:
+            - /url: /hub/academy
+            - img [ref=e257]
+            - text: Academy
+          - link "IDE" [ref=e259] [cursor=pointer]:
+            - /url: /hub/ide-revamped
+            - img [ref=e260]
+            - text: IDE
+          - link "DD" [ref=e262] [cursor=pointer]:
+            - /url: /hub/dd/cases
+            - img [ref=e263]
+            - text: DD
+          - link "LLM" [ref=e265] [cursor=pointer]:
+            - /url: /hub/llm
+            - img [ref=e266]
+            - text: LLM
+          - link "Prompts" [ref=e268] [cursor=pointer]:
+            - /url: /hub/prompts
+            - img [ref=e269]
+            - text: Prompts
+          - link "Agents" [ref=e271] [cursor=pointer]:
+            - /url: /hub/agents
+            - img [ref=e272]
+            - text: Agents
+          - link "Analytics" [ref=e274] [cursor=pointer]:
+            - /url: /hub/analytics/dashboard
+            - img [ref=e275]
+            - text: Analytics
+          - link "Blackboard" [ref=e277] [cursor=pointer]:
+            - /url: /hub/blackboard
+            - img [ref=e278]
+            - text: Blackboard
+          - link "API" [ref=e280] [cursor=pointer]:
+            - /url: /swaggerui
+            - img [ref=e281]
+            - text: API
+        - generic [ref=e284]:
+          - heading "Security Dashboard" [level=1] [ref=e287]
+          - main [ref=e288]:
+            - generic [ref=e289]:
+              - generic [ref=e297]:
+                - term [ref=e298]: Security Score
+                - definition [ref=e299]: 85/100
+              - generic [ref=e301]:
+                - heading "Security Components" [level=3] [ref=e302]
+                - paragraph [ref=e304]: Security dashboard components will be loaded here.
+  - contentinfo [ref=e305]:
+    - generic [ref=e306]:
+      - paragraph [ref=e307]: CONFIDENTIAL AND PROPRIETARY
+      - paragraph [ref=e308]: Property of Prismatic Platform. Unauthorized distribution prohibited.
+      - paragraph [ref=e309]:
+        - link "GHL License" [ref=e310] [cursor=pointer]:
+          - /url: /glossary
+```

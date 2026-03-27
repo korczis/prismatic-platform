@@ -393,14 +393,16 @@ defmodule PrismaticWeb.SdkPlaygroundLive.CodeGenerator do
 
   @spec generate_elixir_request(endpoint(), map()) :: String.t()
   defp generate_elixir_request(endpoint, params) do
-    method_atom = case String.downcase(endpoint.method) do
-      "get" -> :get
-      "post" -> :post
-      "put" -> :put
-      "patch" -> :patch
-      "delete" -> :delete
-      other -> String.to_existing_atom(other)
-    end
+    method_atom =
+      case String.downcase(endpoint.method) do
+        "get" -> :get
+        "post" -> :post
+        "put" -> :put
+        "patch" -> :patch
+        "delete" -> :delete
+        other -> String.to_existing_atom(other)
+      end
+
     params_map = format_elixir_params(params)
 
     case endpoint.method do

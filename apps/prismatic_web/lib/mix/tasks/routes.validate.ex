@@ -2,6 +2,8 @@
 # DOCS:EXEMPT - Mix task, self-documenting via moduledoc
 # KNOW:INTERNAL - Infrastructure mix task, no domain concept
 defmodule Mix.Tasks.Routes.Validate do
+  @shortdoc "Validate public routes respond correctly"
+
   @moduledoc """
   Validates that all public routes respond with expected status codes.
 
@@ -69,8 +71,6 @@ defmodule Mix.Tasks.Routes.Validate do
     {"/academy", 200}
   ]
 
-  @shortdoc "Validate public routes respond correctly"
-
   @impl Mix.Task
   @spec run(list()) :: :ok
   def run(args) do
@@ -117,13 +117,16 @@ defmodule Mix.Tasks.Routes.Validate do
       end
 
       Mix.shell().info("")
-      Mix.shell().info("Total: #{length(results)} | Passed: #{length(passes)} | Failed: #{length(failures)} | Skipped: #{length(skipped)}")
 
-      if failures != [] do
+      Mix.shell().info(
+        "Total: #{length(results)} | Passed: #{length(passes)} | Failed: #{length(failures)} | Skipped: #{length(skipped)}"
+      )
+
+      if failures == [] do
+        Mix.shell().info("All routes valid.")
+      else
         Mix.shell().error("ROUTE VALIDATION FAILED: #{length(failures)} route(s) broken")
         System.halt(1)
-      else
-        Mix.shell().info("All routes valid.")
       end
     end
 
@@ -144,9 +147,7 @@ defmodule Mix.Tasks.Routes.Validate do
 
     try do
       # Use Phoenix.ConnTest-style request simulation
-      conn =
-        Phoenix.ConnTest.build_conn()
-        |> Plug.Conn.put_req_header("accept", "text/html")
+      conn = Plug.Conn.put_req_header(Phoenix.ConnTest.build_conn(), "accept", "text/html")
 
       conn = PrismaticWeb.Endpoint.call(conn, PrismaticWeb.Endpoint.init([]))
 

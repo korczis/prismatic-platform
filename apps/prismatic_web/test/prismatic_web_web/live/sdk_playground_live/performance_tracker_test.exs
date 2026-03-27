@@ -25,7 +25,8 @@ defmodule PrismaticWeb.SdkPlaygroundLive.PerformanceTrackerTest do
 
     test "is a GenServer" do
       behaviours =
-        PerformanceTracker.__info__(:attributes)
+        :attributes
+        |> PerformanceTracker.__info__()
         |> Keyword.get_values(:behaviour)
         |> List.flatten()
 

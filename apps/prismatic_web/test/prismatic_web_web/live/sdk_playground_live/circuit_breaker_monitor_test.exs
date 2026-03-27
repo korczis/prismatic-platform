@@ -24,7 +24,8 @@ defmodule PrismaticWeb.SdkPlaygroundLive.CircuitBreakerMonitorTest do
 
     test "is a GenServer" do
       behaviours =
-        CircuitBreakerMonitor.__info__(:attributes)
+        :attributes
+        |> CircuitBreakerMonitor.__info__()
         |> Keyword.get_values(:behaviour)
         |> List.flatten()
 

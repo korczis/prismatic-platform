@@ -427,11 +427,11 @@ defmodule PrismaticWeb.DevTools.PerformanceCache do
       Logger.warning("[PerformanceCache] Cache refresh had #{length(errors)} errors: #{inspect(errors)}")
     end
 
-    if successes != [] do
+    if successes == [] do
+      {:error, {:all_operations_failed, errors}}
+    else
       Logger.debug("[PerformanceCache] Successfully refreshed #{length(successes)} cache entries")
       :ok
-    else
-      {:error, {:all_operations_failed, errors}}
     end
   end
 

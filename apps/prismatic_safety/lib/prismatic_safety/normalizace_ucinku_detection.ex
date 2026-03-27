@@ -1871,6 +1871,7 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
           |> Enum.map(fn {domain, score} ->
             %{type: :normalization_constraint, domain: domain, score: score}
           end)
+
         constraints ++ normalized_domains
       else
         constraints
@@ -1883,6 +1884,7 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
           Enum.map(state.drift_alerts, fn alert ->
             %{type: :drift_constraint, domain: alert.domain, severity: alert.severity}
           end)
+
         constraints ++ drift_constraints
       else
         constraints
@@ -1906,7 +1908,7 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
 
   defp count_domains_at_risk(state) do
     state.normalization_scores
-    |> Enum.count(fn {_domain, score} -> score > (@normalization_score_critical * 0.8) end)
+    |> Enum.count(fn {_domain, score} -> score > @normalization_score_critical * 0.8 end)
   end
 
   defp schedule_monitoring do

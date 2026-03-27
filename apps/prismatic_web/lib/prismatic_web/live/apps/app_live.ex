@@ -260,193 +260,193 @@ defmodule PrismaticWeb.Apps.AppLive do
               %{label: @app.name, href: ~p"/apps/#{@app.slug}"}
             ]}
           >
-          
+            
     <!-- App Header -->
-          <div class="bg-white/[0.03] shadow-sm rounded-lg border border-white/5">
-            <div class="px-6 py-6">
-              <div class="flex items-start justify-between">
-                <div class="flex-1">
-                  <div class="flex items-center space-x-3 mb-4">
-                    <%= if @app.icon do %>
-                      <div class="w-16 h-16 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center text-white text-2xl font-bold shadow-lg">
-                        {@app.icon}
+            <div class="bg-white/[0.03] shadow-sm rounded-lg border border-white/5">
+              <div class="px-6 py-6">
+                <div class="flex items-start justify-between">
+                  <div class="flex-1">
+                    <div class="flex items-center space-x-3 mb-4">
+                      <%= if @app.icon do %>
+                        <div class="w-16 h-16 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center text-white text-2xl font-bold shadow-lg">
+                          {@app.icon}
+                        </div>
+                      <% else %>
+                        <div class="w-16 h-16 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center text-white shadow-lg">
+                          <.icon name="hero-squares-2x2" class="w-8 h-8" />
+                        </div>
+                      <% end %>
+                      <div>
+                        <h1 class="text-3xl font-bold text-white">
+                          {@app.name}
+                        </h1>
+                        <%= if @app.summary do %>
+                          <p class="text-lg text-gray-400 mt-1">
+                            {@app.summary}
+                          </p>
+                        <% end %>
                       </div>
-                    <% else %>
-                      <div class="w-16 h-16 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center text-white shadow-lg">
-                        <.icon name="hero-squares-2x2" class="w-8 h-8" />
-                      </div>
-                    <% end %>
-                    <div>
-                      <h1 class="text-3xl font-bold text-white">
-                        {@app.name}
-                      </h1>
-                      <%= if @app.summary do %>
-                        <p class="text-lg text-gray-400 mt-1">
-                          {@app.summary}
-                        </p>
+                    </div>
+                    
+    <!-- Badges -->
+                    <div class="flex flex-wrap gap-2 mb-4">
+                      <AppsComponents.app_status_badge status={@app.status} />
+                      <AppsComponents.health_status_badge health_status={@app.health_status} />
+                      <AppsComponents.classification_badge classification={@app.classification_level} />
+                      <%= if @app.is_featured do %>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-500/10 text-yellow-300">
+                          ⭐ Featured
+                        </span>
+                      <% end %>
+                      <%= if @app.is_beta do %>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-500/10 text-orange-300">
+                          🚧 Beta
+                        </span>
+                      <% end %>
+                    </div>
+                    
+    <!-- Capabilities -->
+                    <div class="flex flex-wrap gap-2">
+                      <%= for capability <- @app.capabilities do %>
+                        <AppsComponents.capability_badge capability={capability} />
                       <% end %>
                     </div>
                   </div>
                   
-    <!-- Badges -->
-                  <div class="flex flex-wrap gap-2 mb-4">
-                    <AppsComponents.app_status_badge status={@app.status} />
-                    <AppsComponents.health_status_badge health_status={@app.health_status} />
-                    <AppsComponents.classification_badge classification={@app.classification_level} />
-                    <%= if @app.is_featured do %>
-                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-500/10 text-yellow-300">
-                        ⭐ Featured
-                      </span>
-                    <% end %>
-                    <%= if @app.is_beta do %>
-                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-500/10 text-orange-300">
-                        🚧 Beta
-                      </span>
-                    <% end %>
+    <!-- Action Buttons -->
+                  <div class="flex flex-col space-y-3">
+                    <button
+                      phx-click="launch_app"
+                      class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
+                    >
+                      <.icon name="hero-rocket-launch" class="w-5 h-5 mr-2" /> Launch App
+                    </button>
+                    <button
+                      phx-click="refresh"
+                      class="inline-flex items-center px-4 py-2 border border-white/10 shadow-sm text-sm font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
+                    >
+                      <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
+                    </button>
                   </div>
-                  
-    <!-- Capabilities -->
-                  <div class="flex flex-wrap gap-2">
-                    <%= for capability <- @app.capabilities do %>
-                      <AppsComponents.capability_badge capability={capability} />
+                </div>
+              </div>
+            </div>
+            
+    <!-- App Details Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <!-- Main Content -->
+              <div class="lg:col-span-2 space-y-6">
+                <!-- Description -->
+                <%= if @app.description do %>
+                  <div class="bg-white/[0.03] shadow-sm rounded-lg border border-white/5">
+                    <div class="px-6 py-4 border-b border-white/5">
+                      <h2 class="text-lg font-semibold text-white">Description</h2>
+                    </div>
+                    <div class="px-6 py-4">
+                      <p class="text-gray-300 leading-relaxed">
+                        {@app.description}
+                      </p>
+                    </div>
+                  </div>
+                <% end %>
+                
+    <!-- Usage Metrics -->
+                <div class="bg-white/[0.03] shadow-sm rounded-lg border border-white/5">
+                  <div class="px-6 py-4 border-b border-white/5">
+                    <h2 class="text-lg font-semibold text-white">Usage Metrics</h2>
+                  </div>
+                  <div class="px-6 py-4">
+                    <AppsComponents.app_metrics_display app={@app} />
+                  </div>
+                </div>
+                
+    <!-- Tags -->
+                <%= if @app.tags && @app.tags != [] do %>
+                  <div class="bg-white/[0.03] shadow-sm rounded-lg border border-white/5">
+                    <div class="px-6 py-4 border-b border-white/5">
+                      <h2 class="text-lg font-semibold text-white">Tags</h2>
+                    </div>
+                    <div class="px-6 py-4">
+                      <div class="flex flex-wrap gap-2">
+                        <%= for tag <- @app.tags do %>
+                          <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-white/5 text-gray-300">
+                            {tag}
+                          </span>
+                        <% end %>
+                      </div>
+                    </div>
+                  </div>
+                <% end %>
+              </div>
+              
+    <!-- Sidebar -->
+              <div class="space-y-6">
+                <!-- App Information -->
+                <div class="bg-white/[0.03] shadow-sm rounded-lg border border-white/5">
+                  <div class="px-6 py-4 border-b border-white/5">
+                    <h2 class="text-lg font-semibold text-white">Information</h2>
+                  </div>
+                  <div class="px-6 py-4 space-y-4">
+                    <div>
+                      <dt class="text-sm font-medium text-gray-400">Version</dt>
+                      <dd class="mt-1 text-sm text-white">{@app.version}</dd>
+                    </div>
+                    <div>
+                      <dt class="text-sm font-medium text-gray-400">Route</dt>
+                      <dd class="mt-1 text-sm text-white font-mono">{@app.route}</dd>
+                    </div>
+                    <div>
+                      <dt class="text-sm font-medium text-gray-400">Created</dt>
+                      <dd class="mt-1 text-sm text-white">
+                        {format_datetime(@app.inserted_at)}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt class="text-sm font-medium text-gray-400">Last Updated</dt>
+                      <dd class="mt-1 text-sm text-white">
+                        {format_datetime(@app.updated_at)}
+                      </dd>
+                    </div>
+                    <%= if @app.last_health_check_at do %>
+                      <div>
+                        <dt class="text-sm font-medium text-gray-400">
+                          Last Health Check
+                        </dt>
+                        <dd class="mt-1 text-sm text-white">
+                          {format_datetime(@app.last_health_check_at)}
+                        </dd>
+                      </div>
                     <% end %>
                   </div>
                 </div>
                 
-    <!-- Action Buttons -->
-                <div class="flex flex-col space-y-3">
-                  <button
-                    phx-click="launch_app"
-                    class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
-                  >
-                    <.icon name="hero-rocket-launch" class="w-5 h-5 mr-2" /> Launch App
-                  </button>
-                  <button
-                    phx-click="refresh"
-                    class="inline-flex items-center px-4 py-2 border border-white/10 shadow-sm text-sm font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
-                  >
-                    <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-          
-    <!-- App Details Grid -->
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <!-- Main Content -->
-            <div class="lg:col-span-2 space-y-6">
-              <!-- Description -->
-              <%= if @app.description do %>
-                <div class="bg-white/[0.03] shadow-sm rounded-lg border border-white/5">
-                  <div class="px-6 py-4 border-b border-white/5">
-                    <h2 class="text-lg font-semibold text-white">Description</h2>
-                  </div>
-                  <div class="px-6 py-4">
-                    <p class="text-gray-300 leading-relaxed">
-                      {@app.description}
-                    </p>
-                  </div>
-                </div>
-              <% end %>
-              
-    <!-- Usage Metrics -->
-              <div class="bg-white/[0.03] shadow-sm rounded-lg border border-white/5">
-                <div class="px-6 py-4 border-b border-white/5">
-                  <h2 class="text-lg font-semibold text-white">Usage Metrics</h2>
-                </div>
-                <div class="px-6 py-4">
-                  <AppsComponents.app_metrics_display app={@app} />
-                </div>
-              </div>
-              
-    <!-- Tags -->
-              <%= if @app.tags && @app.tags != [] do %>
-                <div class="bg-white/[0.03] shadow-sm rounded-lg border border-white/5">
-                  <div class="px-6 py-4 border-b border-white/5">
-                    <h2 class="text-lg font-semibold text-white">Tags</h2>
-                  </div>
-                  <div class="px-6 py-4">
-                    <div class="flex flex-wrap gap-2">
-                      <%= for tag <- @app.tags do %>
-                        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-white/5 text-gray-300">
-                          {tag}
-                        </span>
-                      <% end %>
-                    </div>
-                  </div>
-                </div>
-              <% end %>
-            </div>
-            
-    <!-- Sidebar -->
-            <div class="space-y-6">
-              <!-- App Information -->
-              <div class="bg-white/[0.03] shadow-sm rounded-lg border border-white/5">
-                <div class="px-6 py-4 border-b border-white/5">
-                  <h2 class="text-lg font-semibold text-white">Information</h2>
-                </div>
-                <div class="px-6 py-4 space-y-4">
-                  <div>
-                    <dt class="text-sm font-medium text-gray-400">Version</dt>
-                    <dd class="mt-1 text-sm text-white">{@app.version}</dd>
-                  </div>
-                  <div>
-                    <dt class="text-sm font-medium text-gray-400">Route</dt>
-                    <dd class="mt-1 text-sm text-white font-mono">{@app.route}</dd>
-                  </div>
-                  <div>
-                    <dt class="text-sm font-medium text-gray-400">Created</dt>
-                    <dd class="mt-1 text-sm text-white">
-                      {format_datetime(@app.inserted_at)}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="text-sm font-medium text-gray-400">Last Updated</dt>
-                    <dd class="mt-1 text-sm text-white">
-                      {format_datetime(@app.updated_at)}
-                    </dd>
-                  </div>
-                  <%= if @app.last_health_check_at do %>
-                    <div>
-                      <dt class="text-sm font-medium text-gray-400">
-                        Last Health Check
-                      </dt>
-                      <dd class="mt-1 text-sm text-white">
-                        {format_datetime(@app.last_health_check_at)}
-                      </dd>
-                    </div>
-                  <% end %>
-                </div>
-              </div>
-              
     <!-- Requirements -->
-              <%= if @app.requires_auth do %>
-                <div class="bg-white/[0.03] shadow-sm rounded-lg border border-white/5">
-                  <div class="px-6 py-4 border-b border-white/5">
-                    <h2 class="text-lg font-semibold text-white">Requirements</h2>
-                  </div>
-                  <div class="px-6 py-4">
-                    <div class="flex items-center text-sm text-gray-300">
-                      <.icon name="hero-lock-closed" class="w-4 h-4 mr-2 text-amber-500" /> Authentication required
+                <%= if @app.requires_auth do %>
+                  <div class="bg-white/[0.03] shadow-sm rounded-lg border border-white/5">
+                    <div class="px-6 py-4 border-b border-white/5">
+                      <h2 class="text-lg font-semibold text-white">Requirements</h2>
+                    </div>
+                    <div class="px-6 py-4">
+                      <div class="flex items-center text-sm text-gray-300">
+                        <.icon name="hero-lock-closed" class="w-4 h-4 mr-2 text-amber-500" /> Authentication required
+                      </div>
                     </div>
                   </div>
-                </div>
-              <% end %>
-              
+                <% end %>
+                
     <!-- Configuration -->
-              <%= if @app.config && map_size(@app.config) > 0 do %>
-                <div class="bg-white/[0.03] shadow-sm rounded-lg border border-white/5">
-                  <div class="px-6 py-4 border-b border-white/5">
-                    <h2 class="text-lg font-semibold text-white">Configuration</h2>
+                <%= if @app.config && map_size(@app.config) > 0 do %>
+                  <div class="bg-white/[0.03] shadow-sm rounded-lg border border-white/5">
+                    <div class="px-6 py-4 border-b border-white/5">
+                      <h2 class="text-lg font-semibold text-white">Configuration</h2>
+                    </div>
+                    <div class="px-6 py-4">
+                      <AppsComponents.app_config_display config={@app.config} />
+                    </div>
                   </div>
-                  <div class="px-6 py-4">
-                    <AppsComponents.app_config_display config={@app.config} />
-                  </div>
-                </div>
-              <% end %>
+                <% end %>
+              </div>
             </div>
-          </div>
           </.page_chrome>
         </div>
       </div>

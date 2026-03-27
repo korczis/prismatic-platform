@@ -213,366 +213,277 @@ defmodule PrismaticWeb.MCPMonitoringLive do
           </div>
         </div>
       </:actions>
-        <!-- 3. ACTION BAR -->
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6">
-          <div class="bg-gray-950 shadow-lg rounded-lg border border-white/5 p-4">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center space-x-4">
-                <h3 class="text-sm font-semibold text-white">Quick Actions</h3>
-                <div class="flex items-center space-x-2">
-                  <.link
-                    navigate="/api/mcp/describe"
-                    class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-blue-700 bg-blue-100 rounded-full hover:bg-blue-200 transition-colors"
-                  >
-                    <.icon name="hero-information-circle" class="w-3 h-3 mr-1" /> View Capabilities
-                  </.link>
-                  <.link
-                    navigate="/api/mcp/tools"
-                    class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-purple-700 bg-purple-100 rounded-full hover:bg-purple-200 transition-colors"
-                  >
-                    <.icon name="hero-wrench-screwdriver" class="w-3 h-3 mr-1" /> Browse Tools
-                  </.link>
-                  <button
-                    phx-click="refresh_state"
-                    class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-green-700 bg-green-100 rounded-full hover:bg-green-200 transition-colors"
-                  >
-                    <.icon name="hero-arrow-path" class="w-3 h-3 mr-1" /> Refresh State
-                  </button>
-                </div>
-              </div>
+      <!-- 3. ACTION BAR -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6">
+        <div class="bg-gray-950 shadow-lg rounded-lg border border-white/5 p-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+              <h3 class="text-sm font-semibold text-white">Quick Actions</h3>
               <div class="flex items-center space-x-2">
-                <span class="text-xs text-gray-400">MCP Status:</span>
-                <div class="flex items-center space-x-1">
-                  <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                  <span class="text-xs font-medium text-green-400">
-                    Operational
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <!-- 4. MCP OVERVIEW CARDS -->
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            <!-- Active Instances Card -->
-            <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
-              <div class="flex items-center">
-                <div class="flex-shrink-0">
-                  <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-blue-100 border border-blue-200">
-                    <.icon name="hero-server" class="w-6 h-6 text-blue-600" />
-                  </div>
-                </div>
-                <div class="ml-4">
-                  <p class="text-sm font-medium text-gray-600">Active Instances</p>
-                  <p class="text-2xl font-bold text-white">{length(@instances)}</p>
-                  <p class="text-xs font-medium text-green-600 flex items-center">
-                    <.icon name="hero-arrow-trending-up" class="w-3 h-3 mr-1" /> All healthy
-                  </p>
-                </div>
-              </div>
-            </div>
-            <!-- Available Tools Card -->
-            <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
-              <div class="flex items-center">
-                <div class="flex-shrink-0">
-                  <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-purple-100 border border-purple-200">
-                    <.icon name="hero-wrench-screwdriver" class="w-6 h-6 text-purple-600" />
-                  </div>
-                </div>
-                <div class="ml-4">
-                  <p class="text-sm font-medium text-gray-600">Available Tools</p>
-                  <p class="text-2xl font-bold text-white">{length(@tools)}</p>
-                  <p class="text-xs font-medium text-gray-500 flex items-center">
-                    <.icon name="hero-check-circle" class="w-3 h-3 mr-1" /> Ready to execute
-                  </p>
-                </div>
-              </div>
-            </div>
-            <!-- Executions/min Card -->
-            <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
-              <div class="flex items-center">
-                <div class="flex-shrink-0">
-                  <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-green-100 border border-green-200">
-                    <.icon name="hero-bolt" class="w-6 h-6 text-green-600" />
-                  </div>
-                </div>
-                <div class="ml-4">
-                  <p class="text-sm font-medium text-gray-600">Executions/min</p>
-                  <p class="text-2xl font-bold text-white" id="executions-per-min-value">
-                    {Map.get(@metrics, :executions_per_min, 0)}
-                  </p>
-                  <p class="text-xs font-medium text-green-600 flex items-center">
-                    <.icon name="hero-arrow-trending-up" class="w-3 h-3 mr-1" /> +8% from last hour
-                  </p>
-                </div>
-              </div>
-            </div>
-            <!-- Events/sec Card -->
-            <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
-              <div class="flex items-center">
-                <div class="flex-shrink-0">
-                  <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-amber-100 border border-amber-200">
-                    <.icon name="hero-rss" class="w-6 h-6 text-amber-600" />
-                  </div>
-                </div>
-                <div class="ml-4">
-                  <p class="text-sm font-medium text-gray-600">Events/sec</p>
-                  <p class="text-2xl font-bold text-white">{Map.get(@metrics, :events_per_sec, 0)}</p>
-                  <p class="text-xs font-medium text-gray-500 flex items-center">
-                    <.icon name="hero-minus" class="w-3 h-3 mr-1" /> stable
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <!-- 5. REAL-TIME CHARTS -->
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <!-- Tool Executions Chart -->
-            <.link
-              navigate="/mcp/tools"
-              class="bg-white/[0.03]-lg rounded-lg border border-white/5 hover:shadow-xl transition-all duration-300 cursor-pointer group"
-            >
-              <div class="px-6 py-4 border-b border-white/5">
-                <div class="flex items-center justify-between">
-                  <div>
-                    <h3 class="text-lg font-semibold text-white group-hover:text-indigo-600 transition-colors duration-200">
-                      Tool Executions
-                    </h3>
-                    <p class="text-sm text-gray-600">Real-time MCP tool execution throughput</p>
-                  </div>
-                  <.icon
-                    name="hero-arrow-right"
-                    class="w-5 h-5 text-gray-400 group-hover:text-indigo-600 transition-colors duration-200"
-                  />
-                </div>
-                <!-- BI Summary Stats -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
-                  <div class="text-center">
-                    <div class="text-2xl font-bold text-white">
-                      {Map.get(@metrics, :executions_per_min, 0)}
-                    </div>
-                    <div class="text-xs text-gray-500 uppercase tracking-wide">Current/min</div>
-                  </div>
-                  <div class="text-center">
-                    <div class="text-lg font-semibold text-green-600 flex items-center justify-center">
-                      <.icon name="hero-arrow-trending-up" class="w-4 h-4 mr-1" /> +8%
-                    </div>
-                    <div class="text-xs text-gray-500 uppercase tracking-wide">vs Last Hour</div>
-                  </div>
-                  <div class="text-center">
-                    <div class="text-lg font-semibold text-gray-300">
-                      {Map.get(@metrics, :peak_executions_today, 0)}
-                    </div>
-                    <div class="text-xs text-gray-500 uppercase tracking-wide">Peak Today</div>
-                  </div>
-                </div>
-              </div>
-              <div class="p-6">
-                <div class="h-48" id="executions-chart" phx-hook="ExecutionsChart">
-                  <!-- Chart will be rendered here by JavaScript hook -->
-                  <div class="flex items-center justify-center h-full text-gray-500">
-                    <div class="text-center">
-                      <svg
-                        class="animate-spin h-6 w-6 mx-auto mb-2"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                      >
-                        <circle
-                          class="opacity-25"
-                          cx="12"
-                          cy="12"
-                          r="10"
-                          stroke="currentColor"
-                          stroke-width="4"
-                        >
-                        </circle>
-                        <path
-                          class="opacity-75"
-                          fill="currentColor"
-                          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                        >
-                        </path>
-                      </svg>
-                      <p class="text-sm text-gray-500">Loading live data...</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </.link>
-            <!-- Event Stream Chart -->
-            <.link
-              navigate="/mcp/events"
-              class="bg-white/[0.03]-lg rounded-lg border border-white/5 hover:shadow-xl transition-all duration-300 cursor-pointer group"
-            >
-              <div class="px-6 py-4 border-b border-white/5">
-                <div class="flex items-center justify-between">
-                  <div>
-                    <h3 class="text-lg font-semibold text-white group-hover:text-indigo-600 transition-colors duration-200">
-                      Event Stream Activity
-                    </h3>
-                    <p class="text-sm text-gray-600">PubSub events and broadcasts</p>
-                  </div>
-                  <.icon
-                    name="hero-arrow-right"
-                    class="w-5 h-5 text-gray-400 group-hover:text-indigo-600 transition-colors duration-200"
-                  />
-                </div>
-                <!-- BI Summary Stats -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
-                  <div class="text-center">
-                    <div class="text-2xl font-bold text-white">
-                      {Map.get(@metrics, :events_per_sec, 0)}
-                    </div>
-                    <div class="text-xs text-gray-500 uppercase tracking-wide">Current/sec</div>
-                  </div>
-                  <div class="text-center">
-                    <div class="text-lg font-semibold text-gray-600 flex items-center justify-center">
-                      <.icon name="hero-minus" class="w-4 h-4 mr-1" /> 0%
-                    </div>
-                    <div class="text-xs text-gray-500 uppercase tracking-wide">vs Last Hour</div>
-                  </div>
-                  <div class="text-center">
-                    <div class="text-lg font-semibold text-gray-300">
-                      {Map.get(@metrics, :total_events, 0)}
-                    </div>
-                    <div class="text-xs text-gray-500 uppercase tracking-wide">Total Today</div>
-                  </div>
-                </div>
-              </div>
-              <div class="p-6">
-                <div class="h-48" id="events-chart" phx-hook="EventsChart">
-                  <!-- Chart will be rendered here by JavaScript hook -->
-                </div>
-              </div>
-            </.link>
-          </div>
-        </div>
-        <!-- 6. MCP INSTANCES & TOOLS -->
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <!-- Active Instances -->
-            <div class="bg-white/[0.03]-lg rounded-lg border border-white/5">
-              <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
-                <h3 class="text-lg font-semibold text-white">Active Instances</h3>
-                <button
-                  phx-click="refresh_instances"
-                  class="text-indigo-600 hover:text-indigo-800 text-sm font-medium"
+                <.link
+                  navigate="/api/mcp/describe"
+                  class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-blue-700 bg-blue-100 rounded-full hover:bg-blue-200 transition-colors"
                 >
-                  Refresh
-                </button>
-              </div>
-              <div class="p-4">
-                <%= case @instances do %>
-                  <% [] -> %>
-                    <div class="text-center py-8 text-gray-500">
-                      <.icon name="hero-server" class="w-12 h-12 mx-auto mb-2 text-gray-400" />
-                      <p class="text-sm">No active MCP instances</p>
-                    </div>
-                  <% [_ | _] -> %>
-                    <div class="space-y-2">
-                      <%= for instance <- @instances do %>
-                        <div class="flex items-center justify-between p-3 rounded-lg bg-gray-50 hover:bg-white/5 transition-colors">
-                          <div class="flex items-center">
-                            <div class="w-3 h-3 bg-green-500 rounded-full mr-3"></div>
-                            <div>
-                              <div class="text-sm font-medium text-white">{instance.name}</div>
-                              <div class="text-xs text-gray-500">{instance.instance_id}</div>
-                            </div>
-                          </div>
-                          <div class="text-xs text-gray-500">
-                            {format_relative_time(instance.registered_at)}
-                          </div>
-                        </div>
-                      <% end %>
-                    </div>
-                <% end %>
-              </div>
-            </div>
-            <!-- Available Tools -->
-            <div class="bg-white/[0.03]-lg rounded-lg border border-white/5">
-              <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
-                <h3 class="text-lg font-semibold text-white">Available Tools</h3>
+                  <.icon name="hero-information-circle" class="w-3 h-3 mr-1" /> View Capabilities
+                </.link>
                 <.link
                   navigate="/api/mcp/tools"
-                  class="text-indigo-600 hover:text-indigo-800 text-sm font-medium"
+                  class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-purple-700 bg-purple-100 rounded-full hover:bg-purple-200 transition-colors"
                 >
-                  View All
+                  <.icon name="hero-wrench-screwdriver" class="w-3 h-3 mr-1" /> Browse Tools
                 </.link>
+                <button
+                  phx-click="refresh_state"
+                  class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-green-700 bg-green-100 rounded-full hover:bg-green-200 transition-colors"
+                >
+                  <.icon name="hero-arrow-path" class="w-3 h-3 mr-1" /> Refresh State
+                </button>
               </div>
-              <div class="p-4">
-                <%= case @tools do %>
-                  <% [] -> %>
-                    <div class="text-center py-8 text-gray-500">
-                      <.icon
-                        name="hero-wrench-screwdriver"
-                        class="w-12 h-12 mx-auto mb-2 text-gray-400"
-                      />
-                      <p class="text-sm">No tools registered</p>
-                    </div>
-                  <% [_ | _] -> %>
-                    <div class="space-y-2">
-                      <%= for tool <- Enum.take(@tools, 5) do %>
-                        <div class="flex items-center justify-between p-3 rounded-lg bg-gray-50 hover:bg-white/5 transition-colors cursor-pointer">
-                          <div class="flex items-center">
-                            <.icon name="hero-wrench-screwdriver" class="w-4 h-4 text-purple-600 mr-3" />
-                            <div>
-                              <div class="text-sm font-medium text-white">{tool.name}</div>
-                              <div class="text-xs text-gray-500">{tool.description}</div>
-                            </div>
-                          </div>
-                          <button
-                            phx-click="execute_tool"
-                            phx-value-tool={tool.name}
-                            class="text-xs px-2 py-1 bg-purple-500/10 text-purple-300 rounded hover:bg-purple-200"
-                          >
-                            Execute
-                          </button>
-                        </div>
-                      <% end %>
-                    </div>
-                <% end %>
+            </div>
+            <div class="flex items-center space-x-2">
+              <span class="text-xs text-gray-400">MCP Status:</span>
+              <div class="flex items-center space-x-1">
+                <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                <span class="text-xs font-medium text-green-400">
+                  Operational
+                </span>
               </div>
             </div>
           </div>
         </div>
-        <!-- 7. RECENT EVENTS -->
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+      </div>
+      <!-- 4. MCP OVERVIEW CARDS -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <!-- Active Instances Card -->
+          <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+            <div class="flex items-center">
+              <div class="flex-shrink-0">
+                <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-blue-100 border border-blue-200">
+                  <.icon name="hero-server" class="w-6 h-6 text-blue-600" />
+                </div>
+              </div>
+              <div class="ml-4">
+                <p class="text-sm font-medium text-gray-600">Active Instances</p>
+                <p class="text-2xl font-bold text-white">{length(@instances)}</p>
+                <p class="text-xs font-medium text-green-600 flex items-center">
+                  <.icon name="hero-arrow-trending-up" class="w-3 h-3 mr-1" /> All healthy
+                </p>
+              </div>
+            </div>
+          </div>
+          <!-- Available Tools Card -->
+          <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+            <div class="flex items-center">
+              <div class="flex-shrink-0">
+                <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-purple-100 border border-purple-200">
+                  <.icon name="hero-wrench-screwdriver" class="w-6 h-6 text-purple-600" />
+                </div>
+              </div>
+              <div class="ml-4">
+                <p class="text-sm font-medium text-gray-600">Available Tools</p>
+                <p class="text-2xl font-bold text-white">{length(@tools)}</p>
+                <p class="text-xs font-medium text-gray-500 flex items-center">
+                  <.icon name="hero-check-circle" class="w-3 h-3 mr-1" /> Ready to execute
+                </p>
+              </div>
+            </div>
+          </div>
+          <!-- Executions/min Card -->
+          <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+            <div class="flex items-center">
+              <div class="flex-shrink-0">
+                <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-green-100 border border-green-200">
+                  <.icon name="hero-bolt" class="w-6 h-6 text-green-600" />
+                </div>
+              </div>
+              <div class="ml-4">
+                <p class="text-sm font-medium text-gray-600">Executions/min</p>
+                <p class="text-2xl font-bold text-white" id="executions-per-min-value">
+                  {Map.get(@metrics, :executions_per_min, 0)}
+                </p>
+                <p class="text-xs font-medium text-green-600 flex items-center">
+                  <.icon name="hero-arrow-trending-up" class="w-3 h-3 mr-1" /> +8% from last hour
+                </p>
+              </div>
+            </div>
+          </div>
+          <!-- Events/sec Card -->
+          <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+            <div class="flex items-center">
+              <div class="flex-shrink-0">
+                <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-amber-100 border border-amber-200">
+                  <.icon name="hero-rss" class="w-6 h-6 text-amber-600" />
+                </div>
+              </div>
+              <div class="ml-4">
+                <p class="text-sm font-medium text-gray-600">Events/sec</p>
+                <p class="text-2xl font-bold text-white">{Map.get(@metrics, :events_per_sec, 0)}</p>
+                <p class="text-xs font-medium text-gray-500 flex items-center">
+                  <.icon name="hero-minus" class="w-3 h-3 mr-1" /> stable
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- 5. REAL-TIME CHARTS -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Tool Executions Chart -->
+          <.link
+            navigate="/mcp/tools"
+            class="bg-white/[0.03]-lg rounded-lg border border-white/5 hover:shadow-xl transition-all duration-300 cursor-pointer group"
+          >
+            <div class="px-6 py-4 border-b border-white/5">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="text-lg font-semibold text-white group-hover:text-indigo-600 transition-colors duration-200">
+                    Tool Executions
+                  </h3>
+                  <p class="text-sm text-gray-600">Real-time MCP tool execution throughput</p>
+                </div>
+                <.icon
+                  name="hero-arrow-right"
+                  class="w-5 h-5 text-gray-400 group-hover:text-indigo-600 transition-colors duration-200"
+                />
+              </div>
+              <!-- BI Summary Stats -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
+                <div class="text-center">
+                  <div class="text-2xl font-bold text-white">
+                    {Map.get(@metrics, :executions_per_min, 0)}
+                  </div>
+                  <div class="text-xs text-gray-500 uppercase tracking-wide">Current/min</div>
+                </div>
+                <div class="text-center">
+                  <div class="text-lg font-semibold text-green-600 flex items-center justify-center">
+                    <.icon name="hero-arrow-trending-up" class="w-4 h-4 mr-1" /> +8%
+                  </div>
+                  <div class="text-xs text-gray-500 uppercase tracking-wide">vs Last Hour</div>
+                </div>
+                <div class="text-center">
+                  <div class="text-lg font-semibold text-gray-300">
+                    {Map.get(@metrics, :peak_executions_today, 0)}
+                  </div>
+                  <div class="text-xs text-gray-500 uppercase tracking-wide">Peak Today</div>
+                </div>
+              </div>
+            </div>
+            <div class="p-6">
+              <div class="h-48" id="executions-chart" phx-hook="ExecutionsChart">
+                <!-- Chart will be rendered here by JavaScript hook -->
+                <div class="flex items-center justify-center h-full text-gray-500">
+                  <div class="text-center">
+                    <svg
+                      class="animate-spin h-6 w-6 mx-auto mb-2"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                    >
+                      <circle
+                        class="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        stroke-width="4"
+                      >
+                      </circle>
+                      <path
+                        class="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                      >
+                      </path>
+                    </svg>
+                    <p class="text-sm text-gray-500">Loading live data...</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </.link>
+          <!-- Event Stream Chart -->
+          <.link
+            navigate="/mcp/events"
+            class="bg-white/[0.03]-lg rounded-lg border border-white/5 hover:shadow-xl transition-all duration-300 cursor-pointer group"
+          >
+            <div class="px-6 py-4 border-b border-white/5">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="text-lg font-semibold text-white group-hover:text-indigo-600 transition-colors duration-200">
+                    Event Stream Activity
+                  </h3>
+                  <p class="text-sm text-gray-600">PubSub events and broadcasts</p>
+                </div>
+                <.icon
+                  name="hero-arrow-right"
+                  class="w-5 h-5 text-gray-400 group-hover:text-indigo-600 transition-colors duration-200"
+                />
+              </div>
+              <!-- BI Summary Stats -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
+                <div class="text-center">
+                  <div class="text-2xl font-bold text-white">
+                    {Map.get(@metrics, :events_per_sec, 0)}
+                  </div>
+                  <div class="text-xs text-gray-500 uppercase tracking-wide">Current/sec</div>
+                </div>
+                <div class="text-center">
+                  <div class="text-lg font-semibold text-gray-600 flex items-center justify-center">
+                    <.icon name="hero-minus" class="w-4 h-4 mr-1" /> 0%
+                  </div>
+                  <div class="text-xs text-gray-500 uppercase tracking-wide">vs Last Hour</div>
+                </div>
+                <div class="text-center">
+                  <div class="text-lg font-semibold text-gray-300">
+                    {Map.get(@metrics, :total_events, 0)}
+                  </div>
+                  <div class="text-xs text-gray-500 uppercase tracking-wide">Total Today</div>
+                </div>
+              </div>
+            </div>
+            <div class="p-6">
+              <div class="h-48" id="events-chart" phx-hook="EventsChart">
+                <!-- Chart will be rendered here by JavaScript hook -->
+              </div>
+            </div>
+          </.link>
+        </div>
+      </div>
+      <!-- 6. MCP INSTANCES & TOOLS -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Active Instances -->
           <div class="bg-white/[0.03]-lg rounded-lg border border-white/5">
             <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
-              <h3 class="text-lg font-semibold text-white">Recent Events</h3>
-              <.link
-                navigate="/api/mcp/events"
+              <h3 class="text-lg font-semibold text-white">Active Instances</h3>
+              <button
+                phx-click="refresh_instances"
                 class="text-indigo-600 hover:text-indigo-800 text-sm font-medium"
               >
-                View Stream
-              </.link>
+                Refresh
+              </button>
             </div>
             <div class="p-4">
-              <%= case @recent_events do %>
+              <%= case @instances do %>
                 <% [] -> %>
                   <div class="text-center py-8 text-gray-500">
-                    <.icon name="hero-rss" class="w-12 h-12 mx-auto mb-2 text-gray-400" />
-                    <p class="text-sm">No recent events</p>
+                    <.icon name="hero-server" class="w-12 h-12 mx-auto mb-2 text-gray-400" />
+                    <p class="text-sm">No active MCP instances</p>
                   </div>
                 <% [_ | _] -> %>
-                  <div class="space-y-1">
-                    <%= for event <- Enum.take(@recent_events, 10) do %>
-                      <div class="flex items-start p-3 rounded-lg hover:bg-white/5 transition-colors">
-                        <div class={[
-                          "flex items-center justify-center w-6 h-6 rounded-full mt-1 mr-3",
-                          event_color_class(event.event_type)
-                        ]}>
-                          <.icon name={event_icon(event.event_type)} class="w-3 h-3" />
+                  <div class="space-y-2">
+                    <%= for instance <- @instances do %>
+                      <div class="flex items-center justify-between p-3 rounded-lg bg-gray-50 hover:bg-white/5 transition-colors">
+                        <div class="flex items-center">
+                          <div class="w-3 h-3 bg-green-500 rounded-full mr-3"></div>
+                          <div>
+                            <div class="text-sm font-medium text-white">{instance.name}</div>
+                            <div class="text-xs text-gray-500">{instance.instance_id}</div>
+                          </div>
                         </div>
-                        <div class="flex-1 min-w-0">
-                          <p class="text-sm font-medium text-white">{event.event_type}</p>
-                          <p class="text-xs text-gray-500">{format_event_data(event.data)}</p>
-                          <p class="text-xs text-gray-400 mt-1">
-                            {format_relative_time(event.timestamp)}
-                          </p>
+                        <div class="text-xs text-gray-500">
+                          {format_relative_time(instance.registered_at)}
                         </div>
                       </div>
                     <% end %>
@@ -580,7 +491,96 @@ defmodule PrismaticWeb.MCPMonitoringLive do
               <% end %>
             </div>
           </div>
+          <!-- Available Tools -->
+          <div class="bg-white/[0.03]-lg rounded-lg border border-white/5">
+            <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
+              <h3 class="text-lg font-semibold text-white">Available Tools</h3>
+              <.link
+                navigate="/api/mcp/tools"
+                class="text-indigo-600 hover:text-indigo-800 text-sm font-medium"
+              >
+                View All
+              </.link>
+            </div>
+            <div class="p-4">
+              <%= case @tools do %>
+                <% [] -> %>
+                  <div class="text-center py-8 text-gray-500">
+                    <.icon
+                      name="hero-wrench-screwdriver"
+                      class="w-12 h-12 mx-auto mb-2 text-gray-400"
+                    />
+                    <p class="text-sm">No tools registered</p>
+                  </div>
+                <% [_ | _] -> %>
+                  <div class="space-y-2">
+                    <%= for tool <- Enum.take(@tools, 5) do %>
+                      <div class="flex items-center justify-between p-3 rounded-lg bg-gray-50 hover:bg-white/5 transition-colors cursor-pointer">
+                        <div class="flex items-center">
+                          <.icon name="hero-wrench-screwdriver" class="w-4 h-4 text-purple-600 mr-3" />
+                          <div>
+                            <div class="text-sm font-medium text-white">{tool.name}</div>
+                            <div class="text-xs text-gray-500">{tool.description}</div>
+                          </div>
+                        </div>
+                        <button
+                          phx-click="execute_tool"
+                          phx-value-tool={tool.name}
+                          class="text-xs px-2 py-1 bg-purple-500/10 text-purple-300 rounded hover:bg-purple-200"
+                        >
+                          Execute
+                        </button>
+                      </div>
+                    <% end %>
+                  </div>
+              <% end %>
+            </div>
+          </div>
         </div>
+      </div>
+      <!-- 7. RECENT EVENTS -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+        <div class="bg-white/[0.03]-lg rounded-lg border border-white/5">
+          <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
+            <h3 class="text-lg font-semibold text-white">Recent Events</h3>
+            <.link
+              navigate="/api/mcp/events"
+              class="text-indigo-600 hover:text-indigo-800 text-sm font-medium"
+            >
+              View Stream
+            </.link>
+          </div>
+          <div class="p-4">
+            <%= case @recent_events do %>
+              <% [] -> %>
+                <div class="text-center py-8 text-gray-500">
+                  <.icon name="hero-rss" class="w-12 h-12 mx-auto mb-2 text-gray-400" />
+                  <p class="text-sm">No recent events</p>
+                </div>
+              <% [_ | _] -> %>
+                <div class="space-y-1">
+                  <%= for event <- Enum.take(@recent_events, 10) do %>
+                    <div class="flex items-start p-3 rounded-lg hover:bg-white/5 transition-colors">
+                      <div class={[
+                        "flex items-center justify-center w-6 h-6 rounded-full mt-1 mr-3",
+                        event_color_class(event.event_type)
+                      ]}>
+                        <.icon name={event_icon(event.event_type)} class="w-3 h-3" />
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-white">{event.event_type}</p>
+                        <p class="text-xs text-gray-500">{format_event_data(event.data)}</p>
+                        <p class="text-xs text-gray-400 mt-1">
+                          {format_relative_time(event.timestamp)}
+                        </p>
+                      </div>
+                    </div>
+                  <% end %>
+                </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
     </.page_chrome>
     """
   end

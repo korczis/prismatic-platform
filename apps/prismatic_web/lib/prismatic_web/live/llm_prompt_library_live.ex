@@ -731,7 +731,10 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
       end
 
     prompts =
-      if context_prompts != [] do
+      if context_prompts == [] do
+        # Final fallback: built-in demo prompts (no external dependency)
+        builtin_demo_prompts()
+      else
         Enum.map(context_prompts, fn p ->
           %{
             "id" => Map.get(p, :id, ""),
@@ -744,9 +747,6 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
             "complexity" => Map.get(p, :complexity, "basic")
           }
         end)
-      else
-        # Final fallback: built-in demo prompts (no external dependency)
-        builtin_demo_prompts()
       end
 
     socket
@@ -760,9 +760,11 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
       %{
         "id" => "system-intelligence-persona",
         "title" => "System Intelligence Persona",
-        "description" => "Advanced system prompt for AI-powered intelligence analysis with structured reasoning and evidence-based conclusions.",
+        "description" =>
+          "Advanced system prompt for AI-powered intelligence analysis with structured reasoning and evidence-based conclusions.",
         "category" => "system",
-        "content" => "You are an expert intelligence analyst. Analyze the provided information using structured analytical techniques. Present findings with confidence levels and supporting evidence.",
+        "content" =>
+          "You are an expert intelligence analyst. Analyze the provided information using structured analytical techniques. Present findings with confidence levels and supporting evidence.",
         "tags" => ["system", "intelligence", "analysis"],
         "prompt_type" => "system",
         "complexity" => "advanced"
@@ -770,9 +772,11 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
       %{
         "id" => "osint-signal-synthesis",
         "title" => "OSINT Signal Synthesis",
-        "description" => "Multi-source OSINT signal correlation and synthesis for threat intelligence and due diligence.",
+        "description" =>
+          "Multi-source OSINT signal correlation and synthesis for threat intelligence and due diligence.",
         "category" => "osint",
-        "content" => "Analyze the following OSINT signals from multiple sources. Correlate findings, identify patterns, assess reliability of each source, and produce a synthesized intelligence brief with confidence ratings.",
+        "content" =>
+          "Analyze the following OSINT signals from multiple sources. Correlate findings, identify patterns, assess reliability of each source, and produce a synthesized intelligence brief with confidence ratings.",
         "tags" => ["osint", "intelligence", "correlation"],
         "prompt_type" => "template",
         "complexity" => "advanced"
@@ -780,9 +784,11 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
       %{
         "id" => "due-diligence-entity-profile",
         "title" => "Due Diligence Entity Profile",
-        "description" => "Comprehensive entity profiling for M&A due diligence with risk assessment and red flag detection.",
+        "description" =>
+          "Comprehensive entity profiling for M&A due diligence with risk assessment and red flag detection.",
         "category" => "investigation",
-        "content" => "Create a comprehensive due diligence profile for {{entity_name}}. Include: ownership structure, financial indicators, legal history, regulatory compliance, media presence, and risk assessment with red flag indicators.",
+        "content" =>
+          "Create a comprehensive due diligence profile for {{entity_name}}. Include: ownership structure, financial indicators, legal history, regulatory compliance, media presence, and risk assessment with red flag indicators.",
         "tags" => ["dd", "investigation", "risk", "compliance"],
         "prompt_type" => "template",
         "complexity" => "advanced"
@@ -790,9 +796,11 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
       %{
         "id" => "code-review-security",
         "title" => "Security-Focused Code Review",
-        "description" => "Systematic security review of code changes with OWASP Top 10 and Elixir-specific vulnerability detection.",
+        "description" =>
+          "Systematic security review of code changes with OWASP Top 10 and Elixir-specific vulnerability detection.",
         "category" => "development",
-        "content" => "Review the following code for security vulnerabilities. Check for: SQL injection, XSS, CSRF, insecure deserialization, broken authentication, sensitive data exposure, and Elixir-specific issues (atom exhaustion, unsafe binary_to_term, bare rescue).",
+        "content" =>
+          "Review the following code for security vulnerabilities. Check for: SQL injection, XSS, CSRF, insecure deserialization, broken authentication, sensitive data exposure, and Elixir-specific issues (atom exhaustion, unsafe binary_to_term, bare rescue).",
         "tags" => ["security", "code-review", "owasp"],
         "prompt_type" => "template",
         "complexity" => "intermediate"
@@ -800,9 +808,11 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
       %{
         "id" => "threat-hunting-playbook",
         "title" => "Advanced Threat Hunting",
-        "description" => "Structured threat hunting methodology with hypothesis-driven investigation and IOC correlation.",
+        "description" =>
+          "Structured threat hunting methodology with hypothesis-driven investigation and IOC correlation.",
         "category" => "investigation",
-        "content" => "Execute a threat hunting investigation for {{threat_type}}. Follow the hypothesis-driven approach: 1) Form hypothesis based on threat intelligence, 2) Collect and analyze relevant data, 3) Test hypothesis against evidence, 4) Document findings and IOCs, 5) Recommend mitigations.",
+        "content" =>
+          "Execute a threat hunting investigation for {{threat_type}}. Follow the hypothesis-driven approach: 1) Form hypothesis based on threat intelligence, 2) Collect and analyze relevant data, 3) Test hypothesis against evidence, 4) Document findings and IOCs, 5) Recommend mitigations.",
         "tags" => ["threat-hunting", "security", "investigation"],
         "prompt_type" => "template",
         "complexity" => "advanced"
@@ -810,9 +820,11 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
       %{
         "id" => "social-media-collection",
         "title" => "Social Media OSINT Collection",
-        "description" => "Systematic social media intelligence collection with platform-specific techniques and ethical guidelines.",
+        "description" =>
+          "Systematic social media intelligence collection with platform-specific techniques and ethical guidelines.",
         "category" => "osint",
-        "content" => "Conduct social media OSINT collection for {{target}}. Cover: LinkedIn professional profile, Twitter/X activity patterns, Facebook public data, GitHub repositories and contributions. Apply ethical collection guidelines and document all sources.",
+        "content" =>
+          "Conduct social media OSINT collection for {{target}}. Cover: LinkedIn professional profile, Twitter/X activity patterns, Facebook public data, GitHub repositories and contributions. Apply ethical collection guidelines and document all sources.",
         "tags" => ["osint", "social-media", "collection"],
         "prompt_type" => "template",
         "complexity" => "intermediate"
@@ -905,7 +917,8 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
     ["01", "02", "03", "04", "05", "06"]
   end
 
-  defp simulate_streaming_response(prompt, provider, model) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_streaming_response(prompt, provider, model) do
     # Simulate streaming (replace with actual provider call)
     response_text = """
     This is a simulated response for your prompt.

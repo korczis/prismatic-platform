@@ -19,10 +19,10 @@ defmodule PrismaticWeb.KernelSystemLive do
 
   alias PrismaticWeb.Kernel.SystemProvider
 
+  require Logger
+
   # 10 seconds
   @update_interval 10_000
-
-  require Logger
 
   @impl true
   @spec mount(term(), term(), term()) :: term()

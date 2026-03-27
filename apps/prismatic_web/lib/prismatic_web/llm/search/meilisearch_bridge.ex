@@ -31,10 +31,10 @@ defmodule PrismaticWeb.LLM.Search.MeilisearchBridge do
   gracefully degrade to database-backed search.
   """
 
+  import Ecto.Query
+
   alias PrismaticWeb.Schemas.LlmPrompts
   alias PrismaticWeb.Schemas.LlmTurns
-
-  import Ecto.Query
 
   require Logger
 
@@ -74,7 +74,9 @@ defmodule PrismaticWeb.LLM.Search.MeilisearchBridge do
   @spec index_turn!(LlmTurns.t()) :: :ok | {:error, term()}
   def index_turn!(%LlmTurns{} = turn) do
     case meilisearch_post("llm_turns", turn_to_doc(turn)) do
-      :ok -> :ok
+      :ok ->
+        :ok
+
       {:error, reason} ->
         Logger.debug("Meilisearch index_turn! unavailable (#{inspect(reason)}), data persisted in DB")
         :ok
@@ -96,7 +98,9 @@ defmodule PrismaticWeb.LLM.Search.MeilisearchBridge do
   @spec index_prompt!(LlmPrompts.t()) :: :ok | {:error, term()}
   def index_prompt!(%LlmPrompts{} = prompt) do
     case meilisearch_post("llm_prompts", prompt_to_doc(prompt)) do
-      :ok -> :ok
+      :ok ->
+        :ok
+
       {:error, reason} ->
         Logger.debug("Meilisearch index_prompt! unavailable (#{inspect(reason)}), data persisted in DB")
         :ok
@@ -144,7 +148,9 @@ defmodule PrismaticWeb.LLM.Search.MeilisearchBridge do
   @spec delete_document(String.t(), String.t()) :: :ok | {:error, term()}
   def delete_document(index, id) do
     case meilisearch_delete(index, id) do
-      :ok -> :ok
+      :ok ->
+        :ok
+
       {:error, reason} ->
         Logger.debug("Meilisearch delete unavailable (#{inspect(reason)}), DB is authoritative")
         :ok
@@ -188,7 +194,8 @@ defmodule PrismaticWeb.LLM.Search.MeilisearchBridge do
   defp meilisearch_post(index, doc) do
     {url, key} = meilisearch_config()
 
-    Req.post("#{url}/indexes/#{index}/documents",
+    "#{url}/indexes/#{index}/documents"
+    |> Req.post(
       json: [doc],
       headers: meilisearch_headers(key),
       connect_options: [timeout: 5_000],
@@ -219,8 +226,7 @@ defmodule PrismaticWeb.LLM.Search.MeilisearchBridge do
          ) do
       {:ok, %{status: 200, body: body}} ->
         results =
-          (body["hits"] || [])
-          |> Enum.map(fn hit ->
+          Enum.map(body["hits"] || [], fn hit ->
             %{
               id: hit["id"],
               content: hit["content"] || hit["body"],

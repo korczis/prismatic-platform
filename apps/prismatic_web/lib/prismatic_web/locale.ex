@@ -192,8 +192,7 @@ defmodule PrismaticWeb.Locale do
 
   # -- Private helpers --------------------------------------------------------
 
-  defp from_param(%Plug.Conn{params: %{"locale" => locale}}) when locale in @supported_locales,
-    do: locale
+  defp from_param(%Plug.Conn{params: %{"locale" => locale}}) when locale in @supported_locales, do: locale
 
   defp from_param(_conn), do: nil
 

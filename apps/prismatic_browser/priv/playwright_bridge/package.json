@@ -1,0 +1,14 @@
+{
+  "name": "prismatic-playwright-bridge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "JSON-RPC bridge between Elixir Port and Playwright for browser automation",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "install-browsers": "npx playwright install chromium"
+  },
+  "dependencies": {
+    "playwright": "^1.48.0"
+  }
+}

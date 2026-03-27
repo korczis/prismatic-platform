@@ -1,367 +1,367 @@
 <div class="space-y-6">
-    <!-- Health Summary -->
-    <div class="bg-white/[0.03] rounded-lg">
-      <div class="px-4 py-5 sm:p-6">
-        <div class="flex justify-between items-center mb-4">
-          <h3 class="text-lg leading-6 font-medium text-white">
-            Documentation Health Summary
-          </h3>
-          <div class="flex space-x-2">
-            <button
-              phx-click="run_health_check"
-              disabled={@loading}
-              class={[
-                "px-4 py-2 rounded-md text-sm font-medium",
-                (@loading && "bg-gray-300 text-gray-500 cursor-not-allowed") ||
-                  "bg-blue-600 text-white hover:bg-blue-700"
-              ]}
+  <!-- Health Summary -->
+  <div class="bg-white/[0.03] rounded-lg">
+    <div class="px-4 py-5 sm:p-6">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-lg leading-6 font-medium text-white">
+          Documentation Health Summary
+        </h3>
+        <div class="flex space-x-2">
+          <button
+            phx-click="run_health_check"
+            disabled={@loading}
+            class={[
+              "px-4 py-2 rounded-md text-sm font-medium",
+              (@loading && "bg-gray-300 text-gray-500 cursor-not-allowed") ||
+                "bg-blue-600 text-white hover:bg-blue-700"
+            ]}
+          >
+            {if @loading, do: "Running...", else: "Run Health Check"}
+          </button>
+          <div class="relative">
+            <select
+              phx-change="export_report"
+              name="format"
+              class="bg-white/[0.03] border border-white/10 rounded-md px-3 py-2 text-sm"
             >
-              {if @loading, do: "Running...", else: "Run Health Check"}
-            </button>
-            <div class="relative">
-              <select
-                phx-change="export_report"
-                name="format"
-                class="bg-white/[0.03] border border-white/10 rounded-md px-3 py-2 text-sm"
-              >
-                <option value="">Export As...</option>
-                <option value="csv">CSV</option>
-                <option value="json">JSON</option>
-                <option value="html">HTML Report</option>
-              </select>
+              <option value="">Export As...</option>
+              <option value="csv">CSV</option>
+              <option value="json">JSON</option>
+              <option value="html">HTML Report</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <%= if @health_report do %>
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
+          <div class="bg-green-50 p-4 rounded-lg">
+            <div class="flex items-center">
+              <.icon name="hero-check-circle" class="h-6 w-6 text-green-600 mr-2" />
+              <div>
+                <p class="text-sm font-medium text-green-900">Valid Documents</p>
+                <p class="text-2xl font-bold text-green-600" data-test="valid-count">
+                  {@health_report.summary.valid_documents}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-red-50 p-4 rounded-lg">
+            <div class="flex items-center">
+              <.icon name="hero-x-circle" class="h-6 w-6 text-red-600 mr-2" />
+              <div>
+                <p class="text-sm font-medium text-red-900">Broken Links</p>
+                <p class="text-2xl font-bold text-red-600" data-test="broken-count">
+                  {@health_report.summary.broken_links}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-yellow-50 p-4 rounded-lg">
+            <div class="flex items-center">
+              <.icon name="hero-exclamation-triangle" class="h-6 w-6 text-yellow-600 mr-2" />
+              <div>
+                <p class="text-sm font-medium text-yellow-900">Orphaned Files</p>
+                <p class="text-2xl font-bold text-yellow-600" data-test="orphan-count">
+                  {@health_report.summary.orphaned_files}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-blue-50 p-4 rounded-lg">
+            <div class="flex items-center">
+              <.icon name="hero-document-text" class="h-6 w-6 text-blue-600 mr-2" />
+              <div>
+                <p class="text-sm font-medium text-blue-900">Total Documents</p>
+                <p class="text-2xl font-bold text-blue-600" data-test="total-count">
+                  {@health_report.summary.total_documents}
+                </p>
+              </div>
             </div>
           </div>
         </div>
 
-        <%= if @health_report do %>
-          <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
-            <div class="bg-green-50 p-4 rounded-lg">
-              <div class="flex items-center">
-                <.icon name="hero-check-circle" class="h-6 w-6 text-green-600 mr-2" />
-                <div>
-                  <p class="text-sm font-medium text-green-900">Valid Documents</p>
-                  <p class="text-2xl font-bold text-green-600" data-test="valid-count">
-                    {@health_report.summary.valid_documents}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div class="bg-red-50 p-4 rounded-lg">
-              <div class="flex items-center">
-                <.icon name="hero-x-circle" class="h-6 w-6 text-red-600 mr-2" />
-                <div>
-                  <p class="text-sm font-medium text-red-900">Broken Links</p>
-                  <p class="text-2xl font-bold text-red-600" data-test="broken-count">
-                    {@health_report.summary.broken_links}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div class="bg-yellow-50 p-4 rounded-lg">
-              <div class="flex items-center">
-                <.icon name="hero-exclamation-triangle" class="h-6 w-6 text-yellow-600 mr-2" />
-                <div>
-                  <p class="text-sm font-medium text-yellow-900">Orphaned Files</p>
-                  <p class="text-2xl font-bold text-yellow-600" data-test="orphan-count">
-                    {@health_report.summary.orphaned_files}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div class="bg-blue-50 p-4 rounded-lg">
-              <div class="flex items-center">
-                <.icon name="hero-document-text" class="h-6 w-6 text-blue-600 mr-2" />
-                <div>
-                  <p class="text-sm font-medium text-blue-900">Total Documents</p>
-                  <p class="text-2xl font-bold text-blue-600" data-test="total-count">
-                    {@health_report.summary.total_documents}
-                  </p>
-                </div>
-              </div>
-            </div>
+        <div class="mt-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-white/[0.03] p-3 rounded">
+            <p class="text-sm text-gray-600">Link Success Rate</p>
+            <p class="text-lg font-semibold text-white">
+              {@health_report.summary.link_success_rate}%
+            </p>
           </div>
-
-          <div class="mt-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div class="bg-white/[0.03] p-3 rounded">
-              <p class="text-sm text-gray-600">Link Success Rate</p>
-              <p class="text-lg font-semibold text-white">
-                {@health_report.summary.link_success_rate}%
-              </p>
-            </div>
-            <div class="bg-white/[0.03] p-3 rounded">
-              <p class="text-sm text-gray-600">Last Updated</p>
-              <p class="text-lg font-semibold text-white">
-                {Calendar.strftime(@health_report.generated_at, "%Y-%m-%d %H:%M:%S UTC")}
-              </p>
-            </div>
-          </div>
-        <% else %>
-          <div class="text-center py-8">
-            <.icon
-              name="hero-document-magnifying-glass"
-              class="h-12 w-12 text-gray-400 mx-auto mb-4"
-            />
-            <p class="text-gray-500 mb-4">No health report available yet.</p>
-            <button
-              phx-click="run_health_check"
-              class="bg-blue-600 text-white px-4 py-2 rounded-md text-sm hover:bg-blue-700"
-            >
-              Run First Health Check
-            </button>
-          </div>
-        <% end %>
-      </div>
-    </div>
-
-    <%= if @health_report do %>
-      <!-- Filters and Controls -->
-      <div class="bg-white/[0.03] rounded-lg">
-        <div class="px-4 py-5 sm:p-6">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-3 sm:space-y-0">
-            <div class="flex space-x-2">
-              <button
-                phx-click="filter_docs"
-                phx-value-filter="all"
-                class={[
-                  "px-3 py-2 rounded-md text-sm font-medium",
-                  (@filter == "all" && "bg-blue-500/10 text-blue-300") ||
-                    "text-gray-500 hover:text-gray-300"
-                ]}
-              >
-                All ({@health_report.summary.total_documents})
-              </button>
-              <button
-                phx-click="filter_docs"
-                phx-value-filter="valid"
-                class={[
-                  "px-3 py-2 rounded-md text-sm font-medium",
-                  (@filter == "valid" && "bg-green-500/10 text-green-300") ||
-                    "text-gray-500 hover:text-gray-300"
-                ]}
-              >
-                Valid ({@health_report.summary.valid_documents})
-              </button>
-              <button
-                phx-click="filter_docs"
-                phx-value-filter="broken"
-                class={[
-                  "px-3 py-2 rounded-md text-sm font-medium",
-                  (@filter == "broken" && "bg-red-500/10 text-red-300") ||
-                    "text-gray-500 hover:text-gray-300"
-                ]}
-              >
-                Broken ({@health_report.summary.broken_documents})
-              </button>
-              <button
-                phx-click="filter_docs"
-                phx-value-filter="orphan"
-                class={[
-                  "px-3 py-2 rounded-md text-sm font-medium",
-                  (@filter == "orphan" && "bg-yellow-500/10 text-yellow-300") ||
-                    "text-gray-500 hover:text-gray-300"
-                ]}
-              >
-                Orphaned ({@health_report.summary.orphaned_files})
-              </button>
-            </div>
+          <div class="bg-white/[0.03] p-3 rounded">
+            <p class="text-sm text-gray-600">Last Updated</p>
+            <p class="text-lg font-semibold text-white">
+              {Calendar.strftime(@health_report.generated_at, "%Y-%m-%d %H:%M:%S UTC")}
+            </p>
           </div>
         </div>
-      </div>
-      
-<!-- Documentation Table -->
-      <div class="bg-white/[0.03] rounded-lg">
-        <div class="px-4 py-5 sm:p-6">
-          <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-white/5">
-              <thead class="bg-gray-50">
-                <tr>
-                  <th
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer"
-                    phx-click="sort_docs"
-                    phx-value-sort_by="path"
-                  >
-                    <div class="flex items-center space-x-1">
-                      <span>Path</span>
-                      <.icon
-                        :if={@sort_by == "path"}
-                        name={(@sort_order == "asc" && "hero-chevron-up") || "hero-chevron-down"}
-                        class="h-4 w-4"
-                      />
-                    </div>
-                  </th>
-                  <th
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer"
-                    phx-click="sort_docs"
-                    phx-value-sort_by="type"
-                  >
-                    <div class="flex items-center space-x-1">
-                      <span>Type</span>
-                      <.icon
-                        :if={@sort_by == "type"}
-                        name={(@sort_order == "asc" && "hero-chevron-up") || "hero-chevron-down"}
-                        class="h-4 w-4"
-                      />
-                    </div>
-                  </th>
-                  <th
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer"
-                    phx-click="sort_docs"
-                    phx-value-sort_by="status"
-                  >
-                    <div class="flex items-center space-x-1">
-                      <span>Status</span>
-                      <.icon
-                        :if={@sort_by == "status"}
-                        name={(@sort_order == "asc" && "hero-chevron-up") || "hero-chevron-down"}
-                        class="h-4 w-4"
-                      />
-                    </div>
-                  </th>
-                  <th
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer"
-                    phx-click="sort_docs"
-                    phx-value-sort_by="issues"
-                  >
-                    <div class="flex items-center space-x-1">
-                      <span>Issues</span>
-                      <.icon
-                        :if={@sort_by == "issues"}
-                        name={(@sort_order == "asc" && "hero-chevron-up") || "hero-chevron-down"}
-                        class="h-4 w-4"
-                      />
-                    </div>
-                  </th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Links/Images
-                  </th>
-                  <th
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer"
-                    phx-click="sort_docs"
-                    phx-value-sort_by="last_modified"
-                  >
-                    <div class="flex items-center space-x-1">
-                      <span>Last Modified</span>
-                      <.icon
-                        :if={@sort_by == "last_modified"}
-                        name={(@sort_order == "asc" && "hero-chevron-up") || "hero-chevron-down"}
-                        class="h-4 w-4"
-                      />
-                    </div>
-                  </th>
-                </tr>
-              </thead>
-              <tbody class="bg-white divide-y divide-white/5">
-                <%= for doc <- filtered_docs(@health_report, @filter) |> sorted_docs(@sort_by, @sort_order) do %>
-                  <tr
-                    data-test={"doc-row-#{doc.path |> String.replace("/", "-")}"}
-                    class="hover:bg-white/5"
-                  >
-                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">
-                      <div class="flex items-center">
-                        <.icon name="hero-document-text" class="h-4 w-4 text-gray-400 mr-2" />
-                        <span class="truncate max-w-xs" title={doc.path}>
-                          {doc.path}
-                        </span>
-                      </div>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-500/10 text-gray-300">
-                        {String.capitalize(to_string(doc.type))}
-                      </span>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap">
-                      <div class="flex items-center">
-                        <.icon name={status_icon(doc.status)} class="h-4 w-4 mr-1" />
-                        <span class={[
-                          "px-2 inline-flex text-xs leading-5 font-semibold rounded-full",
-                          status_badge_class(doc.status)
-                        ]}>
-                          {String.capitalize(to_string(doc.status))}
-                        </span>
-                      </div>
-                    </td>
-                    <td class="px-6 py-4 text-sm text-gray-500">
-                      <%= if length(doc.issues) > 0 do %>
-                        <div class="space-y-1 max-w-xs">
-                          <%= for issue <- Enum.take(doc.issues, 3) do %>
-                            <div class="text-xs text-red-600">
-                              <span class="text-red-600">•</span> {issue}
-                            </div>
-                          <% end %>
-                          <%= if length(doc.issues) > 3 do %>
-                            <div class="text-xs text-gray-400">
-                              ... and {length(doc.issues) - 3} more
-                            </div>
-                          <% end %>
-                        </div>
-                      <% else %>
-                        <span class="text-gray-400">No issues</span>
-                      <% end %>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      <div class="flex space-x-2">
-                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-blue-500/10 text-blue-300">
-                          <.icon name="hero-link" class="h-3 w-3 mr-1" />
-                          {Map.get(doc, :link_count, 0)}
-                        </span>
-                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-purple-500/10 text-purple-300">
-                          <.icon name="hero-photo" class="h-3 w-3 mr-1" />
-                          {Map.get(doc, :image_count, 0)}
-                        </span>
-                      </div>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      <div>
-                        {Calendar.strftime(doc.last_modified, "%Y-%m-%d-%H-%M-%S")}
-                        <div class="text-xs text-gray-400">
-                          {Calendar.strftime(doc.last_modified, "%H:%M:%S")}
-                        </div>
-                      </div>
-                    </td>
-                  </tr>
-                <% end %>
-              </tbody>
-            </table>
-
-            <%= if length(filtered_docs(@health_report, @filter)) == 0 do %>
-              <div class="text-center py-8">
-                <.icon
-                  name="hero-document-magnifying-glass"
-                  class="h-12 w-12 text-gray-400 mx-auto mb-4"
-                />
-                <p class="text-gray-500">No documents match the current filter.</p>
-              </div>
-            <% end %>
-          </div>
-        </div>
-      </div>
-      
-<!-- Link Validation Details -->
-      <%= if @health_report.validation_summary do %>
-        <div class="border-t border-white/5 px-4 py-5 sm:p-6">
-          <h4 class="text-md font-medium text-white mb-3">Link Validation Details</h4>
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
-            <div>
-              <p class="text-gray-500">Internal Links</p>
-              <p class="font-semibold">{@health_report.validation_summary.by_type.internal}</p>
-            </div>
-            <div>
-              <p class="text-gray-500">External Links</p>
-              <p class="font-semibold">{@health_report.validation_summary.by_type.external}</p>
-            </div>
-            <div>
-              <p class="text-gray-500">Anchor Links</p>
-              <p class="font-semibold">{@health_report.validation_summary.by_type.anchor}</p>
-            </div>
-            <div>
-              <p class="text-gray-500">Image References</p>
-              <p class="font-semibold">{@health_report.validation_summary.by_type.image}</p>
-            </div>
-          </div>
+      <% else %>
+        <div class="text-center py-8">
+          <.icon
+            name="hero-document-magnifying-glass"
+            class="h-12 w-12 text-gray-400 mx-auto mb-4"
+          />
+          <p class="text-gray-500 mb-4">No health report available yet.</p>
+          <button
+            phx-click="run_health_check"
+            class="bg-blue-600 text-white px-4 py-2 rounded-md text-sm hover:bg-blue-700"
+          >
+            Run First Health Check
+          </button>
         </div>
       <% end %>
+    </div>
+  </div>
+
+  <%= if @health_report do %>
+    <!-- Filters and Controls -->
+    <div class="bg-white/[0.03] rounded-lg">
+      <div class="px-4 py-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-3 sm:space-y-0">
+          <div class="flex space-x-2">
+            <button
+              phx-click="filter_docs"
+              phx-value-filter="all"
+              class={[
+                "px-3 py-2 rounded-md text-sm font-medium",
+                (@filter == "all" && "bg-blue-500/10 text-blue-300") ||
+                  "text-gray-500 hover:text-gray-300"
+              ]}
+            >
+              All ({@health_report.summary.total_documents})
+            </button>
+            <button
+              phx-click="filter_docs"
+              phx-value-filter="valid"
+              class={[
+                "px-3 py-2 rounded-md text-sm font-medium",
+                (@filter == "valid" && "bg-green-500/10 text-green-300") ||
+                  "text-gray-500 hover:text-gray-300"
+              ]}
+            >
+              Valid ({@health_report.summary.valid_documents})
+            </button>
+            <button
+              phx-click="filter_docs"
+              phx-value-filter="broken"
+              class={[
+                "px-3 py-2 rounded-md text-sm font-medium",
+                (@filter == "broken" && "bg-red-500/10 text-red-300") ||
+                  "text-gray-500 hover:text-gray-300"
+              ]}
+            >
+              Broken ({@health_report.summary.broken_documents})
+            </button>
+            <button
+              phx-click="filter_docs"
+              phx-value-filter="orphan"
+              class={[
+                "px-3 py-2 rounded-md text-sm font-medium",
+                (@filter == "orphan" && "bg-yellow-500/10 text-yellow-300") ||
+                  "text-gray-500 hover:text-gray-300"
+              ]}
+            >
+              Orphaned ({@health_report.summary.orphaned_files})
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+<!-- Documentation Table -->
+    <div class="bg-white/[0.03] rounded-lg">
+      <div class="px-4 py-5 sm:p-6">
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-white/5">
+            <thead class="bg-gray-50">
+              <tr>
+                <th
+                  class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer"
+                  phx-click="sort_docs"
+                  phx-value-sort_by="path"
+                >
+                  <div class="flex items-center space-x-1">
+                    <span>Path</span>
+                    <.icon
+                      :if={@sort_by == "path"}
+                      name={(@sort_order == "asc" && "hero-chevron-up") || "hero-chevron-down"}
+                      class="h-4 w-4"
+                    />
+                  </div>
+                </th>
+                <th
+                  class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer"
+                  phx-click="sort_docs"
+                  phx-value-sort_by="type"
+                >
+                  <div class="flex items-center space-x-1">
+                    <span>Type</span>
+                    <.icon
+                      :if={@sort_by == "type"}
+                      name={(@sort_order == "asc" && "hero-chevron-up") || "hero-chevron-down"}
+                      class="h-4 w-4"
+                    />
+                  </div>
+                </th>
+                <th
+                  class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer"
+                  phx-click="sort_docs"
+                  phx-value-sort_by="status"
+                >
+                  <div class="flex items-center space-x-1">
+                    <span>Status</span>
+                    <.icon
+                      :if={@sort_by == "status"}
+                      name={(@sort_order == "asc" && "hero-chevron-up") || "hero-chevron-down"}
+                      class="h-4 w-4"
+                    />
+                  </div>
+                </th>
+                <th
+                  class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer"
+                  phx-click="sort_docs"
+                  phx-value-sort_by="issues"
+                >
+                  <div class="flex items-center space-x-1">
+                    <span>Issues</span>
+                    <.icon
+                      :if={@sort_by == "issues"}
+                      name={(@sort_order == "asc" && "hero-chevron-up") || "hero-chevron-down"}
+                      class="h-4 w-4"
+                    />
+                  </div>
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Links/Images
+                </th>
+                <th
+                  class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer"
+                  phx-click="sort_docs"
+                  phx-value-sort_by="last_modified"
+                >
+                  <div class="flex items-center space-x-1">
+                    <span>Last Modified</span>
+                    <.icon
+                      :if={@sort_by == "last_modified"}
+                      name={(@sort_order == "asc" && "hero-chevron-up") || "hero-chevron-down"}
+                      class="h-4 w-4"
+                    />
+                  </div>
+                </th>
+              </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-white/5">
+              <%= for doc <- filtered_docs(@health_report, @filter) |> sorted_docs(@sort_by, @sort_order) do %>
+                <tr
+                  data-test={"doc-row-#{doc.path |> String.replace("/", "-")}"}
+                  class="hover:bg-white/5"
+                >
+                  <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">
+                    <div class="flex items-center">
+                      <.icon name="hero-document-text" class="h-4 w-4 text-gray-400 mr-2" />
+                      <span class="truncate max-w-xs" title={doc.path}>
+                        {doc.path}
+                      </span>
+                    </div>
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-500/10 text-gray-300">
+                      {String.capitalize(to_string(doc.type))}
+                    </span>
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap">
+                    <div class="flex items-center">
+                      <.icon name={status_icon(doc.status)} class="h-4 w-4 mr-1" />
+                      <span class={[
+                        "px-2 inline-flex text-xs leading-5 font-semibold rounded-full",
+                        status_badge_class(doc.status)
+                      ]}>
+                        {String.capitalize(to_string(doc.status))}
+                      </span>
+                    </div>
+                  </td>
+                  <td class="px-6 py-4 text-sm text-gray-500">
+                    <%= if length(doc.issues) > 0 do %>
+                      <div class="space-y-1 max-w-xs">
+                        <%= for issue <- Enum.take(doc.issues, 3) do %>
+                          <div class="text-xs text-red-600">
+                            <span class="text-red-600">•</span> {issue}
+                          </div>
+                        <% end %>
+                        <%= if length(doc.issues) > 3 do %>
+                          <div class="text-xs text-gray-400">
+                            ... and {length(doc.issues) - 3} more
+                          </div>
+                        <% end %>
+                      </div>
+                    <% else %>
+                      <span class="text-gray-400">No issues</span>
+                    <% end %>
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <div class="flex space-x-2">
+                      <span class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-blue-500/10 text-blue-300">
+                        <.icon name="hero-link" class="h-3 w-3 mr-1" />
+                        {Map.get(doc, :link_count, 0)}
+                      </span>
+                      <span class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-purple-500/10 text-purple-300">
+                        <.icon name="hero-photo" class="h-3 w-3 mr-1" />
+                        {Map.get(doc, :image_count, 0)}
+                      </span>
+                    </div>
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <div>
+                      {Calendar.strftime(doc.last_modified, "%Y-%m-%d-%H-%M-%S")}
+                      <div class="text-xs text-gray-400">
+                        {Calendar.strftime(doc.last_modified, "%H:%M:%S")}
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+
+          <%= if length(filtered_docs(@health_report, @filter)) == 0 do %>
+            <div class="text-center py-8">
+              <.icon
+                name="hero-document-magnifying-glass"
+                class="h-12 w-12 text-gray-400 mx-auto mb-4"
+              />
+              <p class="text-gray-500">No documents match the current filter.</p>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+    
+<!-- Link Validation Details -->
+    <%= if @health_report.validation_summary do %>
+      <div class="border-t border-white/5 px-4 py-5 sm:p-6">
+        <h4 class="text-md font-medium text-white mb-3">Link Validation Details</h4>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+          <div>
+            <p class="text-gray-500">Internal Links</p>
+            <p class="font-semibold">{@health_report.validation_summary.by_type.internal}</p>
+          </div>
+          <div>
+            <p class="text-gray-500">External Links</p>
+            <p class="font-semibold">{@health_report.validation_summary.by_type.external}</p>
+          </div>
+          <div>
+            <p class="text-gray-500">Anchor Links</p>
+            <p class="font-semibold">{@health_report.validation_summary.by_type.anchor}</p>
+          </div>
+          <div>
+            <p class="text-gray-500">Image References</p>
+            <p class="font-semibold">{@health_report.validation_summary.by_type.image}</p>
+          </div>
+        </div>
+      </div>
     <% end %>
+  <% end %>
 </div>

@@ -791,7 +791,8 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
               "Autoevolve completed: exit_code=#{exit_code}, output_size=#{String.length(output)}"
             )
           rescue
-            e in [RuntimeError, ErlangError] -> Logger.warning("Autoevolve task failed: #{inspect(e)}")
+            e in [RuntimeError, ErlangError] ->
+              Logger.warning("Autoevolve task failed: #{inspect(e)}")
           end
         end
       )

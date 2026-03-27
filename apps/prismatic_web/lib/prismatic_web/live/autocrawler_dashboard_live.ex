@@ -23,16 +23,16 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
 
   use PrismaticWeb, :live_view
 
-  require Logger
-
   import PrismaticWeb.CoreComponents
-
-  # NOTE(PLAT-19007): AutoCrawler modules (Orchestrator, EvidenceLedger) pending
-  # These will be integrated when the AutoCrawler supervision tree is complete
 
   alias Prismatic.AutoCrawler.EvidenceLedger
   alias Prismatic.AutoCrawler.FetchSupervisor
   alias Prismatic.AutoCrawler.Planner
+
+  require Logger
+
+  # NOTE(PLAT-19007): AutoCrawler modules (Orchestrator, EvidenceLedger) pending
+  # These will be integrated when the AutoCrawler supervision tree is complete
 
   # Update every 2 seconds
   @update_interval 2_000

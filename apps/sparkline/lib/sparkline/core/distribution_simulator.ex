@@ -179,7 +179,8 @@ defmodule Sparkline.Core.DistributionSimulator do
   end
 
   # Simulate a single engagement outcome
-  defp simulate_single_engagement(confidence, platform, audience, goal) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_single_engagement(confidence, platform, audience, goal) do
     # Base engagement from confidence score
     # Scale to realistic engagement numbers
     base = confidence * 1000

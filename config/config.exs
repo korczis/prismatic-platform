@@ -133,6 +133,12 @@ config :libcluster,
     ]
   ]
 
+# StreamLoggerBackend: all-level log streaming for LiveView consumption
+# Broadcasts to PubSub "log_stream" topic with circular ETS buffer
+config :logger, Prismatic.ErrorLedger.StreamLoggerBackend,
+  level: :info,
+  max_buffer: 500
+
 config :logger, :console,
   format: "$time $metadata[$level] $message\n",
   metadata: []
@@ -145,12 +151,6 @@ config :logger,
   compile_time_purge_matching: [
     [level_lower_than: :debug]
   ]
-
-# StreamLoggerBackend: all-level log streaming for LiveView consumption
-# Broadcasts to PubSub "log_stream" topic with circular ETS buffer
-config :logger, Prismatic.ErrorLedger.StreamLoggerBackend,
-  level: :info,
-  max_buffer: 500
 
 # Register text/event-stream MIME type for SSE endpoints
 config :mime, :types, %{
@@ -725,12 +725,6 @@ config :prismatic_web, PrismaticWeb.Accounts.TokenCleanup,
   # Delete up to 1000 tokens per batch
   batch_size: 1000
 
-# Configures the endpoint
-# Gettext i18n configuration
-config :prismatic_web, PrismaticWeb.Gettext,
-  default_locale: "en",
-  locales: ~w(en cs)
-
 config :prismatic_web, PrismaticWeb.Endpoint,
   url: [host: "localhost"],
   adapter: Bandit.PhoenixAdapter,
@@ -740,6 +734,12 @@ config :prismatic_web, PrismaticWeb.Endpoint,
   ],
   pubsub_server: Prismatic.PubSub,
   live_view: [signing_salt: "ilo7Cqhy"]
+
+# Configures the endpoint
+# Gettext i18n configuration
+config :prismatic_web, PrismaticWeb.Gettext,
+  default_locale: "en",
+  locales: ~w(en cs)
 
 # LLM Rate Limiter Configuration
 # ============================================================================

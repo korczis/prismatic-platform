@@ -12,10 +12,10 @@ defmodule PrismaticWeb.OsintCasesLive do
 
   use PrismaticWeb, :live_view
 
-  require Logger
-
   alias Prismatic.Investigations
   alias PrismaticWeb.Components.OsintInvestigationForm
+
+  require Logger
 
   @allowed_sort_fields ~w(identifier status priority inserted_at updated_at)
   @allowed_filter_values ~w(initialized running completed failed low normal high critical email url ico person organization)
@@ -232,8 +232,6 @@ defmodule PrismaticWeb.OsintCasesLive do
   defp parse_filter_value(value) when is_binary(value) do
     if value in @allowed_filter_values do
       String.to_existing_atom(value)
-    else
-      nil
     end
   end
 

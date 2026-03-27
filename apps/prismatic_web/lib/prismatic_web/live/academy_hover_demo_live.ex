@@ -20,11 +20,11 @@ defmodule PrismaticWeb.AcademyHoverDemoLive do
 
   use PrismaticWeb, :live_view
 
-  # ZERO: Bounded allowlist for hover card sizes
-  @known_sizes %{"small" => :small, "medium" => :medium, "large" => :large}
-
   alias PrismaticAcademy.TopicRegistry
   alias PrismaticWeb.Components.AcademyTopicHoverComponent
+
+  # ZERO: Bounded allowlist for hover card sizes
+  @known_sizes %{"small" => :small, "medium" => :medium, "large" => :large}
 
   @impl true
   def mount(_params, _session, socket) do

@@ -159,93 +159,93 @@ defmodule PrismaticWeb.LearnRouterLive do
         </div>
       </div>
     <% else %>
-    <div class="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm" phx-click="close_learn">
-      <!-- Learn Drawer -->
-      <div
-        class="fixed right-0 top-0 h-full w-[60%] bg-background border-l border-border shadow-xl"
-        phx-click="noop"
-      >
-        <!-- Header -->
-        <div class="flex items-center justify-between p-4 border-b border-border">
-          <div class="flex items-center gap-2">
-            <.icon name="hero-academic-cap" class="h-6 w-6 text-primary" />
-            <h2 class="text-lg font-semibold">
-              {format_learn_title(@learn_target)}
-            </h2>
-          </div>
+      <div class="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm" phx-click="close_learn">
+        <!-- Learn Drawer -->
+        <div
+          class="fixed right-0 top-0 h-full w-[60%] bg-background border-l border-border shadow-xl"
+          phx-click="noop"
+        >
+          <!-- Header -->
+          <div class="flex items-center justify-between p-4 border-b border-border">
+            <div class="flex items-center gap-2">
+              <.icon name="hero-academic-cap" class="h-6 w-6 text-primary" />
+              <h2 class="text-lg font-semibold">
+                {format_learn_title(@learn_target)}
+              </h2>
+            </div>
 
-          <div class="flex items-center gap-2">
-            <!-- Mode Switcher -->
-            <div :if={mode_switcher_visible?(@learn_target)} class="flex items-center gap-1">
+            <div class="flex items-center gap-2">
+              <!-- Mode Switcher -->
+              <div :if={mode_switcher_visible?(@learn_target)} class="flex items-center gap-1">
+                <button
+                  :for={mode <- available_modes(@learn_target)}
+                  phx-click="switch_mode"
+                  phx-value-mode={mode}
+                  class={[
+                    "px-3 py-1 text-sm rounded transition-colors",
+                    if(@resolved_mode == mode, do: "bg-primary text-primary-foreground", else: "hover:bg-accent")
+                  ]}
+                >
+                  {String.capitalize(mode)}
+                </button>
+              </div>
+
               <button
-                :for={mode <- available_modes(@learn_target)}
-                phx-click="switch_mode"
-                phx-value-mode={mode}
-                class={[
-                  "px-3 py-1 text-sm rounded transition-colors",
-                  if(@resolved_mode == mode, do: "bg-primary text-primary-foreground", else: "hover:bg-accent")
-                ]}
+                phx-click="close_learn"
+                class="p-2 hover:bg-accent rounded transition-colors"
               >
-                {String.capitalize(mode)}
+                <.icon name="hero-x-mark" class="h-4 w-4" />
               </button>
             </div>
-
-            <button
-              phx-click="close_learn"
-              class="p-2 hover:bg-accent rounded transition-colors"
-            >
-              <.icon name="hero-x-mark" class="h-4 w-4" />
-            </button>
-          </div>
-        </div>
-        
-    <!-- Content -->
-        <div class="flex-1 overflow-hidden">
-          <!-- Tab Navigation -->
-          <div class="flex border-b border-border">
-            <button
-              :for={tab <- available_tabs(@resolved_mode)}
-              phx-click="switch_tab"
-              phx-value-tab={tab}
-              class={[
-                "px-4 py-2 text-sm font-medium transition-colors",
-                if(@current_tab == tab,
-                  do: "border-b-2 border-primary text-primary",
-                  else: "text-muted-foreground hover:text-foreground"
-                )
-              ]}
-            >
-              {format_tab_name(tab)}
-            </button>
           </div>
           
+    <!-- Content -->
+          <div class="flex-1 overflow-hidden">
+            <!-- Tab Navigation -->
+            <div class="flex border-b border-border">
+              <button
+                :for={tab <- available_tabs(@resolved_mode)}
+                phx-click="switch_tab"
+                phx-value-tab={tab}
+                class={[
+                  "px-4 py-2 text-sm font-medium transition-colors",
+                  if(@current_tab == tab,
+                    do: "border-b-2 border-primary text-primary",
+                    else: "text-muted-foreground hover:text-foreground"
+                  )
+                ]}
+              >
+                {format_tab_name(tab)}
+              </button>
+            </div>
+            
     <!-- Tab Content -->
-          <div class="p-4 h-full overflow-auto">
-            <div :if={@loading} class="flex items-center justify-center py-8">
-              <div class="animate-spin rounded-full h-8 w-8 border-2 border-primary border-t-transparent"></div>
-            </div>
+            <div class="p-4 h-full overflow-auto">
+              <div :if={@loading} class="flex items-center justify-center py-8">
+                <div class="animate-spin rounded-full h-8 w-8 border-2 border-primary border-t-transparent"></div>
+              </div>
 
-            <div :if={@error} class="bg-destructive/15 text-destructive p-4 rounded-md">
-              <h3 class="font-semibold mb-2">Error Loading Learn Content</h3>
-              <p>{@error}</p>
-              <p :if={@supported_types} class="mt-2 text-sm">
-                Supported types: {Enum.join(@supported_types, ", ")}
-              </p>
-            </div>
-            
+              <div :if={@error} class="bg-destructive/15 text-destructive p-4 rounded-md">
+                <h3 class="font-semibold mb-2">Error Loading Learn Content</h3>
+                <p>{@error}</p>
+                <p :if={@supported_types} class="mt-2 text-sm">
+                  Supported types: {Enum.join(@supported_types, ", ")}
+                </p>
+              </div>
+              
     <!-- Academy Tab -->
-            <div :if={@current_tab == "understanding" and !@loading and !@error}>
-              {render_academy_content(assigns)}
-            </div>
-            
+              <div :if={@current_tab == "understanding" and !@loading and !@error}>
+                {render_academy_content(assigns)}
+              </div>
+              
     <!-- Labs Tab -->
-            <div :if={@current_tab == "try" and !@loading and !@error}>
-              {render_labs_content(assigns)}
+              <div :if={@current_tab == "try" and !@loading and !@error}>
+                {render_labs_content(assigns)}
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
     <% end %>
     """
   end
@@ -317,12 +317,12 @@ defmodule PrismaticWeb.LearnRouterLive do
     modes = if has_academy_content?(learn_target.type, learn_target.slug), do: ["academy" | modes], else: modes
     modes = if has_labs_content?(learn_target.type, learn_target.slug), do: ["labs" | modes], else: modes
 
-    if length(modes) > 1, do: ["auto" | modes], else: modes
+    if match?([_, _ | _], modes), do: ["auto" | modes], else: modes
   end
 
   # Check if mode switcher should be visible
   defp mode_switcher_visible?(learn_target) do
-    length(available_modes(learn_target)) > 1
+    match?([_, _ | _], available_modes(learn_target))
   end
 
   # Get available tabs for mode
@@ -449,7 +449,8 @@ defmodule PrismaticWeb.LearnRouterLive do
           parameters: [
             %{name: "threshold", type: "range", min: 0, max: 1000, default: 750},
             %{name: "time_window", type: "select", options: ["1h", "6h", "24h"], default: "24h"},
-            %{name: "domain", type: "text", default: "example.com"} # REAL:DOCTEST_OK - documentation/test example
+            # REAL:DOCTEST_OK - documentation/test example
+            %{name: "domain", type: "text", default: "example.com"}
           ],
           api_endpoint: "risk/analyze"
         }

@@ -86,7 +86,7 @@ defmodule Prismatic.DD.SourceRegistry do
   # Private helpers
   # ---------------------------------------------------------------------------
 
-  @spec safe_call((() -> term())) :: {:ok, term()} | {:error, String.t()}
+  @spec safe_call((-> term())) :: {:ok, term()} | {:error, String.t()}
   defp safe_call(fun) when is_function(fun, 0) do
     result = fun.()
 

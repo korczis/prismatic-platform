@@ -444,170 +444,170 @@ defmodule PrismaticWeb.DD.BulkLive do
             Updated {format_time(@last_refreshed)}
           </div>
         </:actions>
-
+        
     <!-- Active Seeding Alert -->
-      <%= if not Enum.empty?(@active_seedings) do %>
-        <div class="mb-4 bg-yellow-500/10 border border-yellow-500/20 rounded-lg p-4">
-          <div class="flex items-center gap-2 mb-2">
-            <div class="animate-spin">
-              <.icon name="hero-arrow-path-solid" class="w-5 h-5 text-yellow-400" />
+        <%= if not Enum.empty?(@active_seedings) do %>
+          <div class="mb-4 bg-yellow-500/10 border border-yellow-500/20 rounded-lg p-4">
+            <div class="flex items-center gap-2 mb-2">
+              <div class="animate-spin">
+                <.icon name="hero-arrow-path-solid" class="w-5 h-5 text-yellow-400" />
+              </div>
+              <h3 class="text-sm font-semibold text-yellow-400">Active Seeding Operations</h3>
             </div>
-            <h3 class="text-sm font-semibold text-yellow-400">Active Seeding Operations</h3>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <%= for group_key <- MapSet.to_list(@active_seedings) do %>
-              <% group_label = Enum.find(@groups, &(&1.key == group_key))[:label] || group_key %>
-              <% progress = Map.get(@seeding_progress, group_key, %{}) %>
-              <span class="inline-flex items-center gap-1 px-2 py-1 bg-yellow-500/20 text-yellow-300 text-xs rounded-full">
-                {group_label}: {Map.get(progress, :progress, 0)}%
-              </span>
-            <% end %>
-          </div>
-        </div>
-      <% end %>
-      
-    <!-- Summary Stats -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
-        <div class="bg-white/[0.03] border border-white/5 rounded-lg p-4">
-          <div class="text-sm text-gray-400">Total Entities</div>
-          <div class="text-2xl font-bold text-white mt-1">{format_number(@total_entities)}</div>
-        </div>
-        <div class="bg-white/[0.03] border border-white/5 rounded-lg p-4">
-          <div class="text-sm text-gray-400">Relationships</div>
-          <div class="text-2xl font-bold text-white mt-1">{format_number(@total_relationships)}</div>
-        </div>
-        <div class="bg-white/[0.03] border border-white/5 rounded-lg p-4">
-          <div class="text-sm text-gray-400">Groups Seeded</div>
-          <div class="text-2xl font-bold text-white mt-1">
-            {Enum.count(@group_data, &(&1.status == :completed))} / {length(@groups)}
-          </div>
-        </div>
-        <div class="bg-white/[0.03] border border-white/5 rounded-lg p-4">
-          <div class="text-sm text-gray-400">Entity Types</div>
-          <div class="text-2xl font-bold text-white mt-1">{map_size(@type_counts)}</div>
-        </div>
-      </div>
-      
-    <!-- Type Breakdown (if any data) -->
-      <%= if map_size(@type_counts) > 0 do %>
-        <div class="bg-white/[0.03] border border-white/5 rounded-lg p-4 mb-6">
-          <h3 class="text-sm font-medium text-gray-300 mb-3">Entity Type Distribution</h3>
-          <div class="flex flex-wrap gap-3">
-            <%= for {type, count} <- Enum.sort_by(@type_counts, fn {_k, v} -> -v end) do %>
-              <div class="flex items-center gap-2 bg-white/[0.03] rounded-md px-3 py-1.5">
-                <span class="text-sm text-gray-400 capitalize">{type}</span>
-                <span class="text-sm font-semibold text-white">{format_number(count)}</span>
-              </div>
-            <% end %>
-          </div>
-        </div>
-      <% end %>
-      
-    <!-- Group Cards Grid -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4">
-        <%= for group <- @group_data do %>
-          <% is_seeding = group.key in @active_seedings %>
-          <% progress = Map.get(@seeding_progress, group.key, %{}) %>
-
-          <div class="bg-white/[0.03] border border-white/5 rounded-lg p-4 hover:bg-white/[0.05] hover:border-white/10 transition-all">
-            <!-- Group Header -->
-            <div class="flex items-start justify-between mb-3">
-              <.link
-                navigate={~p"/hub/dd/entities?group=#{group.key}"}
-                class="flex items-center gap-2 hover:opacity-80 transition-opacity"
-              >
-                <div class={"w-8 h-8 rounded-lg flex items-center justify-center #{status_icon_bg(group.status)}"}>
-                  <.icon name={group.icon} class="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 class="text-sm font-semibold text-white hover:text-blue-400 transition-colors">
-                    {group.label}
-                  </h3>
-                </div>
-              </.link>
-              <!-- Status Badge -->
-              <span class={"inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium border #{status_color(group.status)}"}>
-                <span class={"w-1.5 h-1.5 rounded-full #{status_dot_color(group.status)}"}></span>
-                {status_label(group.status)}
-              </span>
-            </div>
-            
-    <!-- Description -->
-            <p class="text-xs text-gray-500 mb-3">{group.description}</p>
-            
-    <!-- Progress Bar (if seeding) -->
-            <%= if is_seeding do %>
-              <div class="mb-3">
-                <div class="flex items-center justify-between text-xs text-gray-400 mb-1">
-                  <span>Progress</span>
-                  <span>{Map.get(progress, :progress, 0)}%</span>
-                </div>
-                <div class="w-full bg-gray-700 rounded-full h-2">
-                  <div
-                    class="bg-blue-500 h-2 rounded-full transition-all duration-300"
-                    style={"width: #{Map.get(progress, :progress, 0)}%"}
-                  >
-                  </div>
-                </div>
-                <div class="flex items-center justify-between text-xs text-gray-500 mt-1">
-                  <span>{Map.get(progress, :processed, 0)} / {Map.get(progress, :total, 0)}</span>
-                  <%= if Map.get(progress, :failed, 0) > 0 do %>
-                    <span class="text-red-400">{Map.get(progress, :failed, 0)} failed</span>
-                  <% end %>
-                </div>
-              </div>
-            <% end %>
-            
-    <!-- Count and Controls -->
-            <div class="flex items-end justify-between">
-              <div>
-                <div class="text-xs text-gray-500">Entities</div>
-                <div class="text-xl font-bold text-white">{format_number(group.count)}</div>
-              </div>
-              
-    <!-- Seed Controls -->
-              <div class="flex items-center gap-2">
-                <%= if is_seeding do %>
-                  <button
-                    phx-click="stop_group"
-                    phx-value-group={group.key}
-                    class="p-1 text-red-400 hover:text-red-300 transition-colors"
-                    title="Stop seeding"
-                  >
-                    <.icon name="hero-stop-solid" class="w-4 h-4" />
-                  </button>
-                  <div class="animate-spin">
-                    <.icon name="hero-arrow-path-solid" class="w-4 h-4 text-yellow-400" />
-                  </div>
-                <% else %>
-                  <button
-                    phx-click="seed_group"
-                    phx-value-group={group.key}
-                    disabled={not Enum.empty?(@active_seedings) and group.key not in @active_seedings}
-                    class="p-1 text-blue-400 hover:text-blue-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                    title="Start seeding"
-                  >
-                    <.icon name="hero-play-solid" class="w-4 h-4" />
-                  </button>
-                  <.link
-                    navigate={~p"/hub/dd/entities?group=#{group.key}"}
-                    class="p-1 text-gray-400 hover:text-gray-300 transition-colors"
-                    title="View entities"
-                  >
-                    <.icon name="hero-arrow-right-solid" class="w-4 h-4" />
-                  </.link>
-                <% end %>
-              </div>
+            <div class="flex flex-wrap gap-2">
+              <%= for group_key <- MapSet.to_list(@active_seedings) do %>
+                <% group_label = Enum.find(@groups, &(&1.key == group_key))[:label] || group_key %>
+                <% progress = Map.get(@seeding_progress, group_key, %{}) %>
+                <span class="inline-flex items-center gap-1 px-2 py-1 bg-yellow-500/20 text-yellow-300 text-xs rounded-full">
+                  {group_label}: {Map.get(progress, :progress, 0)}%
+                </span>
+              <% end %>
             </div>
           </div>
         <% end %>
-      </div>
-      
+        
+    <!-- Summary Stats -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+          <div class="bg-white/[0.03] border border-white/5 rounded-lg p-4">
+            <div class="text-sm text-gray-400">Total Entities</div>
+            <div class="text-2xl font-bold text-white mt-1">{format_number(@total_entities)}</div>
+          </div>
+          <div class="bg-white/[0.03] border border-white/5 rounded-lg p-4">
+            <div class="text-sm text-gray-400">Relationships</div>
+            <div class="text-2xl font-bold text-white mt-1">{format_number(@total_relationships)}</div>
+          </div>
+          <div class="bg-white/[0.03] border border-white/5 rounded-lg p-4">
+            <div class="text-sm text-gray-400">Groups Seeded</div>
+            <div class="text-2xl font-bold text-white mt-1">
+              {Enum.count(@group_data, &(&1.status == :completed))} / {length(@groups)}
+            </div>
+          </div>
+          <div class="bg-white/[0.03] border border-white/5 rounded-lg p-4">
+            <div class="text-sm text-gray-400">Entity Types</div>
+            <div class="text-2xl font-bold text-white mt-1">{map_size(@type_counts)}</div>
+          </div>
+        </div>
+        
+    <!-- Type Breakdown (if any data) -->
+        <%= if map_size(@type_counts) > 0 do %>
+          <div class="bg-white/[0.03] border border-white/5 rounded-lg p-4 mb-6">
+            <h3 class="text-sm font-medium text-gray-300 mb-3">Entity Type Distribution</h3>
+            <div class="flex flex-wrap gap-3">
+              <%= for {type, count} <- Enum.sort_by(@type_counts, fn {_k, v} -> -v end) do %>
+                <div class="flex items-center gap-2 bg-white/[0.03] rounded-md px-3 py-1.5">
+                  <span class="text-sm text-gray-400 capitalize">{type}</span>
+                  <span class="text-sm font-semibold text-white">{format_number(count)}</span>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+        
+    <!-- Group Cards Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4">
+          <%= for group <- @group_data do %>
+            <% is_seeding = group.key in @active_seedings %>
+            <% progress = Map.get(@seeding_progress, group.key, %{}) %>
+
+            <div class="bg-white/[0.03] border border-white/5 rounded-lg p-4 hover:bg-white/[0.05] hover:border-white/10 transition-all">
+              <!-- Group Header -->
+              <div class="flex items-start justify-between mb-3">
+                <.link
+                  navigate={~p"/hub/dd/entities?group=#{group.key}"}
+                  class="flex items-center gap-2 hover:opacity-80 transition-opacity"
+                >
+                  <div class={"w-8 h-8 rounded-lg flex items-center justify-center #{status_icon_bg(group.status)}"}>
+                    <.icon name={group.icon} class="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h3 class="text-sm font-semibold text-white hover:text-blue-400 transition-colors">
+                      {group.label}
+                    </h3>
+                  </div>
+                </.link>
+                <!-- Status Badge -->
+                <span class={"inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium border #{status_color(group.status)}"}>
+                  <span class={"w-1.5 h-1.5 rounded-full #{status_dot_color(group.status)}"}></span>
+                  {status_label(group.status)}
+                </span>
+              </div>
+              
+    <!-- Description -->
+              <p class="text-xs text-gray-500 mb-3">{group.description}</p>
+              
+    <!-- Progress Bar (if seeding) -->
+              <%= if is_seeding do %>
+                <div class="mb-3">
+                  <div class="flex items-center justify-between text-xs text-gray-400 mb-1">
+                    <span>Progress</span>
+                    <span>{Map.get(progress, :progress, 0)}%</span>
+                  </div>
+                  <div class="w-full bg-gray-700 rounded-full h-2">
+                    <div
+                      class="bg-blue-500 h-2 rounded-full transition-all duration-300"
+                      style={"width: #{Map.get(progress, :progress, 0)}%"}
+                    >
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between text-xs text-gray-500 mt-1">
+                    <span>{Map.get(progress, :processed, 0)} / {Map.get(progress, :total, 0)}</span>
+                    <%= if Map.get(progress, :failed, 0) > 0 do %>
+                      <span class="text-red-400">{Map.get(progress, :failed, 0)} failed</span>
+                    <% end %>
+                  </div>
+                </div>
+              <% end %>
+              
+    <!-- Count and Controls -->
+              <div class="flex items-end justify-between">
+                <div>
+                  <div class="text-xs text-gray-500">Entities</div>
+                  <div class="text-xl font-bold text-white">{format_number(group.count)}</div>
+                </div>
+                
+    <!-- Seed Controls -->
+                <div class="flex items-center gap-2">
+                  <%= if is_seeding do %>
+                    <button
+                      phx-click="stop_group"
+                      phx-value-group={group.key}
+                      class="p-1 text-red-400 hover:text-red-300 transition-colors"
+                      title="Stop seeding"
+                    >
+                      <.icon name="hero-stop-solid" class="w-4 h-4" />
+                    </button>
+                    <div class="animate-spin">
+                      <.icon name="hero-arrow-path-solid" class="w-4 h-4 text-yellow-400" />
+                    </div>
+                  <% else %>
+                    <button
+                      phx-click="seed_group"
+                      phx-value-group={group.key}
+                      disabled={not Enum.empty?(@active_seedings) and group.key not in @active_seedings}
+                      class="p-1 text-blue-400 hover:text-blue-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      title="Start seeding"
+                    >
+                      <.icon name="hero-play-solid" class="w-4 h-4" />
+                    </button>
+                    <.link
+                      navigate={~p"/hub/dd/entities?group=#{group.key}"}
+                      class="p-1 text-gray-400 hover:text-gray-300 transition-colors"
+                      title="View entities"
+                    >
+                      <.icon name="hero-arrow-right-solid" class="w-4 h-4" />
+                    </.link>
+                  <% end %>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        </div>
+        
     <!-- Footer Info -->
-      <div class="mt-6 text-center text-xs text-gray-600">
-        Auto-refreshes every {div(@refresh_interval_ms, 1_000)} seconds.
-        Data source: {if @postgres_enabled, do: "PostgreSQL (write-through)", else: "ETS (in-memory)"}.
-      </div>
+        <div class="mt-6 text-center text-xs text-gray-600">
+          Auto-refreshes every {div(@refresh_interval_ms, 1_000)} seconds.
+          Data source: {if @postgres_enabled, do: "PostgreSQL (write-through)", else: "ETS (in-memory)"}.
+        </div>
       </.page_chrome>
     </div>
     """

@@ -34,7 +34,9 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.Socket.Broadcast
   alias Prismatic.ErrorLedger.PatternTracker
+  alias Prismatic.Singularity.SupervisionIntrospector
   alias PrismaticSystem.StreamBroadcaster
 
   @max_feed_entries 100
@@ -174,35 +176,31 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
   end
 
   @impl true
-  def handle_info(%Phoenix.Socket.Broadcast{topic: "errors", event: "new_error", payload: event}, socket) do
+  def handle_info(%Broadcast{topic: "errors", event: "new_error", payload: event}, socket) do
     if socket.assigns.paused do
       {:noreply, socket}
     else
       entry = build_entry_from_error(event)
 
-      feed =
-        [entry | socket.assigns.feed]
-        |> Enum.take(@max_feed_entries)
+      feed = Enum.take([entry | socket.assigns.feed], @max_feed_entries)
 
       {:noreply, assign(socket, :feed, feed)}
     end
   end
 
-  def handle_info(%Phoenix.Socket.Broadcast{topic: "log_stream", event: "new_log", payload: event}, socket) do
+  def handle_info(%Broadcast{topic: "log_stream", event: "new_log", payload: event}, socket) do
     if socket.assigns.paused || !socket.assigns.all_levels do
       {:noreply, socket}
     else
       entry = build_entry_from_log_stream(event)
 
-      feed =
-        [entry | socket.assigns.feed]
-        |> Enum.take(@max_feed_entries)
+      feed = Enum.take([entry | socket.assigns.feed], @max_feed_entries)
 
       {:noreply, assign(socket, :feed, feed)}
     end
   end
 
-  def handle_info(%Phoenix.Socket.Broadcast{topic: "error_patterns", payload: payload}, socket) do
+  def handle_info(%Broadcast{topic: "error_patterns", payload: payload}, socket) do
     {:ok, patterns} = PatternTracker.recent_patterns(minutes: 60)
     {:ok, summary} = PatternTracker.summary()
 
@@ -223,7 +221,7 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
     {:noreply, socket}
   end
 
-  def handle_info(%Phoenix.Socket.Broadcast{topic: "health_monitor", payload: {:health_check_complete, summary}}, socket) do
+  def handle_info(%Broadcast{topic: "health_monitor", payload: {:health_check_complete, summary}}, socket) do
     status =
       cond do
         Map.get(summary, :unhealthy, 0) > 0 -> :unhealthy
@@ -242,11 +240,11 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
           message: "Health status changed: #{prev_status} -> #{status}",
           component: "HealthMonitor",
           app: :prismatic,
-          timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second),
           node: node()
         }
 
-        feed = [entry | socket.assigns.feed] |> Enum.take(@max_feed_entries)
+        feed = Enum.take([entry | socket.assigns.feed], @max_feed_entries)
         assign(socket, feed: feed, health_status: status, prev_health_status: prev_status)
       else
         assign(socket, health_status: status, prev_health_status: prev_status)
@@ -262,9 +260,7 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
     else
       crash_entry = build_crash_entry(event)
 
-      crash_events =
-        [crash_entry | socket.assigns.crash_events]
-        |> Enum.take(@max_crash_entries)
+      crash_events = Enum.take([crash_entry | socket.assigns.crash_events], @max_crash_entries)
 
       {:noreply, assign(socket, :crash_events, crash_events)}
     end
@@ -293,7 +289,7 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
       message: to_string(Map.get(event, :message, "")),
       component: Map.get(event, :component, "unknown"),
       app: extract_app_from_event(event),
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       node: Map.get(event, :node, node())
     }
   end
@@ -305,7 +301,7 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
       message: to_string(Map.get(event, :message, "")),
       component: Map.get(event, :module, "unknown"),
       app: Map.get(event, :app),
-      timestamp: Map.get(event, :timestamp, DateTime.utc_now() |> DateTime.truncate(:second)),
+      timestamp: Map.get(event, :timestamp, DateTime.truncate(DateTime.utc_now(), :second)),
       node: Map.get(event, :node, node())
     }
   end
@@ -326,15 +322,21 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
 
   defp extract_app_from_event(event) do
     case Map.get(event, :app) do
-      nil -> nil
+      nil ->
+        nil
+
       app when is_binary(app) ->
         try do
           String.to_existing_atom(app)
         rescue
           ArgumentError -> nil
         end
-      app when is_atom(app) -> app
-      _ -> nil
+
+      app when is_atom(app) ->
+        app
+
+      _ ->
+        nil
     end
   end
 
@@ -378,41 +380,37 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
   end
 
   defp load_remediation_stats do
-    try do
-      case Prismatic.Singularity.RemediationRegistry.stats() do
-        {:ok, stats} -> stats
-        _ -> %{}
-      end
-    rescue
+    case Prismatic.Singularity.RemediationRegistry.stats() do
+      {:ok, stats} -> stats
       _ -> %{}
     end
+  rescue
+    _ -> %{}
   end
 
   defp load_supervision_summary do
-    try do
-      case Prismatic.Singularity.SupervisionIntrospector.summary() do
-        {:ok, summary} ->
-          rs =
-            try do
-              case Prismatic.Singularity.SupervisionIntrospector.restart_stats() do
-                {:ok, r} -> r
-                _ -> %{}
-              end
-            rescue
+    case SupervisionIntrospector.summary() do
+      {:ok, summary} ->
+        rs =
+          try do
+            case SupervisionIntrospector.restart_stats() do
+              {:ok, r} -> r
               _ -> %{}
             end
+          rescue
+            _ -> %{}
+          end
 
-          Map.merge(summary, %{
-            restarts_1h: Map.get(rs, :total_restarts_1h, 0),
-            restarts_24h: Map.get(rs, :total_restarts_24h, 0)
-          })
+        Map.merge(summary, %{
+          restarts_1h: Map.get(rs, :total_restarts_1h, 0),
+          restarts_24h: Map.get(rs, :total_restarts_24h, 0)
+        })
 
-        _ ->
-          %{}
-      end
-    rescue
-      _ -> %{}
+      _ ->
+        %{}
     end
+  rescue
+    _ -> %{}
   end
 
   @impl true
@@ -460,7 +458,8 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
               checked={@all_levels}
               phx-click="toggle_all_levels"
             />
-            <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-800 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+            <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-800 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600">
+            </div>
             <span class="ms-3 text-sm font-medium text-gray-300">All levels</span>
           </label>
         </div>
@@ -485,8 +484,20 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
         <%!-- Search Input (Flowbite dark input with icon) --%>
         <div class="relative flex-1 min-w-[200px] max-w-md">
           <div class="absolute inset-y-0 start-0 flex items-center ps-3 pointer-events-none">
-            <svg class="w-4 h-4 text-gray-400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20">
-              <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z"/>
+            <svg
+              class="w-4 h-4 text-gray-400"
+              aria-hidden="true"
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 20 20"
+            >
+              <path
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z"
+              />
             </svg>
           </div>
           <input
@@ -655,7 +666,9 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
                     <%= for pattern <- @patterns do %>
                       <div class={"px-3 py-2 #{if pattern.is_new, do: "bg-red-500/10 border-l-2 border-red-500", else: ""}"}>
                         <div class="flex items-center justify-between">
-                          <span class={"text-xs font-medium #{level_badge_class(pattern.level)} px-2 py-0.5 rounded"}>{pattern.level}</span>
+                          <span class={"text-xs font-medium #{level_badge_class(pattern.level)} px-2 py-0.5 rounded"}>
+                            {pattern.level}
+                          </span>
                           <div class="flex items-center gap-2">
                             <%= if pattern.is_new do %>
                               <span class="text-xs text-red-400 font-bold animate-pulse">NEW</span>
@@ -664,7 +677,9 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
                           </div>
                         </div>
                         <p class="mt-1 text-xs text-gray-400 font-mono truncate" title={pattern.key}>{pattern.module}</p>
-                        <p class="mt-0.5 text-xs text-gray-500 truncate" title={pattern.reason_prefix}>{String.slice(pattern.reason_prefix, 0, 80)}</p>
+                        <p class="mt-0.5 text-xs text-gray-500 truncate" title={pattern.reason_prefix}>
+                          {String.slice(pattern.reason_prefix, 0, 80)}
+                        </p>
                         <div class="mt-1 flex items-center justify-between text-xs text-gray-600">
                           <span>last: {Calendar.strftime(pattern.last_seen, "%H:%M:%S")}</span>
                           <span>recent: {Map.get(pattern, :recent_count, 0)}</span>
@@ -681,8 +696,7 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
           <div class="bg-white/[0.03] rounded-lg overflow-hidden">
             <div class="px-4 py-3 border-b border-white/5 flex items-center justify-between">
               <h2 class="text-sm font-semibold text-white flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-orange-500"></span>
-                SASL / Crashes
+                <span class="w-2 h-2 rounded-full bg-orange-500"></span> SASL / Crashes
               </h2>
               <button phx-click="toggle_crashes" class="text-xs text-gray-400 hover:text-white">
                 {if @show_crashes, do: "Hide", else: "Show"}
@@ -710,7 +724,9 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
                           </div>
                         </div>
                         <p class="mt-1 text-xs text-gray-400 font-mono truncate">{crash.source}</p>
-                        <p class="mt-0.5 text-xs text-gray-500 truncate" title={crash.message}>{String.slice(crash.message, 0, 100)}</p>
+                        <p class="mt-0.5 text-xs text-gray-500 truncate" title={crash.message}>
+                          {String.slice(crash.message, 0, 100)}
+                        </p>
                       </div>
                     <% end %>
                   </div>

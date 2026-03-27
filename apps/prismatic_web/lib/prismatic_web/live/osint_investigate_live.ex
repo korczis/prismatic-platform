@@ -8,9 +8,9 @@ defmodule PrismaticWeb.OsintInvestigateLive do
 
   use PrismaticWeb, :live_view
 
-  require Logger
-
   alias PrismaticWeb.Contexts.OsintPersistent
+
+  require Logger
 
   # Enterprise configuration
   @default_page_size 25
@@ -224,6 +224,7 @@ defmodule PrismaticWeb.OsintInvestigateLive do
 
       {:error, reason} ->
         require Logger
+
         Logger.warning("Failed to load investigation details for #{investigation.id}: #{inspect(reason)}")
         assign(socket, :investigation_details, %{})
     end

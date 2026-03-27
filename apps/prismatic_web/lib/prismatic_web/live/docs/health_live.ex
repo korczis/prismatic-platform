@@ -18,6 +18,7 @@ defmodule PrismaticWeb.Docs.HealthLive do
       rescue
         e ->
           require Logger
+
           Logger.warning("HealthLive mount data load failed: #{inspect(e)}")
           nil
       end

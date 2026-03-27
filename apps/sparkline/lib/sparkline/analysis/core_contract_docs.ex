@@ -197,7 +197,8 @@ defmodule Sparkline.Analysis.CoreContractDocs do
     end
   end
 
-  defp mock_core_result do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp mock_core_result do
     %{
       api_version: "1.0.0",
       analysis_mode: "core",

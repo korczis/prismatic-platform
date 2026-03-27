@@ -196,7 +196,10 @@ defmodule Prismatic.DD.EntityGraph do
 
   @spec fetch_ownership_chain_data(String.t() | nil, non_neg_integer()) :: list()
   defp fetch_ownership_chain_data(nil, _depth) do
-    Logger.warning("[EntityGraph] Ownership chain requested without target entity, returning empty")
+    Logger.warning(
+      "[EntityGraph] Ownership chain requested without target entity, returning empty"
+    )
+
     []
   end
 
@@ -341,7 +344,7 @@ defmodule Prismatic.DD.EntityGraph do
     end
   end
 
-  @spec safe_call((() -> term())) :: {:ok, term()} | {:error, String.t()}
+  @spec safe_call((-> term())) :: {:ok, term()} | {:error, String.t()}
   defp safe_call(fun) when is_function(fun, 0) do
     result = fun.()
 

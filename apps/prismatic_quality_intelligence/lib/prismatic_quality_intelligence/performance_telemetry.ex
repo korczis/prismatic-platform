@@ -389,11 +389,11 @@ defmodule PrismaticQualityIntelligence.PerformanceTelemetry do
 
   @doc false
   def handle_phoenix_telemetry(
-         [:phoenix, :router, :dispatch, :stop],
-         measurements,
-         metadata,
-         _config
-       ) do
+        [:phoenix, :router, :dispatch, :stop],
+        measurements,
+        metadata,
+        _config
+      ) do
     duration_ms = System.convert_time_unit(measurements.duration, :native, :millisecond)
 
     record_page_load(metadata.route, duration_ms, %{
@@ -404,11 +404,11 @@ defmodule PrismaticQualityIntelligence.PerformanceTelemetry do
 
   @doc false
   def handle_phoenix_telemetry(
-         [:phoenix_live_view, :mount, :stop],
-         measurements,
-         metadata,
-         _config
-       ) do
+        [:phoenix_live_view, :mount, :stop],
+        measurements,
+        metadata,
+        _config
+      ) do
     duration_ms = System.convert_time_unit(measurements.duration, :native, :millisecond)
 
     record_liveview_mount(metadata.socket.view, duration_ms, %{

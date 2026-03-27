@@ -432,6 +432,7 @@ defmodule PrismaticWeb.Contexts.GlossaryContext do
   rescue
     e in [UndefinedFunctionError, ArgumentError, BadMapError, RuntimeError] ->
       require Logger
+
       Logger.warning("#{__MODULE__}.find_related_academy_topics/1 failed: #{Exception.message(e)}")
       []
   end

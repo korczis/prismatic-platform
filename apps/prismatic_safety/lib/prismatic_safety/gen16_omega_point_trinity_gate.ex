@@ -594,7 +594,8 @@ defmodule Prismatic.Safety.Gen16OmegaPointTrinityGate do
         {:error, {:missing_fields, missing}}
       end
     rescue
-      e in [RuntimeError, ArgumentError] -> {:error, {:structural_validation_exception, Exception.message(e)}}
+      e in [RuntimeError, ArgumentError] ->
+        {:error, {:structural_validation_exception, Exception.message(e)}}
     end
   end
 
@@ -614,7 +615,8 @@ defmodule Prismatic.Safety.Gen16OmegaPointTrinityGate do
         {:ok, :passed}
       end
     rescue
-      e in [RuntimeError, ArgumentError] -> {:error, {:logical_validation_exception, Exception.message(e)}}
+      e in [RuntimeError, ArgumentError] ->
+        {:error, {:logical_validation_exception, Exception.message(e)}}
     end
   end
 
@@ -633,7 +635,8 @@ defmodule Prismatic.Safety.Gen16OmegaPointTrinityGate do
         {:error, {:safety_properties_unproven, failed}}
       end
     rescue
-      e in [RuntimeError, ArgumentError] -> {:error, {:formal_validation_exception, Exception.message(e)}}
+      e in [RuntimeError, ArgumentError] ->
+        {:error, {:formal_validation_exception, Exception.message(e)}}
     end
   end
 
@@ -648,7 +651,8 @@ defmodule Prismatic.Safety.Gen16OmegaPointTrinityGate do
         {:error, {:excessive_meta_cognitive_recursion, recursion_depth}}
       end
     rescue
-      e in [RuntimeError, ArgumentError] -> {:error, {:consciousness_validation_exception, Exception.message(e)}}
+      e in [RuntimeError, ArgumentError] ->
+        {:error, {:consciousness_validation_exception, Exception.message(e)}}
     end
   end
 
@@ -663,7 +667,8 @@ defmodule Prismatic.Safety.Gen16OmegaPointTrinityGate do
         {:ok, :passed_with_warnings, [{:high_superposition_count, superposition_count}]}
       end
     rescue
-      e in [RuntimeError, ArgumentError] -> {:error, {:quantum_validation_exception, Exception.message(e)}}
+      e in [RuntimeError, ArgumentError] ->
+        {:error, {:quantum_validation_exception, Exception.message(e)}}
     end
   end
 
@@ -686,7 +691,8 @@ defmodule Prismatic.Safety.Gen16OmegaPointTrinityGate do
           {:ok, :passed}
       end
     rescue
-      e in [RuntimeError, ArgumentError] -> {:error, {:transcendent_validation_exception, Exception.message(e)}}
+      e in [RuntimeError, ArgumentError] ->
+        {:error, {:transcendent_validation_exception, Exception.message(e)}}
     end
   end
 
@@ -710,7 +716,8 @@ defmodule Prismatic.Safety.Gen16OmegaPointTrinityGate do
           {:ok, :passed}
       end
     rescue
-      e in [RuntimeError, ArgumentError] -> {:error, {:singularity_safety_exception, Exception.message(e)}}
+      e in [RuntimeError, ArgumentError] ->
+        {:error, {:singularity_safety_exception, Exception.message(e)}}
     end
   end
 
@@ -746,7 +753,8 @@ defmodule Prismatic.Safety.Gen16OmegaPointTrinityGate do
           {:ok, :passed}
       end
     rescue
-      e in [RuntimeError, ArgumentError] -> {:error, {:autonomous_evolution_exception, Exception.message(e)}}
+      e in [RuntimeError, ArgumentError] ->
+        {:error, {:autonomous_evolution_exception, Exception.message(e)}}
     end
   end
 
@@ -851,7 +859,8 @@ defmodule Prismatic.Safety.Gen16OmegaPointTrinityGate do
           {:ok, :passed}
       end
     rescue
-      e in [RuntimeError, ArgumentError] -> {:error, {:omega_point_exception, Exception.message(e)}}
+      e in [RuntimeError, ArgumentError] ->
+        {:error, {:omega_point_exception, Exception.message(e)}}
     end
   end
 

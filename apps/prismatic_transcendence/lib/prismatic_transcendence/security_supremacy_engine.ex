@@ -710,8 +710,7 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
           decision_autonomy_transcendence: state.consciousness_state.decision_autonomy > 95.0,
           learning_integration_transcendence:
             state.consciousness_state.learning_integration > 95.0,
-          predictive_consciousness_active:
-            state.consciousness_state.predictive_insights != []
+          predictive_consciousness_active: state.consciousness_state.predictive_insights != []
         },
 
         # Evolution Status

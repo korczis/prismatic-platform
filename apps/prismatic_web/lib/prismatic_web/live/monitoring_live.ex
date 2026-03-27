@@ -52,7 +52,8 @@ defmodule PrismaticWeb.MonitoringLive do
 
     cpu_usage =
       try do
-        :erlang.statistics(:scheduler_wall_time)
+        :scheduler_wall_time
+        |> :erlang.statistics()
         |> Enum.map(fn {_id, active, total} ->
           if total > 0, do: active / total * 100, else: 0.0
         end)

@@ -34,9 +34,14 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
 
   # ZERO: Bounded allowlist for tab navigation
   @known_tabs %{
-    "overview" => :overview, "items" => :items, "trends" => :trends,
-    "heatmap" => :heatmap, "alerts" => :alerts, "todo" => :todo,
-    "complexity" => :complexity, "velocity" => :velocity
+    "overview" => :overview,
+    "items" => :items,
+    "trends" => :trends,
+    "heatmap" => :heatmap,
+    "alerts" => :alerts,
+    "todo" => :todo,
+    "complexity" => :complexity,
+    "velocity" => :velocity
   }
 
   @qdp_total_eliminated 905

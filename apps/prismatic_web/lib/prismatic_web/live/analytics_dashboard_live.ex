@@ -223,8 +223,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
       Logger.warning("[AnalyticsDashboard] Failed to load data (#{kind}): #{inspect(reason)}")
 
       # Still show the dashboard with defaults instead of error banner
-      socket
-      |> assign(:loading, false)
+      assign(socket, :loading, false)
   end
 
   # NMND: Load data with comprehensive fallback for consistent experience

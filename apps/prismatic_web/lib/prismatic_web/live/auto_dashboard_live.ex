@@ -22,9 +22,9 @@ defmodule PrismaticWeb.AutoDashboardLive do
 
   use PrismaticWeb, :live_view
 
-  require Logger
-
   alias Prismatic.Auto.Coordinator
+
+  require Logger
 
   @refresh_interval 5000
   @pubsub_topics ["auto:status", "auto:work_item", "auto:queue", "auto:history", "auto:progress"]
@@ -164,64 +164,64 @@ defmodule PrismaticWeb.AutoDashboardLive do
           <p class="text-sm text-gray-400">Autonomous GitLab issue processing</p>
         </div>
         <div class="flex items-center gap-3">
-          <%= render_status_badge(assigns) %>
-          <%= render_controls(assigns) %>
+          {render_status_badge(assigns)}
+          {render_controls(assigns)}
         </div>
       </div>
-
-      <!-- Stats Bar -->
+      
+    <!-- Stats Bar -->
       <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
         <div class="bg-gray-900 border border-gray-700 rounded-lg p-4">
           <p class="text-xs text-gray-400 uppercase">Status</p>
-          <p class="text-lg font-bold"><%= status_text(@status) %></p>
+          <p class="text-lg font-bold">{status_text(@status)}</p>
         </div>
         <div class="bg-gray-900 border border-gray-700 rounded-lg p-4">
           <p class="text-xs text-gray-400 uppercase">Cycles</p>
-          <p class="text-lg font-bold"><%= @cycle_count %></p>
+          <p class="text-lg font-bold">{@cycle_count}</p>
         </div>
         <div class="bg-gray-900 border border-gray-700 rounded-lg p-4">
           <p class="text-xs text-gray-400 uppercase">Queue</p>
-          <p class="text-lg font-bold"><%= length(@queue) %></p>
+          <p class="text-lg font-bold">{length(@queue)}</p>
         </div>
         <div class="bg-gray-900 border border-gray-700 rounded-lg p-4">
           <p class="text-xs text-gray-400 uppercase">Completed</p>
-          <p class="text-lg font-bold text-green-400"><%= Enum.count(@history, &(&1.status == :completed)) %></p>
+          <p class="text-lg font-bold text-green-400">{Enum.count(@history, &(&1.status == :completed))}</p>
         </div>
         <div class="bg-gray-900 border border-gray-700 rounded-lg p-4">
           <p class="text-xs text-gray-400 uppercase">Errors</p>
-          <p class="text-lg font-bold text-red-400"><%= @error_count %></p>
+          <p class="text-lg font-bold text-red-400">{@error_count}</p>
         </div>
       </div>
-
-      <!-- GitLab Token Warning -->
+      
+    <!-- GitLab Token Warning -->
       <%= if not @has_gitlab_token do %>
         <div class="bg-yellow-900/30 border border-yellow-600 rounded-lg p-4 mb-6">
           <p class="text-yellow-200 font-medium">GITLAB_TOKEN not configured</p>
           <p class="text-sm text-yellow-300">Set GITLAB_TOKEN environment variable to enable GitLab issue fetching.</p>
         </div>
       <% end %>
-
-      <!-- Tab Navigation -->
+      
+    <!-- Tab Navigation -->
       <div class="flex gap-1 mb-6 border-b border-gray-700">
         <.tab_button tab="overview" active={@active_tab} />
         <.tab_button tab="queue" active={@active_tab} />
         <.tab_button tab="history" active={@active_tab} />
         <.tab_button tab="log" active={@active_tab} />
       </div>
-
-      <!-- Tab Content -->
+      
+    <!-- Tab Content -->
       <div>
         <%= case @active_tab do %>
           <% "overview" -> %>
-            <%= render_overview(assigns) %>
+            {render_overview(assigns)}
           <% "queue" -> %>
-            <%= render_queue_tab(assigns) %>
+            {render_queue_tab(assigns)}
           <% "history" -> %>
-            <%= render_history_tab(assigns) %>
+            {render_history_tab(assigns)}
           <% "log" -> %>
-            <%= render_log_tab(assigns) %>
+            {render_log_tab(assigns)}
           <% _ -> %>
-            <%= render_overview(assigns) %>
+            {render_overview(assigns)}
         <% end %>
       </div>
     </div>
@@ -238,7 +238,7 @@ defmodule PrismaticWeb.AutoDashboardLive do
       "px-3 py-1 rounded-full text-sm font-medium",
       status_badge_class(@status)
     ]}>
-      <%= status_text(@status) %>
+      {status_text(@status)}
     </span>
     """
   end
@@ -247,19 +247,31 @@ defmodule PrismaticWeb.AutoDashboardLive do
     ~H"""
     <div class="flex gap-2">
       <%= if @status == :idle or @status == :paused do %>
-        <button phx-click="start_loop" class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm font-medium">
+        <button
+          phx-click="start_loop"
+          class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm font-medium"
+        >
           Start
         </button>
       <% end %>
       <%= if @status == :running do %>
-        <button phx-click="pause_loop" class="px-4 py-2 bg-yellow-600 hover:bg-yellow-700 text-white rounded-lg text-sm font-medium">
+        <button
+          phx-click="pause_loop"
+          class="px-4 py-2 bg-yellow-600 hover:bg-yellow-700 text-white rounded-lg text-sm font-medium"
+        >
           Pause
         </button>
-        <button phx-click="stop_loop" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-medium">
+        <button
+          phx-click="stop_loop"
+          class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-medium"
+        >
           Stop
         </button>
       <% end %>
-      <button phx-click="refresh_queue" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium">
+      <button
+        phx-click="refresh_queue"
+        class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium"
+      >
         Refresh
       </button>
     </div>
@@ -275,18 +287,18 @@ defmodule PrismaticWeb.AutoDashboardLive do
         <%= if @current_item do %>
           <div class="space-y-3">
             <div class="flex items-center gap-2">
-              <%= render_priority_badge(Map.get(@current_item, :priority, :medium)) %>
-              <span class="text-white font-medium"><%= @current_item.title %></span>
+              {render_priority_badge(Map.get(@current_item, :priority, :medium))}
+              <span class="text-white font-medium">{@current_item.title}</span>
             </div>
             <div class="text-sm text-gray-400">
-              <span>Issue #<%= @current_item.gitlab_iid %></span>
+              <span>Issue #{@current_item.gitlab_iid}</span>
               <span class="mx-2">|</span>
               <span class={phase_color(@current_item.status)}>
-                <%= phase_text(@current_item.status) %>
+                {phase_text(@current_item.status)}
               </span>
             </div>
             <%= if @current_item.branch_name do %>
-              <p class="text-xs text-gray-500 font-mono"><%= @current_item.branch_name %></p>
+              <p class="text-xs text-gray-500 font-mono">{@current_item.branch_name}</p>
             <% end %>
             <%= if @current_item.gitlab_url do %>
               <a href={@current_item.gitlab_url} target="_blank" class="text-blue-400 hover:text-blue-300 text-sm">
@@ -301,8 +313,8 @@ defmodule PrismaticWeb.AutoDashboardLive do
           <p class="text-gray-500 italic">No item in progress</p>
         <% end %>
       </div>
-
-      <!-- Recent Progress -->
+      
+    <!-- Recent Progress -->
       <div class="bg-gray-900 border border-gray-700 rounded-lg p-6">
         <h2 class="text-lg font-semibold mb-4 text-gray-200">Recent Progress</h2>
         <div class="space-y-2 max-h-64 overflow-y-auto">
@@ -312,22 +324,22 @@ defmodule PrismaticWeb.AutoDashboardLive do
             <%= for entry <- Enum.take(@progress_log, 10) do %>
               <div class="flex items-start gap-2 text-sm">
                 <span class="text-gray-500 font-mono text-xs whitespace-nowrap">
-                  <%= format_time(entry.timestamp) %>
+                  {format_time(entry.timestamp)}
                 </span>
                 <span class={["text-xs px-1.5 py-0.5 rounded", phase_badge_class(entry.status)]}>
-                  <%= entry.status %>
+                  {entry.status}
                 </span>
-                <span class="text-gray-300"><%= entry.message %></span>
+                <span class="text-gray-300">{entry.message}</span>
               </div>
             <% end %>
           <% end %>
         </div>
       </div>
-
-      <!-- Queue Preview -->
+      
+    <!-- Queue Preview -->
       <div class="bg-gray-900 border border-gray-700 rounded-lg p-6">
         <h2 class="text-lg font-semibold mb-4 text-gray-200">
-          Queue (<%= length(@queue) %> items)
+          Queue ({length(@queue)} items)
         </h2>
         <div class="space-y-2">
           <%= if @queue == [] do %>
@@ -335,22 +347,22 @@ defmodule PrismaticWeb.AutoDashboardLive do
           <% else %>
             <%= for item <- Enum.take(@queue, 5) do %>
               <div class="flex items-center gap-2 text-sm">
-                <%= render_priority_badge(item.priority) %>
-                <span class="text-gray-300 truncate"><%= item.title %></span>
-                <span class="text-gray-500 text-xs">#<%= item.gitlab_iid %></span>
+                {render_priority_badge(item.priority)}
+                <span class="text-gray-300 truncate">{item.title}</span>
+                <span class="text-gray-500 text-xs">#{item.gitlab_iid}</span>
               </div>
             <% end %>
             <%= if length(@queue) > 5 do %>
-              <p class="text-gray-500 text-sm">... and <%= length(@queue) - 5 %> more</p>
+              <p class="text-gray-500 text-sm">... and {length(@queue) - 5} more</p>
             <% end %>
           <% end %>
         </div>
       </div>
-
-      <!-- History Preview -->
+      
+    <!-- History Preview -->
       <div class="bg-gray-900 border border-gray-700 rounded-lg p-6">
         <h2 class="text-lg font-semibold mb-4 text-gray-200">
-          Recent History (<%= length(@history) %> items)
+          Recent History ({length(@history)} items)
         </h2>
         <div class="space-y-2">
           <%= if @history == [] do %>
@@ -358,11 +370,11 @@ defmodule PrismaticWeb.AutoDashboardLive do
           <% else %>
             <%= for item <- Enum.take(@history, 5) do %>
               <div class="flex items-center gap-2 text-sm">
-                <%= render_status_icon(item.status) %>
-                <span class="text-gray-300 truncate"><%= item.title %></span>
-                <span class="text-gray-500 text-xs">#<%= item.gitlab_iid %></span>
+                {render_status_icon(item.status)}
+                <span class="text-gray-300 truncate">{item.title}</span>
+                <span class="text-gray-500 text-xs">#{item.gitlab_iid}</span>
                 <%= if item.commit_sha do %>
-                  <span class="text-gray-500 font-mono text-xs"><%= String.slice(item.commit_sha, 0, 7) %></span>
+                  <span class="text-gray-500 font-mono text-xs">{String.slice(item.commit_sha, 0, 7)}</span>
                 <% end %>
               </div>
             <% end %>
@@ -392,16 +404,16 @@ defmodule PrismaticWeb.AutoDashboardLive do
           <%= for {item, idx} <- Enum.with_index(@queue) do %>
             <div class="p-4 hover:bg-gray-800/50">
               <div class="flex items-center gap-3">
-                <span class="text-gray-500 text-sm w-6"><%= idx + 1 %>.</span>
-                <%= render_priority_badge(item.priority) %>
+                <span class="text-gray-500 text-sm w-6">{idx + 1}.</span>
+                {render_priority_badge(item.priority)}
                 <div class="flex-1 min-w-0">
-                  <p class="text-white font-medium truncate"><%= item.title %></p>
+                  <p class="text-white font-medium truncate">{item.title}</p>
                   <p class="text-sm text-gray-400">
-                    #<%= item.gitlab_iid %>
+                    #{item.gitlab_iid}
                     <%= if item.labels != [] do %>
                       <span class="mx-1">|</span>
                       <%= for label <- Enum.take(item.labels || [], 3) do %>
-                        <span class="text-xs bg-gray-700 text-gray-300 px-1.5 py-0.5 rounded mr-1"><%= label %></span>
+                        <span class="text-xs bg-gray-700 text-gray-300 px-1.5 py-0.5 rounded mr-1">{label}</span>
                       <% end %>
                     <% end %>
                   </p>
@@ -435,24 +447,26 @@ defmodule PrismaticWeb.AutoDashboardLive do
           <%= for item <- @history do %>
             <div class="p-4 hover:bg-gray-800/50">
               <div class="flex items-center gap-3">
-                <%= render_status_icon(item.status) %>
+                {render_status_icon(item.status)}
                 <div class="flex-1 min-w-0">
-                  <p class="text-white font-medium truncate"><%= item.title %></p>
+                  <p class="text-white font-medium truncate">{item.title}</p>
                   <div class="flex items-center gap-2 text-sm text-gray-400">
-                    <span>#<%= item.gitlab_iid %></span>
+                    <span>#{item.gitlab_iid}</span>
                     <%= if item.commit_sha do %>
-                      <span class="font-mono text-xs bg-gray-800 px-1.5 py-0.5 rounded"><%= String.slice(item.commit_sha, 0, 7) %></span>
+                      <span class="font-mono text-xs bg-gray-800 px-1.5 py-0.5 rounded">
+                        {String.slice(item.commit_sha, 0, 7)}
+                      </span>
                     <% end %>
                     <%= if item.branch_name do %>
-                      <span class="text-xs text-gray-500"><%= item.branch_name %></span>
+                      <span class="text-xs text-gray-500">{item.branch_name}</span>
                     <% end %>
                     <%= if duration = Prismatic.Auto.WorkItem.duration(item) do %>
-                      <span class="text-xs"><%= div(duration, 60) %>m <%= rem(duration, 60) %>s</span>
+                      <span class="text-xs">{div(duration, 60)}m {rem(duration, 60)}s</span>
                     <% end %>
                   </div>
                 </div>
                 <%= if item.error do %>
-                  <span class="text-red-400 text-xs max-w-xs truncate"><%= item.error %></span>
+                  <span class="text-red-400 text-xs max-w-xs truncate">{item.error}</span>
                 <% end %>
               </div>
             </div>
@@ -476,13 +490,13 @@ defmodule PrismaticWeb.AutoDashboardLive do
           <%= for entry <- @progress_log do %>
             <div class="flex items-start gap-3 py-1">
               <span class="text-gray-500 text-xs whitespace-nowrap">
-                <%= format_time(entry.timestamp) %>
+                {format_time(entry.timestamp)}
               </span>
               <span class={["text-xs px-1.5 py-0.5 rounded whitespace-nowrap", phase_badge_class(entry.status)]}>
-                <%= entry.status %>
+                {entry.status}
               </span>
               <span class="text-gray-300">
-                #<%= entry.gitlab_iid %> - <%= entry.message %>
+                #{entry.gitlab_iid} - {entry.message}
               </span>
             </div>
           <% end %>
@@ -503,10 +517,13 @@ defmodule PrismaticWeb.AutoDashboardLive do
       phx-value-tab={@tab}
       class={[
         "px-4 py-2 text-sm font-medium border-b-2 -mb-px",
-        if(@tab == @active, do: "text-blue-400 border-blue-400", else: "text-gray-400 border-transparent hover:text-gray-300")
+        if(@tab == @active,
+          do: "text-blue-400 border-blue-400",
+          else: "text-gray-400 border-transparent hover:text-gray-300"
+        )
       ]}
     >
-      <%= String.capitalize(@tab) %>
+      {String.capitalize(@tab)}
     </button>
     """
   end
@@ -519,7 +536,7 @@ defmodule PrismaticWeb.AutoDashboardLive do
       "text-xs px-1.5 py-0.5 rounded font-medium",
       priority_badge_class(@priority)
     ]}>
-      <%= priority_text(@priority) %>
+      {priority_text(@priority)}
     </span>
     """
   end
@@ -532,7 +549,7 @@ defmodule PrismaticWeb.AutoDashboardLive do
       "w-5 h-5 flex items-center justify-center rounded-full text-xs",
       status_icon_class(@status)
     ]}>
-      <%= status_icon(@status) %>
+      {status_icon(@status)}
     </span>
     """
   end
@@ -542,17 +559,15 @@ defmodule PrismaticWeb.AutoDashboardLive do
   # ============================================================================
 
   defp fetch_coordinator_state do
-    try do
-      Coordinator.get_state()
-    rescue
-      e in [ArgumentError, RuntimeError] ->
-        Logger.warning("[AutoDashboardLive] Coordinator unavailable: #{Exception.message(e)}")
-        %{}
-    catch
-      :exit, {:noproc, _} ->
-        Logger.debug("[AutoDashboardLive] Coordinator not started yet")
-        %{}
-    end
+    Coordinator.get_state()
+  rescue
+    e in [ArgumentError, RuntimeError] ->
+      Logger.warning("[AutoDashboardLive] Coordinator unavailable: #{Exception.message(e)}")
+      %{}
+  catch
+    :exit, {:noproc, _} ->
+      Logger.debug("[AutoDashboardLive] Coordinator not started yet")
+      %{}
   end
 
   defp status_text(:idle), do: "Idle"

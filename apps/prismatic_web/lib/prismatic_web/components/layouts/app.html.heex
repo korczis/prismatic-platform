@@ -35,13 +35,17 @@
         ]}
       >
         <SC.sidebar_sublink href="/hub/osint" page_atoms={[:osint]}>{gettext("Hub")}</SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/hub/osint/analyze" page_atoms={[:osint_analyze]}>{gettext("Analyze")}</SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/osint/analyze" page_atoms={[:osint_analyze]}>
+          {gettext("Analyze")}
+        </SC.sidebar_sublink>
         <SC.sidebar_sublink href="/hub/osint/cases" page_atoms={[:osint_cases]}>{gettext("Cases")}</SC.sidebar_sublink>
         <SC.sidebar_sublink href="/hub/investigations" page_atoms={[:osint_investigations]}>
           {gettext("Investigations")}
         </SC.sidebar_sublink>
         <SC.sidebar_sublink href="/hub/osint/email" page_atoms={[:osint_email]}>{gettext("Email")}</SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/hub/osint/reports" page_atoms={[:osint_reports]}>{gettext("Reports")}</SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/osint/reports" page_atoms={[:osint_reports]}>
+          {gettext("Reports")}
+        </SC.sidebar_sublink>
         <SC.sidebar_sublink href="/hub/osint/graph" page_atoms={[:osint_graph]}>{gettext("Graph")}</SC.sidebar_sublink>
         <SC.sidebar_sublink
           href="/hub/osint/eu/providers"
@@ -50,7 +54,9 @@
         >
           {gettext("EU Providers")}
         </SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/hub/osint/toolbox" page_atoms={[:osint_toolbox]}>{gettext("Toolbox")}</SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/osint/toolbox" page_atoms={[:osint_toolbox]}>
+          {gettext("Toolbox")}
+        </SC.sidebar_sublink>
         <SC.sidebar_sublink href="/hub/osint/google-dorks" page_atoms={[:osint_google_dorks]}>
           {gettext("Google Dorks")}
         </SC.sidebar_sublink>
@@ -64,14 +70,19 @@
         page_atoms={[:dd, :due_diligence, :dd_cases, :dd_investigate, :dd_entities, :dd_graph, :dd_pipeline, :dd_bulk]}
       >
         <SC.sidebar_sublink href="/hub/dd" page_atoms={[:dd, :due_diligence]}>{gettext("Overview")}</SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/hub/dd/investigate" page_atoms={[:dd_investigate]}>{gettext("Investigate")}</SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/dd/investigate" page_atoms={[:dd_investigate]}>
+          {gettext("Investigate")}
+        </SC.sidebar_sublink>
         <SC.sidebar_sublink href="/hub/dd/cases" page_atoms={[:dd_cases]}>{gettext("Cases")}</SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/hub/dd/entities" page_atoms={[:dd_entities]}>{gettext("Entities")}</SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/dd/entities" page_atoms={[:dd_entities]}>
+          {gettext("Entities")}
+        </SC.sidebar_sublink>
         <SC.sidebar_sublink href="/hub/dd/graph" page_atoms={[:dd_graph]}>{gettext("Graph")}</SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/hub/dd/pipeline" page_atoms={[:dd_pipeline]}>{gettext("Pipeline")}</SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/dd/pipeline" page_atoms={[:dd_pipeline]}>
+          {gettext("Pipeline")}
+        </SC.sidebar_sublink>
         <SC.sidebar_sublink href="/hub/dd/bulk" page_atoms={[:dd_bulk]}>{gettext("Bulk Seeding")}</SC.sidebar_sublink>
       </SC.sidebar_dropdown>
-
     </SC.sidebar_section>
 
     <%!-- LEARNING --%>
@@ -84,7 +95,9 @@
         page_atoms={[:academy, :academy_cases]}
       >
         <SC.sidebar_sublink href="/hub/academy" page_atoms={[:academy]}>{gettext("Overview")}</SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/hub/academy/cases" page_atoms={[:academy_cases]}>{gettext("Cases")}</SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/academy/cases" page_atoms={[:academy_cases]}>
+          {gettext("Cases")}
+        </SC.sidebar_sublink>
       </SC.sidebar_dropdown>
 
       <SC.sidebar_link
@@ -112,7 +125,9 @@
         href_prefixes={["/hub/perimeter"]}
         page_atoms={[:perimeter, :perimeter_assets, :perimeter_compliance, :perimeter_easm]}
       >
-        <SC.sidebar_sublink href="/hub/perimeter/assets" page_atoms={[:perimeter_assets]}>{gettext("Assets")}</SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/perimeter/assets" page_atoms={[:perimeter_assets]}>
+          {gettext("Assets")}
+        </SC.sidebar_sublink>
         <SC.sidebar_sublink href="/hub/perimeter/compliance" page_atoms={[:perimeter_compliance]}>
           {gettext("Compliance")}
         </SC.sidebar_sublink>
@@ -241,7 +256,9 @@
         <SC.sidebar_sublink href="/hub/mycelial/dashboard" page_atoms={[:mycelial_dashboard]}>
           {gettext("Dashboard")}
         </SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/hub/mycelial/network" page_atoms={[:mycelial_network]}>{gettext("Network")}</SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/mycelial/network" page_atoms={[:mycelial_network]}>
+          {gettext("Network")}
+        </SC.sidebar_sublink>
         <SC.sidebar_sublink href="/hub/mycelial/living" page_atoms={[:mycelial_living]}>
           {gettext("Living Intelligence")}
         </SC.sidebar_sublink>

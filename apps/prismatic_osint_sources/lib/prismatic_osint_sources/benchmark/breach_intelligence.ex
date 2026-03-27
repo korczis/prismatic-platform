@@ -62,7 +62,8 @@ defmodule PrismaticOsintSources.Benchmark.BreachIntelligence do
   ]
 
   @sample_domains [
-    "example.com", # REAL:DOCTEST_OK - documentation/test example
+    # REAL:DOCTEST_OK - documentation/test example
+    "example.com",
     "sample.org",
     "demo.net",
     "benchmark.io",

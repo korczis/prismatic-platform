@@ -291,13 +291,23 @@ defmodule PrismaticWeb.AiDrift.DashboardLive do
     rescue
       e ->
         Logger.warning("AI Drift dashboard data load failed: #{inspect(e)}")
+
         empty_data = %{
-          detection_accuracy: 0, false_positive_rate: 0, policy_compliance: 0,
-          overall_health: 0, accuracy_trend: :stable, fp_rate_trend: :stable,
-          compliance_trend: :stable, health_trend: :stable, active_policies: [],
-          recent_deployments: [], calibration_metrics: %{},
-          recent_detections: [], active_alerts: []
+          detection_accuracy: 0,
+          false_positive_rate: 0,
+          policy_compliance: 0,
+          overall_health: 0,
+          accuracy_trend: :stable,
+          fp_rate_trend: :stable,
+          compliance_trend: :stable,
+          health_trend: :stable,
+          active_policies: [],
+          recent_deployments: [],
+          calibration_metrics: %{},
+          recent_detections: [],
+          active_alerts: []
         }
+
         socket
         |> assign(:dashboard_data, empty_data)
         |> assign(:real_time_detections, [])

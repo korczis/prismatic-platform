@@ -100,7 +100,10 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             end
 
           timeline_entries = try_dd_call(fn -> build_timeline(case_data) end, [])
-          digital_footprint_aggregate = try_dd_call(fn -> calculate_digital_footprint_aggregate(entities) end, %{contributing_entities: []})
+
+          digital_footprint_aggregate =
+            try_dd_call(fn -> calculate_digital_footprint_aggregate(entities) end, %{contributing_entities: []})
+
           progress_percentage = try_dd_call(fn -> calculate_case_progress(case_data, entities, graph) end, 0)
           active_tab = parse_tab_param(Map.get(params, "tab", "overview"))
           page_title = case_page_title(case_data, active_tab)
@@ -141,7 +144,28 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
         rescue
           e in [MatchError, ArgumentError, RuntimeError, KeyError, FunctionClauseError, ErlangError] ->
             Logger.warning("[CasesLiveNew] Error loading case detail #{case_id}: #{inspect(e)}")
-            {:noreply, socket |> put_flash(:error, "Error loading case details") |> assign(:view, :detail) |> assign(:case_data, case_data) |> assign(:case_entities, []) |> assign(:case_graph, []) |> assign(:readme, "") |> assign(:agents_md, "") |> assign(:active_tab, :overview) |> assign(:timeline_entries, []) |> assign(:digital_footprint_aggregate, %{contributing_entities: []}) |> assign(:progress_percentage, 0) |> assign(:show_add_entity, false) |> assign(:available_entities, []) |> assign(:editing_notes, false) |> assign(:editing_description, false) |> assign(:editing_tags, false) |> assign(:entity_search_query, "") |> assign(:entity_filter, :all) |> assign(:case_investigations, [])}
+
+            {:noreply,
+             socket
+             |> put_flash(:error, "Error loading case details")
+             |> assign(:view, :detail)
+             |> assign(:case_data, case_data)
+             |> assign(:case_entities, [])
+             |> assign(:case_graph, [])
+             |> assign(:readme, "")
+             |> assign(:agents_md, "")
+             |> assign(:active_tab, :overview)
+             |> assign(:timeline_entries, [])
+             |> assign(:digital_footprint_aggregate, %{contributing_entities: []})
+             |> assign(:progress_percentage, 0)
+             |> assign(:show_add_entity, false)
+             |> assign(:available_entities, [])
+             |> assign(:editing_notes, false)
+             |> assign(:editing_description, false)
+             |> assign(:editing_tags, false)
+             |> assign(:entity_search_query, "")
+             |> assign(:entity_filter, :all)
+             |> assign(:case_investigations, [])}
         end
 
       {:error, _reason} ->
@@ -696,19 +720,17 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   defp parse_case_status("closed"), do: :closed
   defp parse_case_status(_), do: nil
 
-  @spec try_dd_call((() -> term()), term()) :: term()
+  @spec try_dd_call((-> term()), term()) :: term()
   defp try_dd_call(fun, default \\ nil) do
-    try do
-      fun.()
-    rescue
-      e in [MatchError, ArgumentError, RuntimeError, ErlangError] ->
-        Logger.warning("[DD] Service call failed: #{Exception.message(e)}")
-        default
-    catch
-      :exit, reason ->
-        Logger.warning("[DD] Service call exited: #{inspect(reason)}")
-        default
-    end
+    fun.()
+  rescue
+    e in [MatchError, ArgumentError, RuntimeError, ErlangError] ->
+      Logger.warning("[DD] Service call failed: #{Exception.message(e)}")
+      default
+  catch
+    :exit, reason ->
+      Logger.warning("[DD] Service call exited: #{inspect(reason)}")
+      default
   end
 
   defp load_cases(socket) do
@@ -3557,9 +3579,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
               <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded bg-blue-500 inline-block"></span> Company
             </span>
             <span class="flex items-center gap-1">
-              <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rotate-45 bg-emerald-500 inline-block">
-              </span>
-              Domain
+              <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rotate-45 bg-emerald-500 inline-block"></span> Domain
             </span>
           </div>
         </div>
@@ -4360,15 +4380,15 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       |> Enum.sort_by(& &1.footprint_score, :desc)
 
     total_score =
-      if contributing_entities != [] do
+      if contributing_entities == [] do
+        0
+      else
         contributing_entities
         |> Enum.map(& &1.footprint_score)
         |> Enum.sum()
         |> div(length(contributing_entities))
         |> max(1)
         |> min(10)
-      else
-        0
       end
 
     platform_categories = build_platform_categories(contributing_entities)
@@ -4706,13 +4726,11 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
 
   @spec load_case_investigations(String.t()) :: [map()]
   defp load_case_investigations(case_id) do
-    try do
-      PrismaticDd.Persistence.list_investigations_for_case(case_id)
-    rescue
-      e in [Ecto.QueryError, DBConnection.ConnectionError, Postgrex.Error] ->
-        Logger.warning("[CasesLiveNew] Failed to load investigations: #{inspect(e)}")
-        []
-    end
+    PrismaticDd.Persistence.list_investigations_for_case(case_id)
+  rescue
+    e in [Ecto.QueryError, DBConnection.ConnectionError, Postgrex.Error] ->
+      Logger.warning("[CasesLiveNew] Failed to load investigations: #{inspect(e)}")
+      []
   end
 
   defp investigations_tab(assigns) do
@@ -4721,7 +4739,12 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       <%= if @investigations == [] do %>
         <div class="text-center py-12">
           <svg class="w-12 h-12 mx-auto text-gray-600 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+            />
           </svg>
           <p class="text-gray-400 text-sm mb-3">No investigations yet</p>
           <.link
@@ -4729,7 +4752,12 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-indigo-600 text-white rounded-lg hover:bg-indigo-500 transition-colors"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
             </svg>
             Run Investigation
           </.link>
@@ -4765,8 +4793,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                 {format_investigation_time(investigation.completed_at || investigation.inserted_at)}
               </span>
             </div>
-
-            <!-- Investigation Stats -->
+            
+    <!-- Investigation Stats -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div>
                 <div class="text-lg font-bold text-white">{investigation.total_findings}</div>
@@ -4787,8 +4815,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                 <div class="text-xs text-gray-500">Duration</div>
               </div>
             </div>
-
-            <!-- Findings List -->
+            
+    <!-- Findings List -->
             <%= if investigation.findings != [] do %>
               <div class="mt-3 pt-3 border-t border-white/5">
                 <h4 class="text-sm font-medium text-gray-300 mb-2">Findings</h4>
@@ -4835,6 +4863,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
 
   @spec format_investigation_time(DateTime.t() | nil) :: String.t()
   defp format_investigation_time(nil), do: "-"
+
   defp format_investigation_time(dt) do
     Calendar.strftime(dt, "%Y-%m-%d %H:%M")
   end

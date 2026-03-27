@@ -365,7 +365,11 @@ defmodule PrismaticWeb.EnterpriseRevenueForecastLive do
     <.page_chrome
       title={@model_data.name}
       subtitle="Comprehensive forecasting model analytics with scenarios and predictions"
-      breadcrumbs={[%{label: "Enterprise", href: "/hub/enterprise"}, %{label: "Revenue", href: "/enterprise/revenue/overview"}, %{label: @page_title}]}
+      breadcrumbs={[
+        %{label: "Enterprise", href: "/hub/enterprise"},
+        %{label: "Revenue", href: "/enterprise/revenue/overview"},
+        %{label: @page_title}
+      ]}
     >
       
     <!-- 3. MAIN CONTENT -->

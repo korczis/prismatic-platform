@@ -21,14 +21,15 @@
 </.hero_section>
 
 <div class="max-w-5xl mx-auto px-4 py-12">
-
   <%!-- Tech Stack --%>
   <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
     <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
       <h3 class="text-lg font-semibold text-white mb-4">Core Stack</h3>
       <div class="flex flex-wrap gap-2">
         <%= for tech <- ["Elixir", "Phoenix", "LiveView", "OTP", "PostgreSQL", "Meilisearch"] do %>
-          <span class="px-2.5 py-1 text-xs font-medium bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 rounded-full">{tech}</span>
+          <span class="px-2.5 py-1 text-xs font-medium bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 rounded-full">
+            {tech}
+          </span>
         <% end %>
       </div>
     </div>
@@ -36,7 +37,9 @@
       <h3 class="text-lg font-semibold text-white mb-4">AI & Intelligence</h3>
       <div class="flex flex-wrap gap-2">
         <%= for tech <- ["Claude API", "Ollama", "MCP", "AIAD", "OSINT", "NLP"] do %>
-          <span class="px-2.5 py-1 text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-full">{tech}</span>
+          <span class="px-2.5 py-1 text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-full">
+            {tech}
+          </span>
         <% end %>
       </div>
     </div>
@@ -44,7 +47,9 @@
       <h3 class="text-lg font-semibold text-white mb-4">Frontend</h3>
       <div class="flex flex-wrap gap-2">
         <%= for tech <- ["Flowbite", "TailwindCSS", "Chart.js", "Alpine.js", "D3.js"] do %>
-          <span class="px-2.5 py-1 text-xs font-medium bg-purple-500/10 text-purple-400 border border-purple-500/20 rounded-full">{tech}</span>
+          <span class="px-2.5 py-1 text-xs font-medium bg-purple-500/10 text-purple-400 border border-purple-500/20 rounded-full">
+            {tech}
+          </span>
         <% end %>
       </div>
     </div>

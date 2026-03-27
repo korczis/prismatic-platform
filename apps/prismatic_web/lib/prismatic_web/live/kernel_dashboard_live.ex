@@ -14,15 +14,19 @@ defmodule PrismaticWeb.KernelDashboardLive do
   """
   use PrismaticWeb, :live_view
 
-  # ZERO: Bounded allowlist for kernel modes
-  @known_modes %{
-    "normal" => :normal, "maintenance" => :maintenance, "emergency" => :emergency,
-    "degraded" => :degraded, "recovery" => :recovery, "standby" => :standby
-  }
-
   alias PrismaticKernel.Core.ModeManager
   alias PrismaticKernel.Health.Monitor
   alias PrismaticKernel.Operations.Manager
+
+  # ZERO: Bounded allowlist for kernel modes
+  @known_modes %{
+    "normal" => :normal,
+    "maintenance" => :maintenance,
+    "emergency" => :emergency,
+    "degraded" => :degraded,
+    "recovery" => :recovery,
+    "standby" => :standby
+  }
 
   @impl true
   @spec mount(term(), term(), term()) :: term()

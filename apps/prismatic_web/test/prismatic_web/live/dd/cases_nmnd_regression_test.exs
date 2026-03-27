@@ -26,6 +26,7 @@ defmodule PrismaticWeb.Live.DD.CasesNmndRegressionTest do
   describe "render_markdown_safe XSS prevention (regression)" do
     test "strips script tags from markdown HTML" do
       html = "<p>Hello</p><script>alert('xss')</script><p>World</p>"
+
       sanitized =
         html
         |> String.replace(~r/<script[^>]*>.*?<\/script>/is, "")
@@ -56,6 +57,7 @@ defmodule PrismaticWeb.Live.DD.CasesNmndRegressionTest do
 
     test "preserves safe content" do
       html = "<h1>Title</h1><p>Paragraph with <strong>bold</strong> and <em>italic</em></p>"
+
       sanitized =
         html
         |> String.replace(~r/<script[^>]*>.*?<\/script>/is, "")

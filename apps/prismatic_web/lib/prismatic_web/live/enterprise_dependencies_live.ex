@@ -8,33 +8,31 @@ defmodule PrismaticWeb.EnterpriseDependenciesLive do
   """
   use PrismaticWeb, :live_view
 
-  require Logger
-
   alias PrismaticWeb.Contexts.EnterpriseAgents
+
+  require Logger
 
   @impl true
   @spec mount(term(), term(), term()) :: term()
   # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
   def mount(_params, _session, socket) do
-    try do
-      # Load real agent dependencies mapping data
-      dependencies_mapping = EnterpriseAgents.get_dependencies_mapping()
+    # Load real agent dependencies mapping data
+    dependencies_mapping = EnterpriseAgents.get_dependencies_mapping()
 
-      socket =
-        socket
-        |> assign(:page_title, "Enterprise Dependencies")
-        |> assign(:active_tab, "overview")
-        |> assign(:dependency_data, extract_dependency_data(dependencies_mapping))
-        |> assign(:risk_analysis, extract_risk_analysis(dependencies_mapping))
-        |> assign(:critical_paths, extract_critical_paths(dependencies_mapping))
-        |> assign(:analysis_running, false)
+    socket =
+      socket
+      |> assign(:page_title, "Enterprise Dependencies")
+      |> assign(:active_tab, "overview")
+      |> assign(:dependency_data, extract_dependency_data(dependencies_mapping))
+      |> assign(:risk_analysis, extract_risk_analysis(dependencies_mapping))
+      |> assign(:critical_paths, extract_critical_paths(dependencies_mapping))
+      |> assign(:analysis_running, false)
 
-      {:ok, socket}
-    rescue
-      e ->
-        Logger.warning("#{__MODULE__} mount failed: #{inspect(e)}")
-        {:ok, assign(socket, :error, true)}
-    end
+    {:ok, socket}
+  rescue
+    e ->
+      Logger.warning("#{__MODULE__} mount failed: #{inspect(e)}")
+      {:ok, assign(socket, :error, true)}
   end
 
   @impl true
@@ -207,99 +205,99 @@ defmodule PrismaticWeb.EnterpriseDependenciesLive do
       subtitle="Comprehensive dependency mapping, risk assessment, and relationship analysis"
       breadcrumbs={[%{label: "Enterprise Dependencies"}]}
     >
-        <!-- Tab Navigation -->
-        <div class="mb-8">
-          <nav class="flex space-x-8" aria-label="Tabs">
-            <button
-              phx-click="switch_tab"
-              phx-value-tab="overview"
-              class={[
-                "py-2 px-1 border-b-2 font-medium text-sm",
-                if(@active_tab == "overview",
-                  do: "border-indigo-500 text-indigo-400",
-                  else: "border-transparent text-gray-400 hover:text-gray-300"
-                )
-              ]}
-            >
-              Overview
-            </button>
-            <button
-              phx-click="switch_tab"
-              phx-value-tab="dependencies"
-              class={[
-                "py-2 px-1 border-b-2 font-medium text-sm",
-                if(@active_tab == "dependencies",
-                  do: "border-indigo-500 text-indigo-400",
-                  else: "border-transparent text-gray-400 hover:text-gray-300"
-                )
-              ]}
-            >
-              Dependencies Map
-            </button>
-            <button
-              phx-click="switch_tab"
-              phx-value-tab="risks"
-              class={[
-                "py-2 px-1 border-b-2 font-medium text-sm",
-                if(@active_tab == "risks",
-                  do: "border-indigo-500 text-indigo-400",
-                  else: "border-transparent text-gray-400 hover:text-gray-300"
-                )
-              ]}
-            >
-              Risk Analysis
-            </button>
-            <button
-              phx-click="switch_tab"
-              phx-value-tab="critical"
-              class={[
-                "py-2 px-1 border-b-2 font-medium text-sm",
-                if(@active_tab == "critical",
-                  do: "border-indigo-500 text-indigo-400",
-                  else: "border-transparent text-gray-400 hover:text-gray-300"
-                )
-              ]}
-            >
-              Critical Paths
-            </button>
-          </nav>
-        </div>
-        
-    <!-- Tab Content -->
-        <div class="space-y-6">
-          <%= case @active_tab do %>
-            <% "overview" -> %>
-              <.overview_tab dependency_data={@dependency_data} risk_analysis={@risk_analysis} />
-            <% "dependencies" -> %>
-              <.dependencies_tab dependency_data={@dependency_data} />
-            <% "risks" -> %>
-              <.risk_analysis_tab risk_analysis={@risk_analysis} />
-            <% "critical" -> %>
-              <.critical_paths_tab critical_paths={@critical_paths} />
-          <% end %>
-        </div>
-        
-    <!-- Action Bar -->
-        <div class="mt-8 flex items-center justify-between">
+      <!-- Tab Navigation -->
+      <div class="mb-8">
+        <nav class="flex space-x-8" aria-label="Tabs">
           <button
-            phx-click="refresh_dependencies"
-            class="inline-flex items-center px-4 py-2 border border-gray-600 rounded-lg text-sm font-medium text-gray-300 bg-gray-700 hover:bg-gray-600 transition-colors"
+            phx-click="switch_tab"
+            phx-value-tab="overview"
+            class={[
+              "py-2 px-1 border-b-2 font-medium text-sm",
+              if(@active_tab == "overview",
+                do: "border-indigo-500 text-indigo-400",
+                else: "border-transparent text-gray-400 hover:text-gray-300"
+              )
+            ]}
           >
-            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-              />
-            </svg>
-            Refresh Analysis
+            Overview
           </button>
+          <button
+            phx-click="switch_tab"
+            phx-value-tab="dependencies"
+            class={[
+              "py-2 px-1 border-b-2 font-medium text-sm",
+              if(@active_tab == "dependencies",
+                do: "border-indigo-500 text-indigo-400",
+                else: "border-transparent text-gray-400 hover:text-gray-300"
+              )
+            ]}
+          >
+            Dependencies Map
+          </button>
+          <button
+            phx-click="switch_tab"
+            phx-value-tab="risks"
+            class={[
+              "py-2 px-1 border-b-2 font-medium text-sm",
+              if(@active_tab == "risks",
+                do: "border-indigo-500 text-indigo-400",
+                else: "border-transparent text-gray-400 hover:text-gray-300"
+              )
+            ]}
+          >
+            Risk Analysis
+          </button>
+          <button
+            phx-click="switch_tab"
+            phx-value-tab="critical"
+            class={[
+              "py-2 px-1 border-b-2 font-medium text-sm",
+              if(@active_tab == "critical",
+                do: "border-indigo-500 text-indigo-400",
+                else: "border-transparent text-gray-400 hover:text-gray-300"
+              )
+            ]}
+          >
+            Critical Paths
+          </button>
+        </nav>
+      </div>
+      
+    <!-- Tab Content -->
+      <div class="space-y-6">
+        <%= case @active_tab do %>
+          <% "overview" -> %>
+            <.overview_tab dependency_data={@dependency_data} risk_analysis={@risk_analysis} />
+          <% "dependencies" -> %>
+            <.dependencies_tab dependency_data={@dependency_data} />
+          <% "risks" -> %>
+            <.risk_analysis_tab risk_analysis={@risk_analysis} />
+          <% "critical" -> %>
+            <.critical_paths_tab critical_paths={@critical_paths} />
+        <% end %>
+      </div>
+      
+    <!-- Action Bar -->
+      <div class="mt-8 flex items-center justify-between">
+        <button
+          phx-click="refresh_dependencies"
+          class="inline-flex items-center px-4 py-2 border border-gray-600 rounded-lg text-sm font-medium text-gray-300 bg-gray-700 hover:bg-gray-600 transition-colors"
+        >
+          <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+            />
+          </svg>
+          Refresh Analysis
+        </button>
 
-          <div class="text-sm text-gray-400">
-            Last updated: {DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_string()}
-          </div>
+        <div class="text-sm text-gray-400">
+          Last updated: {DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_string()}
         </div>
+      </div>
     </.page_chrome>
     """
   end

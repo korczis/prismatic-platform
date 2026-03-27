@@ -16,9 +16,10 @@ defmodule Mix.Tasks.Prismatic.Audit.Export do
   @impl Mix.Task
   @spec run([String.t()]) :: :ok | {:error, term()}
   def run([format, file_path]) do
+    import Ecto.Query
+
     Mix.Task.run("app.start")
 
-    import Ecto.Query
     events = Repo.all(from(a in AuditEvent, limit: 10_000))
 
     content =

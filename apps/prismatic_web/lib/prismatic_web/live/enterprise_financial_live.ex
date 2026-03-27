@@ -220,8 +220,8 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
           </div>
         </div>
       </:actions>
-
-      <!-- Tab Navigation -->
+      
+    <!-- Tab Navigation -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="bg-white/[0.03] border-b border-white/5">
           <nav
@@ -345,8 +345,8 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
           </nav>
         </div>
       </div>
-
-      <!-- Tab Content -->
+      
+    <!-- Tab Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <%= if @selected_tab == "overview" do %>
           <div id="overview-panel" role="tabpanel" aria-labelledby="overview-tab">

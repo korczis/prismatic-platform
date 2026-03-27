@@ -449,8 +449,7 @@ defmodule Prismatic.MCP.Server do
             Prismatic.MCP.Tools.SessionHygiene.execute_tool(tool_name, params)
 
           true ->
-            {:error,
-             %{"code" => "MODULE_NOT_LOADED", "message" => "Session tools not available"}}
+            {:error, %{"code" => "MODULE_NOT_LOADED", "message" => "Session tools not available"}}
         end
 
       String.starts_with?(tool_name, "pack.") ->
@@ -471,7 +470,10 @@ defmodule Prismatic.MCP.Server do
           Prismatic.MCP.Tools.PlatformIntrospection.execute_tool(tool_name, params)
         else
           {:error,
-           %{"code" => "MODULE_NOT_LOADED", "message" => "Platform introspection tools not available"}}
+           %{
+             "code" => "MODULE_NOT_LOADED",
+             "message" => "Platform introspection tools not available"
+           }}
         end
 
       true ->

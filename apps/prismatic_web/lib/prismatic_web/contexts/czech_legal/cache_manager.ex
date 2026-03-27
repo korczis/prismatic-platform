@@ -701,7 +701,8 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
 
   # Mock implementation with error handling support
   # Validate connection and cache key
-  defp mock_redis_get(conn, cache_key) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp mock_redis_get(conn, cache_key) do
     if is_nil(conn) do
       {:error, :redis_connection_failed}
     else
@@ -720,7 +721,8 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
 
   # Mock implementation with error handling support
   # Validate inputs
-  defp mock_redis_setex(conn, cache_key, ttl_seconds, json) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp mock_redis_setex(conn, cache_key, ttl_seconds, json) do
     cond do
       is_nil(conn) ->
         {:error, :redis_connection_failed}

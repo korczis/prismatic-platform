@@ -9,10 +9,12 @@ defmodule PrismaticWeb.SystemMirrorLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
+
   require Logger
 
   @impl true
-  @spec mount(map(), map(), Phoenix.LiveView.Socket.t()) :: {:ok, Phoenix.LiveView.Socket.t()}
+  @spec mount(map(), map(), Socket.t()) :: {:ok, Socket.t()}
   def mount(_params, _session, socket) do
     if connected?(socket) do
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "system:*")
@@ -36,8 +38,8 @@ defmodule PrismaticWeb.SystemMirrorLive do
   end
 
   @impl true
-  @spec handle_event(binary(), map(), Phoenix.LiveView.Socket.t()) ::
-          {:noreply, Phoenix.LiveView.Socket.t()}
+  @spec handle_event(binary(), map(), Socket.t()) ::
+          {:noreply, Socket.t()}
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     {:noreply, assign(socket, :active_tab, tab)}
   end
@@ -52,7 +54,7 @@ defmodule PrismaticWeb.SystemMirrorLive do
   end
 
   @impl true
-  @spec handle_info(atom(), Phoenix.LiveView.Socket.t()) :: {:noreply, Phoenix.LiveView.Socket.t()}
+  @spec handle_info(atom(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_info(:update_metrics, socket) do
     if socket.assigns.auto_refresh do
       Process.send_after(self(), :update_metrics, 5000)
@@ -67,7 +69,7 @@ defmodule PrismaticWeb.SystemMirrorLive do
   end
 
   @impl true
-  @spec render(Phoenix.LiveView.Socket.assigns()) :: Phoenix.LiveView.Rendered.t()
+  @spec render(Socket.assigns()) :: Phoenix.LiveView.Rendered.t()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-950">
@@ -109,8 +111,8 @@ defmodule PrismaticWeb.SystemMirrorLive do
           </div>
         </div>
       </div>
-
-      <!-- Tab Navigation -->
+      
+    <!-- Tab Navigation -->
       <div class="bg-white/[0.03] border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav class="flex space-x-8">
@@ -138,8 +140,8 @@ defmodule PrismaticWeb.SystemMirrorLive do
           </nav>
         </div>
       </div>
-
-      <!-- Tab Content -->
+      
+    <!-- Tab Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <%= case @active_tab do %>
           <% "overview" -> %>
@@ -201,8 +203,8 @@ defmodule PrismaticWeb.SystemMirrorLive do
           <% end %>
         </div>
       </div>
-
-      <!-- Memory Overview -->
+      
+    <!-- Memory Overview -->
       <div class="bg-white/[0.03] rounded-lg shadow p-6">
         <h2 class="text-xl font-semibold text-white mb-4">
           Memory Usage
@@ -304,7 +306,7 @@ defmodule PrismaticWeb.SystemMirrorLive do
 
   # --- Real data collection functions ---
 
-  @spec load_system_data(Phoenix.LiveView.Socket.t()) :: Phoenix.LiveView.Socket.t()
+  @spec load_system_data(Socket.t()) :: Socket.t()
   defp load_system_data(socket) do
     socket
     |> assign(:memory_usage, get_real_memory_usage())
@@ -318,8 +320,7 @@ defmodule PrismaticWeb.SystemMirrorLive do
   # Returns real memory usage from :erlang.memory/0.
   @spec get_real_memory_usage() :: %{atom() => non_neg_integer()}
   defp get_real_memory_usage do
-    :erlang.memory()
-    |> Enum.into(%{})
+    Map.new(:erlang.memory())
   end
 
   # Returns running OTP applications with their status.

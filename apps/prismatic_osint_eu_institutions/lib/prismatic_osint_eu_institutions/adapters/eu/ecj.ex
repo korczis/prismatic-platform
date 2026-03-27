@@ -69,7 +69,8 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.ECJ do
     %Source.RateLimitStatus{limit: 500, remaining: 450, reset_at: nil, current_usage: 0.1}
   end
 
-  defp mock_cases(query, limit) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp mock_cases(query, limit) do
     Enum.map(1..min(limit, 3), fn i ->
       %{case_number: "C-#{100 + i}/24", title: "#{query} case #{i}", date: Date.utc_today()}
     end)

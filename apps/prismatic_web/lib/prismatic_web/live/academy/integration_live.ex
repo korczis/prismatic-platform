@@ -37,14 +37,15 @@ defmodule PrismaticWeb.Academy.IntegrationLive do
 
   @impl true
   def handle_params(params, _url, socket) do
-    view_mode = case Map.get(params, "view", "overview") do
-      "overview" -> :overview
-      "topics" -> :topics
-      "cases" -> :cases
-      "evidence" -> :evidence
-      "integration" -> :integration
-      _ -> :overview
-    end
+    view_mode =
+      case Map.get(params, "view", "overview") do
+        "overview" -> :overview
+        "topics" -> :topics
+        "cases" -> :cases
+        "evidence" -> :evidence
+        "integration" -> :integration
+        _ -> :overview
+      end
 
     socket =
       socket
@@ -106,14 +107,15 @@ defmodule PrismaticWeb.Academy.IntegrationLive do
           findings: Jason.decode!(evidence_params["findings"] || "{}")
         }
 
-        source = case evidence_params["source"] do
-          "academy" -> :academy
-          "dd" -> :dd
-          "labs" -> :labs
-          "glossary" -> :glossary
-          "investigation" -> :investigation
-          other when is_binary(other) -> String.to_existing_atom(other)
-        end
+        source =
+          case evidence_params["source"] do
+            "academy" -> :academy
+            "dd" -> :dd
+            "labs" -> :labs
+            "glossary" -> :glossary
+            "investigation" -> :investigation
+            other when is_binary(other) -> String.to_existing_atom(other)
+          end
 
         case DdIntegration.record_cross_system_evidence(session_id, evidence, source) do
           {:ok, insights} ->

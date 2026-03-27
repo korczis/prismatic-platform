@@ -269,7 +269,7 @@ defmodule PrismaticWeb.Academy.P5DemoLive do
   end
 
   def handle_event("add_conflict", _params, socket) do
-    if length(socket.assigns.signals) >= 2 do
+    if match?([_, _ | _], socket.assigns.signals) do
       signal1 = Enum.random(socket.assigns.signals)
       signal2 = Enum.random(socket.assigns.signals -- [signal1])
 
@@ -334,7 +334,7 @@ defmodule PrismaticWeb.Academy.P5DemoLive do
   end
 
   def handle_event("add_edge", _params, socket) do
-    if length(socket.assigns.network_nodes) >= 2 do
+    if match?([_, _ | _], socket.assigns.network_nodes) do
       from_node = Enum.random(socket.assigns.network_nodes)
       to_node = Enum.random(socket.assigns.network_nodes -- [from_node])
 

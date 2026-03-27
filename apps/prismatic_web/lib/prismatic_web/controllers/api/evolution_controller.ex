@@ -285,7 +285,16 @@ defmodule PrismaticWeb.API.EvolutionController do
   end
 
   defp calculate_history_statistics(history) do
-    if history != [] do
+    if history == [] do
+      %{
+        total_generations: 0,
+        highest_score: 0.0,
+        lowest_score: 0.0,
+        average_score: 0.0,
+        score_variance: 0.0,
+        improvement_rate: 0.0
+      }
+    else
       scores = Enum.map(history, &Map.get(&1, :fitness_score))
 
       %{
@@ -295,15 +304,6 @@ defmodule PrismaticWeb.API.EvolutionController do
         average_score: Float.round(Enum.sum(scores) / length(scores), 4),
         score_variance: calculate_variance(scores),
         improvement_rate: calculate_improvement_rate(scores)
-      }
-    else
-      %{
-        total_generations: 0,
-        highest_score: 0.0,
-        lowest_score: 0.0,
-        average_score: 0.0,
-        score_variance: 0.0,
-        improvement_rate: 0.0
       }
     end
   end

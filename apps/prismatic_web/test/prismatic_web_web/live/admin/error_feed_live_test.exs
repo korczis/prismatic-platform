@@ -2,17 +2,19 @@ defmodule PrismaticWeb.Admin.ErrorFeedLiveTest do
   @moduledoc false
   use PrismaticWeb.ConnCase
 
+  alias PrismaticWeb.Admin.ErrorFeedLive
+
   describe "module" do
     test "module exists and is loaded" do
-      assert Code.ensure_loaded?(PrismaticWeb.Admin.ErrorFeedLive)
+      assert Code.ensure_loaded?(ErrorFeedLive)
     end
 
     test "has mount/3 callback" do
-      assert function_exported?(PrismaticWeb.Admin.ErrorFeedLive, :mount, 3)
+      assert function_exported?(ErrorFeedLive, :mount, 3)
     end
 
     test "has render/1 callback" do
-      assert function_exported?(PrismaticWeb.Admin.ErrorFeedLive, :render, 1)
+      assert function_exported?(ErrorFeedLive, :render, 1)
     end
   end
 end

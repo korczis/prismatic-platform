@@ -62,6 +62,7 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
       rescue
         e ->
           require Logger
+
           Logger.warning("OperationsNavigatorLive mount data load failed: #{inspect(e)}")
           socket
       end

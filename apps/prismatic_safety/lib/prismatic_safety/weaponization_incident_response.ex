@@ -1938,6 +1938,7 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
               status: incident.status
             }
           end)
+
         constraints ++ incident_constraints
       else
         constraints
@@ -1955,6 +1956,7 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
               scope: containment.scope
             }
           end)
+
         constraints ++ containment_constraints
       else
         constraints
@@ -1972,6 +1974,7 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
               reason: escalation.reason
             }
           end)
+
         constraints ++ escalation_constraints
       else
         constraints

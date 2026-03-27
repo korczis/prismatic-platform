@@ -37,6 +37,7 @@ defmodule PrismaticWeb.Admin.ChaosLiveSecurityTest do
   describe "bare rescue elimination (ZERO regression)" do
     test "health.ex uses specific exception types" do
       source = File.read!("../prismatic_api/lib/prismatic_api/health.ex")
+
       refute source =~ ~r/rescue\s+\n\s+_\w* ->/,
              "Bare rescue pattern found - must specify exception types"
     end

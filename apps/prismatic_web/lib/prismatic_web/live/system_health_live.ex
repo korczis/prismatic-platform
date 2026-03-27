@@ -210,252 +210,252 @@ defmodule PrismaticWeb.SystemHealthLive do
     >
       <!-- Quick actions -->
       <div class="mb-6 flex justify-between items-center">
-          <div class="flex space-x-4">
-            <button
-              phx-click="refresh"
-              class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
-            >
-              <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
-            </button>
-          </div>
+        <div class="flex space-x-4">
+          <button
+            phx-click="refresh"
+            class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
+          >
+            <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
+          </button>
+        </div>
 
-          <div class="flex items-center space-x-2">
-            <div class="flex h-2 w-2 items-center">
-              <div class="animate-pulse h-2 w-2 rounded-full bg-green-500"></div>
+        <div class="flex items-center space-x-2">
+          <div class="flex h-2 w-2 items-center">
+            <div class="animate-pulse h-2 w-2 rounded-full bg-green-500"></div>
+          </div>
+          <span class="text-sm text-gray-600">Live updates every 3 seconds</span>
+        </div>
+      </div>
+      
+    <!-- Current Status Overview -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div class={"bg-white/[0.03] rounded-lg shadow-md border-2 #{get_bg_color(Map.get(@metrics, :current_usage, 0))} p-6"}>
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm font-medium text-gray-600">Current Usage</p>
+              <p class={"text-3xl font-bold #{get_status_color(Map.get(@metrics, :current_usage, 0))}"}>
+                {Map.get(@metrics, :current_usage, 0)}%
+              </p>
             </div>
-            <span class="text-sm text-gray-600">Live updates every 3 seconds</span>
+            <div class="flex-shrink-0">
+              <!-- Circular progress indicator -->
+              <svg class="w-16 h-16 transform -rotate-90">
+                <circle
+                  cx="32"
+                  cy="32"
+                  r="28"
+                  stroke="currentColor"
+                  stroke-width="4"
+                  fill="none"
+                  class="text-gray-200"
+                />
+                <circle
+                  cx="32"
+                  cy="32"
+                  r="28"
+                  stroke="currentColor"
+                  stroke-width="4"
+                  fill="none"
+                  class={"#{get_ring_color(Map.get(@metrics, :current_usage, 0))}"}
+                  stroke-dasharray={"#{Float.round(Map.get(@metrics, :current_usage, 0) * 175.93 / 100, 1)} 175.93"}
+                  stroke-linecap="round"
+                />
+              </svg>
+            </div>
           </div>
         </div>
-        
-    <!-- Current Status Overview -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          <div class={"bg-white/[0.03] rounded-lg shadow-md border-2 #{get_bg_color(Map.get(@metrics, :current_usage, 0))} p-6"}>
+
+        <%= if @system_type == "cpu" do %>
+          <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
             <div class="flex items-center justify-between">
               <div>
-                <p class="text-sm font-medium text-gray-600">Current Usage</p>
-                <p class={"text-3xl font-bold #{get_status_color(Map.get(@metrics, :current_usage, 0))}"}>
-                  {Map.get(@metrics, :current_usage, 0)}%
+                <p class="text-sm font-medium text-gray-600">Load Average</p>
+                <p class="text-2xl font-bold text-white">{Map.get(@metrics, :load_average, "0.0")}</p>
+              </div>
+              <.icon name="hero-cpu-chip" class="w-8 h-8 text-indigo-500" />
+            </div>
+          </div>
+
+          <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-sm font-medium text-gray-600">Active Cores</p>
+                <p class="text-2xl font-bold text-white">{Map.get(@metrics, :cores_active, 0)}</p>
+              </div>
+              <.icon name="hero-server-stack" class="w-8 h-8 text-green-500" />
+            </div>
+          </div>
+
+          <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-sm font-medium text-gray-600">Temperature</p>
+                <p class="text-2xl font-bold text-white">{Map.get(@metrics, :temperature, 0)}°C</p>
+              </div>
+              <.icon name="hero-fire" class="w-8 h-8 text-orange-500" />
+            </div>
+          </div>
+        <% end %>
+
+        <%= if @system_type == "memory" do %>
+          <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-sm font-medium text-gray-600">Used Memory</p>
+                <p class="text-2xl font-bold text-white">{Map.get(@metrics, :used_memory, "0 GB")}</p>
+              </div>
+              <.icon name="hero-circle-stack" class="w-8 h-8 text-indigo-500" />
+            </div>
+          </div>
+
+          <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-sm font-medium text-gray-600">Available</p>
+                <p class="text-2xl font-bold text-white">
+                  {Map.get(@metrics, :available_memory, "0 GB")}
                 </p>
               </div>
-              <div class="flex-shrink-0">
-                <!-- Circular progress indicator -->
-                <svg class="w-16 h-16 transform -rotate-90">
-                  <circle
-                    cx="32"
-                    cy="32"
-                    r="28"
-                    stroke="currentColor"
-                    stroke-width="4"
-                    fill="none"
-                    class="text-gray-200"
-                  />
-                  <circle
-                    cx="32"
-                    cy="32"
-                    r="28"
-                    stroke="currentColor"
-                    stroke-width="4"
-                    fill="none"
-                    class={"#{get_ring_color(Map.get(@metrics, :current_usage, 0))}"}
-                    stroke-dasharray={"#{Float.round(Map.get(@metrics, :current_usage, 0) * 175.93 / 100, 1)} 175.93"}
-                    stroke-linecap="round"
-                  />
-                </svg>
-              </div>
+              <.icon name="hero-server" class="w-8 h-8 text-green-500" />
             </div>
           </div>
 
-          <%= if @system_type == "cpu" do %>
-            <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
-              <div class="flex items-center justify-between">
-                <div>
-                  <p class="text-sm font-medium text-gray-600">Load Average</p>
-                  <p class="text-2xl font-bold text-white">{Map.get(@metrics, :load_average, "0.0")}</p>
-                </div>
-                <.icon name="hero-cpu-chip" class="w-8 h-8 text-indigo-500" />
+          <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-sm font-medium text-gray-600">Cache Usage</p>
+                <p class="text-2xl font-bold text-white">{Map.get(@metrics, :cache_usage, 0)}%</p>
               </div>
+              <.icon name="hero-squares-2x2" class="w-8 h-8 text-purple-500" />
             </div>
+          </div>
+        <% end %>
 
-            <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
-              <div class="flex items-center justify-between">
-                <div>
-                  <p class="text-sm font-medium text-gray-600">Active Cores</p>
-                  <p class="text-2xl font-bold text-white">{Map.get(@metrics, :cores_active, 0)}</p>
-                </div>
-                <.icon name="hero-server-stack" class="w-8 h-8 text-green-500" />
+        <%= if @system_type == "storage" do %>
+          <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-sm font-medium text-gray-600">Read Speed</p>
+                <p class="text-2xl font-bold text-white">{Map.get(@metrics, :read_speed, "0 MB/s")}</p>
               </div>
+              <.icon name="hero-arrow-down" class="w-8 h-8 text-green-500" />
             </div>
+          </div>
 
-            <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
-              <div class="flex items-center justify-between">
-                <div>
-                  <p class="text-sm font-medium text-gray-600">Temperature</p>
-                  <p class="text-2xl font-bold text-white">{Map.get(@metrics, :temperature, 0)}°C</p>
-                </div>
-                <.icon name="hero-fire" class="w-8 h-8 text-orange-500" />
+          <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-sm font-medium text-gray-600">Write Speed</p>
+                <p class="text-2xl font-bold text-white">{Map.get(@metrics, :write_speed, "0 MB/s")}</p>
               </div>
+              <.icon name="hero-arrow-up" class="w-8 h-8 text-blue-500" />
             </div>
-          <% end %>
+          </div>
 
-          <%= if @system_type == "memory" do %>
-            <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
-              <div class="flex items-center justify-between">
-                <div>
-                  <p class="text-sm font-medium text-gray-600">Used Memory</p>
-                  <p class="text-2xl font-bold text-white">{Map.get(@metrics, :used_memory, "0 GB")}</p>
-                </div>
-                <.icon name="hero-circle-stack" class="w-8 h-8 text-indigo-500" />
+          <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-sm font-medium text-gray-600">IOPS</p>
+                <p class="text-2xl font-bold text-white">{Map.get(@metrics, :iops, "0")}</p>
               </div>
+              <.icon name="hero-bolt" class="w-8 h-8 text-yellow-500" />
             </div>
-
-            <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
-              <div class="flex items-center justify-between">
-                <div>
-                  <p class="text-sm font-medium text-gray-600">Available</p>
-                  <p class="text-2xl font-bold text-white">
-                    {Map.get(@metrics, :available_memory, "0 GB")}
-                  </p>
-                </div>
-                <.icon name="hero-server" class="w-8 h-8 text-green-500" />
-              </div>
-            </div>
-
-            <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
-              <div class="flex items-center justify-between">
-                <div>
-                  <p class="text-sm font-medium text-gray-600">Cache Usage</p>
-                  <p class="text-2xl font-bold text-white">{Map.get(@metrics, :cache_usage, 0)}%</p>
-                </div>
-                <.icon name="hero-squares-2x2" class="w-8 h-8 text-purple-500" />
-              </div>
-            </div>
-          <% end %>
-
-          <%= if @system_type == "storage" do %>
-            <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
-              <div class="flex items-center justify-between">
-                <div>
-                  <p class="text-sm font-medium text-gray-600">Read Speed</p>
-                  <p class="text-2xl font-bold text-white">{Map.get(@metrics, :read_speed, "0 MB/s")}</p>
-                </div>
-                <.icon name="hero-arrow-down" class="w-8 h-8 text-green-500" />
-              </div>
-            </div>
-
-            <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
-              <div class="flex items-center justify-between">
-                <div>
-                  <p class="text-sm font-medium text-gray-600">Write Speed</p>
-                  <p class="text-2xl font-bold text-white">{Map.get(@metrics, :write_speed, "0 MB/s")}</p>
-                </div>
-                <.icon name="hero-arrow-up" class="w-8 h-8 text-blue-500" />
-              </div>
-            </div>
-
-            <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
-              <div class="flex items-center justify-between">
-                <div>
-                  <p class="text-sm font-medium text-gray-600">IOPS</p>
-                  <p class="text-2xl font-bold text-white">{Map.get(@metrics, :iops, "0")}</p>
-                </div>
-                <.icon name="hero-bolt" class="w-8 h-8 text-yellow-500" />
-              </div>
-            </div>
-          <% end %>
-        </div>
-        
+          </div>
+        <% end %>
+      </div>
+      
     <!-- Real-time Chart -->
-        <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6 mb-8">
-          <div class="flex items-center justify-between mb-4">
-            <h3 class="text-lg font-semibold text-white">Real-time Usage Trend</h3>
-            <div class="flex items-center space-x-2">
-              <div class="flex h-2 w-2 items-center">
-                <div class="animate-pulse h-2 w-2 rounded-full bg-blue-500"></div>
-              </div>
-              <span class="text-sm text-gray-600">Live data</span>
+      <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6 mb-8">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-semibold text-white">Real-time Usage Trend</h3>
+          <div class="flex items-center space-x-2">
+            <div class="flex h-2 w-2 items-center">
+              <div class="animate-pulse h-2 w-2 rounded-full bg-blue-500"></div>
             </div>
-          </div>
-
-          <div class="h-96" data-system-type={@system_type}>
-            <canvas id="system-chart" phx-hook="SystemChart" class="w-full h-full"></canvas>
+            <span class="text-sm text-gray-600">Live data</span>
           </div>
         </div>
-        
+
+        <div class="h-96" data-system-type={@system_type}>
+          <canvas id="system-chart" phx-hook="SystemChart" class="w-full h-full"></canvas>
+        </div>
+      </div>
+      
     <!-- Detailed Metrics Table -->
-        <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5">
-          <div class="px-6 py-4 border-b border-white/5">
-            <h3 class="text-lg font-semibold text-white">Detailed Metrics</h3>
-          </div>
+      <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5">
+        <div class="px-6 py-4 border-b border-white/5">
+          <h3 class="text-lg font-semibold text-white">Detailed Metrics</h3>
+        </div>
 
-          <div class="p-6">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <%= if @system_type == "cpu" do %>
-                <div class="space-y-4">
-                  <div class="flex justify-between items-center py-2 border-b border-gray-100">
-                    <span class="text-sm font-medium text-gray-600">Average Usage</span>
-                    <span class="text-sm text-white">{Map.get(@metrics, :avg_usage, 0)}%</span>
-                  </div>
-                  <div class="flex justify-between items-center py-2 border-b border-gray-100">
-                    <span class="text-sm font-medium text-gray-600">Peak Usage</span>
-                    <span class="text-sm text-white">{Map.get(@metrics, :peak_usage, 0)}%</span>
-                  </div>
-                  <div class="flex justify-between items-center py-2 border-b border-gray-100">
-                    <span class="text-sm font-medium text-gray-600">Total Processes</span>
-                    <span class="text-sm text-white">{Map.get(@metrics, :processes, 0)}</span>
-                  </div>
-                  <div class="flex justify-between items-center py-2">
-                    <span class="text-sm font-medium text-gray-600">Total Threads</span>
-                    <span class="text-sm text-white">{Map.get(@metrics, :threads, 0)}</span>
-                  </div>
+        <div class="p-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <%= if @system_type == "cpu" do %>
+              <div class="space-y-4">
+                <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                  <span class="text-sm font-medium text-gray-600">Average Usage</span>
+                  <span class="text-sm text-white">{Map.get(@metrics, :avg_usage, 0)}%</span>
                 </div>
-              <% end %>
+                <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                  <span class="text-sm font-medium text-gray-600">Peak Usage</span>
+                  <span class="text-sm text-white">{Map.get(@metrics, :peak_usage, 0)}%</span>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                  <span class="text-sm font-medium text-gray-600">Total Processes</span>
+                  <span class="text-sm text-white">{Map.get(@metrics, :processes, 0)}</span>
+                </div>
+                <div class="flex justify-between items-center py-2">
+                  <span class="text-sm font-medium text-gray-600">Total Threads</span>
+                  <span class="text-sm text-white">{Map.get(@metrics, :threads, 0)}</span>
+                </div>
+              </div>
+            <% end %>
 
-              <%= if @system_type == "memory" do %>
-                <div class="space-y-4">
-                  <div class="flex justify-between items-center py-2 border-b border-gray-100">
-                    <span class="text-sm font-medium text-gray-600">Total Memory</span>
-                    <span class="text-sm text-white">{Map.get(@metrics, :total_memory, "0 GB")}</span>
-                  </div>
-                  <div class="flex justify-between items-center py-2 border-b border-gray-100">
-                    <span class="text-sm font-medium text-gray-600">Swap Usage</span>
-                    <span class="text-sm text-white">{Map.get(@metrics, :swap_usage, 0)}%</span>
-                  </div>
-                  <div class="flex justify-between items-center py-2 border-b border-gray-100">
-                    <span class="text-sm font-medium text-gray-600">Buffer Usage</span>
-                    <span class="text-sm text-white">{Map.get(@metrics, :buffer_usage, 0)}%</span>
-                  </div>
-                  <div class="flex justify-between items-center py-2">
-                    <span class="text-sm font-medium text-gray-600">Active Processes</span>
-                    <span class="text-sm text-white">{Map.get(@metrics, :active_processes, 0)}</span>
-                  </div>
+            <%= if @system_type == "memory" do %>
+              <div class="space-y-4">
+                <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                  <span class="text-sm font-medium text-gray-600">Total Memory</span>
+                  <span class="text-sm text-white">{Map.get(@metrics, :total_memory, "0 GB")}</span>
                 </div>
-              <% end %>
+                <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                  <span class="text-sm font-medium text-gray-600">Swap Usage</span>
+                  <span class="text-sm text-white">{Map.get(@metrics, :swap_usage, 0)}%</span>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                  <span class="text-sm font-medium text-gray-600">Buffer Usage</span>
+                  <span class="text-sm text-white">{Map.get(@metrics, :buffer_usage, 0)}%</span>
+                </div>
+                <div class="flex justify-between items-center py-2">
+                  <span class="text-sm font-medium text-gray-600">Active Processes</span>
+                  <span class="text-sm text-white">{Map.get(@metrics, :active_processes, 0)}</span>
+                </div>
+              </div>
+            <% end %>
 
-              <%= if @system_type == "storage" do %>
-                <div class="space-y-4">
-                  <div class="flex justify-between items-center py-2 border-b border-gray-100">
-                    <span class="text-sm font-medium text-gray-600">Total Storage</span>
-                    <span class="text-sm text-white">{Map.get(@metrics, :total_storage, "0 TB")}</span>
-                  </div>
-                  <div class="flex justify-between items-center py-2 border-b border-gray-100">
-                    <span class="text-sm font-medium text-gray-600">Used Storage</span>
-                    <span class="text-sm text-white">{Map.get(@metrics, :used_storage, "0 TB")}</span>
-                  </div>
-                  <div class="flex justify-between items-center py-2 border-b border-gray-100">
-                    <span class="text-sm font-medium text-gray-600">Available Storage</span>
-                    <span class="text-sm text-white">
-                      {Map.get(@metrics, :available_storage, "0 TB")}
-                    </span>
-                  </div>
-                  <div class="flex justify-between items-center py-2">
-                    <span class="text-sm font-medium text-gray-600">Queue Depth</span>
-                    <span class="text-sm text-white">{Map.get(@metrics, :queue_depth, 0)}</span>
-                  </div>
+            <%= if @system_type == "storage" do %>
+              <div class="space-y-4">
+                <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                  <span class="text-sm font-medium text-gray-600">Total Storage</span>
+                  <span class="text-sm text-white">{Map.get(@metrics, :total_storage, "0 TB")}</span>
                 </div>
-              <% end %>
-            </div>
+                <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                  <span class="text-sm font-medium text-gray-600">Used Storage</span>
+                  <span class="text-sm text-white">{Map.get(@metrics, :used_storage, "0 TB")}</span>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                  <span class="text-sm font-medium text-gray-600">Available Storage</span>
+                  <span class="text-sm text-white">
+                    {Map.get(@metrics, :available_storage, "0 TB")}
+                  </span>
+                </div>
+                <div class="flex justify-between items-center py-2">
+                  <span class="text-sm font-medium text-gray-600">Queue Depth</span>
+                  <span class="text-sm text-white">{Map.get(@metrics, :queue_depth, 0)}</span>
+                </div>
+              </div>
+            <% end %>
           </div>
         </div>
+      </div>
     </.page_chrome>
     """
   end

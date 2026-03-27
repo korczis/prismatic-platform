@@ -154,8 +154,10 @@ defmodule SparklineWeb.VersionController do
     %{
       version: "v2",
       status: "planned",
-      release_date: "TBD", # REAL:OK - fallback default value
-      end_of_life: "TBD", # REAL:OK - fallback default value
+      # REAL:OK - fallback default value
+      release_date: "TBD",
+      # REAL:OK - fallback default value
+      end_of_life: "TBD",
       documentation: "https://docs.sparkline.ai/api/v2",
       changes: "https://docs.sparkline.ai/api/v2/changelog",
       endpoints: [],
@@ -174,9 +176,12 @@ defmodule SparklineWeb.VersionController do
       migration_guide: "https://docs.sparkline.ai/migration/v1-to-v2",
       breaking_changes: [],
       timeline: %{
-        dual_support_until: "TBD", # REAL:OK - fallback default value
-        v1_deprecated: "TBD", # REAL:OK - fallback default value
-        v1_retired: "TBD" # REAL:OK - fallback default value
+        # REAL:OK - fallback default value
+        dual_support_until: "TBD",
+        # REAL:OK - fallback default value
+        v1_deprecated: "TBD",
+        # REAL:OK - fallback default value
+        v1_retired: "TBD"
       },
       tools: [],
       support: "migration@sparkline.ai"

@@ -374,8 +374,10 @@ defmodule PrismaticMonteCarlo do
   end
 
   @doc "Runs simulation until results converge within the convergence threshold."
-  @spec simulate_until_converged((non_neg_integer(), map() -> float()), map(), keyword()) :: {:ok, simulation_result()} | {:error, term()}
-  def simulate_until_converged(simulation_fn, params \\ %{}, opts \\ []) do # REAL:DEMO_OK - demo/simulation data generator
+  @spec simulate_until_converged((non_neg_integer(), map() -> float()), map(), keyword()) ::
+          {:ok, simulation_result()} | {:error, term()}
+  # REAL:DEMO_OK - demo/simulation data generator
+  def simulate_until_converged(simulation_fn, params \\ %{}, opts \\ []) do
     threshold = Keyword.get(opts, :convergence_threshold, @default_convergence_threshold)
     min_iterations = Keyword.get(opts, :min_iterations, 1000)
     max_iterations = Keyword.get(opts, :max_iterations, 100_000)
@@ -420,8 +422,14 @@ defmodule PrismaticMonteCarlo do
   end
 
   @doc "Runs multiple independent simulations for comparison or ensemble analysis."
-  @spec simulate_ensemble((non_neg_integer(), map() -> term()), map(), non_neg_integer(), keyword()) :: {:ok, [simulation_result()]}
-  def simulate_ensemble(simulation_fn, params, ensemble_size, opts \\ []) do # REAL:DEMO_OK - demo/simulation data generator
+  @spec simulate_ensemble(
+          (non_neg_integer(), map() -> term()),
+          map(),
+          non_neg_integer(),
+          keyword()
+        ) :: {:ok, [simulation_result()]}
+  # REAL:DEMO_OK - demo/simulation data generator
+  def simulate_ensemble(simulation_fn, params, ensemble_size, opts \\ []) do
     results =
       for i <- 1..ensemble_size do
         # Use different seed for each ensemble member

@@ -305,7 +305,8 @@ defmodule PrismaticCrawlerCore.CrawlStrategy do
     end)
   end
 
-  defp simulate_crawl(url, _extract_links) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_crawl(url, _extract_links) do
     # In production, this would:
     # 1. Fetch URL content via HTTPCrawler
     # 2. Extract links using provided function

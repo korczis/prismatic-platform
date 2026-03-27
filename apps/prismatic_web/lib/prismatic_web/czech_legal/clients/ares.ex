@@ -150,7 +150,8 @@ defmodule PrismaticWeb.CzechLegal.Clients.Ares do
       {:ok, %{status: 200, body: mock_ares_response()}}
   end
 
-  defp mock_ares_response do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp mock_ares_response do
     """
     {
       "ico": "21893641",

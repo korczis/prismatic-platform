@@ -18,8 +18,11 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
 
   # ZERO: Bounded allowlist for LLM runtime selection
   @known_runtimes %{
-    "ollama" => :ollama, "openai" => :openai, "anthropic" => :anthropic,
-    "lm_studio" => :lm_studio, "local" => :local
+    "ollama" => :ollama,
+    "openai" => :openai,
+    "anthropic" => :anthropic,
+    "lm_studio" => :lm_studio,
+    "local" => :local
   }
 
   @impl true

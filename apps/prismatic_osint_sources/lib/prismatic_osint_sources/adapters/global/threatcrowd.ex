@@ -41,7 +41,8 @@ defmodule PrismaticOsintSources.Adapters.Global.ThreatCrowd do
         type: :text,
         label: "Domain, IP or Email",
         required: true,
-        placeholder: "example.com" # REAL:DOCTEST_OK - documentation/test example
+        # REAL:DOCTEST_OK - documentation/test example
+        placeholder: "example.com"
       }
     ],
     requires_auth: false,

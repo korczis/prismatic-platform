@@ -70,7 +70,8 @@ defmodule Sparkline.Vision.Providers.Tesseract do
     mock_tesseract_result(image_path, opts)
   end
 
-  defp mock_tesseract_result(_image_path, _opts) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp mock_tesseract_result(_image_path, _opts) do
     # Mock implementation for development
     # In production, this would actually call Tesseract binary
     {:ok,

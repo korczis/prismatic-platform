@@ -13,12 +13,13 @@ defmodule PrismaticWeb.KernelOperationsLive do
   """
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
   alias PrismaticKernel.Operations.Manager
 
   require Logger
 
   @impl true
-  @spec mount(map(), map(), Phoenix.LiveView.Socket.t()) :: {:ok, Phoenix.LiveView.Socket.t()}
+  @spec mount(map(), map(), Socket.t()) :: {:ok, Socket.t()}
   def mount(_params, _session, socket) do
     if connected?(socket) do
       try do
@@ -45,8 +46,8 @@ defmodule PrismaticWeb.KernelOperationsLive do
   end
 
   @impl true
-  @spec handle_params(map(), binary(), Phoenix.LiveView.Socket.t()) ::
-          {:noreply, Phoenix.LiveView.Socket.t()}
+  @spec handle_params(map(), binary(), Socket.t()) ::
+          {:noreply, Socket.t()}
   def handle_params(%{"id" => operation_id}, _uri, socket) do
     case Manager.get_operation_status(operation_id) do
       {:ok, operation} ->
@@ -151,8 +152,7 @@ defmodule PrismaticWeb.KernelOperationsLive do
     UndefinedFunctionError ->
       Logger.warning("KernelOperationsLive: Manager.cancel_operation/1 not available")
 
-      {:noreply,
-       put_flash(socket, :error, "Operations manager not available — cannot cancel")}
+      {:noreply, put_flash(socket, :error, "Operations manager not available — cannot cancel")}
   end
 
   @impl true
@@ -186,7 +186,7 @@ defmodule PrismaticWeb.KernelOperationsLive do
 
   # Loads operations from the Manager if available, otherwise returns empty list.
   # No fabricated data is ever shown to the user.
-  @spec load_operations(Phoenix.LiveView.Socket.t()) :: Phoenix.LiveView.Socket.t()
+  @spec load_operations(Socket.t()) :: Socket.t()
   defp load_operations(socket) do
     all_operations =
       try do
@@ -290,310 +290,310 @@ defmodule PrismaticWeb.KernelOperationsLive do
       subtitle="Monitor and manage kernel operations, view detailed logs, and track system healing activities"
       breadcrumbs={[%{label: "Kernel", href: "/kernel/overview"}, %{label: "Operations"}]}
     >
-        <%= if @show_details && @selected_operation do %>
-          <!-- Operation Details View -->
-          <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 mb-8">
-            <div class="px-6 py-4 border-b border-white/5">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center space-x-3">
-                  <.icon
-                    name={get_operation_icon(@selected_operation.operation_type)}
-                    class="w-6 h-6 text-indigo-500"
-                  />
-                  <div>
-                    <h3 class="text-lg font-semibold text-white">
-                      {String.capitalize(@selected_operation.operation_type || "Unknown")} Operation
-                    </h3>
-                    <p class="text-sm text-gray-500">ID: {@selected_operation.operation_id}</p>
-                  </div>
+      <%= if @show_details && @selected_operation do %>
+        <!-- Operation Details View -->
+        <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 mb-8">
+          <div class="px-6 py-4 border-b border-white/5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center space-x-3">
+                <.icon
+                  name={get_operation_icon(@selected_operation.operation_type)}
+                  class="w-6 h-6 text-indigo-500"
+                />
+                <div>
+                  <h3 class="text-lg font-semibold text-white">
+                    {String.capitalize(@selected_operation.operation_type || "Unknown")} Operation
+                  </h3>
+                  <p class="text-sm text-gray-500">ID: {@selected_operation.operation_id}</p>
                 </div>
-                <div class="flex items-center space-x-3">
-                  <span class={"inline-flex items-center px-3 py-1 rounded-full text-sm font-medium #{get_status_bg(@selected_operation.status)}"}>
-                    {String.capitalize(@selected_operation.status || "unknown")}
-                  </span>
-                  <.link
-                    navigate="/kernel/operations"
-                    class="text-sm text-indigo-600 hover:text-indigo-500"
-                  >
-                    ← Back to Operations
-                  </.link>
-                </div>
+              </div>
+              <div class="flex items-center space-x-3">
+                <span class={"inline-flex items-center px-3 py-1 rounded-full text-sm font-medium #{get_status_bg(@selected_operation.status)}"}>
+                  {String.capitalize(@selected_operation.status || "unknown")}
+                </span>
+                <.link
+                  navigate="/kernel/operations"
+                  class="text-sm text-indigo-600 hover:text-indigo-500"
+                >
+                  ← Back to Operations
+                </.link>
               </div>
             </div>
+          </div>
 
-            <div class="p-6">
-              <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <!-- Operation Info -->
-                <div class="lg:col-span-2">
-                  <h4 class="text-sm font-medium text-white mb-3">Operation Details</h4>
-                  <div class="space-y-3">
+          <div class="p-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <!-- Operation Info -->
+              <div class="lg:col-span-2">
+                <h4 class="text-sm font-medium text-white mb-3">Operation Details</h4>
+                <div class="space-y-3">
+                  <div class="flex justify-between">
+                    <span class="text-sm text-gray-600">Started:</span>
+                    <span class="text-sm text-white">
+                      {format_timestamp(@selected_operation.started_at)}
+                    </span>
+                  </div>
+                  <%= if @selected_operation.completed_at do %>
                     <div class="flex justify-between">
-                      <span class="text-sm text-gray-600">Started:</span>
+                      <span class="text-sm text-gray-600">Completed:</span>
                       <span class="text-sm text-white">
-                        {format_timestamp(@selected_operation.started_at)}
+                        {format_timestamp(@selected_operation.completed_at)}
                       </span>
                     </div>
-                    <%= if @selected_operation.completed_at do %>
-                      <div class="flex justify-between">
-                        <span class="text-sm text-gray-600">Completed:</span>
-                        <span class="text-sm text-white">
-                          {format_timestamp(@selected_operation.completed_at)}
-                        </span>
-                      </div>
-                    <% end %>
-                    <div class="flex justify-between">
-                      <span class="text-sm text-gray-600">Duration:</span>
-                      <span class="text-sm text-white">
-                        {format_duration(
-                          @selected_operation.started_at,
-                          @selected_operation.completed_at
-                        )}
-                      </span>
-                    </div>
-                    <div class="flex justify-between">
-                      <span class="text-sm text-gray-600">Mode:</span>
-                      <span class="text-sm text-white">
-                        {String.upcase(@selected_operation.mode || "unknown")}
-                      </span>
-                    </div>
-                    <%= if @selected_operation.issue_description do %>
-                      <div>
-                        <span class="text-sm text-gray-600">Description:</span>
-                        <p class="text-sm text-white mt-1">
-                          {@selected_operation.issue_description}
-                        </p>
-                      </div>
-                    <% end %>
+                  <% end %>
+                  <div class="flex justify-between">
+                    <span class="text-sm text-gray-600">Duration:</span>
+                    <span class="text-sm text-white">
+                      {format_duration(
+                        @selected_operation.started_at,
+                        @selected_operation.completed_at
+                      )}
+                    </span>
                   </div>
-                </div>
-                
-    <!-- Actions -->
-                <div>
-                  <h4 class="text-sm font-medium text-white mb-3">Actions</h4>
-                  <div class="space-y-2">
-                    <%= if @selected_operation.status == "running" do %>
-                      <button
-                        phx-click="cancel_operation"
-                        phx-value-operation_id={@selected_operation.operation_id}
-                        class="w-full inline-flex items-center justify-center px-3 py-2 border border-red-300 rounded-md text-sm font-medium text-red-700 bg-white hover:bg-red-50"
-                      >
-                        <.icon name="hero-stop" class="w-4 h-4 mr-2" /> Cancel Operation
-                      </button>
-                    <% end %>
-
-                    <%= if @selected_operation.status == "failed" do %>
-                      <button
-                        phx-click="retry_operation"
-                        phx-value-operation_id={@selected_operation.operation_id}
-                        class="w-full inline-flex items-center justify-center px-3 py-2 border border-blue-300 rounded-md text-sm font-medium text-blue-700 bg-white hover:bg-blue-50"
-                      >
-                        <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Retry Operation
-                      </button>
-                    <% end %>
-
-                    <%= if @selected_operation.status == "completed" do %>
-                      <button
-                        phx-click="rollback_operation"
-                        phx-value-operation_id={@selected_operation.operation_id}
-                        class="w-full inline-flex items-center justify-center px-3 py-2 border border-orange-300 rounded-md text-sm font-medium text-orange-700 bg-white hover:bg-orange-50"
-                      >
-                        <.icon name="hero-arrow-uturn-left" class="w-4 h-4 mr-2" /> Rollback
-                      </button>
-                    <% end %>
-                  </div>
-                </div>
-              </div>
-              
-    <!-- Operation Logs (placeholder) -->
-              <div class="mt-6">
-                <h4 class="text-sm font-medium text-white mb-3">Operation Logs</h4>
-                <div class="bg-gray-900 rounded-lg p-4 text-green-400 font-mono text-sm max-h-64 overflow-y-auto">
-                  <div>
-                    [{format_timestamp(@selected_operation.started_at)}] Operation started: {@selected_operation.operation_type}
-                  </div>
-                  <div>
-                    [{format_timestamp(@selected_operation.started_at)}] Mode: {@selected_operation.mode}
+                  <div class="flex justify-between">
+                    <span class="text-sm text-gray-600">Mode:</span>
+                    <span class="text-sm text-white">
+                      {String.upcase(@selected_operation.mode || "unknown")}
+                    </span>
                   </div>
                   <%= if @selected_operation.issue_description do %>
                     <div>
-                      [{format_timestamp(@selected_operation.started_at)}] Issue: {@selected_operation.issue_description}
-                    </div>
-                  <% end %>
-                  <%= if @selected_operation.status == "completed" do %>
-                    <div>
-                      [{format_timestamp(@selected_operation.completed_at || @selected_operation.started_at)}] Operation completed successfully
-                    </div>
-                  <% else %>
-                    <div>
-                      [{format_timestamp(DateTime.utc_now() |> DateTime.truncate(:second))}] Operation in progress...
+                      <span class="text-sm text-gray-600">Description:</span>
+                      <p class="text-sm text-white mt-1">
+                        {@selected_operation.issue_description}
+                      </p>
                     </div>
                   <% end %>
                 </div>
               </div>
+              
+    <!-- Actions -->
+              <div>
+                <h4 class="text-sm font-medium text-white mb-3">Actions</h4>
+                <div class="space-y-2">
+                  <%= if @selected_operation.status == "running" do %>
+                    <button
+                      phx-click="cancel_operation"
+                      phx-value-operation_id={@selected_operation.operation_id}
+                      class="w-full inline-flex items-center justify-center px-3 py-2 border border-red-300 rounded-md text-sm font-medium text-red-700 bg-white hover:bg-red-50"
+                    >
+                      <.icon name="hero-stop" class="w-4 h-4 mr-2" /> Cancel Operation
+                    </button>
+                  <% end %>
+
+                  <%= if @selected_operation.status == "failed" do %>
+                    <button
+                      phx-click="retry_operation"
+                      phx-value-operation_id={@selected_operation.operation_id}
+                      class="w-full inline-flex items-center justify-center px-3 py-2 border border-blue-300 rounded-md text-sm font-medium text-blue-700 bg-white hover:bg-blue-50"
+                    >
+                      <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Retry Operation
+                    </button>
+                  <% end %>
+
+                  <%= if @selected_operation.status == "completed" do %>
+                    <button
+                      phx-click="rollback_operation"
+                      phx-value-operation_id={@selected_operation.operation_id}
+                      class="w-full inline-flex items-center justify-center px-3 py-2 border border-orange-300 rounded-md text-sm font-medium text-orange-700 bg-white hover:bg-orange-50"
+                    >
+                      <.icon name="hero-arrow-uturn-left" class="w-4 h-4 mr-2" /> Rollback
+                    </button>
+                  <% end %>
+                </div>
+              </div>
+            </div>
+            
+    <!-- Operation Logs (placeholder) -->
+            <div class="mt-6">
+              <h4 class="text-sm font-medium text-white mb-3">Operation Logs</h4>
+              <div class="bg-gray-900 rounded-lg p-4 text-green-400 font-mono text-sm max-h-64 overflow-y-auto">
+                <div>
+                  [{format_timestamp(@selected_operation.started_at)}] Operation started: {@selected_operation.operation_type}
+                </div>
+                <div>
+                  [{format_timestamp(@selected_operation.started_at)}] Mode: {@selected_operation.mode}
+                </div>
+                <%= if @selected_operation.issue_description do %>
+                  <div>
+                    [{format_timestamp(@selected_operation.started_at)}] Issue: {@selected_operation.issue_description}
+                  </div>
+                <% end %>
+                <%= if @selected_operation.status == "completed" do %>
+                  <div>
+                    [{format_timestamp(@selected_operation.completed_at || @selected_operation.started_at)}] Operation completed successfully
+                  </div>
+                <% else %>
+                  <div>
+                    [{format_timestamp(DateTime.utc_now() |> DateTime.truncate(:second))}] Operation in progress...
+                  </div>
+                <% end %>
+              </div>
             </div>
           </div>
-        <% else %>
-          <!-- Operations List View -->
+        </div>
+      <% else %>
+        <!-- Operations List View -->
 
           <!-- Filters and Search -->
-          <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6 mb-8">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-4 sm:space-y-0">
-              <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
-                <!-- Status Filter -->
-                <div>
-                  <label class="block text-sm font-medium text-gray-300 mb-1">Status</label>
-                  <select
-                    phx-change="filter_status"
-                    name="status"
-                    class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm text-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-                  >
-                    <option value="all" selected={@filter_status == "all"}>All Status</option>
-                    <option value="running" selected={@filter_status == "running"}>Running</option>
-                    <option value="completed" selected={@filter_status == "completed"}>
-                      Completed
-                    </option>
-                    <option value="failed" selected={@filter_status == "failed"}>Failed</option>
-                    <option value="cancelled" selected={@filter_status == "cancelled"}>
-                      Cancelled
-                    </option>
-                  </select>
-                </div>
-                
-    <!-- Type Filter -->
-                <div>
-                  <label class="block text-sm font-medium text-gray-300 mb-1">Type</label>
-                  <select
-                    phx-change="filter_type"
-                    name="type"
-                    class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm text-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-                  >
-                    <option value="all" selected={@filter_type == "all"}>All Types</option>
-                    <option value="heal" selected={@filter_type == "heal"}>Heal</option>
-                    <option value="health_check" selected={@filter_type == "health_check"}>
-                      Health Check
-                    </option>
-                    <option value="rollback" selected={@filter_type == "rollback"}>Rollback</option>
-                    <option value="fix" selected={@filter_type == "fix"}>Fix</option>
-                  </select>
-                </div>
-                
-    <!-- Search -->
-                <div>
-                  <label class="block text-sm font-medium text-gray-300 mb-1">Search</label>
-                  <input
-                    type="text"
-                    phx-change="search"
-                    name="query"
-                    value={@search_query}
-                    placeholder="Search operations..."
-                    class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm text-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-                  />
-                </div>
+        <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6 mb-8">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-4 sm:space-y-0">
+            <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
+              <!-- Status Filter -->
+              <div>
+                <label class="block text-sm font-medium text-gray-300 mb-1">Status</label>
+                <select
+                  phx-change="filter_status"
+                  name="status"
+                  class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm text-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                >
+                  <option value="all" selected={@filter_status == "all"}>All Status</option>
+                  <option value="running" selected={@filter_status == "running"}>Running</option>
+                  <option value="completed" selected={@filter_status == "completed"}>
+                    Completed
+                  </option>
+                  <option value="failed" selected={@filter_status == "failed"}>Failed</option>
+                  <option value="cancelled" selected={@filter_status == "cancelled"}>
+                    Cancelled
+                  </option>
+                </select>
               </div>
-
-              <button
-                phx-click="refresh"
-                class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
-              >
-                <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
-              </button>
+              
+    <!-- Type Filter -->
+              <div>
+                <label class="block text-sm font-medium text-gray-300 mb-1">Type</label>
+                <select
+                  phx-change="filter_type"
+                  name="type"
+                  class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm text-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                >
+                  <option value="all" selected={@filter_type == "all"}>All Types</option>
+                  <option value="heal" selected={@filter_type == "heal"}>Heal</option>
+                  <option value="health_check" selected={@filter_type == "health_check"}>
+                    Health Check
+                  </option>
+                  <option value="rollback" selected={@filter_type == "rollback"}>Rollback</option>
+                  <option value="fix" selected={@filter_type == "fix"}>Fix</option>
+                </select>
+              </div>
+              
+    <!-- Search -->
+              <div>
+                <label class="block text-sm font-medium text-gray-300 mb-1">Search</label>
+                <input
+                  type="text"
+                  phx-change="search"
+                  name="query"
+                  value={@search_query}
+                  placeholder="Search operations..."
+                  class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm text-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                />
+              </div>
             </div>
+
+            <button
+              phx-click="refresh"
+              class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
+            >
+              <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
+            </button>
           </div>
-          
+        </div>
+        
     <!-- Operations Table -->
-          <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5">
-            <div class="px-6 py-4 border-b border-white/5">
-              <h3 class="text-lg font-semibold text-white">
-                Operations History ({length(@operations)})
-              </h3>
-            </div>
+        <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5">
+          <div class="px-6 py-4 border-b border-white/5">
+            <h3 class="text-lg font-semibold text-white">
+              Operations History ({length(@operations)})
+            </h3>
+          </div>
 
-            <%= if @operations != [] do %>
-              <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-white/5">
-                  <thead class="bg-gray-50">
-                    <tr>
-                      <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Operation
-                      </th>
-                      <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Status
-                      </th>
-                      <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Started
-                      </th>
-                      <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Duration
-                      </th>
-                      <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Mode
-                      </th>
-                      <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Actions
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody class="bg-white divide-y divide-white/5">
-                    <%= for operation <- @operations do %>
-                      <tr class="hover:bg-white/5">
-                        <td class="px-6 py-4 whitespace-nowrap">
-                          <div class="flex items-center">
-                            <.icon
-                              name={get_operation_icon(operation.operation_type)}
-                              class="w-5 h-5 text-gray-400 mr-3"
-                            />
-                            <div>
-                              <div class="text-sm font-medium text-white">
-                                {String.capitalize(operation.operation_type || "Unknown")}
-                              </div>
-                              <div class="text-sm text-gray-500">
-                                {String.slice(operation.operation_id || "", 0, 20)}...
-                              </div>
+          <%= if @operations != [] do %>
+            <div class="overflow-x-auto">
+              <table class="min-w-full divide-y divide-white/5">
+                <thead class="bg-gray-50">
+                  <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Operation
+                    </th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Status
+                    </th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Started
+                    </th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Duration
+                    </th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Mode
+                    </th>
+                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-white/5">
+                  <%= for operation <- @operations do %>
+                    <tr class="hover:bg-white/5">
+                      <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                          <.icon
+                            name={get_operation_icon(operation.operation_type)}
+                            class="w-5 h-5 text-gray-400 mr-3"
+                          />
+                          <div>
+                            <div class="text-sm font-medium text-white">
+                              {String.capitalize(operation.operation_type || "Unknown")}
+                            </div>
+                            <div class="text-sm text-gray-500">
+                              {String.slice(operation.operation_id || "", 0, 20)}...
                             </div>
                           </div>
-                        </td>
-                        <td class="px-6 py-4 whitespace-nowrap">
-                          <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{get_status_bg(operation.status)}"}>
-                            {String.capitalize(operation.status || "unknown")}
-                          </span>
-                        </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
-                          {format_timestamp(operation.started_at)}
-                        </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
-                          {format_duration(operation.started_at, operation.completed_at)}
-                        </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
-                          {String.upcase(operation.mode || "unknown")}
-                        </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                          <.link
-                            navigate={"/kernel/operations/#{operation.operation_id}"}
-                            class="text-indigo-600 hover:text-indigo-900"
-                          >
-                            View Details
-                          </.link>
-                        </td>
-                      </tr>
-                    <% end %>
-                  </tbody>
-                </table>
-              </div>
-            <% else %>
-              <div class="text-center py-12">
-                <.icon name="hero-clock" class="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                <h3 class="text-sm font-medium text-white mb-2">No operations found</h3>
-                <p class="text-sm text-gray-500">
-                  <%= if @search_query != "" || @filter_status != "all" || @filter_type != "all" do %>
-                    Try adjusting your filters or search query.
-                  <% else %>
-                    Operations will appear here once the kernel starts working.
+                        </div>
+                      </td>
+                      <td class="px-6 py-4 whitespace-nowrap">
+                        <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{get_status_bg(operation.status)}"}>
+                          {String.capitalize(operation.status || "unknown")}
+                        </span>
+                      </td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
+                        {format_timestamp(operation.started_at)}
+                      </td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
+                        {format_duration(operation.started_at, operation.completed_at)}
+                      </td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
+                        {String.upcase(operation.mode || "unknown")}
+                      </td>
+                      <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                        <.link
+                          navigate={"/kernel/operations/#{operation.operation_id}"}
+                          class="text-indigo-600 hover:text-indigo-900"
+                        >
+                          View Details
+                        </.link>
+                      </td>
+                    </tr>
                   <% end %>
-                </p>
-              </div>
-            <% end %>
-          </div>
-        <% end %>
+                </tbody>
+              </table>
+            </div>
+          <% else %>
+            <div class="text-center py-12">
+              <.icon name="hero-clock" class="w-12 h-12 text-gray-400 mx-auto mb-4" />
+              <h3 class="text-sm font-medium text-white mb-2">No operations found</h3>
+              <p class="text-sm text-gray-500">
+                <%= if @search_query != "" || @filter_status != "all" || @filter_type != "all" do %>
+                  Try adjusting your filters or search query.
+                <% else %>
+                  Operations will appear here once the kernel starts working.
+                <% end %>
+              </p>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
     </.page_chrome>
     """
   end

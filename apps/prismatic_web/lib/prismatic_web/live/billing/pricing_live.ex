@@ -13,103 +13,101 @@ defmodule PrismaticWeb.Billing.PricingLive do
 
   use PrismaticWeb, :live_view
 
-  require Logger
-
   alias Phoenix.LiveView.Socket
+
+  require Logger
 
   @impl true
   @spec mount(term(), term(), term()) :: term()
+  # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
   def mount(_params, _session, socket) do
-    # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
-    try do
-      pricing_config = Application.get_env(:prismatic_web, :stripe, %{})
-      price_ids = Map.get(pricing_config, :price_ids) || %{}
+    pricing_config = Application.get_env(:prismatic_web, :stripe, %{})
+    price_ids = Map.get(pricing_config, :price_ids) || %{}
 
-      # Fallback test price IDs if not configured
-      starter_monthly = Map.get(price_ids, :starter_monthly) || "price_starter_monthly_test"
-      starter_annual = Map.get(price_ids, :starter_annual) || "price_starter_annual_test"
-      professional_monthly = Map.get(price_ids, :professional_monthly) || "price_pro_monthly_test"
-      professional_annual = Map.get(price_ids, :professional_annual) || "price_pro_annual_test"
-      enterprise_monthly = Map.get(price_ids, :enterprise_monthly) || "price_ent_monthly_test"
+    # Fallback test price IDs if not configured
+    starter_monthly = Map.get(price_ids, :starter_monthly) || "price_starter_monthly_test"
+    starter_annual = Map.get(price_ids, :starter_annual) || "price_starter_annual_test"
+    professional_monthly = Map.get(price_ids, :professional_monthly) || "price_pro_monthly_test"
+    professional_annual = Map.get(price_ids, :professional_annual) || "price_pro_annual_test"
+    enterprise_monthly = Map.get(price_ids, :enterprise_monthly) || "price_ent_monthly_test"
 
-      pricing_tiers = [
-        %{
-          id: "starter",
-          name: "Starter",
-          price_monthly: 299,
-          price_annual: 2990,
-          currency: "EUR",
-          features: [
-            "1 user",
-            "50 investigations/month",
-            "Czech OSINT sources",
-            "Email support (48h response)",
-            "Basic PDF reports",
-            "7-day audit trail"
-          ],
-          stripe_price_id_monthly: starter_monthly,
-          stripe_price_id_annual: starter_annual
-        },
-        %{
-          id: "professional",
-          name: "Professional",
-          price_monthly: 999,
-          price_annual: 9990,
-          currency: "EUR",
-          badge: "Best Value",
-          popular: true,
-          features: [
-            "5 users",
-            "500 investigations/month",
-            "All OSINT sources",
-            "Email + Chat support (24h response)",
-            "Custom branded reports",
-            "API access (1,000 calls/day)",
-            "1-year audit trail",
-            "Advanced analytics dashboard"
-          ],
-          stripe_price_id_monthly: professional_monthly,
-          stripe_price_id_annual: professional_annual
-        },
-        %{
-          id: "enterprise",
-          name: "Enterprise",
-          price_monthly: 4999,
-          price_annual: "Custom",
-          currency: "EUR",
-          badge: "Popular",
-          features: [
-            "20+ users",
-            "Unlimited investigations",
-            "All OSINT sources + premium data",
-            "Dedicated CSM + Phone support",
-            "White-label reports",
-            "Unlimited API access",
-            "Unlimited audit trail",
-            "99.9% uptime SLA",
-            "Custom integrations",
-            "On-premise deployment option"
-          ],
-          stripe_price_id_monthly: enterprise_monthly,
-          contact_sales: true
-        }
-      ]
+    pricing_tiers = [
+      %{
+        id: "starter",
+        name: "Starter",
+        price_monthly: 299,
+        price_annual: 2990,
+        currency: "EUR",
+        features: [
+          "1 user",
+          "50 investigations/month",
+          "Czech OSINT sources",
+          "Email support (48h response)",
+          "Basic PDF reports",
+          "7-day audit trail"
+        ],
+        stripe_price_id_monthly: starter_monthly,
+        stripe_price_id_annual: starter_annual
+      },
+      %{
+        id: "professional",
+        name: "Professional",
+        price_monthly: 999,
+        price_annual: 9990,
+        currency: "EUR",
+        badge: "Best Value",
+        popular: true,
+        features: [
+          "5 users",
+          "500 investigations/month",
+          "All OSINT sources",
+          "Email + Chat support (24h response)",
+          "Custom branded reports",
+          "API access (1,000 calls/day)",
+          "1-year audit trail",
+          "Advanced analytics dashboard"
+        ],
+        stripe_price_id_monthly: professional_monthly,
+        stripe_price_id_annual: professional_annual
+      },
+      %{
+        id: "enterprise",
+        name: "Enterprise",
+        price_monthly: 4999,
+        price_annual: "Custom",
+        currency: "EUR",
+        badge: "Popular",
+        features: [
+          "20+ users",
+          "Unlimited investigations",
+          "All OSINT sources + premium data",
+          "Dedicated CSM + Phone support",
+          "White-label reports",
+          "Unlimited API access",
+          "Unlimited audit trail",
+          "99.9% uptime SLA",
+          "Custom integrations",
+          "On-premise deployment option"
+        ],
+        stripe_price_id_monthly: enterprise_monthly,
+        contact_sales: true
+      }
+    ]
+
+    {:ok,
+     socket
+     |> assign(:pricing_tiers, pricing_tiers)
+     |> assign(:selected_interval, "monthly")
+     |> assign(:page_title, "Pricing")}
+  rescue
+    e ->
+      Logger.warning("#{__MODULE__} mount failed: #{inspect(e)}")
 
       {:ok,
        socket
-       |> assign(:pricing_tiers, pricing_tiers)
+       |> assign(:pricing_tiers, [])
        |> assign(:selected_interval, "monthly")
        |> assign(:page_title, "Pricing")}
-    rescue
-      e ->
-        Logger.warning("#{__MODULE__} mount failed: #{inspect(e)}")
-
-        {:ok,
-         socket
-         |> assign(:pricing_tiers, [])
-         |> assign(:selected_interval, "monthly")
-         |> assign(:page_title, "Pricing")}
-    end
   end
 
   @impl true

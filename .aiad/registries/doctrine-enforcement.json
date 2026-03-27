@@ -6,135 +6,215 @@
     "3NL": {
       "name": "Three Nested Loops",
       "status": "partially_enforced",
-      "pre_commit_hooks": ["01-universal-doctrine-enforcement"],
+      "pre_commit_hooks": [
+        "01-universal-doctrine-enforcement"
+      ],
       "ci_gates": [],
-      "justfile_commands": ["validate-doctrine"],
+      "justfile_commands": [
+        "validate-doctrine"
+      ],
       "mix_tasks": [],
       "notes": "Pre-commit checks directory existence only, not architecture quality"
     },
     "NMND": {
       "name": "No Mercy No Doubts",
       "status": "enforced",
-      "pre_commit_hooks": ["01-universal-doctrine-enforcement", "05-nmnd-enforcement"],
-      "ci_gates": ["ultra-quality.yml"],
-      "justfile_commands": ["validate-doctrine"],
+      "pre_commit_hooks": [
+        "01-universal-doctrine-enforcement",
+        "05-nmnd-enforcement"
+      ],
+      "ci_gates": [
+        "ultra-quality.yml"
+      ],
+      "justfile_commands": [
+        "validate-doctrine"
+      ],
       "mix_tasks": [],
       "notes": "Blocks TODO/FIXME/HACK in lib/ code; CI gate in ultra-quality pipeline"
     },
     "NWB": {
       "name": "No Way Back",
       "status": "partially_enforced",
-      "pre_commit_hooks": ["01-universal-doctrine-enforcement", "javascript-nwb-validation"],
+      "pre_commit_hooks": [
+        "01-universal-doctrine-enforcement",
+        "javascript-nwb-validation"
+      ],
       "ci_gates": [],
-      "justfile_commands": ["validate-permanent"],
+      "justfile_commands": [
+        "validate-permanent"
+      ],
       "mix_tasks": [],
       "notes": "Keyword grep with exclusions; JS-specific NWB validation hook exists; greedy regex known to cause false positives"
     },
     "FLLM": {
       "name": "Flowbite LLM",
       "status": "partially_enforced",
-      "pre_commit_hooks": ["10-fllm-compliance"],
+      "pre_commit_hooks": [
+        "10-fllm-compliance"
+      ],
       "ci_gates": [],
-      "justfile_commands": ["validate-fllm"],
+      "justfile_commands": [
+        "validate-fllm"
+      ],
       "mix_tasks": [],
       "notes": "Markdown pattern checks only; does not validate actual Flowbite component usage in HEEx templates"
     },
     "M5M": {
       "name": "Max 5 Minutes",
       "status": "declarative_only",
-      "pre_commit_hooks": ["15-m5m-enforcement"],
+      "pre_commit_hooks": [
+        "15-m5m-enforcement"
+      ],
       "ci_gates": [],
-      "justfile_commands": ["validate-m5m"],
+      "justfile_commands": [
+        "validate-m5m"
+      ],
       "mix_tasks": [],
       "notes": "Checks time strings in markdown files; fundamentally cannot enforce real-time task duration limits"
     },
     "NCLB": {
       "name": "No Claim Left Behind",
       "status": "partially_enforced",
-      "pre_commit_hooks": ["95-nclb-validation"],
+      "pre_commit_hooks": [
+        "95-nclb-validation"
+      ],
       "ci_gates": [],
-      "justfile_commands": ["validate-nclb", "validate-nclb-claims", "validate-nclb-evidence", "validate-nclb-consistency"],
-      "mix_tasks": ["nclb", "nclb.validate", "nclb.discover", "nclb.pipeline", "nclb.update-docs"],
+      "justfile_commands": [
+        "validate-nclb",
+        "validate-nclb-claims",
+        "validate-nclb-evidence",
+        "validate-nclb-consistency"
+      ],
+      "mix_tasks": [
+        "nclb",
+        "nclb.validate",
+        "nclb.discover",
+        "nclb.pipeline",
+        "nclb.update-docs"
+      ],
       "notes": "Triggers on documentation file changes only; mix tasks provide deeper validation but are not in pre-commit path"
     },
     "TACH": {
       "name": "Total Assurance Comprehensive Hardened",
       "status": "enforced",
-      "pre_commit_hooks": ["20-tach-enforcement"],
+      "pre_commit_hooks": [
+        "20-tach-enforcement"
+      ],
       "ci_gates": [],
-      "justfile_commands": ["validate-tach", "test-tach", "tach-audit"],
+      "justfile_commands": [
+        "validate-tach",
+        "test-tach",
+        "tach-audit"
+      ],
       "mix_tasks": [],
       "notes": "25KB hook with test file matching; blocks commits missing test coverage for new/changed lib/*.ex files"
     },
     "ZERO": {
       "name": "Zero Error Runtime Operations",
       "status": "enforced",
-      "pre_commit_hooks": ["22-zero-enforcement"],
+      "pre_commit_hooks": [
+        "22-zero-enforcement"
+      ],
       "ci_gates": [],
-      "justfile_commands": ["validate-zero"],
+      "justfile_commands": [
+        "validate-zero"
+      ],
       "mix_tasks": [],
       "notes": "Banned pattern detection: bare rescue, String.to_atom, unsafe binary_to_term; 97% false positive elimination achieved"
     },
     "PERF": {
       "name": "Performance Engineering Runtime Fence",
       "status": "partially_enforced",
-      "pre_commit_hooks": ["24-perf-enforcement", "75-perf-doctrine-enhanced"],
+      "pre_commit_hooks": [
+        "24-perf-enforcement",
+        "75-perf-doctrine-enhanced"
+      ],
       "ci_gates": [],
-      "justfile_commands": ["validate-perf"],
+      "justfile_commands": [
+        "validate-perf"
+      ],
       "mix_tasks": [],
       "notes": "N+1 pattern grep and unbounded query detection; two hooks (base + enhanced); grep-based so limited to syntactic patterns"
     },
     "SEAL": {
       "name": "Security Enforcement Absolute Lock",
       "status": "enforced",
-      "pre_commit_hooks": ["26-seal-enforcement"],
+      "pre_commit_hooks": [
+        "26-seal-enforcement"
+      ],
       "ci_gates": [],
-      "justfile_commands": ["validate-seal"],
+      "justfile_commands": [
+        "validate-seal"
+      ],
       "mix_tasks": [],
       "notes": "Security pattern detection: SQL injection, hardcoded secrets, Code.eval, command injection; 94% false positive elimination"
     },
     "DEPS": {
       "name": "Dependency Engineering Protection Standard",
       "status": "partially_enforced",
-      "pre_commit_hooks": ["28-deps-enforcement"],
+      "pre_commit_hooks": [
+        "28-deps-enforcement"
+      ],
       "ci_gates": [],
-      "justfile_commands": ["validate-deps"],
+      "justfile_commands": [
+        "validate-deps"
+      ],
       "mix_tasks": [],
       "notes": "Only triggers on mix.exs file changes; checks version constraints and override justifications"
     },
     "DOCS": {
       "name": "Documentation Omnipresent Comprehensive Standard",
       "status": "partially_enforced",
-      "pre_commit_hooks": ["30-docs-enforcement"],
-      "ci_gates": ["docs-enforcement.yml"],
-      "justfile_commands": ["validate-docs"],
+      "pre_commit_hooks": [
+        "30-docs-enforcement"
+      ],
+      "ci_gates": [
+        "docs-enforcement.yml"
+      ],
+      "justfile_commands": [
+        "validate-docs"
+      ],
       "mix_tasks": [],
       "notes": "@moduledoc/@doc/@spec checks on changed files; CI gate exists for broader validation; known issue with @doc proximity to def"
     },
     "OTEL": {
       "name": "Observability Telemetry Enforcement Layer",
       "status": "partially_enforced",
-      "pre_commit_hooks": ["32-otel-enforcement"],
+      "pre_commit_hooks": [
+        "32-otel-enforcement"
+      ],
       "ci_gates": [],
-      "justfile_commands": ["validate-otel"],
+      "justfile_commands": [
+        "validate-otel"
+      ],
       "mix_tasks": [],
       "notes": "GenServer telemetry and controller logging checks; pattern-based detection only"
     },
     "GITL": {
       "name": "GitLab Integration & Traceability Linkage",
       "status": "partially_enforced",
-      "pre_commit_hooks": ["34-gitl-enforcement"],
+      "pre_commit_hooks": [
+        "34-gitl-enforcement"
+      ],
       "ci_gates": [],
-      "justfile_commands": ["validate-gitl", "gitl-audit"],
+      "justfile_commands": [
+        "validate-gitl",
+        "gitl-audit"
+      ],
       "mix_tasks": [],
       "notes": "Commit-issue linkage checks with broad exemptions; [skip-gitl] tag bypasses enforcement"
     },
     "KNOW": {
       "name": "Knowledge Coverage",
       "status": "partially_enforced",
-      "pre_commit_hooks": ["36-know-enforcement"],
+      "pre_commit_hooks": [
+        "36-know-enforcement"
+      ],
       "ci_gates": [],
-      "justfile_commands": ["validate-know", "know-glossary-gaps"],
+      "justfile_commands": [
+        "validate-know",
+        "know-glossary-gaps"
+      ],
       "mix_tasks": [],
       "notes": "Glossary and academy topic coverage checks; only triggers on relevant file changes"
     }
@@ -143,27 +223,39 @@
     "RDME": {
       "name": "README Enforcement",
       "status": "supplementary",
-      "pre_commit_hooks": ["38-rdme-enforcement"],
+      "pre_commit_hooks": [
+        "38-rdme-enforcement"
+      ],
       "ci_gates": [],
-      "justfile_commands": ["validate-rdme"],
+      "justfile_commands": [
+        "validate-rdme"
+      ],
       "mix_tasks": [],
       "notes": "Undeclared pillar; enforces README presence/quality in app directories"
     },
     "REAL": {
       "name": "REAL Enforcement",
       "status": "supplementary",
-      "pre_commit_hooks": ["40-real-enforcement"],
+      "pre_commit_hooks": [
+        "40-real-enforcement"
+      ],
       "ci_gates": [],
-      "justfile_commands": ["validate-real"],
+      "justfile_commands": [
+        "validate-real"
+      ],
       "mix_tasks": [],
       "notes": "Undeclared pillar; has pre-commit hook but not listed in 15-pillar doctrine"
     },
     "NLLB": {
       "name": "NLLB Enforcement",
       "status": "supplementary",
-      "pre_commit_hooks": ["42-nllb-enforcement"],
+      "pre_commit_hooks": [
+        "42-nllb-enforcement"
+      ],
       "ci_gates": [],
-      "justfile_commands": ["validate-nllb"],
+      "justfile_commands": [
+        "validate-nllb"
+      ],
       "mix_tasks": [],
       "notes": "Undeclared pillar; has pre-commit hook but not listed in 15-pillar doctrine"
     }
@@ -188,8 +280,26 @@
     "hooks_with_pillar_mapping": 19,
     "hooks_without_pillar_mapping": 2,
     "ci_gates_total": 2,
-    "enforced_pillars": ["NMND", "TACH", "ZERO", "SEAL"],
-    "partially_enforced_pillars": ["3NL", "NWB", "FLLM", "NCLB", "PERF", "DEPS", "DOCS", "OTEL", "GITL", "KNOW"],
-    "declarative_only_pillars": ["M5M"]
+    "enforced_pillars": [
+      "NMND",
+      "TACH",
+      "ZERO",
+      "SEAL"
+    ],
+    "partially_enforced_pillars": [
+      "3NL",
+      "NWB",
+      "FLLM",
+      "NCLB",
+      "PERF",
+      "DEPS",
+      "DOCS",
+      "OTEL",
+      "GITL",
+      "KNOW"
+    ],
+    "declarative_only_pillars": [
+      "M5M"
+    ]
   }
 }

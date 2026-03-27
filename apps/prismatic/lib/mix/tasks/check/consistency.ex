@@ -65,7 +65,9 @@ defmodule Mix.Tasks.Check.Consistency do
     all_issues = inconsistencies ++ health_issues
 
     if opts[:json] do
-      Mix.shell().info(Jason.encode!(%{issues: all_issues, status: issue_status(all_issues)}, pretty: true))
+      Mix.shell().info(
+        Jason.encode!(%{issues: all_issues, status: issue_status(all_issues)}, pretty: true)
+      )
     else
       report_issues(all_issues)
     end
@@ -115,7 +117,8 @@ defmodule Mix.Tasks.Check.Consistency do
             type: :inconsistency,
             metric: metric,
             values: Enum.map(values, fn {f, v} -> %{file: f, value: v} end),
-            message: "#{metric}: inconsistent values across docs: #{inspect(Enum.map(values, fn {f, v} -> "#{f}=#{v}" end))}"
+            message:
+              "#{metric}: inconsistent values across docs: #{inspect(Enum.map(values, fn {f, v} -> "#{f}=#{v}" end))}"
           }
         ]
       else
@@ -133,7 +136,8 @@ defmodule Mix.Tasks.Check.Consistency do
             %{
               type: :hardcoded_health,
               file: file,
-              message: "#{file}: contains hardcoded health score value. Should reference `mix health.score` instead."
+              message:
+                "#{file}: contains hardcoded health score value. Should reference `mix health.score` instead."
             }
           ]
 
@@ -143,7 +147,8 @@ defmodule Mix.Tasks.Check.Consistency do
             %{
               type: :hardcoded_quality,
               file: file,
-              message: "#{file}: contains hardcoded quality score. Should reference `mix health.score` instead."
+              message:
+                "#{file}: contains hardcoded quality score. Should reference `mix health.score` instead."
             }
           ]
 

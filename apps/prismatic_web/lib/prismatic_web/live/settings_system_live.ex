@@ -488,26 +488,22 @@ defmodule PrismaticWeb.SettingsSystemLive do
   @settings_table :prismatic_system_settings
 
   defp persist_settings(settings) do
-    try do
-      if :ets.info(@settings_table) == :undefined do
-        :ets.new(@settings_table, [:named_table, :public, :set])
-      end
-
-      :ets.insert(@settings_table, {:system_settings, settings})
-    rescue
-      ArgumentError -> :ok
+    if :ets.info(@settings_table) == :undefined do
+      :ets.new(@settings_table, [:named_table, :public, :set])
     end
+
+    :ets.insert(@settings_table, {:system_settings, settings})
+  rescue
+    ArgumentError -> :ok
   end
 
   defp get_system_settings do
-    try do
-      case :ets.lookup(@settings_table, :system_settings) do
-        [{:system_settings, settings}] -> settings
-        _ -> default_settings()
-      end
-    rescue
-      ArgumentError -> default_settings()
+    case :ets.lookup(@settings_table, :system_settings) do
+      [{:system_settings, settings}] -> settings
+      _ -> default_settings()
     end
+  rescue
+    ArgumentError -> default_settings()
   end
 
   defp default_settings do

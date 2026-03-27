@@ -115,119 +115,119 @@ defmodule PrismaticWeb.Commits.CommitsLive do
             </button>
           </form>
         </:actions>
-      
-    <!-- Search active indicator -->
-      <div :if={@search != ""} class="mb-4 flex items-center gap-2 text-sm text-gray-400">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 0 1-.659 1.591l-5.432 5.432a2.25 2.25 0 0 0-.659 1.591v2.927a2.25 2.25 0 0 1-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 0 0-.659-1.591L3.659 7.409A2.25 2.25 0 0 1 3 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0 1 12 3Z"
-          />
-        </svg>
-        Filtering by: "<span class="font-medium text-white">{@search}</span>"
-        ({@total} results)
-      </div>
-      
-    <!-- Commits Table -->
-      <div class="bg-white/[0.03] rounded-lg shadow overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left text-gray-400">
-            <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
-              <tr>
-                <th scope="col" class="px-4 py-3 w-28">SHA</th>
-                <th scope="col" class="px-4 py-3">Message</th>
-                <th scope="col" class="px-4 py-3 w-40">Author</th>
-                <th scope="col" class="px-4 py-3 w-36 text-right">Date</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr
-                :for={commit <- @commits}
-                class="border-b border-white/5 hover:bg-white/5/50 transition-colors"
-              >
-                <td class="px-4 py-3">
-                  <.link
-                    navigate={~p"/commits/#{commit.sha}"}
-                    class="font-mono text-xs text-blue-400 hover:underline"
-                  >
-                    {commit.short_sha}
-                  </.link>
-                </td>
-                <td class="px-4 py-3 text-white truncate max-w-md">
-                  {commit.subject}
-                </td>
-                <td class="px-4 py-3 text-gray-400 truncate">
-                  {commit.author}
-                </td>
-                <td class="px-4 py-3 text-right text-gray-400 whitespace-nowrap text-xs">
-                  {commit.date_relative}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
         
-    <!-- Empty state -->
-        <div :if={@commits == []} class="p-12 text-center">
-          <svg
-            class="mx-auto h-12 w-12 text-gray-400"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke-width="1.5"
-            stroke="currentColor"
-          >
+    <!-- Search active indicator -->
+        <div :if={@search != ""} class="mb-4 flex items-center gap-2 text-sm text-gray-400">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
             <path
               stroke-linecap="round"
               stroke-linejoin="round"
-              d="M17.25 6.75 22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3-4.5 16.5"
+              d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 0 1-.659 1.591l-5.432 5.432a2.25 2.25 0 0 0-.659 1.591v2.927a2.25 2.25 0 0 1-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 0 0-.659-1.591L3.659 7.409A2.25 2.25 0 0 1 3 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0 1 12 3Z"
             />
           </svg>
-          <h3 class="mt-2 text-sm font-semibold text-white">No commits found</h3>
-          <p class="mt-1 text-sm text-gray-400">
-            No commits match the current search criteria.
-          </p>
+          Filtering by: "<span class="font-medium text-white">{@search}</span>"
+          ({@total} results)
         </div>
         
-    <!-- Pagination -->
-        <div
-          :if={@total_pages > 1}
-          class="flex items-center justify-between px-4 py-3 bg-white/[0.03]/50 border-t border-white/5"
-        >
-          <div class="text-sm text-gray-300">
-            Page <span class="font-medium">{@page}</span> of <span class="font-medium">{@total_pages}</span>
+    <!-- Commits Table -->
+        <div class="bg-white/[0.03] rounded-lg shadow overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left text-gray-400">
+              <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
+                <tr>
+                  <th scope="col" class="px-4 py-3 w-28">SHA</th>
+                  <th scope="col" class="px-4 py-3">Message</th>
+                  <th scope="col" class="px-4 py-3 w-40">Author</th>
+                  <th scope="col" class="px-4 py-3 w-36 text-right">Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  :for={commit <- @commits}
+                  class="border-b border-white/5 hover:bg-white/5/50 transition-colors"
+                >
+                  <td class="px-4 py-3">
+                    <.link
+                      navigate={~p"/commits/#{commit.sha}"}
+                      class="font-mono text-xs text-blue-400 hover:underline"
+                    >
+                      {commit.short_sha}
+                    </.link>
+                  </td>
+                  <td class="px-4 py-3 text-white truncate max-w-md">
+                    {commit.subject}
+                  </td>
+                  <td class="px-4 py-3 text-gray-400 truncate">
+                    {commit.author}
+                  </td>
+                  <td class="px-4 py-3 text-right text-gray-400 whitespace-nowrap text-xs">
+                    {commit.date_relative}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
-          <div class="flex items-center gap-2">
-            <.link
-              :if={@page > 1}
-              patch={build_path(@page - 1, @search)}
-              class="px-3 py-1.5 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
+          
+    <!-- Empty state -->
+          <div :if={@commits == []} class="p-12 text-center">
+            <svg
+              class="mx-auto h-12 w-12 text-gray-400"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke-width="1.5"
+              stroke="currentColor"
             >
-              Previous
-            </.link>
-            <span
-              :if={@page <= 1}
-              class="px-3 py-1.5 text-sm font-medium text-gray-400 bg-white/5 border border-white/5 rounded-lg bg-white/[0.03] text-gray-500 border-white/5 cursor-not-allowed"
-            >
-              Previous
-            </span>
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M17.25 6.75 22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3-4.5 16.5"
+              />
+            </svg>
+            <h3 class="mt-2 text-sm font-semibold text-white">No commits found</h3>
+            <p class="mt-1 text-sm text-gray-400">
+              No commits match the current search criteria.
+            </p>
+          </div>
+          
+    <!-- Pagination -->
+          <div
+            :if={@total_pages > 1}
+            class="flex items-center justify-between px-4 py-3 bg-white/[0.03]/50 border-t border-white/5"
+          >
+            <div class="text-sm text-gray-300">
+              Page <span class="font-medium">{@page}</span> of <span class="font-medium">{@total_pages}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <.link
+                :if={@page > 1}
+                patch={build_path(@page - 1, @search)}
+                class="px-3 py-1.5 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
+              >
+                Previous
+              </.link>
+              <span
+                :if={@page <= 1}
+                class="px-3 py-1.5 text-sm font-medium text-gray-400 bg-white/5 border border-white/5 rounded-lg bg-white/[0.03] text-gray-500 border-white/5 cursor-not-allowed"
+              >
+                Previous
+              </span>
 
-            <.link
-              :if={@page < @total_pages}
-              patch={build_path(@page + 1, @search)}
-              class="px-3 py-1.5 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
-            >
-              Next
-            </.link>
-            <span
-              :if={@page >= @total_pages}
-              class="px-3 py-1.5 text-sm font-medium text-gray-400 bg-white/5 border border-white/5 rounded-lg bg-white/[0.03] text-gray-500 border-white/5 cursor-not-allowed"
-            >
-              Next
-            </span>
+              <.link
+                :if={@page < @total_pages}
+                patch={build_path(@page + 1, @search)}
+                class="px-3 py-1.5 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
+              >
+                Next
+              </.link>
+              <span
+                :if={@page >= @total_pages}
+                class="px-3 py-1.5 text-sm font-medium text-gray-400 bg-white/5 border border-white/5 rounded-lg bg-white/[0.03] text-gray-500 border-white/5 cursor-not-allowed"
+              >
+                Next
+              </span>
+            </div>
           </div>
         </div>
-      </div>
       </.page_chrome>
     </div>
     """

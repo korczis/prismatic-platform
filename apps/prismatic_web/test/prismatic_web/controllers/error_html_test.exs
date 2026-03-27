@@ -51,13 +51,16 @@ defmodule PrismaticWeb.ErrorHTMLTest do
       content = File.read!(Path.join(@template_dir, "404.html.heex"))
 
       assert content =~ ~s(href="/hub/dashboard"),
-        "Dashboard link must use /hub/dashboard"
+             "Dashboard link must use /hub/dashboard"
+
       assert content =~ ~s(href="/hub/osint"),
-        "OSINT link must use /hub/osint"
+             "OSINT link must use /hub/osint"
+
       assert content =~ ~s(href="/hub/perimeter"),
-        "Perimeter link must use /hub/perimeter"
+             "Perimeter link must use /hub/perimeter"
+
       assert content =~ ~s(href="/hub/mcp"),
-        "MCP link must use /hub/mcp"
+             "MCP link must use /hub/mcp"
     end
 
     test "uses dark theme" do

@@ -42,7 +42,8 @@ defmodule PrismaticOsintSources.Adapters.Global.PassiveTotal do
         type: :domain,
         label: "Domain or IP",
         required: true,
-        placeholder: "example.com" # REAL:DOCTEST_OK - documentation/test example
+        # REAL:DOCTEST_OK - documentation/test example
+        placeholder: "example.com"
       }
     ],
     requires_auth: true,

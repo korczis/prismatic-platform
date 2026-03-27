@@ -636,8 +636,8 @@ defmodule PrismaticWeb.DisclosureLive do
             <p class="text-red-300">{@error_message}</p>
           </div>
         <% end %>
-
-        <!-- Workflow Steps -->
+        
+    <!-- Workflow Steps -->
         <div class="flex items-center gap-2 mb-8 overflow-x-auto pb-2">
           <%= for step <- @workflow_steps do %>
             <div class={[
@@ -649,13 +649,18 @@ defmodule PrismaticWeb.DisclosureLive do
             ]}>
               <span>{step.name}</span>
             </div>
-            <svg class="w-4 h-4 text-gray-600 flex-shrink-0 last:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg
+              class="w-4 h-4 text-gray-600 flex-shrink-0 last:hidden"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
             </svg>
           <% end %>
         </div>
-
-        <!-- Filters -->
+        
+    <!-- Filters -->
         <div class="flex gap-4 mb-6">
           <div>
             <label class="text-sm text-gray-400 block mb-1">Status</label>
@@ -704,8 +709,8 @@ defmodule PrismaticWeb.DisclosureLive do
               <% end %>
             </div>
           </div>
-
-          <!-- Detail Panel -->
+          
+    <!-- Detail Panel -->
           <div class="lg:col-span-2">
             <div class="bg-gray-900 rounded-lg border border-gray-800 p-6">
               <%= if @selected_disclosure do %>
@@ -722,8 +727,8 @@ defmodule PrismaticWeb.DisclosureLive do
                     <p class="text-white">{Map.get(@selected_disclosure, :status, "unknown")}</p>
                   </div>
                 </div>
-
-                <!-- Approvals -->
+                
+    <!-- Approvals -->
                 <div class="mb-6">
                   <h3 class="text-lg font-medium text-white mb-3">Pending Approvals</h3>
                   <%= if @pending_approvals == [] do %>
@@ -739,8 +744,8 @@ defmodule PrismaticWeb.DisclosureLive do
                     </div>
                   <% end %>
                 </div>
-
-                <!-- Stakeholders -->
+                
+    <!-- Stakeholders -->
                 <div class="mb-6">
                   <h3 class="text-lg font-medium text-white mb-3">Stakeholders</h3>
                   <%= if @stakeholders == [] do %>
@@ -762,8 +767,8 @@ defmodule PrismaticWeb.DisclosureLive do
                     </div>
                   <% end %>
                 </div>
-
-                <!-- Actions -->
+                
+    <!-- Actions -->
                 <div class="flex gap-3">
                   <button
                     phx-click="advance_stage"

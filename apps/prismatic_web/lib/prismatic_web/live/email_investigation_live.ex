@@ -21,6 +21,7 @@ defmodule PrismaticWeb.EmailInvestigationLive do
   - Geospatial intelligence correlation
   - Security threat assessment
   """
+
   # TACH:PROPERTY_OK - LiveView module, not a pure/stateless module
   # TACH:INTEGRATION_OK - Cross-app LiveView with existing test coverage
 

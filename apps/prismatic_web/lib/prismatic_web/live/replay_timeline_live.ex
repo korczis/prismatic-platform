@@ -33,21 +33,26 @@ defmodule PrismaticWeb.ReplayTimelineLive do
   - Provides JavaScript hooks for timeline interaction
   - Streams events for large sessions
   """
+  use PrismaticWeb, :live_view
+  alias Prismatic.KnowledgeLoader
+  require Logger
 
   # ZERO: Bounded allowlists for safe atom conversion from user input
   @known_replay_modes %{"realtime" => :realtime, "step" => :step, "fast" => :fast, "slow" => :slow}
   @known_timeline_views %{"timeline" => :timeline, "table" => :table, "graph" => :graph, "compact" => :compact}
   @known_event_types %{
-    "query" => :query, "response" => :response, "error" => :error, "info" => :info,
-    "warning" => :warning, "debug" => :debug, "system" => :system, "user" => :user,
-    "tool_call" => :tool_call, "tool_result" => :tool_result, "thinking" => :thinking
+    "query" => :query,
+    "response" => :response,
+    "error" => :error,
+    "info" => :info,
+    "warning" => :warning,
+    "debug" => :debug,
+    "system" => :system,
+    "user" => :user,
+    "tool_call" => :tool_call,
+    "tool_result" => :tool_result,
+    "thinking" => :thinking
   }
-
-  use PrismaticWeb, :live_view
-
-  alias Prismatic.KnowledgeLoader
-
-  require Logger
 
   @event_types [
     %{id: :user_message, name: "User Messages", icon: "user", color: "blue"},

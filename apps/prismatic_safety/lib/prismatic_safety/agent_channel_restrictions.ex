@@ -1875,6 +1875,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
               expires_at: block_info.expires_at
             }
           end)
+
         constraints ++ block_constraints
       else
         constraints
@@ -1895,6 +1896,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
               authority_level: agent_info.authority_level
             }
           end)
+
         constraints ++ restricted_channels
       else
         constraints

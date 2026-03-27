@@ -15,21 +15,32 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
 
   use PrismaticWeb, :live_view
 
-  # ZERO: Bounded allowlists for export parameters
-  @known_scopes %{
-    "full" => :full, "recent" => :recent, "agents" => :agents,
-    "reports" => :reports, "osint" => :osint, "monetization" => :monetization
-  }
-  @known_formats %{
-    "json" => :json, "yaml" => :yaml, "markdown" => :markdown, "html" => :html, "csv" => :csv
-  }
-  @known_models %{
-    "comprehensive" => :comprehensive, "summary" => :summary, "detailed" => :detailed,
-    "executive" => :executive, "technical" => :technical
-  }
-
   alias Phoenix.PubSub
   alias PrismaticWeb.Intelligence.Exporter
+
+  # ZERO: Bounded allowlists for export parameters
+  @known_scopes %{
+    "full" => :full,
+    "recent" => :recent,
+    "agents" => :agents,
+    "reports" => :reports,
+    "osint" => :osint,
+    "monetization" => :monetization
+  }
+  @known_formats %{
+    "json" => :json,
+    "yaml" => :yaml,
+    "markdown" => :markdown,
+    "html" => :html,
+    "csv" => :csv
+  }
+  @known_models %{
+    "comprehensive" => :comprehensive,
+    "summary" => :summary,
+    "detailed" => :detailed,
+    "executive" => :executive,
+    "technical" => :technical
+  }
 
   # Export scope definitions - used in template
   @spec export_scopes() :: term()

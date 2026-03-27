@@ -427,7 +427,11 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.RiskMetric do
         if function_exported?(module, :id, 0) do
           module.id()
         else
-          module |> Module.split() |> List.last() |> Macro.underscore() |> String.to_existing_atom()
+          module
+          |> Module.split()
+          |> List.last()
+          |> Macro.underscore()
+          |> String.to_existing_atom()
         end
 
       {id, module.compute(samples, opts)}
@@ -454,7 +458,11 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.RiskMetric do
         if function_exported?(module, :id, 0) do
           module.id()
         else
-          module |> Module.split() |> List.last() |> Macro.underscore() |> String.to_existing_atom()
+          module
+          |> Module.split()
+          |> List.last()
+          |> Macro.underscore()
+          |> String.to_existing_atom()
         end
 
       result =
@@ -500,7 +508,11 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.RiskMetric do
           if function_exported?(module, :id, 0) do
             module.id()
           else
-            module |> Module.split() |> List.last() |> Macro.underscore() |> String.to_existing_atom()
+            module
+            |> Module.split()
+            |> List.last()
+            |> Macro.underscore()
+            |> String.to_existing_atom()
           end
 
         info = %{

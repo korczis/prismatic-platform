@@ -41,7 +41,8 @@ defmodule PrismaticOsintSources.Adapters.Global.CommonCrawl do
         name: :query,
         type: :domain,
         label: "Domain or URL",
-        placeholder: "example.com", # REAL:DOCTEST_OK - documentation/test example
+        # REAL:DOCTEST_OK - documentation/test example
+        placeholder: "example.com",
         required: true
       }
     ],

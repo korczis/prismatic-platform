@@ -332,7 +332,8 @@ defmodule PrismaticApi.Monitoring.HealthChecker do
         %{status: :unhealthy, latency_ms: timeout, details: %{error: "timeout"}}
     end
   rescue
-    e in [RuntimeError, ErlangError, ArgumentError] -> %{status: :unhealthy, latency_ms: 0, details: %{error: Exception.message(e)}}
+    e in [RuntimeError, ErlangError, ArgumentError] ->
+      %{status: :unhealthy, latency_ms: 0, details: %{error: Exception.message(e)}}
   end
 
   defp perform_check(:cache, timeout) do
@@ -361,7 +362,8 @@ defmodule PrismaticApi.Monitoring.HealthChecker do
         %{status: :degraded, latency_ms: timeout, details: %{error: "timeout"}}
     end
   rescue
-    e in [RuntimeError, ErlangError, ArgumentError] -> %{status: :degraded, latency_ms: 0, details: %{error: Exception.message(e)}}
+    e in [RuntimeError, ErlangError, ArgumentError] ->
+      %{status: :degraded, latency_ms: 0, details: %{error: Exception.message(e)}}
   end
 
   defp perform_check(:worker_pool, timeout) do
@@ -398,7 +400,8 @@ defmodule PrismaticApi.Monitoring.HealthChecker do
         %{status: :degraded, latency_ms: timeout, details: %{error: "timeout"}}
     end
   rescue
-    e in [RuntimeError, ErlangError, ArgumentError] -> %{status: :degraded, latency_ms: 0, details: %{error: Exception.message(e)}}
+    e in [RuntimeError, ErlangError, ArgumentError] ->
+      %{status: :degraded, latency_ms: 0, details: %{error: Exception.message(e)}}
   end
 
   defp perform_check(:resource_monitor, timeout) do
@@ -435,7 +438,8 @@ defmodule PrismaticApi.Monitoring.HealthChecker do
         %{status: :degraded, latency_ms: timeout, details: %{error: "timeout"}}
     end
   rescue
-    e in [RuntimeError, ErlangError, ArgumentError] -> %{status: :degraded, latency_ms: 0, details: %{error: Exception.message(e)}}
+    e in [RuntimeError, ErlangError, ArgumentError] ->
+      %{status: :degraded, latency_ms: 0, details: %{error: Exception.message(e)}}
   end
 
   defp perform_check(unknown, _timeout) do
@@ -450,7 +454,8 @@ defmodule PrismaticApi.Monitoring.HealthChecker do
       nil -> %{status: :unhealthy, latency_ms: timeout, details: %{error: "timeout"}}
     end
   rescue
-    e in [RuntimeError, ErlangError, ArgumentError] -> %{status: :unhealthy, latency_ms: 0, details: %{error: Exception.message(e)}}
+    e in [RuntimeError, ErlangError, ArgumentError] ->
+      %{status: :unhealthy, latency_ms: 0, details: %{error: Exception.message(e)}}
   end
 
   defp determine_overall_status(results) do

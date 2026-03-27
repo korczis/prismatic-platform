@@ -758,7 +758,9 @@ defmodule PrismaticApi.Controllers.DdController do
           PrismaticDd.list_cases(status_filter)
         end
       rescue
-        ArgumentError -> PrismaticDd.list_cases()
+        ArgumentError ->
+          PrismaticDd.list_cases()
+
         e ->
           Logger.warning("[DdController] list_cases error: #{inspect(e)}")
           []
@@ -834,11 +836,17 @@ defmodule PrismaticApi.Controllers.DdController do
 
       {:error, :not_found} ->
         emit_telemetry(:show_case, duration, :not_found)
-        conn |> put_status(:not_found) |> json(%{ok: false, error: "Case not found", code: "NOT_FOUND"})
+
+        conn
+        |> put_status(:not_found)
+        |> json(%{ok: false, error: "Case not found", code: "NOT_FOUND"})
 
       {:error, _reason} ->
         emit_telemetry(:show_case, duration, :error)
-        conn |> put_status(:service_unavailable) |> json(%{ok: false, error: "DD service unavailable", code: "SERVICE_UNAVAILABLE"})
+
+        conn
+        |> put_status(:service_unavailable)
+        |> json(%{ok: false, error: "DD service unavailable", code: "SERVICE_UNAVAILABLE"})
     end
   end
 
@@ -856,12 +864,16 @@ defmodule PrismaticApi.Controllers.DdController do
     name = params["name"]
 
     if is_nil(name) or String.trim(name) == "" do
-      conn |> put_status(:bad_request) |> json(%{ok: false, error: "Name is required", code: "VALIDATION_ERROR"})
+      conn
+      |> put_status(:bad_request)
+      |> json(%{ok: false, error: "Name is required", code: "VALIDATION_ERROR"})
     else
       attrs = %{
         description: params["description"] || "",
-        status: safe_atom(params["status"], [:draft, :active, :review, :closed, :archived], :draft),
-        risk_level: safe_atom(params["risk_level"], [:unknown, :low, :medium, :high, :critical], :unknown),
+        status:
+          safe_atom(params["status"], [:draft, :active, :review, :closed, :archived], :draft),
+        risk_level:
+          safe_atom(params["risk_level"], [:unknown, :low, :medium, :high, :critical], :unknown),
         tags: params["tags"] || [],
         notes: params["notes"] || "",
         metadata: params["metadata"] || %{}
@@ -898,7 +910,10 @@ defmodule PrismaticApi.Controllers.DdController do
 
         {:error, reason} ->
           emit_telemetry(:create_case, duration, :error)
-          conn |> put_status(:internal_server_error) |> json(%{ok: false, error: format_error(reason), code: "CREATE_FAILED"})
+
+          conn
+          |> put_status(:internal_server_error)
+          |> json(%{ok: false, error: format_error(reason), code: "CREATE_FAILED"})
       end
     end
   end
@@ -922,8 +937,20 @@ defmodule PrismaticApi.Controllers.DdController do
             |> maybe_update(:name, params["name"])
             |> maybe_update(:description, params["description"])
             |> maybe_update(:notes, params["notes"])
-            |> maybe_update_atom(:status, params["status"], [:draft, :active, :review, :closed, :archived])
-            |> maybe_update_atom(:risk_level, params["risk_level"], [:unknown, :low, :medium, :high, :critical])
+            |> maybe_update_atom(:status, params["status"], [
+              :draft,
+              :active,
+              :review,
+              :closed,
+              :archived
+            ])
+            |> maybe_update_atom(:risk_level, params["risk_level"], [
+              :unknown,
+              :low,
+              :medium,
+              :high,
+              :critical
+            ])
             |> maybe_update(:tags, params["tags"])
             |> maybe_update(:metadata, params["metadata"])
 
@@ -946,11 +973,17 @@ defmodule PrismaticApi.Controllers.DdController do
 
       {:error, :not_found} ->
         emit_telemetry(:update_case, duration, :not_found)
-        conn |> put_status(:not_found) |> json(%{ok: false, error: "Case not found", code: "NOT_FOUND"})
+
+        conn
+        |> put_status(:not_found)
+        |> json(%{ok: false, error: "Case not found", code: "NOT_FOUND"})
 
       {:error, reason} ->
         emit_telemetry(:update_case, duration, :error)
-        conn |> put_status(:internal_server_error) |> json(%{ok: false, error: format_error(reason), code: "UPDATE_FAILED"})
+
+        conn
+        |> put_status(:internal_server_error)
+        |> json(%{ok: false, error: format_error(reason), code: "UPDATE_FAILED"})
     end
   end
 
@@ -981,11 +1014,17 @@ defmodule PrismaticApi.Controllers.DdController do
 
       {:error, :not_found} ->
         emit_telemetry(:delete_case, duration, :not_found)
-        conn |> put_status(:not_found) |> json(%{ok: false, error: "Case not found", code: "NOT_FOUND"})
+
+        conn
+        |> put_status(:not_found)
+        |> json(%{ok: false, error: "Case not found", code: "NOT_FOUND"})
 
       {:error, reason} ->
         emit_telemetry(:delete_case, duration, :error)
-        conn |> put_status(:internal_server_error) |> json(%{ok: false, error: format_error(reason), code: "DELETE_FAILED"})
+
+        conn
+        |> put_status(:internal_server_error)
+        |> json(%{ok: false, error: format_error(reason), code: "DELETE_FAILED"})
     end
   end
 

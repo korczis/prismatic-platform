@@ -69,7 +69,11 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
         # Ensure all required keys exist with safe defaults
         billing_summary =
           Map.merge(
-            %{warnings: [], year_month: "#{Date.utc_today().year}-#{Date.utc_today().month}", updated_at: DateTime.utc_now()},
+            %{
+              warnings: [],
+              year_month: "#{Date.utc_today().year}-#{Date.utc_today().month}",
+              updated_at: DateTime.utc_now()
+            },
             billing_summary
           )
 

@@ -257,11 +257,11 @@ defmodule PrismaticApi.Monitoring.PerformanceTracker do
 
   @doc false
   def handle_telemetry_event(
-         [:prismatic_api, :dispatch, status],
-         measurements,
-         metadata,
-         _config
-       ) do
+        [:prismatic_api, :dispatch, status],
+        measurements,
+        metadata,
+        _config
+      ) do
     attrs = %{
       app_name: Map.get(metadata, :app_name, "unknown"),
       action_name: Map.get(metadata, :action_name, "unknown"),

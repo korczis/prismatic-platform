@@ -86,22 +86,24 @@ defmodule PrismaticWeb.DdCasesApiController do
   @doc "Update a DD case."
   @spec update(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def update(conn, %{"id" => id} = params) do
-    with {:ok, c} <- PrismaticDd.get_case(id) do
-      updated =
-        c
-        |> maybe_put(:name, params["name"])
-        |> maybe_put(:description, params["description"])
-        |> maybe_put(:notes, params["notes"])
-        |> maybe_put(:tags, params["tags"])
-        |> maybe_put_atom(:status, params["status"], ~w(draft active review closed archived)a)
-        |> maybe_put_atom(:risk_level, params["risk_level"], ~w(unknown low medium high critical)a)
+    case PrismaticDd.get_case(id) do
+      {:ok, c} ->
+        updated =
+          c
+          |> maybe_put(:name, params["name"])
+          |> maybe_put(:description, params["description"])
+          |> maybe_put(:notes, params["notes"])
+          |> maybe_put(:tags, params["tags"])
+          |> maybe_put_atom(:status, params["status"], ~w(draft active review closed archived)a)
+          |> maybe_put_atom(:risk_level, params["risk_level"], ~w(unknown low medium high critical)a)
 
-      case PrismaticDd.update_case(updated) do
-        {:ok, u} -> json(conn, %{ok: true, data: case_json(u)})
-        {:error, r} -> conn |> put_status(500) |> json(%{ok: false, error: inspect(r)})
-      end
-    else
-      {:error, :not_found} -> conn |> put_status(:not_found) |> json(%{ok: false, error: "not found"})
+        case PrismaticDd.update_case(updated) do
+          {:ok, u} -> json(conn, %{ok: true, data: case_json(u)})
+          {:error, r} -> conn |> put_status(500) |> json(%{ok: false, error: inspect(r)})
+        end
+
+      {:error, :not_found} ->
+        conn |> put_status(:not_found) |> json(%{ok: false, error: "not found"})
     end
   rescue
     _ -> conn |> put_status(503) |> json(%{ok: false, error: "service unavailable"})
@@ -158,7 +160,7 @@ defmodule PrismaticWeb.DdCasesApiController do
   @doc "List entities, optionally filtered by type."
   @spec list_entities(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def list_entities(conn, params) do
-    type = if params["type"], do: safe_atom(params["type"], ~w(person company domain asset)a, nil), else: nil
+    type = if params["type"], do: safe_atom(params["type"], ~w(person company domain asset)a, nil)
 
     entities =
       try do
@@ -190,12 +192,21 @@ defmodule PrismaticWeb.DdCasesApiController do
   def create_relationship(conn, params) do
     from_id = params["from_id"]
     to_id = params["to_id"]
-    type = safe_atom(params["type"], ~w(owns director_of shareholder_of employee_of related_to associated_with partner_with founded family_of)a, :related_to)
+
+    type =
+      safe_atom(
+        params["type"],
+        ~w(owns director_of shareholder_of employee_of related_to associated_with partner_with founded family_of)a,
+        :related_to
+      )
+
     attrs = params["attributes"] || %{}
 
     case PrismaticDd.create_relationship(from_id, to_id, type, attrs) do
       {:ok, rel} ->
-        conn |> put_status(:created) |> json(%{ok: true, data: %{id: rel.id, from_id: rel.from_id, to_id: rel.to_id, type: to_string(rel.type)}})
+        conn
+        |> put_status(:created)
+        |> json(%{ok: true, data: %{id: rel.id, from_id: rel.from_id, to_id: rel.to_id, type: to_string(rel.type)}})
 
       {:error, r} ->
         conn |> put_status(500) |> json(%{ok: false, error: inspect(r)})
@@ -210,11 +221,17 @@ defmodule PrismaticWeb.DdCasesApiController do
 
   defp case_json(%PrismaticDd.Case{} = c) do
     %{
-      id: c.id, name: c.name, description: c.description,
-      status: to_string(c.status), risk_level: to_string(c.risk_level),
-      entity_ids: c.entity_ids || [], tags: c.tags || [],
-      notes: c.notes, metadata: c.metadata || %{},
-      created_at: dt(c.created_at), updated_at: dt(c.updated_at)
+      id: c.id,
+      name: c.name,
+      description: c.description,
+      status: to_string(c.status),
+      risk_level: to_string(c.risk_level),
+      entity_ids: c.entity_ids || [],
+      tags: c.tags || [],
+      notes: c.notes,
+      metadata: c.metadata || %{},
+      created_at: dt(c.created_at),
+      updated_at: dt(c.updated_at)
     }
   end
 
@@ -222,7 +239,9 @@ defmodule PrismaticWeb.DdCasesApiController do
 
   defp entity_json(%PrismaticDd.Entity{} = e) do
     %{
-      id: e.id, name: e.name, type: to_string(e.type),
+      id: e.id,
+      name: e.name,
+      type: to_string(e.type),
       identifiers: Map.get(e, :identifiers, %{}),
       metadata: Map.get(e, :metadata, %{}),
       created_at: dt(Map.get(e, :created_at)),
@@ -238,6 +257,7 @@ defmodule PrismaticWeb.DdCasesApiController do
 
   defp safe_atom(nil, _v, d), do: d
   defp safe_atom("", _v, d), do: d
+
   defp safe_atom(s, v, d) when is_binary(s) do
     a = String.to_existing_atom(s)
     if a in v, do: a, else: d
@@ -249,8 +269,10 @@ defmodule PrismaticWeb.DdCasesApiController do
   defp maybe_put(s, k, v), do: Map.put(s, k, v)
 
   defp maybe_put_atom(s, _k, nil, _v), do: s
+
   defp maybe_put_atom(s, k, val, valid) when is_binary(val) do
     Map.put(s, k, safe_atom(val, valid, Map.get(s, k)))
   end
+
   defp maybe_put_atom(s, _k, _val, _v), do: s
 end

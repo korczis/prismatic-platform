@@ -4,7 +4,7 @@ defmodule PrismaticWeb.LocaleTest do
 
   alias PrismaticWeb.Locale
 
-  doctest PrismaticWeb.Locale
+  doctest Locale
 
   describe "supported_locales/0" do
     test "returns en and cs" do

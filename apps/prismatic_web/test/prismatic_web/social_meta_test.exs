@@ -8,7 +8,7 @@ defmodule PrismaticWeb.SocialMetaTest do
   # doctest PrismaticWeb.SocialMeta
 
   test "module is defined" do
-    assert Code.ensure_loaded?(PrismaticWeb.SocialMeta)
+    assert Code.ensure_loaded?(SocialMeta)
   end
 
   describe "for_route/1" do
@@ -125,9 +125,10 @@ defmodule PrismaticWeb.SocialMetaTest do
       tags = SocialMeta.og_tags(meta)
       assert length(tags) == 5
 
-      properties = Enum.map(tags, fn {:meta, attrs, []} ->
-        Keyword.get(attrs, :property)
-      end)
+      properties =
+        Enum.map(tags, fn {:meta, attrs, []} ->
+          Keyword.get(attrs, :property)
+        end)
 
       assert "og:title" in properties
       assert "og:description" in properties
@@ -143,9 +144,10 @@ defmodule PrismaticWeb.SocialMetaTest do
       tags = SocialMeta.twitter_tags(meta)
       assert length(tags) == 5
 
-      names = Enum.map(tags, fn {:meta, attrs, []} ->
-        Keyword.get(attrs, :name)
-      end)
+      names =
+        Enum.map(tags, fn {:meta, attrs, []} ->
+          Keyword.get(attrs, :name)
+        end)
 
       assert "twitter:card" in names
       assert "twitter:title" in names
@@ -166,9 +168,10 @@ defmodule PrismaticWeb.SocialMetaTest do
       tags = SocialMeta.generate_tags(%{title: "Custom Title", description: "Custom desc"})
       assert length(tags) == 10
 
-      og_title = Enum.find(tags, fn {:meta, attrs, []} ->
-        Keyword.get(attrs, :property) == "og:title"
-      end)
+      og_title =
+        Enum.find(tags, fn {:meta, attrs, []} ->
+          Keyword.get(attrs, :property) == "og:title"
+        end)
 
       {:meta, attrs, []} = og_title
       assert Keyword.get(attrs, :content) == "Custom Title"
@@ -196,7 +199,11 @@ defmodule PrismaticWeb.SocialMetaTest do
         meta = SocialMeta.for_route("/" <> route)
         tags = SocialMeta.og_tags(meta)
         assert length(tags) == 5
-        assert Enum.all?(tags, fn {:meta, _attrs, []} -> true; _ -> false end)
+
+        assert Enum.all?(tags, fn
+                 {:meta, _attrs, []} -> true
+                 _ -> false
+               end)
       end
     end
 
@@ -205,7 +212,11 @@ defmodule PrismaticWeb.SocialMetaTest do
         meta = SocialMeta.for_route("/" <> route)
         tags = SocialMeta.twitter_tags(meta)
         assert length(tags) == 5
-        assert Enum.all?(tags, fn {:meta, _attrs, []} -> true; _ -> false end)
+
+        assert Enum.all?(tags, fn
+                 {:meta, _attrs, []} -> true
+                 _ -> false
+               end)
       end
     end
 
@@ -217,9 +228,10 @@ defmodule PrismaticWeb.SocialMetaTest do
         tags = SocialMeta.generate_tags(%{title: title, description: desc})
         assert length(tags) == 10
 
-        og_title = Enum.find(tags, fn {:meta, attrs, []} ->
-          Keyword.get(attrs, :property) == "og:title"
-        end)
+        og_title =
+          Enum.find(tags, fn {:meta, attrs, []} ->
+            Keyword.get(attrs, :property) == "og:title"
+          end)
 
         {:meta, attrs, []} = og_title
         assert Keyword.get(attrs, :content) == title

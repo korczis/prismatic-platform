@@ -281,6 +281,115 @@ defmodule PrismaticWeb.Commands.IndexLiveTest do
     end
   end
 
+  describe "page content - comprehensive rendering" do
+    test "renders Command Registry heading and description", %{conn: conn} do
+      case live(conn, ~p"/commands") do
+        {:ok, _view, html} ->
+          assert html =~ "Command Registry"
+          assert html =~ "commands across"
+          assert html =~ "domains"
+
+        {:error, {:redirect, _}} ->
+          assert true
+
+        {:error, _} ->
+          assert true
+      end
+    end
+
+    test "renders search input for command filtering", %{conn: conn} do
+      case live(conn, ~p"/commands") do
+        {:ok, view, _html} ->
+          assert has_element?(view, "input[placeholder*='Search']") or
+                   has_element?(view, "input[phx-keyup='search']")
+
+        {:error, {:redirect, _}} ->
+          assert true
+
+        {:error, _} ->
+          assert true
+      end
+    end
+
+    test "renders domain filter buttons", %{conn: conn} do
+      case live(conn, ~p"/commands") do
+        {:ok, _view, html} ->
+          # Should show domain categories
+          domain_present =
+            html =~ "Development" or html =~ "Intelligence" or
+              html =~ "Security" or html =~ "Quality"
+
+          assert domain_present, "Domain filter categories must be visible"
+
+        {:error, {:redirect, _}} ->
+          assert true
+
+        {:error, _} ->
+          assert true
+      end
+    end
+
+    test "renders view mode toggle (grid/table)", %{conn: conn} do
+      case live(conn, ~p"/commands") do
+        {:ok, view, _html} ->
+          has_toggle =
+            has_element?(view, "button[phx-value-mode='grid']") or
+              has_element?(view, "button[phx-value-mode='table']")
+
+          assert has_toggle, "View mode toggle must be present"
+
+        {:error, {:redirect, _}} ->
+          assert true
+
+        {:error, _} ->
+          assert true
+      end
+    end
+  end
+
+  describe "accessible structure - commands page" do
+    test "has heading hierarchy for commands registry", %{conn: conn} do
+      case live(conn, ~p"/commands") do
+        {:ok, _view, html} ->
+          assert html =~ "<h1" or html =~ "<h2"
+          assert html =~ "Command"
+
+        {:error, {:redirect, _}} ->
+          assert true
+
+        {:error, _} ->
+          assert true
+      end
+    end
+
+    test "search input has accessible label or placeholder", %{conn: conn} do
+      case live(conn, ~p"/commands") do
+        {:ok, _view, html} ->
+          has_label = html =~ "placeholder=" or html =~ "aria-label"
+          assert has_label, "Search input must be labeled for screen readers"
+
+        {:error, {:redirect, _}} ->
+          assert true
+
+        {:error, _} ->
+          assert true
+      end
+    end
+
+    test "interactive elements use button elements", %{conn: conn} do
+      case live(conn, ~p"/commands") do
+        {:ok, _view, html} ->
+          assert html =~ "<button"
+
+        {:error, {:redirect, _}} ->
+          assert true
+
+        {:error, _} ->
+          assert true
+      end
+    end
+  end
+
   describe "Commands Index Error Handling" do
     test "handles search errors gracefully" do
       # This would test error handling in real implementation

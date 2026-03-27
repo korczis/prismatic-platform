@@ -43,6 +43,7 @@ defmodule PrismaticWeb.DevOps.ExcellenceLive do
       rescue
         e ->
           require Logger
+
           Logger.warning("ExcellenceLive mount data load failed: #{inspect(e)}")
           load_safe_defaults(socket)
       end
@@ -51,17 +52,16 @@ defmodule PrismaticWeb.DevOps.ExcellenceLive do
   end
 
   @impl true
+  # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
   def handle_params(params, _url, socket) do
-    # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
-    try do
-      active_tab = Map.get(params, "tab", "overview")
-      {:noreply, assign(socket, :active_tab, active_tab)}
-    rescue
-      e ->
-        require Logger
-        Logger.warning("#{__MODULE__} handle_params failed: #{inspect(e)}")
-        {:noreply, socket}
-    end
+    active_tab = Map.get(params, "tab", "overview")
+    {:noreply, assign(socket, :active_tab, active_tab)}
+  rescue
+    e ->
+      require Logger
+
+      Logger.warning("#{__MODULE__} handle_params failed: #{inspect(e)}")
+      {:noreply, socket}
   end
 
   @impl true

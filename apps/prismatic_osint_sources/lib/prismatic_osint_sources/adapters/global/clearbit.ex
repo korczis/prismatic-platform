@@ -41,7 +41,8 @@ defmodule PrismaticOsintSources.Adapters.Global.Clearbit do
         name: :query,
         type: :domain,
         label: "Domain or Email",
-        placeholder: "example.com", # REAL:DOCTEST_OK - documentation/test example
+        # REAL:DOCTEST_OK - documentation/test example
+        placeholder: "example.com",
         required: true
       }
     ],

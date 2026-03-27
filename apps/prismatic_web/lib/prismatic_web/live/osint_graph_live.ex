@@ -149,7 +149,7 @@ defmodule PrismaticWeb.OsintGraphLive do
   defp extract_graph_edges(_investigation, nodes) do
     # Build edges between nodes that share the same investigation
     # Without explicit relationship data, connect sequential discoveries
-    if length(nodes) > 1 do
+    if match?([_, _ | _], nodes) do
       nodes
       |> Enum.chunk_every(2, 1, :discard)
       |> Enum.with_index()
@@ -463,8 +463,7 @@ defmodule PrismaticWeb.OsintGraphLive do
     # Attempt to discover neighbors from OSINT data sources
     case discover_node_neighbors(socket, node_id) do
       %{nodes: [], edges: []} ->
-        socket
-        |> put_flash(:info, "No additional neighbors found for this entity.")
+        put_flash(socket, :info, "No additional neighbors found for this entity.")
 
       %{nodes: new_nodes, edges: new_edges} ->
         updated_nodes = socket.assigns.graph_nodes ++ new_nodes

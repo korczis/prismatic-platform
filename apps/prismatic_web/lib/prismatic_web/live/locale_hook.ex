@@ -19,6 +19,8 @@ defmodule PrismaticWeb.LocaleHook do
   """
 
   import Phoenix.Component, only: [assign: 3]
+
+  alias Phoenix.LiveView.Socket
   alias PrismaticWeb.Locale
 
   @doc """
@@ -26,8 +28,8 @@ defmodule PrismaticWeb.LocaleHook do
 
   Assigns `:locale` to the socket for use in templates.
   """
-  @spec on_mount(atom(), map(), map(), Phoenix.LiveView.Socket.t()) ::
-          {:cont, Phoenix.LiveView.Socket.t()}
+  @spec on_mount(atom(), map(), map(), Socket.t()) ::
+          {:cont, Socket.t()}
   def on_mount(:default, _params, session, socket) do
     locale = Locale.resolve_from_session(session)
     Gettext.put_locale(PrismaticWeb.Gettext, locale)

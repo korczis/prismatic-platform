@@ -489,8 +489,7 @@ defmodule Prismatic.Mycelium.Bootstrap do
     try do
       :httpc.request(
         :post,
-        {String.to_charlist(url),
-         [{~c"Content-Type", ~c"application/json"}],
+        {String.to_charlist(url), [{~c"Content-Type", ~c"application/json"}],
          ~c"application/json",
          Jason.encode!(%{
            tool: "blackboard.broadcast",

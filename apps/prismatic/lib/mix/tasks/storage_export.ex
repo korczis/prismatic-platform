@@ -317,8 +317,11 @@ defmodule Mix.Tasks.Storage.Export do
       ArgumentError ->
         # Atom doesn't exist, find matching atom from allowed list
         case Enum.find(allowed_atoms, fn a -> Atom.to_string(a) == string end) do
-          nil -> raise ArgumentError, "Invalid atom: #{string}. Allowed: #{inspect(allowed_atoms)}"
-          atom -> atom
+          nil ->
+            raise ArgumentError, "Invalid atom: #{string}. Allowed: #{inspect(allowed_atoms)}"
+
+          atom ->
+            atom
         end
     end
   end

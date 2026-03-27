@@ -516,7 +516,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.RegistrSmluv do
 
   ## Sample Data Functions (development fallback before live API integration)
 
-  defp mock_search_results(query, opts) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp mock_search_results(query, opts) do
     min_amount = Keyword.get(opts, :min_amount, 0)
 
     [
@@ -572,7 +573,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.RegistrSmluv do
     |> Enum.filter(&(&1.amount >= min_amount))
   end
 
-  defp mock_contracts_by_ico(ico) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp mock_contracts_by_ico(ico) do
     [
       %{
         id: "smlouva-100001",
@@ -590,7 +592,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.RegistrSmluv do
     ]
   end
 
-  defp mock_contract_details(contract_id) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp mock_contract_details(contract_id) do
     %{
       id: contract_id,
       subject: "Dodávka IT služeb a technické podpory",
@@ -644,7 +647,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.RegistrSmluv do
     }
   end
 
-  defp mock_contracts_by_date_range(_from_date, _to_date) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp mock_contracts_by_date_range(_from_date, _to_date) do
     [
       %{
         id: "smlouva-200001",

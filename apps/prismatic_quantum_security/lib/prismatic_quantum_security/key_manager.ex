@@ -600,8 +600,11 @@ defmodule PrismaticQuantumSecurity.KeyManager do
 
           preferences ->
             case find_available_algorithm(preferences) do
-              {:ok, _algorithm} = result -> result
-              {:error, :none_available} -> {:error, {:no_available_algorithm_for_use_case, use_case}}
+              {:ok, _algorithm} = result ->
+                result
+
+              {:error, :none_available} ->
+                {:error, {:no_available_algorithm_for_use_case, use_case}}
             end
         end
 

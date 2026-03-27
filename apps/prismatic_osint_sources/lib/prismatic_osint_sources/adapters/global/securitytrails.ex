@@ -58,7 +58,8 @@ defmodule PrismaticOsintSources.Adapters.Global.SecurityTrails do
     category: :global,
     api_style: :provider,
     input_fields: [
-      %{name: :query, type: :domain, label: "Domain", placeholder: "example.com", required: true} # REAL:DOCTEST_OK - documentation/test example
+      # REAL:DOCTEST_OK - documentation/test example
+      %{name: :query, type: :domain, label: "Domain", placeholder: "example.com", required: true}
     ],
     requires_auth: true,
     auth_env_var: "SECURITYTRAILS_API_KEY",

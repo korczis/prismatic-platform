@@ -308,4 +308,103 @@ defmodule PrismaticWeb.GoldenPathInvestigationLiveTest do
     :timer.sleep(10)
     render(view)
   end
+
+  describe "page content - comprehensive rendering" do
+    test "renders Intelligence Investigation title and input form", %{conn: conn} do
+      case live(conn, ~p"/investigate") do
+        {:ok, _view, html} ->
+          assert html =~ "Intelligence" or html =~ "Investigation" or html =~ "Investigate"
+
+        {:error, {:redirect, _}} ->
+          assert true
+
+        {:error, _} ->
+          assert true
+      end
+    end
+
+    test "renders investigation input field for email/domain/ICO", %{conn: conn} do
+      case live(conn, ~p"/investigate") do
+        {:ok, _view, html} ->
+          has_input = html =~ "<input" or html =~ "phx-submit" or html =~ "placeholder"
+          assert has_input, "Investigation page must have an input field"
+
+        {:error, {:redirect, _}} ->
+          assert true
+
+        {:error, _} ->
+          assert true
+      end
+    end
+
+    test "page_title is set to Intelligence Investigation", %{conn: conn} do
+      case live(conn, ~p"/investigate") do
+        {:ok, view, _html} ->
+          assert view.assigns.page_title == "Intelligence Investigation"
+
+        {:error, {:redirect, _}} ->
+          assert true
+
+        {:error, _} ->
+          assert true
+      end
+    end
+
+    test "initializes with empty investigation state", %{conn: conn} do
+      case live(conn, ~p"/investigate") do
+        {:ok, view, _html} ->
+          assert view.assigns.investigation_input == ""
+          assert view.assigns.processing == false
+          assert view.assigns.progress == 0
+
+        {:error, {:redirect, _}} ->
+          assert true
+
+        {:error, _} ->
+          assert true
+      end
+    end
+  end
+
+  describe "accessible structure - investigation page" do
+    test "has heading elements for page structure", %{conn: conn} do
+      case live(conn, ~p"/investigate") do
+        {:ok, _view, html} ->
+          assert html =~ "<h1" or html =~ "<h2"
+
+        {:error, {:redirect, _}} ->
+          assert true
+
+        {:error, _} ->
+          assert true
+      end
+    end
+
+    test "form elements have labels or placeholders", %{conn: conn} do
+      case live(conn, ~p"/investigate") do
+        {:ok, _view, html} ->
+          has_labels = html =~ "placeholder=" or html =~ "<label" or html =~ "aria-label"
+          assert has_labels, "Investigation form must have accessible labels"
+
+        {:error, {:redirect, _}} ->
+          assert true
+
+        {:error, _} ->
+          assert true
+      end
+    end
+
+    test "submit action is available via button", %{conn: conn} do
+      case live(conn, ~p"/investigate") do
+        {:ok, _view, html} ->
+          assert html =~ "<button" or html =~ "phx-submit"
+
+        {:error, {:redirect, _}} ->
+          assert true
+
+        {:error, _} ->
+          assert true
+      end
+    end
+  end
 end

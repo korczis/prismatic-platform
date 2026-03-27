@@ -17,11 +17,12 @@ defmodule PrismaticWeb.Monitoring.RouteDashboardLive do
 
     {route_metrics, error_rates, response_times, active_connections, system_health, cache_stats} =
       try do
-        {load_route_metrics(), load_error_rates(), load_response_times(),
-         get_active_connections(), get_system_health(), get_cache_stats()}
+        {load_route_metrics(), load_error_rates(), load_response_times(), get_active_connections(), get_system_health(),
+         get_cache_stats()}
       rescue
         e ->
           Logger.warning("RouteDashboardLive mount data load failed: #{inspect(e)}")
+
           {[], 0.0, %{avg: 0, p95: 0, min: 0, max: 0}, 0,
            %{cpu_usage: 0, memory_usage: 0, requests_per_minute: 0, uptime_seconds: 0},
            %{hits: 0, misses: 0, hit_rate: 0.0}}
@@ -47,11 +48,12 @@ defmodule PrismaticWeb.Monitoring.RouteDashboardLive do
 
     {route_metrics, error_rates, response_times, active_connections, system_health, cache_stats} =
       try do
-        {load_route_metrics(), load_error_rates(), load_response_times(),
-         get_active_connections(), get_system_health(), get_cache_stats()}
+        {load_route_metrics(), load_error_rates(), load_response_times(), get_active_connections(), get_system_health(),
+         get_cache_stats()}
       rescue
         e ->
           Logger.warning("RouteDashboardLive update_metrics failed: #{inspect(e)}")
+
           {socket.assigns.route_metrics, socket.assigns.error_rates, socket.assigns.response_times,
            socket.assigns.active_connections, socket.assigns.system_health, socket.assigns.cache_stats}
       end

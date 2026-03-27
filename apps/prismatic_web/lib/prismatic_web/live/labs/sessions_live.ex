@@ -13,6 +13,8 @@ defmodule PrismaticWeb.Labs.SessionsLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
+
   # Memory Safety: Whitelist for session status atom conversion
   @known_session_statuses %{
     "active" => :active,
@@ -112,7 +114,7 @@ defmodule PrismaticWeb.Labs.SessionsLive do
 
   @impl true
   @doc false
-  @spec handle_info(term(), Phoenix.LiveView.Socket.t()) :: {:noreply, Phoenix.LiveView.Socket.t()}
+  @spec handle_info(term(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_info(:update_session_metrics, socket) do
     socket =
       socket
@@ -428,9 +430,7 @@ defmodule PrismaticWeb.Labs.SessionsLive do
           <span class="font-semibold text-white">{@session.progress}%</span>
         </div>
         <div class="w-full bg-white/10 rounded-full h-2.5">
-          <div
-            class={"bg-gradient-to-r from-blue-500 to-indigo-600 h-2.5 rounded-full transition-all duration-500 w-[#{@session.progress}%]"}
-          >
+          <div class={"bg-gradient-to-r from-blue-500 to-indigo-600 h-2.5 rounded-full transition-all duration-500 w-[#{@session.progress}%]"}>
           </div>
         </div>
       </div>

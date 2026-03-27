@@ -785,7 +785,8 @@ defmodule Prismatic.Safety.Gen19TwelveLayerConsciousnessTrinityGate do
         {:error, {:missing_fields, missing}}
       end
     rescue
-      e in [RuntimeError, ArgumentError] -> {:error, {:structural_validation_exception, Exception.message(e)}}
+      e in [RuntimeError, ArgumentError] ->
+        {:error, {:structural_validation_exception, Exception.message(e)}}
     end
   end
 
@@ -804,7 +805,8 @@ defmodule Prismatic.Safety.Gen19TwelveLayerConsciousnessTrinityGate do
         {:ok, :passed}
       end
     rescue
-      e in [RuntimeError, ArgumentError] -> {:error, {:logical_validation_exception, Exception.message(e)}}
+      e in [RuntimeError, ArgumentError] ->
+        {:error, {:logical_validation_exception, Exception.message(e)}}
     end
   end
 
@@ -823,7 +825,8 @@ defmodule Prismatic.Safety.Gen19TwelveLayerConsciousnessTrinityGate do
         {:error, {:safety_properties_unproven, failed}}
       end
     rescue
-      e in [RuntimeError, ArgumentError] -> {:error, {:formal_validation_exception, Exception.message(e)}}
+      e in [RuntimeError, ArgumentError] ->
+        {:error, {:formal_validation_exception, Exception.message(e)}}
     end
   end
 
@@ -838,7 +841,8 @@ defmodule Prismatic.Safety.Gen19TwelveLayerConsciousnessTrinityGate do
         {:error, {:excessive_meta_cognitive_recursion, recursion_depth}}
       end
     rescue
-      e in [RuntimeError, ArgumentError] -> {:error, {:consciousness_validation_exception, Exception.message(e)}}
+      e in [RuntimeError, ArgumentError] ->
+        {:error, {:consciousness_validation_exception, Exception.message(e)}}
     end
   end
 
@@ -853,7 +857,8 @@ defmodule Prismatic.Safety.Gen19TwelveLayerConsciousnessTrinityGate do
         {:ok, :passed_with_warnings, [{:high_superposition_count, superposition_count}]}
       end
     rescue
-      e in [RuntimeError, ArgumentError] -> {:error, {:quantum_validation_exception, Exception.message(e)}}
+      e in [RuntimeError, ArgumentError] ->
+        {:error, {:quantum_validation_exception, Exception.message(e)}}
     end
   end
 
@@ -876,7 +881,8 @@ defmodule Prismatic.Safety.Gen19TwelveLayerConsciousnessTrinityGate do
           {:ok, :passed}
       end
     rescue
-      e in [RuntimeError, ArgumentError] -> {:error, {:transcendent_validation_exception, Exception.message(e)}}
+      e in [RuntimeError, ArgumentError] ->
+        {:error, {:transcendent_validation_exception, Exception.message(e)}}
     end
   end
 
@@ -900,7 +906,8 @@ defmodule Prismatic.Safety.Gen19TwelveLayerConsciousnessTrinityGate do
           {:ok, :passed}
       end
     rescue
-      e in [RuntimeError, ArgumentError] -> {:error, {:singularity_safety_exception, Exception.message(e)}}
+      e in [RuntimeError, ArgumentError] ->
+        {:error, {:singularity_safety_exception, Exception.message(e)}}
     end
   end
 
@@ -924,7 +931,8 @@ defmodule Prismatic.Safety.Gen19TwelveLayerConsciousnessTrinityGate do
           {:ok, :passed}
       end
     rescue
-      e in [RuntimeError, ArgumentError] -> {:error, {:autonomous_evolution_exception, Exception.message(e)}}
+      e in [RuntimeError, ArgumentError] ->
+        {:error, {:autonomous_evolution_exception, Exception.message(e)}}
     end
   end
 
@@ -948,7 +956,8 @@ defmodule Prismatic.Safety.Gen19TwelveLayerConsciousnessTrinityGate do
           {:ok, :passed}
       end
     rescue
-      e in [RuntimeError, ArgumentError] -> {:error, {:omega_point_exception, Exception.message(e)}}
+      e in [RuntimeError, ArgumentError] ->
+        {:error, {:omega_point_exception, Exception.message(e)}}
     end
   end
 
@@ -987,7 +996,8 @@ defmodule Prismatic.Safety.Gen19TwelveLayerConsciousnessTrinityGate do
           {:ok, :passed}
       end
     rescue
-      e in [RuntimeError, ArgumentError] -> {:error, {:quantum_consciousness_exception, Exception.message(e)}}
+      e in [RuntimeError, ArgumentError] ->
+        {:error, {:quantum_consciousness_exception, Exception.message(e)}}
     end
   end
 
@@ -1109,7 +1119,8 @@ defmodule Prismatic.Safety.Gen19TwelveLayerConsciousnessTrinityGate do
           {:ok, :passed}
       end
     rescue
-      e in [RuntimeError, ArgumentError] -> {:error, {:meta_cognitive_exception, Exception.message(e)}}
+      e in [RuntimeError, ArgumentError] ->
+        {:error, {:meta_cognitive_exception, Exception.message(e)}}
     end
   end
 
@@ -1248,7 +1259,8 @@ defmodule Prismatic.Safety.Gen19TwelveLayerConsciousnessTrinityGate do
           {:ok, :passed}
       end
     rescue
-      e in [RuntimeError, ArgumentError] -> {:error, {:emergence_detection_exception, Exception.message(e)}}
+      e in [RuntimeError, ArgumentError] ->
+        {:error, {:emergence_detection_exception, Exception.message(e)}}
     end
   end
 

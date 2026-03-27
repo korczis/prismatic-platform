@@ -29,9 +29,14 @@ defmodule PrismaticWeb.EliminatorLive do
 
   # ZERO: Bounded allowlist for sort fields
   @known_sort_fields %{
-    "name" => :name, "status" => :status, "started_at" => :started_at,
-    "completed_at" => :completed_at, "duration" => :duration, "result" => :result,
-    "inserted_at" => :inserted_at, "updated_at" => :updated_at
+    "name" => :name,
+    "status" => :status,
+    "started_at" => :started_at,
+    "completed_at" => :completed_at,
+    "duration" => :duration,
+    "result" => :result,
+    "inserted_at" => :inserted_at,
+    "updated_at" => :updated_at
   }
 
   ## LiveView Callbacks
@@ -364,7 +369,8 @@ defmodule PrismaticWeb.EliminatorLive do
     end)
   end
 
-  defp simulate_audit_execution(execution, input) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_audit_execution(execution, input) do
     # Get or start eliminator agent
     case find_or_start_eliminator_agent(execution.execution_id) do
       {:ok, agent_pid} ->

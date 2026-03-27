@@ -36,7 +36,7 @@ defmodule PrismaticWeb.QualityReports.Store do
   @coverage_table :quality_reports_coverage
   @meta_table :quality_reports_meta
   @snapshot_dir "priv/quality_reports"
-  @snapshot_interval :timer.minutes(5)
+  @snapshot_interval to_timeout(minute: 5)
 
   # -------------------------------------------------------------------
   # Public API
@@ -140,35 +140,33 @@ defmodule PrismaticWeb.QualityReports.Store do
   """
   @spec get_test_summary() :: map()
   def get_test_summary do
-    try do
-      apps =
-        @test_table
-        |> :ets.tab2list()
-        |> Enum.group_by(fn {{app, _ts}, _data} -> app end)
-        |> Enum.map(fn {app, entries} ->
-          {_key, latest} =
-            entries
-            |> Enum.sort_by(fn {{_app, ts}, _data} -> ts end, :desc)
-            |> hd()
+    apps =
+      @test_table
+      |> :ets.tab2list()
+      |> Enum.group_by(fn {{app, _ts}, _data} -> app end)
+      |> Enum.map(fn {app, entries} ->
+        {_key, latest} =
+          entries
+          |> Enum.sort_by(fn {{_app, ts}, _data} -> ts end, :desc)
+          |> hd()
 
-          Map.put(latest, :app, app)
-        end)
-        |> Enum.sort_by(& &1.app)
+        Map.put(latest, :app, app)
+      end)
+      |> Enum.sort_by(& &1.app)
 
-      totals = aggregate_totals(apps)
-      meta = get_meta()
+    totals = aggregate_totals(apps)
+    meta = get_meta()
 
-      %{
-        apps: apps,
-        totals: totals,
-        last_run: Map.get(meta, :last_test_run),
-        run_count: Map.get(meta, :test_run_count, 0)
-      }
-    rescue
-      e in [ArgumentError] ->
-        Logger.debug("QualityReports.Store: get_test_summary ETS not ready: #{inspect(e)}")
-        %{apps: [], totals: empty_totals(), last_run: nil, run_count: 0}
-    end
+    %{
+      apps: apps,
+      totals: totals,
+      last_run: Map.get(meta, :last_test_run),
+      run_count: Map.get(meta, :test_run_count, 0)
+    }
+  rescue
+    e in [ArgumentError] ->
+      Logger.debug("QualityReports.Store: get_test_summary ETS not ready: #{inspect(e)}")
+      %{apps: [], totals: empty_totals(), last_run: nil, run_count: 0}
   end
 
   @doc """
@@ -180,24 +178,22 @@ defmodule PrismaticWeb.QualityReports.Store do
   """
   @spec get_benchmark_summary() :: list(map())
   def get_benchmark_summary do
-    try do
-      @bench_table
-      |> :ets.tab2list()
-      |> Enum.group_by(fn {{name, _ts}, _data} -> name end)
-      |> Enum.map(fn {name, entries} ->
-        {_key, latest} =
-          entries
-          |> Enum.sort_by(fn {{_name, ts}, _data} -> ts end, :desc)
-          |> hd()
+    @bench_table
+    |> :ets.tab2list()
+    |> Enum.group_by(fn {{name, _ts}, _data} -> name end)
+    |> Enum.map(fn {name, entries} ->
+      {_key, latest} =
+        entries
+        |> Enum.sort_by(fn {{_name, ts}, _data} -> ts end, :desc)
+        |> hd()
 
-        Map.put(latest, :name, name)
-      end)
-      |> Enum.sort_by(&Map.get(&1, :ips, 0), :desc)
-    rescue
-      e in [ArgumentError] ->
-        Logger.debug("QualityReports.Store: get_benchmark_summary ETS not ready: #{inspect(e)}")
-        []
-    end
+      Map.put(latest, :name, name)
+    end)
+    |> Enum.sort_by(&Map.get(&1, :ips, 0), :desc)
+  rescue
+    e in [ArgumentError] ->
+      Logger.debug("QualityReports.Store: get_benchmark_summary ETS not ready: #{inspect(e)}")
+      []
   end
 
   @doc """
@@ -209,16 +205,14 @@ defmodule PrismaticWeb.QualityReports.Store do
   """
   @spec get_coverage_summary() :: list(map())
   def get_coverage_summary do
-    try do
-      @coverage_table
-      |> :ets.tab2list()
-      |> Enum.map(fn {app, data} -> Map.put(data, :app, app) end)
-      |> Enum.sort_by(& &1.app)
-    rescue
-      e in [ArgumentError] ->
-        Logger.debug("QualityReports.Store: get_coverage_summary ETS not ready: #{inspect(e)}")
-        []
-    end
+    @coverage_table
+    |> :ets.tab2list()
+    |> Enum.map(fn {app, data} -> Map.put(data, :app, app) end)
+    |> Enum.sort_by(& &1.app)
+  rescue
+    e in [ArgumentError] ->
+      Logger.debug("QualityReports.Store: get_coverage_summary ETS not ready: #{inspect(e)}")
+      []
   end
 
   @doc """
@@ -379,13 +373,11 @@ defmodule PrismaticWeb.QualityReports.Store do
   end
 
   defp increment_meta(key) do
-    try do
-      :ets.update_counter(@meta_table, key, {2, 1})
-    rescue
-      e in [ArgumentError] ->
-        Logger.debug("QualityReports.Store: increment_meta init #{key}: #{inspect(e)}")
-        :ets.insert(@meta_table, {key, 1})
-    end
+    :ets.update_counter(@meta_table, key, {2, 1})
+  rescue
+    e in [ArgumentError] ->
+      Logger.debug("QualityReports.Store: increment_meta init #{key}: #{inspect(e)}")
+      :ets.insert(@meta_table, {key, 1})
   end
 
   defp broadcast(topic, message) do
@@ -423,7 +415,7 @@ defmodule PrismaticWeb.QualityReports.Store do
       benchmarks: :ets.tab2list(@bench_table),
       coverage: :ets.tab2list(@coverage_table),
       meta: :ets.tab2list(@meta_table),
-      saved_at: DateTime.utc_now() |> DateTime.to_iso8601()
+      saved_at: DateTime.to_iso8601(DateTime.utc_now())
     }
 
     path = Path.join(dir, "latest.etf")

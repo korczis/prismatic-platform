@@ -60,9 +60,7 @@ defmodule PrismaticWeb.UiCrawlFixesTest do
     test "contact support link points to /contact (source verification)" do
       # MFA page requires auth, so verify source directly
       source =
-        File.read!(
-          "lib/prismatic_web/live/auth/mfa_verify_live.ex"
-        )
+        File.read!("lib/prismatic_web/live/auth/mfa_verify_live.ex")
 
       # Should have real contact link, not placeholder
       refute source =~ ~s(href="#")
@@ -83,9 +81,7 @@ defmodule PrismaticWeb.UiCrawlFixesTest do
 
       # The module should have render/1 that produces real links
       source =
-        File.read!(
-          "lib/prismatic_web/live/eu_osint_provider_show_live.ex"
-        )
+        File.read!("lib/prismatic_web/live/eu_osint_provider_show_live.ex")
 
       refute source =~ ~s(href="#")
       assert source =~ ~s(href="/hub/osint")
@@ -101,9 +97,7 @@ defmodule PrismaticWeb.UiCrawlFixesTest do
     @tag :skip_db
     test "action menu uses phx-click buttons instead of href='#' links" do
       source =
-        File.read!(
-          "lib/prismatic_web/components/data_tables.ex"
-        )
+        File.read!("lib/prismatic_web/components/data_tables.ex")
 
       # Should not have href="#" placeholder links
       refute source =~ ~s(href="#")
@@ -127,9 +121,7 @@ defmodule PrismaticWeb.UiCrawlFixesTest do
     @tag :skip_db
     test "tabs use phx-click events with proper ARIA attributes" do
       source =
-        File.read!(
-          "lib/prismatic_web/live/email_investigation_live.html.heex"
-        )
+        File.read!("lib/prismatic_web/live/email_investigation_live.html.heex")
 
       # Should not have href="#" tabs
       refute source =~ ~s(href="#")
@@ -152,9 +144,7 @@ defmodule PrismaticWeb.UiCrawlFixesTest do
       assert Code.ensure_loaded?(PrismaticWeb.EmailInvestigationLive)
 
       source =
-        File.read!(
-          "lib/prismatic_web/live/email_investigation_live.ex"
-        )
+        File.read!("lib/prismatic_web/live/email_investigation_live.ex")
 
       assert source =~ ~s|assign(:active_tab, "social")|
     end
@@ -162,9 +152,7 @@ defmodule PrismaticWeb.UiCrawlFixesTest do
     @tag :skip_db
     test "switch_tab event handler exists" do
       source =
-        File.read!(
-          "lib/prismatic_web/live/email_investigation_live.ex"
-        )
+        File.read!("lib/prismatic_web/live/email_investigation_live.ex")
 
       assert source =~ ~s|def handle_event("switch_tab"|
     end
@@ -178,9 +166,7 @@ defmodule PrismaticWeb.UiCrawlFixesTest do
     @tag :skip_db
     test "chart containers use responsive Tailwind classes instead of inline styles" do
       source =
-        File.read!(
-          "lib/prismatic_web/live/dd/dashboard_live.ex"
-        )
+        File.read!("lib/prismatic_web/live/dd/dashboard_live.ex")
 
       # Should not have hardcoded 200px heights for chart containers
       refute source =~ ~s(style="height: 200px;")
@@ -196,9 +182,7 @@ defmodule PrismaticWeb.UiCrawlFixesTest do
     @tag :skip_db
     test "graph container uses responsive classes" do
       source =
-        File.read!(
-          "lib/prismatic_web/live/dd/graph_live.ex"
-        )
+        File.read!("lib/prismatic_web/live/dd/graph_live.ex")
 
       # Should not have hardcoded 500px height
       refute source =~ ~s(style="height: 500px;")
@@ -215,9 +199,7 @@ defmodule PrismaticWeb.UiCrawlFixesTest do
     @tag :skip_db
     test "graph container uses responsive classes" do
       source =
-        File.read!(
-          "lib/prismatic_web/live/dd/entities_live.ex"
-        )
+        File.read!("lib/prismatic_web/live/dd/entities_live.ex")
 
       # Should not have hardcoded 500px inline style
       refute source =~ ~s(style="height: 500px;")
@@ -232,9 +214,7 @@ defmodule PrismaticWeb.UiCrawlFixesTest do
     @tag :skip_db
     test "graph container uses responsive classes" do
       source =
-        File.read!(
-          "lib/prismatic_web/live/osint/graph_live.ex"
-        )
+        File.read!("lib/prismatic_web/live/osint/graph_live.ex")
 
       # Should not have hardcoded 600px inline style
       refute source =~ ~s(style="height: 600px;")
@@ -250,9 +230,7 @@ defmodule PrismaticWeb.UiCrawlFixesTest do
     @tag :skip_db
     test "all chart canvases use responsive classes instead of inline 300px" do
       source =
-        File.read!(
-          "lib/prismatic_web/live/czech_crawler_live.html.heex"
-        )
+        File.read!("lib/prismatic_web/live/czech_crawler_live.html.heex")
 
       # Should not have any hardcoded 300px chart heights
       refute source =~ ~s(style="height: 300px;")
@@ -269,9 +247,7 @@ defmodule PrismaticWeb.UiCrawlFixesTest do
     @tag :skip_db
     test "graph canvas uses responsive classes" do
       source =
-        File.read!(
-          "lib/prismatic_web/live/power_graph/knowledge_graph_live.ex"
-        )
+        File.read!("lib/prismatic_web/live/power_graph/knowledge_graph_live.ex")
 
       # Should not have inline 600px heights
       refute source =~ ~s(style="height: 600px;")
@@ -287,9 +263,7 @@ defmodule PrismaticWeb.UiCrawlFixesTest do
     @tag :skip_db
     test "network canvas uses responsive classes" do
       source =
-        File.read!(
-          "lib/prismatic_web/live/archer_supreme/multi_agent_coordination_live.ex"
-        )
+        File.read!("lib/prismatic_web/live/archer_supreme/multi_agent_coordination_live.ex")
 
       # Should not have inline 500px height
       refute source =~ ~s(style="height: 500px;")
@@ -304,9 +278,7 @@ defmodule PrismaticWeb.UiCrawlFixesTest do
     @tag :skip_db
     test "graph container uses responsive classes without embedded CSS" do
       source =
-        File.read!(
-          "lib/prismatic_web/live/dd/cases_live_new.ex"
-        )
+        File.read!("lib/prismatic_web/live/dd/cases_live_new.ex")
 
       # Should not have inline styles or embedded CSS media queries
       refute source =~ ~s(style="height: 350px; min-height: 300px;")
@@ -324,9 +296,7 @@ defmodule PrismaticWeb.UiCrawlFixesTest do
     @tag :skip_db
     test "voice test waveform uses responsive classes" do
       source =
-        File.read!(
-          "lib/prismatic_web/live/voice_test_live.ex"
-        )
+        File.read!("lib/prismatic_web/live/voice_test_live.ex")
 
       # Should not have inline 120px height
       refute source =~ ~s(style="height: 120px;")
@@ -340,9 +310,7 @@ defmodule PrismaticWeb.UiCrawlFixesTest do
     @tag :skip_db
     test "audio transcription waveform uses responsive classes" do
       source =
-        File.read!(
-          "lib/prismatic_web/live/audio_transcription_live.ex"
-        )
+        File.read!("lib/prismatic_web/live/audio_transcription_live.ex")
 
       # Should not have inline 100px height
       refute source =~ ~s(style="height: 100px;")
@@ -361,9 +329,7 @@ defmodule PrismaticWeb.UiCrawlFixesTest do
     @tag :skip_db
     test "tabs use flex-wrap for mobile with sm:flex-nowrap for desktop" do
       source =
-        File.read!(
-          "lib/prismatic_web/live/email_investigation_live.html.heex"
-        )
+        File.read!("lib/prismatic_web/live/email_investigation_live.html.heex")
 
       # Mobile-first: flex-wrap for small screens
       assert source =~ "flex-wrap"
@@ -384,9 +350,7 @@ defmodule PrismaticWeb.UiCrawlFixesTest do
     @tag :skip_db
     test "forgot password links to /contact, not href=#" do
       source =
-        File.read!(
-          "lib/prismatic_web/controllers/auth_html/login.html.heex"
-        )
+        File.read!("lib/prismatic_web/controllers/auth_html/login.html.heex")
 
       refute source =~ ~s(href="#")
       assert source =~ ~s(href="/contact")
@@ -398,9 +362,7 @@ defmodule PrismaticWeb.UiCrawlFixesTest do
     @tag :skip_db
     test "terms and privacy link to /contact, not href=#" do
       source =
-        File.read!(
-          "lib/prismatic_web/controllers/auth_html/register.html.heex"
-        )
+        File.read!("lib/prismatic_web/controllers/auth_html/register.html.heex")
 
       refute source =~ ~s(href="#")
       assert source =~ ~s(href="/contact")
@@ -417,9 +379,7 @@ defmodule PrismaticWeb.UiCrawlFixesTest do
     @tag :skip_db
     test "corporate DD has grid-cols-1 base on all grids" do
       source =
-        File.read!(
-          "lib/prismatic_web/live/landing/corporate_dd_live.ex"
-        )
+        File.read!("lib/prismatic_web/live/landing/corporate_dd_live.ex")
 
       # Should not have desktop-first grids (grid lg:grid-cols-X without base)
       refute source =~ ~r/grid lg:grid-cols-\d(?! )/
@@ -430,9 +390,7 @@ defmodule PrismaticWeb.UiCrawlFixesTest do
     @tag :skip_db
     test "HR screening has grid-cols-1 base on all grids" do
       source =
-        File.read!(
-          "lib/prismatic_web/live/landing/hr_screening_live.ex"
-        )
+        File.read!("lib/prismatic_web/live/landing/hr_screening_live.ex")
 
       refute source =~ ~r/grid lg:grid-cols-\d(?! )/
       assert source =~ "grid-cols-1"
@@ -441,9 +399,7 @@ defmodule PrismaticWeb.UiCrawlFixesTest do
     @tag :skip_db
     test "OSINT dossier has grid-cols-1 base on all grids" do
       source =
-        File.read!(
-          "lib/prismatic_web/live/landing/osint_dossier_live.ex"
-        )
+        File.read!("lib/prismatic_web/live/landing/osint_dossier_live.ex")
 
       refute source =~ ~r/grid lg:grid-cols-\d(?! )/
       assert source =~ "grid-cols-1"
@@ -452,9 +408,7 @@ defmodule PrismaticWeb.UiCrawlFixesTest do
     @tag :skip_db
     test "landing page grids include md: breakpoints for tablets" do
       source =
-        File.read!(
-          "lib/prismatic_web/live/landing/corporate_dd_live.ex"
-        )
+        File.read!("lib/prismatic_web/live/landing/corporate_dd_live.ex")
 
       assert source =~ "md:grid-cols-2"
     end
@@ -468,9 +422,7 @@ defmodule PrismaticWeb.UiCrawlFixesTest do
     @tag :skip_db
     test "hero headline starts at mobile-friendly size" do
       source =
-        File.read!(
-          "lib/prismatic_web/live/home_live.ex"
-        )
+        File.read!("lib/prismatic_web/live/home_live.ex")
 
       # Should start at text-3xl for mobile, not text-5xl
       assert source =~ "text-3xl"
@@ -480,9 +432,7 @@ defmodule PrismaticWeb.UiCrawlFixesTest do
     @tag :skip_db
     test "stats numbers use progressive text sizing" do
       source =
-        File.read!(
-          "lib/prismatic_web/live/home_live.ex"
-        )
+        File.read!("lib/prismatic_web/live/home_live.ex")
 
       # Should start smaller on mobile (text-2xl) and scale up
       assert source =~ "text-2xl sm:text-3xl md:text-4xl"
@@ -497,9 +447,7 @@ defmodule PrismaticWeb.UiCrawlFixesTest do
     @tag :skip_db
     test "anchor navigation has aria-label" do
       source =
-        File.read!(
-          "lib/prismatic_web/live/landing_live_enhanced.html.heex"
-        )
+        File.read!("lib/prismatic_web/live/landing_live_enhanced.html.heex")
 
       assert source =~ ~s(aria-label="Section navigation")
     end
@@ -507,9 +455,7 @@ defmodule PrismaticWeb.UiCrawlFixesTest do
     @tag :skip_db
     test "hero section grid is mobile-first" do
       source =
-        File.read!(
-          "lib/prismatic_web/live/landing_live_enhanced.html.heex"
-        )
+        File.read!("lib/prismatic_web/live/landing_live_enhanced.html.heex")
 
       assert source =~ "grid grid-cols-1 lg:grid-cols-12"
     end
@@ -523,9 +469,7 @@ defmodule PrismaticWeb.UiCrawlFixesTest do
     @tag :skip_db
     test "textareas use Tailwind classes instead of inline styles" do
       source =
-        File.read!(
-          "lib/prismatic_web/live/admin/llm_pvm_repl_live.html.heex"
-        )
+        File.read!("lib/prismatic_web/live/admin/llm_pvm_repl_live.html.heex")
 
       # Should not have inline resize/min-height
       refute source =~ ~s(style="resize: vertical; min-height: 300px;")
@@ -544,9 +488,7 @@ defmodule PrismaticWeb.UiCrawlFixesTest do
     @tag :skip_db
     test "stat cards use sm: breakpoint for tablets" do
       source =
-        File.read!(
-          "lib/prismatic_web/live/system_command_center_live.ex"
-        )
+        File.read!("lib/prismatic_web/live/system_command_center_live.ex")
 
       assert source =~ "sm:grid-cols-2"
     end

@@ -196,92 +196,92 @@ defmodule PrismaticWeb.KernelSettingsLive do
       subtitle="Manage kernel settings, operational modes, and system preferences"
       breadcrumbs={[%{label: "Kernel", href: "/kernel/overview"}, %{label: "Settings"}]}
     >
-        <!-- Save/Reset Actions -->
-        <%= if @unsaved_changes do %>
-          <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center space-x-2">
-                <.icon name="hero-exclamation-triangle" class="w-5 h-5 text-yellow-600" />
-                <p class="text-sm text-yellow-800">You have unsaved changes</p>
-              </div>
-              <div class="flex space-x-3">
-                <button
-                  phx-click="reset_settings"
-                  class="px-3 py-2 border border-white/10 rounded-md text-sm font-medium text-gray-300 bg-white hover:bg-white/5"
-                >
-                  Reset
-                </button>
-                <button
-                  phx-click="save_settings"
-                  class="px-3 py-2 border border-transparent rounded-md text-sm font-medium text-white bg-blue-600 hover:bg-blue-700"
-                >
-                  Save Changes
-                </button>
-              </div>
+      <!-- Save/Reset Actions -->
+      <%= if @unsaved_changes do %>
+        <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <.icon name="hero-exclamation-triangle" class="w-5 h-5 text-yellow-600" />
+              <p class="text-sm text-yellow-800">You have unsaved changes</p>
+            </div>
+            <div class="flex space-x-3">
+              <button
+                phx-click="reset_settings"
+                class="px-3 py-2 border border-white/10 rounded-md text-sm font-medium text-gray-300 bg-white hover:bg-white/5"
+              >
+                Reset
+              </button>
+              <button
+                phx-click="save_settings"
+                class="px-3 py-2 border border-transparent rounded-md text-sm font-medium text-white bg-blue-600 hover:bg-blue-700"
+              >
+                Save Changes
+              </button>
             </div>
           </div>
-        <% end %>
-        
-    <!-- Tabbed Interface -->
-        <div class="mb-6">
-          <div class="border-b border-white/5">
-            <nav class="flex space-x-8" aria-label="Tabs">
-              <button
-                phx-click="switch_tab"
-                phx-value-tab="general"
-                class={"#{if @active_tab == :general, do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
-              >
-                ⚙️ General
-              </button>
-
-              <button
-                phx-click="switch_tab"
-                phx-value-tab="monitoring"
-                class={"#{if @active_tab == :monitoring, do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
-              >
-                📊 Monitoring
-              </button>
-
-              <button
-                phx-click="switch_tab"
-                phx-value-tab="safety"
-                class={"#{if @active_tab == :safety, do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
-              >
-                🛡️ Safety
-              </button>
-
-              <button
-                phx-click="switch_tab"
-                phx-value-tab="notifications"
-                class={"#{if @active_tab == :notifications, do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
-              >
-                🔔 Notifications
-              </button>
-
-              <button
-                phx-click="switch_tab"
-                phx-value-tab="advanced"
-                class={"#{if @active_tab == :advanced, do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
-              >
-                🔧 Advanced
-              </button>
-            </nav>
-          </div>
         </div>
-        
+      <% end %>
+      
+    <!-- Tabbed Interface -->
+      <div class="mb-6">
+        <div class="border-b border-white/5">
+          <nav class="flex space-x-8" aria-label="Tabs">
+            <button
+              phx-click="switch_tab"
+              phx-value-tab="general"
+              class={"#{if @active_tab == :general, do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
+            >
+              ⚙️ General
+            </button>
+
+            <button
+              phx-click="switch_tab"
+              phx-value-tab="monitoring"
+              class={"#{if @active_tab == :monitoring, do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
+            >
+              📊 Monitoring
+            </button>
+
+            <button
+              phx-click="switch_tab"
+              phx-value-tab="safety"
+              class={"#{if @active_tab == :safety, do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
+            >
+              🛡️ Safety
+            </button>
+
+            <button
+              phx-click="switch_tab"
+              phx-value-tab="notifications"
+              class={"#{if @active_tab == :notifications, do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
+            >
+              🔔 Notifications
+            </button>
+
+            <button
+              phx-click="switch_tab"
+              phx-value-tab="advanced"
+              class={"#{if @active_tab == :advanced, do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
+            >
+              🔧 Advanced
+            </button>
+          </nav>
+        </div>
+      </div>
+      
     <!-- Tab Content -->
-        <%= case @active_tab do %>
-          <% :general -> %>
-            {render_general_settings(assigns)}
-          <% :monitoring -> %>
-            {render_monitoring_settings(assigns)}
-          <% :safety -> %>
-            {render_safety_settings(assigns)}
-          <% :notifications -> %>
-            {render_notifications_settings(assigns)}
-          <% :advanced -> %>
-            {render_advanced_settings(assigns)}
-        <% end %>
+      <%= case @active_tab do %>
+        <% :general -> %>
+          {render_general_settings(assigns)}
+        <% :monitoring -> %>
+          {render_monitoring_settings(assigns)}
+        <% :safety -> %>
+          {render_safety_settings(assigns)}
+        <% :notifications -> %>
+          {render_notifications_settings(assigns)}
+        <% :advanced -> %>
+          {render_advanced_settings(assigns)}
+      <% end %>
     </.page_chrome>
     """
   end

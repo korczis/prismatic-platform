@@ -49,13 +49,13 @@ defmodule PrismaticWeb.ObservabilityLive do
 
   use PrismaticWeb, :live_view
 
-  require Logger
-
   alias Phoenix.LiveView.Socket
   alias Prismatic.Blackboard
   alias PrismaticWeb.Alerts.Engine
   alias PrismaticWeb.Metrics.Collector
   alias PrismaticWeb.Telemetry.Observability
+
+  require Logger
 
   # 5 second updates for better performance
   @update_interval 5_000
@@ -64,68 +64,66 @@ defmodule PrismaticWeb.ObservabilityLive do
   @spec mount(term(), term(), term()) :: term()
   # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
   def mount(_params, session, socket) do
-    try do
-      # Generate session ID for tracking
-      session_id = session["session_id"] || generate_session_id()
-      user_id = get_user_id(socket)
+    # Generate session ID for tracking
+    session_id = session["session_id"] || generate_session_id()
+    user_id = get_user_id(socket)
 
-      # Emit mount telemetry with rich metadata
-      :telemetry.execute(
-        [:prismatic_web, :observability, :mount],
-        %{count: 1, timestamp: System.system_time(:millisecond)},
-        %{
+    # Emit mount telemetry with rich metadata
+    :telemetry.execute(
+      [:prismatic_web, :observability, :mount],
+      %{count: 1, timestamp: System.system_time(:millisecond)},
+      %{
+        user_id: user_id,
+        session_id: session_id,
+        source: "direct_navigation",
+        user_agent: get_user_agent(socket)
+      }
+    )
+
+    if connected?(socket) do
+      # Subscribe to comprehensive real-time updates
+      Prismatic.PubSub.subscribe([
+        "observability:metrics:system",
+        "observability:metrics:adapters",
+        "observability:alerts",
+        "observability:telemetry"
+      ])
+
+      # Schedule periodic updates
+      Process.send_after(self(), :update_metrics, @update_interval)
+
+      # Write session state to Blackboard
+      Blackboard.post_frame(%{
+        id: "observability:session:#{session_id}",
+        type: :event,
+        content: %{
           user_id: user_id,
           session_id: session_id,
-          source: "direct_navigation",
-          user_agent: get_user_agent(socket)
-        }
-      )
-
-      if connected?(socket) do
-        # Subscribe to comprehensive real-time updates
-        Prismatic.PubSub.subscribe([
-          "observability:metrics:system",
-          "observability:metrics:adapters",
-          "observability:alerts",
-          "observability:telemetry"
-        ])
-
-        # Schedule periodic updates
-        Process.send_after(self(), :update_metrics, @update_interval)
-
-        # Write session state to Blackboard
-        Blackboard.post_frame(%{
-          id: "observability:session:#{session_id}",
-          type: :event,
-          content: %{
-            user_id: user_id,
-            session_id: session_id,
-            mounted_at: DateTime.truncate(DateTime.utc_now(), :second),
-            time_range: "1h",
-            active_filters: [],
-            page_title: "Observability Dashboard"
-          },
-          source: "observability_live"
-        })
-      end
-
-      # Emit legacy dashboard view telemetry
-      Observability.emit_dashboard_viewed("observability", user_id)
-
-      {:ok,
-       socket
-       |> assign(:page_title, "Observability Dashboard")
-       |> assign(:session_id, session_id)
-       |> assign(:loading_metrics, false)
-       |> assign(:loading_historical, false)
-       |> assign(:refreshing, false)
-       |> assign(:connection_status, :connected)
-       |> assign_initial_data()}
-    rescue
-      e ->
-        Logger.warning("#{__MODULE__} mount failed: #{inspect(e)}")
-        {:ok, assign(socket, :error, true)}
+          mounted_at: DateTime.truncate(DateTime.utc_now(), :second),
+          time_range: "1h",
+          active_filters: [],
+          page_title: "Observability Dashboard"
+        },
+        source: "observability_live"
+      })
     end
+
+    # Emit legacy dashboard view telemetry
+    Observability.emit_dashboard_viewed("observability", user_id)
+
+    {:ok,
+     socket
+     |> assign(:page_title, "Observability Dashboard")
+     |> assign(:session_id, session_id)
+     |> assign(:loading_metrics, false)
+     |> assign(:loading_historical, false)
+     |> assign(:refreshing, false)
+     |> assign(:connection_status, :connected)
+     |> assign_initial_data()}
+  rescue
+    e ->
+      Logger.warning("#{__MODULE__} mount failed: #{inspect(e)}")
+      {:ok, assign(socket, :error, true)}
   end
 
   @impl true

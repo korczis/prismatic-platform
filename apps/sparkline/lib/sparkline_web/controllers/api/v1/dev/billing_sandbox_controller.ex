@@ -144,7 +144,8 @@ defmodule SparklineWeb.Api.V1.Dev.BillingSandboxController do
     )
 
     @doc "Simulates payment completion for testing."
-    def simulate_payment(conn, %{"session_id" => session_id} = params) do # REAL:DEMO_OK - demo/simulation data generator
+    # REAL:DEMO_OK - demo/simulation data generator
+    def simulate_payment(conn, %{"session_id" => session_id} = params) do
       payment_status = params["payment_status"] || "succeeded"
 
       case payment_status do
@@ -212,7 +213,8 @@ defmodule SparklineWeb.Api.V1.Dev.BillingSandboxController do
     )
 
     @doc "Simulates usage events for testing."
-    def simulate_usage(conn, params) do # REAL:DEMO_OK - demo/simulation data generator
+    # REAL:DEMO_OK - demo/simulation data generator
+    def simulate_usage(conn, params) do
       event_type = params["event_type"] || "analysis"
       quantity = params["quantity"] || 1
 
@@ -265,7 +267,8 @@ defmodule SparklineWeb.Api.V1.Dev.BillingSandboxController do
 
     @doc "Simulates payment completion (production: 404)."
     @spec simulate_payment(Plug.Conn.t(), map()) :: Plug.Conn.t()
-    def simulate_payment(conn, _params), do: production_not_available(conn) # REAL:DEMO_OK - demo/simulation data generator
+    # REAL:DEMO_OK - demo/simulation data generator
+    def simulate_payment(conn, _params), do: production_not_available(conn)
 
     @doc "Generates a test invoice (production: 404)."
     @spec generate_invoice(Plug.Conn.t(), map()) :: Plug.Conn.t()
@@ -273,7 +276,8 @@ defmodule SparklineWeb.Api.V1.Dev.BillingSandboxController do
 
     @doc "Simulates usage events (production: 404)."
     @spec simulate_usage(Plug.Conn.t(), map()) :: Plug.Conn.t()
-    def simulate_usage(conn, _params), do: production_not_available(conn) # REAL:DEMO_OK - demo/simulation data generator
+    # REAL:DEMO_OK - demo/simulation data generator
+    def simulate_usage(conn, _params), do: production_not_available(conn)
 
     @doc "Resets subscription (production: 404)."
     @spec reset_subscription(Plug.Conn.t(), map()) :: Plug.Conn.t()

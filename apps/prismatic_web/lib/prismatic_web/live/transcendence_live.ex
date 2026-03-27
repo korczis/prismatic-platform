@@ -64,6 +64,7 @@ defmodule PrismaticWeb.TranscendenceLive do
       rescue
         e ->
           require Logger
+
           Logger.warning("TranscendenceLive mount data load failed: #{inspect(e)}")
 
           %{

@@ -116,7 +116,7 @@ defmodule PrismaticWeb.QualityReports.StoreTest do
       Process.sleep(50)
 
       summary = Store.get_test_summary()
-      assert summary.last_run != nil
+      assert summary.last_run
       assert summary.run_count >= 1
     end
   end
@@ -342,7 +342,7 @@ defmodule PrismaticWeb.QualityReports.StoreTest do
     test "starts the store if not running" do
       # Store is already running from setup, so this just confirms idempotency
       assert :ok == Store.ensure_started()
-      assert GenServer.whereis(Store) != nil
+      assert GenServer.whereis(Store)
     end
   end
 

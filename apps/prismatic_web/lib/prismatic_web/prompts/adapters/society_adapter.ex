@@ -256,7 +256,8 @@ defmodule PrismaticWeb.Prompts.Adapters.SocietyAdapter do
     {:ok, selected}
   end
 
-  defp mock_get_society_info(society_id) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp mock_get_society_info(society_id) do
     # Mock society registry - replace with actual society system integration
     case society_id do
       "legal-consensus-001" ->
@@ -297,7 +298,8 @@ defmodule PrismaticWeb.Prompts.Adapters.SocietyAdapter do
     end
   end
 
-  defp mock_society_execute(rendered_text, opts, _society_info, agent_list) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp mock_society_execute(rendered_text, opts, _society_info, agent_list) do
     # Mock implementation for testing - replace with actual society integration
     # Simulate multi-agent coordination time
     # ARCHER SUPREME: Async delay with cancellation support
@@ -368,7 +370,8 @@ defmodule PrismaticWeb.Prompts.Adapters.SocietyAdapter do
     end)
   end
 
-  defp mock_stream_society_execute(_rendered_text, opts, _society_info, agent_list, stream_ref, start_time) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp mock_stream_society_execute(_rendered_text, opts, _society_info, agent_list, stream_ref, start_time) do
     run_id = opts.run_id
     strategy = Map.get(opts, :strategy, :consensus)
 

@@ -156,7 +156,8 @@ defmodule Prismatic.Auto.WorkItem do
 
       {:ok, updated}
     else
-      {:error, "Invalid transition from #{current} to #{new_status}. Allowed: #{inspect(allowed)}"}
+      {:error,
+       "Invalid transition from #{current} to #{new_status}. Allowed: #{inspect(allowed)}"}
     end
   end
 
@@ -245,7 +246,8 @@ defmodule Prismatic.Auto.WorkItem do
       300
   """
   @spec duration(t()) :: integer() | nil
-  def duration(%__MODULE__{started_at: s, completed_at: c}) when not is_nil(s) and not is_nil(c) do
+  def duration(%__MODULE__{started_at: s, completed_at: c})
+      when not is_nil(s) and not is_nil(c) do
     DateTime.diff(c, s, :second)
   end
 

@@ -119,13 +119,22 @@ defmodule PrismaticWeb.Admin.SupervisionTreeLive do
             <p class="mt-1 text-sm text-gray-400">OTP process hierarchy with health monitoring</p>
           </div>
           <div class="flex items-center gap-3">
-            <.link navigate="/admin/error-feed" class="px-4 py-2 rounded-lg text-sm font-medium bg-gray-700 hover:bg-gray-600 text-white">
+            <.link
+              navigate="/admin/error-feed"
+              class="px-4 py-2 rounded-lg text-sm font-medium bg-gray-700 hover:bg-gray-600 text-white"
+            >
               Error Feed
             </.link>
-            <button phx-click="expand_all" class="px-4 py-2 rounded-lg text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white">
+            <button
+              phx-click="expand_all"
+              class="px-4 py-2 rounded-lg text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white"
+            >
               Expand All
             </button>
-            <button phx-click="collapse_all" class="px-4 py-2 rounded-lg text-sm font-medium bg-gray-700 hover:bg-gray-600 text-white">
+            <button
+              phx-click="collapse_all"
+              class="px-4 py-2 rounded-lg text-sm font-medium bg-gray-700 hover:bg-gray-600 text-white"
+            >
               Collapse All
             </button>
           </div>
@@ -223,8 +232,7 @@ defmodule PrismaticWeb.Admin.SupervisionTreeLive do
             <div class="bg-white/[0.03] rounded-lg overflow-hidden">
               <div class="px-4 py-3 border-b border-white/5">
                 <h2 class="text-sm font-semibold text-white flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full bg-red-500"></span>
-                  Crash Patterns
+                  <span class="w-2 h-2 rounded-full bg-red-500"></span> Crash Patterns
                 </h2>
               </div>
               <div class="max-h-[200px] overflow-y-auto divide-y divide-white/5">
@@ -232,7 +240,9 @@ defmodule PrismaticWeb.Admin.SupervisionTreeLive do
                   <div class="px-4 py-2">
                     <p class="text-xs text-gray-300 font-mono truncate">{module}</p>
                     <div class="flex gap-4 mt-1 text-xs">
-                      <span class={"#{if stats.count_1h > 0, do: "text-red-400", else: "text-gray-500"}"}>1h: {stats.count_1h}</span>
+                      <span class={"#{if stats.count_1h > 0, do: "text-red-400", else: "text-gray-500"}"}>
+                        1h: {stats.count_1h}
+                      </span>
                       <span class="text-gray-500">24h: {stats.count_24h}</span>
                     </div>
                   </div>
@@ -251,11 +261,19 @@ defmodule PrismaticWeb.Admin.SupervisionTreeLive do
     <div class={"#{if @depth > 0, do: "ml-4 border-l border-white/5 pl-3", else: ""}"}>
       <div class="flex items-center gap-2 py-1 hover:bg-white/[0.02] rounded px-2 group">
         <%= if @node.type == :supervisor && @node.children != [] do %>
-          <button phx-click="toggle_node" phx-value-name={@node.name} class="text-gray-400 hover:text-white w-4 h-4 flex items-center justify-center">
+          <button
+            phx-click="toggle_node"
+            phx-value-name={@node.name}
+            class="text-gray-400 hover:text-white w-4 h-4 flex items-center justify-center"
+          >
             <%= if MapSet.member?(@expanded, @node.name) do %>
-              <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"/></svg>
+              <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" />
+              </svg>
             <% else %>
-              <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"/></svg>
+              <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" />
+              </svg>
             <% end %>
           </button>
         <% else %>
@@ -266,7 +284,12 @@ defmodule PrismaticWeb.Admin.SupervisionTreeLive do
           {if @node.type == :supervisor, do: "SUP", else: "WRK"}
         </span>
 
-        <button phx-click="select_process" phx-value-name={@node.name} class="text-xs text-gray-300 font-mono truncate hover:text-white" title={@node.name}>
+        <button
+          phx-click="select_process"
+          phx-value-name={@node.name}
+          class="text-xs text-gray-300 font-mono truncate hover:text-white"
+          title={@node.name}
+        >
           {short_name(@node.name)}
         </button>
 

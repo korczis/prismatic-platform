@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "prismatic": {
+      "command": "mix",
+      "args": [
+        "mcp.stdio"
+      ],
+      "cwd": "/Users/korczis/dev/prismatic-platform",
+      "env": {
+        "MIX_ENV": "dev"
+      }
+    }
+  }
+}

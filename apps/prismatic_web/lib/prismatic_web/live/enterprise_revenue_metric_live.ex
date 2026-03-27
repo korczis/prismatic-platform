@@ -273,7 +273,11 @@ defmodule PrismaticWeb.EnterpriseRevenueMetricLive do
     <.page_chrome
       title={@metric_data.name}
       subtitle="Deep-dive analytics with trend analysis, benchmarks, and insights"
-      breadcrumbs={[%{label: "Enterprise", href: "/hub/enterprise"}, %{label: "Revenue", href: "/enterprise/revenue/overview"}, %{label: @page_title}]}
+      breadcrumbs={[
+        %{label: "Enterprise", href: "/hub/enterprise"},
+        %{label: "Revenue", href: "/enterprise/revenue/overview"},
+        %{label: @page_title}
+      ]}
     >
       
     <!-- 3. MAIN CONTENT -->

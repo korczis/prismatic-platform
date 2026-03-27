@@ -71,7 +71,9 @@
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-400">Uptime</span>
-                <span class="text-white font-medium">{format_duration(Map.get(@orchestrator_stats, :uptime_ms, 0))}</span>
+                <span class="text-white font-medium">
+                  {format_duration(Map.get(@orchestrator_stats, :uptime_ms, 0))}
+                </span>
               </div>
             </div>
           </div>
@@ -90,7 +92,11 @@
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-400">Correlation Rate</span>
-                <span class="text-white font-medium">{PrismaticWeb.Intelligence.LiveCommandCenterLive.safe_percent(Map.get(@correlator_stats, :correlation_rate, 0))}%</span>
+                <span class="text-white font-medium">
+                  {PrismaticWeb.Intelligence.LiveCommandCenterLive.safe_percent(
+                    Map.get(@correlator_stats, :correlation_rate, 0)
+                  )}%
+                </span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-400">Active Sessions</span>
@@ -118,7 +124,9 @@
               <div class="flex justify-between">
                 <span class="text-gray-400">Effectiveness</span>
                 <span class="text-white font-medium">
-                  {PrismaticWeb.Intelligence.LiveCommandCenterLive.safe_percent(Map.get(@workflow_stats, :average_adaptation_effectiveness, 0))}%
+                  {PrismaticWeb.Intelligence.LiveCommandCenterLive.safe_percent(
+                    Map.get(@workflow_stats, :average_adaptation_effectiveness, 0)
+                  )}%
                 </span>
               </div>
             </div>
@@ -138,7 +146,11 @@
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-400">Avg Confidence</span>
-                <span class="text-white font-medium">{PrismaticWeb.Intelligence.LiveCommandCenterLive.safe_percent(Map.get(@threat_stats, :average_confidence, 0))}%</span>
+                <span class="text-white font-medium">
+                  {PrismaticWeb.Intelligence.LiveCommandCenterLive.safe_percent(
+                    Map.get(@threat_stats, :average_confidence, 0)
+                  )}%
+                </span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-400">Active Sessions</span>
@@ -317,7 +329,10 @@
                       <span class="text-gray-400">Entity:</span>
                       <p class="text-white">
                         <%= if Map.get(@session_details, :session_data) do %>
-                          {get_in(@session_details, [:session_data, :entity, :type]) |> to_string() |> String.capitalize()}: {get_in(@session_details, [:session_data, :entity, :identifier]) || "N/A"}
+                          {get_in(@session_details, [:session_data, :entity, :type])
+                          |> to_string()
+                          |> String.capitalize()}: {get_in(@session_details, [:session_data, :entity, :identifier]) ||
+                            "N/A"}
                         <% end %>
                       </p>
                     </div>
@@ -406,7 +421,9 @@
                 <%= for workflow_data <- Enum.take(@active_workflows, 20) do %>
                   <div class="p-4 bg-gray-800 rounded-lg">
                     <div class="flex items-center justify-between mb-2">
-                      <h4 class="text-white font-medium">{get_in(workflow_data, [:workflow, :workflow_name]) || "Unknown"}</h4>
+                      <h4 class="text-white font-medium">
+                        {get_in(workflow_data, [:workflow, :workflow_name]) || "Unknown"}
+                      </h4>
                       <span class="text-green-400 font-medium">
                         Priority: {get_in(workflow_data, [:workflow, :priority]) || "N/A"}
                       </span>

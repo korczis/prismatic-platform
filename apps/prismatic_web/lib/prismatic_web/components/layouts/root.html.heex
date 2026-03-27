@@ -37,17 +37,19 @@
       <meta name="twitter:card" content="summary_large_image" />
       <link rel="canonical" href={assigns[:current_url] || "https://prismatic-reality.com"} />
     <% end %>
-    
-<%!-- Alpine.js x-cloak: inline critical CSS to prevent dropdown FUOC --%>
-<%!-- # FLLM:CSS_OK - x-cloak requires inline style for FUOC prevention, cannot be Tailwind class --%>
-    <style>[x-cloak] { display: none !important; }</style>
 
+    <%!-- Alpine.js x-cloak: inline critical CSS to prevent dropdown FUOC --%>
+    <%!-- # FLLM:CSS_OK - x-cloak requires inline style for FUOC prevention, cannot be Tailwind class --%>
+    <style>
+      [x-cloak] { display: none !important; }
+    </style>
+    
 <!-- Performance optimizations -->
     <link rel="preload" href={~p"/assets/app.css"} as="style" />
     <link rel="preload" href={~p"/assets/app.js"} as="script" />
     <link rel="dns-prefetch" href="//fonts.googleapis.com" />
     <link rel="preconnect" href="//api.prismatic.io" crossorigin />
-
+    
 <!-- Critical CSS loaded immediately -->
     <link phx-track-static rel="stylesheet" href={~p"/assets/app.css"} />
     
@@ -64,7 +66,12 @@
     </script>
   </head>
   <body class="bg-gray-950 text-white antialiased">
-    <.main_navbar current_page={Map.get(assigns, :current_page)} current_user={Map.get(assigns, :current_user)} show_hamburger={Map.get(assigns, :hide_sidebar_hamburger) != true} locale={Map.get(assigns, :locale, "en")} />
+    <.main_navbar
+      current_page={Map.get(assigns, :current_page)}
+      current_user={Map.get(assigns, :current_user)}
+      show_hamburger={Map.get(assigns, :hide_sidebar_hamburger) != true}
+      locale={Map.get(assigns, :locale, "en")}
+    />
     <%!-- Spacer for fixed navbar (h-16 matches nav height) --%>
     <div class="h-16"></div>
     <.degraded_mode_banner />

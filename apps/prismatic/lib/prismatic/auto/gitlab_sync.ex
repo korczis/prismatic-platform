@@ -44,7 +44,10 @@ defmodule Prismatic.Auto.GitLabSync do
         result
 
       {:error, reason} = error ->
-        Logger.warning("[Auto.GitLabSync] Failed to post start comment on ##{iid}: #{inspect(reason)}")
+        Logger.warning(
+          "[Auto.GitLabSync] Failed to post start comment on ##{iid}: #{inspect(reason)}"
+        )
+
         error
     end
   end
@@ -88,7 +91,10 @@ defmodule Prismatic.Auto.GitLabSync do
         result
 
       {:error, reason} = error ->
-        Logger.warning("[Auto.GitLabSync] Failed to post completion on ##{item.gitlab_iid}: #{inspect(reason)}")
+        Logger.warning(
+          "[Auto.GitLabSync] Failed to post completion on ##{item.gitlab_iid}: #{inspect(reason)}"
+        )
+
         error
     end
   end
@@ -163,7 +169,9 @@ defmodule Prismatic.Auto.GitLabSync do
 
   defp update_issue(config, iid, params) do
     project_id = encode_project_id(config.project_id)
-    url = "#{Map.get(config, :base_url, "https://gitlab.com/api/v4")}/projects/#{project_id}/issues/#{iid}"
+
+    url =
+      "#{Map.get(config, :base_url, "https://gitlab.com/api/v4")}/projects/#{project_id}/issues/#{iid}"
 
     body = Jason.encode!(params)
 

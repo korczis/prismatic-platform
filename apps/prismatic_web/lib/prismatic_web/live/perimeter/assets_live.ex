@@ -204,7 +204,8 @@ defmodule PrismaticWeb.Perimeter.AssetsLive do
       %{
         id: "demo-domain-1",
         type: :domain,
-        value: "example.com", # REAL:DOCTEST_OK - documentation/test example
+        # REAL:DOCTEST_OK - documentation/test example
+        value: "example.com",
         risk_level: :low,
         discovered_at: DateTime.utc_now(),
         status: :monitored

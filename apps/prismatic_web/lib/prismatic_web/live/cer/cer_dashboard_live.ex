@@ -1376,10 +1376,7 @@ defmodule PrismaticWeb.CerDashboardLive do
                 <span class="text-sm font-medium text-green-400">≤ 0.5</span>
               </div>
               <div class="w-full bg-white/10 rounded-full h-2.5">
-                <div
-                  class="bg-gradient-to-r from-green-500 via-yellow-500 to-red-500 h-2.5 rounded-full w-full"
-                >
-                </div>
+                <div class="bg-gradient-to-r from-green-500 via-yellow-500 to-red-500 h-2.5 rounded-full w-full"></div>
               </div>
               <div class="flex justify-between mt-1 text-xs text-gray-500">
                 <span>0.0</span>

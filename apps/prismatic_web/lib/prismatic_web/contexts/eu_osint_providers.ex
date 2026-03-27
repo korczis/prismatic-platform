@@ -719,7 +719,8 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
     end
   end
 
-  defp simulate_provider_test(provider, start_time) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_provider_test(provider, start_time) do
     # Simulate test duration based on provider tier
     test_duration =
       case provider.tier do

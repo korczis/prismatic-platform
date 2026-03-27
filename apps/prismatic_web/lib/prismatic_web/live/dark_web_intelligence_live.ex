@@ -549,7 +549,8 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
   end
 
   defp generate_domain_impact do
-    domains = ["example.com", "testsite.org", "company.net", "service.io", "platform.co"] # REAL:DOCTEST_OK - documentation/test example
+    # REAL:DOCTEST_OK - documentation/test example
+    domains = ["example.com", "testsite.org", "company.net", "service.io", "platform.co"]
 
     Enum.map(domains, fn domain ->
       %{

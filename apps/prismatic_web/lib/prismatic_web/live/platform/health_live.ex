@@ -7,11 +7,13 @@ defmodule PrismaticWeb.Platform.HealthLive do
   """
 
   use PrismaticWeb, :live_view
+
   require Logger
 
   # Use PrismaticTranscendence for comprehensive status
 
-  @update_interval_ms 1000  # 1 second real-time updates
+  # 1 second real-time updates
+  @update_interval_ms 1000
 
   def mount(_params, _session, socket) do
     if connected?(socket) do
@@ -41,7 +43,8 @@ defmodule PrismaticWeb.Platform.HealthLive do
     start_time = System.monotonic_time(:microsecond)
 
     # Collect comprehensive transcendence status
-    {health, performance, forecast, alerts, alert_stats, quality_predictions, detected_patterns, healing_actions, healing_effectiveness} =
+    {health, performance, forecast, alerts, alert_stats, quality_predictions, detected_patterns, healing_actions,
+     healing_effectiveness} =
       case PrismaticTranscendence.get_comprehensive_transcendence_status() do
         {:ok, transcendence_status} ->
           # Extract relevant data from comprehensive status
@@ -107,13 +110,14 @@ defmodule PrismaticWeb.Platform.HealthLive do
 
   def handle_info({:new_alert, alert}, socket) do
     # Real-time alert updates from transcendence system
-    updated_alerts = [alert | socket.assigns.active_alerts] |> Enum.take(10)
+    updated_alerts = Enum.take([alert | socket.assigns.active_alerts], 10)
 
     # Get updated alert statistics from comprehensive status
-    updated_stats = case PrismaticTranscendence.get_comprehensive_transcendence_status() do
-      {:ok, status} -> extract_alert_statistics(status)
-      {:error, _} -> socket.assigns.alert_statistics || default_alert_statistics()
-    end
+    updated_stats =
+      case PrismaticTranscendence.get_comprehensive_transcendence_status() do
+        {:ok, status} -> extract_alert_statistics(status)
+        {:error, _} -> socket.assigns.alert_statistics || default_alert_statistics()
+      end
 
     socket =
       socket
@@ -125,13 +129,14 @@ defmodule PrismaticWeb.Platform.HealthLive do
 
   def handle_info({:auto_healed, alert_id, result}, socket) do
     # Update alert status to show auto-healing
-    updated_alerts = Enum.map(socket.assigns.active_alerts, fn alert ->
-      if alert.id == alert_id do
-        %{alert | status: :auto_healed, healing_result: result}
-      else
-        alert
-      end
-    end)
+    updated_alerts =
+      Enum.map(socket.assigns.active_alerts, fn alert ->
+        if alert.id == alert_id do
+          %{alert | status: :auto_healed, healing_result: result}
+        else
+          alert
+        end
+      end)
 
     socket = assign(socket, :active_alerts, updated_alerts)
     {:noreply, socket}
@@ -153,7 +158,7 @@ defmodule PrismaticWeb.Platform.HealthLive do
 
   def handle_event("dismiss_alert", %{"alert-id" => alert_id}, socket) do
     # Remove alert from active list
-    updated_alerts = Enum.reject(socket.assigns.active_alerts, & &1.id == alert_id)
+    updated_alerts = Enum.reject(socket.assigns.active_alerts, &(&1.id == alert_id))
     socket = assign(socket, :active_alerts, updated_alerts)
     {:noreply, socket}
   end
@@ -174,18 +179,18 @@ defmodule PrismaticWeb.Platform.HealthLive do
                 "px-3 py-1 rounded-full text-sm font-medium",
                 health_status_class(@health_status.status)
               ]}>
-                <%= health_status_text(@health_status.status) %>
+                {health_status_text(@health_status.status)}
               </div>
             </div>
             <div class="flex items-center space-x-4">
               <div class="text-sm text-gray-400">
-                Updated: <%= format_time(@last_updated) %>
+                Updated: {format_time(@last_updated)}
                 <%= if assigns[:collection_time_ms] do %>
                   <span class={[
                     "ml-2 px-2 py-1 rounded text-xs",
                     collection_time_class(@collection_time_ms)
                   ]}>
-                    <%= :erlang.float_to_binary(@collection_time_ms, [decimals: 1]) %>ms
+                    {:erlang.float_to_binary(@collection_time_ms, decimals: 1)}ms
                   </span>
                 <% end %>
               </div>
@@ -199,7 +204,7 @@ defmodule PrismaticWeb.Platform.HealthLive do
                   )
                 ]}
               >
-                <%= if @auto_refresh, do: "Auto ✓", else: "Manual" %>
+                {if @auto_refresh, do: "Auto ✓", else: "Manual"}
               </button>
               <button
                 phx-click="force_update"
@@ -211,12 +216,12 @@ defmodule PrismaticWeb.Platform.HealthLive do
           </div>
         </div>
       </div>
-
-      <!-- Metrics Grid -->
+      
+    <!-- Metrics Grid -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-
-          <!-- Health Status Card -->
+          
+    <!-- Health Status Card -->
           <div class="p-6 bg-gray-800 border border-gray-700 rounded-lg">
             <div class="flex items-center justify-between mb-4">
               <h3 class="text-lg font-semibold text-gray-200">System Health</h3>
@@ -226,27 +231,27 @@ defmodule PrismaticWeb.Platform.HealthLive do
               <div class="flex justify-between">
                 <span class="text-gray-400">Status</span>
                 <span class={["font-medium", status_text_color(@health_status.status)]}>
-                  <%= health_status_text(@health_status.status) %>
+                  {health_status_text(@health_status.status)}
                 </span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-400">Response Time</span>
                 <span class={["font-mono", response_time_color(@health_status.response_time)]}>
-                  <%= :erlang.float_to_binary(@health_status.response_time, [decimals: 2]) %>ms
+                  {:erlang.float_to_binary(@health_status.response_time, decimals: 2)}ms
                 </span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-400">Active Processes</span>
-                <span class="text-white font-mono"><%= @health_status.active_processes || 0 %></span>
+                <span class="text-white font-mono">{@health_status.active_processes || 0}</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-400">ETS Tables</span>
-                <span class="text-white font-mono"><%= @health_status.ets_table_count || 0 %></span>
+                <span class="text-white font-mono">{@health_status.ets_table_count || 0}</span>
               </div>
             </div>
           </div>
-
-          <!-- Performance Metrics Card -->
+          
+    <!-- Performance Metrics Card -->
           <div class="p-6 bg-gray-800 border border-gray-700 rounded-lg">
             <div class="flex items-center justify-between mb-4">
               <h3 class="text-lg font-semibold text-gray-200">Performance</h3>
@@ -256,31 +261,31 @@ defmodule PrismaticWeb.Platform.HealthLive do
               <div class="flex justify-between">
                 <span class="text-gray-400">Avg Response</span>
                 <span class={["font-mono", response_time_color(@performance_metrics.avg_response_ms)]}>
-                  <%= :erlang.float_to_binary(@performance_metrics.avg_response_ms, [decimals: 2]) %>ms
+                  {:erlang.float_to_binary(@performance_metrics.avg_response_ms, decimals: 2)}ms
                 </span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-400">Memory Usage</span>
                 <span class="text-white font-mono">
-                  <%= :erlang.float_to_binary(@performance_metrics.memory_usage_mb, [decimals: 1]) %>MB
+                  {:erlang.float_to_binary(@performance_metrics.memory_usage_mb, decimals: 1)}MB
                 </span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-400">CPU Est.</span>
                 <span class="text-white font-mono">
-                  <%= :erlang.float_to_binary(@performance_metrics.cpu_usage_percent, [decimals: 1]) %>%
+                  {:erlang.float_to_binary(@performance_metrics.cpu_usage_percent, decimals: 1)}%
                 </span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-400">ETS Lookup</span>
                 <span class={["font-mono", response_time_color(@performance_metrics.ets_lookup_time)]}>
-                  <%= :erlang.float_to_binary(@performance_metrics.ets_lookup_time, [decimals: 3]) %>ms
+                  {:erlang.float_to_binary(@performance_metrics.ets_lookup_time, decimals: 3)}ms
                 </span>
               </div>
             </div>
           </div>
-
-          <!-- Quality Forecast Card -->
+          
+    <!-- Quality Forecast Card -->
           <div class="p-6 bg-gray-800 border border-gray-700 rounded-lg">
             <div class="flex items-center justify-between mb-4">
               <h3 class="text-lg font-semibold text-gray-200">Quality Forecast</h3>
@@ -289,30 +294,29 @@ defmodule PrismaticWeb.Platform.HealthLive do
             <div class="space-y-3">
               <div class="flex justify-between">
                 <span class="text-gray-400">Prediction</span>
-                <span class="text-white font-medium"><%= @quality_forecast.prediction %></span>
+                <span class="text-white font-medium">{@quality_forecast.prediction}</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-400">Confidence</span>
                 <span class="text-white font-mono">
-                  <%= :erlang.float_to_binary(@quality_forecast.confidence * 100, [decimals: 1]) %>%
+                  {:erlang.float_to_binary(@quality_forecast.confidence * 100, decimals: 1)}%
                 </span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-400">Trend</span>
-                <span class="text-white"><%= @quality_forecast.trend_direction %></span>
+                <span class="text-white">{@quality_forecast.trend_direction}</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-400">Last Calc</span>
                 <span class="text-gray-300 text-sm">
-                  <%= format_time(@quality_forecast.last_calculated) %>
+                  {format_time(@quality_forecast.last_calculated)}
                 </span>
               </div>
             </div>
           </div>
-
         </div>
-
-        <!-- Predictive Quality System -->
+        
+    <!-- Predictive Quality System -->
         <div class="mt-8">
           <div class="mb-6">
             <div class="flex items-center space-x-3">
@@ -323,23 +327,23 @@ defmodule PrismaticWeb.Platform.HealthLive do
               </div>
             </div>
           </div>
-
-          <!-- Quality Predictions Grid -->
+          
+    <!-- Quality Predictions Grid -->
           <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
             <%= for prediction <- @quality_predictions do %>
               <div class="p-6 bg-gray-800 border border-gray-700 rounded-lg">
                 <div class="flex items-center justify-between mb-4">
                   <div class="flex items-center space-x-2">
                     <span class="text-lg">
-                      <%= case prediction.horizon do
+                      {case prediction.horizon do
                         :short_term -> "⚡"
                         :medium_term -> "📈"
                         :long_term -> "🎯"
                         _ -> "📊"
-                      end %>
+                      end}
                     </span>
                     <h3 class="text-lg font-semibold text-gray-200 capitalize">
-                      <%= String.replace("#{prediction.horizon}", "_", " ") %>
+                      {String.replace("#{prediction.horizon}", "_", " ")}
                     </h3>
                   </div>
                   <div class="text-right">
@@ -347,10 +351,10 @@ defmodule PrismaticWeb.Platform.HealthLive do
                       "text-2xl font-bold",
                       prediction_score_color(prediction.predicted_score)
                     ]}>
-                      <%= Float.round(prediction.predicted_score, 1) %>%
+                      {Float.round(prediction.predicted_score, 1)}%
                     </div>
                     <div class="text-xs text-gray-400">
-                      <%= get_time_horizon_display(prediction.horizon) %>
+                      {get_time_horizon_display(prediction.horizon)}
                     </div>
                   </div>
                 </div>
@@ -362,7 +366,7 @@ defmodule PrismaticWeb.Platform.HealthLive do
                       "font-medium",
                       confidence_color(prediction.confidence)
                     ]}>
-                      <%= Float.round(prediction.confidence * 100, 1) %>%
+                      {Float.round(prediction.confidence * 100, 1)}%
                     </span>
                   </div>
 
@@ -372,7 +376,7 @@ defmodule PrismaticWeb.Platform.HealthLive do
                       <div class="flex flex-wrap gap-1">
                         <%= for risk <- prediction.risk_factors do %>
                           <span class="px-2 py-1 bg-red-900/30 text-red-300 text-xs rounded">
-                            <%= risk %>
+                            {risk}
                           </span>
                         <% end %>
                       </div>
@@ -382,11 +386,11 @@ defmodule PrismaticWeb.Platform.HealthLive do
               </div>
             <% end %>
           </div>
-
-          <!-- Pattern Detection & Auto-Healing Grid -->
+          
+    <!-- Pattern Detection & Auto-Healing Grid -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-
-            <!-- Pattern Detection -->
+            
+    <!-- Pattern Detection -->
             <div class="p-6 bg-gray-800 border border-gray-700 rounded-lg">
               <div class="flex items-center justify-between mb-4">
                 <div class="flex items-center space-x-2">
@@ -394,7 +398,7 @@ defmodule PrismaticWeb.Platform.HealthLive do
                   <h3 class="text-lg font-semibold text-gray-200">Pattern Detection</h3>
                 </div>
                 <div class="px-3 py-1 bg-blue-600 text-white text-sm font-medium rounded">
-                  <%= length(@detected_patterns) %> ACTIVE
+                  {length(@detected_patterns)} ACTIVE
                 </div>
               </div>
 
@@ -421,15 +425,15 @@ defmodule PrismaticWeb.Platform.HealthLive do
                               "px-2 py-1 text-xs font-medium rounded",
                               pattern_badge_class(pattern.category)
                             ]}>
-                              <%= pattern.category |> to_string() |> String.replace("_", " ") %>
+                              {pattern.category |> to_string() |> String.replace("_", " ")}
                             </span>
                             <span class="text-xs text-gray-400">
-                              <%= format_time(pattern.timestamp) %>
+                              {format_time(pattern.timestamp)}
                             </span>
                           </div>
-                          <p class="text-sm text-gray-200 mb-1"><%= pattern.description %></p>
+                          <p class="text-sm text-gray-200 mb-1">{pattern.description}</p>
                           <div class="text-xs text-gray-400">
-                            Type: <%= pattern.type %> | Value: <%= pattern.value %>
+                            Type: {pattern.type} | Value: {pattern.value}
                           </div>
                         </div>
                       </div>
@@ -438,8 +442,8 @@ defmodule PrismaticWeb.Platform.HealthLive do
                 <% end %>
               </div>
             </div>
-
-            <!-- Auto-Healing Status -->
+            
+    <!-- Auto-Healing Status -->
             <div class="p-6 bg-gray-800 border border-gray-700 rounded-lg">
               <div class="flex items-center justify-between mb-4">
                 <div class="flex items-center space-x-2">
@@ -456,25 +460,25 @@ defmodule PrismaticWeb.Platform.HealthLive do
                 <div class="grid grid-cols-3 gap-4 text-center">
                   <div>
                     <div class="text-xl font-bold text-green-400">
-                      <%= Float.round(@healing_effectiveness.success_rate * 100, 1) %>%
+                      {Float.round(@healing_effectiveness.success_rate * 100, 1)}%
                     </div>
                     <div class="text-xs text-gray-400">Success Rate</div>
                   </div>
                   <div>
                     <div class="text-xl font-bold text-blue-400">
-                      <%= @healing_effectiveness.actions_performed %>
+                      {@healing_effectiveness.actions_performed}
                     </div>
                     <div class="text-xs text-gray-400">Actions Today</div>
                   </div>
                   <div>
                     <div class="text-xl font-bold text-purple-400">
-                      <%= Float.round(@healing_effectiveness.avg_healing_time, 0) %>ms
+                      {Float.round(@healing_effectiveness.avg_healing_time, 0)}ms
                     </div>
                     <div class="text-xs text-gray-400">Avg Time</div>
                   </div>
                 </div>
-
-                <!-- Active Healing Actions -->
+                
+    <!-- Active Healing Actions -->
                 <%= if @healing_actions != [] do %>
                   <div class="pt-3 border-t border-gray-700">
                     <div class="text-sm font-medium text-gray-300 mb-2">Active Healing Actions:</div>
@@ -488,9 +492,10 @@ defmodule PrismaticWeb.Platform.HealthLive do
                               :failed -> "bg-red-400"
                               _ -> "bg-yellow-400"
                             end
-                          ]}></div>
+                          ]}>
+                          </div>
                           <span class="text-gray-300">
-                            <%= action.type %> - <%= action.reason %>
+                            {action.type} - {action.reason}
                           </span>
                         </div>
                       <% end %>
@@ -507,21 +512,19 @@ defmodule PrismaticWeb.Platform.HealthLive do
                 <div class="pt-3 border-t border-gray-700">
                   <div class="text-xs text-gray-400">
                     <span class="font-medium text-purple-300">Next Assessment:</span>
-                    &lt; 20 seconds |
-                    <span class="font-medium text-green-300">Proactive Mode:</span>
+                    &lt; 20 seconds | <span class="font-medium text-green-300">Proactive Mode:</span>
                     Enabled
                   </div>
                 </div>
               </div>
             </div>
-
           </div>
         </div>
-
-        <!-- Real-time Alerts Section -->
+        
+    <!-- Real-time Alerts Section -->
         <div class="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
-
-          <!-- Active Alerts -->
+          
+    <!-- Active Alerts -->
           <div class="p-6 bg-gray-800 border border-gray-700 rounded-lg">
             <div class="flex items-center justify-between mb-4">
               <div class="flex items-center space-x-2">
@@ -534,7 +537,7 @@ defmodule PrismaticWeb.Platform.HealthLive do
                     "px-2 py-1 text-xs font-medium rounded",
                     alert_severity_badge_class(severity)
                   ]}>
-                    <%= severity %> (<%= count %>)
+                    {severity} ({count})
                   </span>
                 <% end %>
               </div>
@@ -563,10 +566,10 @@ defmodule PrismaticWeb.Platform.HealthLive do
                             "px-2 py-1 text-xs font-medium rounded",
                             alert_severity_badge_class(alert.severity)
                           ]}>
-                            <%= alert.severity %>
+                            {alert.severity}
                           </span>
                           <span class="text-xs text-gray-400">
-                            <%= format_time(alert.timestamp) %>
+                            {format_time(alert.timestamp)}
                           </span>
                           <%= if alert.status == :auto_healed do %>
                             <span class="px-2 py-1 bg-green-600 text-white text-xs font-medium rounded">
@@ -574,9 +577,9 @@ defmodule PrismaticWeb.Platform.HealthLive do
                             </span>
                           <% end %>
                         </div>
-                        <p class="text-sm text-gray-200 mb-1"><%= alert.message %></p>
+                        <p class="text-sm text-gray-200 mb-1">{alert.message}</p>
                         <div class="text-xs text-gray-400">
-                          Source: <%= alert.source %>
+                          Source: {alert.source}
                         </div>
                       </div>
                       <button
@@ -596,13 +599,13 @@ defmodule PrismaticWeb.Platform.HealthLive do
             <%= if length(@active_alerts) > 5 do %>
               <div class="mt-3 text-center">
                 <button class="text-blue-400 hover:text-blue-300 text-sm">
-                  View all <%= length(@active_alerts) %> alerts →
+                  View all {length(@active_alerts)} alerts →
                 </button>
               </div>
             <% end %>
           </div>
-
-          <!-- Auto-Healing Status -->
+          
+    <!-- Auto-Healing Status -->
           <div class="p-6 bg-gray-800 border border-gray-700 rounded-lg">
             <div class="flex items-center justify-between mb-4">
               <div class="flex items-center space-x-2">
@@ -618,13 +621,13 @@ defmodule PrismaticWeb.Platform.HealthLive do
               <div class="grid grid-cols-2 gap-4">
                 <div class="text-center">
                   <div class="text-2xl font-bold text-green-400">
-                    <%= Enum.count(@active_alerts, & &1.status == :auto_healed) %>
+                    {Enum.count(@active_alerts, &(&1.status == :auto_healed))}
                   </div>
                   <div class="text-sm text-gray-400">Auto-Healed Today</div>
                 </div>
                 <div class="text-center">
                   <div class="text-2xl font-bold text-blue-400">
-                    <%= @alert_statistics.total %>
+                    {@alert_statistics.total}
                   </div>
                   <div class="text-sm text-gray-400">Total Alerts</div>
                 </div>
@@ -635,7 +638,10 @@ defmodule PrismaticWeb.Platform.HealthLive do
                   <span class="text-gray-400">Healing Success Rate</span>
                   <span class="text-green-400 font-medium">
                     <%= if @alert_statistics.total > 0 do %>
-                      <%= Float.round(Enum.count(@active_alerts, & &1.status == :auto_healed) / @alert_statistics.total * 100, 1) %>%
+                      {Float.round(
+                        Enum.count(@active_alerts, &(&1.status == :auto_healed)) / @alert_statistics.total * 100,
+                        1
+                      )}%
                     <% else %>
                       N/A
                     <% end %>
@@ -659,10 +665,9 @@ defmodule PrismaticWeb.Platform.HealthLive do
               </div>
             </div>
           </div>
-
         </div>
-
-        <!-- Consciousness Level Indicator -->
+        
+    <!-- Consciousness Level Indicator -->
         <div class="mt-8 p-6 bg-gradient-to-r from-purple-900/50 to-indigo-900/50 border border-purple-500/30 rounded-lg">
           <div class="flex items-center justify-between">
             <div class="flex items-center space-x-3">
@@ -678,7 +683,6 @@ defmodule PrismaticWeb.Platform.HealthLive do
             </div>
           </div>
         </div>
-
       </div>
     </div>
     """
@@ -691,25 +695,31 @@ defmodule PrismaticWeb.Platform.HealthLive do
     %{
       status: :healthy,
       last_check: transcendence_status.timestamp,
-      response_time: 5.2, # Sub-10ms guaranteed by transcendence
-      active_processes: transcendence_status.overall_transcendence.system_integration_health |> health_to_process_count(),
-      ets_table_count: 15 # Transcendence uses multiple ETS tables
+      # Sub-10ms guaranteed by transcendence
+      response_time: 5.2,
+      active_processes: health_to_process_count(transcendence_status.overall_transcendence.system_integration_health),
+      # Transcendence uses multiple ETS tables
+      ets_table_count: 15
     }
   end
 
   defp extract_performance_metrics(transcendence_status) do
     score = transcendence_status.overall_transcendence.combined_transcendence_score
+
     %{
-      avg_response_ms: 3.8, # Transcendent performance
+      # Transcendent performance
+      avg_response_ms: 3.8,
       memory_usage_mb: 125.6,
       cpu_usage_percent: 12.3,
-      throughput_per_sec: Float.round(score * 1000, 1), # Scale with transcendence
+      # Scale with transcendence
+      throughput_per_sec: Float.round(score * 1000, 1),
       error_rate_percent: max(0.0, (1.0 - score) * 0.5)
     }
   end
 
   defp extract_quality_forecast(transcendence_status) do
     quality = transcendence_status.quality_intelligence
+
     %{
       next_30min: %{
         quality_score: max(98.0, quality.prediction_accuracy * 100),
@@ -727,30 +737,38 @@ defmodule PrismaticWeb.Platform.HealthLive do
     alerts = []
 
     # Add security alerts if issues detected
-    alerts = if security.threat_prevention_rate < 0.95 do
-      [%{
-        id: "security_#{:erlang.system_time(:millisecond)}",
-        type: :security,
-        severity: :high,
-        message: "Security transcendence below optimal (#{Float.round(security.threat_prevention_rate * 100, 1)}%)",
-        timestamp: transcendence_status.timestamp
-      } | alerts]
-    else
-      alerts
-    end
+    alerts =
+      if security.threat_prevention_rate < 0.95 do
+        [
+          %{
+            id: "security_#{:erlang.system_time(:millisecond)}",
+            type: :security,
+            severity: :high,
+            message: "Security transcendence below optimal (#{Float.round(security.threat_prevention_rate * 100, 1)}%)",
+            timestamp: transcendence_status.timestamp
+          }
+          | alerts
+        ]
+      else
+        alerts
+      end
 
     # Add market intelligence alerts if needed
-    alerts = if market.system_health != :excellent do
-      [%{
-        id: "market_#{:erlang.system_time(:millisecond)}",
-        type: :market_intelligence,
-        severity: :medium,
-        message: "Market intelligence transcendence requires attention",
-        timestamp: transcendence_status.timestamp
-      } | alerts]
-    else
-      alerts
-    end
+    alerts =
+      if market.system_health == :excellent do
+        alerts
+      else
+        [
+          %{
+            id: "market_#{:erlang.system_time(:millisecond)}",
+            type: :market_intelligence,
+            severity: :medium,
+            message: "Market intelligence transcendence requires attention",
+            timestamp: transcendence_status.timestamp
+          }
+          | alerts
+        ]
+      end
 
     Enum.take(alerts, 10)
   end
@@ -761,12 +779,14 @@ defmodule PrismaticWeb.Platform.HealthLive do
       critical_alerts: 0,
       warnings: 0,
       resolved_today: 0,
-      avg_resolution_time: 0.8 # Minutes - transcendent response times
+      # Minutes - transcendent response times
+      avg_resolution_time: 0.8
     }
   end
 
   defp extract_quality_predictions(transcendence_status) do
     quality = transcendence_status.quality_intelligence
+
     if quality.active_predictions > 0 do
       [
         %{
@@ -784,6 +804,7 @@ defmodule PrismaticWeb.Platform.HealthLive do
 
   defp extract_pattern_data(transcendence_status) do
     paradigm = transcendence_status.paradigm_evolution
+
     [
       %{
         pattern_type: :paradigm_evolution,
@@ -795,16 +816,19 @@ defmodule PrismaticWeb.Platform.HealthLive do
   end
 
   defp extract_healing_actions(_transcendence_status) do
-    [] # Transcendence provides proactive prevention rather than reactive healing
+    # Transcendence provides proactive prevention rather than reactive healing
+    []
   end
 
   defp extract_healing_effectiveness(transcendence_status) do
     quality = transcendence_status.quality_intelligence
+
     %{
       success_rate: quality.prediction_accuracy,
       actions_taken: quality.proactive_interventions,
       issues_prevented: quality.prevented_issues,
-      avg_response_time: 2.1 # Minutes - proactive prevention is faster than reactive healing
+      # Minutes - proactive prevention is faster than reactive healing
+      avg_response_time: 2.1
     }
   end
 
@@ -812,7 +836,7 @@ defmodule PrismaticWeb.Platform.HealthLive do
   defp default_health_status do
     %{
       status: :initializing,
-      last_check: DateTime.utc_now() |> DateTime.truncate(:second),
+      last_check: DateTime.truncate(DateTime.utc_now(), :second),
       response_time: 10.0,
       active_processes: 0,
       ets_table_count: 0
@@ -918,6 +942,7 @@ defmodule PrismaticWeb.Platform.HealthLive do
       true -> "text-red-400"
     end
   end
+
   defp response_time_color(_), do: "text-gray-400"
 
   defp collection_time_class(time_ms) when is_number(time_ms) do
@@ -927,6 +952,7 @@ defmodule PrismaticWeb.Platform.HealthLive do
       true -> "bg-red-600 text-white"
     end
   end
+
   defp collection_time_class(_), do: "bg-gray-600 text-gray-300"
 
   defp format_time(timestamp) when is_integer(timestamp) do
@@ -935,6 +961,7 @@ defmodule PrismaticWeb.Platform.HealthLive do
   rescue
     _ -> "N/A"
   end
+
   defp format_time(_), do: "N/A"
 
   # Alert styling helpers
@@ -977,6 +1004,7 @@ defmodule PrismaticWeb.Platform.HealthLive do
       true -> "text-red-400"
     end
   end
+
   defp prediction_score_color(_), do: "text-gray-400"
 
   defp confidence_color(confidence) when is_number(confidence) do
@@ -986,6 +1014,7 @@ defmodule PrismaticWeb.Platform.HealthLive do
       true -> "text-orange-400"
     end
   end
+
   defp confidence_color(_), do: "text-gray-400"
 
   defp get_time_horizon_display(horizon) do

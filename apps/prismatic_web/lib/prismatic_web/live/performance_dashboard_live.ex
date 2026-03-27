@@ -447,7 +447,7 @@ defmodule PrismaticWeb.PerformanceDashboardLive do
   end
 
   defp analyze_memory_trend(historical_metrics) do
-    if length(historical_metrics) < 10 do
+    if Enum.count_until(historical_metrics, 10) < 10 do
       :insufficient_data
     else
       recent_memory =

@@ -311,372 +311,372 @@ defmodule PrismaticWeb.AdapterLive do
         </.link>
       </:actions>
 
-        <%= if Enum.empty?(@adapters) do %>
-          <!-- Empty State -->
-          <div class="bg-gray-950 border border-white/5 rounded-lg shadow-sm">
-            <div class="p-12 text-center">
-              <svg
-                class="mx-auto h-16 w-16 text-gray-500 mb-4"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
+      <%= if Enum.empty?(@adapters) do %>
+        <!-- Empty State -->
+        <div class="bg-gray-950 border border-white/5 rounded-lg shadow-sm">
+          <div class="p-12 text-center">
+            <svg
+              class="mx-auto h-16 w-16 text-gray-500 mb-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2 2m16-7V9a2 2 0 00-2-2H6a2 2 0 00-2 2v4"
+              />
+            </svg>
+            <h3 class="text-lg font-medium text-white mb-2">
+              No Storage Adapters
+            </h3>
+            <p class="text-gray-400 mb-6">
+              Get started by creating your first storage adapter to manage your data infrastructure.
+            </p>
+            <.link
+              navigate="/adapters/new"
+              class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
+            >
+              <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-width="2"
-                  d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2 2m16-7V9a2 2 0 00-2-2H6a2 2 0 00-2 2v4"
+                  d="M12 6v6m0 0v6m0-6h6m-6 0H6"
                 />
               </svg>
-              <h3 class="text-lg font-medium text-white mb-2">
-                No Storage Adapters
-              </h3>
-              <p class="text-gray-400 mb-6">
-                Get started by creating your first storage adapter to manage your data infrastructure.
-              </p>
-              <.link
-                navigate="/adapters/new"
-                class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
-              >
-                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M12 6v6m0 0v6m0-6h6m-6 0H6"
-                  />
-                </svg>
-                Create Adapter
-              </.link>
-            </div>
+              Create Adapter
+            </.link>
           </div>
-        <% else %>
-          <!-- High Information Density Table -->
-          <div class="bg-gray-950 border border-white/5 rounded-lg shadow-sm overflow-hidden">
-            <div class="overflow-x-auto">
-              <table class="min-w-full divide-y divide-white/5">
-                <thead class="bg-white/[0.03]">
-                  <tr>
-                    <th
-                      scope="col"
-                      class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
-                    >
-                      Adapter Details
-                    </th>
-                    <th
-                      scope="col"
-                      class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
-                    >
-                      Status & Health
-                    </th>
-                    <th
-                      scope="col"
-                      class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
-                    >
-                      Performance Metrics
-                    </th>
-                    <th
-                      scope="col"
-                      class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
-                    >
-                      Configuration
-                    </th>
-                    <th
-                      scope="col"
-                      class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
-                    >
-                      Last Activity
-                    </th>
-                    <th scope="col" class="relative px-6 py-3">
-                      <span class="sr-only">Actions</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody class="bg-gray-950 divide-y divide-white/5">
-                  <%= for adapter <- @adapters do %>
-                    <tr
-                      class="hover:bg-white/5 cursor-pointer transition-colors duration-150"
-                      phx-click="navigate_to_adapter"
-                      phx-value-adapter_id={adapter.id}
-                    >
-                      <!-- Adapter Details -->
-                      <td class="px-6 py-4 whitespace-nowrap">
-                        <.link
-                          navigate={~p"/adapters/#{adapter.id}"}
-                          class="flex items-center hover:text-indigo-600 hover:text-indigo-400 transition-colors duration-200"
-                        >
-                          <div class="flex-shrink-0 h-12 w-12">
-                            <div class={[
-                              "h-12 w-12 rounded-lg flex items-center justify-center shadow-sm",
-                              case adapter.type do
-                                "ets" ->
-                                  "bg-blue-500/50 border border-blue-200 border-blue-700"
+        </div>
+      <% else %>
+        <!-- High Information Density Table -->
+        <div class="bg-gray-950 border border-white/5 rounded-lg shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-white/5">
+              <thead class="bg-white/[0.03]">
+                <tr>
+                  <th
+                    scope="col"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
+                  >
+                    Adapter Details
+                  </th>
+                  <th
+                    scope="col"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
+                  >
+                    Status & Health
+                  </th>
+                  <th
+                    scope="col"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
+                  >
+                    Performance Metrics
+                  </th>
+                  <th
+                    scope="col"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
+                  >
+                    Configuration
+                  </th>
+                  <th
+                    scope="col"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
+                  >
+                    Last Activity
+                  </th>
+                  <th scope="col" class="relative px-6 py-3">
+                    <span class="sr-only">Actions</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="bg-gray-950 divide-y divide-white/5">
+                <%= for adapter <- @adapters do %>
+                  <tr
+                    class="hover:bg-white/5 cursor-pointer transition-colors duration-150"
+                    phx-click="navigate_to_adapter"
+                    phx-value-adapter_id={adapter.id}
+                  >
+                    <!-- Adapter Details -->
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <.link
+                        navigate={~p"/adapters/#{adapter.id}"}
+                        class="flex items-center hover:text-indigo-600 hover:text-indigo-400 transition-colors duration-200"
+                      >
+                        <div class="flex-shrink-0 h-12 w-12">
+                          <div class={[
+                            "h-12 w-12 rounded-lg flex items-center justify-center shadow-sm",
+                            case adapter.type do
+                              "ets" ->
+                                "bg-blue-500/50 border border-blue-200 border-blue-700"
 
-                                "ecto" ->
-                                  "bg-indigo-100 bg-purple-500/50 border border-purple-200 border-purple-700"
+                              "ecto" ->
+                                "bg-indigo-100 bg-purple-500/50 border border-purple-200 border-purple-700"
 
-                                "meilisearch" ->
-                                  "bg-yellow-500/50 border border-yellow-200 border-yellow-700"
+                              "meilisearch" ->
+                                "bg-yellow-500/50 border border-yellow-200 border-yellow-700"
 
-                                "kuzudb" ->
-                                  "bg-green-500/50 border border-green-200 border-green-700"
+                              "kuzudb" ->
+                                "bg-green-500/50 border border-green-200 border-green-700"
 
-                                "redis" ->
-                                  "bg-red-500/50 border border-red-200 border-red-700"
+                              "redis" ->
+                                "bg-red-500/50 border border-red-200 border-red-700"
 
-                                _ ->
-                                  "bg-white/[0.03] border border-white/5"
-                              end
-                            ]}>
-                              <%= case adapter.type do %>
-                                <% "ets" -> %>
-                                  <svg
-                                    class="h-6 w-6 text-blue-400"
-                                    fill="currentColor"
-                                    viewBox="0 0 20 20"
-                                  >
-                                    <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z" />
-                                  </svg>
-                                <% "ecto" -> %>
-                                  <svg
-                                    class="h-6 w-6 text-indigo-600 text-purple-400"
-                                    fill="currentColor"
-                                    viewBox="0 0 20 20"
-                                  >
-                                    <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1v-2zM3 16a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1v-2z" />
-                                  </svg>
-                                <% "meilisearch" -> %>
-                                  <svg
-                                    class="h-6 w-6 text-yellow-400"
-                                    fill="currentColor"
-                                    viewBox="0 0 20 20"
-                                  >
-                                    <path
-                                      fill-rule="evenodd"
-                                      d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
-                                      clip-rule="evenodd"
-                                    />
-                                  </svg>
-                                <% "kuzudb" -> %>
-                                  <svg
-                                    class="h-6 w-6 text-green-400"
-                                    fill="currentColor"
-                                    viewBox="0 0 20 20"
-                                  >
-                                    <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z" />
-                                  </svg>
-                                <% "redis" -> %>
-                                  <svg
-                                    class="h-6 w-6 text-red-400"
-                                    fill="currentColor"
-                                    viewBox="0 0 20 20"
-                                  >
-                                    <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z" />
-                                  </svg>
-                                <% _ -> %>
-                                  <svg
-                                    class="h-6 w-6 text-gray-400"
-                                    fill="currentColor"
-                                    viewBox="0 0 20 20"
-                                  >
-                                    <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z" />
-                                  </svg>
-                              <% end %>
-                            </div>
-                          </div>
-                          <div class="ml-4">
-                            <div class="text-sm font-medium text-white mb-1">
-                              {adapter.name}
-                            </div>
-                            <div class="text-xs text-gray-400 mb-1">
-                              {adapter.type_display}
-                            </div>
-                            <%= if adapter.description do %>
-                              <div class="text-xs text-gray-500 max-w-xs truncate">
-                                {adapter.description}
-                              </div>
+                              _ ->
+                                "bg-white/[0.03] border border-white/5"
+                            end
+                          ]}>
+                            <%= case adapter.type do %>
+                              <% "ets" -> %>
+                                <svg
+                                  class="h-6 w-6 text-blue-400"
+                                  fill="currentColor"
+                                  viewBox="0 0 20 20"
+                                >
+                                  <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z" />
+                                </svg>
+                              <% "ecto" -> %>
+                                <svg
+                                  class="h-6 w-6 text-indigo-600 text-purple-400"
+                                  fill="currentColor"
+                                  viewBox="0 0 20 20"
+                                >
+                                  <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1v-2zM3 16a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1v-2z" />
+                                </svg>
+                              <% "meilisearch" -> %>
+                                <svg
+                                  class="h-6 w-6 text-yellow-400"
+                                  fill="currentColor"
+                                  viewBox="0 0 20 20"
+                                >
+                                  <path
+                                    fill-rule="evenodd"
+                                    d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
+                                    clip-rule="evenodd"
+                                  />
+                                </svg>
+                              <% "kuzudb" -> %>
+                                <svg
+                                  class="h-6 w-6 text-green-400"
+                                  fill="currentColor"
+                                  viewBox="0 0 20 20"
+                                >
+                                  <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z" />
+                                </svg>
+                              <% "redis" -> %>
+                                <svg
+                                  class="h-6 w-6 text-red-400"
+                                  fill="currentColor"
+                                  viewBox="0 0 20 20"
+                                >
+                                  <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z" />
+                                </svg>
+                              <% _ -> %>
+                                <svg
+                                  class="h-6 w-6 text-gray-400"
+                                  fill="currentColor"
+                                  viewBox="0 0 20 20"
+                                >
+                                  <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z" />
+                                </svg>
                             <% end %>
                           </div>
-                        </.link>
-                      </td>
-                      
+                        </div>
+                        <div class="ml-4">
+                          <div class="text-sm font-medium text-white mb-1">
+                            {adapter.name}
+                          </div>
+                          <div class="text-xs text-gray-400 mb-1">
+                            {adapter.type_display}
+                          </div>
+                          <%= if adapter.description do %>
+                            <div class="text-xs text-gray-500 max-w-xs truncate">
+                              {adapter.description}
+                            </div>
+                          <% end %>
+                        </div>
+                      </.link>
+                    </td>
+                    
     <!-- Status & Health -->
-                      <td class="px-6 py-4 whitespace-nowrap">
-                        <div class="space-y-2">
-                          <div class="flex items-center">
-                            <div class={[
-                              "flex-shrink-0 w-2 h-2 rounded-full mr-2",
-                              if(adapter.healthy, do: "bg-green-400", else: "bg-red-400")
-                            ]}>
-                            </div>
-                            <span class={[
-                              "inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium",
-                              Prismatic.Adapters.Adapter.status_color_class(adapter.status)
-                            ]}>
-                              {String.capitalize(adapter.status)}
-                            </span>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="space-y-2">
+                        <div class="flex items-center">
+                          <div class={[
+                            "flex-shrink-0 w-2 h-2 rounded-full mr-2",
+                            if(adapter.healthy, do: "bg-green-400", else: "bg-red-400")
+                          ]}>
                           </div>
-                          <%= if adapter.error_count > 0 do %>
-                            <div class="flex items-center text-xs text-red-600">
-                              <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                <path
-                                  fill-rule="evenodd"
-                                  d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
-                                  clip-rule="evenodd"
-                                />
-                              </svg>
-                              {adapter.error_count} errors
-                            </div>
-                          <% end %>
+                          <span class={[
+                            "inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium",
+                            Prismatic.Adapters.Adapter.status_color_class(adapter.status)
+                          ]}>
+                            {String.capitalize(adapter.status)}
+                          </span>
                         </div>
-                      </td>
-                      
+                        <%= if adapter.error_count > 0 do %>
+                          <div class="flex items-center text-xs text-red-600">
+                            <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                              <path
+                                fill-rule="evenodd"
+                                d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+                                clip-rule="evenodd"
+                              />
+                            </svg>
+                            {adapter.error_count} errors
+                          </div>
+                        <% end %>
+                      </div>
+                    </td>
+                    
     <!-- Performance Metrics -->
-                      <td class="px-6 py-4 whitespace-nowrap">
-                        <div class="space-y-1">
-                          <div class="flex items-center justify-between">
-                            <span class="text-xs text-gray-400">Ops/sec:</span>
-                            <span class="text-sm font-medium text-white">
-                              {adapter.operations}
-                            </span>
-                          </div>
-                          <div class="flex items-center justify-between">
-                            <span class="text-xs text-gray-400">Latency:</span>
-                            <span class="text-sm font-medium text-white">
-                              {adapter.latency_ms}ms
-                            </span>
-                          </div>
-                          <div class="flex items-center justify-between">
-                            <span class="text-xs text-gray-400">Total Ops:</span>
-                            <span class="text-sm font-medium text-gray-300">
-                              {format_number(adapter.operations_total)}
-                            </span>
-                          </div>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="space-y-1">
+                        <div class="flex items-center justify-between">
+                          <span class="text-xs text-gray-400">Ops/sec:</span>
+                          <span class="text-sm font-medium text-white">
+                            {adapter.operations}
+                          </span>
                         </div>
-                      </td>
-                      
+                        <div class="flex items-center justify-between">
+                          <span class="text-xs text-gray-400">Latency:</span>
+                          <span class="text-sm font-medium text-white">
+                            {adapter.latency_ms}ms
+                          </span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                          <span class="text-xs text-gray-400">Total Ops:</span>
+                          <span class="text-sm font-medium text-gray-300">
+                            {format_number(adapter.operations_total)}
+                          </span>
+                        </div>
+                      </div>
+                    </td>
+                    
     <!-- Configuration Summary -->
-                      <td class="px-6 py-4 whitespace-nowrap">
-                        <div class="text-xs text-gray-400">
-                          <%= case adapter.configuration do %>
-                            <% config when is_map(config) and map_size(config) > 0 -> %>
-                              <div class="space-y-1">
-                                <%= for {key, value} <- Enum.take(adapter.configuration, 3) do %>
-                                  <div class="flex items-center justify-between">
-                                    <span class="text-gray-400">
-                                      {String.slice(to_string(key), 0, 8)}:
-                                    </span>
-                                    <span class="text-gray-300 max-w-16 truncate">
-                                      {to_string(value) |> String.slice(0, 12)}
-                                    </span>
-                                  </div>
-                                <% end %>
-                                <%= if map_size(adapter.configuration) > 3 do %>
-                                  <div class="text-gray-500">
-                                    +{map_size(adapter.configuration) - 3} more
-                                  </div>
-                                <% end %>
-                              </div>
-                            <% _ -> %>
-                              <span class="text-gray-500">No config</span>
-                          <% end %>
-                        </div>
-                      </td>
-                      
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="text-xs text-gray-400">
+                        <%= case adapter.configuration do %>
+                          <% config when is_map(config) and map_size(config) > 0 -> %>
+                            <div class="space-y-1">
+                              <%= for {key, value} <- Enum.take(adapter.configuration, 3) do %>
+                                <div class="flex items-center justify-between">
+                                  <span class="text-gray-400">
+                                    {String.slice(to_string(key), 0, 8)}:
+                                  </span>
+                                  <span class="text-gray-300 max-w-16 truncate">
+                                    {to_string(value) |> String.slice(0, 12)}
+                                  </span>
+                                </div>
+                              <% end %>
+                              <%= if map_size(adapter.configuration) > 3 do %>
+                                <div class="text-gray-500">
+                                  +{map_size(adapter.configuration) - 3} more
+                                </div>
+                              <% end %>
+                            </div>
+                          <% _ -> %>
+                            <span class="text-gray-500">No config</span>
+                        <% end %>
+                      </div>
+                    </td>
+                    
     <!-- Last Activity -->
-                      <td class="px-6 py-4 whitespace-nowrap">
-                        <div class="text-xs text-gray-400">
-                          <%= if adapter.last_health_check do %>
-                            <div class="flex items-center">
-                              <svg
-                                class="w-3 h-3 mr-1 text-green-500"
-                                fill="currentColor"
-                                viewBox="0 0 20 20"
-                              >
-                                <path
-                                  fill-rule="evenodd"
-                                  d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                                  clip-rule="evenodd"
-                                />
-                              </svg>
-                              {Timex.from_now(adapter.last_health_check)}
-                            </div>
-                            <div class="text-gray-500 mt-1">
-                              Created {Timex.from_now(adapter.inserted_at)}
-                            </div>
-                          <% else %>
-                            <div class="flex items-center text-gray-500">
-                              <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                <path
-                                  fill-rule="evenodd"
-                                  d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
-                                  clip-rule="evenodd"
-                                />
-                              </svg>
-                              Never checked
-                            </div>
-                          <% end %>
-                        </div>
-                      </td>
-                      
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="text-xs text-gray-400">
+                        <%= if adapter.last_health_check do %>
+                          <div class="flex items-center">
+                            <svg
+                              class="w-3 h-3 mr-1 text-green-500"
+                              fill="currentColor"
+                              viewBox="0 0 20 20"
+                            >
+                              <path
+                                fill-rule="evenodd"
+                                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                                clip-rule="evenodd"
+                              />
+                            </svg>
+                            {Timex.from_now(adapter.last_health_check)}
+                          </div>
+                          <div class="text-gray-500 mt-1">
+                            Created {Timex.from_now(adapter.inserted_at)}
+                          </div>
+                        <% else %>
+                          <div class="flex items-center text-gray-500">
+                            <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                              <path
+                                fill-rule="evenodd"
+                                d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                                clip-rule="evenodd"
+                              />
+                            </svg>
+                            Never checked
+                          </div>
+                        <% end %>
+                      </div>
+                    </td>
+                    
     <!-- Actions -->
-                      <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                        <div class="flex items-center space-x-2">
-                          <.link
-                            navigate={~p"/adapters/#{adapter.id}"}
-                            class="inline-flex items-center px-2.5 py-1.5 border border-white/10 shadow-sm text-xs font-medium rounded text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-indigo-400 transition-all duration-200"
-                            onclick="event.stopPropagation()"
+                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                      <div class="flex items-center space-x-2">
+                        <.link
+                          navigate={~p"/adapters/#{adapter.id}"}
+                          class="inline-flex items-center px-2.5 py-1.5 border border-white/10 shadow-sm text-xs font-medium rounded text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-indigo-400 transition-all duration-200"
+                          onclick="event.stopPropagation()"
+                        >
+                          <svg
+                            class="w-3 h-3 mr-1"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
                           >
-                            <svg
-                              class="w-3 h-3 mr-1"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                            >
-                              <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                              />
-                              <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                              />
-                            </svg>
-                            View
-                          </.link>
-                          <.link
-                            navigate={~p"/dashboard"}
-                            class="inline-flex items-center px-2.5 py-1.5 border border-transparent text-xs font-medium rounded text-indigo-300 bg-indigo-500/50 hover:bg-indigo-800 hover:bg-indigo-900/70 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-indigo-400 transition-all duration-200"
-                            onclick="event.stopPropagation()"
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              stroke-width="2"
+                              d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                            />
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              stroke-width="2"
+                              d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                            />
+                          </svg>
+                          View
+                        </.link>
+                        <.link
+                          navigate={~p"/dashboard"}
+                          class="inline-flex items-center px-2.5 py-1.5 border border-transparent text-xs font-medium rounded text-indigo-300 bg-indigo-500/50 hover:bg-indigo-800 hover:bg-indigo-900/70 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-indigo-400 transition-all duration-200"
+                          onclick="event.stopPropagation()"
+                        >
+                          <svg
+                            class="w-3 h-3 mr-1"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
                           >
-                            <svg
-                              class="w-3 h-3 mr-1"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                            >
-                              <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
-                              />
-                            </svg>
-                            Metrics
-                          </.link>
-                        </div>
-                      </td>
-                    </tr>
-                  <% end %>
-                </tbody>
-              </table>
-            </div>
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              stroke-width="2"
+                              d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+                            />
+                          </svg>
+                          Metrics
+                        </.link>
+                      </div>
+                    </td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
           </div>
-        <% end %>
+        </div>
+      <% end %>
     </.page_chrome>
     """
   end
@@ -686,7 +686,10 @@ defmodule PrismaticWeb.AdapterLive do
     <.page_chrome
       title={"#{if @adapter, do: @adapter.name, else: String.capitalize(to_string(@adapter_id))} Adapter"}
       subtitle="Monitor performance and manage this storage adapter"
-      breadcrumbs={[%{label: "Adapters", href: "/adapters"}, %{label: if(@adapter, do: @adapter.name, else: String.capitalize(to_string(@adapter_id)))}]}
+      breadcrumbs={[
+        %{label: "Adapters", href: "/adapters"},
+        %{label: if(@adapter, do: @adapter.name, else: String.capitalize(to_string(@adapter_id)))}
+      ]}
     >
       <:actions>
         <%= if @adapter do %>
@@ -727,241 +730,241 @@ defmodule PrismaticWeb.AdapterLive do
           Refresh
         </button>
       </:actions>
-        <%= if @adapter do %>
-          
+      <%= if @adapter do %>
+        
     <!-- Enhanced BI Metrics Grid -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-            <!-- Operations Card - Enhanced BI Style -->
-            <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
-              <div class="flex items-center">
-                <div class="flex-shrink-0">
-                  <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-green-100">
-                    <svg
-                      class="w-6 h-6 text-green-600"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M13 10V3L4 14h7v7l9-11h-7z"
-                      />
-                    </svg>
-                  </div>
-                </div>
-                <div class="ml-4">
-                  <p class="text-sm font-medium text-gray-600">Operations</p>
-                  <p class="text-2xl font-bold text-white">{@metrics.operations || 1250}</p>
-                  <p class="text-xs font-medium text-green-600 flex items-center">
-                    <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                      <path
-                        fill-rule="evenodd"
-                        d="M5.293 7.707a1 1 0 010-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 01-1.414 1.414L11 5.414V17a1 1 0 11-2 0V5.414L6.707 7.707a1 1 0 01-1.414 0z"
-                        clip-rule="evenodd"
-                      />
-                    </svg>
-                    +8% from last hour
-                  </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <!-- Operations Card - Enhanced BI Style -->
+          <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+            <div class="flex items-center">
+              <div class="flex-shrink-0">
+                <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-green-100">
+                  <svg
+                    class="w-6 h-6 text-green-600"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M13 10V3L4 14h7v7l9-11h-7z"
+                    />
+                  </svg>
                 </div>
               </div>
+              <div class="ml-4">
+                <p class="text-sm font-medium text-gray-600">Operations</p>
+                <p class="text-2xl font-bold text-white">{@metrics.operations || 1250}</p>
+                <p class="text-xs font-medium text-green-600 flex items-center">
+                  <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                    <path
+                      fill-rule="evenodd"
+                      d="M5.293 7.707a1 1 0 010-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 01-1.414 1.414L11 5.414V17a1 1 0 11-2 0V5.414L6.707 7.707a1 1 0 01-1.414 0z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
+                  +8% from last hour
+                </p>
+              </div>
             </div>
-            
+          </div>
+          
     <!-- Average Latency Card - Enhanced BI Style -->
-            <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
-              <div class="flex items-center">
-                <div class="flex-shrink-0">
-                  <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-yellow-100">
-                    <svg
-                      class="w-6 h-6 text-yellow-600"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                      />
-                    </svg>
-                  </div>
-                </div>
-                <div class="ml-4">
-                  <p class="text-sm font-medium text-gray-600">Avg Latency</p>
-                  <p class="text-2xl font-bold text-white">{@metrics.latency || "15ms"}</p>
-                  <p class="text-xs font-medium text-green-600 flex items-center">
-                    <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                      <path
-                        fill-rule="evenodd"
-                        d="M14.707 12.293a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 111.414-1.414L9 14.586V3a1 1 0 012 0v11.586l2.293-2.293a1 1 0 011.414 0z"
-                        clip-rule="evenodd"
-                      />
-                    </svg>
-                    -2ms improved
-                  </p>
+          <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+            <div class="flex items-center">
+              <div class="flex-shrink-0">
+                <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-yellow-100">
+                  <svg
+                    class="w-6 h-6 text-yellow-600"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
+                  </svg>
                 </div>
               </div>
+              <div class="ml-4">
+                <p class="text-sm font-medium text-gray-600">Avg Latency</p>
+                <p class="text-2xl font-bold text-white">{@metrics.latency || "15ms"}</p>
+                <p class="text-xs font-medium text-green-600 flex items-center">
+                  <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                    <path
+                      fill-rule="evenodd"
+                      d="M14.707 12.293a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 111.414-1.414L9 14.586V3a1 1 0 012 0v11.586l2.293-2.293a1 1 0 011.414 0z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
+                  -2ms improved
+                </p>
+              </div>
             </div>
-            
+          </div>
+          
     <!-- Memory Usage Card - Enhanced BI Style -->
-            <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
-              <div class="flex items-center">
-                <div class="flex-shrink-0">
-                  <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-blue-100">
-                    <svg
-                      class="w-6 h-6 text-blue-600"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
-                      />
-                    </svg>
-                  </div>
-                </div>
-                <div class="ml-4">
-                  <p class="text-sm font-medium text-gray-600">Memory Usage</p>
-                  <p class="text-2xl font-bold text-white">{@metrics.memory || "45MB"}</p>
-                  <p class="text-xs font-medium text-blue-600 flex items-center">
-                    <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                      <path
-                        fill-rule="evenodd"
-                        d="M3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z"
-                        clip-rule="evenodd"
-                      />
-                    </svg>
-                    stable usage
-                  </p>
+          <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+            <div class="flex items-center">
+              <div class="flex-shrink-0">
+                <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-blue-100">
+                  <svg
+                    class="w-6 h-6 text-blue-600"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
+                    />
+                  </svg>
                 </div>
               </div>
+              <div class="ml-4">
+                <p class="text-sm font-medium text-gray-600">Memory Usage</p>
+                <p class="text-2xl font-bold text-white">{@metrics.memory || "45MB"}</p>
+                <p class="text-xs font-medium text-blue-600 flex items-center">
+                  <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                    <path
+                      fill-rule="evenodd"
+                      d="M3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
+                  stable usage
+                </p>
+              </div>
             </div>
-            
+          </div>
+          
     <!-- Hit Rate Card - Enhanced BI Style -->
-            <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
-              <div class="flex items-center">
-                <div class="flex-shrink-0">
-                  <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-indigo-100">
-                    <svg
-                      class="w-6 h-6 text-indigo-600"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
-                      />
-                    </svg>
-                  </div>
+          <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+            <div class="flex items-center">
+              <div class="flex-shrink-0">
+                <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-indigo-100">
+                  <svg
+                    class="w-6 h-6 text-indigo-600"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+                    />
+                  </svg>
                 </div>
-                <div class="ml-4">
-                  <p class="text-sm font-medium text-gray-600">Hit Rate</p>
-                  <p class="text-2xl font-bold text-white">{@metrics.hit_rate || "87%"}</p>
-                  <p class="text-xs font-medium text-green-600 flex items-center">
-                    <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                      <path
-                        fill-rule="evenodd"
-                        d="M5.293 7.707a1 1 0 010-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 01-1.414 1.414L11 5.414V17a1 1 0 11-2 0V5.414L6.707 7.707a1 1 0 01-1.414 0z"
-                        clip-rule="evenodd"
-                      />
-                    </svg>
-                    +3% efficiency
-                  </p>
-                </div>
+              </div>
+              <div class="ml-4">
+                <p class="text-sm font-medium text-gray-600">Hit Rate</p>
+                <p class="text-2xl font-bold text-white">{@metrics.hit_rate || "87%"}</p>
+                <p class="text-xs font-medium text-green-600 flex items-center">
+                  <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                    <path
+                      fill-rule="evenodd"
+                      d="M5.293 7.707a1 1 0 010-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 01-1.414 1.414L11 5.414V17a1 1 0 11-2 0V5.414L6.707 7.707a1 1 0 01-1.414 0z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
+                  +3% efficiency
+                </p>
               </div>
             </div>
           </div>
+        </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <!-- Recent Operations -->
-            <div class="bg-white/[0.03] rounded-lg">
-              <div class="px-4 py-5 sm:px-6">
-                <h3 class="text-lg leading-6 font-medium text-white">Recent Operations</h3>
-                <p class="mt-1 max-w-2xl text-sm text-gray-500">
-                  Latest storage operations on this adapter
-                </p>
-              </div>
-              <div class="border-t border-white/5">
-                <ul class="divide-y divide-white/5 max-h-96 overflow-y-auto">
-                  <%= for operation <- @recent_operations do %>
-                    <li class="px-4 py-3">
-                      <div class="flex items-center justify-between">
-                        <div class="text-sm font-medium text-white">
-                          {operation.type} • {operation.key}
-                        </div>
-                        <div class="text-sm text-gray-500">
-                          {operation.timestamp}
-                        </div>
-                      </div>
-                      <div class="mt-1 flex items-center justify-between">
-                        <div class="text-sm text-gray-500">
-                          Duration: {operation.duration}
-                        </div>
-                        <span class={[
-                          "inline-flex items-center px-2 py-0.5 rounded text-xs font-medium",
-                          if(operation.success,
-                            do: "bg-green-500/10 text-green-300",
-                            else: "bg-red-500/10 text-red-300"
-                          )
-                        ]}>
-                          {if operation.success, do: "Success", else: "Error"}
-                        </span>
-                      </div>
-                    </li>
-                  <% end %>
-                </ul>
-              </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Recent Operations -->
+          <div class="bg-white/[0.03] rounded-lg">
+            <div class="px-4 py-5 sm:px-6">
+              <h3 class="text-lg leading-6 font-medium text-white">Recent Operations</h3>
+              <p class="mt-1 max-w-2xl text-sm text-gray-500">
+                Latest storage operations on this adapter
+              </p>
             </div>
-            
-    <!-- Configuration -->
-            <div class="bg-white/[0.03] rounded-lg">
-              <div class="px-4 py-5 sm:px-6">
-                <h3 class="text-lg leading-6 font-medium text-white">Configuration</h3>
-                <p class="mt-1 max-w-2xl text-sm text-gray-500">
-                  Current adapter configuration settings
-                </p>
-              </div>
-              <div class="border-t border-white/5 px-4 py-5 sm:px-6">
-                <dl class="grid grid-cols-1 gap-x-4 gap-y-6 lg:grid-cols-2">
-                  <%= for {key, value} <- @adapter.config do %>
-                    <div>
-                      <dt class="text-sm font-medium text-gray-500">
-                        {String.capitalize(to_string(key))}
-                      </dt>
-                      <dd class="mt-1 text-sm text-white">{inspect(value)}</dd>
+            <div class="border-t border-white/5">
+              <ul class="divide-y divide-white/5 max-h-96 overflow-y-auto">
+                <%= for operation <- @recent_operations do %>
+                  <li class="px-4 py-3">
+                    <div class="flex items-center justify-between">
+                      <div class="text-sm font-medium text-white">
+                        {operation.type} • {operation.key}
+                      </div>
+                      <div class="text-sm text-gray-500">
+                        {operation.timestamp}
+                      </div>
                     </div>
-                  <% end %>
-                </dl>
-              </div>
+                    <div class="mt-1 flex items-center justify-between">
+                      <div class="text-sm text-gray-500">
+                        Duration: {operation.duration}
+                      </div>
+                      <span class={[
+                        "inline-flex items-center px-2 py-0.5 rounded text-xs font-medium",
+                        if(operation.success,
+                          do: "bg-green-500/10 text-green-300",
+                          else: "bg-red-500/10 text-red-300"
+                        )
+                      ]}>
+                        {if operation.success, do: "Success", else: "Error"}
+                      </span>
+                    </div>
+                  </li>
+                <% end %>
+              </ul>
             </div>
           </div>
-        <% else %>
-          <div class="text-center">
-            <svg
-              class="mx-auto h-12 w-12 text-gray-400"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M9.172 16.172a4 4 0 015.656 0M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-              />
-            </svg>
-            <h3 class="mt-2 text-sm font-medium text-white">Adapter not found</h3>
-            <p class="mt-1 text-sm text-gray-500">The requested adapter could not be found.</p>
+          
+    <!-- Configuration -->
+          <div class="bg-white/[0.03] rounded-lg">
+            <div class="px-4 py-5 sm:px-6">
+              <h3 class="text-lg leading-6 font-medium text-white">Configuration</h3>
+              <p class="mt-1 max-w-2xl text-sm text-gray-500">
+                Current adapter configuration settings
+              </p>
+            </div>
+            <div class="border-t border-white/5 px-4 py-5 sm:px-6">
+              <dl class="grid grid-cols-1 gap-x-4 gap-y-6 lg:grid-cols-2">
+                <%= for {key, value} <- @adapter.config do %>
+                  <div>
+                    <dt class="text-sm font-medium text-gray-500">
+                      {String.capitalize(to_string(key))}
+                    </dt>
+                    <dd class="mt-1 text-sm text-white">{inspect(value)}</dd>
+                  </div>
+                <% end %>
+              </dl>
+            </div>
           </div>
-        <% end %>
+        </div>
+      <% else %>
+        <div class="text-center">
+          <svg
+            class="mx-auto h-12 w-12 text-gray-400"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M9.172 16.172a4 4 0 015.656 0M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+            />
+          </svg>
+          <h3 class="mt-2 text-sm font-medium text-white">Adapter not found</h3>
+          <p class="mt-1 text-sm text-gray-500">The requested adapter could not be found.</p>
+        </div>
+      <% end %>
     </.page_chrome>
     """
   end
@@ -1778,42 +1781,42 @@ defmodule PrismaticWeb.AdapterLive do
       subtitle="Add a new storage adapter to your system"
       breadcrumbs={[%{label: "Adapters", href: "/adapters"}, %{label: "Create New"}]}
     >
-        <!-- New Adapter Form -->
-        <div class="bg-gray-950 border border-white/5 rounded-lg shadow-sm p-6">
-          <div class="text-center py-12">
-            <svg
-              class="mx-auto h-16 w-16 text-gray-500 mb-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
+      <!-- New Adapter Form -->
+      <div class="bg-gray-950 border border-white/5 rounded-lg shadow-sm p-6">
+        <div class="text-center py-12">
+          <svg
+            class="mx-auto h-16 w-16 text-gray-500 mb-4"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 6v6m0 0v6m0-6h6m-6 0H6"
+            />
+          </svg>
+          <h3 class="text-lg font-medium text-white mb-2">Adapter Creation</h3>
+          <p class="text-gray-400 mb-6">
+            This functionality is coming soon. For now, you can view and manage existing adapters.
+          </p>
+          <.link
+            navigate="/adapters"
+            class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
+          >
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 stroke-linecap="round"
                 stroke-linejoin="round"
                 stroke-width="2"
-                d="M12 6v6m0 0v6m0-6h6m-6 0H6"
+                d="M10 19l-7-7m0 0l7-7m-7 7h18"
               />
             </svg>
-            <h3 class="text-lg font-medium text-white mb-2">Adapter Creation</h3>
-            <p class="text-gray-400 mb-6">
-              This functionality is coming soon. For now, you can view and manage existing adapters.
-            </p>
-            <.link
-              navigate="/adapters"
-              class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
-            >
-              <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M10 19l-7-7m0 0l7-7m-7 7h18"
-                />
-              </svg>
-              Back to Adapters
-            </.link>
-          </div>
+            Back to Adapters
+          </.link>
         </div>
+      </div>
     </.page_chrome>
     """
   end
@@ -1827,464 +1830,464 @@ defmodule PrismaticWeb.AdapterLive do
     >
       <:actions>
         <span class={[
-              "inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium",
-              if(@adapter.healthy,
-                do: "bg-green-500/50 text-green-400",
-                else: "bg-red-500/50 text-red-400"
-              )
-            ]}>
-              <span class={[
-                "w-2 h-2 mr-2 rounded-full",
-                if(@adapter.healthy, do: "bg-green-500", else: "bg-red-500")
-              ]}>
-              </span>
-              {if @adapter.healthy, do: "Healthy", else: "Error"}
-            </span>
-            <button
-              type="button"
-              phx-click="test_connection"
-              class="inline-flex items-center text-gray-300 bg-white/[0.03] border border-white/10 hover:bg-white/5 focus:ring-4 focus:ring-gray-200 focus:ring-white/10 font-medium rounded-lg text-sm px-4 py-2 transition-all duration-200"
-            >
-              <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"
-                />
-              </svg>
-              Test Connection
-            </button>
-            <button
-              type="button"
-              phx-click="refresh_metrics"
-              class="inline-flex items-center text-white bg-indigo-600 hover:bg-indigo-700 bg-indigo-500 hover:bg-indigo-600 focus:ring-4 focus:ring-indigo-200 focus:ring-indigo-800 font-medium rounded-lg text-sm px-5 py-2.5 transition-all duration-200"
-            >
-              <svg class="w-4 h-4 mr-2 -ml-1" fill="currentColor" viewBox="0 0 20 20">
-                <path
-                  fill-rule="evenodd"
-                  d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z"
-                  clip-rule="evenodd"
-                />
-              </svg>
-              Refresh
-            </button>
+          "inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium",
+          if(@adapter.healthy,
+            do: "bg-green-500/50 text-green-400",
+            else: "bg-red-500/50 text-red-400"
+          )
+        ]}>
+          <span class={[
+            "w-2 h-2 mr-2 rounded-full",
+            if(@adapter.healthy, do: "bg-green-500", else: "bg-red-500")
+          ]}>
+          </span>
+          {if @adapter.healthy, do: "Healthy", else: "Error"}
+        </span>
+        <button
+          type="button"
+          phx-click="test_connection"
+          class="inline-flex items-center text-gray-300 bg-white/[0.03] border border-white/10 hover:bg-white/5 focus:ring-4 focus:ring-gray-200 focus:ring-white/10 font-medium rounded-lg text-sm px-4 py-2 transition-all duration-200"
+        >
+          <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"
+            />
+          </svg>
+          Test Connection
+        </button>
+        <button
+          type="button"
+          phx-click="refresh_metrics"
+          class="inline-flex items-center text-white bg-indigo-600 hover:bg-indigo-700 bg-indigo-500 hover:bg-indigo-600 focus:ring-4 focus:ring-indigo-200 focus:ring-indigo-800 font-medium rounded-lg text-sm px-5 py-2.5 transition-all duration-200"
+        >
+          <svg class="w-4 h-4 mr-2 -ml-1" fill="currentColor" viewBox="0 0 20 20">
+            <path
+              fill-rule="evenodd"
+              d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z"
+              clip-rule="evenodd"
+            />
+          </svg>
+          Refresh
+        </button>
       </:actions>
       <!-- Performance Metrics Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          <!-- Operations Card -->
-          <div class="bg-gray-950 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
-            <div class="flex items-center">
-              <div class="flex-shrink-0">
-                <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-green-500/50">
-                  <svg
-                    class="w-6 h-6 text-green-400"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M13 10V3L4 14h7v7l9-11h-7z"
-                    />
-                  </svg>
-                </div>
-              </div>
-              <div class="ml-4">
-                <p class="text-sm font-medium text-gray-400">Operations/sec</p>
-                <p class="text-2xl font-bold text-white">{@metrics.operations}</p>
-                <p class="text-xs font-medium text-green-400 flex items-center">
-                  <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                    <path
-                      fill-rule="evenodd"
-                      d="M5.293 7.707a1 1 0 010-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 01-1.414 1.414L11 5.414V17a1 1 0 11-2 0V5.414L6.707 7.707a1 1 0 01-1.414 0z"
-                      clip-rule="evenodd"
-                    />
-                  </svg>
-                  Stable throughput
-                </p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <!-- Operations Card -->
+        <div class="bg-gray-950 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+          <div class="flex items-center">
+            <div class="flex-shrink-0">
+              <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-green-500/50">
+                <svg
+                  class="w-6 h-6 text-green-400"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M13 10V3L4 14h7v7l9-11h-7z"
+                  />
+                </svg>
               </div>
             </div>
+            <div class="ml-4">
+              <p class="text-sm font-medium text-gray-400">Operations/sec</p>
+              <p class="text-2xl font-bold text-white">{@metrics.operations}</p>
+              <p class="text-xs font-medium text-green-400 flex items-center">
+                <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                  <path
+                    fill-rule="evenodd"
+                    d="M5.293 7.707a1 1 0 010-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 01-1.414 1.414L11 5.414V17a1 1 0 11-2 0V5.414L6.707 7.707a1 1 0 01-1.414 0z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+                Stable throughput
+              </p>
+            </div>
           </div>
-          
+        </div>
+        
     <!-- Latency Card -->
-          <div class="bg-gray-950 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
-            <div class="flex items-center">
-              <div class="flex-shrink-0">
-                <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-yellow-500/50">
-                  <svg
-                    class="w-6 h-6 text-yellow-400"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                    />
-                  </svg>
-                </div>
-              </div>
-              <div class="ml-4">
-                <p class="text-sm font-medium text-gray-400">Avg Latency</p>
-                <p class="text-2xl font-bold text-white">{@metrics.latency}</p>
-                <p class="text-xs font-medium text-green-400 flex items-center">
-                  <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                    <path
-                      fill-rule="evenodd"
-                      d="M14.707 12.293a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 111.414-1.414L9 14.586V3a1 1 0 012 0v11.586l2.293-2.293a1 1 0 011.414 0z"
-                      clip-rule="evenodd"
-                    />
-                  </svg>
-                  Optimal performance
-                </p>
+        <div class="bg-gray-950 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+          <div class="flex items-center">
+            <div class="flex-shrink-0">
+              <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-yellow-500/50">
+                <svg
+                  class="w-6 h-6 text-yellow-400"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
+                </svg>
               </div>
             </div>
+            <div class="ml-4">
+              <p class="text-sm font-medium text-gray-400">Avg Latency</p>
+              <p class="text-2xl font-bold text-white">{@metrics.latency}</p>
+              <p class="text-xs font-medium text-green-400 flex items-center">
+                <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                  <path
+                    fill-rule="evenodd"
+                    d="M14.707 12.293a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 111.414-1.414L9 14.586V3a1 1 0 012 0v11.586l2.293-2.293a1 1 0 011.414 0z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+                Optimal performance
+              </p>
+            </div>
           </div>
-          
+        </div>
+        
     <!-- Memory Usage Card -->
-          <div class="bg-gray-950 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
-            <div class="flex items-center">
-              <div class="flex-shrink-0">
-                <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-blue-500/50">
-                  <svg
-                    class="w-6 h-6 text-blue-400"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
-                    />
-                  </svg>
-                </div>
-              </div>
-              <div class="ml-4">
-                <p class="text-sm font-medium text-gray-400">Memory Usage</p>
-                <p class="text-2xl font-bold text-white">{@metrics.memory}</p>
-                <p class="text-xs font-medium text-blue-400 flex items-center">
-                  <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                    <path
-                      fill-rule="evenodd"
-                      d="M3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z"
-                      clip-rule="evenodd"
-                    />
-                  </svg>
-                  Within limits
-                </p>
+        <div class="bg-gray-950 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+          <div class="flex items-center">
+            <div class="flex-shrink-0">
+              <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-blue-500/50">
+                <svg
+                  class="w-6 h-6 text-blue-400"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
+                  />
+                </svg>
               </div>
             </div>
+            <div class="ml-4">
+              <p class="text-sm font-medium text-gray-400">Memory Usage</p>
+              <p class="text-2xl font-bold text-white">{@metrics.memory}</p>
+              <p class="text-xs font-medium text-blue-400 flex items-center">
+                <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                  <path
+                    fill-rule="evenodd"
+                    d="M3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+                Within limits
+              </p>
+            </div>
           </div>
-          
+        </div>
+        
     <!-- Hit Rate Card -->
-          <div class="bg-gray-950 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
-            <div class="flex items-center">
-              <div class="flex-shrink-0">
-                <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-indigo-100 bg-purple-500/50">
-                  <svg
-                    class="w-6 h-6 text-indigo-600 text-purple-400"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
-                    />
-                  </svg>
-                </div>
+        <div class="bg-gray-950 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+          <div class="flex items-center">
+            <div class="flex-shrink-0">
+              <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-indigo-100 bg-purple-500/50">
+                <svg
+                  class="w-6 h-6 text-indigo-600 text-purple-400"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+                  />
+                </svg>
               </div>
-              <div class="ml-4">
-                <p class="text-sm font-medium text-gray-400">Hit Rate</p>
-                <p class="text-2xl font-bold text-white">{@metrics.hit_rate}</p>
-                <p class="text-xs font-medium text-green-400 flex items-center">
-                  <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                    <path
-                      fill-rule="evenodd"
-                      d="M5.293 7.707a1 1 0 010-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 01-1.414 1.414L11 5.414V17a1 1 0 11-2 0V5.414L6.707 7.707a1 1 0 01-1.414 0z"
-                      clip-rule="evenodd"
-                    />
-                  </svg>
-                  Excellent efficiency
-                </p>
-              </div>
+            </div>
+            <div class="ml-4">
+              <p class="text-sm font-medium text-gray-400">Hit Rate</p>
+              <p class="text-2xl font-bold text-white">{@metrics.hit_rate}</p>
+              <p class="text-xs font-medium text-green-400 flex items-center">
+                <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                  <path
+                    fill-rule="evenodd"
+                    d="M5.293 7.707a1 1 0 010-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 01-1.414 1.414L11 5.414V17a1 1 0 11-2 0V5.414L6.707 7.707a1 1 0 01-1.414 0z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+                Excellent efficiency
+              </p>
             </div>
           </div>
         </div>
-        
+      </div>
+      
     <!-- Connection Status & Configuration Grid -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-          <!-- Connection Status -->
-          <div class="bg-gray-950 border border-white/5 rounded-lg shadow-sm">
-            <div class="px-6 py-4 border-b border-white/5">
-              <h3 class="text-lg font-medium text-white">Connection Status</h3>
-              <p class="mt-1 text-sm text-gray-400">
-                Real-time connection and health information
-              </p>
-            </div>
-            <div class="px-6 py-4">
-              <div class="space-y-4">
-                <div class="flex items-center justify-between">
-                  <span class="text-sm font-medium text-gray-400">
-                    Connection Status
-                  </span>
-                  <span class={[
-                    "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
-                    if(@connection_status.connected,
-                      do: "bg-green-500/50 text-green-400",
-                      else: "bg-red-500/50 text-red-400"
-                    )
-                  ]}>
-                    {if @connection_status.connected, do: "Connected", else: "Disconnected"}
-                  </span>
-                </div>
-                <div class="flex items-center justify-between">
-                  <span class="text-sm font-medium text-gray-400">Last Ping</span>
-                  <span class="text-sm text-white">
-                    {@connection_status.ping_latency}
-                  </span>
-                </div>
-                <div class="flex items-center justify-between">
-                  <span class="text-sm font-medium text-gray-400">
-                    Pool Active/Total
-                  </span>
-                  <span class="text-sm text-white">
-                    {@connection_status.connection_pool.active}/{@connection_status.connection_pool.total}
-                  </span>
-                </div>
-                <%= case @adapter_type do %>
-                  <% :ets -> %>
-                    <div class="flex items-center justify-between">
-                      <span class="text-sm font-medium text-gray-400">
-                        Table Accessible
-                      </span>
-                      <span class={[
-                        "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
-                        if(@connection_status.table_accessible,
-                          do: "bg-green-500/50 text-green-400",
-                          else: "bg-red-500/50 text-red-400"
-                        )
-                      ]}>
-                        {if @connection_status.table_accessible, do: "Yes", else: "No"}
-                      </span>
-                    </div>
-                    <div class="flex items-center justify-between">
-                      <span class="text-sm font-medium text-gray-400">
-                        Table Count
-                      </span>
-                      <span class="text-sm text-white">
-                        {@metrics.table_count}
-                      </span>
-                    </div>
-                    <div class="flex items-center justify-between">
-                      <span class="text-sm font-medium text-gray-400">
-                        Total Objects
-                      </span>
-                      <span class="text-sm text-white">
-                        {format_number(@metrics.total_objects)}
-                      </span>
-                    </div>
-                  <% :postgresql -> %>
-                    <div class="flex items-center justify-between">
-                      <span class="text-sm font-medium text-gray-400">
-                        Database Accessible
-                      </span>
-                      <span class={[
-                        "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
-                        if(@connection_status.database_accessible,
-                          do: "bg-green-500/50 text-green-400",
-                          else: "bg-red-500/50 text-red-400"
-                        )
-                      ]}>
-                        {if @connection_status.database_accessible, do: "Yes", else: "No"}
-                      </span>
-                    </div>
-                    <div class="flex items-center justify-between">
-                      <span class="text-sm font-medium text-gray-400">
-                        Active Connections
-                      </span>
-                      <span class="text-sm text-white">
-                        {@metrics.active_connections}/{@metrics.max_connections}
-                      </span>
-                    </div>
-                    <div class="flex items-center justify-between">
-                      <span class="text-sm font-medium text-gray-400">
-                        Cache Hit Ratio
-                      </span>
-                      <span class="text-sm text-white">
-                        {@metrics.cache_hit_ratio}
-                      </span>
-                    </div>
-                  <% :meilisearch -> %>
-                    <div class="flex items-center justify-between">
-                      <span class="text-sm font-medium text-gray-400">
-                        Search API Accessible
-                      </span>
-                      <span class={[
-                        "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
-                        if(@connection_status.search_api_accessible,
-                          do: "bg-green-500/50 text-green-400",
-                          else: "bg-red-500/50 text-red-400"
-                        )
-                      ]}>
-                        {if @connection_status.search_api_accessible, do: "Yes", else: "No"}
-                      </span>
-                    </div>
-                    <div class="flex items-center justify-between">
-                      <span class="text-sm font-medium text-gray-400">
-                        Total Documents
-                      </span>
-                      <span class="text-sm text-white">
-                        {format_number(@metrics.total_documents)}
-                      </span>
-                    </div>
-                    <div class="flex items-center justify-between">
-                      <span class="text-sm font-medium text-gray-400">
-                        Active Indexes
-                      </span>
-                      <span class="text-sm text-white">{@metrics.indexes}</span>
-                    </div>
-                  <% :kuzudb -> %>
-                    <div class="flex items-center justify-between">
-                      <span class="text-sm font-medium text-gray-400">
-                        Database Accessible
-                      </span>
-                      <span class={[
-                        "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
-                        if(@connection_status.database_accessible,
-                          do: "bg-green-500/50 text-green-400",
-                          else: "bg-red-500/50 text-red-400"
-                        )
-                      ]}>
-                        {if @connection_status.database_accessible, do: "Yes", else: "No"}
-                      </span>
-                    </div>
-                    <div class="flex items-center justify-between">
-                      <span class="text-sm font-medium text-gray-400">Nodes</span>
-                      <span class="text-sm text-white">
-                        {format_number(@metrics.nodes)}
-                      </span>
-                    </div>
-                    <div class="flex items-center justify-between">
-                      <span class="text-sm font-medium text-gray-400">
-                        Relationships
-                      </span>
-                      <span class="text-sm text-white">
-                        {format_number(@metrics.relationships)}
-                      </span>
-                    </div>
-                  <% :redis -> %>
-                    <div class="flex items-center justify-between">
-                      <span class="text-sm font-medium text-gray-400">
-                        Redis Accessible
-                      </span>
-                      <span class={[
-                        "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
-                        if(@connection_status.redis_accessible,
-                          do: "bg-green-500/50 text-green-400",
-                          else: "bg-red-500/50 text-red-400"
-                        )
-                      ]}>
-                        {if @connection_status.redis_accessible, do: "Yes", else: "No"}
-                      </span>
-                    </div>
-                    <div class="flex items-center justify-between">
-                      <span class="text-sm font-medium text-gray-400">
-                        Connected Clients
-                      </span>
-                      <span class="text-sm text-white">
-                        {@metrics.connected_clients}
-                      </span>
-                    </div>
-                    <div class="flex items-center justify-between">
-                      <span class="text-sm font-medium text-gray-400">
-                        Total Keys
-                      </span>
-                      <span class="text-sm text-white">
-                        {format_number(@metrics.keys)}
-                      </span>
-                    </div>
-                <% end %>
-              </div>
-            </div>
-          </div>
-          
-    <!-- Configuration -->
-          <div class="bg-gray-950 border border-white/5 rounded-lg shadow-sm">
-            <div class="px-6 py-4 border-b border-white/5">
-              <h3 class="text-lg font-medium text-white">Configuration</h3>
-              <p class="mt-1 text-sm text-gray-400">
-                Current adapter configuration settings
-              </p>
-            </div>
-            <div class="px-6 py-4 max-h-96 overflow-y-auto">
-              <%= for {category, settings} <- @configuration do %>
-                <div class="mb-6 last:mb-0">
-                  <h4 class="text-sm font-semibold text-gray-300 mb-3 border-b border-white/5 pb-1">
-                    {category}
-                  </h4>
-                  <div class="space-y-2">
-                    <%= for {key, value} <- settings do %>
-                      <div class="flex items-center justify-between">
-                        <span class="text-sm text-gray-400">{key}</span>
-                        <span class="text-sm font-medium text-white">{value}</span>
-                      </div>
-                    <% end %>
-                  </div>
-                </div>
-              <% end %>
-            </div>
-          </div>
-        </div>
-        
-    <!-- Recent Operations -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <!-- Connection Status -->
         <div class="bg-gray-950 border border-white/5 rounded-lg shadow-sm">
           <div class="px-6 py-4 border-b border-white/5">
-            <h3 class="text-lg font-medium text-white">Recent Operations</h3>
+            <h3 class="text-lg font-medium text-white">Connection Status</h3>
             <p class="mt-1 text-sm text-gray-400">
-              Latest operations performed on this adapter
+              Real-time connection and health information
             </p>
           </div>
-          <div class="overflow-hidden">
-            <ul class="divide-y divide-white/5 max-h-96 overflow-y-auto">
-              <%= for operation <- @recent_operations do %>
-                <li class="px-6 py-4">
+          <div class="px-6 py-4">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-medium text-gray-400">
+                  Connection Status
+                </span>
+                <span class={[
+                  "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
+                  if(@connection_status.connected,
+                    do: "bg-green-500/50 text-green-400",
+                    else: "bg-red-500/50 text-red-400"
+                  )
+                ]}>
+                  {if @connection_status.connected, do: "Connected", else: "Disconnected"}
+                </span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-medium text-gray-400">Last Ping</span>
+                <span class="text-sm text-white">
+                  {@connection_status.ping_latency}
+                </span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-medium text-gray-400">
+                  Pool Active/Total
+                </span>
+                <span class="text-sm text-white">
+                  {@connection_status.connection_pool.active}/{@connection_status.connection_pool.total}
+                </span>
+              </div>
+              <%= case @adapter_type do %>
+                <% :ets -> %>
                   <div class="flex items-center justify-between">
-                    <div class="text-sm font-medium text-white">
-                      {operation.type} • {operation.key}
-                    </div>
-                    <div class="text-sm text-gray-400">
-                      {operation.timestamp}
-                    </div>
-                  </div>
-                  <div class="mt-1 flex items-center justify-between">
-                    <div class="text-sm text-gray-400">
-                      Duration: {operation.duration}
-                    </div>
+                    <span class="text-sm font-medium text-gray-400">
+                      Table Accessible
+                    </span>
                     <span class={[
-                      "inline-flex items-center px-2 py-0.5 rounded text-xs font-medium",
-                      if(operation.success,
+                      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
+                      if(@connection_status.table_accessible,
                         do: "bg-green-500/50 text-green-400",
                         else: "bg-red-500/50 text-red-400"
                       )
                     ]}>
-                      {if operation.success, do: "Success", else: "Error"}
+                      {if @connection_status.table_accessible, do: "Yes", else: "No"}
                     </span>
                   </div>
-                </li>
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm font-medium text-gray-400">
+                      Table Count
+                    </span>
+                    <span class="text-sm text-white">
+                      {@metrics.table_count}
+                    </span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm font-medium text-gray-400">
+                      Total Objects
+                    </span>
+                    <span class="text-sm text-white">
+                      {format_number(@metrics.total_objects)}
+                    </span>
+                  </div>
+                <% :postgresql -> %>
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm font-medium text-gray-400">
+                      Database Accessible
+                    </span>
+                    <span class={[
+                      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
+                      if(@connection_status.database_accessible,
+                        do: "bg-green-500/50 text-green-400",
+                        else: "bg-red-500/50 text-red-400"
+                      )
+                    ]}>
+                      {if @connection_status.database_accessible, do: "Yes", else: "No"}
+                    </span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm font-medium text-gray-400">
+                      Active Connections
+                    </span>
+                    <span class="text-sm text-white">
+                      {@metrics.active_connections}/{@metrics.max_connections}
+                    </span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm font-medium text-gray-400">
+                      Cache Hit Ratio
+                    </span>
+                    <span class="text-sm text-white">
+                      {@metrics.cache_hit_ratio}
+                    </span>
+                  </div>
+                <% :meilisearch -> %>
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm font-medium text-gray-400">
+                      Search API Accessible
+                    </span>
+                    <span class={[
+                      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
+                      if(@connection_status.search_api_accessible,
+                        do: "bg-green-500/50 text-green-400",
+                        else: "bg-red-500/50 text-red-400"
+                      )
+                    ]}>
+                      {if @connection_status.search_api_accessible, do: "Yes", else: "No"}
+                    </span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm font-medium text-gray-400">
+                      Total Documents
+                    </span>
+                    <span class="text-sm text-white">
+                      {format_number(@metrics.total_documents)}
+                    </span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm font-medium text-gray-400">
+                      Active Indexes
+                    </span>
+                    <span class="text-sm text-white">{@metrics.indexes}</span>
+                  </div>
+                <% :kuzudb -> %>
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm font-medium text-gray-400">
+                      Database Accessible
+                    </span>
+                    <span class={[
+                      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
+                      if(@connection_status.database_accessible,
+                        do: "bg-green-500/50 text-green-400",
+                        else: "bg-red-500/50 text-red-400"
+                      )
+                    ]}>
+                      {if @connection_status.database_accessible, do: "Yes", else: "No"}
+                    </span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm font-medium text-gray-400">Nodes</span>
+                    <span class="text-sm text-white">
+                      {format_number(@metrics.nodes)}
+                    </span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm font-medium text-gray-400">
+                      Relationships
+                    </span>
+                    <span class="text-sm text-white">
+                      {format_number(@metrics.relationships)}
+                    </span>
+                  </div>
+                <% :redis -> %>
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm font-medium text-gray-400">
+                      Redis Accessible
+                    </span>
+                    <span class={[
+                      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
+                      if(@connection_status.redis_accessible,
+                        do: "bg-green-500/50 text-green-400",
+                        else: "bg-red-500/50 text-red-400"
+                      )
+                    ]}>
+                      {if @connection_status.redis_accessible, do: "Yes", else: "No"}
+                    </span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm font-medium text-gray-400">
+                      Connected Clients
+                    </span>
+                    <span class="text-sm text-white">
+                      {@metrics.connected_clients}
+                    </span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm font-medium text-gray-400">
+                      Total Keys
+                    </span>
+                    <span class="text-sm text-white">
+                      {format_number(@metrics.keys)}
+                    </span>
+                  </div>
               <% end %>
-            </ul>
+            </div>
           </div>
         </div>
+        
+    <!-- Configuration -->
+        <div class="bg-gray-950 border border-white/5 rounded-lg shadow-sm">
+          <div class="px-6 py-4 border-b border-white/5">
+            <h3 class="text-lg font-medium text-white">Configuration</h3>
+            <p class="mt-1 text-sm text-gray-400">
+              Current adapter configuration settings
+            </p>
+          </div>
+          <div class="px-6 py-4 max-h-96 overflow-y-auto">
+            <%= for {category, settings} <- @configuration do %>
+              <div class="mb-6 last:mb-0">
+                <h4 class="text-sm font-semibold text-gray-300 mb-3 border-b border-white/5 pb-1">
+                  {category}
+                </h4>
+                <div class="space-y-2">
+                  <%= for {key, value} <- settings do %>
+                    <div class="flex items-center justify-between">
+                      <span class="text-sm text-gray-400">{key}</span>
+                      <span class="text-sm font-medium text-white">{value}</span>
+                    </div>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+      
+    <!-- Recent Operations -->
+      <div class="bg-gray-950 border border-white/5 rounded-lg shadow-sm">
+        <div class="px-6 py-4 border-b border-white/5">
+          <h3 class="text-lg font-medium text-white">Recent Operations</h3>
+          <p class="mt-1 text-sm text-gray-400">
+            Latest operations performed on this adapter
+          </p>
+        </div>
+        <div class="overflow-hidden">
+          <ul class="divide-y divide-white/5 max-h-96 overflow-y-auto">
+            <%= for operation <- @recent_operations do %>
+              <li class="px-6 py-4">
+                <div class="flex items-center justify-between">
+                  <div class="text-sm font-medium text-white">
+                    {operation.type} • {operation.key}
+                  </div>
+                  <div class="text-sm text-gray-400">
+                    {operation.timestamp}
+                  </div>
+                </div>
+                <div class="mt-1 flex items-center justify-between">
+                  <div class="text-sm text-gray-400">
+                    Duration: {operation.duration}
+                  </div>
+                  <span class={[
+                    "inline-flex items-center px-2 py-0.5 rounded text-xs font-medium",
+                    if(operation.success,
+                      do: "bg-green-500/50 text-green-400",
+                      else: "bg-red-500/50 text-red-400"
+                    )
+                  ]}>
+                    {if operation.success, do: "Success", else: "Error"}
+                  </span>
+                </div>
+              </li>
+            <% end %>
+          </ul>
+        </div>
+      </div>
     </.page_chrome>
     """
   end
@@ -2296,19 +2299,19 @@ defmodule PrismaticWeb.AdapterLive do
       subtitle="Comprehensive health monitoring for all adapters"
       breadcrumbs={[%{label: "Adapters", href: "/adapters"}, %{label: "Health Overview"}]}
     >
-        <!-- Health summary would go here -->
-        <div class="text-center py-12">
-          <h3 class="text-lg font-medium text-white mb-2">Health Overview</h3>
-          <p class="text-gray-400 mb-6">
-            Detailed health monitoring interface coming soon.
-          </p>
-          <.link
-            navigate="/adapters"
-            class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
-          >
-            Back to Adapters
-          </.link>
-        </div>
+      <!-- Health summary would go here -->
+      <div class="text-center py-12">
+        <h3 class="text-lg font-medium text-white mb-2">Health Overview</h3>
+        <p class="text-gray-400 mb-6">
+          Detailed health monitoring interface coming soon.
+        </p>
+        <.link
+          navigate="/adapters"
+          class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
+        >
+          Back to Adapters
+        </.link>
+      </div>
     </.page_chrome>
     """
   end
@@ -2320,18 +2323,18 @@ defmodule PrismaticWeb.AdapterLive do
       subtitle="Test adapter connections and functionality"
       breadcrumbs={[%{label: "Adapters", href: "/adapters"}, %{label: "Testing"}]}
     >
-        <div class="text-center py-12">
-          <h3 class="text-lg font-medium text-white mb-2">Testing Interface</h3>
-          <p class="text-gray-400 mb-6">
-            Comprehensive adapter testing tools coming soon.
-          </p>
-          <.link
-            navigate="/adapters"
-            class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
-          >
-            Back to Adapters
-          </.link>
-        </div>
+      <div class="text-center py-12">
+        <h3 class="text-lg font-medium text-white mb-2">Testing Interface</h3>
+        <p class="text-gray-400 mb-6">
+          Comprehensive adapter testing tools coming soon.
+        </p>
+        <.link
+          navigate="/adapters"
+          class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
+        >
+          Back to Adapters
+        </.link>
+      </div>
     </.page_chrome>
     """
   end
@@ -2343,18 +2346,18 @@ defmodule PrismaticWeb.AdapterLive do
       subtitle="Deploy and manage adapter configurations"
       breadcrumbs={[%{label: "Adapters", href: "/adapters"}, %{label: "Deployment"}]}
     >
-        <div class="text-center py-12">
-          <h3 class="text-lg font-medium text-white mb-2">Deployment Interface</h3>
-          <p class="text-gray-400 mb-6">
-            Adapter deployment and scaling tools coming soon.
-          </p>
-          <.link
-            navigate="/adapters"
-            class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
-          >
-            Back to Adapters
-          </.link>
-        </div>
+      <div class="text-center py-12">
+        <h3 class="text-lg font-medium text-white mb-2">Deployment Interface</h3>
+        <p class="text-gray-400 mb-6">
+          Adapter deployment and scaling tools coming soon.
+        </p>
+        <.link
+          navigate="/adapters"
+          class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
+        >
+          Back to Adapters
+        </.link>
+      </div>
     </.page_chrome>
     """
   end
@@ -2372,128 +2375,128 @@ defmodule PrismaticWeb.AdapterLive do
           {length(@adapters)} Active Adapters
         </span>
       </:actions>
-        <!-- Status Grid -->
-        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-          <div class="bg-gray-950 border border-white/5 rounded-lg shadow-sm p-6">
-            <div class="flex items-center">
-              <div class="flex-shrink-0">
-                <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-green-500/50">
-                  <svg
-                    class="w-6 h-6 text-green-400"
-                    fill="currentColor"
-                    viewBox="0 0 20 20"
-                  >
-                    <path
-                      fill-rule="evenodd"
-                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                      clip-rule="evenodd"
-                    />
-                  </svg>
-                </div>
-              </div>
-              <div class="ml-6">
-                <p class="text-sm font-medium text-gray-400">Healthy</p>
-                <p class="text-2xl font-bold text-white">
-                  {Enum.count(@adapters, & &1.healthy)}
-                </p>
+      <!-- Status Grid -->
+      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 mb-8">
+        <div class="bg-gray-950 border border-white/5 rounded-lg shadow-sm p-6">
+          <div class="flex items-center">
+            <div class="flex-shrink-0">
+              <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-green-500/50">
+                <svg
+                  class="w-6 h-6 text-green-400"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
               </div>
             </div>
-          </div>
-
-          <div class="bg-gray-950 border border-white/5 rounded-lg shadow-sm p-6">
-            <div class="flex items-center">
-              <div class="flex-shrink-0">
-                <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-red-500/50">
-                  <svg
-                    class="w-6 h-6 text-red-400"
-                    fill="currentColor"
-                    viewBox="0 0 20 20"
-                  >
-                    <path
-                      fill-rule="evenodd"
-                      d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
-                      clip-rule="evenodd"
-                    />
-                  </svg>
-                </div>
-              </div>
-              <div class="ml-6">
-                <p class="text-sm font-medium text-gray-400">Unhealthy</p>
-                <p class="text-2xl font-bold text-white">
-                  {Enum.count(@adapters, &(!&1.healthy))}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div class="bg-gray-950 border border-white/5 rounded-lg shadow-sm p-6">
-            <div class="flex items-center">
-              <div class="flex-shrink-0">
-                <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-blue-500/50">
-                  <svg
-                    class="w-6 h-6 text-blue-400"
-                    fill="currentColor"
-                    viewBox="0 0 20 20"
-                  >
-                    <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM9 12a5 5 0 000 10h3.01A5.01 5.01 0 0015 12H9z" />
-                  </svg>
-                </div>
-              </div>
-              <div class="ml-6">
-                <p class="text-sm font-medium text-gray-400">Total Operations</p>
-                <p class="text-2xl font-bold text-white">
-                  {@adapters |> Enum.map(&(&1.operations || 0)) |> Enum.sum()}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div class="bg-gray-950 border border-white/5 rounded-lg shadow-sm p-6">
-            <div class="flex items-center">
-              <div class="flex-shrink-0">
-                <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-yellow-500/50">
-                  <svg
-                    class="w-6 h-6 text-yellow-400"
-                    fill="currentColor"
-                    viewBox="0 0 20 20"
-                  >
-                    <path
-                      fill-rule="evenodd"
-                      d="M3 6a3 3 0 013-3h10a1 1 0 01.8 1.6L14.25 8l2.55 3.4A1 1 0 0116 13H6a1 1 0 00-1 1v3a1 1 0 11-2 0V6z"
-                      clip-rule="evenodd"
-                    />
-                  </svg>
-                </div>
-              </div>
-              <div class="ml-6">
-                <p class="text-sm font-medium text-gray-400">Avg Latency</p>
-                <p class="text-2xl font-bold text-white">
-                  {if Enum.empty?(@adapters),
-                    do: "0ms",
-                    else: "#{@adapters |> Enum.map(&(&1.latency_ms || 0)) |> Enum.sum() |> div(length(@adapters))}ms"}
-                </p>
-              </div>
+            <div class="ml-6">
+              <p class="text-sm font-medium text-gray-400">Healthy</p>
+              <p class="text-2xl font-bold text-white">
+                {Enum.count(@adapters, & &1.healthy)}
+              </p>
             </div>
           </div>
         </div>
-        
+
+        <div class="bg-gray-950 border border-white/5 rounded-lg shadow-sm p-6">
+          <div class="flex items-center">
+            <div class="flex-shrink-0">
+              <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-red-500/50">
+                <svg
+                  class="w-6 h-6 text-red-400"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+              </div>
+            </div>
+            <div class="ml-6">
+              <p class="text-sm font-medium text-gray-400">Unhealthy</p>
+              <p class="text-2xl font-bold text-white">
+                {Enum.count(@adapters, &(!&1.healthy))}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-gray-950 border border-white/5 rounded-lg shadow-sm p-6">
+          <div class="flex items-center">
+            <div class="flex-shrink-0">
+              <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-blue-500/50">
+                <svg
+                  class="w-6 h-6 text-blue-400"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
+                  <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM9 12a5 5 0 000 10h3.01A5.01 5.01 0 0015 12H9z" />
+                </svg>
+              </div>
+            </div>
+            <div class="ml-6">
+              <p class="text-sm font-medium text-gray-400">Total Operations</p>
+              <p class="text-2xl font-bold text-white">
+                {@adapters |> Enum.map(&(&1.operations || 0)) |> Enum.sum()}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-gray-950 border border-white/5 rounded-lg shadow-sm p-6">
+          <div class="flex items-center">
+            <div class="flex-shrink-0">
+              <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-yellow-500/50">
+                <svg
+                  class="w-6 h-6 text-yellow-400"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M3 6a3 3 0 013-3h10a1 1 0 01.8 1.6L14.25 8l2.55 3.4A1 1 0 0116 13H6a1 1 0 00-1 1v3a1 1 0 11-2 0V6z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+              </div>
+            </div>
+            <div class="ml-6">
+              <p class="text-sm font-medium text-gray-400">Avg Latency</p>
+              <p class="text-2xl font-bold text-white">
+                {if Enum.empty?(@adapters),
+                  do: "0ms",
+                  else: "#{@adapters |> Enum.map(&(&1.latency_ms || 0)) |> Enum.sum() |> div(length(@adapters))}ms"}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+      
     <!-- Back to Adapters -->
-        <div class="text-center">
-          <.link
-            navigate="/adapters"
-            class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
-          >
-            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M10 19l-7-7m0 0l7-7m-7 7h18"
-              />
-            </svg>
-            Back to Adapters List
-          </.link>
-        </div>
+      <div class="text-center">
+        <.link
+          navigate="/adapters"
+          class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
+        >
+          <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M10 19l-7-7m0 0l7-7m-7 7h18"
+            />
+          </svg>
+          Back to Adapters List
+        </.link>
+      </div>
     </.page_chrome>
     """
   end

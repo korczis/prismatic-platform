@@ -153,7 +153,8 @@ defmodule Sparkline.Vision.Providers.Mock do
 
   # Private mock response generators
 
-  defp mock_high_quality_ocr(_url) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp mock_high_quality_ocr(_url) do
     {:ok,
      %{
        text: """
@@ -176,7 +177,8 @@ defmodule Sparkline.Vision.Providers.Mock do
      }}
   end
 
-  defp mock_low_quality_ocr(_url) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp mock_low_quality_ocr(_url) do
     {:ok,
      %{
        text: "Q4 2@24 F1n@nc1al R3p0rt\n??venue: $4.?M (? 32% Y0Y)\nE8ITDA: $l.lM (26% m@rgin)",
@@ -189,7 +191,8 @@ defmodule Sparkline.Vision.Providers.Mock do
      }}
   end
 
-  defp mock_truth_laundering_ocr(_url) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp mock_truth_laundering_ocr(_url) do
     {:ok,
      %{
        text: """
@@ -212,7 +215,8 @@ defmodule Sparkline.Vision.Providers.Mock do
      }}
   end
 
-  defp mock_expensive_ocr(_url) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp mock_expensive_ocr(_url) do
     {:ok,
      %{
        text: "Premium analysis content requiring expensive processing",
@@ -226,7 +230,8 @@ defmodule Sparkline.Vision.Providers.Mock do
      }}
   end
 
-  defp mock_high_quality_vision(_url, text) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp mock_high_quality_vision(_url, text) do
     {:ok,
      %{
        analysis: %{
@@ -257,7 +262,8 @@ defmodule Sparkline.Vision.Providers.Mock do
      }}
   end
 
-  defp mock_low_quality_vision(_url, _text) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp mock_low_quality_vision(_url, _text) do
     {:ok,
      %{
        analysis: %{
@@ -289,7 +295,8 @@ defmodule Sparkline.Vision.Providers.Mock do
      }}
   end
 
-  defp mock_truth_laundering_vision(_url, _text) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp mock_truth_laundering_vision(_url, _text) do
     {:ok,
      %{
        analysis: %{
@@ -336,7 +343,8 @@ defmodule Sparkline.Vision.Providers.Mock do
      }}
   end
 
-  defp mock_expensive_vision(_url, _text) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp mock_expensive_vision(_url, _text) do
     {:ok,
      %{
        analysis: %{

@@ -30,7 +30,9 @@
         <p class="text-sm text-gray-400 mb-3">{desc}</p>
         <div class="flex flex-wrap gap-1.5">
           <%= for proto <- String.split(protocols, ", ") do %>
-            <span class="px-2 py-0.5 text-xs font-mono bg-teal-500/10 text-teal-400 border border-teal-500/20 rounded">{proto}</span>
+            <span class="px-2 py-0.5 text-xs font-mono bg-teal-500/10 text-teal-400 border border-teal-500/20 rounded">
+              {proto}
+            </span>
           <% end %>
         </div>
       </div>
