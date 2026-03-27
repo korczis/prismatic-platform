@@ -87,9 +87,9 @@ defmodule PrismaticWeb.DD.DDLayout do
     assigns =
       assigns
       |> assign(:breadcrumbs, [
-        %{label: "Dashboard", href: "/dashboard"},
-        %{label: "DD", href: "/hub/dd"},
-        %{label: String.capitalize(assigns.current_tab), href: "#"}
+        %{label: "Dashboard", href: "/hub/dashboard"},
+        %{label: "Due Diligence", href: "/hub/dd"},
+        %{label: String.capitalize(assigns.current_tab)}
       ])
       |> assign(:tabs, @dd_tabs)
 

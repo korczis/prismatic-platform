@@ -89,7 +89,7 @@ defmodule PrismaticWeb.HomeLive do
           <%!-- CTA buttons --%>
           <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
             <.link
-              navigate="/dashboard"
+              navigate="/hub/dashboard"
               data-test="cta-start"
               class="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-gray-950 bg-white/[0.03] rounded-lg hover:bg-white/5 transition-all duration-200 shadow-lg hover:shadow-xl"
             >
@@ -213,7 +213,7 @@ defmodule PrismaticWeb.HomeLive do
 
             <%!-- Feature 2: Compliance --%>
             <.link
-              navigate="/perimeter"
+              navigate="/hub/perimeter"
               data-test="feature-compliance"
               class="group bg-white/[0.03] rounded-xl p-8 border border-white/5 hover:bg-white/[0.06] hover:border-purple-500/30 transition-all duration-300"
             >
@@ -481,7 +481,7 @@ defmodule PrismaticWeb.HomeLive do
 
           <div class="flex flex-col sm:flex-row gap-4 justify-center">
             <.link
-              navigate="/dashboard"
+              navigate="/hub/dashboard"
               class="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-gray-950 bg-white/[0.03] rounded-lg hover:bg-white/5 transition-all duration-200"
             >
               Open Platform
@@ -505,7 +505,7 @@ defmodule PrismaticWeb.HomeLive do
               &copy; 2026 Prismatic. Vsechna prava vyhrazena.
             </div>
             <div class="flex space-x-6 text-sm">
-              <.link navigate="/dashboard" class="text-gray-500 hover:text-white transition-colors">
+              <.link navigate="/hub/dashboard" class="text-gray-500 hover:text-white transition-colors">
                 Dashboard
               </.link>
               <.link navigate="/hub/osint" class="text-gray-500 hover:text-white transition-colors">

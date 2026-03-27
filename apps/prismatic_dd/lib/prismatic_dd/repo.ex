@@ -188,12 +188,15 @@ defmodule PrismaticDd.Repo do
   @doc """
   Lists relationships for an entity (both directions).
   """
-  @spec relationships_for_entity(Ecto.UUID.t()) :: [RelationshipRecord.t()]
-  def relationships_for_entity(entity_id) do
+  @spec relationships_for_entity(Ecto.UUID.t(), keyword()) :: [RelationshipRecord.t()]
+  def relationships_for_entity(entity_id, opts \\ []) do
+    limit = Keyword.get(opts, :limit, 1000)
+
     repo().all(
       from(r in RelationshipRecord,
         where: r.from_entity_id == ^entity_id or r.to_entity_id == ^entity_id,
-        preload: [:from_entity, :to_entity]
+        preload: [:from_entity, :to_entity],
+        limit: ^limit
       )
     )
   end
@@ -323,7 +326,7 @@ defmodule PrismaticDd.Repo do
   """
   @spec diff_fetch_records(String.t()) :: %{String.t() => :new | :changed | :unchanged}
   def diff_fetch_records(source_group) do
-    fetch_records = pending_fetch_records(source_group, limit: 100_000)
+    fetch_records = pending_fetch_records(source_group, limit: 10_000)
 
     existing_hashes =
       repo().all(

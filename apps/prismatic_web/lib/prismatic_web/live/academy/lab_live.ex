@@ -164,309 +164,300 @@ defmodule PrismaticWeb.Academy.LabLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-950 text-gray-100">
-      <!-- Breadcrumbs -->
-      <nav class="px-6 py-3 text-sm text-gray-400 border-b border-gray-800">
-        <ol class="flex items-center space-x-2">
-          <li>
-            <.link navigate={~p"/hub/academy"} class="hover:text-white transition-colors">
-              Academy
-            </.link>
-          </li>
-          <li class="text-gray-600">/</li>
-          <li>
-            <.link navigate={~p"/hub/academy/cases/#{@case_slug}"} class="hover:text-white transition-colors">
-              {case_title(@case_data)}
-            </.link>
-          </li>
-          <li class="text-gray-600">/</li>
-          <li class="text-white font-medium">Interactive Lab</li>
-        </ol>
-      </nav>
-
-      <div class="max-w-7xl mx-auto px-6 py-6">
-        <!-- Badge Award Notification -->
-        <%= if @newly_awarded_badges != [] do %>
-          <div class="mb-6 p-4 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-3">
-                <svg class="w-8 h-8 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"
-                  />
-                </svg>
-                <div>
-                  <h3 class="text-lg font-semibold text-yellow-300">Badge Earned!</h3>
-                  <p class="text-sm text-yellow-400/80">
-                    <%= for award <- @newly_awarded_badges do %>
-                      <span class="font-medium">{award.badge_id}</span>
-                    <% end %>
-                  </p>
+    <.page_chrome
+      title="Interactive Lab"
+      subtitle={"Case: #{case_title(@case_data)}"}
+      breadcrumbs={[
+        %{label: "Dashboard", href: "/hub/dashboard"},
+        %{label: "Academy", href: "/hub/academy"},
+        %{label: "Lab"}
+      ]}
+    >
+      <div class="min-h-screen bg-gray-950 text-gray-100">
+        <div class="max-w-7xl mx-auto px-6 py-6">
+          <!-- Badge Award Notification -->
+          <%= if @newly_awarded_badges != [] do %>
+            <div class="mb-6 p-4 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <svg class="w-8 h-8 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"
+                    />
+                  </svg>
+                  <div>
+                    <h3 class="text-lg font-semibold text-yellow-300">Badge Earned!</h3>
+                    <p class="text-sm text-yellow-400/80">
+                      <%= for award <- @newly_awarded_badges do %>
+                        <span class="font-medium">{award.badge_id}</span>
+                      <% end %>
+                    </p>
+                  </div>
                 </div>
+                <button phx-click="dismiss_badges" class="text-yellow-400 hover:text-yellow-200">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
               </div>
-              <button phx-click="dismiss_badges" class="text-yellow-400 hover:text-yellow-200">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
+            </div>
+          <% end %>
+          
+    <!-- Progress Header -->
+          <div class="flex items-center justify-between mb-6">
+            <div>
+              <h1 class="text-2xl font-bold text-white">Interactive Lab</h1>
+              <p class="text-sm text-gray-400 mt-1">
+                Exercise {@current_exercise_index + 1} of {length(@exercises)} | Points: {@total_earned} / {Catalog.total_points(
+                  @case_slug
+                )}
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <.link
+                navigate={~p"/hub/academy/cases/#{@case_slug}"}
+                class="px-4 py-2 text-sm font-medium text-gray-300 bg-gray-800 border border-gray-700 rounded-lg hover:bg-gray-700"
+              >
+                Back to Case
+              </.link>
             </div>
           </div>
-        <% end %>
-        
-    <!-- Progress Header -->
-        <div class="flex items-center justify-between mb-6">
-          <div>
-            <h1 class="text-2xl font-bold text-white">Interactive Lab</h1>
-            <p class="text-sm text-gray-400 mt-1">
-              Exercise {@current_exercise_index + 1} of {length(@exercises)} | Points: {@total_earned} / {Catalog.total_points(
-                @case_slug
-              )}
-            </p>
-          </div>
-          <div class="flex items-center gap-2">
-            <.link
-              navigate={~p"/hub/academy/cases/#{@case_slug}"}
-              class="px-4 py-2 text-sm font-medium text-gray-300 bg-gray-800 border border-gray-700 rounded-lg hover:bg-gray-700"
-            >
-              Back to Case
-            </.link>
-          </div>
-        </div>
-        
+          
     <!-- Progress Bar -->
-        <div class="mb-6">
-          <div class="flex items-center gap-2 mb-2">
-            <%= for {exercise, idx} <- Enum.with_index(@exercises) do %>
-              <button
-                phx-click="select_exercise"
-                phx-value-index={idx}
-                class={exercise_step_class(exercise.id, idx, @current_exercise_index, @exercise_results)}
-              >
-                <span class="text-xs">{idx + 1}</span>
-              </button>
-              <%= if idx < length(@exercises) - 1 do %>
-                <div class={step_connector_class(exercise.id, @exercise_results)}></div>
-              <% end %>
-            <% end %>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <!-- Exercise Instructions (2 cols) -->
-          <div class="lg:col-span-2 space-y-6">
-            <%= if @current_exercise do %>
-              <!-- Exercise Card -->
-              <div class="bg-gray-900 rounded-lg border border-gray-800 p-6">
-                <div class="flex items-center justify-between mb-4">
-                  <div>
-                    <div class="flex items-center gap-2 mb-1">
-                      <h2 class="text-lg font-semibold text-white">{@current_exercise.title}</h2>
-                      <span class={difficulty_class(@current_exercise.difficulty)}>
-                        {@current_exercise.difficulty}
-                      </span>
-                    </div>
-                    <p class="text-sm text-gray-400">{@current_exercise.description}</p>
-                  </div>
-                  <div class="text-right">
-                    <div class="text-2xl font-bold text-blue-400">{@current_exercise.points}</div>
-                    <div class="text-xs text-gray-500">points</div>
-                  </div>
-                </div>
-                
-    <!-- Instructions -->
-                <div class="bg-gray-950 rounded-lg p-4 mb-4">
-                  <h3 class="text-sm font-semibold text-gray-300 mb-2">Instructions</h3>
-                  <.prose_content size={:sm}>
-                    {MarkdownRenderer.render(@current_exercise.instructions || "", theme: :dark)}
-                  </.prose_content>
-                </div>
-                
-    <!-- Initial Data -->
-                <%= if @current_exercise.initial_data != %{} do %>
-                  <div class="bg-gray-950 rounded-lg p-4 mb-4">
-                    <h3 class="text-sm font-semibold text-gray-300 mb-2">Initial Data</h3>
-                    <pre class="text-xs text-green-400 font-mono overflow-x-auto"><%= Jason.encode!(@current_exercise.initial_data, pretty: true) %></pre>
-                  </div>
+          <div class="mb-6">
+            <div class="flex items-center gap-2 mb-2">
+              <%= for {exercise, idx} <- Enum.with_index(@exercises) do %>
+                <button
+                  phx-click="select_exercise"
+                  phx-value-index={idx}
+                  class={exercise_step_class(exercise.id, idx, @current_exercise_index, @exercise_results)}
+                >
+                  <span class="text-xs">{idx + 1}</span>
+                </button>
+                <%= if idx < length(@exercises) - 1 do %>
+                  <div class={step_connector_class(exercise.id, @exercise_results)}></div>
                 <% end %>
-                
+              <% end %>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Exercise Instructions (2 cols) -->
+            <div class="lg:col-span-2 space-y-6">
+              <%= if @current_exercise do %>
+                <!-- Exercise Card -->
+                <div class="bg-gray-900 rounded-lg border border-gray-800 p-6">
+                  <div class="flex items-center justify-between mb-4">
+                    <div>
+                      <div class="flex items-center gap-2 mb-1">
+                        <h2 class="text-lg font-semibold text-white">{@current_exercise.title}</h2>
+                        <span class={difficulty_class(@current_exercise.difficulty)}>
+                          {@current_exercise.difficulty}
+                        </span>
+                      </div>
+                      <p class="text-sm text-gray-400">{@current_exercise.description}</p>
+                    </div>
+                    <div class="text-right">
+                      <div class="text-2xl font-bold text-blue-400">{@current_exercise.points}</div>
+                      <div class="text-xs text-gray-500">points</div>
+                    </div>
+                  </div>
+                  
+    <!-- Instructions -->
+                  <div class="bg-gray-950 rounded-lg p-4 mb-4">
+                    <h3 class="text-sm font-semibold text-gray-300 mb-2">Instructions</h3>
+                    <.prose_content size={:sm}>
+                      {MarkdownRenderer.render(@current_exercise.instructions || "", theme: :dark)}
+                    </.prose_content>
+                  </div>
+                  
+    <!-- Initial Data -->
+                  <%= if @current_exercise.initial_data != %{} do %>
+                    <div class="bg-gray-950 rounded-lg p-4 mb-4">
+                      <h3 class="text-sm font-semibold text-gray-300 mb-2">Initial Data</h3>
+                      <pre class="text-xs text-green-400 font-mono overflow-x-auto"><%= Jason.encode!(@current_exercise.initial_data, pretty: true) %></pre>
+                    </div>
+                  <% end %>
+                  
     <!-- Hints -->
-                <div class="mb-4">
-                  <button
-                    phx-click="toggle_hints"
-                    class="text-sm text-blue-400 hover:text-blue-300 flex items-center gap-1"
-                  >
-                    <svg
-                      class={"w-4 h-4 transition-transform " <> if(@show_hints, do: "rotate-90", else: "")}
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
+                  <div class="mb-4">
+                    <button
+                      phx-click="toggle_hints"
+                      class="text-sm text-blue-400 hover:text-blue-300 flex items-center gap-1"
                     >
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                    </svg>
-                    {if @show_hints, do: "Hide Hints", else: "Show Hints"} ({length(@current_exercise.hints)})
-                  </button>
-                  <%= if @show_hints do %>
-                    <div class="mt-2 space-y-2">
-                      <%= for {hint, idx} <- Enum.with_index(@current_exercise.hints) do %>
-                        <div class="flex items-start gap-2 p-2 bg-blue-500/5 rounded border border-blue-500/20">
-                          <span class="text-xs font-bold text-blue-400 mt-0.5">{idx + 1}.</span>
-                          <span class="text-sm text-blue-300/80">{hint}</span>
+                      <svg
+                        class={"w-4 h-4 transition-transform " <> if(@show_hints, do: "rotate-90", else: "")}
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                      </svg>
+                      {if @show_hints, do: "Hide Hints", else: "Show Hints"} ({length(@current_exercise.hints)})
+                    </button>
+                    <%= if @show_hints do %>
+                      <div class="mt-2 space-y-2">
+                        <%= for {hint, idx} <- Enum.with_index(@current_exercise.hints) do %>
+                          <div class="flex items-start gap-2 p-2 bg-blue-500/5 rounded border border-blue-500/20">
+                            <span class="text-xs font-bold text-blue-400 mt-0.5">{idx + 1}.</span>
+                            <span class="text-sm text-blue-300/80">{hint}</span>
+                          </div>
+                        <% end %>
+                      </div>
+                    <% end %>
+                  </div>
+                  
+    <!-- Submission Form -->
+                  <div class="border-t border-gray-800 pt-4">
+                    <h3 class="text-sm font-semibold text-gray-300 mb-3">Your Submission</h3>
+                    <.exercise_form
+                      exercise={@current_exercise}
+                      submission={@submission}
+                      submitting={@submitting}
+                      result={@result}
+                    />
+                  </div>
+                </div>
+                
+    <!-- Result -->
+                <%= if @result do %>
+                  <div class={result_card_class(@result)}>
+                    <div class="flex items-center justify-between mb-3">
+                      <h3 class="text-lg font-semibold">
+                        {if @result.passed, do: "Passed!", else: "Not Yet"}
+                      </h3>
+                      <div class="text-lg font-bold">
+                        {@result.earned_points}/{@result.max_points} points
+                      </div>
+                    </div>
+                    <p class="text-sm mb-3">{@result.feedback}</p>
+                    
+    <!-- Validation checks -->
+                    <div class="space-y-1">
+                      <%= for {check_name, passed} <- @result.checks do %>
+                        <div class="flex items-center gap-2 text-sm">
+                          <%= if passed do %>
+                            <svg class="w-4 h-4 text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                              <path
+                                fill-rule="evenodd"
+                                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                                clip-rule="evenodd"
+                              />
+                            </svg>
+                          <% else %>
+                            <svg class="w-4 h-4 text-red-400" fill="currentColor" viewBox="0 0 20 20">
+                              <path
+                                fill-rule="evenodd"
+                                d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                                clip-rule="evenodd"
+                              />
+                            </svg>
+                          <% end %>
+                          <span class={if passed, do: "text-green-300", else: "text-red-300"}>
+                            {format_check_name(check_name)}
+                          </span>
                         </div>
                       <% end %>
                     </div>
-                  <% end %>
-                </div>
-                
-    <!-- Submission Form -->
-                <div class="border-t border-gray-800 pt-4">
-                  <h3 class="text-sm font-semibold text-gray-300 mb-3">Your Submission</h3>
-                  <.exercise_form
-                    exercise={@current_exercise}
-                    submission={@submission}
-                    submitting={@submitting}
-                    result={@result}
-                  />
-                </div>
-              </div>
-              
-    <!-- Result -->
-              <%= if @result do %>
-                <div class={result_card_class(@result)}>
-                  <div class="flex items-center justify-between mb-3">
-                    <h3 class="text-lg font-semibold">
-                      {if @result.passed, do: "Passed!", else: "Not Yet"}
-                    </h3>
-                    <div class="text-lg font-bold">
-                      {@result.earned_points}/{@result.max_points} points
-                    </div>
-                  </div>
-                  <p class="text-sm mb-3">{@result.feedback}</p>
-                  
-    <!-- Validation checks -->
-                  <div class="space-y-1">
-                    <%= for {check_name, passed} <- @result.checks do %>
-                      <div class="flex items-center gap-2 text-sm">
-                        <%= if passed do %>
-                          <svg class="w-4 h-4 text-green-400" fill="currentColor" viewBox="0 0 20 20">
-                            <path
-                              fill-rule="evenodd"
-                              d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                              clip-rule="evenodd"
-                            />
-                          </svg>
-                        <% else %>
-                          <svg class="w-4 h-4 text-red-400" fill="currentColor" viewBox="0 0 20 20">
-                            <path
-                              fill-rule="evenodd"
-                              d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
-                              clip-rule="evenodd"
-                            />
-                          </svg>
-                        <% end %>
-                        <span class={if passed, do: "text-green-300", else: "text-red-300"}>
-                          {format_check_name(check_name)}
-                        </span>
-                      </div>
+                    
+    <!-- Next button -->
+                    <%= if @result.passed && @current_exercise_index < length(@exercises) - 1 do %>
+                      <button
+                        phx-click="next_exercise"
+                        class="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium"
+                      >
+                        Next Exercise
+                      </button>
                     <% end %>
                   </div>
-                  
-    <!-- Next button -->
-                  <%= if @result.passed && @current_exercise_index < length(@exercises) - 1 do %>
+                <% end %>
+              <% else %>
+                <div class="bg-gray-900 rounded-lg border border-gray-800 p-12 text-center">
+                  <p class="text-gray-400">No exercises available for this case.</p>
+                </div>
+              <% end %>
+            </div>
+            
+    <!-- Sidebar -->
+            <div class="space-y-6">
+              <!-- Exercise List -->
+              <div class="bg-gray-900 rounded-lg border border-gray-800 p-5">
+                <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-3">
+                  Exercises
+                </h3>
+                <div class="space-y-2">
+                  <%= for {exercise, idx} <- Enum.with_index(@exercises) do %>
                     <button
-                      phx-click="next_exercise"
-                      class="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium"
+                      phx-click="select_exercise"
+                      phx-value-index={idx}
+                      class={exercise_list_item_class(idx, @current_exercise_index, exercise.id, @exercise_results)}
                     >
-                      Next Exercise
+                      <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2 min-w-0">
+                          <span class="flex-shrink-0 w-5 h-5 flex items-center justify-center rounded-full text-xs bg-gray-700 text-gray-300">
+                            {idx + 1}
+                          </span>
+                          <span class="text-sm truncate">{exercise.title}</span>
+                        </div>
+                        <div class="flex items-center gap-1 flex-shrink-0">
+                          {exercise_status_icon(exercise.id, @exercise_results)}
+                          <span class="text-xs text-gray-500">{exercise.points}pt</span>
+                        </div>
+                      </div>
                     </button>
                   <% end %>
                 </div>
-              <% end %>
-            <% else %>
-              <div class="bg-gray-900 rounded-lg border border-gray-800 p-12 text-center">
-                <p class="text-gray-400">No exercises available for this case.</p>
               </div>
-            <% end %>
-          </div>
-          
-    <!-- Sidebar -->
-          <div class="space-y-6">
-            <!-- Exercise List -->
-            <div class="bg-gray-900 rounded-lg border border-gray-800 p-5">
-              <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-3">
-                Exercises
-              </h3>
-              <div class="space-y-2">
-                <%= for {exercise, idx} <- Enum.with_index(@exercises) do %>
-                  <button
-                    phx-click="select_exercise"
-                    phx-value-index={idx}
-                    class={exercise_list_item_class(idx, @current_exercise_index, exercise.id, @exercise_results)}
-                  >
-                    <div class="flex items-center justify-between">
-                      <div class="flex items-center gap-2 min-w-0">
-                        <span class="flex-shrink-0 w-5 h-5 flex items-center justify-center rounded-full text-xs bg-gray-700 text-gray-300">
-                          {idx + 1}
-                        </span>
-                        <span class="text-sm truncate">{exercise.title}</span>
-                      </div>
-                      <div class="flex items-center gap-1 flex-shrink-0">
-                        {exercise_status_icon(exercise.id, @exercise_results)}
-                        <span class="text-xs text-gray-500">{exercise.points}pt</span>
-                      </div>
-                    </div>
-                  </button>
-                <% end %>
-              </div>
-            </div>
-            
+              
     <!-- Tools Available -->
-            <%= if @current_exercise && @current_exercise.tools != [] do %>
+              <%= if @current_exercise && @current_exercise.tools != [] do %>
+                <div class="bg-gray-900 rounded-lg border border-gray-800 p-5">
+                  <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-3">
+                    Available Tools
+                  </h3>
+                  <div class="space-y-2">
+                    <%= for tool <- @current_exercise.tools do %>
+                      <div class="flex items-center gap-2 p-2 bg-gray-800 rounded text-sm">
+                        <svg class="w-4 h-4 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
+                          />
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                          />
+                        </svg>
+                        <span class="text-gray-300">{format_tool_name(tool)}</span>
+                      </div>
+                    <% end %>
+                  </div>
+                </div>
+              <% end %>
+              
+    <!-- Scoring Summary -->
               <div class="bg-gray-900 rounded-lg border border-gray-800 p-5">
                 <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-3">
-                  Available Tools
+                  Score
                 </h3>
-                <div class="space-y-2">
-                  <%= for tool <- @current_exercise.tools do %>
-                    <div class="flex items-center gap-2 p-2 bg-gray-800 rounded text-sm">
-                      <svg class="w-4 h-4 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          stroke-width="2"
-                          d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
-                        />
-                        <path
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          stroke-width="2"
-                          d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                        />
-                      </svg>
-                      <span class="text-gray-300">{format_tool_name(tool)}</span>
+                <div class="text-center py-4">
+                  <div class="text-4xl font-bold text-white">{@total_earned}</div>
+                  <div class="text-sm text-gray-400 mt-1">
+                    of {Catalog.total_points(@case_slug)} points
+                  </div>
+                  <div class="mt-3 w-full bg-gray-800 rounded-full h-2">
+                    <div
+                      class="bg-blue-500 h-2 rounded-full transition-all duration-500"
+                      style={"width: #{completion_pct(@total_earned, Catalog.total_points(@case_slug))}%"}
+                    >
                     </div>
-                  <% end %>
-                </div>
-              </div>
-            <% end %>
-            
-    <!-- Scoring Summary -->
-            <div class="bg-gray-900 rounded-lg border border-gray-800 p-5">
-              <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-3">
-                Score
-              </h3>
-              <div class="text-center py-4">
-                <div class="text-4xl font-bold text-white">{@total_earned}</div>
-                <div class="text-sm text-gray-400 mt-1">
-                  of {Catalog.total_points(@case_slug)} points
-                </div>
-                <div class="mt-3 w-full bg-gray-800 rounded-full h-2">
-                  <div
-                    class="bg-blue-500 h-2 rounded-full transition-all duration-500"
-                    style={"width: #{completion_pct(@total_earned, Catalog.total_points(@case_slug))}%"}
-                  >
                   </div>
                 </div>
               </div>
@@ -474,7 +465,7 @@ defmodule PrismaticWeb.Academy.LabLive do
           </div>
         </div>
       </div>
-    </div>
+    </.page_chrome>
     """
   end
 

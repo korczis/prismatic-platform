@@ -173,58 +173,68 @@ defmodule PrismaticWeb.Academy.IntegrationLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="academy-integration-dashboard">
-      <!-- Header with Navigation -->
-      <div class="bg-gray-900 text-white px-6 py-4 mb-6">
-        <div class="flex items-center justify-between">
-          <div>
-            <h1 class="text-2xl font-bold">Academy-DD Integration</h1>
-            <p class="text-gray-300 mt-1">
-              Unified learning and investigation workflows
-            </p>
-          </div>
-          <div class="flex space-x-4">
-            <.button
-              phx-click="change_view"
-              phx-value-view="overview"
-              class={"px-4 py-2 rounded #{if @view_mode == :overview, do: "bg-blue-600", else: "bg-gray-600"}"}
-            >
-              Overview
-            </.button>
-            <.button
-              phx-click="change_view"
-              phx-value-view="correlations"
-              class={"px-4 py-2 rounded #{if @view_mode == :correlations, do: "bg-blue-600", else: "bg-gray-600"}"}
-            >
-              Correlations
-            </.button>
-            <.button
-              phx-click="change_view"
-              phx-value-view="sessions"
-              class={"px-4 py-2 rounded #{if @view_mode == :sessions, do: "bg-blue-600", else: "bg-gray-600"}"}
-            >
-              Sessions
-            </.button>
+    <.page_chrome
+      title="Academy-DD Integration"
+      subtitle="Unified learning and investigation workflows"
+      breadcrumbs={[
+        %{label: "Dashboard", href: "/hub/dashboard"},
+        %{label: "Academy", href: "/hub/academy"},
+        %{label: "Integration"}
+      ]}
+    >
+      <div class="academy-integration-dashboard">
+        <!-- Header with Navigation -->
+        <div class="bg-gray-900 text-white px-6 py-4 mb-6">
+          <div class="flex items-center justify-between">
+            <div>
+              <h1 class="text-2xl font-bold">Academy-DD Integration</h1>
+              <p class="text-gray-300 mt-1">
+                Unified learning and investigation workflows
+              </p>
+            </div>
+            <div class="flex space-x-4">
+              <.button
+                phx-click="change_view"
+                phx-value-view="overview"
+                class={"px-4 py-2 rounded #{if @view_mode == :overview, do: "bg-blue-600", else: "bg-gray-600"}"}
+              >
+                Overview
+              </.button>
+              <.button
+                phx-click="change_view"
+                phx-value-view="correlations"
+                class={"px-4 py-2 rounded #{if @view_mode == :correlations, do: "bg-blue-600", else: "bg-gray-600"}"}
+              >
+                Correlations
+              </.button>
+              <.button
+                phx-click="change_view"
+                phx-value-view="sessions"
+                class={"px-4 py-2 rounded #{if @view_mode == :sessions, do: "bg-blue-600", else: "bg-gray-600"}"}
+              >
+                Sessions
+              </.button>
+            </div>
           </div>
         </div>
-      </div>
-      
+        
     <!-- Main Content based on view mode -->
-      <div class="px-6 pb-6">
-        <%= case @view_mode do %>
-          <% :overview -> %>
-            <.render_overview assigns={assigns} />
-          <% :correlations -> %>
-            <.render_correlations assigns={assigns} />
-          <% :sessions -> %>
-            <.render_sessions assigns={assigns} />
-          <% _ -> %>
-            <div class="text-center text-gray-500 py-12">
-              <p>Invalid view mode</p>
-            </div>
-        <% end %>
+        <div class="px-6 pb-6">
+          <%= case @view_mode do %>
+            <% :overview -> %>
+              <.render_overview assigns={assigns} />
+            <% :correlations -> %>
+              <.render_correlations assigns={assigns} />
+            <% :sessions -> %>
+              <.render_sessions assigns={assigns} />
+            <% _ -> %>
+              <div class="text-center text-gray-500 py-12">
+                <p>Invalid view mode</p>
+              </div>
+          <% end %>
+        </div>
       </div>
-    </div>
+    </.page_chrome>
     """
   end
 

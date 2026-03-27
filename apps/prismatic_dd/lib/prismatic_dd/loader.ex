@@ -37,7 +37,7 @@ defmodule PrismaticDd.Loader do
     force = Keyword.get(opts, :force, false)
     dry_run = Keyword.get(opts, :dry_run, false)
 
-    fetch_records = Repo.pending_fetch_records(group_str, limit: 100_000)
+    fetch_records = Repo.pending_fetch_records(group_str, limit: 10_000)
 
     if fetch_records == [] do
       {:ok, %LoadRun{
@@ -230,6 +230,9 @@ defmodule PrismaticDd.Loader do
       message
     )
   rescue
-    _ -> :ok
+    e in [ArgumentError, RuntimeError] ->
+      require Logger
+      Logger.warning("DD pipeline broadcast failed: #{Exception.message(e)}")
+      :ok
   end
 end

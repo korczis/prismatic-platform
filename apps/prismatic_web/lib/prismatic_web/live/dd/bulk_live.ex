@@ -182,18 +182,18 @@ defmodule PrismaticWeb.DD.BulkLive do
 
       group_counts =
         if Enum.empty?(entities) do
-          # Provide mock data when no entities are loaded from disk
+          # No entities loaded - show empty counts (use pipeline to seed data)
           %{
-            "forbes" => 50,
-            "parliament" => 200,
-            "senate" => 81,
-            "local_gov" => 150,
-            "sanctions" => 25,
-            "pep" => 120,
-            "top_firms" => 100,
-            "ares_sweep" => 1000,
-            "isir" => 75,
-            "court_parties" => 300
+            "forbes" => 0,
+            "parliament" => 0,
+            "senate" => 0,
+            "local_gov" => 0,
+            "sanctions" => 0,
+            "pep" => 0,
+            "top_firms" => 0,
+            "ares_sweep" => 0,
+            "isir" => 0,
+            "court_parties" => 0
           }
         else
           entities

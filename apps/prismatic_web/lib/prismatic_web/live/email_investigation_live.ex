@@ -362,67 +362,58 @@ defmodule PrismaticWeb.EmailInvestigationLive do
 
   # Investigation Phase Implementations
 
-  defp execute_search_intelligence(_target_email, _profile) do
-    # Return mock search intelligence data immediately
-    # Real implementation would query actual search engines and databases
+  defp execute_search_intelligence(target_email, _profile) do
+    # Integration pending: wire to OSINT ToolExecutor with search engine adapters
+    # Use: PrismaticOsintCore.ToolExecutor.execute_tool("google-search", %{query: target_email})
     %{
-      google_results: %{
-        count: 47,
-        sources: ["social_profiles", "business_listings", "news_mentions"]
-      },
-      bing_results: %{count: 23, sources: ["social_media", "professional_networks"]},
-      duckduckgo_results: %{count: 12, sources: ["privacy_focused", "alternative_platforms"]},
-      yandex_results: %{count: 8, sources: ["international", "eastern_europe"]},
-      specialized_search: %{count: 15, sources: ["academic", "technical", "government"]}
+      status: :not_implemented,
+      message: "Search intelligence not yet wired to OSINT adapters",
+      target: target_email,
+      pending_adapters: ["google-search", "bing-search", "duckduckgo"]
     }
   end
 
-  defp execute_business_intelligence(_target_email, _profile) do
-    # Return mock business intelligence data immediately
-    # Real implementation would query LinkedIn, business registries, corporate databases
+  defp execute_business_intelligence(target_email, _profile) do
+    # Integration pending: wire to Czech business registry adapters
+    # Use: PrismaticOsintCore.ToolExecutor.execute_tool("czech-ares", %{query: target_email})
     %{
-      linkedin_profile: %{found: true, connections: 342, companies: ["TechCorp", "DataSoft"]},
-      company_databases: %{matches: 12, entities: ["Business Registry", "Corporate Filings"]},
-      professional_networks: %{platforms: 5, verified_roles: 3},
-      industry_databases: %{sector_matches: 8, specializations: ["Software", "Data Science"]},
-      corporate_relationships: %{direct: 4, indirect: 15}
+      status: :not_implemented,
+      message: "Business intelligence not yet wired to registry adapters",
+      target: target_email,
+      pending_adapters: ["czech-ares", "czech-justice", "hlidac-statu"]
     }
   end
 
-  defp execute_social_intelligence(_target_email, _profile) do
-    # Return mock social media intelligence data immediately
-    # Real implementation would query social media platforms and analyze activity
+  defp execute_social_intelligence(target_email, _profile) do
+    # Integration pending: wire to social media OSINT adapters
+    # Use: PrismaticOsintCore.ToolExecutor.execute_tool("github-code", %{query: target_email})
     %{
-      facebook: %{profile_found: true, activity_level: "moderate", connections: 156},
-      twitter: %{handle_found: true, followers: 892, engagement_rate: 3.2},
-      instagram: %{profile_found: true, posts: 234, followers: 445},
-      github: %{profile_found: true, repositories: 67, contributions: 1234},
-      youtube: %{channel_found: false},
-      tiktok: %{profile_found: false},
-      reddit: %{activity_found: true, karma: 5678, communities: 12}
+      status: :not_implemented,
+      message: "Social intelligence not yet wired to social media adapters",
+      target: target_email,
+      pending_adapters: ["github-code", "linkedin", "twitter"]
     }
   end
 
-  defp execute_security_intelligence(_target_email, _profile) do
-    # Return mock security intelligence data immediately
-    # Real implementation would query breach databases and threat intelligence
+  defp execute_security_intelligence(target_email, _profile) do
+    # Integration pending: wire to breach/threat intelligence adapters
+    # Use: PrismaticOsintCore.ToolExecutor.execute_tool("haveibeenpwned", %{query: target_email})
     %{
-      breach_databases: %{found_in: 2, severity: "moderate", latest: "2019-03"},
-      password_analysis: %{strength: "strong", reuse_detected: false},
-      threat_intelligence: %{risk_level: "low", indicators: []},
-      dark_web_monitoring: %{mentions: 0, credential_exposure: false},
-      reputation_score: %{overall: 8.5, security: 9.2, privacy: 7.8}
+      status: :not_implemented,
+      message: "Security intelligence not yet wired to breach database adapters",
+      target: target_email,
+      pending_adapters: ["haveibeenpwned", "virustotal", "abuseipdb"]
     }
   end
 
-  defp execute_geospatial_intelligence(_target_email, _profile) do
-    # Return mock geospatial intelligence data immediately
-    # Real implementation would analyze IP data, location indicators, travel patterns
+  defp execute_geospatial_intelligence(target_email, _profile) do
+    # Integration pending: wire to geolocation/IP intelligence adapters
+    # Use: PrismaticOsintCore.ToolExecutor.execute_tool("ipinfo", %{query: target_email})
     %{
-      ip_geolocation: %{country: "Czech Republic", region: "Prague", isp: "O2 Czech Republic"},
-      time_zone_analysis: %{primary: "Europe/Prague", activity_patterns: "business_hours"},
-      location_indicators: %{confirmed_regions: ["Central Europe"], confidence: 0.85},
-      travel_patterns: %{detected: false, international_activity: "minimal"}
+      status: :not_implemented,
+      message: "Geospatial intelligence not yet wired to geo adapters",
+      target: target_email,
+      pending_adapters: ["ipinfo", "greynoise", "shodan"]
     }
   end
 

@@ -307,7 +307,7 @@
           </div>
           
 <!-- Attribution Tab -->
-          <div x-show="activeTab === 'attribution'" style="display: none;" class="space-y-6">
+          <div x-show="activeTab === 'attribution'" x-cloak class="space-y-6">
             <%= if @selected_case.attribution_report do %>
               <div class="rounded-lg border border-gray-700 bg-gray-800 p-6">
                 <h3 class="text-lg font-semibold text-white mb-4">Attribution Analysis</h3>
@@ -319,7 +319,7 @@
           </div>
           
 <!-- Evidence Chain Tab -->
-          <div x-show="activeTab === 'evidence'" style="display: none;" class="space-y-6">
+          <div x-show="activeTab === 'evidence'" x-cloak class="space-y-6">
             <%= if @selected_case.evidence_chain do %>
               <div class="rounded-lg border border-gray-700 bg-gray-800 p-6">
                 <div class="flex items-center justify-between mb-4">
@@ -339,7 +339,7 @@
           </div>
           
 <!-- Timeline Tab -->
-          <div x-show="activeTab === 'timeline'" style="display: none;" class="space-y-6">
+          <div x-show="activeTab === 'timeline'" x-cloak class="space-y-6">
             <%= if @selected_case.timeline do %>
               <div class="rounded-lg border border-gray-700 bg-gray-800 p-6">
                 <h3 class="text-lg font-semibold text-white mb-4">Investigation Timeline</h3>
@@ -351,7 +351,7 @@
           </div>
           
 <!-- Threat Assessment Tab -->
-          <div x-show="activeTab === 'threat'" style="display: none;" class="space-y-6">
+          <div x-show="activeTab === 'threat'" x-cloak class="space-y-6">
             <%= if @selected_case.threat_assessment do %>
               <div class="rounded-lg border border-gray-700 bg-gray-800 p-6">
                 <div class="flex items-center justify-between mb-4">
@@ -469,8 +469,7 @@
 <!-- Add Evidence Modal -->
   <div
     id="add-evidence-modal"
-    style="display: none;"
-    class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 hidden"
   >
     <div class="w-full max-w-2xl rounded-lg border border-gray-600 bg-gray-800 p-6">
       <div class="mb-4 flex items-center justify-between">

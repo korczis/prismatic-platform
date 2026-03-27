@@ -46,8 +46,10 @@ defmodule PrismaticDd.Persistence.WriteThrough do
         _ -> false
       end
     rescue
-      # If repo is not started, Registry.lookup will raise
-      _ -> false
+      e in [ArgumentError, RuntimeError, ErlangError] ->
+        require Logger
+        Logger.debug("DD WriteThrough repo check failed: #{inspect(e.__struct__)}")
+        false
     end
   end
 
