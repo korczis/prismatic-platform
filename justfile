@@ -3559,19 +3559,92 @@ sync-context target="all":
     fi
 
     echo -e "\n{{GREEN}}✅ Project Synapse context sync complete for '{{target}}'.{{NC}}"
-[38;2;248;248;242m# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m
-[38;2;248;248;242m# BULK COMPLIANCE TOOLS[0m
-[38;2;248;248;242m# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m
 
-[38;2;248;248;242m# Add compliance markers to files in bulk[0m
-[38;2;248;248;242m# Usage: just add-markers TACH:EXEMPT apps/prismatic/lib/**/*.ex[0m
-[38;2;248;248;242madd-markers marker +files:[0m
-[38;2;248;248;242m    @./scripts/bulk-add-markers.sh {{marker}} {{files}}[0m
+# ==============================================================================
+# PACK / ARCHIVE - Source packing for AI analysis and archival
+# ==============================================================================
 
-[38;2;248;248;242m# Add TACH:EXEMPT to all staged .ex files[0m
-[38;2;248;248;242mtach-exempt-staged:[0m
-[38;2;248;248;242m    @git diff --cached --name-only | grep '\.ex$' | xargs ./scripts/bulk-add-markers.sh TACH:EXEMPT[0m
+# Quick pack for Claude Code analysis (source + AIAD + docs)
+[group('pack')]
+pack:
+    @./scripts/pack-sources-v3.sh --profile claude
 
-[38;2;248;248;242m# Add REAL:SIMULATION_OK to all staged .ex files[0m
-[38;2;248;248;242mreal-exempt-staged:[0m
-[38;2;248;248;242m    @git diff --cached --name-only | grep '\.ex$' | xargs ./scripts/bulk-add-markers.sh REAL:SIMULATION_OK[0m
+# Fastest possible archive (zstd, no tests, no git)
+[group('pack')]
+pack-brutal:
+    @./scripts/pack-sources-v3.sh --brutal
+
+# Full archive with git bundle for complete context
+[group('pack')]
+pack-full:
+    @./scripts/pack-sources-v3.sh --full
+
+# Pack for ChatGPT upload (zip format)
+[group('pack')]
+pack-chatgpt:
+    @./scripts/pack-sources-v3.sh --profile chatgpt
+
+# Pack only files changed since a git ref
+# Usage: just pack-since main
+[group('pack')]
+pack-since ref:
+    @./scripts/pack-sources-v3.sh --since {{ref}}
+
+# Pack only a specific umbrella app
+# Usage: just pack-app prismatic_web
+[group('pack')]
+pack-app name:
+    @./scripts/pack-sources-v3.sh --app {{name}}
+
+# Pack files changed in last N days (default: 7)
+[group('pack')]
+pack-recent days="7":
+    @./scripts/pack-sources-v3.sh --recent-days {{days}}
+
+# Dry-run: show what would be packed (human-readable)
+[group('pack')]
+pack-preview:
+    @./scripts/pack-sources-v3.sh --dry-run
+
+# Dry-run: machine-readable JSON summary
+[group('pack')]
+pack-json:
+    @./scripts/pack-sources-v3.sh --dry-run --json
+
+# Verify an existing archive
+# Usage: just pack-verify prismatic-platform-20260327.tar.gz
+[group('pack')]
+pack-verify archive:
+    @./scripts/pack-sources-v3.sh --verify {{archive}}
+
+# Due diligence pack (everything + deep git history)
+[group('pack')]
+pack-dd:
+    @./scripts/pack-sources-v3.sh --profile dd
+
+# ChatGPT PROJECT STATUS sync: generate status + pack + open for upload
+[group('pack')]
+sync-chatgpt:
+    @./scripts/chatgpt-status-pack.sh
+
+# Generate PROJECT_STATUS.md only (no archive)
+[group('pack')]
+chatgpt-status:
+    @./scripts/chatgpt-status-pack.sh --status-only
+
+# ==============================================================================
+# BULK COMPLIANCE TOOLS
+# ==============================================================================
+
+# Add compliance markers to files in bulk
+# Usage: just add-markers TACH:EXEMPT apps/prismatic/lib/**/*.ex
+add-markers marker +files:
+    @./scripts/bulk-add-markers.sh {{marker}} {{files}}
+
+# Add TACH:EXEMPT to all staged .ex files
+tach-exempt-staged:
+    @git diff --cached --name-only | grep '\.ex$' | xargs ./scripts/bulk-add-markers.sh TACH:EXEMPT
+
+# Add REAL:SIMULATION_OK to all staged .ex files
+real-exempt-staged:
+    @git diff --cached --name-only | grep '\.ex$' | xargs ./scripts/bulk-add-markers.sh REAL:SIMULATION_OK
