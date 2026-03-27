@@ -96,6 +96,7 @@ defmodule PrismaticWeb do
 
       # HTML escaping functionality
       import Phoenix.HTML
+      import PrismaticWeb.Components.CommandPalette
       import PrismaticWeb.Components.DegradedModeBanner
       import PrismaticWeb.Components.HeroSection
       import PrismaticWeb.Components.Navigation
