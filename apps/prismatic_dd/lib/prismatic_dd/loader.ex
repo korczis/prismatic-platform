@@ -1,3 +1,4 @@
+# DOCS:NO_DOCTEST_OK - Functions require database connection
 defmodule PrismaticDd.Loader do
   @moduledoc """
   DD Loader (persister) - Normalizes fetched data into entities and relationships.
@@ -26,11 +27,9 @@ defmodule PrismaticDd.Loader do
   require Logger
 
   alias PrismaticDd.{Repo, SourceRegistry}
-  alias PrismaticDd.Schemas.{EntityRecord, LoadRun}
+  alias PrismaticDd.Schemas.{EntityRecord, LoadRun, RelationshipRecord}
 
-  @doc """
-  Loads pending fetch records for a group into entities and relationships.
-  """
+  @doc "Loads pending fetch records for a group into entities and relationships."
   @spec load_group(atom(), keyword()) :: {:ok, LoadRun.t()} | {:error, term()}
   def load_group(group, opts \\ []) when is_atom(group) do
     group_str = Atom.to_string(group)
@@ -55,9 +54,7 @@ defmodule PrismaticDd.Loader do
     end
   end
 
-  @doc """
-  Loads all groups that have pending fetch records.
-  """
+  @doc "Loads all groups that have pending fetch records."
   @spec load_all(keyword()) :: {:ok, [LoadRun.t()]}
   def load_all(opts \\ []) do
     case SourceRegistry.get_groups() do
@@ -184,6 +181,9 @@ defmodule PrismaticDd.Loader do
       {:ok, entity, action} ->
         Repo.update_fetch_record_status(fetch_record.id, "loaded")
 
+        # Sync to Entity.Store ETS cache so GraphLive sees the entity immediately
+        sync_entity_to_cache(entity)
+
         rel_count = load_relationships(source_module, fetch_record.raw_data, entity)
 
         {:ok, action, rel_count}
@@ -207,8 +207,13 @@ defmodule PrismaticDd.Loader do
                source: entity.source_group,
                attributes: Map.get(rel_attrs, :attributes, %{})
              }) do
-          {:ok, _rel, _action} -> count + 1
-          {:error, _} -> count
+          {:ok, rel_record, _action} ->
+            # Sync to Graph.Store ETS so explore/2 sees the relationship immediately
+            sync_relationship_to_cache(rel_record)
+            count + 1
+
+          {:error, _} ->
+            count
         end
       else
         count
@@ -221,6 +226,24 @@ defmodule PrismaticDd.Loader do
       {:ok, [{module, _config} | _]} -> module
       _ -> raise "No source module registered for group: #{group}"
     end
+  end
+
+  defp sync_entity_to_cache(%EntityRecord{} = record) do
+    entity = EntityRecord.to_entity(record)
+    PrismaticDd.Entity.Store.save(entity)
+  rescue
+    e in [ArgumentError, RuntimeError, ErlangError] ->
+      Logger.warning("[DD.Loader] Entity cache sync failed: #{Exception.message(e)}")
+      :ok
+  end
+
+  defp sync_relationship_to_cache(%RelationshipRecord{} = record) do
+    rel = RelationshipRecord.to_relationship(record)
+    PrismaticDd.Graph.Store.save(rel)
+  rescue
+    e in [ArgumentError, RuntimeError, ErlangError] ->
+      Logger.warning("[DD.Loader] Relationship cache sync failed: #{Exception.message(e)}")
+      :ok
   end
 
   defp broadcast(_group, message) do

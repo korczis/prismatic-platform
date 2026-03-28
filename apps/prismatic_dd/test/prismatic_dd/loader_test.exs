@@ -114,6 +114,56 @@ defmodule PrismaticDd.LoaderTest do
     end
   end
 
+  describe "sync_entity_to_cache/1 regression (pipeline → ETS)" do
+    test "EntityRecord.to_entity/1 converts correctly for cache sync" do
+      # Regression: Loader wrote to PostgreSQL but not ETS, so GraphLive
+      # never saw pipeline-loaded entities until app restart.
+      record = %PrismaticDd.Schemas.EntityRecord{
+        id: "test-entity-#{System.unique_integer([:positive])}",
+        type: "person",
+        name: "Test Entity",
+        source_group: "test",
+        source_id: "test-1",
+        content_hash: "abc123",
+        status: "active",
+        identifiers: %{"ico" => "12345678"},
+        attributes: %{"role" => "director"},
+        metadata: %{},
+        inserted_at: DateTime.utc_now() |> DateTime.truncate(:second),
+        updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      }
+
+      entity = PrismaticDd.Schemas.EntityRecord.to_entity(record)
+      assert entity.id == record.id
+      assert entity.name == "Test Entity"
+      assert entity.type == :person
+      assert entity.identifiers == %{"ico" => "12345678"}
+    end
+
+    test "RelationshipRecord.to_relationship/1 converts correctly for cache sync" do
+      # Regression: Loader wrote relationships to PostgreSQL but not Graph.Store ETS,
+      # so explore/2 returned empty graphs for pipeline-loaded data.
+      record = %PrismaticDd.Schemas.RelationshipRecord{
+        id: "test-rel-#{System.unique_integer([:positive])}",
+        from_entity_id: "person-test-1",
+        to_entity_id: "company-test-2",
+        type: "owns",
+        source: "test",
+        attributes: %{"share" => "50%"},
+        metadata: %{},
+        inserted_at: DateTime.utc_now() |> DateTime.truncate(:second),
+        updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      }
+
+      rel = PrismaticDd.Schemas.RelationshipRecord.to_relationship(record)
+      assert rel.id == record.id
+      assert rel.from_id == "person-test-1"
+      assert rel.to_id == "company-test-2"
+      assert rel.type == :owns
+      assert rel.attributes == %{"share" => "50%"}
+    end
+  end
+
   describe "load_all/1" do
     test "returns {:ok, list} of runs" do
       result =
