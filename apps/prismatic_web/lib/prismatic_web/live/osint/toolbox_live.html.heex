@@ -170,7 +170,7 @@
 <!-- Filters and Search -->
   <div class="mb-8 grid grid-cols-1 lg:grid-cols-12 gap-4">
     <!-- Search Bar -->
-    <div class="lg:col-span-5">
+    <div class="lg:col-span-4">
       <label for="search" class="sr-only">Search tools</label>
       <div class="relative">
         <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -226,8 +226,21 @@
       </select>
     </div>
     
+<!-- Sort Control -->
+    <div class="lg:col-span-1">
+      <select
+        name="sort"
+        phx-change="sort_tools"
+        class="block w-full px-3 py-2 border border-gray-600 rounded-md bg-gray-700 text-white focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+      >
+        <option value="category" selected={@sort_by == :category}>By Category</option>
+        <option value="name" selected={@sort_by == :name}>A-Z Name</option>
+        <option value="auth" selected={@sort_by == :auth}>By Auth</option>
+      </select>
+    </div>
+    
 <!-- Refresh Button -->
-    <div class="lg:col-span-2">
+    <div class="lg:col-span-1">
       <button
         phx-click="refresh_tools"
         disabled={@loading or @refreshing}

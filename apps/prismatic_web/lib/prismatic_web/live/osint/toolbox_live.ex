@@ -68,6 +68,7 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
       |> assign(:error, nil)
       |> assign(:category_tool_counts, %{})
       |> assign(:tool_count, 0)
+      |> assign(:sort_by, :category)
       |> assign_seo_metadata(0)
 
     :telemetry.execute(
@@ -183,13 +184,20 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
      |> filter_tools()}
   end
 
+  @category_atoms %{
+    "all" => :all,
+    "czech" => :czech,
+    "global" => :global,
+    "sanctions" => :sanctions,
+    "eu" => :eu,
+    "uk" => :uk,
+    "us" => :us,
+    "universal" => :universal
+  }
+
   @impl true
   def handle_event("filter_category", %{"category" => category}, socket) do
-    selected_category =
-      case category do
-        "all" -> :all
-        cat -> String.to_existing_atom(cat)
-      end
+    selected_category = Map.get(@category_atoms, category, :all)
 
     :telemetry.execute(
       [:prismatic, :osint, :toolbox, :filter],
@@ -236,6 +244,14 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
     send(self(), :do_refresh)
 
     {:noreply, assign(socket, :refreshing, true)}
+  end
+
+  @sort_options %{"category" => :category, "name" => :name, "auth" => :auth}
+
+  @impl true
+  def handle_event("sort_tools", %{"sort" => sort_key}, socket) do
+    sort_by = Map.get(@sort_options, sort_key, :category)
+    {:noreply, socket |> assign(:sort_by, sort_by) |> filter_tools()}
   end
 
   ## Private Functions - Data Loading
@@ -358,7 +374,7 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
       |> filter_by_search(socket.assigns.search_query)
       |> filter_by_category(socket.assigns.selected_category)
       |> filter_by_auth(socket.assigns.selected_auth_filter)
-      |> sort_tools()
+      |> sort_tools(socket.assigns.sort_by)
 
     # Precompute category counts to avoid Enum.count() in templates (PERF doctrine)
     category_tool_counts = Enum.frequencies_by(socket.assigns.tools, & &1.category)
@@ -403,8 +419,16 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
     Enum.filter(tools, fn tool -> tool.requires_auth == requires_auth end)
   end
 
-  @spec sort_tools([map()]) :: [map()]
-  defp sort_tools(tools) do
+  @spec sort_tools([map()], atom()) :: [map()]
+  defp sort_tools(tools, :name) do
+    Enum.sort_by(tools, fn tool -> String.downcase(tool.name) end)
+  end
+
+  defp sort_tools(tools, :auth) do
+    Enum.sort_by(tools, fn tool -> {if(tool.requires_auth, do: 1, else: 0), tool.name} end)
+  end
+
+  defp sort_tools(tools, _category) do
     Enum.sort_by(tools, fn tool ->
       {category_priority(tool.category), tool.name}
     end)
