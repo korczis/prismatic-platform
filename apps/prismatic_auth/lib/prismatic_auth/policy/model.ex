@@ -201,7 +201,8 @@ defmodule PrismaticAuth.Policy.Model do
     Map.get(@known_casbin_atoms, key, :unknown)
   end
 
-  defp parse_definition(line, section, model) when section in [:request_definition, :policy_definition, :role_definition] do
+  defp parse_definition(line, section, model)
+       when section in [:request_definition, :policy_definition, :role_definition] do
     case String.split(line, "=", parts: 2) do
       [key, value] ->
         trimmed = String.trim(key)

@@ -47,6 +47,22 @@ defmodule PrismaticWeb.Components.NavigationAccessibilityTest do
       assert html =~ ~s(aria-hidden="true")
     end
 
+    test "navbar menu toggle has aria-controls and aria-expanded" do
+      html = render_component(&Navigation.main_navbar/1, %{})
+
+      assert html =~ ~s(aria-controls="navbar-menu")
+      # Alpine.js-bound aria-expanded for mobile menu toggle
+      assert html =~ ~s(x-bind:aria-expanded="mobileMenuOpen")
+    end
+
+    test "dropdown toggle buttons have aria-expanded" do
+      html = render_component(&Navigation.main_navbar/1, %{})
+
+      # All 4 dropdown toggles + language switcher should have aria-expanded
+      # Platform, Developers, Learn, Company dropdowns use x-bind:aria-expanded
+      assert html =~ ~s(x-bind:aria-expanded="open")
+    end
+
     test "breadcrumb has aria-label" do
       html =
         render_component(&Navigation.auto_breadcrumb/1, %{

@@ -21,7 +21,7 @@
       <meta name="twitter:description" content={@social_meta.description} />
       <meta name="twitter:image" content={@social_meta.image} />
       <meta name="description" content={@social_meta.description} />
-      <link rel="canonical" href={assigns[:current_url] || "https://prismatic-reality.com"} />
+      <link rel="canonical" href={assigns[:current_url] || "https://prismatic.io"} />
     <% else %>
       <meta
         name="description"
@@ -35,7 +35,7 @@
       <meta property="og:type" content="website" />
       <meta property="og:site_name" content="Prismatic Platform" />
       <meta name="twitter:card" content="summary_large_image" />
-      <link rel="canonical" href={assigns[:current_url] || "https://prismatic-reality.com"} />
+      <link rel="canonical" href={assigns[:current_url] || "https://prismatic.io"} />
     <% end %>
 
     <%!-- Alpine.js x-cloak: inline critical CSS to prevent dropdown FUOC --%>
@@ -81,7 +81,11 @@
       {@inner_content}
     </main>
 
-    <footer class="mt-auto py-6 px-4 bg-gray-950 border-t border-white/5 text-center text-xs text-gray-500">
+    <%!-- Footer: hidden when app layout provides its own sidebar-aware footer --%>
+    <footer
+      id="root-footer"
+      class="mt-auto py-6 px-4 bg-gray-950 border-t border-white/5 text-center text-xs text-gray-500"
+    >
       <div class="max-w-7xl mx-auto">
         <p class="font-bold text-gray-400">{gettext("CONFIDENTIAL AND PROPRIETARY")}</p>
         <p class="mt-1 italic">{gettext("Property of Prismatic Platform. Unauthorized distribution prohibited.")}</p>
@@ -90,5 +94,12 @@
         </p>
       </div>
     </footer>
+    <script>
+      (function() {
+        if (document.getElementById('sidebar-navigation')) {
+          document.getElementById('root-footer').classList.add('hidden');
+        }
+      })();
+    </script>
   </body>
 </html>

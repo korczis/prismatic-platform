@@ -64,6 +64,8 @@ defmodule PrismaticWeb.Components.Navigation do
     ~H"""
     <nav
       aria-label="Main navigation"
+      x-data="{ mobileMenuOpen: false }"
+      @click.outside="mobileMenuOpen = false"
       class={[
         "fixed top-0 z-50 w-full bg-gray-950/80 backdrop-blur-xl border-b border-gray-800",
         @class
@@ -161,8 +163,10 @@ defmodule PrismaticWeb.Components.Navigation do
 
           <%!-- Mobile navbar menu button (hidden on phones where sidebar hamburger exists, visible sm→lg) --%>
           <button
-            data-collapse-toggle="navbar-menu"
+            @click="mobileMenuOpen = !mobileMenuOpen"
             type="button"
+            aria-controls="navbar-menu"
+            x-bind:aria-expanded="mobileMenuOpen"
             class="hidden sm:inline-flex items-center p-2 w-10 h-10 justify-center text-sm text-gray-400 rounded-lg lg:hidden hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-white/10"
           >
             <span class="sr-only">Open main menu</span>
@@ -179,9 +183,18 @@ defmodule PrismaticWeb.Components.Navigation do
         </div>
 
         <%!-- Navigation Menu - 4 Dropdown Groups (matches promo site) --%>
+        <%!-- Uses Alpine.js x-show instead of Flowbite collapse to avoid conflict with Alpine dropdowns inside --%>
         <div
-          class="items-center justify-between hidden w-full lg:flex lg:w-auto lg:order-1"
+          x-show="mobileMenuOpen"
+          x-transition:enter="transition ease-out duration-200"
+          x-transition:enter-start="opacity-0 scale-95"
+          x-transition:enter-end="opacity-100 scale-100"
+          x-transition:leave="transition ease-in duration-150"
+          x-transition:leave-start="opacity-100 scale-100"
+          x-transition:leave-end="opacity-0 scale-95"
+          class="items-center justify-between w-full lg:!flex lg:w-auto lg:order-1"
           id="navbar-menu"
+          x-cloak
         >
           <ul class="flex flex-col p-4 lg:p-0 mt-4 font-medium rounded-lg bg-gray-900 lg:space-x-0.5 lg:flex-row lg:mt-0 lg:border-0 lg:bg-transparent border-gray-800 text-sm">
             <%!-- Platform dropdown (indigo) --%>
@@ -189,6 +202,8 @@ defmodule PrismaticWeb.Components.Navigation do
               <button
                 @click="open = !open"
                 @click.outside="open = false"
+                aria-expanded="false"
+                x-bind:aria-expanded="open"
                 class={platform_group_classes(assigns)}
               >
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -356,6 +371,8 @@ defmodule PrismaticWeb.Components.Navigation do
               <button
                 @click="open = !open"
                 @click.outside="open = false"
+                aria-expanded="false"
+                x-bind:aria-expanded="open"
                 class={developers_group_classes(assigns)}
               >
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -479,6 +496,8 @@ defmodule PrismaticWeb.Components.Navigation do
               <button
                 @click="open = !open"
                 @click.outside="open = false"
+                aria-expanded="false"
+                x-bind:aria-expanded="open"
                 class={learn_group_classes(assigns)}
               >
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -581,6 +600,8 @@ defmodule PrismaticWeb.Components.Navigation do
               <button
                 @click="open = !open"
                 @click.outside="open = false"
+                aria-expanded="false"
+                x-bind:aria-expanded="open"
                 class={company_group_classes(assigns)}
               >
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

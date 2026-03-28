@@ -86,13 +86,14 @@ defmodule PrismaticWeb.Components.NavigationLayoutIntegrationTest do
     test "navbar maintains structure across all breakpoints" do
       html = render_component(&Navigation.main_navbar/1, %{})
 
-      # Desktop: Full horizontal layout
-      assert html =~ "lg:flex"
+      # Desktop: Full horizontal layout (lg:!flex overrides Alpine x-show)
+      assert html =~ "lg:!flex"
       assert html =~ "lg:w-auto"
       assert html =~ "lg:order-1"
 
-      # Mobile: Collapsible layout
-      assert html =~ "hidden w-full"
+      # Mobile: Alpine.js x-show controls visibility, x-cloak prevents FOUC
+      assert html =~ ~s(x-show="mobileMenuOpen")
+      assert html =~ "x-cloak"
 
       # Sidebar toggle hidden on sm+
       assert html =~ "sm:hidden"
@@ -101,8 +102,9 @@ defmodule PrismaticWeb.Components.NavigationLayoutIntegrationTest do
     test "responsive navigation preserves accessibility across breakpoints" do
       html = render_component(&Navigation.main_navbar/1, %{})
 
-      # Mobile menu toggle always has data attributes
-      assert html =~ ~s(data-collapse-toggle="navbar-menu")
+      # Mobile menu toggle uses Alpine.js (avoids Flowbite conflict with dropdown Alpine state)
+      assert html =~ ~s(@click="mobileMenuOpen = !mobileMenuOpen")
+      assert html =~ ~s(aria-controls="navbar-menu")
 
       # Sidebar toggle for mobile has ARIA controls
       assert html =~ ~s(data-drawer-target="sidebar-navigation")
@@ -168,8 +170,8 @@ defmodule PrismaticWeb.Components.NavigationLayoutIntegrationTest do
       assert html =~ ~s(x-data="{)
       assert html =~ ~s(@click.outside=")
 
-      # Data attributes for Flowbite integration
-      assert html =~ ~s(data-collapse-toggle=")
+      # Alpine.js data for mobile menu + Flowbite data attributes for sidebar drawer
+      assert html =~ ~s(x-data="{ mobileMenuOpen: false }")
     end
 
     test "navbar state preservation across LiveView updates" do
@@ -210,8 +212,8 @@ defmodule PrismaticWeb.Components.NavigationLayoutIntegrationTest do
     test "responsive utilities work correctly in navbar context" do
       html = render_component(&Navigation.main_navbar/1, %{})
 
-      # Mobile-first responsive design
-      assert html =~ "hidden w-full lg:flex lg:w-auto"
+      # Mobile-first responsive design: Alpine x-show + lg:!flex override
+      assert html =~ "w-full lg:!flex lg:w-auto"
       assert html =~ "sm:hidden"
       assert html =~ "lg:hidden"
 
@@ -252,8 +254,8 @@ defmodule PrismaticWeb.Components.NavigationLayoutIntegrationTest do
     test "mobile hamburger menu positioning relative to navbar" do
       html = render_component(&Navigation.main_navbar/1, %{})
 
-      # Mobile menu toggle should be positioned within navbar
-      assert html =~ ~s(data-collapse-toggle="navbar-menu")
+      # Mobile menu toggle uses Alpine.js and should be positioned within navbar
+      assert html =~ ~s(@click="mobileMenuOpen = !mobileMenuOpen")
 
       # Should be hidden on large screens
       assert html =~ "lg:hidden"
@@ -312,12 +314,16 @@ defmodule PrismaticWeb.Components.NavigationLayoutIntegrationTest do
     test "efficient Alpine.js data structures" do
       html = render_component(&Navigation.main_navbar/1, %{})
 
-      # Each dropdown should have its own isolated state
-      platform_dropdown = html |> String.split("Platform") |> Enum.at(1, "")
-      developers_dropdown = html |> String.split("Developers") |> Enum.at(1, "")
+      # Each dropdown should have its own isolated x-data state
+      # Nav-level state for mobile menu, plus individual dropdown states
+      assert html =~ ~s(x-data="{ mobileMenuOpen: false }")
+      assert html =~ ~s(x-data="{ open: false }")
 
-      assert platform_dropdown =~ ~s(x-data="{ open: false }")
-      assert developers_dropdown =~ ~s(x-data="{ open: false }")
+      # Count isolated dropdown states (4 dropdowns + language switcher)
+      open_state_count =
+        html |> String.split(~s(x-data="{ open: false }")) |> length() |> Kernel.-(1)
+
+      assert open_state_count >= 4
 
       # No global state pollution
       refute html =~ ~s(x-data="{ platformOpen: false, developersOpen: false")
