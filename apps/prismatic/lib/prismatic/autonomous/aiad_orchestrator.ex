@@ -541,7 +541,7 @@ defmodule Prismatic.Autonomous.AIADOrchestrator do
       |> Enum.map(&Path.basename/1)
       |> Enum.filter(&String.ends_with?(&1, ".pipeline.md"))
       |> Enum.map(&String.replace_suffix(&1, ".pipeline.md", ""))
-      |> Enum.map(&String.to_atom/1)
+      |> Enum.map(&String.to_existing_atom/1)
     else
       [:quality_improvement, :evolution_cycle, :healing_cycle]
     end

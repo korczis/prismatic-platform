@@ -133,7 +133,7 @@ defmodule Mix.Tasks.Manipulation.Detect do
 
     base_opts =
       if Map.get(opts, :categories) do
-        categories = Map.get(opts, :categories) |> String.split(",") |> Enum.map(&String.to_atom/1)
+        categories = Map.get(opts, :categories) |> String.split(",") |> Enum.map(&String.to_existing_atom/1)
         Keyword.put(base_opts, :categories, categories)
       else
         base_opts

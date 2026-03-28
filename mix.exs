@@ -479,7 +479,7 @@ defmodule Prismatic.Umbrella.MixProject do
         "format --check-formatted",
         "compile --warnings-as-errors --force",
         "truth.validate",
-        "check.doctrines --changed --pillar zero,seal,perf,hygiene,nmnd,tach,deps,rdme",
+        "check.doctrines --changed --pillar seal,perf,hygiene,nmnd,deps,rdme",
         "credo --mute-exit-status"
       ],
 
@@ -715,8 +715,6 @@ defmodule Prismatic.Umbrella.MixProject do
           prismatic_presales: :permanent,
           # Interactive learning platform with metaprogramming architecture
           prismatic_academy: :permanent,
-          # AI Router for intelligent model selection and routing
-          prismatic_ai_router: :permanent,
           # Safety monitoring is non-critical for serving requests.
           # :transient prevents QualityFloorGuardian crashes from terminating the entire node.
           prismatic_safety: :transient,

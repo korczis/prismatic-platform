@@ -3,7 +3,7 @@
 
 [project]
 name = "Prismatic Platform"
-description = "Unified, trait-based storage platform with AIAD ecosystem (1,091 agents, 228 commands). Run `mix truth.report` for current metrics."
+description = "Unified, trait-based storage platform with AIAD ecosystem (552 agents, 228 commands). Run `mix truth.report` for current metrics."
 repository = "https://gitlab.com/korczis/prismatic-platform"
 
 version = "3.0.0"
@@ -26,12 +26,12 @@ features = [
 # Entity counts — STALE: use `mix truth.report` for canonical values
 # These are approximate reference values, not the source of truth.
 [project.entity_counts]
-agents = 1091
+agents = 552
 commands = 228
-pipelines = 37
-workflows = 21
+pipelines = 45
+workflows = 36
 prompts = 14
-total = 1391
+total = 1414
 
 # Meta-Evolution Configuration (v2.0.0 - Living Intelligence Standard)
 [meta_evolution]

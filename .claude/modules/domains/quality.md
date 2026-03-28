@@ -1,6 +1,6 @@
 # Quality Module
 
-## Quality Score: 100/100
+## Quality Score: Run `mix health.score` for current value (dynamic)
 
 ## Quality Gates
 ```bash
@@ -9,9 +9,9 @@ just quality-ultimate   # Ultimate enforcement (Supreme)
 just enforce-quality    # Enforce quality gates + doctrine
 ```
 
-## 17-Pillar Doctrine Validation
+## 18-Pillar Doctrine Validation (17 implemented + 3NL conceptual)
 ```bash
-just validate-doctrine          # Full 17-pillar validation
+just validate-doctrine          # Full 18-pillar validation
 just validate-all-doctrines    # Run ALL validators
 just validate-tach             # Testing doctrine
 just validate-zero             # Runtime error prevention

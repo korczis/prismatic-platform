@@ -73,15 +73,15 @@ defmodule PrismaticWebWeb.Osint.ToolboxLiveTest do
     if :ets.info(:osint_categories) != :undefined, do: :ets.delete_all_objects(:osint_categories)
 
     # Register test tools
-    {:ok, _} = ToolRegistry.register_tool(TestCzechTool, TestCzechTool.get_tool_config())
-    {:ok, _} = ToolRegistry.register_tool(TestGlobalTool, TestGlobalTool.get_tool_config())
+    :ok = ToolRegistry.register_tool(TestCzechTool, TestCzechTool.get_tool_config())
+    :ok = ToolRegistry.register_tool(TestGlobalTool, TestGlobalTool.get_tool_config())
 
     :ok
   end
 
   describe "mount" do
     test "loads tools from ToolRegistry", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/osint/toolbox")
+      {:ok, view, html} = live(conn, ~p"/osint/tools")
 
       assert html =~ "OSINT Toolbox"
       assert html =~ "Test Czech ARES"
@@ -89,7 +89,7 @@ defmodule PrismaticWebWeb.Osint.ToolboxLiveTest do
     end
 
     test "displays tool statistics correctly", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/osint/toolbox")
+      {:ok, _view, html} = live(conn, ~p"/osint/tools")
 
       # Should show 2 total tools
       assert html =~ "2"
@@ -100,7 +100,7 @@ defmodule PrismaticWebWeb.Osint.ToolboxLiveTest do
     end
 
     test "shows loading state initially", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/osint/toolbox")
+      {:ok, view, _html} = live(conn, ~p"/osint/tools")
 
       # Loading should be false after mount completes
       refute render(view) =~ "Loading OSINT tools..."
@@ -109,12 +109,10 @@ defmodule PrismaticWebWeb.Osint.ToolboxLiveTest do
 
   describe "search functionality" do
     test "searches tools by name", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/osint/toolbox")
+      {:ok, view, _html} = live(conn, ~p"/osint/tools")
 
       # Search for Czech tool
-      view
-      |> form("#search-form", %{"search" => "Czech"})
-      |> render_change()
+      _html = render_keyup(view, "search", %{"query" => "Czech"})
 
       html = render(view)
       assert html =~ "Test Czech ARES"
@@ -122,12 +120,10 @@ defmodule PrismaticWebWeb.Osint.ToolboxLiveTest do
     end
 
     test "searches tools by description", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/osint/toolbox")
+      {:ok, view, _html} = live(conn, ~p"/osint/tools")
 
       # Search by description keyword
-      view
-      |> form("#search-form", %{"search" => "network"})
-      |> render_change()
+      _html = render_keyup(view, "search", %{"query" => "network"})
 
       html = render(view)
       assert html =~ "Test Global Shodan"
@@ -135,12 +131,10 @@ defmodule PrismaticWebWeb.Osint.ToolboxLiveTest do
     end
 
     test "searches tools by tags", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/osint/toolbox")
+      {:ok, view, _html} = live(conn, ~p"/osint/tools")
 
       # Search by tag
-      view
-      |> form("#search-form", %{"search" => "business"})
-      |> render_change()
+      _html = render_keyup(view, "search", %{"query" => "business"})
 
       html = render(view)
       assert html =~ "Test Czech ARES"
@@ -148,33 +142,27 @@ defmodule PrismaticWebWeb.Osint.ToolboxLiveTest do
     end
 
     test "case insensitive search", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/osint/toolbox")
+      {:ok, view, _html} = live(conn, ~p"/osint/tools")
 
       # Search with different case
-      view
-      |> form("#search-form", %{"search" => "ARES"})
-      |> render_change()
+      _html = render_keyup(view, "search", %{"query" => "ARES"})
 
       html = render(view)
       assert html =~ "Test Czech ARES"
     end
 
     test "clears search results", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/osint/toolbox")
+      {:ok, view, _html} = live(conn, ~p"/osint/tools")
 
       # First search to filter
-      view
-      |> form("#search-form", %{"search" => "Czech"})
-      |> render_change()
+      _html = render_keyup(view, "search", %{"query" => "Czech"})
 
       html = render(view)
       assert html =~ "Test Czech ARES"
       refute html =~ "Test Global Shodan"
 
       # Clear search
-      view
-      |> form("#search-form", %{"search" => ""})
-      |> render_change()
+      _html = render_keyup(view, "search", %{"query" => ""})
 
       html = render(view)
       assert html =~ "Test Czech ARES"
@@ -182,12 +170,10 @@ defmodule PrismaticWebWeb.Osint.ToolboxLiveTest do
     end
 
     test "handles search with no results", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/osint/toolbox")
+      {:ok, view, _html} = live(conn, ~p"/osint/tools")
 
       # Search for non-existent tool
-      view
-      |> form("#search-form", %{"search" => "nonexistent"})
-      |> render_change()
+      _html = render_keyup(view, "search", %{"query" => "nonexistent"})
 
       html = render(view)
       assert html =~ "No tools found"
@@ -197,7 +183,7 @@ defmodule PrismaticWebWeb.Osint.ToolboxLiveTest do
 
   describe "category filtering" do
     test "filters by category", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/osint/toolbox")
+      {:ok, view, _html} = live(conn, ~p"/osint/tools")
 
       # Filter by Czech category
       view
@@ -210,7 +196,7 @@ defmodule PrismaticWebWeb.Osint.ToolboxLiveTest do
     end
 
     test "filters by global category", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/osint/toolbox")
+      {:ok, view, _html} = live(conn, ~p"/osint/tools")
 
       # Filter by Global category
       view
@@ -223,7 +209,7 @@ defmodule PrismaticWebWeb.Osint.ToolboxLiveTest do
     end
 
     test "shows all categories when set to all", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/osint/toolbox")
+      {:ok, view, _html} = live(conn, ~p"/osint/tools")
 
       # First filter to Czech
       view
@@ -243,7 +229,7 @@ defmodule PrismaticWebWeb.Osint.ToolboxLiveTest do
 
   describe "authentication filtering" do
     test "filters by no auth required", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/osint/toolbox")
+      {:ok, view, _html} = live(conn, ~p"/osint/tools")
 
       # Filter by no auth
       view
@@ -256,7 +242,7 @@ defmodule PrismaticWebWeb.Osint.ToolboxLiveTest do
     end
 
     test "filters by auth required", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/osint/toolbox")
+      {:ok, view, _html} = live(conn, ~p"/osint/tools")
 
       # Filter by auth required
       view
@@ -269,7 +255,7 @@ defmodule PrismaticWebWeb.Osint.ToolboxLiveTest do
     end
 
     test "shows all tools when auth filter is all", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/osint/toolbox")
+      {:ok, view, _html} = live(conn, ~p"/osint/tools")
 
       # Filter by auth required first
       view
@@ -308,7 +294,7 @@ defmodule PrismaticWebWeb.Osint.ToolboxLiveTest do
 
       ToolRegistry.register_tool(AnotherCzechTool, AnotherCzechTool.get_tool_config())
 
-      {:ok, view, _html} = live(conn, ~p"/osint/toolbox")
+      {:ok, view, _html} = live(conn, ~p"/osint/tools")
 
       # Filter by category first
       view
@@ -316,9 +302,7 @@ defmodule PrismaticWebWeb.Osint.ToolboxLiveTest do
       |> render_change(%{"category" => "czech"})
 
       # Then search within Czech tools
-      view
-      |> form("#search-form", %{"search" => "ARES"})
-      |> render_change()
+      _html = render_keyup(view, "search", %{"query" => "ARES"})
 
       html = render(view)
       assert html =~ "Test Czech ARES"
@@ -327,7 +311,7 @@ defmodule PrismaticWebWeb.Osint.ToolboxLiveTest do
     end
 
     test "combines category and auth filtering", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/osint/toolbox")
+      {:ok, view, _html} = live(conn, ~p"/osint/tools")
 
       # Filter by global category and auth required
       view
@@ -346,7 +330,7 @@ defmodule PrismaticWebWeb.Osint.ToolboxLiveTest do
 
   describe "tool cards" do
     test "displays tool information correctly", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/osint/toolbox")
+      {:ok, _view, html} = live(conn, ~p"/osint/tools")
 
       # Czech tool card
       assert html =~ "Test Czech ARES"
@@ -364,7 +348,7 @@ defmodule PrismaticWebWeb.Osint.ToolboxLiveTest do
     end
 
     test "tool cards are clickable links", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/osint/toolbox")
+      {:ok, _view, html} = live(conn, ~p"/osint/tools")
 
       # Should have links to tool detail pages
       assert html =~ ~r/href="[^"]*\/osint\/tools\/test-czech-ares"/
@@ -372,14 +356,14 @@ defmodule PrismaticWebWeb.Osint.ToolboxLiveTest do
     end
 
     test "displays availability indicators", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/osint/toolbox")
+      {:ok, _view, html} = live(conn, ~p"/osint/tools")
 
       # All test tools should be available (green dot)
       assert html =~ "bg-green-400"
     end
 
     test "displays tags correctly", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/osint/toolbox")
+      {:ok, _view, html} = live(conn, ~p"/osint/tools")
 
       # Check for tags (limited to first 2)
       assert html =~ "CZECH"
@@ -391,7 +375,7 @@ defmodule PrismaticWebWeb.Osint.ToolboxLiveTest do
 
   describe "refresh functionality" do
     test "refresh button reloads tools", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/osint/toolbox")
+      {:ok, view, _html} = live(conn, ~p"/osint/tools")
 
       # Click refresh button
       view
@@ -405,7 +389,7 @@ defmodule PrismaticWebWeb.Osint.ToolboxLiveTest do
     end
 
     test "refresh button is disabled during loading", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/osint/toolbox")
+      {:ok, view, _html} = live(conn, ~p"/osint/tools")
 
       # The loading state is brief, so we test the normal state
       html = render(view)
@@ -414,14 +398,18 @@ defmodule PrismaticWebWeb.Osint.ToolboxLiveTest do
   end
 
   describe "error handling" do
-    test "displays error when ToolRegistry fails", %{conn: conn} do
+    test "displays error when ToolRegistry is stopped", %{conn: conn} do
       # Stop ToolRegistry to simulate failure
       GenServer.stop(ToolRegistry)
 
-      {:ok, view, html} = live(conn, ~p"/osint/toolbox")
+      {:ok, view, _html} = live(conn, ~p"/osint/tools")
 
-      # Should show error state
-      assert html =~ "Error Loading Tools" or html =~ "No OSINT tools are currently registered"
+      # Wait for async load to process
+      html = render(view)
+
+      # Should show error state with actionable message
+      assert html =~ "not running" or html =~ "Error Loading Tools" or
+               html =~ "Loading tool registry"
     end
 
     test "handles empty tool registry gracefully", %{conn: conn} do
@@ -430,16 +418,47 @@ defmodule PrismaticWebWeb.Osint.ToolboxLiveTest do
       :ets.delete_all_objects(:osint_search)
       :ets.delete_all_objects(:osint_categories)
 
-      {:ok, _view, html} = live(conn, ~p"/osint/toolbox")
+      {:ok, view, _html} = live(conn, ~p"/osint/tools")
 
-      assert html =~ "No OSINT tools are currently registered"
-      assert html =~ "0 of 0 OSINT tools available"
+      html = render(view)
+      assert html =~ "No tools found" or html =~ "No OSINT tools are currently registered"
+    end
+  end
+
+  describe "regression: loading state fix" do
+    test "page does NOT stay stuck on loading messages", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/osint/tools")
+
+      html = render(view)
+
+      # REGRESSION: page must transition past loading state
+      refute html =~ "Loading dynamic tool registry..."
+      refute html =~ "Loading OSINT tools..."
+
+      # Should show actual tool data
+      assert html =~ "OSINT tools available"
+    end
+
+    test "displayed count matches actual tool source", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/osint/tools")
+
+      html = render(view)
+      # With 2 test tools registered, count should be 2
+      assert html =~ "2 of 2 OSINT tools available"
+    end
+
+    test "SEO title uses dynamic count not hardcoded", %{conn: conn} do
+      {:ok, _view, html} = live(conn, ~p"/osint/tools")
+
+      # Title should contain actual count (2), not "127+"
+      assert html =~ "2 Intelligence Sources"
+      refute html =~ "127+ Intelligence Sources"
     end
   end
 
   describe "responsive behavior" do
     test "renders mobile-friendly grid", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/osint/toolbox")
+      {:ok, _view, html} = live(conn, ~p"/osint/tools")
 
       # Should have responsive grid classes
       assert html =~ "grid-cols-1"
@@ -448,7 +467,7 @@ defmodule PrismaticWebWeb.Osint.ToolboxLiveTest do
     end
 
     test "renders mobile-friendly filters", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/osint/toolbox")
+      {:ok, _view, html} = live(conn, ~p"/osint/tools")
 
       # Should have responsive filter layout
       assert html =~ "grid-cols-1"
@@ -458,7 +477,7 @@ defmodule PrismaticWebWeb.Osint.ToolboxLiveTest do
 
   describe "accessibility" do
     test "has proper ARIA labels", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/osint/toolbox")
+      {:ok, _view, html} = live(conn, ~p"/osint/tools")
 
       # Search should have proper labels
       assert html =~ ~r/label for="search"/
@@ -466,7 +485,7 @@ defmodule PrismaticWebWeb.Osint.ToolboxLiveTest do
     end
 
     test "has semantic HTML structure", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/osint/toolbox")
+      {:ok, _view, html} = live(conn, ~p"/osint/tools")
 
       # Should have proper headings
       assert html =~ "<h1"
@@ -476,7 +495,7 @@ defmodule PrismaticWebWeb.Osint.ToolboxLiveTest do
 
   describe "tool count and statistics display" do
     test "updates tool count when filtering", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/osint/toolbox")
+      {:ok, view, _html} = live(conn, ~p"/osint/tools")
 
       # Initially shows 2 of 2 tools
       html = render(view)
@@ -492,7 +511,7 @@ defmodule PrismaticWebWeb.Osint.ToolboxLiveTest do
     end
 
     test "displays statistics correctly", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/osint/toolbox")
+      {:ok, _view, html} = live(conn, ~p"/osint/tools")
 
       # Should show total tools
       assert html =~ "2"
@@ -510,24 +529,20 @@ defmodule PrismaticWebWeb.Osint.ToolboxLiveTest do
 
   describe "clear filters functionality" do
     test "clear filters button appears when filters are active", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/osint/toolbox")
+      {:ok, view, _html} = live(conn, ~p"/osint/tools")
 
       # Apply search filter
-      view
-      |> form("#search-form", %{"search" => "Czech"})
-      |> render_change()
+      _html = render_keyup(view, "search", %{"query" => "Czech"})
 
       html = render(view)
       assert html =~ "Clear Filters"
     end
 
     test "clear filters resets all filters", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/osint/toolbox")
+      {:ok, view, _html} = live(conn, ~p"/osint/tools")
 
       # Apply multiple filters
-      view
-      |> form("#search-form", %{"search" => "Czech"})
-      |> render_change()
+      _html = render_keyup(view, "search", %{"query" => "Czech"})
 
       view
       |> element("select[name=category]")

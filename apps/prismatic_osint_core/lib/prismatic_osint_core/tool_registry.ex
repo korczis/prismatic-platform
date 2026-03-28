@@ -12,6 +12,8 @@ defmodule PrismaticOsintCore.ToolRegistry do
   - **Legacy Discovery**: Scans existing Source/Provider behaviour implementors at startup
   - **Search & Filtering**: High-performance content filtering and searching
   - **Category Indexing**: ETS-based category index for fast lookups
+  - **Telemetry**: Emits telemetry events for registry operations
+  - **Refresh**: Runtime refresh to re-discover tools without restart
 
   ## Usage
 
@@ -19,6 +21,18 @@ defmodule PrismaticOsintCore.ToolRegistry do
       {:ok, tool} = ToolRegistry.get_tool("czech-ares")
       {:ok, results} = ToolRegistry.search_tools("business")
       {:ok, stats} = ToolRegistry.get_statistics()
+      count = ToolRegistry.count_tools()
+      :ok = ToolRegistry.refresh()
+
+  ## Telemetry Events
+
+  - `[:prismatic, :osint, :registry, :init]` - Registry initialization
+  - `[:prismatic, :osint, :registry, :discovery]` - Tool discovery completed
+  - `[:prismatic, :osint, :registry, :register]` - Tool registered
+  - `[:prismatic, :osint, :registry, :refresh]` - Registry refreshed
+  - `[:prismatic, :osint, :registry, :list]` - Tools listed
+  - `[:prismatic, :osint, :registry, :search]` - Tools searched
+  - `[:prismatic, :osint, :registry, :error]` - Registry error
   """
 
   use GenServer
@@ -30,10 +44,18 @@ defmodule PrismaticOsintCore.ToolRegistry do
   @search_table :osint_search
   @categories_table :osint_categories
 
+  @discovery_apps [:prismatic_osint_sources]
+
   ## Public API
 
   @doc """
   Start the ToolRegistry GenServer.
+
+  ## Examples
+
+      iex> {:ok, pid} = ToolRegistry.start_link([])
+      iex> is_pid(pid)
+      true
   """
   @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
@@ -44,7 +66,13 @@ defmodule PrismaticOsintCore.ToolRegistry do
   Register a tool in the registry.
 
   Called automatically by the Tool macro during module compilation
-  and by legacy discovery at startup.
+  and by legacy discovery at startup. Silently returns `:ok` if the
+  GenServer is not yet running (e.g., during compilation).
+
+  ## Examples
+
+      iex> ToolRegistry.register_tool(MyAdapter, %{slug: "my-tool", name: "My Tool", category: :global})
+      :ok
   """
   @spec register_tool(module(), map()) :: :ok | {:error, term()}
   def register_tool(module, config) do
@@ -57,14 +85,32 @@ defmodule PrismaticOsintCore.ToolRegistry do
 
   @doc """
   List all registered tools with optional filtering.
+
+  ## Options
+
+  - `:category` - Filter by category atom (e.g., `:czech`, `:global`)
+
+  ## Examples
+
+      iex> {:ok, tools} = ToolRegistry.list_tools()
+      iex> is_list(tools)
+      true
   """
-  @spec list_tools(map()) :: {:ok, [map()]}
+  @spec list_tools(map()) :: {:ok, [{module(), map()}]}
   def list_tools(opts \\ %{}) do
     GenServer.call(__MODULE__, {:list_tools, opts})
   end
 
   @doc """
   Get a specific tool by slug.
+
+  ## Examples
+
+      iex> ToolRegistry.get_tool("czech-ares")
+      {:ok, {PrismaticOsintSources.Adapters.Czech.Ares, %{slug: "czech-ares", ...}}}
+
+      iex> ToolRegistry.get_tool("nonexistent")
+      {:error, :not_found}
   """
   @spec get_tool(String.t() | nil) :: {:ok, {module(), map()}} | {:error, :not_found}
   def get_tool(nil), do: {:error, :not_found}
@@ -74,7 +120,13 @@ defmodule PrismaticOsintCore.ToolRegistry do
   end
 
   @doc """
-  Search tools by query string.
+  Search tools by query string across names, descriptions, and tags.
+
+  ## Examples
+
+      iex> {:ok, results} = ToolRegistry.search_tools("business")
+      iex> is_list(results)
+      true
   """
   @spec search_tools(String.t()) :: {:ok, [{module(), map()}]}
   def search_tools(query) when is_binary(query) do
@@ -82,15 +134,38 @@ defmodule PrismaticOsintCore.ToolRegistry do
   end
 
   @doc """
-  Filter tools by criteria.
+  Filter tools by criteria with optional pagination.
+
+  ## Filters
+
+  - `:category` - Category atom
+  - `:search` - Search query string
+  - `:requires_auth` - Boolean auth requirement
+  - `:api_style` - `:search` or `:provider`
+  - `:tag` - Tag string
+
+  ## Examples
+
+      iex> {:ok, result} = ToolRegistry.filter_tools(%{category: :czech})
+      iex> is_list(result) or is_map(result)
+      true
   """
-  @spec filter_tools(map(), map()) :: {:ok, map()}
+  @spec filter_tools(map(), map()) :: {:ok, map() | [{module(), map()}]}
   def filter_tools(filters, pagination_opts \\ %{}) do
     GenServer.call(__MODULE__, {:filter_tools, filters, pagination_opts})
   end
 
   @doc """
   Get tool statistics for dashboard display.
+
+  Returns a map with `:total_tools`, `:category_distribution`,
+  `:auth_stats`, and `:api_style_distribution`.
+
+  ## Examples
+
+      iex> {:ok, stats} = ToolRegistry.get_statistics()
+      iex> is_integer(stats.total_tools)
+      true
   """
   @spec get_statistics() :: {:ok, map()}
   def get_statistics do
@@ -99,30 +174,104 @@ defmodule PrismaticOsintCore.ToolRegistry do
 
   @doc """
   Get all available categories.
+
+  ## Examples
+
+      iex> {:ok, categories} = ToolRegistry.get_categories()
+      iex> is_list(categories)
+      true
   """
   @spec get_categories() :: {:ok, [atom()]}
   def get_categories do
     GenServer.call(__MODULE__, :get_categories)
   end
 
+  @doc """
+  Get statistics for a specific category.
+
+  ## Examples
+
+      iex> {:ok, stats} = ToolRegistry.get_category_statistics(:czech)
+      iex> is_integer(stats.total_tools)
+      true
+  """
+  @spec get_category_statistics(atom()) :: {:ok, map()}
   def get_category_statistics(category) do
     GenServer.call(__MODULE__, {:get_category_statistics, category})
+  end
+
+  @doc """
+  Get the current tool count directly from ETS (no GenServer bottleneck).
+
+  ## Examples
+
+      iex> count = ToolRegistry.count_tools()
+      iex> is_integer(count) and count >= 0
+      true
+  """
+  @spec count_tools() :: non_neg_integer()
+  def count_tools do
+    case :ets.whereis(@tools_table) do
+      :undefined -> 0
+      _ref -> :ets.info(@tools_table, :size)
+    end
+  end
+
+  @doc """
+  Check if the registry is alive and has tools loaded.
+
+  ## Examples
+
+      iex> ToolRegistry.ready?()
+      true
+  """
+  @spec ready?() :: boolean()
+  def ready? do
+    GenServer.whereis(__MODULE__) != nil and count_tools() > 0
+  end
+
+  @doc """
+  Refresh the registry by re-running tool discovery.
+
+  This re-scans all discovery apps and registers any tools not yet in the registry.
+  Emits telemetry events for monitoring.
+
+  ## Examples
+
+      iex> ToolRegistry.refresh()
+      :ok
+  """
+  @spec refresh() :: :ok
+  def refresh do
+    GenServer.call(__MODULE__, :refresh, 30_000)
   end
 
   ## GenServer Implementation
 
   @impl true
   def init(_opts) do
+    start_time = System.monotonic_time()
+
     :ets.new(@tools_table, [:named_table, :public, :set, {:read_concurrency, true}])
     :ets.new(@search_table, [:named_table, :public, :bag, {:read_concurrency, true}])
     :ets.new(@categories_table, [:named_table, :public, :bag, {:read_concurrency, true}])
 
-    discover_legacy_tools()
+    {discovered, errors} = discover_tools()
 
     tool_count = :ets.info(@tools_table, :size)
-    Logger.info("ToolRegistry started with #{tool_count} tools")
+    duration = System.monotonic_time() - start_time
 
-    {:ok, %{}}
+    :telemetry.execute(
+      [:prismatic, :osint, :registry, :init],
+      %{duration: duration, tool_count: tool_count, discovered: discovered, errors: errors},
+      %{}
+    )
+
+    Logger.info(
+      "ToolRegistry started with #{tool_count} tools (discovered: #{discovered}, errors: #{errors})"
+    )
+
+    {:ok, %{last_refresh: DateTime.utc_now() |> DateTime.truncate(:second)}}
   end
 
   @impl true
@@ -153,7 +302,28 @@ defmodule PrismaticOsintCore.ToolRegistry do
   end
 
   @impl true
+  def handle_call(:refresh, _from, state) do
+    start_time = System.monotonic_time()
+    {discovered, errors} = discover_tools()
+    tool_count = :ets.info(@tools_table, :size)
+    duration = System.monotonic_time() - start_time
+
+    :telemetry.execute(
+      [:prismatic, :osint, :registry, :refresh],
+      %{duration: duration, tool_count: tool_count, discovered: discovered, errors: errors},
+      %{}
+    )
+
+    Logger.info(
+      "ToolRegistry refreshed: #{tool_count} tools (new: #{discovered}, errors: #{errors})"
+    )
+
+    {:reply, :ok, %{state | last_refresh: DateTime.utc_now() |> DateTime.truncate(:second)}}
+  end
+
+  @impl true
   def handle_call({:list_tools, opts}, _from, state) do
+    start_time = System.monotonic_time()
     tools = get_all_tools()
 
     result =
@@ -166,6 +336,13 @@ defmodule PrismaticOsintCore.ToolRegistry do
       end
 
     sorted = Enum.sort_by(result, fn {_mod, config} -> config.name end)
+
+    :telemetry.execute(
+      [:prismatic, :osint, :registry, :list],
+      %{duration: System.monotonic_time() - start_time, count: length(sorted)},
+      %{category: Map.get(opts, :category, :all)}
+    )
+
     {:reply, {:ok, sorted}, state}
   end
 
@@ -182,6 +359,7 @@ defmodule PrismaticOsintCore.ToolRegistry do
 
   @impl true
   def handle_call({:search_tools, query}, _from, state) do
+    start_time = System.monotonic_time()
     tools = get_all_tools()
     query_lower = String.downcase(query)
 
@@ -189,6 +367,12 @@ defmodule PrismaticOsintCore.ToolRegistry do
       Enum.filter(tools, fn {_module, config} ->
         Tool.matches_search?(config, query_lower)
       end)
+
+    :telemetry.execute(
+      [:prismatic, :osint, :registry, :search],
+      %{duration: System.monotonic_time() - start_time, count: length(matching)},
+      %{query: query}
+    )
 
     {:reply, {:ok, matching}, state}
   end
@@ -283,37 +467,65 @@ defmodule PrismaticOsintCore.ToolRegistry do
 
   ## Private Functions
 
-  defp discover_legacy_tools do
-    apps = [:prismatic_osint_sources]
-
-    Enum.each(apps, fn app ->
+  @spec discover_tools() :: {non_neg_integer(), non_neg_integer()}
+  defp discover_tools do
+    Enum.reduce(@discovery_apps, {0, 0}, fn app, {total_discovered, total_errors} ->
       case Application.spec(app, :modules) do
         nil ->
-          :ok
+          Logger.warning("ToolRegistry: Application #{app} not loaded, skipping discovery")
+          {total_discovered, total_errors}
 
         modules when is_list(modules) ->
-          modules
-          |> Enum.filter(&has_tool_config?/1)
-          |> Enum.each(fn module ->
-            try do
-              config = module.get_tool_config()
-              register_tool_internal(module, config)
-              build_search_index(config)
-              build_category_index(config)
-            rescue
-              _ -> :ok
-            end
-          end)
+          {discovered, errors} =
+            modules
+            |> Enum.filter(&has_tool_config?/1)
+            |> Enum.reduce({0, 0}, fn module, {disc, errs} ->
+              case discover_single_tool(module) do
+                :ok -> {disc + 1, errs}
+                :already_registered -> {disc, errs}
+                {:error, _reason} -> {disc, errs + 1}
+              end
+            end)
+
+          {total_discovered + discovered, total_errors + errors}
       end
     end)
   end
 
-  defp has_tool_config?(module) do
-    try do
-      function_exported?(module, :get_tool_config, 0)
-    rescue
-      _ -> false
+  @spec discover_single_tool(module()) :: :ok | :already_registered | {:error, term()}
+  defp discover_single_tool(module) do
+    config = module.get_tool_config()
+
+    # Skip if already registered (idempotent refresh)
+    case :ets.lookup(@tools_table, config.slug) do
+      [{_slug, ^module, _config}] ->
+        :already_registered
+
+      [] ->
+        register_tool_internal(module, config)
+        build_search_index(config)
+        build_category_index(config)
+        :ok
     end
+  rescue
+    e in [UndefinedFunctionError, FunctionClauseError, KeyError, ArgumentError] ->
+      Logger.warning(
+        "ToolRegistry: Failed to discover tool from #{inspect(module)}: " <>
+          "#{Exception.format(:error, e)}"
+      )
+
+      :telemetry.execute(
+        [:prismatic, :osint, :registry, :error],
+        %{count: 1},
+        %{module: module, error: Exception.message(e), phase: :discovery}
+      )
+
+      {:error, {:discovery_failed, module, Exception.message(e)}}
+  end
+
+  @spec has_tool_config?(module()) :: boolean()
+  defp has_tool_config?(module) do
+    Code.ensure_loaded?(module) and function_exported?(module, :get_tool_config, 0)
   end
 
   defp register_tool_internal(module, config) do

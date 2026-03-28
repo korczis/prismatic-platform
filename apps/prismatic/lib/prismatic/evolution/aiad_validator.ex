@@ -501,7 +501,7 @@ defmodule Prismatic.Evolution.AIADValidator do
       try do
         validator_def.module
         |> String.split(".")
-        |> Enum.map(&String.to_atom/1)
+        |> Enum.map(&String.to_existing_atom/1)
         |> Module.concat()
       rescue
         _ -> Prismatic.Evolution.AIADValidator.Validators

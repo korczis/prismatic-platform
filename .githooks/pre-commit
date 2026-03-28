@@ -6,7 +6,7 @@
 # Two-layer enforcement:
 #   Layer 1 (FAST): grep-based ZERO/SEAL scan on staged .ex/.exs files (~1s)
 #   Layer 2 (CANONICAL): mix check.precommit if mix is available (~30-60s)
-#     Includes: format, compile --warnings-as-errors, truth.validate, coverage.enforce
+#     Includes: format, compile --warnings-as-errors, truth.validate, check.doctrines --changed
 #
 # Reality: Only Layer 1 + Layer 2 checks actually block. If mix is unavailable,
 # only Layer 1 grep checks run. Full doctrine enforcement happens in CI via
@@ -60,7 +60,7 @@ echo "Layer 1 passed (grep-based ZERO/SEAL)"
 #   - format --check-formatted
 #   - compile --warnings-as-errors --force
 #   - truth.validate (catches stale doc claims)
-#   - coverage.enforce --check-only
+#   - check.doctrines --changed (9 pillars: ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DOCS/DEPS/RDME)
 #   - credo --mute-exit-status (advisory)
 if command -v mix &>/dev/null && [ -f "mix.exs" ]; then
   echo "Layer 2: Running mix check.precommit..."

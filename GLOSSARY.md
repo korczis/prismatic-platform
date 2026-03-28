@@ -930,19 +930,19 @@ Metric measuring technical debt. Current: 0 QDP (COMPLETE ELIMINATION). 905 QDP 
 Mandatory protocol for reducing [QDP](#qdp). Adaptive scaling based on total debt level. Progressive scaling with 5 phases. **See also**: [QDP](#qdp), [Adaptive Scaling](#adaptive-scaling)
 
 ### Quality Domains
-13 enforcement areas all at zero violations: Dialyzer, Credo, Compilation, DateTime Precision, Guard Functions, @impl Coverage (709 annotations), Memory Safety, Performance, Regression Prevention, Timing Patterns, TODO Management, Typespec Coverage, Unsafe Map Access. **See also**: [100/100 Quality Score](#100100-quality-score)
+13 enforcement areas: Dialyzer, Credo, Compilation, DateTime Precision, Guard Functions, @impl Coverage, Memory Safety, Performance, Regression Prevention, Timing Patterns, TODO Management, Typespec Coverage, Unsafe Map Access. Run `mix health.score` for current status. **See also**: [Quality Score](#quality-score)
 
 ### Quality Gates
 Automated checks before commit/deploy. Command: `mix quality.gates`. Includes: compilation, tests, Credo, Dialyzer. **See also**: [Pre-commit Hook](#pre-commit-hook)
 
 ### Quality Guardian
-[SEADF](#seadf-self-evolving-autonomous-development-framework) subsystem for real-time quality monitoring. Preserves 100/100 score. **See also**: [SEADF](#seadf-self-evolving-autonomous-development-framework)
+[SEADF](#seadf-self-evolving-autonomous-development-framework) subsystem for real-time quality monitoring. Run `mix health.score` for current value. **See also**: [SEADF](#seadf-self-evolving-autonomous-development-framework)
 
 ### Quality Integration
 Wave 3 pattern: opportunistic improvements during operations. **See also**: [Wave 3 Patterns](#wave-3-patterns)
 
 ### Quality Score
-Platform health metric. 100/100 = perfect. 13 domains evaluated. **See also**: [Quality Domains](#quality-domains)
+Platform health metric computed dynamically by `mix health.score`. 13 domains evaluated. **See also**: [Quality Domains](#quality-domains)
 
 ### Quantum Feature Development
 Parallel execution branch workflow. Location: `.claude/quantum_workflows/parallel_execution/`. **See also**: [Quantum Workflows](#quantum-workflows)
@@ -1496,26 +1496,10 @@ Czech court system integration levels:
 
 ## Metrics Reference
 
-### Quality Score: 100/100
-- **13/13 Perfect Domains**: All quality areas at zero violations
-- **905 QDP Eliminated**: Historical debt cleared (749 + 156)
-- **Zero Technical Debt**: Complete elimination
-- **709 @impl Annotations**: Full callback coverage
-
-### Platform Scale
-- **48 Umbrella Apps**
-- **7,343 Elixir Files**
-- **~1.79M Lines of Code**
-- **23,376 LOC Orchestrator**
-- **9,476 Documentation Files**
-- **2,008 Test Files**
-- **285 Agents**
-- **138+ Commands**
-- **101 Workflows**
-- **37 Pipelines**
-- **38+ Storage Adapters**
-- **250+ Czech Sources**
-- **14+ MCP Servers**
+All platform metrics are computed dynamically. Run these commands for current values:
+- `mix prismatic.stats.validate` -- umbrella apps, agents, commands, source/test files
+- `mix health.score` -- platform health score with component breakdown
+- `mix truth.report` -- comprehensive platform truth report
 
 ### Efficiency Metrics
 - **9.4x**: CASCADE Methodology efficiency

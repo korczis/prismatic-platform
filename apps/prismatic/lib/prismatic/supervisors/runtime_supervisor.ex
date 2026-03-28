@@ -217,7 +217,10 @@ defmodule Prismatic.Supervisors.RuntimeSupervisor do
 
       # Agent Infrastructure
       Prismatic.Agents.Registry,
-      Prismatic.Agents.Supervisor
+      Prismatic.Agents.Supervisor,
+
+      # Error Intelligence - frontend/runtime error ingestion pipeline
+      Prismatic.ErrorIntelligence.IngestionServer
     ]
 
     # Runtime Coordinator and DiskJanitor (non-test)

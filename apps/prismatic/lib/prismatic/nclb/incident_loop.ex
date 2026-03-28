@@ -63,7 +63,7 @@ defmodule Prismatic.NCLB.IncidentLoop do
         |> suggest_remediation()
       end)
 
-    %{
+    result = %{
       run_at: DateTime.utc_now() |> DateTime.to_iso8601(),
       incidents: classified,
       health_before: %{score: health.score, grade: health.grade},
@@ -74,6 +74,11 @@ defmodule Prismatic.NCLB.IncidentLoop do
         info: Enum.count(classified, &(&1.classification == :info))
       }
     }
+
+    # Persist to JSONL ledger for closed-loop tracking
+    persist(result)
+
+    result
   end
 
   @doc """
@@ -339,4 +344,114 @@ defmodule Prismatic.NCLB.IncidentLoop do
   end
 
   defp parse_num(str), do: str |> String.replace(",", "") |> String.to_integer()
+
+  @gaps_file "docs/reports/reality_gaps.jsonl"
+
+  @doc """
+  Persist detection run results to a JSONL ledger file.
+  Each line is one complete detection run with timestamp, health score, and all incidents.
+  """
+  @spec persist(map()) :: :ok | {:error, term()}
+  def persist(result) do
+    root = PlatformTruth.platform_root()
+    path = Path.join(root, @gaps_file)
+    path |> Path.dirname() |> File.mkdir_p!()
+
+    entry = %{
+      run_at: Map.get(result, :run_at, DateTime.utc_now() |> DateTime.to_iso8601()),
+      health_score: get_in(result, [:health_before, :score]),
+      health_grade: get_in(result, [:health_before, :grade]),
+      incident_count: length(Map.get(result, :incidents, [])),
+      summary: Map.get(result, :summary, %{}),
+      incidents:
+        Enum.map(Map.get(result, :incidents, []), fn i ->
+          %{
+            id: Map.get(i, :id),
+            type: Map.get(i, :type),
+            classification: Map.get(i, :classification),
+            description: Map.get(i, :description),
+            status: Map.get(i, :status)
+          }
+        end)
+    }
+
+    line = Jason.encode!(entry)
+    File.write!(path, line <> "\n", [:append])
+    :ok
+  rescue
+    e in [Jason.EncodeError, File.Error] ->
+      {:error, Exception.message(e)}
+  end
+
+  @doc """
+  Load historical detection runs from the JSONL ledger.
+  Returns most recent runs first.
+  """
+  @spec load_history() :: {:ok, [map()]} | {:error, term()}
+  def load_history do
+    root = PlatformTruth.platform_root()
+    path = Path.join(root, @gaps_file)
+
+    if File.exists?(path) do
+      runs =
+        path
+        |> File.read!()
+        |> String.split("\n", trim: true)
+        |> Enum.map(&Jason.decode!/1)
+        |> Enum.reverse()
+
+      {:ok, runs}
+    else
+      {:ok, []}
+    end
+  rescue
+    e in [Jason.DecodeError, File.Error] ->
+      {:error, Exception.message(e)}
+  end
+
+  @doc """
+  Compare current incidents against most recent stored run.
+  Shows which gaps were remediated, which persist, and which are new.
+  """
+  @spec check_remediated() :: map()
+  def check_remediated do
+    current = run_detection_loop()
+
+    case load_history() do
+      {:ok, [previous | _]} ->
+        prev_keys =
+          MapSet.new(
+            Enum.map(Map.get(previous, "incidents", []), fn i ->
+              "#{i["type"]}:#{i["description"]}"
+            end)
+          )
+
+        curr_keys =
+          MapSet.new(
+            Enum.map(Map.get(current, :incidents, []), fn i ->
+              "#{i.type}:#{i.description}"
+            end)
+          )
+
+        %{
+          remediated: MapSet.difference(prev_keys, curr_keys) |> MapSet.to_list(),
+          persisting: MapSet.intersection(prev_keys, curr_keys) |> MapSet.to_list(),
+          new: MapSet.difference(curr_keys, prev_keys) |> MapSet.to_list(),
+          current_score: get_in(current, [:health_before, :score]),
+          previous_score: previous["health_score"]
+        }
+
+      _ ->
+        %{
+          remediated: [],
+          persisting: [],
+          new:
+            Enum.map(Map.get(current, :incidents, []), fn i ->
+              "#{i.type}:#{i.description}"
+            end),
+          current_score: get_in(current, [:health_before, :score]),
+          previous_score: nil
+        }
+    end
+  end
 end

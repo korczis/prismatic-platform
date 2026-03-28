@@ -504,6 +504,7 @@ defmodule Prismatic.LLM.Router do
 
     case strategy do
       :cost_optimized -> route_cost_optimized(request, opts)
+      :local_first -> route_local_first(request, opts)
       :performance -> route_performance(request, opts)
       :capability -> route_by_capability(request, opts)
       :load_balanced -> route_load_balanced(request, opts)
@@ -595,12 +596,12 @@ defmodule Prismatic.LLM.Router do
       case complexity do
         :simple ->
           # Simple requests: try local models first
-          [:ollama, :lm_studio, :openai, :anthropic]
+          [:ollama, :llm_cpp, :lm_studio, :openai, :anthropic]
           |> Enum.reject(&(&1 in exclude))
 
         :moderate ->
           # Moderate requests: prefer cost-effective cloud models
-          [:anthropic, :openai, :ollama, :lm_studio]
+          [:anthropic, :openai, :ollama, :llm_cpp, :lm_studio]
           |> Enum.reject(&(&1 in exclude))
 
         :complex ->
@@ -610,6 +611,93 @@ defmodule Prismatic.LLM.Router do
       end
 
     select_first_healthy(candidates, opts)
+  end
+
+  # Local-first routing: always prefer local providers, fall back to remote only when needed.
+  # Respects privacy_mode (blocks remote entirely) and task profiles.
+  defp route_local_first(_request, opts) do
+    exclude = Keyword.get(opts, :exclude_providers, [])
+    privacy_mode = Keyword.get(opts, :privacy_mode, false)
+    config = Keyword.get_lazy(opts, :config, fn -> Prismatic.LLM.Config.load() end)
+    task_profile = Keyword.get(opts, :task_profile)
+
+    # Get required capabilities from task profile if available
+    required_caps =
+      if task_profile do
+        profile = Prismatic.LLM.TaskProfile.get!(task_profile)
+
+        if profile.require_privacy or config.privacy_mode do
+          # Privacy mode: local providers only
+          Keyword.put(opts, :privacy_mode, true)
+        end
+
+        profile.required_capabilities
+      else
+        Keyword.get(opts, :required_capabilities, [])
+      end
+
+    local_candidates = [:ollama, :llm_cpp, :lm_studio] |> Enum.reject(&(&1 in exclude))
+    remote_candidates = [:anthropic, :openai] |> Enum.reject(&(&1 in exclude))
+
+    # Filter by capability if requirements specified
+    local_candidates =
+      if required_caps != [] do
+        Enum.filter(local_candidates, fn provider ->
+          caps = Prismatic.LLM.Capabilities.for_provider(provider)
+          Prismatic.LLM.Capabilities.satisfies?(caps, required_caps)
+        end)
+      else
+        local_candidates
+      end
+
+    # Try local first
+    case select_first_healthy(local_candidates, opts) do
+      {:ok, provider} ->
+        Prismatic.LLM.Telemetry.emit_routing_decision(%{
+          strategy: :local_first,
+          selected_provider: provider,
+          task_profile: task_profile,
+          local_first: true,
+          path: :local
+        })
+
+        {:ok, provider}
+
+      {:error, _} when privacy_mode or config.privacy_mode ->
+        # Privacy mode: do not fall back to remote
+        {:error, :no_local_provider_available}
+
+      {:error, _} when config.disable_remote ->
+        {:error, :remote_providers_disabled}
+
+      {:error, _} ->
+        # Fall back to remote providers
+        remote_candidates =
+          if required_caps != [] do
+            Enum.filter(remote_candidates, fn provider ->
+              caps = Prismatic.LLM.Capabilities.for_provider(provider)
+              Prismatic.LLM.Capabilities.satisfies?(caps, required_caps)
+            end)
+          else
+            remote_candidates
+          end
+
+        case select_first_healthy(remote_candidates, opts) do
+          {:ok, provider} = result ->
+            Prismatic.LLM.Telemetry.emit_routing_decision(%{
+              strategy: :local_first,
+              selected_provider: provider,
+              task_profile: task_profile,
+              local_first: true,
+              path: :remote_fallback
+            })
+
+            result
+
+          error ->
+            error
+        end
+    end
   end
 
   # Performance routing: prefer low-latency providers
@@ -911,9 +999,12 @@ defmodule Prismatic.LLM.Router do
       |> Keyword.put(:required_capabilities, Map.get(constraints, :required_capabilities, []))
       |> Keyword.put(:max_latency_ms, Map.get(constraints, :max_latency_ms))
 
-    # Determine routing strategy based on constraints and complexity
+    # Determine routing strategy based on constraints, config, and complexity
+    config = Prismatic.LLM.Config.load()
+
     strategy =
       cond do
+        Map.get(constraints, :local_first, false) or config.local_first -> :local_first
         Map.has_key?(constraints, :required_capabilities) -> :capability
         Map.has_key?(constraints, :max_latency_ms) -> :performance
         Map.has_key?(constraints, :preferred_providers) -> :load_balanced

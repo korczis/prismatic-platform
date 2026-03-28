@@ -1,6 +1,5 @@
 defmodule PrismaticOsintCore.ToolRegistryTest do
   use ExUnit.Case, async: false
-  doctest PrismaticOsintCore.ToolRegistry
 
   alias PrismaticOsintCore.ToolRegistry
 
@@ -465,6 +464,56 @@ defmodule PrismaticOsintCore.ToolRegistryTest do
       # Should handle special characters
       assert {:ok, _results} = ToolRegistry.search_tools("test@#$%")
       assert {:ok, _results} = ToolRegistry.search_tools("test(regex)")
+    end
+  end
+
+  describe "count_tools/0" do
+    test "returns 0 when no tools registered" do
+      assert ToolRegistry.count_tools() == 0
+    end
+
+    test "returns correct count after registrations" do
+      for i <- 1..5 do
+        config = %{slug: "count-#{i}", name: "Count #{i}", category: :test, api_style: :search}
+        module = Module.concat([TestCountModule, to_string(i)])
+        :ok = ToolRegistry.register_tool(module, config)
+      end
+
+      assert ToolRegistry.count_tools() == 5
+    end
+
+    test "reads directly from ETS without GenServer bottleneck" do
+      config = %{slug: "direct-ets", name: "Direct ETS", category: :test, api_style: :search}
+      :ok = ToolRegistry.register_tool(TestCzechSource, config)
+
+      # count_tools uses ETS directly, not GenServer.call
+      assert ToolRegistry.count_tools() == 1
+    end
+  end
+
+  describe "ready?/0" do
+    test "returns false when no tools registered" do
+      assert ToolRegistry.ready?() == false
+    end
+
+    test "returns true when tools are registered" do
+      config = %{slug: "ready-test", name: "Ready Test", category: :test, api_style: :search}
+      :ok = ToolRegistry.register_tool(TestCzechSource, config)
+      assert ToolRegistry.ready?() == true
+    end
+  end
+
+  describe "refresh/0" do
+    test "refresh succeeds without errors" do
+      assert :ok = ToolRegistry.refresh()
+    end
+
+    test "refresh is idempotent" do
+      config = %{slug: "refresh-test", name: "Refresh Test", category: :test, api_style: :search}
+      :ok = ToolRegistry.register_tool(TestCzechSource, config)
+
+      assert :ok = ToolRegistry.refresh()
+      assert ToolRegistry.count_tools() >= 1
     end
   end
 

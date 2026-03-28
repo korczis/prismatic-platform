@@ -7,7 +7,8 @@ defmodule Mix.Tasks.Prismatic.Stats.Validate do
   Validates platform statistics across documentation files against filesystem reality.
 
   Computes authoritative counts by scanning the filesystem, then compares against
-  claims in CLAUDE.md, README.md, and AGENTS.md. Exits non-zero on discrepancies.
+  claims in CLAUDE.md, README.md, AGENTS.md, and additional files in .aiad/ and
+  .claude/ directories. Exits non-zero on discrepancies.
 
   ## Usage
 
@@ -23,6 +24,14 @@ defmodule Mix.Tasks.Prismatic.Stats.Validate do
   - Source files (*.ex in apps/*/lib/, recursive)
   - Test files (*_test.exs in apps/*/test/, recursive)
   - Pre-commit hooks (files in .githooks/pre-commit.d/)
+
+  ## Files Validated
+
+  - CLAUDE.md, README.md, AGENTS.md (root documentation)
+  - .aiad/README.md (AIAD standard documentation)
+  - .aiad/manifest.toml (AIAD manifest with entity counts)
+  - .claude/modules/core/core-platform.md (core platform module)
+  - .claude/README.md (Claude intelligence command center)
 
   ## Exit Codes
 
@@ -42,7 +51,7 @@ defmodule Mix.Tasks.Prismatic.Stats.Validate do
     verbose: :boolean
   ]
 
-  @doc_files ~w(CLAUDE.md README.md AGENTS.md)
+  @doc_files ~w(CLAUDE.md README.md AGENTS.md .aiad/README.md .aiad/manifest.toml .claude/modules/core/core-platform.md .claude/README.md)
 
   @type metric_name ::
           :umbrella_apps
@@ -162,6 +171,7 @@ defmodule Mix.Tasks.Prismatic.Stats.Validate do
   def count_aiad_agents(root) do
     Path.join([root, ".aiad", "agents", "**", "*.agent.md"])
     |> Path.wildcard()
+    |> Enum.reject(&String.contains?(&1, "/backups/"))
     |> length()
   end
 
@@ -258,7 +268,7 @@ defmodule Mix.Tasks.Prismatic.Stats.Validate do
   # ---------------------------------------------------------------------------
 
   @doc """
-  Extracts all numeric claims from CLAUDE.md, README.md, and AGENTS.md.
+  Extracts all numeric claims from all validated documentation files.
 
   Returns a flat list of claim maps, each containing the source file,
   metric name, and the claimed integer value.
@@ -334,7 +344,13 @@ defmodule Mix.Tasks.Prismatic.Stats.Validate do
       ~r/\*\*(?:AIAD\s+)?[Aa]gents?\*\*\s*\|\s*([\d,]+)/,
       ~r/([\d,]+)\s+(?:AIAD\s+)?agents?\s*\|/,
       ~r/\|\s*\*\*(?:AIAD\s+)?Agents?\*\*\s*\|\s*([\d,]+)/,
-      ~r/([\d,]+)\s+agents?\s*\|/
+      ~r/([\d,]+)\s+agents?\s*\|/,
+      # TOML: agents = 1091
+      ~r/^agents\s*=\s*([\d,]+)/m,
+      # Markdown bold label: **AIAD Agents**: 1,091
+      ~r/\*\*AIAD\s+Agents?\*\*:\s*([\d,]+)/,
+      # Comma-separated list: "1,091 agents, 228 commands"
+      ~r/([\d,]+)\s+agents?,/
     ])
   end
 
@@ -343,7 +359,13 @@ defmodule Mix.Tasks.Prismatic.Stats.Validate do
     extract_number(content, [
       ~r/([\d,]+)\s+(?:AIAD\s+)?commands?\s*\|/i,
       ~r/\|\s*\*\*Commands?\*\*\s*\|\s*([\d,]+)/,
-      ~r/([\d,]+)\s+\(AIAD\)/
+      ~r/([\d,]+)\s+\(AIAD\)/,
+      # TOML: commands = 228
+      ~r/^commands\s*=\s*([\d,]+)/m,
+      # Markdown bold label: **AIAD Commands**: 228
+      ~r/\*\*AIAD\s+Commands?\*\*:\s*([\d,]+)/,
+      # Comma-separated list: "228 AIAD commands,"
+      ~r/([\d,]+)\s+AIAD\s+commands?,/
     ])
   end
 
@@ -352,7 +374,11 @@ defmodule Mix.Tasks.Prismatic.Stats.Validate do
     extract_number(content, [
       ~r/([\d,]+)\s+apps?\s*\|/,
       ~r/\|\s*\*\*(?:Umbrella\s+)?Apps?\*\*\s*\|\s*([\d,]+)/,
-      ~r/([\d,]+)\s+(?:OTP\s+)?applications?\s/i
+      ~r/([\d,]+)\s+(?:OTP\s+)?applications?\s/i,
+      # Markdown bold label: **Umbrella Apps**: 142
+      ~r/\*\*Umbrella\s+Apps?\*\*:\s*([\d,]+)/,
+      # Comma-separated list: "142 umbrella apps,"
+      ~r/([\d,]+)\s+umbrella\s+apps?,/
     ])
   end
 
@@ -360,7 +386,9 @@ defmodule Mix.Tasks.Prismatic.Stats.Validate do
   defp extract_source_files_claim(content) do
     extract_number(content, [
       ~r/([\d,]+)\s+source\s+files?\s*\|/,
-      ~r/\|\s*\*\*Source\s+Files?\*\*\s*\|\s*([\d,]+)/
+      ~r/\|\s*\*\*Source\s+Files?\*\*\s*\|\s*([\d,]+)/,
+      # Comma-separated list: "17,606 source files,"
+      ~r/([\d,]+)\s+source\s+files?,/
     ])
   end
 
@@ -368,7 +396,9 @@ defmodule Mix.Tasks.Prismatic.Stats.Validate do
   defp extract_test_files_claim(content) do
     extract_number(content, [
       ~r/([\d,]+)\s+test\s+files?\s*\|/i,
-      ~r/\|\s*\*\*Test\s+Files?\*\*\s*\|\s*([\d,]+)/
+      ~r/\|\s*\*\*Test\s+Files?\*\*\s*\|\s*([\d,]+)/,
+      # End-of-line: "6,377 test files"
+      ~r/([\d,]+)\s+test\s+files?$/m
     ])
   end
 
@@ -376,7 +406,9 @@ defmodule Mix.Tasks.Prismatic.Stats.Validate do
   defp extract_hooks_claim(content) do
     extract_number(content, [
       ~r/([\d,]+)\s+pre-commit\s+hooks?/i,
-      ~r/\|\s*\*\*Pre-commit\s+Hooks?\*\*\s*\|\s*([\d,]+)/
+      ~r/\|\s*\*\*Pre-commit\s+Hooks?\*\*\s*\|\s*([\d,]+)/,
+      # Comma-separated: "21 pre-commit hooks (18-pillar),"
+      ~r/([\d,]+)\s+pre-commit\s+hooks?\s*\(/
     ])
   end
 
@@ -385,13 +417,14 @@ defmodule Mix.Tasks.Prismatic.Stats.Validate do
 
   defp extract_number(content, [pattern | rest]) do
     case Regex.run(pattern, content) do
-      [_, number_str] ->
-        number =
-          number_str
-          |> String.replace(",", "")
-          |> String.to_integer()
+      [_, number_str] when number_str != "" ->
+        cleaned = String.replace(number_str, ",", "")
 
-        {:ok, number}
+        if cleaned != "" and String.match?(cleaned, ~r/^\d+$/) do
+          {:ok, String.to_integer(cleaned)}
+        else
+          extract_number(content, rest)
+        end
 
       _no_match ->
         extract_number(content, rest)

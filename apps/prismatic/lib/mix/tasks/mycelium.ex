@@ -91,7 +91,9 @@ defmodule Mix.Tasks.Mycelium do
 
   @spec count_agents() :: non_neg_integer()
   defp count_agents do
-    Enum.count(Path.wildcard(".aiad/agents/**/*.agent.md"))
+    Path.wildcard(".aiad/agents/**/*.agent.md")
+    |> Enum.reject(&String.contains?(&1, "/backups/"))
+    |> Enum.count()
   end
 end
 
@@ -292,7 +294,10 @@ defmodule Mix.Tasks.Mycelium.Discover do
     #{IO.ANSI.cyan()}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━#{IO.ANSI.reset()}
     """)
 
-    agents = Path.wildcard(".aiad/agents/**/*.agent.md")
+    agents =
+      Path.wildcard(".aiad/agents/**/*.agent.md")
+      |> Enum.reject(&String.contains?(&1, "/backups/"))
+
     agents_count = Enum.count(agents)
     Mix.shell().info("  Total agents: #{agents_count}")
 

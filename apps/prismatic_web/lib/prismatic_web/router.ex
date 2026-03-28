@@ -1424,6 +1424,7 @@ defmodule PrismaticWeb.Router do
     live "/chaos", ChaosLive, :index
     live "/observability", ObservabilityLive, :index
     live "/error-feed", ErrorFeedLive, :index
+    live "/error-intelligence", ErrorIntelligenceLive, :index
     live "/supervision-tree", SupervisionTreeLive, :index
 
     # Generation 18 Safety Proofs Dashboard - Real-time Safety Monitoring
@@ -1675,6 +1676,9 @@ defmodule PrismaticWeb.Router do
     pipe_through :secure_api
 
     get "/health", ApiController, :health
+
+    # Error Intelligence - frontend error ingestion (no auth - browser reports)
+    post "/error-intelligence/ingest", ErrorIntelligenceController, :ingest
 
     # Glossary API (Foundation for Academy content composition)
     # NO Learn-specific endpoints - pure glossary operations only

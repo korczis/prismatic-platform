@@ -1,7 +1,7 @@
 # Agent Coordination Module
 
 ## Ecosystem Scale
-- 1,091 AIAD agents across all domains
+- 552 AIAD agents across all domains
 - 223 runtime agents
 - 20 color-team agents across 6 security teams
 - 228 AIAD commands

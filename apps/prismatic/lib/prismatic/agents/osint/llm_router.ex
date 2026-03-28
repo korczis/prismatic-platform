@@ -145,7 +145,8 @@ defmodule Prismatic.Agents.Osint.LLMRouter do
   @spec ollama_available?() :: boolean()
   def ollama_available? do
     case OllamaAdapter.health_check() do
-      :ok -> true
+      {:ok, %{status: :healthy}} -> true
+      {:ok, _} -> true
       {:error, _} -> false
     end
   end
@@ -194,7 +195,7 @@ defmodule Prismatic.Agents.Osint.LLMRouter do
     model = model_for_task(task_type)
 
     case OllamaAdapter.health_check() do
-      :ok ->
+      {:ok, _health_info} ->
         Logger.debug("Routing #{task_type} to Ollama model #{model}")
 
         OllamaAdapter.chat(

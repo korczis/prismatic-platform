@@ -60,6 +60,10 @@ defmodule Prismatic.LLM.Adapters.ClaudeAdapter do
       stream |> Enum.each(fn chunk -> IO.write(chunk) end)
   """
 
+  @behaviour Prismatic.LLM.ProviderBehaviour
+
+  alias Prismatic.LLM.{Request, Response, Capabilities}
+
   require Logger
 
   # Anthropic API configuration
@@ -69,8 +73,66 @@ defmodule Prismatic.LLM.Adapters.ClaudeAdapter do
   @default_max_tokens 4096
   @default_temperature 1.0
 
-  @spec chat(term(), term()) :: term()
-  def chat(messages, context \\ %{}, opts \\ []) do
+  # --- ProviderBehaviour callbacks ---
+
+  @impl true
+  def name, do: :anthropic
+
+  @impl true
+  def capabilities, do: Capabilities.for_provider(:anthropic)
+
+  @impl true
+  @spec chat(Request.t()) :: {:ok, Response.t()} | {:error, Response.t()}
+  def chat(%Request{} = request) do
+    messages = Request.to_messages(request)
+    model = request.model || @default_model
+    opts = [model: model]
+    opts = if request.temperature, do: [{:temperature, request.temperature} | opts], else: opts
+    opts = if request.max_tokens, do: [{:max_tokens, request.max_tokens} | opts], else: opts
+
+    case chat_legacy(messages, %{}, opts) do
+      {:ok, content} ->
+        {:ok, Response.success(content, model: model, provider: :anthropic)}
+
+      {:error, reason} ->
+        {:error, Response.error(:provider_error, "Claude error: #{inspect(reason)}")}
+    end
+  end
+
+  @impl true
+  @spec stream(Request.t()) :: {:ok, Enumerable.t()} | {:error, Response.t()}
+  def stream(%Request{} = request) do
+    messages = Request.to_messages(request)
+    model = request.model || @default_model
+    opts = [model: model]
+    opts = if request.temperature, do: [{:temperature, request.temperature} | opts], else: opts
+
+    case stream_legacy(messages, %{}, opts) do
+      {:ok, s} -> {:ok, s}
+      {:error, reason} -> {:error, Response.error(:provider_error, inspect(reason))}
+    end
+  end
+
+  @impl true
+  def health_check do
+    case get_api_key() do
+      {:ok, _} -> {:ok, %{status: :healthy, details: %{}}}
+      {:error, _} -> {:ok, %{status: :unhealthy, error: :missing_api_key, details: %{}}}
+    end
+  end
+
+  # --- Legacy interface ---
+
+  def chat(messages, context, opts) when is_list(messages),
+    do: chat_legacy(messages, context, opts)
+
+  def stream(messages, context, opts) when is_list(messages),
+    do: stream_legacy(messages, context, opts)
+
+  def health_check(opts) when is_list(opts), do: health_check_legacy(opts)
+
+  @spec chat_legacy(term(), term()) :: term()
+  def chat_legacy(messages, context \\ %{}, opts \\ []) do
     start_time = System.monotonic_time(:millisecond)
 
     with {:ok, api_key} <- get_api_key(),
@@ -93,20 +155,24 @@ defmodule Prismatic.LLM.Adapters.ClaudeAdapter do
     end
   end
 
-  @spec stream(term(), term()) :: term()
-  def stream(messages, context \\ %{}, opts \\ []) do
+  @spec stream_legacy(term(), term()) :: term()
+  def stream_legacy(messages, context \\ %{}, opts \\ []) do
     with {:ok, api_key} <- get_api_key(),
          {:ok, request_body} <- build_request(messages, opts, stream: true) do
       stream_api_request(api_key, request_body, context)
     end
   end
 
-  @spec health_check(term()) :: term()
-  def health_check(opts \\ []) do
+  @spec health_check_legacy(term()) :: term()
+  def health_check_legacy(opts \\ []) do
     case get_api_key() do
       {:ok, _api_key} ->
         # Simple ping to verify API connectivity
-        case chat([%{role: "user", content: "Hello"}], %{}, Keyword.merge(opts, max_tokens: 10)) do
+        case chat_legacy(
+               [%{role: "user", content: "Hello"}],
+               %{},
+               Keyword.merge(opts, max_tokens: 10)
+             ) do
           {:ok, _response} -> :ok
           {:error, reason} -> {:error, reason}
         end

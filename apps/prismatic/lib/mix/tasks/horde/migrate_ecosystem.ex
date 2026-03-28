@@ -435,7 +435,7 @@ defmodule Mix.Tasks.Horde.MigrateEcosystem do
   defp parse_cluster_nodes(nodes_str) do
     nodes_str
     |> String.split(",")
-    |> Enum.map(&String.to_atom/1)
+    |> Enum.map(&String.to_existing_atom/1)
   end
 
   defp calculate_apex_distribution(cluster_nodes) do

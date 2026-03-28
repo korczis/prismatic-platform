@@ -18,7 +18,6 @@ defmodule PrismaticWeb.DD.DashboardLive do
   require Logger
 
   @impl true
-  # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
   # PrismaticDd is started via supervision tree - no need for ensure_all_started
   def mount(_params, _session, socket) do
     socket =
@@ -28,7 +27,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
 
     {:ok, socket}
   rescue
-    e ->
+    e in [RuntimeError, ArgumentError, ErlangError, KeyError, FunctionClauseError] ->
       Logger.warning("#{__MODULE__} mount failed: #{inspect(e)}")
 
       {:ok,
@@ -181,7 +180,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
               Graph
             </.link>
             <.link
-              navigate={~p"/perimeter"}
+              navigate={~p"/hub/perimeter"}
               class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-gray-500 hover:text-gray-300 hover:border-b-2 hover:border-white/10 text-gray-400 hover:text-gray-200 whitespace-nowrap"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -204,7 +203,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
               Pipeline
             </.link>
             <.link
-              navigate={~p"/corporate-dd"}
+              navigate={~p"/hub/dd/capital"}
               class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-gray-500 hover:text-gray-300 hover:border-b-2 hover:border-white/10 text-gray-400 hover:text-gray-200 whitespace-nowrap"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -215,7 +214,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
                   d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
                 />
               </svg>
-              Corporate DD
+              Capital
             </.link>
           </nav>
         </div>
@@ -595,7 +594,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
     <!-- Platform Navigation -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4 mb-6 sm:mb-8">
           <.link
-            navigate={~p"/dashboard"}
+            navigate={~p"/hub/dashboard"}
             class="bg-white/[0.03] rounded-lg shadow p-4 hover:shadow-lg hover:ring-2 hover:ring-blue-500/50 transition-all group block"
           >
             <div class="flex flex-col items-center text-center gap-2">
@@ -618,7 +617,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
             </div>
           </.link>
           <.link
-            navigate={~p"/perimeter"}
+            navigate={~p"/hub/perimeter"}
             class="bg-white/[0.03] rounded-lg shadow p-4 hover:shadow-lg hover:ring-2 hover:ring-green-500/50 transition-all group block"
           >
             <div class="flex flex-col items-center text-center gap-2">
@@ -641,7 +640,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
             </div>
           </.link>
           <.link
-            navigate={~p"/investigations"}
+            navigate={~p"/hub/investigations"}
             class="bg-white/[0.03] rounded-lg shadow p-4 hover:shadow-lg hover:ring-2 hover:ring-amber-500/50 transition-all group block"
           >
             <div class="flex flex-col items-center text-center gap-2">
@@ -664,7 +663,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
             </div>
           </.link>
           <.link
-            navigate={~p"/health"}
+            navigate={~p"/hub/health-dashboard"}
             class="bg-white/[0.03] rounded-lg shadow p-4 hover:shadow-lg hover:ring-2 hover:ring-red-500/50 transition-all group block"
           >
             <div class="flex flex-col items-center text-center gap-2">

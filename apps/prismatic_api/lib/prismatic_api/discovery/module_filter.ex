@@ -38,9 +38,6 @@ defmodule PrismaticApi.Discovery.ModuleFilter do
     PrismaticEvil,
 
     # Destructive/dangerous operations
-    PrismaticAnnihilation,
-    PrismaticSuppression,
-
     # System override mechanisms
     PrismaticOverride,
     PrismaticManipulation

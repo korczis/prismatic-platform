@@ -78,7 +78,7 @@ defmodule PrismaticWeb.Components.Navigation do
               type="button"
               class="inline-flex items-center p-2 text-gray-400 rounded-lg sm:hidden hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-white/10"
             >
-              <span class="sr-only">{gettext("Open sidebar")}</span>
+              <span class="sr-only">Open sidebar</span>
               <svg class="w-5 h-5" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20">
                 <path
                   clip-rule="evenodd"
@@ -111,7 +111,7 @@ defmodule PrismaticWeb.Components.Navigation do
             target="_blank"
             rel="noopener noreferrer"
             class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-400 hover:text-white bg-gray-800/50 hover:bg-gray-800 rounded-lg border border-gray-700 transition-colors"
-            title={gettext("View on GitHub")}
+            title="View on GitHub"
           >
             <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
               <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
@@ -123,7 +123,7 @@ defmodule PrismaticWeb.Components.Navigation do
           <.link
             navigate="/hub/commits"
             class="hidden md:inline-flex items-center px-2.5 py-1 text-xs font-semibold text-emerald-400 bg-emerald-900/20 hover:bg-emerald-900/30 rounded-full border border-emerald-500/20 transition-colors"
-            title={gettext("View changelog")}
+            title="View changelog"
           >
             {Prismatic.Version.to_display()}
           </.link>
@@ -144,7 +144,7 @@ defmodule PrismaticWeb.Components.Navigation do
                 method="delete"
                 class="text-sm text-gray-400 hover:text-white transition-colors"
               >
-                {gettext("Sign out")}
+                Sign out
               </.link>
             </div>
           <% else %>
@@ -152,7 +152,7 @@ defmodule PrismaticWeb.Components.Navigation do
               navigate="/login"
               class="inline-flex items-center px-3 py-1.5 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-colors"
             >
-              {gettext("Sign In")}
+              Sign In
             </.link>
           <% end %>
 
@@ -162,7 +162,7 @@ defmodule PrismaticWeb.Components.Navigation do
             type="button"
             class="hidden sm:inline-flex items-center p-2 w-10 h-10 justify-center text-sm text-gray-400 rounded-lg lg:hidden hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-white/10"
           >
-            <span class="sr-only">{gettext("Open main menu")}</span>
+            <span class="sr-only">Open main menu</span>
             <svg class="w-5 h-5" fill="none" viewBox="0 0 17 14">
               <path
                 stroke="currentColor"
@@ -196,7 +196,7 @@ defmodule PrismaticWeb.Components.Navigation do
                     d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"
                   />
                 </svg>
-                {gettext("Platform")}
+                Platform
                 <svg
                   class="w-3 h-3 transition-transform"
                   x-bind:class="open ? 'rotate-180' : ''"
@@ -224,7 +224,7 @@ defmodule PrismaticWeb.Components.Navigation do
                 x-cloak
               >
                 <div class="px-3 py-1.5 text-xs font-semibold text-indigo-400 uppercase tracking-wider">
-                  {gettext("Intelligence")}
+                  Intelligence
                 </div>
                 <.link navigate="/hub/dd" class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-indigo-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -235,7 +235,7 @@ defmodule PrismaticWeb.Components.Navigation do
                       d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
                     />
                   </svg>
-                  {gettext("Due Diligence")}
+                  Due Diligence
                 </.link>
                 <.link navigate="/hub/osint" class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-blue-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -263,11 +263,11 @@ defmodule PrismaticWeb.Components.Navigation do
                       d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714a2.25 2.25 0 00.659 1.591L19 14.5m0 0l-1.47 4.409a2.25 2.25 0 01-2.133 1.541H8.603a2.25 2.25 0 01-2.134-1.541L5 14.5m14 0H5"
                     />
                   </svg>
-                  {gettext("Interactive Labs")}
+                  Interactive Labs
                 </.link>
                 <div class="my-1.5 border-t border-white/5"></div>
                 <div class="px-3 py-1.5 text-xs font-semibold text-indigo-400 uppercase tracking-wider">
-                  {gettext("Ecosystem")}
+                  Ecosystem
                 </div>
                 <.link navigate="/hub/dashboard" class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-sky-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -278,7 +278,7 @@ defmodule PrismaticWeb.Components.Navigation do
                       d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"
                     />
                   </svg>
-                  {gettext("Apps")}
+                  Apps
                 </.link>
                 <.link navigate="/hub/perimeter" class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -289,11 +289,11 @@ defmodule PrismaticWeb.Components.Navigation do
                       d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
                     />
                   </svg>
-                  {gettext("Perimeter (EASM)")}
+                  Perimeter (EASM)
                 </.link>
                 <div class="my-1.5 border-t border-white/5"></div>
                 <div class="px-3 py-1.5 text-xs font-semibold text-indigo-400 uppercase tracking-wider">
-                  {gettext("Operations")}
+                  Operations
                 </div>
                 <.link navigate="/hub/mcp" class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-cyan-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -304,7 +304,7 @@ defmodule PrismaticWeb.Components.Navigation do
                       d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
                     />
                   </svg>
-                  {gettext("MCP Dashboard")}
+                  MCP Dashboard
                 </.link>
                 <.link navigate="/hub/ops/center" class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-amber-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -321,7 +321,7 @@ defmodule PrismaticWeb.Components.Navigation do
                       d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
                     />
                   </svg>
-                  {gettext("Ops Center")}
+                  Ops Center
                 </.link>
                 <.link navigate="/hub/health-dashboard" class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-rose-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -332,7 +332,7 @@ defmodule PrismaticWeb.Components.Navigation do
                       d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
                     />
                   </svg>
-                  {gettext("Health")}
+                  Health
                 </.link>
                 <.link navigate="/hub/health/platform" class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-blue-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -343,7 +343,7 @@ defmodule PrismaticWeb.Components.Navigation do
                       d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
                     />
                   </svg>
-                  {gettext("Platform Health")}
+                  Platform Health
                 </.link>
               </div>
             </li>
@@ -363,7 +363,7 @@ defmodule PrismaticWeb.Components.Navigation do
                     d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"
                   />
                 </svg>
-                {gettext("Developers")}
+                Developers
                 <svg
                   class="w-3 h-3 transition-transform"
                   x-bind:class="open ? 'rotate-180' : ''"
@@ -399,7 +399,7 @@ defmodule PrismaticWeb.Components.Navigation do
                       d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
                     />
                   </svg>
-                  {gettext("Developer Hub")}
+                  Developer Hub
                 </.link>
                 <.link navigate="/hub/agents" class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-violet-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -410,7 +410,7 @@ defmodule PrismaticWeb.Components.Navigation do
                       d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"
                     />
                   </svg>
-                  {gettext("Agents")}
+                  Agents
                 </.link>
                 <.link navigate="/hub/api" class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-teal-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -421,7 +421,7 @@ defmodule PrismaticWeb.Components.Navigation do
                       d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
                     />
                   </svg>
-                  {gettext("API Reference")}
+                  API Reference
                 </.link>
                 <.link navigate="/hub/ide" class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-purple-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -444,7 +444,7 @@ defmodule PrismaticWeb.Components.Navigation do
                       d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
                     />
                   </svg>
-                  {gettext("Prompts")}
+                  Prompts
                 </.link>
                 <.link navigate="/hub/llm" class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-cyan-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -455,7 +455,7 @@ defmodule PrismaticWeb.Components.Navigation do
                       d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"
                     />
                   </svg>
-                  {gettext("LLM Tools")}
+                  LLM Tools
                 </.link>
                 <.link navigate="/hub/analytics/dashboard" class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-orange-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -466,7 +466,7 @@ defmodule PrismaticWeb.Components.Navigation do
                       d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
                     />
                   </svg>
-                  {gettext("Analytics")}
+                  Analytics
                 </.link>
               </div>
             </li>
@@ -486,7 +486,7 @@ defmodule PrismaticWeb.Components.Navigation do
                     d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
                   />
                 </svg>
-                {gettext("Learn")}
+                Learn
                 <svg
                   class="w-3 h-3 transition-transform"
                   x-bind:class="open ? 'rotate-180' : ''"
@@ -523,7 +523,7 @@ defmodule PrismaticWeb.Components.Navigation do
                       d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"
                     />
                   </svg>
-                  {gettext("Academy")}
+                  Academy
                 </.link>
                 <.link navigate="/glossary" class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-teal-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -534,7 +534,7 @@ defmodule PrismaticWeb.Components.Navigation do
                       d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
                     />
                   </svg>
-                  {gettext("Glossary")}
+                  Glossary
                 </.link>
                 <.link navigate="/blog" class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-cyan-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -545,7 +545,7 @@ defmodule PrismaticWeb.Components.Navigation do
                       d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"
                     />
                   </svg>
-                  {gettext("Blog")}
+                  Blog
                 </.link>
                 <.link navigate="/hub/investigations" class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-green-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -556,7 +556,7 @@ defmodule PrismaticWeb.Components.Navigation do
                       d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
                     />
                   </svg>
-                  {gettext("Investigations")}
+                  Investigations
                 </.link>
                 <div class="my-1.5 border-t border-white/5"></div>
                 <.link navigate="/hub/blackboard" class={@dropdown_item_classes}>
@@ -568,7 +568,7 @@ defmodule PrismaticWeb.Components.Navigation do
                       d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
                     />
                   </svg>
-                  {gettext("Blackboard")}
+                  Blackboard
                 </.link>
                 <.link navigate="/hub/academy" class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-lime-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -579,7 +579,7 @@ defmodule PrismaticWeb.Components.Navigation do
                       d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"
                     />
                   </svg>
-                  {gettext("Knowledge Hub")}
+                  Knowledge Hub
                 </.link>
               </div>
             </li>
@@ -599,7 +599,7 @@ defmodule PrismaticWeb.Components.Navigation do
                     d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
                   />
                 </svg>
-                {gettext("System")}
+                System
                 <svg
                   class="w-3 h-3 transition-transform"
                   x-bind:class="open ? 'rotate-180' : ''"
@@ -630,7 +630,7 @@ defmodule PrismaticWeb.Components.Navigation do
                   <svg class="w-4 h-4 text-violet-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
                   </svg>
-                  {gettext("Living Intelligence")}
+                  Living Intelligence
                 </.link>
                 <.link navigate="/hub/system/cpu" class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-blue-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -641,7 +641,7 @@ defmodule PrismaticWeb.Components.Navigation do
                       d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"
                     />
                   </svg>
-                  {gettext("System CPU")}
+                  System CPU
                 </.link>
                 <.link navigate="/hub/system/memory" class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-green-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -652,7 +652,7 @@ defmodule PrismaticWeb.Components.Navigation do
                       d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
                     />
                   </svg>
-                  {gettext("System Memory")}
+                  System Memory
                 </.link>
                 <.link navigate="/hub/system/storage" class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-amber-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -663,7 +663,7 @@ defmodule PrismaticWeb.Components.Navigation do
                       d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"
                     />
                   </svg>
-                  {gettext("System Storage")}
+                  System Storage
                 </.link>
                 <div class="my-1.5 border-t border-white/5"></div>
                 <.link navigate="/hub/analytics/operations" class={@dropdown_item_classes}>
@@ -675,7 +675,7 @@ defmodule PrismaticWeb.Components.Navigation do
                       d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
                     />
                   </svg>
-                  {gettext("Operations Analytics")}
+                  Operations Analytics
                 </.link>
                 <.link navigate="/hub/analytics/latency" class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-yellow-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -686,7 +686,7 @@ defmodule PrismaticWeb.Components.Navigation do
                       d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
                     />
                   </svg>
-                  {gettext("Latency Analytics")}
+                  Latency Analytics
                 </.link>
               </div>
             </li>
@@ -1884,7 +1884,7 @@ defmodule PrismaticWeb.Components.Navigation do
         @click.outside="open = false"
         type="button"
         class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-gray-400 hover:text-white bg-gray-800/50 hover:bg-gray-800 rounded-lg border border-gray-700 transition-colors"
-        aria-label={gettext("Language")}
+        aria-label="Language"
         aria-expanded="false"
         x-bind:aria-expanded="open"
       >

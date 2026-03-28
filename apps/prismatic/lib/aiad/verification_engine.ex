@@ -260,7 +260,11 @@ defmodule AIAD.VerificationEngine do
 
     # Use GitTrees for O(1) indexed lookup instead of O(n) filesystem traversal
     {:ok, all_files} = PrismaticCore.GitTrees.list_files(agents_dir, extension: ".agent.md")
-    agent_files = Enum.filter(all_files, &File.regular?/1)
+
+    agent_files =
+      all_files
+      |> Enum.reject(&String.contains?(&1, "/backups/"))
+      |> Enum.filter(&File.regular?/1)
 
     case agent_files do
       [] ->

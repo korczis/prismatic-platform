@@ -31,10 +31,23 @@
           OSINT Toolbox
         </h1>
         <p class="mt-2 text-sm sm:text-base text-gray-400">
-          <%= if @loading do %>
-            Loading dynamic tool registry...
-          <% else %>
-            {length(@filtered_tools)} of {length(@tools)} OSINT tools available
+          <%= cond do %>
+            <% @loading -> %>
+              <span class="inline-flex items-center">
+                <span class="inline-block w-4 h-4 mr-2 border-2 border-blue-600 border-t-transparent rounded-full animate-spin">
+                </span>
+                Loading tool registry...
+              </span>
+            <% @refreshing -> %>
+              <span class="inline-flex items-center">
+                <span class="inline-block w-4 h-4 mr-2 border-2 border-blue-600 border-t-transparent rounded-full animate-spin">
+                </span>
+                Refreshing tools...
+              </span>
+            <% @error != nil -> %>
+              <span class="text-red-400">Registry error - see details below</span>
+            <% true -> %>
+              {length(@filtered_tools)} of {@tool_count} OSINT tools available
           <% end %>
         </p>
       </div>
@@ -51,7 +64,7 @@
 
           <div class="text-center">
             <div class="text-2xl font-bold text-green-400">
-              {Map.get(@statistics.auth_stats || %{}, :free, 0)}
+              {Map.get(Map.get(@statistics, :auth_stats, %{}), :free, 0)}
             </div>
             <div class="text-sm text-gray-400">No Auth</div>
           </div>
@@ -217,10 +230,10 @@
     <div class="lg:col-span-2">
       <button
         phx-click="refresh_tools"
-        disabled={@loading}
+        disabled={@loading or @refreshing}
         class="w-full inline-flex justify-center items-center px-4 py-2 border border-gray-600 shadow-sm text-sm font-medium rounded-md text-gray-300 bg-gray-800 hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
       >
-        <%= if @loading do %>
+        <%= if @loading or @refreshing do %>
           <div class="inline-block w-4 h-4 mr-2 border-2 border-blue-600 border-t-transparent rounded-full animate-spin">
           </div>
         <% else %>
@@ -340,7 +353,6 @@
             <button
               phx-click="search"
               phx-value-query=""
-              onclick="document.getElementById('search').value = ''; this.form.category.value = 'all'; this.form.auth.value = 'all';"
               class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
             >
               Clear Filters

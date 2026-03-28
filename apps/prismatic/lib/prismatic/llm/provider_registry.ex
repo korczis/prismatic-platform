@@ -75,15 +75,17 @@ defmodule Prismatic.LLM.ProviderRegistry do
 
   require Logger
 
-  # Provider modules mapping (modern providers with streaming support)
+  # Provider modules mapping (all providers including local)
   @providers %{
     openai: Prismatic.LLM.Adapters.OpenAIAdapter,
     anthropic: Prismatic.LLM.Adapters.ClaudeAdapter,
     claude: Prismatic.LLM.Adapters.ClaudeAdapter,
-    ollama: Prismatic.LLM.Adapters.OllamaAdapter
+    ollama: Prismatic.LLM.Adapters.OllamaAdapter,
+    llm_cpp: Prismatic.LLM.Adapters.LlmCppAdapter,
+    lm_studio: Prismatic.LLM.Adapters.LMStudioAdapter
   }
 
-  # Provider metadata (modern providers with streaming support)
+  # Provider metadata (all providers including local)
   @provider_metadata %{
     openai: %{
       name: "OpenAI",
@@ -111,6 +113,22 @@ defmodule Prismatic.LLM.ProviderRegistry do
     },
     ollama: %{
       name: "Ollama",
+      type: :local,
+      cost_tier: :free,
+      latency: :variable,
+      requires_api_key: false,
+      env_var: nil
+    },
+    llm_cpp: %{
+      name: "llama.cpp",
+      type: :local,
+      cost_tier: :free,
+      latency: :variable,
+      requires_api_key: false,
+      env_var: nil
+    },
+    lm_studio: %{
+      name: "LM Studio",
       type: :local,
       cost_tier: :free,
       latency: :variable,
