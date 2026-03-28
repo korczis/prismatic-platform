@@ -191,6 +191,9 @@ defmodule PrismaticDd.Graph.Store do
     # Sync to KuzuDB graph database
     sync_relationship_to_kuzu(rel)
 
+    # Broadcast change for LiveView real-time updates
+    broadcast_change({:relationship_saved, rel})
+
     {:reply, {:ok, rel}, state}
   end
 
@@ -202,6 +205,7 @@ defmodule PrismaticDd.Graph.Store do
         remove_from_index(@ets_index_from, rel.from_id, id)
         remove_from_index(@ets_index_to, rel.to_id, id)
         persist_to_disk()
+        broadcast_change({:relationship_deleted, id})
         {:reply, :ok, state}
 
       [] ->
@@ -222,10 +226,21 @@ defmodule PrismaticDd.Graph.Store do
     end)
 
     persist_to_disk()
+    broadcast_change({:relationships_deleted_for_entity, entity_id})
     {:reply, :ok, state}
   end
 
   # Private functions
+
+  @dd_graph_topic "dd:graph"
+
+  defp broadcast_change(message) do
+    Phoenix.PubSub.broadcast(Prismatic.PubSub, @dd_graph_topic, message)
+  rescue
+    e in [ArgumentError, RuntimeError] ->
+      Logger.warning("[GraphStore] PubSub broadcast failed: #{Exception.message(e)}")
+      :ok
+  end
 
   defp graph_file do
     Path.join(PrismaticDd.Application.data_dir(), "graph.json")

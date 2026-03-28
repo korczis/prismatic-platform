@@ -129,4 +129,27 @@ defmodule PrismaticDd.Entity.StoreTest do
       assert results == []
     end
   end
+
+  describe "PubSub broadcasts" do
+    test "broadcasts :entity_saved on save" do
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "dd:entities")
+      entity = Entity.person("PubSub Broadcast Test")
+      {:ok, saved} = Store.save(entity)
+
+      assert_receive {:entity_saved, ^saved}, 1000
+    end
+
+    test "broadcasts :entity_deleted on delete" do
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "dd:entities")
+      entity = Entity.person("PubSub Delete Test")
+      {:ok, _saved} = Store.save(entity)
+
+      # Consume the save broadcast
+      assert_receive {:entity_saved, _}, 1000
+
+      :ok = Store.delete(entity.id)
+      assert_receive {:entity_deleted, id}, 1000
+      assert id == entity.id
+    end
+  end
 end

@@ -14,6 +14,8 @@ defmodule PrismaticWeb.DD.GraphLive do
 
   use PrismaticWeb, :live_view
 
+  alias PrismaticDd.Graph.Relationship
+
   require Logger
 
   @impl true
@@ -27,14 +29,23 @@ defmodule PrismaticWeb.DD.GraphLive do
           []
       end
 
+    # Subscribe to real-time entity and relationship changes
+    if connected?(socket) do
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "dd:entities")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "dd:graph")
+    end
+
     socket =
       socket
       |> assign(:page_title, "Graph Explorer")
       |> assign(:search_query, "")
+      |> assign(:search_results, [])
       |> assign(:selected_entity, nil)
       |> assign(:depth, 2)
       |> assign(:exploration, nil)
       |> assign(:all_entities, entities)
+      |> assign(:entity_page, 1)
+      |> assign(:filter_entity_type, nil)
       |> assign(:filter_rel_types, [])
       |> assign(:available_rel_types, [])
 
@@ -131,6 +142,22 @@ defmodule PrismaticWeb.DD.GraphLive do
   end
 
   @impl true
+  def handle_event("filter_entity_type", %{"type" => type}, socket) do
+    filter =
+      case type do
+        "all" -> nil
+        t -> t
+      end
+
+    {:noreply, assign(socket, filter_entity_type: filter, entity_page: 1)}
+  end
+
+  @impl true
+  def handle_event("load_more_entities", _params, socket) do
+    {:noreply, assign(socket, :entity_page, socket.assigns.entity_page + 1)}
+  end
+
+  @impl true
   def handle_event("clear_rel_filter", _params, socket) do
     socket =
       socket
@@ -138,6 +165,64 @@ defmodule PrismaticWeb.DD.GraphLive do
       |> push_filtered_graph()
 
     {:noreply, socket}
+  end
+
+  # PubSub: Real-time entity updates from pipeline
+  @impl true
+  def handle_info({:entity_saved, entity}, socket) do
+    all = socket.assigns.all_entities
+    updated = [entity | Enum.reject(all, &(&1.id == entity.id))]
+    {:noreply, assign(socket, :all_entities, updated)}
+  end
+
+  @impl true
+  def handle_info({:entity_deleted, id}, socket) do
+    all = Enum.reject(socket.assigns.all_entities, &(&1.id == id))
+
+    socket =
+      socket
+      |> assign(:all_entities, all)
+      |> then(fn s ->
+        if s.assigns.selected_entity && s.assigns.selected_entity.id == id do
+          assign(s, selected_entity: nil, exploration: nil)
+        else
+          s
+        end
+      end)
+
+    {:noreply, socket}
+  end
+
+  # PubSub: Real-time relationship updates - refresh graph if relevant
+  @impl true
+  def handle_info({:relationship_saved, rel}, socket) do
+    case socket.assigns.selected_entity do
+      nil ->
+        {:noreply, socket}
+
+      selected ->
+        if rel.from_id == selected.id or rel.to_id == selected.id do
+          {:noreply, explore_graph(socket, selected.id, socket.assigns.depth)}
+        else
+          {:noreply, socket}
+        end
+    end
+  end
+
+  @impl true
+  def handle_info({:relationship_deleted, _id}, socket) do
+    case socket.assigns.selected_entity do
+      nil -> {:noreply, socket}
+      selected -> {:noreply, explore_graph(socket, selected.id, socket.assigns.depth)}
+    end
+  end
+
+  @impl true
+  def handle_info({:relationships_deleted_for_entity, _entity_id}, socket) do
+    case socket.assigns.selected_entity do
+      nil -> {:noreply, socket}
+      selected -> {:noreply, explore_graph(socket, selected.id, socket.assigns.depth)}
+    end
   end
 
   defp explore_graph(socket, entity_id, depth) do
@@ -266,11 +351,31 @@ defmodule PrismaticWeb.DD.GraphLive do
         <!-- Entity Selector (Left Panel) -->
         <div class="lg:col-span-1">
           <div class="bg-white/[0.03] rounded-lg shadow p-4">
-            <h2 class="text-lg font-semibold text-white mb-4">
-              Select Entity
+            <h2 class="text-lg font-semibold text-white mb-2">
+              Entities <span class="text-sm font-normal text-gray-400">({length(@all_entities)})</span>
             </h2>
+            <!-- Entity type filter pills -->
+            <div class="flex flex-wrap gap-1 mb-3">
+              <button
+                phx-click="filter_entity_type"
+                phx-value-type="all"
+                class={"px-2 py-0.5 rounded text-xs #{if @filter_entity_type == nil, do: "bg-blue-600 text-white", else: "bg-white/5 text-gray-400 hover:bg-white/10"}"}
+              >
+                All
+              </button>
+              <%= for type <- ~w(person company domain asset) do %>
+                <button
+                  phx-click="filter_entity_type"
+                  phx-value-type={type}
+                  class={"px-2 py-0.5 rounded text-xs #{if @filter_entity_type == type, do: "bg-blue-600 text-white", else: "bg-white/5 text-gray-400 hover:bg-white/10"}"}
+                >
+                  {entity_icon(String.to_existing_atom(type))} {type}
+                </button>
+              <% end %>
+            </div>
             <div class="space-y-2 max-h-96 overflow-y-auto">
-              <%= for entity <- Enum.take(@all_entities, 20) do %>
+              <% display_entities = sidebar_entities(assigns) %>
+              <%= for entity <- display_entities do %>
                 <button
                   phx-click="select_entity"
                   phx-value-id={entity.id}
@@ -281,6 +386,15 @@ defmodule PrismaticWeb.DD.GraphLive do
                     <div class="font-medium text-white truncate text-sm">{entity.name}</div>
                     <div class="text-xs text-gray-400">{entity.type}</div>
                   </div>
+                </button>
+              <% end %>
+              <% total = length(filtered_entities(assigns)) %>
+              <%= if length(display_entities) < total do %>
+                <button
+                  phx-click="load_more_entities"
+                  class="w-full text-center p-2 text-xs text-blue-400 hover:text-blue-300"
+                >
+                  Show more ({total - length(display_entities)} remaining)
                 </button>
               <% end %>
             </div>
@@ -294,22 +408,36 @@ defmodule PrismaticWeb.DD.GraphLive do
               <.graph_view exploration={@exploration} depth={@depth} />
             </div>
           <% else %>
-            <div class="bg-white/[0.03] rounded-lg shadow p-12 text-center">
-              <svg class="mx-auto h-16 w-16 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"
+            <%= if @all_entities != [] do %>
+              <div class="bg-white/[0.03] rounded-lg shadow p-6">
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="text-lg font-medium text-white">Overview</h3>
+                  <span class="text-xs text-gray-400">Showing up to 50 entities. Click a node to explore.</span>
+                </div>
+                <div
+                  id="dd-overview-graph"
+                  phx-hook="DDEntityGraph"
+                  data-graph-data={Jason.encode!(overview_graph_payload(@all_entities))}
+                  class="h-96 lg:h-[500px] w-full"
                 />
-              </svg>
-              <h3 class="mt-4 text-lg font-medium text-white">
-                Select an entity to explore
-              </h3>
-              <p class="mt-2 text-gray-400">
-                Choose an entity from the list to visualize its relationship network
-              </p>
-            </div>
+              </div>
+            <% else %>
+              <div class="bg-white/[0.03] rounded-lg shadow p-12 text-center">
+                <svg class="mx-auto h-16 w-16 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"
+                  />
+                </svg>
+                <h3 class="mt-4 text-lg font-medium text-white">No entities loaded yet</h3>
+                <p class="mt-2 text-gray-400">
+                  The pipeline scheduler will populate data automatically.
+                  <a href="/hub/dd/pipeline" class="text-blue-400 hover:text-blue-300">Open Pipeline Dashboard</a>
+                </p>
+              </div>
+            <% end %>
           <% end %>
         </div>
       </div>
@@ -517,11 +645,81 @@ defmodule PrismaticWeb.DD.GraphLive do
           source: rel.from_id,
           target: rel.to_id,
           type: to_string(rel.type),
-          label: PrismaticDd.Graph.Relationship.label(rel.type)
+          label: Relationship.label(rel.type)
         }
       end)
 
     %{nodes: [center_node | related_nodes], edges: edges}
+  end
+
+  @entities_per_page 30
+
+  # Test helpers - @doc false public functions for test access
+  @doc false
+  def filtered_entities_for_test(assigns), do: filtered_entities(assigns)
+  @doc false
+  def overview_graph_payload_for_test(entities), do: overview_graph_payload(entities)
+
+  defp filtered_entities(assigns) do
+    base =
+      if assigns.search_query != "" and assigns.search_results != [] do
+        assigns.search_results
+      else
+        assigns.all_entities
+      end
+
+    case assigns.filter_entity_type do
+      nil -> base
+      type -> Enum.filter(base, &(to_string(&1.type) == type))
+    end
+  end
+
+  defp sidebar_entities(assigns) do
+    assigns
+    |> filtered_entities()
+    |> Enum.take(assigns.entity_page * @entities_per_page)
+  end
+
+  @max_overview_entities 50
+
+  defp overview_graph_payload(all_entities) do
+    sampled = Enum.take(all_entities, @max_overview_entities)
+    sampled_ids = MapSet.new(sampled, & &1.id)
+
+    rels =
+      try do
+        Enum.filter(PrismaticDd.Graph.Store.list(), fn rel ->
+          MapSet.member?(sampled_ids, rel.from_id) and MapSet.member?(sampled_ids, rel.to_id)
+        end)
+      rescue
+        e in [ArgumentError, RuntimeError, ErlangError] ->
+          Logger.warning("[DD.GraphLive] Overview graph relationship load failed: #{Exception.message(e)}")
+          []
+      end
+
+    nodes =
+      Enum.map(sampled, fn entity ->
+        %{
+          id: entity.id,
+          name: entity.name,
+          type: to_string(entity.type),
+          identifiers: Enum.map_join(Map.get(entity, :identifiers, %{}), ", ", fn {k, v} -> "#{k}: #{v}" end),
+          url: "/hub/dd/graph?entity=#{entity.id}"
+        }
+      end)
+
+    edges =
+      Enum.map(rels, fn rel ->
+        %{
+          id: rel.id,
+          source: rel.from_id,
+          target: rel.to_id,
+          type: to_string(rel.type),
+          label: Relationship.label(rel.type)
+        }
+      end)
+
+    %{nodes: nodes, edges: edges}
   end
 
   defp find_entity(exploration, id) do

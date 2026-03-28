@@ -132,6 +132,8 @@ defmodule PrismaticDd.Entity.Store do
         write_through_entity(entity)
         # Sync to KuzuDB graph database
         sync_to_kuzu(entity)
+        # Broadcast change for LiveView real-time updates
+        broadcast_change({:entity_saved, entity})
         {:reply, {:ok, entity}, state}
 
       {:error, reason} ->
@@ -146,6 +148,7 @@ defmodule PrismaticDd.Entity.Store do
       [{^id, entity}] ->
         :ets.delete(@ets_table, id)
         delete_from_disk(entity)
+        broadcast_change({:entity_deleted, id})
         {:reply, :ok, state}
 
       [] ->
@@ -154,6 +157,16 @@ defmodule PrismaticDd.Entity.Store do
   end
 
   # Private functions
+
+  @dd_entities_topic "dd:entities"
+
+  defp broadcast_change(message) do
+    Phoenix.PubSub.broadcast(Prismatic.PubSub, @dd_entities_topic, message)
+  rescue
+    e in [ArgumentError, RuntimeError] ->
+      Logger.warning("[EntityStore] PubSub broadcast failed: #{Exception.message(e)}")
+      :ok
+  end
 
   defp entities_dir do
     Path.join(PrismaticDd.Application.data_dir(), "entities")
