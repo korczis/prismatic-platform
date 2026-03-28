@@ -291,6 +291,7 @@ defmodule PrismaticOsintCore.ToolRegistry do
             register_tool_internal(module, config)
             build_search_index(config)
             build_category_index(config)
+            broadcast_registry_update(:tool_registered, slug)
             Logger.debug("Registered tool: #{slug}")
             {:reply, :ok, state}
         end
@@ -318,6 +319,7 @@ defmodule PrismaticOsintCore.ToolRegistry do
       "ToolRegistry refreshed: #{tool_count} tools (new: #{discovered}, errors: #{errors})"
     )
 
+    broadcast_registry_update(:registry_refreshed, tool_count)
     {:reply, :ok, %{state | last_refresh: DateTime.utc_now() |> DateTime.truncate(:second)}}
   end
 
@@ -617,5 +619,20 @@ defmodule PrismaticOsintCore.ToolRegistry do
 
   defp apply_pagination(tools, _opts) do
     Enum.sort_by(tools, fn {_mod, config} -> config.name end)
+  end
+
+  @spec broadcast_registry_update(atom(), term()) :: :ok
+  defp broadcast_registry_update(event, payload) do
+    Phoenix.PubSub.broadcast(
+      PrismaticOsintCore.PubSub,
+      "osint:tool_registry",
+      {:tool_registry_updated, %{event: event, payload: payload}}
+    )
+
+    :ok
+  rescue
+    _e in [ArgumentError, RuntimeError] -> :ok
+  catch
+    :exit, _ -> :ok
   end
 end

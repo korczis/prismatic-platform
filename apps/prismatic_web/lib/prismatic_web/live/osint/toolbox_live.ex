@@ -34,7 +34,7 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
 
   require Logger
 
-  @compile {:no_warn_undefined, [ToolRegistry]}
+  # prismatic_osint_core is now a direct dependency (see mix.exs)
 
   @load_timeout_ms 15_000
 
@@ -49,7 +49,7 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      Phoenix.PubSub.subscribe(PrismaticOsintCore.PubSub, "osint:tool_registry")
+      safe_subscribe_registry()
       send(self(), :load_tools)
       Process.send_after(self(), :load_timeout, @load_timeout_ms)
     end
@@ -308,12 +308,26 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
     end
   end
 
+  @spec safe_subscribe_registry() :: :ok
+  defp safe_subscribe_registry do
+    Phoenix.PubSub.subscribe(PrismaticOsintCore.PubSub, "osint:tool_registry")
+    :ok
+  rescue
+    e in [ArgumentError] ->
+      Logger.warning("[ToolboxLive] PubSub subscribe failed: #{Exception.message(e)}")
+      :ok
+  catch
+    :exit, reason ->
+      Logger.warning("[ToolboxLive] PubSub subscribe exit: #{inspect(reason)}")
+      :ok
+  end
+
   @spec safe_call((-> term())) :: term()
   defp safe_call(fun) do
     fun.()
   rescue
-    e in [ArgumentError] ->
-      {:error, {:argument_error, Exception.message(e)}}
+    e in [ArgumentError, UndefinedFunctionError, RuntimeError] ->
+      {:error, {:exception, Exception.message(e)}}
   catch
     :exit, {:noproc, _} ->
       {:error, :registry_not_running}
@@ -338,6 +352,10 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
 
   defp format_error({:argument_error, msg}) do
     "Tool Registry configuration error: #{msg}. Please contact the administrator."
+  end
+
+  defp format_error({:exception, msg}) do
+    "Tool Registry error: #{msg}. Click Refresh to try again."
   end
 
   defp format_error({:exit, reason}) do
@@ -532,4 +550,17 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
       }
     }
   end
+
+  # Test helpers - @doc false public functions for test access
+  @doc false
+  @spec format_tools_for_test([{module(), map()}]) :: [map()]
+  def format_tools_for_test(tools), do: format_tools(tools)
+
+  @doc false
+  @spec format_error_for_test(term()) :: String.t()
+  def format_error_for_test(reason), do: format_error(reason)
+
+  @doc false
+  @spec safe_call_for_test((-> term())) :: term()
+  def safe_call_for_test(fun), do: safe_call(fun)
 end
