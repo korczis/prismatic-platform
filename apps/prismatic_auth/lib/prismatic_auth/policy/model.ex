@@ -47,8 +47,41 @@ defmodule PrismaticAuth.Policy.Model do
             policy_effect: "some(where (p.eft == allow))",
             matchers: ""
 
-  # Valid section headers for parsing (defined as atoms in struct)
-  # Used by String.to_existing_atom/1 in parse_section_header/1
+  # Allowlist of all known Casbin PERM model tokens.
+  # Maps string representations to atoms. Using an explicit allowlist
+  # avoids String.to_atom (atom table exhaustion) and
+  # String.to_existing_atom (crashes when atom not yet interned).
+  @known_casbin_atoms %{
+    # Section headers
+    "request_definition" => :request_definition,
+    "policy_definition" => :policy_definition,
+    "role_definition" => :role_definition,
+    "policy_effect" => :policy_effect,
+    "matchers" => :matchers,
+    # Definition keys (r=request, p=policy, g=role group, e=effect, m=matcher)
+    "r" => :r,
+    "r2" => :r2,
+    "p" => :p,
+    "p2" => :p2,
+    "p3" => :p3,
+    "g" => :g,
+    "g2" => :g2,
+    "g3" => :g3,
+    "e" => :e,
+    "m" => :m,
+    # Standard PERM attributes
+    "sub" => :sub,
+    "obj" => :obj,
+    "act" => :act,
+    "eft" => :eft,
+    "dom" => :dom,
+    # Extended attributes
+    "sub_rule" => :sub_rule,
+    "obj_rule" => :obj_rule,
+    "act_rule" => :act_rule,
+    # Wildcard placeholder used in role definitions
+    "_" => :_
+  }
 
   @doc """
   Parse a model configuration string into a structured model.
@@ -160,20 +193,27 @@ defmodule PrismaticAuth.Policy.Model do
   end
 
   defp parse_section_header(line) do
-    line
-    |> String.trim_leading("[")
-    |> String.trim_trailing("]")
-    |> String.to_existing_atom()
-  rescue
-    ArgumentError -> :unknown
+    key =
+      line
+      |> String.trim_leading("[")
+      |> String.trim_trailing("]")
+
+    Map.get(@known_casbin_atoms, key, :unknown)
   end
 
   defp parse_definition(line, section, model) when section in [:request_definition, :policy_definition, :role_definition] do
     case String.split(line, "=", parts: 2) do
       [key, value] ->
-        key = key |> String.trim() |> String.to_existing_atom()
-        attrs = parse_attributes(value)
-        update_in(model, [Access.key!(section)], &Map.put(&1, key, attrs))
+        trimmed = String.trim(key)
+
+        case Map.fetch(@known_casbin_atoms, trimmed) do
+          {:ok, atom_key} ->
+            attrs = parse_attributes(value)
+            update_in(model, [Access.key!(section)], &Map.put(&1, atom_key, attrs))
+
+          :error ->
+            model
+        end
 
       _ ->
         model
@@ -206,7 +246,19 @@ defmodule PrismaticAuth.Policy.Model do
     value
     |> String.split(",")
     |> Enum.map(&String.trim/1)
-    |> Enum.map(&String.to_existing_atom/1)
+    |> Enum.map(&casbin_token_to_atom/1)
+  end
+
+  defp casbin_token_to_atom(token) do
+    case Map.fetch(@known_casbin_atoms, token) do
+      {:ok, atom} -> atom
+      :error -> String.to_existing_atom(token)
+    end
+  rescue
+    ArgumentError ->
+      raise ArgumentError,
+            "Unknown Casbin token #{inspect(token)}. " <>
+              "Add it to @known_casbin_atoms in #{__MODULE__} if it is a valid PERM model token."
   end
 
   # ============================================================================

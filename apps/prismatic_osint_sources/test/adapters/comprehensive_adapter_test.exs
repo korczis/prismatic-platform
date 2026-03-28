@@ -66,11 +66,11 @@ defmodule PrismaticOsintSources.Adapters.ComprehensiveAdapterTest do
   # ===========================================================================
 
   describe "Module Loading - All Adapters" do
-    test "all 120 adapters are registered" do
+    test "all 127 adapters are registered" do
       counts = AdapterRegistry.category_counts()
 
-      assert counts.total >= 120,
-             "Expected at least 120 adapters, got #{counts.total}"
+      assert counts.total >= 127,
+             "Expected at least 127 adapters, got #{counts.total}"
     end
 
     test "all adapter modules are loadable" do
