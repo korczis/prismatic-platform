@@ -81,19 +81,7 @@
       {@inner_content}
     </main>
 
-    <%!-- Footer: hidden when app layout provides its own sidebar-aware footer --%>
-    <footer
-      id="root-footer"
-      class="mt-auto py-6 px-4 bg-gray-950 border-t border-white/5 text-center text-xs text-gray-500"
-    >
-      <div class="max-w-7xl mx-auto">
-        <p class="font-bold text-gray-400">{gettext("CONFIDENTIAL AND PROPRIETARY")}</p>
-        <p class="mt-1 italic">{gettext("Property of Prismatic Platform. Unauthorized distribution prohibited.")}</p>
-        <p class="mt-2">
-          <.link navigate="/glossary" class="hover:text-indigo-400 transition-colors">{gettext("GHL License")}</.link>
-        </p>
-      </div>
-    </footer>
+    <%!-- Footer rendered by inner layout (app.html.heex) inside sm:ml-64 for sidebar alignment --%>
     <script>
       (function() {
         if (document.getElementById('sidebar-navigation')) {
