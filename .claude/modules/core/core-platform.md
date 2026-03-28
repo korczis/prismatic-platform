@@ -3,7 +3,7 @@
 ## Platform Statistics (Dynamically Validated)
 - **AIAD Agents**: 552 (all domains + real-time discovery)
 - **AIAD Commands**: 228 verified commands
-- **Umbrella Apps**: 110 (run `mix truth.report` for current .ex/.exs counts)
+- **Umbrella Apps**: 94 (run `mix truth.report` for current .ex/.exs counts)
 - **Source Files**: Run `mix truth.report` (canonical source: PlatformTruth.compute_source_files/0)
 - **Test Files**: Run `mix truth.report` (canonical source: PlatformTruth.compute_test_files/0)
 - **Quality Score**: Run `mix health.score` (canonical source: HealthScore.compute/0)

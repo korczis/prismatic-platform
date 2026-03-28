@@ -350,16 +350,18 @@ defmodule Prismatic.ErrorIntelligence.IngestionServer do
   @spec broadcast_incident(atom(), map()) :: :ok
   defp broadcast_incident(type, incident) do
     payload = %{type: type, incident: incident}
-    PrismaticWeb.Endpoint.broadcast(@pubsub_topic, "incident_update", payload)
+    Phoenix.PubSub.broadcast(Prismatic.PubSub, @pubsub_topic, {"incident_update", payload})
 
     if incident.severity in [:critical, :high] do
-      PrismaticWeb.Endpoint.broadcast(@critical_topic, "critical_incident", payload)
+      Phoenix.PubSub.broadcast(Prismatic.PubSub, @critical_topic, {"critical_incident", payload})
     end
 
     :ok
   rescue
     # PubSub may not be available in test/standalone contexts
-    _e -> :ok
+    e in [ArgumentError, UndefinedFunctionError] ->
+      Logger.debug("[ErrorIntelligence] PubSub unavailable: #{Exception.message(e)}")
+      :ok
   end
 
   @severity_order %{critical: 0, high: 1, medium: 2, low: 3, noisy: 4}

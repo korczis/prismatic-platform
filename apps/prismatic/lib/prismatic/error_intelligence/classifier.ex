@@ -56,6 +56,7 @@ defmodule Prismatic.ErrorIntelligence.Classifier do
         }
 
   # Known browser extension error patterns
+  # credo:disable-for-lines:10 Credo.Check.Readability.StringSigils
   @extension_patterns [
     ~r/chrome-extension:\/\//i,
     ~r/moz-extension:\/\//i,
@@ -254,7 +255,7 @@ defmodule Prismatic.ErrorIntelligence.Classifier do
       suggested_fix: "Review the error message and stack trace for debugging context.",
       auto_fix_available: false,
       seo_impact: false,
-      ux_impact: severity in [:high, :critical]
+      ux_impact: severity == :high
     }
   end
 end

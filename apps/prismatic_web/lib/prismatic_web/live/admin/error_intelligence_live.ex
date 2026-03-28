@@ -22,9 +22,6 @@ defmodule PrismaticWeb.Admin.ErrorIntelligenceLive do
 
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.CoreComponents, except: [stat_card: 1]
-
-  alias Phoenix.LiveView.Socket
   alias Prismatic.ErrorIntelligence
 
   @pubsub_topic "error_intelligence"
@@ -34,7 +31,7 @@ defmodule PrismaticWeb.Admin.ErrorIntelligenceLive do
   @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      PrismaticWeb.Endpoint.subscribe(@pubsub_topic)
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, @pubsub_topic)
       :timer.send_interval(@refresh_interval_ms, self(), :refresh_stats)
     end
 
@@ -71,7 +68,7 @@ defmodule PrismaticWeb.Admin.ErrorIntelligenceLive do
      |> assign(:source_counts, source_counts)}
   end
 
-  def handle_info(%Phoenix.Socket.Broadcast{event: "incident_update", payload: payload}, socket) do
+  def handle_info({"incident_update", payload}, socket) do
     # Refresh incident list on real-time update
     {:ok, incidents} = ErrorIntelligence.list_incidents(current_filters(socket))
 
@@ -222,10 +219,10 @@ defmodule PrismaticWeb.Admin.ErrorIntelligenceLive do
       
     <!-- Summary Stats -->
       <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
-        <.stat_card label="Open" value={@stats.total_open} color="red" />
-        <.stat_card label="Acknowledged" value={@stats.total_acknowledged} color="yellow" />
-        <.stat_card label="Resolved (24h)" value={@stats.total_resolved_24h} color="green" />
-        <.stat_card label="Events (24h)" value={@stats.events_24h} color="blue" />
+        <.ei_stat_card label="Open" value={@stats.total_open} color="red" />
+        <.ei_stat_card label="Acknowledged" value={@stats.total_acknowledged} color="yellow" />
+        <.ei_stat_card label="Resolved (24h)" value={@stats.total_resolved_24h} color="green" />
+        <.ei_stat_card label="Events (24h)" value={@stats.events_24h} color="blue" />
       </div>
       
     <!-- Severity Breakdown -->
@@ -503,7 +500,7 @@ defmodule PrismaticWeb.Admin.ErrorIntelligenceLive do
 
   # ── Components ─────────────────────────────────────────────────
 
-  defp stat_card(assigns) do
+  defp ei_stat_card(assigns) do
     color_classes = %{
       "red" => "text-red-600 dark:text-red-400",
       "yellow" => "text-yellow-600 dark:text-yellow-400",

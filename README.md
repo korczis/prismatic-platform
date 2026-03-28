@@ -11,7 +11,7 @@
 
 ## What is Prismatic?
 
-Prismatic is a monorepo intelligence platform with **110 OTP applications** in a single Elixir umbrella, covering OSINT, due diligence, security analysis, and AI-orchestrated development. It uses Phoenix LiveView for real-time dashboards, OTP supervision trees for fault tolerance, and an 18-pillar automated governance system that validates every commit.
+Prismatic is a monorepo intelligence platform with **94 OTP applications** in a single Elixir umbrella, covering OSINT, due diligence, security analysis, and AI-orchestrated development. It uses Phoenix LiveView for real-time dashboards, OTP supervision trees for fault tolerance, and an 18-pillar automated governance system that validates every commit.
 
 ### At a Glance
 
@@ -19,9 +19,9 @@ Prismatic is a monorepo intelligence platform with **110 OTP applications** in a
 
 | Metric | Value |
 |--------|-------|
-| **Umbrella Apps** | 110 |
-| **Source Files** | 14,768 `.ex`/`.exs` files |
-| **Test Files** | 6,045 |
+| **Umbrella Apps** | 94 |
+| **Source Files** | 14,817 `.ex`/`.exs` files |
+| **Test Files** | 6,066 |
 | **AIAD Agents** | 552 |
 | **AIAD Commands** | 228 |
 | **Mix Task Files** | 506 |
@@ -79,7 +79,7 @@ DevOps   : GitLab CI/CD, GitHub Actions, Fly.io, Docker
 
 ### Umbrella Structure
 
-The platform is organized as an Elixir umbrella with 110 applications grouped by domain:
+The platform is organized as an Elixir umbrella with 94 applications grouped by domain:
 
 ```
 apps/
@@ -119,7 +119,7 @@ apps/
 │
 ├── sparkline/                    # Content analysis SaaS (port 4002)
 ├── ai_drift/                     # AI model drift monitoring
-└── ... (110+ more apps)
+└── ... (94+ more apps)
 ```
 
 ### Key Design Patterns
@@ -343,7 +343,7 @@ docker run -p 4000:4000 prismatic
 
 ```
 prismatic-platform/
-├── apps/                       # 110 umbrella applications
+├── apps/                       # 94 umbrella applications
 ├── config/                     # Shared configuration
 ├── priv/                       # Static assets and migrations
 ├── .aiad/                      # AIAD agent ecosystem
