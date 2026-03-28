@@ -120,7 +120,7 @@ defmodule PrismaticWeb.Layouts do
 
   @sidebar_link_base "flex items-center gap-3 p-2.5 rounded-lg transition-all duration-200 group"
   @sidebar_link_active "text-white bg-indigo-600/20 ring-1 ring-indigo-500/20 font-medium"
-  @sidebar_link_inactive "text-gray-400 hover:text-white hover:bg-white/8"
+  @sidebar_link_inactive "text-gray-400 hover:text-white hover:bg-white/10"
 
   @sidebar_collapse_base "flex items-center w-full p-2.5 text-base rounded-lg transition-all duration-200 group"
 

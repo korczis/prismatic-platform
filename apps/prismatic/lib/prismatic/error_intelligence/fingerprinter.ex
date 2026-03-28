@@ -105,6 +105,7 @@ defmodule Prismatic.ErrorIntelligence.Fingerprinter do
   defp normalize_file(file) when is_binary(file) do
     file
     # Strip cache-busting hashes from asset filenames
+    # credo:disable-for-next-line Credo.Check.Readability.StringSigils
     |> String.replace(~r/-[0-9a-f]{8,}\.(js|css)/, ".<EXT>")
     # Strip query strings
     |> String.replace(~r/\?.*$/, "")
@@ -117,11 +118,13 @@ defmodule Prismatic.ErrorIntelligence.Fingerprinter do
   defp normalize_route(route) when is_binary(route) do
     route
     # Strip UUIDs from route segments
+    # credo:disable-for-next-line Credo.Check.Readability.StringSigils
     |> String.replace(
       ~r/\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i,
       "/<ID>"
     )
     # Strip numeric IDs
+    # credo:disable-for-next-line Credo.Check.Readability.StringSigils
     |> String.replace(~r/\/\d+/, "/<N>")
     # Strip query string
     |> String.replace(~r/\?.*$/, "")

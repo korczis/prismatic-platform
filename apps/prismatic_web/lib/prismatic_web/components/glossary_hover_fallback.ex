@@ -38,7 +38,11 @@ defmodule PrismaticWeb.GlossaryHoverFallback do
           </p>
           <div class="flex items-center justify-between">
             <span class="text-xs font-medium text-gray-400" id="fallback-complexity"></span>
-            <a href="#" id="fallback-link" class="text-blue-400 hover:text-blue-300 text-xs font-medium pointer-events-auto">
+            <a
+              href="/hub/glossary"
+              id="fallback-link"
+              class="text-blue-400 hover:text-blue-300 text-xs font-medium pointer-events-auto"
+            >
               Learn more →
             </a>
           </div>

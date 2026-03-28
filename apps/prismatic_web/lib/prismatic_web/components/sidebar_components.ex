@@ -29,7 +29,7 @@ defmodule PrismaticWeb.Components.SidebarComponents do
 
   @link_base "flex items-center gap-3 p-2.5 rounded-lg transition-all duration-200 group"
   @link_active "text-white bg-indigo-600/20 ring-1 ring-indigo-500/20 font-medium"
-  @link_inactive "text-gray-400 hover:text-white hover:bg-white/8"
+  @link_inactive "text-gray-400 hover:text-white hover:bg-white/10"
 
   @collapse_base "flex items-center w-full p-2.5 text-base rounded-lg transition-all duration-200 group"
 

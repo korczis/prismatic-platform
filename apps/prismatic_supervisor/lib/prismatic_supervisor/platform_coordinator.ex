@@ -257,23 +257,44 @@ defmodule PrismaticSupervisor.PlatformCoordinator do
   def handle_info(:initialize_health_checks, state) do
     Logger.info("[PlatformCoordinator] Initializing all health checks...")
 
-    # Register Tier 1 (core infrastructure)
-    register_tier1_health_checks()
+    # Register health checks with timeout protection.
+    # HealthMonitor may be busy running checks against a slow/unavailable DB,
+    # causing GenServer.call timeouts. We catch those to prevent crash loops.
+    tier1_ok =
+      try do
+        register_tier1_health_checks()
+        true
+      catch
+        :exit, {:timeout, _} ->
+          Logger.warning("[PlatformCoordinator] Tier 1 registration timed out, will retry")
+          false
+      end
 
-    # Register Tier 2 (critical services)
-    Tier2HealthChecks.register_all()
+    tier2_ok =
+      try do
+        Tier2HealthChecks.register_all()
+        true
+      catch
+        :exit, {:timeout, _} ->
+          Logger.warning("[PlatformCoordinator] Tier 2 registration timed out, will retry")
+          false
+      end
 
-    # Update registration status
+    # Schedule retry if registration failed
+    unless tier1_ok and tier2_ok do
+      Process.send_after(self(), :initialize_health_checks, :timer.seconds(30))
+    end
+
     new_state = %{
       state
       | registration_status: %{
-          tier1: true,
-          tier2: true,
+          tier1: tier1_ok,
+          tier2: tier2_ok,
           tier3: false
         }
     }
 
-    Logger.info("[PlatformCoordinator] Health check registration complete")
+    Logger.info("[PlatformCoordinator] Health check registration #{if tier1_ok and tier2_ok, do: "complete", else: "partial (retry scheduled)"}")
     {:noreply, new_state}
   end
 
@@ -310,7 +331,15 @@ defmodule PrismaticSupervisor.PlatformCoordinator do
     if Process.whereis(HealthMonitor) do
       for app <- @tier1_apps do
         check_fn = create_tier1_health_check(app)
-        HealthMonitor.register_check(app, check_fn)
+
+        try do
+          HealthMonitor.register_check(app, check_fn)
+        catch
+          :exit, {:timeout, _call_info} ->
+            Logger.warning(
+              "[PlatformCoordinator] Timeout registering health check for #{app}, will retry on next cycle"
+            )
+        end
       end
     else
       Logger.warning("[PlatformCoordinator] HealthMonitor not available, skipping Tier 1 registration")

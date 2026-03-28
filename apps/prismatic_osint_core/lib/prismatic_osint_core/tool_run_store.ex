@@ -127,6 +127,8 @@ defmodule PrismaticOsintCore.ToolRunStore do
   @impl true
   def handle_call({:create_run, tool_slug, tool_module, query, params, opts}, _from, state) do
     user_id = Keyword.get(opts, :user_id)
+    entity_id = Keyword.get(opts, :entity_id)
+    dd_case_id = Keyword.get(opts, :dd_case_id)
     now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     run = %{
@@ -134,6 +136,8 @@ defmodule PrismaticOsintCore.ToolRunStore do
       tool_slug: tool_slug,
       tool_module: Atom.to_string(tool_module),
       user_id: user_id,
+      entity_id: entity_id,
+      dd_case_id: dd_case_id,
       query: query,
       params: params,
       status: :pending,
@@ -275,6 +279,8 @@ defmodule PrismaticOsintCore.ToolRunStore do
                   tool_slug: run.tool_slug,
                   tool_module: run.tool_module,
                   user_id: run.user_id,
+                  entity_id: run.entity_id,
+                  dd_case_id: run.dd_case_id,
                   query: run.query,
                   params: run.params,
                   status: to_string(run.status),

@@ -52,6 +52,8 @@ defmodule PrismaticOsintCore.Schemas.ToolRun do
     field(:status, :string, default: "pending")
     field(:result, :map)
     field(:error, :string)
+    field(:entity_id, Ecto.UUID)
+    field(:dd_case_id, :string)
     field(:started_at, :utc_datetime)
     field(:completed_at, :utc_datetime)
 
@@ -59,7 +61,7 @@ defmodule PrismaticOsintCore.Schemas.ToolRun do
   end
 
   @required_fields [:tool_slug, :tool_module, :query, :status, :started_at]
-  @optional_fields [:user_id, :params, :result, :error, :completed_at]
+  @optional_fields [:user_id, :params, :result, :error, :completed_at, :entity_id, :dd_case_id]
 
   @doc """
   Changeset for creating a new tool run.
@@ -112,6 +114,30 @@ defmodule PrismaticOsintCore.Schemas.ToolRun do
   def recent_for_tool_and_user(tool_slug, user_id, limit \\ 20) do
     from(r in __MODULE__,
       where: r.tool_slug == ^tool_slug and r.user_id == ^user_id,
+      order_by: [desc: r.started_at],
+      limit: ^limit
+    )
+  end
+
+  @doc """
+  Query runs linked to a DD entity, ordered by most recent first.
+  """
+  @spec by_entity(Ecto.UUID.t(), pos_integer()) :: Ecto.Query.t()
+  def by_entity(entity_id, limit \\ 50) do
+    from(r in __MODULE__,
+      where: r.entity_id == ^entity_id,
+      order_by: [desc: r.started_at],
+      limit: ^limit
+    )
+  end
+
+  @doc """
+  Query runs linked to a DD case, ordered by most recent first.
+  """
+  @spec by_case(String.t(), pos_integer()) :: Ecto.Query.t()
+  def by_case(dd_case_id, limit \\ 50) do
+    from(r in __MODULE__,
+      where: r.dd_case_id == ^dd_case_id,
       order_by: [desc: r.started_at],
       limit: ^limit
     )

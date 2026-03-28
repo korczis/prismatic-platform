@@ -62,10 +62,13 @@ defmodule PrismaticWeb.Components.Navigation do
       )
 
     ~H"""
-    <nav class={[
-      "fixed top-0 z-50 w-full bg-gray-950/80 backdrop-blur-xl border-b border-gray-800",
-      @class
-    ]}>
+    <nav
+      aria-label="Main navigation"
+      class={[
+        "fixed top-0 z-50 w-full bg-gray-950/80 backdrop-blur-xl border-b border-gray-800",
+        @class
+      ]}
+    >
       <div class="max-w-screen-xl flex flex-wrap items-center justify-between mx-auto px-4 h-16">
         <%!-- Left: Sidebar hamburger + Brand --%>
         <div class="flex items-center gap-3">
@@ -254,7 +257,7 @@ defmodule PrismaticWeb.Components.Navigation do
                   </svg>
                   OSINT
                 </.link>
-                <.link navigate="/labs" class={@dropdown_item_classes}>
+                <.link href="/labs" class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-purple-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -423,7 +426,7 @@ defmodule PrismaticWeb.Components.Navigation do
                   </svg>
                   API Reference
                 </.link>
-                <.link navigate="/hub/ide" class={@dropdown_item_classes}>
+                <.link navigate="/hub/ide-revamped" class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-purple-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -525,7 +528,7 @@ defmodule PrismaticWeb.Components.Navigation do
                   </svg>
                   Academy
                 </.link>
-                <.link navigate="/glossary" class={@dropdown_item_classes}>
+                <.link navigate="/hub/glossary" class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-teal-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -536,7 +539,7 @@ defmodule PrismaticWeb.Components.Navigation do
                   </svg>
                   Glossary
                 </.link>
-                <.link navigate="/blog" class={@dropdown_item_classes}>
+                <.link href="/blog" class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-cyan-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -569,17 +572,6 @@ defmodule PrismaticWeb.Components.Navigation do
                     />
                   </svg>
                   Blackboard
-                </.link>
-                <.link navigate="/hub/academy" class={@dropdown_item_classes}>
-                  <svg class="w-4 h-4 text-lime-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"
-                    />
-                  </svg>
-                  Knowledge Hub
                 </.link>
               </div>
             </li>
@@ -1159,8 +1151,8 @@ defmodule PrismaticWeb.Components.Navigation do
               data-drawer-hide={@id}
               aria-controls={@id}
               class={[
-                "text-gray-400 bg-transparent hover:text-gray-900 hover:text-gray-300 rounded-lg text-sm w-8 h-8 flex items-center justify-center",
-                "hover:bg-gray-200 hover:bg-gray-600"
+                "text-gray-400 bg-transparent hover:text-gray-300 rounded-lg text-sm w-8 h-8 flex items-center justify-center",
+                "hover:bg-gray-600"
               ]}
             >
               <svg class="w-3 h-3" aria-hidden="true" fill="none" viewBox="0 0 14 14">
@@ -1370,7 +1362,7 @@ defmodule PrismaticWeb.Components.Navigation do
               @click="expanded = !expanded"
               class={[
                 "w-full flex items-center justify-between p-4 text-left transition-colors",
-                if(@theme == :dark, do: "hover:bg-gray-750", else: "hover:bg-gray-50")
+                if(@theme == :dark, do: "hover:bg-gray-700", else: "hover:bg-gray-50")
               ]}
             >
               <span class={[
@@ -1586,7 +1578,7 @@ defmodule PrismaticWeb.Components.Navigation do
   defp learn_group_active?(assigns) do
     RoutingContext.section_active?(
       assigns,
-      ["/academy", "/investigations", "/glossary", "/blackboard"],
+      ["/academy", "/investigations", "/hub/glossary", "/blackboard"],
       [:academy, :investigations, :glossary, :blackboard]
     )
   end
