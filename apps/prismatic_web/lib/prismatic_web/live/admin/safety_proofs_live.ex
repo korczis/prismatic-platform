@@ -652,7 +652,7 @@ defmodule PrismaticWeb.Admin.SafetyProofsLive do
         </.link>
 
         <.link
-          navigate="/mendel"
+          navigate="#"
           class="block p-6 bg-white/[0.03] rounded-lg shadow-sm hover:shadow-md transition-shadow"
         >
           <h3 class="text-lg font-semibold text-white mb-2">Mendel Dashboard</h3>

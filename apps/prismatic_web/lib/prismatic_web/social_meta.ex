@@ -555,6 +555,33 @@ defmodule PrismaticWeb.SocialMeta do
           type: "website"
         }
 
+      String.starts_with?(route, "/hub/dd/graph") ->
+        %{
+          title: "DD Graph Explorer - Entity Relationships - Prismatic",
+          description:
+            "Interactive graph visualization of entity relationships. Explore ownership, " <>
+              "directorships, and financial connections across persons, companies, and domains.",
+          type: "website"
+        }
+
+      String.starts_with?(route, "/hub/dd/investigate") ->
+        %{
+          title: "Quick Investigation - OSINT Due Diligence - Prismatic",
+          description:
+            "Launch real-time OSINT investigations against any target: company ICO, person name, " <>
+              "domain, email, or IP. Multi-source intelligence with risk scoring and audit trail.",
+          type: "website"
+        }
+
+      String.starts_with?(route, "/hub/dd/") ->
+        %{
+          title: "Due Diligence - Prismatic",
+          description:
+            "Comprehensive due diligence platform with case management, entity investigations, " <>
+              "graph exploration, and multi-source OSINT intelligence gathering.",
+          type: "website"
+        }
+
       String.starts_with?(route, "/hub/") ->
         %{
           title: "Platform Hub - Prismatic",

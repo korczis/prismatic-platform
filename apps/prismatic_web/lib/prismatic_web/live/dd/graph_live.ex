@@ -18,6 +18,7 @@ defmodule PrismaticWeb.DD.GraphLive do
 
   require Logger
 
+  @doc false
   @impl true
   def mount(_params, _session, socket) do
     entities =
@@ -37,7 +38,9 @@ defmodule PrismaticWeb.DD.GraphLive do
 
     socket =
       socket
-      |> assign(:page_title, "Graph Explorer")
+      |> assign(:page_title, "DD Graph Explorer - Entity Relationships")
+      |> assign(:sort_field, :name)
+      |> assign(:sort_order, :asc)
       |> assign(:search_query, "")
       |> assign(:search_results, [])
       |> assign(:selected_entity, nil)
@@ -52,6 +55,7 @@ defmodule PrismaticWeb.DD.GraphLive do
     {:ok, socket}
   end
 
+  @doc false
   @impl true
   def handle_params(%{"entity" => entity_id}, _uri, socket) do
     case PrismaticDd.get_entity(entity_id) do
@@ -68,11 +72,13 @@ defmodule PrismaticWeb.DD.GraphLive do
     end
   end
 
+  @doc false
   @impl true
   def handle_params(_params, _uri, socket) do
     {:noreply, socket}
   end
 
+  @doc false
   @impl true
   def handle_event("search", %{"query" => query}, socket) do
     results =
@@ -85,11 +91,13 @@ defmodule PrismaticWeb.DD.GraphLive do
     {:noreply, assign(socket, search_query: query, search_results: results)}
   end
 
+  @doc false
   @impl true
   def handle_event("select_entity", %{"id" => entity_id}, socket) do
     {:noreply, push_patch(socket, to: ~p"/hub/dd/graph?entity=#{entity_id}")}
   end
 
+  @doc false
   @impl true
   def handle_event("set_depth", %{"depth" => depth_str}, socket) do
     depth = String.to_integer(depth_str)
@@ -106,21 +114,25 @@ defmodule PrismaticWeb.DD.GraphLive do
     {:noreply, socket}
   end
 
+  @doc false
   @impl true
   def handle_event("expand_entity", %{"id" => entity_id}, socket) do
     {:noreply, push_patch(socket, to: ~p"/hub/dd/graph?entity=#{entity_id}")}
   end
 
+  @doc false
   @impl true
   def handle_event("navigate_entity", %{"url" => url}, socket) do
     {:noreply, push_navigate(socket, to: url)}
   end
 
+  @doc false
   @impl true
   def handle_event("change_layout", %{"layout" => layout}, socket) do
     {:noreply, push_event(socket, "graph_layout", %{layout: layout})}
   end
 
+  @doc false
   @impl true
   def handle_event("toggle_rel_type", %{"type" => type}, socket) do
     type_atom = safe_rel_type_atom(type)
@@ -141,6 +153,7 @@ defmodule PrismaticWeb.DD.GraphLive do
     {:noreply, socket}
   end
 
+  @doc false
   @impl true
   def handle_event("filter_entity_type", %{"type" => type}, socket) do
     filter =
@@ -152,11 +165,13 @@ defmodule PrismaticWeb.DD.GraphLive do
     {:noreply, assign(socket, filter_entity_type: filter, entity_page: 1)}
   end
 
+  @doc false
   @impl true
   def handle_event("load_more_entities", _params, socket) do
     {:noreply, assign(socket, :entity_page, socket.assigns.entity_page + 1)}
   end
 
+  @doc false
   @impl true
   def handle_event("clear_rel_filter", _params, socket) do
     socket =
@@ -167,7 +182,23 @@ defmodule PrismaticWeb.DD.GraphLive do
     {:noreply, socket}
   end
 
+  @doc false
+  @impl true
+  def handle_event("sort_entities", %{"field" => field}, socket) do
+    field_atom = safe_sort_field(field)
+
+    new_order =
+      if socket.assigns.sort_field == field_atom do
+        if socket.assigns.sort_order == :asc, do: :desc, else: :asc
+      else
+        :asc
+      end
+
+    {:noreply, assign(socket, sort_field: field_atom, sort_order: new_order, entity_page: 1)}
+  end
+
   # PubSub: Real-time entity updates from pipeline
+  @doc false
   @impl true
   def handle_info({:entity_saved, entity}, socket) do
     all = socket.assigns.all_entities
@@ -175,6 +206,7 @@ defmodule PrismaticWeb.DD.GraphLive do
     {:noreply, assign(socket, :all_entities, updated)}
   end
 
+  @doc false
   @impl true
   def handle_info({:entity_deleted, id}, socket) do
     all = Enum.reject(socket.assigns.all_entities, &(&1.id == id))
@@ -194,6 +226,7 @@ defmodule PrismaticWeb.DD.GraphLive do
   end
 
   # PubSub: Real-time relationship updates - refresh graph if relevant
+  @doc false
   @impl true
   def handle_info({:relationship_saved, rel}, socket) do
     case socket.assigns.selected_entity do
@@ -209,6 +242,7 @@ defmodule PrismaticWeb.DD.GraphLive do
     end
   end
 
+  @doc false
   @impl true
   def handle_info({:relationship_deleted, _id}, socket) do
     case socket.assigns.selected_entity do
@@ -217,6 +251,7 @@ defmodule PrismaticWeb.DD.GraphLive do
     end
   end
 
+  @doc false
   @impl true
   def handle_info({:relationships_deleted_for_entity, _entity_id}, socket) do
     case socket.assigns.selected_entity do
@@ -267,6 +302,7 @@ defmodule PrismaticWeb.DD.GraphLive do
     %{full_payload | edges: filtered_edges}
   end
 
+  @doc false
   @impl true
   def render(assigns) do
     ~H"""
@@ -369,7 +405,7 @@ defmodule PrismaticWeb.DD.GraphLive do
                   phx-value-type={type}
                   class={"px-2 py-0.5 rounded text-xs #{if @filter_entity_type == type, do: "bg-blue-600 text-white", else: "bg-white/5 text-gray-400 hover:bg-white/10"}"}
                 >
-                  {entity_icon(String.to_existing_atom(type))} {type}
+                  {entity_icon(safe_entity_type_atom(type))} {type}
                 </button>
               <% end %>
             </div>
@@ -760,17 +796,53 @@ defmodule PrismaticWeb.DD.GraphLive do
     end
   end
 
-  @allowed_rel_types ~w(owns owned_by director_of has_director shareholder_of has_shareholder partner_with employee_of employs invested_in has_investor founded founded_by family_of related_to associated_with)
+  @allowed_rel_type_map %{
+    "owns" => :owns,
+    "owned_by" => :owned_by,
+    "director_of" => :director_of,
+    "has_director" => :has_director,
+    "shareholder_of" => :shareholder_of,
+    "has_shareholder" => :has_shareholder,
+    "partner_with" => :partner_with,
+    "employee_of" => :employee_of,
+    "employs" => :employs,
+    "invested_in" => :invested_in,
+    "has_investor" => :has_investor,
+    "founded" => :founded,
+    "founded_by" => :founded_by,
+    "family_of" => :family_of,
+    "related_to" => :related_to,
+    "associated_with" => :associated_with
+  }
+
+  @entity_type_map %{
+    "person" => :person,
+    "company" => :company,
+    "domain" => :domain,
+    "asset" => :asset
+  }
+
+  @allowed_sort_fields %{
+    "name" => :name,
+    "type" => :type,
+    "ico" => :ico,
+    "created_at" => :created_at,
+    "updated_at" => :updated_at
+  }
+
+  defp safe_sort_field(field) when is_binary(field) do
+    Map.get(@allowed_sort_fields, field, :name)
+  end
 
   defp safe_rel_type_atom(type_str) when is_binary(type_str) do
-    if type_str in @allowed_rel_types do
-      String.to_existing_atom(type_str)
-    else
-      :related_to
-    end
+    Map.get(@allowed_rel_type_map, type_str, :related_to)
   end
 
   defp safe_rel_type_atom(type_atom) when is_atom(type_atom), do: type_atom
+
+  defp safe_entity_type_atom(type_str) when is_binary(type_str) do
+    Map.get(@entity_type_map, type_str, :unknown)
+  end
 
   @rel_type_colors %{
     owns: "bg-blue-500/10 text-blue-300",

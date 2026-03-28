@@ -221,7 +221,7 @@ defmodule PrismaticDd.Bulk.PowerGraphBridge do
   @spec entity_type_for_group(atom()) :: :person | :company
   def entity_type_for_group(group) when group in @person_groups, do: :person
   def entity_type_for_group(group) when group in @company_groups, do: :company
-  def entity_type_forgroup(_group), do: :person
+  def entity_type_for_group(_group), do: :person
 
   @doc """
   Maps a group and DD entity type to a specific PowerGraph entity type.
@@ -632,10 +632,20 @@ defmodule PrismaticDd.Bulk.PowerGraphBridge do
   end
 
   @spec get_finding_field(map(), String.t()) :: term()
-  defp get_finding_field(finding, key) do
-    Map.get(finding, key) || Map.get(finding, String.to_existing_atom(key))
-  rescue
-    ArgumentError -> nil
+  defp get_finding_field(finding, key) when is_binary(key) do
+    case Map.get(finding, key) do
+      nil ->
+        # Try atom key only if the atom already exists in the VM
+        try do
+          atom_key = String.to_existing_atom(key)
+          Map.get(finding, atom_key)
+        rescue
+          ArgumentError -> nil
+        end
+
+      value ->
+        value
+    end
   end
 
   @spec get_finding_confidence(map()) :: float()

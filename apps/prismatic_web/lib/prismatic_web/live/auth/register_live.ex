@@ -252,14 +252,14 @@ defmodule PrismaticWeb.Auth.RegisterLive do
                       Souhlasím s
                       <a
                         class="font-medium text-blue-600 hover:underline text-blue-400"
-                        href="/terms"
+                        href="#"
                       >
                         Podmínkami používání
                       </a>
                       a
                       <a
                         class="font-medium text-blue-600 hover:underline text-blue-400"
-                        href="/privacy"
+                        href="#"
                       >
                         Zásadami ochrany osobních údajů
                       </a>

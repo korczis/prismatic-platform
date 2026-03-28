@@ -12,9 +12,9 @@ import cola from 'cytoscape-cola';
 import dagre from 'cytoscape-dagre';
 
 // Register layout extensions (idempotent)
-try { cytoscape.use(fcose); } catch (_) { /* already registered */ }
-try { cytoscape.use(cola); } catch (_) { /* already registered */ }
-try { cytoscape.use(dagre); } catch (_) { /* already registered */ }
+try { cytoscape.use(fcose); } catch (e) { console.warn('[DDEntityGraph] fcose already registered:', e.message); }
+try { cytoscape.use(cola); } catch (e) { console.warn('[DDEntityGraph] cola already registered:', e.message); }
+try { cytoscape.use(dagre); } catch (e) { console.warn('[DDEntityGraph] dagre already registered:', e.message); }
 
 const NODE_COLORS = {
   person: { bg: '#8B5CF6', border: '#7C3AED', text: '#FFFFFF' },
@@ -120,15 +120,19 @@ export const DDEntityGraph = {
         const data = JSON.parse(initialData);
         // Check if data is empty or invalid
         if (!data || !data.nodes || data.nodes.length === 0) {
-          // Optionally show a message in the container
           const container = this.el.querySelector("[data-graph-container]");
           if (container) {
-            container.innerHTML = '<div class="flex items-center justify-center h-full text-gray-500">No graph data available</div>';
+            container.textContent = '';
+            const msg = document.createElement('div');
+            msg.className = 'flex items-center justify-center h-full text-gray-500';
+            msg.textContent = 'No graph data available';
+            container.appendChild(msg);
           }
           return;
         }
         this.renderGraph(data);
       } catch (e) {
+        console.warn('[DDEntityGraph] Failed to parse initial graph data:', e.message);
       }
     }
 
@@ -156,10 +160,15 @@ export const DDEntityGraph = {
           this.cy = null;
           const container = this.el.querySelector("[data-graph-container]");
           if (container) {
-            container.innerHTML = '<div class="flex items-center justify-center h-full text-gray-500">No graph data available</div>';
+            container.textContent = '';
+            const msg = document.createElement('div');
+            msg.className = 'flex items-center justify-center h-full text-gray-500';
+            msg.textContent = 'No graph data available';
+            container.appendChild(msg);
           }
         }
       } catch (e) {
+        console.warn('[DDEntityGraph] Failed to update graph data:', e.message);
       }
     }
   },
@@ -389,12 +398,23 @@ export const DDEntityGraph = {
 
     const type = node.data('type');
     const identifiers = node.data('identifiers');
-    let html = `<div class="font-semibold">${node.data('label')}</div>`;
-    html += `<div class="text-gray-400 text-xs mt-0.5">${type}</div>`;
+
+    const labelDiv = document.createElement('div');
+    labelDiv.className = 'font-semibold';
+    labelDiv.textContent = node.data('label');
+    tooltip.appendChild(labelDiv);
+
+    const typeDiv = document.createElement('div');
+    typeDiv.className = 'text-gray-400 text-xs mt-0.5';
+    typeDiv.textContent = type;
+    tooltip.appendChild(typeDiv);
+
     if (identifiers) {
-      html += `<div class="text-gray-400 text-xs mt-1 truncate">${identifiers}</div>`;
+      const idDiv = document.createElement('div');
+      idDiv.className = 'text-gray-400 text-xs mt-1 truncate';
+      idDiv.textContent = identifiers;
+      tooltip.appendChild(idDiv);
     }
-    tooltip.innerHTML = html;
 
     container.style.position = 'relative';
     container.appendChild(tooltip);

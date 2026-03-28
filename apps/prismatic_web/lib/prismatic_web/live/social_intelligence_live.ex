@@ -428,7 +428,7 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
         </p>
         <div class="mt-6">
           <.link
-            navigate="/osint/social/facebook"
+            navigate="/hub/osint/social"
             class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-lg shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
           >
             View Facebook Dashboard

@@ -229,7 +229,7 @@ defmodule PrismaticWeb.Auth.LoginLive do
                     </div>
                   </div>
                   <a
-                    href="/users/reset_password"
+                    href="#"
                     class="text-sm font-medium text-blue-600 hover:underline text-blue-400"
                   >
                     Forgot password?

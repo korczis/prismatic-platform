@@ -868,6 +868,73 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
     """
   end
 
+  # -- Public Test Helpers --
+  # Exposed for unit testing without LiveView context (pattern: graph_live_test.exs)
+
+  @doc false
+  @spec type_label_for_test(atom()) :: String.t()
+  def type_label_for_test(type), do: type_label(type)
+
+  @doc false
+  @spec type_badge_class_for_test(atom()) :: String.t()
+  def type_badge_class_for_test(type), do: type_badge_class(type)
+
+  @doc false
+  @spec status_badge_class_for_test(String.t()) :: String.t()
+  def status_badge_class_for_test(status), do: status_badge_class(status)
+
+  @doc false
+  @spec source_status_class_for_test(atom() | {:error, term()}) :: String.t()
+  def source_status_class_for_test(status), do: source_status_class(status)
+
+  @doc false
+  @spec source_status_label_for_test(atom() | {:error, term()}) :: String.t()
+  def source_status_label_for_test(status), do: source_status_label(status)
+
+  @doc false
+  @spec completed_count_for_test(map()) :: non_neg_integer()
+  def completed_count_for_test(progress), do: completed_count(progress)
+
+  @doc false
+  @spec risk_summary_for_test([map()]) :: [{atom(), non_neg_integer()}]
+  def risk_summary_for_test(findings), do: risk_summary(findings)
+
+  @doc false
+  @spec worst_risk_label_for_test([map()]) :: String.t()
+  def worst_risk_label_for_test(findings), do: worst_risk_label(findings)
+
+  @doc false
+  @spec worst_risk_color_for_test([map()]) :: String.t()
+  def worst_risk_color_for_test(findings), do: worst_risk_color(findings)
+
+  @doc false
+  @spec format_relative_time_for_test(term()) :: String.t()
+  def format_relative_time_for_test(dt), do: format_relative_time(dt)
+
+  @doc false
+  @spec finding_dot_class_for_test(atom()) :: String.t()
+  def finding_dot_class_for_test(level), do: finding_dot_class(level)
+
+  @doc false
+  @spec risk_pill_class_for_test(atom()) :: String.t()
+  def risk_pill_class_for_test(level), do: risk_pill_class(level)
+
+  @doc false
+  @spec risk_text_class_for_test(atom()) :: String.t()
+  def risk_text_class_for_test(level), do: risk_text_class(level)
+
+  @doc false
+  @spec source_short_name_for_test(atom()) :: String.t()
+  def source_short_name_for_test(module), do: source_short_name(module)
+
+  @doc false
+  @spec calculate_worst_risk_for_test([map()]) :: atom()
+  def calculate_worst_risk_for_test(findings), do: calculate_worst_risk(findings)
+
+  @doc false
+  @spec risk_dot_for_level_for_test(atom()) :: String.t()
+  def risk_dot_for_level_for_test(level), do: risk_dot_for_level(level)
+
   # -- Private Helpers --
 
   @spec resolve_input(Socket.t(), String.t()) :: Socket.t()
