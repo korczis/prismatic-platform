@@ -234,7 +234,7 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
     validate_change(changeset, :participating_agents, fn :participating_agents, agents ->
       case agents do
         agents when is_list(agents) ->
-          invalid_agents = Enum.reject(agents, &(is_binary(&1) and String.length(&1) > 0))
+          invalid_agents = Enum.reject(agents, &(is_binary(&1) and &1 != ""))
           if Enum.empty?(invalid_agents), do: [], else: [participating_agents: "contains invalid agent IDs"]
 
         _ ->
@@ -334,6 +334,7 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
   def list_executions_by_society(society_id) do
     from(e in __MODULE__, where: e.society_id == ^society_id)
     |> order_by([e], desc: e.inserted_at)
+    |> limit(1_000)
     |> Repo.all()
   end
 
@@ -344,6 +345,7 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
   def list_executions_by_status(society_id, status) do
     from(e in __MODULE__, where: e.society_id == ^society_id and e.status == ^status)
     |> order_by([e], desc: e.inserted_at)
+    |> limit(1_000)
     |> Repo.all()
   end
 
@@ -358,6 +360,7 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
           e.status in ["pending", "initializing", "running", "paused"]
     )
     |> order_by([e], desc: e.inserted_at)
+    |> limit(1_000)
     |> Repo.all()
   end
 
@@ -368,6 +371,7 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
   def list_executions_by_workflow(workflow_id) do
     from(e in __MODULE__, where: e.workflow_id == ^workflow_id)
     |> order_by([e], desc: e.inserted_at)
+    |> limit(1_000)
     |> Repo.all()
   end
 
@@ -378,6 +382,7 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
   def list_child_executions(parent_execution_id) do
     from(e in __MODULE__, where: e.parent_execution_id == ^parent_execution_id)
     |> order_by([e], asc: e.inserted_at)
+    |> limit(1_000)
     |> Repo.all()
   end
 

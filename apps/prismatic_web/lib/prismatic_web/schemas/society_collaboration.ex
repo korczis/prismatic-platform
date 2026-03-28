@@ -144,7 +144,7 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
     validate_change(changeset, :participants, fn :participants, participants ->
       case participants do
         participants when is_list(participants) and participants != [] ->
-          invalid_participants = Enum.reject(participants, &(is_binary(&1) and String.length(&1) > 0))
+          invalid_participants = Enum.reject(participants, &(is_binary(&1) and &1 != ""))
           if Enum.empty?(invalid_participants), do: [], else: [participants: "contains invalid participant IDs"]
 
         [] ->
@@ -335,6 +335,7 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
   def list_collaborations_by_society(society_id) do
     from(c in __MODULE__, where: c.society_id == ^society_id)
     |> order_by([c], desc: c.started_at)
+    |> limit(1_000)
     |> Repo.all()
   end
 
@@ -345,6 +346,7 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
   def list_active_collaborations_by_society(society_id) do
     from(c in __MODULE__, where: c.society_id == ^society_id and c.status == "active")
     |> order_by([c], desc: c.started_at)
+    |> limit(1_000)
     |> Repo.all()
   end
 
@@ -355,6 +357,7 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
   def list_collaborations_by_type(society_id, collaboration_type) do
     from(c in __MODULE__, where: c.society_id == ^society_id and c.collaboration_type == ^collaboration_type)
     |> order_by([c], desc: c.started_at)
+    |> limit(1_000)
     |> Repo.all()
   end
 
@@ -367,6 +370,7 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
       where: c.society_id == ^society_id and ^agent_id in c.participants
     )
     |> order_by([c], desc: c.started_at)
+    |> limit(1_000)
     |> Repo.all()
   end
 
@@ -377,6 +381,7 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
   def list_collaborations_by_execution(execution_id) do
     from(c in __MODULE__, where: c.execution_id == ^execution_id)
     |> order_by([c], desc: c.started_at)
+    |> limit(1_000)
     |> Repo.all()
   end
 
@@ -387,6 +392,7 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
   def list_collaborations_by_task(task_id) do
     from(c in __MODULE__, where: c.task_id == ^task_id)
     |> order_by([c], desc: c.started_at)
+    |> limit(1_000)
     |> Repo.all()
   end
 

@@ -614,7 +614,7 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
           >{@value}</textarea>
 
           <div class="absolute bottom-2 right-2 flex items-center gap-2">
-            <%= if String.length(@value) > 0 do %>
+            <%= if @value != "" do %>
               <span class={[
                 "text-xs",
                 character_count_class(@value, @max_length)

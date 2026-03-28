@@ -711,7 +711,7 @@ defmodule Prismatic.Registries.CzechRegistryClient do
 
     valid_until = extract_text_safe(Floki.find(element, ".valid-until, .expiry, td:nth-child(4)"))
 
-    if title && String.length(String.trim(title)) > 0 do
+    if title && String.trim(title) != "" do
       %{
         type: "municipal_business_license",
         title: title,
@@ -731,7 +731,7 @@ defmodule Prismatic.Registries.CzechRegistryClient do
     date = extract_text_safe(Floki.find(element, ".date, .published"))
     content_preview = extract_text_safe(Floki.find(element, ".content, .description, .preview"))
 
-    if title && String.length(String.trim(title)) > 0 do
+    if title && String.trim(title) != "" do
       %{
         type: "municipal_announcement",
         title: title,
@@ -750,7 +750,7 @@ defmodule Prismatic.Registries.CzechRegistryClient do
     description = extract_text_safe(Floki.find(element, ".description, .content, p"))
     link = Floki.find(element, "a") |> Floki.attribute("href") |> List.first()
 
-    if title && String.length(String.trim(title)) > 0 do
+    if title && String.trim(title) != "" do
       %{
         type: "municipal_general_record",
         title: title,

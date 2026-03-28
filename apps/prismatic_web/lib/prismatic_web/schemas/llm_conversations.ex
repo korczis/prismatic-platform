@@ -62,7 +62,7 @@ defmodule PrismaticWeb.Schemas.LlmConversations do
           invalid_tags =
             Enum.reject(
               tags,
-              &(is_binary(&1) and String.length(&1) > 0 and String.length(&1) <= 50)
+              &(is_binary(&1) and &1 != "" and String.length(&1) <= 50)
             )
 
           if Enum.empty?(invalid_tags) do

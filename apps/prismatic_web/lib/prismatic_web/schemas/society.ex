@@ -120,7 +120,7 @@ defmodule PrismaticWeb.Schemas.Society do
     validate_change(changeset, :goals, fn :goals, goals ->
       case goals do
         goals when is_list(goals) ->
-          invalid_goals = Enum.reject(goals, &(is_binary(&1) and String.length(&1) > 0 and String.length(&1) <= 200))
+          invalid_goals = Enum.reject(goals, &(is_binary(&1) and &1 != "" and String.length(&1) <= 200))
           if Enum.empty?(invalid_goals), do: [], else: [goals: "contains invalid goals"]
 
         _ ->
@@ -134,7 +134,7 @@ defmodule PrismaticWeb.Schemas.Society do
       case capabilities do
         capabilities when is_list(capabilities) ->
           invalid_caps =
-            Enum.reject(capabilities, &(is_binary(&1) and String.length(&1) > 0 and String.length(&1) <= 100))
+            Enum.reject(capabilities, &(is_binary(&1) and &1 != "" and String.length(&1) <= 100))
 
           if Enum.empty?(invalid_caps), do: [], else: [capabilities: "contains invalid capabilities"]
 
@@ -244,7 +244,7 @@ defmodule PrismaticWeb.Schemas.Society do
   """
   @spec list_societies_by_status(String.t()) :: [t()]
   def list_societies_by_status(status) do
-    Repo.all(from(s in __MODULE__, where: s.status == ^status))
+    Repo.all(from(s in __MODULE__, where: s.status == ^status, limit: 1_000))
   end
 
   @doc """
@@ -252,7 +252,7 @@ defmodule PrismaticWeb.Schemas.Society do
   """
   @spec list_societies_by_type(String.t()) :: [t()]
   def list_societies_by_type(type) do
-    Repo.all(from(s in __MODULE__, where: s.type == ^type))
+    Repo.all(from(s in __MODULE__, where: s.type == ^type, limit: 1_000))
   end
 
   @doc """
@@ -260,7 +260,7 @@ defmodule PrismaticWeb.Schemas.Society do
   """
   @spec list_active_societies() :: [t()]
   def list_active_societies do
-    Repo.all(from(s in __MODULE__, where: s.status in ["created", "active", "idle", "paused"]))
+    Repo.all(from(s in __MODULE__, where: s.status in ["created", "active", "idle", "paused"], limit: 1_000))
   end
 
   @doc """
@@ -290,7 +290,9 @@ defmodule PrismaticWeb.Schemas.Society do
   def search_societies(query) when is_binary(query) do
     search_term = "%#{query}%"
 
-    Repo.all(from(s in __MODULE__, where: ilike(s.name, ^search_term) or ilike(s.description, ^search_term)))
+    Repo.all(
+      from(s in __MODULE__, where: ilike(s.name, ^search_term) or ilike(s.description, ^search_term), limit: 1_000)
+    )
   end
 
   @doc """

@@ -202,7 +202,7 @@ defmodule PrismaticWeb.GraphQL.Intelligence.Controller do
     args_str
     |> String.split(",")
     |> Enum.map(&String.trim/1)
-    |> Enum.filter(&(String.length(&1) > 0))
+    |> Enum.filter(&(&1 != ""))
     |> Enum.reduce(%{}, fn arg_pair, acc ->
       case String.split(arg_pair, ":", parts: 2) do
         [key, value] ->
@@ -244,7 +244,7 @@ defmodule PrismaticWeb.GraphQL.Intelligence.Controller do
     fields_str
     |> String.split(~r/\s+/)
     |> Enum.map(&String.trim/1)
-    |> Enum.filter(&(String.length(&1) > 0))
+    |> Enum.filter(&(&1 != ""))
   end
 
   @spec merge_variables(map(), map()) :: map()

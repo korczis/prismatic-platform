@@ -214,7 +214,7 @@ For validation: Enter PVM code with macros"
 <!-- Execute Tool Button -->
                     <div class="flex items-center justify-between">
                       <div class="text-sm text-indigo-400">
-                        <%= if String.length(@editor_content) > 0 do %>
+                        <%= if @editor_content != "" do %>
                           {String.length(@editor_content)} characters
                         <% else %>
                           Enter content for {if @selected_tool,
@@ -264,7 +264,7 @@ HYGIENE_CHECK → COMPILE → VALIDATE → REPORT"
 <!-- Compile Button -->
                     <div class="flex items-center justify-between">
                       <div class="text-sm text-gray-400">
-                        <%= if String.length(@editor_content) > 0 do %>
+                        <%= if @editor_content != "" do %>
                           {String.length(@editor_content)} characters
                         <% else %>
                           Enter PVM code to compile

@@ -98,7 +98,7 @@ defmodule PrismaticWeb.Schemas.SocietyAgent do
       case capabilities do
         capabilities when is_list(capabilities) ->
           invalid_caps =
-            Enum.reject(capabilities, &(is_binary(&1) and String.length(&1) > 0 and String.length(&1) <= 100))
+            Enum.reject(capabilities, &(is_binary(&1) and &1 != "" and String.length(&1) <= 100))
 
           if Enum.empty?(invalid_caps), do: [], else: [capabilities: "contains invalid capabilities"]
 
@@ -185,7 +185,7 @@ defmodule PrismaticWeb.Schemas.SocietyAgent do
   """
   @spec list_agents_by_society(term()) :: list()
   def list_agents_by_society(society_id) do
-    Repo.all(from(sa in __MODULE__, where: sa.society_id == ^society_id))
+    Repo.all(from(sa in __MODULE__, where: sa.society_id == ^society_id, limit: 1_000))
   end
 
   @doc """
@@ -193,7 +193,7 @@ defmodule PrismaticWeb.Schemas.SocietyAgent do
   """
   @spec list_active_agents_by_society(term()) :: list()
   def list_active_agents_by_society(society_id) do
-    Repo.all(from(sa in __MODULE__, where: sa.society_id == ^society_id and sa.status == "active"))
+    Repo.all(from(sa in __MODULE__, where: sa.society_id == ^society_id and sa.status == "active", limit: 1_000))
   end
 
   @doc """
@@ -201,7 +201,7 @@ defmodule PrismaticWeb.Schemas.SocietyAgent do
   """
   @spec list_agents_by_role(term(), term()) :: list()
   def list_agents_by_role(society_id, role) do
-    Repo.all(from(sa in __MODULE__, where: sa.society_id == ^society_id and sa.role == ^role))
+    Repo.all(from(sa in __MODULE__, where: sa.society_id == ^society_id and sa.role == ^role, limit: 1_000))
   end
 
   @doc """
@@ -212,7 +212,8 @@ defmodule PrismaticWeb.Schemas.SocietyAgent do
     Repo.all(
       from(sa in __MODULE__,
         where:
-          sa.society_id == ^society_id and sa.status == "active" and fragment("? && ?", sa.capabilities, ^capabilities)
+          sa.society_id == ^society_id and sa.status == "active" and fragment("? && ?", sa.capabilities, ^capabilities),
+        limit: 1_000
       )
     )
   end

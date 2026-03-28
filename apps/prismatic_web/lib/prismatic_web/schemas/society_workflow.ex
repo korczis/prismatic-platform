@@ -167,7 +167,7 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflow do
     validate_change(changeset, :required_capabilities, fn :required_capabilities, capabilities ->
       case capabilities do
         caps when is_list(caps) ->
-          invalid_caps = Enum.reject(caps, &(is_binary(&1) and String.length(&1) > 0 and String.length(&1) <= 100))
+          invalid_caps = Enum.reject(caps, &(is_binary(&1) and &1 != "" and String.length(&1) <= 100))
           if Enum.empty?(invalid_caps), do: [], else: [required_capabilities: "contains invalid capabilities"]
 
         _ ->

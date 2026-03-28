@@ -178,7 +178,7 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
     validate_change(changeset, :assigned_agents, fn :assigned_agents, agents ->
       case agents do
         agents when is_list(agents) ->
-          invalid_agents = Enum.reject(agents, &(is_binary(&1) and String.length(&1) > 0))
+          invalid_agents = Enum.reject(agents, &(is_binary(&1) and &1 != ""))
           if Enum.empty?(invalid_agents), do: [], else: [assigned_agents: "contains invalid agent IDs"]
 
         _ ->
@@ -311,7 +311,7 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
   """
   @spec list_tasks_by_society(term()) :: list()
   def list_tasks_by_society(society_id) do
-    Repo.all(from(t in __MODULE__, where: t.society_id == ^society_id))
+    Repo.all(from(t in __MODULE__, where: t.society_id == ^society_id, limit: 1_000))
   end
 
   @doc """
@@ -319,7 +319,7 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
   """
   @spec list_tasks_by_status(term(), term()) :: list()
   def list_tasks_by_status(society_id, status) do
-    Repo.all(from(t in __MODULE__, where: t.society_id == ^society_id and t.status == ^status))
+    Repo.all(from(t in __MODULE__, where: t.society_id == ^society_id and t.status == ^status, limit: 1_000))
   end
 
   @doc """
