@@ -58,6 +58,7 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
       socket
       |> assign(:tools, [])
       |> assign(:filtered_tools, [])
+      |> assign(:filtered_tools_count, 0)
       |> assign(:categories, [])
       |> assign(:statistics, %{})
       |> assign(:search_query, "")
@@ -399,6 +400,7 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
 
     socket
     |> assign(:filtered_tools, filtered)
+    |> assign(:filtered_tools_count, length(filtered))
     |> assign(:category_tool_counts, category_tool_counts)
   end
 

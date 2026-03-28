@@ -132,7 +132,7 @@ defmodule PrismaticOsintCore.ToolExecutor do
           {:error, reason}
       end
     rescue
-      e ->
+      e in [RuntimeError, ArgumentError, FunctionClauseError, MatchError, KeyError, ErlangError] ->
         error_msg = Exception.message(e)
         ToolRunStore.update_run(run.id, %{status: :failed, error: error_msg})
         {:ok, updated_run} = ToolRunStore.get_run(run.id)
@@ -147,7 +147,7 @@ defmodule PrismaticOsintCore.ToolExecutor do
     Phoenix.PubSub.broadcast(@pubsub, "osint:execution", message)
     Phoenix.PubSub.broadcast(@pubsub, "osint:tool:#{tool_slug}", message)
   rescue
-    _ -> :ok
+    _e in [ArgumentError, UndefinedFunctionError] -> :ok
   end
 
   defp resolve_tool(nil), do: {:error, :tool_not_found}

@@ -47,7 +47,7 @@
             <% @error != nil -> %>
               <span class="text-red-400">Registry error - see details below</span>
             <% true -> %>
-              {length(@filtered_tools)} of {@tool_count} OSINT tools available
+              {@filtered_tools_count} of {@tool_count} OSINT tools available
           <% end %>
         </p>
       </div>
@@ -273,7 +273,7 @@
     </div>
   <% else %>
     <!-- Tool Grid -->
-    <%= if length(@filtered_tools) > 0 do %>
+    <%= if @filtered_tools != [] do %>
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <%= for tool <- @filtered_tools do %>
           <.link

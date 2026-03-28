@@ -219,7 +219,7 @@ defmodule PrismaticOsintCore.Tool do
         end
 
       unknown ->
-        raise RuntimeError, "Unknown api_style: #{inspect(unknown)} for module #{inspect(module)}"
+        {:error, {:unknown_api_style, unknown, module}}
     end
   end
 

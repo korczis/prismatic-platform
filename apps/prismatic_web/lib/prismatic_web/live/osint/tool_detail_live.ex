@@ -26,6 +26,7 @@ defmodule PrismaticWeb.Osint.ToolDetailLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
   alias PrismaticOsintCore.ToolExecutor
   alias PrismaticOsintCore.ToolRegistry
 
@@ -252,18 +253,56 @@ defmodule PrismaticWeb.Osint.ToolDetailLive do
     end
   end
 
+  @spec load_rate_limit_status(Socket.t()) :: Socket.t()
   defp load_rate_limit_status(socket) do
-    # This would call the actual rate limiter status
-    # For now, simulate some status
-    status = %{
-      remaining: 45,
-      limit: 60,
-      reset_at: DateTime.add(DateTime.utc_now(), 60),
-      current_usage: 0.25
-    }
+    slug = socket.assigns.slug
+
+    status =
+      try do
+        case PrismaticOsintCore.RateLimiter.get_status(slug) do
+          {:ok, info} ->
+            %{
+              remaining: Map.get(info, :remaining, 0),
+              limit: Map.get(info, :max_tokens, 60),
+              reset_at: DateTime.add(DateTime.utc_now(), Map.get(info, :refill_interval_ms, 60_000), :millisecond),
+              current_usage: 1.0 - Map.get(info, :remaining, 0) / max(Map.get(info, :max_tokens, 60), 1)
+            }
+
+          _ ->
+            default_rate_limit_status()
+        end
+      rescue
+        _e in [ArgumentError, UndefinedFunctionError] ->
+          default_rate_limit_status()
+      end
 
     assign(socket, :rate_limit_status, status)
   end
+
+  @spec default_rate_limit_status() :: map()
+  defp default_rate_limit_status do
+    %{remaining: 0, limit: 1, reset_at: DateTime.utc_now(), current_usage: 0.0}
+  end
+
+  # FLLM: Tailwind width class for rate limit progress bar (no inline style=)
+  @spec rate_limit_width_class(map()) :: String.t()
+  defp rate_limit_width_class(%{remaining: remaining, limit: limit}) when limit > 0 do
+    pct = round(remaining / limit * 100)
+
+    cond do
+      pct >= 90 -> "w-[90%]"
+      pct >= 75 -> "w-3/4"
+      pct >= 60 -> "w-[60%]"
+      pct >= 50 -> "w-1/2"
+      pct >= 40 -> "w-[40%]"
+      pct >= 25 -> "w-1/4"
+      pct >= 10 -> "w-[10%]"
+      pct > 0 -> "w-[5%]"
+      true -> "w-0"
+    end
+  end
+
+  defp rate_limit_width_class(_), do: "w-0"
 
   defp format_timestamp(datetime) do
     DateTime.to_string(datetime)
