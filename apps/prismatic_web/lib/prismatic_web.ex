@@ -98,6 +98,7 @@ defmodule PrismaticWeb do
       import Phoenix.HTML
       import PrismaticWeb.Components.CommandPalette
       import PrismaticWeb.Components.DegradedModeBanner
+      import PrismaticWeb.Components.Footer
       import PrismaticWeb.Components.HeroSection
       import PrismaticWeb.Components.InspectPanel
       import PrismaticWeb.Components.Navigation

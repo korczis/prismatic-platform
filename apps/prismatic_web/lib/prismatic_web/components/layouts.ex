@@ -113,77 +113,11 @@ defmodule PrismaticWeb.Layouts do
   end
 
   # ---------------------------------------------------------------------------
-  # Sidebar Navigation Helpers
-  # Used by app.html.heex to compute active states for the Flowbite sidebar.
-  # All active state detection delegates to PrismaticWeb.RoutingContext.
+  # Sidebar Navigation
+  # Active state CSS classes handled by PrismaticWeb.Components.SidebarComponents
+  # which delegates to PrismaticWeb.RoutingContext for all detection logic.
+  # Legacy helper functions removed - use SC.sidebar_link/1 etc. directly.
   # ---------------------------------------------------------------------------
-
-  @sidebar_link_base "flex items-center gap-3 p-2.5 rounded-lg transition-all duration-200 group"
-  @sidebar_link_active "text-white bg-indigo-600/20 ring-1 ring-indigo-500/20 font-medium"
-  @sidebar_link_inactive "text-gray-400 hover:text-white hover:bg-white/10"
-
-  @sidebar_collapse_base "flex items-center w-full p-2.5 text-base rounded-lg transition-all duration-200 group"
-
-  @sidebar_sublink_base "flex items-center w-full p-2 pl-11 text-sm rounded-lg transition-all duration-200"
-  @sidebar_sublink_active "text-white bg-white/10 font-medium border-l-2 border-indigo-500 -ml-px"
-  @sidebar_sublink_inactive "text-gray-400 hover:text-white hover:bg-white/5"
-
-  @doc """
-  Returns CSS classes for a top-level sidebar navigation link.
-
-  Delegates active state detection to `PrismaticWeb.RoutingContext.active?/3`.
-  """
-  @spec sidebar_link_classes(map(), String.t(), list(atom())) :: String.t()
-  def sidebar_link_classes(assigns, href_prefix, page_atoms) do
-    if RoutingContext.active?(assigns, href_prefix, page_atoms) do
-      "#{@sidebar_link_base} #{@sidebar_link_active}"
-    else
-      "#{@sidebar_link_base} #{@sidebar_link_inactive}"
-    end
-  end
-
-  @doc """
-  Returns CSS classes for a collapsible sidebar group button.
-
-  Delegates active state detection to `PrismaticWeb.RoutingContext.section_active?/3`.
-  """
-  @spec sidebar_collapse_button_classes(map(), list(String.t()), list(atom())) :: String.t()
-  def sidebar_collapse_button_classes(assigns, href_prefixes, page_atoms) do
-    if RoutingContext.section_active?(assigns, href_prefixes, page_atoms) do
-      "#{@sidebar_collapse_base} #{@sidebar_link_active}"
-    else
-      "#{@sidebar_collapse_base} #{@sidebar_link_inactive}"
-    end
-  end
-
-  @doc """
-  Returns CSS classes for a collapsible sidebar submenu container.
-
-  Shows the submenu (removes `hidden`) when the section is active.
-  Delegates to `PrismaticWeb.RoutingContext.section_active?/3`.
-  """
-  @spec sidebar_submenu_classes(map(), list(String.t()), list(atom())) :: String.t()
-  def sidebar_submenu_classes(assigns, href_prefixes, page_atoms) do
-    if RoutingContext.section_active?(assigns, href_prefixes, page_atoms) do
-      "py-1 space-y-1"
-    else
-      "hidden py-1 space-y-1"
-    end
-  end
-
-  @doc """
-  Returns CSS classes for a sidebar sub-link inside a collapsible group.
-
-  Delegates active state detection to `PrismaticWeb.RoutingContext.active?/3`.
-  """
-  @spec sidebar_sublink_classes(map(), String.t(), list(atom())) :: String.t()
-  def sidebar_sublink_classes(assigns, href, page_atoms) do
-    if RoutingContext.active?(assigns, href, page_atoms) do
-      "#{@sidebar_sublink_base} #{@sidebar_sublink_active}"
-    else
-      "#{@sidebar_sublink_base} #{@sidebar_sublink_inactive}"
-    end
-  end
 
   # ---------------------------------------------------------------------------
   # Platform Quick Links Helpers

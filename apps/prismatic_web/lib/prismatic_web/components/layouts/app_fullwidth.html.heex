@@ -1,16 +1,8 @@
-<!-- Full-width LiveView Content Area (no max-width container) -->
-<!-- Used for pages with fixed sidebars like Investigation Dashboard -->
+<%!-- Full-width LiveView Content Area (no max-width container) --%>
+<%!-- Used for pages with fixed sidebars like Investigation Dashboard --%>
 <div class="flex flex-col min-h-[calc(100vh-4rem)]">
   <div class="flex-1">
     {@inner_content}
   </div>
-  <footer class="py-6 px-4 bg-gray-950 border-t border-white/5 text-center text-xs text-gray-500">
-    <div class="max-w-7xl mx-auto">
-      <p class="font-bold text-gray-400">{gettext("CONFIDENTIAL AND PROPRIETARY")}</p>
-      <p class="mt-1 italic">{gettext("Property of Prismatic Platform. Unauthorized distribution prohibited.")}</p>
-      <p class="mt-2">
-        <.link navigate="/hub/glossary" class="hover:text-indigo-400 transition-colors">{gettext("GHL License")}</.link>
-      </p>
-    </div>
-  </footer>
+  <.platform_footer />
 </div>
