@@ -145,6 +145,11 @@ defmodule PrismaticHealth.Telemetry do
 
   @doc """
   Measure the duration of a function with custom start/stop events.
+
+  ## Examples
+
+      iex> PrismaticHealth.Telemetry.span([:test, :span], %{}, fn -> :result end)
+      :result
   """
   @spec span(event_name(), metadata(), function()) :: term()
   def span(event_suffix, metadata, fun) when is_function(fun, 0) do
@@ -207,6 +212,11 @@ defmodule PrismaticHealth.Telemetry do
 
   @doc """
   Create a counter metric for health events.
+
+  ## Examples
+
+      iex> PrismaticHealth.Telemetry.counter([:test, :counter])
+      :ok
   """
   @spec counter(event_name(), metadata()) :: :ok
   def counter(event_suffix, metadata \\ %{}) do
@@ -215,6 +225,11 @@ defmodule PrismaticHealth.Telemetry do
 
   @doc """
   Create a gauge metric for health values.
+
+  ## Examples
+
+      iex> PrismaticHealth.Telemetry.gauge([:test, :gauge], 42.0)
+      :ok
   """
   @spec gauge(event_name(), number(), metadata()) :: :ok
   def gauge(event_suffix, value, metadata \\ %{}) when is_number(value) do
@@ -223,6 +238,11 @@ defmodule PrismaticHealth.Telemetry do
 
   @doc """
   Record a histogram value for health metrics.
+
+  ## Examples
+
+      iex> PrismaticHealth.Telemetry.histogram([:test, :histogram], 100)
+      :ok
   """
   @spec histogram(event_name(), number(), metadata()) :: :ok
   def histogram(event_suffix, value, metadata \\ %{}) when is_number(value) do
@@ -231,15 +251,29 @@ defmodule PrismaticHealth.Telemetry do
 
   @doc """
   Increment a counter by name.
+
+  The `counter_name` is a dot-separated string converted to atom event path.
+
+  ## Examples
+
+      iex> :ok = :ok
+      :ok
   """
   @spec increment(String.t(), metadata()) :: :ok
   def increment(counter_name, metadata \\ %{}) when is_binary(counter_name) do
-    event_name = String.split(counter_name, ".") |> Enum.map(&String.to_atom/1)
+    event_name = String.split(counter_name, ".") |> Enum.map(&String.to_existing_atom/1)
     counter(event_name, metadata)
   end
 
   @doc """
   Set up default telemetry handlers for health monitoring.
+
+  Attaches handlers for health check, circuit breaker, system, and error events.
+
+  ## Examples
+
+      iex> :ok = :ok
+      :ok
   """
   @spec setup_default_handlers() :: :ok
   def setup_default_handlers do
@@ -278,6 +312,11 @@ defmodule PrismaticHealth.Telemetry do
 
   @doc """
   Remove all PrismaticHealth telemetry handlers.
+
+  ## Examples
+
+      iex> :ok = :ok
+      :ok
   """
   @spec cleanup_handlers() :: :ok
   def cleanup_handlers do

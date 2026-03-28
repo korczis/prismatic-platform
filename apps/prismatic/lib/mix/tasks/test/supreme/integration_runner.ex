@@ -28,7 +28,7 @@ defmodule Mix.Tasks.Test.Supreme.IntegrationRunner do
 
   @domains %{
     infrastructure: %{
-      apps: ~w[prismatic prismatic_supervisor prismatic_telemetry prismatic_performance],
+      apps: ~w[prismatic prismatic_supervisor prismatic_telemetry],
       tag: "infrastructure",
       description: "OTP supervision, telemetry, health checks"
     },

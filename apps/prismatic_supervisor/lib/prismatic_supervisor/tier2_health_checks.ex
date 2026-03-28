@@ -65,7 +65,6 @@ defmodule PrismaticSupervisor.Tier2HealthChecks do
     :prismatic_telemetry,
     :prismatic_mcp,
     :prismatic_ollama,
-    :prismatic_performance,
     :prismatic_tracking,
     :prismatic_audit
   ]
@@ -74,6 +73,11 @@ defmodule PrismaticSupervisor.Tier2HealthChecks do
   Register health checks for all Tier 2 applications.
 
   This is the main entry point that registers all categories.
+
+  ## Examples
+
+      iex> :ok = PrismaticSupervisor.Tier2HealthChecks.register_all()
+      :ok
   """
   @spec register_all() :: :ok
   def register_all do
@@ -89,6 +93,11 @@ defmodule PrismaticSupervisor.Tier2HealthChecks do
 
   @doc """
   Register health checks for Intelligence & OSINT applications.
+
+  ## Examples
+
+      iex> :ok = PrismaticSupervisor.Tier2HealthChecks.register_intelligence_osint()
+      :ok
   """
   @spec register_intelligence_osint() :: :ok
   def register_intelligence_osint do
@@ -108,6 +117,11 @@ defmodule PrismaticSupervisor.Tier2HealthChecks do
 
   @doc """
   Register health checks for Feature Applications.
+
+  ## Examples
+
+      iex> :ok = PrismaticSupervisor.Tier2HealthChecks.register_feature_applications()
+      :ok
   """
   @spec register_feature_applications() :: :ok
   def register_feature_applications do
@@ -127,6 +141,11 @@ defmodule PrismaticSupervisor.Tier2HealthChecks do
 
   @doc """
   Register health checks for Platform Services.
+
+  ## Examples
+
+      iex> :ok = PrismaticSupervisor.Tier2HealthChecks.register_platform_services()
+      :ok
   """
   @spec register_platform_services() :: :ok
   def register_platform_services do
@@ -476,17 +495,8 @@ defmodule PrismaticSupervisor.Tier2HealthChecks do
 
   @spec check_competitive_intelligence() :: health_status()
   defp check_competitive_intelligence do
-    # Check competitive intelligence services
-    try do
-      key_modules = [
-        PrismaticCompetitiveIntelligence.Analyzer,
-        PrismaticCompetitiveIntelligence.DataCollector
-      ]
-
-      check_module_availability(key_modules)
-    catch
-      _ -> :unhealthy
-    end
+    # PrismaticCompetitiveIntelligence app removed (zero value)
+    :healthy
   end
 
   @spec check_visitor_intelligence() :: health_status()
@@ -615,13 +625,8 @@ defmodule PrismaticSupervisor.Tier2HealthChecks do
   defp check_performance do
     # Check performance monitoring
     cond do
-      !process_exists?(PrismaticPerformance.Monitor) ->
-        :unhealthy
-
-      !process_exists?(PrismaticPerformance.MetricsCollector) ->
-        :degraded
-
       true ->
+        # PrismaticPerformance app removed (zero value) - performance monitoring via telemetry
         :healthy
     end
   end

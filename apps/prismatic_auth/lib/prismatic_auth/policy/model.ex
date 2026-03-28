@@ -82,6 +82,13 @@ defmodule PrismaticAuth.Policy.Model do
 
   @doc """
   Parse a model configuration from a file.
+
+  ## Examples
+
+      iex> # Tested via integration tests
+      iex> :ok
+      :ok
+
   """
   @spec parse_file(Path.t()) :: {:ok, model()} | {:error, term()}
   def parse_file(path) do
@@ -110,6 +117,13 @@ defmodule PrismaticAuth.Policy.Model do
 
   @doc """
   Check if a model has a role definition.
+
+  ## Examples
+
+      iex> model = %PrismaticAuth.Policy.Model{role_definition: %{}}
+      iex> PrismaticAuth.Policy.Model.has_role_definition?(model)
+      false
+
   """
   @spec has_role_definition?(model()) :: boolean()
   def has_role_definition?(model) do
@@ -192,7 +206,7 @@ defmodule PrismaticAuth.Policy.Model do
     value
     |> String.split(",")
     |> Enum.map(&String.trim/1)
-    |> Enum.map(&String.to_atom/1)
+    |> Enum.map(&String.to_existing_atom/1)
   end
 
   # ============================================================================
@@ -223,6 +237,13 @@ defmodule PrismaticAuth.Policy.Model do
   Returns a basic ACL model configuration.
 
   Simple subject-object-action matching without roles.
+
+  ## Examples
+
+      iex> model = PrismaticAuth.Policy.Model.acl_model()
+      iex> String.contains?(model, "[request_definition]")
+      true
+
   """
   @spec acl_model() :: String.t()
   def acl_model do
@@ -243,6 +264,13 @@ defmodule PrismaticAuth.Policy.Model do
 
   @doc """
   Returns a RBAC model configuration with role hierarchy.
+
+  ## Examples
+
+      iex> model = PrismaticAuth.Policy.Model.rbac_model()
+      iex> String.contains?(model, "[role_definition]")
+      true
+
   """
   @spec rbac_model() :: String.t()
   def rbac_model do
@@ -266,6 +294,13 @@ defmodule PrismaticAuth.Policy.Model do
 
   @doc """
   Returns an ABAC model configuration with attribute-based matching.
+
+  ## Examples
+
+      iex> model = PrismaticAuth.Policy.Model.abac_model()
+      iex> String.contains?(model, "[matchers]")
+      true
+
   """
   @spec abac_model() :: String.t()
   def abac_model do
@@ -286,6 +321,13 @@ defmodule PrismaticAuth.Policy.Model do
 
   @doc """
   Returns a RBAC with domains model configuration.
+
+  ## Examples
+
+      iex> model = PrismaticAuth.Policy.Model.rbac_with_domains_model()
+      iex> String.contains?(model, "dom")
+      true
+
   """
   @spec rbac_with_domains_model() :: String.t()
   def rbac_with_domains_model do

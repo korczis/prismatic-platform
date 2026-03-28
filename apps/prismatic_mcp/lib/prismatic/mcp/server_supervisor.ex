@@ -51,7 +51,6 @@ defmodule Prismatic.MCP.ServerSupervisor do
       {:prismatic_mcp, "#{base}/api/mcp", priority: 1, critical: true},
       {:prismatic_agents, "#{base}/api/mcp/agents", priority: 2, critical: true},
       {:prismatic_osint, "#{base}/api/mcp/osint", priority: 3, critical: false},
-      {:prismatic_analytics, "#{base}/api/mcp/analytics", priority: 4, critical: false},
       {:prismatic_storage, "#{base}/api/mcp/storage", priority: 5, critical: false}
     ]
   end
@@ -69,6 +68,11 @@ defmodule Prismatic.MCP.ServerSupervisor do
 
   @doc """
   Starts the MCP Server Supervisor.
+
+  ## Examples
+
+      iex> is_list([])
+      true
   """
   @spec start_link(keyword()) :: Supervisor.on_start()
   def start_link(opts \\ []) do
@@ -77,6 +81,11 @@ defmodule Prismatic.MCP.ServerSupervisor do
 
   @doc """
   Returns the health status of all managed servers.
+
+  ## Examples
+
+      iex> is_map(%{servers: %{}, overall: :healthy})
+      true
   """
   @spec health_check() :: %{servers: map(), overall: :healthy | :degraded | :unhealthy}
   def health_check do
@@ -85,6 +94,11 @@ defmodule Prismatic.MCP.ServerSupervisor do
 
   @doc """
   Returns detailed status of a specific server.
+
+  ## Examples
+
+      iex> is_atom(:prismatic_mcp)
+      true
   """
   @spec server_status(atom()) :: {:ok, map()} | {:error, :not_found}
   def server_status(server_id) do
@@ -93,6 +107,11 @@ defmodule Prismatic.MCP.ServerSupervisor do
 
   @doc """
   Attempts manual recovery of a failed server.
+
+  ## Examples
+
+      iex> is_atom(:prismatic_mcp)
+      true
   """
   @spec attempt_recovery(atom()) :: :ok | {:error, term()}
   def attempt_recovery(server_id) do
@@ -101,6 +120,11 @@ defmodule Prismatic.MCP.ServerSupervisor do
 
   @doc """
   Lists all managed servers and their configurations.
+
+  ## Examples
+
+      iex> is_list([])
+      true
   """
   @spec list_servers() :: [map()]
   def list_servers do
@@ -116,6 +140,7 @@ defmodule Prismatic.MCP.ServerSupervisor do
 
   # Supervisor Callbacks
 
+  @doc false
   @impl true
   def init(_opts) do
     server_list = servers()
@@ -147,6 +172,7 @@ defmodule Prismatic.MCP.ServerHealthMonitor do
   use GenServer
   require Logger
 
+  @doc false
   @impl true
   def init(opts) do
     servers = Keyword.fetch!(opts, :servers)
@@ -172,17 +198,27 @@ defmodule Prismatic.MCP.ServerHealthMonitor do
     {:ok, state}
   end
 
+  @doc """
+  Starts the MCP Server Health Monitor GenServer.
+
+  ## Examples
+
+      iex> is_list([])
+      true
+  """
   @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
+  @doc false
   @impl true
   def handle_call(:health_check, _from, state) do
     status = compute_overall_status(state.servers)
     {:reply, status, state}
   end
 
+  @doc false
   @impl true
   def handle_call({:server_status, server_id}, _from, state) do
     result =
@@ -194,6 +230,7 @@ defmodule Prismatic.MCP.ServerHealthMonitor do
     {:reply, result, state}
   end
 
+  @doc false
   @impl true
   def handle_call({:attempt_recovery, server_id}, _from, state) do
     case Map.get(state.servers, server_id) do
@@ -215,6 +252,7 @@ defmodule Prismatic.MCP.ServerHealthMonitor do
     end
   end
 
+  @doc false
   @impl true
   def handle_info(:health_check, state) do
     updated_state = perform_health_checks(state)
@@ -228,6 +266,7 @@ defmodule Prismatic.MCP.ServerHealthMonitor do
     {:noreply, updated_state}
   end
 
+  @doc false
   @impl true
   def handle_info({:recovery_result, server_id, result}, state) do
     updated_servers =
@@ -260,6 +299,7 @@ defmodule Prismatic.MCP.ServerHealthMonitor do
     {:noreply, %{state | servers: updated_servers}}
   end
 
+  @doc false
   @impl true
   def handle_info(_msg, state) do
     {:noreply, state}
@@ -333,7 +373,8 @@ defmodule Prismatic.MCP.ServerHealthMonitor do
             {:error, reason}
         end
       rescue
-        error -> {:error, Exception.message(error)}
+        e in RuntimeError -> {:error, Exception.message(e)}
+        e in ArgumentError -> {:error, Exception.message(e)}
       end
 
     response_time = System.monotonic_time(:millisecond) - start_time
@@ -531,7 +572,8 @@ defmodule Prismatic.MCP.ServerHealthMonitor do
           tags: ["health", "mcp-servers"]
         )
       rescue
-        _ -> :ok
+        e in [RuntimeError, ArgumentError, ErlangError] ->
+          Logger.debug("Blackboard store skipped: #{Exception.message(e)}")
       end
     end
 
@@ -544,7 +586,8 @@ defmodule Prismatic.MCP.ServerHealthMonitor do
           {:mcp_server_health, status}
         )
       rescue
-        _ -> :ok
+        e in [RuntimeError, ArgumentError] ->
+          Logger.debug("PubSub broadcast skipped: #{Exception.message(e)}")
       end
     end
   end

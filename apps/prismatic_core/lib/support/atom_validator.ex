@@ -296,6 +296,8 @@ defmodule Support.AtomValidator do
       [:foo, :bar, :baz]
   """
   @spec whitelist_from_strings([String.t()]) :: atom_whitelist()
+  # ZERO:TO_ATOM_OK - This IS the whitelist creation utility; atoms created here
+  # are the bounded set used to validate all other atom conversions platform-wide.
   def whitelist_from_strings(strings) when is_list(strings) do
     Enum.map(strings, &String.to_atom/1)
   end

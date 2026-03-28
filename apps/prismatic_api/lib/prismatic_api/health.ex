@@ -50,7 +50,6 @@ defmodule PrismaticApi.Health do
                      "prismatic_academy",
                      "prismatic_annihilation",
                      "prismatic_supervisor",
-                     "prismatic_plugin_kit",
                      "prismatic_nabla",
                      "prismatic_logic_prolog",
                      "prismatic_credo"
@@ -68,6 +67,12 @@ defmodule PrismaticApi.Health do
 
   @doc """
   Get API application health status.
+
+  ## Examples
+
+      iex> {:ok, health} = PrismaticApi.Health.api_health()
+      iex> is_map(health)
+      true
   """
   @spec api_health() :: {:ok, map()} | {:error, term()}
   def api_health do
@@ -90,6 +95,11 @@ defmodule PrismaticApi.Health do
 
   @doc """
   Get comprehensive platform health status.
+
+  ## Examples
+
+      iex> match?({:ok, _} | {:error, _}, PrismaticApi.Health.platform_health())
+      true
   """
   @spec platform_health() :: {:ok, map()} | {:error, term()}
   def platform_health do
@@ -123,6 +133,11 @@ defmodule PrismaticApi.Health do
 
   @doc """
   Check if the platform is ready for zero-downtime deployment.
+
+  ## Examples
+
+      iex> match?({:ok, _} | {:error, _}, PrismaticApi.Health.deployment_readiness())
+      true
   """
   @spec deployment_readiness() :: {:ok, deployment_readiness()} | {:error, term()}
   def deployment_readiness do
@@ -134,6 +149,11 @@ defmodule PrismaticApi.Health do
 
   @doc """
   Get tier-based health breakdown.
+
+  ## Examples
+
+      iex> match?({:ok, _} | {:error, _}, PrismaticApi.Health.tier_health())
+      true
   """
   @spec tier_health() :: {:ok, map()} | {:error, term()}
   def tier_health do
@@ -158,6 +178,11 @@ defmodule PrismaticApi.Health do
 
   @doc """
   Get health status for a specific application.
+
+  ## Examples
+
+      iex> match?({:ok, _} | {:error, _}, PrismaticApi.Health.app_health(:prismatic))
+      true
   """
   @spec app_health(atom() | String.t()) :: {:ok, map()} | {:error, term()}
   def app_health(app_name) when is_binary(app_name) do
@@ -179,6 +204,7 @@ defmodule PrismaticApi.Health do
     app_health(safe_app_name)
   end
 
+  @doc false
   def app_health(app_name) when is_atom(app_name) do
     case PlatformCoordinator.tier_health(app_name) do
       {:ok, status, data} ->
@@ -201,10 +227,16 @@ defmodule PrismaticApi.Health do
 
   @doc """
   Trigger recovery action for a specific application.
+
+  ## Examples
+
+      iex> match?({:ok, _} | {:error, _}, PrismaticApi.Health.trigger_recovery(:prismatic))
+      true
   """
   @spec trigger_recovery(atom() | String.t(), map()) :: {:ok, map()} | {:error, term()}
   def trigger_recovery(app_name, recovery_params \\ %{})
 
+  @doc false
   def trigger_recovery(app_name, recovery_params) when is_binary(app_name) do
     # Safe app name atom conversion with whitelist
     safe_app_name =
@@ -224,6 +256,7 @@ defmodule PrismaticApi.Health do
     trigger_recovery(safe_app_name, recovery_params)
   end
 
+  @doc false
   def trigger_recovery(app_name, recovery_params) when is_atom(app_name) do
     issue_type = Map.get(recovery_params, "issue_type", :generic)
 
@@ -244,6 +277,12 @@ defmodule PrismaticApi.Health do
 
   @doc """
   Get all available health endpoints discovered across the platform.
+
+  ## Examples
+
+      iex> {:ok, endpoints} = PrismaticApi.Health.health_endpoints()
+      iex> is_list(endpoints)
+      true
   """
   @spec health_endpoints() :: {:ok, [map()]} | {:error, term()}
   def health_endpoints do
@@ -489,7 +528,13 @@ defmodule PrismaticApi.Health do
   @doc """
   Invalidates health check caches when endpoints are added/removed.
   Should be called by the Registry when endpoints change.
+
+  ## Examples
+
+      iex> PrismaticApi.Health.invalidate_health_caches()
+      :ok
   """
+  @spec invalidate_health_caches() :: :ok
   def invalidate_health_caches do
     case :ets.whereis(@health_endpoints_counter_table) do
       :undefined -> :ok

@@ -479,6 +479,7 @@ defmodule Prismatic.Umbrella.MixProject do
         "format --check-formatted",
         "compile --warnings-as-errors --force",
         "truth.validate",
+        "check.doctrines --changed --pillar zero,seal,perf,hygiene,nmnd,tach,deps,rdme",
         "credo --mute-exit-status"
       ],
 
@@ -722,18 +723,10 @@ defmodule Prismatic.Umbrella.MixProject do
           # Transcendence engine is non-critical for serving web requests.
           # :temporary prevents FitnessEvaluator/child_spec crashes from terminating the node.
           prismatic_transcendence: :temporary,
-          # DR handles absent Oban config internally via oban_child/1 returning nil.
-          # :permanent ensures crash-and-restart semantics rather than silent shutdown.
-          prismatic_disaster_recovery: :permanent,
-
           # ⚡ GENERATION 21+ QUANTUM SECURITY: Post-quantum cryptographic foundation
           # :permanent ensures quantum security foundation is always available
-          prismatic_quantum_security: :permanent,
-
-          # 🧠 GENERATION 22+ QUANTUM CONSCIOUSNESS: Quantum-aware decision making
-          # :transient prevents consciousness system failures from terminating the node
-          # Allows for graceful degradation to classical operation if quantum fails
-          prismatic_quantum_consciousness: :transient
+          prismatic_quantum_security: :permanent
+          # (prismatic_disaster_recovery, prismatic_quantum_consciousness removed)
           # EXLA/XLA are removed from deps in Dockerfile before compilation.
           # This prevents protocol consolidation from referencing EXLA modules
           # that require libexla.so NIF not available in production.

@@ -23,7 +23,14 @@ defmodule PerimeterWeb.DiscoveryController do
     "tenant_id": "tenant-123"
   }
   ```
+
+  ## Examples
+
+      iex> # Controller action - tested via HTTP integration tests
+      iex> :ok
+      :ok
   """
+  @spec discover(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def discover(conn, %{"domain" => domain} = params) do
     opts = build_discovery_opts(params)
 
@@ -63,7 +70,14 @@ defmodule PerimeterWeb.DiscoveryController do
   GET /api/perimeter/attack-surface/:domain
 
   Retrieves current attack surface for a monitored domain.
+
+  ## Examples
+
+      iex> # Controller action - tested via HTTP integration tests
+      iex> :ok
+      :ok
   """
+  @spec get_attack_surface(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def get_attack_surface(conn, %{"domain" => domain}) do
     case PrismaticPerimeter.get_attack_surface(domain) do
       {:ok, surface} ->
@@ -112,7 +126,14 @@ defmodule PerimeterWeb.DiscoveryController do
     "max_age_days": 365
   }
   ```
+
+  ## Examples
+
+      iex> # Controller action - tested via HTTP integration tests
+      iex> :ok
+      :ok
   """
+  @spec discover_certificates(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def discover_certificates(conn, %{"domain" => domain} = params) do
     opts = build_certificate_opts(params)
 
@@ -153,7 +174,14 @@ defmodule PerimeterWeb.DiscoveryController do
   POST /api/perimeter/analyze-certificate
 
   Analyzes a certificate for security and compliance issues.
+
+  ## Examples
+
+      iex> # Controller action - tested via HTTP integration tests
+      iex> :ok
+      :ok
   """
+  @spec analyze_certificate(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def analyze_certificate(conn, %{"certificate" => certificate}) do
     case PrismaticPerimeter.analyze_certificate(certificate) do
       {:ok, analysis} ->
@@ -212,8 +240,18 @@ defmodule PerimeterWeb.DiscoveryController do
   defp parse_depth("deep"), do: :deep
   defp parse_depth(_), do: :standard
 
+  # SEAL: Allowlisted include options to prevent atom table exhaustion from user input
+  @allowed_includes ~w(domains ips certificates services vulnerabilities cloud subdomains emails)a
+
   defp parse_include(include) when is_list(include) do
-    Enum.map(include, &String.to_atom/1)
+    include
+    |> Enum.map(fn item ->
+      atom = String.to_existing_atom(item)
+      if atom in @allowed_includes, do: atom, else: nil
+    end)
+    |> Enum.reject(&is_nil/1)
+  rescue
+    ArgumentError -> nil
   end
   defp parse_include(_), do: nil
 

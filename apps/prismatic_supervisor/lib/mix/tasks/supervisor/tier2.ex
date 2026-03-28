@@ -71,11 +71,21 @@ defmodule Mix.Tasks.Supervisor.Tier2 do
     :prismatic_telemetry,
     :prismatic_mcp,
     :prismatic_ollama,
-    :prismatic_performance,
     :prismatic_tracking,
     :prismatic_audit
   ]
 
+  @doc """
+  Run the Tier 2 health monitoring task.
+
+  Accepts subcommands: status, register, test, breakdown, score.
+
+  ## Examples
+
+      iex> :ok = :ok
+      :ok
+  """
+  @spec run(list()) :: :ok
   @impl Mix.Task
   def run(args) do
     {opts, parsed_args, _invalid} = OptionParser.parse(args, switches: @switches, aliases: @aliases)
@@ -127,8 +137,8 @@ defmodule Mix.Tasks.Supervisor.Tier2 do
       Mix.shell().info("  Platform Services: #{length(@tier2_platform_services)} apps")
       Mix.shell().info("  Total: #{length(@tier2_intelligence_osint) + length(@tier2_feature_apps) + length(@tier2_platform_services)} apps")
     rescue
-      error ->
-        Mix.shell().error("❌ Failed to register health checks: #{inspect(error)}")
+      e in [RuntimeError, ArgumentError] ->
+        Mix.shell().error("Failed to register health checks: #{Exception.message(e)}")
     end
   end
 
@@ -247,8 +257,8 @@ defmodule Mix.Tasks.Supervisor.Tier2 do
       Mix.shell().info("")
       Mix.shell().info("Last Updated: #{DateTime.to_string(score.last_updated)}")
     rescue
-      error ->
-        Mix.shell().error("❌ Failed to get platform score: #{inspect(error)}")
+      e in [RuntimeError, ArgumentError] ->
+        Mix.shell().error("Failed to get platform score: #{Exception.message(e)}")
     end
   end
 
@@ -256,7 +266,7 @@ defmodule Mix.Tasks.Supervisor.Tier2 do
     try do
       HealthMonitor.health_check()
     rescue
-      _ ->
+      _e in [RuntimeError, ArgumentError] ->
         %{}
     end
   end

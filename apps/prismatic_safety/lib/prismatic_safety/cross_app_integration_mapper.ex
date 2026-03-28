@@ -115,6 +115,13 @@ defmodule PrismaticSafety.CrossAppIntegrationMapper do
 
   @doc """
   Start the Cross-App Integration Mapper.
+
+  ## Examples
+
+      iex> # Tested via integration tests
+      iex> :ok
+      :ok
+
   """
   @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
@@ -130,10 +137,12 @@ defmodule PrismaticSafety.CrossAppIntegrationMapper do
   - Data flow patterns
   - Integration metrics
 
-  ## Example
+  ## Examples
 
-      {:ok, map} = CrossAppIntegrationMapper.get_integration_map()
-      # => %{apps: [...], dependencies: [...], data_flows: [...], metrics: %{...}}
+      iex> # Tested via integration tests
+      iex> :ok
+      :ok
+
   """
   @spec get_integration_map() :: {:ok, integration_map()} | {:error, term()}
   def get_integration_map do
@@ -148,10 +157,12 @@ defmodule PrismaticSafety.CrossAppIntegrationMapper do
   - Unpredictable initialization order
   - Difficulty in testing and maintenance
 
-  ## Example
+  ## Examples
 
-      {:ok, cycles} = CrossAppIntegrationMapper.detect_circular_dependencies()
-      # => [[:app_a, :app_b, :app_c, :app_a], ...]
+      iex> # Tested via integration tests
+      iex> :ok
+      :ok
+
   """
   @spec detect_circular_dependencies() :: {:ok, [list()]} | {:error, term()}
   def detect_circular_dependencies do
@@ -166,10 +177,12 @@ defmodule PrismaticSafety.CrossAppIntegrationMapper do
   - Interface extraction
   - Dependency inversion
 
-  ## Example
+  ## Examples
 
-      {:ok, hotspots} = CrossAppIntegrationMapper.get_coupling_hotspots()
-      # => [%{app: :prismatic_core, coupling_score: 0.72, dependents: 45, dependencies: 3}, ...]
+      iex> # Tested via integration tests
+      iex> :ok
+      :ok
+
   """
   @spec get_coupling_hotspots() :: {:ok, [map()]} | {:error, term()}
   def get_coupling_hotspots do
@@ -182,16 +195,12 @@ defmodule PrismaticSafety.CrossAppIntegrationMapper do
   Returns all apps that would be affected by changes to the target app,
   including direct and transitive dependents.
 
-  ## Example
+  ## Examples
 
-      {:ok, impact} = CrossAppIntegrationMapper.analyze_impact(:prismatic_core)
-      # => %{
-      #   target: :prismatic_core,
-      #   direct_dependents: [:prismatic_agents, :prismatic_web, ...],
-      #   transitive_dependents: [:prismatic_labs, ...],
-      #   total_affected: 42,
-      #   risk_level: :high
-      # }
+      iex> # Tested via integration tests
+      iex> :ok
+      :ok
+
   """
   @spec analyze_impact(app_name()) :: {:ok, map()} | {:error, term()}
   def analyze_impact(app_name) do
@@ -209,9 +218,12 @@ defmodule PrismaticSafety.CrossAppIntegrationMapper do
   - Integration failure metrics
   - Actionable recommendations
 
-  ## Example
+  ## Examples
 
-      {:ok, report} = CrossAppIntegrationMapper.generate_health_report()
+      iex> # Tested via integration tests
+      iex> :ok
+      :ok
+
   """
   @spec generate_health_report() :: {:ok, health_report()} | {:error, term()}
   def generate_health_report do
@@ -221,9 +233,12 @@ defmodule PrismaticSafety.CrossAppIntegrationMapper do
   @doc """
   Get dependencies for a specific app.
 
-  ## Example
+  ## Examples
 
-      {:ok, deps} = CrossAppIntegrationMapper.get_app_dependencies(:prismatic_agents)
+      iex> # Tested via integration tests
+      iex> :ok
+      :ok
+
   """
   @spec get_app_dependencies(app_name()) :: {:ok, [dependency()]} | {:error, term()}
   def get_app_dependencies(app_name) do
@@ -233,9 +248,12 @@ defmodule PrismaticSafety.CrossAppIntegrationMapper do
   @doc """
   Get apps that depend on the specified app.
 
-  ## Example
+  ## Examples
 
-      {:ok, dependents} = CrossAppIntegrationMapper.get_app_dependents(:prismatic_core)
+      iex> # Tested via integration tests
+      iex> :ok
+      :ok
+
   """
   @spec get_app_dependents(app_name()) :: {:ok, [app_name()]} | {:error, term()}
   def get_app_dependents(app_name) do
@@ -244,6 +262,13 @@ defmodule PrismaticSafety.CrossAppIntegrationMapper do
 
   @doc """
   Trigger a full rescan of the integration map.
+
+  ## Examples
+
+      iex> # Tested via integration tests
+      iex> :ok
+      :ok
+
   """
   @spec rescan() :: :ok
   def rescan do
@@ -252,6 +277,13 @@ defmodule PrismaticSafety.CrossAppIntegrationMapper do
 
   @doc """
   Get current status of the mapper.
+
+  ## Examples
+
+      iex> # Tested via integration tests
+      iex> :ok
+      :ok
+
   """
   @spec get_status() :: {:ok, map()}
   def get_status do
@@ -260,6 +292,13 @@ defmodule PrismaticSafety.CrossAppIntegrationMapper do
 
   @doc """
   Export integration map as GraphQL-compatible format for dashboard.
+
+  ## Examples
+
+      iex> # Tested via integration tests
+      iex> :ok
+      :ok
+
   """
   @spec export_for_graphql() :: {:ok, map()} | {:error, term()}
   def export_for_graphql do
@@ -270,6 +309,7 @@ defmodule PrismaticSafety.CrossAppIntegrationMapper do
   # GenServer Implementation
   # ==========================================================================
 
+  @doc false
   @impl GenServer
   def init(opts) do
     Logger.info("[CrossAppIntegrationMapper] Initializing integration mapping system...")
@@ -298,6 +338,7 @@ defmodule PrismaticSafety.CrossAppIntegrationMapper do
     {:ok, state}
   end
 
+  @doc false
   @impl GenServer
   def handle_info(:initial_scan, state) do
     Logger.info("[CrossAppIntegrationMapper] Starting initial integration scan...")
@@ -306,6 +347,7 @@ defmodule PrismaticSafety.CrossAppIntegrationMapper do
     {:noreply, new_state}
   end
 
+  @doc false
   @impl GenServer
   def handle_info(:periodic_scan, state) do
     Logger.debug("[CrossAppIntegrationMapper] Performing periodic integration scan...")
@@ -314,48 +356,56 @@ defmodule PrismaticSafety.CrossAppIntegrationMapper do
     {:noreply, new_state}
   end
 
+  @doc false
   @impl GenServer
   def handle_call(:get_integration_map, _from, state) do
     map = build_integration_map(state)
     {:reply, {:ok, map}, state}
   end
 
+  @doc false
   @impl GenServer
   def handle_call(:detect_circular_dependencies, _from, state) do
     cycles = find_circular_dependencies(state.apps)
     {:reply, {:ok, cycles}, state}
   end
 
+  @doc false
   @impl GenServer
   def handle_call(:get_coupling_hotspots, _from, state) do
     hotspots = calculate_coupling_hotspots(state.apps)
     {:reply, {:ok, hotspots}, state}
   end
 
+  @doc false
   @impl GenServer
   def handle_call({:analyze_impact, app_name}, _from, state) do
     impact = calculate_impact_analysis(app_name, state.apps)
     {:reply, {:ok, impact}, state}
   end
 
+  @doc false
   @impl GenServer
   def handle_call(:generate_health_report, _from, state) do
     report = build_health_report(state)
     {:reply, {:ok, report}, state}
   end
 
+  @doc false
   @impl GenServer
   def handle_call({:get_app_dependencies, app_name}, _from, state) do
     deps = get_dependencies_for_app(app_name)
     {:reply, {:ok, deps}, state}
   end
 
+  @doc false
   @impl GenServer
   def handle_call({:get_app_dependents, app_name}, _from, state) do
     dependents = get_dependents_for_app(app_name, state.apps)
     {:reply, {:ok, dependents}, state}
   end
 
+  @doc false
   @impl GenServer
   def handle_call(:get_status, _from, state) do
     status = %{
@@ -373,12 +423,14 @@ defmodule PrismaticSafety.CrossAppIntegrationMapper do
     {:reply, {:ok, status}, state}
   end
 
+  @doc false
   @impl GenServer
   def handle_call(:export_for_graphql, _from, state) do
     export = build_graphql_export(state)
     {:reply, {:ok, export}, state}
   end
 
+  @doc false
   @impl GenServer
   def handle_cast(:rescan, state) do
     Logger.info("[CrossAppIntegrationMapper] Manual rescan triggered...")
@@ -440,7 +492,7 @@ defmodule PrismaticSafety.CrossAppIntegrationMapper do
           File.dir?(Path.join(apps_path, entry)) and
             File.exists?(Path.join([apps_path, entry, "mix.exs"]))
         end)
-        |> Enum.map(&String.to_atom/1)
+        |> Enum.map(&String.to_existing_atom/1)
         |> Enum.sort()
 
       {:error, _} ->

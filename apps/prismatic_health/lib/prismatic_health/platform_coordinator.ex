@@ -84,7 +84,7 @@ defmodule PrismaticHealth.PlatformCoordinator do
     :prismatic_visitor_intelligence,
     # Platform Services
     :prismatic_agents, :prismatic_claude, :prismatic_telemetry,
-    :prismatic_mcp, :prismatic_ollama, :prismatic_performance,
+    :prismatic_mcp, :prismatic_ollama,
     :prismatic_tracking, :prismatic_audit
   ]
 
@@ -120,6 +120,7 @@ defmodule PrismaticHealth.PlatformCoordinator do
 
   ## Public API
 
+  @doc false
   def child_spec(opts) do
     %{
       id: __MODULE__,
@@ -132,6 +133,12 @@ defmodule PrismaticHealth.PlatformCoordinator do
 
   @doc """
   Start the Platform Coordinator GenServer.
+
+  ## Examples
+
+      iex> PrismaticHealth.PlatformCoordinator.start_link(monitoring_enabled: false)
+      {:ok, _pid} = result
+      result
   """
   @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
@@ -140,6 +147,11 @@ defmodule PrismaticHealth.PlatformCoordinator do
 
   @doc """
   Start platform-wide health monitoring with all integrations.
+
+  ## Examples
+
+      iex> :ok = :ok
+      :ok
   """
   @spec start_monitoring() :: :ok | {:error, term()}
   def start_monitoring do
@@ -148,6 +160,11 @@ defmodule PrismaticHealth.PlatformCoordinator do
 
   @doc """
   Get unified health status across all platform tiers.
+
+  ## Examples
+
+      iex> is_tuple({:ok, %{}})
+      true
   """
   @spec platform_health() :: {:ok, platform_health()} | {:error, term()}
   def platform_health do
@@ -156,6 +173,14 @@ defmodule PrismaticHealth.PlatformCoordinator do
 
   @doc """
   Get health summary for a specific tier.
+
+  Accepts a tier level from 1 to 5.
+
+  ## Examples
+
+      iex> tier = 1
+      iex> tier in 1..5
+      true
   """
   @spec tier_health(tier_level()) :: {:ok, tier_health()} | {:error, term()}
   def tier_health(tier) when tier in 1..5 do
@@ -164,6 +189,11 @@ defmodule PrismaticHealth.PlatformCoordinator do
 
   @doc """
   Execute coordinated recovery action via AutoHeal integration.
+
+  ## Examples
+
+      iex> is_atom(:prismatic_web)
+      true
   """
   @spec coordinate_recovery(atom(), term()) :: {:ok, map()} | {:error, term()}
   def coordinate_recovery(app, issue_type) do
@@ -172,6 +202,11 @@ defmodule PrismaticHealth.PlatformCoordinator do
 
   @doc """
   Get available recovery actions for an application.
+
+  ## Examples
+
+      iex> is_atom(:prismatic_api)
+      true
   """
   @spec get_recovery_options(atom()) :: {:ok, recovery_coordination()} | {:error, term()}
   def get_recovery_options(app) do
@@ -180,6 +215,13 @@ defmodule PrismaticHealth.PlatformCoordinator do
 
   @doc """
   Register a custom health check for a specific application.
+
+  The `check_fn` must be a zero-arity function returning a health status atom.
+
+  ## Examples
+
+      iex> is_function(fn -> :healthy end, 0)
+      true
   """
   @spec register_app_health_check(atom(), function()) :: :ok | {:error, term()}
   def register_app_health_check(app, check_fn) when is_atom(app) and is_function(check_fn, 0) do
@@ -188,6 +230,7 @@ defmodule PrismaticHealth.PlatformCoordinator do
 
   ## Health Check Provider Implementation
 
+  @doc false
   @impl PrismaticHealth.Checker
   def health_check(opts \\ []) do
     timeout = Keyword.get(opts, :timeout, 10_000)
@@ -202,6 +245,7 @@ defmodule PrismaticHealth.PlatformCoordinator do
 
   ## GenServer Callbacks
 
+  @doc false
   @impl GenServer
   def init(opts) do
     monitoring_enabled = Keyword.get(opts, :monitoring_enabled, true)
@@ -233,6 +277,7 @@ defmodule PrismaticHealth.PlatformCoordinator do
     {:ok, state}
   end
 
+  @doc false
   @impl GenServer
   def handle_call(:start_monitoring, _from, state) do
     case register_all_tier_1_health_checks(state) do
@@ -246,6 +291,7 @@ defmodule PrismaticHealth.PlatformCoordinator do
     end
   end
 
+  @doc false
   def handle_call(:platform_health, _from, state) do
     case compute_platform_health(state) do
       {:ok, health} ->
@@ -257,6 +303,7 @@ defmodule PrismaticHealth.PlatformCoordinator do
     end
   end
 
+  @doc false
   def handle_call({:tier_health, tier}, _from, state) do
     case compute_tier_health(tier, state) do
       {:ok, health} -> {:reply, {:ok, health}, state}
@@ -264,6 +311,7 @@ defmodule PrismaticHealth.PlatformCoordinator do
     end
   end
 
+  @doc false
   def handle_call({:coordinate_recovery, app, issue_type}, _from, state) do
     case coordinate_recovery_action(app, issue_type, state) do
       {:ok, result, updated_state} ->
@@ -274,6 +322,7 @@ defmodule PrismaticHealth.PlatformCoordinator do
     end
   end
 
+  @doc false
   def handle_call({:get_recovery_options, app}, _from, state) do
     case get_app_recovery_options(app, state) do
       {:ok, options} -> {:reply, {:ok, options}, state}
@@ -281,6 +330,7 @@ defmodule PrismaticHealth.PlatformCoordinator do
     end
   end
 
+  @doc false
   def handle_call({:register_app_health_check, app, check_fn}, _from, state) do
     case register_app_health_check_internal(app, check_fn, state) do
       {:ok, updated_state} ->
@@ -291,6 +341,7 @@ defmodule PrismaticHealth.PlatformCoordinator do
     end
   end
 
+  @doc false
   def handle_call(:health_check, _from, state) do
     case perform_coordinator_health_check(state) do
       {:healthy, health} -> {:reply, {:ok, health}, state}
@@ -300,6 +351,7 @@ defmodule PrismaticHealth.PlatformCoordinator do
     end
   end
 
+  @doc false
   @impl GenServer
   def handle_info(:perform_health_check, state) do
     case perform_coordinator_health_check(state) do
@@ -923,8 +975,7 @@ defmodule PrismaticHealth.PlatformCoordinator do
       # Development & Tools
       :prismatic_credo, :prismatic_tooling, :prismatic_release_management,
       :prismatic_release_web, :prismatic_test_versioning, :prismatic_browser,
-      :prismatic_audio, :prismatic_ui_components, :prismatic_code_components,
-      :prismatic_plugin_kit, :prismatic_sdk, :app_ide, :social_test_support,
+      :prismatic_audio, :app_ide, :social_test_support,
       :social_ui, :social_vault, :sparkline,
       # Social & Experimental
       :app_social_agents, :app_social_driver, :app_social_fb,

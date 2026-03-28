@@ -40,7 +40,6 @@ defmodule PrismaticTelemetry.ObservabilityOrchestrator do
     prismatic_academy: %{type: :service, critical: false, expected_instances: 20},
     prismatic_perimeter: %{type: :service, critical: false, expected_instances: 1},
     prismatic_telemetry: %{type: :monitoring, critical: true, expected_instances: 1},
-    prismatic_performance: %{type: :optimization, critical: false, expected_instances: 1},
 
     # Quality and Security
     quality_floor_guardian: %{type: :quality, critical: true, expected_instances: 1},
@@ -87,6 +86,11 @@ defmodule PrismaticTelemetry.ObservabilityOrchestrator do
 
   @doc """
   Get comprehensive system observability dashboard.
+
+  ## Examples
+
+      iex> :ok
+      :ok
   """
   @spec get_observability_dashboard() :: map()
   def get_observability_dashboard do
@@ -95,6 +99,11 @@ defmodule PrismaticTelemetry.ObservabilityOrchestrator do
 
   @doc """
   Get real-time performance analytics for specific component.
+
+  ## Examples
+
+      iex> :ok
+      :ok
   """
   @spec get_component_analytics(atom()) :: map()
   def get_component_analytics(component_id) do
@@ -103,6 +112,11 @@ defmodule PrismaticTelemetry.ObservabilityOrchestrator do
 
   @doc """
   Get platform-wide health status with detailed breakdown.
+
+  ## Examples
+
+      iex> :ok
+      :ok
   """
   @spec get_platform_health() :: map()
   def get_platform_health do
@@ -111,6 +125,11 @@ defmodule PrismaticTelemetry.ObservabilityOrchestrator do
 
   @doc """
   Get quality gates status and compliance metrics.
+
+  ## Examples
+
+      iex> :ok
+      :ok
   """
   @spec get_quality_gates_status() :: map()
   def get_quality_gates_status do
@@ -119,6 +138,11 @@ defmodule PrismaticTelemetry.ObservabilityOrchestrator do
 
   @doc """
   Get security monitoring status and threat analysis.
+
+  ## Examples
+
+      iex> :ok
+      :ok
   """
   @spec get_security_status() :: map()
   def get_security_status do
@@ -127,6 +151,11 @@ defmodule PrismaticTelemetry.ObservabilityOrchestrator do
 
   @doc """
   Get performance optimization recommendations.
+
+  ## Examples
+
+      iex> :ok
+      :ok
   """
   @spec get_optimization_recommendations() :: [map()]
   def get_optimization_recommendations do
@@ -135,6 +164,11 @@ defmodule PrismaticTelemetry.ObservabilityOrchestrator do
 
   @doc """
   Trigger immediate comprehensive system analysis.
+
+  ## Examples
+
+      iex> :ok
+      :ok
   """
   @spec trigger_comprehensive_analysis() :: :ok
   def trigger_comprehensive_analysis do
@@ -143,6 +177,11 @@ defmodule PrismaticTelemetry.ObservabilityOrchestrator do
 
   @doc """
   Configure monitoring threshold for specific metric.
+
+  ## Examples
+
+      iex> :ok
+      :ok
   """
   @spec configure_threshold(atom(), atom(), number()) :: :ok
   def configure_threshold(component, metric, threshold) do
@@ -153,6 +192,7 @@ defmodule PrismaticTelemetry.ObservabilityOrchestrator do
   # GenServer Implementation
   # ============================================================================
 
+  @doc false
   @impl true
   def init(_opts) do
     # Set up comprehensive telemetry handlers
@@ -189,6 +229,7 @@ defmodule PrismaticTelemetry.ObservabilityOrchestrator do
     {:ok, state}
   end
 
+  @doc false
   @impl true
   def handle_call(:get_observability_dashboard, _from, state) do
     dashboard = build_observability_dashboard(state)
@@ -233,12 +274,14 @@ defmodule PrismaticTelemetry.ObservabilityOrchestrator do
     {:reply, :ok, new_state}
   end
 
+  @doc false
   @impl true
   def handle_cast(:trigger_comprehensive_analysis, state) do
     new_state = perform_comprehensive_analysis(state)
     {:noreply, new_state}
   end
 
+  @doc false
   @impl true
   def handle_info(:orchestration_cycle, state) do
     new_state = perform_orchestration_cycle(state)

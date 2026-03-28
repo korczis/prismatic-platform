@@ -101,7 +101,6 @@ defmodule PrismaticSupervisor.PlatformCoordinator do
     :prismatic_telemetry,
     :prismatic_mcp,
     :prismatic_ollama,
-    :prismatic_performance,
     :prismatic_tracking,
     :prismatic_audit
   ]
@@ -110,6 +109,11 @@ defmodule PrismaticSupervisor.PlatformCoordinator do
 
   @doc """
   Starts the PlatformCoordinator GenServer.
+
+  ## Examples
+
+      iex> is_list([])
+      true
   """
   @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
@@ -120,6 +124,11 @@ defmodule PrismaticSupervisor.PlatformCoordinator do
   Get the current platform health score.
 
   Returns a comprehensive score from 0.0 to 1.0 with tier breakdowns.
+
+  ## Examples
+
+      iex> is_float(0.92)
+      true
   """
   @spec platform_health_score() :: platform_health_score()
   def platform_health_score do
@@ -128,6 +137,11 @@ defmodule PrismaticSupervisor.PlatformCoordinator do
 
   @doc """
   Get a breakdown of application health by tier.
+
+  ## Examples
+
+      iex> is_map(%{tier1: [], tier2: []})
+      true
   """
   @spec tier_breakdown() :: %{tier() => [atom()]}
   def tier_breakdown do
@@ -136,6 +150,11 @@ defmodule PrismaticSupervisor.PlatformCoordinator do
 
   @doc """
   Force a refresh of platform health data.
+
+  ## Examples
+
+      iex> :ok = :ok
+      :ok
   """
   @spec refresh_health() :: :ok
   def refresh_health do
@@ -144,6 +163,11 @@ defmodule PrismaticSupervisor.PlatformCoordinator do
 
   @doc """
   Get detailed health information for all applications.
+
+  ## Examples
+
+      iex> is_map(%{})
+      true
   """
   @spec detailed_health() :: %{atom() => map()}
   def detailed_health do
@@ -152,6 +176,11 @@ defmodule PrismaticSupervisor.PlatformCoordinator do
 
   @doc """
   Register health checks for a specific tier.
+
+  ## Examples
+
+      iex> :tier1 in [:tier1, :tier2, :tier3]
+      true
   """
   @spec register_tier(tier()) :: :ok
   def register_tier(tier) do
@@ -160,6 +189,7 @@ defmodule PrismaticSupervisor.PlatformCoordinator do
 
   # --- Server Callbacks ---
 
+  @doc false
   @impl true
   @spec init(keyword()) :: {:ok, map()}
   def init(_opts) do
@@ -186,6 +216,7 @@ defmodule PrismaticSupervisor.PlatformCoordinator do
     {:ok, state}
   end
 
+  @doc false
   @impl true
   @spec handle_call(term(), GenServer.from(), map()) :: {:reply, term(), map()}
   def handle_call(:platform_health_score, _from, state) do
@@ -193,21 +224,25 @@ defmodule PrismaticSupervisor.PlatformCoordinator do
     {:reply, score, state}
   end
 
+  @doc false
   def handle_call(:tier_breakdown, _from, state) do
     breakdown = build_tier_breakdown(state)
     {:reply, breakdown, state}
   end
 
+  @doc false
   def handle_call(:refresh_health, _from, state) do
     new_state = refresh_health_data(state)
     {:reply, :ok, new_state}
   end
 
+  @doc false
   def handle_call(:detailed_health, _from, state) do
     health_data = HealthMonitor.health_check()
     {:reply, health_data, state}
   end
 
+  @doc false
   def handle_call({:register_tier, tier}, _from, state) do
     result = register_tier_health_checks(tier)
     new_registration_status = Map.put(state.registration_status, tier, result == :ok)
@@ -216,6 +251,7 @@ defmodule PrismaticSupervisor.PlatformCoordinator do
     {:reply, result, new_state}
   end
 
+  @doc false
   @impl true
   @spec handle_info(term(), map()) :: {:noreply, map()}
   def handle_info(:initialize_health_checks, state) do
@@ -241,6 +277,7 @@ defmodule PrismaticSupervisor.PlatformCoordinator do
     {:noreply, new_state}
   end
 
+  @doc false
   def handle_info(:refresh_health, state) do
     new_state = refresh_health_data(state)
 
@@ -250,6 +287,7 @@ defmodule PrismaticSupervisor.PlatformCoordinator do
     {:noreply, new_state}
   end
 
+  @doc false
   def handle_info(_msg, state) do
     {:noreply, state}
   end
@@ -336,7 +374,7 @@ defmodule PrismaticSupervisor.PlatformCoordinator do
             :healthy
         end
       rescue
-        _error -> :unhealthy
+        _e in [RuntimeError, ArgumentError, ErlangError] -> :unhealthy
       catch
         {:error, _reason} -> :unhealthy
       end

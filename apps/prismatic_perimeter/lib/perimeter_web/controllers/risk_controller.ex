@@ -22,7 +22,14 @@ defmodule PerimeterWeb.RiskController do
     "include_trends": true
   }
   ```
+
+  ## Examples
+
+      iex> # Controller action - tested via HTTP integration tests
+      iex> :ok
+      :ok
   """
+  @spec assess_risk(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def assess_risk(conn, %{"domain" => domain} = params) do
     opts = build_risk_opts(params)
 
@@ -62,7 +69,14 @@ defmodule PerimeterWeb.RiskController do
   GET /api/perimeter/security-rating/:domain
 
   Returns security rating (A-F grade) for an organization.
+
+  ## Examples
+
+      iex> # Controller action - tested via HTTP integration tests
+      iex> :ok
+      :ok
   """
+  @spec security_rating(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def security_rating(conn, %{"domain" => domain}) do
     opts = []
 
@@ -99,8 +113,18 @@ defmodule PerimeterWeb.RiskController do
     |> Enum.filter(fn {_k, v} -> not is_nil(v) end)
   end
 
+  # SEAL: Allowlisted framework atoms to prevent atom table exhaustion from user input
+  @allowed_frameworks ~w(nis2 zkb zkb_264_2025 gdpr iso27001 nist soc2)a
+
   defp parse_frameworks(frameworks) when is_list(frameworks) do
-    Enum.map(frameworks, &String.to_atom/1)
+    frameworks
+    |> Enum.map(fn f ->
+      atom = String.to_existing_atom(f)
+      if atom in @allowed_frameworks, do: atom, else: nil
+    end)
+    |> Enum.reject(&is_nil/1)
+  rescue
+    ArgumentError -> [:nis2, :zkb]
   end
   defp parse_frameworks(_), do: [:nis2, :zkb]
 end

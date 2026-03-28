@@ -94,8 +94,7 @@ defmodule PrismaticKernel.ProductConfig do
           :prismatic_storage_ecto
         ],
         optional: [
-          :prismatic_ml,
-          :prismatic_analytics
+          :prismatic_ml
         ],
         disabled: [
           :sparkline,

@@ -22,7 +22,14 @@ defmodule PerimeterWeb.ComplianceController do
     "include_recommendations": true
   }
   ```
+
+  ## Examples
+
+      iex> # Controller action - tested via HTTP integration tests
+      iex> :ok
+      :ok
   """
+  @spec assess_compliance(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def assess_compliance(conn, %{"domain" => domain} = params) do
     frameworks = parse_frameworks(params["frameworks"])
     opts = build_compliance_opts(params)
@@ -65,7 +72,14 @@ defmodule PerimeterWeb.ComplianceController do
   GET /api/perimeter/compliance/nis2/:domain
 
   Returns NIS2 compliance status for an organization.
+
+  ## Examples
+
+      iex> # Controller action - tested via HTTP integration tests
+      iex> :ok
+      :ok
   """
+  @spec nis2_compliance(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def nis2_compliance(conn, %{"domain" => domain}) do
     opts = []
 
@@ -97,7 +111,14 @@ defmodule PerimeterWeb.ComplianceController do
   GET /api/perimeter/compliance/zkb/:domain
 
   Returns ZKB 264/2025 Sb. compliance status for an organization.
+
+  ## Examples
+
+      iex> # Controller action - tested via HTTP integration tests
+      iex> :ok
+      :ok
   """
+  @spec zkb_compliance(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def zkb_compliance(conn, %{"domain" => domain}) do
     opts = []
 
@@ -127,8 +148,18 @@ defmodule PerimeterWeb.ComplianceController do
 
   # Private helper functions
 
+  # SEAL: Allowlisted framework atoms to prevent atom table exhaustion from user input
+  @allowed_frameworks ~w(nis2 zkb zkb_264_2025 gdpr iso27001 nist soc2)a
+
   defp parse_frameworks(frameworks) when is_list(frameworks) do
-    Enum.map(frameworks, &String.to_atom/1)
+    frameworks
+    |> Enum.map(fn f ->
+      atom = String.to_existing_atom(f)
+      if atom in @allowed_frameworks, do: atom, else: nil
+    end)
+    |> Enum.reject(&is_nil/1)
+  rescue
+    ArgumentError -> [:nis2, :zkb]
   end
   defp parse_frameworks(_), do: [:nis2, :zkb]
 

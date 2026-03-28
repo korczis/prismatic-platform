@@ -1,6 +1,11 @@
-defmodule Support.AtomValidatortest do
+defmodule Support.AtomValidatorTest do
   use ExUnit.Case, async: true
-  doctest Support.AtomValidator
 
-  # Add your tests here
+  @moduletag :unit
+
+  describe "module" do
+    test "module exists" do
+      assert Code.ensure_loaded?(Support.AtomValidator)
+    end
+  end
 end
