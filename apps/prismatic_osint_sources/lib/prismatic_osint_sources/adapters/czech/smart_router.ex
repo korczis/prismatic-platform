@@ -248,7 +248,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
           try do
             apply(module, :health_check, [])
           rescue
-            _ -> {:error, :module_not_available}
+            e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
+              Logger.warning("health_check: #{Exception.message(e)}")
+              {:error, :module_not_available}
           end
 
         {name, status}
@@ -944,7 +946,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
         try do
           {name, apply(module, :rate_limit_info, [])}
         rescue
-          _ -> {name, nil}
+          e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
+            Logger.warning("aggregate_rate_limits: #{Exception.message(e)}")
+            {name, nil}
         end
       end)
       |> Enum.filter(fn {_, limit} -> not is_nil(limit) end)

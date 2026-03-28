@@ -459,8 +459,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.ForbesCz do
       fallback: fn -> {:error, :circuit_open} end
     )
   rescue
-    e ->
-      Logger.error("[ForbesCz] HTTP request failed: #{inspect(e)}")
+    e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
+      Logger.error("[ForbesCz] http_get failed: #{Exception.message(e)}")
       {:error, {:request_failed, e}}
   end
 

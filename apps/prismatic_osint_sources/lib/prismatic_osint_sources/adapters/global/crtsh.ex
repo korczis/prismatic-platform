@@ -375,7 +375,9 @@ defmodule PrismaticOsintSources.Adapters.Global.CrtSh do
       _ -> {:error, :invalid_date}
     end
   rescue
-    _ -> {:error, :parse_error}
+    e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
+      Logger.warning("parse_cert_date: #{Exception.message(e)}")
+      {:error, :parse_error}
   end
 
   # ============================================================================

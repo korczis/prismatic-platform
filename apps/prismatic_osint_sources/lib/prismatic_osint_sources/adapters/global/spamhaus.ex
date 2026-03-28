@@ -270,7 +270,9 @@ defmodule PrismaticOsintSources.Adapters.Global.Spamhaus do
       addresses when is_list(addresses) -> {:ok, addresses}
     end
   rescue
-    error -> {:error, {:dns_error, error}}
+    e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
+      Logger.warning("dns_lookup: #{Exception.message(e)}")
+      {:error, {:dns_error, e}}
   catch
     :exit, reason -> {:error, {:dns_exit, reason}}
   end

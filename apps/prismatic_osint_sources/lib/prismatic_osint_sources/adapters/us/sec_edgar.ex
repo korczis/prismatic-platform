@@ -389,8 +389,8 @@ defmodule PrismaticOsintSources.Adapters.US.SecEdgar do
       })
     end)
   rescue
-    _ ->
-      Logger.warning("Failed to parse SEC EDGAR Atom response")
+    e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
+      Logger.warning("Failed to parse SEC EDGAR Atom response: #{Exception.message(e)}")
       []
   end
 

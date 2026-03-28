@@ -207,7 +207,9 @@ defmodule PrismaticOsintSources.Adapters.EU.EBR do
         {:error, reason}
     end
   rescue
-    e -> {:error, {:health_check_error, e}}
+    e in [RuntimeError, ArgumentError] ->
+      Logger.warning("EBR health check failed: #{Exception.message(e)}")
+      {:error, {:health_check_error, e}}
   end
 
   @doc """

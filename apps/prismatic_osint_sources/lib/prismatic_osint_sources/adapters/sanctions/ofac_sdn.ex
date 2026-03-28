@@ -193,7 +193,9 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdn do
         {:error, reason}
     end
   rescue
-    e -> {:error, {:health_check_error, e}}
+    e in [RuntimeError, ArgumentError] ->
+      Logger.warning("OFAC SDN health_check failed: #{Exception.message(e)}")
+      {:error, {:health_check_error, e}}
   end
 
   @impl Source
@@ -351,7 +353,9 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdn do
         fetch_sdn_list()
     end
   rescue
-    _ -> fetch_sdn_list()
+    e in [ArgumentError] ->
+      Logger.warning("OFAC SDN cache lookup failed: #{Exception.message(e)}")
+      fetch_sdn_list()
   end
 
   defp fetch_sdn_list do
@@ -383,8 +387,8 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdn do
               {:error, reason}
           end
         rescue
-          e ->
-            Logger.error("OFAC SDN: Exception: #{inspect(e)}")
+          e in [RuntimeError, ArgumentError] ->
+            Logger.warning("OFAC SDN fetch failed: #{Exception.message(e)}")
             {:error, :fetch_failed}
         end
       end,
@@ -412,8 +416,8 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdn do
       entries = extract_sdn_entries(xml_body)
       {:ok, entries}
     rescue
-      e ->
-        Logger.error("OFAC SDN: XML parsing failed: #{inspect(e)}")
+      e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
+        Logger.warning("OFAC SDN XML parsing failed: #{Exception.message(e)}")
         {:ok, []}
     end
   end

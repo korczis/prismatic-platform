@@ -271,7 +271,9 @@ defmodule PrismaticOsintSources.Adapters.Global.BeneficialOwnershipRegistry do
         {:error, reason}
     end
   rescue
-    e -> {:error, {:health_check_error, e}}
+    e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
+      Logger.warning("health_check: #{Exception.message(e)}")
+      {:error, {:health_check_error, e}}
   end
 
   @impl Source
@@ -499,8 +501,8 @@ defmodule PrismaticOsintSources.Adapters.Global.BeneficialOwnershipRegistry do
         {:error, reason}
     end
   rescue
-    e ->
-      Logger.error("Czech UBO register exception: #{inspect(e)}")
+    e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
+      Logger.error("get_czech_beneficial_owners: #{Exception.message(e)}")
       {:ok, []}
   end
 
@@ -534,7 +536,9 @@ defmodule PrismaticOsintSources.Adapters.Global.BeneficialOwnershipRegistry do
         {:error, reason}
     end
   rescue
-    _ -> {:ok, []}
+    e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
+      Logger.warning("get_uk_psc: #{Exception.message(e)}")
+      {:ok, []}
   end
 
   defp get_german_beneficial_owners(company_id, _include_historical) do

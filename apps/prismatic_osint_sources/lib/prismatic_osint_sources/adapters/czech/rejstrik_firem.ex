@@ -184,8 +184,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.RejstrikFirem do
       fallback: fn -> {:error, :circuit_open} end
     )
   rescue
-    e ->
-      Logger.error("Error fetching rejstrik-firem page: #{inspect(e)}")
+    e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
+      Logger.error("fetch_page: #{Exception.message(e)}")
       {:error, {:fetch_error, e}}
   end
 
@@ -208,8 +208,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.RejstrikFirem do
 
     {:ok, info}
   rescue
-    e ->
-      Logger.error("Error parsing company info: #{inspect(e)}")
+    e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
+      Logger.error("parse_company_info: #{Exception.message(e)}")
       {:error, {:parse_error, e}}
   end
 
@@ -227,8 +227,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.RejstrikFirem do
       {:ok, []}
     end
   rescue
-    e ->
-      Logger.error("Error parsing ownership info: #{inspect(e)}")
+    e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
+      Logger.error("parse_ownership_info: #{Exception.message(e)}")
       {:error, {:parse_error, e}}
   end
 
@@ -245,8 +245,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.RejstrikFirem do
       {:ok, []}
     end
   rescue
-    e ->
-      Logger.error("Error parsing executives info: #{inspect(e)}")
+    e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
+      Logger.error("parse_executives_info: #{Exception.message(e)}")
       {:error, {:parse_error, e}}
   end
 
@@ -548,7 +548,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.RejstrikFirem do
       fallback: fn -> {:error, :circuit_open} end
     )
   rescue
-    e -> {:error, {:health_check_error, e}}
+    e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
+      Logger.warning("health_check: #{Exception.message(e)}")
+      {:error, {:health_check_error, e}}
   end
 
   @doc """

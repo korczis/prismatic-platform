@@ -245,8 +245,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.Parliament do
       fallback: fn -> {:error, :circuit_open} end
     )
   rescue
-    e ->
-      Logger.error("Parliament HTTP request failed: #{inspect(e)}")
+    e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
+      Logger.error("http_get: #{Exception.message(e)}")
       {:error, {:request_failed, e}}
   end
 

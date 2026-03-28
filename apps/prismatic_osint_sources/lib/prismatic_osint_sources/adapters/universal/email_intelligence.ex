@@ -389,8 +389,8 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligence do
         )
     end
   rescue
-    e ->
-      Logger.warning("MX lookup failed for #{email}: #{inspect(e)}")
+    e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
+      Logger.warning("MX lookup failed for #{email}: #{Exception.message(e)}")
       %{valid: false, hosts: [], priority: nil, error: :lookup_failed}
   end
 
@@ -435,7 +435,9 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligence do
       %{exists: false, record: nil, valid: false}
     end
   rescue
-    _ -> %{exists: false, record: nil, valid: false, error: :lookup_failed}
+    e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
+      Logger.warning("SPF lookup failed: #{Exception.message(e)}")
+      %{exists: false, record: nil, valid: false, error: :lookup_failed}
   end
 
   @spec perform_spf_lookup(String.t()) :: map()
@@ -476,7 +478,9 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligence do
       %{exists: false, record: nil, policy: nil}
     end
   rescue
-    _ -> %{exists: false, record: nil, policy: nil, error: :lookup_failed}
+    e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
+      Logger.warning("DMARC lookup failed: #{Exception.message(e)}")
+      %{exists: false, record: nil, policy: nil, error: :lookup_failed}
   end
 
   @spec perform_dmarc_lookup(String.t()) :: map()
@@ -1173,7 +1177,9 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligence do
       _ -> {:error, :dns_unavailable}
     end
   rescue
-    _ -> {:error, :dns_error}
+    e in [RuntimeError, ArgumentError] ->
+      Logger.warning("DNS resolution check failed: #{Exception.message(e)}")
+      {:error, :dns_error}
   end
 
   defp check_storage_connectivity do
@@ -1194,7 +1200,9 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligence do
       {:error, :kuzudb_unavailable}
     end
   rescue
-    _ -> {:error, :kuzudb_error}
+    e in [RuntimeError, ArgumentError] ->
+      Logger.warning("KuzuDB adapter initialization failed: #{Exception.message(e)}")
+      {:error, :kuzudb_error}
   end
 
   defp get_meilisearch_adapter do
@@ -1210,6 +1218,8 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligence do
       {:error, :meilisearch_unavailable}
     end
   rescue
-    _ -> {:error, :meilisearch_error}
+    e in [RuntimeError, ArgumentError] ->
+      Logger.warning("Meilisearch adapter initialization failed: #{Exception.message(e)}")
+      {:error, :meilisearch_error}
   end
 end

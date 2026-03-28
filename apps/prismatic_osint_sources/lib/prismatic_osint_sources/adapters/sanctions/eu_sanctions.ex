@@ -191,7 +191,9 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctions do
         {:error, reason}
     end
   rescue
-    e -> {:error, {:health_check_error, e}}
+    e in [RuntimeError, ArgumentError] ->
+      Logger.warning("EU Sanctions health_check failed: #{Exception.message(e)}")
+      {:error, {:health_check_error, e}}
   end
 
   @impl Source
@@ -342,7 +344,9 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctions do
         fetch_sanctions_list()
     end
   rescue
-    _ -> fetch_sanctions_list()
+    e in [ArgumentError] ->
+      Logger.warning("EU Sanctions cache lookup failed: #{Exception.message(e)}")
+      fetch_sanctions_list()
   end
 
   defp fetch_sanctions_list do
@@ -381,8 +385,8 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctions do
       fallback: fn -> {:error, :circuit_open} end
     )
   rescue
-    e ->
-      Logger.error("EU Sanctions: Exception: #{inspect(e)}")
+    e in [RuntimeError, ArgumentError] ->
+      Logger.warning("EU Sanctions fetch failed: #{Exception.message(e)}")
       {:error, :fetch_failed}
   end
 
@@ -391,8 +395,8 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctions do
       entries = extract_sanctions_entries(xml_body)
       {:ok, entries}
     rescue
-      e ->
-        Logger.error("EU Sanctions: XML parsing failed: #{inspect(e)}")
+      e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
+        Logger.warning("EU Sanctions XML parsing failed: #{Exception.message(e)}")
         {:ok, []}
     end
   end

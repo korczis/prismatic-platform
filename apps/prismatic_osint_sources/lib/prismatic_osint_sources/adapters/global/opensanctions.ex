@@ -187,7 +187,9 @@ defmodule PrismaticOsintSources.Adapters.Global.OpenSanctions do
         {:error, reason}
     end
   rescue
-    e -> {:error, {:health_check_error, e}}
+    e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
+      Logger.warning("health_check: #{Exception.message(e)}")
+      {:error, {:health_check_error, e}}
   end
 
   @impl Source

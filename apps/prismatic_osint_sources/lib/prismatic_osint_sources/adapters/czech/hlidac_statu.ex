@@ -383,8 +383,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.HlidacStatu do
         {:error, reason}
     end
   rescue
-    e ->
-      Logger.error("Error fetching criminal records: #{inspect(e)}")
+    e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
+      Logger.error("get_criminal_records: #{Exception.message(e)}")
       {:error, :request_failed}
   end
 
@@ -964,8 +964,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.HlidacStatu do
       fallback: fn -> {:error, :circuit_open} end
     )
   rescue
-    e ->
-      Logger.error("HlidacStatu HTTP request failed: #{inspect(e)}")
+    e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
+      Logger.error("http_get: #{Exception.message(e)}")
       {:error, {:request_failed, e}}
   end
 

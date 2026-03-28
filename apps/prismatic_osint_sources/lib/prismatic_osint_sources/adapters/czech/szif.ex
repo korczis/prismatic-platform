@@ -596,7 +596,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.Szif do
       str -> String.to_float(str)
     end
   rescue
-    _ -> nil
+    e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
+      Logger.warning("parse_amount: #{Exception.message(e)}")
+      nil
   end
 
   defp parse_years(nil), do: []
@@ -610,7 +612,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.Szif do
     |> Enum.reject(&(&1 == ""))
     |> Enum.map(&String.to_integer/1)
   rescue
-    _ -> []
+    e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
+      Logger.warning("parse_years: #{Exception.message(e)}")
+      []
   end
 
   defp parse_schemes(nil), do: []

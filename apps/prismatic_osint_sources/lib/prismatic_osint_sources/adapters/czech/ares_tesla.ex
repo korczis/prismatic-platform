@@ -97,6 +97,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.AresTesla do
   ## Tool Behaviour Implementation (for register_tool)
 
   @impl PrismaticOsintCore.Tool
+  @spec execute_tool(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def execute_tool(query, opts) do
     limit = Keyword.get(opts, :limit, 10) |> parse_integer(10)
 
@@ -119,6 +120,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.AresTesla do
   ## Source Behaviour Implementation (backward compatibility)
 
   @impl Source
+  @spec search(Source.query(), Source.options()) ::
+          {:ok, [Source.search_result()]} | {:error, Source.error_reason()}
   def search(query, opts \\ []) do
     limit = Keyword.get(opts, :limit, 100)
 
@@ -139,6 +142,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.AresTesla do
   end
 
   @impl Source
+  @spec get_details(Source.source_id(), Source.options()) ::
+          {:ok, Source.details()} | {:error, Source.error_reason()}
   def get_details(source_id, _opts \\ []) do
     with_circuit_breaker(
       fn ->
@@ -152,6 +157,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.AresTesla do
   end
 
   @impl Source
+  @spec health_check() :: :ok | {:error, Source.error_reason()}
   def health_check do
     case http_get("/ciselniky") do
       {:ok, %Tesla.Env{status: 200}} -> :ok
@@ -161,6 +167,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.AresTesla do
   end
 
   @impl Source
+  @spec rate_limit_info() :: Source.RateLimitStatus.t()
   def rate_limit_info do
     status = RateLimiter.get_status(@source_name)
 

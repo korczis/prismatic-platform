@@ -246,7 +246,9 @@ defmodule PrismaticOsintSources.Adapters.Global.CourtRecords do
         {:error, reason}
     end
   rescue
-    e -> {:error, {:health_check_error, e}}
+    e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
+      Logger.warning("health_check: #{Exception.message(e)}")
+      {:error, {:health_check_error, e}}
   end
 
   @impl Source
@@ -436,8 +438,8 @@ defmodule PrismaticOsintSources.Adapters.Global.CourtRecords do
         {:error, reason}
     end
   rescue
-    e ->
-      Logger.error("InfoSoud exception: #{inspect(e)}")
+    e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
+      Logger.error("search_czech_courts: #{Exception.message(e)}")
       {:ok, []}
   end
 
@@ -465,7 +467,9 @@ defmodule PrismaticOsintSources.Adapters.Global.CourtRecords do
         {:error, reason}
     end
   rescue
-    _ -> {:error, :not_found}
+    e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
+      Logger.warning("get_czech_case: #{Exception.message(e)}")
+      {:error, :not_found}
   end
 
   defp build_infosoud_params(party_name, case_type, status, date_from, date_to) do
@@ -663,7 +667,9 @@ defmodule PrismaticOsintSources.Adapters.Global.CourtRecords do
         {:ok, []}
     end
   rescue
-    _ -> {:ok, []}
+    e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
+      Logger.warning("search_eu_courts: #{Exception.message(e)}")
+      {:ok, []}
   end
 
   defp get_eu_case(case_number) do
@@ -680,7 +686,9 @@ defmodule PrismaticOsintSources.Adapters.Global.CourtRecords do
         {:error, :not_found}
     end
   rescue
-    _ -> {:error, :not_found}
+    e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
+      Logger.warning("get_eu_case: #{Exception.message(e)}")
+      {:error, :not_found}
   end
 
   defp parse_curia_response(_body, _limit), do: []

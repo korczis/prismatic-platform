@@ -153,7 +153,9 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
             current_usage: status.requests / status.limit
           }
         rescue
-          _ ->
+          e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
+            Logger.warning("rate_limit_info: #{Exception.message(e)}")
+
             %{
               source: @source_name,
               status: :error
@@ -340,7 +342,9 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
           try do
             GenServer.call(pid, :get_status)
           rescue
-            _ -> %{status: :error}
+            e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
+              Logger.warning("get_comprehensive_status: #{Exception.message(e)}")
+              %{status: :error}
           end
       end
 
@@ -443,7 +447,9 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
                 result = fun.()
                 {:reply, {:ok, result}, new_state}
               rescue
-                error -> {:reply, {:error, error}, new_state}
+                e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
+                  Logger.warning("handle_call execute: #{Exception.message(e)}")
+                  {:reply, {:error, e}, new_state}
               end
           end
 

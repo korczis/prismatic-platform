@@ -970,7 +970,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.Podnikatel do
         {:ok, []}
     end
   rescue
-    _ -> {:ok, []}
+    e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
+      Logger.warning("parse_documents: #{Exception.message(e)}")
+      {:ok, []}
   end
 
   defp parse_documents(_, _), do: {:ok, []}
@@ -1024,7 +1026,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.Podnikatel do
         {:ok, []}
     end
   rescue
-    _ -> {:ok, []}
+    e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
+      Logger.warning("parse_relationships: #{Exception.message(e)}")
+      {:ok, []}
   end
 
   defp parse_relationships(_, _), do: {:ok, []}
@@ -1143,7 +1147,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.Podnikatel do
         nil
     end
   rescue
-    _ -> nil
+    e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
+      Logger.warning("parse_czech_date: #{Exception.message(e)}")
+      nil
   end
 
   defp clean_text(nil), do: nil

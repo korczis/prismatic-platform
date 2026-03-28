@@ -1179,6 +1179,10 @@ defmodule PrismaticWeb.Router do
       live "/commits", Commits.CommitsLive, :index
       live "/commits/:sha", Commits.CommitDetailLive, :show
 
+      # Glossary - Terminology browser (accessible from sidebar within :hub session)
+      live "/glossary", GlossaryLive, :index
+      live "/glossary/:slug", GlossaryTermLive, :show
+
       # Academy - Interactive Learning Platform
       live "/academy", Academy.DashboardLive, :index
       live "/academy/cases", Academy.CasesLive, :index
