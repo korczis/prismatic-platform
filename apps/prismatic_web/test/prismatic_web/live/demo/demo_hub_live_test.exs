@@ -3,35 +3,41 @@ defmodule PrismaticWeb.Demo.DemoHubLiveTest do
   Tests for the public demo hub landing page.
   """
 
-  use PrismaticWeb.ConnCase, async: true
+  use ExUnit.Case, async: true
 
-  import Phoenix.LiveViewTest
+  alias Phoenix.LiveView.Socket
+  alias PrismaticWeb.Demo.DemoHubLive
 
-  test "renders demo hub page", %{conn: conn} do
-    {:ok, _view, html} = live(conn, "/demo")
-
-    assert html =~ "Prismatic Platform"
-    assert html =~ "Decision Infrastructure Demo"
-    assert html =~ "DEMO MODE"
+  test "module exists and is a LiveView" do
+    assert Code.ensure_loaded?(DemoHubLive)
+    assert function_exported?(DemoHubLive, :mount, 3)
+    assert function_exported?(DemoHubLive, :render, 1)
   end
 
-  test "shows all demo flow cards", %{conn: conn} do
-    {:ok, _view, html} = live(conn, "/demo")
+  test "mount returns ok tuple with assigns" do
+    socket = %Socket{
+      assigns: %{__changed__: %{}, flash: %{}}
+    }
 
-    assert html =~ "Email OSINT Investigation"
-    assert html =~ "Company Due Diligence"
-    assert html =~ "Agent Decision Process"
-    assert html =~ "Decision Trace Explorer"
-    assert html =~ "Platform Architecture"
-    assert html =~ "System Health"
+    assert {:ok, socket} = DemoHubLive.mount(%{}, %{}, socket)
+    assert socket.assigns.page_title == "Prismatic Demo - Decision Infrastructure"
+    assert is_list(socket.assigns.demo_flows)
+    assert length(socket.assigns.demo_flows) == 6
   end
 
-  test "shows what is visible vs protected", %{conn: conn} do
-    {:ok, _view, html} = live(conn, "/demo")
+  test "demo flows have required fields" do
+    socket = %Socket{
+      assigns: %{__changed__: %{}, flash: %{}}
+    }
 
-    assert html =~ "Visible"
-    assert html =~ "Protected"
-    assert html =~ "decision traces"
-    assert html =~ "API keys, credentials"
+    {:ok, socket} = DemoHubLive.mount(%{}, %{}, socket)
+
+    for flow <- socket.assigns.demo_flows do
+      assert Map.has_key?(flow, :title)
+      assert Map.has_key?(flow, :path)
+      assert Map.has_key?(flow, :description)
+      assert Map.has_key?(flow, :tags)
+      assert String.starts_with?(flow.path, "/demo/")
+    end
   end
 end

@@ -344,9 +344,12 @@ defmodule Prismatic.Application do
       # :one_for_one - Independent application services
       {Prismatic.Supervisors.ApplicationSupervisor, [env: env]},
 
-      # Layer 7: Demo SimulationEngine (only when demo mode enabled)
+      # Layer 7: Demo mode (only when demo mode enabled)
       if Prismatic.Demo.enabled?() do
         {Prismatic.Demo.SimulationEngine, []}
+      end,
+      if Prismatic.Demo.enabled?() do
+        {Prismatic.Demo.Telemetry, []}
       end
     ]
   end
