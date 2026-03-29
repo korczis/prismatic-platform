@@ -289,19 +289,17 @@ defmodule PrismaticWeb.Router do
       live "/executive", ExecutiveLive, :index
       live "/executive/:category", ExecutiveDetailLive, :show
 
-      # Enhanced Alpine-Mycelial Framework 2.0 Landing Page (Now serving at root)
-      live "/", LandingLiveEnhanced, :index
+      # Controlled Dark - Decision Infrastructure landing (primary)
+      live "/", Landing.DecisionLandingLive, :index
+      live "/decisions", Landing.DecisionLandingLive, :index
+
+      # Legacy landing page (preserved at /landing-enhanced)
       live "/landing-enhanced", LandingLiveEnhanced, :index
 
-      # Product Landing Pages - Customer Acquisition (Days 6-8)
-      # OSINT Deep Dossier - Private investigators, security firms, law firms
+      # Product Landing Pages
       live "/osint-dossier", Landing.OsintDossierLive, :index
-      # Corporate DD Engine - PE firms, M&A advisory, investment analysts
       live "/corporate-dd", Landing.CorporateDdLive, :index
-      # CER-lite HR Screening - HR departments, compliance officers
       live "/hr-screening", Landing.HrScreeningLive, :index
-      # Controlled Dark - Decision Infrastructure landing (rebrand)
-      live "/decisions", Landing.DecisionLandingLive, :index
     end
 
     # Platform product pages - with main navbar (root layout)

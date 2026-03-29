@@ -518,7 +518,8 @@ defmodule PrismaticWeb.Contexts.PromptRuns do
           completed: r.id |> count() |> filter(r.status == :completed),
           failed: r.id |> count() |> filter(r.status == :failed)
         },
-        order_by: fragment("date_trunc('day', ?)", r.inserted_at)
+        order_by: fragment("date_trunc('day', ?)", r.inserted_at),
+        limit: 1000
       )
     )
   end
