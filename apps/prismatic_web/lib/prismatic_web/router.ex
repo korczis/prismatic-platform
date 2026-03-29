@@ -405,9 +405,10 @@ defmodule PrismaticWeb.Router do
       live "/", DemoHubLive, :index
       live "/decision-trace", DecisionTraceLive, :index
       live "/decision-trace/:id", DecisionTraceLive, :show
-      live "/osint/email", DecisionTraceLive, :index
-      live "/dd", DecisionTraceLive, :index
-      live "/agents", DecisionTraceLive, :index
+      live "/osint/email", OsintEmailDemoLive, :index
+      live "/dd", DdDemoLive, :index
+      live "/agents", AgentsDemoLive, :index
+      live "/investigate", DecisionTraceLive, :index
       live "/architecture", DemoHubLive, :index
       live "/health", DemoHubLive, :index
     end
@@ -1193,6 +1194,7 @@ defmodule PrismaticWeb.Router do
 
       # DD Decision Engine - Evidence-based decision support
       live "/dd/decisions", DD.DecisionsLive, :index
+      live "/dd/decisions/calibration", DD.CalibrationLive, :index
       live "/dd/decisions/:id", DD.DecisionDetailLive, :show
 
       # DD Pipeline Dashboard - Client/Loader pipeline monitoring
