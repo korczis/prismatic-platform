@@ -28,10 +28,13 @@ defmodule PrismaticDd do
       PrismaticDd.related_entities(person.id, depth: 2)
   """
 
-  alias PrismaticDd.{Case, Entity, Investigation}
+  alias PrismaticDd.Case
   alias PrismaticDd.Case.Store, as: CaseStore
+  alias PrismaticDd.Entity
   alias PrismaticDd.Entity.Store, as: EntityStore
-  alias PrismaticDd.Graph.{Relationship, Store}
+  alias PrismaticDd.Graph.Relationship
+  alias PrismaticDd.Graph.Store
+  alias PrismaticDd.Investigation
 
   # ============================================================================
   # Entity Operations
@@ -42,7 +45,8 @@ defmodule PrismaticDd do
   """
   @spec create_person(String.t(), map()) :: {:ok, Entity.t()} | {:error, term()}
   def create_person(name, attrs \\ %{}) do
-    Entity.person(name, attrs)
+    name
+    |> Entity.person(attrs)
     |> EntityStore.save()
   end
 
@@ -51,7 +55,8 @@ defmodule PrismaticDd do
   """
   @spec create_company(String.t(), map()) :: {:ok, Entity.t()} | {:error, term()}
   def create_company(name, attrs \\ %{}) do
-    Entity.company(name, attrs)
+    name
+    |> Entity.company(attrs)
     |> EntityStore.save()
   end
 
@@ -60,7 +65,8 @@ defmodule PrismaticDd do
   """
   @spec create_entity(atom(), String.t(), map()) :: {:ok, Entity.t()} | {:error, term()}
   def create_entity(type, name, attrs \\ %{}) do
-    Entity.new(type, name, attrs)
+    type
+    |> Entity.new(name, attrs)
     |> EntityStore.save()
   end
 
@@ -147,7 +153,8 @@ defmodule PrismaticDd do
   @spec create_relationship(String.t(), String.t(), atom(), map()) ::
           {:ok, Relationship.t()} | {:error, term()}
   def create_relationship(from_id, to_id, type, attrs \\ %{}) do
-    Relationship.new(from_id, to_id, type, attrs)
+    from_id
+    |> Relationship.new(to_id, type, attrs)
     |> Store.save()
   end
 
@@ -280,7 +287,8 @@ defmodule PrismaticDd do
   """
   @spec create_case(String.t(), map()) :: {:ok, Case.t()} | {:error, term()}
   def create_case(name, attrs \\ %{}) do
-    Case.new(name, attrs)
+    name
+    |> Case.new(attrs)
     |> CaseStore.save()
   end
 
@@ -505,9 +513,7 @@ defmodule PrismaticDd do
 
     with {:ok, target} <- PrismaticDd.TargetResolver.resolve(input, resolver_opts),
          {:ok, pid, session_id} <-
-           PrismaticDd.SessionSupervisor.start_session(
-             Keyword.merge(session_opts, target: target)
-           ),
+           PrismaticDd.SessionSupervisor.start_session(Keyword.put(session_opts, :target, target)),
          :ok <- PrismaticDd.Session.run(pid) do
       {:ok, session_id, pid}
     end
@@ -542,4 +548,20 @@ defmodule PrismaticDd do
       {:error, :not_found} -> {:error, :not_found}
     end
   end
+
+  # -----------------------------------------------------------
+  # Dataroom (Seller-Side M&A)
+  # -----------------------------------------------------------
+
+  @doc """
+  Returns the Dataroom facade module for seller-side DD operations.
+
+  ## Examples
+
+      PrismaticDd.dataroom().create_deal(%{name: "Project Alpha"})
+      PrismaticDd.dataroom().setup_deal(%{name: "Phoenix"}, actor: "admin")
+
+  """
+  @spec dataroom() :: module()
+  def dataroom, do: PrismaticDd.Dataroom
 end

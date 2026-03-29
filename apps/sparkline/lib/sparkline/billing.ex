@@ -39,6 +39,8 @@ defmodule Sparkline.Billing do
   @doc """
   Gets or creates a subscription for a workspace.
   """
+  @spec get_or_create_subscription(Workspace.t()) ::
+          {:ok, Subscription.t()} | {:error, Ecto.Changeset.t()}
   def get_or_create_subscription(%Workspace{} = workspace) do
     case get_active_subscription(workspace) do
       nil -> create_free_subscription(workspace)
@@ -49,6 +51,7 @@ defmodule Sparkline.Billing do
   @doc """
   Gets the active subscription for a workspace.
   """
+  @spec get_active_subscription(Workspace.t()) :: Subscription.t() | nil
   def get_active_subscription(%Workspace{id: workspace_id}) do
     from(s in Subscription,
       where: s.workspace_id == ^workspace_id,
@@ -64,6 +67,8 @@ defmodule Sparkline.Billing do
   @doc """
   Creates a basic-tier subscription for a workspace.
   """
+  @spec create_free_subscription(Workspace.t()) ::
+          {:ok, Subscription.t()} | {:error, Ecto.Changeset.t()}
   def create_free_subscription(%Workspace{} = workspace) do
     attrs = %{
       workspace_id: workspace.id,
@@ -86,6 +91,8 @@ defmodule Sparkline.Billing do
   @doc """
   Creates a paid subscription through payment provider.
   """
+  @spec create_subscription(Workspace.t(), String.t(), String.t()) ::
+          {:ok, Subscription.t()} | {:error, any()}
   def create_subscription(%Workspace{} = workspace, plan_id, payment_method_id) do
     with {:ok, provider} <- ProviderManager.get_provider(workspace),
          {:ok, subscription} <-
@@ -98,6 +105,8 @@ defmodule Sparkline.Billing do
   @doc """
   Updates a subscription (upgrade/downgrade).
   """
+  @spec update_subscription(Subscription.t(), String.t()) ::
+          {:ok, Subscription.t()} | {:error, any()}
   def update_subscription(%Subscription{} = subscription, new_plan_id) do
     workspace = get_workspace_for_subscription(subscription)
 
@@ -111,6 +120,8 @@ defmodule Sparkline.Billing do
   @doc """
   Cancels a subscription.
   """
+  @spec cancel_subscription(Subscription.t(), keyword()) ::
+          {:ok, Subscription.t()} | {:error, any()}
   def cancel_subscription(%Subscription{} = subscription, opts \\ []) do
     immediate = Keyword.get(opts, :immediate, false)
     reason = Keyword.get(opts, :reason, nil)
@@ -130,6 +141,7 @@ defmodule Sparkline.Billing do
   @doc """
   Reactivates a canceled subscription.
   """
+  @spec reactivate_subscription(Subscription.t()) :: {:ok, Subscription.t()} | {:error, any()}
   def reactivate_subscription(%Subscription{} = subscription) do
     workspace = get_workspace_for_subscription(subscription)
 
@@ -145,6 +157,8 @@ defmodule Sparkline.Billing do
   @doc """
   Records a usage event for billing purposes.
   """
+  @spec record_usage(Workspace.t(), String.t(), map()) ::
+          {:ok, UsageEvent.t()} | {:error, Ecto.Changeset.t()}
   def record_usage(%Workspace{} = workspace, event_type, metadata \\ %{}) do
     subscription = get_active_subscription(workspace)
 
@@ -166,6 +180,7 @@ defmodule Sparkline.Billing do
   @doc """
   Gets current usage for a workspace within a period.
   """
+  @spec get_usage_summary(Workspace.t(), DateTime.t(), DateTime.t()) :: map()
   def get_usage_summary(%Workspace{id: workspace_id}, start_date, end_date) do
     from(u in UsageEvent,
       where: u.workspace_id == ^workspace_id,
@@ -188,6 +203,11 @@ defmodule Sparkline.Billing do
   @doc """
   Checks if workspace has exceeded usage quota for given event type.
   """
+  @spec check_usage_quota(Workspace.t(), String.t()) ::
+          {:ok, :within_quota}
+          | {:ok, :within_quota, map()}
+          | {:error, :no_quota_defined}
+          | {:error, :quota_exceeded, map()}
   def check_usage_quota(%Workspace{} = workspace, event_type) do
     subscription = get_active_subscription(workspace)
     quota = get_quota_for_event(subscription, event_type)
@@ -214,6 +234,7 @@ defmodule Sparkline.Billing do
   Enforces quota before allowing an action.
   ATOMIC VERSION - Uses transaction to prevent race conditions.
   """
+  @spec enforce_quota!(Workspace.t(), String.t(), map()) :: :ok | no_return()
   def enforce_quota!(%Workspace{} = workspace, event_type, metadata \\ %{}) do
     import Ecto.Multi
 
@@ -348,6 +369,8 @@ defmodule Sparkline.Billing do
   @doc """
   Creates a billing audit log entry.
   """
+  @spec create_audit_log(Workspace.t(), String.t(), any()) ::
+          {:ok, BillingAudit.t()} | {:error, Ecto.Changeset.t()}
   def create_audit_log(%Workspace{} = workspace, event_type, details) do
     attrs = %{
       workspace_id: workspace.id,
@@ -368,6 +391,7 @@ defmodule Sparkline.Billing do
   @doc """
   Generates a billing reconciliation report.
   """
+  @spec generate_reconciliation_report(Workspace.t(), DateTime.t(), DateTime.t()) :: map()
   def generate_reconciliation_report(%Workspace{} = workspace, start_date, end_date) do
     %{
       workspace_id: workspace.id,
@@ -396,12 +420,14 @@ defmodule Sparkline.Billing do
   @doc """
   Lists invoices for a workspace.
   """
+  @spec list_invoices(Workspace.t(), DateTime.t(), DateTime.t()) :: [Invoice.t()]
   def list_invoices(%Workspace{id: workspace_id}, start_date, end_date) do
     from(i in Invoice,
       where: i.workspace_id == ^workspace_id,
       where: i.inserted_at >= ^start_date,
       where: i.inserted_at <= ^end_date,
-      order_by: [desc: i.inserted_at]
+      order_by: [desc: i.inserted_at],
+      limit: 1000
     )
     |> Repo.all()
   end
@@ -409,6 +435,8 @@ defmodule Sparkline.Billing do
   @doc """
   Lists payments for a workspace.
   """
+  @spec list_payments(Workspace.t(), DateTime.t(), DateTime.t()) ::
+          {:ok, list()} | {:error, any()}
   def list_payments(%Workspace{} = workspace, start_date, end_date) do
     with {:ok, provider} <- ProviderManager.get_provider(workspace) do
       provider.list_payments(workspace, start_date, end_date)
@@ -418,12 +446,14 @@ defmodule Sparkline.Billing do
   @doc """
   Gets the audit trail for a workspace.
   """
+  @spec get_audit_trail(Workspace.t(), DateTime.t(), DateTime.t()) :: [BillingAudit.t()]
   def get_audit_trail(%Workspace{id: workspace_id}, start_date, end_date) do
     from(a in BillingAudit,
       where: a.workspace_id == ^workspace_id,
       where: a.timestamp >= ^start_date,
       where: a.timestamp <= ^end_date,
-      order_by: [desc: a.timestamp]
+      order_by: [desc: a.timestamp],
+      limit: 1000
     )
     |> Repo.all()
   end
@@ -431,6 +461,7 @@ defmodule Sparkline.Billing do
   @doc """
   Calculates total revenue for a workspace in a period.
   """
+  @spec calculate_revenue(Workspace.t(), DateTime.t(), DateTime.t()) :: Decimal.t()
   def calculate_revenue(%Workspace{id: workspace_id}, start_date, end_date) do
     from(u in UsageEvent,
       where: u.workspace_id == ^workspace_id,
@@ -447,6 +478,7 @@ defmodule Sparkline.Billing do
   @doc """
   Adds a payment method to a workspace.
   """
+  @spec add_payment_method(Workspace.t(), map()) :: {:ok, PaymentMethod.t()} | {:error, any()}
   def add_payment_method(%Workspace{} = workspace, payment_details) do
     with {:ok, provider} <- ProviderManager.get_provider(workspace),
          {:ok, method} <- provider.create_payment_method(workspace, payment_details),
@@ -458,6 +490,7 @@ defmodule Sparkline.Billing do
   @doc """
   Removes a payment method.
   """
+  @spec remove_payment_method(PaymentMethod.t()) :: {:ok, PaymentMethod.t()} | {:error, any()}
   def remove_payment_method(%PaymentMethod{} = payment_method) do
     workspace = get_workspace_for_payment_method(payment_method)
 
@@ -476,6 +509,8 @@ defmodule Sparkline.Billing do
   @doc """
   Sets default payment method for a workspace.
   """
+  @spec set_default_payment_method(Workspace.t(), PaymentMethod.t()) ::
+          {:ok, PaymentMethod.t()} | {:error, any()}
   def set_default_payment_method(%Workspace{} = workspace, %PaymentMethod{} = payment_method) do
     with {:ok, provider} <- ProviderManager.get_provider(workspace),
          {:ok, updated} <- provider.set_default_payment_method(workspace, payment_method),
@@ -489,6 +524,7 @@ defmodule Sparkline.Billing do
   @doc """
   Gets the current provider for a workspace.
   """
+  @spec get_provider(Workspace.t()) :: {:ok, module()} | {:error, any()}
   def get_provider(%Workspace{} = workspace) do
     ProviderManager.get_provider(workspace)
   end
@@ -496,6 +532,7 @@ defmodule Sparkline.Billing do
   @doc """
   Sets the provider for a workspace.
   """
+  @spec set_provider(Workspace.t(), atom()) :: {:ok, any()} | {:error, any()}
   def set_provider(%Workspace{} = workspace, provider_key) when is_atom(provider_key) do
     ProviderManager.set_workspace_provider(workspace, provider_key)
   end
@@ -503,6 +540,7 @@ defmodule Sparkline.Billing do
   @doc """
   Lists all available providers.
   """
+  @spec list_providers() :: list()
   def list_providers do
     ProviderManager.list_providers()
   end
@@ -510,6 +548,7 @@ defmodule Sparkline.Billing do
   @doc """
   Processes webhook from payment providers.
   """
+  @spec process_webhook(map(), map()) :: {:ok, map()} | {:error, any()}
   def process_webhook(headers, payload) do
     with {:ok, provider_key, provider_module} <- ProviderManager.route_webhook(headers, payload),
          signature <- headers["#{provider_key}-signature"] || headers["x-signature"],
@@ -559,6 +598,7 @@ defmodule Sparkline.Billing do
   @doc """
   Lists payment methods for a workspace.
   """
+  @spec list_payment_methods(Workspace.t()) :: {:ok, [PaymentMethod.t()]} | {:error, any()}
   def list_payment_methods(%Workspace{} = workspace) do
     with {:ok, provider} <- ProviderManager.get_provider(workspace) do
       provider.list_payment_methods(workspace)
@@ -584,6 +624,7 @@ defmodule Sparkline.Billing do
 
   Thin wrapper around create_subscription/3 with test-friendly defaults.
   """
+  @spec create_subscription(Workspace.t(), map()) :: {:ok, Subscription.t()} | {:error, any()}
   def create_subscription(%Workspace{} = workspace, attrs \\ %{}) do
     plan_id = Map.get(attrs, :plan, "standard")
     payment_method_id = Map.get(attrs, :payment_method_id, "pm_test_default")
@@ -596,6 +637,7 @@ defmodule Sparkline.Billing do
 
   Wrapper around record_usage/3 with test defaults.
   """
+  @spec track_usage(Workspace.t(), map()) :: {:ok, UsageEvent.t()} | {:error, Ecto.Changeset.t()}
   def track_usage(%Workspace{} = workspace, attrs \\ %{}) do
     event_type = Map.get(attrs, :event_type, "api_call")
     metadata = Map.get(attrs, :metadata, %{})
@@ -608,6 +650,7 @@ defmodule Sparkline.Billing do
 
   Creates a test invoice with the given attributes.
   """
+  @spec create_invoice(Workspace.t(), map()) :: {:ok, Invoice.t()} | {:error, Ecto.Changeset.t()}
   def create_invoice(%Workspace{} = workspace, attrs \\ %{}) do
     invoice_attrs = %{
       workspace_id: workspace.id,
@@ -628,6 +671,7 @@ defmodule Sparkline.Billing do
   @doc """
   Gets subscription for workspace - test helper.
   """
+  @spec get_subscription(Workspace.t()) :: Subscription.t() | {:error, :not_found}
   def get_subscription(%Workspace{} = workspace) do
     get_active_subscription(workspace) || {:error, :not_found}
   end

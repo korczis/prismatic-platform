@@ -17,8 +17,8 @@ defmodule PrismaticDd.Schemas.InvestigationRecordTest do
     total_findings: 3,
     duration_ms: 1500,
     metadata: %{"batch" => "test"},
-    started_at: DateTime.utc_now() |> DateTime.truncate(:second),
-    completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+    started_at: DateTime.truncate(DateTime.utc_now(), :second),
+    completed_at: DateTime.truncate(DateTime.utc_now(), :second)
   }
 
   describe "changeset/2" do
@@ -191,8 +191,8 @@ defmodule PrismaticDd.Schemas.InvestigationRecordTest do
           ModuleB => :done,
           ModuleC => {:error, "timeout"}
         },
-        started_at: DateTime.utc_now() |> DateTime.truncate(:second),
-        completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        started_at: DateTime.truncate(DateTime.utc_now(), :second),
+        completed_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       changeset = InvestigationRecord.from_session_state(session_state)
@@ -226,8 +226,8 @@ defmodule PrismaticDd.Schemas.InvestigationRecordTest do
           AnotherModule => :done,
           FailedModule => {:error, "timeout"}
         },
-        started_at: DateTime.utc_now() |> DateTime.truncate(:second),
-        completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        started_at: DateTime.truncate(DateTime.utc_now(), :second),
+        completed_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       changeset = InvestigationRecord.from_session_state(session_state)
@@ -253,8 +253,8 @@ defmodule PrismaticDd.Schemas.InvestigationRecordTest do
           BrokenModule => {:error, "connection refused"},
           TimeoutModule => {:error, "timeout"}
         },
-        started_at: DateTime.utc_now() |> DateTime.truncate(:second),
-        completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        started_at: DateTime.truncate(DateTime.utc_now(), :second),
+        completed_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       changeset = InvestigationRecord.from_session_state(session_state)
@@ -276,7 +276,7 @@ defmodule PrismaticDd.Schemas.InvestigationRecordTest do
         case_id: nil,
         findings: [],
         source_progress: %{},
-        started_at: DateTime.utc_now() |> DateTime.truncate(:second),
+        started_at: DateTime.truncate(DateTime.utc_now(), :second),
         completed_at: nil
       }
 

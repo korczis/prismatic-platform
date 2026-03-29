@@ -558,24 +558,26 @@ defmodule PrismaticWeb.DD.GraphLive do
         </summary>
         <div class="mt-4 space-y-6">
           <!-- Center Entity -->
-          <div class="flex items-center justify-center gap-4">
-            <div class="p-4 bg-blue-500/10 rounded-xl">
-              <div class="flex items-center gap-3">
-                <span class="text-3xl">{entity_icon(@exploration.center.type)}</span>
-                <div>
-                  <.link
-                    navigate={~p"/hub/dd/entities/#{@exploration.center.id}"}
-                    class="text-xl font-bold text-white hover:text-blue-600"
-                  >
-                    {@exploration.center.name}
-                  </.link>
-                  <div class="text-sm text-gray-400">
-                    {@exploration.center.type}
+          <%= if @exploration.center do %>
+            <div class="flex items-center justify-center gap-4">
+              <div class="p-4 bg-blue-500/10 rounded-xl">
+                <div class="flex items-center gap-3">
+                  <span class="text-3xl">{entity_icon(@exploration.center.type)}</span>
+                  <div>
+                    <.link
+                      navigate={~p"/hub/dd/entities/#{@exploration.center.id}"}
+                      class="text-xl font-bold text-white hover:text-blue-600"
+                    >
+                      {@exploration.center.name}
+                    </.link>
+                    <div class="text-sm text-gray-400">
+                      {@exploration.center.type}
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
+          <% end %>
           
     <!-- Related by level -->
           <%= for level <- 1..@depth do %>
@@ -652,6 +654,8 @@ defmodule PrismaticWeb.DD.GraphLive do
     """
   end
 
+  defp exploration_graph_payload(%{center: nil}), do: %{nodes: [], edges: []}
+
   defp exploration_graph_payload(exploration) do
     center = exploration.center
 
@@ -659,7 +663,7 @@ defmodule PrismaticWeb.DD.GraphLive do
       id: center.id,
       name: center.name,
       type: to_string(center.type),
-      identifiers: Enum.map_join(center.identifiers, ", ", fn {k, v} -> "#{k}: #{v}" end),
+      identifiers: Enum.map_join(center.identifiers || %{}, ", ", fn {k, v} -> "#{k}: #{v}" end),
       url: "/hub/dd/entities/#{center.id}"
     }
 

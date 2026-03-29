@@ -203,6 +203,20 @@ defmodule PrismaticWeb.DD.DashboardLive do
               Pipeline
             </.link>
             <.link
+              navigate={~p"/hub/dd/dataroom"}
+              class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-gray-500 hover:text-gray-300 hover:border-b-2 hover:border-white/10 text-gray-400 hover:text-gray-200 whitespace-nowrap"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"
+                />
+              </svg>
+              Dataroom
+            </.link>
+            <.link
               navigate={~p"/hub/dd/capital"}
               class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-gray-500 hover:text-gray-300 hover:border-b-2 hover:border-white/10 text-gray-400 hover:text-gray-200 whitespace-nowrap"
             >

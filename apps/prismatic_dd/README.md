@@ -38,6 +38,7 @@
 | Czech Sources Integration | Business registry, court records, beneficial ownership | Implemented |
 | Target Resolution | Resolve investigation targets from identifiers | Implemented |
 | Source Registry | Pluggable OSINT source registration | Implemented |
+| **Seller-Side Dataroom** | M&A deal lifecycle, document checklist, Q&A with approval | **Implemented** |
 | Intake Pipeline | Structured intake for new DD cases | Implemented |
 
 ## Architecture
@@ -71,8 +72,21 @@ lib/prismatic_dd/
 ├── graph/
 │   ├── relationship.ex     # Relationship definition
 │   └── store.ex            # Graph GenServer store
+├── dataroom/
+│   ├── deals.ex            # Deal lifecycle management
+│   ├── documents.ex        # Document registration & tracking
+│   ├── qa.ex               # Q&A workflow with approval
+│   ├── checklist.ex        # Completion metrics & templates
+│   ├── activity.ex         # Immutable audit trail
+│   ├── roles.ex            # RBAC (admin/reviewer/contributor/observer)
+│   └── telemetry.ex        # Instrumentation
 ├── schemas/
 │   ├── case_record.ex      # Ecto schema for cases
+│   ├── deal.ex             # Ecto schema for M&A deals
+│   ├── dataroom_document.ex # Ecto schema for dataroom documents
+│   ├── qa_question.ex      # Ecto schema for Q&A questions
+│   ├── qa_answer_draft.ex  # Ecto schema for answer drafts
+│   ├── dd_activity_event.ex # Ecto schema for audit events
 │   ├── finding_record.ex   # Ecto schema for findings
 │   └── investigation_record.ex # Ecto schema for investigations
 └── sources/

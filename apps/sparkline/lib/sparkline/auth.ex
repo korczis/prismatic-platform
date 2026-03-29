@@ -10,6 +10,8 @@ defmodule Sparkline.Auth do
   @doc """
   Validates an API key string and returns the key data.
   """
+  @spec validate_api_key(binary()) ::
+          {:ok, ApiKey.t()} | {:error, :invalid_api_key | :revoked_api_key | :expired_api_key}
   def validate_api_key(api_key_string) when is_binary(api_key_string) do
     # Hash the API key for comparison
     key_hash = hash_api_key(api_key_string)
@@ -36,11 +38,14 @@ defmodule Sparkline.Auth do
     end
   end
 
+  @spec validate_api_key(any()) :: {:error, :invalid_api_key}
   def validate_api_key(_), do: {:error, :invalid_api_key}
 
   @doc """
   Creates a new API key for a workspace.
   """
+  @spec create_api_key(Ecto.UUID.t(), map()) ::
+          {:ok, ApiKey.t(), binary()} | {:error, Ecto.Changeset.t()}
   def create_api_key(workspace_id, attrs \\ %{}) do
     # Generate a secure random key
     raw_key = generate_api_key()
@@ -69,6 +74,8 @@ defmodule Sparkline.Auth do
   @doc """
   Revokes an API key.
   """
+  @spec revoke_api_key(Ecto.UUID.t(), Ecto.UUID.t(), String.t() | nil) ::
+          {:ok, ApiKey.t()} | {:error, :not_found | Ecto.Changeset.t()}
   def revoke_api_key(api_key_id, revoked_by_id, reason \\ nil) do
     case Repo.get(ApiKey, api_key_id) do
       nil ->
@@ -88,17 +95,20 @@ defmodule Sparkline.Auth do
   @doc """
   Lists API keys for a workspace.
   """
+  @spec list_api_keys(Ecto.UUID.t()) :: [ApiKey.t()]
   def list_api_keys(workspace_id) do
     ApiKey
     |> where([k], k.workspace_id == ^workspace_id)
     |> where([k], is_nil(k.revoked_at))
     |> order_by([k], desc: k.inserted_at)
+    |> limit(1000)
     |> Repo.all()
   end
 
   @doc """
   Checks rate limits for an API key.
   """
+  @spec check_rate_limit(Ecto.UUID.t()) :: :ok | {:error, :rate_limited}
   def check_rate_limit(api_key_id) do
     RateLimiter.check(api_key_id)
   end
@@ -106,6 +116,7 @@ defmodule Sparkline.Auth do
   @doc """
   Logs API key usage.
   """
+  @spec log_api_usage(ApiKey.t(), Plug.Conn.t()) :: :ok
   def log_api_usage(%ApiKey{} = api_key, conn) do
     %ApiKeyLog{}
     |> ApiKeyLog.changeset(%{
@@ -132,6 +143,7 @@ defmodule Sparkline.Auth do
   @doc """
   Gets a user by email.
   """
+  @spec get_user_by_email(binary()) :: User.t() | nil
   def get_user_by_email(email) when is_binary(email) do
     Repo.get_by(User, email: email)
   end
@@ -139,6 +151,7 @@ defmodule Sparkline.Auth do
   @doc """
   Gets a user by email and password.
   """
+  @spec get_user_by_email_and_password(binary(), binary()) :: User.t() | nil
   def get_user_by_email_and_password(email, password)
       when is_binary(email) and is_binary(password) do
     user = Repo.get_by(User, email: email)
@@ -148,12 +161,16 @@ defmodule Sparkline.Auth do
   @doc """
   Gets a single user.
   """
+  @spec get_user!(Ecto.UUID.t()) :: User.t()
   def get_user!(id), do: Repo.get!(User, id)
+
+  @spec get_user(Ecto.UUID.t()) :: User.t() | nil
   def get_user(id), do: Repo.get(User, id)
 
   @doc """
   Registers a user.
   """
+  @spec register_user(map()) :: {:ok, User.t()} | {:error, Ecto.Changeset.t()}
   def register_user(attrs) do
     %User{}
     |> User.registration_changeset(attrs, hash_password: true, validate_email: true)
@@ -166,6 +183,9 @@ defmodule Sparkline.Auth do
   Security Policy: Unconfirmed accounts cannot login (returns :unconfirmed_account error).
   This is enforced before token generation to prevent security bypass.
   """
+  @spec authenticate_user(binary(), binary(), String.t() | nil) ::
+          {:ok, User.t(), binary(), binary()}
+          | {:error, :invalid_credentials | :account_locked | :unconfirmed_account}
   def authenticate_user(email, password, ip_address \\ nil) do
     user = get_user_by_email(email)
 
@@ -199,6 +219,7 @@ defmodule Sparkline.Auth do
   @doc """
   Returns an `%Ecto.Changeset{}` for tracking user changes.
   """
+  @spec change_user_registration(User.t(), map()) :: Ecto.Changeset.t()
   def change_user_registration(%User{} = user, attrs \\ %{}) do
     User.registration_changeset(user, attrs, hash_password: false, validate_email: false)
   end
@@ -206,6 +227,7 @@ defmodule Sparkline.Auth do
   @doc """
   Returns an `%Ecto.Changeset{}` for changing the user email.
   """
+  @spec change_user_email(User.t(), map()) :: Ecto.Changeset.t()
   def change_user_email(user, attrs \\ %{}) do
     User.email_changeset(user, attrs, validate_email: false)
   end
@@ -214,6 +236,8 @@ defmodule Sparkline.Auth do
   Emulates that the email will change without actually changing it
   in the database.
   """
+  @spec apply_user_email(User.t(), binary(), map()) ::
+          {:ok, User.t()} | {:error, Ecto.Changeset.t()}
   def apply_user_email(user, password, attrs) do
     user
     |> User.email_changeset(attrs)
@@ -224,6 +248,7 @@ defmodule Sparkline.Auth do
   @doc """
   Updates the user email in token.
   """
+  @spec update_user_email(User.t(), binary()) :: :ok | :error
   def update_user_email(user, token) do
     context = "change:#{user.email}"
 
@@ -250,6 +275,7 @@ defmodule Sparkline.Auth do
   @doc """
   Returns an `%Ecto.Changeset{}` for changing the user password.
   """
+  @spec change_user_password(User.t(), map()) :: Ecto.Changeset.t()
   def change_user_password(user, attrs \\ %{}) do
     User.password_changeset(user, attrs, hash_password: false)
   end
@@ -257,6 +283,8 @@ defmodule Sparkline.Auth do
   @doc """
   Updates the user password.
   """
+  @spec update_user_password(User.t(), binary(), map()) ::
+          {:ok, User.t()} | {:error, Ecto.Changeset.t()}
   def update_user_password(user, password, attrs) do
     changeset =
       user
@@ -278,6 +306,7 @@ defmodule Sparkline.Auth do
   @doc """
   Generates a session token.
   """
+  @spec generate_user_session_token(User.t()) :: binary()
   def generate_user_session_token(user) do
     {token, user_token} = UserToken.build_session_token(user)
     Repo.insert!(user_token)
@@ -287,6 +316,7 @@ defmodule Sparkline.Auth do
   @doc """
   Gets the user with the given signed token.
   """
+  @spec get_user_by_session_token(binary()) :: User.t() | nil
   def get_user_by_session_token(token) do
     {:ok, query} = UserToken.verify_session_token_query(token)
     Repo.one(query)
@@ -295,6 +325,7 @@ defmodule Sparkline.Auth do
   @doc """
   Deletes the signed token with the given context.
   """
+  @spec delete_user_session_token(binary()) :: :ok
   def delete_user_session_token(token) do
     Repo.delete_all(UserToken.token_and_context_query(token, "session"))
     :ok
@@ -305,6 +336,8 @@ defmodule Sparkline.Auth do
   @doc """
   Delivers the confirmation email instructions to the given user.
   """
+  @spec deliver_user_confirmation_instructions(User.t(), (binary() -> binary())) ::
+          {:ok, map()} | {:error, :already_confirmed}
   def deliver_user_confirmation_instructions(%User{} = user, confirmation_url_fun)
       when is_function(confirmation_url_fun, 1) do
     if user.confirmed_at do
@@ -326,6 +359,7 @@ defmodule Sparkline.Auth do
   @doc """
   Confirms a user by the given token.
   """
+  @spec confirm_user(binary()) :: {:ok, User.t()} | :error
   def confirm_user(token) do
     with {:ok, query} <- UserToken.verify_email_token_query(token, "confirm"),
          %User{} = user <- Repo.one(query),
@@ -347,6 +381,7 @@ defmodule Sparkline.Auth do
   @doc """
   Delivers the reset password email to the given user.
   """
+  @spec deliver_user_reset_password_instructions(User.t(), (binary() -> binary())) :: {:ok, map()}
   def deliver_user_reset_password_instructions(%User{} = user, reset_password_url_fun)
       when is_function(reset_password_url_fun, 1) do
     {encoded_token, user_token} = UserToken.build_email_token(user, "reset_password")
@@ -364,6 +399,7 @@ defmodule Sparkline.Auth do
   @doc """
   Gets the user by reset password token.
   """
+  @spec get_user_by_reset_password_token(binary()) :: User.t() | nil
   def get_user_by_reset_password_token(token) do
     with {:ok, query} <- UserToken.verify_email_token_query(token, "reset_password"),
          %User{} = user <- Repo.one(query) do
@@ -376,6 +412,7 @@ defmodule Sparkline.Auth do
   @doc """
   Resets the user password.
   """
+  @spec reset_user_password(User.t(), map()) :: {:ok, User.t()} | {:error, Ecto.Changeset.t()}
   def reset_user_password(user, attrs) do
     Ecto.Multi.new()
     |> Ecto.Multi.update(:user, User.password_changeset(user, attrs))
@@ -444,6 +481,7 @@ defmodule Sparkline.Auth do
   @doc """
   Updates a user.
   """
+  @spec update_user(User.t(), map()) :: {:ok, User.t()} | {:error, Ecto.Changeset.t()}
   def update_user(%User{} = user, attrs) do
     user
     |> User.email_changeset(attrs)
@@ -453,6 +491,7 @@ defmodule Sparkline.Auth do
   @doc """
   Deletes a user (soft delete).
   """
+  @spec delete_user(User.t()) :: {:ok, User.t()} | {:error, Ecto.Changeset.t()}
   def delete_user(%User{} = user) do
     # In a real app, you'd want to properly handle:
     # - Transfer workspace ownership

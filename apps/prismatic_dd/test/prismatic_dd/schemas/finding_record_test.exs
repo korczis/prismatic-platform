@@ -2,6 +2,7 @@ defmodule PrismaticDd.Schemas.FindingRecordTest do
   use ExUnit.Case
 
   alias PrismaticDd.Schemas.FindingRecord
+  alias PrismaticOsintCore.Schemas.Finding
 
   @valid_attrs %{
     id: Ecto.UUID.generate(),
@@ -139,7 +140,7 @@ defmodule PrismaticDd.Schemas.FindingRecordTest do
       investigation_id = Ecto.UUID.generate()
 
       finding =
-        PrismaticOsintCore.Schemas.Finding.new(
+        Finding.new(
           title: "ARES Finding",
           category: :legal,
           risk_level: :high,
@@ -160,7 +161,7 @@ defmodule PrismaticDd.Schemas.FindingRecordTest do
       investigation_id = Ecto.UUID.generate()
 
       finding =
-        PrismaticOsintCore.Schemas.Finding.new(
+        Finding.new(
           title: "No ID Finding",
           category: :financial,
           risk_level: :medium,
@@ -177,7 +178,7 @@ defmodule PrismaticDd.Schemas.FindingRecordTest do
       investigation_id = Ecto.UUID.generate()
 
       finding =
-        PrismaticOsintCore.Schemas.Finding.new(
+        Finding.new(
           title: "Metadata Test",
           category: :identity,
           risk_level: :low,
@@ -196,7 +197,7 @@ defmodule PrismaticDd.Schemas.FindingRecordTest do
       investigation_id = Ecto.UUID.generate()
 
       finding =
-        PrismaticOsintCore.Schemas.Finding.new(
+        Finding.new(
           title: "Source Module Test",
           category: :technical,
           risk_level: :low,

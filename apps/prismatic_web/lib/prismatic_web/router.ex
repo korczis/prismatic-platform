@@ -1160,6 +1160,13 @@ defmodule PrismaticWeb.Router do
       # DD Graph - Interactive relationship explorer
       live "/dd/graph", DD.GraphLive, :index
 
+      # DD Dataroom - Seller-side M&A dataroom management
+      live "/dd/dataroom", DD.Dataroom.OverviewLive, :index
+      live "/dd/dataroom/:deal_id", DD.Dataroom.DealLive, :show
+      live "/dd/dataroom/:deal_id/documents", DD.Dataroom.DocumentsLive, :index
+      live "/dd/dataroom/:deal_id/qa", DD.Dataroom.QALive, :index
+      live "/dd/dataroom/:deal_id/qa/:question_id", DD.Dataroom.QADetailLive, :show
+
       # DD Pipeline Dashboard - Client/Loader pipeline monitoring
       live "/dd/pipeline", DD.PipelineLive, :index
 
