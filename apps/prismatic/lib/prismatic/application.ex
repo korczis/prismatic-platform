@@ -342,7 +342,12 @@ defmodule Prismatic.Application do
 
       # Layer 6: Application - Top-level business logic
       # :one_for_one - Independent application services
-      {Prismatic.Supervisors.ApplicationSupervisor, [env: env]}
+      {Prismatic.Supervisors.ApplicationSupervisor, [env: env]},
+
+      # Layer 7: Demo SimulationEngine (only when demo mode enabled)
+      if Prismatic.Demo.enabled?() do
+        {Prismatic.Demo.SimulationEngine, []}
+      end
     ]
   end
 

@@ -126,6 +126,7 @@ defmodule PrismaticWeb.Router do
   # Security-enhanced pipelines
   pipeline :secure_browser do
     plug RequestLogger
+    plug PrismaticWeb.Plugs.DemoModeGuard
     plug RateLimiter, rate_limit: 200, window_size: 60
     plug InputValidator
     plug :accepts, ["html"]
@@ -386,6 +387,29 @@ defmodule PrismaticWeb.Router do
 
       # Public OSINT Demo Landing
       live "/osint/demo", Osint.PublicDemoLive, :index
+    end
+  end
+
+  # ============================================================================
+  # PUBLIC DEMO SCOPE - Safe simulated demonstrations
+  # ============================================================================
+  # All routes here use SimulationEngine - NO real data, NO external calls.
+  # Rate limited aggressively (30 req/min per IP).
+  scope "/demo", PrismaticWeb.Demo do
+    pipe_through :secure_browser
+
+    live_session :demo,
+      root_layout: {PrismaticWeb.Layouts, :root},
+      layout: {PrismaticWeb.Layouts, :app},
+      on_mount: [PrismaticWeb.LocaleHook] do
+      live "/", DemoHubLive, :index
+      live "/decision-trace", DecisionTraceLive, :index
+      live "/decision-trace/:id", DecisionTraceLive, :show
+      live "/osint/email", DecisionTraceLive, :index
+      live "/dd", DecisionTraceLive, :index
+      live "/agents", DecisionTraceLive, :index
+      live "/architecture", DemoHubLive, :index
+      live "/health", DemoHubLive, :index
     end
   end
 
@@ -1166,6 +1190,10 @@ defmodule PrismaticWeb.Router do
       live "/dd/dataroom/:deal_id/documents", DD.Dataroom.DocumentsLive, :index
       live "/dd/dataroom/:deal_id/qa", DD.Dataroom.QALive, :index
       live "/dd/dataroom/:deal_id/qa/:question_id", DD.Dataroom.QADetailLive, :show
+
+      # DD Decision Engine - Evidence-based decision support
+      live "/dd/decisions", DD.DecisionsLive, :index
+      live "/dd/decisions/:id", DD.DecisionDetailLive, :show
 
       # DD Pipeline Dashboard - Client/Loader pipeline monitoring
       live "/dd/pipeline", DD.PipelineLive, :index

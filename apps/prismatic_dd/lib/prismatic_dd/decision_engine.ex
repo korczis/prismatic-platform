@@ -1,0 +1,540 @@
+defmodule PrismaticDd.DecisionEngine do
+  @moduledoc """
+  Evidence-based decision engine for Due Diligence.
+
+  This is the primary API for the decision support system. It orchestrates
+  the full decision pipeline: case creation, evidence collection, hypothesis
+  generation, scoring, recommendation, and outcome tracking.
+
+  ## Pipeline
+
+      create_case/1
+      → add_evidence/2 (manual or from findings)
+      → generate_hypotheses/1
+      → score/1
+      → recommend/1
+      → record_decision/2 (human records their actual decision)
+      → record_outcome/2 (later: what actually happened)
+
+  ## Design Principles
+
+  - **Deterministic core**: Same evidence → same score → same recommendation
+  - **No black-box LLM decisions**: Scoring is algorithmic and inspectable
+  - **Epistemic honesty**: Confidence reflects actual evidence quality
+  - **Auditability**: Every recommendation traceable to evidence
+  - **Feedback loop**: Outcomes enable calibration over time
+  """
+
+  require Logger
+
+  import Ecto.Query
+
+  # Use the configured repo module via PrismaticDd.Repo.repo()
+  defp repo, do: PrismaticDd.Repo.repo()
+  alias PrismaticDd.Schemas.{
+    DecisionCase,
+    EvidenceItem,
+    HypothesisRecord,
+    ScoreCard,
+    Recommendation,
+    OutcomeRecord
+  }
+  alias PrismaticDd.Decision.{ScoringEngine, HypothesisEngine, RecommendationEngine}
+
+  # ==========================================================================
+  # Case Management
+  # ==========================================================================
+
+  @doc """
+  Creates a new decision case.
+
+  ## Params
+
+  - `title` - The decision question (required)
+  - `subject_name` - Entity/company being evaluated (required)
+  - `subject_type` - Type: "company", "person", "deal", "asset" (default: "company")
+  - `case_id` - Optional link to existing DD CaseRecord
+  - `description` - Optional longer description
+
+  ## Examples
+
+      {:ok, case} = DecisionEngine.create_case(%{
+        title: "Should we invest in Acme Corp?",
+        subject_name: "Acme Corp",
+        subject_type: "company"
+      })
+
+  """
+  @spec create_case(map()) :: {:ok, DecisionCase.t()} | {:error, Ecto.Changeset.t()}
+  def create_case(attrs) do
+    %DecisionCase{}
+    |> DecisionCase.changeset(attrs)
+    |> repo().insert()
+  end
+
+  @doc """
+  Gets a decision case by ID with all associations preloaded.
+  """
+  @spec get_case(Ecto.UUID.t()) :: DecisionCase.t() | nil
+  def get_case(id) do
+    DecisionCase
+    |> repo().get(id)
+    |> case do
+      nil -> nil
+      dc -> repo().preload(dc, [:evidence_items, :hypotheses, :score_cards, :recommendations, :outcome_records])
+    end
+  end
+
+  @doc """
+  Lists decision cases with optional filtering.
+  """
+  @spec list_cases(keyword()) :: [DecisionCase.t()]
+  def list_cases(opts \\ []) do
+    status = Keyword.get(opts, :status)
+    limit = Keyword.get(opts, :limit, 50)
+
+    query =
+      from dc in DecisionCase,
+        order_by: [desc: dc.inserted_at],
+        limit: ^limit
+
+    query =
+      if status do
+        from dc in query, where: dc.status == ^status
+      else
+        query
+      end
+
+    query
+    |> repo().all()
+    |> repo().preload([:recommendations])
+  end
+
+  @doc """
+  Updates the status of a decision case.
+  """
+  @spec update_case_status(DecisionCase.t(), String.t()) :: {:ok, DecisionCase.t()} | {:error, term()}
+  def update_case_status(%DecisionCase{} = dc, new_status) do
+    if DecisionCase.can_transition?(dc, new_status) do
+      dc
+      |> DecisionCase.changeset(%{status: new_status})
+      |> repo().update()
+    else
+      {:error, :invalid_transition}
+    end
+  end
+
+  # ==========================================================================
+  # Evidence Management
+  # ==========================================================================
+
+  @doc """
+  Adds a manual evidence item to a decision case.
+  """
+  @spec add_evidence(Ecto.UUID.t(), map()) :: {:ok, EvidenceItem.t()} | {:error, Ecto.Changeset.t()}
+  def add_evidence(decision_case_id, attrs) do
+    attrs = Map.put(attrs, :decision_case_id, decision_case_id)
+
+    %EvidenceItem{}
+    |> EvidenceItem.changeset(attrs)
+    |> repo().insert()
+  end
+
+  @doc """
+  Imports evidence from existing DD findings for an investigation.
+
+  Queries FindingRecords linked to the case's investigations and
+  creates EvidenceItems from them.
+  """
+  @spec import_findings(Ecto.UUID.t()) :: {:ok, integer()} | {:error, term()}
+  def import_findings(decision_case_id) do
+    case get_case(decision_case_id) do
+      nil ->
+        {:error, :case_not_found}
+
+      dc ->
+        case_id = dc.case_id
+
+        if case_id do
+          import_findings_from_case(decision_case_id, case_id)
+        else
+          {:ok, 0}
+        end
+    end
+  end
+
+  @doc """
+  Lists evidence items for a decision case.
+  """
+  @spec list_evidence(Ecto.UUID.t()) :: [EvidenceItem.t()]
+  def list_evidence(decision_case_id) do
+    from(e in EvidenceItem,
+      where: e.decision_case_id == ^decision_case_id,
+      order_by: [desc: e.inserted_at]
+    )
+    |> repo().all()
+  end
+
+  # ==========================================================================
+  # Hypothesis Management
+  # ==========================================================================
+
+  @doc """
+  Generates standard hypotheses for a decision case based on subject type.
+  """
+  @spec generate_hypotheses(Ecto.UUID.t()) :: {:ok, [HypothesisRecord.t()]} | {:error, term()}
+  def generate_hypotheses(decision_case_id) do
+    case get_case(decision_case_id) do
+      nil ->
+        {:error, :case_not_found}
+
+      dc ->
+        hypothesis_attrs = HypothesisEngine.generate_standard(dc.subject_type, decision_case_id)
+
+        results =
+          Enum.map(hypothesis_attrs, fn attrs ->
+            %HypothesisRecord{}
+            |> HypothesisRecord.changeset(attrs)
+            |> repo().insert()
+          end)
+
+        successes = Enum.filter(results, &match?({:ok, _}, &1)) |> Enum.map(&elem(&1, 1))
+        {:ok, successes}
+    end
+  end
+
+  @doc """
+  Adds a custom hypothesis to a decision case.
+  """
+  @spec add_hypothesis(Ecto.UUID.t(), map()) :: {:ok, HypothesisRecord.t()} | {:error, Ecto.Changeset.t()}
+  def add_hypothesis(decision_case_id, attrs) do
+    attrs = Map.put(attrs, :decision_case_id, decision_case_id)
+
+    %HypothesisRecord{}
+    |> HypothesisRecord.changeset(attrs)
+    |> repo().insert()
+  end
+
+  @doc """
+  Lists hypotheses for a decision case.
+  """
+  @spec list_hypotheses(Ecto.UUID.t()) :: [HypothesisRecord.t()]
+  def list_hypotheses(decision_case_id) do
+    from(h in HypothesisRecord,
+      where: h.decision_case_id == ^decision_case_id,
+      order_by: [desc: h.posterior_confidence, desc: h.prior_confidence]
+    )
+    |> repo().all()
+  end
+
+  # ==========================================================================
+  # Scoring
+  # ==========================================================================
+
+  @doc """
+  Scores a decision case by evaluating evidence and hypotheses.
+
+  Creates a new ScoreCard version and evaluates all active hypotheses.
+  Returns the scorecard and updated hypotheses.
+  """
+  @spec score(Ecto.UUID.t()) :: {:ok, ScoreCard.t()} | {:error, term()}
+  def score(decision_case_id) do
+    evidence = list_evidence(decision_case_id)
+    hypotheses = list_hypotheses(decision_case_id)
+
+    # Compute scorecard
+    score_attrs = ScoringEngine.compute(evidence)
+
+    # Determine version
+    current_version =
+      from(sc in ScoreCard,
+        where: sc.decision_case_id == ^decision_case_id,
+        select: max(sc.version)
+      )
+      |> repo().one() || 0
+
+    score_attrs =
+      score_attrs
+      |> Map.put(:decision_case_id, decision_case_id)
+      |> Map.put(:version, current_version + 1)
+
+    # Insert scorecard
+    case %ScoreCard{} |> ScoreCard.changeset(score_attrs) |> repo().insert() do
+      {:ok, scorecard} ->
+        # Evaluate hypotheses against evidence
+        hypothesis_updates = HypothesisEngine.evaluate(hypotheses, evidence)
+
+        Enum.each(hypothesis_updates, fn {hypothesis_id, updates} ->
+          from(h in HypothesisRecord, where: h.id == ^hypothesis_id)
+          |> repo().update_all(set: [
+            supporting_evidence_ids: updates.supporting_evidence_ids,
+            contradicting_evidence_ids: updates.contradicting_evidence_ids,
+            posterior_confidence: updates.posterior_confidence,
+            status: updates.status,
+            updated_at: DateTime.utc_now()
+          ])
+        end)
+
+        # Update case status
+        case_record = repo().get(DecisionCase, decision_case_id)
+        if case_record && case_record.status in ["open", "evidence_gathering"] do
+          case_record |> DecisionCase.changeset(%{status: "scoring"}) |> repo().update()
+        end
+
+        :telemetry.execute(
+          [:prismatic, :dd, :decision, :scored],
+          %{overall_score: scorecard.overall_score, confidence: scorecard.confidence},
+          %{decision_case_id: decision_case_id, version: scorecard.version}
+        )
+
+        {:ok, repo().preload(scorecard, [])}
+
+      {:error, changeset} ->
+        {:error, changeset}
+    end
+  end
+
+  # ==========================================================================
+  # Recommendation
+  # ==========================================================================
+
+  @doc """
+  Generates a recommendation for a decision case.
+
+  Uses the latest scorecard and evaluated hypotheses to produce
+  a clear verdict with explanation.
+  """
+  @spec recommend(Ecto.UUID.t()) :: {:ok, Recommendation.t()} | {:error, term()}
+  def recommend(decision_case_id) do
+    scorecard =
+      from(sc in ScoreCard,
+        where: sc.decision_case_id == ^decision_case_id,
+        order_by: [desc: sc.version],
+        limit: 1
+      )
+      |> repo().one()
+
+    case scorecard do
+      nil ->
+        {:error, :no_scorecard}
+
+      sc ->
+        hypotheses = list_hypotheses(decision_case_id)
+        evidence = list_evidence(decision_case_id)
+
+        rec_attrs = RecommendationEngine.generate(sc, hypotheses, evidence)
+
+        case %Recommendation{} |> Recommendation.changeset(rec_attrs) |> repo().insert() do
+          {:ok, recommendation} ->
+            # Update case status
+            case_record = repo().get(DecisionCase, decision_case_id)
+            if case_record && case_record.status in ["scoring", "evidence_gathering"] do
+              case_record |> DecisionCase.changeset(%{status: "decided"}) |> repo().update()
+            end
+
+            :telemetry.execute(
+              [:prismatic, :dd, :decision, :recommended],
+              %{confidence: recommendation.confidence},
+              %{
+                decision_case_id: decision_case_id,
+                verdict: recommendation.verdict,
+                risk_level: recommendation.risk_level
+              }
+            )
+
+            {:ok, recommendation}
+
+          {:error, changeset} ->
+            {:error, changeset}
+        end
+    end
+  end
+
+  # ==========================================================================
+  # Outcome Tracking (Feedback Loop)
+  # ==========================================================================
+
+  @doc """
+  Records the human's actual decision (accepted/rejected/modified/deferred).
+  """
+  @spec record_decision(Ecto.UUID.t(), map()) :: {:ok, OutcomeRecord.t()} | {:error, term()}
+  def record_decision(decision_case_id, attrs) do
+    # Get the latest recommendation for calibration data
+    recommendation =
+      from(r in Recommendation,
+        where: r.decision_case_id == ^decision_case_id,
+        order_by: [desc: r.inserted_at],
+        limit: 1
+      )
+      |> repo().one()
+
+    outcome_attrs =
+      attrs
+      |> Map.put(:decision_case_id, decision_case_id)
+      |> Map.put(:recommendation_id, recommendation && recommendation.id)
+      |> Map.put(:recommended_verdict, recommendation && recommendation.verdict)
+      |> Map.put(:recommended_confidence, recommendation && recommendation.confidence)
+      |> then(fn a ->
+        if recommendation do
+          scorecard =
+            from(sc in ScoreCard,
+              where: sc.decision_case_id == ^decision_case_id,
+              order_by: [desc: sc.version],
+              limit: 1
+            )
+            |> repo().one()
+
+          Map.put(a, :score_at_decision, scorecard && scorecard.overall_score)
+        else
+          a
+        end
+      end)
+
+    case %OutcomeRecord{} |> OutcomeRecord.changeset(outcome_attrs) |> repo().insert() do
+      {:ok, outcome} ->
+        case_record = repo().get(DecisionCase, decision_case_id)
+        if case_record && case_record.status == "decided" do
+          case_record |> DecisionCase.changeset(%{status: "outcome_recorded"}) |> repo().update()
+        end
+
+        {:ok, outcome}
+
+      {:error, changeset} ->
+        {:error, changeset}
+    end
+  end
+
+  @doc """
+  Records the actual outcome after time has passed.
+  """
+  @spec record_outcome(Ecto.UUID.t(), map()) :: {:ok, OutcomeRecord.t()} | {:error, term()}
+  def record_outcome(outcome_id, attrs) do
+    case repo().get(OutcomeRecord, outcome_id) do
+      nil ->
+        {:error, :outcome_not_found}
+
+      outcome ->
+        # Compute confidence delta if we have both recommended and actual
+        attrs =
+          if outcome.recommended_confidence && Map.get(attrs, :correctness) do
+            delta =
+              case Map.get(attrs, :correctness) do
+                "correct" -> 0.0
+                "partially_correct" -> abs(outcome.recommended_confidence - 0.7)
+                "incorrect" -> abs(outcome.recommended_confidence - (1.0 - outcome.recommended_confidence))
+                _ -> nil
+              end
+
+            Map.put(attrs, :confidence_delta, delta)
+          else
+            attrs
+          end
+
+        outcome
+        |> OutcomeRecord.outcome_changeset(attrs)
+        |> repo().update()
+    end
+  end
+
+  # ==========================================================================
+  # Full Pipeline (convenience)
+  # ==========================================================================
+
+  @doc """
+  Runs the full scoring + recommendation pipeline for a decision case.
+
+  Shortcut that calls score/1 followed by recommend/1.
+  """
+  @spec run_pipeline(Ecto.UUID.t()) :: {:ok, %{scorecard: ScoreCard.t(), recommendation: Recommendation.t()}} | {:error, term()}
+  def run_pipeline(decision_case_id) do
+    with {:ok, scorecard} <- score(decision_case_id),
+         {:ok, recommendation} <- recommend(decision_case_id) do
+      {:ok, %{scorecard: scorecard, recommendation: recommendation}}
+    end
+  end
+
+  # ==========================================================================
+  # Calibration Metrics
+  # ==========================================================================
+
+  @doc """
+  Computes calibration metrics from all completed outcome records.
+
+  Returns accuracy, average confidence delta, and per-verdict breakdown.
+  """
+  @spec calibration_summary() :: map()
+  def calibration_summary do
+    outcomes =
+      from(o in OutcomeRecord,
+        where: not is_nil(o.correctness),
+        where: o.correctness != "indeterminate",
+        limit: 1000
+      )
+      |> repo().all()
+
+    total = length(outcomes)
+
+    if total == 0 do
+      %{total: 0, accuracy: nil, avg_confidence_delta: nil, by_verdict: %{}}
+    else
+      correct = Enum.count(outcomes, &(&1.correctness == "correct"))
+      partial = Enum.count(outcomes, &(&1.correctness == "partially_correct"))
+
+      accuracy = (correct + partial * 0.5) / total
+
+      deltas =
+        outcomes
+        |> Enum.map(&(&1.confidence_delta || 0.0))
+        |> then(fn ds -> if ds == [], do: [0.0], else: ds end)
+
+      avg_delta = Enum.sum(deltas) / length(deltas)
+
+      by_verdict =
+        outcomes
+        |> Enum.group_by(&(&1.recommended_verdict || "unknown"))
+        |> Enum.map(fn {v, items} ->
+          {v, %{
+            total: length(items),
+            correct: Enum.count(items, &(&1.correctness == "correct")),
+            incorrect: Enum.count(items, &(&1.correctness == "incorrect"))
+          }}
+        end)
+        |> Enum.into(%{})
+
+      %{
+        total: total,
+        accuracy: Float.round(accuracy, 3),
+        avg_confidence_delta: Float.round(avg_delta, 3),
+        by_verdict: by_verdict
+      }
+    end
+  end
+
+  # ==========================================================================
+  # Private Helpers
+  # ==========================================================================
+
+  defp import_findings_from_case(decision_case_id, case_id) do
+    findings =
+      from(f in PrismaticDd.Schemas.FindingRecord,
+        join: i in PrismaticDd.Schemas.InvestigationRecord,
+        on: f.investigation_id == i.id,
+        where: i.case_id == ^case_id,
+        select: f
+      )
+      |> repo().all()
+
+    results =
+      Enum.map(findings, fn finding ->
+        finding
+        |> Map.from_struct()
+        |> EvidenceItem.from_finding(decision_case_id)
+        |> repo().insert()
+      end)
+
+    count = Enum.count(results, &match?({:ok, _}, &1))
+
+    Logger.info("Imported #{count} findings as evidence for decision case #{decision_case_id}")
+    {:ok, count}
+  end
+end

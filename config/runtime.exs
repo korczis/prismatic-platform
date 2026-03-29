@@ -863,6 +863,15 @@ if is_prod do
 end
 
 # ============================================================================
+# PRISMATIC DEMO MODE CONFIGURATION
+# ============================================================================
+# When enabled, replaces all dangerous operations (OSINT, DD, agent execution)
+# with safe simulations. Used for public demo at prismatic-platform.com.
+# Enable via: PRISMATIC_DEMO_MODE=true
+config :prismatic, :demo_mode,
+  enabled: System.get_env("PRISMATIC_DEMO_MODE", "false") == "true"
+
+# ============================================================================
 # PDF GENERATOR CONFIGURATION (UNIVERSAL - ALL ENVIRONMENTS)
 # ============================================================================
 # Suppress wkhtmltopdf warnings during startup when PDF generation not available
