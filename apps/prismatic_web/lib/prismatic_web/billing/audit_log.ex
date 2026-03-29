@@ -552,7 +552,7 @@ defmodule PrismaticWeb.Billing.AuditLog do
 
     # Build query based on filters
     query = build_export_query(filters)
-    audit_logs = Repo.all(query)
+    audit_logs = query |> limit(10_000) |> Repo.all()
 
     case format do
       :csv ->

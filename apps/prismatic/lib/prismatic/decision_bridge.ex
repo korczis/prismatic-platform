@@ -38,6 +38,7 @@ defmodule Prismatic.DecisionBridge do
 
   alias PrismaticIntelligence.Types.Hypothesis
   alias PrismaticIntelligence.Decision.Coordinator
+  alias Prismatic.DecisionBridge.DILWrapper
 
   @spec from_osint(map(), map()) :: {:ok, map()} | {:error, term()}
   @doc """
@@ -160,7 +161,16 @@ defmodule Prismatic.DecisionBridge do
           duration_us: duration
         )
 
-        {:ok, decision}
+        # Wrap in Decision Integrity Layer (14 invariants, sealed, auditable)
+        pipeline = Map.get(context, :pipeline, :unknown)
+
+        case DILWrapper.wrap_or_passthrough(decision, pipeline) do
+          {:ok, %{sealed: true} = wrapped} ->
+            {:ok, Map.put(decision, :envelope, wrapped.envelope)}
+
+          {:ok, _not_sealed} ->
+            {:ok, decision}
+        end
 
       {:error, reason} = error ->
         Logger.warning("[DecisionBridge] Decision failed",

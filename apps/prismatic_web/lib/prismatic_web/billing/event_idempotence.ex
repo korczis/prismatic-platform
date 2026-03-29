@@ -269,7 +269,8 @@ defmodule PrismaticWeb.Billing.EventIdempotence do
       Repo.all(
         from(w in WebhookEvent,
           where: w.status == "success" and w.processed_at >= ^recent_cutoff,
-          select: w.stripe_event_id
+          select: w.stripe_event_id,
+          limit: 10_000
         )
       )
 

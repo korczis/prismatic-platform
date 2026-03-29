@@ -52,6 +52,9 @@ defmodule Prismatic.MixProject do
       # Intelligence decision engine (Bayesian, Monte Carlo, Competing Hypotheses)
       {:prismatic_intelligence, in_umbrella: true},
 
+      # Decision Integrity Layer (14-invariant sealed envelopes)
+      {:prismatic_bifurcation, in_umbrella: true},
+
       # Kernel and Web dependencies (required for EventStore, ValidationSession, etc.)
       {:prismatic_kernel, in_umbrella: true},
 

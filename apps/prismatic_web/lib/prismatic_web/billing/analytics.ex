@@ -361,7 +361,7 @@ defmodule PrismaticWeb.Billing.Analytics do
         select: fragment("EXTRACT(EPOCH FROM (? - ?))", s.updated_at, s.inserted_at)
       )
 
-    lifetimes_seconds = Repo.all(query)
+    lifetimes_seconds = query |> limit(10_000) |> Repo.all()
 
     if Enum.empty?(lifetimes_seconds) do
       # Fallback to industry average if no canceled subscriptions yet
