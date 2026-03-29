@@ -30,6 +30,7 @@ defmodule PrismaticWeb.Hub.ObservabilityLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
   alias PrismaticTelemetry.PlatformHealthAggregator
 
   require Logger
@@ -138,8 +139,21 @@ defmodule PrismaticWeb.Hub.ObservabilityLive do
   # ============================================================================
 
   @impl true
+  @spec handle_params(map(), String.t(), Socket.t()) :: {:noreply, Socket.t()}
+  def handle_params(params, _uri, socket) do
+    tab = Map.get(params, "tab", "overview")
+    tab_atom = Map.get(@known_tabs, tab, :overview)
+    {:noreply, assign(socket, :active_tab, tab_atom)}
+  end
+
+  @impl true
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
-    {:noreply, assign(socket, :active_tab, Map.get(@known_tabs, tab, :overview))}
+    tab_atom = Map.get(@known_tabs, tab, :overview)
+
+    {:noreply,
+     socket
+     |> assign(:active_tab, tab_atom)
+     |> push_patch(to: "/hub/observability/platform?tab=#{tab}")}
   end
 
   def handle_event("select_domain", %{"domain" => domain}, socket) do

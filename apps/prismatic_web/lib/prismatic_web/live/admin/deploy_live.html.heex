@@ -214,7 +214,7 @@
           </table>
         </div>
 
-        <div :if={length(@deployments) == 0} class="text-center py-8">
+        <div :if={@deployments == []} class="text-center py-8">
           <.icon name="hero-document-text" class="h-12 w-12 text-gray-400 mx-auto mb-4" />
           <p class="text-gray-500">No deployments found.</p>
         </div>
@@ -222,7 +222,7 @@
     </div>
     
 <!-- Live Deployment Logs -->
-    <div :if={length(@deployment_logs) > 0} class="bg-gray-800 border border-white/10 rounded-lg">
+    <div :if={@deployment_logs != []} class="bg-gray-800 border border-white/10 rounded-lg">
       <div class="px-4 py-5 sm:p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">Live Deployment Logs</h3>
         <div

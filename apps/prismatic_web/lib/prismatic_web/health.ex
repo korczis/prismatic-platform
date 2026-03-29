@@ -75,7 +75,7 @@ defmodule PrismaticWeb.Health do
           }
       end
     rescue
-      exception ->
+      exception in [Ecto.QueryError, DBConnection.ConnectionError, Postgrex.Error, RuntimeError, ArgumentError] ->
         %{
           component: "database",
           status: "unhealthy",
@@ -126,7 +126,7 @@ defmodule PrismaticWeb.Health do
 
       result
     rescue
-      exception ->
+      exception in [ArgumentError, RuntimeError, ErlangError] ->
         %{
           component: "cache",
           status: "unhealthy",
@@ -178,7 +178,7 @@ defmodule PrismaticWeb.Health do
         }
       }
     rescue
-      exception ->
+      exception in [RuntimeError, ArgumentError, UndefinedFunctionError, ErlangError] ->
         %{
           component: "storage_adapters",
           status: "unhealthy",
@@ -200,7 +200,7 @@ defmodule PrismaticWeb.Health do
         %{status: :unhealthy, message: "ETS health check failed", error: inspect(reason)}
     end
   rescue
-    exception ->
+    exception in [ArgumentError, RuntimeError, UndefinedFunctionError, ErlangError] ->
       %{status: :unhealthy, message: "ETS adapter exception", error: Exception.message(exception)}
   end
 
@@ -244,7 +244,14 @@ defmodule PrismaticWeb.Health do
       %{status: :degraded, message: "Ecto adapter not loaded (optional dependency)"}
     end
   rescue
-    exception ->
+    exception in [
+      Ecto.QueryError,
+      DBConnection.ConnectionError,
+      Postgrex.Error,
+      RuntimeError,
+      ArgumentError,
+      UndefinedFunctionError
+    ] ->
       %{
         status: :unhealthy,
         message: "Ecto adapter exception",
@@ -287,7 +294,7 @@ defmodule PrismaticWeb.Health do
       %{status: :degraded, message: "Redis cache not loaded (optional dependency)"}
     end
   rescue
-    exception ->
+    exception in [RuntimeError, ArgumentError, UndefinedFunctionError, ErlangError] ->
       # Redis failures are non-critical, return degraded not unhealthy
       %{
         status: :degraded,
@@ -353,7 +360,7 @@ defmodule PrismaticWeb.Health do
           }
       end
     rescue
-      exception ->
+      exception in [RuntimeError, ArgumentError] ->
         %{
           component: "observability",
           status: "unhealthy",

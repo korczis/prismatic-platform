@@ -126,7 +126,7 @@ defmodule Stripe.Session do
             {:error, reason}
         end
       rescue
-        e ->
+        e in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
           Logger.error("Exception creating Stripe session: #{classify_stripe_error(e)}")
           {:error, :internal_error}
       end
@@ -173,7 +173,7 @@ defmodule Stripe.Session do
             {:error, reason}
         end
       rescue
-        e ->
+        e in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
           Logger.error("Exception retrieving Stripe session #{session_id}: #{classify_stripe_error(e)}")
           {:error, :internal_error}
       end
@@ -222,7 +222,7 @@ defmodule Stripe.Session do
             {:error, reason}
         end
       rescue
-        e ->
+        e in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
           Logger.error("Exception listing Stripe sessions: #{classify_stripe_error(e)}")
           {:error, :internal_error}
       end
@@ -277,7 +277,7 @@ defmodule Stripe.Session do
             {:error, reason}
         end
       rescue
-        e ->
+        e in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
           Logger.error("Exception expiring Stripe session #{session_id}: #{classify_stripe_error(e)}")
           {:error, :internal_error}
       end

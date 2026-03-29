@@ -326,7 +326,8 @@ defmodule Prismatic.Societies.TechTeam do
     members =
       Repo.all(
         from m in SocietyMember,
-          where: m.society_id == ^task.society_id and m.status == :active
+          where: m.society_id == ^task.society_id and m.status == :active,
+          limit: 1000
       )
 
     # Use decision engine to select agents

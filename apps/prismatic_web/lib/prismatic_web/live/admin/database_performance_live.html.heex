@@ -17,7 +17,7 @@
         <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
       </button>
 
-      <%= if length(@alerts) > 0 do %>
+      <%= if @alerts != [] do %>
         <button
           phx-click="clear_alerts"
           type="button"
@@ -30,7 +30,7 @@
   </div>
   
 <!-- Alert Messages -->
-  <%= if length(@alerts) > 0 do %>
+  <%= if @alerts != [] do %>
     <div class="space-y-2">
       <%= for alert <- Enum.take(@alerts, 3) do %>
         <div class={"p-4 rounded-lg border #{alert_color(alert.type)}"}>

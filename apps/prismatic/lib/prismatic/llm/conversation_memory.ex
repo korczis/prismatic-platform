@@ -809,7 +809,8 @@ defmodule Prismatic.LLM.ConversationMemory do
             timestamp: t.inserted_at,
             metadata: t.metadata
           },
-          order_by: [asc: t.inserted_at]
+          order_by: [asc: t.inserted_at],
+          limit: 1000
         )
 
       turns = Repo.all(query)
@@ -1023,7 +1024,8 @@ defmodule Prismatic.LLM.ConversationMemory do
             timestamp: t.inserted_at,
             metadata: t.metadata
           },
-          order_by: [asc: t.inserted_at]
+          order_by: [asc: t.inserted_at],
+          limit: 1000
         )
 
       case Repo.all(query) do
@@ -1312,6 +1314,7 @@ defmodule Prismatic.LLM.ConversationMemory do
         |> maybe_add_user_filter(user_id)
         |> maybe_add_storage_filter(storage_type)
         |> maybe_add_active_filter(is_active)
+        |> limit(1000)
 
       Repo.all(query)
       |> Enum.map(fn s ->

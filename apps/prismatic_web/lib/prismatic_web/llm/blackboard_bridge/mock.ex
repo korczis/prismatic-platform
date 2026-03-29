@@ -68,7 +68,7 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.Mock do
     Logger.debug("Stored fact #{fact_id} for #{scope_type}:#{scope_id}")
     :ok
   rescue
-    error ->
+    error in [ArgumentError, RuntimeError, ErlangError] ->
       Logger.error("Failed to store fact: #{inspect(error)}")
       {:error, :storage_failed}
   end
@@ -98,7 +98,7 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.Mock do
 
     {:ok, facts}
   rescue
-    error ->
+    error in [ArgumentError, RuntimeError, ErlangError] ->
       Logger.error("Failed to list facts: #{inspect(error)}")
       {:error, :retrieval_failed}
   end
@@ -157,7 +157,7 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.Mock do
       error -> error
     end
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError, FunctionClauseError, KeyError] ->
       Logger.error("Failed to summarize thread: #{inspect(error)}")
       {:error, :summarization_failed}
   end
@@ -189,7 +189,7 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.Mock do
     Logger.debug("Cleared #{length(keys_to_delete)} facts for #{scope_type}:#{scope_id}")
     :ok
   rescue
-    error ->
+    error in [ArgumentError, RuntimeError, ErlangError] ->
       Logger.error("Failed to clear facts: #{inspect(error)}")
       {:error, :clear_failed}
   end

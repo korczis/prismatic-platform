@@ -218,7 +218,7 @@ defmodule Mix.Tasks.Llm.Health do
         {:error, reason}
     end
   rescue
-    _error ->
+    _error in [RuntimeError, ArgumentError] ->
       {:error, :connection_error}
   end
 

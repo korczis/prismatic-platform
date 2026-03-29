@@ -110,7 +110,8 @@ defmodule PrismaticWeb.Contexts.Enterprise do
           net_profit: f.net_profit,
           profit_margin: f.profit_margin,
           financial_health_score: f.financial_health_score
-        }
+        },
+        limit: 1000
       )
     )
   end
@@ -254,7 +255,8 @@ defmodule PrismaticWeb.Contexts.Enterprise do
             churn_risk_score: r.churn_risk_score,
             customer_type: r.customer_type,
             expansion_opportunity: r.expansion_opportunity
-          }
+          },
+          limit: 1000
         )
 
       historical_data = Repo.all(similar_streams_query)
@@ -296,7 +298,8 @@ defmodule PrismaticWeb.Contexts.Enterprise do
               commission_amount: r.commission_amount,
               cost_of_acquisition: r.cost_of_acquisition,
               revenue_date: r.revenue_date
-            }
+            },
+            limit: 1000
           )
         )
 

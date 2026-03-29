@@ -461,7 +461,7 @@ defmodule PrismaticWeb.Metrics.MigrationFramework do
         Logger.info("[MigrationFramework] Migrated to version #{target_version}")
         {:ok, 0, []}
       rescue
-        e ->
+        e in [RuntimeError, ArgumentError, FunctionClauseError] ->
           {:error, {:migration_failed, target_version, Exception.message(e)}}
       end
     end

@@ -120,7 +120,7 @@ defmodule Prismatic.Labs do
 
       {:ok, result}
     rescue
-      e ->
+      e in [RuntimeError, ArgumentError, ArithmeticError] ->
         Logger.error("Epistemic ping failed: #{inspect(e)}")
         {:error, "Evaluation failed: #{Exception.message(e)}"}
     end
@@ -183,7 +183,7 @@ defmodule Prismatic.Labs do
           {:ok, result}
       end
     rescue
-      e ->
+      e in [RuntimeError, ArgumentError, ErlangError] ->
         Logger.error("LLM call trace exception: #{inspect(e)}")
         {:error, "LLM call failed: #{Exception.message(e)}"}
     end
@@ -232,7 +232,7 @@ defmodule Prismatic.Labs do
           {:error, "Blackboard unavailable: #{inspect(reason)}"}
       end
     rescue
-      e ->
+      e in [RuntimeError, ArgumentError, ErlangError] ->
         Logger.error("Blackboard peek exception: #{inspect(e)}")
         {:error, "Blackboard access error: #{Exception.message(e)}"}
     end
@@ -264,7 +264,7 @@ defmodule Prismatic.Labs do
 
       {:ok, result}
     rescue
-      e ->
+      e in [RuntimeError, ArgumentError, KeyError] ->
         Logger.error("Entity classification failed: #{inspect(e)}")
         {:error, "Classification failed: #{Exception.message(e)}"}
     end
@@ -305,7 +305,7 @@ defmodule Prismatic.Labs do
       Logger.info("Tenant quota check completed", result: result)
       {:ok, result}
     rescue
-      e ->
+      e in [RuntimeError, ArgumentError, Ecto.QueryError, DBConnection.ConnectionError] ->
         Logger.error("Quota check failed: #{inspect(e)}")
         {:error, "Quota check failed: #{Exception.message(e)}"}
     end
@@ -335,7 +335,7 @@ defmodule Prismatic.Labs do
 
       {:ok, result}
     rescue
-      e ->
+      e in [RuntimeError, ArgumentError, KeyError] ->
         Logger.error("Replay proof failed: #{inspect(e)}")
         {:error, "Replay reconstruction failed: #{Exception.message(e)}"}
     end
@@ -391,7 +391,7 @@ defmodule Prismatic.Labs do
           {:ok, result}
       end
     rescue
-      e ->
+      e in [RuntimeError, ArgumentError, ErlangError] ->
         Logger.error("Meilisearch query exception: #{inspect(e)}")
         {:error, "Search query failed: #{Exception.message(e)}"}
     end
@@ -430,7 +430,7 @@ defmodule Prismatic.Labs do
       Logger.info("System health check completed", result: result)
       {:ok, result}
     rescue
-      e ->
+      e in [RuntimeError, ArgumentError, ErlangError] ->
         Logger.error("System health check failed: #{inspect(e)}")
         {:error, "Health check failed: #{Exception.message(e)}"}
     end
@@ -459,7 +459,7 @@ defmodule Prismatic.Labs do
 
       {:ok, result}
     rescue
-      e ->
+      e in [RuntimeError, ArgumentError, Ecto.QueryError, DBConnection.ConnectionError] ->
         Logger.error("Audit trail failed: #{inspect(e)}")
         {:error, "Audit trail query failed: #{Exception.message(e)}"}
     end
@@ -482,7 +482,7 @@ defmodule Prismatic.Labs do
       Logger.info("Visitor intelligence stats completed", stats: stats)
       {:ok, result}
     rescue
-      e ->
+      e in [RuntimeError, ArgumentError, Ecto.QueryError] ->
         Logger.error("Visitor intelligence stats failed: #{inspect(e)}")
         {:error, "Stats query failed: #{Exception.message(e)}"}
     end
@@ -512,7 +512,7 @@ defmodule Prismatic.Labs do
       Logger.info("Visitor intelligence lookup completed", ip: ip_address, result: lookup_result)
       {:ok, result}
     rescue
-      e ->
+      e in [RuntimeError, ArgumentError, ErlangError] ->
         Logger.error("Visitor intelligence lookup failed: #{inspect(e)}")
         {:error, "Lookup failed: #{Exception.message(e)}"}
     end
@@ -537,7 +537,7 @@ defmodule Prismatic.Labs do
 
       :ok
     rescue
-      e ->
+      e in [RuntimeError, ArgumentError] ->
         Logger.error("Failed to start visitor stream: #{inspect(e)}")
         {:error, "Stream start failed: #{Exception.message(e)}"}
     end
@@ -562,7 +562,7 @@ defmodule Prismatic.Labs do
         generate_real_stats()
       end
     rescue
-      _ -> generate_real_stats()
+      _e in [RuntimeError, ArgumentError] -> generate_real_stats()
     end
   end
 
@@ -592,7 +592,7 @@ defmodule Prismatic.Labs do
         bot_percentage: 8.5
       }
     rescue
-      _ ->
+      _e in [ArgumentError, RuntimeError] ->
         %{
           active_sessions: 47,
           companies_identified: 12,
@@ -649,7 +649,8 @@ defmodule Prismatic.Labs do
         fallback_ip_enrichment(ip_address)
       end
     rescue
-      _ -> fallback_ip_enrichment(ip_address)
+      _e in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
+        fallback_ip_enrichment(ip_address)
     end
   end
 
@@ -697,7 +698,7 @@ defmodule Prismatic.Labs do
         []
       end
     rescue
-      _ -> []
+      _e in [RuntimeError, ArgumentError, UndefinedFunctionError] -> []
     end
   end
 
@@ -931,7 +932,7 @@ defmodule Prismatic.Labs do
     try do
       Repo.aggregate(Accounts.User, :count, :id)
     rescue
-      _ ->
+      _e in [Ecto.QueryError, DBConnection.ConnectionError, ArgumentError] ->
         # Fallback if table doesn't exist
         # Example count
         42
@@ -943,7 +944,7 @@ defmodule Prismatic.Labs do
     try do
       from(c in "investigation_cases") |> Repo.aggregate(:count, :id)
     rescue
-      _ ->
+      _e in [Ecto.QueryError, DBConnection.ConnectionError, ArgumentError] ->
         # Fallback - estimate from other sources
         # Example count
         47
@@ -966,7 +967,7 @@ defmodule Prismatic.Labs do
       trunc(base_mb + user_mb + case_mb)
     rescue
       # Safe fallback
-      _ -> 250
+      _e in [ArithmeticError, ArgumentError, RuntimeError] -> 250
     end
   end
 
@@ -1099,7 +1100,7 @@ defmodule Prismatic.Labs do
 
       {cpu_usage, memory_usage, disk_usage}
     rescue
-      _ ->
+      _e in [ArithmeticError, ArgumentError, RuntimeError, ErlangError] ->
         # Fallback realistic values
         {45.3, 62.7, 35.2}
     end
@@ -1112,7 +1113,7 @@ defmodule Prismatic.Labs do
       # Convert to hours
       uptime_ms / (1000 * 60 * 60)
     rescue
-      _ ->
+      _e in [ArithmeticError, ArgumentError, RuntimeError] ->
         # Fallback: 3+ days
         72.5
     end
@@ -1128,7 +1129,7 @@ defmodule Prismatic.Labs do
       pubsub_factor = (node_name |> to_string() |> String.length()) * 5
       liveview_count + pubsub_factor
     rescue
-      _ ->
+      _e in [ArgumentError, RuntimeError, UndefinedFunctionError] ->
         # Fallback realistic number
         23
     end
@@ -1158,7 +1159,7 @@ defmodule Prismatic.Labs do
         fetch_audit_from_repo(limit)
       end
     rescue
-      _ -> fetch_audit_from_repo(limit)
+      _e in [RuntimeError, ArgumentError, UndefinedFunctionError] -> fetch_audit_from_repo(limit)
     end
   end
 
@@ -1189,7 +1190,7 @@ defmodule Prismatic.Labs do
         }
       end)
     rescue
-      _ -> []
+      _e in [Ecto.QueryError, DBConnection.ConnectionError, ArgumentError, Postgrex.Error] -> []
     end
   end
 

@@ -73,7 +73,7 @@
   </div>
   
 <!-- Critical Alerts Banner -->
-  <%= if length(@critical_alerts) > 0 do %>
+  <%= if @critical_alerts != [] do %>
     <div class="rounded-md bg-red-900/20 p-4 border border-red-800">
       <div class="flex">
         <div class="flex-shrink-0">

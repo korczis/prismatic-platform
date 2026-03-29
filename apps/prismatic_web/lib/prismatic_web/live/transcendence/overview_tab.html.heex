@@ -182,7 +182,7 @@
         </div>
         <div class="flex items-center justify-between">
           <span class="text-purple-300">Pending Approvals</span>
-          <span class={"text-white font-semibold #{if length(@pending_approvals) > 0, do: "text-yellow-400"}"}>
+          <span class={"text-white font-semibold #{if @pending_approvals != [], do: "text-yellow-400"}"}>
             {length(@pending_approvals)}
           </span>
         </div>

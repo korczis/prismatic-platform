@@ -580,7 +580,7 @@
             Society Coordination
           </h3>
 
-          <%= if length(@coordination_events) > 0 do %>
+          <%= if @coordination_events != [] do %>
             <div class="space-y-4">
               <%= for event <- Enum.take(@coordination_events, 20) do %>
                 <div class="border border-white/5 rounded-lg p-4">

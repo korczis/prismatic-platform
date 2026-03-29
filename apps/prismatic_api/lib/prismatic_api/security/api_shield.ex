@@ -258,7 +258,7 @@ defmodule PrismaticApi.Security.APIShield do
     Logger.warning("API Shield: Blocked IP #{ip} for #{duration_seconds} seconds")
     :ok
   rescue
-    _ -> :ok
+    _e in ArgumentError -> :ok
   end
 
   @doc """
@@ -269,7 +269,7 @@ defmodule PrismaticApi.Security.APIShield do
     :ets.delete(@blocked_ips_table, ip)
     :ok
   rescue
-    _ -> :ok
+    _e in ArgumentError -> :ok
   end
 
   @doc """
@@ -290,7 +290,7 @@ defmodule PrismaticApi.Security.APIShield do
         false
     end
   rescue
-    _ -> false
+    _e in ArgumentError -> false
   end
 
   @doc """
@@ -319,7 +319,7 @@ defmodule PrismaticApi.Security.APIShield do
     |> Enum.take(limit)
     |> Enum.map(fn {_, entry} -> entry end)
   rescue
-    _ -> []
+    _e in ArgumentError -> []
   end
 
   @doc """
@@ -333,7 +333,7 @@ defmodule PrismaticApi.Security.APIShield do
     |> String.replace(~r/on\w+=/i, "")
     |> PrismaticApi.Security.HtmlEncoder.encode()
   rescue
-    _ -> ""
+    _e in [ArgumentError, RuntimeError] -> ""
   end
 
   def sanitize(input), do: input
@@ -384,7 +384,7 @@ defmodule PrismaticApi.Security.APIShield do
       :safe
     end
   rescue
-    _ -> :safe
+    _e in [ArgumentError, RuntimeError] -> :safe
   end
 
   defp analyze_path(path) do
@@ -499,7 +499,7 @@ defmodule PrismaticApi.Security.APIShield do
       [] -> conn.remote_ip |> :inet.ntoa() |> to_string()
     end
   rescue
-    _ -> "unknown"
+    _e in [ArgumentError, RuntimeError, FunctionClauseError] -> "unknown"
   end
 
   defp get_user_agent(conn) do
@@ -535,7 +535,7 @@ defmodule PrismaticApi.Security.APIShield do
       @blocked_ips_table
     )
   rescue
-    _ -> :ok
+    _e in ArgumentError -> :ok
   end
 
   defp cleanup_old_logs do
@@ -553,7 +553,7 @@ defmodule PrismaticApi.Security.APIShield do
       @threat_log_table
     )
   rescue
-    _ -> :ok
+    _e in ArgumentError -> :ok
   end
 end
 

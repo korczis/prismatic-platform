@@ -30,12 +30,13 @@ defmodule PrismaticWeb.Hub.QualityReportsLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
   alias PrismaticWeb.QualityReports.Store
 
   @tabs ~w(overview tests benchmarks coverage)
 
   @impl true
-  @spec mount(term(), term(), term()) :: {:ok, Phoenix.LiveView.Socket.t()}
+  @spec mount(term(), term(), term()) :: {:ok, Socket.t()}
   def mount(_params, _session, socket) do
     Store.ensure_started()
 
@@ -71,8 +72,19 @@ defmodule PrismaticWeb.Hub.QualityReportsLive do
   end
 
   @impl true
-  def handle_event("switch_tab", %{"tab" => tab}, socket) when tab in @tabs do
+  @spec handle_params(map(), String.t(), Socket.t()) :: {:noreply, Socket.t()}
+  def handle_params(params, _uri, socket) do
+    tab = Map.get(params, "tab", "overview")
+    tab = if tab in @tabs, do: tab, else: "overview"
     {:noreply, assign(socket, :active_tab, tab)}
+  end
+
+  @impl true
+  def handle_event("switch_tab", %{"tab" => tab}, socket) when tab in @tabs do
+    {:noreply,
+     socket
+     |> assign(:active_tab, tab)
+     |> push_patch(to: "/hub/quality/reports?tab=#{tab}")}
   end
 
   def handle_event("switch_tab", _params, socket) do

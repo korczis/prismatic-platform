@@ -119,7 +119,7 @@ defmodule PrismaticWeb.Bulk.Operations do
             result = processing_fn.(item)
             {:ok, result}
           rescue
-            error ->
+            error in [RuntimeError, ArgumentError, FunctionClauseError, KeyError, ErlangError] ->
               Logger.warning("[BulkOperations] Processing failed", item: inspect(item), error: inspect(error))
               {:error, Exception.message(error)}
           catch
@@ -194,7 +194,7 @@ defmodule PrismaticWeb.Bulk.Operations do
         try do
           batch_processing_fn.(batch)
         rescue
-          error ->
+          error in [RuntimeError, ArgumentError, FunctionClauseError, KeyError, ErlangError] ->
             Logger.error("[BulkOperations] Batch processing failed", batch_size: length(batch), error: inspect(error))
             []
         end
@@ -270,7 +270,7 @@ defmodule PrismaticWeb.Bulk.Operations do
               :counters.add(success_count, 1, 1)
               {:ok, processing_result}
             rescue
-              error ->
+              error in [RuntimeError, ArgumentError, FunctionClauseError, KeyError, ErlangError] ->
                 Logger.warning("[BulkOperations] Item failed", error: inspect(error))
                 {:error, Exception.message(error)}
             end
@@ -416,7 +416,7 @@ defmodule PrismaticWeb.Bulk.Operations do
   defp execute_with_retry(fun, item, attempts_left, backoff_base, backoff_max, attempt \\ 1) do
     fun.(item)
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError, FunctionClauseError, KeyError, ErlangError] ->
       if attempts_left > 0 do
         backoff_time = (backoff_base * :math.pow(2, attempt - 1)) |> min(backoff_max) |> round()
 

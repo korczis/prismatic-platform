@@ -213,7 +213,7 @@ defmodule Prismatic.QueryPagination do
          total_count: total_count
        }}
     rescue
-      e ->
+      e in [Ecto.QueryError, DBConnection.ConnectionError, ArgumentError, RuntimeError] ->
         Logger.error("Pagination error: #{inspect(e)}")
         {:error, :pagination_failed}
     end
@@ -306,7 +306,7 @@ defmodule Prismatic.QueryPagination do
          total_pages: if(total_count, do: ceil(total_count / page_size), else: nil)
        }}
     rescue
-      e ->
+      e in [Ecto.QueryError, DBConnection.ConnectionError, ArgumentError, RuntimeError] ->
         Logger.error("Page jump error: #{inspect(e)}")
         {:error, :page_jump_failed}
     end
@@ -463,7 +463,7 @@ defmodule Prismatic.QueryPagination do
       count = Repo.aggregate(query, :count)
       {:ok, count}
     rescue
-      e ->
+      e in [Ecto.QueryError, DBConnection.ConnectionError, ArgumentError, RuntimeError] ->
         Logger.error("Count estimation error: #{inspect(e)}")
         {:error, :count_failed}
     end
@@ -515,7 +515,7 @@ defmodule Prismatic.QueryPagination do
         try do
           :erlang.binary_to_term(binary, [:safe])
         rescue
-          _ -> nil
+          _e in [ArgumentError, RuntimeError] -> nil
         end
 
       :error ->

@@ -180,7 +180,7 @@ defmodule Prismatic.WebCrawl.MeilisearchIndexer do
             error
         end
       rescue
-        e ->
+        e in [RuntimeError, ArgumentError, KeyError, UndefinedFunctionError] ->
           Logger.error("Exception indexing document: #{inspect(e)}")
           {:error, e}
       end
@@ -230,7 +230,7 @@ defmodule Prismatic.WebCrawl.MeilisearchIndexer do
             error
         end
       rescue
-        e ->
+        e in [RuntimeError, ArgumentError, KeyError, UndefinedFunctionError] ->
           Logger.error("Exception indexing document: #{inspect(e)}")
           {:error, e}
       end
@@ -325,7 +325,7 @@ defmodule Prismatic.WebCrawl.MeilisearchIndexer do
           uids when is_list(uids) -> {:ok, Enum.reverse(uids)}
         end
       rescue
-        e ->
+        e in [RuntimeError, ArgumentError, KeyError, UndefinedFunctionError] ->
           Logger.error("Exception indexing batch: #{inspect(e)}")
           {:error, e}
       end
@@ -619,7 +619,7 @@ defmodule Prismatic.WebCrawl.MeilisearchIndexer do
           error
       end
     rescue
-      e ->
+      e in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
         if attempt < max_attempts do
           backoff = calculate_backoff(attempt)
           Logger.warning("Meilisearch exception, retrying in #{backoff}ms: #{inspect(e)}")

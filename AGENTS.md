@@ -11,7 +11,7 @@
     <div>
         <span class="font-medium text-red-200">🚨 UNIVERSAL DOCTRINE ENFORCEMENT - ALL SESSIONS 🚨</span>
         <div class="mt-2 space-y-1">
-            <p><strong>18-PILLAR DOCTRINE</strong>: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB</p>
+            <p><strong>18-PILLAR DOCTRINE</strong>: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE</p>
             <p><strong>🛡️ MANDATORY EVERY SESSION | ALL AI TOOLING BOUND | ZERO EXCEPTIONS</strong></p>
             <p><strong>⚠️ NO CODE, NO ANALYSIS, NO RESPONSES VIOLATING 18-PILLAR DOCTRINE</strong></p>
             <p><strong>🔧 Engineering pillars: [TACH](.aiad/policies/tach-testing-doctrine.policy.md) + [ZERO](.aiad/policies/zero-runtime-error-prevention.policy.md) + [PERF](.aiad/policies/perf-performance-enforcement.policy.md) + [SEAL](.aiad/policies/seal-security-enforcement.policy.md) + [DEPS](.aiad/policies/deps-dependency-hygiene.policy.md) + [DOCS](.aiad/policies/docs-documentation-standard.policy.md) + [OTEL](.aiad/policies/otel-observability-enforcement.policy.md) + [GITL](.aiad/policies/gitl-traceability-doctrine.policy.md)</strong></p>

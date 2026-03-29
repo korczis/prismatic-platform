@@ -165,7 +165,7 @@ defmodule Prismatic.Investigations.Storage.CaseStorage do
       if limit = Keyword.get(opts, :limit) do
         limit(query, ^limit)
       else
-        query
+        limit(query, 1000)
       end
 
     query =
@@ -200,7 +200,7 @@ defmodule Prismatic.Investigations.Storage.CaseStorage do
           []
         else
           import Ecto.Query
-          from(c in Case, where: c.id in ^ids) |> Repo.all()
+          from(c in Case, where: c.id in ^ids, limit: 1000) |> Repo.all()
         end
 
       {:error, _} ->

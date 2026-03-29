@@ -188,7 +188,7 @@
 
         <div class="p-6">
           <div class="space-y-3 max-h-96 overflow-y-auto">
-            <%= if length(@streaming_chunks) > 0 do %>
+            <%= if @streaming_chunks != [] do %>
               <%= for chunk <- Enum.reverse(@streaming_chunks) do %>
                 <div class="flex items-start space-x-3 p-3 bg-white/[0.03] rounded-lg">
                   <div class="text-lg">
@@ -226,7 +226,7 @@
         </div>
 
         <div class="p-6">
-          <%= if length(@society_tasks) > 0 do %>
+          <%= if @society_tasks != [] do %>
             <div class="space-y-3">
               <%= for task <- @society_tasks do %>
                 <div class={"p-3 rounded-lg border #{task_status_class(task.status)}"}>

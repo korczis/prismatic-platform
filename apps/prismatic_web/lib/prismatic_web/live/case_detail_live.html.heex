@@ -103,7 +103,7 @@
         </div>
         
 <!-- Tags -->
-        <div :if={@case.tags && length(@case.tags) > 0} class="mt-3">
+        <div :if={@case.tags && @case.tags != []} class="mt-3">
           <span class="text-sm font-medium text-gray-300">Tags:</span>
           <div class="flex flex-wrap gap-1 mt-1">
             <span
@@ -231,7 +231,7 @@
             </div>
             
 <!-- Recent Fetches -->
-            <%= if length(@ares_status.raw_sources) > 0 do %>
+            <%= if @ares_status.raw_sources != [] do %>
               <div class="overflow-x-auto">
                 <table class="w-full text-sm text-left text-gray-400">
                   <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
@@ -337,7 +337,7 @@
     </div>
 
     <div class="p-6">
-      <%= if length(@runs) == 0 do %>
+      <%= if @runs == [] do %>
         <!-- Empty State -->
         <div class="text-center py-12">
           <svg

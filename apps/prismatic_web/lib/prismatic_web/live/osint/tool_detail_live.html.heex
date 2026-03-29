@@ -270,14 +270,14 @@
           <h3 class="text-lg font-semibold text-white">
             Execution History
           </h3>
-          <%= if length(@run_history) > 0 do %>
+          <%= if @run_history != [] do %>
             <span class="text-sm text-gray-400">
               {length(@run_history)} runs
             </span>
           <% end %>
         </div>
 
-        <%= if length(@run_history) > 0 do %>
+        <%= if @run_history != [] do %>
           <div class="space-y-3 max-h-96 overflow-y-auto">
             <%= for run <- @run_history do %>
               <div class="border border-gray-600 rounded-lg p-3">

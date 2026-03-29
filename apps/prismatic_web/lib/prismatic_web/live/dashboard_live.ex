@@ -21,8 +21,8 @@ defmodule PrismaticWeb.DashboardLive do
         Phoenix.PubSub.subscribe(Prismatic.PubSub, "metrics:adapters")
         Phoenix.PubSub.subscribe(Prismatic.PubSub, "quality:gates")
 
-        # Use 5s interval instead of 2s to reduce server load
-        Process.send_after(self(), :update_metrics, 1000)
+        # Optimized: 5s interval (was 1s) to reduce server load
+        Process.send_after(self(), :update_metrics, 5000)
       rescue
         # PubSub not available in test environment
         error ->

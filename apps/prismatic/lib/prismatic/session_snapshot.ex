@@ -331,7 +331,8 @@ defmodule Prismatic.SessionSnapshot do
         snapshots_query =
           from s in __MODULE__,
             where: s.session_id == ^session_id and s.sequence >= ^full_snapshot.sequence,
-            order_by: [asc: s.sequence]
+            order_by: [asc: s.sequence],
+            limit: 1000
 
         snapshots = Repo.all(snapshots_query)
 
@@ -363,7 +364,7 @@ defmodule Prismatic.SessionSnapshot do
       state = :erlang.binary_to_term(compressed_data, [:safe])
       {:ok, state}
     rescue
-      e ->
+      e in [ArgumentError, ErlangError] ->
         Logger.error("Failed to decompress snapshot: #{inspect(e)}")
         {:error, :decompression_failed}
     end

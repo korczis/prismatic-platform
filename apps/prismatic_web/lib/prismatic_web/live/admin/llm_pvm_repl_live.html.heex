@@ -311,7 +311,7 @@ HYGIENE_CHECK → COMPILE → VALIDATE → REPORT"
                     {@selected_example.description}
                   </p>
 
-                  <%= if length(@selected_example.learning_objectives) > 0 do %>
+                  <%= if @selected_example.learning_objectives != [] do %>
                     <div class="mt-2">
                       <p class="text-xs font-medium text-blue-900 text-blue-300 mb-1">
                         Learning Objectives:
@@ -440,7 +440,7 @@ HYGIENE_CHECK → COMPILE → VALIDATE → REPORT"
                                 <div class="font-medium text-yellow-400">
                                   💡 {Map.get(@tool_result, :count, 0)} suggestions
                                 </div>
-                                <%= if Map.get(@tool_result, :suggestions) && length(@tool_result.suggestions) > 0 do %>
+                                <%= if Map.get(@tool_result, :suggestions) && @tool_result.suggestions != [] do %>
                                   <div class="mt-2 text-xs text-gray-400">
                                     {Enum.join(Enum.take(@tool_result.suggestions, 3), ", ")}
                                     {if length(@tool_result.suggestions) > 3, do: "..."}
@@ -485,7 +485,7 @@ HYGIENE_CHECK → COMPILE → VALIDATE → REPORT"
                       </div>
                       
 <!-- Macro Expansions -->
-                      <%= if length(@compilation_result.macro_expansions) > 0 do %>
+                      <%= if @compilation_result.macro_expansions != [] do %>
                         <div>
                           <h4 class="text-sm font-medium text-white mb-2">
                             Macro Expansions
@@ -564,7 +564,7 @@ HYGIENE_CHECK → COMPILE → VALIDATE → REPORT"
                         </div>
                       </div>
 
-                      <%= if length(@compilation_result.warnings) > 0 do %>
+                      <%= if @compilation_result.warnings != [] do %>
                         <div>
                           <h4 class="text-sm font-medium text-white mb-2">
                             Warnings
@@ -664,7 +664,7 @@ HYGIENE_CHECK → COMPILE → VALIDATE → REPORT"
           </div>
 
           <div class="p-6">
-            <%= if length(@logs) > 0 do %>
+            <%= if @logs != [] do %>
               <div class="space-y-3 max-h-64 overflow-y-auto">
                 <%= for log <- @logs do %>
                   <div class="flex items-start space-x-3 text-sm">

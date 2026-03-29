@@ -889,7 +889,8 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
     from(n in "cluster_nodes",
       where: is_nil(n.left_at),
       where: n.status in ["healthy", "degraded"],
-      select: n.id
+      select: n.id,
+      limit: 1000
     )
     |> Repo.all()
   end
@@ -906,7 +907,8 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
 
       partitions = from(p in "data_partitions",
         where: is_nil(p.deleted_at),
-        select: p.partition_key
+        select: p.partition_key,
+        limit: 1000
       )
       |> Repo.all()
 

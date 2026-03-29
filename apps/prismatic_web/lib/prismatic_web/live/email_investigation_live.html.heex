@@ -319,7 +319,7 @@
       </div>
       
 <!-- Investigation Log -->
-      <%= if length(@investigation_log) > 0 do %>
+      <%= if @investigation_log != [] do %>
         <div class="mt-6 bg-white/[0.03] overflow-hidden shadow-lg rounded-lg">
           <div class="px-6 py-4 border-b border-white/5">
             <h3 class="text-lg font-medium text-white">Investigation Log</h3>
@@ -376,7 +376,7 @@
             </div>
             
 <!-- Phase Status -->
-            <%= if length(@investigation_phases) > 0 do %>
+            <%= if @investigation_phases != [] do %>
               <div class="space-y-3">
                 <h4 class="text-sm font-medium text-gray-300">
                   Investigation Phases

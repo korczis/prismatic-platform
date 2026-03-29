@@ -22,7 +22,8 @@ defmodule Sparkline.Accounts.WorkspaceRepository do
         def get_by_owner(owner_id) do
           workspaces = Repo.all(
             from w in WorkspaceSchema,
-            where: w.owner_id == ^owner_id
+            where: w.owner_id == ^owner_id,
+            limit: 1000
           )
           {:ok, Enum.map(workspaces, &to_domain_struct/1)}
         end

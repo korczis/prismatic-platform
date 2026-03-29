@@ -466,6 +466,7 @@ defmodule Prismatic.Memory.Decay do
       Memory
       |> where([m], m.agent_id == ^agent_id)
       |> select([m], m.id)
+      |> limit(1000)
       |> Repo.all()
 
     {:ok, memory_ids}

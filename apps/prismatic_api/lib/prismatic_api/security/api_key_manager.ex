@@ -542,6 +542,6 @@ defmodule PrismaticApi.Security.ApiKeyManager do
       @ets_table
     )
   rescue
-    _ -> :ok
+    _e in ArgumentError -> :ok
   end
 end

@@ -13,6 +13,8 @@ defmodule PrismaticWeb.SystemMirrorLive do
 
   require Logger
 
+  @tab_ids ~w(overview processes memory)
+
   @impl true
   @spec mount(map(), map(), Socket.t()) :: {:ok, Socket.t()}
   def mount(_params, _session, socket) do
@@ -38,10 +40,23 @@ defmodule PrismaticWeb.SystemMirrorLive do
   end
 
   @impl true
+  @spec handle_params(map(), binary(), Socket.t()) :: {:noreply, Socket.t()}
+  def handle_params(params, _uri, socket) do
+    tab = Map.get(params, "tab", "overview")
+    tab = if tab in @tab_ids, do: tab, else: "overview"
+    {:noreply, assign(socket, :active_tab, tab)}
+  end
+
+  @impl true
   @spec handle_event(binary(), map(), Socket.t()) ::
           {:noreply, Socket.t()}
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
-    {:noreply, assign(socket, :active_tab, tab)}
+    tab = if tab in @tab_ids, do: tab, else: "overview"
+
+    {:noreply,
+     socket
+     |> assign(:active_tab, tab)
+     |> push_patch(to: "/hub/system/mirror?tab=#{tab}")}
   end
 
   def handle_event("toggle_auto_refresh", _params, socket) do

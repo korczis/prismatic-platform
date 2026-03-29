@@ -8,9 +8,12 @@ defmodule PrismaticWeb.EnterpriseDependenciesLive do
   """
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
   alias PrismaticWeb.Contexts.EnterpriseAgents
 
   require Logger
+
+  @tab_ids ~w(overview dependencies risks critical)
 
   @impl true
   @spec mount(term(), term(), term()) :: term()
@@ -36,9 +39,22 @@ defmodule PrismaticWeb.EnterpriseDependenciesLive do
   end
 
   @impl true
+  @spec handle_params(map(), String.t(), Socket.t()) :: {:noreply, Socket.t()}
+  def handle_params(params, _uri, socket) do
+    tab = Map.get(params, "tab", "overview")
+    tab = if tab in @tab_ids, do: tab, else: "overview"
+    {:noreply, assign(socket, :active_tab, tab)}
+  end
+
+  @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
-    {:noreply, assign(socket, :active_tab, tab)}
+    tab = if tab in @tab_ids, do: tab, else: "overview"
+
+    {:noreply,
+     socket
+     |> assign(:active_tab, tab)
+     |> push_patch(to: "/hub/enterprise/dependencies?tab=#{tab}")}
   end
 
   @spec handle_event(term(), term(), term()) :: term()

@@ -328,7 +328,7 @@ defmodule Hawkeye.Billing.Entitlements do
         # Note: Billing.get_active_subscription_by_tenant_id/1 always returns {:ok, subscription} - error clauses removed
     end
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError, Ecto.QueryError, DBConnection.ConnectionError] ->
       Logger.error("[Entitlements] Exception retrieving subscription tier",
         error: inspect(error),
         workspace_id: workspace_id

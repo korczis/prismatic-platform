@@ -436,7 +436,7 @@
             <% "timeline" -> %>
               <div class="space-y-4">
                 <h3 class="text-lg font-semibold text-white">Timeline</h3>
-                <%= if length(@timeline) > 0 do %>
+                <%= if @timeline != [] do %>
                   <ol class="relative border-l border-white/5">
                     <%= for event <- @timeline do %>
                       <li class="mb-10 ml-6">
@@ -475,7 +475,7 @@
             <% "entities" -> %>
               <div class="space-y-4">
                 <h3 class="text-lg font-semibold text-white">Entities</h3>
-                <%= if length(@entities) > 0 do %>
+                <%= if @entities != [] do %>
                   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     <%= for entity <- @entities do %>
                       <div class="border border-white/5 rounded-lg p-4">

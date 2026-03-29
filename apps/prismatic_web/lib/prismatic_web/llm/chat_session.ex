@@ -494,7 +494,7 @@ defmodule PrismaticWeb.LLM.ChatSession do
         # Send completion back to session for persistence
         GenServer.cast(session_pid, {:stream_complete, accumulated})
       rescue
-        e ->
+        e in [RuntimeError, ArgumentError, FunctionClauseError, Jason.DecodeError, ErlangError] ->
           # Send telemetry on error
           :telemetry.execute(
             [:prismatic, :llm, :stream, :error],
@@ -771,7 +771,7 @@ defmodule PrismaticWeb.LLM.ChatSession do
     # Send completion signal
     send(session_pid, {:stream_complete, %{input_tokens: 0, output_tokens: 0}})
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError, FunctionClauseError, ErlangError] ->
       send(session_pid, {:stream_error, error})
   end
 

@@ -113,7 +113,8 @@ defmodule Prismatic.Investigations.OsintEnrichment do
             Repo.all(
               from e in CompanyEntity,
                 where: e.id in ^ids,
-                order_by: [desc: e.updated_at]
+                order_by: [desc: e.updated_at],
+                limit: 1000
             )
 
           {:ok, entities}

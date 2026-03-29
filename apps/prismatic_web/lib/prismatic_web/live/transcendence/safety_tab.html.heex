@@ -115,7 +115,7 @@
         </div>
       <% end %>
 
-      <%= if length(@snapshots) == 0 do %>
+      <%= if @snapshots == [] do %>
         <div class="text-center py-8 text-purple-400/60">
           No snapshots available <br />
           <span class="text-xs">Create your first snapshot for rollback protection</span>

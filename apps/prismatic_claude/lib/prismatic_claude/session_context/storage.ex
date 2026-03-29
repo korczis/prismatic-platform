@@ -204,6 +204,7 @@ defmodule PrismaticClaude.SessionContext.Storage do
     SessionMetadata
     |> where([s], s.session_date >= ^start_date and s.session_date <= ^end_date)
     |> order_by([s], desc: s.session_date)
+    |> limit(1000)
     |> Repo.all()
   end
 
@@ -223,6 +224,7 @@ defmodule PrismaticClaude.SessionContext.Storage do
     SessionMetadata
     |> where([s], s.compression_level == ^level)
     |> order_by([s], desc: s.session_date)
+    |> limit(1000)
     |> Repo.all()
   end
 
@@ -242,6 +244,7 @@ defmodule PrismaticClaude.SessionContext.Storage do
     SessionMetadata
     |> where([s], fragment("? && ?", s.tags, ^tags))
     |> order_by([s], desc: s.session_date)
+    |> limit(1000)
     |> Repo.all()
   end
 
@@ -261,6 +264,7 @@ defmodule PrismaticClaude.SessionContext.Storage do
     SessionMetadata
     |> where([s], s.quality_score >= ^min_score)
     |> order_by([s], desc: s.quality_score)
+    |> limit(1000)
     |> Repo.all()
   end
 

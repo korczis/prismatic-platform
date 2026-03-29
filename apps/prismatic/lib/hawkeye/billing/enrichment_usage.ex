@@ -402,7 +402,7 @@ defmodule Hawkeye.Billing.EnrichmentUsage do
           error
       end
     rescue
-      e ->
+      e in [RuntimeError, ArgumentError, KeyError, UndefinedFunctionError] ->
         # If Dodo API key not configured, log warning but continue
         Logger.warning("[EnrichmentUsage] Dodo reporting skipped (API not configured)",
           workspace_id: workspace_id,

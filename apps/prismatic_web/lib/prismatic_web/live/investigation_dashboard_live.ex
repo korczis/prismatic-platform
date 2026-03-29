@@ -14,8 +14,11 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
   alias Prismatic.Investigations.Case
   alias PrismaticWeb.Components.InvestigationUI
+
+  @tab_ids ~w(home cases)
 
   @impl true
   @spec mount(term(), term(), term()) :: term()
@@ -45,9 +48,22 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
   end
 
   @impl true
+  @spec handle_params(map(), String.t(), Socket.t()) :: {:noreply, Socket.t()}
+  def handle_params(params, _uri, socket) do
+    tab = Map.get(params, "tab", "home")
+    tab = if tab in @tab_ids, do: tab, else: "home"
+    {:noreply, assign(socket, :current_tab, tab)}
+  end
+
+  @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_tab", %{"tab" => tab}, socket) do
-    {:noreply, assign(socket, :current_tab, tab)}
+    tab = if tab in @tab_ids, do: tab, else: "home"
+
+    {:noreply,
+     socket
+     |> assign(:current_tab, tab)
+     |> push_patch(to: "/hub/app?tab=#{tab}")}
   end
 
   @impl true

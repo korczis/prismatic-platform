@@ -264,7 +264,8 @@ defmodule PrismaticWeb.PromptAnalytics do
           date: fragment("date_trunc('hour', ?)", a.created_at),
           count: count(a.id)
         },
-        order_by: [asc: fragment("date_trunc('hour', ?)", a.created_at)]
+        order_by: [asc: fragment("date_trunc('hour', ?)", a.created_at)],
+        limit: 1000
       )
 
     Repo.all(query)
@@ -282,7 +283,8 @@ defmodule PrismaticWeb.PromptAnalytics do
           date: fragment("DATE(?)", a.created_at),
           count: count(a.id)
         },
-        order_by: [asc: fragment("DATE(?)", a.created_at)]
+        order_by: [asc: fragment("DATE(?)", a.created_at)],
+        limit: 1000
       )
 
     Repo.all(query)
@@ -300,7 +302,8 @@ defmodule PrismaticWeb.PromptAnalytics do
           date: fragment("date_trunc('week', ?)", a.created_at),
           count: count(a.id)
         },
-        order_by: [asc: fragment("date_trunc('week', ?)", a.created_at)]
+        order_by: [asc: fragment("date_trunc('week', ?)", a.created_at)],
+        limit: 1000
       )
 
     Repo.all(query)
@@ -318,7 +321,8 @@ defmodule PrismaticWeb.PromptAnalytics do
           date: fragment("date_trunc('month', ?)", a.created_at),
           count: count(a.id)
         },
-        order_by: [asc: fragment("date_trunc('month', ?)", a.created_at)]
+        order_by: [asc: fragment("date_trunc('month', ?)", a.created_at)],
+        limit: 1000
       )
 
     Repo.all(query)
@@ -354,7 +358,7 @@ defmodule PrismaticWeb.PromptAnalytics do
       |> base_query("execution", start_date, end_date)
       |> where([a], fragment("? ? 'usage'", a.result, "?"))
 
-    results = Repo.all(query)
+    results = query |> limit(1000) |> Repo.all()
 
     Enum.reduce(results, 0, fn record, acc ->
       tokens = get_in(record.result, ["usage", "total_tokens"]) || 0
@@ -482,7 +486,7 @@ defmodule PrismaticWeb.PromptAnalytics do
         where: fragment("? ? 'usage'", a.result, "?")
       )
 
-    results = Repo.all(query)
+    results = query |> limit(1000) |> Repo.all()
 
     Enum.reduce(results, 0, fn record, acc ->
       tokens = get_in(record.result, ["usage", "total_tokens"]) || 0

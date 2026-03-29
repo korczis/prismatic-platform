@@ -350,7 +350,7 @@ defmodule PrismaticWeb.LLM.CLI.Commands do
         {:error, "Not available"}
     end
   rescue
-    _ -> {:error, :connection_failed}
+    _e in [RuntimeError, ArgumentError, ErlangError] -> {:error, :connection_failed}
   end
 
   defp check_backend_health(:lmstudio) do
@@ -365,7 +365,7 @@ defmodule PrismaticWeb.LLM.CLI.Commands do
         {:error, "Not available"}
     end
   rescue
-    _ -> {:error, :connection_failed}
+    _e in [RuntimeError, ArgumentError, ErlangError] -> {:error, :connection_failed}
   end
 
   defp check_backend_health(:openrouter) do

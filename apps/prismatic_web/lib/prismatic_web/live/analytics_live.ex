@@ -8,7 +8,8 @@ defmodule PrismaticWeb.AnalyticsLive do
   @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      Process.send_after(self(), :update_analytics, 1000)
+      # Optimized: 5s interval (was 1s) to reduce server load
+      Process.send_after(self(), :update_analytics, 5000)
     end
 
     {:ok,

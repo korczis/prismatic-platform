@@ -135,7 +135,7 @@ defmodule Hawkeye.Billing.DodoProvider do
         end
       end
     rescue
-      e ->
+      e in [ArgumentError, RuntimeError, FunctionClauseError] ->
         Logger.error("[DodoProvider] Webhook signature verification exception",
           error: inspect(e),
           signature: signature
@@ -388,7 +388,7 @@ defmodule Hawkeye.Billing.DodoProvider do
         DateTime.utc_now()
     end
   rescue
-    _ ->
+    _e in [ArgumentError, RuntimeError, MatchError] ->
       DateTime.utc_now()
   end
 end

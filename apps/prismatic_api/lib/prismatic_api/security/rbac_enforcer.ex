@@ -416,7 +416,7 @@ defmodule PrismaticApi.Security.RBACEnforcer do
     end)
     |> Map.new()
   rescue
-    _ -> %{}
+    _e in [ArgumentError, RuntimeError] -> %{}
   end
 
   defp log_authorization_decision(context, resource, action, result) do

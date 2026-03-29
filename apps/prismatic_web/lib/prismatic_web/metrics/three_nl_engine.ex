@@ -636,7 +636,7 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine.LogicLayer do
   defp apply_matcher(matcher, values, config) do
     matcher.(values, config)
   rescue
-    _ -> :no_match
+    _e in [RuntimeError, ArgumentError, FunctionClauseError, ArithmeticError] -> :no_match
   end
 
   defp metric_matches?(metric_name, pattern) when is_atom(metric_name) and is_atom(pattern) do

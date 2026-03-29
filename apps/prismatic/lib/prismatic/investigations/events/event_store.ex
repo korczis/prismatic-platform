@@ -224,8 +224,8 @@ defmodule Prismatic.Investigations.Events.EventStore do
     # Apply optional filters
     query = apply_filters(query, filter)
 
-    # Apply optional limit
-    query = if limit, do: limit(query, ^limit), else: query
+    # Apply optional limit (default 1000 to prevent unbounded queries)
+    query = if limit, do: limit(query, ^limit), else: limit(query, 1000)
 
     events =
       query
@@ -327,6 +327,7 @@ defmodule Prismatic.Investigations.Events.EventStore do
 
     events =
       query
+      |> limit(1000)
       |> Repo.all()
       |> Enum.map(&CaseEvent.to_domain_event/1)
 

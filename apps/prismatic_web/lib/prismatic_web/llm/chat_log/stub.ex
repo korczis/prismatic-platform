@@ -64,7 +64,7 @@ defmodule PrismaticWeb.LLM.ChatLog.Stub do
 
     {:ok, messages}
   rescue
-    e ->
+    e in [ArgumentError, RuntimeError, ErlangError] ->
       Logger.error("Failed to fetch messages: #{inspect(e)}")
       {:error, :fetch_failed}
   end
@@ -83,7 +83,7 @@ defmodule PrismaticWeb.LLM.ChatLog.Stub do
 
     {:ok, messages}
   rescue
-    e ->
+    e in [ArgumentError, RuntimeError, ErlangError] ->
       Logger.error("Failed to fetch recent messages: #{inspect(e)}")
       {:error, :fetch_failed}
   end
@@ -105,7 +105,7 @@ defmodule PrismaticWeb.LLM.ChatLog.Stub do
 
     {:ok, message}
   rescue
-    e ->
+    e in [ArgumentError, RuntimeError, ErlangError] ->
       Logger.error("Failed to store message: #{inspect(e)}")
       {:error, :store_failed}
   end

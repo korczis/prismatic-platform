@@ -117,7 +117,7 @@ defmodule PrismaticWeb.LLM.CLI.Streamer do
     # LLM streaming operations can be long-running but should complete within 5 minutes
     Task.await(task, 300_000)
   rescue
-    e ->
+    e in [RuntimeError, ArgumentError, Jason.DecodeError, ErlangError] ->
       Logger.error("Streaming error: #{inspect(e)}")
       {:error, e}
   end

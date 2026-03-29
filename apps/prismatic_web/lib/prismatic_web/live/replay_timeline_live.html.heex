@@ -262,7 +262,7 @@
                 </span>
               </h3>
 
-              <%= if length(@filtered_events) == 0 do %>
+              <%= if @filtered_events == [] do %>
                 <div class="text-center py-8">
                   <.icon
                     name="document-magnifying-glass"

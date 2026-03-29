@@ -119,7 +119,7 @@ defmodule PrismaticWeb.LLM.CLI.Commands.Reload do
 
     {:ok, {options, components}}
   rescue
-    error ->
+    error in [ArgumentError, RuntimeError, FunctionClauseError, KeyError] ->
       {:error, {:invalid_args, error}}
   end
 
@@ -163,7 +163,7 @@ defmodule PrismaticWeb.LLM.CLI.Commands.Reload do
           atom -> {:invalid, atom}
         end
       rescue
-        _ -> {:invalid, str}
+        _e in [ArgumentError] -> {:invalid, str}
       end
     end)
   end

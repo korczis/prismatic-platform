@@ -44,6 +44,8 @@ defmodule Prismatic.Societies.Orchestrator do
 
   require Logger
 
+  import Ecto.Query, only: [limit: 2]
+
   alias Prismatic.Runtime.Adapter, as: RuntimeAdapter
   alias Prismatic.Repo
   alias Prismatic.Societies.Schema.{Society, SocietyTask}
@@ -523,7 +525,9 @@ defmodule Prismatic.Societies.Orchestrator do
   ## Private Helpers
 
   defp load_societies do
-    Repo.all(Society)
+    Society
+    |> limit(1000)
+    |> Repo.all()
     |> Enum.map(fn society -> {society.type, society} end)
     |> Map.new()
   end

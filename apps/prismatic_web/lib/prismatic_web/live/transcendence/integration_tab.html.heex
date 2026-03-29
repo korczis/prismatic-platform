@@ -19,7 +19,7 @@
         </div>
       <% end %>
 
-      <%= if length(@integrations.ai_bridges) == 0 do %>
+      <%= if @integrations.ai_bridges == [] do %>
         <div class="text-center py-8 text-blue-400/60">
           No AI bridges active
         </div>
@@ -47,7 +47,7 @@
         </div>
       <% end %>
 
-      <%= if length(@integrations.quantum_interfaces) == 0 do %>
+      <%= if @integrations.quantum_interfaces == [] do %>
         <div class="text-center py-8 text-purple-400/60">
           No quantum interfaces
         </div>
@@ -75,7 +75,7 @@
         </div>
       <% end %>
 
-      <%= if length(@integrations.blockchain_bridges) == 0 do %>
+      <%= if @integrations.blockchain_bridges == [] do %>
         <div class="text-center py-8 text-emerald-400/60">
           No blockchain bridges
         </div>
@@ -103,7 +103,7 @@
         </div>
       <% end %>
 
-      <%= if length(@integrations.iot_meshes) == 0 do %>
+      <%= if @integrations.iot_meshes == [] do %>
         <div class="text-center py-8 text-orange-400/60">
           No IoT meshes
         </div>
@@ -131,7 +131,7 @@
         </div>
       <% end %>
 
-      <%= if length(@integrations.edge_compute) == 0 do %>
+      <%= if @integrations.edge_compute == [] do %>
         <div class="text-center py-8 text-cyan-400/60">
           No edge nodes
         </div>
@@ -159,7 +159,7 @@
         </div>
       <% end %>
 
-      <%= if length(@integrations.dimensional_mappers) == 0 do %>
+      <%= if @integrations.dimensional_mappers == [] do %>
         <div class="text-center py-8 text-pink-400/60">
           No mappers active
         </div>

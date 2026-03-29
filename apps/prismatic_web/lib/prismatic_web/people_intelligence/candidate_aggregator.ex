@@ -46,7 +46,7 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
 
     {:ok, final}
   rescue
-    e ->
+    e in [RuntimeError, ArgumentError, FunctionClauseError, KeyError] ->
       Logger.error("Candidate aggregation failed: #{inspect(e)}")
       {:error, :aggregation_failed}
   end
@@ -509,7 +509,7 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
         {:error, reason}
     end
   rescue
-    _ -> {:error, :adapter_unavailable}
+    _e in [RuntimeError, ArgumentError, UndefinedFunctionError] -> {:error, :adapter_unavailable}
   end
 
   defp find_best_linkedin_match(results, candidate) do

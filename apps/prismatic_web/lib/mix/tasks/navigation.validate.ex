@@ -185,7 +185,7 @@ defmodule Mix.Tasks.Navigation.Validate do
         try do
           validator.(routes, opts)
         rescue
-          error ->
+          error in [RuntimeError, ArgumentError, FunctionClauseError, KeyError] ->
             %{
               status: :error,
               message: "Validation step failed: #{inspect(error)}",

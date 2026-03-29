@@ -215,6 +215,7 @@ defmodule PrismaticClaude.SessionContext.QueryEngine do
     Metadata
     |> where([s], s.agent == ^agent)
     |> Ecto.Query.order_by([s], desc: s.created_at)
+    |> Ecto.Query.limit(1000)
     |> PrismaticClaude.Repo.all()
   end
 
@@ -234,6 +235,7 @@ defmodule PrismaticClaude.SessionContext.QueryEngine do
     Metadata
     |> where([s], s.created_at >= ^from_datetime and s.created_at <= ^to_datetime)
     |> Ecto.Query.order_by([s], desc: s.created_at)
+    |> Ecto.Query.limit(1000)
     |> PrismaticClaude.Repo.all()
   end
 
@@ -250,6 +252,7 @@ defmodule PrismaticClaude.SessionContext.QueryEngine do
     Metadata
     |> where([s], fragment("? @> ?::jsonb", s.tags, ^[tag]))
     |> Ecto.Query.order_by([s], desc: s.created_at)
+    |> Ecto.Query.limit(1000)
     |> PrismaticClaude.Repo.all()
   end
 
@@ -270,6 +273,7 @@ defmodule PrismaticClaude.SessionContext.QueryEngine do
         fragment("? @> ?::jsonb", s.files_created, ^[path])
     )
     |> Ecto.Query.order_by([s], desc: s.created_at)
+    |> Ecto.Query.limit(1000)
     |> PrismaticClaude.Repo.all()
   end
 
@@ -308,6 +312,7 @@ defmodule PrismaticClaude.SessionContext.QueryEngine do
       created_at: s.created_at,
       quality_metrics: s.quality_metrics
     })
+    |> Ecto.Query.limit(1000)
     |> PrismaticClaude.Repo.all()
     |> Enum.filter(fn session ->
       metrics = Map.get(session, :quality_metrics, %{})
@@ -530,7 +535,7 @@ defmodule PrismaticClaude.SessionContext.QueryEngine do
       if parsed.limit do
         Ecto.Query.limit(query, ^parsed.limit)
       else
-        query
+        Ecto.Query.limit(query, 1000)
       end
 
     results = PrismaticClaude.Repo.all(query)

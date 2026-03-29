@@ -1062,7 +1062,8 @@ defmodule PrismaticClaude.SessionContext.PerformanceOptimizer do
     metrics = from(m in "performance_metrics",
       where: m.timestamp >= ^start_time and m.timestamp <= ^end_time,
       order_by: [asc: m.timestamp],
-      select: m
+      select: m,
+      limit: 10_000
     )
     |> Repo.all()
 

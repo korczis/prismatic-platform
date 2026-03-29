@@ -118,7 +118,7 @@
                 <p class="text-gray-400">{@selected_endpoint.description}</p>
                 
 <!-- Parameters Form -->
-                <%= if length(@selected_endpoint.parameters) > 0 do %>
+                <%= if @selected_endpoint.parameters != [] do %>
                   <div class="mt-6">
                     <h4 class="text-sm font-semibold text-white mb-3">Parameters</h4>
                     <div class="space-y-3">
@@ -209,7 +209,7 @@
       </div>
       
 <!-- Request History -->
-      <%= if length(@request_history) > 0 do %>
+      <%= if @request_history != [] do %>
         <div class="mt-8">
           <div class="bg-gray-900 rounded-lg border border-gray-700">
             <div class="px-6 py-4 border-b border-gray-700 flex items-center justify-between">
@@ -666,7 +666,7 @@
           <div class="bg-gray-900 rounded-lg border border-gray-700">
             <div class="px-6 py-4 border-b border-gray-700 flex items-center justify-between">
               <h3 class="text-lg font-semibold text-white">Messages</h3>
-              <%= if length(@websocket_messages) > 0 do %>
+              <%= if @websocket_messages != [] do %>
                 <button
                   phx-click="clear_websocket_messages"
                   class="px-3 py-1 text-xs bg-gray-700 text-gray-300 rounded hover:bg-gray-600 transition-colors"
@@ -677,7 +677,7 @@
             </div>
 
             <div class="p-4 max-h-96 overflow-y-auto space-y-2">
-              <%= if length(@websocket_messages) > 0 do %>
+              <%= if @websocket_messages != [] do %>
                 <%= for message <- @websocket_messages do %>
                   <div class={"p-3 rounded-lg text-sm #{if message.type == :outgoing, do: "bg-blue-900/20 border-l-2 border-blue-500 ml-8", else: "bg-green-900/20 border-l-2 border-green-500 mr-8"}"}>
                     <div class="flex items-center justify-between mb-1">
@@ -706,7 +706,7 @@
 <!-- Error Analysis Tab -->
     <div class={"#{if @active_tab == "errors", do: "", else: "hidden"}"}>
       <div class="max-w-4xl mx-auto">
-        <%= if length(@error_history) > 0 do %>
+        <%= if @error_history != [] do %>
           <div class="space-y-6">
             <!-- Error Summary -->
             <div class="bg-gray-900 rounded-lg border border-gray-700 p-6">
@@ -807,7 +807,7 @@
                     </ul>
                   </div>
 
-                  <%= if length(@selected_error_analysis.troubleshooting_steps) > 0 do %>
+                  <%= if @selected_error_analysis.troubleshooting_steps != [] do %>
                     <div>
                       <h5 class="text-sm font-semibold text-white mb-2">Troubleshooting Steps</h5>
                       <ol class="space-y-1">

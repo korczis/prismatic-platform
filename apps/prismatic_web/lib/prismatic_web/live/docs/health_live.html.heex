@@ -284,7 +284,7 @@
                     </div>
                   </td>
                   <td class="px-6 py-4 text-sm text-gray-500">
-                    <%= if length(doc.issues) > 0 do %>
+                    <%= if doc.issues != [] do %>
                       <div class="space-y-1 max-w-xs">
                         <%= for issue <- Enum.take(doc.issues, 3) do %>
                           <div class="text-xs text-red-600">
@@ -326,7 +326,7 @@
             </tbody>
           </table>
 
-          <%= if length(filtered_docs(@health_report, @filter)) == 0 do %>
+          <%= if filtered_docs(@health_report, @filter) == [] do %>
             <div class="text-center py-8">
               <.icon
                 name="hero-document-magnifying-glass"

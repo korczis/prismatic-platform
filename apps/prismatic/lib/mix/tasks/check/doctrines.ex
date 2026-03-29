@@ -20,7 +20,7 @@ defmodule Mix.Tasks.Check.Doctrines do
   ## Pillars
 
   ZERO, PERF, SEAL, DEPS, DOCS, OTEL, GITL, KNOW, RDME,
-  TACH, NMND, NWB, FLLM, M5M, NCLB, NLLB
+  TACH, NMND, NWB, FLLM, M5M, NCLB, NLLB, HYGIENE
 
   ## Exit Codes
 
@@ -55,6 +55,15 @@ defmodule Mix.Tasks.Check.Doctrines do
 
   Note: 3NL is declared in documentation but has no static enforcement module,
   so it is not included in this list.
+
+  ## Examples
+
+      iex> pillars = Mix.Tasks.Check.Doctrines.all_pillars()
+      iex> length(pillars)
+      17
+      iex> :zero in pillars
+      true
+
   """
   @spec all_pillars() :: [atom()]
   def all_pillars, do: @all_pillars

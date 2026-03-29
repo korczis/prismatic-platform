@@ -252,7 +252,7 @@
             <% end %>
           <% end %>
 
-          <%= if length(@uploads.evidence_file.entries) > 0 do %>
+          <%= if @uploads.evidence_file.entries != [] do %>
             <div class="mt-4">
               <button
                 type="submit"

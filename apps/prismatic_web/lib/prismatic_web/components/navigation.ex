@@ -1612,7 +1612,6 @@ defmodule PrismaticWeb.Components.Navigation do
     )
   end
 
-  @spec get_user_initials(map() | nil) :: String.t()
   @doc """
   Extracts user initials from user email for avatar display.
 
@@ -1630,15 +1629,19 @@ defmodule PrismaticWeb.Components.Navigation do
       iex> get_user_initials(%{email: "user@x.co"})
       "UX"
   """
-  @spec get_user_initials(nil | %{email: String.t()}) :: String.t()
+  @spec get_user_initials(nil | map()) :: String.t()
   def get_user_initials(nil), do: "?"
 
   def get_user_initials(user) do
-    user.email
-    |> String.split("@")
-    |> List.first()
-    |> String.at(0)
-    |> String.upcase()
+    case String.split(user.email, "@") do
+      [local, domain] ->
+        first = local |> String.at(0) |> String.upcase()
+        second = domain |> String.at(0) |> String.upcase()
+        first <> second
+
+      [local] ->
+        local |> String.at(0) |> String.upcase()
+    end
   end
 
   # Unified Tab Navigation Component - Flowbite LLM+MCP Best Practices

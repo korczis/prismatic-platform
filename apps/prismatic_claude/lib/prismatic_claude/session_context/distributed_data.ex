@@ -977,7 +977,8 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
 
     partitions_to_sync = from(p in "data_partitions",
       where: p.sync_status in ["syncing", "conflict"],
-      select: p.partition_key
+      select: p.partition_key,
+      limit: 1000
     )
     |> Repo.all()
 

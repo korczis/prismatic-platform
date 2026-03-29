@@ -455,7 +455,7 @@ defmodule Prismatic.HealthMonitor do
           {:error, app_name, :invalid_result}
       end
     rescue
-      e ->
+      e in [RuntimeError, ArgumentError, FunctionClauseError, UndefinedFunctionError] ->
         Logger.error(
           "[HealthMonitor] Health check exception for #{app_name}: #{Exception.message(e)}"
         )

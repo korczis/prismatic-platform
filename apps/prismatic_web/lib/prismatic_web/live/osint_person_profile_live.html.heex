@@ -158,7 +158,7 @@
               </h3>
 
               <div class="space-y-4">
-                <%= if length(@person_data.basic_info.photos) > 0 do %>
+                <%= if @person_data.basic_info.photos != [] do %>
                   <div class="flex justify-center">
                     <img
                       src={hd(@person_data.basic_info.photos)}
@@ -202,7 +202,7 @@
                     </div>
                   <% end %>
 
-                  <%= if length(@person_data.basic_info.aliases) > 0 do %>
+                  <%= if @person_data.basic_info.aliases != [] do %>
                     <div>
                       <dt class="text-sm font-medium text-gray-400">
                         Known Aliases
@@ -342,7 +342,7 @@
             </div>
           <% end %>
 
-          <%= if length(@person_data.political.positions) > 0 do %>
+          <%= if @person_data.political.positions != [] do %>
             <div class="mb-6">
               <h4 class="text-md font-semibold text-white mb-3">
                 Current Positions
@@ -370,7 +370,7 @@
             Business Connections & Corporate Roles
           </h3>
 
-          <%= if length(@person_data.business.companies) > 0 do %>
+          <%= if @person_data.business.companies != [] do %>
             <div class="space-y-4">
               <%= for company <- @person_data.business.companies do %>
                 <div class="p-4 border border-white/5 rounded-lg">
@@ -406,7 +406,7 @@
             Legal Proceedings & Court Cases
           </h3>
 
-          <%= if length(@person_data.legal.court_cases) > 0 do %>
+          <%= if @person_data.legal.court_cases != [] do %>
             <div class="space-y-4">
               <%= for case <- @person_data.legal.court_cases do %>
                 <div class="p-4 border border-white/5 rounded-lg">
@@ -443,7 +443,7 @@
             Media Mentions & Press Coverage
           </h3>
 
-          <%= if length(@person_data.media.news_mentions) > 0 do %>
+          <%= if @person_data.media.news_mentions != [] do %>
             <div class="space-y-4">
               <%= for mention <- Enum.take(@person_data.media.news_mentions, 10) do %>
                 <div class="p-4 border border-white/5 rounded-lg">
@@ -479,7 +479,7 @@
             Social Media Profiles & Activity
           </h3>
 
-          <%= if length(@person_data.social.profiles) > 0 do %>
+          <%= if @person_data.social.profiles != [] do %>
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <%= for profile <- @person_data.social.profiles do %>
                 <div class="p-4 border border-white/5 rounded-lg">

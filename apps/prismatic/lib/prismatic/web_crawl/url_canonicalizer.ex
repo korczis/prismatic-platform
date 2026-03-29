@@ -549,7 +549,7 @@ defmodule Prismatic.WebCrawl.UrlCanonicalizer do
       |> remove_fragment_if_needed(merged_options)
       |> reconstruct_url()
     rescue
-      error ->
+      error in [ArgumentError, FunctionClauseError, RuntimeError, URI.Error] ->
         Logger.warning("URL canonicalization failed for '#{url}': #{inspect(error)}")
         # Return original URL on error
         url
@@ -839,7 +839,7 @@ defmodule Prismatic.WebCrawl.UrlCanonicalizer do
       URI.decode(path)
     rescue
       # Return original if decoding fails
-      _ -> path
+      _e in [ArgumentError] -> path
     end
   end
 

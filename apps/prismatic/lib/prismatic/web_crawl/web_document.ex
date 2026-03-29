@@ -860,6 +860,7 @@ defmodule Prismatic.WebCrawl.WebDocument do
         }
 
     query
+    |> limit(1000)
     |> Repo.all()
     |> Enum.map(fn {domain, count, avg_quality, last_crawled, total_words} ->
       {domain,
@@ -890,7 +891,7 @@ defmodule Prismatic.WebCrawl.WebDocument do
         having: count(d.id) > 1,
         select: d.content_hash
 
-    duplicate_hashes = Repo.all(duplicate_query)
+    duplicate_hashes = duplicate_query |> limit(1000) |> Repo.all()
 
     marked_count =
       Enum.reduce(duplicate_hashes, 0, fn content_hash, acc ->
@@ -898,7 +899,8 @@ defmodule Prismatic.WebCrawl.WebDocument do
         documents =
           from(d in __MODULE__,
             where: d.content_hash == ^content_hash,
-            order_by: d.crawled_at
+            order_by: d.crawled_at,
+            limit: 1000
           )
           |> Repo.all()
 

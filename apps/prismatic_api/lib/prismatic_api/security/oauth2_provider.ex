@@ -124,7 +124,7 @@ defmodule PrismaticApi.Security.OAuth2Provider do
       [] -> {:error, :not_found}
     end
   rescue
-    _ -> {:error, :not_found}
+    _e in ArgumentError -> {:error, :not_found}
   end
 
   @doc """
@@ -174,7 +174,7 @@ defmodule PrismaticApi.Security.OAuth2Provider do
     # In production, maintain a blocklist
     :ok
   rescue
-    _ -> :ok
+    _e in ArgumentError -> :ok
   end
 
   @doc """
@@ -285,14 +285,14 @@ defmodule PrismaticApi.Security.OAuth2Provider do
         {:error, {:invalid_grant, "Invalid authorization code"}}
     end
   rescue
-    _ -> {:error, {:invalid_grant, "Invalid authorization code"}}
+    _e in ArgumentError -> {:error, {:invalid_grant, "Invalid authorization code"}}
   end
 
   defp delete_authorization_code(code) do
     :ets.delete(@codes_table, code)
     :ok
   rescue
-    _ -> :ok
+    _e in ArgumentError -> :ok
   end
 
   # Private Functions - Client Credentials Flow
@@ -329,14 +329,14 @@ defmodule PrismaticApi.Security.OAuth2Provider do
         {:error, {:invalid_grant, "Invalid refresh token"}}
     end
   rescue
-    _ -> {:error, {:invalid_grant, "Invalid refresh token"}}
+    _e in ArgumentError -> {:error, {:invalid_grant, "Invalid refresh token"}}
   end
 
   defp delete_refresh_token(token) do
     :ets.delete(@refresh_tokens_table, token)
     :ok
   rescue
-    _ -> :ok
+    _e in ArgumentError -> :ok
   end
 
   # Private Functions - Token Issuance
@@ -557,7 +557,7 @@ defmodule PrismaticApi.Security.OAuth2Provider do
       @codes_table
     )
   rescue
-    _ -> :ok
+    _e in ArgumentError -> :ok
   end
 
   defp cleanup_expired_tokens do
@@ -575,6 +575,6 @@ defmodule PrismaticApi.Security.OAuth2Provider do
       @refresh_tokens_table
     )
   rescue
-    _ -> :ok
+    _e in ArgumentError -> :ok
   end
 end

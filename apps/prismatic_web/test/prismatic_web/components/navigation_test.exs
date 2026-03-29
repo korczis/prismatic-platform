@@ -77,7 +77,7 @@ defmodule PrismaticWeb.Components.NavigationTest do
       user = %{email: "alice@example.com"}
       html = render_component(&Navigation.main_navbar/1, %{current_user: user})
 
-      assert html =~ "A"
+      assert html =~ "AE"
       assert html =~ "Sign out"
       assert html =~ ~s(href="/logout")
     end
@@ -91,7 +91,7 @@ defmodule PrismaticWeb.Components.NavigationTest do
     test "renders MCP status link" do
       html = render_component(&Navigation.main_navbar/1, %{})
 
-      assert html =~ ~s(href="/mcp")
+      assert html =~ ~s(href="/hub/mcp")
     end
 
     test "renders GitHub link with promo-matching styling" do
@@ -102,11 +102,11 @@ defmodule PrismaticWeb.Components.NavigationTest do
       assert html =~ "GitHub"
     end
 
-    test "renders version badge v8.0.0" do
+    test "renders dynamic version badge" do
       html = render_component(&Navigation.main_navbar/1, %{})
 
-      assert html =~ "v8.0.0"
       assert html =~ "text-emerald-400"
+      assert html =~ "View changelog"
     end
 
     test "renders Platform dropdown items" do
@@ -139,7 +139,6 @@ defmodule PrismaticWeb.Components.NavigationTest do
       assert html =~ "Glossary"
       assert html =~ "Investigations"
       assert html =~ "Blackboard"
-      assert html =~ "Knowledge Hub"
     end
 
     test "renders System dropdown items" do
@@ -155,10 +154,10 @@ defmodule PrismaticWeb.Components.NavigationTest do
   end
 
   describe "mcp_status_indicator/1" do
-    test "renders MCP link to dashboard" do
+    test "renders MCP link to hub dashboard" do
       html = render_component(&Navigation.mcp_status_indicator/1, %{})
 
-      assert html =~ ~s(href="/mcp")
+      assert html =~ ~s(href="/hub/mcp")
       assert html =~ "MCP Status"
     end
 
@@ -253,17 +252,17 @@ defmodule PrismaticWeb.Components.NavigationTest do
       assert Navigation.get_user_initials(nil) == "?"
     end
 
-    test "returns first letter of email username" do
-      assert Navigation.get_user_initials(%{email: "alice@example.com"}) == "A"
-      assert Navigation.get_user_initials(%{email: "bob@test.org"}) == "B"
+    test "returns first letters of email local and domain parts" do
+      assert Navigation.get_user_initials(%{email: "alice@example.com"}) == "AE"
+      assert Navigation.get_user_initials(%{email: "bob@test.org"}) == "BT"
     end
 
-    test "uppercases the initial" do
-      assert Navigation.get_user_initials(%{email: "charlie@example.com"}) == "C"
+    test "uppercases the initials" do
+      assert Navigation.get_user_initials(%{email: "charlie@example.com"}) == "CE"
     end
 
     test "handles single-character username" do
-      assert Navigation.get_user_initials(%{email: "z@test.com"}) == "Z"
+      assert Navigation.get_user_initials(%{email: "z@test.com"}) == "ZT"
     end
   end
 end

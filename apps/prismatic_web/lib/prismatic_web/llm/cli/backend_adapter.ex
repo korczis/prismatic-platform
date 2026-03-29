@@ -91,7 +91,7 @@ defmodule PrismaticWeb.LLM.CLI.BackendAdapter do
         {:error, reason}
     end
   rescue
-    e ->
+    e in [RuntimeError, ArgumentError, Jason.DecodeError, ErlangError] ->
       Logger.error("BackendAdapter.chat error: #{inspect(e)}")
       {:error, e}
   catch
@@ -147,7 +147,7 @@ defmodule PrismaticWeb.LLM.CLI.BackendAdapter do
         {:error, reason}
     end
   rescue
-    e ->
+    e in [RuntimeError, ArgumentError, Jason.DecodeError, ErlangError] ->
       Logger.error("BackendAdapter.stream error: #{inspect(e)}")
       {:error, e}
   catch
@@ -324,7 +324,8 @@ defmodule PrismaticWeb.LLM.CLI.BackendAdapter do
         {:ok, %{name: :ollama, status: :error, host: host, models: nil, error: reason}}
     end
   rescue
-    e -> {:ok, %{name: :ollama, status: :error, host: nil, models: nil, error: e}}
+    e in [RuntimeError, ArgumentError, ErlangError] ->
+      {:ok, %{name: :ollama, status: :error, host: nil, models: nil, error: e}}
   end
 
   defp check_lmstudio do
@@ -342,7 +343,8 @@ defmodule PrismaticWeb.LLM.CLI.BackendAdapter do
         {:ok, %{name: :lmstudio, status: :error, host: host, models: nil, error: reason}}
     end
   rescue
-    e -> {:ok, %{name: :lmstudio, status: :error, host: nil, models: nil, error: e}}
+    e in [RuntimeError, ArgumentError, ErlangError] ->
+      {:ok, %{name: :lmstudio, status: :error, host: nil, models: nil, error: e}}
   end
 
   defp check_openrouter do

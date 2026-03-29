@@ -19,6 +19,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
 
   @refresh_interval 20_000
   @board_meeting_interval 7_000
+  @tab_ids ~w(overview approvals compliance meetings)
 
   @impl true
   @spec mount(term(), term(), term()) :: term()
@@ -94,9 +95,22 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
   end
 
   @impl true
+  @spec handle_params(map(), binary(), term()) :: term()
+  def handle_params(params, _uri, socket) do
+    tab = Map.get(params, "tab", "overview")
+    tab = if tab in @tab_ids, do: tab, else: "overview"
+    {:noreply, assign(socket, :selected_tab, tab)}
+  end
+
+  @impl true
   @spec handle_event(binary(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
-    {:noreply, assign(socket, :selected_tab, tab)}
+    tab = if tab in @tab_ids, do: tab, else: "overview"
+
+    {:noreply,
+     socket
+     |> assign(:selected_tab, tab)
+     |> push_patch(to: "/hub/ops/black/oversight?tab=#{tab}")}
   end
 
   def handle_event("approve_decision", %{"decision_id" => decision_id}, socket) do

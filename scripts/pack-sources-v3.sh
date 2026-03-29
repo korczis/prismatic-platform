@@ -462,9 +462,11 @@ CORE_FILES
   # PHASE_B2 cache transcripts: 5.8MB + 0.5MB of zero-value debugging artifacts
   local exclude_pattern='(PHASE_B2_|\.cache_fix\.txt$|\.fail_baseline\.txt$)'
 
-  # Deduplicate, sort deterministically, filter to existing files, exclude junk
+  # Deduplicate, sort deterministically, exclude junk
+  # NOTE: Files come from git ls-tree (HEAD), so existence is guaranteed.
+  # Do NOT add [[ -e "$f" ]] - that causes non-determinism when working tree is dirty.
   sort -u "$list_file" | while IFS= read -r f; do
-    [[ -n "$f" ]] && [[ -e "$f" ]] && ! echo "$f" | grep -qE "$exclude_pattern" && echo "$f"
+    [[ -n "$f" ]] && ! echo "$f" | grep -qE "$exclude_pattern" && echo "$f"
   done > "${list_file}.clean"
 
   mv "${list_file}.clean" "$list_file"

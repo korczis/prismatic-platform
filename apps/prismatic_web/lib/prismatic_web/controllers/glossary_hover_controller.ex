@@ -136,7 +136,7 @@ defmodule PrismaticWeb.GlossaryHoverController do
   ```
   """
   def bulk(conn, %{"slugs" => slugs} = params) when is_list(slugs) do
-    slug_count = Enum.count(slugs)
+    slug_count = length(slugs)
     Logger.debug("[GlossaryHoverAPI] Bulk fetching hover cards", count: slug_count)
 
     # Limit bulk requests to prevent abuse

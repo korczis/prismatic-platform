@@ -81,7 +81,7 @@
   </div>
   
 <!-- Category Navigation -->
-  <%= if not @loading && length(@categories) > 0 do %>
+  <%= if not @loading && @categories != [] do %>
     <div class="mb-8">
       <h2 class="text-xl font-semibold text-white mb-4">Browse by Category</h2>
       <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">

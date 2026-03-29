@@ -383,7 +383,7 @@ defmodule PrismaticApi.Cache.RegistryCache do
     # Track access for hot set promotion
     GenServer.cast(__MODULE__, {:track_access, key})
   rescue
-    _ -> :ok
+    _e in ArgumentError -> :ok
   end
 
   defp promote_to_hot_set(key, endpoint) do
@@ -398,7 +398,7 @@ defmodule PrismaticApi.Cache.RegistryCache do
         :ets.insert(@hot_set_table, {key, endpoint, count + 1})
     end
   rescue
-    _ -> :ok
+    _e in ArgumentError -> :ok
   end
 
   defp maybe_promote_to_hot_set(key, max_size) do
@@ -429,7 +429,7 @@ defmodule PrismaticApi.Cache.RegistryCache do
       end
     end
   rescue
-    _ -> :ok
+    _e in ArgumentError -> :ok
   end
 
   @doc false

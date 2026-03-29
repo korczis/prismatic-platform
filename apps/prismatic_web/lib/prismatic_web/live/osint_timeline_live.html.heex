@@ -368,7 +368,7 @@
         </div>
       <% end %>
       <!-- No Events Message -->
-      <%= if length(@filtered_events) == 0 do %>
+      <%= if @filtered_events == [] do %>
         <div class="text-center py-12">
           <svg
             class="w-16 h-16 text-gray-400 text-gray-500 mx-auto mb-4"

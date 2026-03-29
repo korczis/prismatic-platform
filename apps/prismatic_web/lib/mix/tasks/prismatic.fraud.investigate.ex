@@ -250,7 +250,7 @@ defmodule Mix.Tasks.Prismatic.Fraud.Investigate do
 
     step_function.(fraud_case)
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError, FunctionClauseError, KeyError] ->
       {:error, "#{error.__struct__}: #{Exception.message(error)}"}
   end
 

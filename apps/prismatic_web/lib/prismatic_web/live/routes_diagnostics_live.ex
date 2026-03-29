@@ -4,6 +4,7 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
 
   # ZERO: Bounded allowlist for tab navigation
   @known_tabs %{"snapshot" => :snapshot, "coverage" => :coverage, "routes" => :routes, "diagnostics" => :diagnostics}
+  @tab_ids Map.keys(@known_tabs)
 
   @impl true
   @spec mount(term(), term(), term()) :: term()
@@ -22,6 +23,14 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
   end
 
   @impl true
+  @spec handle_params(map(), binary(), term()) :: term()
+  def handle_params(params, _uri, socket) do
+    tab = Map.get(params, "tab", "snapshot")
+    tab_atom = Map.get(@known_tabs, tab, :snapshot)
+    {:noreply, assign(socket, :selected_tab, tab_atom)}
+  end
+
+  @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_snapshot", _params, socket) do
     {:noreply, socket |> assign(:loading, true) |> load_snapshot_data() |> assign(:loading, false)}
@@ -34,7 +43,12 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
 
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_tab", %{"tab" => tab}, socket) do
-    {:noreply, assign(socket, :selected_tab, Map.get(@known_tabs, tab, :snapshot))}
+    tab = if tab in @tab_ids, do: tab, else: "snapshot"
+
+    {:noreply,
+     socket
+     |> assign(:selected_tab, Map.get(@known_tabs, tab, :snapshot))
+     |> push_patch(to: "/hub/kernel/routes?tab=#{tab}")}
   end
 
   @spec handle_event(term(), term(), term()) :: term()

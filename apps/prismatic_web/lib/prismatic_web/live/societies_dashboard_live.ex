@@ -56,6 +56,8 @@ defmodule PrismaticWeb.SocietiesDashboardLive do
 
   require Logger
 
+  @tab_ids ~w(overview societies tasks coordination analytics)
+
   # Society Configuration
   @default_societies [
     %{
@@ -144,6 +146,15 @@ defmodule PrismaticWeb.SocietiesDashboardLive do
       end
 
     {:ok, socket}
+  end
+
+  @impl true
+  @spec handle_params(map(), binary(), term()) :: term()
+  def handle_params(params, _uri, socket) do
+    tab = Map.get(params, "tab", "overview")
+    tab = if tab in @tab_ids, do: tab, else: "overview"
+    tab_atom = SocietyValidator.validate_tab_with_fallback(tab, :overview)
+    {:noreply, assign(socket, :selected_tab, tab_atom)}
   end
 
   # Event Handlers
@@ -257,9 +268,13 @@ defmodule PrismaticWeb.SocietiesDashboardLive do
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_tab", %{"tab" => tab}, socket) do
     # ARCHER SUPREME SECURITY: Validate tab before atom conversion
+    tab = if tab in @tab_ids, do: tab, else: "overview"
     tab_atom = SocietyValidator.validate_tab_with_fallback(tab, :overview)
-    socket = assign(socket, :selected_tab, tab_atom)
-    {:noreply, socket}
+
+    {:noreply,
+     socket
+     |> assign(:selected_tab, tab_atom)
+     |> push_patch(to: "/hub/societies?tab=#{tab}")}
   end
 
   # PubSub Event Handlers

@@ -71,7 +71,7 @@ defmodule PrismaticWeb.LLM.Presence.Stub do
 
     {:ok, users}
   rescue
-    e ->
+    e in [ArgumentError, RuntimeError, ErlangError] ->
       Logger.error("Failed to list presence: #{inspect(e)}")
       {:error, :list_failed}
   end
@@ -109,7 +109,7 @@ defmodule PrismaticWeb.LLM.Presence.Stub do
 
     :ok
   rescue
-    e ->
+    e in [ArgumentError, RuntimeError, ErlangError] ->
       Logger.error("Failed to untrack presence: #{inspect(e)}")
       {:error, :untrack_failed}
   end

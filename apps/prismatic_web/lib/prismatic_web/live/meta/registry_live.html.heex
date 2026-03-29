@@ -211,7 +211,7 @@
             </p>
             
 <!-- Capabilities -->
-            <%= if length(entity.capabilities) > 0 do %>
+            <%= if entity.capabilities != [] do %>
               <div class="mb-3">
                 <div class="flex flex-wrap gap-1">
                   <%= for cap <- Enum.take(entity.capabilities, 3) do %>
@@ -229,7 +229,7 @@
             <% end %>
             
 <!-- Tags -->
-            <%= if length(entity.tags) > 0 do %>
+            <%= if entity.tags != [] do %>
               <div class="flex flex-wrap gap-1">
                 <%= for tag <- Enum.take(entity.tags, 2) do %>
                   <span class="inline-flex items-center px-2 py-0.5 rounded text-xs bg-gray-700 text-gray-300">
@@ -247,7 +247,7 @@
         <% end %>
       </div>
 
-      <%= if length(@entities) == 0 do %>
+      <%= if @entities == [] do %>
         <div class="text-center py-12">
           <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path

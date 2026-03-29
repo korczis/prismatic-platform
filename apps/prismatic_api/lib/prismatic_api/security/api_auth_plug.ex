@@ -56,6 +56,7 @@ defmodule PrismaticApi.Security.ApiAuthPlug do
   @default_methods [:api_key, :jwt]
   @default_scope :read
 
+  @spec init(keyword()) :: map()
   def init(opts) do
     %{
       methods: Keyword.get(opts, :methods, @default_methods),
@@ -67,6 +68,7 @@ defmodule PrismaticApi.Security.ApiAuthPlug do
     }
   end
 
+  @spec call(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def call(conn, config) do
     with {:ok, conn} <- maybe_apply_shield(conn, config),
          {:ok, {method, identity}} <- authenticate(conn, config),
@@ -439,7 +441,7 @@ defmodule PrismaticApi.Security.ApiAuthPlug do
     |> String.split(" ")
     |> Enum.map(&String.to_existing_atom/1)
   rescue
-    _ -> []
+    _e in ArgumentError -> []
   end
 
   defp get_domain_from_conn(conn) do
@@ -455,7 +457,7 @@ defmodule PrismaticApi.Security.ApiAuthPlug do
       [] -> conn.remote_ip |> :inet.ntoa() |> to_string()
     end
   rescue
-    _ -> "unknown"
+    _e in [ArgumentError, RuntimeError, FunctionClauseError] -> "unknown"
   end
 
   defp get_user_agent(conn) do

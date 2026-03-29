@@ -170,7 +170,7 @@
       </div>
       
 <!-- No Results -->
-      <%= if length(@filtered_experiments) == 0 do %>
+      <%= if @filtered_experiments == [] do %>
         <div class="text-center py-12">
           <.icon name="hero-beaker" class="w-16 h-16 text-gray-500 mx-auto mb-4" />
           <h3 class="text-xl font-semibold text-gray-400 mb-2">No experiments found</h3>

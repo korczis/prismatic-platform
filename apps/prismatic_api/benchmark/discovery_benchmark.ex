@@ -257,7 +257,9 @@ defmodule PrismaticApi.Benchmark.DiscoveryBenchmark do
   defp ensure_started do
     Application.ensure_all_started(:prismatic_api)
   rescue
-    _ -> :ok
+    e in [RuntimeError, ArgumentError] ->
+      Logger.debug("Failed to start prismatic_api: #{inspect(e)}")
+      :ok
   end
 end
 

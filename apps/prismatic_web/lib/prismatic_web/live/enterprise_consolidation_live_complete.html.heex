@@ -282,7 +282,7 @@
                       <p class="text-sm text-gray-600">
                         <strong>Due Date:</strong> {dd_item.due_date}
                       </p>
-                      <%= if length(dd_item.findings) > 0 do %>
+                      <%= if dd_item.findings != [] do %>
                         <div class="mt-2">
                           <p class="text-sm font-medium text-gray-300">Key Findings:</p>
                           <ul class="mt-1 list-disc list-inside text-sm text-gray-600">

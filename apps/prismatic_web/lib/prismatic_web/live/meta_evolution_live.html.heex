@@ -574,7 +574,7 @@
         </div>
         
 <!-- Active Violations -->
-        <%= if length(@safety_status.violations) > 0 do %>
+        <%= if @safety_status.violations != [] do %>
           <div class="bg-gray-800 rounded-lg p-6">
             <h2 class="text-2xl font-bold text-white mb-6">⚠️ Active Violations</h2>
 

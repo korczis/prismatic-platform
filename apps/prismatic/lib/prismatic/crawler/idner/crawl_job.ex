@@ -202,7 +202,8 @@ defmodule Prismatic.Crawler.Idner.CrawlJob do
   def running_jobs do
     from(j in __MODULE__,
       where: j.status == "running",
-      order_by: [desc: j.started_at]
+      order_by: [desc: j.started_at],
+      limit: 1000
     )
   end
 

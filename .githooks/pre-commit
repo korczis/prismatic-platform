@@ -10,7 +10,7 @@
 #
 # Reality: Only Layer 1 + Layer 2 checks actually block. If mix is unavailable,
 # only Layer 1 grep checks run. Full doctrine enforcement happens in CI via
-# mix check.ci which runs mix check.doctrines with 16 pillars.
+# mix check.ci which runs mix check.doctrines with 17 pillars.
 
 echo "Doctrine enforcement (pre-commit)..."
 

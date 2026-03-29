@@ -28,6 +28,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
   alias Phoenix.PubSub
 
   @pubsub_topic "visitor_intelligence"
+  @tab_ids ~w(overview fingerprint events raw)
 
   # Fingerprint component categories for organized display
   @component_categories %{
@@ -129,9 +130,24 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
 
   @impl true
   @doc false
+  @spec handle_params(map(), String.t(), Socket.t()) :: {:noreply, Socket.t()}
+  def handle_params(params, _uri, socket) do
+    tab = Map.get(params, "tab", "overview")
+    tab = if tab in @tab_ids, do: tab, else: "overview"
+    {:noreply, assign(socket, :active_tab, tab)}
+  end
+
+  @impl true
+  @doc false
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
-    {:noreply, assign(socket, :active_tab, tab)}
+    tab = if tab in @tab_ids, do: tab, else: "overview"
+    visitor_id = socket.assigns.visitor_id
+
+    {:noreply,
+     socket
+     |> assign(:active_tab, tab)
+     |> push_patch(to: "/labs/visitor-intelligence/detail/#{visitor_id}?tab=#{tab}")}
   end
 
   @impl true

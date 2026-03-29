@@ -9,7 +9,7 @@ defmodule PrismaticWeb.Admin.DatabasePerformanceLive do
   - Real-time alerts and system health
 
   Features:
-  - Live updates every 1 second
+  - Live updates every 5 seconds
   - PubSub integration for instant alerts
   - Flowbite-compliant responsive design
   - Interactive charts with Chart.js
@@ -23,8 +23,8 @@ defmodule PrismaticWeb.Admin.DatabasePerformanceLive do
 
   require Logger
 
-  # Update interval: 1 second for real-time monitoring
-  @update_interval 1000
+  # Optimized: 5s interval (was 1s) to reduce server load
+  @update_interval 5000
   # 1 second
   @slow_query_threshold 1000
 

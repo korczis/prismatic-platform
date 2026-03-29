@@ -242,7 +242,8 @@ defmodule SparklineWeb.Admin.PaymentMonitoringLive do
           select: %{
             status: pi.status,
             credits: pi.credits
-          }
+          },
+          limit: 10_000
       )
 
     intents_pending = Enum.count(intents_24h, &(&1.status == "pending"))

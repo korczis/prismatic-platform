@@ -148,7 +148,7 @@ defmodule Mix.Tasks.Realtime do
       Mix.shell().info("📊 State Sync Metrics:")
       print_metrics_summary(state_metrics)
     rescue
-      _ ->
+      _e in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
         Mix.shell().info("📊 State Sync: Not available")
     end
 
@@ -158,7 +158,7 @@ defmodule Mix.Tasks.Realtime do
       Mix.shell().info("🌐 WebSocket Health:")
       print_websocket_summary(ws_health)
     rescue
-      _ ->
+      _e in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
         Mix.shell().info("🌐 WebSocket Coordinator: Not available")
     end
 
@@ -280,7 +280,7 @@ defmodule Mix.Tasks.Realtime do
           Mix.shell().error("Unknown format: #{format}")
       end
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
         Mix.shell().error("Failed to get connection stats: #{inspect(error)}")
     end
 
@@ -310,7 +310,7 @@ defmodule Mix.Tasks.Realtime do
       apply(@event_broadcaster_mod, :broadcast_immediate, [scope, key, test_message])
       Mix.shell().info("✅ Test message broadcast successfully")
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
         Mix.shell().error("❌ Broadcast failed: #{inspect(error)}")
     end
 
@@ -336,7 +336,7 @@ defmodule Mix.Tasks.Realtime do
           apply(@state_sync_mod, :cleanup, [])
           Mix.shell().info("State cleared successfully")
         rescue
-          error ->
+          error in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
             Mix.shell().error("Failed to clear state: #{inspect(error)}")
         end
     end
@@ -476,7 +476,7 @@ defmodule Mix.Tasks.Realtime do
         Mix.shell().info("    Version table: #{format_bytes(metrics.memory_usage.version_table)}")
       end
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
         Mix.shell().info("  ❌ Error: #{inspect(error)}")
     end
 
@@ -506,7 +506,7 @@ defmodule Mix.Tasks.Realtime do
         Mix.shell().info("    Messages sent: #{stats.performance_metrics.messages_sent}")
       end
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
         Mix.shell().info("  ❌ Error: #{inspect(error)}")
     end
 
@@ -532,7 +532,7 @@ defmodule Mix.Tasks.Realtime do
         end)
       end
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
         Mix.shell().info("  ❌ Error: #{inspect(error)}")
     end
 
@@ -621,7 +621,7 @@ defmodule Mix.Tasks.Realtime do
           Mix.shell().error("Unknown format: #{format}")
       end
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
         Mix.shell().error("Failed to get metrics: #{inspect(error)}")
     end
   end
@@ -703,7 +703,7 @@ defmodule Mix.Tasks.Realtime do
               {succ, [reason | errs], lats}
           end
         rescue
-          error ->
+          error in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
             {succ, [error | errs], lats}
         end
       end)

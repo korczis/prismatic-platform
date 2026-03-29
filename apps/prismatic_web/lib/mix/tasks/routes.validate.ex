@@ -163,7 +163,7 @@ defmodule Mix.Tasks.Routes.Validate do
         %{path: path, status: :fail, expected: expected_codes, actual: response.status}
       end
     rescue
-      e ->
+      e in [RuntimeError, ArgumentError, FunctionClauseError, Plug.Conn.NotSentError] ->
         %{path: path, status: :skip, expected: expected_codes, actual: "error: #{Exception.message(e)}"}
     end
   end

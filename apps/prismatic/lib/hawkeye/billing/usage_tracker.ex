@@ -204,7 +204,7 @@ defmodule Hawkeye.Billing.UsageTracker do
 
       {:ok, count}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError, Ecto.QueryError, DBConnection.ConnectionError] ->
         Logger.error("[UsageTracker] Error getting monthly usage",
           error: inspect(error),
           workspace_id: workspace_id,

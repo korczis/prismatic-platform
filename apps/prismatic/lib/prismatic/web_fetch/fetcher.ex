@@ -569,7 +569,8 @@ defmodule Prismatic.WebFetch.Fetcher do
         {:ok, results}
       end
     rescue
-      e -> {:error, {:batch_exception, e}}
+      e in [RuntimeError, ArgumentError, FunctionClauseError] ->
+        {:error, {:batch_exception, e}}
     end
   end
 
@@ -939,7 +940,8 @@ defmodule Prismatic.WebFetch.Fetcher do
         {:error, {:http_client_error, reason}}
     end
   rescue
-    e -> {:error, {:exception, e}}
+    e in [RuntimeError, ArgumentError, FunctionClauseError] ->
+      {:error, {:exception, e}}
   end
 
   @spec format_headers(map() | list()) :: list({String.t(), String.t()})
@@ -1014,7 +1016,8 @@ defmodule Prismatic.WebFetch.Fetcher do
           end
       end
     rescue
-      e -> {:error, {:health_check_exception, e}}
+      e in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
+        {:error, {:health_check_exception, e}}
     catch
       :exit, reason -> {:error, {:health_check_exit, reason}}
     end

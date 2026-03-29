@@ -12,7 +12,7 @@ defmodule PrismaticWeb.GlossaryJSON do
   def index(%{terms: terms}) do
     %{
       terms: Enum.map(terms, &term_summary/1),
-      count: Enum.count(terms)
+      count: length(terms)
     }
   end
 

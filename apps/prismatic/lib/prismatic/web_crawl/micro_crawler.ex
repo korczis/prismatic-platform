@@ -511,7 +511,7 @@ defmodule Prismatic.WebCrawl.MicroCrawler do
 
       {:reply, {:ok, result}, final_state}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError, FunctionClauseError] ->
         Logger.error("Crawl execution failed: #{inspect(error)}")
         {:reply, {:error, {:crawl_failed, error}}, state}
     end

@@ -67,7 +67,7 @@ defmodule PrismaticWeb.Contexts.PowerGraph do
     # For now, we count keys or assume values are counts if integers.
     # If values are maps (categories), we sum their sizes ??
     # Let's assume simple count of keys for now, or 0.
-    Enum.count(map)
+    map_size(map)
   end
 
   defp count_items(_), do: 0

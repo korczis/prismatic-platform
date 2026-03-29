@@ -14,7 +14,7 @@
 **Version**: 7.1.0 (18-PILLAR DOCTRINE ENFORCEMENT)
 **Status**: Production Ready (Generation 18+ Full Autonomy + 18-Pillar Doctrine + COSMIC CLEARANCE)
 **Last Updated**: 2026-03-26
-**Achievement**: 94 umbrella apps, 552 agents, 228 AIAD commands, 21 pre-commit hooks (18-pillar), 14,817 source files, 6,066 test files
+**Achievement**: 94 umbrella apps, 552 agents, 228 AIAD commands, pre-commit (9 blocking pillars), CI (17 pillars), 14,817 source files, 6,066 test files
 **Doctrine**: **[NO MERCY, NO DOUBTS v2.0.0](doctrine/no-mercy-no-doubts.doctrine.md)** + **[Addiction Preservation v1.0.0](doctrine/addiction-preservation.doctrine.md)** + **[ARCHER SUPREME Anti-Shortcut](doctrine/archer-supreme-anti-shortcut.doctrine.md)** - Absolute execution with epistemological integrity
 
 ### Garden Integration
@@ -86,7 +86,7 @@ enforcement:
 | Health Score | Run `mix health.score` for current value | `Prismatic.NCLB.HealthScore` |
 | Platform Truth | Run `mix truth.report` for all metrics | `Prismatic.NCLB.PlatformTruth` |
 | Compilation Warnings | Some remain (cross-app deps) | `mix compile --warnings-as-errors` |
-| Doctrine Enforcement | 2 pillars blocking at pre-commit (grep), 17 pillars blocking in CI | `.githooks/pre-commit`, `mix check.doctrines` |
+| Doctrine Enforcement | 9 pillars blocking at pre-commit (via `mix check.precommit`), 17 pillars in CI | `.githooks/pre-commit`, `mix check.doctrines` |
 
 **Run `mix truth.report` for dynamically computed metrics. Do not hand-maintain values here.**
 

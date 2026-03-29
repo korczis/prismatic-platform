@@ -141,7 +141,7 @@ defmodule Prismatic.Investigations.Storage.IRResultStorage do
       if limit = Keyword.get(opts, :limit) do
         limit(query, ^limit)
       else
-        query
+        limit(query, 1000)
       end
 
     Repo.all(query)
@@ -177,6 +177,7 @@ defmodule Prismatic.Investigations.Storage.IRResultStorage do
         group_by: r.artifact_type,
         select: {r.artifact_type, count()}
       )
+      |> limit(1000)
       |> Repo.all()
       |> Enum.into(%{})
 
@@ -218,7 +219,8 @@ defmodule Prismatic.Investigations.Storage.IRResultStorage do
           (fragment("?::text ILIKE ?", r.data, ^search_query) or
              ilike(r.agent_id, ^search_query) or
              ilike(r.source, ^search_query)),
-      order_by: [desc: r.confidence, desc: r.inserted_at]
+      order_by: [desc: r.confidence, desc: r.inserted_at],
+      limit: 1000
     )
     |> Repo.all()
   end
@@ -239,7 +241,8 @@ defmodule Prismatic.Investigations.Storage.IRResultStorage do
 
     from(r in IRResult,
       where: r.run_id == ^run_id and r.confidence >= ^min_confidence,
-      order_by: [desc: r.confidence]
+      order_by: [desc: r.confidence],
+      limit: 1000
     )
     |> Repo.all()
   end

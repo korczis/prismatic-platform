@@ -134,7 +134,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
         :ok
     end
   rescue
-    _ ->
+    _e in [ArgumentError, RuntimeError, UndefinedFunctionError] ->
       IO.puts("#{IO.ANSI.yellow()}⚠️  Storage system initializing...#{IO.ANSI.reset()}")
   end
 

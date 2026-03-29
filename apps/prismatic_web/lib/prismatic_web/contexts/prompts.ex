@@ -427,7 +427,8 @@ defmodule PrismaticWeb.Contexts.Prompts do
               date: fragment("DATE(?)", r.inserted_at),
               runs: count(r.id)
             },
-            order_by: [asc: fragment("DATE(?)", r.inserted_at)]
+            order_by: [asc: fragment("DATE(?)", r.inserted_at)],
+            limit: 1000
           )
         )
       else
@@ -500,6 +501,7 @@ defmodule PrismaticWeb.Contexts.Prompts do
     |> apply_filters(filters)
     |> select([p], fragment("unnest(?)", p.tags))
     |> distinct(true)
+    |> limit(1000)
     |> Repo.all()
     |> Enum.sort()
   end

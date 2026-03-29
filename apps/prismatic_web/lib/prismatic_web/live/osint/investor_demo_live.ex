@@ -35,6 +35,8 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
 
   require Logger
 
+  @tab_ids ~w(overview contacts relationships verification audit export)
+
   @demo_target %{
     entity_name: "imAGe Group a.s.",
     ico: "24825901",
@@ -161,7 +163,8 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
       |> assign(:target_entity, @demo_target)
       |> assign(:contact_library, @contact_sources)
       |> assign(:entity_relationships, @entity_relationships)
-      |> assign(:selected_tab, :overview)
+      |> assign(:selected_tab, "overview")
+      |> assign(:tab_ids, @tab_ids)
       |> assign(:verification_stats, calculate_verification_stats())
       |> assign(:audit_trail, generate_audit_trail())
       |> assign(:confidence_matrix, calculate_confidence_matrix())
@@ -171,9 +174,22 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
   end
 
   @impl true
+  @spec handle_params(map(), binary(), term()) :: term()
+  def handle_params(params, _uri, socket) do
+    tab = Map.get(params, "tab", "overview")
+    tab = if tab in @tab_ids, do: tab, else: "overview"
+    {:noreply, assign(socket, :selected_tab, tab)}
+  end
+
+  @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
-    {:noreply, assign(socket, :selected_tab, String.to_existing_atom(tab))}
+    tab = if tab in @tab_ids, do: tab, else: "overview"
+
+    {:noreply,
+     socket
+     |> assign(:selected_tab, tab)
+     |> push_patch(to: "/hub/osint/investor-demo?tab=#{tab}")}
   end
 
   @spec handle_event(term(), term(), term()) :: term()
@@ -363,7 +379,7 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
       <div class="bg-white/[0.03] border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav class="flex gap-8">
-            <%= for tab <- [:overview, :contacts, :relationships, :verification, :audit, :export] do %>
+            <%= for tab <- @tab_ids do %>
               <button
                 phx-click="switch_tab"
                 phx-value-tab={tab}
@@ -386,17 +402,17 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <%= case @selected_tab do %>
-          <% :overview -> %>
+          <% "overview" -> %>
             {render_overview(assigns)}
-          <% :contacts -> %>
+          <% "contacts" -> %>
             {render_contacts(assigns)}
-          <% :relationships -> %>
+          <% "relationships" -> %>
             {render_relationships(assigns)}
-          <% :verification -> %>
+          <% "verification" -> %>
             {render_verification(assigns)}
-          <% :audit -> %>
+          <% "audit" -> %>
             {render_audit(assigns)}
-          <% :export -> %>
+          <% "export" -> %>
             {render_export(assigns)}
         <% end %>
       </div>
@@ -404,11 +420,14 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
     """
   end
 
-  defp format_tab_name(tab) do
+  defp format_tab_name(tab) when is_binary(tab) do
     tab
-    |> Atom.to_string()
     |> String.split("_")
     |> Enum.map_join(" ", &String.capitalize/1)
+  end
+
+  defp format_tab_name(tab) when is_atom(tab) do
+    tab |> Atom.to_string() |> format_tab_name()
   end
 
   defp render_overview(assigns) do

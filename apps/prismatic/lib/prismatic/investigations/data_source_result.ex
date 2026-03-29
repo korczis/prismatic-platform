@@ -116,7 +116,7 @@ defmodule Prismatic.Investigations.DataSourceResult do
   """
   @spec for_investigation(term()) :: term()
   def for_investigation(investigation_id) do
-    from(r in __MODULE__, where: r.investigation_id == ^investigation_id)
+    from(r in __MODULE__, where: r.investigation_id == ^investigation_id, limit: 1000)
     |> Repo.all()
   end
 
@@ -126,7 +126,8 @@ defmodule Prismatic.Investigations.DataSourceResult do
   @spec by_connector(term(), term()) :: term()
   def by_connector(investigation_id, connector_name) do
     from(r in __MODULE__,
-      where: r.investigation_id == ^investigation_id and r.connector_name == ^connector_name
+      where: r.investigation_id == ^investigation_id and r.connector_name == ^connector_name,
+      limit: 1000
     )
     |> Repo.all()
   end
@@ -137,7 +138,8 @@ defmodule Prismatic.Investigations.DataSourceResult do
   @spec completed_results(term()) :: term()
   def completed_results(investigation_id) do
     from(r in __MODULE__,
-      where: r.investigation_id == ^investigation_id and r.status == "completed"
+      where: r.investigation_id == ^investigation_id and r.status == "completed",
+      limit: 1000
     )
     |> Repo.all()
   end

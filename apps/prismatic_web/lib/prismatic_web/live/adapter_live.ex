@@ -120,7 +120,8 @@ defmodule PrismaticWeb.AdapterLive do
     if connected?(socket) do
       try do
         Phoenix.PubSub.subscribe(Prismatic.PubSub, "adapters_list")
-        Process.send_after(self(), :update_adapters_list, 1000)
+        # Optimized: 5s interval (was 1s) to reduce server load
+        Process.send_after(self(), :update_adapters_list, 5000)
       rescue
         ArgumentError -> :ok
       end

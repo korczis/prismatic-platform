@@ -580,7 +580,7 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimized do
       {:ok, [_ | _] = entries} ->
         values = Enum.map(entries, & &1.value)
         recent_values = entries |> Enum.take(5) |> Enum.map(& &1.value)
-        values_count = Enum.count(values)
+        values_count = length(values)
 
         summary = %{
           current: List.first(values),
@@ -608,7 +608,7 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimized do
 
   defp percentile([_ | _] = values, p) do
     sorted = Enum.sort(values)
-    count = Enum.count(sorted)
+    count = length(sorted)
     index = round(p / 100 * (count - 1))
     Enum.at(sorted, index)
   end
@@ -678,7 +678,7 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimized do
 
   defp analyze_trend_logic(history) do
     values = Enum.map(history, & &1.value)
-    n = Enum.count(values)
+    n = length(values)
 
     if n < 2 do
       %{direction: :stable, slope: 0.0, confidence: 0.0}
@@ -712,7 +712,7 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimized do
 
   defp detect_anomalies_logic(history) do
     values = Enum.map(history, & &1.value)
-    values_count = Enum.count(values)
+    values_count = length(values)
 
     if values_count < 3 do
       []
@@ -759,7 +759,7 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimized do
   defp calculate_variance([_]), do: 0.0
 
   defp calculate_variance([_ | _] = values) do
-    n = Enum.count(values)
+    n = length(values)
     mean = Enum.sum(values) / n
     sum_of_squares = values |> Enum.map(&:math.pow(&1 - mean, 2)) |> Enum.sum()
     sum_of_squares / n

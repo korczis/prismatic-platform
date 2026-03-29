@@ -153,7 +153,7 @@ defmodule Prismatic.Investigations.Template do
         from t in query, order_by: [asc: t.category, asc: t.name]
       end
 
-    Repo.all(query)
+    query |> limit(1000) |> Repo.all()
   end
 
   @doc """

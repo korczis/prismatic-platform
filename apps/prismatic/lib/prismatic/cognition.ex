@@ -715,7 +715,7 @@ defmodule Prismatic.Cognition do
     try do
       {:ok, get_system_state()}
     rescue
-      e -> {:error, {:system_state_error, e}}
+      e in [RuntimeError, ArgumentError, ErlangError] -> {:error, {:system_state_error, e}}
     end
   end
 
@@ -789,7 +789,7 @@ defmodule Prismatic.Cognition do
          }}
     end
   rescue
-    _ ->
+    _e in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
       # Fallback if registry query fails
       {:ok,
        %{
@@ -803,7 +803,7 @@ defmodule Prismatic.Cognition do
     # Integrate with Traits context
     Prismatic.Traits.list_entity_traits(entity_type, entity_id)
   rescue
-    _ ->
+    _e in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
       # Fallback to empty list if Traits context not available
       []
   end
@@ -812,7 +812,7 @@ defmodule Prismatic.Cognition do
     # Integrate with Modalities context
     Prismatic.Modalities.get_entity_state(entity_type, entity_id)
   rescue
-    _ ->
+    _e in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
       # Fallback to empty map if Modalities context not available
       %{}
   end
@@ -851,7 +851,7 @@ defmodule Prismatic.Cognition do
         []
     end
   rescue
-    _ ->
+    _e in [Ecto.QueryError, DBConnection.ConnectionError, RuntimeError, ArgumentError] ->
       # Fallback to empty list if query fails
       []
   end
@@ -862,7 +862,7 @@ defmodule Prismatic.Cognition do
       false -> :stopped
     end
   rescue
-    _ -> :unknown
+    _e in [RuntimeError, ArgumentError, UndefinedFunctionError] -> :unknown
   end
 
   defp get_blackboard_frame(frame_id) do
@@ -872,7 +872,7 @@ defmodule Prismatic.Cognition do
       frame -> {:ok, frame}
     end
   rescue
-    _ -> {:error, :blackboard_unavailable}
+    _e in [RuntimeError, ArgumentError, ErlangError] -> {:error, :blackboard_unavailable}
   end
 
   defp get_frame_relationships(frame) do
@@ -1171,7 +1171,7 @@ defmodule Prismatic.Cognition do
       }
     end)
   rescue
-    _ ->
+    _e in [Ecto.QueryError, DBConnection.ConnectionError, RuntimeError, ArgumentError] ->
       # Fallback if query fails
       []
   end
@@ -1193,7 +1193,7 @@ defmodule Prismatic.Cognition do
         end)
     end
   rescue
-    _ -> []
+    _e in [Ecto.QueryError, Ecto.NoResultsError, DBConnection.ConnectionError, RuntimeError] -> []
   end
 
   defp calculate_time_range(opts) do
@@ -1344,7 +1344,7 @@ defmodule Prismatic.Cognition do
           )
       end
     rescue
-      _ -> []
+      _e in [RuntimeError, ArgumentError, ErlangError] -> []
     end
   end
 
@@ -1407,7 +1407,7 @@ defmodule Prismatic.Cognition do
       }
     end
   rescue
-    _ ->
+    _e in [Ecto.QueryError, DBConnection.ConnectionError, RuntimeError, ArgumentError] ->
       # Fallback to empty state
       %{
         traits: [],
@@ -1608,7 +1608,13 @@ defmodule Prismatic.Cognition do
          timeframe: timeframe
        }}
     rescue
-      _ ->
+      _e in [
+        Ecto.QueryError,
+        DBConnection.ConnectionError,
+        RuntimeError,
+        ArgumentError,
+        ArithmeticError
+      ] ->
         # Fallback if queries fail
         {:ok,
          %{
@@ -1633,7 +1639,8 @@ defmodule Prismatic.Cognition do
       process_count: :erlang.system_info(:process_count)
     }
   rescue
-    _ -> %{error: "system_state_unavailable"}
+    _e in [RuntimeError, ArgumentError, UndefinedFunctionError, ErlangError] ->
+      %{error: "system_state_unavailable"}
   end
 
   defp capture_all_societies(include_history) do

@@ -851,7 +851,7 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
 
   defp propagation_result_class(entry) do
     results = Map.get(entry, :results) || []
-    total = Enum.count(results)
+    total = length(results)
     failed = Enum.count(results, fn {_, r} -> r != :ok end)
 
     cond do
@@ -864,7 +864,7 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
   defp propagation_result_label(entry) do
     results = Map.get(entry, :results) || []
     successful = Enum.count(results, fn {_, r} -> r == :ok end)
-    total = Enum.count(results)
+    total = length(results)
 
     "#{successful}/#{total}"
   end

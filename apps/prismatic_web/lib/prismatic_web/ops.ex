@@ -26,6 +26,7 @@ defmodule PrismaticWeb.Ops do
     base_query
     |> apply_user_permissions(user)
     |> apply_filters(filters)
+    |> limit(1_000)
     |> Repo.all()
   end
 

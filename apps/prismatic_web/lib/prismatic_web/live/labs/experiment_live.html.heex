@@ -156,7 +156,7 @@
             </div>
             
 <!-- Execution History -->
-            <%= if length(@execution_history) > 0 do %>
+            <%= if @execution_history != [] do %>
               <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-6">
                 <h3 class="text-lg font-bold text-white mb-4">Execution History</h3>
                 <div class="space-y-3 max-h-96 overflow-y-auto">

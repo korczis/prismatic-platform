@@ -238,7 +238,7 @@ defmodule Mix.Tasks.Prismatic.Osint.European.Deploy do
       Enum.join(countries, ",")
     ])
   rescue
-    _ ->
+    _e in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
       IO.puts("  📰 European Periodicals: Using simulated deployment")
   end
 

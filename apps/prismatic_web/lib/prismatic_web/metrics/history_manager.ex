@@ -445,7 +445,7 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
     Logger.debug("[HistoryManager] Recorded #{normalized_name}=#{value}")
     :ok
   rescue
-    error ->
+    error in [ArgumentError, RuntimeError, ErlangError] ->
       Logger.error("[HistoryManager] Failed to record metric: #{inspect(error)}")
       {:error, error}
   end
@@ -472,7 +472,7 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
       {:ok, entries}
     end
   rescue
-    error ->
+    error in [ArgumentError, RuntimeError, ErlangError] ->
       Logger.error("[HistoryManager] Failed to get history: #{inspect(error)}")
       {:error, error}
   end
@@ -545,7 +545,7 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
         {:error, reason}
     end
   rescue
-    error ->
+    error in [ArgumentError, RuntimeError, ArithmeticError, FunctionClauseError] ->
       Logger.error("[HistoryManager] Trend analysis failed: #{inspect(error)}")
       {:error, error}
   end
@@ -580,7 +580,7 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
 
     {:ok, metrics_summary}
   rescue
-    error ->
+    error in [ArgumentError, RuntimeError, ErlangError, ArithmeticError] ->
       Logger.error("[HistoryManager] Summary generation failed: #{inspect(error)}")
       {:error, error}
   end
@@ -613,7 +613,7 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
     Logger.info("[HistoryManager] Saved #{length(all_data)} entries to #{filename}")
     :ok
   rescue
-    error ->
+    error in [File.Error, Jason.EncodeError, RuntimeError, ArgumentError] ->
       Logger.debug("[HistoryManager] Session save failed: #{inspect(error)}")
       {:error, error}
   end
@@ -657,7 +657,7 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
         {:ok, 0}
     end
   rescue
-    error ->
+    error in [File.Error, Jason.DecodeError, RuntimeError, ArgumentError] ->
       Logger.warning("[HistoryManager] Session load failed, starting fresh: #{inspect(error)}")
       {:ok, 0}
   end
@@ -730,7 +730,7 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
       Logger.debug("[HistoryManager] Removed #{entries_to_remove} old entries for #{metric_name}")
     end
   rescue
-    error ->
+    error in [ArgumentError, RuntimeError, ErlangError] ->
       # Self-contained error handling prevents cascading into WarningAggregator.
       # Log at debug level to avoid triggering self-healing feedback loops.
       Logger.debug("[HistoryManager] Buffer limit enforcement skipped: #{inspect(error)}")

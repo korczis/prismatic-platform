@@ -452,7 +452,7 @@ defmodule PrismaticWeb.Metrics.PluginSystem do
             {:error, reason} -> {[{:error, handler_id, reason} | acc], errors + 1}
           end
         rescue
-          e ->
+          e in [RuntimeError, ArgumentError, FunctionClauseError] ->
             Logger.warning("[PluginSystem] Hook #{hook_name}:#{handler_id} error: #{inspect(e)}")
             {[{:error, handler_id, e} | acc], errors + 1}
         end
@@ -479,7 +479,7 @@ defmodule PrismaticWeb.Metrics.PluginSystem do
     behaviours = :attributes |> module.__info__() |> Keyword.get_values(:behaviour) |> List.flatten()
     PrismaticWeb.Metrics.PluginBehaviour in behaviours
   rescue
-    _ -> false
+    _e in [UndefinedFunctionError, ArgumentError, RuntimeError] -> false
   end
 
   defp do_check_compatibility(plugin_module) do
@@ -495,7 +495,8 @@ defmodule PrismaticWeb.Metrics.PluginSystem do
       {:incompatible, "Requires #{requirement}, current is #{current_version}"}
     end
   rescue
-    e -> {:incompatible, "Error checking: #{inspect(e)}"}
+    e in [UndefinedFunctionError, RuntimeError, ArgumentError, FunctionClauseError] ->
+      {:incompatible, "Error checking: #{inspect(e)}"}
   end
 
   defp check_dependencies([], _state), do: :ok

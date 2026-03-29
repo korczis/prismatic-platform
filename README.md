@@ -212,7 +212,7 @@ just validate-doctrine  # 18-pillar doctrine validation
 
 ### Quality Gates
 
-Every commit passes through 21 pre-commit hooks enforcing 18 doctrine pillars:
+Every commit passes through pre-commit hooks enforcing 9 blocking doctrine pillars (17 in CI):
 
 | Pillar | What It Enforces |
 |--------|-----------------|
@@ -356,7 +356,7 @@ prismatic-platform/
 │   ├── skills/                 # 340+ slash commands
 │   ├── workflows/              # 43 workflows
 │   └── AGENT_REGISTRY.md       # Agent catalog
-├── .githooks/                  # 21 pre-commit hooks
+├── .githooks/                  # Pre-commit hooks (9 blocking pillars)
 │   └── pre-commit.d/           # Hook scripts
 ├── docs/                       # Developer documentation
 │   ├── development/            # Best practices guide
@@ -403,7 +403,7 @@ git checkout -b feature/your-feature
 just quality                    # Must pass
 mix test                        # Must pass
 
-# Commit (pre-commit hooks enforce 7 blocking pillars; CI enforces all 17 implemented pillars)
+# Commit (pre-commit hooks enforce 9 blocking pillars; CI enforces all 17 implemented pillars)
 git commit -m "feat(scope): description"
 ```
 

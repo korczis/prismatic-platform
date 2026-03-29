@@ -1322,14 +1322,14 @@ defmodule PrismaticWeb.AgentRegistryLive do
   end
 
   defp get_pagination_info(agents, page, per_page) do
-    total = Enum.count(agents)
+    total = length(agents)
     start_item = (page - 1) * per_page + 1
     end_item = min(page * per_page, total)
     "#{start_item}-#{end_item} of #{total}"
   end
 
   defp get_total_pages(agents, per_page) do
-    total = Enum.count(agents)
+    total = length(agents)
     ceil(total / per_page)
   end
 

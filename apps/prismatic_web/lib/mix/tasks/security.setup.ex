@@ -113,7 +113,7 @@ defmodule Mix.Tasks.Security.Setup do
         Mix.shell().info("   Run: mix users.create_admin --email admin@example.com")
     end
   rescue
-    e ->
+    e in [RuntimeError, ArgumentError, Ecto.QueryError, DBConnection.ConnectionError] ->
       Mix.shell().error("   ⚠️  Error checking users: #{inspect(e)}")
       Mix.shell().info("   Run: mix users.create_admin --email admin@example.com")
   end

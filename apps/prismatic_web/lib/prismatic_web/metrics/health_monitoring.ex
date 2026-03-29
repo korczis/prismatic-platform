@@ -473,7 +473,7 @@ defmodule PrismaticWeb.Metrics.HealthMonitoring do
           try do
             component.check_fn.()
           rescue
-            e ->
+            e in [RuntimeError, ArgumentError, FunctionClauseError, ErlangError] ->
               {:unhealthy, %{error: inspect(e)}}
           end
 

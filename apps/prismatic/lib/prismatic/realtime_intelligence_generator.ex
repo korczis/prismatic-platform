@@ -534,7 +534,7 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
         max_processes = :erlang.system_info(:process_limit)
         Float.round(process_count / max_processes * 100, 1)
 
-      e ->
+      e in [RuntimeError, ArgumentError, ErlangError] ->
         Logger.warning("[Intelligence] Unexpected error calculating system load: #{inspect(e)}")
         0.0
     end
@@ -546,7 +546,7 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
       # Call the registry to get actual agent count
       GenServer.call(pid, :get_agent_count, 1000)
     rescue
-      _ ->
+      _e in [RuntimeError, ArgumentError] ->
         # Fallback to process count if specific call fails
         case :erlang.process_info(pid, :dictionary) do
           {:dictionary, dict} ->
@@ -584,7 +584,7 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
         pid -> get_registry_count(pid)
       end
     rescue
-      _ -> 0
+      _e in [RuntimeError, ArgumentError] -> 0
     end
   end
 
@@ -604,7 +604,7 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
       end
     rescue
       # Catch any error including ArgumentError for unknown registry
-      _ -> 0
+      _e in [RuntimeError, ArgumentError] -> 0
     catch
       # Handle exit signals from registry calls
       :exit, _ -> 0

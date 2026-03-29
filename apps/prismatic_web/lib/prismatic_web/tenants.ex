@@ -42,6 +42,7 @@ defmodule PrismaticWeb.Tenants do
     Tenant
     |> apply_filters(opts)
     |> order_by([t], desc: t.inserted_at)
+    |> limit(1_000)
     |> Repo.all()
   end
 
@@ -555,6 +556,7 @@ defmodule PrismaticWeb.Tenants do
     |> where([t], t.lifecycle_state == :trial)
     |> where([t], t.trial_ends_at < ^current_time)
     |> order_by([t], asc: t.trial_ends_at)
+    |> limit(1_000)
     |> Repo.all()
   end
 
@@ -580,6 +582,7 @@ defmodule PrismaticWeb.Tenants do
     |> where([t], t.trial_ends_at <= ^expiry_threshold)
     |> where([t], t.trial_ends_at >= ^DateTime.truncate(DateTime.utc_now(), :second))
     |> order_by([t], asc: t.trial_ends_at)
+    |> limit(1_000)
     |> Repo.all()
   end
 

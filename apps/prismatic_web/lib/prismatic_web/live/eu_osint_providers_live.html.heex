@@ -184,7 +184,7 @@
               aria-expanded={@show_suggestions}
               autocomplete="off"
             />
-            <%= if @show_suggestions && length(@search_suggestions) > 0 do %>
+            <%= if @show_suggestions && @search_suggestions != [] do %>
               <div
                 id="search-suggestions"
                 role="listbox"
@@ -618,7 +618,7 @@
       </div>
       
 <!-- Empty State -->
-      <%= if length(@providers) == 0 do %>
+      <%= if @providers == [] do %>
         <div class="bg-white/[0.03]-lg rounded-lg border-2 border-dashed border-white/10 bg-white/[0.03] border-white/5 p-12">
           <div class="text-center">
             <svg
@@ -660,7 +660,7 @@
       <% end %>
       
 <!-- Provider Cards/List -->
-      <%= if length(@providers) > 0 && @view_mode == "tiles" do %>
+      <%= if @providers != [] && @view_mode == "tiles" do %>
         <!-- Tiles View (macOS Finder-style square tiles) -->
         <div
           class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 2xl:grid-cols-8 gap-4"
@@ -713,7 +713,7 @@
         </div>
       <% end %>
 
-      <%= if length(@providers) > 0 && @view_mode == "table" do %>
+      <%= if @providers != [] && @view_mode == "table" do %>
         <!-- Table View -->
         <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5 overflow-hidden">
           <div class="overflow-x-auto">
@@ -875,7 +875,7 @@
         </div>
       <% end %>
 
-      <%= if length(@providers) > 0 && @view_mode == "list" do %>
+      <%= if @providers != [] && @view_mode == "list" do %>
         <!-- Compact Title List View -->
         <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
           <div class="divide-y divide-white/5">

@@ -137,7 +137,7 @@
       <span class="ml-3 text-gray-400">Searching entities...</span>
     </div>
   <% else %>
-    <%= if length(@entities) > 0 do %>
+    <%= if @entities != [] do %>
       <!-- Results Header -->
       <div class="mb-4 flex items-center justify-between">
         <p class="text-sm text-gray-400">

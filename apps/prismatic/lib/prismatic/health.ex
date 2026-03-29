@@ -159,7 +159,8 @@ defmodule Prismatic.Health do
         {:error, reason} -> {:error, reason}
       end
     rescue
-      e -> {:error, e}
+      e in [DBConnection.ConnectionError, Postgrex.Error, RuntimeError, ArgumentError] ->
+        {:error, e}
     end
   end
 
@@ -182,13 +183,13 @@ defmodule Prismatic.Health do
         timeout -> {:error, :timeout}
       end
     rescue
-      e -> {:error, e}
+      e in [ArgumentError, RuntimeError] -> {:error, e}
     after
       # Cleanup - unsubscribe if still subscribed
       try do
         Phoenix.PubSub.unsubscribe(Prismatic.PubSub, "health_check_*")
       rescue
-        _ -> :ok
+        _e in [ArgumentError] -> :ok
       end
     end
   end
@@ -206,7 +207,8 @@ defmodule Prismatic.Health do
           {:error, exception} -> {:error, exception}
         end
       rescue
-        _ -> {:unknown, "Meilisearch client not available"}
+        _e in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
+          {:unknown, "Meilisearch client not available"}
       end
     else
       {:unknown, "Meilisearch not configured"}
@@ -247,7 +249,8 @@ defmodule Prismatic.Health do
           _other -> :ok
         end
       rescue
-        e -> {:error, "KuzuDB health check failed: #{inspect(e)}"}
+        e in [RuntimeError, ArgumentError, UndefinedFunctionError, ErlangError] ->
+          {:error, "KuzuDB health check failed: #{inspect(e)}"}
       catch
         :exit, {:timeout, _} -> {:error, "KuzuDB health check timeout"}
       end
@@ -278,7 +281,8 @@ defmodule Prismatic.Health do
             end
         end
       rescue
-        e -> {:unknown, "Redis check failed: #{inspect(e)}"}
+        e in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
+          {:unknown, "Redis check failed: #{inspect(e)}"}
       catch
         :exit, reason -> {:unknown, "Redis check exit: #{inspect(reason)}"}
       end
@@ -302,7 +306,8 @@ defmodule Prismatic.Health do
             {:error, reason} -> {:error, reason}
           end
         rescue
-          _ -> {:unknown, "Blackboard not available"}
+          _e in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
+            {:unknown, "Blackboard not available"}
         end
       else
         {:unknown, "Blackboard not configured"}
@@ -372,7 +377,7 @@ defmodule Prismatic.Health do
 
       :ok
     rescue
-      error ->
+      error in [ArgumentError, RuntimeError] ->
         Logger.warning(
           "Failed to emit telemetry event for component status update: #{inspect(error)}"
         )
@@ -409,7 +414,7 @@ defmodule Prismatic.Health do
 
       :ok
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError] ->
         Logger.error("Failed to restart health checks: #{inspect(error)}")
         {:error, error}
     end

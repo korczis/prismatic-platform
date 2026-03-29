@@ -31,6 +31,7 @@ defmodule PrismaticWeb.LearnRouterLive do
 
   @supported_types ~w(glossary case concept pattern algorithm)
   @supported_modes ~w(auto academy labs both)
+  @tab_ids ~w(understanding try)
 
   @doc "Mount the learn router LiveView with type/slug parameters."
   @spec mount(map(), map(), Socket.t()) :: {:ok, Socket.t()}
@@ -103,8 +104,26 @@ defmodule PrismaticWeb.LearnRouterLive do
      |> assign(:supported_types, @supported_types)}
   end
 
+  def handle_params(params, _uri, socket) do
+    # Only update tab from URL params; type/slug handled in mount
+    if Map.has_key?(socket.assigns, :learn_target) do
+      default_tab = get_default_tab(Map.get(socket.assigns, :resolved_mode, "academy"))
+      tab = Map.get(params, "tab", default_tab)
+      tab = if tab in @tab_ids, do: tab, else: default_tab
+      {:noreply, assign(socket, :current_tab, tab)}
+    else
+      {:noreply, socket}
+    end
+  end
+
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
-    {:noreply, assign(socket, :current_tab, tab)}
+    tab = if tab in @tab_ids, do: tab, else: "understanding"
+    %{type: type, slug: slug} = socket.assigns.learn_target
+
+    {:noreply,
+     socket
+     |> assign(:current_tab, tab)
+     |> push_patch(to: "/learn/#{type}/#{slug}?tab=#{tab}")}
   end
 
   def handle_event("switch_mode", %{"mode" => mode}, socket) when mode in @supported_modes do

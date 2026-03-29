@@ -192,7 +192,7 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIAdapter do
       try do
         make_streaming_request(url, payload, config)
       rescue
-        error -> {:error, {:streaming_failed, error}}
+        error in [RuntimeError, ArgumentError, ErlangError, Jason.DecodeError] -> {:error, {:streaming_failed, error}}
       end
 
     case result do

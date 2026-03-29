@@ -394,7 +394,7 @@ defmodule PrismaticApi.Security.RateLimiter do
       [] -> conn.remote_ip |> :inet.ntoa() |> to_string()
     end
   rescue
-    _ -> "unknown"
+    _e in [ArgumentError, RuntimeError] -> "unknown"
   end
 
   defp get_remaining(_identifier, config) do

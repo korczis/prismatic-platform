@@ -1183,7 +1183,8 @@ defmodule Prismatic.Modalities do
             new_value: me.new_value,
             inserted_at: me.inserted_at
           },
-          order_by: [asc: me.inserted_at]
+          order_by: [asc: me.inserted_at],
+          limit: 1000
         )
         |> Repo.all()
 
@@ -1225,7 +1226,7 @@ defmodule Prismatic.Modalities do
           end
       end
     rescue
-      _ ->
+      _e in [ArithmeticError, ArgumentError, RuntimeError, Ecto.QueryError] ->
         # Fallback on error
         0.3
     end
@@ -1282,7 +1283,7 @@ defmodule Prismatic.Modalities do
           end
       end
     rescue
-      _error ->
+      _error in [ArgumentError, RuntimeError, Ecto.QueryError, ErlangError] ->
         # Fallback on any error
         DateTime.add(
           DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
@@ -1323,7 +1324,13 @@ defmodule Prismatic.Modalities do
         0.0
       end
     rescue
-      _ ->
+      _e in [
+        ArithmeticError,
+        ArgumentError,
+        RuntimeError,
+        Ecto.QueryError,
+        DBConnection.ConnectionError
+      ] ->
         # Fallback on error
         5.2
     end
@@ -1340,7 +1347,7 @@ defmodule Prismatic.Modalities do
 
       Float.round(stability, 2)
     rescue
-      _ ->
+      _e in [ArithmeticError, ArgumentError, RuntimeError] ->
         # Fallback on error
         0.8
     end
@@ -1380,7 +1387,8 @@ defmodule Prismatic.Modalities do
                 inserted_at: me.inserted_at,
                 modality_id: me.modality_id
               },
-              order_by: [asc: me.inserted_at]
+              order_by: [asc: me.inserted_at],
+              limit: 1000
             )
             |> Repo.all()
 
@@ -1448,7 +1456,7 @@ defmodule Prismatic.Modalities do
           end)
       end
     rescue
-      _ ->
+      _e in [ArgumentError, RuntimeError, Ecto.QueryError, DBConnection.ConnectionError] ->
         # Fallback to empty bins on error
         Enum.map(time_bins, fn bin_start ->
           %{

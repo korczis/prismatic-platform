@@ -449,7 +449,7 @@ defmodule PrismaticWeb.PromptLibrary do
     |> maybe_apply_offset(Map.get(opts, :offset))
   end
 
-  defp maybe_apply_limit(query, nil), do: query
+  defp maybe_apply_limit(query, nil), do: from(q in query, limit: 1000)
 
   defp maybe_apply_limit(query, limit) when is_integer(limit) do
     from(q in query, limit: ^limit)
@@ -517,7 +517,7 @@ defmodule PrismaticWeb.PromptLibrary do
         {:error, reason}
     end
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError, Ecto.QueryError, DBConnection.ConnectionError, KeyError] ->
       Logger.error("Error in create_or_update_version: #{inspect(error)}",
         slug: slug,
         stacktrace: __STACKTRACE__
@@ -553,7 +553,7 @@ defmodule PrismaticWeb.PromptLibrary do
 
     {:ok, version_record}
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError, KeyError] ->
       {:error, Exception.message(error)}
   end
 

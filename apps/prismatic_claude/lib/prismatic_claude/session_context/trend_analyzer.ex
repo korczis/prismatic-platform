@@ -355,7 +355,8 @@ defmodule PrismaticClaude.SessionContext.TrendAnalyzer do
       Repo.all(
         from s in SessionMetadata,
           where: s.session_date >= ^start_date and s.session_date <= ^end_date,
-          order_by: [asc: s.session_date]
+          order_by: [asc: s.session_date],
+          limit: 1000
       )
 
     {:ok, sessions}

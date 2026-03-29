@@ -479,7 +479,7 @@ defmodule PrismaticWeb.Metrics.PerformanceMonitor do
         issues
       end
 
-    issues_count = Enum.count(issues)
+    issues_count = length(issues)
 
     case issues_count do
       0 -> {:ok, []}
@@ -493,7 +493,7 @@ defmodule PrismaticWeb.Metrics.PerformanceMonitor do
   end
 
   defp compute_latency_percentiles([_ | _] = samples) do
-    sample_count = Enum.count(samples)
+    sample_count = length(samples)
 
     %{
       p50: percentile(samples, 50),
@@ -509,7 +509,7 @@ defmodule PrismaticWeb.Metrics.PerformanceMonitor do
 
   defp percentile([_ | _] = samples, p) do
     sorted = Enum.sort(samples)
-    sorted_count = Enum.count(sorted)
+    sorted_count = length(sorted)
     index = round(p / 100 * (sorted_count - 1))
     Enum.at(sorted, index)
   end

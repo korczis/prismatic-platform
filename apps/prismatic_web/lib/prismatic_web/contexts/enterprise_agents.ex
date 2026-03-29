@@ -258,7 +258,8 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
     query =
       from(a in AgentRegistry,
         where: a.status in ["active", "busy"],
-        order_by: [desc: a.last_execution_at]
+        order_by: [desc: a.last_execution_at],
+        limit: 1000
       )
 
     agents = Repo.all(query)
@@ -373,7 +374,8 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
       from(a in AgentRegistry,
         where:
           ilike(a.specialization_domain, ^"%#{domain}%") or
-            ilike(fragment("?::text", a.capabilities), ^"%#{domain}%")
+            ilike(fragment("?::text", a.capabilities), ^"%#{domain}%"),
+        limit: 1000
       )
 
     Repo.all(query)
@@ -382,7 +384,8 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
   defp get_agents_by_specialization(specialization) do
     query =
       from(a in AgentRegistry,
-        where: ilike(a.specialization_domain, ^"%#{specialization}%")
+        where: ilike(a.specialization_domain, ^"%#{specialization}%"),
+        limit: 1000
       )
 
     Repo.all(query)

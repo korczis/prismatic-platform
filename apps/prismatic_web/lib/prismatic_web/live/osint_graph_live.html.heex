@@ -565,7 +565,7 @@
     
 <!-- Selection Info Panel -->
     <div
-      :if={length(@selected_nodes) > 0}
+      :if={@selected_nodes != []}
       class="absolute bottom-4 left-4 bg-white/[0.03] border border-white/10 rounded-lg shadow-lg p-4 max-w-sm z-40"
     >
       <h3 class="font-medium text-white mb-2">

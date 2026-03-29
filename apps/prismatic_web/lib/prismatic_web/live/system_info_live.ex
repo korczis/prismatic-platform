@@ -7,6 +7,8 @@ defmodule PrismaticWeb.SystemInfoLive do
 
   use PrismaticWeb, :live_view
 
+  @tab_ids ~w(version changelog tests coverage docs)
+
   @impl true
   @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
@@ -20,9 +22,22 @@ defmodule PrismaticWeb.SystemInfoLive do
   end
 
   @impl true
+  @spec handle_params(map(), binary(), term()) :: term()
+  def handle_params(params, _uri, socket) do
+    tab = Map.get(params, "tab", "version")
+    tab = if tab in @tab_ids, do: tab, else: "version"
+    {:noreply, assign(socket, :active_tab, tab)}
+  end
+
+  @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_tab", %{"tab" => tab}, socket) do
-    {:noreply, assign(socket, :active_tab, tab)}
+    tab = if tab in @tab_ids, do: tab, else: "version"
+
+    {:noreply,
+     socket
+     |> assign(:active_tab, tab)
+     |> push_patch(to: "/hub/system/info?tab=#{tab}")}
   end
 
   defp load_system_info(socket) do

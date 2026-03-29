@@ -533,7 +533,8 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
     members = from(n in "cluster_nodes",
       where: n.status in ["healthy", "degraded"],
       where: is_nil(n.left_at),
-      select: n.id
+      select: n.id,
+      limit: 1000
     )
     |> Repo.all()
 
@@ -795,7 +796,8 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
       select: %{
         id: n.id,
         status: n.status
-      }
+      },
+      limit: 1000
     )
     |> Repo.all()
 

@@ -175,7 +175,8 @@ defmodule PrismaticClaude.SessionContext.EdgeProcessor do
         region: n.region,
         zone: n.zone,
         current_load: n.current_load
-      }
+      },
+      limit: 1000
     )
     |> Repo.all()
 

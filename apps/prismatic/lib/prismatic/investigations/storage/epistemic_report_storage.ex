@@ -184,7 +184,7 @@ defmodule Prismatic.Investigations.Storage.EpistemicReportStorage do
       if limit = Keyword.get(opts, :limit) do
         limit(query, ^limit)
       else
-        query
+        limit(query, 1000)
       end
 
     Repo.all(query)
@@ -216,7 +216,7 @@ defmodule Prismatic.Investigations.Storage.EpistemicReportStorage do
       if limit = Keyword.get(opts, :limit) do
         limit(base_query, ^limit)
       else
-        base_query
+        limit(base_query, 1000)
       end
 
     Repo.all(base_query)

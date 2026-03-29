@@ -397,7 +397,8 @@ defmodule Prismatic.Scoring do
 
     {:ok, chart_data}
   rescue
-    error -> {:error, {:dashboard_heatmap_error, error}}
+    error in [RuntimeError, ArgumentError, ArithmeticError, KeyError] ->
+      {:error, {:dashboard_heatmap_error, error}}
   end
 
   ## Private Helper Functions

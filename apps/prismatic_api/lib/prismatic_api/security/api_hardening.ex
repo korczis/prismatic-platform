@@ -63,9 +63,11 @@ defmodule PrismaticApi.Security.ApiHardening do
   }
 
   @impl true
+  @spec init(keyword()) :: keyword()
   def init(opts), do: opts
 
   @impl true
+  @spec call(Plug.Conn.t(), keyword()) :: Plug.Conn.t()
   def call(conn, opts) do
     conn
     |> assign(:api_security_start, System.monotonic_time(:microsecond))
@@ -461,7 +463,7 @@ defmodule PrismaticApi.Security.ApiHardening do
       {:error, _} -> {:error, :invalid_token}
     end
   rescue
-    _ -> {:error, :invalid_token}
+    _e in [RuntimeError, ArgumentError, UndefinedFunctionError] -> {:error, :invalid_token}
   end
 
   defp validate_api_key(conn, user_id) do

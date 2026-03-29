@@ -155,7 +155,7 @@ defmodule PrismaticWeb.Schemas.LlmAgents do
   """
   @spec list_active_agents() :: list()
   def list_active_agents do
-    Repo.all(from(a in __MODULE__, where: a.is_active == true))
+    Repo.all(from(a in __MODULE__, where: a.is_active == true, limit: 1_000))
   end
 
   @doc """
@@ -163,6 +163,6 @@ defmodule PrismaticWeb.Schemas.LlmAgents do
   """
   @spec list_agents_by_society(term()) :: list()
   def list_agents_by_society(society_id) do
-    Repo.all(from(a in __MODULE__, where: a.society_id == ^society_id and a.is_active == true))
+    Repo.all(from(a in __MODULE__, where: a.society_id == ^society_id and a.is_active == true, limit: 1_000))
   end
 end

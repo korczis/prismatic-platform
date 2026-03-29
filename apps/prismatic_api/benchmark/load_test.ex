@@ -294,7 +294,9 @@ defmodule PrismaticApi.Benchmark.LoadTest do
         _ -> :unknown
       end
     rescue
-      _ -> :error
+      e in [RuntimeError, ArgumentError, FunctionClauseError] ->
+        Logger.debug("Load test request classification failed: #{inspect(e)}")
+        :error
     catch
       _, _ -> :error
     end
@@ -363,7 +365,9 @@ defmodule PrismaticApi.Benchmark.LoadTest do
   defp ensure_started do
     Application.ensure_all_started(:prismatic_api)
   rescue
-    _ -> :ok
+    e in [RuntimeError, ArgumentError] ->
+      Logger.debug("Failed to start prismatic_api: #{inspect(e)}")
+      :ok
   end
 end
 

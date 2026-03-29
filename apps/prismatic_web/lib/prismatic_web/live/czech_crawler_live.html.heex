@@ -423,7 +423,7 @@
       </div>
     </div>
 
-    <%= if length(@dashboard_data.recent_activities) > 0 do %>
+    <%= if @dashboard_data.recent_activities != [] do %>
       <div class="mt-8">
         <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5">
           <div class="p-6">

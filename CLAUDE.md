@@ -458,7 +458,7 @@ Code.eval_string(user_code)          # ❌ Arbitrary code execution
             <svg class="w-4 h-4 me-2 mt-1 text-green-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                 <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
             </svg>
-            <span><strong>Automatic Validation Pipeline</strong>: Continuous claim-evidence validation with automatic correction</span>
+            <span><strong>Validation Pipeline</strong>: Batch claim-evidence validation in CI via <code>mix truth.validate</code> and <code>mix check.consistency</code></span>
         </li>
         <li class="flex items-start">
             <svg class="w-4 h-4 me-2 mt-1 text-green-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">

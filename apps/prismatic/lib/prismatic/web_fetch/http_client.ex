@@ -781,7 +781,7 @@ defmodule Prismatic.WebFetch.HttpClient do
       e in [ArgumentError, FunctionClauseError] ->
         {:error, {:argument_error, e}}
 
-      e ->
+      e in [RuntimeError, ErlangError] ->
         {:error, {:exception, e}}
     end
   end
@@ -1048,7 +1048,7 @@ defmodule Prismatic.WebFetch.HttpClient do
     :ets.update_counter(:http_client_metrics, counter_name, {2, 1}, {counter_name, 0})
     :ok
   rescue
-    _ -> :ok
+    _e in [ArgumentError] -> :ok
   end
 
   @spec get_counter(atom()) :: integer()
@@ -1060,7 +1060,7 @@ defmodule Prismatic.WebFetch.HttpClient do
       [] -> 0
     end
   rescue
-    _ -> 0
+    _e in [ArgumentError] -> 0
   end
 
   @spec record_response_time(integer()) :: :ok
@@ -1086,7 +1086,7 @@ defmodule Prismatic.WebFetch.HttpClient do
 
     :ok
   rescue
-    _ -> :ok
+    _e in [ArgumentError] -> :ok
   end
 
   @spec get_average_response_time() :: float()
@@ -1101,7 +1101,7 @@ defmodule Prismatic.WebFetch.HttpClient do
         0.0
     end
   rescue
-    _ -> 0.0
+    _e in [ArgumentError] -> 0.0
   end
 
   @spec ensure_metrics_table() :: :ok
