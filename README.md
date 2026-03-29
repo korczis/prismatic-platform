@@ -20,12 +20,12 @@ Prismatic is a monorepo intelligence platform with **94 OTP applications** in a 
 | Metric | Value |
 |--------|-------|
 | **Umbrella Apps** | 94 |
-| **Source Files** | 14,817 `.ex`/`.exs` files |
-| **Test Files** | 6,066 |
+| **Source Files** | 14,978 `.ex`/`.exs` files |
+| **Test Files** | 6,330 |
 | **AIAD Agents** | 552 |
 | **AIAD Commands** | 228 |
-| **Mix Task Files** | 506 |
-| **Pre-commit Hooks** | 21 scripts |
+| **Mix Task Files** | 448 |
+| **Pre-commit Hooks** | 9 scripts |
 | **Hex Dependencies** | 237 |
 | **Elixir** | 1.19+ / OTP 28 |
 | **Health Score** | Run `mix health.score` for current value |
@@ -277,7 +277,7 @@ The platform uses [AIAD (AI-Assisted Development)](.aiad/README.md) — a vendor
 ├── commands/   # 228 command definitions (.cmd.md)
 ├── doctrine/   # Enforcement doctrines
 ├── policies/   # Quality and compliance policies
-├── workflows/  # 79 workflow definitions
+├── workflows/  # 40 workflow definitions
 └── README.md   # AIAD standard documentation
 ```
 
@@ -354,7 +354,7 @@ prismatic-platform/
 ├── .claude/                    # Claude Code integration
 │   ├── modules/                # Modular documentation
 │   ├── skills/                 # 340+ slash commands
-│   ├── workflows/              # 43 workflows
+│   ├── workflows/              # 47 workflows
 │   └── AGENT_REGISTRY.md       # Agent catalog
 ├── .githooks/                  # Pre-commit hooks (9 blocking pillars)
 │   └── pre-commit.d/           # Hook scripts

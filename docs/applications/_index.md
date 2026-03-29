@@ -241,7 +241,7 @@ Applications are deeply integrated with the broader Prismatic ecosystem:
 
 - **[Knowledge Graph](@/glossary/knowledge-graph.md)** - 601+ interconnected concepts with hover-card definitions
 - **[Agent Registry](@/agents/_index.md)** - 1,090+ specialized agents with automatic discovery
-- **[Command System](@/commands/_index.md)** - 225+ operational commands for system management
+- **[Command System](@/commands/_index.md)** - 228 operational commands for system management
 - **[OSINT Integration](@/osint/_index.md)** - 120+ intelligence tools across 7 categories
 - **[Academy Modules](@/academy/_index.md)** - 45+ educational components with interactive labs
 

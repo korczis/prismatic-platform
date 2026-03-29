@@ -37,7 +37,7 @@
   - `apps/prismatic/lib/prismatic/mcp/claude/commands.ex`
 - **Issue**: GitTrees failure preventing agent/command loading
 - **Fix**: Added filesystem fallback when GitTrees fails
-- **Result**: Should now load 1,090+ agents and 225+ commands
+- **Result**: Should now load 552 agents and 228 commands
 
 ## 🚀 Deployment Steps
 
@@ -174,7 +174,7 @@ fly secrets set SKIP_BILLING_VALIDATION=true -a prismatic-reality
 ✅ **Dashboard cache operates without ETS errors**
 ✅ **Payment system validation passes or skips gracefully**
 ✅ **Meilisearch connections handled with retries**
-✅ **AIAD system loads agents and commands (1,090+ agents, 225+ commands)**
+✅ **AIAD system loads agents and commands (552 agents, 228 commands)**
 ✅ **No ArgumentError crashes in logs**
 ✅ **No startup validation failures**
 ✅ **All critical API endpoints respond**

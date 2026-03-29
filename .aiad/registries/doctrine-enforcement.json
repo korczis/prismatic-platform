@@ -276,7 +276,7 @@
     "partially_enforced": 10,
     "declarative_only": 1,
     "supplementary_hooks": 3,
-    "total_pre_commit_hooks": 21,
+    "total_pre_commit_hooks": 9,
     "hooks_with_pillar_mapping": 19,
     "hooks_without_pillar_mapping": 2,
     "ci_gates_total": 2,

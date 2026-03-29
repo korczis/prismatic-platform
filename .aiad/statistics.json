@@ -1,15 +1,15 @@
 {
-  "version": "5.0.0",
+  "version": "5.1.0",
   "counts": {
-    "total": 836,
-    "commands": 217,
-    "agents": 538,
-    "pipelines": 40,
-    "workflows": 28,
+    "total": 917,
+    "commands": 228,
+    "agents": 552,
+    "pipelines": 37,
+    "workflows": 87,
     "prompts": 13
   },
   "quality_metrics": {
-    "total": 836,
+    "total": 917,
     "with_version": 515,
     "with_description": 371
   },
@@ -22,7 +22,8 @@
     "storage": 26,
     "ai": 205,
     "development": 29,
-    "uncategorized": 142
+    "uncategorized": 223
   },
-  "generated_at": "2026-03-02T03:18:25.400666Z"
+  "generated_at": "2026-03-29T00:00:00.000000Z",
+  "method": "filesystem_scan"
 }

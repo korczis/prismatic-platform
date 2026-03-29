@@ -28,10 +28,10 @@ features = [
 [project.entity_counts]
 agents = 552
 commands = 228
-pipelines = 45
-workflows = 36
-prompts = 14
-total = 1414
+pipelines = 37
+workflows = 87
+prompts = 13
+total = 917
 
 # Meta-Evolution Configuration (v2.0.0 - Living Intelligence Standard)
 [meta_evolution]

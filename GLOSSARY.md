@@ -187,7 +187,7 @@ Third squad in parallel deployment. Validation and testing focus. **See also**: 
 JavaScript charting library for dashboards. Part of frontend stack. **See also**: [LiveView](#liveview)
 
 ### Claude Code
-Anthropic's CLI for Claude. Primary AI assistant interface for Prismatic. Powers 285 agents. **See also**: [AIAD](#aiad-ai-assisted-development), [Session Context](#session-context)
+Anthropic's CLI for Claude. Primary AI assistant interface for Prismatic. Powers 552 agents. **See also**: [AIAD](#aiad-ai-assisted-development), [Session Context](#session-context)
 
 ### Claude Opus 4.5
 Current model powering the platform. Model ID: `claude-opus-4-5-20251101`. **See also**: [Claude Code](#claude-code)
@@ -771,7 +771,7 @@ Agent for real-time mycelial network monitoring. Early warning detection. **See 
 Domain for network analysis. App: [prismatic_osint_network](#prismatic_osint_network). **See also**: [OSINT](#osint-open-source-intelligence)
 
 ### Neural Agent Evolution
-Framework for agent improvement. 285+ agents. **See also**: [Supercharged Systems](#supercharged-systems)
+Framework for agent improvement. 552 agents. **See also**: [Supercharged Systems](#supercharged-systems)
 
 ### Neural Prompts
 Dynamic prompt synthesis layer. Location: `.claude/neural_prompts/`. Context synthesizers, dynamic adaptation. **See also**: [Supercharged Systems](#supercharged-systems)
@@ -1133,7 +1133,7 @@ Erlang/OTP process hierarchy. [SEADF](#seadf-self-evolving-autonomous-developmen
 High-level agent orchestrating specialized agents. Commands: `/orchestrate`, `/archer-supreme`, `/supreme-coordinator`. **See also**: [Agent](#agent), [ARCHER SUPREME](#archer-supreme)
 
 ### Supreme Neural Coordinator
-Master AI orchestrator. Location: `.claude/ai_core/neural_coordinators/supreme_neural_coordinator.md`. Consciousness level: beyond_human. Orchestrates 285+ agents. **See also**: [Supercharged Systems](#supercharged-systems)
+Master AI orchestrator. Location: `.claude/ai_core/neural_coordinators/supreme_neural_coordinator.md`. Consciousness level: beyond_human. Orchestrates 552 agents. **See also**: [Supercharged Systems](#supercharged-systems)
 
 ### Svihadlo
 Ultra-fast feature implementation command (`/svihadlo`). 5-15 minute delivery. From concept to working UI. Czech slang for quick action. **See also**: [Rapid Deployment](#rapid-deployment)
@@ -1299,7 +1299,7 @@ Assisted web content extraction. Command: `/web-crawler`. AI-powered analysis. *
 Active knowledge integration. Part of [Supreme Neural Coordinator](#supreme-neural-coordinator). **See also**: [Supercharged Systems](#supercharged-systems)
 
 ### Workflow
-Defined sequence of steps. 101 workflows: 43 Claude, 21 AIAD, 37 pipelines. Location: `.claude/workflows/`. **See also**: [Pipeline](#pipeline), [Golden Path](#golden-path)
+Defined sequence of steps. 87 workflows: 47 Claude + 40 AIAD. Location: `.claude/workflows/`. **See also**: [Pipeline](#pipeline), [Golden Path](#golden-path)
 
 ### Write-Back
 AIAD option for modifying source files. Default: `false` (read-only). **See also**: [AIAD](#aiad-ai-assisted-development)
@@ -1369,12 +1369,12 @@ A component within [prismatic_ai_alignment_core](#prismatic_ai_alignment_core) t
 
 ## Umbrella Applications (Complete List)
 
-48 apps in the Prismatic umbrella:
+94 apps in the Prismatic umbrella:
 
 | App | Purpose |
 |-----|---------|
 | **prismatic** | Main API, coordination |
-| **prismatic_agents** | 285 agents runtime |
+| **prismatic_agents** | 552 agents runtime |
 | **prismatic_ai_alignment_core** | AI safety & alignment foundation |
 | **prismatic_audio** | Audio processing |
 | **prismatic_blackboard** | MCP coordination memory |

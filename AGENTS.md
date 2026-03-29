@@ -2,7 +2,7 @@
 
 **Version**: 14.2.0 (18-PILLAR DOCTRINE: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE)
 **Last Updated**: 2026-03-26
-**Stats**: 552 agents | 228 commands | 94 apps | 21 pre-commit hooks
+**Stats**: 552 agents | 228 commands | 94 apps | 9 pre-commit hooks
 
 <div class="flex p-4 mb-6 text-sm text-red-300 rounded-lg bg-red-900/50 border border-red-700" role="alert">
     <svg class="flex-shrink-0 inline w-4 h-4 me-3 mt-[2px]" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20">
@@ -618,7 +618,7 @@ constraints:
 
 - **[Platform Documentation](CLAUDE.md)** - Complete platform overview and capabilities
 - **[Command System](.claude/COMMAND_REGISTRY.md)** - 228 AIAD commands with agent integration
-- **[Workflow System](.claude/workflows/)** - 79 workflows leveraging agent coordination
+- **[Workflow System](.claude/workflows/)** - 87 workflows leveraging agent coordination (47 Claude + 40 AIAD)
 
 ### Operational Documentation
 
