@@ -25,21 +25,22 @@ defmodule PrismaticDd.DecisionEngine do
   - **Feedback loop**: Outcomes enable calibration over time
   """
 
-  require Logger
-
   import Ecto.Query
+
+  alias PrismaticDd.Decision.HypothesisEngine
+  alias PrismaticDd.Decision.RecommendationEngine
+  alias PrismaticDd.Decision.ScoringEngine
+  alias PrismaticDd.Schemas.DecisionCase
+  alias PrismaticDd.Schemas.EvidenceItem
+  alias PrismaticDd.Schemas.HypothesisRecord
+  alias PrismaticDd.Schemas.OutcomeRecord
+  alias PrismaticDd.Schemas.Recommendation
+  alias PrismaticDd.Schemas.ScoreCard
+
+  require Logger
 
   # Use the configured repo module via PrismaticDd.Repo.repo()
   defp repo, do: PrismaticDd.Repo.repo()
-  alias PrismaticDd.Schemas.{
-    DecisionCase,
-    EvidenceItem,
-    HypothesisRecord,
-    ScoreCard,
-    Recommendation,
-    OutcomeRecord
-  }
-  alias PrismaticDd.Decision.{ScoringEngine, HypothesisEngine, RecommendationEngine}
 
   # ==========================================================================
   # Case Management
@@ -75,6 +76,7 @@ defmodule PrismaticDd.DecisionEngine do
           %{decision_case_id: dc.id, subject_type: dc.subject_type}
         )
 
+        broadcast(dc.id, {:case_created, dc})
         result
 
       {:error, _} = error ->
@@ -110,13 +112,14 @@ defmodule PrismaticDd.DecisionEngine do
     limit = Keyword.get(opts, :limit, 50)
 
     query =
-      from dc in DecisionCase,
+      from(dc in DecisionCase,
         order_by: [desc: dc.inserted_at],
         limit: ^limit
+      )
 
     query =
       if status do
-        from dc in query, where: dc.status == ^status
+        from(dc in query, where: dc.status == ^status)
       else
         query
       end
@@ -159,6 +162,7 @@ defmodule PrismaticDd.DecisionEngine do
           %{decision_case_id: decision_case_id, category: evidence.category, direction: evidence.direction}
         )
 
+        broadcast(decision_case_id, {:evidence_added, evidence})
         result
 
       {:error, _} = error ->
@@ -194,12 +198,13 @@ defmodule PrismaticDd.DecisionEngine do
   """
   @spec list_evidence(Ecto.UUID.t()) :: [EvidenceItem.t()]
   def list_evidence(decision_case_id) do
-    from(e in EvidenceItem,
-      where: e.decision_case_id == ^decision_case_id,
-      order_by: [desc: e.inserted_at],
-      limit: 1000
+    repo().all(
+      from(e in EvidenceItem,
+        where: e.decision_case_id == ^decision_case_id,
+        order_by: [desc: e.inserted_at],
+        limit: 1000
+      )
     )
-    |> repo().all()
   end
 
   # ==========================================================================
@@ -225,7 +230,7 @@ defmodule PrismaticDd.DecisionEngine do
             |> repo().insert()
           end)
 
-        successes = Enum.filter(results, &match?({:ok, _}, &1)) |> Enum.map(&elem(&1, 1))
+        successes = results |> Enum.filter(&match?({:ok, _}, &1)) |> Enum.map(&elem(&1, 1))
 
         :telemetry.execute(
           [:prismatic, :dd, :decision, :hypotheses_generated],
@@ -254,12 +259,13 @@ defmodule PrismaticDd.DecisionEngine do
   """
   @spec list_hypotheses(Ecto.UUID.t()) :: [HypothesisRecord.t()]
   def list_hypotheses(decision_case_id) do
-    from(h in HypothesisRecord,
-      where: h.decision_case_id == ^decision_case_id,
-      order_by: [desc: h.posterior_confidence, desc: h.prior_confidence],
-      limit: 1000
+    repo().all(
+      from(h in HypothesisRecord,
+        where: h.decision_case_id == ^decision_case_id,
+        order_by: [desc: h.posterior_confidence, desc: h.prior_confidence],
+        limit: 1000
+      )
     )
-    |> repo().all()
   end
 
   # ==========================================================================
@@ -282,11 +288,7 @@ defmodule PrismaticDd.DecisionEngine do
 
     # Determine version
     current_version =
-      from(sc in ScoreCard,
-        where: sc.decision_case_id == ^decision_case_id,
-        select: max(sc.version)
-      )
-      |> repo().one() || 0
+      repo().one(from(sc in ScoreCard, where: sc.decision_case_id == ^decision_case_id, select: max(sc.version))) || 0
 
     score_attrs =
       score_attrs
@@ -300,18 +302,20 @@ defmodule PrismaticDd.DecisionEngine do
         hypothesis_updates = HypothesisEngine.evaluate(hypotheses, evidence)
 
         Enum.each(hypothesis_updates, fn {hypothesis_id, updates} ->
-          from(h in HypothesisRecord, where: h.id == ^hypothesis_id)
-          |> repo().update_all(set: [
-            supporting_evidence_ids: updates.supporting_evidence_ids,
-            contradicting_evidence_ids: updates.contradicting_evidence_ids,
-            posterior_confidence: updates.posterior_confidence,
-            status: updates.status,
-            updated_at: DateTime.utc_now()
-          ])
+          repo().update_all(from(h in HypothesisRecord, where: h.id == ^hypothesis_id),
+            set: [
+              supporting_evidence_ids: updates.supporting_evidence_ids,
+              contradicting_evidence_ids: updates.contradicting_evidence_ids,
+              posterior_confidence: updates.posterior_confidence,
+              status: updates.status,
+              updated_at: DateTime.utc_now()
+            ]
+          )
         end)
 
         # Update case status
         case_record = repo().get(DecisionCase, decision_case_id)
+
         if case_record && case_record.status in ["open", "evidence_gathering"] do
           case_record |> DecisionCase.changeset(%{status: "scoring"}) |> repo().update()
         end
@@ -322,6 +326,7 @@ defmodule PrismaticDd.DecisionEngine do
           %{decision_case_id: decision_case_id, version: scorecard.version}
         )
 
+        broadcast(decision_case_id, {:scored, scorecard})
         {:ok, repo().preload(scorecard, [])}
 
       {:error, changeset} ->
@@ -348,12 +353,9 @@ defmodule PrismaticDd.DecisionEngine do
   @spec recommend(Ecto.UUID.t()) :: {:ok, Recommendation.t()} | {:error, term()}
   def recommend(decision_case_id) do
     scorecard =
-      from(sc in ScoreCard,
-        where: sc.decision_case_id == ^decision_case_id,
-        order_by: [desc: sc.version],
-        limit: 1
+      repo().one(
+        from(sc in ScoreCard, where: sc.decision_case_id == ^decision_case_id, order_by: [desc: sc.version], limit: 1)
       )
-      |> repo().one()
 
     case scorecard do
       nil ->
@@ -369,6 +371,7 @@ defmodule PrismaticDd.DecisionEngine do
           {:ok, recommendation} ->
             # Update case status
             case_record = repo().get(DecisionCase, decision_case_id)
+
             if case_record && case_record.status in ["scoring", "evidence_gathering"] do
               case_record |> DecisionCase.changeset(%{status: "decided"}) |> repo().update()
             end
@@ -383,6 +386,7 @@ defmodule PrismaticDd.DecisionEngine do
               }
             )
 
+            broadcast(decision_case_id, {:recommended, recommendation})
             {:ok, recommendation}
 
           {:error, changeset} ->
@@ -408,12 +412,13 @@ defmodule PrismaticDd.DecisionEngine do
   def record_decision(decision_case_id, attrs) do
     # Get the latest recommendation for calibration data
     recommendation =
-      from(r in Recommendation,
-        where: r.decision_case_id == ^decision_case_id,
-        order_by: [desc: r.inserted_at],
-        limit: 1
+      repo().one(
+        from(r in Recommendation,
+          where: r.decision_case_id == ^decision_case_id,
+          order_by: [desc: r.inserted_at],
+          limit: 1
+        )
       )
-      |> repo().one()
 
     outcome_attrs =
       attrs
@@ -424,12 +429,13 @@ defmodule PrismaticDd.DecisionEngine do
       |> then(fn a ->
         if recommendation do
           scorecard =
-            from(sc in ScoreCard,
-              where: sc.decision_case_id == ^decision_case_id,
-              order_by: [desc: sc.version],
-              limit: 1
+            repo().one(
+              from(sc in ScoreCard,
+                where: sc.decision_case_id == ^decision_case_id,
+                order_by: [desc: sc.version],
+                limit: 1
+              )
             )
-            |> repo().one()
 
           Map.put(a, :score_at_decision, scorecard && scorecard.overall_score)
         else
@@ -440,6 +446,7 @@ defmodule PrismaticDd.DecisionEngine do
     case %OutcomeRecord{} |> OutcomeRecord.changeset(outcome_attrs) |> repo().insert() do
       {:ok, outcome} ->
         case_record = repo().get(DecisionCase, decision_case_id)
+
         if case_record && case_record.status == "decided" do
           case_record |> DecisionCase.changeset(%{status: "outcome_recorded"}) |> repo().update()
         end
@@ -517,7 +524,8 @@ defmodule PrismaticDd.DecisionEngine do
 
   Shortcut that calls score/1 followed by recommend/1.
   """
-  @spec run_pipeline(Ecto.UUID.t()) :: {:ok, %{scorecard: ScoreCard.t(), recommendation: Recommendation.t()}} | {:error, term()}
+  @spec run_pipeline(Ecto.UUID.t()) ::
+          {:ok, %{scorecard: ScoreCard.t(), recommendation: Recommendation.t()}} | {:error, term()}
   def run_pipeline(decision_case_id) do
     with {:ok, scorecard} <- score(decision_case_id),
          {:ok, recommendation} <- recommend(decision_case_id) do
@@ -537,12 +545,9 @@ defmodule PrismaticDd.DecisionEngine do
   @spec calibration_summary() :: map()
   def calibration_summary do
     outcomes =
-      from(o in OutcomeRecord,
-        where: not is_nil(o.correctness),
-        where: o.correctness != "indeterminate",
-        limit: 1000
+      repo().all(
+        from(o in OutcomeRecord, where: not is_nil(o.correctness), where: o.correctness != "indeterminate", limit: 1000)
       )
-      |> repo().all()
 
     total = length(outcomes)
 
@@ -564,14 +569,14 @@ defmodule PrismaticDd.DecisionEngine do
       by_verdict =
         outcomes
         |> Enum.group_by(&(&1.recommended_verdict || "unknown"))
-        |> Enum.map(fn {v, items} ->
-          {v, %{
-            total: length(items),
-            correct: Enum.count(items, &(&1.correctness == "correct")),
-            incorrect: Enum.count(items, &(&1.correctness == "incorrect"))
-          }}
+        |> Map.new(fn {v, items} ->
+          {v,
+           %{
+             total: length(items),
+             correct: Enum.count(items, &(&1.correctness == "correct")),
+             incorrect: Enum.count(items, &(&1.correctness == "incorrect"))
+           }}
         end)
-        |> Enum.into(%{})
 
       %{
         total: total,
@@ -583,19 +588,208 @@ defmodule PrismaticDd.DecisionEngine do
   end
 
   # ==========================================================================
+  # Nabla Epistemic Confidence Enhancement
+  # ==========================================================================
+
+  @doc """
+  Computes enhanced epistemic confidence using PrismaticNabla.
+
+  Maps decision engine evidence into Nabla's signal format, then uses
+  the 3-factor confidence model (time persistence, modal convergence,
+  contradiction density) for a more rigorous confidence assessment.
+
+  Returns `{:ok, nabla_confidence}` or `{:error, reason}` if Nabla is unavailable.
+  """
+  @spec compute_nabla_confidence(Ecto.UUID.t()) :: {:ok, map()} | {:error, term()}
+  def compute_nabla_confidence(decision_case_id) do
+    evidence = list_evidence(decision_case_id)
+
+    if evidence == [] do
+      {:ok, %{level: :low, score: 0.1, factors: %{}, source: :nabla}}
+    else
+      signals =
+        Enum.map(evidence, fn e ->
+          modality =
+            case Map.get(e, :source_type, "manual") do
+              "osint_finding" -> :digital
+              "public_record" -> :documentary
+              "investigation" -> :investigative
+              "stakeholder_input" -> :testimonial
+              _ -> :manual
+            end
+
+          %{
+            timestamp: Map.get(e, :inserted_at, DateTime.utc_now()),
+            modality: modality,
+            weight: Map.get(e, :reliability, 0.5)
+          }
+        end)
+
+      contradictory_count = Enum.count(evidence, &(Map.get(&1, :direction) == "contradictory"))
+      negative_count = Enum.count(evidence, &(Map.get(&1, :direction) == "negative"))
+      positive_count = Enum.count(evidence, &(Map.get(&1, :direction) == "positive"))
+      total = length(evidence)
+
+      contradiction_density =
+        if total > 0 do
+          conflict =
+            if positive_count > 0 and negative_count > 0, do: min(positive_count, negative_count) / total, else: 0.0
+
+          (contradictory_count / total + conflict) / 2.0
+        else
+          0.0
+        end
+
+      # Build a Nabla-compatible hypothesis struct
+      hypothesis = %{
+        supporting_signals: signals,
+        contradiction_density: Float.round(contradiction_density, 3)
+      }
+
+      try do
+        confidence = PrismaticNabla.Confidence.calculate(hypothesis)
+
+        {:ok,
+         %{
+           level: confidence.level,
+           score: confidence.score,
+           factors: confidence.factors,
+           boundaries: confidence.boundaries,
+           source: :nabla
+         }}
+      rescue
+        e in [RuntimeError, UndefinedFunctionError, FunctionClauseError, ArgumentError] ->
+          Logger.warning("Nabla confidence computation failed: #{inspect(e)}")
+          {:error, :nabla_unavailable}
+      end
+    end
+  end
+
+  # ==========================================================================
+  # Intelligence Strategy Integration
+  # ==========================================================================
+
+  @doc """
+  Runs the PrismaticIntelligence competing hypotheses strategy.
+
+  Converts decision engine hypotheses and evidence into Intelligence types,
+  runs the ACH (Analysis of Competing Hypotheses) strategy, and returns
+  the intelligence decision result alongside the standard scorecard.
+
+  This provides a second opinion using a different analytical methodology.
+  """
+  @spec run_intelligence_strategy(Ecto.UUID.t(), atom()) :: {:ok, map()} | {:error, term()}
+  def run_intelligence_strategy(decision_case_id, strategy \\ :competing_hypotheses) do
+    dc = get_case(decision_case_id)
+
+    if dc == nil do
+      {:error, :case_not_found}
+    else
+      hypotheses = dc.hypotheses
+      evidence = dc.evidence_items
+
+      if hypotheses == [] or evidence == [] do
+        {:error, :insufficient_data}
+      else
+        # Convert to Intelligence types
+        intel_hypotheses =
+          Enum.map(hypotheses, fn h ->
+            PrismaticIntelligence.Types.Hypothesis.new(h.label,
+              confidence: h.posterior_confidence || h.prior_confidence,
+              source: :decision_engine,
+              metadata: %{
+                "category" => h.category,
+                "decision_case_id" => decision_case_id
+              }
+            )
+          end)
+
+        intel_evidence =
+          Enum.map(evidence, fn e ->
+            %{
+              id: e.id || Ecto.UUID.generate(),
+              type: String.to_existing_atom(e.category),
+              content: e.title,
+              weight: e.reliability,
+              source: e.source_type || "manual",
+              timestamp: e.inserted_at || DateTime.utc_now()
+            }
+          end)
+
+        try do
+          case PrismaticIntelligence.Decision.Coordinator.decide(
+                 dc.title,
+                 intel_hypotheses,
+                 intel_evidence,
+                 strategy,
+                 timeout: 30_000
+               ) do
+            {:ok, decision} ->
+              {:ok,
+               %{
+                 selected_label: decision.selected && decision.selected.label,
+                 confidence: decision.confidence,
+                 strategy: decision.strategy,
+                 status: decision.status,
+                 reasoning_trace: decision.reasoning_trace,
+                 evidence_summary: decision.evidence_summary,
+                 duration_us: decision.duration_us
+               }}
+
+            {:error, reason} ->
+              {:error, reason}
+          end
+        rescue
+          e in [RuntimeError, UndefinedFunctionError, FunctionClauseError, ArgumentError] ->
+            Logger.warning("Intelligence strategy failed: #{inspect(e)}")
+            {:error, :intelligence_unavailable}
+        end
+      end
+    end
+  end
+
+  # ==========================================================================
+  # PubSub Broadcasting
+  # ==========================================================================
+
+  @decision_topic "dd:decisions"
+
+  @doc """
+  Returns the PubSub topic for a specific decision case.
+  """
+  @spec topic(Ecto.UUID.t()) :: String.t()
+  def topic(decision_case_id), do: "#{@decision_topic}:#{decision_case_id}"
+
+  @doc """
+  Returns the global decision topic for list-level updates.
+  """
+  @spec global_topic() :: String.t()
+  def global_topic, do: @decision_topic
+
+  defp broadcast(decision_case_id, message) do
+    Phoenix.PubSub.broadcast(Prismatic.PubSub, topic(decision_case_id), message)
+    Phoenix.PubSub.broadcast(Prismatic.PubSub, @decision_topic, message)
+  rescue
+    e in [ArgumentError, RuntimeError] ->
+      Logger.warning("[DecisionEngine] Broadcast failed: #{Exception.message(e)}")
+      :ok
+  end
+
+  # ==========================================================================
   # Private Helpers
   # ==========================================================================
 
   defp import_findings_from_case(decision_case_id, case_id) do
     findings =
-      from(f in PrismaticDd.Schemas.FindingRecord,
-        join: i in PrismaticDd.Schemas.InvestigationRecord,
-        on: f.investigation_id == i.id,
-        where: i.case_id == ^case_id,
-        select: f,
-        limit: 10_000
+      repo().all(
+        from(f in PrismaticDd.Schemas.FindingRecord,
+          join: i in PrismaticDd.Schemas.InvestigationRecord,
+          on: f.investigation_id == i.id,
+          where: i.case_id == ^case_id,
+          select: f,
+          limit: 10_000
+        )
       )
-      |> repo().all()
 
     results =
       Enum.map(findings, fn finding ->

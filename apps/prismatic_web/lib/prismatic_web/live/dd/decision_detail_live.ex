@@ -27,6 +27,17 @@ defmodule PrismaticWeb.DD.DecisionDetailLive do
 
     socket =
       if dc do
+        if connected?(socket) do
+          try do
+            Phoenix.PubSub.subscribe(Prismatic.PubSub, DecisionEngine.topic(id))
+          rescue
+            e in [ArgumentError, RuntimeError] ->
+              require Logger
+
+              Logger.warning("PubSub subscribe failed: #{inspect(e)}")
+          end
+        end
+
         socket
         |> assign(:dc, dc)
         |> assign(:page_title, dc.title)
@@ -185,6 +196,16 @@ defmodule PrismaticWeb.DD.DecisionDetailLive do
       {:noreply, put_flash(socket, :error, "No decision record found. Record decision first.")}
     end
   end
+
+  # PubSub handlers - reload case on any change
+  @impl true
+  def handle_info({event, _data}, socket) when event in [:evidence_added, :scored, :recommended, :case_created] do
+    dc = load_case(socket.assigns.dc && socket.assigns.dc.id)
+    {:noreply, assign(socket, :dc, dc || socket.assigns.dc)}
+  end
+
+  @impl true
+  def handle_info(_msg, socket), do: {:noreply, socket}
 
   @impl true
   def render(assigns) do

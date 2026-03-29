@@ -28,6 +28,17 @@ defmodule PrismaticWeb.DD.DecisionsLive do
           []
       end
 
+    if connected?(socket) do
+      try do
+        Phoenix.PubSub.subscribe(Prismatic.PubSub, DecisionEngine.global_topic())
+      rescue
+        e in [ArgumentError, RuntimeError] ->
+          require Logger
+
+          Logger.warning("PubSub subscribe failed: #{inspect(e)}")
+      end
+    end
+
     socket =
       socket
       |> assign(:page_title, "Decision Cases")
@@ -40,6 +51,22 @@ defmodule PrismaticWeb.DD.DecisionsLive do
 
     {:ok, socket}
   end
+
+  # PubSub handler - refresh list on changes
+  @impl true
+  def handle_info({event, _data}, socket) when event in [:case_created, :recommended] do
+    cases =
+      try do
+        DecisionEngine.list_cases()
+      rescue
+        _ in [RuntimeError, ArgumentError, DBConnection.ConnectionError] -> socket.assigns.cases
+      end
+
+    {:noreply, assign(socket, :cases, cases)}
+  end
+
+  @impl true
+  def handle_info(_msg, socket), do: {:noreply, socket}
 
   @impl true
   def handle_event("toggle_create", _params, socket) do
