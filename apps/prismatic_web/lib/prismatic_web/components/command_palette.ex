@@ -176,6 +176,7 @@ defmodule PrismaticWeb.Components.CommandPalette do
       %{label: "Drift Detection", path: "/hub/ai-drift/dashboard", section: "Monitor", icon: "📉"},
       # Decide
       %{label: "Risk Dashboard", path: "/hub/enterprise/risk", section: "Decide", icon: "📈"},
+      %{label: "DD Dataroom", path: "/hub/dd/dataroom", section: "Decide", icon: "📦"},
       %{label: "Vendor Assessment", path: "/hub/dd/capital", section: "Decide", icon: "⚖"},
       %{label: "Market Intelligence", path: "/hub/enterprise/market", section: "Decide", icon: "🌍"},
       %{label: "Analytics", path: "/hub/analytics/dashboard", section: "Decide", icon: "📊"},
