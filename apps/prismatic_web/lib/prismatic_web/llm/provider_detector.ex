@@ -65,7 +65,7 @@ defmodule PrismaticWeb.LLM.ProviderDetector do
       _ -> {:error, :not_initialized}
     end
   rescue
-    _ -> {:error, :detector_not_running}
+    _e in [RuntimeError, ArgumentError, ErlangError] -> {:error, :detector_not_running}
   end
 
   @doc """
@@ -326,7 +326,7 @@ defmodule PrismaticWeb.LLM.ProviderDetector do
       {:error, reason} -> {:error, reason}
     end
   rescue
-    _ -> {:error, :connection_failed}
+    _e in [RuntimeError, ArgumentError, ErlangError] -> {:error, :connection_failed}
   end
 
   defp get_ollama_models do

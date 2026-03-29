@@ -814,7 +814,9 @@ defmodule Prismatic.SessionContext do
           q
       end)
 
-    Prismatic.Repo.all(query)
+    query
+    |> Ecto.Query.limit(1000)
+    |> Prismatic.Repo.all()
   end
 
   @doc """

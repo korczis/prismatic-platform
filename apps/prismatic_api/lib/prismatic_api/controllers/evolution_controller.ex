@@ -225,7 +225,7 @@ defmodule PrismaticApi.Controllers.EvolutionController do
           get_fallback_seadf_status()
       end
     rescue
-      _ ->
+      _e in [RuntimeError, ArgumentError, ErlangError] ->
         get_fallback_seadf_status()
     end
   end
@@ -297,7 +297,7 @@ defmodule PrismaticApi.Controllers.EvolutionController do
           get_fallback_autoevolve_metrics()
       end
     rescue
-      _ ->
+      _e in [RuntimeError, ArgumentError, ErlangError] ->
         get_fallback_autoevolve_metrics()
     end
   end
@@ -385,7 +385,7 @@ defmodule PrismaticApi.Controllers.EvolutionController do
         }
       }
     rescue
-      _ ->
+      _e in [RuntimeError, ArgumentError, File.Error] ->
         get_basic_components()
     end
   end
@@ -413,7 +413,7 @@ defmodule PrismaticApi.Controllers.EvolutionController do
         %{}
       end
     rescue
-      _ -> %{}
+      _e in [File.Error, RuntimeError, ArgumentError] -> %{}
     end
   end
 
@@ -492,7 +492,7 @@ defmodule PrismaticApi.Controllers.EvolutionController do
         }
       end)
     rescue
-      _ ->
+      _e in [RuntimeError, ArgumentError, ArithmeticError] ->
         []
     end
   end

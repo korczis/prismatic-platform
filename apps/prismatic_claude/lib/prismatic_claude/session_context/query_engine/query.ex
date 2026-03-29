@@ -304,7 +304,7 @@ defmodule PrismaticClaude.SessionContext.QueryEngine.Query do
     Ecto.Query.order_by(ecto_query, [s], [{^direction, field(s, ^field)}])
   end
 
-  defp apply_limit(ecto_query, nil), do: ecto_query
+  defp apply_limit(ecto_query, nil), do: Ecto.Query.limit(ecto_query, 1000)
   defp apply_limit(ecto_query, limit_value), do: Ecto.Query.limit(ecto_query, ^limit_value)
 
   defp apply_offset(ecto_query, nil), do: ecto_query

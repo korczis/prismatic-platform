@@ -51,6 +51,7 @@ defmodule Prismatic.Investigations.PhaseExecutor do
   # alias Prismatic.Investigations.AgentFailureHandler
   alias Prismatic.Investigations.ProgressTracker
   alias Prismatic.Agents.Executor
+  alias Prismatic.DecisionBridge
 
   @type run_id :: Ecto.UUID.t()
   @type phase_opts :: map()
@@ -574,6 +575,9 @@ defmodule Prismatic.Investigations.PhaseExecutor do
                 metadata: %{report_id: report.id, summary_length: String.length(report.summary)}
               })
 
+              # Wire Decision Engine via DecisionBridge (graceful degradation)
+              report = enrich_report_with_decision(run_id, ir_results, report)
+
               Logger.info("Report synthesis phase complete: report #{report.id}")
 
               {:ok, report}
@@ -672,6 +676,90 @@ defmodule Prismatic.Investigations.PhaseExecutor do
 
         error
     end
+  end
+
+  # ---------------------------------------------------------------------------
+  # Private: DecisionBridge integration (Monte Carlo decision from IR results)
+  # ---------------------------------------------------------------------------
+
+  @spec enrich_report_with_decision(run_id(), ir_results(), Investigations.EpistemicReport.t()) ::
+          Investigations.EpistemicReport.t()
+  defp enrich_report_with_decision(run_id, ir_results, report) do
+    # Build report_data from actual EpistemicReport fields
+    # DecisionBridge.from_investigation/3 expects :confidence_score and :risk_assessment
+    avg_confidence = compute_avg_ir_confidence(ir_results)
+
+    report_data = %{
+      confidence_score: avg_confidence,
+      risk_assessment: report.risk_assessment || %{},
+      summary: report.summary
+    }
+
+    case DecisionBridge.from_investigation(run_id, ir_results, report_data) do
+      {:ok, decision} ->
+        Logger.info("[PhaseExecutor] Decision Engine produced verdict",
+          run_id: run_id,
+          selected: decision.selected.label,
+          confidence: Float.round(decision.confidence, 3)
+        )
+
+        decision_metadata = %{
+          decision_id: decision.id,
+          decision_status: decision.status,
+          decision_selected: decision.selected.label,
+          decision_confidence: decision.confidence,
+          decision_strategy: :monte_carlo,
+          decision_generated_at: DateTime.utc_now() |> DateTime.to_iso8601()
+        }
+
+        merged_metadata = Map.merge(report.metadata || %{}, %{decision: decision_metadata})
+
+        case Investigations.update_report(report, %{metadata: merged_metadata}) do
+          {:ok, updated_report} ->
+            Logger.info("[PhaseExecutor] Decision stored in report metadata",
+              report_id: updated_report.id,
+              decision_id: decision.id
+            )
+
+            updated_report
+
+          {:error, changeset} ->
+            Logger.warning("[PhaseExecutor] Failed to persist decision in report metadata",
+              report_id: report.id,
+              error: inspect(changeset.errors)
+            )
+
+            report
+        end
+
+      {:error, reason} ->
+        Logger.warning("[PhaseExecutor] DecisionBridge degraded gracefully",
+          run_id: run_id,
+          reason: inspect(reason)
+        )
+
+        report
+    end
+  rescue
+    e in [RuntimeError, ArgumentError, ErlangError] ->
+      Logger.warning("[PhaseExecutor] DecisionBridge call failed, continuing without decision",
+        run_id: run_id,
+        error: Exception.message(e)
+      )
+
+      report
+  end
+
+  @spec compute_avg_ir_confidence(ir_results()) :: float()
+  defp compute_avg_ir_confidence([]), do: 0.5
+
+  defp compute_avg_ir_confidence(ir_results) do
+    total =
+      Enum.reduce(ir_results, 0.0, fn result, acc ->
+        acc + (Map.get(result, :confidence) || Map.get(result, :confidence_score) || 0.5)
+      end)
+
+    total / length(ir_results)
   end
 
   # Private helper functions for Detection Engine integration

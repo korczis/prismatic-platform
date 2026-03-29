@@ -413,7 +413,7 @@ defmodule Prismatic.Database.ConnectionPoolOptimizer do
             end
         end
       rescue
-        _ ->
+        _e in [RuntimeError, ArgumentError, ErlangError] ->
           # Fallback on any error
           pool_size = calculate_pool_size(:dev)
           %{pool_size: pool_size, active: 0, available: pool_size, queue_length: 0}

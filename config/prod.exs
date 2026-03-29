@@ -367,18 +367,9 @@ config :prismatic, Prismatic.Transcendence.Production.Monitoring,
   telemetry_enabled: true,
   metrics_retention_hours: String.to_integer(System.get_env("TRANSCENDENCE_METRICS_RETENTION_HOURS") || "168")
 
-# Transcendence Production Database Configuration
-config :prismatic, Prismatic.Transcendence.Repo,
-  # Dedicated connection pool for Transcendence operations
-  pool_size: String.to_integer(System.get_env("TRANSCENDENCE_DB_POOL_SIZE") || "5"),
-  queue_target: 100,
-  queue_interval: 2000,
-  timeout: 30_000,
-  ownership_timeout: 120_000,
-  prepare: :named,
-  parameters: [
-    application_name: "prismatic_transcendence_prod"
-  ]
+## Prismatic.Transcendence.Repo config removed 2026-03-29:
+## Module does not exist. Config was ghost (no backing Ecto.Repo module).
+## If Transcendence needs its own pool, create the module first.
 
 # KuzuDB Configuration - EMERGENCY FIX (2025-12-03)
 # Disable KuzuDB in production due to GLIBC 2.38 dependency conflict

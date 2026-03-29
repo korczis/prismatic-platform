@@ -244,7 +244,7 @@ defmodule PrismaticWeb.HealthMonitor do
       latency = System.monotonic_time(:millisecond) - start_time
       format_component_result(component, result, latency)
     rescue
-      e ->
+      e in [RuntimeError, ArgumentError, ErlangError, FunctionClauseError] ->
         latency = System.monotonic_time(:millisecond) - start_time
 
         %{
@@ -321,7 +321,7 @@ defmodule PrismaticWeb.HealthMonitor do
         {:error, "ETS read/write failed"}
     end
   rescue
-    e -> {:error, "ETS exception: #{Exception.message(e)}"}
+    e in [ArgumentError, ErlangError] -> {:error, "ETS exception: #{Exception.message(e)}"}
   end
 
   defp check_file_storage(_timeout) do
@@ -349,7 +349,7 @@ defmodule PrismaticWeb.HealthMonitor do
         {:error, "File write failed: #{reason}"}
     end
   rescue
-    e -> {:error, "File system exception: #{Exception.message(e)}"}
+    e in [RuntimeError, ArgumentError, File.Error] -> {:error, "File system exception: #{Exception.message(e)}"}
   end
 
   defp check_meilisearch(timeout) do
@@ -363,7 +363,7 @@ defmodule PrismaticWeb.HealthMonitor do
           {:error, reason} -> {:error, "Meilisearch connection failed: #{inspect(reason)}"}
         end
       rescue
-        e -> {:error, "Meilisearch exception: #{Exception.message(e)}"}
+        e in [RuntimeError, ArgumentError, ErlangError] -> {:error, "Meilisearch exception: #{Exception.message(e)}"}
       end
     else
       {:warning, "Meilisearch not configured"}
@@ -386,7 +386,7 @@ defmodule PrismaticWeb.HealthMonitor do
             end
         end
       rescue
-        e -> {:error, "Redis exception: #{Exception.message(e)}"}
+        e in [RuntimeError, ArgumentError, ErlangError] -> {:error, "Redis exception: #{Exception.message(e)}"}
       end
     else
       {:warning, "Redis not configured"}
@@ -405,7 +405,7 @@ defmodule PrismaticWeb.HealthMonitor do
     :telemetry.execute([:health_check, :test], %{value: 1}, %{component: :health_monitor})
     :ok
   rescue
-    e -> {:error, "Telemetry failed: #{Exception.message(e)}"}
+    e in [RuntimeError, ArgumentError, ErlangError] -> {:error, "Telemetry failed: #{Exception.message(e)}"}
   end
 
   defp check_monitoring(_timeout) do

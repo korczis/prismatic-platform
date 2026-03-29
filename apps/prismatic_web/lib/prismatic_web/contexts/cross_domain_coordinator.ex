@@ -288,7 +288,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
     updated_state = update_metrics(state, :intelligence_coordinated)
     {:reply, {:ok, result}, updated_state}
   rescue
-    e ->
+    e in [RuntimeError, ArgumentError, FunctionClauseError, KeyError] ->
       Logger.error("Intelligence coordination failed: #{inspect(e)}")
       {:reply, {:error, e}, state}
   end
@@ -299,7 +299,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
     updated_state = update_metrics(state, :enterprise_coordinated)
     {:reply, {:ok, result}, updated_state}
   rescue
-    e ->
+    e in [RuntimeError, ArgumentError, FunctionClauseError, KeyError] ->
       Logger.error("Enterprise coordination failed: #{inspect(e)}")
       {:reply, {:error, e}, state}
   end
@@ -310,7 +310,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
     updated_state = update_metrics(state, :legal_coordinated)
     {:reply, {:ok, result}, updated_state}
   rescue
-    e ->
+    e in [RuntimeError, ArgumentError, FunctionClauseError, KeyError] ->
       Logger.error("Legal coordination failed: #{inspect(e)}")
       {:reply, {:error, e}, state}
   end
@@ -321,7 +321,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
     updated_state = update_metrics(state, :ai_memory_coordinated)
     {:reply, {:ok, result}, updated_state}
   rescue
-    e ->
+    e in [RuntimeError, ArgumentError, FunctionClauseError, KeyError] ->
       Logger.error("AI memory coordination failed: #{inspect(e)}")
       {:reply, {:error, e}, state}
   end
@@ -331,7 +331,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
     updated_state = add_subscriber(state, subscriber_pid, domains, event_types)
     {:reply, :ok, updated_state}
   rescue
-    e ->
+    e in [RuntimeError, ArgumentError, FunctionClauseError, KeyError] ->
       Logger.error("Cross-domain subscription failed: #{inspect(e)}")
       {:reply, {:error, e}, state}
   end
@@ -840,7 +840,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
       {:error, _} -> :unhealthy
     end
   rescue
-    _ -> :unhealthy
+    _e in [RuntimeError, ArgumentError, ErlangError] -> :unhealthy
   end
 
   defp publish_metrics(state) do

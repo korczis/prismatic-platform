@@ -133,7 +133,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailAnalysis do
 
     update_analysis_complete(analysis_id, final_results)
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError, FunctionClauseError, KeyError, ErlangError] ->
       Logger.error("Analysis failed for #{analysis_id}: #{inspect(error)}")
       update_analysis_error(analysis_id, "Analysis failed: #{inspect(error)}")
   end

@@ -122,7 +122,7 @@ defmodule PrismaticWeb.CzechLegal.Orchestrator do
 
       {:ok, consolidated}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError, FunctionClauseError, KeyError, ErlangError] ->
         duration_ms = System.monotonic_time(:millisecond) - start_time
         emit_investigation_failed(investigation_id, entity_id, entity_type, error, duration_ms)
         Logger.error("Investigation failed for #{entity_type}:#{entity_id}: #{inspect(error)}")
@@ -282,7 +282,7 @@ defmodule PrismaticWeb.CzechLegal.Orchestrator do
     |> Task.async()
     |> Task.await(timeout)
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError, FunctionClauseError, ErlangError] ->
       {:error, error}
   end
 

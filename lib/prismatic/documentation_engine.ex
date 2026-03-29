@@ -19,6 +19,7 @@ defmodule Prismatic.DocumentationEngine do
   """
 
   use GenServer
+
   require Logger
 
   # ETS table names
@@ -27,12 +28,12 @@ defmodule Prismatic.DocumentationEngine do
   @claims_table :doc_claims
 
   @type template_spec :: %{
-    id: String.t(),
-    path: String.t(),
-    template_content: String.t(),
-    dynamic_variables: [String.t()],
-    last_updated: DateTime.t()
-  }
+          id: String.t(),
+          path: String.t(),
+          template_content: String.t(),
+          dynamic_variables: [String.t()],
+          last_updated: DateTime.t()
+        }
 
   ## Client API
 
@@ -125,9 +126,9 @@ defmodule Prismatic.DocumentationEngine do
     result = do_update_claude_md()
 
     updated_state = %{
-      state |
-      last_update: DateTime.utc_now(),
-      update_count: state.update_count + 1
+      state
+      | last_update: DateTime.utc_now(),
+        update_count: state.update_count + 1
     }
 
     {:reply, result, updated_state}
@@ -147,7 +148,8 @@ defmodule Prismatic.DocumentationEngine do
     end)
 
     # Schedule next update
-    Process.send_after(self(), :periodic_update, 300_000) # 5 minutes
+    # 5 minutes
+    Process.send_after(self(), :periodic_update, 300_000)
 
     {:noreply, state}
   end
@@ -168,7 +170,8 @@ defmodule Prismatic.DocumentationEngine do
 
   defp discover_templates do
     # Discover documentation templates
-    Process.sleep(2000) # Wait for platform startup
+    # Wait for platform startup
+    Process.sleep(2000)
 
     claude_md_template = %{
       id: "claude_md",
@@ -197,7 +200,8 @@ defmodule Prismatic.DocumentationEngine do
 
         Enum.uniq(variables)
 
-      {:error, _} -> []
+      {:error, _} ->
+        []
     end
   end
 
@@ -206,8 +210,7 @@ defmodule Prismatic.DocumentationEngine do
       [{^template_id, template_spec}] ->
         variables = get_current_dynamic_variables()
 
-        content = template_spec.template_content
-        |> replace_dynamic_variables(variables)
+        content = replace_dynamic_variables(template_spec.template_content, variables)
 
         {:ok, content}
 
@@ -218,46 +221,61 @@ defmodule Prismatic.DocumentationEngine do
 
   defp get_current_dynamic_variables do
     # Get platform statistics from DynamicStatisticsEngine
-    platform_stats = case Prismatic.DynamicStatisticsEngine.get_platform_statistics() do
-      {:ok, stats} -> stats
-      {:error, _} -> %{}
-    end
+    platform_stats =
+      case Prismatic.DynamicStatisticsEngine.get_platform_statistics() do
+        {:ok, stats} -> stats
+        {:error, _} -> %{}
+      end
 
     # Get agent ecosystem stats from UnifiedAgentRegistry
-    agent_stats = case Prismatic.UnifiedAgentRegistry.get_ecosystem_stats() do
-      {:ok, stats} -> stats
-      {:error, _} -> %{}
-    end
+    agent_stats =
+      case Prismatic.UnifiedAgentRegistry.get_ecosystem_stats() do
+        {:ok, stats} -> stats
+        {:error, _} -> %{}
+      end
+
+    # Dynamic filesystem fallbacks (no hardcoded values)
+    fs_app_count = length(Path.wildcard("apps/*/mix.exs"))
+
+    fs_agent_count =
+      length(Path.wildcard(".aiad/agents/**/*.agent.md") -- Path.wildcard(".aiad/agents/backups/**/*.agent.md"))
+
+    fs_command_count = length(Path.wildcard(".aiad/commands/**/*.cmd.md"))
 
     %{
-      "app_count" => Map.get(platform_stats, :total_apps, 142), # NCLB:HARDCODED_OK - fallback value
-      "prismatic_app_count" => Map.get(platform_stats, :prismatic_apps, 124), # NCLB:HARDCODED_OK - fallback value
-      "loc_count" => format_loc_count(Map.get(platform_stats, :total_loc, 3_200_000)), # NCLB:HARDCODED_OK - fallback value
-      "agent_count" => Map.get(agent_stats, :total, 1_091), # NCLB:HARDCODED_OK - fallback value
-      "aiad_agent_count" => Map.get(agent_stats, :aiad, 552), # NCLB:HARDCODED_OK - fallback value
-      "claude_agent_count" => Map.get(agent_stats, :claude, 539), # NCLB:HARDCODED_OK - fallback value
-      "command_count" => Map.get(platform_stats, :total_commands, 228), # NCLB:HARDCODED_OK - fallback value
+      "app_count" => Map.get(platform_stats, :total_apps, fs_app_count),
+      "prismatic_app_count" => Map.get(platform_stats, :prismatic_apps, fs_app_count),
+      "loc_count" => format_loc_count(Map.get(platform_stats, :total_loc, 0)),
+      "agent_count" => Map.get(agent_stats, :total, fs_agent_count),
+      "aiad_agent_count" => Map.get(agent_stats, :aiad, fs_agent_count),
+      "claude_agent_count" => Map.get(agent_stats, :claude, 0),
+      "command_count" => Map.get(platform_stats, :total_commands, fs_command_count),
       "mix_task_count" => Map.get(platform_stats, :mix_tasks, 145),
       "quality_score" => "see mix health.score",
       "generation" => "18",
       "osint_tool_count" => Map.get(platform_stats, :osint_tools, 131),
-      "last_updated" => DateTime.utc_now() |> DateTime.to_iso8601()
+      "last_updated" => DateTime.to_iso8601(DateTime.utc_now())
     }
   end
 
   defp format_loc_count(loc) when loc >= 1_000_000 do
     "#{Float.round(loc / 1_000_000, 1)}M"
   end
+
   defp format_loc_count(loc) when loc >= 1_000 do
     "#{Float.round(loc / 1_000, 0)}K"
   end
+
   defp format_loc_count(loc), do: to_string(loc)
 
   defp replace_dynamic_variables(content, variables) do
     Enum.reduce(variables, content, fn {key, value}, acc ->
       # Replace common patterns
       acc
-      |> String.replace(~r/\d+\s+apps\s+\(\d+\s+Prismatic\)/, "#{variables["app_count"]} apps (#{variables["prismatic_app_count"]} Prismatic)")
+      |> String.replace(
+        ~r/\d+\s+apps\s+\(\d+\s+Prismatic\)/,
+        "#{variables["app_count"]} apps (#{variables["prismatic_app_count"]} Prismatic)"
+      )
       |> String.replace(~r/\d+(\.\d+)?[MK]?\s+LOC/, "#{variables["loc_count"]} LOC")
       |> String.replace(~r/\d+,?\d*\s+AIAD\s+agents/, "#{variables["aiad_agent_count"]} AIAD agents")
       |> String.replace(~r/\d+,?\d*\s+agents/, "#{variables["agent_count"]} agents")
@@ -296,12 +314,13 @@ defmodule Prismatic.DocumentationEngine do
 
         Logger.info("📊 Claims validation complete: #{Float.round(evidence_ratio * 100, 1)}% evidence-based")
 
-        {:ok, %{
-          claims: claims,
-          validation_results: validation_results,
-          evidence_ratio: evidence_ratio,
-          last_validated: DateTime.utc_now()
-        }}
+        {:ok,
+         %{
+           claims: claims,
+           validation_results: validation_results,
+           evidence_ratio: evidence_ratio,
+           last_validated: DateTime.utc_now()
+         }}
 
       {:error, reason} ->
         {:error, reason}
@@ -321,7 +340,8 @@ defmodule Prismatic.DocumentationEngine do
     ]
 
     Enum.flat_map(patterns, fn {pattern, claim_type} ->
-      Regex.scan(pattern, content)
+      pattern
+      |> Regex.scan(content)
       |> Enum.map(fn [full_match, value | _] ->
         %{
           type: claim_type,
@@ -360,6 +380,7 @@ defmodule Prismatic.DocumentationEngine do
   defp get_actual_value("quality_score", variables), do: variables["quality_score"]
   defp get_actual_value("generation", variables), do: variables["generation"]
   defp get_actual_value("osint_tool_count", variables), do: variables["osint_tool_count"]
+
   defp get_actual_value(key, variables) do
     # Fallback for unknown variables - check if it exists in variables map
     Map.get(variables, key)
@@ -371,6 +392,7 @@ defmodule Prismatic.DocumentationEngine do
       :error -> :unknown
     end
   end
+
   defp calculate_deviation(claimed, actual) when claimed == to_string(actual), do: 0
   defp calculate_deviation(_, _), do: :unknown
 

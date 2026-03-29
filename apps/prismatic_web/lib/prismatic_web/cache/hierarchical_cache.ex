@@ -119,7 +119,7 @@ defmodule PrismaticWeb.Cache.HierarchicalCache do
         end
     end
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError, ErlangError, FunctionClauseError] ->
       Logger.warning("[HierarchicalCache] Error during lookup",
         namespace: cache_namespace,
         key: inspect(key),

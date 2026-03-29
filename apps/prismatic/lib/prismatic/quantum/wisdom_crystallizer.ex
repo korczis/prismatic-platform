@@ -717,7 +717,7 @@ defmodule Prismatic.Quantum.WisdomCrystallizer do
           {:error, reason}
       end
     rescue
-      e ->
+      e in [RuntimeError, ArgumentError, File.Error, Jason.DecodeError] ->
         Logger.warning("[WisdomCrystallizer] Quality DNA sync error: #{inspect(e)}")
         {:error, e}
     end

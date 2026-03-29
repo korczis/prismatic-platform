@@ -606,7 +606,7 @@ defmodule PrismaticWeb.Contexts.AgentManagement do
             {:error, reason} -> {:error, "YAML parse error: #{inspect(reason)}"}
           end
         rescue
-          _ -> {:error, "Failed to parse YAML frontmatter"}
+          _e in [RuntimeError, ArgumentError, FunctionClauseError] -> {:error, "Failed to parse YAML frontmatter"}
         end
 
       _ ->
@@ -695,7 +695,7 @@ defmodule PrismaticWeb.Contexts.AgentManagement do
 
     {:ok, attrs}
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError, FunctionClauseError, KeyError] ->
       {:error, "Conversion failed: #{inspect(error)}"}
   end
 

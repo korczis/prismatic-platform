@@ -238,7 +238,7 @@ defmodule PrismaticPatterns.ArcherSupreme.QualityGateEnforcement do
       {:ok, gate_results}
     end
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError, FunctionClauseError, MatchError] ->
       {:error, :gate_execution, error}
   end
 

@@ -253,7 +253,7 @@ defmodule PrismaticCrisisIntelligence.CrisisPredictor do
 
       {:reply, {:ok, result}, updated_state}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError, FunctionClauseError, MatchError] ->
         Logger.error("Crisis prediction failed: #{inspect(error)}")
         {:reply, {:error, :prediction_failed}, state}
     end
@@ -1138,7 +1138,7 @@ defmodule PrismaticCrisisIntelligence.CrisisPredictor do
       String.contains?(data_string, keyword)
     end)
   rescue
-    _ -> 0
+    _e in [RuntimeError, ArgumentError, Protocol.UndefinedError] -> 0
   end
 
   defp detect_anomaly_patterns(intelligence_data) do
@@ -1168,7 +1168,7 @@ defmodule PrismaticCrisisIntelligence.CrisisPredictor do
     # Normalize
     min(1.0, severity_count / 3)
   rescue
-    _ -> 0.0
+    _e in [RuntimeError, ArgumentError, Protocol.UndefinedError] -> 0.0
   end
 
   defp extract_geographic_mentions(_intelligence_data) do

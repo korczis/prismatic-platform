@@ -294,7 +294,7 @@ defmodule AIAD.DeploymentEngine do
       Enum.each(changes, &write_change/1)
       {:ok, changes}
     rescue
-      e -> {:error, {:write_failed, e}}
+      e in [File.Error, RuntimeError, ArgumentError] -> {:error, {:write_failed, e}}
     end
   end
 

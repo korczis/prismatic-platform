@@ -268,7 +268,8 @@ defmodule Prismatic.Evidence.Schemas.EvidenceRelationSchema do
         where:
           (r.source_node_id == ^node_id_1 and r.target_node_id == ^node_id_2) or
             (r.source_node_id == ^node_id_2 and r.target_node_id == ^node_id_1),
-        order_by: [desc: r.inserted_at]
+        order_by: [desc: r.inserted_at],
+        limit: 1000
 
     Repo.all(query)
   end
@@ -384,7 +385,8 @@ defmodule Prismatic.Evidence.Schemas.EvidenceRelationSchema do
     query =
       from r in __MODULE__,
         where: r.source_node_id == ^node_id,
-        select: r.target_node_id
+        select: r.target_node_id,
+        limit: 1000
 
     Repo.all(query)
   end
@@ -393,7 +395,8 @@ defmodule Prismatic.Evidence.Schemas.EvidenceRelationSchema do
     query =
       from r in __MODULE__,
         where: r.source_node_id == ^node_id and r.edge_type in ^edge_types,
-        select: r.target_node_id
+        select: r.target_node_id,
+        limit: 1000
 
     Repo.all(query)
   end
@@ -403,7 +406,8 @@ defmodule Prismatic.Evidence.Schemas.EvidenceRelationSchema do
     query =
       from r in __MODULE__,
         where: r.target_node_id == ^node_id,
-        select: r.source_node_id
+        select: r.source_node_id,
+        limit: 1000
 
     Repo.all(query)
   end
@@ -412,7 +416,8 @@ defmodule Prismatic.Evidence.Schemas.EvidenceRelationSchema do
     query =
       from r in __MODULE__,
         where: r.target_node_id == ^node_id and r.edge_type in ^edge_types,
-        select: r.source_node_id
+        select: r.source_node_id,
+        limit: 1000
 
     Repo.all(query)
   end

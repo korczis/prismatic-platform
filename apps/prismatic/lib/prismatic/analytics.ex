@@ -1001,7 +1001,8 @@ defmodule Prismatic.Analytics do
             value: fragment("?->>'value'", me.event_data),
             timestamp: me.inserted_at
           },
-          order_by: [asc: me.modality_id, asc: me.entity_id, asc: me.inserted_at]
+          order_by: [asc: me.modality_id, asc: me.entity_id, asc: me.inserted_at],
+          limit: 10_000
         )
         |> Repo.all()
 

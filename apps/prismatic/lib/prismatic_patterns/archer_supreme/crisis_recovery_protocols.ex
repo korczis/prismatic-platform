@@ -159,7 +159,7 @@ defmodule PrismaticPatterns.ArcherSupreme.CrisisRecoveryProtocols do
 
     {:ok, crisis_assessment}
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError, FunctionClauseError, MatchError] ->
       {:error, :crisis_assessment, error}
   end
 
@@ -181,7 +181,7 @@ defmodule PrismaticPatterns.ArcherSupreme.CrisisRecoveryProtocols do
 
     {:ok, recovery_plan}
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError, FunctionClauseError, MatchError] ->
       {:error, :recovery_plan, error}
   end
 
@@ -199,7 +199,7 @@ defmodule PrismaticPatterns.ArcherSupreme.CrisisRecoveryProtocols do
 
     {:ok, results}
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError, FunctionClauseError, MatchError] ->
       {:error, :recovery_execution, error}
   end
 

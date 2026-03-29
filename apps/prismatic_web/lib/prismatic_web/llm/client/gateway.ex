@@ -116,7 +116,7 @@ defmodule PrismaticWeb.LLM.Client.Gateway do
 
     {:ok, agents}
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError, ErlangError] ->
       Logger.error("[LLMClient.Gateway] Failed to list agents: #{inspect(error)}")
       {:error, :gateway_unavailable}
   catch

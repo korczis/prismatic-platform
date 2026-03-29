@@ -222,7 +222,7 @@ defmodule PrismaticApi.Controllers.TelemetryController do
         error_rates: generate_error_rate_series(base_time)
       }
     rescue
-      _ ->
+      _e in [RuntimeError, ArgumentError, ErlangError] ->
         # Fallback metrics
         generate_fallback_phoenix_metrics(time_range)
     end
@@ -239,7 +239,7 @@ defmodule PrismaticApi.Controllers.TelemetryController do
         network_io: get_network_io_metrics()
       }
     rescue
-      _ ->
+      _e in [RuntimeError, ArgumentError, ErlangError] ->
         generate_fallback_system_metrics()
     end
   end
@@ -256,7 +256,7 @@ defmodule PrismaticApi.Controllers.TelemetryController do
         rate_limit_hits: generate_rate_limit_metrics(base_time)
       }
     rescue
-      _ ->
+      _e in [RuntimeError, ArgumentError, ErlangError] ->
         generate_fallback_api_metrics(time_range)
     end
   end
@@ -269,7 +269,7 @@ defmodule PrismaticApi.Controllers.TelemetryController do
         _ -> :rand.uniform(40) + 20
       end
     rescue
-      _ -> :rand.uniform(40) + 20
+      _e in [ErlangError, RuntimeError, UndefinedFunctionError] -> :rand.uniform(40) + 20
     end
   end
 
@@ -288,7 +288,7 @@ defmodule PrismaticApi.Controllers.TelemetryController do
         usage_percent: Float.round(total / (1024 * 1024 * 1024) * 100, 1)
       }
     rescue
-      _ ->
+      _e in [RuntimeError, ArithmeticError, ErlangError] ->
         %{
           total_mb: 256.7,
           processes_mb: 178.3,
@@ -303,7 +303,7 @@ defmodule PrismaticApi.Controllers.TelemetryController do
       load1 = :cpu_sup.avg1()
       Float.round(load1 / 256, 2)
     rescue
-      _ -> 0.75
+      _e in [ErlangError, RuntimeError, UndefinedFunctionError] -> 0.75
     end
   end
 
@@ -357,7 +357,7 @@ defmodule PrismaticApi.Controllers.TelemetryController do
         scheduler_utilization: get_scheduler_utilization()
       }
     rescue
-      _ ->
+      _e in [RuntimeError, ErlangError, ArgumentError] ->
         %{
           process_count: 1500,
           process_limit: 262_144,
@@ -381,7 +381,7 @@ defmodule PrismaticApi.Controllers.TelemetryController do
           45.6
       end
     rescue
-      _ -> 45.6
+      _e in [ErlangError, RuntimeError, UndefinedFunctionError] -> 45.6
     end
   end
 
@@ -421,7 +421,7 @@ defmodule PrismaticApi.Controllers.TelemetryController do
         failed_supervisors: 0
       }
     rescue
-      _ ->
+      _e in [RuntimeError, ArgumentError, ErlangError] ->
         %{
           supervision_trees: 10,
           healthy_supervisors: 10,
@@ -442,7 +442,7 @@ defmodule PrismaticApi.Controllers.TelemetryController do
         slow_queries_count: :rand.uniform(3)
       }
     rescue
-      _ ->
+      _e in [RuntimeError, Ecto.QueryError, DBConnection.ConnectionError] ->
         %{
           postgres_status: "unknown",
           connection_pool_size: 10,
@@ -491,7 +491,7 @@ defmodule PrismaticApi.Controllers.TelemetryController do
         connections_by_page: generate_page_connection_counts()
       }
     rescue
-      _ ->
+      _e in [RuntimeError, ArgumentError, ErlangError] ->
         %{
           total_connections: 25,
           unique_sessions: 15,

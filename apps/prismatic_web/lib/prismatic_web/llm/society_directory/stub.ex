@@ -56,7 +56,7 @@ defmodule PrismaticWeb.LLM.SocietyDirectory.Stub do
 
     {:ok, societies}
   rescue
-    e ->
+    e in [ArgumentError, ErlangError] ->
       Logger.error("Failed to list societies: #{inspect(e)}")
       {:error, :list_failed}
   end
@@ -72,7 +72,7 @@ defmodule PrismaticWeb.LLM.SocietyDirectory.Stub do
 
     {:ok, channels}
   rescue
-    e ->
+    e in [ArgumentError, ErlangError] ->
       Logger.error("Failed to list channels: #{inspect(e)}")
       {:error, :list_failed}
   end
@@ -100,7 +100,7 @@ defmodule PrismaticWeb.LLM.SocietyDirectory.Stub do
 
     {:ok, society}
   rescue
-    e ->
+    e in [ArgumentError, ErlangError] ->
       Logger.error("Failed to create society: #{inspect(e)}")
       {:error, :create_failed}
   end
@@ -129,7 +129,7 @@ defmodule PrismaticWeb.LLM.SocietyDirectory.Stub do
 
     {:ok, channel}
   rescue
-    e ->
+    e in [ArgumentError, ErlangError] ->
       Logger.error("Failed to create channel: #{inspect(e)}")
       {:error, :create_failed}
   end
@@ -149,7 +149,7 @@ defmodule PrismaticWeb.LLM.SocietyDirectory.Stub do
 
     :ok
   rescue
-    e ->
+    e in [ArgumentError, ErlangError] ->
       Logger.error("Failed to delete society: #{inspect(e)}")
       {:error, :delete_failed}
   end
@@ -160,7 +160,7 @@ defmodule PrismaticWeb.LLM.SocietyDirectory.Stub do
     :ets.delete(@table_name, {provider, :channel, society_id, channel_id})
     :ok
   rescue
-    e ->
+    e in [ArgumentError, ErlangError] ->
       Logger.error("Failed to delete channel: #{inspect(e)}")
       {:error, :delete_failed}
   end

@@ -50,19 +50,6 @@ config :finch,
     count: 1
   }
 
-# Hawkeye Database
-config :hawkeye, Hawkeye.Repo,
-  username: "postgres",
-  password: "postgres",
-  hostname: System.get_env("POSTGRES_HOST") || "localhost",
-  database: "hawkeye_test#{System.get_env("MIX_TEST_PARTITION")}",
-  pool: Sandbox,
-  pool_size: optimized_pool_size,
-  ownership_timeout: optimized_ownership_timeout,
-  queue_target: 2_000,
-  log: false,
-  timeout: 30_000
-
 # ============================================================================
 # MEMORY OPTIMIZATION CONFIGURATION
 # ============================================================================
@@ -148,6 +135,19 @@ config :prismatic_customer_success, PrismaticCustomerSuccess.Repo,
   log: false,
   timeout: 30_000
 
+# Hawkeye Database
+config :prismatic_hawkeye, PrismaticHawkeye.Repo,
+  username: "postgres",
+  password: "postgres",
+  hostname: System.get_env("POSTGRES_HOST") || "localhost",
+  database: "hawkeye_test#{System.get_env("MIX_TEST_PARTITION")}",
+  pool: Sandbox,
+  pool_size: optimized_pool_size,
+  ownership_timeout: optimized_ownership_timeout,
+  queue_target: 2_000,
+  log: false,
+  timeout: 30_000
+
 # IR PVM Database
 config :prismatic_ir_pvm, PrismaticIrPvm.Repo,
   username: "postgres",
@@ -189,10 +189,15 @@ config :sparkline, Sparkline.Repo,
   hostname: System.get_env("POSTGRES_HOST") || "localhost",
   database: "sparkline_test#{System.get_env("MIX_TEST_PARTITION")}",
   # Disable Broadway in tests
+  # ============================================================================
+  # M5M COMPLIANCE VALIDATION
+  # ============================================================================
+
   pool: Sandbox,
   pool_size: optimized_pool_size,
   # Minimal configuration
   log: false,
+  # Configure automatic M5M compliance checking
   timeout: 30_000
 
 System.put_env("TEST_CATEGORY", System.get_env("TEST_CATEGORY") || "unit")
@@ -202,11 +207,6 @@ System.put_env("OPTIMIZE_MEMORY", "true")
 config :broadway,
   test_mode: true
 
-# ============================================================================
-# M5M COMPLIANCE VALIDATION
-# ============================================================================
-
-# Configure automatic M5M compliance checking
 config :prismatic, :test_performance,
   # Enable M5M compliance monitoring
   m5m_compliance_enabled: true,

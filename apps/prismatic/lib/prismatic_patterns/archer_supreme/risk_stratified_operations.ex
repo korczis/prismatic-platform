@@ -129,7 +129,7 @@ defmodule PrismaticPatterns.ArcherSupreme.RiskStratifiedOperations do
 
     {:ok, matrix}
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError, FunctionClauseError] ->
       {:error, :risk_matrix, error}
   end
 
@@ -145,7 +145,7 @@ defmodule PrismaticPatterns.ArcherSupreme.RiskStratifiedOperations do
 
     {:ok, queue}
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError, FunctionClauseError] ->
       {:error, :execution_queue, error}
   end
 
@@ -171,7 +171,7 @@ defmodule PrismaticPatterns.ArcherSupreme.RiskStratifiedOperations do
       {:error, reason} -> {:error, :operation_execution, reason}
     end
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError, FunctionClauseError, MatchError] ->
       {:error, :operation_execution, error}
   end
 

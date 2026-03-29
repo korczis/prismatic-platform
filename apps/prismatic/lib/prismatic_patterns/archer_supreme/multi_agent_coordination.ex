@@ -182,7 +182,7 @@ defmodule PrismaticPatterns.ArcherSupreme.MultiAgentCoordination do
 
     {:ok, result}
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError, FunctionClauseError, MatchError] ->
       Logger.error("Strategic Reconnaissance Failed", error: inspect(error))
       {:error, :strategic_reconnaissance, error}
   end
@@ -218,7 +218,7 @@ defmodule PrismaticPatterns.ArcherSupreme.MultiAgentCoordination do
 
     {:ok, result}
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError, FunctionClauseError, MatchError] ->
       Logger.error("Tactical Analysis Failed", error: inspect(error))
       {:error, :tactical_analysis, error}
   end
@@ -254,7 +254,7 @@ defmodule PrismaticPatterns.ArcherSupreme.MultiAgentCoordination do
 
     {:ok, result}
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError, FunctionClauseError, MatchError] ->
       Logger.error("Specialist Consultation Failed", error: inspect(error))
       {:error, :specialist_consultation, error}
   end

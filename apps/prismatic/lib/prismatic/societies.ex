@@ -424,7 +424,7 @@ defmodule Prismatic.Societies do
   """
   @spec list_members(Society.t()) :: [SocietyMember.t()]
   def list_members(%Society{} = society) do
-    from(m in SocietyMember, where: m.society_id == ^society.id)
+    from(m in SocietyMember, where: m.society_id == ^society.id, limit: 1000)
     |> Repo.all()
   end
 
@@ -450,7 +450,8 @@ defmodule Prismatic.Societies do
         join: m in SocietyMember,
         on: s.id == m.society_id,
         where: m.agent_id == ^agent_id,
-        preload: [:members, :tasks, :relationships]
+        preload: [:members, :tasks, :relationships],
+        limit: 1000
       )
       |> Repo.all()
 

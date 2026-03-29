@@ -354,7 +354,7 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
         end
     end
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError, ErlangError, Jason.DecodeError] ->
       Logger.error("L2 cache get failed: #{classify_cache_error(error)}")
       {:miss, :l2}
   end
@@ -393,7 +393,7 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
         end
     end
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError, ErlangError, Jason.EncodeError] ->
       Logger.warning("L2 cache put failed: #{classify_cache_error(error)}")
       :ok
   end
@@ -404,7 +404,7 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
     Redix.command(conn, ["DEL", cache_key])
     :ok
   rescue
-    _ -> :ok
+    _e in [RuntimeError, ArgumentError, ErlangError] -> :ok
   end
 
   defp get_l2_size do
@@ -714,7 +714,7 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
       end
     end
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError, ErlangError] ->
       Logger.error("mock_redis_get failed: #{classify_cache_error(error)}")
       {:error, :operation_failed}
   end
@@ -741,7 +741,7 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
         {:ok, "OK"}
     end
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError, ErlangError] ->
       Logger.error("mock_redis_setex failed: #{classify_cache_error(error)}")
       {:error, :operation_failed}
   end

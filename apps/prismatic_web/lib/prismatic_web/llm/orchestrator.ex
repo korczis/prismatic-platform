@@ -1085,7 +1085,7 @@ defmodule PrismaticWeb.LLM.Orchestrator do
         end
     end
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError, ErlangError, Jason.DecodeError] ->
       Logger.error("Chat request exception: #{inspect(error)}")
       {:error, :request_failed}
   end

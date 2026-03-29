@@ -176,7 +176,7 @@ defmodule Prismatic.Societies.InteractionLayer do
 
     {:ok, messages}
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError, ErlangError] ->
       Logger.error("Error retrieving society history: #{inspect(error)}")
       {:error, :retrieval_failed}
   end

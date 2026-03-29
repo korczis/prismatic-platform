@@ -213,7 +213,8 @@ defmodule Prismatic.Evidence.Schemas.EvidenceNodeSchema do
           n.type == ^type and
             n.investigation_id == ^investigation_id and
             n.tenant_id == ^tenant_id,
-        order_by: [desc: n.inserted_at]
+        order_by: [desc: n.inserted_at],
+        limit: 1000
 
     Repo.all(query)
   end
@@ -321,7 +322,9 @@ defmodule Prismatic.Evidence.Schemas.EvidenceNodeSchema do
           where: fragment("? @> ?", n.attributes, ^%{key => value})
       end)
 
-    Repo.all(query)
+    query
+    |> limit(1000)
+    |> Repo.all()
   end
 
   # Private functions
@@ -354,7 +357,7 @@ defmodule Prismatic.Evidence.Schemas.EvidenceNodeSchema do
   end
 
   @spec maybe_limit(Ecto.Query.t(), integer() | nil) :: Ecto.Query.t()
-  defp maybe_limit(query, nil), do: query
+  defp maybe_limit(query, nil), do: from(q in query, limit: 1000)
   defp maybe_limit(query, limit), do: from(q in query, limit: ^limit)
 
   @spec maybe_offset(Ecto.Query.t(), integer() | nil) :: Ecto.Query.t()

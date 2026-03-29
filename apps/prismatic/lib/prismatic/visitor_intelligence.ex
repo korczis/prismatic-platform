@@ -112,6 +112,7 @@ defmodule Prismatic.VisitorIntelligence do
       end
 
     query
+    |> limit(1000)
     |> Repo.all()
     |> Enum.map(&format_company_visit/1)
   end
@@ -261,6 +262,7 @@ defmodule Prismatic.VisitorIntelligence do
       end
 
     query
+    |> limit(1000)
     |> Repo.all()
     |> Enum.map(&format_person_visit/1)
   end
@@ -679,7 +681,9 @@ defmodule Prismatic.VisitorIntelligence do
         query
       end
 
-    Repo.all(query)
+    query
+    |> limit(1000)
+    |> Repo.all()
   end
 
   @doc """
@@ -845,7 +849,8 @@ defmodule Prismatic.VisitorIntelligence do
     session_ids =
       from(vs in VisitorSession,
         where: fragment("? @> ?", vs.metadata, ^%{workspace_id: workspace_id}),
-        select: vs.session_id
+        select: vs.session_id,
+        limit: 10_000
       )
       |> Repo.all()
 

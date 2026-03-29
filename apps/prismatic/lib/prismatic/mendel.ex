@@ -562,7 +562,7 @@ defmodule Prismatic.Mendel do
               "🧬 Mendel: Decision logged to Blackboard - #{decision_type}: #{inspect(data)}"
             )
           rescue
-            e ->
+            e in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
               Logger.warning(
                 "🧬 Mendel: Blackboard logging failed - #{inspect(e)}, falling back to local log"
               )

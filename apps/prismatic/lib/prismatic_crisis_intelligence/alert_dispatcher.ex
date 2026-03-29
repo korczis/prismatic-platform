@@ -630,7 +630,7 @@ defmodule PrismaticCrisisIntelligence.AlertDispatcher do
               }
           end
         rescue
-          error ->
+          error in [RuntimeError, ArgumentError, FunctionClauseError] ->
             Logger.error("Channel handler exception",
               channel: channel,
               error: inspect(error)

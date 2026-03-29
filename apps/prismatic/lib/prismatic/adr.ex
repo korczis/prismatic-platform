@@ -206,6 +206,7 @@ defmodule Prismatic.ADR do
     DecisionImpact
     |> where([i], i.adr_id == ^adr_id)
     |> order_by([i], desc: i.snapshot_timestamp)
+    |> limit(1000)
     |> Repo.all()
   end
 
@@ -247,7 +248,8 @@ defmodule Prismatic.ADR do
   @spec get_adrs_by_module(String.t()) :: [ADR.t()]
   def get_adrs_by_module(module_name) do
     from(a in ADR,
-      where: ^module_name in a.affected_modules
+      where: ^module_name in a.affected_modules,
+      limit: 1000
     )
     |> Repo.all()
   end
@@ -258,7 +260,8 @@ defmodule Prismatic.ADR do
   @spec get_adrs_by_agent(String.t()) :: [ADR.t()]
   def get_adrs_by_agent(agent_id) do
     from(a in ADR,
-      where: ^agent_id in a.related_agent_ids
+      where: ^agent_id in a.related_agent_ids,
+      limit: 1000
     )
     |> Repo.all()
   end
@@ -269,7 +272,8 @@ defmodule Prismatic.ADR do
   @spec get_adrs_by_command(String.t()) :: [ADR.t()]
   def get_adrs_by_command(command_id) do
     from(a in ADR,
-      where: ^command_id in a.related_command_ids
+      where: ^command_id in a.related_command_ids,
+      limit: 1000
     )
     |> Repo.all()
   end
@@ -326,7 +330,8 @@ defmodule Prismatic.ADR do
     from(a in ADR,
       where:
         a.status == :accepted and
-          (is_nil(a.review_date) or a.review_date <= ^today)
+          (is_nil(a.review_date) or a.review_date <= ^today),
+      limit: 1000
     )
     |> Repo.all()
   end

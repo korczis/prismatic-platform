@@ -340,7 +340,7 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
 
       {:ok, result}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError, FunctionClauseError, KeyError, ErlangError] ->
         emit_telemetry(:list_providers_error, %{error: inspect(error)}, start_time)
         {:error, error}
     end

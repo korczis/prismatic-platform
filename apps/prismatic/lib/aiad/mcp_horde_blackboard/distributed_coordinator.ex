@@ -588,7 +588,7 @@ defmodule AIAD.MCPHordeBlackboard.DistributedCoordinator do
         error -> error
       end
     rescue
-      e -> {:error, {:pre_prepare_failed, e}}
+      e in [RuntimeError, ArgumentError, ErlangError] -> {:error, {:pre_prepare_failed, e}}
     end
   end
 
@@ -669,7 +669,7 @@ defmodule AIAD.MCPHordeBlackboard.DistributedCoordinator do
 
       %{status: :success, committed_at: DateTime.utc_now() |> DateTime.truncate(:second)}
     rescue
-      e ->
+      e in [RuntimeError, ArgumentError, ErlangError] ->
         Logger.error("[DistributedCoordinator] Commit failed: #{inspect(e)}")
         %{status: :failed, error: inspect(e)}
     end
@@ -887,7 +887,7 @@ defmodule AIAD.MCPHordeBlackboard.DistributedCoordinator do
           ["osint", "agents", "workflows"]
         )
       rescue
-        e ->
+        e in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
           Logger.warning("[DistributedCoordinator] Mycelial propagation failed: #{inspect(e)}")
       end
     end)
@@ -910,7 +910,7 @@ defmodule AIAD.MCPHordeBlackboard.DistributedCoordinator do
         )
       end
     rescue
-      _ -> :ok
+      _e in [RuntimeError, ArgumentError, UndefinedFunctionError] -> :ok
     end
   end
 

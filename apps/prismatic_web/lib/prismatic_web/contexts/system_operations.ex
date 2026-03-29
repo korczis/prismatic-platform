@@ -84,7 +84,7 @@ defmodule PrismaticWeb.SystemOperations do
       processes: get_process_count()
     }
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError, ErlangError] ->
       Logger.error("Failed to get system health: #{inspect(error)}")
 
       %{
@@ -114,7 +114,7 @@ defmodule PrismaticWeb.SystemOperations do
       concurrent_connections: get_concurrent_connections()
     }
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError, ErlangError] ->
       Logger.error("Failed to get performance metrics: #{inspect(error)}")
 
       %{
@@ -208,7 +208,7 @@ defmodule PrismaticWeb.SystemOperations do
         result: result.status
       )
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError, FunctionClauseError, KeyError, ErlangError] ->
         error_result = %{status: :error, message: "Command failed: #{inspect(error)}"}
         broadcast_command_completed(command_id, error_result)
 
@@ -407,7 +407,7 @@ defmodule PrismaticWeb.SystemOperations do
           %{status: :error, message: "Health check failed", data: error}
       end
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError, FunctionClauseError, ErlangError] ->
         broadcast_command_output(command_id, "Health check error: #{inspect(error)}")
         %{status: :error, message: "Health check error", data: %{error: inspect(error)}}
     end
@@ -625,7 +625,7 @@ defmodule PrismaticWeb.SystemOperations do
       _pid -> :running
     end
   rescue
-    _ -> :error
+    _e in [RuntimeError, ArgumentError, ErlangError] -> :error
   end
 
   defp check_web_endpoint do
@@ -634,7 +634,7 @@ defmodule PrismaticWeb.SystemOperations do
       _pid -> :running
     end
   rescue
-    _ -> :error
+    _e in [RuntimeError, ArgumentError, ErlangError] -> :error
   end
 
   defp format_uptime(seconds) do

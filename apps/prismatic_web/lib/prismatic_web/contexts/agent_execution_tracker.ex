@@ -159,7 +159,7 @@ defmodule PrismaticWeb.Contexts.AgentExecutionTracker do
       broadcast_log(topic, agent_id, :completing, :success, "Agent execution completed successfully")
       broadcast_completion(topic, agent_id, execution_id, execution_result)
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError, FunctionClauseError, KeyError, ErlangError] ->
         error_message = Exception.message(error)
         Logger.error("Agent #{agent_id} execution failed: #{error_message}")
         broadcast_log(topic, agent_id, :completing, :error, "Execution failed: #{error_message}")

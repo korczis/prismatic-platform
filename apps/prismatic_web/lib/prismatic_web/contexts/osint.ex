@@ -318,7 +318,7 @@ defmodule PrismaticWeb.Contexts.Osint do
           {:error, "Failed to create report: #{inspect(error)}"}
       end
     rescue
-      _ ->
+      _e in [RuntimeError, ArgumentError, ErlangError] ->
         # Storage not available (CLI mode), return success anyway
         {:ok, report_data}
     end

@@ -825,7 +825,8 @@ defmodule Prismatic.Cognition do
         memberships =
           from(m in Prismatic.Societies.Schema.SocietyMember,
             where: m.agent_id == ^entity_id,
-            preload: [:society]
+            preload: [:society],
+            limit: 1000
           )
           |> Repo.all()
 
@@ -1155,7 +1156,8 @@ defmodule Prismatic.Cognition do
     memberships =
       from(m in Prismatic.Societies.Schema.SocietyMember,
         where: m.agent_id == ^agent_id and m.status == :active,
-        select: m.society_id
+        select: m.society_id,
+        limit: 1000
       )
       |> Repo.all()
 
@@ -1235,7 +1237,8 @@ defmodule Prismatic.Cognition do
           me.entity_id == ^entity_id and
           me.inserted_at >= ^from_time and
           me.inserted_at <= ^to_time,
-      order_by: [desc: me.inserted_at]
+      order_by: [desc: me.inserted_at],
+      limit: 1000
     )
     |> Repo.all()
     |> Enum.map(fn event ->
@@ -1268,7 +1271,8 @@ defmodule Prismatic.Cognition do
           et.updated_at >= ^from_time and
           et.updated_at <= ^to_time,
       order_by: [desc: et.updated_at],
-      preload: [:trait]
+      preload: [:trait],
+      limit: 1000
     )
     |> Repo.all()
     |> Enum.map(fn entity_trait ->
@@ -1296,7 +1300,8 @@ defmodule Prismatic.Cognition do
       from(t in Prismatic.Societies.Schema.SocietyTask,
         where:
           t.society_id == ^society_id and t.updated_at >= ^from_time and t.updated_at <= ^to_time,
-        order_by: [desc: t.updated_at]
+        order_by: [desc: t.updated_at],
+        limit: 1000
       )
       |> Repo.all()
 

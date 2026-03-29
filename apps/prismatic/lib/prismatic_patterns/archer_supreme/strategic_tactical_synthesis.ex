@@ -132,7 +132,7 @@ defmodule PrismaticPatterns.ArcherSupreme.StrategicTacticalSynthesis do
 
     {:ok, assessment}
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError, FunctionClauseError, MatchError] ->
       {:error, :strategic_assessment, error}
   end
 
@@ -245,7 +245,7 @@ defmodule PrismaticPatterns.ArcherSupreme.StrategicTacticalSynthesis do
 
     {:ok, plan}
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError, FunctionClauseError, MatchError] ->
       {:error, :tactical_plan, error}
   end
 
@@ -307,7 +307,7 @@ defmodule PrismaticPatterns.ArcherSupreme.StrategicTacticalSynthesis do
 
     {:ok, allocation}
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError, FunctionClauseError, MatchError] ->
       {:error, :resource_allocation, error}
   end
 
@@ -384,7 +384,7 @@ defmodule PrismaticPatterns.ArcherSupreme.StrategicTacticalSynthesis do
 
     {:ok, briefing}
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError, FunctionClauseError, MatchError] ->
       {:error, :executive_briefing, error}
   end
 

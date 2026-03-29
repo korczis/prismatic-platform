@@ -471,7 +471,7 @@ defmodule PrismaticWeb.Contexts.AgentWorkflowExecutor do
       total_findings = :counters.get(findings_acc, 1)
       send(executor_pid, {:workflow_completed, execution_id, total_findings})
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError, FunctionClauseError, KeyError, ErlangError] ->
         error_msg = Exception.message(error)
         Logger.error("Workflow #{execution_id} failed: #{error_msg}")
         send(executor_pid, {:workflow_failed, execution_id, "unknown", error_msg})

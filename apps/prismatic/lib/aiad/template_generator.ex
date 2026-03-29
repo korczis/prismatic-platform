@@ -43,7 +43,7 @@ defmodule AIAD.TemplateGenerator do
       content = build_claude_md(analysis, components)
       {:ok, content}
     rescue
-      e ->
+      e in [RuntimeError, ArgumentError, FunctionClauseError, MatchError] ->
         Logger.error("Failed to generate CLAUDE.md: #{inspect(e)}")
         {:error, {:generation_failed, e}}
     end

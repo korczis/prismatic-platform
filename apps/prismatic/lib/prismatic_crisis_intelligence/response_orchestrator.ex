@@ -188,7 +188,7 @@ defmodule PrismaticCrisisIntelligence.ResponseOrchestrator do
 
       {:reply, {:ok, response_id}, updated_state}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError, FunctionClauseError, MatchError] ->
         Logger.error("Manual response initiation failed: #{inspect(error)}")
         {:reply, {:error, :initiation_failed}, state}
     end
@@ -257,7 +257,7 @@ defmodule PrismaticCrisisIntelligence.ResponseOrchestrator do
 
       {:noreply, updated_state}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError, FunctionClauseError, MatchError] ->
         Logger.error("Automatic response initiation failed: #{inspect(error)}")
         {:noreply, state}
     end

@@ -338,7 +338,7 @@ defmodule AIAD.VerificationEngine do
         {:fail, {:indexer_failed, exit_code, String.slice(output, 0, 200)}}
     end
   rescue
-    e ->
+    e in [RuntimeError, ArgumentError, ErlangError] ->
       {:fail, {:indexer_error, e}}
   end
 

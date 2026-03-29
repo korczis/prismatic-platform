@@ -141,7 +141,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
         {:ok, consolidated}
       end
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError, FunctionClauseError, KeyError, ErlangError] ->
         duration_ms = System.monotonic_time(:millisecond) - start_time
         emit_investigation_failed(investigation_id, :company, ico, error, duration_ms)
         Logger.error("Company investigation failed: #{inspect(error)}")
@@ -231,7 +231,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
         {:ok, consolidated}
       end
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError, FunctionClauseError, KeyError, ErlangError] ->
         duration_ms = System.monotonic_time(:millisecond) - start_time
         emit_investigation_failed(investigation_id, :person, identifier, error, duration_ms)
         Logger.error("Person investigation failed: #{inspect(error)}")

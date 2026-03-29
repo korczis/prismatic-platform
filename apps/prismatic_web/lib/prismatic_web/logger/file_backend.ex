@@ -219,7 +219,7 @@ defmodule PrismaticWeb.Logger.FileBackend do
 
     IO.write(device, "STRUCTURED: #{structured}\n")
   rescue
-    _ -> :ok
+    _e in [RuntimeError, ArgumentError, Jason.EncodeError] -> :ok
   end
 
   defp sanitize_metadata(metadata) do

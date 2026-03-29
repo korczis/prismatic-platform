@@ -112,7 +112,7 @@ defmodule AIAD.MergeStrategy do
 
       {:ok, merged_content}
     rescue
-      e ->
+      e in [RuntimeError, ArgumentError, FunctionClauseError, MatchError] ->
         Logger.error("Section merge failed: #{inspect(e)}")
         {:error, {:merge_failed, e}}
     end

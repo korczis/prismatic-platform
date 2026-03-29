@@ -53,7 +53,7 @@ defmodule Prismatic.Adapters do
     case Process.whereis(Prismatic.Adapters.DashboardCache) do
       nil ->
         # Cache not available, fall back to transforming direct query
-        Repo.all(Adapter)
+        Repo.all(from(a in Adapter, limit: 1000))
         |> Enum.map(fn adapter ->
           %{
             id: adapter.id,
@@ -83,7 +83,7 @@ defmodule Prismatic.Adapters do
               error: inspect(error)
             )
 
-            Repo.all(Adapter)
+            Repo.all(from(a in Adapter, limit: 1000))
             |> Enum.map(fn adapter ->
               %{
                 id: adapter.id,
@@ -109,7 +109,7 @@ defmodule Prismatic.Adapters do
   """
   @spec list_active_adapters() :: [Adapter.t()]
   def list_active_adapters do
-    from(a in Adapter, where: a.status == "active")
+    from(a in Adapter, where: a.status == "active", limit: 1000)
     |> Repo.all()
   end
 
@@ -118,7 +118,7 @@ defmodule Prismatic.Adapters do
   """
   @spec list_healthy_adapters() :: [Adapter.t()]
   def list_healthy_adapters do
-    from(a in Adapter, where: a.healthy == true)
+    from(a in Adapter, where: a.healthy == true, limit: 1000)
     |> Repo.all()
   end
 

@@ -934,6 +934,7 @@ defmodule Prismatic.Memory.Episodic do
         Memory
         |> where([m], m.agent_id == ^agent_id and m.memory_type == :episodic)
         |> select([m], fragment("metadata->>'episodic_snapshot_id'"))
+        |> limit(10_000)
 
       snapshot_ids = Repo.all(query) |> Enum.reject(&is_nil/1)
       {:ok, snapshot_ids}
@@ -1013,6 +1014,7 @@ defmodule Prismatic.Memory.Episodic do
         fragment("metadata->>'session_data'->>'conversation_id' = ?", ^conversation_id)
       )
       |> order_by([m], asc: m.inserted_at)
+      |> limit(10_000)
 
     snapshots =
       Repo.all(query)
@@ -1190,6 +1192,7 @@ defmodule Prismatic.Memory.Episodic do
     snapshot_ids =
       query
       |> select([m], fragment("metadata->>'episodic_snapshot_id'"))
+      |> limit(10_000)
       |> Repo.all()
       |> Enum.reject(&is_nil/1)
 

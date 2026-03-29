@@ -141,7 +141,9 @@ defmodule Prismatic.Catch do
         base_query
       end
 
-    Repo.all(query)
+    query
+    |> limit(1000)
+    |> Repo.all()
   end
 
   @doc """

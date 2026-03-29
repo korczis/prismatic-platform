@@ -180,7 +180,7 @@ defmodule AIAD.Extractor do
 
     {:ok, final_acc}
   rescue
-    _ -> {:error, :invalid_yaml}
+    _e in [RuntimeError, ArgumentError, MatchError] -> {:error, :invalid_yaml}
   end
 
   # Parse YAML value (simplified)
@@ -220,7 +220,7 @@ defmodule AIAD.Extractor do
     _ = content
     {:ok, %{}}
   rescue
-    _ -> {:error, :invalid_toml}
+    _e in [RuntimeError, ArgumentError] -> {:error, :invalid_toml}
   end
 
   # Parse JSON content (Jason will be available when dependency is added)
@@ -231,6 +231,6 @@ defmodule AIAD.Extractor do
     _ = content
     {:ok, %{}}
   rescue
-    _ -> {:error, :invalid_json}
+    _e in [Jason.DecodeError, RuntimeError, ArgumentError] -> {:error, :invalid_json}
   end
 end

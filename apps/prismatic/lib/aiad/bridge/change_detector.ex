@@ -48,7 +48,7 @@ defmodule AIAD.Bridge.ChangeDetector do
 
       {:ok, changes}
     rescue
-      e -> {:error, Exception.message(e)}
+      e in [RuntimeError, ArgumentError, KeyError] -> {:error, Exception.message(e)}
     end
   end
 
@@ -152,7 +152,7 @@ defmodule AIAD.Bridge.ChangeDetector do
 
       {:ok, filepath}
     rescue
-      e -> {:error, Exception.message(e)}
+      e in [File.Error, Jason.EncodeError, RuntimeError] -> {:error, Exception.message(e)}
     end
   end
 
@@ -177,7 +177,7 @@ defmodule AIAD.Bridge.ChangeDetector do
         {:error, reason} -> {:error, reason}
       end
     rescue
-      e -> {:error, Exception.message(e)}
+      e in [File.Error, Jason.DecodeError, RuntimeError] -> {:error, Exception.message(e)}
     end
   end
 

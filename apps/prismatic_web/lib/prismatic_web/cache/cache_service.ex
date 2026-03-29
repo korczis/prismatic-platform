@@ -420,7 +420,7 @@ defmodule PrismaticWeb.Cache.CacheService do
         {:ok, user_data}
     end
   rescue
-    error ->
+    error in [Ecto.QueryError, DBConnection.ConnectionError, Postgrex.Error, RuntimeError, ArgumentError] ->
       Logger.error("[CacheService] Database query failed for user",
         user_id: user_id,
         error: inspect(error)
@@ -473,7 +473,7 @@ defmodule PrismaticWeb.Cache.CacheService do
         end
     end
   rescue
-    error ->
+    error in [Ecto.QueryError, DBConnection.ConnectionError, Postgrex.Error, RuntimeError, ArgumentError] ->
       Logger.error("[CacheService] Database update failed for user",
         user_id: user_id,
         error: inspect(error)
@@ -523,7 +523,7 @@ defmodule PrismaticWeb.Cache.CacheService do
         {:ok, investigation_data}
     end
   rescue
-    error ->
+    error in [Ecto.QueryError, DBConnection.ConnectionError, Postgrex.Error, RuntimeError, ArgumentError] ->
       Logger.error("[CacheService] Database query failed for investigation",
         investigation_id: investigation_id,
         error: inspect(error)
@@ -584,7 +584,7 @@ defmodule PrismaticWeb.Cache.CacheService do
        total_pages: ceil(total_count / per_page)
      }}
   rescue
-    error ->
+    error in [Ecto.QueryError, DBConnection.ConnectionError, Postgrex.Error, RuntimeError, ArgumentError] ->
       Logger.error("[CacheService] Database query failed for investigation list",
         user_id: user_id,
         page: page,
@@ -633,7 +633,7 @@ defmodule PrismaticWeb.Cache.CacheService do
         end
     end
   rescue
-    error ->
+    error in [Ecto.QueryError, DBConnection.ConnectionError, Postgrex.Error, RuntimeError, ArgumentError] ->
       Logger.error("[CacheService] Database query failed for session",
         session_id: session_id,
         error: inspect(error)
@@ -671,7 +671,7 @@ defmodule PrismaticWeb.Cache.CacheService do
         :ok
     end
   rescue
-    error ->
+    error in [Ecto.QueryError, DBConnection.ConnectionError, Postgrex.Error, RuntimeError, ArgumentError] ->
       Logger.error("[CacheService] Database deletion failed for session",
         session_id: session_id,
         error: inspect(error)

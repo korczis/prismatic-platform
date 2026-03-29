@@ -168,7 +168,7 @@ defmodule IR.Engine do
         {:ok, result_with_metadata}
       end
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError, ErlangError, FunctionClauseError, MatchError] ->
         Logger.error("IR.Engine: IR processing failed for #{ir_id}: #{inspect(error)}")
 
         # Log IR execution failure

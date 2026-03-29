@@ -179,7 +179,7 @@ defmodule PrismaticApi.Security.RateLimitBackend.ETS do
         nil
     end
   rescue
-    _ -> nil
+    _e in [ArgumentError, ErlangError] -> nil
   end
 
   @impl true
@@ -187,7 +187,7 @@ defmodule PrismaticApi.Security.RateLimitBackend.ETS do
     :ets.insert(@table, {key, value})
     :ok
   rescue
-    _ -> :ok
+    _e in [ArgumentError, ErlangError] -> :ok
   end
 
   @impl true
@@ -196,7 +196,7 @@ defmodule PrismaticApi.Security.RateLimitBackend.ETS do
       count -> count
     end
   rescue
-    _ -> 1
+    _e in [ArgumentError, ErlangError] -> 1
   end
 
   @impl true
@@ -214,7 +214,7 @@ defmodule PrismaticApi.Security.RateLimitBackend.ETS do
 
     :ok
   rescue
-    _ -> :ok
+    _e in [ArgumentError, ErlangError] -> :ok
   end
 
   @impl true
@@ -236,7 +236,7 @@ defmodule PrismaticApi.Security.RateLimitBackend.ETS do
 
     :ok
   rescue
-    _ -> :ok
+    _e in [ArgumentError, ErlangError] -> :ok
   end
 end
 
@@ -377,7 +377,7 @@ defmodule PrismaticApi.Security.RateLimitBackend.Postgres do
       binary_value -> :erlang.binary_to_term(binary_value, [:safe])
     end
   rescue
-    _ -> nil
+    _e in [Ecto.QueryError, RuntimeError, ArgumentError, DBConnection.ConnectionError] -> nil
   end
 
   @impl true
@@ -430,7 +430,7 @@ defmodule PrismaticApi.Security.RateLimitBackend.Postgres do
         1
     end
   rescue
-    _ -> 1
+    _e in [Ecto.QueryError, Postgrex.Error, RuntimeError, DBConnection.ConnectionError] -> 1
   end
 
   @impl true
@@ -446,7 +446,7 @@ defmodule PrismaticApi.Security.RateLimitBackend.Postgres do
       {_count, _} -> :ok
     end
   rescue
-    _ -> :ok
+    _e in [Ecto.QueryError, Postgrex.Error, RuntimeError, DBConnection.ConnectionError] -> :ok
   end
 
   @impl true
@@ -460,7 +460,7 @@ defmodule PrismaticApi.Security.RateLimitBackend.Postgres do
       {_count, _} -> :ok
     end
   rescue
-    _ -> :ok
+    _e in [Ecto.QueryError, Postgrex.Error, RuntimeError, DBConnection.ConnectionError] -> :ok
   end
 
   defp create_table_if_not_exists do
@@ -481,6 +481,6 @@ defmodule PrismaticApi.Security.RateLimitBackend.Postgres do
     WHERE expires_at IS NOT NULL
     """)
   rescue
-    _ -> :ok
+    _e in [Postgrex.Error, RuntimeError, DBConnection.ConnectionError] -> :ok
   end
 end

@@ -168,7 +168,7 @@ defmodule AIAD.Parser do
     _ = content
     {:ok, %{}}
   rescue
-    _ -> {:error, :invalid_yaml}
+    _e in [RuntimeError, ArgumentError] -> {:error, :invalid_yaml}
   end
 
   # Parse TOML (simplified - requires toml-elixir in production)
@@ -179,6 +179,6 @@ defmodule AIAD.Parser do
     _ = content
     {:ok, %{}}
   rescue
-    _ -> {:error, :invalid_toml}
+    _e in [RuntimeError, ArgumentError] -> {:error, :invalid_toml}
   end
 end

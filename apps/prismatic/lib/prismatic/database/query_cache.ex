@@ -308,7 +308,7 @@ defmodule Prismatic.Database.QueryCache do
         :ets.insert(state.ets_table, {cache_key, result, expires_at})
         Logger.debug("[QueryCache] Warmed: #{cache_key}")
       rescue
-        e ->
+        e in [RuntimeError, ArgumentError, Ecto.QueryError, DBConnection.ConnectionError] ->
           Logger.error("[QueryCache] Failed to warm #{cache_key}: #{inspect(e)}")
       end
     end)
@@ -380,7 +380,7 @@ defmodule Prismatic.Database.QueryCache do
       result = query_fun.()
       {:ok, result}
     rescue
-      e ->
+      e in [RuntimeError, ArgumentError, Ecto.QueryError, DBConnection.ConnectionError] ->
         Logger.error("[QueryCache] Query execution failed: #{inspect(e)}")
         {:error, e}
     end

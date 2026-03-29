@@ -176,7 +176,7 @@ defmodule PVM do
         {:ok, result_with_metadata}
       end
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError, ErlangError, FunctionClauseError, MatchError] ->
         Logger.error("PVM: Workflow execution failed for #{pvm_id}: #{inspect(error)}")
 
         # Log PVM execution failure
@@ -572,7 +572,7 @@ defmodule PVM do
           {:error, reason}
       end
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError, ErlangError, FunctionClauseError, MatchError] ->
         Logger.error("PVM: Step #{step_name} crashed: #{inspect(error)}")
         {:error, {:step_crash, error}}
     end

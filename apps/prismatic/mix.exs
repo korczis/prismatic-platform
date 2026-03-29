@@ -49,6 +49,9 @@ defmodule Prismatic.MixProject do
       # NABLA epistemic framework
       {:prismatic_nabla, in_umbrella: true},
 
+      # Intelligence decision engine (Bayesian, Monte Carlo, Competing Hypotheses)
+      {:prismatic_intelligence, in_umbrella: true},
+
       # Kernel and Web dependencies (required for EventStore, ValidationSession, etc.)
       {:prismatic_kernel, in_umbrella: true},
 

@@ -796,7 +796,7 @@ defmodule AIAD.Loader do
 
     {:ok, elem(result, 0)}
   rescue
-    _ -> {:error, :invalid_toml}
+    _e in [RuntimeError, ArgumentError, MatchError] -> {:error, :invalid_toml}
   end
 
   # Put value in nested section

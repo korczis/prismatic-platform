@@ -119,7 +119,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
           last_assessment: get_latest_execution(risk_agents)
         }
       rescue
-        error ->
+        error in [RuntimeError, ArgumentError, FunctionClauseError, KeyError, ErlangError] ->
           Logger.error("Failed to get risk assessment data: #{inspect(error)}")
           get_fallback_risk_assessment()
       catch
@@ -175,7 +175,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
           last_intel_update: get_latest_execution(osint_agents ++ market_agents)
         }
       rescue
-        error ->
+        error in [RuntimeError, ArgumentError, FunctionClauseError, KeyError, ErlangError] ->
           Logger.error("Failed to get market intelligence data: #{inspect(error)}")
           get_fallback_market_intelligence()
       catch
@@ -290,7 +290,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
       }
     end)
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError, FunctionClauseError, KeyError, ErlangError] ->
       Logger.error("Failed to get active agents status: #{inspect(error)}")
       []
   catch
@@ -721,7 +721,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
 
     Repo.aggregate(query, :count, :id)
   rescue
-    _error -> 0
+    _error in [Ecto.QueryError, DBConnection.ConnectionError, Postgrex.Error, RuntimeError] -> 0
   end
 
   # Helper: Estimate business value per successful execution based on agent type
@@ -754,7 +754,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
 
     Repo.aggregate(query, :count, :id)
   rescue
-    _error -> 0
+    _error in [Ecto.QueryError, DBConnection.ConnectionError, Postgrex.Error, RuntimeError] -> 0
   end
 
   # Helper: Format currency values for display

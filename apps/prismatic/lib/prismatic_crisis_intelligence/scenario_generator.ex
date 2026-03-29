@@ -196,7 +196,7 @@ defmodule PrismaticCrisisIntelligence.ScenarioGenerator do
 
       {:reply, {:ok, scenario_config}, updated_state}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError, FunctionClauseError, MatchError] ->
         Logger.error("Scenario generation failed: #{inspect(error)}")
         {:reply, {:error, :generation_failed}, state}
     end
@@ -226,7 +226,7 @@ defmodule PrismaticCrisisIntelligence.ScenarioGenerator do
 
       {:reply, {:ok, enhanced_config}, updated_state}
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError, FunctionClauseError, MatchError] ->
         Logger.error("Manual scenario generation failed: #{inspect(error)}")
         {:reply, {:error, :generation_failed}, state}
     end
@@ -254,7 +254,7 @@ defmodule PrismaticCrisisIntelligence.ScenarioGenerator do
 
           {:reply, {:ok, updated_scenario}, updated_state}
         rescue
-          error ->
+          error in [RuntimeError, ArgumentError, FunctionClauseError, MatchError] ->
             Logger.error("Scenario update failed: #{inspect(error)}")
             {:reply, {:error, :update_failed}, state}
         end

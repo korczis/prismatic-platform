@@ -467,7 +467,7 @@ defmodule AIAD.Doctor do
          bridge_operational: true
        }}
     rescue
-      e -> {:error, Exception.message(e)}
+      e in [RuntimeError, ArgumentError, File.Error] -> {:error, Exception.message(e)}
     end
   end
 

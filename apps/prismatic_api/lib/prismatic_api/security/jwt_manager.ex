@@ -133,7 +133,7 @@ defmodule PrismaticApi.Security.JWTManager do
       [] -> false
     end
   rescue
-    _ -> false
+    _e in [ArgumentError, ErlangError] -> false
   end
 
   @doc """
@@ -419,7 +419,7 @@ defmodule PrismaticApi.Security.JWTManager do
       [] -> :ok
     end
   rescue
-    _ -> :ok
+    _e in [ArgumentError, ErlangError] -> :ok
   end
 
   defp maybe_check_revocation(_, true), do: :ok
@@ -449,7 +449,7 @@ defmodule PrismaticApi.Security.JWTManager do
         :ok
     end
   rescue
-    _ -> {:error, :revocation_failed}
+    _e in [ArgumentError, ErlangError] -> {:error, :revocation_failed}
   end
 
   # Private Functions - Key Rotation
@@ -525,7 +525,7 @@ defmodule PrismaticApi.Security.JWTManager do
       @revocation_table
     )
   rescue
-    _ -> :ok
+    _e in [ArgumentError, ErlangError] -> :ok
   end
 
   defp cleanup_expired_keys(state) do
