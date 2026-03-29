@@ -187,7 +187,8 @@ defmodule Sparkline.Billing.SubscriptionRepository do
         where: u.timestamp >= ^start_date,
         where: u.timestamp <= ^end_date,
         group_by: u.event_type,
-        select: {u.event_type, sum(u.quantity)}
+        select: {u.event_type, sum(u.quantity)},
+        limit: 1000
 
     summary =
       Repo.all(query)

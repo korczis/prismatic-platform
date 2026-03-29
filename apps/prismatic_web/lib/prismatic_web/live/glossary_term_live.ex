@@ -140,7 +140,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
         <div class="bg-gradient-to-br from-gray-900 via-gray-800 to-indigo-900">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
             <div class="text-center">
-              <h1 class="text-4xl font-bold text-white sm:text-5xl md:text-6xl">
+              <h1 class="text-2xl font-bold text-white sm:text-4xl md:text-5xl">
                 {@term.title}
               </h1>
 
@@ -206,7 +206,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
               
     <!-- Definition Section -->
               <section>
-                <h2 class="text-2xl font-bold text-white mb-6 flex items-center">
+                <h2 class="text-xl sm:text-2xl font-bold text-white mb-4 sm:mb-6 flex items-center">
                   <.icon name="hero-document-text" class="w-6 h-6 mr-3" /> Definition
                 </h2>
                 <div class="prose prose-invert prose-lg max-w-none">
@@ -220,60 +220,68 @@ defmodule PrismaticWeb.GlossaryTermLive do
               
     <!-- Analytics Visualization -->
               <section>
-                <h2 class="text-2xl font-bold text-white mb-6 flex items-center">
+                <h2 class="text-xl sm:text-2xl font-bold text-white mb-4 sm:mb-6 flex items-center">
                   <.icon name="hero-chart-bar" class="w-6 h-6 mr-3" /> Term Analytics
                 </h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                   <!-- Domain Distribution Chart -->
-                  <div class="bg-gray-800 rounded-lg p-6">
-                    <h3 class="text-lg font-semibold text-white mb-4">Domain Distribution</h3>
-                    <canvas
-                      id="domain-distribution-chart"
-                      phx-hook="TermAnalyticsChart"
-                      data-chart-type="bar"
-                      data-chart-data={Jason.encode!(Map.get(@analytics_data, :domain_distribution, %{}))}
-                      class="w-full h-64"
-                    >
-                    </canvas>
+                  <div class="bg-gray-800 rounded-lg p-4 sm:p-6">
+                    <h3 class="text-base sm:text-lg font-semibold text-white mb-3 sm:mb-4">
+                      Domain Distribution
+                    </h3>
+                    <div class="relative h-48 sm:h-64">
+                      <canvas
+                        id="domain-distribution-chart"
+                        phx-hook="TermAnalyticsChart"
+                        data-chart-type="bar"
+                        data-chart-data={Jason.encode!(Map.get(@analytics_data, :domain_distribution, %{}))}
+                        class="absolute inset-0 w-full h-full"
+                      >
+                      </canvas>
+                    </div>
                   </div>
                   <!-- Complexity Distribution -->
-                  <div class="bg-gray-800 rounded-lg p-6">
-                    <h3 class="text-lg font-semibold text-white mb-4">Complexity Distribution</h3>
-                    <canvas
-                      id="complexity-chart"
-                      phx-hook="TermAnalyticsChart"
-                      data-chart-type="doughnut"
-                      data-chart-data={Jason.encode!(Map.get(@analytics_data, :complexity_distribution, %{}))}
-                      class="w-full h-64"
-                    >
-                    </canvas>
+                  <div class="bg-gray-800 rounded-lg p-4 sm:p-6">
+                    <h3 class="text-base sm:text-lg font-semibold text-white mb-3 sm:mb-4">
+                      Complexity Distribution
+                    </h3>
+                    <div class="relative h-48 sm:h-64">
+                      <canvas
+                        id="complexity-chart"
+                        phx-hook="TermAnalyticsChart"
+                        data-chart-type="doughnut"
+                        data-chart-data={Jason.encode!(Map.get(@analytics_data, :complexity_distribution, %{}))}
+                        class="absolute inset-0 w-full h-full"
+                      >
+                      </canvas>
+                    </div>
                   </div>
                 </div>
               </section>
               
     <!-- Interconnections Network -->
               <section>
-                <h2 class="text-2xl font-bold text-white mb-6 flex items-center">
+                <h2 class="text-xl sm:text-2xl font-bold text-white mb-4 sm:mb-6 flex items-center">
                   <.icon name="hero-share" class="w-6 h-6 mr-3" /> Interconnections Network
                 </h2>
-                <div class="bg-gray-800 rounded-lg p-6">
+                <div class="bg-gray-800 rounded-lg p-4 sm:p-6">
                   <div
                     id="interconnections-chart"
                     phx-hook="InterconnectionsNetwork"
                     data-interconnections={Jason.encode!(@interconnections)}
                     data-current-term={@term.id}
-                    class="w-full h-96"
+                    class="w-full h-56 sm:h-72 md:h-96 touch-manipulation"
                   >
                   </div>
-                  <p class="text-sm text-gray-400 mt-4 text-center">
-                    Interactive network showing relationships between terms. Click nodes to explore connected concepts.
+                  <p class="text-xs sm:text-sm text-gray-400 mt-3 text-center">
+                    Tap nodes to explore connections. Pinch to zoom.
                   </p>
                 </div>
               </section>
               
     <!-- Cross-System Integration -->
               <section>
-                <h2 class="text-2xl font-bold text-white mb-6 flex items-center">
+                <h2 class="text-xl sm:text-2xl font-bold text-white mb-4 sm:mb-6 flex items-center">
                   <.icon name="hero-squares-plus" class="w-6 h-6 mr-3" /> Platform Integration
                 </h2>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -360,7 +368,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
     <!-- References -->
               <%= if @references != [] do %>
                 <section>
-                  <h2 class="text-2xl font-bold text-white mb-6 flex items-center">
+                  <h2 class="text-xl sm:text-2xl font-bold text-white mb-4 sm:mb-6 flex items-center">
                     <.icon name="hero-book-open" class="w-6 h-6 mr-3" /> References & Citations
                   </h2>
                   <div class="bg-gray-800 rounded-lg p-6">

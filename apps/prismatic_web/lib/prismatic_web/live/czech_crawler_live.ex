@@ -377,7 +377,8 @@ defmodule PrismaticWeb.CzechCrawlerLive do
           fragment("? ->> 'data_classification'", e.meta),
           count(e.id)
         },
-        order_by: [asc: fragment("date_trunc('hour', ?)", e.inserted_at)]
+        order_by: [asc: fragment("date_trunc('hour', ?)", e.inserted_at)],
+        limit: 1000
       )
 
     results = Repo.all(query)
@@ -496,7 +497,8 @@ defmodule PrismaticWeb.CzechCrawlerLive do
         select: {
           fragment("? ->> 'data_classification'", e.meta),
           fragment("avg((?->>'processing_time_ms')::integer)", e.meta)
-        }
+        },
+        limit: 1000
       )
 
     results = Repo.all(query)

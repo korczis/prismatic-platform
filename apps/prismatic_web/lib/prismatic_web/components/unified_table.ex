@@ -714,7 +714,7 @@ defmodule PrismaticWeb.Components.UnifiedTable do
   @spec unified_page_wrapper(map()) :: Rendered.t()
   def unified_page_wrapper(assigns) do
     ~H"""
-    <div class="p-6 bg-gray-950 min-h-screen">
+    <div class="p-3 sm:p-4 lg:p-6 bg-gray-950 min-h-screen">
       {render_slot(@inner_block)}
     </div>
     """

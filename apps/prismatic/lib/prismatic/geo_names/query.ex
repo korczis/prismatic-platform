@@ -337,7 +337,8 @@ defmodule Prismatic.GeoNames.Query do
           country_code: g.country_code,
           count: count(g.id)
         },
-        order_by: [desc: count(g.id)]
+        order_by: [desc: count(g.id)],
+        limit: 1000
 
     {:ok, Repo.all(query)}
   end

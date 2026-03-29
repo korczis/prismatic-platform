@@ -283,7 +283,8 @@ defmodule Prismatic.Crawler.Idner.CrawlJob do
   def status_counts do
     from(j in __MODULE__,
       group_by: j.status,
-      select: {j.status, count(j.id)}
+      select: {j.status, count(j.id)},
+      limit: 1000
     )
   end
 end

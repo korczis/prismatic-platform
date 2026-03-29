@@ -1244,6 +1244,7 @@ defmodule Prismatic.Memory.Episodic do
       |> where([m], m.memory_type == :episodic)
       |> group_by([m], m.agent_id)
       |> select([m], {m.agent_id, count(m.id)})
+      |> limit(1000)
 
     counts = Repo.all(query) |> Enum.into(%{})
     {:ok, counts}
@@ -1256,6 +1257,7 @@ defmodule Prismatic.Memory.Episodic do
       |> where([m], not is_nil(fragment("metadata->>'session_data'->>'conversation_id'")))
       |> group_by([m], fragment("metadata->>'session_data'->>'conversation_id'"))
       |> select([m], {fragment("metadata->>'session_data'->>'conversation_id'"), count(m.id)})
+      |> limit(1000)
 
     counts = Repo.all(query) |> Enum.into(%{})
     {:ok, counts}

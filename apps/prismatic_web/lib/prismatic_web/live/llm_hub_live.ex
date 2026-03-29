@@ -752,7 +752,8 @@ defmodule PrismaticWeb.LlmHubLive do
     Repo.all(
       from(s in LlmSocieties,
         order_by: [asc: s.name],
-        preload: [:agents]
+        preload: [:agents],
+        limit: 1000
       )
     )
   rescue
@@ -763,7 +764,8 @@ defmodule PrismaticWeb.LlmHubLive do
     Repo.all(
       from(a in LlmAgents,
         where: a.society_id == ^society_id,
-        order_by: [asc: a.name]
+        order_by: [asc: a.name],
+        limit: 1000
       )
     )
   end
@@ -800,7 +802,8 @@ defmodule PrismaticWeb.LlmHubLive do
         on: t.thread_id == th.id,
         where: th.conversation_id == ^conversation_id,
         order_by: [asc: t.inserted_at],
-        preload: [:thread]
+        preload: [:thread],
+        limit: 1000
       )
     )
   end
@@ -877,7 +880,8 @@ defmodule PrismaticWeb.LlmHubLive do
             output_tokens: t.output_tokens,
             cost: t.cost,
             latency_ms: t.latency_ms
-          }
+          },
+          limit: 10_000
         )
       )
 

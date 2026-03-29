@@ -443,7 +443,7 @@ defmodule PrismaticWeb.Contexts.Investigations do
   defp apply_sorting(query, :status), do: order_by(query, [i], asc: i.status)
   defp apply_sorting(query, _), do: order_by(query, [i], desc: i.inserted_at)
 
-  defp apply_pagination(query, nil, nil), do: query
+  defp apply_pagination(query, nil, nil), do: limit(query, 1000)
   defp apply_pagination(query, limit, nil), do: limit(query, ^(limit || 50))
   defp apply_pagination(query, nil, offset), do: offset(query, ^(offset || 0))
 

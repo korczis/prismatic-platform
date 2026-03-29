@@ -323,7 +323,8 @@ defmodule PrismaticClaude.SessionContext.AutoDocs do
   defp load_sessions(session_ids) do
     query = from sa in SessionAnalysis,
       where: sa.session_id in ^session_ids,
-      order_by: [asc: sa.inserted_at]
+      order_by: [asc: sa.inserted_at],
+      limit: 1000
 
     sessions = Repo.all(query)
 

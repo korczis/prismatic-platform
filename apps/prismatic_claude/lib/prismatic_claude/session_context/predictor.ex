@@ -471,7 +471,7 @@ defmodule PrismaticClaude.SessionContext.Predictor do
 
   defp load_sessions(session_ids) do
     import Ecto.Query
-    Repo.all(from s in SessionMetadata, where: s.id in ^session_ids)
+    Repo.all(from s in SessionMetadata, where: s.id in ^session_ids, limit: 1000)
   end
 
   defp load_session_data(session_id) do

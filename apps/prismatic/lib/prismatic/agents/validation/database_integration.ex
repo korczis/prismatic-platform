@@ -534,6 +534,7 @@ defmodule Prismatic.Agents.Validation.DatabaseIntegration do
         avg_confidence_score: avg(r.confidence_score),
         avg_memory_usage_mb: avg(r.memory_usage_mb)
       })
+      |> limit(1000)
       |> Repo.all()
 
     Enum.reduce(agent_stats, %{}, fn stat, acc ->

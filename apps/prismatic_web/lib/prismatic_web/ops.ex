@@ -1189,7 +1189,8 @@ defmodule PrismaticWeb.Ops do
   defp get_operations_by_status(query) do
     from(o in subquery(query),
       group_by: o.status,
-      select: {o.status, count(o.id)}
+      select: {o.status, count(o.id)},
+      limit: 1000
     )
     |> Repo.all()
     |> Map.new()
@@ -1198,7 +1199,8 @@ defmodule PrismaticWeb.Ops do
   defp get_operations_by_taxonomy(query) do
     from(o in subquery(query),
       group_by: o.taxonomy,
-      select: {o.taxonomy, count(o.id)}
+      select: {o.taxonomy, count(o.id)},
+      limit: 1000
     )
     |> Repo.all()
     |> Map.new()

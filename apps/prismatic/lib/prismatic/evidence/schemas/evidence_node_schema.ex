@@ -292,7 +292,8 @@ defmodule Prismatic.Evidence.Schemas.EvidenceNodeSchema do
       from n in __MODULE__,
         where: n.investigation_id == ^investigation_id and n.tenant_id == ^tenant_id,
         group_by: n.type,
-        select: {n.type, count(n.id)}
+        select: {n.type, count(n.id)},
+        limit: 1000
 
     query
     |> Repo.all()

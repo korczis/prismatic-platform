@@ -192,7 +192,8 @@ defmodule Sparkline.Billing do
         total_cost: sum(u.quantity * u.unit_cost),
         event_count: count(u.id)
       },
-      group_by: u.event_type
+      group_by: u.event_type,
+      limit: 1000
     )
     |> Repo.all()
     |> Enum.reduce(%{}, fn row, acc ->

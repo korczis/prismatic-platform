@@ -497,7 +497,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
   end
 
   defp get_agents_by_type_count do
-    query = from(a in AgentRegistry, group_by: a.type, select: {a.type, count(a.id)})
+    query = from(a in AgentRegistry, group_by: a.type, select: {a.type, count(a.id)}, limit: 1000)
     query |> Repo.all() |> Map.new()
   end
 

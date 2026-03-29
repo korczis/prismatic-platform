@@ -222,7 +222,8 @@ defmodule Sparkline.Billing.CreditLedgerRepository do
     query =
       from t in CreditTransaction,
         where: t.workspace_id == ^workspace_id,
-        order_by: [asc: t.inserted_at]
+        order_by: [asc: t.inserted_at],
+        limit: 10_000
 
     transactions = Repo.all(query)
 

@@ -58,24 +58,26 @@ defmodule PrismaticWeb.GlossaryDemoLive do
       <!-- Header -->
       <div class="bg-gray-800 border-b border-gray-700">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div class="flex items-center justify-between">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h1 class="text-3xl font-bold">Glossary Hover System Demo</h1>
-              <p class="text-gray-400 mt-2">LiveView-based hover cards with distributed caching</p>
+              <h1 class="text-2xl sm:text-3xl font-bold">Glossary Hover System Demo</h1>
+              <p class="text-gray-400 mt-1 sm:mt-2 text-sm sm:text-base">
+                LiveView-based hover cards with distributed caching
+              </p>
             </div>
-            <div class="text-right">
-              <div class="text-2xl font-bold text-green-400">-99.5%</div>
-              <div class="text-sm text-gray-400">Bundle size reduction</div>
+            <div class="text-left sm:text-right">
+              <div class="text-xl sm:text-2xl font-bold text-green-400">-99.5%</div>
+              <div class="text-xs sm:text-sm text-gray-400">Bundle size reduction</div>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-8">
           <!-- Demo Content -->
           <div class="lg:col-span-2">
-            <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+            <div class="bg-gray-800 rounded-lg p-4 sm:p-6 border border-gray-700">
               <h2 class="text-xl font-semibold mb-4">Interactive Demo</h2>
               <p class="text-gray-300 mb-6">
                 Hover over any of the glossary terms below to see the new LiveView-based hover cards in action.
@@ -214,8 +216,8 @@ defmodule PrismaticWeb.GlossaryDemoLive do
           
     <!-- Performance Stats -->
           <div class="lg:col-span-1">
-            <div class="bg-gray-800 rounded-lg p-6 border border-gray-700 mb-6">
-              <h3 class="text-lg font-semibold mb-4">Performance Metrics</h3>
+            <div class="bg-gray-800 rounded-lg p-4 sm:p-6 border border-gray-700 mb-4 sm:mb-6">
+              <h3 class="text-base sm:text-lg font-semibold mb-3 sm:mb-4">Performance Metrics</h3>
 
               <div class="space-y-4">
                 <div>
@@ -253,8 +255,8 @@ defmodule PrismaticWeb.GlossaryDemoLive do
             </div>
             
     <!-- Comparison Table -->
-            <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
-              <h3 class="text-lg font-semibold mb-4">Before vs After</h3>
+            <div class="bg-gray-800 rounded-lg p-4 sm:p-6 border border-gray-700">
+              <h3 class="text-base sm:text-lg font-semibold mb-3 sm:mb-4">Before vs After</h3>
 
               <div class="overflow-x-auto">
                 <table class="w-full text-sm">

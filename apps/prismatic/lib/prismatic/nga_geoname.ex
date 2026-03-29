@@ -477,6 +477,7 @@ defmodule Prismatic.NGAGeoname do
       },
       order_by: [desc: count(g.id)]
     )
+    |> limit(1000)
     |> Repo.all()
   end
 

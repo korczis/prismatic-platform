@@ -825,7 +825,10 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
 
   defp sync_societies_from_database do
     try do
-      Repo.all(LlmSocieties)
+      import Ecto.Query
+      LlmSocieties
+      |> limit(1000)
+      |> Repo.all()
       |> Repo.preload([:agents])
     rescue
       _ -> []

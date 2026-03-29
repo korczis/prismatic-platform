@@ -184,11 +184,19 @@ export const TermAnalyticsChart = {
             scales: {
               x: {
                 grid: { color: 'rgba(255, 255, 255, 0.1)' },
-                ticks: { color: 'rgba(255, 255, 255, 0.7)' }
+                ticks: {
+                  color: 'rgba(255, 255, 255, 0.7)',
+                  maxRotation: 45,
+                  minRotation: 0,
+                  font: { size: window.innerWidth < 640 ? 9 : 12 }
+                }
               },
               y: {
                 grid: { color: 'rgba(255, 255, 255, 0.1)' },
-                ticks: { color: 'rgba(255, 255, 255, 0.7)' },
+                ticks: {
+                  color: 'rgba(255, 255, 255, 0.7)',
+                  font: { size: window.innerWidth < 640 ? 9 : 12 }
+                },
                 beginAtZero: true
               }
             },
@@ -274,17 +282,20 @@ export const InterconnectionsNetwork = {
       // Clear any existing content
       d3.select(this.el).selectAll('*').remove();
 
-      // Set up dimensions
+      // Set up dimensions (responsive)
       const rect = this.el.getBoundingClientRect();
       const width = rect.width;
       const height = rect.height || 400;
+      const isMobile = width < 640;
 
-      // Create SVG
+      // Create SVG with viewBox for proper scaling
       const svg = d3.select(this.el)
         .append('svg')
         .attr('width', width)
         .attr('height', height)
-        .style('background', 'transparent');
+        .attr('viewBox', `0 0 ${width} ${height}`)
+        .style('background', 'transparent')
+        .style('touch-action', 'none');
 
       // Create container for zoom/pan
       const container = svg.append('g');
@@ -292,12 +303,16 @@ export const InterconnectionsNetwork = {
       // Process data for D3
       const { nodes, links } = this.processNetworkData(interconnections, currentTerm);
 
-      // Create force simulation
+      // Create force simulation (adjusted for screen size)
+      const linkDist = isMobile ? 50 : 80;
+      const chargeStr = isMobile ? -120 : -200;
+      const collisionR = isMobile ? 18 : 25;
+
       this.simulation = d3.forceSimulation(nodes)
-        .force('link', d3.forceLink(links).id(d => d.id).distance(80))
-        .force('charge', d3.forceManyBody().strength(-200))
+        .force('link', d3.forceLink(links).id(d => d.id).distance(linkDist))
+        .force('charge', d3.forceManyBody().strength(chargeStr))
         .force('center', d3.forceCenter(width / 2, height / 2))
-        .force('collision', d3.forceCollide().radius(25));
+        .force('collision', d3.forceCollide().radius(collisionR));
 
       // Create links
       const link = container.append('g')
@@ -306,7 +321,7 @@ export const InterconnectionsNetwork = {
         .data(links)
         .enter().append('line')
         .attr('stroke', 'rgba(99, 102, 241, 0.6)')
-        .attr('stroke-width', d => Math.sqrt(d.strength || 1) * 2);
+        .attr('stroke-width', d => Math.sqrt(d.strength || 1) * (isMobile ? 1.5 : 2));
 
       // Create nodes
       const node = container.append('g')
@@ -316,23 +331,32 @@ export const InterconnectionsNetwork = {
         .enter().append('g')
         .attr('class', 'node');
 
-      // Add circles to nodes
+      // Add circles to nodes (smaller on mobile)
+      const mainR = isMobile ? 8 : 12;
+      const otherR = isMobile ? 6 : 8;
+
       node.append('circle')
-        .attr('r', d => d.id === currentTerm ? 12 : 8)
+        .attr('r', d => d.id === currentTerm ? mainR : otherR)
         .attr('fill', d => d.id === currentTerm ? '#6366f1' : this.getNodeColor(d))
         .attr('stroke', '#fff')
-        .attr('stroke-width', 2)
+        .attr('stroke-width', isMobile ? 1.5 : 2)
         .style('cursor', 'pointer');
 
-      // Add labels to nodes
+      // Add labels to nodes (responsive: smaller font, truncated on mobile)
+      const fontSize = isMobile ? '9px' : '12px';
+      const maxLen = isMobile ? 10 : 30;
+
       node.append('text')
-        .text(d => d.label)
-        .attr('dx', 15)
+        .text(d => {
+          const lbl = d.label || '';
+          return lbl.length > maxLen ? lbl.substring(0, maxLen) + '\u2026' : lbl;
+        })
+        .attr('dx', isMobile ? 9 : 15)
         .attr('dy', 4)
-        .style('font-size', '12px')
+        .style('font-size', fontSize)
         .style('fill', 'rgba(255, 255, 255, 0.9)')
         .style('font-family', 'Inter, sans-serif')
-        .style('cursor', 'pointer');
+        .style('pointer-events', 'none');
 
       // Add drag behavior
       node.call(d3.drag()

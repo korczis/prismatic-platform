@@ -383,6 +383,7 @@ defmodule PrismaticWeb.Contexts.PromptRuns do
     PromptRun
     |> where([r], r.status == :running)
     |> order_by([r], asc: r.started_at)
+    |> limit(1000)
     |> preload(:prompt)
     |> Repo.all()
   end
@@ -527,7 +528,8 @@ defmodule PrismaticWeb.Contexts.PromptRuns do
       from(r in query,
         group_by: fragment("date_trunc('hour', ?)", r.inserted_at),
         select: %{hour: fragment("date_trunc('hour', ?)", r.inserted_at), count: count(r.id)},
-        order_by: fragment("date_trunc('hour', ?)", r.inserted_at)
+        order_by: fragment("date_trunc('hour', ?)", r.inserted_at),
+        limit: 1000
       )
     )
   end
@@ -541,12 +543,13 @@ defmodule PrismaticWeb.Contexts.PromptRuns do
           count: count(r.id),
           success_rate:
             fragment("ROUND(COUNT(CASE WHEN ? = 'completed' THEN 1 END)::float / COUNT(*)::float, 3)", r.status)
-        }
+        },
+        limit: 1000
       )
     )
   end
 
   defp get_status_breakdown(query) do
-    Repo.all(from(r in query, group_by: r.status, select: %{status: r.status, count: count(r.id)}))
+    Repo.all(from(r in query, group_by: r.status, select: %{status: r.status, count: count(r.id)}, limit: 1000))
   end
 end

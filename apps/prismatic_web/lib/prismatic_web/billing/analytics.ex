@@ -138,7 +138,7 @@ defmodule PrismaticWeb.Billing.Analytics do
         select: {s.tier, count(s.id)}
       )
 
-    distribution = query |> Repo.all() |> Map.new()
+    distribution = query |> limit(1000) |> Repo.all() |> Map.new()
 
     {:ok, distribution}
   rescue
@@ -168,7 +168,7 @@ defmodule PrismaticWeb.Billing.Analytics do
         order_by: [asc: fragment("DATE(?)", s.inserted_at)]
       )
 
-    growth_data = Repo.all(query)
+    growth_data = query |> limit(1000) |> Repo.all()
 
     {:ok, growth_data}
   rescue

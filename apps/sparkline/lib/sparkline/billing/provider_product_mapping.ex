@@ -246,7 +246,8 @@ defmodule Sparkline.Billing.ProviderProductMapping do
       from m in __MODULE__,
         where: m.provider == ^provider,
         where: m.environment == ^environment,
-        order_by: [desc: m.priority, asc: m.internal_package_id]
+        order_by: [desc: m.priority, asc: m.internal_package_id],
+        limit: 1000
 
     query =
       if include_disabled do

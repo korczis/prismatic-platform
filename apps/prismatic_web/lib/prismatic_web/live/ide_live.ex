@@ -1346,7 +1346,8 @@ defmodule PrismaticWeb.IdeLive do
       Repo.all(
         from(a in LlmAgents,
           where: a.system_prompt_id == ^prompt_id,
-          select: %{id: a.id, name: a.name, provider: a.provider, model: a.model}
+          select: %{id: a.id, name: a.name, provider: a.provider, model: a.model},
+          limit: 1000
         )
       )
 

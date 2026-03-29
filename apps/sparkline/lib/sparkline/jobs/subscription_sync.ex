@@ -87,7 +87,8 @@ defmodule Sparkline.Jobs.SubscriptionSync do
         id: w.id,
         subscription_status: w.subscription_status,
         subscription_plan: w.subscription_plan
-      }
+      },
+      limit: 10_000
     )
     |> Sparkline.Repo.all()
   rescue

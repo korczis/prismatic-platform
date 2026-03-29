@@ -246,7 +246,8 @@ defmodule Prismatic.Evidence.Schemas.EvidenceRelationSchema do
     query =
       from r in __MODULE__,
         group_by: r.edge_type,
-        select: {r.edge_type, count(r.id)}
+        select: {r.edge_type, count(r.id)},
+        limit: 1000
 
     query
     |> Repo.all()

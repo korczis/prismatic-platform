@@ -77,7 +77,8 @@ defmodule Sparkline.Jobs.UsageAggregator do
   defp get_active_workspaces do
     from(w in "workspaces",
       where: is_nil(w.archived_at),
-      select: %{id: w.id}
+      select: %{id: w.id},
+      limit: 10_000
     )
     |> Sparkline.Repo.all()
   rescue

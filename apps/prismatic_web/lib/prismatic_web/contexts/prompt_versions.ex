@@ -133,6 +133,7 @@ defmodule PrismaticWeb.Contexts.PromptVersions do
     |> where([v], v.prompt_id == ^prompt_id)
     |> apply_version_filters(filters)
     |> order_by([v], desc: v.inserted_at)
+    |> limit(1000)
     |> Repo.all()
   end
 

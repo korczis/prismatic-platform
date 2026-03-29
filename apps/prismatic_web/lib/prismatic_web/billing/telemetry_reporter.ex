@@ -174,7 +174,7 @@ defmodule PrismaticWeb.Billing.TelemetryReporter do
         select: {s.tier, count(s.id)}
       )
 
-    query |> Repo.all() |> Map.new()
+    query |> limit(1000) |> Repo.all() |> Map.new()
   rescue
     _error ->
       %{}

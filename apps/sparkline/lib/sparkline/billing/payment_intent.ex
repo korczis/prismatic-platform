@@ -301,7 +301,8 @@ defmodule Sparkline.Billing.PaymentIntent do
     Repo.all(
       from i in PaymentIntent,
         where: i.workspace_id == ^workspace_id,
-        order_by: [desc: i.created_at]
+        order_by: [desc: i.created_at],
+        limit: 1000
     )
   end
 

@@ -470,6 +470,7 @@ defmodule PrismaticClaude.SessionContext.Storage do
       SessionMetadata
       |> group_by([s], s.compression_level)
       |> select([s], {s.compression_level, count(s.id)})
+      |> limit(1000)
       |> Repo.all()
       |> Map.new()
 

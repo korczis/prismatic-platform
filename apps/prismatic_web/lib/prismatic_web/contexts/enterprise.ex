@@ -384,7 +384,8 @@ defmodule PrismaticWeb.Contexts.Enterprise do
           deal_count: count(r.id),
           avg_deal_size: avg(r.revenue_amount),
           avg_margin: avg(r.gross_margin)
-        }
+        },
+        limit: 1000
       )
 
     channel_performance_query =
@@ -400,7 +401,8 @@ defmodule PrismaticWeb.Contexts.Enterprise do
           deal_count: count(r.id),
           avg_sales_cycle: avg(r.sales_cycle_days),
           conversion_rate: avg(fragment("CASE WHEN ? = 'paid' THEN 1.0 ELSE 0.0 END", r.payment_status))
-        }
+        },
+        limit: 1000
       )
 
     base_metrics = Repo.one(base_metrics_query)
@@ -1177,7 +1179,8 @@ defmodule PrismaticWeb.Contexts.Enterprise do
           where: r.entity_id == ^entity_id and r.revenue_date >= ^start_date and r.revenue_date <= ^end_date,
           group_by: [fragment("DATE_TRUNC('month', ?)", r.revenue_date)],
           select: %{month: fragment("DATE_TRUNC('month', ?)", r.revenue_date), revenue: sum(r.revenue_amount)},
-          order_by: [asc: fragment("DATE_TRUNC('month', ?)", r.revenue_date)]
+          order_by: [asc: fragment("DATE_TRUNC('month', ?)", r.revenue_date)],
+          limit: 1000
         )
       )
 
@@ -1199,7 +1202,8 @@ defmodule PrismaticWeb.Contexts.Enterprise do
               r.is_recurring == true,
           group_by: [fragment("DATE_TRUNC('month', ?)", r.revenue_date)],
           select: %{month: fragment("DATE_TRUNC('month', ?)", r.revenue_date), revenue: sum(r.revenue_amount)},
-          order_by: [asc: fragment("DATE_TRUNC('month', ?)", r.revenue_date)]
+          order_by: [asc: fragment("DATE_TRUNC('month', ?)", r.revenue_date)],
+          limit: 1000
         )
       )
 
@@ -1224,7 +1228,8 @@ defmodule PrismaticWeb.Contexts.Enterprise do
             month: fragment("DATE_TRUNC('month', ?)", r.revenue_date),
             new_customers: count(fragment("DISTINCT ?", r.customer_id))
           },
-          order_by: [asc: fragment("DATE_TRUNC('month', ?)", r.revenue_date)]
+          order_by: [asc: fragment("DATE_TRUNC('month', ?)", r.revenue_date)],
+          limit: 1000
         )
       )
 
@@ -1301,7 +1306,8 @@ defmodule PrismaticWeb.Contexts.Enterprise do
           deal_count: count(r.id),
           avg_deal_size: avg(r.revenue_amount)
         },
-        order_by: [asc: fragment("DATE_TRUNC('month', ?)", r.revenue_date)]
+        order_by: [asc: fragment("DATE_TRUNC('month', ?)", r.revenue_date)],
+        limit: 1000
       )
     )
   end

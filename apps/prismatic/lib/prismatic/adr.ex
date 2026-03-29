@@ -290,7 +290,8 @@ defmodule Prismatic.ADR do
     status_counts =
       from(a in ADR,
         group_by: a.status,
-        select: {a.status, count(a.id)}
+        select: {a.status, count(a.id)},
+        limit: 1000
       )
       |> Repo.all()
       |> Enum.into(%{})
@@ -298,7 +299,8 @@ defmodule Prismatic.ADR do
     category_counts =
       from(a in ADR,
         group_by: a.category,
-        select: {a.category, count(a.id)}
+        select: {a.category, count(a.id)},
+        limit: 1000
       )
       |> Repo.all()
       |> Enum.into(%{})
@@ -306,7 +308,8 @@ defmodule Prismatic.ADR do
     impact_counts =
       from(a in ADR,
         group_by: a.impact,
-        select: {a.impact, count(a.id)}
+        select: {a.impact, count(a.id)},
+        limit: 1000
       )
       |> Repo.all()
       |> Enum.into(%{})

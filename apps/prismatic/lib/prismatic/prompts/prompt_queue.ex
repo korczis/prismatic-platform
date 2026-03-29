@@ -307,7 +307,8 @@ defmodule Prismatic.Prompts.PromptQueue do
     query =
       from(q in QueueItem,
         group_by: q.status,
-        select: {q.status, count(q.id)}
+        select: {q.status, count(q.id)},
+        limit: 1000
       )
 
     Repo.all(query)

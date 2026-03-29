@@ -317,7 +317,7 @@ defmodule PrismaticWeb.GlossaryLive do
       <table class="w-full text-sm text-left">
         <thead class="text-xs text-gray-400 uppercase bg-white/[0.03] border-b border-white/5">
           <tr>
-            <th class="px-4 py-3">
+            <th class="px-2 sm:px-4 py-3">
               <button
                 phx-click="sort"
                 phx-value-field="title"
@@ -326,8 +326,8 @@ defmodule PrismaticWeb.GlossaryLive do
                 Title <.sort_indicator field={:title} sort_field={@sort_field} sort_direction={@sort_direction} />
               </button>
             </th>
-            <th class="px-4 py-3 hidden lg:table-cell">Description</th>
-            <th class="px-4 py-3">
+            <th class="px-2 sm:px-4 py-3 hidden lg:table-cell">Description</th>
+            <th class="px-2 sm:px-4 py-3 hidden sm:table-cell">
               <button
                 phx-click="sort"
                 phx-value-field="domain"
@@ -336,18 +336,18 @@ defmodule PrismaticWeb.GlossaryLive do
                 Domain <.sort_indicator field={:domain} sort_field={@sort_field} sort_direction={@sort_direction} />
               </button>
             </th>
-            <th class="px-4 py-3">
+            <th class="px-2 sm:px-4 py-3">
               <button
                 phx-click="sort"
                 phx-value-field="complexity"
-                class="flex items-center gap-1 hover:text-white transition-colors"
+                class="flex items-center gap-1 hover:text-white transition-colors text-xs sm:text-sm"
               >
                 Complexity <.sort_indicator field={:complexity} sort_field={@sort_field} sort_direction={@sort_direction} />
               </button>
             </th>
-            <th class="px-4 py-3 hidden xl:table-cell">Tags</th>
-            <th class="px-4 py-3 hidden xl:table-cell">Related</th>
-            <th class="px-4 py-3 hidden md:table-cell">
+            <th class="px-2 sm:px-4 py-3 hidden xl:table-cell">Tags</th>
+            <th class="px-2 sm:px-4 py-3 hidden xl:table-cell">Related</th>
+            <th class="px-2 sm:px-4 py-3 hidden md:table-cell">
               <button
                 phx-click="sort"
                 phx-value-field="date_updated"
@@ -368,36 +368,36 @@ defmodule PrismaticWeb.GlossaryLive do
                 if(@expanded_term_id == term.id, do: "bg-indigo-500/[0.05]", else: "hover:bg-white/[0.05]")
               ]}
             >
-              <td class="px-4 py-3">
+              <td class="px-2 sm:px-4 py-3">
                 <.link
                   navigate={~p"/glossary/#{term.id}"}
-                  class="font-medium text-white hover:text-indigo-300 transition-colors"
+                  class="font-medium text-sm sm:text-base text-white hover:text-indigo-300 transition-colors"
                 >
                   {term.title}
                 </.link>
               </td>
-              <td class="px-4 py-3 hidden lg:table-cell max-w-xs">
+              <td class="px-2 sm:px-4 py-3 hidden lg:table-cell max-w-xs">
                 <p class="text-gray-400 line-clamp-2">{term.description}</p>
               </td>
-              <td class="px-4 py-3">
+              <td class="px-2 sm:px-4 py-3 hidden sm:table-cell">
                 <%= if term.domain do %>
                   <span class="px-2 py-0.5 text-xs font-medium bg-indigo-500/20 text-indigo-300 rounded-full whitespace-nowrap">
                     {humanize_domain(term.domain)}
                   </span>
                 <% end %>
               </td>
-              <td class="px-4 py-3">
+              <td class="px-2 sm:px-4 py-3">
                 <span class={[
-                  "px-2 py-0.5 text-xs font-medium rounded-full whitespace-nowrap",
+                  "px-1.5 sm:px-2 py-0.5 text-xs font-medium rounded-full whitespace-nowrap",
                   complexity_badge_class(term.complexity)
                 ]}>
                   {String.capitalize(term.complexity || "unknown")}
                 </span>
               </td>
-              <td class="px-4 py-3 hidden xl:table-cell">
+              <td class="px-2 sm:px-4 py-3 hidden xl:table-cell">
                 <.tag_pills tags={term.tags || []} max={3} />
               </td>
-              <td class="px-4 py-3 hidden xl:table-cell">
+              <td class="px-2 sm:px-4 py-3 hidden xl:table-cell">
                 <%= if is_list(term.related_terms) && term.related_terms != [] do %>
                   <span class="px-2 py-0.5 text-xs font-medium bg-gray-500/20 text-gray-300 rounded-full">
                     {length(term.related_terms)}
@@ -406,14 +406,14 @@ defmodule PrismaticWeb.GlossaryLive do
                   <span class="text-gray-600">--</span>
                 <% end %>
               </td>
-              <td class="px-4 py-3 hidden md:table-cell">
+              <td class="px-2 sm:px-4 py-3 hidden md:table-cell">
                 <span class="text-gray-500 text-xs whitespace-nowrap">{relative_time(term.date_updated)}</span>
               </td>
             </tr>
             <%!-- Expanded Detail Row --%>
             <%= if @expanded_term_id == term.id do %>
               <tr class="bg-indigo-500/[0.03]">
-                <td colspan="7" class="px-4 py-0">
+                <td colspan="7" class="px-2 sm:px-4 py-0">
                   <.term_detail term={@expanded_term || term} />
                 </td>
               </tr>
@@ -433,7 +433,7 @@ defmodule PrismaticWeb.GlossaryLive do
           phx-click="toggle_expand"
           phx-value-id={term.id}
           class={[
-            "p-4 rounded-lg border transition-all cursor-pointer",
+            "p-3 sm:p-4 rounded-lg border transition-all cursor-pointer",
             if(@expanded_term_id == term.id,
               do: "bg-indigo-500/[0.05] border-indigo-500/30",
               else: "bg-white/[0.03] border-white/10 hover:border-indigo-500/30"
@@ -443,7 +443,7 @@ defmodule PrismaticWeb.GlossaryLive do
           <div class="flex items-start justify-between mb-2">
             <.link
               navigate={~p"/glossary/#{term.id}"}
-              class="text-lg font-semibold text-white hover:text-indigo-300 transition-colors"
+              class="text-base sm:text-lg font-semibold text-white hover:text-indigo-300 transition-colors"
               onclick="event.stopPropagation()"
             >
               {term.title}
@@ -484,7 +484,7 @@ defmodule PrismaticWeb.GlossaryLive do
           phx-click="toggle_expand"
           phx-value-id={term.id}
           class={[
-            "px-4 py-3 flex items-center gap-4 cursor-pointer transition-colors border-b border-white/5 last:border-b-0",
+            "px-3 sm:px-4 py-3 flex items-center gap-2 sm:gap-4 cursor-pointer transition-colors border-b border-white/5 last:border-b-0",
             cond do
               @expanded_term_id == term.id -> "bg-indigo-500/[0.05]"
               rem(idx, 2) == 1 -> "bg-white/[0.02]"
@@ -494,16 +494,16 @@ defmodule PrismaticWeb.GlossaryLive do
           ]}
         >
           <div class="flex-1 min-w-0">
-            <div class="flex items-center gap-3">
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-3">
               <.link
                 navigate={~p"/glossary/#{term.id}"}
-                class="font-medium text-white hover:text-indigo-300 transition-colors truncate"
+                class="font-medium text-sm sm:text-base text-white hover:text-indigo-300 transition-colors truncate"
                 onclick="event.stopPropagation()"
               >
                 {term.title}
               </.link>
               <%= if term.domain do %>
-                <span class="px-2 py-0.5 text-xs font-medium bg-indigo-500/20 text-indigo-300 rounded-full whitespace-nowrap shrink-0">
+                <span class="px-2 py-0.5 text-xs font-medium bg-indigo-500/20 text-indigo-300 rounded-full whitespace-nowrap shrink-0 hidden sm:inline">
                   {humanize_domain(term.domain)}
                 </span>
               <% end %>
@@ -514,7 +514,7 @@ defmodule PrismaticWeb.GlossaryLive do
                 {String.capitalize(term.complexity || "unknown")}
               </span>
             </div>
-            <p class="text-sm text-gray-500 truncate mt-0.5">{term.description}</p>
+            <p class="text-xs sm:text-sm text-gray-500 truncate mt-0.5">{term.description}</p>
           </div>
           <.icon
             name={if @expanded_term_id == term.id, do: "hero-chevron-up", else: "hero-chevron-down"}
@@ -523,7 +523,7 @@ defmodule PrismaticWeb.GlossaryLive do
         </div>
         <%!-- Inline Expanded Detail --%>
         <%= if @expanded_term_id == term.id do %>
-          <div class="px-4 py-0 bg-indigo-500/[0.03] border-b border-white/5">
+          <div class="px-3 sm:px-4 py-0 bg-indigo-500/[0.03] border-b border-white/5">
             <.term_detail term={@expanded_term || term} />
           </div>
         <% end %>
@@ -658,7 +658,7 @@ defmodule PrismaticWeb.GlossaryLive do
 
   defp glossary_empty_state(assigns) do
     ~H"""
-    <div class="text-center py-16">
+    <div class="text-center py-8 sm:py-16">
       <div class="mx-auto w-16 h-16 rounded-full bg-white/[0.03] flex items-center justify-center mb-4">
         <.icon name="hero-book-open" class="w-8 h-8 text-gray-600" />
       </div>

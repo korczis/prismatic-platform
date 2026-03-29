@@ -664,21 +664,24 @@ defmodule PrismaticWeb.CustomerDiscovery.ProspectManager do
       from(p in Prospect,
         where: is_nil(p.deleted_at),
         group_by: p.status,
-        select: {p.status, count(p.id)}
+        select: {p.status, count(p.id)},
+        limit: 1000
       )
 
     by_segment_query =
       from(p in Prospect,
         where: is_nil(p.deleted_at),
         group_by: p.segment,
-        select: {p.segment, count(p.id)}
+        select: {p.segment, count(p.id)},
+        limit: 1000
       )
 
     by_response_type_query =
       from(p in Prospect,
         where: is_nil(p.deleted_at) and not is_nil(p.response_type),
         group_by: p.response_type,
-        select: {p.response_type, count(p.id)}
+        select: {p.response_type, count(p.id)},
+        limit: 1000
       )
 
     %{
@@ -751,7 +754,8 @@ defmodule PrismaticWeb.CustomerDiscovery.ProspectManager do
       from(p in Prospect,
         where: not is_nil(p.outreach_template) and is_nil(p.deleted_at),
         group_by: p.outreach_template,
-        select: {p.outreach_template, count(p.id)}
+        select: {p.outreach_template, count(p.id)},
+        limit: 1000
       )
 
     # Count prospects with responses

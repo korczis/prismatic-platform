@@ -516,7 +516,8 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
             where: i.workspace_id == ^workspace.id,
             where: i.inserted_at >= ^start_date,
             where: i.inserted_at <= ^end_date,
-            order_by: [desc: i.inserted_at]
+            order_by: [desc: i.inserted_at],
+            limit: 1000
           )
         )
 

@@ -240,14 +240,16 @@ defmodule Sparkline.Perimeter.RiskAssessment do
       from(ra in __MODULE__,
         where: ra.workspace_id == ^workspace_id,
         group_by: ra.grade,
-        select: {ra.grade, count(ra.id)}
+        select: {ra.grade, count(ra.id)},
+        limit: 1000
       )
 
     by_level_query =
       from(ra in __MODULE__,
         where: ra.workspace_id == ^workspace_id,
         group_by: ra.level,
-        select: {ra.level, count(ra.id)}
+        select: {ra.level, count(ra.id)},
+        limit: 1000
       )
 
     avg_score_query =

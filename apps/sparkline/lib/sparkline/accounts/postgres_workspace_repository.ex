@@ -56,7 +56,8 @@ defmodule Sparkline.Accounts.PostgresWorkspaceRepository do
       from w in WorkspaceSchema,
         where: w.owner_id == ^owner_id,
         where: is_nil(w.archived_at),
-        order_by: [desc: w.inserted_at]
+        order_by: [desc: w.inserted_at],
+        limit: 1000
 
     workspaces = Repo.all(query)
     {:ok, Enum.map(workspaces, &to_domain_struct/1)}
@@ -78,7 +79,8 @@ defmodule Sparkline.Accounts.PostgresWorkspaceRepository do
         where: m.user_id == ^user_id,
         where: is_nil(m.deactivated_at),
         where: is_nil(w.archived_at),
-        order_by: [desc: w.inserted_at]
+        order_by: [desc: w.inserted_at],
+        limit: 1000
 
     workspaces = Repo.all(query)
     {:ok, Enum.map(workspaces, &to_domain_struct/1)}

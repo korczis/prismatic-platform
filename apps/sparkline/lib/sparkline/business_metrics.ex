@@ -97,6 +97,7 @@ defmodule Sparkline.BusinessMetrics do
       subscription_plan: w.subscription_plan,
       count: count(w.id)
     })
+    |> limit(1000)
     |> Repo.all()
   end
 
@@ -121,6 +122,7 @@ defmodule Sparkline.BusinessMetrics do
       |> select([pi], pi.workspace_id)
 
     subquery
+    |> limit(10_000)
     |> Repo.all()
     |> length()
   end

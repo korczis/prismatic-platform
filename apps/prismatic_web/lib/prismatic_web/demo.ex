@@ -264,6 +264,7 @@ defmodule PrismaticWeb.Demo do
       )
 
     query
+    |> limit(1000)
     |> Repo.all()
     |> Enum.map(fn record ->
       %{

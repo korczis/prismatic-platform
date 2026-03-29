@@ -243,7 +243,8 @@ defmodule Sparkline.Billing.Providers.Dodo do
         from pm in PaymentMethod,
           where: pm.workspace_id == ^workspace.id,
           where: pm.status == "active",
-          order_by: [desc: pm.is_default, desc: pm.inserted_at]
+          order_by: [desc: pm.is_default, desc: pm.inserted_at],
+          limit: 1000
       )
 
     {:ok, payment_methods}
@@ -294,7 +295,8 @@ defmodule Sparkline.Billing.Providers.Dodo do
           where: i.workspace_id == ^workspace.id,
           where: i.inserted_at >= ^start_date,
           where: i.inserted_at <= ^end_date,
-          order_by: [desc: i.inserted_at]
+          order_by: [desc: i.inserted_at],
+          limit: 1000
       )
 
     {:ok, invoices}
