@@ -378,11 +378,23 @@ function initializeDrawers() {
   const drawerElement = document.getElementById('drawer-navigation') || document.getElementById('sidebar-navigation');
   if (!drawerElement) return;
 
+  // Guard against duplicate initialization — without this, every
+  // phx:page-loading-stop would stack additional event listeners on the
+  // same elements, causing the "double-click to navigate" bug on mobile.
+  if (drawerElement.dataset.drawerInitialized) return;
+  drawerElement.dataset.drawerInitialized = 'true';
+
   const drawerId = drawerElement.id;
   const toggleButton = document.querySelector(`[data-drawer-target="${drawerId}"]`) || document.querySelector(`[data-drawer-toggle="${drawerId}"]`);
   const closeButton = document.querySelector(`[data-drawer-hide="${drawerId}"]`);
 
   if (!toggleButton) return;
+
+  // Remove Flowbite data-drawer-* attributes from the toggle button so that
+  // initFlowbite() (called on phx:page-loading-stop) does not create a
+  // conflicting second handler on the same button.
+  toggleButton.removeAttribute('data-drawer-target');
+  toggleButton.removeAttribute('data-drawer-toggle');
 
   // Create overlay backdrop
   let backdrop = document.getElementById('drawer-backdrop');
@@ -392,6 +404,8 @@ function initializeDrawers() {
     backdrop.className = 'fixed inset-0 z-30 bg-gray-900/50 dark:bg-gray-900/80 hidden';
     document.body.appendChild(backdrop);
   }
+
+  const isDrawerOpen = () => !drawerElement.classList.contains('-translate-x-full');
 
   const openDrawer = () => {
     drawerElement.classList.remove('-translate-x-full');
@@ -410,10 +424,12 @@ function initializeDrawers() {
   // Toggle button click
   toggleButton.addEventListener('click', (e) => {
     e.stopPropagation();
-    if (drawerElement.classList.contains('-translate-x-full')) {
-      openDrawer();
-    } else {
+    // Prevent Flowbite's own drawer handler from also firing
+    e.preventDefault();
+    if (isDrawerOpen()) {
       closeDrawer();
+    } else {
+      openDrawer();
     }
   });
 
@@ -430,48 +446,45 @@ function initializeDrawers() {
 
   // ESC key to close
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !drawerElement.classList.contains('-translate-x-full')) {
+    if (e.key === 'Escape' && isDrawerOpen()) {
       closeDrawer();
     }
   });
 
-  // Close drawer on navigation (LiveView link clicks)
-  document.addEventListener('click', (e) => {
-    const link = e.target.closest('a[href]');
-    if (link && drawerElement.contains(link)) {
-      // Small delay to allow LiveView navigation to start
-      setTimeout(closeDrawer, 100);
+  // Close drawer on navigation (LiveView link clicks inside the sidebar).
+  // Uses a single delegated handler. On mobile, a sidebar link tap should
+  // both navigate AND close the drawer — no second tap required.
+  drawerElement.addEventListener('click', (e) => {
+    const link = e.target.closest('a[data-phx-link]');
+    if (link) {
+      // Close immediately so the user sees the drawer slide away
+      closeDrawer();
     }
   });
 
   // Touch gestures for swipe-to-close (mobile)
   let touchStartX = 0;
-  let touchEndX = 0;
 
   drawerElement.addEventListener('touchstart', (e) => {
     touchStartX = e.changedTouches[0].screenX;
   }, { passive: true });
 
   drawerElement.addEventListener('touchend', (e) => {
-    touchEndX = e.changedTouches[0].screenX;
-    handleDrawerSwipe();
-  }, { passive: true });
-
-  const handleDrawerSwipe = () => {
+    const touchEndX = e.changedTouches[0].screenX;
     const swipeThreshold = 100;
-    const diff = touchStartX - touchEndX;
-
     // Swipe left to close
-    if (diff > swipeThreshold) {
+    if (touchStartX - touchEndX > swipeThreshold) {
       closeDrawer();
     }
-  };
+  }, { passive: true });
 }
 
-// Do NOT initialize drawers on DOMContentLoaded - Flowbite (imported at top)
-// already auto-initializes all data-drawer-toggle elements. Adding a second
-// handler causes double-toggle: click opens then immediately closes the drawer.
-// Only re-initialize after LiveView DOM patches when Flowbite listeners are lost.
+// Initialize drawers on DOMContentLoaded. Our initializeDrawers() strips
+// data-drawer-* attributes from the toggle button so Flowbite's own
+// DOMContentLoaded handler will NOT find the drawer and create a conflicting
+// second handler. The drawerInitialized guard prevents re-initialization on
+// subsequent phx:page-loading-stop events.
+document.addEventListener('DOMContentLoaded', initializeDrawers);
 window.addEventListener('phx:page-loading-stop', () => {
   setTimeout(initializeDrawers, 50);
 });
@@ -502,8 +515,6 @@ function initializeCollapses() {
 
     button.addEventListener('click', (e) => {
       e.preventDefault();
-      // Do not stopPropagation - it blocks Alpine.js @click.outside handlers
-      // and Flowbite's delegation-based event handling
 
       if (target.classList.contains('hidden')) {
         target.classList.remove('hidden');
@@ -514,14 +525,19 @@ function initializeCollapses() {
       }
     });
 
+    // Remove data-collapse-toggle so Flowbite's initFlowbite() (which runs
+    // on phx:page-loading-stop) does not add a conflicting second handler
+    // that would cause double-toggle (expand then immediately collapse).
+    button.dataset.collapseTarget = targetId;
+    button.removeAttribute('data-collapse-toggle');
     button.dataset.collapseInitialized = 'true';
   });
 }
 
-// Do NOT initialize collapses on DOMContentLoaded - Flowbite (imported at top)
-// already auto-initializes all data-collapse-toggle elements. Adding a second
-// handler causes double-toggle: click expands then immediately collapses the submenu.
-// Only re-initialize after LiveView DOM patches when Flowbite listeners are lost.
+// Initialize collapses on DOMContentLoaded so we strip data-collapse-toggle
+// before Flowbite's own DOMContentLoaded handler can bind conflicting handlers.
+// Also re-initialize after LiveView DOM patches (new buttons from server HTML).
+document.addEventListener('DOMContentLoaded', initializeCollapses);
 window.addEventListener('phx:page-loading-stop', () => {
   setTimeout(initializeCollapses, 50);
 });
