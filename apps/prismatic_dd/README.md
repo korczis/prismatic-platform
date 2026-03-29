@@ -39,6 +39,7 @@
 | Target Resolution | Resolve investigation targets from identifiers | Implemented |
 | Source Registry | Pluggable OSINT source registration | Implemented |
 | **Seller-Side Dataroom** | M&A deal lifecycle, document checklist, Q&A with approval | **Implemented** |
+| **Decision Engine** | Evidence-based decision support with scoring, hypotheses, recommendations, outcome tracking | **Implemented** |
 | Intake Pipeline | Structured intake for new DD cases | Implemented |
 
 ## Architecture
@@ -55,6 +56,11 @@ lib/prismatic_dd/
 ├── source_registry.ex      # OSINT source registration
 ├── target_resolver.ex      # Target identifier resolution
 ├── executive_frame.ex      # Executive summary framing
+├── decision_engine.ex      # Decision support facade (create→score→recommend→outcome)
+├── decision/
+│   ├── scoring_engine.ex   # 4-dimension deterministic scoring
+│   ├── hypothesis_engine.ex # Hypothesis generation + Bayesian evaluation
+│   └── recommendation_engine.ex # Verdict derivation + explainability
 ├── capital/
 │   ├── effective_frame.ex  # Computed effective risk frame
 │   ├── frame.ex            # Capital risk frame definition

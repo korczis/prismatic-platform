@@ -67,9 +67,25 @@ defmodule PrismaticDd.DecisionEngine do
   """
   @spec create_case(map()) :: {:ok, DecisionCase.t()} | {:error, Ecto.Changeset.t()}
   def create_case(attrs) do
-    %DecisionCase{}
-    |> DecisionCase.changeset(attrs)
-    |> repo().insert()
+    case %DecisionCase{} |> DecisionCase.changeset(attrs) |> repo().insert() do
+      {:ok, dc} = result ->
+        :telemetry.execute(
+          [:prismatic, :dd, :decision, :case_created],
+          %{},
+          %{decision_case_id: dc.id, subject_type: dc.subject_type}
+        )
+
+        result
+
+      {:error, _} = error ->
+        :telemetry.execute(
+          [:prismatic, :dd, :decision, :case_create_failed],
+          %{},
+          %{reason: :validation_error}
+        )
+
+        error
+    end
   end
 
   @doc """
@@ -135,9 +151,19 @@ defmodule PrismaticDd.DecisionEngine do
   def add_evidence(decision_case_id, attrs) do
     attrs = Map.put(attrs, :decision_case_id, decision_case_id)
 
-    %EvidenceItem{}
-    |> EvidenceItem.changeset(attrs)
-    |> repo().insert()
+    case %EvidenceItem{} |> EvidenceItem.changeset(attrs) |> repo().insert() do
+      {:ok, evidence} = result ->
+        :telemetry.execute(
+          [:prismatic, :dd, :decision, :evidence_added],
+          %{},
+          %{decision_case_id: decision_case_id, category: evidence.category, direction: evidence.direction}
+        )
+
+        result
+
+      {:error, _} = error ->
+        error
+    end
   end
 
   @doc """
@@ -170,7 +196,8 @@ defmodule PrismaticDd.DecisionEngine do
   def list_evidence(decision_case_id) do
     from(e in EvidenceItem,
       where: e.decision_case_id == ^decision_case_id,
-      order_by: [desc: e.inserted_at]
+      order_by: [desc: e.inserted_at],
+      limit: 1000
     )
     |> repo().all()
   end
@@ -199,6 +226,13 @@ defmodule PrismaticDd.DecisionEngine do
           end)
 
         successes = Enum.filter(results, &match?({:ok, _}, &1)) |> Enum.map(&elem(&1, 1))
+
+        :telemetry.execute(
+          [:prismatic, :dd, :decision, :hypotheses_generated],
+          %{count: length(successes)},
+          %{decision_case_id: decision_case_id, subject_type: dc.subject_type}
+        )
+
         {:ok, successes}
     end
   end
@@ -222,7 +256,8 @@ defmodule PrismaticDd.DecisionEngine do
   def list_hypotheses(decision_case_id) do
     from(h in HypothesisRecord,
       where: h.decision_case_id == ^decision_case_id,
-      order_by: [desc: h.posterior_confidence, desc: h.prior_confidence]
+      order_by: [desc: h.posterior_confidence, desc: h.prior_confidence],
+      limit: 1000
     )
     |> repo().all()
   end
@@ -290,6 +325,12 @@ defmodule PrismaticDd.DecisionEngine do
         {:ok, repo().preload(scorecard, [])}
 
       {:error, changeset} ->
+        :telemetry.execute(
+          [:prismatic, :dd, :decision, :score_failed],
+          %{},
+          %{decision_case_id: decision_case_id, reason: :changeset_error}
+        )
+
         {:error, changeset}
     end
   end
@@ -345,6 +386,12 @@ defmodule PrismaticDd.DecisionEngine do
             {:ok, recommendation}
 
           {:error, changeset} ->
+            :telemetry.execute(
+              [:prismatic, :dd, :decision, :recommend_failed],
+              %{},
+              %{decision_case_id: decision_case_id, reason: :changeset_error}
+            )
+
             {:error, changeset}
         end
     end
@@ -397,6 +444,16 @@ defmodule PrismaticDd.DecisionEngine do
           case_record |> DecisionCase.changeset(%{status: "outcome_recorded"}) |> repo().update()
         end
 
+        :telemetry.execute(
+          [:prismatic, :dd, :decision, :decision_recorded],
+          %{},
+          %{
+            decision_case_id: decision_case_id,
+            decision_taken: outcome.decision_taken,
+            recommended_verdict: outcome.recommended_verdict
+          }
+        )
+
         {:ok, outcome}
 
       {:error, changeset} ->
@@ -430,9 +487,24 @@ defmodule PrismaticDd.DecisionEngine do
             attrs
           end
 
-        outcome
-        |> OutcomeRecord.outcome_changeset(attrs)
-        |> repo().update()
+        case outcome |> OutcomeRecord.outcome_changeset(attrs) |> repo().update() do
+          {:ok, updated} = result ->
+            :telemetry.execute(
+              [:prismatic, :dd, :decision, :outcome_recorded],
+              %{},
+              %{
+                decision_case_id: updated.decision_case_id,
+                actual_outcome: updated.actual_outcome,
+                correctness: updated.correctness,
+                confidence_delta: updated.confidence_delta
+              }
+            )
+
+            result
+
+          {:error, _} = error ->
+            error
+        end
     end
   end
 
@@ -520,7 +592,8 @@ defmodule PrismaticDd.DecisionEngine do
         join: i in PrismaticDd.Schemas.InvestigationRecord,
         on: f.investigation_id == i.id,
         where: i.case_id == ^case_id,
-        select: f
+        select: f,
+        limit: 10_000
       )
       |> repo().all()
 

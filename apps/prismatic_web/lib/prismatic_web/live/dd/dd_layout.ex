@@ -55,6 +55,7 @@ defmodule PrismaticWeb.DD.DDLayout do
     %{id: "cases", label: "Cases", path: "/hub/dd/cases", icon: "hero-briefcase"},
     %{id: "entities", label: "Entities", path: "/hub/dd/entities", icon: "hero-users"},
     %{id: "graph", label: "Graph", path: "/hub/dd/graph", icon: "hero-share"},
+    %{id: "decisions", label: "Decisions", path: "/hub/dd/decisions", icon: "hero-scale"},
     %{id: "dataroom", label: "Dataroom", path: "/hub/dd/dataroom", icon: "hero-archive-box"},
     %{id: "pipeline", label: "Pipeline", path: "/hub/dd/pipeline", icon: "hero-arrow-path"},
     %{id: "capital", label: "Capital", path: "/hub/dd/capital", icon: "hero-building-library"}
