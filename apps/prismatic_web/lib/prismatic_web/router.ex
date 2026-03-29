@@ -300,6 +300,8 @@ defmodule PrismaticWeb.Router do
       live "/corporate-dd", Landing.CorporateDdLive, :index
       # CER-lite HR Screening - HR departments, compliance officers
       live "/hr-screening", Landing.HrScreeningLive, :index
+      # Controlled Dark - Decision Infrastructure landing (rebrand)
+      live "/decisions", Landing.DecisionLandingLive, :index
     end
 
     # Platform product pages - with main navbar (root layout)
