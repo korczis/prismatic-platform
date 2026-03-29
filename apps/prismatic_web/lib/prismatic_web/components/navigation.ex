@@ -81,7 +81,7 @@ defmodule PrismaticWeb.Components.Navigation do
               data-drawer-toggle="sidebar-navigation"
               aria-controls="sidebar-navigation"
               type="button"
-              class="inline-flex items-center p-2 text-gray-400 rounded-lg sm:hidden hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-white/10"
+              class="inline-flex items-center p-2.5 min-w-[44px] min-h-[44px] text-gray-400 rounded-lg sm:hidden hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-white/10"
             >
               <span class="sr-only">Open sidebar</span>
               <svg class="w-5 h-5" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20">
@@ -167,7 +167,7 @@ defmodule PrismaticWeb.Components.Navigation do
             type="button"
             aria-controls="navbar-menu"
             x-bind:aria-expanded="mobileMenuOpen"
-            class="hidden sm:inline-flex items-center p-2 w-10 h-10 justify-center text-sm text-gray-400 rounded-lg lg:hidden hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-white/10"
+            class="hidden sm:inline-flex items-center p-2.5 min-w-[44px] min-h-[44px] justify-center text-sm text-gray-400 rounded-lg lg:hidden hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-white/10"
           >
             <span class="sr-only">Open main menu</span>
             <svg class="w-5 h-5" fill="none" viewBox="0 0 17 14">

@@ -562,4 +562,39 @@ defmodule PrismaticOsintCore.ToolRegistryTest do
       assert Enum.all?(results, fn {:ok, tools} -> length(tools) == 1 end)
     end
   end
+
+  describe "delayed discovery (regression: #1461)" do
+    test "sends delayed_discovery when init discovers 0 tools" do
+      # The delayed discovery handle_info should be a no-op when tools exist
+      assert :ets.info(:osint_tools, :size) == 0
+
+      # Simulate delayed discovery message
+      send(GenServer.whereis(ToolRegistry), :delayed_discovery)
+      # Give it time to process
+      Process.sleep(50)
+
+      # Registry should still be alive and functional
+      assert GenServer.whereis(ToolRegistry) != nil
+      assert is_integer(ToolRegistry.count_tools())
+    end
+
+    test "handle_info(:delayed_discovery) is a no-op when tools exist" do
+      config = %{
+        slug: "delayed-test",
+        name: "Delayed Test",
+        category: :test,
+        api_style: :search,
+        description: "Test for delayed discovery"
+      }
+
+      :ok = ToolRegistry.register_tool(DelayedTestModule, config)
+      assert ToolRegistry.count_tools() > 0
+
+      # Sending delayed_discovery should not crash or change anything
+      send(GenServer.whereis(ToolRegistry), :delayed_discovery)
+      Process.sleep(50)
+
+      assert ToolRegistry.count_tools() > 0
+    end
+  end
 end

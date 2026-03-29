@@ -271,6 +271,13 @@ defmodule PrismaticOsintCore.ToolRegistry do
       "ToolRegistry started with #{tool_count} tools (discovered: #{discovered}, errors: #{errors})"
     )
 
+    # Schedule delayed re-discovery to catch tools from apps that load after this registry.
+    # In releases, prismatic_osint_sources may not be loaded when this GenServer starts.
+    if tool_count == 0 do
+      Process.send_after(self(), :delayed_discovery, 3_000)
+      Process.send_after(self(), :delayed_discovery, 10_000)
+    end
+
     {:ok, %{last_refresh: DateTime.utc_now() |> DateTime.truncate(:second)}}
   end
 
@@ -466,6 +473,32 @@ defmodule PrismaticOsintCore.ToolRegistry do
 
     {:reply, {:ok, stats}, state}
   end
+
+  @impl true
+  def handle_info(:delayed_discovery, state) do
+    current_count = :ets.info(@tools_table, :size)
+
+    if current_count == 0 do
+      Logger.info("ToolRegistry: Running delayed discovery (current count: #{current_count})")
+      {discovered, errors} = discover_tools()
+      new_count = :ets.info(@tools_table, :size)
+
+      if new_count > 0 do
+        Logger.info(
+          "ToolRegistry: Delayed discovery found #{new_count} tools (discovered: #{discovered}, errors: #{errors})"
+        )
+
+        broadcast_registry_update(:registry_refreshed, new_count)
+      else
+        Logger.warning("ToolRegistry: Delayed discovery still found 0 tools")
+      end
+    end
+
+    {:noreply, state}
+  end
+
+  @impl true
+  def handle_info(_msg, state), do: {:noreply, state}
 
   ## Private Functions
 

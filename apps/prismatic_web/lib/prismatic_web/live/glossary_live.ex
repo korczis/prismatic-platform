@@ -243,7 +243,7 @@ defmodule PrismaticWeb.GlossaryLive do
                     phx-click="filter_domain"
                     phx-value-domain={domain}
                     class={[
-                      "w-full flex items-center justify-between px-2 py-1 text-xs rounded transition-colors",
+                      "w-full flex items-center justify-between px-3 py-2 text-sm rounded transition-colors",
                       if(@domain_filter == domain,
                         do: "bg-indigo-500/20 text-indigo-300",
                         else: "text-gray-400 hover:text-white hover:bg-white/[0.03]"
@@ -270,7 +270,7 @@ defmodule PrismaticWeb.GlossaryLive do
                     phx-click="filter_complexity"
                     phx-value-complexity={level}
                     class={[
-                      "w-full flex items-center justify-between px-2 py-1 text-xs rounded transition-colors",
+                      "w-full flex items-center justify-between px-3 py-2 text-sm rounded transition-colors",
                       if(@complexity_filter == level,
                         do: "bg-indigo-500/20 text-indigo-300",
                         else: "text-gray-400 hover:text-white hover:bg-white/[0.03]"
