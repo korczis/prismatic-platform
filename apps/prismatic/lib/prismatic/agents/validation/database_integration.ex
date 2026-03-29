@@ -275,6 +275,7 @@ defmodule Prismatic.Agents.Validation.DatabaseIntegration do
           fragment("?->>'investigation_id' = ?", s.session_metadata, ^investigation_id)
         )
         |> order_by([s], desc: s.inserted_at)
+        |> limit(1000)
         |> Repo.all()
 
       {:ok, sessions}

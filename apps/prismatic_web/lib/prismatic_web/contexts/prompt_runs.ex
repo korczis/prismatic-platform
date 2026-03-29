@@ -497,7 +497,8 @@ defmodule PrismaticWeb.Contexts.PromptRuns do
       Repo.all(
         from(r in query,
           where: fragment("?->>'cost_usd' IS NOT NULL", r.usage),
-          select: fragment("(?->>'cost_usd')::float", r.usage)
+          select: fragment("(?->>'cost_usd')::float", r.usage),
+          limit: 10_000
         )
       )
 

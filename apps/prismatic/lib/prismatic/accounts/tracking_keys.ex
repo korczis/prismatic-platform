@@ -72,7 +72,8 @@ defmodule Prismatic.Accounts.TrackingKeys do
     Repo.all(
       from k in WorkspaceTrackingKey,
         where: k.workspace_id == ^workspace_id,
-        order_by: [desc: k.inserted_at]
+        order_by: [desc: k.inserted_at],
+        limit: 1000
     )
   end
 

@@ -7,10 +7,17 @@ defmodule PrismaticWeb.Contexts.GlossaryContext do
 
   All data is served from Meilisearch with full-text search, typo tolerance,
   and faceted filtering. No PostgreSQL dependency.
+
+  ## Domain Coverage
+
+  Glossary covers domains including: decisionbridge, osint, dd, investigation,
+  perimeter, intelligence, compliance, academy, crawler, storage, mycelium.
   """
 
   alias Prismatic.Glossary.GlossaryIndexer
   alias PrismaticWeb.Bulk.Operations
+
+  require Logger
 
   @doc """
   Returns the list of glossary terms.
@@ -431,8 +438,6 @@ defmodule PrismaticWeb.Contexts.GlossaryContext do
     end
   rescue
     e in [UndefinedFunctionError, ArgumentError, BadMapError, RuntimeError] ->
-      require Logger
-
       Logger.warning("#{__MODULE__}.find_related_academy_topics/1 failed: #{Exception.message(e)}")
       []
   end
@@ -555,7 +560,9 @@ defmodule PrismaticWeb.Contexts.GlossaryContext do
   defp get_string(map, key) do
     Map.get(map, key) || Map.get(map, String.to_existing_atom(key), "")
   rescue
-    ArgumentError -> Map.get(map, key, "")
+    e in [ArgumentError] ->
+      Logger.warning("#{__MODULE__}.get_string/2 failed: #{Exception.message(e)}")
+      Map.get(map, key, "")
   end
 
   defp get_list(map, key) do
@@ -563,7 +570,8 @@ defmodule PrismaticWeb.Contexts.GlossaryContext do
 
     if is_list(val), do: val, else: []
   rescue
-    ArgumentError ->
+    e in [ArgumentError] ->
+      Logger.warning("#{__MODULE__}.get_list/2 failed: #{Exception.message(e)}")
       val = Map.get(map, key, [])
       if is_list(val), do: val, else: []
   end
@@ -571,6 +579,8 @@ defmodule PrismaticWeb.Contexts.GlossaryContext do
   defp get_value(map, key, default) do
     Map.get(map, key) || Map.get(map, String.to_existing_atom(key), default)
   rescue
-    ArgumentError -> Map.get(map, key, default)
+    e in [ArgumentError] ->
+      Logger.warning("#{__MODULE__}.get_value/3 failed: #{Exception.message(e)}")
+      Map.get(map, key, default)
   end
 end

@@ -158,6 +158,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   def get_revenue_by_segment(entity_id, start_date, end_date) do
     entity_id
     |> EnterpriseRevenue.revenue_by_segment_query(start_date, end_date)
+    |> limit(1000)
     |> Repo.all()
   end
 
@@ -171,6 +172,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
 
     entity_id
     |> EnterpriseRevenue.revenue_by_period_query(start_date, end_date)
+    |> limit(1000)
     |> Repo.all()
   end
 
@@ -585,6 +587,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   def get_risk_dashboard(entity_id) do
     entity_id
     |> EnterpriseRisk.risk_dashboard_query()
+    |> limit(1000)
     |> Repo.all()
   end
 
@@ -605,6 +608,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   def get_overdue_risk_reviews(entity_id) do
     entity_id
     |> EnterpriseRisk.overdue_reviews_query()
+    |> limit(1000)
     |> Repo.all()
   end
 
@@ -642,6 +646,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
 
     entity_id
     |> EnterpriseMarket.market_trends_query(start_date, end_date)
+    |> limit(1000)
     |> Repo.all()
   end
 
@@ -664,6 +669,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   def get_critical_dependencies(entity_id) do
     entity_id
     |> EnterpriseDependency.critical_dependencies_query()
+    |> limit(1000)
     |> Repo.all()
   end
 
@@ -674,6 +680,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   def get_dependency_health_overview(entity_id) do
     entity_id
     |> EnterpriseDependency.dependency_health_overview_query()
+    |> limit(1000)
     |> Repo.all()
   end
 
@@ -684,6 +691,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   def get_vendor_risk_analysis(entity_id) do
     entity_id
     |> EnterpriseDependency.vendor_risk_analysis_query()
+    |> limit(1000)
     |> Repo.all()
   end
 
@@ -706,6 +714,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   def get_active_consolidations(entity_id) do
     entity_id
     |> EnterpriseConsolidation.active_consolidations_query()
+    |> limit(1000)
     |> Repo.all()
   end
 
@@ -716,6 +725,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   def get_consolidation_performance(entity_id) do
     entity_id
     |> EnterpriseConsolidation.consolidation_performance_query()
+    |> limit(1000)
     |> Repo.all()
   end
 
@@ -726,6 +736,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   def get_consolidation_timeline(entity_id) do
     entity_id
     |> EnterpriseConsolidation.consolidation_timeline_query()
+    |> limit(1000)
     |> Repo.all()
   end
 
@@ -782,7 +793,8 @@ defmodule PrismaticWeb.Contexts.Enterprise do
     Repo.all(
       from(e in EnterpriseEntity,
         where: ilike(e.name, ^search_term) or ilike(e.industry_sector, ^search_term),
-        order_by: [asc: e.name]
+        order_by: [asc: e.name],
+        limit: 1000
       )
     )
   end
@@ -818,7 +830,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
           query
       end)
 
-    Repo.all(query)
+    query |> limit(1000) |> Repo.all()
   end
 
   ## Private Helper Functions for Advanced Analytics

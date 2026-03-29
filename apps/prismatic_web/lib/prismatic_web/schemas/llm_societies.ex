@@ -130,6 +130,6 @@ defmodule PrismaticWeb.Schemas.LlmSocieties do
   def list_active_societies do
     import Ecto.Query
 
-    Repo.all(from(s in __MODULE__, where: s.is_active == true))
+    Repo.all(from(s in __MODULE__, where: s.is_active == true, limit: 1000))
   end
 end

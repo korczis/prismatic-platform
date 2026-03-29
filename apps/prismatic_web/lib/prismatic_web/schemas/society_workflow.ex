@@ -266,7 +266,7 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflow do
   """
   @spec list_workflows_by_society(term()) :: list()
   def list_workflows_by_society(society_id) do
-    Repo.all(from(w in __MODULE__, where: w.society_id == ^society_id))
+    Repo.all(from(w in __MODULE__, where: w.society_id == ^society_id, limit: 1000))
   end
 
   @doc """
@@ -274,7 +274,7 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflow do
   """
   @spec list_active_workflows_by_society(term()) :: list()
   def list_active_workflows_by_society(society_id) do
-    Repo.all(from(w in __MODULE__, where: w.society_id == ^society_id and w.status == "active"))
+    Repo.all(from(w in __MODULE__, where: w.society_id == ^society_id and w.status == "active", limit: 1000))
   end
 
   @doc """
@@ -282,7 +282,7 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflow do
   """
   @spec list_workflows_by_status(term()) :: list()
   def list_workflows_by_status(status) do
-    Repo.all(from(w in __MODULE__, where: w.status == ^status))
+    Repo.all(from(w in __MODULE__, where: w.status == ^status, limit: 1000))
   end
 
   @doc """
@@ -294,7 +294,8 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflow do
       from(w in __MODULE__,
         where:
           w.society_id == ^society_id and w.status == "active" and
-            fragment("? && ?", w.required_capabilities, ^capabilities)
+            fragment("? && ?", w.required_capabilities, ^capabilities),
+        limit: 1000
       )
     )
   end

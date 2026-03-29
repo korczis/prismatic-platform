@@ -209,6 +209,7 @@ defmodule Prismatic.OSINT.GoogleDorks do
     |> distinct(true)
     |> where([g], not is_nil(g.category))
     |> order_by([g], asc: g.category)
+    |> limit(1000)
     |> Repo.all()
   end
 
@@ -226,6 +227,7 @@ defmodule Prismatic.OSINT.GoogleDorks do
     GoogleDork
     |> select([g], fragment("unnest(?)", g.tags))
     |> distinct(true)
+    |> limit(1000)
     |> Repo.all()
     |> Enum.sort()
   end

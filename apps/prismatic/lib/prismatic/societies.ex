@@ -47,6 +47,8 @@ defmodule Prismatic.Societies do
 
   """
 
+  require Logger
+
   import Ecto.Query, warn: false
   alias Prismatic.Repo
 
@@ -77,7 +79,7 @@ defmodule Prismatic.Societies do
   """
   @spec list_societies() :: [Society.t()]
   def list_societies do
-    Repo.all(Society)
+    Repo.all(from(s in Society, limit: 1000))
   end
 
   @doc """
@@ -85,7 +87,7 @@ defmodule Prismatic.Societies do
   """
   @spec list_active_societies() :: [Society.t()]
   def list_active_societies do
-    from(s in Society, where: s.status in [:active, :idle])
+    from(s in Society, where: s.status in [:active, :idle], limit: 1000)
     |> Repo.all()
   end
 
@@ -437,7 +439,9 @@ defmodule Prismatic.Societies do
       society -> {:ok, list_members(society)}
     end
   rescue
-    Ecto.NoResultsError -> {:error, :not_found}
+    e in [Ecto.NoResultsError] ->
+      Logger.warning("#{__MODULE__}.get_society_members/1 failed: #{Exception.message(e)}")
+      {:error, :not_found}
   end
 
   @doc """
@@ -457,7 +461,9 @@ defmodule Prismatic.Societies do
 
     {:ok, societies}
   rescue
-    error -> {:error, error}
+    e ->
+      Logger.warning("#{__MODULE__}.get_agent_societies/1 failed: #{Exception.message(e)}")
+      {:error, e}
   end
 
   ## Task Management
@@ -510,7 +516,7 @@ defmodule Prismatic.Societies do
 
     query =
       case Keyword.get(opts, :limit) do
-        nil -> query
+        nil -> from(t in query, limit: 1000)
         limit -> from(t in query, limit: ^limit)
       end
 
@@ -528,7 +534,9 @@ defmodule Prismatic.Societies do
       society -> list_members(society)
     end
   rescue
-    Ecto.NoResultsError -> []
+    e in [Ecto.NoResultsError] ->
+      Logger.warning("#{__MODULE__}.list_society_members/1 failed: #{Exception.message(e)}")
+      []
   end
 
   @doc """
@@ -540,7 +548,9 @@ defmodule Prismatic.Societies do
       society -> list_tasks(society)
     end
   rescue
-    Ecto.NoResultsError -> []
+    e in [Ecto.NoResultsError] ->
+      Logger.warning("#{__MODULE__}.list_society_tasks/1 failed: #{Exception.message(e)}")
+      []
   end
 
   @doc """

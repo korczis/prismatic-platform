@@ -3,16 +3,20 @@ defmodule PrismaticWeb.DD.InvestigateLive do
   Interactive OSINT investigation page for DD cases.
 
   Allows selecting entities and OSINT sources, running investigations,
-  and viewing findings in real-time.
+  and viewing findings in real-time. When all investigations complete,
+  produces a Decision via `Prismatic.DecisionBridge.from_dd/3`.
 
   Route: /dd/cases/:case_id/investigate
   """
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
   alias PrismaticDd.Case
   alias PrismaticDd.Investigation
   alias PrismaticOsintCore.Schemas.Finding
+
+  require Logger
 
   @compile {:no_warn_undefined, [Finding]}
 
@@ -30,6 +34,8 @@ defmodule PrismaticWeb.DD.InvestigateLive do
       |> assign(:progress, %{})
       |> assign(:findings, %{})
       |> assign(:total_findings, 0)
+      |> assign(:decision, nil)
+      |> assign(:decision_error, nil)
 
     {:ok, socket}
   end
@@ -183,6 +189,8 @@ defmodule PrismaticWeb.DD.InvestigateLive do
       |> assign(:progress, progress)
       |> assign(:findings, %{})
       |> assign(:total_findings, 0)
+      |> assign(:decision, nil)
+      |> assign(:decision_error, nil)
 
     # Launch async investigations
     pid = self()
@@ -227,7 +235,30 @@ defmodule PrismaticWeb.DD.InvestigateLive do
       |> assign(:total_findings, total)
       |> assign(:running, !all_done)
 
+    # When all investigations complete, produce a decision via DecisionBridge
+    socket = if all_done, do: produce_decision(socket), else: socket
+
     {:noreply, socket}
+  end
+
+  # Handle DecisionBridge result (async)
+  def handle_info({:decision_result, {:ok, decision}}, socket) do
+    Logger.info("[InvestigateLive] Decision produced",
+      case_id: socket.assigns.case_data && socket.assigns.case_data.id,
+      selected: decision |> Map.get(:selected, %{}) |> Map.get(:label, "unknown"),
+      confidence: Map.get(decision, :confidence, 0.0)
+    )
+
+    {:noreply, assign(socket, decision: decision, decision_error: nil)}
+  end
+
+  def handle_info({:decision_result, {:error, reason}}, socket) do
+    Logger.warning("[InvestigateLive] Decision failed, continuing without decision",
+      case_id: socket.assigns.case_data && socket.assigns.case_data.id,
+      error: inspect(reason)
+    )
+
+    {:noreply, assign(socket, decision: nil, decision_error: inspect(reason))}
   end
 
   def handle_info({:investigation_result, entity_id, {:error, reason}}, socket) do
@@ -472,6 +503,53 @@ defmodule PrismaticWeb.DD.InvestigateLive do
             </div>
           <% end %>
           
+    <!-- Decision Summary -->
+          <%= if @decision do %>
+            <div class="bg-gray-900 rounded-xl border border-white/10 p-4">
+              <h2 class="text-sm font-semibold text-white mb-3">
+                Decision Engine
+                <span class={[
+                  "ml-2 px-2 py-0.5 text-xs font-medium rounded-full",
+                  decision_status_class(@decision)
+                ]}>
+                  {Map.get(@decision, :status, :unknown)}
+                </span>
+              </h2>
+              <div class="space-y-3">
+                <div class="flex items-center justify-between p-3 rounded-lg bg-white/[0.02] border border-white/5">
+                  <div>
+                    <span class="text-xs text-gray-500 uppercase tracking-wider">Selected Hypothesis</span>
+                    <p class="text-sm font-medium text-white mt-0.5">
+                      {get_in(@decision, [:selected, :label]) || "N/A"}
+                    </p>
+                  </div>
+                  <div class="text-right">
+                    <span class="text-xs text-gray-500 uppercase tracking-wider">Confidence</span>
+                    <p class={[
+                      "text-lg font-bold",
+                      confidence_color(Map.get(@decision, :confidence, 0.0))
+                    ]}>
+                      {Float.round(Map.get(@decision, :confidence, 0.0) * 100, 1)}%
+                    </p>
+                  </div>
+                </div>
+                <%= if evidence_summary = Map.get(@decision, :evidence_summary) do %>
+                  <div class="text-xs text-gray-400">
+                    Evidence items: {Map.get(evidence_summary, :total_items, 0)}
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+
+          <%= if @decision_error do %>
+            <div class="bg-gray-900 rounded-xl border border-yellow-500/20 p-4">
+              <p class="text-xs text-yellow-400">
+                Decision Engine unavailable: {@decision_error}
+              </p>
+            </div>
+          <% end %>
+          
     <!-- Empty state -->
           <%= if @progress == %{} && @total_findings == 0 do %>
             <div class="bg-gray-900 rounded-xl border border-white/10 p-12 text-center">
@@ -500,7 +578,70 @@ defmodule PrismaticWeb.DD.InvestigateLive do
     """
   end
 
+  # ---------------------------------------------------------------------------
+  # Private: Decision Bridge integration
+  # ---------------------------------------------------------------------------
+
+  @spec produce_decision(Socket.t()) :: Socket.t()
+  defp produce_decision(socket) do
+    case_data = socket.assigns.case_data
+    findings_map = socket.assigns.findings
+    case_entities = socket.assigns.case_entities
+
+    all_findings =
+      Enum.flat_map(findings_map, fn {_entity_id, entity_findings} -> entity_findings end)
+
+    if all_findings == [] do
+      assign(socket, :decision, nil)
+    else
+      subject_name = case_data.name
+
+      entity_types =
+        case_entities
+        |> Enum.map(& &1.type)
+        |> Enum.uniq()
+
+      entity_type =
+        case entity_types do
+          [single] -> single
+          _multiple -> :mixed
+        end
+
+      sources_used =
+        all_findings
+        |> Enum.map(fn finding -> Map.get(finding, :source_id) || Map.get(finding, :source) end)
+        |> Enum.reject(&is_nil/1)
+        |> Enum.uniq()
+
+      pid = self()
+      case_id = case_data.id
+
+      Task.start(fn ->
+        result =
+          Prismatic.DecisionBridge.from_dd(case_id, all_findings,
+            subject_name: subject_name,
+            entity_type: entity_type,
+            sources_used: sources_used
+          )
+
+        send(pid, {:decision_result, result})
+      end)
+
+      socket
+    end
+  end
+
+  # ---------------------------------------------------------------------------
   # Helper functions
+  # ---------------------------------------------------------------------------
+
+  defp decision_status_class(%{status: :decided}), do: "bg-green-500/10 text-green-400"
+  defp decision_status_class(%{status: :no_evidence}), do: "bg-gray-500/10 text-gray-400"
+  defp decision_status_class(_), do: "bg-blue-500/10 text-blue-400"
+
+  defp confidence_color(c) when c >= 0.7, do: "text-green-400"
+  defp confidence_color(c) when c >= 0.4, do: "text-yellow-400"
+  defp confidence_color(_), do: "text-red-400"
 
   defp risk_badge_class(:critical), do: "bg-red-500/10 text-red-400 border-red-500/20"
   defp risk_badge_class(:high), do: "bg-orange-500/10 text-orange-400 border-orange-500/20"

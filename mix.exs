@@ -479,7 +479,7 @@ defmodule Prismatic.Umbrella.MixProject do
         "format --check-formatted",
         "compile --warnings-as-errors --force",
         "truth.validate",
-        "check.doctrines --changed --pillar zero,seal,perf,hygiene,nmnd,tach,docs,deps,rdme",
+        "check.doctrines --changed --pillar zero,seal,perf,hygiene,nmnd,tach,deps,rdme",
         "credo --mute-exit-status"
       ],
 

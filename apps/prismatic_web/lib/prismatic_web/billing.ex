@@ -418,7 +418,8 @@ defmodule PrismaticWeb.Billing do
     Repo.all(
       from(pm in PrismaticWeb.Billing.Schemas.PaymentMethod,
         where: pm.tenant_id == ^tenant_id and pm.status == "active",
-        order_by: [desc: pm.is_default, desc: pm.inserted_at]
+        order_by: [desc: pm.is_default, desc: pm.inserted_at],
+        limit: 1000
       )
     )
   end
@@ -546,7 +547,7 @@ defmodule PrismaticWeb.Billing do
   # Safely queries the repo, returning [] if the table doesn't exist.
   # This prevents periodic workers from crashing when migrations haven't run.
   defp safe_repo_all(queryable) do
-    Repo.all(queryable)
+    queryable |> limit(10_000) |> Repo.all()
   rescue
     e in Postgrex.Error ->
       if Map.get(e.postgres || %{}, :code) == :undefined_table do

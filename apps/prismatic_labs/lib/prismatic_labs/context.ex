@@ -102,6 +102,7 @@ defmodule PrismaticLabs.Context do
     |> where([s], s.user_id == ^user.id)
     |> apply_session_filters(filters)
     |> order_by([s], desc: s.last_activity_at)
+    |> limit(1000)
     |> Repo.all()
   end
 

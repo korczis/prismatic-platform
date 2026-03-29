@@ -171,6 +171,7 @@ defmodule Prismatic.Social.Loaders.ModalitiesLoader do
           db_code_ids =
             Modality
             |> select([m], m.code_id)
+            |> limit(10_000)
             |> Repo.all()
             |> MapSet.new()
 

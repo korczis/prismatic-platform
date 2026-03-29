@@ -166,6 +166,12 @@ defmodule PrismaticWeb.CustomerDiscovery.FollowUpScheduler do
   @impl true
   @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(opts) do
+    :telemetry.execute(
+      [:prismatic, :genserver, :init],
+      %{system_time: System.system_time()},
+      %{module: __MODULE__}
+    )
+
     poll_interval = Keyword.get(opts, :poll_interval_ms, @poll_interval_ms)
     batch_size = Keyword.get(opts, :batch_size, @batch_size)
 
@@ -212,7 +218,8 @@ defmodule PrismaticWeb.CustomerDiscovery.FollowUpScheduler do
         where:
           f.prospect_id == ^prospect_id and
             f.sequence_type == ^sequence_type and
-            f.status == "pending"
+            f.status == "pending",
+        limit: 1000
       )
       |> Repo.all()
       |> Enum.reduce(0, fn follow_up, acc ->
@@ -235,7 +242,8 @@ defmodule PrismaticWeb.CustomerDiscovery.FollowUpScheduler do
   def handle_call({:cancel_all_follow_ups, prospect_id, reason}, _from, state) do
     cancelled_count =
       from(f in ScheduledFollowUp,
-        where: f.prospect_id == ^prospect_id and f.status == "pending"
+        where: f.prospect_id == ^prospect_id and f.status == "pending",
+        limit: 1000
       )
       |> Repo.all()
       |> Enum.reduce(0, fn follow_up, acc ->

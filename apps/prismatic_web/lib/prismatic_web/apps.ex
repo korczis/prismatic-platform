@@ -393,6 +393,7 @@ defmodule PrismaticWeb.Apps do
     capability
     |> AppRegistry.by_capability()
     |> apply_classification_filter(user)
+    |> limit(1000)
     |> Repo.all()
   end
 

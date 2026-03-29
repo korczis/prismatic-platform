@@ -41,7 +41,7 @@ defmodule Prismatic.Adapters do
   """
   @spec list_adapters() :: [Adapter.t()]
   def list_adapters do
-    Repo.all(Adapter)
+    Repo.all(from(a in Adapter, limit: 1000))
   end
 
   @doc """

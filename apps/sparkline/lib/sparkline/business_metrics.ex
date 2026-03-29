@@ -180,6 +180,7 @@ defmodule Sparkline.BusinessMetrics do
       |> where([a], a.inserted_at >= ^seven_days_ago)
       |> distinct([a], a.workspace_id)
       |> select([a], a.workspace_id)
+      |> limit(10_000)
       |> Repo.all()
 
     # Total non-archived workspaces MINUS active ones
@@ -219,6 +220,7 @@ defmodule Sparkline.BusinessMetrics do
       |> where([a], a.inserted_at >= ^seven_days_ago)
       |> distinct([a], a.workspace_id)
       |> select([a], a.workspace_id)
+      |> limit(10_000)
       |> Repo.all()
 
     # Step 2: Find paid workspaces with balance > 5 and NO activity

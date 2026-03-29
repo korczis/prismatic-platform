@@ -477,6 +477,8 @@ defmodule Prismatic.ReferenceData.NgaGeoname do
 
     search_point = %Geo.Point{coordinates: {lon, lat}, srid: 4326}
 
+    limit_count = Keyword.get(opts, :limit, 1000)
+
     query =
       from g in base_query(),
         where:
@@ -487,6 +489,7 @@ defmodule Prismatic.ReferenceData.NgaGeoname do
             ^(radius_km * 1000)
           ),
         order_by: [desc_nulls_last: g.population],
+        limit: ^limit_count,
         select: %{
           id: g.id,
           name: g.name,

@@ -233,7 +233,8 @@ defmodule Prismatic.OSINT.MeilisearchSyncWorker do
     Logger.warning("Starting full reindex of investigations to Meilisearch")
 
     # Query all investigations from database
-    investigations = Repo.all(Prismatic.OSINT.Investigation)
+    import Ecto.Query, only: [from: 2]
+    investigations = Repo.all(from(i in Prismatic.OSINT.Investigation, limit: 10_000))
 
     Logger.info("Found #{length(investigations)} investigations to reindex")
 
@@ -342,6 +343,8 @@ defmodule Prismatic.OSINT.MeilisearchSyncWorker do
 
         receive do
           {:retry_backoff_complete, ^ref} -> retry_with_backoff(fun, attempt + 1)
+        after
+          30_000 -> {:error, :retry_backoff_timeout}
         end
 
       {:error, reason} ->

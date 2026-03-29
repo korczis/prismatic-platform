@@ -304,6 +304,9 @@ Unused code identified for elimination. CASCADE pattern category. **See also**: 
 ### Debrief
 Session summary displayed at startup. Format: 200-300 words covering achievements, state, next steps. Command: `/debrief`. **See also**: [Session Context](#session-context), [Rebrief](#rebrief)
 
+### Decision Bridge
+Bridges domain pipeline outputs (OSINT, DD, Investigation) into the unified Decision Engine. Converts findings and risk assessments into auditable `%Decision{}` structs with confidence scores and reasoning traces. Strategies: Bayesian (OSINT), competing hypotheses (DD), Monte Carlo (Investigation). Module: `Prismatic.DecisionBridge`. **See also**: [Decision Engine](#decision-engine), [OSINT](#osint), [Due Diligence](#due-diligence)
+
 ### Decision Date
 Datum rozhodnutí. When court ruling was issued. **See also**: [Court System](#court-system-hierarchy)
 

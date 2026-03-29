@@ -29,7 +29,8 @@ defmodule PrismaticWeb.Billing.Analytics do
     query =
       from(s in Subscription,
         where: s.status in ["active", "trialing"],
-        select: s.tier
+        select: s.tier,
+        limit: 10_000
       )
 
     subscriptions = Repo.all(query)
@@ -235,7 +236,8 @@ defmodule PrismaticWeb.Billing.Analytics do
     query =
       from(s in Subscription,
         where: s.inserted_at >= ^start_date,
-        order_by: [desc: s.inserted_at]
+        order_by: [desc: s.inserted_at],
+        limit: 10_000
       )
 
     subscriptions = Repo.all(query)
@@ -316,7 +318,8 @@ defmodule PrismaticWeb.Billing.Analytics do
       from(s in Subscription,
         where: s.inserted_at <= ^thirty_days_ago,
         where: s.status in ["active", "trialing"],
-        select: s.tier
+        select: s.tier,
+        limit: 10_000
       )
 
     subscriptions = Repo.all(query)
@@ -384,7 +387,9 @@ defmodule PrismaticWeb.Billing.Analytics do
 
     Repo.one(query) || 0
   rescue
-    _error -> 0
+    e ->
+      Logger.warning("#{__MODULE__}.count_active_subscriptions/0 failed: #{Exception.message(e)}")
+      0
   end
 
   defp count_trialing_subscriptions do
@@ -396,7 +401,9 @@ defmodule PrismaticWeb.Billing.Analytics do
 
     Repo.one(query) || 0
   rescue
-    _error -> 0
+    e ->
+      Logger.warning("#{__MODULE__}.count_trialing_subscriptions/0 failed: #{Exception.message(e)}")
+      0
   end
 
   defp get_metric(metric_name) do

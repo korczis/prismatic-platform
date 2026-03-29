@@ -327,7 +327,7 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
   """
   @spec list_tasks_by_priority(term(), term()) :: list()
   def list_tasks_by_priority(society_id, priority) do
-    Repo.all(from(t in __MODULE__, where: t.society_id == ^society_id and t.priority == ^priority))
+    Repo.all(from(t in __MODULE__, where: t.society_id == ^society_id and t.priority == ^priority, limit: 1000))
   end
 
   @doc """
@@ -335,7 +335,7 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
   """
   @spec list_tasks_by_agent(term(), term()) :: list()
   def list_tasks_by_agent(society_id, agent_id) do
-    Repo.all(from(t in __MODULE__, where: t.society_id == ^society_id and ^agent_id in t.assigned_agents))
+    Repo.all(from(t in __MODULE__, where: t.society_id == ^society_id and ^agent_id in t.assigned_agents, limit: 1000))
   end
 
   @doc """
@@ -345,7 +345,8 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
   def list_active_tasks(society_id) do
     Repo.all(
       from(t in __MODULE__,
-        where: t.society_id == ^society_id and t.status in ["pending", "planning", "in_progress", "review", "blocked"]
+        where: t.society_id == ^society_id and t.status in ["pending", "planning", "in_progress", "review", "blocked"],
+        limit: 1000
       )
     )
   end
@@ -361,7 +362,8 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
       from(t in __MODULE__,
         where:
           t.society_id == ^society_id and not is_nil(t.deadline_at) and t.deadline_at < ^now and
-            t.status not in ["completed", "cancelled"]
+            t.status not in ["completed", "cancelled"],
+        limit: 1000
       )
     )
   end
@@ -371,7 +373,7 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
   """
   @spec list_tasks_by_workflow(term()) :: list()
   def list_tasks_by_workflow(workflow_id) do
-    Repo.all(from(t in __MODULE__, where: t.workflow_id == ^workflow_id))
+    Repo.all(from(t in __MODULE__, where: t.workflow_id == ^workflow_id, limit: 1000))
   end
 
   @doc """
@@ -379,7 +381,7 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
   """
   @spec list_subtasks(term()) :: list()
   def list_subtasks(parent_task_id) do
-    Repo.all(from(t in __MODULE__, where: t.parent_task_id == ^parent_task_id))
+    Repo.all(from(t in __MODULE__, where: t.parent_task_id == ^parent_task_id, limit: 1000))
   end
 
   @doc """

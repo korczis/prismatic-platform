@@ -383,6 +383,12 @@ defmodule Prismatic.Catch.Society.Instance do
     society_id = Keyword.fetch!(opts, :society_id)
     load_from_db = Keyword.get(opts, :load_from_db, true)
 
+    :telemetry.execute(
+      [:prismatic, :genserver, :init],
+      %{system_time: System.system_time()},
+      %{module: __MODULE__}
+    )
+
     case load_or_create_society(society_id, opts, load_from_db) do
       {:ok, state} ->
         # Subscribe to MCP coordination
@@ -703,6 +709,7 @@ defmodule Prismatic.Catch.Society.Instance do
     agents =
       Agent
       |> where([a], a.society_id == ^society.id)
+      |> limit(1000)
       |> Repo.all()
       |> Enum.map(fn agent ->
         {agent.agent_id,

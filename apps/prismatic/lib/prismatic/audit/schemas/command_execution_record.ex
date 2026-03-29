@@ -161,7 +161,8 @@ defmodule Prismatic.Audit.Schemas.CommandExecutionRecord do
   def execution_trail_query(execution_id) do
     from(r in __MODULE__,
       where: r.execution_id == ^execution_id,
-      order_by: [asc: r.inserted_at]
+      order_by: [asc: r.inserted_at],
+      limit: 1000
     )
   end
 
@@ -200,7 +201,8 @@ defmodule Prismatic.Audit.Schemas.CommandExecutionRecord do
       join: a in subquery(active_execution_ids),
       on: r.execution_id == a.execution_id,
       where: r.phase == :start,
-      order_by: [desc: r.inserted_at]
+      order_by: [desc: r.inserted_at],
+      limit: 1000
     )
   end
 

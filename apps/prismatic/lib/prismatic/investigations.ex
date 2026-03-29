@@ -577,7 +577,8 @@ defmodule Prismatic.Investigations do
     Repo.all(
       from r in EpistemicRun,
         where: r.case_id == ^case_id,
-        order_by: [desc: r.inserted_at]
+        order_by: [desc: r.inserted_at],
+        limit: 1000
     )
   end
 
@@ -658,7 +659,7 @@ defmodule Prismatic.Investigations do
         query
       end
 
-    Repo.all(from r in query, order_by: [asc: r.inserted_at])
+    Repo.all(from r in query, order_by: [asc: r.inserted_at], limit: 1000)
   end
 
   # ============================================================================

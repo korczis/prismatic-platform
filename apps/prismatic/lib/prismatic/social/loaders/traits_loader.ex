@@ -171,6 +171,7 @@ defmodule Prismatic.Social.Loaders.TraitsLoader do
           db_code_ids =
             Trait
             |> select([t], t.code_id)
+            |> limit(10_000)
             |> Repo.all()
             |> MapSet.new()
 

@@ -51,6 +51,8 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
       |> assign(:running, false)
       |> assign(:error, nil)
       |> assign(:past_investigations, [])
+      |> assign(:decision, nil)
+      |> assign(:decision_error, nil)
       # Iterative DD workflow state
       |> assign(:dd_case_id, nil)
       |> assign(:dd_case_name, nil)
@@ -92,7 +94,9 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
 
     {:noreply, socket}
   rescue
-    ArgumentError -> {:noreply, socket}
+    e in [ArgumentError] ->
+      Logger.warning("#{__MODULE__} force_type failed: #{Exception.message(e)}")
+      {:noreply, socket}
   end
 
   @impl true
@@ -196,6 +200,8 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
       |> assign(:findings, [])
       |> assign(:running, false)
       |> assign(:error, nil)
+      |> assign(:decision, nil)
+      |> assign(:decision_error, nil)
       |> assign(:dd_case_id, nil)
       |> assign(:dd_case_name, nil)
       |> assign(:investigated_entities, [])
@@ -366,6 +372,7 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
       |> assign(:running, false)
       |> assign(:dd_case_id, case_id)
       |> load_past_investigations()
+      |> produce_quick_decision()
 
     {:noreply, socket}
   end
@@ -380,8 +387,70 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
     {:noreply, socket}
   end
 
+  # Handle DecisionBridge result (async)
+  @impl true
+  def handle_info({:decision_result, {:ok, decision}}, socket) do
+    Logger.info("[QuickInvestigateLive] Decision produced",
+      case_id: socket.assigns.dd_case_id,
+      selected: decision |> Map.get(:selected, %{}) |> Map.get(:label, "unknown"),
+      confidence: Map.get(decision, :confidence, 0.0)
+    )
+
+    {:noreply, assign(socket, decision: decision, decision_error: nil)}
+  end
+
+  @impl true
+  def handle_info({:decision_result, {:error, reason}}, socket) do
+    Logger.warning("[QuickInvestigateLive] Decision failed, continuing without decision",
+      case_id: socket.assigns.dd_case_id,
+      error: inspect(reason)
+    )
+
+    {:noreply, assign(socket, decision: nil, decision_error: inspect(reason))}
+  end
+
   @impl true
   def handle_info(_msg, socket), do: {:noreply, socket}
+
+  # -- Decision Bridge Integration --
+
+  @spec produce_quick_decision(Socket.t()) :: Socket.t()
+  defp produce_quick_decision(socket) do
+    findings = socket.assigns.findings
+    case_id = socket.assigns.dd_case_id
+    target = socket.assigns.resolved_target
+
+    if findings == [] or is_nil(case_id) do
+      socket
+    else
+      subject_name =
+        if target, do: Map.get(target, :display_name, "unknown"), else: "unknown"
+
+      entity_type =
+        if target, do: Map.get(target, :type, :unknown), else: :unknown
+
+      sources_used =
+        findings
+        |> Enum.map(fn f -> Map.get(f, :source_id) || Map.get(f, :source) end)
+        |> Enum.reject(&is_nil/1)
+        |> Enum.uniq()
+
+      pid = self()
+
+      Task.start(fn ->
+        result =
+          Prismatic.DecisionBridge.from_dd(case_id, findings,
+            subject_name: subject_name,
+            entity_type: entity_type,
+            sources_used: sources_used
+          )
+
+        send(pid, {:decision_result, result})
+      end)
+
+      socket
+    end
+  end
 
   # -- Render --
 
@@ -839,6 +908,53 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
               <% end %>
             <% end %>
             
+    <!-- Decision Summary -->
+            <%= if @decision do %>
+              <div class="bg-gray-900 rounded-xl border border-white/10 p-4">
+                <h2 class="text-sm font-semibold text-white mb-3">
+                  Decision Engine
+                  <span class={[
+                    "ml-2 px-2 py-0.5 text-xs font-medium rounded-full",
+                    decision_status_class(@decision)
+                  ]}>
+                    {Map.get(@decision, :status, :unknown)}
+                  </span>
+                </h2>
+                <div class="space-y-3">
+                  <div class="flex items-center justify-between p-3 rounded-lg bg-white/[0.02] border border-white/5">
+                    <div>
+                      <span class="text-xs text-gray-500 uppercase tracking-wider">Selected Hypothesis</span>
+                      <p class="text-sm font-medium text-white mt-0.5">
+                        {get_in(@decision, [:selected, :label]) || "N/A"}
+                      </p>
+                    </div>
+                    <div class="text-right">
+                      <span class="text-xs text-gray-500 uppercase tracking-wider">Confidence</span>
+                      <p class={[
+                        "text-lg font-bold",
+                        confidence_color(Map.get(@decision, :confidence, 0.0))
+                      ]}>
+                        {Float.round(Map.get(@decision, :confidence, 0.0) * 100, 1)}%
+                      </p>
+                    </div>
+                  </div>
+                  <%= if evidence_summary = Map.get(@decision, :evidence_summary) do %>
+                    <div class="text-xs text-gray-400">
+                      Evidence items: {Map.get(evidence_summary, :total_items, 0)}
+                    </div>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+
+            <%= if @decision_error do %>
+              <div class="bg-gray-900 rounded-xl border border-yellow-500/20 p-4">
+                <p class="text-xs text-yellow-400">
+                  Decision Engine unavailable: {@decision_error}
+                </p>
+              </div>
+            <% end %>
+            
     <!-- Empty State -->
             <%= if @findings == [] && !@running && @session_status != :completed do %>
               <div class="bg-gray-900 rounded-xl border border-white/10 p-12 text-center">
@@ -867,6 +983,16 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
     </div>
     """
   end
+
+  # -- Decision UI Helpers --
+
+  defp decision_status_class(%{status: :decided}), do: "bg-green-500/10 text-green-400"
+  defp decision_status_class(%{status: :no_evidence}), do: "bg-gray-500/10 text-gray-400"
+  defp decision_status_class(_), do: "bg-blue-500/10 text-blue-400"
+
+  defp confidence_color(c) when c >= 0.7, do: "text-green-400"
+  defp confidence_color(c) when c >= 0.4, do: "text-yellow-400"
+  defp confidence_color(_), do: "text-red-400"
 
   # -- Public Test Helpers --
   # Exposed for unit testing without LiveView context (pattern: graph_live_test.exs)

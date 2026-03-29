@@ -443,6 +443,7 @@ defmodule Prismatic.MCP.Exec do
             Prismatic.Repo.all(
               from m in Prismatic.Societies.Schema.SocietyMember,
                 where: m.society_id == ^society.id,
+                limit: 1000,
                 select: %{
                   agent_id: m.agent_id,
                   role: m.role,
@@ -508,6 +509,7 @@ defmodule Prismatic.MCP.Exec do
         Prismatic.Repo.all(
           from m in Prismatic.Societies.Schema.SocietyMember,
             where: m.society_id == ^society_id,
+            limit: 1000,
             select: %{
               agent_name: m.agent_id,
               role: m.role,

@@ -86,6 +86,7 @@ defmodule PrismaticCrisis.Crisis do
     ScenarioTemplate
     |> apply_template_filters(filters)
     |> order_by([t], asc: t.name)
+    |> limit(1000)
     |> Repo.all()
   end
 
@@ -395,6 +396,7 @@ defmodule PrismaticCrisis.Crisis do
     Decision
     |> where([d], d.exercise_id == ^exercise_id)
     |> order_by([d], asc: d.step_number)
+    |> limit(1000)
     |> Repo.all()
   end
 
@@ -486,6 +488,7 @@ defmodule PrismaticCrisis.Crisis do
     Negotiation
     |> where([n], n.user_id == ^user_id)
     |> order_by([n], desc: n.inserted_at)
+    |> limit(1000)
     |> Repo.all()
   end
 
@@ -615,6 +618,7 @@ defmodule PrismaticCrisis.Crisis do
     UserBadge
     |> where([b], b.user_id == ^user_id)
     |> order_by([b], desc: b.earned_at)
+    |> limit(1000)
     |> Repo.all()
   end
 

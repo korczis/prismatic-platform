@@ -433,6 +433,7 @@ defmodule PrismaticWeb.Contexts.PromptCollections do
     )
     |> apply_collection_filters(filters)
     |> order_by([c], asc: c.name)
+    |> limit(1000)
     |> Repo.all()
   end
 
@@ -619,7 +620,14 @@ defmodule PrismaticWeb.Contexts.PromptCollections do
     descendant_ids = get_descendant_ids(collection_id)
     all_collection_ids = [collection_id | descendant_ids]
 
-    Repo.all(from(p in Prompt, join: c in assoc(p, :collections), where: c.id in ^all_collection_ids, distinct: p.id))
+    Repo.all(
+      from(p in Prompt,
+        join: c in assoc(p, :collections),
+        where: c.id in ^all_collection_ids,
+        distinct: p.id,
+        limit: 1000
+      )
+    )
   end
 
   defp count_collection_prompts_recursive(collection_id) do

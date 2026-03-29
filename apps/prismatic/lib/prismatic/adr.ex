@@ -369,13 +369,13 @@ defmodule Prismatic.ADR do
 
   defp apply_limit(query, opts) do
     case Keyword.get(opts, :limit) do
-      nil -> query
+      nil -> limit(query, 1000)
       limit -> limit(query, ^limit)
     end
   end
 
   defp calculate_average_completeness do
-    adrs = Repo.all(ADR)
+    adrs = Repo.all(from(a in ADR, limit: 10_000))
 
     if Enum.empty?(adrs) do
       0

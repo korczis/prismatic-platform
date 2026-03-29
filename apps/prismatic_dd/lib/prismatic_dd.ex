@@ -549,6 +549,43 @@ defmodule PrismaticDd do
     end
   end
 
+  # ============================================================================
+  # Case Findings Aggregation
+  # ============================================================================
+
+  @doc """
+  Aggregates all investigation findings for a case across all entities.
+
+  Returns a flat list of finding maps suitable for passing to
+  `Prismatic.DecisionBridge.from_dd/3`.
+
+  ## Examples
+
+      {:ok, findings} = PrismaticDd.aggregate_case_findings("case-123")
+      {:ok, decision} = Prismatic.DecisionBridge.from_dd("case-123", findings)
+
+  """
+  @spec aggregate_case_findings(String.t()) :: {:ok, [map()]} | {:error, term()}
+  def aggregate_case_findings(case_id) do
+    with {:ok, _case_data} <- CaseStore.get(case_id),
+         {:ok, entities} <- case_entities(case_id) do
+      findings =
+        entities
+        |> Enum.flat_map(fn entity ->
+          Map.get(entity, :analysis, %{})
+          |> Map.values()
+          |> Enum.flat_map(fn analysis_result ->
+            case analysis_result do
+              %{findings: findings} when is_list(findings) -> findings
+              _ -> []
+            end
+          end)
+        end)
+
+      {:ok, findings}
+    end
+  end
+
   # -----------------------------------------------------------
   # Dataroom (Seller-Side M&A)
   # -----------------------------------------------------------

@@ -110,7 +110,7 @@ defmodule Mix.Tasks.Prismatic.Verify.Drift do
 
     # Get database data
     db_traits =
-      Repo.all(from t in Trait, select: {t.code_id, t})
+      Repo.all(from t in Trait, select: {t.code_id, t}, limit: 10_000)
       |> Map.new()
 
     registry_traits =
@@ -205,7 +205,7 @@ defmodule Mix.Tasks.Prismatic.Verify.Drift do
 
     # Get database data
     db_modalities =
-      Repo.all(from m in Modality, select: {m.code_id, m})
+      Repo.all(from m in Modality, select: {m.code_id, m}, limit: 10_000)
       |> Map.new()
 
     registry_modalities =

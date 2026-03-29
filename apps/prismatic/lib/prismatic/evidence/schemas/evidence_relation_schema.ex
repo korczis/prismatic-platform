@@ -340,7 +340,7 @@ defmodule Prismatic.Evidence.Schemas.EvidenceRelationSchema do
   @spec apply_limit(Ecto.Query.t(), keyword()) :: Ecto.Query.t()
   defp apply_limit(query, opts) do
     case Keyword.get(opts, :limit) do
-      nil -> query
+      nil -> from(q in query, limit: 1000)
       limit -> from(q in query, limit: ^limit)
     end
   end

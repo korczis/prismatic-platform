@@ -479,6 +479,7 @@ defmodule PrismaticWeb.Accounts do
   def list_users_with_roles do
     User
     |> order_by([u], asc: u.inserted_at)
+    |> limit(1000)
     |> Repo.all()
   end
 
