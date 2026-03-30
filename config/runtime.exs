@@ -863,15 +863,6 @@ if is_prod do
 end
 
 # ============================================================================
-# PRISMATIC DEMO MODE CONFIGURATION
-# ============================================================================
-# When enabled, replaces all dangerous operations (OSINT, DD, agent execution)
-# with safe simulations. Used for public demo at prismatic-platform.com.
-# Enable via: PRISMATIC_DEMO_MODE=true
-config :prismatic, :demo_mode,
-  enabled: System.get_env("PRISMATIC_DEMO_MODE", "false") == "true"
-
-# ============================================================================
 # PDF GENERATOR CONFIGURATION (UNIVERSAL - ALL ENVIRONMENTS)
 # ============================================================================
 # Suppress wkhtmltopdf warnings during startup when PDF generation not available
@@ -879,6 +870,14 @@ config :pdf_generator,
   raise_on_missing_wkhtmltopdf_binary: false,
   prefer_system_executable: true,
   command_prefix: ""
+
+# ============================================================================
+# PRISMATIC DEMO MODE CONFIGURATION
+# ============================================================================
+# When enabled, replaces all dangerous operations (OSINT, DD, agent execution)
+# with safe simulations. Used for public demo at prismatic-platform.com.
+# Enable via: PRISMATIC_DEMO_MODE=true
+config :prismatic, :demo_mode, enabled: System.get_env("PRISMATIC_DEMO_MODE", "false") == "true"
 
 # =============================================================================
 # ISDS (Czech Data Box) Authenticated SOAP Client

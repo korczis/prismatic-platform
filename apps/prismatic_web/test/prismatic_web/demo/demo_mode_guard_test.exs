@@ -5,6 +5,8 @@ defmodule PrismaticWeb.Plugs.DemoModeGuardTest do
 
   use PrismaticWeb.ConnCase, async: false
 
+  alias PrismaticWeb.Plugs.DemoModeGuard
+
   setup do
     original = Application.get_env(:prismatic, :demo_mode)
     on_exit(fn -> Application.put_env(:prismatic, :demo_mode, original) end)
@@ -18,9 +20,7 @@ defmodule PrismaticWeb.Plugs.DemoModeGuardTest do
     end
 
     test "passes through all routes", %{conn: conn} do
-      conn =
-        conn
-        |> PrismaticWeb.Plugs.DemoModeGuard.call([])
+      conn = DemoModeGuard.call(conn, [])
 
       refute conn.halted
     end
@@ -36,7 +36,7 @@ defmodule PrismaticWeb.Plugs.DemoModeGuardTest do
       conn =
         conn
         |> Map.put(:request_path, "/admin/users")
-        |> PrismaticWeb.Plugs.DemoModeGuard.call([])
+        |> DemoModeGuard.call([])
 
       assert conn.halted
       assert conn.status == 403
@@ -49,7 +49,7 @@ defmodule PrismaticWeb.Plugs.DemoModeGuardTest do
       conn =
         conn
         |> Map.put(:request_path, "/hub/billing/checkout")
-        |> PrismaticWeb.Plugs.DemoModeGuard.call([])
+        |> DemoModeGuard.call([])
 
       assert conn.halted
       assert conn.status == 403
@@ -59,7 +59,7 @@ defmodule PrismaticWeb.Plugs.DemoModeGuardTest do
       conn =
         conn
         |> Map.put(:request_path, "/hub/revenue-dashboard")
-        |> PrismaticWeb.Plugs.DemoModeGuard.call([])
+        |> DemoModeGuard.call([])
 
       assert conn.halted
       assert conn.status == 403
@@ -69,7 +69,7 @@ defmodule PrismaticWeb.Plugs.DemoModeGuardTest do
       conn =
         conn
         |> Map.put(:request_path, "/hub/browser-tasks")
-        |> PrismaticWeb.Plugs.DemoModeGuard.call([])
+        |> DemoModeGuard.call([])
 
       assert conn.halted
       assert conn.status == 403
@@ -79,7 +79,7 @@ defmodule PrismaticWeb.Plugs.DemoModeGuardTest do
       conn =
         conn
         |> Map.put(:request_path, "/hub/visitor-intelligence")
-        |> PrismaticWeb.Plugs.DemoModeGuard.call([])
+        |> DemoModeGuard.call([])
 
       assert conn.halted
       assert conn.status == 403
@@ -89,7 +89,7 @@ defmodule PrismaticWeb.Plugs.DemoModeGuardTest do
       conn =
         conn
         |> Map.put(:request_path, "/hub/dd")
-        |> PrismaticWeb.Plugs.DemoModeGuard.call([])
+        |> DemoModeGuard.call([])
 
       assert conn.halted
       assert get_resp_header(conn, "location") == ["/demo/dd"]
@@ -99,7 +99,7 @@ defmodule PrismaticWeb.Plugs.DemoModeGuardTest do
       conn =
         conn
         |> Map.put(:request_path, "/hub/osint")
-        |> PrismaticWeb.Plugs.DemoModeGuard.call([])
+        |> DemoModeGuard.call([])
 
       assert conn.halted
       assert get_resp_header(conn, "location") == ["/demo/osint"]
@@ -109,7 +109,7 @@ defmodule PrismaticWeb.Plugs.DemoModeGuardTest do
       conn =
         conn
         |> Map.put(:request_path, "/investigate")
-        |> PrismaticWeb.Plugs.DemoModeGuard.call([])
+        |> DemoModeGuard.call([])
 
       assert conn.halted
       assert get_resp_header(conn, "location") == ["/demo/investigate"]
@@ -120,7 +120,7 @@ defmodule PrismaticWeb.Plugs.DemoModeGuardTest do
         conn =
           conn
           |> Map.put(:request_path, path)
-          |> PrismaticWeb.Plugs.DemoModeGuard.call([])
+          |> DemoModeGuard.call([])
 
         refute conn.halted, "Expected #{path} to pass through, but it was halted"
       end
@@ -130,7 +130,7 @@ defmodule PrismaticWeb.Plugs.DemoModeGuardTest do
       conn =
         conn
         |> Map.put(:request_path, "/admin/users")
-        |> PrismaticWeb.Plugs.DemoModeGuard.call([])
+        |> DemoModeGuard.call([])
 
       refute conn.resp_body =~ "/Users/"
       refute conn.resp_body =~ "apps/"

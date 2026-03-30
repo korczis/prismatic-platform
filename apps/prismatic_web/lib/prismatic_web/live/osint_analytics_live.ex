@@ -350,40 +350,40 @@ defmodule PrismaticWeb.OsintAnalyticsLive do
   defp safe_load_investigation_stats do
     TelemetryCollector.get_investigation_stats()
   rescue
-    e ->
-      Logger.warning("Failed to load investigation stats: #{inspect(e)}")
+    e in [RuntimeError, ArgumentError, ErlangError, UndefinedFunctionError] ->
+      Logger.warning("Failed to load investigation stats: #{Exception.message(e)}")
       %{active_count: 0, avg_duration_ms: 0, success_rate: 0.0, investigations_per_hour: 0}
   end
 
   defp safe_load_signal_processing_stats do
     TelemetryCollector.get_signal_processing_stats()
   rescue
-    e ->
-      Logger.warning("Failed to load signal processing stats: #{inspect(e)}")
+    e in [RuntimeError, ArgumentError, ErlangError, UndefinedFunctionError] ->
+      Logger.warning("Failed to load signal processing stats: #{Exception.message(e)}")
       %{signals_per_minute: 0, avg_latency_ms: 0, batch_success_rate: 0.0, total_signals_processed: 0}
   end
 
   defp safe_load_detection_stats do
     TelemetryCollector.get_detection_stats()
   rescue
-    e ->
-      Logger.warning("Failed to load detection stats: #{inspect(e)}")
+    e in [RuntimeError, ArgumentError, ErlangError, UndefinedFunctionError] ->
+      Logger.warning("Failed to load detection stats: #{Exception.message(e)}")
       %{detections_per_hour: 0, high_confidence_count: 0, avg_confidence: 0.0, total_detections: 0}
   end
 
   defp safe_load_coordination_stats do
     TelemetryCollector.get_coordination_stats()
   rescue
-    e ->
-      Logger.warning("Failed to load coordination stats: #{inspect(e)}")
+    e in [RuntimeError, ArgumentError, ErlangError, UndefinedFunctionError] ->
+      Logger.warning("Failed to load coordination stats: #{Exception.message(e)}")
       %{signals_propagated: 0, active_coordination_sessions: 0, avg_propagation_latency_ms: 0, propagations_per_hour: 0}
   end
 
   defp safe_load_recent_investigations do
     TelemetryCollector.get_recent_investigations(limit: 20)
   rescue
-    e ->
-      Logger.warning("Failed to load recent investigations: #{inspect(e)}")
+    e in [RuntimeError, ArgumentError, ErlangError, UndefinedFunctionError] ->
+      Logger.warning("Failed to load recent investigations: #{Exception.message(e)}")
       []
   end
 

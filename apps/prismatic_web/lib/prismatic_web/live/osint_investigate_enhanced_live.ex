@@ -737,7 +737,9 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
   defp parse_investigation_type(type) when is_binary(type) do
     String.to_existing_atom(type)
   rescue
-    _ -> :email
+    e in [ArgumentError] ->
+      Logger.warning("Unknown investigation type '#{type}': #{Exception.message(e)}")
+      :email
   end
 
   defp format_type_name(type), do: type |> Atom.to_string() |> String.capitalize()

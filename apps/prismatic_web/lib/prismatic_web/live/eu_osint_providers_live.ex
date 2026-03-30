@@ -76,15 +76,17 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
     try do
       EuOsintProviders.init()
     rescue
-      e ->
-        Logger.warning("[FLOWBITE-LLM] EuOsintProviders init failed: #{inspect(e)}")
+      e in [RuntimeError, ArgumentError, FunctionClauseError, ErlangError] ->
+        Logger.warning("[FLOWBITE-LLM] EuOsintProviders init failed: #{Exception.message(e)}")
     end
 
     # Subscribe to provider updates
     try do
       PubSub.subscribe(Prismatic.PubSub, "eu_osint_providers")
     rescue
-      _ -> :ok
+      e in [RuntimeError, ArgumentError] ->
+        Logger.warning("[EuOsintProviders] PubSub subscribe failed: #{Exception.message(e)}")
+        :ok
     end
 
     # Initialize socket assigns
@@ -796,8 +798,8 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
   defp safe_load_providers(socket) do
     load_providers(socket)
   rescue
-    e ->
-      Logger.warning("[EuOsintProviders] Failed to load providers: #{inspect(e)}")
+    e in [RuntimeError, ArgumentError, FunctionClauseError, MatchError, KeyError] ->
+      Logger.warning("[EuOsintProviders] Failed to load providers: #{Exception.message(e)}")
 
       socket
       |> assign(:providers, [])
@@ -825,7 +827,9 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
           try do
             EuOsintProviders.get_aggregate_metrics(socket.assigns.filters)
           rescue
-            _ -> %{}
+            e in [RuntimeError, ArgumentError, FunctionClauseError, MatchError] ->
+              Logger.warning("[EuOsintProviders] Failed to load aggregate metrics: #{Exception.message(e)}")
+              %{}
           end
 
         # Emit telemetry

@@ -172,7 +172,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
               )
           end
         rescue
-          e ->
+          e in [RuntimeError, ArgumentError, ErlangError, UndefinedFunctionError] ->
             Logger.error("Investigation failed: #{classify_investigation_error(e)}")
             {:error, :investigation_error}
         end

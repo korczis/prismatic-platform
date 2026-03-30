@@ -16,6 +16,8 @@ defmodule PrismaticWeb.OsintLive do
 
   alias PrismaticWeb.Contexts.Osint
 
+  require Logger
+
   @impl true
   @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
@@ -540,7 +542,9 @@ defmodule PrismaticWeb.OsintLive do
         []
     end
   rescue
-    _ -> []
+    e in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
+      Logger.warning("Failed to load recent reports: #{Exception.message(e)}")
+      []
   end
 
   defp get_active_analyses do
@@ -558,7 +562,9 @@ defmodule PrismaticWeb.OsintLive do
         []
     end
   rescue
-    _ -> []
+    e in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
+      Logger.warning("Failed to load active analyses: #{Exception.message(e)}")
+      []
   end
 
   defp get_system_stats do
@@ -578,7 +584,9 @@ defmodule PrismaticWeb.OsintLive do
         }
     end
   rescue
-    _ ->
+    e in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
+      Logger.warning("Failed to load system stats: #{Exception.message(e)}")
+
       %{
         total_reports: 0,
         active_analyses: 0,
@@ -617,7 +625,9 @@ defmodule PrismaticWeb.OsintLive do
       _ -> 0
     end
   rescue
-    _ -> 0
+    e in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
+      Logger.warning("Failed to load investigations count: #{Exception.message(e)}")
+      0
   end
 
   # INTEGRATION_SEAM: Get from agent registry
@@ -627,6 +637,8 @@ defmodule PrismaticWeb.OsintLive do
       _ -> 0
     end
   rescue
-    _ -> 0
+    e in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
+      Logger.warning("Failed to load active agents count: #{Exception.message(e)}")
+      0
   end
 end
