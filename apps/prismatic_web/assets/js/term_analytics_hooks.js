@@ -39,7 +39,7 @@ export const TermAnalyticsChart = {
 
       if (!chartData || chartData === '{}') {
         this.el.textContent = 'No data available';
-        this.el.className = 'text-center p-4 text-gray-400';
+        this.el.classList.add('text-center', 'p-4', 'text-gray-400');
         return;
       }
 
@@ -47,7 +47,7 @@ export const TermAnalyticsChart = {
 
       if (!parsedData.labels && !parsedData.datasets) {
         this.el.textContent = 'Invalid chart data';
-        this.el.className = 'text-center p-4 text-gray-400';
+        this.el.classList.add('text-center', 'p-4', 'text-gray-400');
         return;
       }
 
@@ -63,7 +63,7 @@ export const TermAnalyticsChart = {
       window.addEventListener('resize', this.handleResize);
     } catch (_error) {
       this.el.textContent = 'Chart unavailable';
-      this.el.className = 'text-center p-4 text-gray-400';
+      this.el.classList.add('text-center', 'p-4', 'text-gray-400');
     }
   },
 
@@ -254,7 +254,7 @@ export const InterconnectionsNetwork = {
       };
       this._d3UnavailableHandler = () => {
         this.el.textContent = 'Network visualization unavailable (D3.js blocked by browser extension)';
-        this.el.className = 'text-center p-4 text-gray-400';
+        this.el.classList.add('text-center', 'p-4', 'text-gray-400');
       };
       window.addEventListener('d3:loaded', this._d3Handler, { once: true });
       window.addEventListener('d3:unavailable', this._d3UnavailableHandler, { once: true });
@@ -267,7 +267,7 @@ export const InterconnectionsNetwork = {
 
       if (!interconnectionsData || interconnectionsData === '[]') {
         this.el.textContent = 'No connections to display';
-        this.el.className = 'text-center p-4 text-gray-400';
+        this.el.classList.add('text-center', 'p-4', 'text-gray-400');
         return;
       }
 
@@ -275,7 +275,7 @@ export const InterconnectionsNetwork = {
 
       if (!Array.isArray(interconnections) || interconnections.length === 0) {
         this.el.textContent = 'No connections to display';
-        this.el.className = 'text-center p-4 text-gray-400';
+        this.el.classList.add('text-center', 'p-4', 'text-gray-400');
         return;
       }
 
@@ -431,7 +431,7 @@ export const InterconnectionsNetwork = {
       this.links = links;
     } catch (_error) {
       this.el.textContent = 'Network visualization unavailable';
-      this.el.className = 'text-center p-4 text-gray-400';
+      this.el.classList.add('text-center', 'p-4', 'text-gray-400');
     }
   },
 
@@ -567,9 +567,7 @@ export const SocialSharing = {
   fallbackCopyToClipboard(text) {
     const textArea = document.createElement('textarea');
     textArea.value = text;
-    textArea.style.top = '0';
-    textArea.style.left = '0';
-    textArea.style.position = 'fixed';
+    textArea.classList.add('fixed', 'top-0', 'left-0', 'opacity-0');
 
     document.body.appendChild(textArea);
     textArea.focus();
@@ -587,24 +585,25 @@ export const SocialSharing = {
 
   showToast(message, type = 'success') {
     const toast = document.createElement('div');
-    toast.className = `fixed bottom-4 right-4 px-6 py-3 rounded-lg text-white font-medium z-50 ${
-      type === 'error' ? 'bg-red-500' : 'bg-green-500'
-    }`;
+    const bgClass = type === 'error' ? 'bg-red-500' : 'bg-green-500';
+    toast.classList.add(
+      'fixed', 'bottom-4', 'right-4', 'px-6', 'py-3', 'rounded-lg',
+      'text-white', 'font-medium', 'z-50', bgClass,
+      'transition-all', 'duration-300', 'ease-in-out',
+      'opacity-0', 'translate-y-5'
+    );
     toast.textContent = message;
 
     document.body.appendChild(toast);
 
-    toast.style.opacity = '0';
-    toast.style.transform = 'translateY(20px)';
     requestAnimationFrame(() => {
-      toast.style.transition = 'all 0.3s ease';
-      toast.style.opacity = '1';
-      toast.style.transform = 'translateY(0)';
+      toast.classList.remove('opacity-0', 'translate-y-5');
+      toast.classList.add('opacity-100', 'translate-y-0');
     });
 
     setTimeout(() => {
-      toast.style.opacity = '0';
-      toast.style.transform = 'translateY(-20px)';
+      toast.classList.remove('opacity-100', 'translate-y-0');
+      toast.classList.add('opacity-0', '-translate-y-5');
       setTimeout(() => {
         if (toast.parentNode) {
           document.body.removeChild(toast);
