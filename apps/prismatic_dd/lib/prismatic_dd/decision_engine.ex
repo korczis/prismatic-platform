@@ -27,7 +27,9 @@ defmodule PrismaticDd.DecisionEngine do
 
   import Ecto.Query
 
+  alias PrismaticDd.Decision.Explanation
   alias PrismaticDd.Decision.HypothesisEngine
+  alias PrismaticDd.Decision.Reconciliation
   alias PrismaticDd.Decision.RecommendationEngine
   alias PrismaticDd.Decision.ScoringEngine
   alias PrismaticDd.Schemas.DecisionCase
@@ -584,6 +586,203 @@ defmodule PrismaticDd.DecisionEngine do
         avg_confidence_delta: Float.round(avg_delta, 3),
         by_verdict: by_verdict
       }
+    end
+  end
+
+  # ==========================================================================
+  # Reconciliation (Outcome Feedback Loop)
+  # ==========================================================================
+
+  @doc """
+  Reconciles a completed outcome against the system's recommendation.
+
+  Produces a structured reconciliation report comparing the predicted
+  decision against what actually happened, with diagnostics and
+  improvement signals.
+
+  Requires the outcome to have `actual_outcome` and `correctness` set.
+
+  ## Examples
+
+      {:ok, report} = DecisionEngine.reconcile(outcome_id)
+      report.verdict_alignment  # :aligned | :misaligned | ...
+
+  """
+  @spec reconcile(Ecto.UUID.t()) :: {:ok, Reconciliation.reconciliation_report()} | {:error, term()}
+  def reconcile(outcome_id) do
+    case repo().get(OutcomeRecord, outcome_id) do
+      nil ->
+        {:error, :outcome_not_found}
+
+      %{actual_outcome: nil} ->
+        {:error, :outcome_pending}
+
+      outcome ->
+        outcome = repo().preload(outcome, [:decision_case, :recommendation])
+        dc_id = outcome.decision_case_id
+
+        scorecard =
+          repo().one(
+            from(sc in ScoreCard,
+              where: sc.decision_case_id == ^dc_id,
+              order_by: [desc: sc.version],
+              limit: 1
+            )
+          )
+
+        recommendation =
+          repo().one(
+            from(r in Recommendation,
+              where: r.decision_case_id == ^dc_id,
+              order_by: [desc: r.inserted_at],
+              limit: 1
+            )
+          )
+
+        evidence =
+          repo().all(
+            from(e in EvidenceItem,
+              where: e.decision_case_id == ^dc_id,
+              limit: 10_000
+            )
+          )
+
+        report = Reconciliation.reconcile(outcome, scorecard, recommendation, evidence)
+
+        :telemetry.execute(
+          [:prismatic, :dd, :decision, :reconciled],
+          %{},
+          %{
+            decision_case_id: dc_id,
+            outcome_id: outcome_id,
+            verdict_alignment: report.verdict_alignment,
+            confidence_calibration: report.confidence_calibration
+          }
+        )
+
+        broadcast(dc_id, {:reconciled, report})
+
+        {:ok, report}
+    end
+  end
+
+  @doc """
+  Computes aggregate reconciliation statistics across all completed outcomes.
+
+  Returns calibration metrics including alignment rate, confidence error,
+  and improvement frequency by category.
+  """
+  @spec reconciliation_summary() :: map()
+  def reconciliation_summary do
+    outcomes =
+      repo().all(
+        from(o in OutcomeRecord,
+          where: not is_nil(o.actual_outcome),
+          where: o.actual_outcome != "pending",
+          preload: [:decision_case, :recommendation],
+          limit: 1000
+        )
+      )
+
+    reports =
+      Enum.map(outcomes, fn outcome ->
+        dc_id = outcome.decision_case_id
+
+        scorecard =
+          repo().one(
+            from(sc in ScoreCard,
+              where: sc.decision_case_id == ^dc_id,
+              order_by: [desc: sc.version],
+              limit: 1
+            )
+          )
+
+        recommendation =
+          repo().one(
+            from(r in Recommendation,
+              where: r.decision_case_id == ^dc_id,
+              order_by: [desc: r.inserted_at],
+              limit: 1
+            )
+          )
+
+        evidence =
+          repo().all(
+            from(e in EvidenceItem,
+              where: e.decision_case_id == ^dc_id,
+              limit: 10_000
+            )
+          )
+
+        Reconciliation.reconcile(outcome, scorecard, recommendation, evidence)
+      end)
+
+    Reconciliation.aggregate_stats(reports)
+  end
+
+  # ==========================================================================
+  # Structured Explanation
+  # ==========================================================================
+
+  @doc """
+  Generates a structured, traceable explanation for a decision case.
+
+  Every claim in the explanation is linked back to specific evidence items
+  and scoring rules. The explanation is both machine-readable (map) and
+  human-readable (via `Explanation.to_text/1`).
+
+  ## Examples
+
+      {:ok, explanation} = DecisionEngine.explain(decision_case_id)
+      explanation.verdict            # "proceed"
+      explanation.evidence_chain     # [%{evidence_id: ..., impact: :high, ...}]
+      explanation.counterfactuals    # [%{scenario: ..., ...}]
+
+      # Human-readable version
+      text = PrismaticDd.Decision.Explanation.to_text(explanation)
+
+  """
+  @spec explain(Ecto.UUID.t()) :: {:ok, Explanation.explanation()} | {:error, term()}
+  def explain(decision_case_id) do
+    case get_case(decision_case_id) do
+      nil ->
+        {:error, :case_not_found}
+
+      dc ->
+        scorecard =
+          repo().one(
+            from(sc in ScoreCard,
+              where: sc.decision_case_id == ^decision_case_id,
+              order_by: [desc: sc.version],
+              limit: 1
+            )
+          )
+
+        recommendation =
+          repo().one(
+            from(r in Recommendation,
+              where: r.decision_case_id == ^decision_case_id,
+              order_by: [desc: r.inserted_at],
+              limit: 1
+            )
+          )
+
+        evidence = dc.evidence_items || []
+        hypotheses = dc.hypotheses || []
+
+        explanation = Explanation.explain(dc, scorecard, recommendation, evidence, hypotheses)
+
+        :telemetry.execute(
+          [:prismatic, :dd, :decision, :explained],
+          %{},
+          %{
+            decision_case_id: decision_case_id,
+            verdict: explanation.verdict,
+            evidence_count: length(explanation.evidence_chain)
+          }
+        )
+
+        {:ok, explanation}
     end
   end
 
