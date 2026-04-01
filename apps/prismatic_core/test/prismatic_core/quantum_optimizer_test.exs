@@ -1,9 +1,14 @@
 defmodule PrismaticCore.QuantumOptimizerTest do
   use ExUnit.Case, async: true
-  doctest PrismaticCore.QuantumOptimizer
 
   alias PrismaticCore.QuantumOptimizer
-  alias PrismaticCore.QuantumOptimizer.{QuantumState, SuperpositionSearch, QuantumAnnealing, EntangledCoordination, QuantumTunneling}
+  alias PrismaticCore.QuantumOptimizer.EntangledCoordination
+  alias PrismaticCore.QuantumOptimizer.QuantumAnnealing
+  alias PrismaticCore.QuantumOptimizer.QuantumState
+  alias PrismaticCore.QuantumOptimizer.QuantumTunneling
+  alias PrismaticCore.QuantumOptimizer.SuperpositionSearch
+
+  doctest QuantumOptimizer
 
   describe "start_link/1" do
     test "starts the QuantumOptimizer GenServer" do
@@ -57,7 +62,8 @@ defmodule PrismaticCore.QuantumOptimizerTest do
       # Solution should be close to origin (global minimum)
       assert abs(result.solution.x) < 5.0
       assert abs(result.solution.y) < 5.0
-      assert result.objective_value >= 0.0  # Objective should be non-negative
+      # Objective should be non-negative
+      assert result.objective_value >= 0.0
       assert result.quantum_advantage > 0.0
     end
 
@@ -72,13 +78,15 @@ defmodule PrismaticCore.QuantumOptimizerTest do
 
       # Check that we have allocations for all apps
       assert is_map(result.solution)
-      assert Map.keys(result.solution) |> length() == 12  # 3 apps × 4 resources
+      # 3 apps × 4 resources
+      assert result.solution |> Map.keys() |> length() == 12
       assert result.metadata.problem_type == :resource_allocation
     end
 
     test "handles invalid problem gracefully" do
       invalid_problem = %{
-        variables: [],  # No variables
+        # No variables
+        variables: [],
         constraints: [],
         objective_function: fn _ -> 0.0 end,
         search_space: %{}
@@ -86,7 +94,7 @@ defmodule PrismaticCore.QuantumOptimizerTest do
 
       # Should either error gracefully or handle empty problem
       result = QuantumOptimizer.superposition_search(invalid_problem, max_iterations: 10)
-      assert {:ok, _} = result or {:error, _} = result
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
   end
 
@@ -103,7 +111,8 @@ defmodule PrismaticCore.QuantumOptimizerTest do
         constraints: [],
         objective_function: fn %{route: route} ->
           # Simple distance calculation (minimize total distance)
-          -abs(route - 5.0)  # Minimize to find route = 5.0
+          # Minimize to find route = 5.0
+          -abs(route - 5.0)
         end,
         search_space: %{
           route: 0..10
@@ -139,7 +148,8 @@ defmodule PrismaticCore.QuantumOptimizerTest do
       simple_problem = %{
         variables: [:x],
         constraints: [],
-        objective_function: fn %{x: x} -> (x - 2.0) * (x - 2.0) end,  # Minimize at x = 2
+        # Minimize at x = 2
+        objective_function: fn %{x: x} -> (x - 2.0) * (x - 2.0) end,
         search_space: %{x: 0..10}
       }
 
@@ -211,6 +221,7 @@ defmodule PrismaticCore.QuantumOptimizerTest do
 
     test "handles different coordination objectives" do
       nodes = [:node1, :node2, :node3]
+
       coordination_matrix = %{
         {:node1, :node2} => 0.7,
         {:node2, :node3} => 0.6,
@@ -251,9 +262,11 @@ defmodule PrismaticCore.QuantumOptimizerTest do
         objective_function: fn %{x: x} ->
           # Function with local minimum at 0, global minimum at 5
           if x < 2.5 do
-            x * x  # Local minimum at x=0
+            # Local minimum at x=0
+            x * x
           else
-            (x - 5.0) * (x - 5.0) - 10.0  # Global minimum at x=5
+            # Global minimum at x=5
+            (x - 5.0) * (x - 5.0) - 10.0
           end
         end,
         search_space: %{x: -2..10}
@@ -282,7 +295,13 @@ defmodule PrismaticCore.QuantumOptimizerTest do
 
         {:no_escape, reason} ->
           # Acceptable if tunneling doesn't find escape
-          assert reason in [:random_walk_failed, :gradient_assisted_failed, :no_viable_tunneling_path, :adiabatic_passage_failed, :no_improvement]
+          assert reason in [
+                   :random_walk_failed,
+                   :gradient_assisted_failed,
+                   :no_viable_tunneling_path,
+                   :adiabatic_passage_failed,
+                   :no_improvement
+                 ]
 
         {:error, _} ->
           # Should not error in normal cases
@@ -298,7 +317,8 @@ defmodule PrismaticCore.QuantumOptimizerTest do
         search_space: %{x: -5..5}
       }
 
-      current_solution = %{x: 2.0}  # Local solution
+      # Local solution
+      current_solution = %{x: 2.0}
 
       strategies = [:random_walk, :gradient_assisted, :quantum_monte_carlo, :adiabatic_passage]
 
@@ -424,14 +444,15 @@ defmodule PrismaticCore.QuantumOptimizerTest do
   describe "convenience functions" do
     test "creates resource allocation problem" do
       apps = [:web_app, :api_app, :background_processor]
-      available_resources = %{cpu: 800, memory: 16000, disk: 100000, network: 1000}
+      available_resources = %{cpu: 800, memory: 16_000, disk: 100_000, network: 1000}
       constraints = []
 
       problem = QuantumOptimizer.create_resource_allocation_problem(apps, available_resources, constraints)
 
       # Check problem structure
       assert is_list(problem.variables)
-      assert length(problem.variables) == 12  # 3 apps × 4 resources
+      # 3 apps × 4 resources
+      assert length(problem.variables) == 12
       assert is_list(problem.constraints)
       assert is_function(problem.objective_function)
       assert is_map(problem.search_space)
@@ -439,10 +460,10 @@ defmodule PrismaticCore.QuantumOptimizerTest do
       assert problem.metadata.app_count == 3
 
       # Test objective function
-      sample_solution = apps
-      |> Enum.into(%{}, fn app ->
-        {app, %{cpu: 100, memory: 2000, disk: 10000, network: 100}}
-      end)
+      sample_solution =
+        Map.new(apps, fn app ->
+          {app, %{cpu: 100, memory: 2000, disk: 10_000, network: 100}}
+        end)
 
       objective_value = problem.objective_function.(sample_solution)
       assert is_number(objective_value)
@@ -450,6 +471,7 @@ defmodule PrismaticCore.QuantumOptimizerTest do
 
     test "creates query optimization problem" do
       query = "SELECT * FROM users JOIN orders ON users.id = orders.user_id"
+
       database_schemas = %{
         postgresql: %{users: [:id, :name], orders: [:id, :user_id, :total]},
         meilisearch: %{},
@@ -460,7 +482,8 @@ defmodule PrismaticCore.QuantumOptimizerTest do
 
       # Check problem structure
       assert is_list(problem.variables)
-      assert length(problem.variables) == 6  # Expected query variables
+      # Expected query variables
+      assert length(problem.variables) == 6
       assert is_list(problem.constraints)
       assert is_function(problem.objective_function)
       assert is_map(problem.search_space)
@@ -517,7 +540,7 @@ defmodule PrismaticCore.QuantumOptimizerTest do
     test "demonstrates quantum advantage over classical methods" do
       # Large search space problem where quantum methods should excel
       problem = %{
-        variables: Enum.map(1..20, &"var#{&1}" |> String.to_atom()),
+        variables: Enum.map(1..20, &String.to_atom("var#{&1}")),
         constraints: [],
         objective_function: fn solution ->
           # Multi-modal function with many local minima
@@ -528,11 +551,11 @@ defmodule PrismaticCore.QuantumOptimizerTest do
             acc + :math.sin(value * index) * :math.cos(value / 2.0)
           end)
         end,
-        search_space: 1..20
-        |> Enum.into(%{}, fn i ->
-          var = "var#{i}" |> String.to_atom()
-          {var, 0..100}
-        end)
+        search_space:
+          Map.new(1..20, fn i ->
+            var = String.to_atom("var#{i}")
+            {var, 0..100}
+          end)
       }
 
       start_time = System.system_time(:millisecond)
@@ -544,7 +567,8 @@ defmodule PrismaticCore.QuantumOptimizerTest do
       execution_time = end_time - start_time
 
       # Should complete in reasonable time
-      assert execution_time < 30_000  # Less than 30 seconds
+      # Less than 30 seconds
+      assert execution_time < 30_000
 
       # Should demonstrate quantum advantage
       assert result.quantum_advantage > 1.0
@@ -558,29 +582,29 @@ defmodule PrismaticCore.QuantumOptimizerTest do
     test "scales with problem size" do
       problem_sizes = [5, 10, 15]
 
-      execution_times = Enum.map(problem_sizes, fn size ->
-        variables = Enum.map(1..size, &"x#{&1}" |> String.to_atom())
+      execution_times =
+        Enum.map(problem_sizes, fn size ->
+          variables = Enum.map(1..size, &String.to_atom("x#{&1}"))
 
-        problem = %{
-          variables: variables,
-          constraints: [],
-          objective_function: fn solution ->
-            solution
-            |> Map.values()
-            |> Enum.reduce(0.0, &(&1 * &1 + &2))
-          end,
-          search_space: variables
-          |> Enum.into(%{}, fn var -> {var, 0..10} end)
-        }
+          problem = %{
+            variables: variables,
+            constraints: [],
+            objective_function: fn solution ->
+              solution
+              |> Map.values()
+              |> Enum.reduce(0.0, &(&1 * &1 + &2))
+            end,
+            search_space: Map.new(variables, fn var -> {var, 0..10} end)
+          }
 
-        {:ok, _pid} = start_supervised({QuantumOptimizer, []})
+          {:ok, _pid} = start_supervised({QuantumOptimizer, []})
 
-        start_time = System.system_time(:millisecond)
-        {:ok, _result} = QuantumOptimizer.superposition_search(problem, max_iterations: 100)
-        end_time = System.system_time(:millisecond)
+          start_time = System.system_time(:millisecond)
+          {:ok, _result} = QuantumOptimizer.superposition_search(problem, max_iterations: 100)
+          end_time = System.system_time(:millisecond)
 
-        end_time - start_time
-      end)
+          end_time - start_time
+        end)
 
       # Execution time should scale reasonably (not exponentially)
       [time1, time2, time3] = execution_times
