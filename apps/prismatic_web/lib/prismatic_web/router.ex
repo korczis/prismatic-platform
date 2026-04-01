@@ -409,8 +409,8 @@ defmodule PrismaticWeb.Router do
       live "/dd", DdDemoLive, :index
       live "/agents", AgentsDemoLive, :index
       live "/investigate", DecisionTraceLive, :index
-      live "/architecture", DemoHubLive, :index
-      live "/health", DemoHubLive, :index
+      live "/architecture", ArchitectureDemoLive, :index
+      live "/health", HealthDemoLive, :index
     end
   end
 
