@@ -44,7 +44,7 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
 
     if connected?(socket) do
       # Subscribe to all cross-system PubSub topics
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "intelligence:fusion:#{session_id}")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "intelligence:fusion:#{session_id}")
       Phoenix.PubSub.subscribe(PrismaticOsintCore.PubSub, "osint:execution:#{session_id}")
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "dd:pipeline:#{session_id}")
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "academy:generation:#{session_id}")
@@ -148,7 +148,7 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
   def handle_event("pause_workflow", _params, socket) do
     # Pause all active operations
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "intelligence:fusion:#{socket.assigns.session_id}",
       {:workflow_paused, socket.assigns.session_id}
     )
@@ -159,7 +159,7 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
   @impl true
   def handle_event("resume_workflow", _params, socket) do
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "intelligence:fusion:#{socket.assigns.session_id}",
       {:workflow_resumed, socket.assigns.session_id}
     )
@@ -183,7 +183,7 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
     }
 
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "intelligence:fusion:#{socket.assigns.session_id}",
       {:export_generated, export_data}
     )

@@ -66,13 +66,14 @@ import GlossaryHover from './hooks/glossary_hover_hook';
 import { GlobalCommandPalette } from './hooks/command_palette_hook';
 // Error Intelligence - browser error capture and transport
 import ErrorIntelligence from './hooks/error_intelligence_hook';
+import { PagePerformance } from './hooks/page_performance_hook';
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute('content');
 
 const liveSocket = new LiveSocket('/live', Socket, {
   longPollFallbackMs: 2500,
   params: { _csrf_token: csrfToken },
-  hooks: { ...Hooks, ...LearnHooks, RiskGauge, CounterAnimation, CopyToClipboard, OsintFormValidator, OsintKeyboardShortcuts, OsintFavorites, JsonResultViewer, PowerGraphCytoscape, TermAnalyticsChart, InterconnectionsNetwork, SocialSharing, GlossaryHover, GlobalCommandPalette, ErrorIntelligence },
+  hooks: { ...Hooks, ...LearnHooks, RiskGauge, CounterAnimation, CopyToClipboard, OsintFormValidator, OsintKeyboardShortcuts, OsintFavorites, JsonResultViewer, PowerGraphCytoscape, TermAnalyticsChart, InterconnectionsNetwork, SocialSharing, GlossaryHover, GlobalCommandPalette, ErrorIntelligence, PagePerformance },
   timeout: 30000, // Push event timeout for VET modal loading
   heartbeatIntervalMs: 15000, // 15s heartbeat — must be well under Fly.io idle timeout (60s)
 });

@@ -31,12 +31,12 @@ defmodule PrismaticWeb.Intelligence.LiveCommandCenterLive do
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to live intelligence events
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "live_intelligence:global")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "live_intelligence:correlations")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "live_intelligence:patterns")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "live_intelligence:workflows")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "live_intelligence:threat_changes")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "live_intelligence:critical_threats")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "live_intelligence:global")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "live_intelligence:correlations")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "live_intelligence:patterns")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "live_intelligence:workflows")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "live_intelligence:threat_changes")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "live_intelligence:critical_threats")
     end
 
     # Initialize state (modules may not be available yet)
@@ -129,7 +129,7 @@ defmodule PrismaticWeb.Intelligence.LiveCommandCenterLive do
     case safe_call(PrismaticLiveIntelligence, :start_live_session, [session_config], {:error, :module_not_available}) do
       {:ok, session_id} ->
         # Subscribe to session-specific events
-        Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "live_intelligence:session:#{session_id}")
+        Phoenix.PubSub.subscribe(Prismatic.PubSub, "live_intelligence:session:#{session_id}")
 
         socket =
           socket

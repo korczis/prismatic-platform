@@ -827,7 +827,7 @@ defmodule PrismaticWeb.API.PerformanceController do
 
   defp start_performance_stream(conn) do
     # Subscribe to performance events
-    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "performance:metrics")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "performance:metrics")
 
     spawn(fn ->
       0

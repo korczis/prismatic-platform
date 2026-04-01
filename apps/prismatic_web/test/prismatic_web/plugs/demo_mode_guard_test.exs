@@ -95,14 +95,14 @@ defmodule PrismaticWeb.Plugs.DemoModeGuardTest do
       assert get_resp_header(conn, "location") == ["/demo/dd"]
     end
 
-    test "redirects /hub/osint to /demo/osint", %{conn: conn} do
+    test "redirects /hub/osint to /demo/osint/email", %{conn: conn} do
       conn =
         conn
         |> Map.put(:request_path, "/hub/osint")
         |> DemoModeGuard.call([])
 
       assert conn.halted
-      assert get_resp_header(conn, "location") == ["/demo/osint"]
+      assert get_resp_header(conn, "location") == ["/demo/osint/email"]
     end
 
     test "redirects /investigate to /demo/investigate", %{conn: conn} do

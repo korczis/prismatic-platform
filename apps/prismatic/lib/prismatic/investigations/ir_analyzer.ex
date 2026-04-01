@@ -438,9 +438,9 @@ defmodule Prismatic.Investigations.IRAnalyzer do
 
     {:ok, analysis}
   rescue
-    error ->
-      Logger.error("Risk analysis failed: #{inspect(error)}")
-      {:error, {:risk_analysis_failed, error}}
+    e in [RuntimeError, ArgumentError, KeyError, FunctionClauseError] ->
+      Logger.warning("Risk analysis failed: #{inspect(e)}")
+      {:error, {:risk_analysis_failed, e}}
   end
 
   @spec extract_risk_factors([IRResult.t()]) :: [map()]
@@ -674,9 +674,9 @@ defmodule Prismatic.Investigations.IRAnalyzer do
 
     {:ok, analysis}
   rescue
-    error ->
-      Logger.error("Identity analysis failed: #{inspect(error)}")
-      {:error, {:identity_analysis_failed, error}}
+    e in [RuntimeError, ArgumentError, KeyError, FunctionClauseError] ->
+      Logger.warning("Identity analysis failed: #{inspect(e)}")
+      {:error, {:identity_analysis_failed, e}}
   end
 
   @spec extract_identity_markers([IRResult.t()]) :: [map()]

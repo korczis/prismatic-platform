@@ -298,10 +298,18 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
 
   defp load_recent_runs(socket) do
     recent_runs =
-      PromptRun
-      |> order_by(desc: :started_at)
-      |> limit(10)
-      |> Repo.all()
+      try do
+        PromptRun
+        |> order_by(desc: :started_at)
+        |> limit(10)
+        |> Repo.all()
+      rescue
+        e in [Postgrex.Error, Ecto.QueryError] ->
+          require Logger
+
+          Logger.warning("Failed to load prompt runs: #{Exception.message(e)}")
+          []
+      end
 
     assign(socket, :recent_runs, recent_runs)
   end

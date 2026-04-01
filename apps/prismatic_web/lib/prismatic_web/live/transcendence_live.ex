@@ -50,7 +50,7 @@ defmodule PrismaticWeb.TranscendenceLive do
     # Subscribe to all transcendence events
     if connected?(socket) do
       Enum.each(@pubsub_topics, fn topic ->
-        Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, topic)
+        Phoenix.PubSub.subscribe(Prismatic.PubSub, topic)
       end)
 
       # Schedule periodic updates

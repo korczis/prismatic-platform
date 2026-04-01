@@ -387,7 +387,7 @@ defmodule PrismaticWeb.SocietiesDashboardLive do
       total_societies: 0,
       active_tasks: 0,
       average_quality: 0.0,
-      uptime_hours: 0
+      uptime_hours: 0.0
     })
   end
 

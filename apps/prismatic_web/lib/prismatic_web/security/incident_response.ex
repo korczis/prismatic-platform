@@ -159,7 +159,7 @@ defmodule PrismaticWeb.Security.IncidentResponse do
   @impl true
   def init(_opts) do
     # Subscribe to security monitoring events
-    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "security:incidents")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "security:incidents")
 
     state = %__MODULE__{
       config: get_config()
@@ -626,7 +626,7 @@ defmodule PrismaticWeb.Security.IncidentResponse do
 
     # Clear Phoenix sessions (broadcast to all nodes if distributed)
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "user_sessions",
       {:terminate_user_sessions, user_id}
     )
@@ -664,7 +664,7 @@ defmodule PrismaticWeb.Security.IncidentResponse do
 
     # Broadcast the endpoint disable to all nodes
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "security:endpoint_control",
       {:endpoint_disabled, endpoint, expiry_time}
     )
@@ -702,7 +702,7 @@ defmodule PrismaticWeb.Security.IncidentResponse do
 
     # Broadcast the rate limit change to all nodes
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "security:rate_limit_control",
       {:emergency_rate_limit_applied, endpoint, emergency_config}
     )

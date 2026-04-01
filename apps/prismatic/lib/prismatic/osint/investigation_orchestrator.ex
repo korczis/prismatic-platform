@@ -807,7 +807,7 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
       send(self(), {:source_result, investigation.investigation_id, source_name, result})
       result
     rescue
-      error ->
+      error in [RuntimeError, ArgumentError, KeyError, ErlangError, UndefinedFunctionError] ->
         duration_ms = System.monotonic_time(:millisecond) - start_time
 
         Logger.warning("[InvestigationOrchestrator] Source query failed",

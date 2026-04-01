@@ -24,7 +24,7 @@ defmodule PrismaticWeb.Meta.RegistryLive do
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "meta_registry:updates")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "meta_registry:updates")
       schedule_refresh()
     end
 

@@ -482,7 +482,7 @@ defmodule PrismaticWeb.Components.AiDriftComponents do
   # Value formatting functions
 
   defp format_kpi_value(value, "percentage") when is_number(value) do
-    "#{Float.round(value * 100, 1)}%"
+    "#{Float.round(value * 1.0 * 100, 1)}%"
   end
 
   defp format_kpi_value(value, "health_score") when is_number(value) do

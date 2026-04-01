@@ -640,7 +640,7 @@ defmodule PrismaticWeb.API.DdController do
 
   defp start_entity_stream(conn) do
     # Subscribe to DD pipeline events for real-time updates
-    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "dd:pipeline")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "dd:pipeline")
 
     Task.Supervisor.start_child(PrismaticWeb.LLM.TaskSupervisor, fn ->
       0

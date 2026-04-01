@@ -440,6 +440,8 @@
 <div class="sm:ml-64 flex flex-col min-h-[calc(100vh-4rem)]">
   <div class="flex-1 p-4 bg-gray-950">
     {Map.get(assigns, :inner_content, "")}
+    <%!-- Client-side Real User Monitoring (RUM) --%>
+    <div id="page-perf" phx-hook="PagePerformance" class="hidden"></div>
   </div>
   <.platform_footer />
 </div>

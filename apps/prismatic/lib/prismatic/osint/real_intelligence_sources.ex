@@ -271,9 +271,9 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
 
     {:ok, intelligence}
   rescue
-    error ->
-      Logger.error("[RealIntelligenceSources] Email intelligence failed: #{inspect(error)}")
-      {:error, {:email_intelligence_failed, error}}
+    e in [RuntimeError, ArgumentError, ErlangError] ->
+      Logger.warning("[RealIntelligenceSources] Email intelligence failed: #{inspect(e)}")
+      {:error, {:email_intelligence_failed, e}}
   end
 
   defp fetch_hibp_breaches(email) do
@@ -290,7 +290,7 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
       {:ok, %{breaches: [], source: :hibp_unavailable, note: "HIBP_API_KEY not configured"}}
     end
   rescue
-    e ->
+    e in [RuntimeError, ArgumentError, ErlangError] ->
       Logger.warning("[RealIntelligenceSources] HIBP check failed: #{inspect(e)}")
       {:error, :hibp_failed}
   end
@@ -317,7 +317,8 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
        is_free_provider: check_free_provider(domain)
      }}
   rescue
-    _ -> {:ok, %{valid_format: valid_email_format?(email), error: :validation_failed}}
+    _e in [RuntimeError, ArgumentError, ErlangError] ->
+      {:ok, %{valid_format: valid_email_format?(email), error: :validation_failed}}
   end
 
   defp fetch_domain_info(email) do
@@ -335,7 +336,8 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
        infrastructure: detect_infrastructure(nameservers)
      }}
   rescue
-    _ -> {:ok, %{domain: extract_domain(email), error: :lookup_failed}}
+    _e in [RuntimeError, ArgumentError, ErlangError] ->
+      {:ok, %{domain: extract_domain(email), error: :lookup_failed}}
   end
 
   defp fetch_adapter_intelligence(email) do
@@ -344,7 +346,7 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
       {:error, _} -> {:ok, %{}}
     end
   rescue
-    _ -> {:ok, %{}}
+    _e in [RuntimeError, ArgumentError, ErlangError] -> {:ok, %{}}
   end
 
   # ============================================================================
@@ -452,7 +454,7 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
     end)
     |> Task.await(@default_timeout)
   rescue
-    _ -> {:ok, %{}}
+    _e in [RuntimeError, ArgumentError, ErlangError] -> {:ok, %{}}
   end
 
   defp fetch_justice_insolvency(ico) do

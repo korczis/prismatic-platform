@@ -26,9 +26,9 @@ defmodule PrismaticWeb.ReleasesLive do
   def mount(_params, _session, socket) do
     # Subscribe to real-time updates
     if connected?(socket) do
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, @release_topic)
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, @deployment_topic)
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, @version_topic)
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, @release_topic)
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, @deployment_topic)
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, @version_topic)
 
       # Start periodic updates
       :timer.send_interval(@poll_interval, self(), :refresh_data)
@@ -79,7 +79,7 @@ defmodule PrismaticWeb.ReleasesLive do
     case safe_analyze_commits() do
       {:ok, analysis} ->
         Phoenix.PubSub.broadcast(
-          PrismaticWeb.PubSub,
+          Prismatic.PubSub,
           @version_topic,
           {:version_analysis, analysis}
         )
@@ -131,7 +131,7 @@ defmodule PrismaticWeb.ReleasesLive do
       {:ok, release_info} ->
         # Broadcast release creation
         Phoenix.PubSub.broadcast(
-          PrismaticWeb.PubSub,
+          Prismatic.PubSub,
           @release_topic,
           {:release_created, release_info}
         )

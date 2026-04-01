@@ -186,8 +186,8 @@ defmodule Prismatic.Investigations.PDFExporter do
           {:error, {:pdf_generation_failed, reason}}
       end
     rescue
-      e ->
-        Logger.error("PDF generation error: #{inspect(e)}")
+      e in [RuntimeError, ArgumentError, ErlangError] ->
+        Logger.warning("PDF generation error: #{inspect(e)}")
         {:error, {:pdf_generation_error, e}}
     end
   end
@@ -206,7 +206,7 @@ defmodule Prismatic.Investigations.PDFExporter do
         false
       end
     rescue
-      _ -> false
+      _e in [RuntimeError, ArgumentError, UndefinedFunctionError] -> false
     end
   end
 

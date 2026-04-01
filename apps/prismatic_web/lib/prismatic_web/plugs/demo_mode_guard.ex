@@ -26,7 +26,7 @@ defmodule PrismaticWeb.Plugs.DemoModeGuard do
 
   @simulated_redirects %{
     "/hub/dd" => "/demo/dd",
-    "/hub/osint" => "/demo/osint",
+    "/hub/osint" => "/demo/osint/email",
     "/investigate" => "/demo/investigate",
     "/osint/public/email" => "/demo/osint/email"
   }

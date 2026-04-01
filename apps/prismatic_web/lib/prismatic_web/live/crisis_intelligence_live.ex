@@ -50,12 +50,12 @@ defmodule PrismaticWeb.CrisisIntelligenceLive do
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to all intelligence pipeline topics
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "crisis:intelligence:feeds")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "crisis:intelligence:patterns")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "crisis:intelligence:scenarios")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "crisis:intelligence:alerts")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "crisis:intelligence:briefings")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "crisis:intelligence:response")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "crisis:intelligence:feeds")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "crisis:intelligence:patterns")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "crisis:intelligence:scenarios")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "crisis:intelligence:alerts")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "crisis:intelligence:briefings")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "crisis:intelligence:response")
 
       # Set up periodic refresh
       :timer.send_interval(@refresh_interval, :refresh_dashboard)

@@ -1087,9 +1087,9 @@ defmodule PrismaticWeb.MendelDashboardLive do
 
   defp subscribe_to_updates do
     # Subscribe to relevant PubSub topics for real-time updates
-    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "mendel:health")
-    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "mendel:telemetry")
-    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "mendel:execution")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "mendel:health")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "mendel:telemetry")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "mendel:execution")
   end
 
   defp schedule_health_update do

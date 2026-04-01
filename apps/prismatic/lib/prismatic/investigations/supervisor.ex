@@ -228,8 +228,8 @@ defmodule Prismatic.Investigations.Supervisor do
         active_coordinators: active_coordinators
       }
     rescue
-      e ->
-        Logger.error("Health check failed: #{inspect(e)}")
+      e in [RuntimeError, ArgumentError, ErlangError] ->
+        Logger.warning("Health check failed: #{inspect(e)}")
 
         %{
           status: :unhealthy,

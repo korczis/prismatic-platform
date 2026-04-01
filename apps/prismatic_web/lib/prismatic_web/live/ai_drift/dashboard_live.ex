@@ -52,7 +52,7 @@ defmodule PrismaticWeb.AiDrift.DashboardLive do
   def mount(_params, _session, socket) do
     # Subscribe to real-time events
     if connected?(socket) do
-      Enum.each(@telemetry_events, &Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, telemetry_topic(&1)))
+      Enum.each(@telemetry_events, &Phoenix.PubSub.subscribe(Prismatic.PubSub, telemetry_topic(&1)))
       schedule_update()
     end
 
@@ -303,7 +303,14 @@ defmodule PrismaticWeb.AiDrift.DashboardLive do
           health_trend: :stable,
           active_policies: [],
           recent_deployments: [],
-          calibration_metrics: %{},
+          calibration_metrics: %{
+            accuracy: 0.0,
+            precision: 0.0,
+            recall: 0.0,
+            f1_score: 0.0,
+            calibration_error: 0.0,
+            sample_size: 0
+          },
           recent_detections: [],
           active_alerts: []
         }

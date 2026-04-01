@@ -14,7 +14,7 @@ defmodule PrismaticWeb.MonitoringLive do
   @impl Phoenix.LiveView
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "system:metrics")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "system:metrics")
       :timer.send_interval(5000, self(), :update_metrics)
     end
 

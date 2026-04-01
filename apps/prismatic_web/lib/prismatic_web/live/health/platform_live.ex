@@ -88,7 +88,7 @@ defmodule PrismaticWeb.Health.PlatformLive do
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to platform health updates
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, @pubsub_topic)
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, @pubsub_topic)
 
       # Schedule initial health check
       send(self(), :load_health_data)

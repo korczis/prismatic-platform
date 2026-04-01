@@ -114,9 +114,9 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
         case create_investigation_case(input, type) do
           {:ok, case_record, run} ->
             # Subscribe to real-time PubSub updates for this run
-            PubSub.subscribe(PrismaticWeb.PubSub, "investigations:run:#{run.id}")
-            PubSub.subscribe(PrismaticWeb.PubSub, "osint_collection:#{run.id}")
-            PubSub.subscribe(PrismaticWeb.PubSub, "report_synthesis:#{run.id}")
+            PubSub.subscribe(Prismatic.PubSub, "investigations:run:#{run.id}")
+            PubSub.subscribe(Prismatic.PubSub, "osint_collection:#{run.id}")
+            PubSub.subscribe(Prismatic.PubSub, "report_synthesis:#{run.id}")
 
             socket =
               socket

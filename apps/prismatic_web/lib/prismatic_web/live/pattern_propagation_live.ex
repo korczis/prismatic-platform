@@ -461,9 +461,9 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
   # Private helper functions
 
   defp subscribe_to_events do
-    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "pattern_propagation")
-    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "pattern_learning")
-    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "mycelium_metrics")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "pattern_propagation")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "pattern_learning")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "mycelium_metrics")
   end
 
   defp schedule_metrics_update do

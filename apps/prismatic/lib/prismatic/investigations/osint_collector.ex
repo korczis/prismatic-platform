@@ -219,18 +219,18 @@ defmodule Prismatic.Investigations.OsintCollector do
 
     {:ok, successful_results}
   rescue
-    error ->
-      Logger.error("OSINT collection failed",
+    e in [RuntimeError, ArgumentError, KeyError, ErlangError] ->
+      Logger.warning("OSINT collection failed",
         run_id: run_id,
-        error: inspect(error)
+        error: inspect(e)
       )
 
       emit_telemetry(:collection_failed, %{
         run_id: run_id,
-        error: inspect(error)
+        error: inspect(e)
       })
 
-      {:error, {:collection_failed, error}}
+      {:error, {:collection_failed, e}}
   end
 
   @doc """
@@ -395,7 +395,7 @@ defmodule Prismatic.Investigations.OsintCollector do
           _ -> {:error, :invalid_response}
         end
       rescue
-        error -> {:error, error}
+        e in [RuntimeError, ArgumentError, UndefinedFunctionError] -> {:error, e}
       end
     else
       # Use mock agent for MVP
@@ -532,11 +532,11 @@ defmodule Prismatic.Investigations.OsintCollector do
 
     :ok
   rescue
-    error ->
+    e in [RuntimeError, ArgumentError] ->
       Logger.warning("Failed to broadcast progress",
         run_id: run_id,
         event: event,
-        error: inspect(error)
+        error: inspect(e)
       )
 
       :ok
@@ -552,6 +552,6 @@ defmodule Prismatic.Investigations.OsintCollector do
 
     :ok
   rescue
-    _ -> :ok
+    _e in [RuntimeError, ArgumentError] -> :ok
   end
 end

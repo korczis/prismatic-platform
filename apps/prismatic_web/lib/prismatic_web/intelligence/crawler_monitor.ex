@@ -122,7 +122,7 @@ defmodule PrismaticWeb.Intelligence.CrawlerMonitor do
 
     # Broadcast updates to subscribed LiveViews
     PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "crawler:updates",
       {:crawler_update, new_state}
     )

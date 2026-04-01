@@ -131,7 +131,16 @@ defmodule PrismaticWeb.CzechEntitiesLive do
     socket
     |> assign(:loading, true)
     |> then(fn socket ->
-      {entities, total} = search_entities(query, type, page)
+      {entities, total} =
+        try do
+          search_entities(query, type, page)
+        rescue
+          e in [Postgrex.Error, Ecto.QueryError] ->
+            require Logger
+
+            Logger.warning("Czech entities search failed: #{Exception.message(e)}")
+            {[], 0}
+        end
 
       socket
       |> assign(:entities, entities)

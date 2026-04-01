@@ -38,10 +38,10 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to real-time monitoring events
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "production:health")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "osint:performance")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "academy:p5js")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "platform:alerts")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "production:health")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "osint:performance")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "academy:p5js")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "platform:alerts")
 
       # Schedule periodic health checks
       schedule_health_refresh()

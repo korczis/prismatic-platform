@@ -53,7 +53,7 @@ defmodule PrismaticWeb.SessionCollaborationLive do
   def mount(%{"session_id" => session_id}, _session, socket) do
     if connected?(socket) do
       # Subscribe to collaboration events
-      PubSub.subscribe(PrismaticWeb.PubSub, "session_collab:#{session_id}")
+      PubSub.subscribe(Prismatic.PubSub, "session_collab:#{session_id}")
 
       # Join collaboration channel
       PrismaticWeb.Endpoint.subscribe("session_collaboration:#{session_id}")

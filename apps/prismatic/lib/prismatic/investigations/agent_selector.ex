@@ -95,9 +95,9 @@ defmodule Prismatic.Investigations.AgentSelector do
 
     {:ok, agents}
   rescue
-    error ->
-      Logger.error("Agent selection failed: #{inspect(error)}")
-      {:error, {:agent_selection_failed, error}}
+    e in [RuntimeError, ArgumentError, KeyError] ->
+      Logger.warning("Agent selection failed: #{inspect(e)}")
+      {:error, {:agent_selection_failed, e}}
   end
 
   @doc """

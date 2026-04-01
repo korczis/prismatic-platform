@@ -28,8 +28,8 @@ defmodule PrismaticWeb.Security.EnhancedSecurityDashboardLive do
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to real-time security updates
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "security:monitoring")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "security:incidents")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "security:monitoring")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "security:incidents")
 
       # Schedule periodic refresh
       Process.send_after(self(), :refresh_data, @refresh_interval)

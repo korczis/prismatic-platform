@@ -39,8 +39,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
   def mount(params, _session, socket) do
     if connected?(socket) do
       # Subscribe to Power Graph update events
-      Phoenix.PubSub.subscribe(PrismaticOsintCore.PubSub, @pubsub_topic)
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, @pubsub_topic)
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, @pubsub_topic)
     end
 
     view = Map.get(params, "view", "graph")

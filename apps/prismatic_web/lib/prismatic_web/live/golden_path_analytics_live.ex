@@ -39,7 +39,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to real-time analytics updates
-      PubSub.subscribe(PrismaticWeb.PubSub, "golden_path:analytics:events")
+      PubSub.subscribe(Prismatic.PubSub, "golden_path:analytics:events")
 
       # Schedule periodic refresh
       Process.send_after(self(), :refresh_data, @refresh_interval)

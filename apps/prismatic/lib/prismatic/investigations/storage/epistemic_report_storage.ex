@@ -407,7 +407,9 @@ defmodule Prismatic.Investigations.Storage.EpistemicReportStorage do
         {:error, reason} -> {:error, "Gotenberg service error: #{inspect(reason)}"}
       end
     rescue
-      e -> {:error, "Gotenberg service exception: #{inspect(e)}"}
+      e in [RuntimeError, ArgumentError, ErlangError] ->
+        Logger.warning("Gotenberg service exception: #{inspect(e)}")
+        {:error, "Gotenberg service exception: #{inspect(e)}"}
     end
   end
 
@@ -457,7 +459,9 @@ defmodule Prismatic.Investigations.Storage.EpistemicReportStorage do
         File.rm(temp_pdf)
       end
     rescue
-      e -> {:error, "wkhtmltopdf exception: #{inspect(e)}"}
+      e in [RuntimeError, ArgumentError, ErlangError, File.Error] ->
+        Logger.warning("wkhtmltopdf exception: #{inspect(e)}")
+        {:error, "wkhtmltopdf exception: #{inspect(e)}"}
     end
   end
 end

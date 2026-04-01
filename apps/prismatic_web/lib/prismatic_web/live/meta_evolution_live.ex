@@ -55,11 +55,11 @@ defmodule PrismaticWeb.MetaEvolutionLive do
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to real-time updates
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "meta_evolution:status")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "trinity_gate:validation")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "safety:updates")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "predictive_quality:predictions")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "meta_evolution:emergency")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "meta_evolution:status")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "trinity_gate:validation")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "safety:updates")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "predictive_quality:predictions")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "meta_evolution:emergency")
 
       # Schedule periodic updates
       :timer.send_interval(5000, self(), :update_status)
@@ -269,14 +269,14 @@ defmodule PrismaticWeb.MetaEvolutionLive do
       case PredictiveQuality.train_models() do
         {:ok, results} ->
           Phoenix.PubSub.broadcast(
-            PrismaticWeb.PubSub,
+            Prismatic.PubSub,
             "predictive_quality:predictions",
             {:model_training_completed, results, DateTime.utc_now()}
           )
 
         {:error, reason} ->
           Phoenix.PubSub.broadcast(
-            PrismaticWeb.PubSub,
+            Prismatic.PubSub,
             "predictive_quality:predictions",
             {:model_training_failed, reason, DateTime.utc_now()}
           )

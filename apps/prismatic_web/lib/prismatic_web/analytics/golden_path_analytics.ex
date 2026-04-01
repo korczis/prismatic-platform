@@ -305,7 +305,7 @@ defmodule PrismaticWeb.Analytics.GoldenPathAnalytics do
 
     # Subscribe to PubSub for real-time updates (gracefully handle missing PubSub in tests)
     try do
-      PubSub.subscribe(PrismaticWeb.PubSub, "golden_path:analytics")
+      PubSub.subscribe(Prismatic.PubSub, "golden_path:analytics")
     rescue
       ArgumentError ->
         Logger.debug("[GoldenPathAnalytics] PubSub not available, skipping subscription")
@@ -1124,7 +1124,7 @@ defmodule PrismaticWeb.Analytics.GoldenPathAnalytics do
 
   defp broadcast_event(event) do
     PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "golden_path:analytics:events",
       {:golden_path_event, event}
     )

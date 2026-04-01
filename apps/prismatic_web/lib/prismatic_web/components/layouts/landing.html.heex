@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="csrf-token" content={get_csrf_token()} />
-    <.live_title default="Prismatic Platform - Enterprise AI Orchestration">
+    <.live_title default="Prismatic — Decision Infrastructure under Uncertainty">
       {assigns[:page_title]}
     </.live_title>
     
@@ -13,12 +13,12 @@
       name="description"
       content={
         assigns[:meta_description] ||
-          "CFO-grade cyber risk quantification. Turn external exposure into auditable risk scores. 127 OSINT sources, behavioral anomaly detection, NIS2/ZKB/SOC 2 compliance."
+          "Decisions under uncertainty. Without guessing. Traceable, auditable decision systems for due diligence, risk intelligence, and investigation workflows."
       }
     />
     <meta
       name="keywords"
-      content="cyber risk quantification, EASM, external attack surface, OSINT, NIS2 compliance, ZKB, SOC 2, security ratings, due diligence, risk scoring, audit trail"
+      content="decision infrastructure, due diligence, risk intelligence, OSINT, evidence-based decisions, investigation workflows, epistemic, audit trail, NIS2, compliance"
     />
     <meta name="author" content="Prismatic Platform" />
     <meta name="theme-color" content="#030712" />
@@ -26,7 +26,7 @@
 <!-- Open Graph Tags -->
     <meta
       property="og:title"
-      content={assigns[:og_title] || "Prismatic - CFO-Grade Cyber Risk Quantification"}
+      content={assigns[:og_title] || "Prismatic — Decision Infrastructure under Uncertainty"}
     />
     <meta
       property="og:description"
@@ -53,13 +53,13 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
-      content={assigns[:og_title] || "Prismatic - CFO-Grade Cyber Risk Quantification"}
+      content={assigns[:og_title] || "Prismatic — Decision Infrastructure under Uncertainty"}
     />
     <meta
       name="twitter:description"
       content={
         assigns[:og_description] ||
-          "Turn external exposure into auditable risk scores. 127 OSINT sources, NIS2/ZKB/SOC 2 compliance."
+          "Traceable, auditable decision systems for due diligence, risk intelligence, and investigation workflows."
       }
     />
     <meta
@@ -77,7 +77,7 @@
         "@type" => "SoftwareApplication",
         "name" => "Prismatic",
         "applicationCategory" => "SecurityApplication",
-        "description" => assigns[:meta_description] || "CFO-grade cyber risk quantification platform",
+        "description" => assigns[:meta_description] || "Decision infrastructure under uncertainty",
         "operatingSystem" => "Web",
         "offers" => %{
           "@type" => "Offer",
@@ -94,15 +94,16 @@
     <script defer phx-track-static src={~p"/assets/app.js"}>
     </script>
   </head>
-  <body class="bg-gray-950 text-white antialiased">
-    <%!-- Top navbar for all pages (no hamburger since no sidebar on landing) --%>
-    <.main_navbar
-      current_page={Map.get(assigns, :current_page)}
-      current_user={Map.get(assigns, :current_user)}
-      show_hamburger={false}
-    />
-    <%!-- Spacer for fixed navbar (h-16 matches nav height) --%>
-    <div class="h-16"></div>
+  <body class="bg-black text-white antialiased">
+    <%!-- Hide platform navbar when page has its own nav (e.g. Controlled Dark landing) --%>
+    <%= unless Map.get(assigns, :hide_navbar, false) do %>
+      <.main_navbar
+        current_page={Map.get(assigns, :current_page)}
+        current_user={Map.get(assigns, :current_user)}
+        show_hamburger={false}
+      />
+      <div class="h-16"></div>
+    <% end %>
     
 <!-- Main Content Area (full width, no container, no sidebar) -->
     <main>

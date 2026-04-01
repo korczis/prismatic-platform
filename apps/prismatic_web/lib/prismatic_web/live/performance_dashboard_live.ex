@@ -48,8 +48,8 @@ defmodule PrismaticWeb.PerformanceDashboardLive do
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to performance events
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "performance:dashboard")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "performance:violations")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "performance:dashboard")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "performance:violations")
 
       # Start periodic updates
       :timer.send_interval(@check_interval, self(), :update_metrics)

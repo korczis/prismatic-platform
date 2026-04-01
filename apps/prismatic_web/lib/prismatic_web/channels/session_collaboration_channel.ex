@@ -128,7 +128,7 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
       |> assign(:collaboration_id, collaboration.id)
 
     # Subscribe to session events
-    PubSub.subscribe(PrismaticWeb.PubSub, "session_collab:#{session_id}")
+    PubSub.subscribe(Prismatic.PubSub, "session_collab:#{session_id}")
 
     # Track presence
     {:ok, _ref} =

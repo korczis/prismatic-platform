@@ -14,7 +14,7 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
 
   @impl true
   def mount(_params, _session, socket) do
-    {:ok, assign(socket, page_title: "Prismatic — Decision Infrastructure")}
+    {:ok, assign(socket, page_title: "Prismatic — Decision Infrastructure", hide_navbar: true)}
   end
 
   @impl true

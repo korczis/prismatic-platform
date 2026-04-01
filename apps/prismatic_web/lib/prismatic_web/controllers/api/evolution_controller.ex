@@ -847,7 +847,7 @@ defmodule PrismaticWeb.API.EvolutionController do
 
   defp start_evolution_stream(conn) do
     # Subscribe to evolution events
-    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "evolution:updates")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "evolution:updates")
 
     Task.Supervisor.start_child(PrismaticWeb.LLM.TaskSupervisor, fn ->
       0

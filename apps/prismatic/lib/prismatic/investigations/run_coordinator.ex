@@ -689,7 +689,8 @@ defmodule Prismatic.Investigations.RunCoordinator do
       end
     end)
   rescue
-    _ -> [:email_intelligence_specialist, :osint_engines_specialist]
+    _e in [RuntimeError, ArgumentError, KeyError] ->
+      [:email_intelligence_specialist, :osint_engines_specialist]
   end
 
   # Get delay before next transition

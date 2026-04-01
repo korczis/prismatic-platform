@@ -166,6 +166,8 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLive do
             Task.await(task, @task_timeout)
           rescue
             _ -> DataTransformer.default_for(key)
+          catch
+            :exit, _ -> DataTransformer.default_for(key)
           end
 
         {key, result}

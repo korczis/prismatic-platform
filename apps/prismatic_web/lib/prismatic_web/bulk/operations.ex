@@ -299,7 +299,7 @@ defmodule PrismaticWeb.Bulk.Operations do
 
       publish_progress(progress_topic, length(items), length(items), final_success, final_errors)
 
-      PubSub.broadcast(PrismaticWeb.PubSub, progress_topic, {
+      PubSub.broadcast(Prismatic.PubSub, progress_topic, {
         :bulk_complete,
         %{
           total: length(items),
@@ -400,7 +400,7 @@ defmodule PrismaticWeb.Bulk.Operations do
   defp publish_progress(topic, processed, total, success, errors) do
     progress_pct = if total > 0, do: round(processed / total * 100), else: 0
 
-    PubSub.broadcast(PrismaticWeb.PubSub, topic, {
+    PubSub.broadcast(Prismatic.PubSub, topic, {
       :bulk_progress,
       %{
         processed: processed,

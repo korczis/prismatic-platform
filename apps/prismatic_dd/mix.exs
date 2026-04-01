@@ -63,6 +63,8 @@ defmodule PrismaticDd.MixProject do
       {:prismatic_osint_sources, in_umbrella: true},
       {:prismatic_power_graph, in_umbrella: true},
       {:prismatic_ollama, in_umbrella: true},
+      {:prismatic_nabla, in_umbrella: true},
+      {:prismatic_intelligence, in_umbrella: true},
       {:stream_data, "~> 1.1", only: [:test, :dev]}
     ]
   end

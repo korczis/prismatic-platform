@@ -26,7 +26,7 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
   def mount(_params, _session, socket) do
     if connected?(socket) do
       :timer.send_interval(@refresh_interval, self(), :refresh_data)
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "manipulation:alerts")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "manipulation:alerts")
     end
 
     {:ok, assign_initial_data(socket)}

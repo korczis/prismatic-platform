@@ -127,9 +127,9 @@ defmodule Prismatic.Investigations.MCPContextManager do
         {:ok, mcp_context}
     end
   rescue
-    error ->
-      Logger.error("MCP context creation failed: #{inspect(error)}")
-      {:error, {:context_creation_failed, error}}
+    e in [RuntimeError, ArgumentError, ErlangError] ->
+      Logger.warning("MCP context creation failed: #{inspect(e)}")
+      {:error, {:context_creation_failed, e}}
   end
 
   @doc """
@@ -199,9 +199,9 @@ defmodule Prismatic.Investigations.MCPContextManager do
     Logger.info("Phase broadcast complete for run: #{run_id}")
     :ok
   rescue
-    error ->
-      Logger.error("Phase broadcast failed: #{inspect(error)}")
-      {:error, {:broadcast_failed, error}}
+    e in [RuntimeError, ArgumentError] ->
+      Logger.warning("Phase broadcast failed: #{inspect(e)}")
+      {:error, {:broadcast_failed, e}}
   end
 
   @doc """
@@ -248,9 +248,9 @@ defmodule Prismatic.Investigations.MCPContextManager do
     Logger.info("MCP context cleanup complete for run: #{run_id}")
     :ok
   rescue
-    error ->
-      Logger.error("Context cleanup failed: #{inspect(error)}")
-      {:error, {:cleanup_failed, error}}
+    e in [RuntimeError, ArgumentError] ->
+      Logger.warning("Context cleanup failed: #{inspect(e)}")
+      {:error, {:cleanup_failed, e}}
   end
 
   @doc """
