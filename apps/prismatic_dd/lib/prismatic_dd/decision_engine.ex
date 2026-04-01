@@ -29,9 +29,11 @@ defmodule PrismaticDd.DecisionEngine do
 
   alias PrismaticDd.Decision.Explanation
   alias PrismaticDd.Decision.HypothesisEngine
+  alias PrismaticDd.Decision.Pipeline
   alias PrismaticDd.Decision.Reconciliation
   alias PrismaticDd.Decision.RecommendationEngine
   alias PrismaticDd.Decision.ScoringEngine
+  alias PrismaticDd.Decision.UncertaintyEstimator
   alias PrismaticDd.Schemas.DecisionCase
   alias PrismaticDd.Schemas.EvidenceItem
   alias PrismaticDd.Schemas.HypothesisRecord
@@ -533,6 +535,71 @@ defmodule PrismaticDd.DecisionEngine do
          {:ok, recommendation} <- recommend(decision_case_id) do
       {:ok, %{scorecard: scorecard, recommendation: recommendation}}
     end
+  end
+
+  @doc """
+  Runs the complete decision pipeline with uncertainty estimation.
+
+  This is the primary entry point for producing a full decision artifact
+  including scorecard, uncertainty decomposition, hypothesis evaluation,
+  recommendation, and explanation.
+
+  Unlike `run_pipeline/1` which only chains score+recommend, this runs
+  all pipeline stages with telemetry at every step.
+
+  ## Options
+
+  - `:bootstrap` - Run bootstrap uncertainty analysis (default: false)
+  - `:bootstrap_iterations` - Number of bootstrap iterations (default: 200)
+  - `:skip_explanation` - Skip explanation generation (default: false)
+
+  ## Examples
+
+      {:ok, artifact} = DecisionEngine.run_full_pipeline(case_id)
+      artifact.scorecard.overall_score    # 35
+      artifact.uncertainty.epistemic      # 0.12
+      artifact.recommendation.verdict     # "proceed_with_conditions"
+      artifact.explanation.summary        # "Based on 8 evidence items..."
+
+  """
+  @spec run_full_pipeline(Ecto.UUID.t(), keyword()) :: {:ok, Pipeline.pipeline_result()} | {:error, term()}
+  def run_full_pipeline(decision_case_id, opts \\ []) do
+    case get_case(decision_case_id) do
+      nil ->
+        {:error, :case_not_found}
+
+      dc ->
+        evidence = dc.evidence_items || []
+        hypotheses = dc.hypotheses || []
+
+        pipeline_fn =
+          if Keyword.get(opts, :bootstrap, false) do
+            &Pipeline.run_with_bootstrap/4
+          else
+            &Pipeline.run/4
+          end
+
+        pipeline_fn.(dc, evidence, hypotheses, opts)
+    end
+  end
+
+  @doc """
+  Estimates uncertainty for a decision case without generating a recommendation.
+
+  Useful for quick risk assessment to determine if more evidence is needed.
+
+  ## Examples
+
+      {:ok, uncertainty} = DecisionEngine.estimate_uncertainty(case_id)
+      uncertainty.epistemic       # 0.45 (high - need more evidence)
+      uncertainty.limiting_factors  # [%{factor: :low_coverage, ...}]
+
+  """
+  @spec estimate_uncertainty(Ecto.UUID.t()) :: {:ok, UncertaintyEstimator.uncertainty_estimate()} | {:error, term()}
+  def estimate_uncertainty(decision_case_id) do
+    evidence = list_evidence(decision_case_id)
+    scorecard = ScoringEngine.compute(evidence)
+    {:ok, UncertaintyEstimator.estimate(evidence, scorecard)}
   end
 
   # ==========================================================================
