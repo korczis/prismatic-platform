@@ -250,11 +250,11 @@ if config_env() == :prod do
 
     config :sparkline, Sparkline.Repo, Keyword.merge(base_config, ssl_config)
   else
-    # Disable Repo if no DATABASE_URL is set
+    # No DATABASE_URL set - Repo won't be started (see application.ex)
+    # Configure minimal settings so compilation doesn't fail
     config :sparkline, Sparkline.Repo,
-      database: "sparkline_prod",
-      pool_size: 1,
-      adapter: Ecto.Adapters.SQLite3
+      url: "ecto://localhost/sparkline_prod",
+      pool_size: 1
   end
 
   # The secret key base is used to sign/encrypt cookies and other secrets.

@@ -72,7 +72,11 @@ defmodule Sparkline.Application do
   end
 
   defp start_sparkline do
-    # Build children list conditionally
+    require Logger
+
+    has_database? = System.get_env("DATABASE_URL") != nil
+
+    # Core children that don't need a database
     base_children = [
       # Core Infrastructure
       SparklineWeb.Telemetry,
@@ -110,36 +114,35 @@ defmodule Sparkline.Application do
       # HTTP Client for Image Ingestion
       {Finch, name: SparklineFinch},
 
-      # Background Jobs
-      Sparkline.Jobs.UsageAggregator,
-      Sparkline.Jobs.SubscriptionSync,
-
       # Start to serve requests, typically the last entry
       SparklineWeb.Endpoint
     ]
 
-    # Build the complete children list:
-    # 1. Repo first (database connection)
-    # 2. ProductMappingSeederWorker AFTER Repo (needs database)
-    # 3. Payment system components
-    # 4. All other children
-    children =
-      [
-        Sparkline.Repo,
-        # Product mapping seeder - MUST come after Repo to ensure database is ready
-        Sparkline.Billing.ProductMappingSeederWorker,
-        # Payment system monitoring and validation
-        {Task.Supervisor, name: Sparkline.TaskSupervisor},
-        Sparkline.Billing.Telemetry.PaymentMetrics,
-        # Startup validator runs after all critical components are ready
-        {Task, fn -> validate_payment_system() end}
-      ] ++ base_children
+    # DB-dependent children: Repo, billing, background jobs
+    db_children =
+      if has_database? do
+        [
+          Sparkline.Repo,
+          Sparkline.Billing.ProductMappingSeederWorker,
+          {Task.Supervisor, name: Sparkline.TaskSupervisor},
+          Sparkline.Billing.Telemetry.PaymentMetrics,
+          {Task, fn -> validate_payment_system() end},
+          Sparkline.Jobs.UsageAggregator,
+          Sparkline.Jobs.SubscriptionSync
+        ]
+      else
+        Logger.warning(
+          "[Sparkline] No DATABASE_URL configured - starting without database, billing, and sync jobs"
+        )
 
-    # See https://hexdocs.pm/elixir/Supervisor.html
-    # for other strategies and supported options
+        [
+          {Task.Supervisor, name: Sparkline.TaskSupervisor}
+        ]
+      end
+
+    children = db_children ++ base_children
+
     opts = [strategy: :one_for_one, name: Sparkline.Supervisor]
-
-    # Start the supervisor - no more Task.start needed!
     Supervisor.start_link(children, opts)
   end
 

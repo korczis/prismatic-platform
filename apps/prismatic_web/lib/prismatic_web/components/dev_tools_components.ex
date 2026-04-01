@@ -4,6 +4,7 @@ defmodule PrismaticWeb.DevToolsComponents do
   """
 
   use Phoenix.Component
+  use PrismaticWeb, :verified_routes
 
   import PrismaticWeb.CoreComponents, only: [icon: 1]
 

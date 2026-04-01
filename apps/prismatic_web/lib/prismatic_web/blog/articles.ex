@@ -97,6 +97,83 @@ defmodule PrismaticWeb.Blog.Articles do
     |> Enum.sort()
   end
 
+  @doc """
+  Returns the total number of articles.
+  """
+  @spec count() :: non_neg_integer()
+  def count do
+    length(list_articles())
+  end
+
+  @doc """
+  Searches articles by title, summary, and tags (case-insensitive).
+  """
+  @spec search(String.t()) :: [article()]
+  def search(""), do: []
+
+  def search(query) when is_binary(query) do
+    downcased = String.downcase(query)
+
+    list_articles()
+    |> Enum.filter(fn article ->
+      String.contains?(String.downcase(article.title), downcased) or
+        String.contains?(String.downcase(article.summary), downcased) or
+        Enum.any?(article.tags, &String.contains?(String.downcase(&1), downcased))
+    end)
+  end
+
+  @doc """
+  Returns paginated articles with metadata.
+  """
+  @spec list_paginated(non_neg_integer(), pos_integer()) :: map()
+  def list_paginated(page \\ 0, per_page \\ 12) do
+    all = list_articles()
+    total = length(all)
+
+    articles =
+      all
+      |> Enum.drop(page * per_page)
+      |> Enum.take(per_page)
+
+    %{
+      articles: articles,
+      total: total,
+      page: page,
+      per_page: per_page
+    }
+  end
+
+  @doc """
+  Returns articles related to the given slug by shared tags and glossary terms.
+  """
+  @spec related_articles(String.t(), pos_integer()) :: [article()]
+  def related_articles(slug, limit \\ 5) do
+    case get_article(slug) do
+      {:ok, source} ->
+        source_tags = MapSet.new(source.tags)
+        source_glossary = MapSet.new(source.related_glossary)
+
+        list_articles()
+        |> Enum.reject(&(&1.slug == slug))
+        |> Enum.map(fn article ->
+          tag_overlap = MapSet.intersection(source_tags, MapSet.new(article.tags)) |> MapSet.size()
+
+          glossary_overlap =
+            MapSet.intersection(source_glossary, MapSet.new(article.related_glossary))
+            |> MapSet.size()
+
+          {article, tag_overlap + glossary_overlap}
+        end)
+        |> Enum.filter(fn {_article, score} -> score > 0 end)
+        |> Enum.sort_by(fn {_article, score} -> score end, :desc)
+        |> Enum.take(limit)
+        |> Enum.map(fn {article, _score} -> article end)
+
+      {:error, :not_found} ->
+        []
+    end
+  end
+
   defp load_articles do
     Enum.each(articles(), fn article ->
       :ets.insert(@ets_table, {article.slug, article})
@@ -104,11 +181,154 @@ defmodule PrismaticWeb.Blog.Articles do
   end
 
   defp articles do
+    inline_articles() ++
+      PrismaticWeb.Blog.PostsBatch1.articles() ++
+      PrismaticWeb.Blog.PostsBatch2.articles() ++
+      PrismaticWeb.Blog.PostsBatch3.articles() ++
+      load_markdown_articles()
+  end
+
+  defp inline_articles do
     [
       gen19_l2_evolution_article(),
       archer_supreme_article(),
       elixir_standards_v2_article()
     ]
+  end
+
+  defp load_markdown_articles do
+    blog_dir = Path.join([:code.priv_dir(:prismatic_web), "content", "blog"])
+
+    if File.dir?(blog_dir) do
+      blog_dir
+      |> Path.join("*.md")
+      |> Path.wildcard()
+      |> Enum.reject(&String.ends_with?(&1, "_index.md"))
+      |> Enum.map(&parse_markdown_article/1)
+      |> Enum.reject(&is_nil/1)
+    else
+      []
+    end
+  end
+
+  defp parse_markdown_article(path) do
+    case File.read(path) do
+      {:ok, content} ->
+        case parse_toml_frontmatter(content) do
+          {:ok, meta, body} -> build_article_from_markdown(meta, body, path)
+          :error -> nil
+        end
+
+      {:error, _} ->
+        nil
+    end
+  end
+
+  defp parse_toml_frontmatter(content) do
+    case String.split(content, "+++", parts: 3) do
+      ["", toml_str, body] ->
+        meta = parse_toml_pairs(toml_str)
+        {:ok, meta, String.trim(body)}
+
+      _ ->
+        :error
+    end
+  end
+
+  defp parse_toml_pairs(toml_str) do
+    lines = String.split(toml_str, "\n")
+    {top_level, extra} = parse_toml_lines(lines, %{}, nil)
+    Map.merge(top_level, extra)
+  end
+
+  defp parse_toml_lines([], acc, _section), do: {acc, %{}}
+
+  defp parse_toml_lines(["[extra]" | rest], acc, _section) do
+    {extra, _} = parse_toml_lines(rest, %{}, "extra")
+    {acc, %{"extra" => extra}}
+  end
+
+  defp parse_toml_lines([line | rest], acc, section) do
+    line = String.trim(line)
+
+    case Regex.run(~r/^(\w+)\s*=\s*(.+)$/, line) do
+      [_, key, value] ->
+        parsed_value = parse_toml_value(String.trim(value))
+        parse_toml_lines(rest, Map.put(acc, key, parsed_value), section)
+
+      _ ->
+        parse_toml_lines(rest, acc, section)
+    end
+  end
+
+  defp parse_toml_value("\"" <> _ = val), do: val |> String.trim("\"")
+  defp parse_toml_value("true"), do: true
+  defp parse_toml_value("false"), do: false
+
+  defp parse_toml_value("[" <> _ = val) do
+    val
+    |> String.trim("[")
+    |> String.trim("]")
+    |> String.split(",")
+    |> Enum.map(&(&1 |> String.trim() |> String.trim("\"")))
+    |> Enum.reject(&(&1 == ""))
+  end
+
+  defp parse_toml_value(val) do
+    case Integer.parse(val) do
+      {int, ""} -> int
+      _ -> val
+    end
+  end
+
+  defp build_article_from_markdown(meta, body, path) do
+    extra = Map.get(meta, "extra", %{})
+    slug = Path.basename(path, ".md")
+
+    category =
+      case Map.get(extra, "category", "engineering") do
+        "architecture" -> :architecture
+        "engineering" -> :engineering
+        "tutorial" -> :tutorial
+        "product" -> :product
+        "intelligence" -> :intelligence
+        "deep-dive" -> :deep_dive
+        "announcement" -> :announcement
+        "security" -> :security
+        "evolution" -> :evolution
+        _ -> :engineering
+      end
+
+    published_at =
+      case Date.from_iso8601(to_string(Map.get(meta, "date", "2026-01-01"))) do
+        {:ok, date} -> date
+        _ -> ~D[2026-01-01]
+      end
+
+    reading_time_min =
+      case Integer.parse(to_string(Map.get(extra, "reading_time", "5 min"))) do
+        {min, _} -> min
+        :error -> 5
+      end
+
+    tags = Map.get(extra, "tags", [])
+    tags = if is_list(tags), do: tags, else: [to_string(tags)]
+
+    %{
+      slug: slug,
+      title: Map.get(meta, "title", slug),
+      subtitle: Map.get(meta, "description", ""),
+      author: Map.get(extra, "author", "Prismatic Engineering"),
+      published_at: published_at,
+      category: category,
+      tags: tags,
+      reading_time_min: reading_time_min,
+      summary: Map.get(meta, "description", ""),
+      content: body,
+      related_glossary: Map.get(extra, "see_also", []),
+      related_academy: [],
+      related_labs: []
+    }
   end
 
   defp gen19_l2_evolution_article do

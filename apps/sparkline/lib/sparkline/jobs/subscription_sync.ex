@@ -34,18 +34,26 @@ defmodule Sparkline.Jobs.SubscriptionSync do
   def handle_info(:sync, state) do
     Logger.debug("Starting subscription sync...")
 
-    errors = perform_sync()
+    try do
+      errors = perform_sync()
 
-    new_state = %{
-      state
-      | last_sync: DateTime.utc_now(),
-        errors: errors
-    }
+      new_state = %{
+        state
+        | last_sync: DateTime.utc_now(),
+          errors: errors
+      }
 
-    # Schedule next sync
-    Process.send_after(self(), :sync, @sync_interval)
+      Process.send_after(self(), :sync, @sync_interval)
+      {:noreply, new_state}
+    rescue
+      e in [DBConnection.ConnectionError, Postgrex.Error] ->
+        Logger.warning(
+          "[SubscriptionSync] Database error, retrying in 5 minutes: #{Exception.message(e)}"
+        )
 
-    {:noreply, new_state}
+        Process.send_after(self(), :sync, :timer.minutes(5))
+        {:noreply, state}
+    end
   end
 
   @impl true
@@ -92,13 +100,16 @@ defmodule Sparkline.Jobs.SubscriptionSync do
     )
     |> Sparkline.Repo.all()
   rescue
-    e in Postgrex.Error ->
-      if Map.get(e.postgres || %{}, :code) == :undefined_table do
-        Logger.debug("[SubscriptionSync] workspaces table does not exist, skipping")
-        []
-      else
-        reraise e, __STACKTRACE__
+    e in [DBConnection.ConnectionError, Postgrex.Error] ->
+      case e do
+        %Postgrex.Error{postgres: %{code: :undefined_table}} ->
+          Logger.debug("[SubscriptionSync] workspaces table does not exist, skipping")
+
+        _ ->
+          Logger.warning("[SubscriptionSync] Database unavailable: #{Exception.message(e)}")
       end
+
+      []
   end
 
   defp sync_single_workspace(workspace) do
@@ -124,8 +135,8 @@ defmodule Sparkline.Jobs.SubscriptionSync do
 
       :ok
     rescue
-      e ->
-        Logger.error("Failed to sync workspace #{workspace_id}: #{inspect(e)}")
+      e in [DBConnection.ConnectionError, Postgrex.Error, Ecto.QueryError] ->
+        Logger.error("Failed to sync workspace #{workspace_id}: #{Exception.message(e)}")
         {:error, e}
     end
   end
@@ -137,13 +148,16 @@ defmodule Sparkline.Jobs.SubscriptionSync do
     )
     |> Sparkline.Repo.one()
   rescue
-    e in Postgrex.Error ->
-      if Map.get(e.postgres || %{}, :code) == :undefined_table do
-        Logger.debug("[SubscriptionSync] subscriptions table does not exist, skipping")
-        nil
-      else
-        reraise e, __STACKTRACE__
+    e in [DBConnection.ConnectionError, Postgrex.Error] ->
+      case e do
+        %Postgrex.Error{postgres: %{code: :undefined_table}} ->
+          Logger.debug("[SubscriptionSync] subscriptions table does not exist, skipping")
+
+        _ ->
+          Logger.warning("[SubscriptionSync] Database unavailable: #{Exception.message(e)}")
       end
+
+      nil
   end
 
   defp maybe_create_subscription(workspace_id) do
