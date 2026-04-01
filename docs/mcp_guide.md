@@ -35,42 +35,25 @@
 
 ## Architecture Overview
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                      Claude Code Client                      │
-└─────────────────────────────────────────────────────────────┘
-                              │
-                              │ HTTPS + Bearer Token
-                              ▼
-┌─────────────────────────────────────────────────────────────┐
-│                   Phoenix MCP Controller                     │
-│  ┌──────────────┬──────────────┬──────────────────────────┐ │
-│  │ Feature Flag │ Auth Module  │  Rate Limiter (ETS)      │ │
-│  │ Check        │ Bearer Token │  Sliding Window          │ │
-│  └──────────────┴──────────────┴──────────────────────────┘ │
-└─────────────────────────────────────────────────────────────┘
-                              │
-         ┌────────────────────┼────────────────────┐
-         │                    │                    │
-         ▼                    ▼                    ▼
-┌─────────────────┐  ┌─────────────────┐  ┌──────────────────┐
-│ Manifest        │  │ State           │  │ Tools Registry   │
-│ Service         │  │ Service         │  │ 11 Tools         │
-└─────────────────┘  └─────────────────┘  └──────────────────┘
-                              │
-                     ┌────────┼────────┐
-                     ▼                 ▼
-              ┌─────────────┐   ┌─────────────────┐
-              │ Exec        │   │ Events (SSE)    │
-              │ Service     │   │ PubSub Bridge   │
-              └─────────────┘   └─────────────────┘
-                     │
-              ┌──────┴──────┐
-              │             │
-         ┌────▼────┐   ┌────▼────┐
-         │ Audit   │   │ Tools   │
-         │ Logger  │   │ Executor│
-         └─────────┘   └─────────┘
+```mermaid
+graph TD
+    CLIENT["Claude Code Client"] -->|"HTTPS + Bearer Token"| CTRL
+
+    subgraph CTRL["Phoenix MCP Controller"]
+        FF["Feature Flag Check"]
+        AUTH["Auth Module<br/>Bearer Token"]
+        RL["Rate Limiter (ETS)<br/>Sliding Window"]
+    end
+
+    CTRL --> MANIFEST["Manifest<br/>Service"]
+    CTRL --> STATE["State<br/>Service"]
+    CTRL --> TOOLS_REG["Tools Registry<br/>11 Tools"]
+
+    STATE --> EXEC["Exec<br/>Service"]
+    STATE --> EVENTS["Events (SSE)<br/>PubSub Bridge"]
+
+    EXEC --> AUDIT["Audit<br/>Logger"]
+    EXEC --> TOOLS_EXEC["Tools<br/>Executor"]
 ```
 
 ## Quick Start

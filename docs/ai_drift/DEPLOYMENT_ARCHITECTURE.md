@@ -20,20 +20,18 @@ The Enterprise AI Drift Calibration Laboratory represents a paradigm shift from 
 
 ### Production Service Topology
 
-```
-┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
-│  Livebook Lab   │    │  AI Drift App   │    │ PrismaticWeb    │
-│  Port: 8080     │◄──►│  (5-Layer)      │◄──►│ Port: 4000      │
-│  Enterprise UI  │    │  Production     │    │ Monitoring      │
-└─────────────────┘    └─────────────────┘    └─────────────────┘
-         │                       │                       │
-         └───────────────────────┼───────────────────────┘
-                                 │
-                    ┌─────────────────┐
-                    │ PostgreSQL DB   │
-                    │ Policy Storage  │
-                    │ Audit Trail     │
-                    └─────────────────┘
+```mermaid
+graph TD
+    LL["Livebook Lab\nPort: 8080\nEnterprise UI"]
+    AD["AI Drift App\n(5-Layer)\nProduction"]
+    PW["PrismaticWeb\nPort: 4000\nMonitoring"]
+    DB[(PostgreSQL DB\nPolicy Storage\nAudit Trail)]
+
+    LL <--> AD
+    AD <--> PW
+    LL --> DB
+    AD --> DB
+    PW --> DB
 ```
 
 ### Integration Points

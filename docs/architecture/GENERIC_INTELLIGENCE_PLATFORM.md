@@ -22,30 +22,24 @@ Build a **generic, configurable intelligence platform** where **data determines 
 
 ## 🏗️ Architecture Overview
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                   GENERIC INTELLIGENCE PLATFORM             │
-├─────────────────────────────────────────────────────────────┤
-│                                                             │
-│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐     │
-│  │  Templates   │  │  Connectors  │  │  Workflows   │     │
-│  │  (YAML/DB)   │  │  (Plugins)   │  │  (Stages)    │     │
-│  └──────────────┘  └──────────────┘  └──────────────┘     │
-│                                                             │
-│  ┌─────────────────────────────────────────────────────┐   │
-│  │           Investigation Engine                      │   │
-│  │  - Template Loading                                 │   │
-│  │  - Workflow Execution                               │   │
-│  │  - Data Collection Orchestration                    │   │
-│  │  - Report Generation                                │   │
-│  └─────────────────────────────────────────────────────┘   │
-│                                                             │
-│  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐   │
-│  │ Czech    │  │ LinkedIn │  │ EU       │  │ Custom   │   │
-│  │ Justice  │  │ OSINT    │  │ Sanctions│  │ Plugin   │   │
-│  └──────────┘  └──────────┘  └──────────┘  └──────────┘   │
-│                                                             │
-└─────────────────────────────────────────────────────────────┘
+```mermaid
+graph TD
+    subgraph GIP["Generic Intelligence Platform"]
+        T["Templates (YAML/DB)"]
+        C["Connectors (Plugins)"]
+        W["Workflows (Stages)"]
+
+        T --> IE
+        C --> IE
+        W --> IE
+
+        IE["Investigation Engine\n• Template Loading\n• Workflow Execution\n• Data Collection Orchestration\n• Report Generation"]
+
+        IE --> CJ["Czech Justice"]
+        IE --> LI["LinkedIn OSINT"]
+        IE --> EU["EU Sanctions"]
+        IE --> CP["Custom Plugin"]
+    end
 ```
 
 ---

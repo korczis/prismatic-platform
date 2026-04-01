@@ -28,95 +28,36 @@ This document specifies the design and implementation of an advanced multi-agent
 
 ### System Components
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                   Query Refinement Coordinator                   │
-├─────────────────────────────────────────────────────────────────┤
-│                                                                   │
-│  ┌───────────────┐  ┌───────────────┐  ┌───────────────┐       │
-│  │ Query         │  │ Agent         │  │ Strategy      │       │
-│  │ Analyzer      │  │ Selector      │  │ Determiner    │       │
-│  └───────┬───────┘  └───────┬───────┘  └───────┬───────┘       │
-│          │                  │                  │                 │
-│          └──────────────────┴──────────────────┘                 │
-│                             │                                    │
-│                    ┌────────▼────────┐                          │
-│                    │  Execution      │                          │
-│                    │  Engine         │                          │
-│                    └────────┬────────┘                          │
-│                             │                                    │
-│          ┌──────────────────┼──────────────────┐                │
-│          │                  │                  │                 │
-│  ┌───────▼───────┐  ┌───────▼───────┐  ┌───────▼───────┐       │
-│  │ Parallel      │  │ Sequential    │  │ Hybrid        │       │
-│  │ Executor      │  │ Executor      │  │ Executor      │       │
-│  └───────┬───────┘  └───────┬───────┘  └───────┬───────┘       │
-│          │                  │                  │                 │
-│          └──────────────────┴──────────────────┘                 │
-│                             │                                    │
-│                    ┌────────▼────────┐                          │
-│                    │  Consensus      │                          │
-│                    │  Builder        │                          │
-│                    └────────┬────────┘                          │
-│                             │                                    │
-│                    ┌────────▼────────┐                          │
-│                    │  Result         │                          │
-│                    │  Synthesizer    │                          │
-│                    └─────────────────┘                          │
-│                                                                   │
-└─────────────────────────────────────────────────────────────────┘
+```mermaid
+graph TD
+    QA["Query Analyzer"] --> EE
+    AS["Agent Selector"] --> EE
+    SD["Strategy Determiner"] --> EE
+
+    EE["Execution Engine"]
+
+    EE --> PE["Parallel Executor"]
+    EE --> SE["Sequential Executor"]
+    EE --> HE["Hybrid Executor"]
+
+    PE --> CB
+    SE --> CB
+    HE --> CB
+
+    CB["Consensus Builder"] --> RS["Result Synthesizer"]
 ```
 
 ### Data Flow
 
-```
-User Query
-    │
-    ▼
-Query Analysis
-    │
-    ├─► Extract Intent
-    ├─► Identify Domain
-    ├─► Assess Complexity
-    └─► Extract Requirements
-        │
-        ▼
-Agent Selection
-    │
-    ├─► Capability Matching
-    ├─► Relevance Scoring
-    ├─► Authority Weighting
-    └─► Availability Check
-        │
-        ▼
-Strategy Determination
-    │
-    ├─► Parallel (Brainstorm)
-    ├─► Sequential (Code)
-    └─► Hybrid (Orchestrate)
-        │
-        ▼
-Agent Consultation
-    │
-    ├─► Execute Tasks
-    ├─► Collect Responses
-    └─► Monitor Progress
-        │
-        ▼
-Consensus Building
-    │
-    ├─► Weight Votes
-    ├─► Cluster Opinions
-    ├─► Resolve Conflicts
-    └─► Calculate Confidence
-        │
-        ▼
-Result Synthesis
-    │
-    ├─► Merge Insights
-    ├─► Generate Recommendations
-    ├─► Document Decisions
-    └─► Return Refined Query
+```mermaid
+graph TD
+    UQ["User Query"] --> QA
+    QA["Query Analysis\n• Extract Intent\n• Identify Domain\n• Assess Complexity\n• Extract Requirements"] --> AS
+    AS["Agent Selection\n• Capability Matching\n• Relevance Scoring\n• Authority Weighting\n• Availability Check"] --> STR
+    STR["Strategy Determination\n• Parallel (Brainstorm)\n• Sequential (Code)\n• Hybrid (Orchestrate)"] --> AC
+    AC["Agent Consultation\n• Execute Tasks\n• Collect Responses\n• Monitor Progress"] --> CB
+    CB["Consensus Building\n• Weight Votes\n• Cluster Opinions\n• Resolve Conflicts\n• Calculate Confidence"] --> RS
+    RS["Result Synthesis\n• Merge Insights\n• Generate Recommendations\n• Document Decisions\n• Return Refined Query"]
 ```
 
 ### Module Architecture

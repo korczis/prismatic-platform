@@ -27,27 +27,33 @@ These files can number in the **tens of thousands** and serve no purpose in soft
 
 The Hygiene System implements **irreversible contamination elimination** with multiple enforcement layers:
 
-```
-┌─────────────────────────────────────────────────────────────────────┐
-│                     HYGIENE SYSTEM ARCHITECTURE                    │
-├─────────────────────────────────────────────────────────────────────┤
-│                                                                     │
-│  🛡️  PREVENTION LAYER                                              │
-│  ├── .gitignore (Comprehensive patterns)                           │
-│  ├── Pre-commit hooks (Real-time blocking)                         │
-│  └── Developer environment configuration                            │
-│                                                                     │
-│  🧹 CLEANUP LAYER                                                   │
-│  ├── Emergency cleanup script (Immediate elimination)              │
-│  ├── Mix task (Developer workflow integration)                     │
-│  └── Git history cleanup (Permanent removal)                       │
-│                                                                     │
-│  🔍 VALIDATION LAYER                                                │
-│  ├── CI/CD validation (Build-time enforcement)                     │
-│  ├── Automated testing (Regression prevention)                     │
-│  └── Monitoring and alerting                                       │
-│                                                                     │
-└─────────────────────────────────────────────────────────────────────┘
+```mermaid
+graph TD
+    HYGIENE["HYGIENE SYSTEM ARCHITECTURE"]
+
+    subgraph PREV["Prevention Layer"]
+        P1[".gitignore<br/>Comprehensive patterns"]
+        P2["Pre-commit hooks<br/>Real-time blocking"]
+        P3["Developer environment<br/>configuration"]
+    end
+
+    subgraph CLEAN["Cleanup Layer"]
+        C1["Emergency cleanup script<br/>Immediate elimination"]
+        C2["Mix task<br/>Developer workflow integration"]
+        C3["Git history cleanup<br/>Permanent removal"]
+    end
+
+    subgraph VALID["Validation Layer"]
+        V1["CI/CD validation<br/>Build-time enforcement"]
+        V2["Automated testing<br/>Regression prevention"]
+        V3["Monitoring and alerting"]
+    end
+
+    HYGIENE --> PREV
+    HYGIENE --> CLEAN
+    HYGIENE --> VALID
+    PREV --> CLEAN
+    CLEAN --> VALID
 ```
 
 ## 🔧 System Components

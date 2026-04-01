@@ -15,220 +15,164 @@ Platform agent system, supporting 100+ agents with millions of performance data 
 
 ## Storage Tiers
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                    APPLICATION LAYER                         │
-│              Prismatic.Agents.Registry API                  │
-└─────────────────────────────────────────────────────────────┘
-                            │
-                            ▼
-┌─────────────────────────────────────────────────────────────┐
-│                      TIER 1: HOT DATA                        │
-│                  ETS (In-Memory Cache)                      │
-│  - Active agent status (< 1ms latency)                      │
-│  - Recent metrics (last 5 minutes)                          │
-│  - Coordination state (real-time)                           │
-│  - TTL: 5 minutes → PostgreSQL sync                         │
-└─────────────────────────────────────────────────────────────┘
-                            │
-                            ▼
-┌─────────────────────────────────────────────────────────────┐
-│                    TIER 2: WARM DATA                         │
-│                   PostgreSQL (OLTP)                         │
-│  - Agent registry (metadata, config)                        │
-│  - Agent relationships (hierarchy)                          │
-│  - Execution history (last 30 days)                         │
-│  - Coordination state (persistent)                          │
-│  - Indexed queries: < 10ms latency                          │
-└─────────────────────────────────────────────────────────────┘
-                            │
-                            ▼
-┌─────────────────────────────────────────────────────────────┐
-│                    TIER 3: TIME-SERIES                       │
-│              TimescaleDB (Hypertables)                      │
-│  - Performance metrics (millions of points)                 │
-│  - Health snapshots (historical trends)                     │
-│  - Continuous aggregates (hourly, daily)                    │
-│  - Compression: 10x-20x reduction                           │
-│  - Retention: 90 days metrics, 180 days health              │
-└─────────────────────────────────────────────────────────────┘
-                            │
-                            ▼
-┌─────────────────────────────────────────────────────────────┐
-│                    TIER 4: ARCHIVE                           │
-│                   S3/Object Storage                         │
-│  - Historical data > 90 days                                │
-│  - Compliance and audit logs                                │
-│  - Disaster recovery backups                                │
-└─────────────────────────────────────────────────────────────┘
+```mermaid
+graph TD
+    APP["Application Layer\nPrismatic.Agents.Registry API"]
+    T1["Tier 1: HOT DATA\nETS (In-Memory Cache)\n• Active agent status (<1ms latency)\n• Recent metrics (last 5 min)\n• Coordination state (real-time)\n• TTL: 5 min → PostgreSQL sync"]
+    T2["Tier 2: WARM DATA\nPostgreSQL (OLTP)\n• Agent registry (metadata, config)\n• Agent relationships (hierarchy)\n• Execution history (last 30 days)\n• Indexed queries: <10ms latency"]
+    T3["Tier 3: TIME-SERIES\nTimescaleDB (Hypertables)\n• Performance metrics (millions of points)\n• Health snapshots (historical trends)\n• Continuous aggregates (hourly, daily)\n• Compression: 10x-20x reduction\n• Retention: 90 days metrics, 180 days health"]
+    T4["Tier 4: ARCHIVE\nS3/Object Storage\n• Historical data >90 days\n• Compliance and audit logs\n• Disaster recovery backups"]
+
+    APP --> T1 --> T2 --> T3 --> T4
 ```
 
 ## Database Schema
 
 ### Entity Relationship Diagram (ERD)
 
-```
-┌──────────────────────┐
-│  agent_registry      │
-│──────────────────────│
-│ • id (PK)            │───┐
-│ • agent_key (UNIQUE) │   │
-│ • name               │   │
-│ • type (enum)        │   │
-│ • status (enum)      │   │
-│ • version            │   │
-│ • capabilities (json)│   │
-│ • configuration (json)│  │
-│ • metadata (json)    │   │
-│ • parent_agent_id (FK)│◄─┘ (self-referential)
-│ • hierarchy_level    │
-│ • specialization_domain│
-│ • total_executions   │
-│ • successful_executions│
-│ • failed_executions  │
-│ • avg_execution_time_ms│
-│ • last_health_check_at│
-│ • last_execution_at  │
-│ • health_score       │
-│ • inserted_at        │
-│ • updated_at         │
-└──────────────────────┘
-         │
-         │ 1:N
-         │
-         ▼
-┌──────────────────────┐
-│ agent_executions     │
-│──────────────────────│
-│ • id (PK)            │
-│ • agent_id (FK)      │──────────────┐
-│ • execution_id       │              │
-│ • task_type          │              │
-│ • task_description   │              │
-│ • input_params (json)│              │
-│ • output_result (json)│             │
-│ • started_at         │              │
-│ • completed_at       │              │
-│ • duration_ms        │              │
-│ • status             │              │
-│ • error_message      │              │
-│ • error_stacktrace   │              │
-│ • user_id            │              │
-│ • session_id         │              │
-│ • context (json)     │              │
-│ • inserted_at        │              │
-└──────────────────────┘              │
-         │                             │
-         │ N:N                         │
-         │                             │
-         ▼                             │
-┌──────────────────────┐              │
-│ agent_relationships  │              │
-│──────────────────────│              │
-│ • id (PK)            │              │
-│ • source_agent_id (FK)│◄────────────┘
-│ • target_agent_id (FK)│◄────────────┐
-│ • relationship_type  │              │
-│ • metadata (json)    │              │
-│ • inserted_at        │              │
-│ • updated_at         │              │
-└──────────────────────┘              │
-                                      │
-┌──────────────────────┐              │
-│ agent_coordination_  │              │
-│      state           │              │
-│──────────────────────│              │
-│ • id (PK)            │              │
-│ • coordination_id    │              │
-│ • coordinator_agent_id (FK)│────────┘
-│ • objective          │
-│ • strategy           │
-│ • status             │
-│ • agent_assignments (json)│
-│ • total_steps        │
-│ • completed_steps    │
-│ • failed_steps       │
-│ • started_at         │
-│ • completed_at       │
-│ • results (json)     │
-│ • metadata (json)    │
-│ • inserted_at        │
-│ • updated_at         │
-└──────────────────────┘
+```mermaid
+erDiagram
+    agent_registry {
+        uuid id PK
+        string agent_key UK
+        string name
+        enum type
+        enum status
+        string version
+        json capabilities
+        json configuration
+        json metadata
+        uuid parent_agent_id FK
+        int hierarchy_level
+        string specialization_domain
+        int total_executions
+        int successful_executions
+        int failed_executions
+        float avg_execution_time_ms
+        datetime last_health_check_at
+        datetime last_execution_at
+        float health_score
+        datetime inserted_at
+        datetime updated_at
+    }
 
-┌────────────────────────────────────┐
-│   agent_metrics (TimescaleDB)      │
-│────────────────────────────────────│
-│ • time (PK)          │ HYPERTABLE  │
-│ • agent_id (PK)      │ partitioned │
-│ • metric_type (PK)   │ by time     │
-│ • value              │             │
-│ • count              │ Compression:│
-│ • min_value          │ - Enabled   │
-│ • max_value          │ - 7+ days   │
-│ • sum_value          │             │
-│ • task_type          │ Retention:  │
-│ • status             │ - 90 days   │
-│ • tags (json)        │             │
-│ • metadata (json)    │             │
-└────────────────────────────────────┘
-         │
-         │ aggregated by
-         │
-         ▼
-┌────────────────────────────────────┐
-│ agent_metrics_hourly (MAT VIEW)    │
-│────────────────────────────────────│
-│ • hour               │ Continuous  │
-│ • agent_id           │ Aggregate   │
-│ • metric_type        │             │
-│ • task_type          │ Refresh:    │
-│ • status             │ - Every 1h  │
-│ • sample_count       │             │
-│ • avg_value          │             │
-│ • min_value          │             │
-│ • max_value          │             │
-│ • p50_value          │             │
-│ • p95_value          │             │
-│ • p99_value          │             │
-│ • total_count        │             │
-└────────────────────────────────────┘
-         │
-         │ aggregated by
-         │
-         ▼
-┌────────────────────────────────────┐
-│ agent_metrics_daily (MAT VIEW)     │
-│────────────────────────────────────│
-│ • day                │ Continuous  │
-│ • agent_id           │ Aggregate   │
-│ • metric_type        │             │
-│ • sample_count       │ Refresh:    │
-│ • avg_value          │ - Daily     │
-│ • min_value          │             │
-│ • max_value          │             │
-│ • p50_value          │             │
-│ • p95_value          │             │
-│ • p99_value          │             │
-│ • total_count        │             │
-└────────────────────────────────────┘
+    agent_executions {
+        uuid id PK
+        uuid agent_id FK
+        string execution_id
+        string task_type
+        string task_description
+        json input_params
+        json output_result
+        datetime started_at
+        datetime completed_at
+        int duration_ms
+        string status
+        string error_message
+        string error_stacktrace
+        uuid user_id
+        string session_id
+        json context
+        datetime inserted_at
+    }
 
-┌────────────────────────────────────┐
-│ agent_health_snapshots             │
-│────────────────────────────────────│
-│ • time (PK)          │ HYPERTABLE  │
-│ • agent_id (PK)      │ partitioned │
-│ • health_score       │ by time     │
-│ • availability_ratio │             │
-│ • success_rate       │ Compression:│
-│ • avg_response_time_ms│ - 30+ days │
-│ • cpu_usage_percent  │             │
-│ • memory_usage_mb    │ Retention:  │
-│ • active_executions  │ - 180 days  │
-│ • error_rate         │             │
-│ • recent_errors (json)│            │
-│ • metadata (json)    │             │
-└────────────────────────────────────┘
+    agent_relationships {
+        uuid id PK
+        uuid source_agent_id FK
+        uuid target_agent_id FK
+        string relationship_type
+        json metadata
+        datetime inserted_at
+        datetime updated_at
+    }
+
+    agent_coordination_state {
+        uuid id PK
+        string coordination_id
+        uuid coordinator_agent_id FK
+        string objective
+        string strategy
+        string status
+        json agent_assignments
+        int total_steps
+        int completed_steps
+        int failed_steps
+        datetime started_at
+        datetime completed_at
+        json results
+        json metadata
+        datetime inserted_at
+        datetime updated_at
+    }
+
+    agent_metrics {
+        datetime time PK
+        uuid agent_id PK
+        string metric_type PK
+        float value
+        int count
+        float min_value
+        float max_value
+        float sum_value
+        string task_type
+        string status
+        json tags
+        json metadata
+    }
+
+    agent_metrics_hourly {
+        datetime hour
+        uuid agent_id
+        string metric_type
+        string task_type
+        string status
+        int sample_count
+        float avg_value
+        float min_value
+        float max_value
+        float p50_value
+        float p95_value
+        float p99_value
+        int total_count
+    }
+
+    agent_metrics_daily {
+        date day
+        uuid agent_id
+        string metric_type
+        int sample_count
+        float avg_value
+        float min_value
+        float max_value
+        float p50_value
+        float p95_value
+        float p99_value
+        int total_count
+    }
+
+    agent_health_snapshots {
+        datetime time PK
+        uuid agent_id PK
+        float health_score
+        float availability_ratio
+        float success_rate
+        float avg_response_time_ms
+        float cpu_usage_percent
+        float memory_usage_mb
+        int active_executions
+        float error_rate
+        json recent_errors
+        json metadata
+    }
+
+    agent_registry ||--o{ agent_executions : "1:N"
+    agent_registry ||--o{ agent_registry : "self-referential parent"
+    agent_executions }o--o{ agent_relationships : "N:N"
+    agent_registry ||--o{ agent_coordination_state : "coordinator"
+    agent_registry ||--o{ agent_metrics : "has metrics"
+    agent_metrics ||--o{ agent_metrics_hourly : "aggregated hourly"
+    agent_metrics_hourly ||--o{ agent_metrics_daily : "aggregated daily"
+    agent_registry ||--o{ agent_health_snapshots : "health history"
 ```
 
 ## Index Strategy
@@ -489,28 +433,14 @@ SELECT cron.schedule('archive-executions', '0 2 * * 0',
 
 ### Metric Data Retention
 
-```
-┌──────────────────────────────────────────────────────────┐
-│                  Retention Timeline                       │
-├──────────────────────────────────────────────────────────┤
-│                                                           │
-│  0-7 days:    Uncompressed, full resolution             │
-│               → Used for real-time dashboards            │
-│               → Query latency: < 50ms                    │
-│                                                           │
-│  7-30 days:   Compressed (10x-20x reduction)            │
-│               → Automatic compression policy             │
-│               → Query latency: < 200ms                   │
-│                                                           │
-│  30-90 days:  Compressed + Continuous aggregates        │
-│               → Use hourly/daily views                   │
-│               → Query latency: < 100ms (aggregates)      │
-│                                                           │
-│  90+ days:    Archived to S3/Object storage             │
-│               → Automatically dropped from TimescaleDB   │
-│               → Access via cold storage API              │
-│                                                           │
-└──────────────────────────────────────────────────────────┘
+```mermaid
+graph LR
+    D1["0-7 days\nUncompressed, full resolution\nReal-time dashboards\nLatency: <50ms"]
+    D2["7-30 days\nCompressed (10x-20x)\nAutomatic compression\nLatency: <200ms"]
+    D3["30-90 days\nCompressed + Aggregates\nHourly/daily views\nLatency: <100ms"]
+    D4["90+ days\nArchived to S3\nDropped from TimescaleDB\nCold storage API"]
+
+    D1 --> D2 --> D3 --> D4
 ```
 
 ## Backup and Recovery
@@ -625,51 +555,41 @@ end
 
 ### Expected Performance Characteristics
 
-```
-┌────────────────────────────────────────────────────────┐
-│                Operation Latencies                      │
-├────────────────────────────────────────────────────────┤
-│                                                         │
-│  Agent lookup by key:              < 1ms   (B-tree)    │
-│  Agent search by type:             < 5ms   (index)     │
-│  Recent executions (100):          < 10ms  (index)     │
-│  Metric insertion (single):        < 2ms   (append)    │
-│  Metric insertion (batch 1000):    < 50ms  (bulk)      │
-│  Hourly aggregate query:           < 10ms  (mat view)  │
-│  Daily aggregate query:            < 20ms  (mat view)  │
-│  Real-time bucket (1M points):     < 100ms (parallel)  │
-│  Health status view:               < 5ms   (mat view)  │
-│  Coordination state update:        < 5ms   (indexed)   │
-│                                                         │
-└────────────────────────────────────────────────────────┘
+**Operation Latencies**
 
-┌────────────────────────────────────────────────────────┐
-│                  Throughput                             │
-├────────────────────────────────────────────────────────┤
-│                                                         │
-│  Metric ingestion:         50,000 points/sec           │
-│  Execution tracking:       1,000 executions/sec        │
-│  Agent status updates:     5,000 updates/sec           │
-│  Concurrent queries:       500 queries/sec             │
-│                                                         │
-└────────────────────────────────────────────────────────┘
+| Operation | Latency | Method |
+|-----------|---------|--------|
+| Agent lookup by key | <1ms | B-tree |
+| Agent search by type | <5ms | index |
+| Recent executions (100) | <10ms | index |
+| Metric insertion (single) | <2ms | append |
+| Metric insertion (batch 1000) | <50ms | bulk |
+| Hourly aggregate query | <10ms | mat view |
+| Daily aggregate query | <20ms | mat view |
+| Real-time bucket (1M points) | <100ms | parallel |
+| Health status view | <5ms | mat view |
+| Coordination state update | <5ms | indexed |
 
-┌────────────────────────────────────────────────────────┐
-│                Storage Efficiency                       │
-├────────────────────────────────────────────────────────┤
-│                                                         │
-│  Uncompressed metrics:     ~500 bytes/point            │
-│  Compressed metrics:       ~25 bytes/point (20x)       │
-│  Agent registry entry:     ~2 KB/agent                 │
-│  Execution record:         ~1 KB/execution             │
-│                                                         │
-│  Daily metrics (100 agents):                           │
-│    - 1M points/day * 500 bytes = 500 MB/day            │
-│    - After compression (7 days): 25 MB/day             │
-│    - 90-day retention: ~3.5 GB total                   │
-│                                                         │
-└────────────────────────────────────────────────────────┘
-```
+**Throughput**
+
+| Operation | Rate |
+|-----------|------|
+| Metric ingestion | 50,000 points/sec |
+| Execution tracking | 1,000 executions/sec |
+| Agent status updates | 5,000 updates/sec |
+| Concurrent queries | 500 queries/sec |
+
+**Storage Efficiency**
+
+| Item | Size |
+|------|------|
+| Uncompressed metrics | ~500 bytes/point |
+| Compressed metrics | ~25 bytes/point (20x) |
+| Agent registry entry | ~2 KB/agent |
+| Execution record | ~1 KB/execution |
+| Daily metrics 100 agents (uncompressed) | 500 MB/day |
+| Daily metrics 100 agents (compressed, 7d) | 25 MB/day |
+| 90-day retention total | ~3.5 GB |
 
 ## Monitoring and Alerting
 

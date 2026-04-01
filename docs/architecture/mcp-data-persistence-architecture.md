@@ -46,28 +46,22 @@ The MCP (Multi-agent Coordination Protocol) infrastructure requires a robust dat
 
 ### 2.1 Three-Tier Data Architecture
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                    Application Layer                             │
-│  (MCP.Exec, MCP.State, MCP.Tools, MCP.Manifest)                 │
-└─────────────────────────────────────────────────────────────────┘
-                              ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                  Persistence Abstraction Layer                   │
-│                 (PrismaticStorage Trait System)                  │
-└─────────────────────────────────────────────────────────────────┘
-                              ▼
-        ┌─────────────────────┬─────────────────────┬─────────────────────┐
-        ▼                     ▼                     ▼                     ▼
-┌──────────────┐      ┌──────────────┐      ┌──────────────┐      ┌──────────────┐
-│   Hot Cache  │      │  Warm Cache  │      │ Cold Storage │      │    Events    │
-│     (ETS)    │      │   (Redis)    │      │  (Postgres)  │      │ (Blackboard) │
-│              │      │              │      │              │      │              │
-│ • State      │      │ • Manifests  │      │ • Audit logs │      │ • Real-time  │
-│ • Rate limit │      │ • Snapshots  │      │ • Executions │      │ • Pub/Sub    │
-│ • Sessions   │      │ • Configs    │      │ • Timeline   │      │ • Analytics  │
-└──────────────┘      └──────────────┘      └──────────────┘      └──────────────┘
-  Microseconds          Milliseconds           Milliseconds          Async/Stream
+```mermaid
+graph TD
+    APP["Application Layer\nMCP.Exec, MCP.State, MCP.Tools, MCP.Manifest"]
+    PAL["Persistence Abstraction Layer\nPrismaticStorage Trait System"]
+
+    APP --> PAL
+
+    PAL --> HOT
+    PAL --> WARM
+    PAL --> COLD
+    PAL --> EVENTS
+
+    HOT["Hot Cache (ETS)\n• State\n• Rate limiting\n• Sessions\nLatency: Microseconds"]
+    WARM["Warm Cache (Redis)\n• Manifests\n• Snapshots\n• Configs\nLatency: Milliseconds"]
+    COLD["Cold Storage (Postgres)\n• Audit logs\n• Executions\n• Timeline\nLatency: Milliseconds"]
+    EVENTS["Events (Blackboard)\n• Real-time\n• Pub/Sub\n• Analytics\nAsync/Stream"]
 ```
 
 ### 2.2 Data Flow Patterns

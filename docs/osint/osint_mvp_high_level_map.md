@@ -25,168 +25,35 @@
 
 ## 📐 Textový Dependency Graph
 
-```
-┌─────────────────────────────────────────────────────────────────────┐
-│                         OSINT MVP E2E Flow                          │
-└─────────────────────────────────────────────────────────────────────┘
+```mermaid
+graph TD
+    Input["INPUT (LiveView UI)<br/>Email / URL / Person identifier<br/>osint_investigate_live.ex"]
 
-┌──────────────┐
-│   INPUT      │  Email / URL / Person identifier
-│ (LiveView UI)│  apps/prismatic_web/lib/prismatic_web/live/osint_investigate_live.ex
-└──────┬───────┘
-       │
-       ▼
-┌──────────────────────────────────────────────────────────────────────┐
-│  ORCHESTRATION LAYER (Investigation Coordination)                    │
-├──────────────────────────────────────────────────────────────────────┤
-│                                                                       │
-│  apps/prismatic/lib/prismatic/osint/investigation_orchestrator.ex    │
-│  ├─ GenServer (multi-source parallel collection)                     │
-│  ├─ Operation Profiles: stealth/balanced/comprehensive/aggressive    │
-│  ├─ Task.async_stream (25-50 concurrent source queries)              │
-│  ├─ Phoenix.PubSub (real-time progress broadcasting)                 │
-│  └─ ETS (fast result aggregation)                                    │
-│                                                                       │
-│  apps/prismatic/lib/prismatic/osint/person_investigation_orchestrator.ex │
-│  └─ Person-specific investigation logic                              │
-└──────┬────────────────────────────────────────┬─────────────────────┘
-       │                                        │
-       │ (parallel collection)                  │ (coordination)
-       ▼                                        ▼
-┌─────────────────────┐              ┌────────────────────────┐
-│  SOURCE REGISTRY    │              │   MCP BLACKBOARD       │
-│  (27K+ Sources)     │              │   (Coordination)       │
-├─────────────────────┤              ├────────────────────────┤
-│                     │              │                        │
-│ DataSources.        │              │ PrismaticBlackboard    │
-│   Registry          │              │ ├─ Hot Memory (ETS)   │
-│                     │              │ ├─ Warm Memory        │
-│ apps/prismatic/lib/ │              │ ├─ Cold Memory        │
-│   prismatic/osint/  │              │ ├─ Pattern Memory     │
-│   sources_loader.ex │              │ └─ Stats Memory       │
-│   (663 LOC)         │              │                        │
-│                     │              │ apps/prismatic_        │
-│ Adapters:           │              │   blackboard/          │
-│ ├─ email_intel      │              │                        │
-│ ├─ social_media     │              │ 27 MCP Tools:         │
-│ ├─ business_reg     │              │ ├─ blackboard_put     │
-│ ├─ czech_legal      │              │ ├─ blackboard_get     │
-│ └─ domain_intel     │              │ ├─ blackboard_query   │
-│                     │              │ ├─ compilation_status │
-│                     │              │ ├─ test_results       │
-│                     │              │ └─ ... (22 more)      │
-└──────┬──────────────┘              └────────┬───────────────┘
-       │                                      │
-       │ (findings)                           │ (coordination)
-       ▼                                      ▼
-┌──────────────────────────────────────────────────────────────────────┐
-│  CRAWLER LAYER (Data Collection)                                     │
-├──────────────────────────────────────────────────────────────────────┤
-│                                                                       │
-│  apps/prismatic_crawler/                                              │
-│  ├─ pipeline_orchestrator.ex (Fetch → Parse → Store → Summarize)     │
-│  ├─ czech_registry_crawler.ex (Czech-specific crawlers)              │
-│  ├─ http_client.ex (Req-based HTTP client)                           │
-│  ├─ llm_extractor.ex (LLM-powered extraction)                        │
-│  └─ state_manager.ex (Crawl state management)                        │
-│                                                                       │
-│  Domain-Specific Crawlers:                                           │
-│  ├─ apps/prismatic/lib/prismatic/osint/czech_legal/agents/           │
-│  │   ├─ court_cases_agent.ex (GenServer)                             │
-│  │   ├─ executors_agent.ex (GenServer)                               │
-│  │   ├─ isir_agent.ex (Insolvency registry, GenServer)               │
-│  │   └─ aggregator_agent.ex (Cross-source aggregation)               │
-│  └─ apps/prismatic_czech_courts/ (106 Czech courts crawler)          │
-└──────┬───────────────────────────────────────────────────────────────┘
-       │
-       │ (raw findings)
-       ▼
-┌──────────────────────────────────────────────────────────────────────┐
-│  DETECTION ENGINE (Analysis & Scoring)                               │
-├──────────────────────────────────────────────────────────────────────┤
-│                                                                       │
-│  apps/prismatic_detection_engine/                                     │
-│  ├─ universal_detector.ex (Pattern detection)                        │
-│  ├─ threat_analyzer.ex (Threat assessment)                           │
-│  ├─ entity_correlator.ex (Cross-reference findings)                  │
-│  ├─ quality_validator.ex (Data quality checks)                       │
-│  ├─ pattern_detector.ex (Pattern matching)                           │
-│  └─ competitive_analyzer.ex (Competitive intelligence)               │
-│                                                                       │
-│  ⚠️  GAP: Detection integration with orchestrator minimal            │
-│  ⚠️  GAP: Confidence scoring not fully implemented                   │
-└──────┬───────────────────────────────────────────────────────────────┘
-       │
-       │ (scored findings)
-       ▼
-┌──────────────────────────────────────────────────────────────────────┐
-│  INTERMEDIATE REPRESENTATION (IR) & REASONING                        │
-├──────────────────────────────────────────────────────────────────────┤
-│                                                                       │
-│  apps/prismatic_ir_pvm/ (Phase 7 COMPLETE - 33 instructions)         │
-│  ├─ HIR (High-Level IR): Workflow + Strategy                         │
-│  ├─ MIR (Mid-Level IR): Phases + Operations                          │
-│  ├─ LIR (Low-Level IR): DAG (Nodes + Edges)                          │
-│  └─ PVM (Virtual Machine): 33 instructions                           │
-│      ├─ Core (11): read_data, transform, aggregate, branch, etc.     │
-│      ├─ IO/Crawling (12): http_fetch, browser_script, etc.           │
-│      └─ Extraction (10): parse_html, extract_pattern, etc.           │
-│                                                                       │
-│  ⚠️  GAP: OSINT-specific IR compilation not integrated               │
-│  ⚠️  GAP: Reasoning engine not connected to investigation flow       │
-└──────┬───────────────────────────────────────────────────────────────┘
-       │
-       │ (structured results)
-       ▼
-┌──────────────────────────────────────────────────────────────────────┐
-│  PERSISTENCE LAYER (Storage)                                         │
-├──────────────────────────────────────────────────────────────────────┤
-│                                                                       │
-│  Prismatic.Investigations Context                                    │
-│  ├─ apps/prismatic/lib/prismatic/investigations.ex (19 functions)    │
-│  │   ├─ create_investigation_case/1                                  │
-│  │   ├─ create_investigation_run/1                                   │
-│  │   ├─ store_run_result/1                                           │
-│  │   ├─ update_run_status/2                                          │
-│  │   └─ get_investigation_with_runs/1                                │
-│  │                                                                    │
-│  └─ Database Tables (4 core):                                        │
-│      ├─ investigation_cases (user-created cases)                     │
-│      ├─ investigation_runs (OSINT execution runs)                    │
-│      ├─ run_results (findings per run)                               │
-│      └─ blackboard_results (coordination state)                      │
-│                                                                       │
-│  Meilisearch Sync                                                    │
-│  └─ apps/prismatic/lib/prismatic/osint/meilisearch_sync_worker.ex    │
-│      ├─ GenServer (background sync)                                  │
-│      └─ Full-text search indexing                                    │
-└──────┬───────────────────────────────────────────────────────────────┘
-       │
-       │ (persisted results)
-       ▼
-┌──────────────────────────────────────────────────────────────────────┐
-│  UI LAYER (LiveView)                                                 │
-├──────────────────────────────────────────────────────────────────────┤
-│                                                                       │
-│  apps/prismatic_web/lib/prismatic_web/live/                          │
-│  ├─ osint_investigate_live.ex (Main investigation dashboard)         │
-│  │   ├─ Subscribe to Phoenix.PubSub ("investigations", "osint_updates") │
-│  │   ├─ Start investigation (calls InvestigationOrchestrator)        │
-│  │   ├─ Real-time progress updates                                   │
-│  │   └─ Filter, sort, archive investigations                         │
-│  │                                                                    │
-│  ├─ osint_reports_live.ex (Report generation & export)               │
-│  ├─ osint_timeline_live.ex (Timeline visualization)                  │
-│  ├─ osint_graph_live.ex (Graph/network visualization)                │
-│  ├─ osint_person_profile_live.ex (Person profile display)            │
-│  └─ czech_legal_osint_live.ex (Czech legal data UI)                  │
-│                                                                       │
-│  ⚠️  GAP (Wave 2): Missing LiveView pages for                        │
-│      ├─ Cases list page                                              │
-│      ├─ Case detail page                                             │
-│      ├─ Run progress page (real-time)                                │
-│      └─ Investigation form component                                 │
-└──────────────────────────────────────────────────────────────────────┘
+    Orch["ORCHESTRATION LAYER<br/>investigation_orchestrator.ex<br/>- GenServer (multi-source parallel collection)<br/>- Operation Profiles: stealth/balanced/comprehensive/aggressive<br/>- Task.async_stream (25-50 concurrent)<br/>- Phoenix.PubSub (real-time broadcasting)<br/>- ETS (fast result aggregation)<br/>person_investigation_orchestrator.ex"]
+
+    SrcReg["SOURCE REGISTRY (27K+ Sources)<br/>DataSources.Registry<br/>sources_loader.ex (663 LOC)<br/>Adapters: email_intel / social_media<br/>business_reg / czech_legal / domain_intel"]
+
+    MCPBb["MCP BLACKBOARD (Coordination)<br/>PrismaticBlackboard<br/>Hot/Warm/Cold/Pattern/Stats Memory<br/>apps/prismatic_blackboard/<br/>27 MCP Tools: blackboard_put/get/query<br/>compilation_status / test_results / ..."]
+
+    Crawler["CRAWLER LAYER (Data Collection)<br/>prismatic_crawler/<br/>pipeline_orchestrator.ex (Fetch→Parse→Store→Summarize)<br/>http_client.ex / llm_extractor.ex / state_manager.ex<br/>czech_legal/agents: court_cases / executors / isir / aggregator<br/>prismatic_czech_courts/ (106 courts)"]
+
+    Detection["DETECTION ENGINE (Analysis & Scoring)<br/>prismatic_detection_engine/<br/>universal_detector.ex / threat_analyzer.ex<br/>entity_correlator.ex / quality_validator.ex<br/>pattern_detector.ex / competitive_analyzer.ex<br/>⚠ GAP: integration with orchestrator minimal"]
+
+    IR["INTERMEDIATE REPRESENTATION & REASONING<br/>prismatic_ir_pvm/ (Phase 7 - 33 instructions)<br/>HIR: Workflow + Strategy<br/>MIR: Phases + Operations<br/>LIR: DAG (Nodes + Edges)<br/>PVM: Core(11) / IO(12) / Extraction(10)<br/>⚠ GAP: OSINT-specific IR not integrated"]
+
+    Persist["PERSISTENCE LAYER (Storage)<br/>Prismatic.Investigations Context<br/>investigations.ex (19 functions)<br/>DB Tables: investigation_cases / investigation_runs<br/>run_results / blackboard_results<br/>meilisearch_sync_worker.ex (background sync)"]
+
+    UI["UI LAYER (LiveView)<br/>osint_investigate_live.ex (main dashboard)<br/>osint_reports_live.ex / osint_timeline_live.ex<br/>osint_graph_live.ex / osint_person_profile_live.ex<br/>czech_legal_osint_live.ex<br/>⚠ GAP Wave 2: Cases list / Case detail<br/>Run progress / Investigation form"]
+
+    Input --> Orch
+    Orch -->|parallel collection| SrcReg
+    Orch -->|coordination| MCPBb
+    SrcReg -->|findings| Crawler
+    MCPBb -->|coordination| Crawler
+    Crawler -->|raw findings| Detection
+    Detection -->|scored findings| IR
+    IR -->|structured results| Persist
+    Persist -->|persisted results| UI
 ```
 
 ---
@@ -584,21 +451,36 @@ end
 
 ### OTP Process Architecture
 
-```
-Prismatic.Application
-├── Prismatic.Repo (PostgreSQL)
-├── Phoenix.PubSub (real-time broadcasting)
-├── OSINT.SourcesInitializer (GenServer - 27K sources)
-├── OSINT.InvestigationOrchestrator (GenServer - per investigation)
-├── OSINT.PersonInvestigationOrchestrator (GenServer)
-├── OSINT.CzechLegal.CzechLegalSupervisor
-│   ├── AggregatorAgent (GenServer)
-│   ├── CourtCasesAgent (GenServer)
-│   ├── ExecutorsAgent (GenServer)
-│   └── ISIRAgent (GenServer)
-├── OSINT.RateLimiter (GenServer - token bucket)
-├── OSINT.CircuitBreaker (GenServer - fault tolerance)
-└── OSINT.MeilisearchSyncWorker (GenServer - background sync)
+```mermaid
+graph TD
+    App["Prismatic.Application"]
+    Repo["Prismatic.Repo (PostgreSQL)"]
+    PubSub["Phoenix.PubSub (real-time broadcasting)"]
+    SourcesInit["OSINT.SourcesInitializer (GenServer - 27K sources)"]
+    InvOrch["OSINT.InvestigationOrchestrator (GenServer - per investigation)"]
+    PersonOrch["OSINT.PersonInvestigationOrchestrator (GenServer)"]
+    CzechSup["OSINT.CzechLegal.CzechLegalSupervisor"]
+    AggAgent["AggregatorAgent (GenServer)"]
+    CourtAgent["CourtCasesAgent (GenServer)"]
+    ExecAgent["ExecutorsAgent (GenServer)"]
+    ISIRAgent["ISIRAgent (GenServer)"]
+    RateLim["OSINT.RateLimiter (GenServer - token bucket)"]
+    Circuit["OSINT.CircuitBreaker (GenServer - fault tolerance)"]
+    Meili["OSINT.MeilisearchSyncWorker (GenServer - background sync)"]
+
+    App --> Repo
+    App --> PubSub
+    App --> SourcesInit
+    App --> InvOrch
+    App --> PersonOrch
+    App --> CzechSup
+    CzechSup --> AggAgent
+    CzechSup --> CourtAgent
+    CzechSup --> ExecAgent
+    CzechSup --> ISIRAgent
+    App --> RateLim
+    App --> Circuit
+    App --> Meili
 ```
 
 ### Performance Baseline

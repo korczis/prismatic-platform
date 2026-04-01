@@ -14,31 +14,14 @@
 
 ## 1️⃣ HIGH-LEVEL CONCEPT
 
-```
-          ┌──────────────────────────┐
-          │        USER INPUT        │
-          │ (Chat / Dashboard / API) │
-          └────────────┬─────────────┘
-                       │
-                 [ LiveView + PubSub ]
-                       │
-          ┌────────────▼────────────┐
-          │        AGENTS           │
-          │ (LLM + Modalities)      │
-          └────────────┬────────────┘
-                       │
-                [ MCP Protocol ]
-                       │
-          ┌────────────▼────────────┐
-          │      BLACKBOARD         │
-          │ (Shared Knowledge Base) │
-          └────────────┬────────────┘
-                       │
-          ┌────────────▼────────────┐
-          │     STORAGE SYSTEMS     │
-          │ (Ecto / Meilisearch /   │
-          │  Kuzu / ETS / Redis)    │
-          └─────────────────────────┘
+```mermaid
+graph TD
+    INPUT["USER INPUT<br/>(Chat / Dashboard / API)"]
+    INPUT -->|"LiveView + PubSub"| AGENTS
+    AGENTS["AGENTS<br/>(LLM + Modalities)"]
+    AGENTS -->|"MCP Protocol"| BB
+    BB["BLACKBOARD<br/>(Shared Knowledge Base)"]
+    BB --> STORAGE["STORAGE SYSTEMS<br/>(Ecto / Meilisearch / Kuzu / ETS / Redis)"]
 ```
 
 ---

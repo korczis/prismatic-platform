@@ -23,30 +23,44 @@ Prismatic is a complex Elixir/Phoenix/OTP system implementing an AI-assisted int
 
 ### Application Hierarchy
 
-```
-Prismatic Platform (Umbrella) - 77 Applications
-├── Tier 1: Critical Core (10 apps)
-│   ├── prismatic/                    # Main coordination & supervision
-│   ├── prismatic_web/               # Web UI & LiveView dashboards
-│   ├── prismatic_storage_core/      # Storage trait system
-│   ├── prismatic_agents/            # 393 agent runtime
-│   ├── prismatic_mcp/              # Multi-instance coordination
-│   ├── prismatic_visitor_intelligence/  # HAWKEYE system
-│   ├── prismatic_storage_ecto/     # PostgreSQL persistence
-│   ├── prismatic_osint_core/       # OSINT investigation engine
-│   ├── prismatic_deduction/        # Logic and reasoning engine
-│   └── prismatic_mycelial_nx/      # Neural network integration
-├── Tier 2: Business Logic (15 apps)
-│   ├── prismatic_ir_pvm/           # Intelligence Reasoning + PVM
-│   ├── prismatic_3nl/              # Three-Nested-Loops cognition
-│   ├── prismatic_nabla/            # Epistemic reasoning engine
-│   ├── prismatic_lean4/            # Formal verification (Lean 4)
-│   ├── prismatic_algorithms/       # Algorithm library
-│   └── prismatic_osint_*/          # Specialized OSINT (8 apps)
-├── Tier 3: Infrastructure (18 apps)
-│   └── Storage adapters, telemetry, audit, auth, compliance
-└── Tier 4-5: Specialized (34 apps)
-    └── Domain-specific, experimental, social media, M&A intelligence
+```mermaid
+graph TD
+    PLAT["Prismatic Platform (Umbrella)<br/>77 Applications"]
+
+    subgraph T1["Tier 1: Critical Core (10 apps)"]
+        P1["prismatic/<br/>Main coordination"]
+        P2["prismatic_web/<br/>Web UI & LiveView"]
+        P3["prismatic_storage_core/<br/>Storage trait system"]
+        P4["prismatic_agents/<br/>393 agent runtime"]
+        P5["prismatic_mcp/<br/>Multi-instance coordination"]
+        P6["prismatic_visitor_intelligence/<br/>HAWKEYE system"]
+        P7["prismatic_storage_ecto/<br/>PostgreSQL persistence"]
+        P8["prismatic_osint_core/<br/>OSINT investigation engine"]
+        P9["prismatic_deduction/<br/>Logic & reasoning engine"]
+        P10["prismatic_mycelial_nx/<br/>Neural network integration"]
+    end
+
+    subgraph T2["Tier 2: Business Logic (15 apps)"]
+        B1["prismatic_ir_pvm/<br/>Intelligence Reasoning + PVM"]
+        B2["prismatic_3nl/<br/>Three-Nested-Loops cognition"]
+        B3["prismatic_nabla/<br/>Epistemic reasoning engine"]
+        B4["prismatic_lean4/<br/>Formal verification"]
+        B5["prismatic_algorithms/<br/>Algorithm library"]
+        B6["prismatic_osint_*/<br/>Specialized OSINT (8 apps)"]
+    end
+
+    subgraph T3["Tier 3: Infrastructure (18 apps)"]
+        I1["Storage adapters, telemetry,<br/>audit, auth, compliance"]
+    end
+
+    subgraph T4["Tier 4-5: Specialized (34 apps)"]
+        S1["Domain-specific, experimental,<br/>social media, M&A intelligence"]
+    end
+
+    PLAT --> T1
+    PLAT --> T2
+    PLAT --> T3
+    PLAT --> T4
 ```
 
 ## OTP Supervision Architecture
@@ -57,40 +71,53 @@ Prismatic Platform (Umbrella) - 77 Applications
 
 The main supervision tree manages 50+ critical processes with `:one_for_one` strategy:
 
-```elixir
-Prismatic.Application (Supervisor)
-├── Foundation Layer (CRITICAL - Never restart)
-│   ├── Prismatic.Repo                      # PostgreSQL connection pool
-│   ├── Phoenix.PubSub (Prismatic.PubSub)   # Event bus (SHARED RESOURCE)
-│   └── DNSCluster                          # Service discovery
-│
-├── Core Services (Permanent restart)
-│   ├── Prismatic.FeatureFlagsServer        # ETS-based feature flags (FIRST)
-│   ├── Prismatic.Cache.Redis               # Distributed caching
-│   ├── Prismatic.NanoPubSub               # High-performance coordination
-│   └── Prismatic.ReferenceData.*           # Country/IP metadata
-│
-├── Business Logic (Restart allowed)
-│   ├── Prismatic.OSINT.SourcesInitializer  # 27K+ sources (startup critical)
-│   ├── Prismatic.OSINT.*                   # Investigation, rate limiting, circuit breaker
-│   ├── Prismatic.AutoCrawler.*             # Evidence-ledger auto-crawler
-│   ├── Prismatic.MCP.*                     # 6 MCP coordination services
-│   ├── Prismatic.Societies.*               # 4 society runtime services
-│   ├── Prismatic.Mycelium.*               # 3 epistemic graph services
-│   ├── Prismatic.FormalVerification.*     # Lean4 + Prolog integration
-│   └── Prismatic.Consciousness.*           # 6 consciousness purification protocols
-│
-├── Domain Services (Conditional startup)
-│   ├── Prismatic.Runtime.*                # NOT in test environment
-│   ├── Prismatic.SEADF.*                  # Disabled in dev/test
-│   ├── Prismatic.StreamProcessing.*       # NOT in test environment
-│   └── Prismatic.Integration.Trinity.*    # Optional based on trinity_enabled flag
-│
-└── Operations (Last to start)
-    ├── Prismatic.HealthMonitor             # Health checking
-    ├── Prismatic.Analytics.*              # Telemetry aggregation
-    ├── Prismatic.Issues.*                 # GitLab integration
-    └── Prismatic.Enforcement.*            # Quality enforcement
+```mermaid
+graph TD
+    APP["Prismatic.Application<br/>(Supervisor)"]
+
+    subgraph FOUND["Foundation Layer (CRITICAL - Never restart)"]
+        F1["Prismatic.Repo<br/>PostgreSQL connection pool"]
+        F2["Phoenix.PubSub<br/>Event bus (SHARED RESOURCE)"]
+        F3["DNSCluster<br/>Service discovery"]
+    end
+
+    subgraph CORE["Core Services (Permanent restart)"]
+        C1["Prismatic.FeatureFlagsServer<br/>ETS-based feature flags (FIRST)"]
+        C2["Prismatic.Cache.Redis<br/>Distributed caching"]
+        C3["Prismatic.NanoPubSub<br/>High-performance coordination"]
+        C4["Prismatic.ReferenceData.*<br/>Country/IP metadata"]
+    end
+
+    subgraph BIZ["Business Logic (Restart allowed)"]
+        B1["Prismatic.OSINT.SourcesInitializer<br/>27K+ sources"]
+        B2["Prismatic.OSINT.*<br/>Investigation, rate limiting"]
+        B3["Prismatic.AutoCrawler.*<br/>Evidence-ledger auto-crawler"]
+        B4["Prismatic.MCP.*<br/>6 MCP coordination services"]
+        B5["Prismatic.Societies.*<br/>4 society runtime services"]
+        B6["Prismatic.Mycelium.*<br/>3 epistemic graph services"]
+        B7["Prismatic.FormalVerification.*<br/>Lean4 + Prolog"]
+        B8["Prismatic.Consciousness.*<br/>6 purification protocols"]
+    end
+
+    subgraph DOM["Domain Services (Conditional startup)"]
+        D1["Prismatic.Runtime.*<br/>NOT in test env"]
+        D2["Prismatic.SEADF.*<br/>Disabled in dev/test"]
+        D3["Prismatic.StreamProcessing.*<br/>NOT in test env"]
+        D4["Prismatic.Integration.Trinity.*<br/>Optional (trinity_enabled flag)"]
+    end
+
+    subgraph OPS["Operations (Last to start)"]
+        O1["Prismatic.HealthMonitor<br/>Health checking"]
+        O2["Prismatic.Analytics.*<br/>Telemetry aggregation"]
+        O3["Prismatic.Issues.*<br/>GitLab integration"]
+        O4["Prismatic.Enforcement.*<br/>Quality enforcement"]
+    end
+
+    APP --> FOUND
+    APP --> CORE
+    APP --> BIZ
+    APP --> DOM
+    APP --> OPS
 ```
 
 **Critical Dependencies**:
@@ -104,30 +131,41 @@ Prismatic.Application (Supervisor)
 
 **Location**: `apps/prismatic_web/lib/prismatic_web/application.ex` (319 lines)
 
-```elixir
-PrismaticWeb.Application (Supervisor)
-├── Infrastructure
-│   ├── PrismaticWeb.Telemetry              # Metrics collection
-│   ├── Shared: PrismaticWeb.Repo           # SAME as Prismatic.Repo
-│   ├── PrismaticWeb.Redis                  # Session storage
-│   └── {Finch, name: PrismaticWeb.Finch}   # HTTP client for LLM providers
-│
-├── Authentication & Security
-│   ├── PrismaticWeb.Accounts.*             # User cache, token cleanup
-│   ├── PrismaticWeb.Auth.TokenBlacklist    # Revoked tokens
-│   ├── PrismaticWeb.Security.*             # Rate limiting
-│   └── RateLimitStore                      # Rate limit state
-│
-├── Business Services
-│   ├── PrismaticWeb.LLM.*                  # 6 LLM coordination services
-│   ├── PrismaticWeb.SyncManager            # Data synchronization
-│   ├── PrismaticWeb.CrossDomain.*          # Cross-domain coordination
-│   ├── PrismaticWeb.Metrics.*              # 4 metrics engines
-│   ├── PrismaticWeb.Analytics.*            # Analytics processing
-│   └── PrismaticWeb.Billing.*              # Revenue processing
-│
-└── Phoenix Endpoint (LAST)
-    └── PrismaticWeb.Endpoint               # HTTP server (port 4000)
+```mermaid
+graph TD
+    WAPP["PrismaticWeb.Application<br/>(Supervisor)"]
+
+    subgraph INFRA["Infrastructure"]
+        WI1["PrismaticWeb.Telemetry<br/>Metrics collection"]
+        WI2["Shared: PrismaticWeb.Repo<br/>SAME as Prismatic.Repo"]
+        WI3["PrismaticWeb.Redis<br/>Session storage"]
+        WI4["Finch<br/>HTTP client for LLM providers"]
+    end
+
+    subgraph AUTH["Authentication & Security"]
+        WA1["PrismaticWeb.Accounts.*<br/>User cache, token cleanup"]
+        WA2["PrismaticWeb.Auth.TokenBlacklist<br/>Revoked tokens"]
+        WA3["PrismaticWeb.Security.*<br/>Rate limiting"]
+        WA4["RateLimitStore<br/>Rate limit state"]
+    end
+
+    subgraph BSVC["Business Services"]
+        WB1["PrismaticWeb.LLM.*<br/>6 LLM coordination services"]
+        WB2["PrismaticWeb.SyncManager<br/>Data synchronization"]
+        WB3["PrismaticWeb.CrossDomain.*<br/>Cross-domain coordination"]
+        WB4["PrismaticWeb.Metrics.*<br/>4 metrics engines"]
+        WB5["PrismaticWeb.Analytics.*<br/>Analytics processing"]
+        WB6["PrismaticWeb.Billing.*<br/>Revenue processing"]
+    end
+
+    subgraph EP["Phoenix Endpoint (LAST)"]
+        WE1["PrismaticWeb.Endpoint<br/>HTTP server (port 4000)"]
+    end
+
+    WAPP --> INFRA
+    WAPP --> AUTH
+    WAPP --> BSVC
+    WAPP --> EP
 ```
 
 **Critical Notes**:
@@ -224,20 +262,33 @@ The platform implements a **Formal Invariant Kernel** with three validation leve
 - **L1 (Block Evolution)**: Compatibility and stability preservation
 - **L2 (Log Violation)**: Continuous improvement monitoring
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                 FORMAL INVARIANT KERNEL                     │
-├─────────────────────────────────────────────────────────────┤
-│ L0: KILL_SWITCH     │ L1: BLOCK_EVOLUTION │ L2: LOG_ONLY    │
-│ - Reproducibility   │ - Backward Compat   │ - Documentation │
-│ - Health Monitoring │ - Test Coverage     │ - Code Style    │
-│ - Identity Integrity│ - API Stability     │ - Performance   │
-│ - Audit Chain       │ - Security Gates    │ - Metrics       │
-├─────────────────────────────────────────────────────────────┤
-│              Evolution Rate Controller (ERC)                │
-│ λ = max(0.1, 1.0 - (failure_rate * 2.0))                  │
-│ Rate bounds: [0.1, 1.0] | Kill-switch integration          │
-└─────────────────────────────────────────────────────────────┘
+```mermaid
+graph TD
+    subgraph FIK["FORMAL INVARIANT KERNEL"]
+        subgraph L0["L0: KILL_SWITCH"]
+            L0A["Reproducibility"]
+            L0B["Health Monitoring"]
+            L0C["Identity Integrity"]
+            L0D["Audit Chain"]
+        end
+        subgraph L1["L1: BLOCK_EVOLUTION"]
+            L1A["Backward Compat"]
+            L1B["Test Coverage"]
+            L1C["API Stability"]
+            L1D["Security Gates"]
+        end
+        subgraph L2["L2: LOG_ONLY"]
+            L2A["Documentation"]
+            L2B["Code Style"]
+            L2C["Performance"]
+            L2D["Metrics"]
+        end
+        ERC["Evolution Rate Controller (ERC)<br/>λ = max(0.1, 1.0 - (failure_rate * 2.0))<br/>Rate bounds: [0.1, 1.0] | Kill-switch integration"]
+    end
+
+    L0 --> ERC
+    L1 --> ERC
+    L2 --> ERC
 ```
 
 ### Critical Invariants (L0 - Kill Switch)

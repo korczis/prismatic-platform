@@ -6,50 +6,54 @@ The Prismatic Platform implements a **microservices-like umbrella architecture**
 
 ### High-Level Architecture
 
-```
-┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
-│   Web Interface │    │   API Gateway   │    │  External APIs  │
-│   (Phoenix)     │    │  (REST/GraphQL) │    │ (Integrations)  │
-└─────────┬───────┘    └─────────┬───────┘    └─────────┬───────┘
-          │                      │                      │
-          └──────────────────────┼──────────────────────┘
-                                 │
-┌─────────────────────────────────┼─────────────────────────────────┐
-│                    Core Platform                                  │
-├─────────────────┬─────────────────┬─────────────────┬─────────────┤
-│  Agent System   │ Storage Layer   │  OSINT Engine   │ Intelligence│
-│   (530+ AI)     │ (Multi-adapter) │  (127+ tools)   │   Analysis  │
-└─────────────────┴─────────────────┴─────────────────┴─────────────┘
+```mermaid
+graph TD
+    subgraph Interfaces["External Interfaces"]
+        WEB["Web Interface<br/>(Phoenix)"]
+        API["API Gateway<br/>(REST/GraphQL)"]
+        EXT["External APIs<br/>(Integrations)"]
+    end
+
+    subgraph Core["Core Platform"]
+        AGENTS["Agent System<br/>(530+ AI)"]
+        STORAGE["Storage Layer<br/>(Multi-adapter)"]
+        OSINT["OSINT Engine<br/>(127+ tools)"]
+        INTEL["Intelligence<br/>Analysis"]
+    end
+
+    WEB --> Core
+    API --> Core
+    EXT --> Core
 ```
 
 ### Core Design Principles
 
 #### 1. **Umbrella Application Structure**
 
-```
-prismatic_platform/
-├── apps/
-│   ├── prismatic/              # Core coordination
-│   ├── prismatic_web/          # Phoenix web interface
-│   ├── prismatic_api/          # REST API gateway
-│   ├── prismatic_storage_*/    # Storage adapters
-│   ├── prismatic_agents/       # AI agent runtime
-│   ├── prismatic_osint_core/   # OSINT tools
-│   └── ...                     # Domain-specific apps
+```mermaid
+graph LR
+    ROOT["prismatic_platform/"] --> APPS["apps/"]
+    APPS --> P["prismatic/<br/>Core coordination"]
+    APPS --> PW["prismatic_web/<br/>Phoenix web interface"]
+    APPS --> PA["prismatic_api/<br/>REST API gateway"]
+    APPS --> PS["prismatic_storage_*/<br/>Storage adapters"]
+    APPS --> AG["prismatic_agents/<br/>AI agent runtime"]
+    APPS --> OC["prismatic_osint_core/<br/>OSINT tools"]
+    APPS --> DS["...<br/>Domain-specific apps"]
 ```
 
 #### 2. **OTP Supervision Trees**
 
 Each application implements fault-tolerant supervision:
 
-```elixir
-Application.Supervisor
-├── Core.Supervisor (:one_for_one)
-│   ├── Domain.Supervisor (:one_for_one)
-│   │   ├── Worker.GenServer (:permanent)
-│   │   └── Task.Supervisor (:transient)
-│   └── Registry (:permanent)
-└── Telemetry.Supervisor (:one_for_one)
+```mermaid
+graph TD
+    APP["Application.Supervisor"] --> CORE["Core.Supervisor<br/>:one_for_one"]
+    APP --> TEL["Telemetry.Supervisor<br/>:one_for_one"]
+    CORE --> DOM["Domain.Supervisor<br/>:one_for_one"]
+    CORE --> REG["Registry<br/>:permanent"]
+    DOM --> WORK["Worker.GenServer<br/>:permanent"]
+    DOM --> TASK["Task.Supervisor<br/>:transient"]
 ```
 
 #### 3. **Event-Driven Communication**
@@ -60,27 +64,27 @@ Application.Supervisor
 
 #### 4. **Multi-Adapter Storage**
 
-```elixir
-Storage.Interface
-├── ETS.Adapter (in-memory)
-├── Ecto.Adapter (PostgreSQL)
-├── Meilisearch.Adapter (full-text search)
-└── KuzuDB.Adapter (graph database)
+```mermaid
+graph TD
+    SI["Storage.Interface"] --> ETS["ETS.Adapter<br/>(in-memory)"]
+    SI --> ECTO["Ecto.Adapter<br/>(PostgreSQL)"]
+    SI --> MEILI["Meilisearch.Adapter<br/>(full-text search)"]
+    SI --> KUZU["KuzuDB.Adapter<br/>(graph database)"]
 ```
 
 ## Component Architecture
 
 ### Web Layer (Phoenix LiveView)
 
-```elixir
-PrismaticWeb
-├── Router (:web pipeline)
-├── LiveView.Pages
-│   ├── Investigation.Live
-│   ├── Agent.Management.Live
-│   └── OSINT.Dashboard.Live
-├── Components (reusable UI)
-└── Channels (WebSocket)
+```mermaid
+graph TD
+    PW["PrismaticWeb"] --> ROUTER["Router<br/>:web pipeline"]
+    PW --> LV["LiveView.Pages"]
+    PW --> COMP["Components<br/>(reusable UI)"]
+    PW --> CHAN["Channels<br/>(WebSocket)"]
+    LV --> INV["Investigation.Live"]
+    LV --> AGM["Agent.Management.Live"]
+    LV --> OSD["OSINT.Dashboard.Live"]
 ```
 
 **Features**:
@@ -91,12 +95,12 @@ PrismaticWeb
 
 ### API Gateway
 
-```elixir
-PrismaticAPI
-├── Auto-Discovery (Code introspection)
-├── OpenAPI.Spec (Generated)
-├── Controllers (Generic dispatch)
-└── Auth (API keys, JWT)
+```mermaid
+graph TD
+    PAPI["PrismaticAPI"] --> AD["Auto-Discovery<br/>(Code introspection)"]
+    PAPI --> OAS["OpenAPI.Spec<br/>(Generated)"]
+    PAPI --> CTRL["Controllers<br/>(Generic dispatch)"]
+    PAPI --> AUTH["Auth<br/>(API keys, JWT)"]
 ```
 
 **Auto-Discovery Process**:
@@ -107,12 +111,12 @@ PrismaticAPI
 
 ### Agent System
 
-```elixir
-Agent.Architecture
-├── Registry (1,090+ agents)
-├── Orchestrator (coordination)
-├── Memory.Manager (multi-tier)
-└── Session.Supervisor (per-conversation)
+```mermaid
+graph TD
+    AA["Agent.Architecture"] --> REG["Registry<br/>(1,090+ agents)"]
+    AA --> ORCH["Orchestrator<br/>(coordination)"]
+    AA --> MEM["Memory.Manager<br/>(multi-tier)"]
+    AA --> SESS["Session.Supervisor<br/>(per-conversation)"]
 ```
 
 **Agent Types**:

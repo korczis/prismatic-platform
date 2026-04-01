@@ -11,38 +11,20 @@ This document describes the Axon neural network integration with the Prismatic A
 
 ## Architecture Overview
 
-```
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│                        AUTOCRAWLER ML PIPELINE                                   │
-├─────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                  │
-│  ┌────────────────────┐   ┌────────────────────┐   ┌────────────────────┐       │
-│  │  NEURAL PRIORITIZER │   │  CONTENT CLASSIFIER │   │  ADAPTIVE LEARNER │       │
-│  │  ──────────────────│   │  ──────────────────│   │  ──────────────────│       │
-│  │  - URL Scoring      │   │  - Page Type       │   │  - Experience      │       │
-│  │  - Feature Extract  │   │  - Domain Classify │   │    Replay          │       │
-│  │  - Priority Predict │   │  - Value Assess    │   │  - Neural-Genetic  │       │
-│  │  - ETS Caching      │   │  - Czech NLP       │   │    Fusion          │       │
-│  └─────────┬──────────┘   └─────────┬──────────┘   └─────────┬──────────┘       │
-│            │                        │                        │                   │
-│            └────────────────────────┼────────────────────────┘                   │
-│                                     │                                            │
-│  ┌──────────────────────────────────▼──────────────────────────────────────┐    │
-│  │                        ML COORDINATOR                                    │    │
-│  │  - Model Lifecycle Management                                           │    │
-│  │  - Shared Embedding Service                                             │    │
-│  │  - Performance Monitoring                                               │    │
-│  │  - Czech Language Processing                                            │    │
-│  └──────────────────────────────────┬──────────────────────────────────────┘    │
-│                                     │                                            │
-│  ┌──────────────────────────────────▼──────────────────────────────────────┐    │
-│  │                      GENETIC ALGORITHM                                   │    │
-│  │  - Population Evolution                                                 │    │
-│  │  - Neural-Guided Mutation                                               │    │
-│  │  - Fitness Evaluation                                                   │    │
-│  └─────────────────────────────────────────────────────────────────────────┘    │
-│                                                                                  │
-└─────────────────────────────────────────────────────────────────────────────────┘
+```mermaid
+graph TD
+    NP["Neural Prioritizer\n• URL Scoring\n• Feature Extraction\n• Priority Prediction\n• ETS Caching"]
+    CC["Content Classifier\n• Page Type\n• Domain Classification\n• Value Assessment\n• Czech NLP"]
+    AL["Adaptive Learner\n• Experience Replay\n• Neural-Genetic Fusion"]
+
+    NP --> COORD
+    CC --> COORD
+    AL --> COORD
+
+    COORD["ML Coordinator\n• Model Lifecycle Management\n• Shared Embedding Service\n• Performance Monitoring\n• Czech Language Processing"]
+    COORD --> GA
+
+    GA["Genetic Algorithm\n• Population Evolution\n• Neural-Guided Mutation\n• Fitness Evaluation"]
 ```
 
 ## Components
@@ -153,29 +135,15 @@ Content Features (96-dim) -> Dense(128) -> ReLU -> Dropout(0.3)
 **Purpose**: Real-time learning from crawl results with neural-genetic algorithm fusion.
 
 **Architecture**:
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                    ADAPTIVE LEARNER                              │
-│  ┌─────────────────────────────────────────────────────────────┐ │
-│  │                 NEURAL COMPONENT                            │ │
-│  │  - Pattern Recognition Model (64 features -> 16-dim embed) │ │
-│  │  - Fitness Prediction Model (48 features -> 1 score)       │ │
-│  └─────────────────────────────────────────────────────────────┘ │
-│                            ↕                                     │
-│  ┌─────────────────────────────────────────────────────────────┐ │
-│  │                 GENETIC COMPONENT                           │ │
-│  │  - Population of Crawl Strategy Genomes                    │ │
-│  │  - Tournament Selection + Crossover                        │ │
-│  │  - Neural-Guided Mutation                                  │ │
-│  └─────────────────────────────────────────────────────────────┘ │
-│                            ↕                                     │
-│  ┌─────────────────────────────────────────────────────────────┐ │
-│  │                 EXPERIENCE BUFFER                           │ │
-│  │  - Prioritized Replay (10,000 experiences)                 │ │
-│  │  - Domain-Specific Statistics                              │ │
-│  │  - Temporal Decay Weighting                                │ │
-│  └─────────────────────────────────────────────────────────────┘ │
-└─────────────────────────────────────────────────────────────────┘
+```mermaid
+graph TD
+    subgraph AL["Adaptive Learner"]
+        NC["Neural Component\n• Pattern Recognition Model (64 features → 16-dim embed)\n• Fitness Prediction Model (48 features → 1 score)"]
+        GC["Genetic Component\n• Population of Crawl Strategy Genomes\n• Tournament Selection + Crossover\n• Neural-Guided Mutation"]
+        EB["Experience Buffer\n• Prioritized Replay (10,000 experiences)\n• Domain-Specific Statistics\n• Temporal Decay Weighting"]
+    end
+
+    NC <--> GC <--> EB
 ```
 
 **Genome Structure**:

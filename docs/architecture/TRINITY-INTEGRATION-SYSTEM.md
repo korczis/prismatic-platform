@@ -20,60 +20,32 @@ This system ensures maximum platform coherence through comprehensive git hooks c
 
 ## Architecture Diagram
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                    TRINITY INTEGRATION SYSTEM                                │
-│                         10/10 RIGIDITY                                       │
-├─────────────────────────────────────────────────────────────────────────────┤
-│                                                                              │
-│    ┌────────────────┐    ┌────────────────┐    ┌────────────────┐           │
-│    │    GitLab      │    │     AIAD       │    │    Self-*      │           │
-│    │  Integration   │    │  Coordination  │    │  Coordination  │           │
-│    │                │    │                │    │                │           │
-│    │ • Issues       │    │ • Agents       │    │ • Self-Healing │           │
-│    │ • MRs          │    │ • Commands     │    │ • Self-Evolve  │           │
-│    │ • Pipelines    │    │ • Workflows    │    │ • Autoheal     │           │
-│    │ • Webhooks     │    │ • Registry     │    │ • Autoevolve   │           │
-│    └───────┬────────┘    └───────┬────────┘    └───────┬────────┘           │
-│            │                     │                     │                     │
-│            └─────────────────────┼─────────────────────┘                     │
-│                                  │                                           │
-│                    ┌─────────────▼─────────────┐                             │
-│                    │   Trinity Orchestrator    │                             │
-│                    │                           │                             │
-│                    │ • Coordinate all systems  │                             │
-│                    │ • Monitor rigidity        │                             │
-│                    │ • Emit telemetry          │                             │
-│                    │ • Handle emergencies      │                             │
-│                    └─────────────┬─────────────┘                             │
-│                                  │                                           │
-│                    ┌─────────────▼─────────────┐                             │
-│                    │    Trinity Supervisor     │                             │
-│                    │    (OTP Supervision)      │                             │
-│                    │                           │                             │
-│                    │ Strategy: :rest_for_one   │                             │
-│                    │ Children:                 │                             │
-│                    │ 1. TrinityTelemetry       │                             │
-│                    │ 2. TrinityOrchestrator    │                             │
-│                    │ 3. GitLabCoordinator      │                             │
-│                    │ 4. AIADCoordinator        │                             │
-│                    │ 5. SelfCoordinator        │                             │
-│                    └───────────────────────────┘                             │
-│                                                                              │
-├─────────────────────────────────────────────────────────────────────────────┤
-│                           GIT HOOKS (15/15)                                  │
-│                                                                              │
-│  COMMIT          PUSH            RECEIVE         REBASE/MERGE    CHECKOUT   │
-│  ────────        ──────          ────────        ────────────    ─────────  │
-│  pre-commit      pre-push        pre-receive     pre-rebase      post-       │
-│  prepare-        post-push       post-receive    post-rewrite    checkout    │
-│   commit-msg                     update          post-merge                  │
-│  commit-msg                                                                  │
-│  post-commit     APPLYPATCH                                                  │
-│                  ───────────                                                 │
-│                  pre-applypatch                                              │
-│                  post-applypatch                                             │
-└─────────────────────────────────────────────────────────────────────────────┘
+```mermaid
+graph TD
+    subgraph TRINITY["TRINITY INTEGRATION SYSTEM — 10/10 RIGIDITY"]
+        GL["GitLab Integration\n• Issues\n• MRs\n• Pipelines\n• Webhooks"]
+        AIAD["AIAD Coordination\n• Agents\n• Commands\n• Workflows\n• Registry"]
+        SELF["Self-* Coordination\n• Self-Healing\n• Self-Evolve\n• Autoheal\n• Autoevolve"]
+
+        GL --> ORCH
+        AIAD --> ORCH
+        SELF --> ORCH
+
+        ORCH["Trinity Orchestrator\n• Coordinate all systems\n• Monitor rigidity\n• Emit telemetry\n• Handle emergencies"]
+        ORCH --> SUP
+
+        SUP["Trinity Supervisor (OTP, :rest_for_one)\n1. TrinityTelemetry\n2. TrinityOrchestrator\n3. GitLabCoordinator\n4. AIADCoordinator\n5. SelfCoordinator"]
+    end
+
+    subgraph HOOKS["GIT HOOKS (15/15)"]
+        direction LR
+        H1["COMMIT\npre-commit\nprepare-commit-msg\ncommit-msg\npost-commit"]
+        H2["PUSH\npre-push\npost-push"]
+        H3["RECEIVE\npre-receive\npost-receive\nupdate"]
+        H4["REBASE/MERGE\npre-rebase\npost-rewrite\npost-merge"]
+        H5["CHECKOUT\npost-checkout"]
+        H6["APPLYPATCH\npre-applypatch\npost-applypatch"]
+    end
 ```
 
 ## Core Components

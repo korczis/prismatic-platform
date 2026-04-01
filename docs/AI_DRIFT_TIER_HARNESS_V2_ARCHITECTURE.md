@@ -45,36 +45,20 @@ Tier Harness v2 is an **enterprise audit-grade validation architecture** that el
 
 ### Overview
 
-```
-┌────────────────────────────────────────────────────────────────┐
-│               TIER HARNESS v2.0 - ENTERPRISE                   │
-│            Cryptographically-Bound Validation Chain            │
-└────────────────────────────────────────────────────────────────┘
+```mermaid
+graph TD
+    subgraph ENTERPRISE["TIER HARNESS v2.0 - ENTERPRISE\nCryptographically-Bound Validation Chain"]
+        TR["TYPED RUNTIME\n• Elixir CLI\n• Pattern Match\n• Type Safety"]
+        SC["SCHEMA CONTRACT\n• JSON Schema\n• v1 Versioned\n• Field Enforce"]
+        SN["SENTINEL CHAIN\n• SHA256 Links\n• Tamper Proof\n• Chain Valid"]
+        DP["DETERMINISM\nFORMAL PROOF\n• Canonical\n• Zero Tolerance\n• Hash Verified"]
+        NR["NO REPORT WITHOUT PROOF\nMetrics MUST validate chain\nReport MUST verify proof"]
+    end
 
-┌─────────────────┐   ┌─────────────────┐   ┌─────────────────┐
-│  TYPED RUNTIME  │───│ SCHEMA CONTRACT │───│ SENTINEL CHAIN  │
-│                 │   │                 │   │                 │
-│ • Elixir CLI    │   │ • JSON Schema   │   │ • SHA256 Links  │
-│ • Pattern Match │   │ • v1 Versioned  │   │ • Tamper Proof  │
-│ • Type Safety   │   │ • Field Enforce │   │ • Chain Valid   │
-└─────────────────┘   └─────────────────┘   └─────────────────┘
-         │                       │                       │
-         └───────────────────────┼───────────────────────┘
-                                 ▼
-                    ┌─────────────────┐
-                    │ DETERMINISM     │
-                    │ FORMAL PROOF    │
-                    │                 │
-                    │ • Canonical     │
-                    │ • Zero Tolerance│
-                    │ • Hash Verified │
-                    └─────────────────┘
-
-┌────────────────────────────────────────────────────────────────┐
-│                    NO REPORT WITHOUT PROOF                     │
-│                                                                │
-│  Metrics MUST validate chain → Report MUST verify proof       │
-└────────────────────────────────────────────────────────────────┘
+    TR --> DP
+    SC --> DP
+    SN --> DP
+    DP --> NR
 ```
 
 ### Enterprise Guarantees
@@ -399,40 +383,23 @@ end
 
 ## Layer Implementation Specifications
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                    TIER HARNESS v2.0                        │
-└─────────────────────────────────────────────────────────────┘
+```mermaid
+graph TD
+    subgraph TH["TIER HARNESS v2.0"]
+        L1["Layer 1: TRANSPORT\n• HTTP Client\n• Status Capture\n• Raw Body\n• Timing/Headers"]
+        L2["Layer 2: SCHEMA VALIDATION\n• JSON Schema\n• Field Presence\n• Type Validation\n• Range Checks"]
+        L3["Layer 3: INFERENCE RECORD\n• Typed Structs\n• Immutable Store\n• JSONL Persist\n• Count Tracking"]
+        L4["Layer 4: METRICS\n• Record Consumer\n• Confusion Matrix\n• FPR/TPR Compute\n• Hash Validation"]
+        SE["SENTINEL ENFORCEMENT\ntransport_ok → schema_ok → inference_ok → metrics_ok\nFINAL_REPORT requires ALL sentinels present"]
+    end
 
-┌──────────────────┐    ┌──────────────────┐    ┌──────────────────┐
-│  Layer 1         │───▶│  Layer 2         │───▶│  Layer 3         │
-│  TRANSPORT       │    │  SCHEMA          │    │  INFERENCE       │
-│                  │    │  VALIDATION      │    │  RECORD          │
-├──────────────────┤    ├──────────────────┤    ├──────────────────┤
-│• HTTP Client     │    │• JSON Schema     │    │• Typed Structs   │
-│• Status Capture  │    │• Field Presence  │    │• Immutable Store │
-│• Raw Body        │    │• Type Validation │    │• JSONL Persist   │
-│• Timing/Headers  │    │• Range Checks    │    │• Count Tracking  │
-└──────────────────┘    └──────────────────┘    └──────────────────┘
-                                                          │
-                        ┌──────────────────┐              │
-                        │  Layer 4         │◀─────────────┘
-                        │  METRICS         │
-                        │                  │
-                        ├──────────────────┤
-                        │• Record Consumer │
-                        │• Confusion Matrix│
-                        │• FPR/TPR Compute │
-                        │• Hash Validation │
-                        └──────────────────┘
-
-┌─────────────────────────────────────────────────────────────┐
-│                 SENTINEL ENFORCEMENT                        │
-│                                                             │
-│  transport_ok → schema_ok → inference_ok → metrics_ok       │
-│       ↓             ↓           ↓              ↓           │
-│  FINAL_REPORT requires ALL sentinels present               │
-└─────────────────────────────────────────────────────────────┘
+    L1 --> L2
+    L2 --> L3
+    L3 --> L4
+    L1 --> SE
+    L2 --> SE
+    L3 --> SE
+    L4 --> SE
 ```
 
 ### Design Principles

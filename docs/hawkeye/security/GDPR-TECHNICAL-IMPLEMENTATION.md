@@ -17,50 +17,20 @@ This document provides technical implementation details for GDPR compliance in t
 
 ### GDPR Data Flow
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                        VISITOR EVENT INGESTION                               │
-└─────────────────────────────────────────────────────────────────────────────┘
-                                    │
-                                    ▼
-┌─────────────────────────────────────────────────────────────────────────────┐
-│  PRE-COLLECTION CONSENT CHECK (endpoint.ex)                                  │
-│  ┌─────────────────────────────────────────────────────────────────────────┐│
-│  │ 1. Generate visitor fingerprint (IP + User-Agent hash)                  ││
-│  │ 2. Check suppression list (erasure requests)                            ││
-│  │ 3. Check consent revocation status                                       ││
-│  │ 4. Validate active consent exists                                        ││
-│  └─────────────────────────────────────────────────────────────────────────┘│
-└─────────────────────────────────────────────────────────────────────────────┘
-                           │                    │
-                    ✅ CONSENT                ❌ NO CONSENT
-                           │                    │
-                           ▼                    ▼
-              ┌──────────────────┐    ┌──────────────────┐
-              │ Broadway Pipeline │    │   HTTP 451       │
-              │ (GDPR Filtering) │    │ Legal Response   │
-              └──────────────────┘    └──────────────────┘
-                           │
-                           ▼
-┌─────────────────────────────────────────────────────────────────────────────┐
-│  BROADWAY PIPELINE SUPPRESSION CHECK (broadway_pipeline.ex)                  │
-│  ┌─────────────────────────────────────────────────────────────────────────┐│
-│  │ 1. Normalize event data                                                  ││
-│  │ 2. Check compliance (DecisionEngine)                                     ││
-│  │ 3. Generate fingerprint                                                  ││
-│  │ 4. CHECK SUPPRESSION LIST (Double-check for race conditions)            ││
-│  │ 5. Cache session                                                         ││
-│  │ 6. Extract features                                                      ││
-│  └─────────────────────────────────────────────────────────────────────────┘│
-└─────────────────────────────────────────────────────────────────────────────┘
-                           │
-                    ✅ ALLOWED          ❌ SUPPRESSED
-                           │                    │
-                           ▼                    ▼
-              ┌──────────────────┐    ┌──────────────────┐
-              │ Data Processing  │    │   Event Dropped  │
-              │ (with consent)   │    │   (logged only)  │
-              └──────────────────┘    └──────────────────┘
+```mermaid
+graph TD
+    Ingest["VISITOR EVENT INGESTION"]
+    ConsentCheck["PRE-COLLECTION CONSENT CHECK (endpoint.ex)<br/>1. Generate visitor fingerprint (IP + User-Agent hash)<br/>2. Check suppression list (erasure requests)<br/>3. Check consent revocation status<br/>4. Validate active consent exists"]
+    Broadway["Broadway Pipeline (GDPR Filtering)<br/>1. Normalize event data<br/>2. Check compliance (DecisionEngine)<br/>3. Generate fingerprint<br/>4. CHECK SUPPRESSION LIST (double-check for race conditions)<br/>5. Cache session<br/>6. Extract features"]
+    HTTP451["HTTP 451<br/>Legal Response"]
+    DataProc["Data Processing<br/>(with consent)"]
+    Dropped["Event Dropped<br/>(logged only)"]
+
+    Ingest --> ConsentCheck
+    ConsentCheck -->|"CONSENT"| Broadway
+    ConsentCheck -->|"NO CONSENT"| HTTP451
+    Broadway -->|"ALLOWED"| DataProc
+    Broadway -->|"SUPPRESSED"| Dropped
 ```
 
 ---

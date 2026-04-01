@@ -54,48 +54,46 @@ PVM 3.0 represents the evolution from an **intelligent executor** to an **autono
 
 ### Core Philosophy
 
-```
-PVM 2.x: Execute(IR) → Results
-PVM 3.0: Understand(Goal) → Plan(Strategy) → Execute(Adaptive) → Learn(History)
+```mermaid
+graph LR
+    subgraph PVM2["PVM 2.x"]
+        E2["Execute(IR)"] --> R2["Results"]
+    end
+    subgraph PVM3["PVM 3.0"]
+        U3["Understand(Goal)"] --> P3["Plan(Strategy)"] --> X3["Execute(Adaptive)"] --> L3["Learn(History)"]
+    end
 ```
 
 ### Architecture Layers
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                    COGNITIVE LAYER (NEW)                        │
-│  ┌─────────────┐ ┌─────────────┐ ┌─────────────┐ ┌───────────┐ │
-│  │ Goal        │ │ Cost        │ │ Confidence  │ │ Learning  │ │
-│  │ Interpreter │ │ Estimator   │ │ Predictor   │ │ Engine    │ │
-│  └─────────────┘ └─────────────┘ └─────────────┘ └───────────┘ │
-└─────────────────────────────────────────────────────────────────┘
-                              │
-                              ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                    PLANNING LAYER (NEW)                         │
-│  ┌─────────────┐ ┌─────────────┐ ┌─────────────┐ ┌───────────┐ │
-│  │ Strategy    │ │ Branch      │ │ Resource    │ │ Checkpoint│ │
-│  │ Planner     │ │ Optimizer   │ │ Allocator   │ │ Manager   │ │
-│  └─────────────┘ └─────────────┘ └─────────────┘ └───────────┘ │
-└─────────────────────────────────────────────────────────────────┘
-                              │
-                              ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                    EXECUTION LAYER (ENHANCED)                   │
-│  ┌─────────────┐ ┌─────────────┐ ┌─────────────┐ ┌───────────┐ │
-│  │ Adaptive    │ │ Parallel    │ │ Fault       │ │ Telemetry │ │
-│  │ Scheduler   │ │ Executor    │ │ Handler     │ │ Collector │ │
-│  └─────────────┘ └─────────────┘ └─────────────┘ └───────────┘ │
-└─────────────────────────────────────────────────────────────────┘
-                              │
-                              ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                    INFRASTRUCTURE LAYER (EXISTS)                │
-│  ┌─────────────┐ ┌─────────────┐ ┌─────────────┐ ┌───────────┐ │
-│  │ Blackboard  │ │ MCP Bridge  │ │ Storage     │ │ Runtime   │ │
-│  │ Integration │ │             │ │ Adapters    │ │ Registry  │ │
-│  └─────────────┘ └─────────────┘ └─────────────┘ └───────────┘ │
-└─────────────────────────────────────────────────────────────────┘
+```mermaid
+graph TD
+    subgraph COG["Cognitive Layer (NEW)"]
+        C1["Goal Interpreter"]
+        C2["Cost Estimator"]
+        C3["Confidence Predictor"]
+        C4["Learning Engine"]
+    end
+    subgraph PLAN["Planning Layer (NEW)"]
+        P1["Strategy Planner"]
+        P2["Branch Optimizer"]
+        P3["Resource Allocator"]
+        P4["Checkpoint Manager"]
+    end
+    subgraph EXEC["Execution Layer (ENHANCED)"]
+        E1["Adaptive Scheduler"]
+        E2["Parallel Executor"]
+        E3["Fault Handler"]
+        E4["Telemetry Collector"]
+    end
+    subgraph INFRA["Infrastructure Layer (EXISTS)"]
+        I1["Blackboard Integration"]
+        I2["MCP Bridge"]
+        I3["Storage Adapters"]
+        I4["Runtime Registry"]
+    end
+
+    COG --> PLAN --> EXEC --> INFRA
 ```
 
 ---
@@ -507,25 +505,10 @@ Make IR/PVM accessible to developers, not just architects.
 
 #### 6.1 IR Designer (Visual Editor)
 
-```
-┌────────────────────────────────────────────────────────────────┐
-│  IR Designer - Visual Investigation Builder                    │
-├────────────────────────────────────────────────────────────────┤
-│                                                                │
-│  ┌─────────┐     ┌─────────┐     ┌─────────┐                  │
-│  │ INPUT   │────▶│TRANSFORM│────▶│ OUTPUT  │                  │
-│  │ email   │     │ analyze │     │ report  │                  │
-│  └─────────┘     └─────────┘     └─────────┘                  │
-│       │                                                        │
-│       ▼                                                        │
-│  ┌─────────┐     ┌─────────┐                                  │
-│  │ FETCH   │────▶│AGGREGATE│                                  │
-│  │ osint   │     │ combine │                                  │
-│  └─────────┘     └─────────┘                                  │
-│                                                                │
-├────────────────────────────────────────────────────────────────┤
-│ Node Properties │ Edges │ Validation │ Cost Estimate │ Export │
-└────────────────────────────────────────────────────────────────┘
+```mermaid
+graph LR
+    IN["INPUT\nemail"] --> TR["TRANSFORM\nanalyze"] --> OUT["OUTPUT\nreport"]
+    IN --> FE["FETCH\nosint"] --> AG["AGGREGATE\ncombine"]
 ```
 
 #### 6.2 CLI Toolchain
@@ -555,23 +538,17 @@ mix pvm.history --program email_investigation --last 10
 
 #### 6.3 Debug Timeline
 
-```
-┌────────────────────────────────────────────────────────────────┐
-│  Execution Timeline - Investigation #12345                     │
-├────────────────────────────────────────────────────────────────┤
-│                                                                │
-│  0ms    100ms   200ms   300ms   400ms   500ms   600ms         │
-│  │───────│───────│───────│───────│───────│───────│            │
-│                                                                │
-│  ██████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ read_data           │
-│        ████████████░░░░░░░░░░░░░░░░░░░░░░ http_fetch          │
-│                    ██████░░░░░░░░░░░░░░░░ parse_html          │
-│                          ████████████████ transform           │
-│                                                                │
-│  Legend: ██ Executing  ░░ Waiting  ▓▓ Blocked                 │
-│                                                                │
-│  Cost: $0.003  Tokens: 1,234  API Calls: 3  Duration: 647ms   │
-└────────────────────────────────────────────────────────────────┘
+```mermaid
+gantt
+    title Execution Timeline - Investigation #12345
+    dateFormat  x
+    axisFormat  %Lms
+
+    section Instructions
+    read_data   :active, 0, 100
+    http_fetch  :active, 100, 300
+    parse_html  :active, 300, 450
+    transform   :active, 450, 647
 ```
 
 ### Deliverables

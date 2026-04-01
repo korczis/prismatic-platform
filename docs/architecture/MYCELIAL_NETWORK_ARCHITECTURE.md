@@ -27,49 +27,37 @@ The Prismatic Mycelial Network is a **revolutionary biological-inspired coordina
 
 ### **Mycelial Network Topology**
 
-```
-┌─────────────────────────────────────────────────────────────────────┐
-│                     🧬 PRISMATIC MYCELIAL NETWORK 🧬                 │
-│                                                                     │
-│  🔗 MCP NUTRIENT TRANSPORT CHANNELS                                 │
-│  ├─ context7 (priority: 1, docs/libraries)                         │
-│  ├─ filesystem (priority: 1, file operations)                      │
-│  ├─ github (priority: 2, repository management)                    │
-│  ├─ postgres (priority: 2, database queries)                       │
-│  ├─ memory (priority: 3, persistent storage)                       │
-│  ├─ prismatic-mcp (priority: 1, internal coordination)             │
-│  └─ 8+ additional servers (slack, linear, sentry, etc.)            │
-│                              ↕ ↕ ↕                                 │
-│  🧠 BLACKBOARD SUBSTRATE (Shared Memory)                           │
-│  ├─ mycelium_signals (chemical messaging)                          │
-│  ├─ mycelium_growth (network expansion patterns)                   │
-│  ├─ mycelium_resources (flow optimization)                         │
-│  ├─ mycelium_behaviors (emergent pattern detection)                │
-│  ├─ mycelium_health (network healing & monitoring)                 │
-│  └─ Original frames (agents, tasks, workflows, coordination)       │
-│                              ↕ ↕ ↕                                 │
-│  🤖 AGENT ORGANISM CLUSTERS                                         │
-│  ├─ Intelligence Cluster (OSINT, analysis, investigation)          │
-│  │   └─ 47 specialists: osint, graph-analysis, threat-assessment   │
-│  ├─ Development Cluster (coding, testing, optimization)            │
-│  │   └─ 52 specialists: qa, refactoring, performance, security     │
-│  ├─ Coordination Cluster (orchestration, management, strategic)    │
-│  │   └─ 38 specialists: supreme-command, tactical, orchestrators   │
-│  ├─ Operations Cluster (deployment, monitoring, infrastructure)    │
-│  │   └─ 31 specialists: deployment, health, performance            │
-│  └─ Specialized Domains (24 additional agents)                     │
-│                                                                     │
-│  ═══════════════ EMERGENT BEHAVIORS ═══════════════                │
-│  ◆ Collective Intelligence    ◆ Self-Organization                   │
-│  ◆ Swarm Coordination        ◆ Adaptive Learning                   │
-│  ◆ Distributed Problem Solving ◆ Predictive Resource Allocation    │
-│  ◆ Automatic Load Balancing   ◆ Network Healing & Recovery         │
-│                                                                     │
-│  🎯 PERFORMANCE CHARACTERISTICS                                     │
-│  ◆ Signal Propagation: <100ms  ◆ Pattern Detection: Real-time     │
-│  ◆ Resource Optimization: <1s  ◆ Memory Overhead: <50MB           │
-│  ◆ Fault Tolerance: 99.9%     ◆ Integration: Zero Breaking Changes │
-└─────────────────────────────────────────────────────────────────────┘
+```mermaid
+graph TD
+    subgraph MCP["MCP Nutrient Transport Channels"]
+        M1["context7 (priority 1, docs/libraries)"]
+        M2["filesystem (priority 1, file ops)"]
+        M3["github (priority 2, repository)"]
+        M4["postgres (priority 2, database)"]
+        M5["memory (priority 3, persistent storage)"]
+        M6["prismatic-mcp (priority 1, internal)"]
+        M7["8+ additional: slack, linear, sentry..."]
+    end
+
+    subgraph BB["Blackboard Substrate (Shared Memory)"]
+        B1["mycelium_signals (chemical messaging)"]
+        B2["mycelium_growth (expansion patterns)"]
+        B3["mycelium_resources (flow optimization)"]
+        B4["mycelium_behaviors (emergent patterns)"]
+        B5["mycelium_health (healing & monitoring)"]
+        B6["Original frames: agents, tasks, workflows"]
+    end
+
+    subgraph AGENTS["Agent Organism Clusters"]
+        A1["Intelligence Cluster\n47 specialists: osint, graph-analysis, threat-assessment"]
+        A2["Development Cluster\n52 specialists: qa, refactoring, performance, security"]
+        A3["Coordination Cluster\n38 specialists: supreme-command, tactical, orchestrators"]
+        A4["Operations Cluster\n31 specialists: deployment, health, performance"]
+        A5["Specialized Domains\n24 additional agents"]
+    end
+
+    MCP <--> BB
+    BB <--> AGENTS
 ```
 
 ### **Core Components**

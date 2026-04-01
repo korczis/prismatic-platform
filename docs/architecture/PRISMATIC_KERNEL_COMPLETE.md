@@ -18,25 +18,24 @@ The Prismatic Self-Healing Kernel is a comprehensive autonomous system health ma
 
 ### System Architecture
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                 Prismatic Platform                          │
-├─────────────────────────────────────────────────────────────┤
-│  ┌─────────────────┐  ┌─────────────────┐  ┌──────────────┐ │
-│  │  PrismaticWeb   │  │ PrismaticAgents │  │ PrismaticCore│ │
-│  │                 │  │                 │  │              │ │
-│  └─────────────────┘  └─────────────────┘  └──────────────┘ │
-├─────────────────────────────────────────────────────────────┤
-│                 Prismatic Kernel                            │
-│  ┌─────────────────┐  ┌─────────────────┐  ┌──────────────┐ │
-│  │ Health Monitor  │  │ Healing Control │  │ Safety Ctrl  │ │
-│  │                 │  │                 │  │              │ │
-│  └─────────────────┘  └─────────────────┘  └──────────────┘ │
-│  ┌─────────────────┐  ┌─────────────────┐  ┌──────────────┐ │
-│  │ Diagnostic Eng  │  │ Operations Mgr  │  │ ADR System   │ │
-│  │                 │  │                 │  │              │ │
-│  └─────────────────┘  └─────────────────┘  └──────────────┘ │
-└─────────────────────────────────────────────────────────────┘
+```mermaid
+graph TD
+    subgraph PLATFORM["Prismatic Platform"]
+        PW["PrismaticWeb"]
+        PA["PrismaticAgents"]
+        PC["PrismaticCore"]
+    end
+
+    subgraph KERNEL["Prismatic Kernel"]
+        HM["Health Monitor"]
+        HC["Healing Controller"]
+        SC["Safety Controller"]
+        DE["Diagnostic Engine"]
+        OM["Operations Manager"]
+        ADR["ADR System"]
+    end
+
+    PLATFORM --> KERNEL
 ```
 
 ## Configuration

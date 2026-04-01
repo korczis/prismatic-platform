@@ -32,29 +32,16 @@
 
 ### Architecture Pattern: Strangler Fig
 
-```
-┌─────────────────────────────────────────────────────────┐
-│              STRANGLER PATTERN                          │
-│                                                         │
-│  ┌─────────────────┐         ┌─────────────────┐      │
-│  │ app_ai_drift_web│         │ai_drift_standalone│     │
-│  │  (Production)   │         │   (Shadow Mode)  │      │
-│  └─────────┬───────┘         └─────────┬───────┘      │
-│            │                           │               │
-│            └──────────┬────────────────┘               │
-│                       │                                │
-│           ┌───────────▼───────────┐                   │
-│           │  DriftCoreEngine      │                   │
-│           │  (Canonical Engine)   │                   │
-│           │  ───────────────────  │                   │
-│           │  ✅ ZERO Phoenix deps │                   │
-│           │  ✅ ZERO Repo deps    │                   │
-│           │  ✅ ZERO PubSub deps  │                   │
-│           │  ✅ Pure algorithms   │                   │
-│           │  ✅ Deterministic     │                   │
-│           └───────────────────────┘                   │
-│                                                         │
-└─────────────────────────────────────────────────────────┘
+```mermaid
+graph TD
+    subgraph SP["STRANGLER PATTERN"]
+        WEB["app_ai_drift_web\n(Production)"]
+        SA["ai_drift_standalone\n(Shadow Mode)"]
+        CE["DriftCoreEngine\n(Canonical Engine)\n─────────────────\nZERO Phoenix deps\nZERO Repo deps\nZERO PubSub deps\nPure algorithms\nDeterministic"]
+    end
+
+    WEB --> CE
+    SA --> CE
 ```
 
 ### Design Principles

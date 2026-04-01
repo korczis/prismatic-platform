@@ -77,15 +77,21 @@ Legend: C=Create, R=Read, U=Update, D=Delete
 
 ### 2.3 Scope Isolation
 
-```
-[Site A]               [Site B]
-    │                      │
-    ├── API Key A         ├── API Key B
-    ├── Sessions A        ├── Sessions B
-    ├── Config A          ├── Config B
-    └── Data A            └── Data B
-         │                      │
-         └───── ISOLATED ───────┘
+```mermaid
+graph TD
+    subgraph SiteA["Site A"]
+        A1["API Key A"]
+        A2["Sessions A"]
+        A3["Config A"]
+        A4["Data A"]
+    end
+    subgraph SiteB["Site B"]
+        B1["API Key B"]
+        B2["Sessions B"]
+        B3["Config B"]
+        B4["Data B"]
+    end
+    SiteA -.-|ISOLATED| SiteB
 ```
 
 ---
@@ -190,18 +196,15 @@ config :prismatic_web, PrismaticWeb.Endpoint,
 
 ### 5.2 Secret Access Pattern
 
-```
-[Application Start]
-       ↓
-[Load from Environment]
-       ↓
-[Validate Presence]
-       ↓
-[Store in Application Config]
-       ↓
-[Access via Application.get_env]
-       ↓
-[Never log or expose]
+```mermaid
+graph TD
+    A["Application Start"]
+    B["Load from Environment"]
+    C["Validate Presence"]
+    D["Store in Application Config"]
+    E["Access via Application.get_env"]
+    F["Never log or expose"]
+    A --> B --> C --> D --> E --> F
 ```
 
 ### 5.3 Secrets in Code
@@ -228,19 +231,19 @@ config :app, secret: {:system, "APP_SECRET"}
 
 ### 6.1 Fly.io Private Networking
 
-```
-┌─────────────────────────────────────────────┐
-│              Fly.io Private Network          │
-│                                              │
-│  ┌──────────┐    Private    ┌──────────┐   │
-│  │ hawkeye  │───────────────│ hawkeye  │   │
-│  │   app    │     DNS       │    db    │   │
-│  └────┬─────┘               └──────────┘   │
-│       │                                     │
-└───────┼─────────────────────────────────────┘
-        │ Public (443 only)
-        ↓
-   [Internet]
+```mermaid
+graph TD
+    Internet["Internet"]
+    App["hawkeye app"]
+    DB["hawkeye db"]
+
+    Internet -->|"Public (443 only)"| App
+    App <-->|"Private DNS"| DB
+
+    subgraph Private["Fly.io Private Network"]
+        App
+        DB
+    end
 ```
 
 ### 6.2 Firewall Rules

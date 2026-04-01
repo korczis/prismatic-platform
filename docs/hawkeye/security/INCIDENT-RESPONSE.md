@@ -47,15 +47,16 @@
 
 ### 2.2 Escalation Matrix
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                    ESCALATION PATH                          │
-├─────────────────────────────────────────────────────────────┤
-│  P4/P3: On-call Engineer → Team Lead                        │
-│  P2: On-call Engineer → Team Lead → Engineering Manager     │
-│  P1: On-call → Security Lead → Engineering Director         │
-│  P0: All hands → Security Lead → CTO → CEO                  │
-└─────────────────────────────────────────────────────────────┘
+```mermaid
+graph TD
+    P4["P4/P3 Alert"] --> OncallEng["On-call Engineer"]
+    OncallEng --> TeamLead["Team Lead"]
+    TeamLead -->|P2| EngMgr["Engineering Manager"]
+    TeamLead -->|P1| SecLead["Security Lead"]
+    SecLead -->|P1| EngDir["Engineering Director"]
+    SecLead -->|P0| CTO["CTO"]
+    CTO -->|P0| CEO["CEO"]
+    OncallEng -->|P0 all hands| SecLead
 ```
 
 ### 2.3 Contact Information
@@ -175,30 +176,13 @@ end
 
 ### 4.1 Initial Response (First 15 Minutes)
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                  INITIAL RESPONSE                            │
-├─────────────────────────────────────────────────────────────┤
-│ 1. ACKNOWLEDGE                                               │
-│    □ Acknowledge alert in monitoring system                  │
-│    □ Join incident channel                                   │
-│    □ Confirm severity level                                  │
-│                                                              │
-│ 2. ASSESS                                                    │
-│    □ Identify affected systems                               │
-│    □ Determine blast radius                                  │
-│    □ Check for ongoing attack                                │
-│                                                              │
-│ 3. CONTAIN                                                   │
-│    □ Implement immediate containment                         │
-│    □ Preserve evidence                                       │
-│    □ Document actions taken                                  │
-│                                                              │
-│ 4. ESCALATE                                                  │
-│    □ Notify appropriate stakeholders                         │
-│    □ Assemble response team                                  │
-│    □ Begin incident log                                      │
-└─────────────────────────────────────────────────────────────┘
+```mermaid
+graph TD
+    A["1. ACKNOWLEDGE<br/>- Acknowledge alert in monitoring system<br/>- Join incident channel<br/>- Confirm severity level"]
+    B["2. ASSESS<br/>- Identify affected systems<br/>- Determine blast radius<br/>- Check for ongoing attack"]
+    C["3. CONTAIN<br/>- Implement immediate containment<br/>- Preserve evidence<br/>- Document actions taken"]
+    D["4. ESCALATE<br/>- Notify appropriate stakeholders<br/>- Assemble response team<br/>- Begin incident log"]
+    A --> B --> C --> D
 ```
 
 ### 4.2 Containment Actions
@@ -362,33 +346,13 @@ ORDER BY records_accessed DESC;
 
 ### 6.1 Recovery Steps
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                   RECOVERY PROCEDURE                         │
-├─────────────────────────────────────────────────────────────┤
-│ 1. VERIFY CONTAINMENT                                        │
-│    □ Confirm threat neutralized                              │
-│    □ Validate no ongoing attack                              │
-│    □ Review all containment measures                         │
-│                                                              │
-│ 2. REMEDIATE                                                 │
-│    □ Patch vulnerable systems                                │
-│    □ Update security controls                                │
-│    □ Rotate all credentials                                  │
-│    □ Update firewall rules                                   │
-│                                                              │
-│ 3. RESTORE                                                   │
-│    □ Restore from clean backups                              │
-│    □ Verify data integrity                                   │
-│    □ Gradually restore services                              │
-│    □ Monitor closely for recurrence                          │
-│                                                              │
-│ 4. VALIDATE                                                  │
-│    □ Run security scans                                      │
-│    □ Verify all controls operational                         │
-│    □ Confirm monitoring active                               │
-│    □ Test incident detection                                 │
-└─────────────────────────────────────────────────────────────┘
+```mermaid
+graph TD
+    V["1. VERIFY CONTAINMENT<br/>- Confirm threat neutralized<br/>- Validate no ongoing attack<br/>- Review all containment measures"]
+    R["2. REMEDIATE<br/>- Patch vulnerable systems<br/>- Update security controls<br/>- Rotate all credentials<br/>- Update firewall rules"]
+    S["3. RESTORE<br/>- Restore from clean backups<br/>- Verify data integrity<br/>- Gradually restore services<br/>- Monitor closely for recurrence"]
+    W["4. VALIDATE<br/>- Run security scans<br/>- Verify all controls operational<br/>- Confirm monitoring active<br/>- Test incident detection"]
+    V --> R --> S --> W
 ```
 
 ### 6.2 Service Restoration
@@ -497,21 +461,15 @@ We sincerely apologize for this incident.
 
 ### 8.1 Post-Incident Review
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│               POST-INCIDENT REVIEW (PIR)                     │
-├─────────────────────────────────────────────────────────────┤
-│ Schedule: Within 72 hours of resolution                      │
-│ Attendees: All IRT members + stakeholders                   │
-│ Duration: 60-90 minutes                                      │
-├─────────────────────────────────────────────────────────────┤
-│ Agenda:                                                      │
-│ 1. Timeline review (15 min)                                  │
-│ 2. Root cause analysis (20 min)                              │
-│ 3. Response effectiveness (15 min)                           │
-│ 4. Lessons learned (15 min)                                  │
-│ 5. Action items (15 min)                                     │
-└─────────────────────────────────────────────────────────────┘
+```mermaid
+graph TD
+    Meta["POST-INCIDENT REVIEW (PIR)<br/>Schedule: Within 72 hours of resolution<br/>Attendees: All IRT members + stakeholders<br/>Duration: 60-90 minutes"]
+    A1["1. Timeline review (15 min)"]
+    A2["2. Root cause analysis (20 min)"]
+    A3["3. Response effectiveness (15 min)"]
+    A4["4. Lessons learned (15 min)"]
+    A5["5. Action items (15 min)"]
+    Meta --> A1 --> A2 --> A3 --> A4 --> A5
 ```
 
 ### 8.2 PIR Template
@@ -640,22 +598,16 @@ end
 
 ### A. Quick Reference Card
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│            INCIDENT RESPONSE QUICK REFERENCE                 │
-├─────────────────────────────────────────────────────────────┤
-│ 1. DETECT → Acknowledge alert, assess severity              │
-│ 2. CONTAIN → Stop the bleeding, preserve evidence           │
-│ 3. INVESTIGATE → Determine scope and root cause             │
-│ 4. REMEDIATE → Fix vulnerabilities, patch systems           │
-│ 5. RECOVER → Restore services, validate security            │
-│ 6. LEARN → PIR, implement improvements                       │
-├─────────────────────────────────────────────────────────────┤
-│ Emergency Contacts:                                          │
-│ • On-call: [PagerDuty link]                                 │
-│ • Security: security@example.com                            │
-│ • Incident Channel: #incident-response                      │
-└─────────────────────────────────────────────────────────────┘
+```mermaid
+graph LR
+    DETECT["1. DETECT<br/>Acknowledge alert, assess severity"]
+    CONTAIN["2. CONTAIN<br/>Stop the bleeding, preserve evidence"]
+    INVESTIGATE["3. INVESTIGATE<br/>Determine scope and root cause"]
+    REMEDIATE["4. REMEDIATE<br/>Fix vulnerabilities, patch systems"]
+    RECOVER["5. RECOVER<br/>Restore services, validate security"]
+    LEARN["6. LEARN<br/>PIR, implement improvements"]
+
+    DETECT --> CONTAIN --> INVESTIGATE --> REMEDIATE --> RECOVER --> LEARN
 ```
 
 ### B. Tool Links

@@ -254,22 +254,18 @@ Next Week (Mar 10-11):
 
 ### 3.2 Squad Coordination Model
 
-```
-┌─────────────┐
-│  Tech Lead  │ ← Strategic coordination
-└──────┬──────┘
-       │
-┌──────┴───────────────────────┐
-│                              │
-▼                              ▼
-Squad Alpha (Core)      Squad Bravo (Quality)
-- Senior Backend #1     - QA Engineer
-- Backend Dev #2        - Security Engineer (part)
+```mermaid
+graph TD
+    TL["Tech Lead\n(Strategic coordination)"]
+    SA["Squad Alpha - Core\n• Senior Backend #1\n• Backend Dev #2"]
+    SB["Squad Bravo - Quality\n• QA Engineer\n• Security Engineer (part)"]
+    SC["Squad Charlie - API\n• Senior Backend #2\n• DevOps (part)"]
+    SD["Squad Delta - UI/UX\n• Frontend Dev\n• DevOps (part)"]
 
-▼                              ▼
-Squad Charlie (API)     Squad Delta (UI/UX)
-- Senior Backend #2     - Frontend Dev
-- DevOps (part)        - DevOps (part)
+    TL --> SA
+    TL --> SB
+    TL --> SC
+    TL --> SD
 ```
 
 ### 3.3 Daily Coordination Protocol
@@ -364,31 +360,21 @@ Squad Charlie (API)     Squad Delta (UI/UX)
 
 ### 6.1 Infrastructure Architecture
 
-```
-┌─────────────────────────────────────────┐
-│           Load Balancer (AWS ALB)       │
-└────────────┬───────────────┬────────────┘
-             │               │
-     ┌───────▼──────┐ ┌──────▼───────┐
-     │   Region 1   │ │   Region 2   │
-     │  (Primary)   │ │ (Secondary)  │
-     └───────┬──────┘ └──────┬───────┘
-             │               │
-     ┌───────▼──────────────▼────────┐
-     │     Kubernetes Cluster        │
-     │   ┌────────┬────────┐        │
-     │   │ Pods   │ Pods   │        │
-     │   │ (3-5)  │ (3-5)  │        │
-     │   └────────┴────────┘        │
-     └───────────┬───────────────────┘
-                 │
-     ┌───────────▼───────────────────┐
-     │      Data Layer               │
-     │ ┌─────────┬──────────┐      │
-     │ │PostgreSQL│  Redis   │      │
-     │ │(Primary) │ (Cache)  │      │
-     │ └─────────┴──────────┘      │
-     └───────────────────────────────┘
+```mermaid
+graph TD
+    LB["Load Balancer\n(AWS ALB)"]
+    R1["Region 1\n(Primary)"]
+    R2["Region 2\n(Secondary)"]
+    K8S["Kubernetes Cluster\nPods (3-5) | Pods (3-5)"]
+    PG["PostgreSQL\n(Primary)"]
+    RD["Redis\n(Cache)"]
+
+    LB --> R1
+    LB --> R2
+    R1 --> K8S
+    R2 --> K8S
+    K8S --> PG
+    K8S --> RD
 ```
 
 ### 6.2 Deployment Phases
@@ -561,21 +547,20 @@ Squad Charlie (API)     Squad Delta (UI/UX)
 
 ### 10.1 Critical Path Activities
 
-```
-Week 1: Event Schema → Storage → Ingestion → Detection
-        └─> BLOCKING: All downstream work
+```mermaid
+graph LR
+    W1["Week 1\nEvent Schema → Storage\n→ Ingestion → Detection"]
+    B1["BLOCKING:\nAll downstream work"]
+    W2["Week 2\nAPI Framework\n→ Authentication\n→ Documentation"]
+    B2["BLOCKING:\nCustomer integration"]
+    W3["Week 3\nExternal Integrations\n→ Testing → Validation"]
+    B3["BLOCKING:\nProduction readiness"]
+    W4["Week 4\nSecurity Hardening\n→ Performance → Sign-off"]
+    B4["BLOCKING:\nGo-live approval"]
+    W5["Week 5\nDeployment → Monitoring\n→ Customer Onboarding"]
+    B5["SUCCESS:\nProduction launch"]
 
-Week 2: API Framework → Authentication → Documentation
-        └─> BLOCKING: Customer integration
-
-Week 3: External Integrations → Testing → Validation
-        └─> BLOCKING: Production readiness
-
-Week 4: Security Hardening → Performance → Sign-off
-        └─> BLOCKING: Go-live approval
-
-Week 5: Deployment → Monitoring → Customer Onboarding
-        └─> SUCCESS: Production launch
+    W1 --> B1 --> W2 --> B2 --> W3 --> B3 --> W4 --> B4 --> W5 --> B5
 ```
 
 ### 10.2 Key Dependencies

@@ -15,35 +15,18 @@ Centralized MCP Blackboard coordination infrastructure for three concurrent squa
 
 ### Coordination Model
 
-```
-┌─────────────────────────────────────────────────────────┐
-│          Triple Track Coordinator (GenServer)            │
-│                                                          │
-│  - Real-time progress tracking                          │
-│  - Quality gate monitoring                              │
-│  - Cross-squad dependency coordination                  │
-│  - Mission timeline management                          │
-└─────────────────────────────────────────────────────────┘
-                         ↓
-┌─────────────────────────────────────────────────────────┐
-│              MCP Blackboard (ETS Storage)                │
-│                                                          │
-│  Namespaces:                                            │
-│    osint_mvp:coordination     (Master control)          │
-│    alpha_squad:m5_analytics   (Advanced analytics)      │
-│    bravo_squad:m6_ui_ux       (LiveView UI/UX)         │
-│    delta_squad:quality_sprint (Quality debt)            │
-│    mission_control:gates      (Quality gates 1-4)       │
-│    cross_squad:integration    (Dependencies)            │
-└─────────────────────────────────────────────────────────┘
-                         ↓
-┌──────────────┬──────────────┬──────────────────────────┐
-│ Alpha Squad  │ Bravo Squad  │     Delta Squad          │
-│              │              │                          │
-│ M5 Analytics │ M6 UI/UX     │ Quality Debt Sprint      │
-│ Days 8-14    │ Days 8-14    │ Days 1-21 (parallel)     │
-│ 7 days       │ 7 days       │ 21 days                  │
-└──────────────┴──────────────┴──────────────────────────┘
+```mermaid
+graph TD
+    Coord["Triple Track Coordinator (GenServer)<br/>- Real-time progress tracking<br/>- Quality gate monitoring<br/>- Cross-squad dependency coordination<br/>- Mission timeline management"]
+    BB["MCP Blackboard (ETS Storage)<br/>Namespaces:<br/>osint_mvp:coordination (Master control)<br/>alpha_squad:m5_analytics (Advanced analytics)<br/>bravo_squad:m6_ui_ux (LiveView UI/UX)<br/>delta_squad:quality_sprint (Quality debt)<br/>mission_control:gates (Quality gates 1-4)<br/>cross_squad:integration (Dependencies)"]
+    Alpha["Alpha Squad<br/>M5 Analytics<br/>Days 8-14 (7 days)"]
+    Bravo["Bravo Squad<br/>M6 UI/UX<br/>Days 8-14 (7 days)"]
+    Delta["Delta Squad<br/>Quality Debt Sprint<br/>Days 1-21 (21 days)"]
+
+    Coord --> BB
+    BB --> Alpha
+    BB --> Bravo
+    BB --> Delta
 ```
 
 ### MCP Blackboard Namespaces

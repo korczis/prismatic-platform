@@ -74,22 +74,22 @@ Enum.count(scenarios, & &1.person.decision_maker?)     # Decision makers
 
 ## 🏗️ Architecture Overview
 
-```
-┌──────────────────────────────────────────────────────────────────┐
-│                    HAWKEYE Testing Framework                      │
-└──────────────────────────────────────────────────────────────────┘
-                              │
-        ┌─────────────────────┼─────────────────────┐
-        │                     │                     │
-   ┌────▼────┐          ┌─────▼──────┐      ┌──────▼───────┐
-   │ Region  │          │ Generators │      │   Scenario   │
-   │ Registry│          │            │      │   Builder    │
-   └────┬────┘          └─────┬──────┘      └──────┬───────┘
-        │                     │                     │
-   ┌────▼────────┐      ┌─────▼─────────┐    ┌─────▼────────┐
-   │ Czech Rep.  │      │ Journey Gen.  │    │ E2E Tests    │
-   │ Provider    │      │ IP Simulator  │    │              │
-   └─────────────┘      └───────────────┘    └──────────────┘
+```mermaid
+graph TD
+    Framework["HAWKEYE Testing Framework"]
+    RegReg["Region Registry"]
+    Gen["Generators"]
+    ScenBuild["Scenario Builder"]
+    CzechProv["Czech Rep. Provider"]
+    JourneyGen["Journey Gen. / IP Simulator"]
+    E2E["E2E Tests"]
+
+    Framework --> RegReg
+    Framework --> Gen
+    Framework --> ScenBuild
+    RegReg --> CzechProv
+    Gen --> JourneyGen
+    ScenBuild --> E2E
 ```
 
 ### Key Design Principles

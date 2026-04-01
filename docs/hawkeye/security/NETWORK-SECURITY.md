@@ -10,36 +10,31 @@
 
 ### 1.1 Production Architecture
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                         INTERNET                                 │
-│                            │                                     │
-│                     ┌──────▼──────┐                             │
-│                     │   Fly.io    │                             │
-│                     │   Anycast   │                             │
-│                     │    Edge     │                             │
-│                     └──────┬──────┘                             │
-│                            │ TLS 1.3                            │
-├────────────────────────────┼────────────────────────────────────┤
-│      FLY.IO PRIVATE NETWORK (6PN)                               │
-│                            │                                     │
-│    ┌───────────────────────┼───────────────────────┐            │
-│    │                       │                       │            │
-│    ▼                       ▼                       ▼            │
-│ ┌──────────┐        ┌──────────┐           ┌──────────┐        │
-│ │ hawkeye  │        │ hawkeye  │           │ hawkeye  │        │
-│ │  app-1   │◄──────►│  app-2   │◄─────────►│  app-N   │        │
-│ │  (iad)   │  mesh  │  (lhr)   │   mesh    │  (nrt)   │        │
-│ └────┬─────┘        └────┬─────┘           └────┬─────┘        │
-│      │                   │                      │               │
-│      └───────────────────┼──────────────────────┘               │
-│                          │                                      │
-│                   ┌──────▼──────┐                               │
-│                   │  PostgreSQL │                               │
-│                   │   Cluster   │                               │
-│                   │  (private)  │                               │
-│                   └─────────────┘                               │
-└─────────────────────────────────────────────────────────────────┘
+```mermaid
+graph TD
+    Internet([INTERNET])
+    Edge["Fly.io Anycast Edge<br/>(TLS 1.3)"]
+    App1["hawkeye app-1<br/>(iad)"]
+    App2["hawkeye app-2<br/>(lhr)"]
+    AppN["hawkeye app-N<br/>(nrt)"]
+    DB["PostgreSQL Cluster<br/>(private)"]
+
+    Internet --> Edge
+    Edge -->|TLS 1.3| App1
+    Edge -->|TLS 1.3| App2
+    Edge -->|TLS 1.3| AppN
+    App1 <-->|mesh| App2
+    App2 <-->|mesh| AppN
+    App1 --> DB
+    App2 --> DB
+    AppN --> DB
+
+    subgraph FLY_PRIVATE["FLY.IO PRIVATE NETWORK (6PN)"]
+        App1
+        App2
+        AppN
+        DB
+    end
 ```
 
 ### 1.2 Network Segments
@@ -141,15 +136,14 @@ config :prismatic_web, PrismaticWeb.Endpoint,
 
 ### 4.1 Fly.io Edge Protection
 
-```
-┌────────────────────────────────────────┐
-│           Fly.io Edge                  │
-├────────────────────────────────────────┤
-│ • Anycast routing (global)             │
-│ • Automatic DDoS mitigation            │
-│ • Connection rate limiting             │
-│ • Geographic distribution              │
-└────────────────────────────────────────┘
+```mermaid
+graph LR
+    subgraph Edge["Fly.io Edge"]
+        A["Anycast routing (global)"]
+        B["Automatic DDoS mitigation"]
+        C["Connection rate limiting"]
+        D["Geographic distribution"]
+    end
 ```
 
 ### 4.2 Application-Level Protection
@@ -196,16 +190,13 @@ end
 
 ### 5.1 Request Validation Pipeline
 
-```
-┌─────────────┐    ┌─────────────┐    ┌─────────────┐
-│   TLS       │───►│   Rate      │───►│   Auth      │
-│ Termination │    │   Limit     │    │   Check     │
-└─────────────┘    └─────────────┘    └──────┬──────┘
-                                             │
-┌─────────────┐    ┌─────────────┐    ┌──────▼──────┐
-│   Process   │◄───│   Sanitize  │◄───│   Validate  │
-│   Request   │    │   Input     │    │   Payload   │
-└─────────────┘    └─────────────┘    └─────────────┘
+```mermaid
+graph LR
+    TLS["TLS Termination"] --> Rate["Rate Limit"]
+    Rate --> Auth["Auth Check"]
+    Auth --> Validate["Validate Payload"]
+    Validate --> Sanitize["Sanitize Input"]
+    Sanitize --> Process["Process Request"]
 ```
 
 ### 5.2 Security Headers
@@ -299,21 +290,21 @@ ALTER SYSTEM SET idle_in_transaction_session_timeout = '30s';
 
 ### 7.1 Fly.io Private Networking (6PN)
 
-```
-┌─────────────────────────────────────────────┐
-│              6PN Private Network             │
-│                                              │
-│  ┌──────────┐      ┌──────────┐             │
-│  │ App A    │◄────►│ App B    │             │
-│  │ .internal│ mTLS │ .internal│             │
-│  └──────────┘      └──────────┘             │
-│        │                 │                   │
-│        ▼                 ▼                   │
-│  ┌────────────────────────────────┐         │
-│  │     PostgreSQL (private DNS)   │         │
-│  │     hawkeye-db.internal        │         │
-│  └────────────────────────────────┘         │
-└─────────────────────────────────────────────┘
+```mermaid
+graph TD
+    AppA["App A (.internal)"]
+    AppB["App B (.internal)"]
+    DB["PostgreSQL (private DNS)<br/>hawkeye-db.internal"]
+
+    AppA <-->|mTLS| AppB
+    AppA --> DB
+    AppB --> DB
+
+    subgraph Net["6PN Private Network"]
+        AppA
+        AppB
+        DB
+    end
 ```
 
 ### 7.2 DNS Configuration

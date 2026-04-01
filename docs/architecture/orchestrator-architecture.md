@@ -22,100 +22,40 @@
 
 ### High-Level Architecture
 
-```
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│                              PRISMATIC ORCHESTRATOR                             │
-│                         (Unified Execution Platform)                            │
-└─────────────────────────────────────────────────────────────────────────────────┘
-                                       │
-                                       │
-                    ┌──────────────────┴──────────────────┐
-                    │                                     │
-                    ▼                                     ▼
-        ┌───────────────────────┐           ┌───────────────────────┐
-        │   COMMAND SIDE        │           │    QUERY SIDE         │
-        │   (Write Path)        │           │    (Read Path)        │
-        └───────────────────────┘           └───────────────────────┘
-                    │                                     │
-                    │                                     │
-        ┌───────────┴───────────┐           ┌───────────┴───────────┐
-        │                       │           │                       │
-        ▼                       ▼           ▼                       ▼
-┌──────────────┐     ┌──────────────┐ ┌──────────────┐ ┌──────────────┐
-│   Session    │     │    Event     │ │  Blackboard  │ │  Telemetry   │
-│  Creation    │────▶│   Writer     │ │   Frames     │ │ Broadcasting │
-└──────────────┘     └──────────────┘ └──────────────┘ └──────────────┘
-        │                       │           │                       │
-        ▼                       ▼           ▼                       ▼
-┌──────────────┐     ┌──────────────┐ ┌──────────────┐ ┌──────────────┐
-│     Job      │     │   Snapshot   │ │    ETS       │ │  Phoenix     │
-│   Planning   │────▶│   Manager    │ │   Tables     │ │   PubSub     │
-└──────────────┘     └──────────────┘ └──────────────┐ └──────────────┘
-        │                       │                     │                │
-        ▼                       ▼                     ▼                ▼
-┌──────────────┐     ┌──────────────┐     ┌──────────────┐ ┌──────────────┐
-│  Execution   │     │  events.jsonl│     │  Blackboard  │ │  LiveView    │
-│   Pipeline   │────▶│   (PUEL)     │────▶│  Monitoring  │─▶│  Real-time   │
-└──────────────┘     └──────────────┘     └──────────────┘ └──────────────┘
-        │
-        │
-        ├─────────────────┬─────────────────┬─────────────────┐
-        │                 │                 │                 │
-        ▼                 ▼                 ▼                 ▼
-┌──────────────┐ ┌──────────────┐ ┌──────────────┐ ┌──────────────┐
-│      IR      │ │     PVM      │ │   Artifact   │ │    Error     │
-│   Executor   │ │   Executor   │ │  Generation  │ │   Handling   │
-└──────────────┘ └──────────────┘ └──────────────┘ └──────────────┘
-        │                 │                 │                 │
-        ▼                 ▼                 ▼                 ▼
-┌──────────────┐ ┌──────────────┐ ┌──────────────┐ ┌──────────────┐
-│  IR.Engine   │ │     PVM      │ │  Checksums   │ │    Retry     │
-│  (7 stages)  │ │  (6 steps)   │ │   (SHA256)   │ │ Circuit Br.  │
-└──────────────┘ └──────────────┘ └──────────────┘ └──────────────┘
+```mermaid
+graph TD
+    ORCH["PRISMATIC ORCHESTRATOR\nUnified Execution Platform"]
+
+    ORCH --> CMD["COMMAND SIDE\nWrite Path"]
+    ORCH --> QRY["QUERY SIDE\nRead Path"]
+
+    CMD --> SC["Session Creation"] --> EW["Event Writer"]
+    CMD --> JP["Job Planning"] --> SM["Snapshot Manager"]
+    CMD --> EP["Execution Pipeline"] --> JSONL["events.jsonl (PUEL)"]
+
+    QRY --> BF["Blackboard Frames"] --> ETS["ETS Tables"]
+    QRY --> TB["Telemetry Broadcasting"] --> PS["Phoenix PubSub"]
+
+    JSONL --> BM["Blackboard Monitoring"] --> LV["LiveView Real-time"]
+    ETS --> BM
+
+    EP --> IRE["IR Executor"] --> IRN["IR.Engine (7 stages)"]
+    EP --> PVE["PVM Executor"] --> PVM["PVM (6 steps)"]
+    EP --> AG["Artifact Generation"] --> CS["Checksums SHA256"]
+    EP --> EH["Error Handling"] --> CB["Retry/Circuit Breaker"]
 ```
 
 ### Layered Architecture
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                    PRESENTATION LAYER                       │
-│  • LiveView Real-time Updates                              │
-│  • Phoenix PubSub Broadcasting                             │
-│  • Telemetry Metrics                                       │
-└─────────────────────────────────────────────────────────────┘
-                            ▲
-                            │
-┌─────────────────────────────────────────────────────────────┐
-│                   APPLICATION LAYER                         │
-│  • Orchestrator.dispatch/1 (Single Entry Point)            │
-│  • Session/Job/Artifact Management                         │
-│  • Execution Pipeline Coordination                         │
-└─────────────────────────────────────────────────────────────┘
-                            ▲
-                            │
-┌─────────────────────────────────────────────────────────────┐
-│                    DOMAIN LAYER                             │
-│  • IR.Engine (Intelligence Reasoning)                      │
-│  • PVM (Process Virtual Machine)                           │
-│  • IRExecutor / PVMExecutor                                │
-└─────────────────────────────────────────────────────────────┘
-                            ▲
-                            │
-┌─────────────────────────────────────────────────────────────┐
-│                 INFRASTRUCTURE LAYER                        │
-│  • EventWriter (JSONL + PUEL)                              │
-│  • SnapshotManager (Periodic State)                        │
-│  • BlackboardFrames (ETS Coordination)                     │
-│  • Sequencer (Deterministic IDs)                           │
-└─────────────────────────────────────────────────────────────┘
-                            ▲
-                            │
-┌─────────────────────────────────────────────────────────────┐
-│                   PERSISTENCE LAYER                         │
-│  • events.jsonl (Append-only Event Log)                    │
-│  • snapshots/*.etf (Compressed State)                      │
-│  • ETS Tables (In-memory Coordination)                     │
-└─────────────────────────────────────────────────────────────┘
+```mermaid
+graph TD
+    PRES["Presentation Layer\n• LiveView Real-time Updates\n• Phoenix PubSub Broadcasting\n• Telemetry Metrics"]
+    APP["Application Layer\n• Orchestrator.dispatch/1 (Single Entry Point)\n• Session/Job/Artifact Management\n• Execution Pipeline Coordination"]
+    DOM["Domain Layer\n• IR.Engine (Intelligence Reasoning)\n• PVM (Process Virtual Machine)\n• IRExecutor / PVMExecutor"]
+    INFRA["Infrastructure Layer\n• EventWriter (JSONL + PUEL)\n• SnapshotManager (Periodic State)\n• BlackboardFrames (ETS Coordination)\n• Sequencer (Deterministic IDs)"]
+    PERSIST["Persistence Layer\n• events.jsonl (Append-only Event Log)\n• snapshots/*.etf (Compressed State)\n• ETS Tables (In-memory Coordination)"]
+
+    PRES --> APP --> DOM --> INFRA --> PERSIST
 ```
 
 ---
@@ -124,127 +64,52 @@
 
 ### Core Components Diagram
 
-```
-                    ┌─────────────────────────────────────┐
-                    │     Orchestrator.dispatch/1         │
-                    │   (Main Entry Point)                │
-                    └─────────────────┬───────────────────┘
-                                      │
-                    ┌─────────────────┴───────────────────┐
-                    │         Request Validation          │
-                    └─────────────────┬───────────────────┘
-                                      │
-        ┌─────────────────────────────┼─────────────────────────────┐
-        │                             │                             │
-        ▼                             ▼                             ▼
-┌───────────────┐          ┌───────────────────┐          ┌──────────────┐
-│    Session    │          │     Sequencer     │          │   Context    │
-│   Creation    │◀────────▶│  (ETS Counters)   │◀────────▶│  Enrichment  │
-└───────┬───────┘          └───────────────────┘          └──────────────┘
-        │
-        │ Session Created
-        │
-        ▼
-┌───────────────────────────────────────────────────────────────────────┐
-│                          Job Planning                                 │
-│                                                                       │
-│  ┌────────────────┐  ┌────────────────┐  ┌────────────────┐        │
-│  │  IR Analysis   │  │  PVM Workflow  │  │     Hybrid     │        │
-│  │     Jobs       │  │      Jobs      │  │   Execution    │        │
-│  │                │  │                │  │     Jobs       │        │
-│  │ • Data Coll    │  │ • Validation   │  │ • Data Prep    │        │
-│  │ • IR Exec      │  │ • PVM Exec     │  │ • IR Exec      │        │
-│  │ • Synthesis    │  │ • Output Coll  │  │ • PVM Exec     │        │
-│  └────────────────┘  └────────────────┘  │ • Integration  │        │
-│                                          └────────────────┘        │
-└───────────────────────────┬───────────────────────────────────────────┘
-                            │
-                            │ Jobs Planned
-                            │
-                            ▼
-┌───────────────────────────────────────────────────────────────────────┐
-│                     Execution Pipeline                                │
-│                                                                       │
-│  ┌─────────────────────────────────────────────────────────────┐    │
-│  │                  For Each Job                               │    │
-│  │                                                             │    │
-│  │  1. Log :job_started Event                                 │    │
-│  │  2. Create Job Blackboard Frame                            │    │
-│  │  3. Execute Job by Type                                    │    │
-│  │     ├─ IR Execution → IRExecutor.execute/3                 │    │
-│  │     │                  └─ IR.Engine.run/2                  │    │
-│  │     │                     (7-stage analysis)               │    │
-│  │     │                                                      │    │
-│  │     └─ PVM Execution → PVMExecutor.execute/3              │    │
-│  │                         └─ PVM.execute/2                  │    │
-│  │                            (6 workflow steps)              │    │
-│  │  4. Generate Artifacts with Checksums                     │    │
-│  │  5. Log :job_completed Event                              │    │
-│  │  6. Create Artifact Blackboard Frames                     │    │
-│  └─────────────────────────────────────────────────────────────┘    │
-└───────────────────────────┬───────────────────────────────────────────┘
-                            │
-                            │ All Jobs Completed
-                            │
-                            ▼
-┌───────────────────────────────────────────────────────────────────────┐
-│                      Session Completion                               │
-│                                                                       │
-│  1. Update Session Status → :completed                               │
-│  2. Log :session_completed Event                                     │
-│  3. Create Snapshot (if seq % 25 == 0)                              │
-│  4. Broadcast Telemetry                                              │
-└───────────────────────────┬───────────────────────────────────────────┘
-                            │
-                            │ Response
-                            │
-                            ▼
-┌───────────────────────────────────────────────────────────────────────┐
-│                    Return Result                                      │
-│  {:ok, %{session: s, jobs: j, artifacts: a}}                         │
-└───────────────────────────────────────────────────────────────────────┘
+```mermaid
+graph TD
+    DISP["Orchestrator.dispatch/1\nMain Entry Point"] --> RV["Request Validation"]
+    RV --> SC["Session Creation"]
+    RV --> SEQ["Sequencer (ETS Counters)"]
+    RV --> CE["Context Enrichment"]
+
+    SC <--> SEQ
+    SEQ <--> CE
+
+    SC -->|Session Created| JP
+
+    JP["Job Planning"]
+    JP --> IRA["IR Analysis Jobs\n• Data Collection\n• IR Execution\n• Synthesis"]
+    JP --> PVW["PVM Workflow Jobs\n• Validation\n• PVM Execution\n• Output Collection"]
+    JP --> HYB["Hybrid Execution Jobs\n• Data Prep\n• IR Exec\n• PVM Exec\n• Integration"]
+
+    IRA -->|Jobs Planned| EP
+    PVW --> EP
+    HYB --> EP
+
+    EP["Execution Pipeline\nFor Each Job:\n1. Log :job_started\n2. Create Blackboard Frame\n3. Execute by type\n4. Generate Artifacts\n5. Log :job_completed\n6. Create Artifact Frames"]
+    EP --> IRX["IR Execution\nIRExecutor.execute/3\n→ IR.Engine.run/2\n(7-stage analysis)"]
+    EP --> PVX["PVM Execution\nPVMExecutor.execute/3\n→ PVM.execute/2\n(6 workflow steps)"]
+
+    IRX --> DONE
+    PVX --> DONE
+
+    DONE["Session Completion\n1. Status → :completed\n2. Log :session_completed\n3. Snapshot (seq%25==0)\n4. Broadcast Telemetry"]
+    DONE --> RET["{:ok, %{session, jobs, artifacts}}"]
 ```
 
 ### Event Sourcing Components
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                       EVENT SOURCING LAYER                      │
-└─────────────────────────────────────────────────────────────────┘
-                                │
-                ┌───────────────┼───────────────┐
-                │               │               │
-                ▼               ▼               ▼
-        ┌──────────────┐ ┌──────────────┐ ┌──────────────┐
-        │ EventWriter  │ │  Snapshot    │ │   Replay     │
-        │              │ │   Manager    │ │   Manager    │
-        └──────┬───────┘ └──────┬───────┘ └──────┬───────┘
-               │                │                │
-               │                │                │
-        ┌──────▼────────────────▼────────────────▼───────┐
-        │                                                 │
-        │          Event Processing Pipeline              │
-        │                                                 │
-        │  1. Generate Sequence Number                    │
-        │     └─ Sequencer.next_session_event()          │
-        │                                                 │
-        │  2. Create Event Record                         │
-        │     └─ %{event_type, session_id, seq, ...}     │
-        │                                                 │
-        │  3. Write to JSONL                              │
-        │     └─ Append to events/{session_id}.jsonl     │
-        │                                                 │
-        │  4. Create Blackboard Frame                     │
-        │     └─ BlackboardFrames.put_frame()            │
-        │                                                 │
-        │  5. Check Snapshot Trigger                      │
-        │     └─ if seq % 25 == 0                        │
-        │        └─ Create compressed snapshot            │
-        │                                                 │
-        │  6. PUEL Integration                            │
-        │     └─ Log to unified error system             │
-        │                                                 │
-        └─────────────────────────────────────────────────┘
+```mermaid
+graph TD
+    ESL["Event Sourcing Layer"]
+    ESL --> EW["EventWriter"]
+    ESL --> SM["Snapshot Manager"]
+    ESL --> RM["Replay Manager"]
+
+    EW --> EPP
+    SM --> EPP
+    RM --> EPP
+
+    EPP["Event Processing Pipeline\n1. Generate Sequence Number (Sequencer.next_session_event)\n2. Create Event Record {event_type, session_id, seq, ...}\n3. Write to JSONL (events/{session_id}.jsonl)\n4. Create Blackboard Frame (BlackboardFrames.put_frame)\n5. Check Snapshot Trigger (seq % 25 == 0)\n6. PUEL Integration (log to unified error system)"]
 ```
 
 ---
@@ -253,154 +118,52 @@
 
 ### Complete Request Processing Flow
 
-```
-User Request
-    │
-    │ %{type, payload, context}
-    │
-    ▼
-┌──────────────────────────────────────┐
-│  Orchestrator.dispatch/1             │
-│  • Validate request structure        │
-│  • Check required keys               │
-└───────────────┬──────────────────────┘
-                │
-                │ Request Valid
-                │
-                ▼
-┌──────────────────────────────────────┐
-│  Session Creation                    │
-│  • Generate UUID v7                  │
-│  • Create Session struct             │
-│  • Set status → :running             │
-│  • Sequence: Sequencer.next_session()│
-└───────────────┬──────────────────────┘
-                │
-                ├─────────────────────────────┐
-                │                             │
-                ▼                             ▼
-┌──────────────────────────┐    ┌─────────────────────────┐
-│  EventWriter             │    │  BlackboardFrames       │
-│  • Write :session_started│    │  • Create session frame │
-│  • Append to JSONL       │    │  • ETS insertion        │
-│  • PUEL integration      │    │  • PubSub broadcast     │
-└───────────────┬──────────┘    └─────────────┬───────────┘
-                │                             │
-                └──────────────┬──────────────┘
-                               │
-                               ▼
-┌──────────────────────────────────────┐
-│  Job Planning                        │
-│  • Determine job types               │
-│  • Create Job structs                │
-│  • Assign sequence numbers           │
-└───────────────┬──────────────────────┘
-                │
-                │ Jobs = [job1, job2, job3]
-                │
-                ▼
-┌──────────────────────────────────────┐
-│  Job Execution Loop                  │
-│  Enum.reduce(jobs, state, fn)        │
-└───────────────┬──────────────────────┘
-                │
-        ┌───────┴────────┐
-        │                │
-        ▼                ▼
-    IR Job           PVM Job
-        │                │
-        ▼                ▼
-┌───────────────┐  ┌──────────────┐
-│ IRExecutor    │  │ PVMExecutor  │
-│ • Retry policy│  │ • Circuit Br.│
-│ • IR.Engine   │  │ • PVM.exec   │
-│ • 7 stages    │  │ • 6 steps    │
-└───────┬───────┘  └───────┬──────┘
-        │                  │
-        │                  │
-        ├──────────────────┘
-        │
-        ▼
-┌──────────────────────────────────────┐
-│  Artifact Generation                 │
-│  • Artifact.new(...)                 │
-│  • Calculate SHA-256 checksum        │
-│  • Create metadata                   │
-└───────────────┬──────────────────────┘
-                │
-                ├─────────────────────────────┐
-                │                             │
-                ▼                             ▼
-┌──────────────────────────┐    ┌─────────────────────────┐
-│  EventWriter             │    │  BlackboardFrames       │
-│  • :artifact_created     │    │  • Create artifact frame│
-│  • :job_completed        │    │  • Update latest        │
-└───────────────┬──────────┘    └─────────────┬───────────┘
-                │                             │
-                └──────────────┬──────────────┘
-                               │
-                               ▼
-┌──────────────────────────────────────┐
-│  Session Completion                  │
-│  • Update status → :completed        │
-│  • Calculate execution_time_ms       │
-│  • Log :session_completed            │
-└───────────────┬──────────────────────┘
-                │
-                ├──────────────┬────────────────┐
-                │              │                │
-                ▼              ▼                ▼
-    ┌───────────────┐ ┌──────────────┐ ┌──────────────┐
-    │ SnapshotMgr   │ │ Telemetry    │ │  Response    │
-    │ (if seq%25==0)│ │ Broadcast    │ │  Generation  │
-    └───────────────┘ └──────────────┘ └──────┬───────┘
-                                              │
-                                              ▼
-                        {:ok, %{session: s, jobs: j, artifacts: a}}
+```mermaid
+graph TD
+    UR["User Request\n{type, payload, context}"] --> DISP
+    DISP["Orchestrator.dispatch/1\n• Validate request structure\n• Check required keys"] -->|Request Valid| SESS
+    SESS["Session Creation\n• Generate UUID v7\n• Create Session struct\n• Set status → :running\n• Sequence: Sequencer.next_session()"] --> EW2
+    SESS --> BF2
+    EW2["EventWriter\n• Write :session_started\n• Append to JSONL\n• PUEL integration"]
+    BF2["BlackboardFrames\n• Create session frame\n• ETS insertion\n• PubSub broadcast"]
+    EW2 --> JP2
+    BF2 --> JP2
+    JP2["Job Planning\n• Determine job types\n• Create Job structs\n• Assign sequence numbers"]
+
+    JP2 -->|Jobs Planned| JOBLOOP["Job Execution Loop\nEnum.reduce(jobs, state, fn)"]
+    JOBLOOP --> IRJ["IR Job"] --> IRX2["IRExecutor\n• Retry policy\n• IR.Engine\n• 7 stages"]
+    JOBLOOP --> PVJ["PVM Job"] --> PVX2["PVMExecutor\n• Circuit Breaker\n• PVM.exec\n• 6 steps"]
+    IRX2 --> ARTG
+    PVX2 --> ARTG
+    ARTG["Artifact Generation\n• Artifact.new\n• SHA-256 checksum\n• Create metadata"]
+    ARTG --> EW3["EventWriter\n• :artifact_created\n• :job_completed"]
+    ARTG --> BF3["BlackboardFrames\n• Create artifact frame\n• Update latest"]
+    EW3 --> SCOMP
+    BF3 --> SCOMP
+    SCOMP["Session Completion\n• Status → :completed\n• Calculate execution_time_ms\n• Log :session_completed"]
+    SCOMP --> SNAP["SnapshotMgr\n(if seq%25==0)"]
+    SCOMP --> TELEM["Telemetry Broadcast"]
+    SCOMP --> RESP["Response Generation"]
+    RESP --> RESULT["{:ok, %{session, jobs, artifacts}}"]
 ```
 
 ### Event Sourcing Data Flow
 
-```
-┌──────────────────────────────────────────────────────────────┐
-│                    WRITE PATH (Command Side)                 │
-└──────────────────────────────────────────────────────────────┘
-                                │
-                ┌───────────────┼────────────────┐
-                │               │                │
-                ▼               ▼                ▼
-        Event Creation   Blackboard Update   Snapshot Check
-                │               │                │
-                │               │                │
-                ▼               ▼                ▼
-        ┌──────────────┐ ┌──────────────┐ ┌──────────────┐
-        │events.jsonl  │ │  ETS Tables  │ │snapshots/*.etf│
-        │              │ │              │ │              │
-        │ Session-001: │ │ Session-001: │ │ Session-001: │
-        │  seq: 1      │ │  latest: 25  │ │  seq: 25     │
-        │  seq: 2      │ │  frames: [..]│ │  state: %{}  │
-        │  seq: ...    │ │              │ │              │
-        │  seq: 25     │ │              │ │              │
-        └──────────────┘ └──────────────┘ └──────────────┘
-                │               │                │
-                │               │                │
-                └───────────────┼────────────────┘
-                                │
-┌──────────────────────────────────────────────────────────────┐
-│                    READ PATH (Query Side)                    │
-└──────────────────────────────────────────────────────────────┘
-                                │
-                ┌───────────────┼────────────────┐
-                │               │                │
-                ▼               ▼                ▼
-        Latest Frame      Session Frames    Replay Events
-                │               │                │
-                │               │                │
-                ▼               ▼                ▼
-        ┌──────────────┐ ┌──────────────┐ ┌──────────────┐
-        │  Monitoring  │ │  Real-time   │ │   Recovery   │
-        │  Dashboards  │ │   Updates    │ │   Replay     │
-        └──────────────┘ └──────────────┘ └──────────────┘
+```mermaid
+graph TD
+    subgraph WRITE["Write Path (Command Side)"]
+        EC["Event Creation"] --> JSONLW["events.jsonl\nSession-001: seq 1,2,...,25"]
+        BU["Blackboard Update"] --> ETSW["ETS Tables\nSession-001: latest=25, frames"]
+        SC2["Snapshot Check"] --> SNAP2["snapshots/*.etf\nSession-001: seq=25, state"]
+    end
+
+    subgraph READ["Read Path (Query Side)"]
+        LF["Latest Frame"] --> MD["Monitoring Dashboards"]
+        SF["Session Frames"] --> RT["Real-time Updates"]
+        RE["Replay Events"] --> RR["Recovery/Replay"]
+    end
+
+    WRITE --> READ
 ```
 
 ---
@@ -409,76 +172,44 @@ User Request
 
 ### Orchestrator Supervision Hierarchy
 
-```
-Application.start/2
-    │
-    └─── Prismatic.Application (Supervisor, :one_for_one)
-            │
-            ├─── Prismatic.Repo (Ecto.Repo)
-            │
-            ├─── Phoenix.PubSub (PrismaticPubSub)
-            │
-            ├─── Sequencer Initialization (Task)
-            │    └─── Sequencer.init() → Creates ETS tables
-            │
-            └─── Orchestrator.Supervisor (:one_for_one)
-                    │
-                    ├─── EventWriter.Supervisor (:one_for_one)
-                    │    ├─── EventWriter (GenServer)
-                    │    ├─── SnapshotManager (GenServer)
-                    │    └─── ReplayManager (GenServer)
-                    │
-                    ├─── BlackboardFrames.Supervisor (:one_for_one)
-                    │    ├─── Blackboard (ETS Manager)
-                    │    └─── TelemetryBroadcaster (GenServer)
-                    │
-                    ├─── Execution.Supervisor (:one_for_one)
-                    │    ├─── IRExecutor (GenServer)
-                    │    ├─── PVMExecutor (GenServer)
-                    │    └─── ErrorHandler (GenServer)
-                    │
-                    └─── Monitoring.Supervisor (:one_for_one)
-                         ├─── HealthMonitor (GenServer)
-                         └─── MetricsCollector (GenServer)
+```mermaid
+graph TD
+    APP["Application.start/2"] --> PA["Prismatic.Application\nSupervisor :one_for_one"]
+    PA --> REPO["Prismatic.Repo\nEcto.Repo"]
+    PA --> PUBSUB["Phoenix.PubSub\nPrismaticPubSub"]
+    PA --> SEQ["Sequencer Initialization (Task)\nSequencer.init() → Creates ETS tables"]
+    PA --> ORCH_SUP["Orchestrator.Supervisor\n:one_for_one"]
+
+    ORCH_SUP --> EW_SUP["EventWriter.Supervisor\n:one_for_one"]
+    EW_SUP --> EWG["EventWriter (GenServer)"]
+    EW_SUP --> SMG["SnapshotManager (GenServer)"]
+    EW_SUP --> RMG["ReplayManager (GenServer)"]
+
+    ORCH_SUP --> BB_SUP["BlackboardFrames.Supervisor\n:one_for_one"]
+    BB_SUP --> BBM["Blackboard (ETS Manager)"]
+    BB_SUP --> TBG["TelemetryBroadcaster (GenServer)"]
+
+    ORCH_SUP --> EX_SUP["Execution.Supervisor\n:one_for_one"]
+    EX_SUP --> IRG["IRExecutor (GenServer)"]
+    EX_SUP --> PVG["PVMExecutor (GenServer)"]
+    EX_SUP --> EHG["ErrorHandler (GenServer)"]
+
+    ORCH_SUP --> MON_SUP["Monitoring.Supervisor\n:one_for_one"]
+    MON_SUP --> HMG["HealthMonitor (GenServer)"]
+    MON_SUP --> MCG["MetricsCollector (GenServer)"]
 ```
 
 ### Process Lifecycle
 
-```
-Session Request
-    │
-    ▼
-┌──────────────────────────────────────┐
-│  Orchestrator.dispatch/1             │
-│  (Runs in caller process)            │
-└───────────────┬──────────────────────┘
-                │
-                ├─────────────────────────────────────┐
-                │                                     │
-                ▼                                     ▼
-    ┌─────────────────────┐              ┌─────────────────────┐
-    │  EventWriter        │              │  BlackboardFrames   │
-    │  (GenServer call)   │              │  (ETS direct)       │
-    │  • Async write      │              │  • Sync insert      │
-    │  • JSONL append     │              │  • Fast <1ms        │
-    └─────────────────────┘              └─────────────────────┘
-                │                                     │
-                │                                     │
-                ▼                                     ▼
-    ┌─────────────────────┐              ┌─────────────────────┐
-    │  IR.Engine.run/2    │              │  PVM.execute/2      │
-    │  (Synchronous)      │              │  (Synchronous)      │
-    │  • 7-stage analysis │              │  • 6 workflow steps │
-    │  • Result returned  │              │  • Result returned  │
-    └─────────────────────┘              └─────────────────────┘
-                │                                     │
-                └─────────────────┬───────────────────┘
-                                  │
-                                  ▼
-                    ┌──────────────────────────┐
-                    │  Response to Caller      │
-                    │  {:ok, result}           │
-                    └──────────────────────────┘
+```mermaid
+graph TD
+    SR["Session Request"] --> DISP2["Orchestrator.dispatch/1\nRuns in caller process"]
+    DISP2 --> EWC["EventWriter (GenServer call)\n• Async write\n• JSONL append"]
+    DISP2 --> BFC["BlackboardFrames (ETS direct)\n• Sync insert\n• Fast <1ms"]
+    EWC --> IRR["IR.Engine.run/2 (Synchronous)\n• 7-stage analysis\n• Result returned"]
+    BFC --> PVR["PVM.execute/2 (Synchronous)\n• 6 workflow steps\n• Result returned"]
+    IRR --> RESP2["{:ok, result}"]
+    PVR --> RESP2
 ```
 
 ---
@@ -487,99 +218,39 @@ Session Request
 
 ### Event Lifecycle
 
-```
-1. Event Creation
-   │
-   ├─ Generate Sequence: Sequencer.next_session_event(session_id)
-   │  └─ ETS atomic counter → seq = 1, 2, 3, ...
-   │
-   ├─ Build Event Record:
-   │  %{
-   │    event_type: :session_started | :job_started | ...,
-   │    session_id: "01JD5GH7K8P2M3N4Q5R6S7T8U9",
-   │    seq: 1,
-   │    timestamp: ~U[2025-11-26 10:00:00Z],
-   │    data: %{...}
-   │  }
-   │
-   └─ Serialize to JSON:
-      "{\"event_type\":\"session_started\",...}\n"
+```mermaid
+graph TD
+    EC["1. Event Creation"]
+    EC --> GS["Generate Sequence\nSequencer.next_session_event(session_id)"]
+    GS --> ETC["ETS atomic counter\nseq = 1, 2, 3, ..."]
+    EC --> BR["Build Event Record\n%{event_type, session_id, seq, timestamp, data}"]
+    EC --> SJ["Serialize to JSON\n'{\"event_type\":\"session_started\",...}'"]
 
-2. Persistence
-   │
-   ├─ Write to JSONL File:
-   │  storage/orchestrator/events/{session_id}.jsonl
-   │  └─ Append-only, never modify existing events
-   │
-   ├─ Create Blackboard Frame:
-   │  BlackboardFrames.put_frame(frame)
-   │  └─ ETS insertion for real-time coordination
-   │
-   └─ PUEL Integration:
-      Log to unified error system for monitoring
+    PE["2. Persistence"]
+    PE --> WJ["Write to JSONL File\nstorage/orchestrator/events/{session_id}.jsonl\nAppend-only, never modify"]
+    PE --> CB["Create Blackboard Frame\nBlackboardFrames.put_frame(frame)\nETS insertion for real-time coordination"]
+    PE --> PU["PUEL Integration\nLog to unified error system for monitoring"]
 
-3. Snapshot Check
-   │
-   ├─ Check Trigger: if seq % 25 == 0
-   │
-   └─ Create Snapshot:
-      SnapshotManager.create_snapshot(session_id, state, seq)
-      └─ Compress state to ETF format
-      └─ Write to: snapshots/{session_id}/snapshot_{seq}.etf
+    SC["3. Snapshot Check"]
+    SC --> CT["Check Trigger\nif seq % 25 == 0"]
+    CT --> CS["Create Snapshot\nSnapshotManager.create_snapshot(session_id, state, seq)\nCompress to ETF → snapshots/{session_id}/snapshot_{seq}.etf"]
 
-4. Broadcasting
-   │
-   ├─ PubSub Broadcast:
-   │  Phoenix.PubSub.broadcast("orchestrator:session:#{session_id}", {:frame_update, frame})
-   │
-   └─ Telemetry Emission:
-      :telemetry.execute([:orchestrator, :event, :written], %{seq: seq}, %{event_type: event_type})
+    BC["4. Broadcasting"]
+    BC --> PS["PubSub Broadcast\nPhoenix.PubSub.broadcast('orchestrator:session:{id}', {:frame_update, frame})"]
+    BC --> TE["Telemetry Emission\n:telemetry.execute([:orchestrator, :event, :written], %{seq}, %{event_type})"]
+
+    EC --> PE --> SC --> BC
 ```
 
 ### Replay and Recovery
 
-```
-Recovery Request
-    │
-    ▼
-┌──────────────────────────────────────┐
-│  1. Load Latest Snapshot             │
-│     SnapshotManager.load_latest()    │
-│     → snapshot at seq = 25           │
-└───────────────┬──────────────────────┘
-                │
-                ▼
-┌──────────────────────────────────────┐
-│  2. Read Events Since Snapshot       │
-│     EventWriter.read_events_since()  │
-│     → events 26, 27, 28, ...         │
-└───────────────┬──────────────────────┘
-                │
-                ▼
-┌──────────────────────────────────────┐
-│  3. Replay Events                    │
-│     ReplayManager.replay_events()    │
-│                                      │
-│     state = snapshot.state           │
-│     for event in events_since:       │
-│       state = apply_event(state, e)  │
-└───────────────┬──────────────────────┘
-                │
-                ▼
-┌──────────────────────────────────────┐
-│  4. Verify Final State               │
-│     • Check session.id matches       │
-│     • Verify artifact checksums      │
-│     • Compare with latest frame      │
-└───────────────┬──────────────────────┘
-                │
-                ▼
-┌──────────────────────────────────────┐
-│  5. Restore Coordination State       │
-│     • Recreate blackboard frames     │
-│     • Update ETS tables              │
-│     • Resume execution if needed     │
-└──────────────────────────────────────┘
+```mermaid
+graph TD
+    RR2["Recovery Request"] --> S1["1. Load Latest Snapshot\nSnapshotManager.load_latest()\n→ snapshot at seq=25"]
+    S1 --> S2["2. Read Events Since Snapshot\nEventWriter.read_events_since()\n→ events 26, 27, 28, ..."]
+    S2 --> S3["3. Replay Events\nReplayManager.replay_events()\nstate = snapshot.state\nfor event: state = apply_event(state, e)"]
+    S3 --> S4["4. Verify Final State\n• Check session.id matches\n• Verify artifact checksums\n• Compare with latest frame"]
+    S4 --> S5["5. Restore Coordination State\n• Recreate blackboard frames\n• Update ETS tables\n• Resume execution if needed"]
 ```
 
 ---
@@ -588,82 +259,36 @@ Recovery Request
 
 ### Internal Integration
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                    ORCHESTRATOR                             │
-└─────────────────────────────────────────────────────────────┘
-                                │
-                ┌───────────────┼───────────────┐
-                │               │               │
-                ▼               ▼               ▼
-        ┌──────────────┐ ┌──────────────┐ ┌──────────────┐
-        │  IR.Engine   │ │     PVM      │ │ Investigations│
-        │  (7 stages)  │ │  (6 steps)   │ │  Workflow    │
-        └──────┬───────┘ └──────┬───────┘ └──────┬───────┘
-               │                │                │
-               │                │                │
-               ▼                ▼                ▼
-        ┌──────────────┐ ┌──────────────┐ ┌──────────────┐
-        │  Blackboard  │ │    ETS       │ │  PostgreSQL  │
-        │   Frames     │ │   Storage    │ │   Storage    │
-        └──────────────┘ └──────────────┘ └──────────────┘
+```mermaid
+graph TD
+    OI["Orchestrator"] --> IRE2["IR.Engine (7 stages)"]
+    OI --> PVM2["PVM (6 steps)"]
+    OI --> INV["Investigations Workflow"]
+    IRE2 --> BBF["Blackboard Frames"]
+    PVM2 --> ETSST["ETS Storage"]
+    INV --> PGST["PostgreSQL Storage"]
 ```
 
 ### External Integration
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                 EXTERNAL SYSTEMS                            │
-└─────────────────────────────────────────────────────────────┘
-                                │
-                ┌───────────────┼───────────────┐
-                │               │               │
-                ▼               ▼               ▼
-        ┌──────────────┐ ┌──────────────┐ ┌──────────────┐
-        │  LiveView    │ │     MCP      │ │  Monitoring  │
-        │  Real-time   │ │  Servers     │ │   Systems    │
-        │   Updates    │ │              │ │              │
-        └──────┬───────┘ └──────┬───────┘ └──────┬───────┘
-               │                │                │
-               │                │                │
-               ▼                ▼                ▼
-        ┌──────────────┐ ┌──────────────┐ ┌──────────────┐
-        │  PubSub      │ │  Blackboard  │ │  Telemetry   │
-        │  Subscribe   │ │   Frames     │ │   Events     │
-        └──────────────┘ └──────────────┘ └──────────────┘
+```mermaid
+graph TD
+    EXT["External Systems"] --> LV2["LiveView Real-time Updates"]
+    EXT --> MCPS["MCP Servers"]
+    EXT --> MON2["Monitoring Systems"]
+    LV2 --> PS2["PubSub Subscribe"]
+    MCPS --> BBF2["Blackboard Frames"]
+    MON2 --> TEL2["Telemetry Events"]
 ```
 
 ### MCP Integration Flow
 
-```
-Orchestrator Session Start
-    │
-    ▼
-┌──────────────────────────────────────┐
-│  EventWriter.write_event()           │
-│  :session_started                    │
-└───────────────┬──────────────────────┘
-                │
-                ▼
-┌──────────────────────────────────────┐
-│  BlackboardFrames.create_session_f...│
-│  • Create ETS frame                  │
-│  • Broadcast to PubSub               │
-└───────────────┬──────────────────────┘
-                │
-                ▼
-┌──────────────────────────────────────┐
-│  MCP Server Receives PubSub Event    │
-│  Topic: "orchestrator:session:..."   │
-│  Message: {:frame_update, frame}     │
-└───────────────┬──────────────────────┘
-                │
-                ▼
-┌──────────────────────────────────────┐
-│  MCP Tools Query Blackboard          │
-│  blackboard.get("orchestrator:...")  │
-│  → Get latest session state          │
-└──────────────────────────────────────┘
+```mermaid
+graph TD
+    OSS["Orchestrator Session Start"] --> EWW["EventWriter.write_event()\n:session_started"]
+    EWW --> BBF3["BlackboardFrames.create_session_frame\n• Create ETS frame\n• Broadcast to PubSub"]
+    BBF3 --> MCPR["MCP Server Receives PubSub Event\nTopic: orchestrator:session:...\nMessage: {:frame_update, frame}"]
+    MCPR --> MCPQ["MCP Tools Query Blackboard\nblackboard.get(orchestrator:...)\n→ Get latest session state"]
 ```
 
 ---
@@ -672,87 +297,37 @@ Orchestrator Session Start
 
 ### Session State Machine
 
-```
-                    ┌──────────┐
-                    │  PENDING │
-                    └─────┬────┘
-                          │
-              dispatch()  │
-                          │
-                          ▼
-                    ┌──────────┐
-           ┌────────│ RUNNING  │────────┐
-           │        └─────┬────┘        │
-           │              │             │
-   error   │   success    │             │ timeout
-           │              │             │
-           ▼              ▼             ▼
-      ┌────────┐    ┌──────────┐  ┌─────────┐
-      │ FAILED │    │COMPLETED │  │ TIMEOUT │
-      └────────┘    └──────────┘  └─────────┘
-           │              │             │
-           │              │             │
-           └──────────────┼─────────────┘
-                          │
-                          ▼
-                    ┌──────────┐
-                    │ ARCHIVED │
-                    └──────────┘
+```mermaid
+stateDiagram-v2
+    [*] --> PENDING
+    PENDING --> RUNNING : dispatch()
+    RUNNING --> FAILED : error
+    RUNNING --> COMPLETED : success
+    RUNNING --> TIMEOUT : timeout
+    FAILED --> ARCHIVED
+    COMPLETED --> ARCHIVED
+    TIMEOUT --> ARCHIVED
 ```
 
 ### Job State Machine
 
-```
-      ┌──────────┐
-      │  PENDING │
-      └─────┬────┘
-            │
-   start()  │
-            │
-            ▼
-      ┌──────────┐
-      │ RUNNING  │
-      └─────┬────┘
-            │
-    ┌───────┼───────┐
-    │               │
-    ▼               ▼
-┌────────┐    ┌──────────┐
-│ FAILED │    │COMPLETED │
-└────────┘    └──────────┘
+```mermaid
+stateDiagram-v2
+    [*] --> PENDING
+    PENDING --> RUNNING : start()
+    RUNNING --> FAILED
+    RUNNING --> COMPLETED
 ```
 
 ### Circuit Breaker State Machine
 
-```
-            ┌────────────┐
-      ┌─────│   CLOSED   │◀─────┐
-      │     │  (Normal)  │      │
-      │     └──────┬─────┘      │
-      │            │            │
-      │   failure  │            │ success_threshold
-      │   count    │            │ reached
-      │   >= 5     │            │
-      │            │            │
-      │            ▼            │
-      │     ┌────────────┐     │
-      │     │    OPEN    │     │
-      │     │  (Failing) │     │
-      │     └──────┬─────┘     │
-      │            │            │
-      │   timeout  │            │
-      │   (5 min)  │            │
-      │            │            │
-      │            ▼            │
-      │     ┌────────────┐     │
-      └────▶│ HALF-OPEN  │─────┘
-            │  (Testing) │
-            └────────────┘
-                   │
-                   │ failure
-                   │
-                   ▼
-            Back to OPEN
+```mermaid
+stateDiagram-v2
+    [*] --> CLOSED
+    CLOSED --> OPEN : failure_count >= 5
+    OPEN --> HALF_OPEN : timeout (5 min)
+    HALF_OPEN --> CLOSED : success_threshold reached
+    HALF_OPEN --> OPEN : failure
 ```
 
 ---
