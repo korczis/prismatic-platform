@@ -159,7 +159,7 @@ defmodule PrismaticWeb.AcademyComponents do
       <div class="px-6 pb-6">
         <div class="flex items-center gap-3">
           <.link
-            navigate={~p"/academy/topics/#{@topic.slug}"}
+            navigate={~p"/hub/academy/cases/#{@topic.slug}"}
             class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors"
           >
             <.icon name="hero-play" class="w-4 h-4" /> Start Learning
@@ -223,7 +223,7 @@ defmodule PrismaticWeb.AcademyComponents do
       <div class="flex items-center gap-3 flex-shrink-0">
         <.estimated_duration duration={@topic.estimated_duration} />
         <.link
-          navigate={~p"/academy/topics/#{@topic.slug}"}
+          navigate={~p"/hub/academy/cases/#{@topic.slug}"}
           class="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors"
         >
           <.icon name="hero-play" class="w-3.5 h-3.5" /> Start
@@ -266,7 +266,7 @@ defmodule PrismaticWeb.AcademyComponents do
               </td>
               <td class="px-6 py-4">
                 <.link
-                  navigate={~p"/academy/topics/#{topic.slug}"}
+                  navigate={~p"/hub/academy/cases/#{topic.slug}"}
                   class="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors"
                 >
                   <.icon name="hero-play" class="w-3.5 h-3.5" /> Start

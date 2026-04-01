@@ -184,7 +184,11 @@ defmodule PrismaticWeb.Skills.DashboardLive do
         </div>
       </div>
       <div class="flex items-center justify-between">
-        <.link navigate={~p"/skills/#{@skill.slug}"} class="text-indigo-400 hover:text-indigo-300 text-sm font-medium">
+        <.link
+          href="#"
+          title={"Skill details: #{@skill.slug} (route pending)"}
+          class="text-indigo-400 hover:text-indigo-300 text-sm font-medium"
+        >
           View Details →
         </.link>
         <button class="btn-primary text-sm" phx-click="execute_skill" phx-value-skill={@skill.slug}>
@@ -215,7 +219,9 @@ defmodule PrismaticWeb.Skills.DashboardLive do
           </div>
         </div>
         <div class="flex items-center space-x-3">
-          <.link navigate={~p"/skills/#{@skill.slug}"} class="btn-secondary text-sm">Details</.link>
+          <.link href="#" title={"Skill details: #{@skill.slug} (route pending)"} class="btn-secondary text-sm">
+            Details
+          </.link>
           <button class="btn-primary text-sm" phx-click="execute_skill" phx-value-skill={@skill.slug}>
             Execute
           </button>

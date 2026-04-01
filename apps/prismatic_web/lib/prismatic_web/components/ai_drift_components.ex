@@ -233,11 +233,13 @@ defmodule PrismaticWeb.Components.AiDriftComponents do
   attr :policy, :map, required: true
 
   def policy_status_item(assigns) do
+    assigns = assign(assigns, :derived_status, if(Map.get(assigns.policy, :active, true), do: :active, else: :inactive))
+
     ~H"""
     <div class="p-3 bg-gray-700 rounded-lg">
       <div class="flex items-center justify-between mb-2">
         <div class="font-medium text-white">{@policy.name}</div>
-        <.policy_status_badge status={@policy.status} />
+        <.policy_status_badge status={@derived_status} />
       </div>
       <div class="text-sm text-gray-400">
         Version: {@policy.version} |

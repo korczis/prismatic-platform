@@ -36,7 +36,7 @@ defmodule PrismaticWeb.Components.OpsComponents do
             </div>
             <h3 class="text-lg font-semibold text-white mb-1">
               <.link
-                navigate={~p"/ops/#{@operation.id}"}
+                navigate={~p"/hub/ops/operation/#{@operation.id}"}
                 class="hover:text-indigo-600 hover:text-indigo-400 transition-colors"
               >
                 {@operation.name}
@@ -99,7 +99,7 @@ defmodule PrismaticWeb.Components.OpsComponents do
             <% end %>
           </div>
           <.link
-            navigate={~p"/ops/#{@operation.id}"}
+            navigate={~p"/hub/ops/operation/#{@operation.id}"}
             class="text-sm font-medium text-indigo-600 hover:text-indigo-500 text-indigo-400 hover:text-indigo-300"
           >
             View Details →
@@ -431,7 +431,7 @@ defmodule PrismaticWeb.Components.OpsComponents do
                   <div>
                     <div class="text-sm font-medium text-white">
                       <.link
-                        navigate={~p"/ops/#{operation.id}"}
+                        navigate={~p"/hub/ops/operation/#{operation.id}"}
                         class="hover:text-indigo-600 hover:text-indigo-400"
                       >
                         {operation.name}
@@ -459,7 +459,7 @@ defmodule PrismaticWeb.Components.OpsComponents do
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                 <.link
-                  navigate={~p"/ops/#{operation.id}"}
+                  navigate={~p"/hub/ops/operation/#{operation.id}"}
                   class="text-indigo-600 hover:text-indigo-900 text-indigo-400 hover:text-indigo-300"
                 >
                   View

@@ -166,12 +166,22 @@ defmodule PrismaticWeb.AiDrift.DashboardLive do
     {:noreply, socket}
   end
 
+  def handle_info({:telemetry_event, [:ai_drift, :calibration, :update], _measurements, _metadata}, socket) do
+    # Refresh calibration metrics on calibration update events
+    {:noreply, assign_dashboard_data(socket)}
+  end
+
   def handle_info(:update_dashboard, socket) do
     if socket.assigns.auto_refresh do
       schedule_update()
     end
 
     {:noreply, assign_dashboard_data(socket)}
+  end
+
+  # Catch-all for unexpected messages to prevent LiveView crashes
+  def handle_info(_msg, socket) do
+    {:noreply, socket}
   end
 
   # Template rendering
@@ -289,7 +299,7 @@ defmodule PrismaticWeb.AiDrift.DashboardLive do
       |> assign(:real_time_detections, dashboard_data.recent_detections)
       |> assign(:loading, false)
     rescue
-      e ->
+      e in [DBConnection.ConnectionError, Ecto.QueryError, ArgumentError, RuntimeError, KeyError] ->
         Logger.warning("AI Drift dashboard data load failed: #{inspect(e)}")
 
         empty_data = %{

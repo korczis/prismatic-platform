@@ -228,12 +228,12 @@ defmodule PrismaticWeb.Auth.LoginLive do
                       </label>
                     </div>
                   </div>
-                  <a
-                    href="#"
-                    class="text-sm font-medium text-blue-600 hover:underline text-blue-400"
+                  <span
+                    class="text-sm font-medium text-gray-500 cursor-not-allowed"
+                    title="Password reset is not yet available"
                   >
                     Forgot password?
-                  </a>
+                  </span>
                 </div>
                 
     <!-- Submit Button -->

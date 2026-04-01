@@ -303,7 +303,7 @@ defmodule PrismaticWeb.LLM.RoomLive do
 
   defp handle_slash_command("/quit", socket) do
     # Navigate back to hub
-    {:noreply, push_navigate(socket, to: ~p"/llm/#{socket.assigns.provider}")}
+    {:noreply, push_navigate(socket, to: ~p"/hub/llm/dashboard")}
   end
 
   defp handle_slash_command(unknown_command, socket) do
@@ -536,7 +536,7 @@ defmodule PrismaticWeb.LLM.RoomLive do
         <div class="p-4 border-b border-gray-700 flex items-center justify-between">
           <div class="flex items-center space-x-3">
             <.link
-              navigate={~p"/llm/#{@provider}"}
+              navigate={~p"/hub/llm/dashboard"}
               class="text-gray-400 hover:text-gray-100 transition-colors"
             >
               <svg

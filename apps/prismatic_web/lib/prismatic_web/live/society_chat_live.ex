@@ -155,7 +155,7 @@ defmodule PrismaticWeb.SocietyChatLive do
           <h1 class="text-3xl font-bold text-white mb-6">Agent Societies</h1>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <%= for society <- @societies do %>
-              <.link navigate={~p"/societies/#{society.id}/chat"} class="block">
+              <.link navigate={~p"/hub/societies/#{society.id}/room"} class="block">
                 <div class="bg-white/[0.03] rounded-lg shadow-sm p-6 hover:shadow-md transition">
                   <h3 class="text-xl font-semibold text-white">
                     #{society.name}

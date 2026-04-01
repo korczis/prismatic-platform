@@ -250,19 +250,19 @@ defmodule PrismaticWeb.Auth.RegisterLive do
                   <div class="ml-3 text-sm">
                     <label for="user_terms_accepted" class="font-light text-gray-400">
                       Souhlasím s
-                      <a
-                        class="font-medium text-blue-600 hover:underline text-blue-400"
-                        href="#"
+                      <span
+                        class="font-medium text-blue-600 text-blue-400"
+                        title="Terms of Service (document pending)"
                       >
                         Podmínkami používání
-                      </a>
+                      </span>
                       a
-                      <a
-                        class="font-medium text-blue-600 hover:underline text-blue-400"
-                        href="#"
+                      <span
+                        class="font-medium text-blue-600 text-blue-400"
+                        title="Privacy Policy (document pending)"
                       >
                         Zásadami ochrany osobních údajů
-                      </a>
+                      </span>
                     </label>
                   </div>
                 </div>

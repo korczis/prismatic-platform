@@ -30,7 +30,7 @@ defmodule PrismaticWeb.DD.IntakeCaseShowLive do
         {:ok,
          socket
          |> put_flash(:error, "Case not found.")
-         |> push_navigate(to: ~p"/hub/dd/intake")}
+         |> push_navigate(to: ~p"/hub/dd/capital")}
     end
   end
 
@@ -188,7 +188,7 @@ defmodule PrismaticWeb.DD.IntakeCaseShowLive do
       
     <!-- Navigation -->
       <div class="mt-6 flex justify-between">
-        <.link navigate={~p"/hub/dd/intake"} class="text-sm text-blue-600 hover:text-blue-800">
+        <.link navigate={~p"/hub/dd/capital"} class="text-sm text-blue-600 hover:text-blue-800">
           New Intake
         </.link>
         <.link navigate={~p"/hub/dd"} class="text-sm text-gray-500 hover:text-gray-700">
