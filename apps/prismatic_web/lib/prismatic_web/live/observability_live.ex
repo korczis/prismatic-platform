@@ -482,7 +482,7 @@ defmodule PrismaticWeb.ObservabilityLive do
   def handle_event("resolve_alert", %{"id" => alert_id, "note" => note}, socket) do
     session_id = socket.assigns.session_id
     user_id = get_user_id(socket)
-    resolution_note = if note == "", do: nil, else: note
+    resolution_note = if note != "", do: note
 
     case Engine.resolve_alert(alert_id, user_id, resolution_note) do
       {:ok, alert} ->

@@ -473,9 +473,10 @@ defmodule PrismaticWeb.Contexts.PromptVersions do
         updated_by: updated_by
       }
 
-      case prompt
-           |> Prompt.update_changeset(rollback_attrs)
-           |> Repo.update() do
+      prompt
+      |> Prompt.update_changeset(rollback_attrs)
+      |> Repo.update()
+      |> case do
         {:ok, updated_prompt} ->
           # Create a new version for the rollback
           rollback_version_number = get_next_version(prompt.id, :patch)

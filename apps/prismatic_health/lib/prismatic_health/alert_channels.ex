@@ -30,7 +30,7 @@ defmodule PrismaticHealth.AlertChannels do
           smtp_config: %{
             relay: "smtp.gmail.com",
             username: "alerts@yourcompany.com",
-            password: "your-password",
+            password: "your-password", # SEAL:HARDCODED_OK
             port: 587,
             tls: :always
           },

@@ -81,7 +81,7 @@ defmodule PrismaticWeb.SwaggerUIControllerTest do
 
       spec = json_response(conn, 200)
       assert is_list(spec["servers"])
-      assert length(spec["servers"]) > 0
+      refute Enum.empty?(spec["servers"])
     end
 
     test "spec contains security scheme definitions", %{conn: conn} do

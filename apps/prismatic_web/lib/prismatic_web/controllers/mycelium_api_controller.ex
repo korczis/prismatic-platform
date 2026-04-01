@@ -425,7 +425,7 @@ defmodule PrismaticWeb.MyceliumApiController do
       %{
         editor: editor,
         success: result == :ok,
-        error: if(result == :ok, do: nil, else: inspect(result))
+        error: if(result != :ok, do: inspect(result))
       }
     end)
   end

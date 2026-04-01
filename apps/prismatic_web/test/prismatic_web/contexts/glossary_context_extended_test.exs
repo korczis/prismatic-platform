@@ -28,7 +28,7 @@ defmodule PrismaticWeb.Contexts.GlossaryContextExtendedTest do
     test "returns {:ok, term} for existing term" do
       terms = GlossaryContext.list_glossary_terms()
 
-      if length(terms) > 0 do
+      if not Enum.empty?(terms) do
         first = hd(terms)
         assert {:ok, term} = GlossaryContext.get_term_by_slug(first.id)
         assert term.id == first.id
@@ -264,7 +264,7 @@ defmodule PrismaticWeb.Contexts.GlossaryContextExtendedTest do
     test "all expected fields are present with atom keys" do
       terms = GlossaryContext.list_glossary_terms()
 
-      if length(terms) > 0 do
+      if not Enum.empty?(terms) do
         term = hd(terms)
 
         expected_fields = [

@@ -498,7 +498,7 @@ defmodule PrismaticWeb.DevTools.BenchmarkRunnerTest do
       # Each app should have valid benchmark files
       Enum.each(grouped_by_app, fn {app, app_files} ->
         assert is_binary(app)
-        assert length(app_files) > 0
+        refute Enum.empty?(app_files)
 
         Enum.each(app_files, fn file ->
           assert file.app == app

@@ -454,9 +454,10 @@ defmodule PrismaticWeb.CustomerDiscovery.FollowUpScheduler do
   end
 
   defp mark_follow_up_executed(follow_up, delivery_info) do
-    case follow_up
-         |> ScheduledFollowUp.execute_changeset(delivery_info)
-         |> Repo.update() do
+    follow_up
+    |> ScheduledFollowUp.execute_changeset(delivery_info)
+    |> Repo.update()
+    |> case do
       {:ok, updated_follow_up} ->
         Logger.info("Follow-up executed successfully",
           follow_up_id: follow_up.id,
@@ -483,9 +484,10 @@ defmodule PrismaticWeb.CustomerDiscovery.FollowUpScheduler do
   end
 
   defp mark_follow_up_failed(follow_up, error_message) do
-    case follow_up
-         |> ScheduledFollowUp.fail_changeset(error_message)
-         |> Repo.update() do
+    follow_up
+    |> ScheduledFollowUp.fail_changeset(error_message)
+    |> Repo.update()
+    |> case do
       {:ok, updated_follow_up} ->
         Logger.warning("Follow-up failed, retry scheduled",
           follow_up_id: follow_up.id,
@@ -514,9 +516,10 @@ defmodule PrismaticWeb.CustomerDiscovery.FollowUpScheduler do
   end
 
   defp cancel_follow_up(follow_up, reason) do
-    case follow_up
-         |> ScheduledFollowUp.cancel_changeset(reason)
-         |> Repo.update() do
+    follow_up
+    |> ScheduledFollowUp.cancel_changeset(reason)
+    |> Repo.update()
+    |> case do
       {:ok, updated_follow_up} ->
         Logger.info("Follow-up cancelled",
           follow_up_id: follow_up.id,

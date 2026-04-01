@@ -246,6 +246,7 @@ defmodule PrismaticWeb.Prompts.Adapters.ProviderAdapter do
       :anthropic ->
         {:ok,
          %{
+           # SEAL:HARDCODED_OK
            api_key: "mock_anthropic_key",
            base_url: Map.get(external_config, :anthropic_api, "https://api.anthropic.com")
          }}

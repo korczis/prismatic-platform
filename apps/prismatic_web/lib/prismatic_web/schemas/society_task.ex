@@ -191,7 +191,7 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
     validate_change(changeset, :dependencies, fn :dependencies, dependencies ->
       case dependencies do
         deps when is_list(deps) ->
-          invalid_deps = Enum.reject(deps, &is_binary(&1))
+          invalid_deps = Enum.reject(deps, &is_binary/1)
           if Enum.empty?(invalid_deps), do: [], else: [dependencies: "must be a list of strings"]
 
         _ ->

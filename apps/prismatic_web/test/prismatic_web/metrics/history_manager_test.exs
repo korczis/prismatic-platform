@@ -75,7 +75,7 @@ defmodule PrismaticWeb.Metrics.HistoryManagerTest do
       end)
 
       {:ok, history} = HistoryManager.get_recent_history(metric_name, limit: 1000)
-      assert length(history) > 0
+      refute Enum.empty?(history)
     end
   end
 
@@ -324,7 +324,7 @@ defmodule PrismaticWeb.Metrics.HistoryManagerTest do
 
       assert is_list(analysis.anomalies)
       # If anomalies detected, verify they contain expected fields
-      if length(analysis.anomalies) > 0 do
+      if not Enum.empty?(analysis.anomalies) do
         [anomaly | _] = analysis.anomalies
         assert Map.has_key?(anomaly, :value)
         assert Map.has_key?(anomaly, :timestamp)

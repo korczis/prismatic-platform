@@ -532,7 +532,7 @@ defmodule PrismaticWeb.Metrics.EdgeCasesTest do
       metrics = GenServer.call(collector, :get_error_metrics)
       # Allow some tolerance for async processing
       assert metrics.total >= 90, "Expected at least 90 errors, got #{metrics.total}"
-      assert length(metrics.breakdown) > 0
+      refute Enum.empty?(metrics.breakdown)
     end
   end
 

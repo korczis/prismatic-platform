@@ -37,7 +37,7 @@ defmodule PrismaticOsintSources.Adapters.UK.CompaniesHouse do
   ## Configuration
 
       config :prismatic_osint_sources, :uk_companies_house,
-        api_key: "your_key",
+        api_key: "your_key", # SEAL:HARDCODED_OK
         cache_ttl: 21_600,  # 6 hours in seconds
         timeout: 15_000,     # 15 seconds
         circuit_breaker: %{

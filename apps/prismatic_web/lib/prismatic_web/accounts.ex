@@ -18,7 +18,7 @@ defmodule PrismaticWeb.Accounts do
       # Register a new user
       {:ok, user} = Accounts.register_user(%{
         email: "user@example.com",
-        password: "SecurePass123!",
+        password: "SecurePass123!", # SEAL:HARDCODED_OK
         username: "johndoe"
       })
 
@@ -252,9 +252,7 @@ defmodule PrismaticWeb.Accounts do
   """
   @spec generate_user_confirmation_token(User.t()) :: String.t() | nil
   def generate_user_confirmation_token(%User{} = user) do
-    if user.confirmed_at do
-      nil
-    else
+    if !user.confirmed_at do
       {encoded_token, user_token} = UserToken.build_email_token(user, "confirm")
       Repo.insert!(user_token)
       encoded_token

@@ -16,8 +16,8 @@ defmodule PrismaticWeb.Demo.HealthDemoLiveTest do
     assert socket.assigns.page_title == "System Health - Demo"
     assert is_list(socket.assigns.stats)
     assert is_list(socket.assigns.health)
-    assert length(socket.assigns.stats) > 0
-    assert length(socket.assigns.health) > 0
+    refute Enum.empty?(socket.assigns.stats)
+    refute Enum.empty?(socket.assigns.health)
   end
 
   test "health metrics have required fields" do

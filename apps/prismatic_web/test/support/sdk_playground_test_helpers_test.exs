@@ -21,7 +21,7 @@ defmodule PrismaticWeb.SdkPlaygroundTestHelpersTest do
       endpoints = ApiClientTestHelper.discover_endpoints()
 
       assert is_list(endpoints)
-      assert length(endpoints) > 0
+      refute Enum.empty?(endpoints)
 
       endpoint = hd(endpoints)
       assert Map.has_key?(endpoint, :path)
@@ -255,7 +255,7 @@ defmodule PrismaticWeb.SdkPlaygroundTestHelpersTest do
 
       assert result.category == "network"
       assert is_list(result.suggestions)
-      assert length(result.suggestions) > 0
+      refute Enum.empty?(result.suggestions)
     end
 
     test "categorizes different error types correctly" do

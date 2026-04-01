@@ -750,9 +750,7 @@ defmodule PrismaticWeb.BillingTest do
       end)
 
     tenant =
-      if Map.has_key?(overrides_map, :tenant_id) do
-        nil
-      else
+      if !Map.has_key?(overrides_map, :tenant_id) do
         create_tenant()
       end
 

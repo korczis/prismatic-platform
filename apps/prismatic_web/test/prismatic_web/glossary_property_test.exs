@@ -193,7 +193,7 @@ defmodule PrismaticWeb.GlossaryPropertyTest do
           results = GlossaryContext.search_glossary_terms(query)
 
           # If we get results, they should be relevant
-          if length(results) > 0 do
+          if not Enum.empty?(results) do
             assert Enum.any?(results, fn term ->
                      String.downcase(term.title) =~ String.downcase(query) or
                        String.downcase(term.description) =~ String.downcase(query)

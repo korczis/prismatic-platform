@@ -31,12 +31,12 @@ defmodule PrismaticWeb.AllRoutesTest do
 
     failures = Enum.filter(results, fn {status, _} -> status == :error end)
 
-    if length(failures) > 0 do
+    if Enum.empty?(failures) do
+      IO.puts("\nAll #{length(get_routes)} routes verified successfully.")
+    else
       IO.puts("\nFAILED ROUTES:")
       Enum.each(failures, fn {:error, {path, reason}} -> IO.puts("  #{path}: #{inspect(reason)}") end)
       flunk("Failed to verify #{length(failures)} routes.")
-    else
-      IO.puts("\nAll #{length(get_routes)} routes verified successfully.")
     end
   end
 

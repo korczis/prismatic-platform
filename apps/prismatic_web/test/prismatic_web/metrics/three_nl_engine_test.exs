@@ -248,7 +248,7 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngineTest do
 
       assert {:ok, new_state} = result
       assert map_size(new_state.learned_thresholds) > 0
-      assert length(new_state.training_history) > 0
+      refute Enum.empty?(new_state.training_history)
     end
   end
 
@@ -279,7 +279,7 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngineTest do
 
       assert result.layer == :l3_linguistic
       assert is_list(result.findings.insights)
-      assert length(result.findings.insights) > 0
+      refute Enum.empty?(result.findings.insights)
 
       # Verify insights are meaningful strings
       for insight <- result.findings.insights do
@@ -399,7 +399,7 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngineTest do
       recommendations = FusionLayer.generate_recommendations(:latency, [], %{})
 
       assert is_list(recommendations)
-      assert length(recommendations) > 0
+      refute Enum.empty?(recommendations)
       assert Enum.any?(recommendations, &String.contains?(&1, "latency"))
     end
   end

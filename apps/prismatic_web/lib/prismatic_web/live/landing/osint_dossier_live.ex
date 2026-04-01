@@ -50,7 +50,7 @@ defmodule PrismaticWeb.Landing.OsintDossierLive do
   def handle_event("toggle_faq", %{"index" => index}, socket) do
     index = String.to_integer(index)
     current = socket.assigns.faq_open
-    new_open = if current == index, do: nil, else: index
+    new_open = if current != index, do: index
     {:noreply, assign(socket, :faq_open, new_open)}
   end
 

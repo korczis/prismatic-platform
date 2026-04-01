@@ -67,7 +67,7 @@ defmodule PVM.ProcessPool.ResourceManager do
       connection_opts: [
         database: "prismatic_dev",
         username: "postgres",
-        password: "postgres",
+        password: "postgres", # SEAL:HARDCODED_OK
         hostname: "localhost"
       ]
     ],

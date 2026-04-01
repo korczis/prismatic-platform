@@ -107,7 +107,7 @@ defmodule PrismaticWeb.Navigation.AuthenticationNavigationTest do
     test "responses include content-type header", %{conn: conn} do
       conn = get(conn, "/hub/dashboard")
       content_type = get_resp_header(conn, "content-type")
-      assert length(content_type) > 0
+      refute Enum.empty?(content_type)
     end
 
     test "CSRF token present in rendered pages", %{conn: conn} do

@@ -29,7 +29,7 @@ defmodule PrismaticWeb.Contexts.GlossaryContextComprehensiveTest do
 
       terms = GlossaryContext.list_glossary_terms()
 
-      assert length(terms) > 0
+      refute Enum.empty?(terms)
       assert Enum.all?(terms, &is_map/1)
       assert Enum.all?(terms, &Map.has_key?(&1, :id))
       assert Enum.all?(terms, &Map.has_key?(&1, :title))
@@ -40,7 +40,7 @@ defmodule PrismaticWeb.Contexts.GlossaryContextComprehensiveTest do
 
       elixir_terms = GlossaryContext.list_glossary_terms(domain: "elixir")
 
-      assert length(elixir_terms) > 0
+      refute Enum.empty?(elixir_terms)
       assert Enum.all?(elixir_terms, fn term -> term.domain == "elixir" end)
     end
 
@@ -49,7 +49,7 @@ defmodule PrismaticWeb.Contexts.GlossaryContextComprehensiveTest do
 
       advanced_terms = GlossaryContext.list_glossary_terms(complexity: "advanced")
 
-      assert length(advanced_terms) > 0
+      refute Enum.empty?(advanced_terms)
       assert Enum.all?(advanced_terms, fn term -> term.complexity == "advanced" end)
     end
 
@@ -206,7 +206,7 @@ defmodule PrismaticWeb.Contexts.GlossaryContextComprehensiveTest do
 
       results = GlossaryContext.search_glossary_terms("Actor")
 
-      assert length(results) > 0
+      refute Enum.empty?(results)
       assert Enum.any?(results, fn term -> term.title =~ "Actor" end)
     end
 
@@ -215,7 +215,7 @@ defmodule PrismaticWeb.Contexts.GlossaryContextComprehensiveTest do
 
       results = GlossaryContext.search_glossary_terms("concurrent")
 
-      assert length(results) > 0
+      refute Enum.empty?(results)
 
       assert Enum.any?(results, fn term ->
                String.downcase(term.description) =~ "concurrent"
@@ -287,7 +287,7 @@ defmodule PrismaticWeb.Contexts.GlossaryContextComprehensiveTest do
 
       related = GlossaryContext.get_related_terms("actor-model")
 
-      assert length(related) > 0
+      refute Enum.empty?(related)
       assert Enum.all?(related, &is_map/1)
     end
 
@@ -324,7 +324,7 @@ defmodule PrismaticWeb.Contexts.GlossaryContextComprehensiveTest do
 
       elixir_terms = GlossaryContext.get_terms_by_domain("elixir")
 
-      assert length(elixir_terms) > 0
+      refute Enum.empty?(elixir_terms)
       assert Enum.all?(elixir_terms, fn term -> term.domain == "elixir" end)
     end
 
@@ -342,7 +342,7 @@ defmodule PrismaticWeb.Contexts.GlossaryContextComprehensiveTest do
       terms = GlossaryContext.get_terms_by_domain(nil)
 
       # Should treat nil as empty filter and return all terms
-      assert length(terms) > 0
+      refute Enum.empty?(terms)
     end
 
     test "handles empty domain input" do

@@ -117,7 +117,7 @@ defmodule Prismatic.Umbrella.MixProject do
 
       # Development and quality tools
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
-      {:styler, "~> 1.0", only: [:dev, :test], runtime: false},
+      {:quokka, "~> 2.12", only: [:dev, :test], runtime: false},
 
       # Mix format plugins
       {:tailwind_formatter, "~> 0.4.2", only: [:dev, :test], runtime: false},

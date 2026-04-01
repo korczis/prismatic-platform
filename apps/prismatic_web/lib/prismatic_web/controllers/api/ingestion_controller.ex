@@ -561,7 +561,10 @@ defmodule PrismaticWeb.API.IngestionController do
   end
 
   defp get_client_ip(conn) do
-    case conn |> get_req_header("x-forwarded-for") |> List.first() do
+    conn
+    |> get_req_header("x-forwarded-for")
+    |> List.first()
+    |> case do
       nil ->
         conn.remote_ip |> :inet.ntoa() |> to_string()
 

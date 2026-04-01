@@ -67,7 +67,7 @@ defmodule PrismaticWeb.DevTools.DocBrowserTest do
       apps = DocBrowser.list_apps()
 
       assert is_list(apps)
-      assert length(apps) > 0
+      refute Enum.empty?(apps)
 
       test_app = Enum.find(apps, &(&1.app == "test_app"))
       assert test_app
@@ -481,7 +481,7 @@ defmodule PrismaticWeb.DevTools.DocBrowserTest do
       results_upper = DocBrowser.search_docs("SEARCHMODULE")
       results_mixed = DocBrowser.search_docs("SearchModule")
 
-      assert length(results_lower) > 0
+      refute Enum.empty?(results_lower)
       assert length(results_upper) == length(results_lower)
       assert length(results_mixed) == length(results_lower)
     end
@@ -676,7 +676,7 @@ defmodule PrismaticWeb.DevTools.DocBrowserTest do
       # 10 different apps (perf_app_0 through perf_app_9)
       assert length(apps) == 10
       assert length(all_docs) == 1000
-      assert length(search_results) > 0
+      refute Enum.empty?(search_results)
     end
 
     test "search performance scales reasonably" do
@@ -761,7 +761,7 @@ defmodule PrismaticWeb.DevTools.DocBrowserTest do
       :ets.insert(@docs_table, {{DeletionTestModule, :module}, entry})
 
       # Verify data exists
-      assert length(DocBrowser.list_apps()) > 0
+      refute Enum.empty?(DocBrowser.list_apps())
 
       # Delete tables mid-operation
       cleanup_tables()

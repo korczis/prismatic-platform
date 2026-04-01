@@ -320,7 +320,10 @@ defmodule PrismaticWeb.LLM.ProviderDetector do
   end
 
   defp http_get(url, timeout) do
-    case :get |> Finch.build(url) |> Finch.request(PrismaticWeb.Finch, receive_timeout: timeout) do
+    :get
+    |> Finch.build(url)
+    |> Finch.request(PrismaticWeb.Finch, receive_timeout: timeout)
+    |> case do
       {:ok, %{status: 200, body: body}} -> {:ok, body}
       {:ok, %{status: status}} -> {:error, {:http_error, status}}
       {:error, reason} -> {:error, reason}

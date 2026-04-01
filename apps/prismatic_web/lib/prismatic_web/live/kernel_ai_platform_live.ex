@@ -1249,7 +1249,10 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
   defp format_duration(_), do: "N/A"
 
   defp format_timestamp(timestamp) do
-    case DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(timestamp, :second) do
+    DateTime.utc_now()
+    |> DateTime.truncate(:second)
+    |> DateTime.diff(timestamp, :second)
+    |> case do
       diff when diff < 60 ->
         "#{diff}s ago"
 

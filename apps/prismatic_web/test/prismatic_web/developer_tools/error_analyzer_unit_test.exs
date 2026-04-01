@@ -64,7 +64,7 @@ defmodule PrismaticWeb.DeveloperTools.ErrorAnalyzerUnitTest do
       error = make_error(%{message: "500 Internal Server Error", status_code: 500})
       analysis = ErrorAnalyzer.analyze_error(error)
       assert is_list(analysis.recovery_suggestions)
-      assert length(analysis.recovery_suggestions) > 0
+      refute Enum.empty?(analysis.recovery_suggestions)
       assert Enum.all?(analysis.recovery_suggestions, &is_binary/1)
     end
 
@@ -313,7 +313,7 @@ defmodule PrismaticWeb.DeveloperTools.ErrorAnalyzerUnitTest do
       errors = [make_error(%{message: "401 Unauthorized", status_code: 401})]
       insights = ErrorAnalyzer.extract_insights(errors)
       assert is_list(insights.recommendations)
-      assert length(insights.recommendations) > 0
+      refute Enum.empty?(insights.recommendations)
     end
 
     test "critical_issues contains only high/critical severity errors" do

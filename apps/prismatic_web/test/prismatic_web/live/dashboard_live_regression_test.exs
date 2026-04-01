@@ -84,8 +84,8 @@ defmodule PrismaticWeb.DashboardLiveRegressionTest do
       text_colors = Regex.scan(~r/text-(green|yellow|orange|red|gray)-[34]00/, html)
 
       # REGRESSION: Must not have inconsistent color usage
-      assert length(status_indicators) > 0, "No status indicator colors found"
-      assert length(text_colors) > 0, "No status text colors found"
+      assert not Enum.empty?(status_indicators), "No status indicator colors found"
+      assert not Enum.empty?(text_colors), "No status text colors found"
 
       # All status elements should have matching color schemes
       for [_full, color] <- status_indicators do

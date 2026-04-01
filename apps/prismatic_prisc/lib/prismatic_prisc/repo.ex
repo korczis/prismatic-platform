@@ -10,7 +10,7 @@ defmodule PrismaticPrisc.Repo do
       config :prismatic_prisc, PrismaticPrisc.Repo,
         database: "prismatic_prisc_#{Mix.env()}",
         username: "postgres",
-        password: "postgres",
+        password: "postgres", # SEAL:HARDCODED_OK
         hostname: "localhost",
         pool_size: 10
 

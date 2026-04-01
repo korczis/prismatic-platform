@@ -36,7 +36,7 @@ defmodule PrismaticWeb.RouterPipelineTest do
       # and all pipeline definitions are available
       assert function_exported?(Router, :__routes__, 0)
       routes = Router.__routes__()
-      assert length(routes) > 0, "Router should have at least one route"
+      assert not Enum.empty?(routes), "Router should have at least one route"
     end
   end
 
@@ -165,7 +165,7 @@ defmodule PrismaticWeb.RouterPipelineTest do
           String.starts_with?(r.path, "/admin")
         end)
 
-      assert length(admin_routes) > 0,
+      assert not Enum.empty?(admin_routes),
              "Admin routes should exist"
 
       # Admin routes should exist and be properly scoped
@@ -183,7 +183,7 @@ defmodule PrismaticWeb.RouterPipelineTest do
           String.contains?(r.path, "webhook")
         end)
 
-      assert length(webhook_routes) > 0,
+      assert not Enum.empty?(webhook_routes),
              "Webhook routes should exist for billing"
     end
 
@@ -195,7 +195,7 @@ defmodule PrismaticWeb.RouterPipelineTest do
           String.starts_with?(r.path, "/mcp") and r.verb in [:get, :post]
         end)
 
-      assert length(mcp_routes) > 0,
+      assert not Enum.empty?(mcp_routes),
              "MCP routes should exist"
     end
 
@@ -207,7 +207,7 @@ defmodule PrismaticWeb.RouterPipelineTest do
           String.starts_with?(r.path, "/api/cer")
         end)
 
-      assert length(cer_routes) > 0,
+      assert not Enum.empty?(cer_routes),
              "CER API routes should exist"
 
       # Verify critical CER endpoints
@@ -224,7 +224,7 @@ defmodule PrismaticWeb.RouterPipelineTest do
           String.starts_with?(r.path, "/api/perimeter")
         end)
 
-      assert length(perimeter_routes) > 0,
+      assert not Enum.empty?(perimeter_routes),
              "Perimeter API routes should exist"
 
       perimeter_paths = Enum.map(perimeter_routes, & &1.path)

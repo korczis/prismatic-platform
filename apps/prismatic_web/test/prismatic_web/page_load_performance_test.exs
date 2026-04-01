@@ -298,7 +298,7 @@ defmodule PrismaticWeb.PageLoadPerformanceTest do
       ]
 
       for {section_name, routes} <- sections do
-        assert length(routes) > 0,
+        assert not Enum.empty?(routes),
                "Section #{section_name} has no routes under performance test"
       end
 

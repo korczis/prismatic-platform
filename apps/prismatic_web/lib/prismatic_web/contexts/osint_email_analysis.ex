@@ -275,11 +275,10 @@ defmodule PrismaticWeb.Contexts.OsintEmailAnalysis do
     %{
       company_email: String.contains?(domain, "gmail.com") == false,
       organization:
-        if(String.contains?(domain, "gmail.com"),
-          do: nil,
-          else: "#{domain |> String.split(".") |> List.first() |> String.capitalize()} Corp"
+        if(!String.contains?(domain, "gmail.com"),
+          do: "#{domain |> String.split(".") |> List.first() |> String.capitalize()} Corp"
         ),
-      employee_count: if(String.contains?(domain, "gmail.com"), do: nil, else: :rand.uniform(10_000)),
+      employee_count: if(!String.contains?(domain, "gmail.com"), do: :rand.uniform(10_000)),
       industry: "Technology",
       founded: "2010",
       headquarters: "San Francisco, CA"

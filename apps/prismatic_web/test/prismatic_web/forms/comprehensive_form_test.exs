@@ -399,11 +399,12 @@ defmodule PrismaticWeb.Forms.ComprehensiveFormTest do
     test "submits valid investigation subject", %{conn: conn} do
       {:ok, view, _html} = live(conn, "/hub/dd")
 
-      case view
-           |> form("form[phx-submit='start_investigation']", %{
-             "subject" => "Acme Corporation"
-           })
-           |> render_submit() do
+      view
+      |> form("form[phx-submit='start_investigation']", %{
+        "subject" => "Acme Corporation"
+      })
+      |> render_submit()
+      |> case do
         {:error, {:live_redirect, %{to: path}}} ->
           # Should redirect to investigation detail page
           assert path =~ "/hub/dd/"

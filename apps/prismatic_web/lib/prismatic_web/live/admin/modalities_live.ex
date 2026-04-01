@@ -68,7 +68,7 @@ defmodule PrismaticWeb.Admin.ModalitiesLive do
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_dimension", %{"dimension" => dimension}, socket) do
-    dimension = if dimension == "", do: nil, else: dimension
+    dimension = if dimension != "", do: dimension
 
     {:noreply,
      socket

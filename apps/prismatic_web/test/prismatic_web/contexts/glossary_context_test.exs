@@ -98,7 +98,7 @@ defmodule PrismaticWeb.Contexts.GlossaryContextTest do
     test "returns a term map for existing id (if terms are indexed)" do
       terms = GlossaryContext.list_glossary_terms()
 
-      if length(terms) > 0 do
+      if not Enum.empty?(terms) do
         first = hd(terms)
         result = GlossaryContext.get_glossary_term!(first.id)
 
@@ -123,7 +123,7 @@ defmodule PrismaticWeb.Contexts.GlossaryContextTest do
     test "returns {:ok, term} for existing slug (if terms are indexed)" do
       terms = GlossaryContext.list_glossary_terms()
 
-      if length(terms) > 0 do
+      if not Enum.empty?(terms) do
         first = hd(terms)
 
         assert {:ok, term} = GlossaryContext.get_glossary_term_by_slug(first.id)
@@ -135,7 +135,7 @@ defmodule PrismaticWeb.Contexts.GlossaryContextTest do
     test "returned term has atom keys" do
       terms = GlossaryContext.list_glossary_terms()
 
-      if length(terms) > 0 do
+      if not Enum.empty?(terms) do
         {:ok, term} = GlossaryContext.get_glossary_term_by_slug(hd(terms).id)
 
         assert Map.has_key?(term, :id)
@@ -225,7 +225,7 @@ defmodule PrismaticWeb.Contexts.GlossaryContextTest do
     test "returns a list for existing term (if indexed)" do
       terms = GlossaryContext.list_glossary_terms()
 
-      if length(terms) > 0 do
+      if not Enum.empty?(terms) do
         first = hd(terms)
         result = GlossaryContext.get_related_terms(first.id)
 
@@ -238,7 +238,7 @@ defmodule PrismaticWeb.Contexts.GlossaryContextTest do
 
       term_with_relations =
         Enum.find(terms, fn t ->
-          is_list(t.related_terms) and length(t.related_terms) > 0
+          is_list(t.related_terms) and not Enum.empty?(t.related_terms)
         end)
 
       if term_with_relations do
@@ -279,7 +279,7 @@ defmodule PrismaticWeb.Contexts.GlossaryContextTest do
         |> Enum.reject(&(&1 == "" or is_nil(&1)))
         |> Enum.uniq()
 
-      if length(domains) > 0 do
+      if not Enum.empty?(domains) do
         test_domain = hd(domains)
         result = GlossaryContext.get_terms_by_domain(test_domain)
 

@@ -259,7 +259,7 @@ defmodule PrismaticWeb.Contexts.AgentRegistryTest do
       AgentRegistry.invalidate_cache()
       agents = AgentRegistry.list_agents()
 
-      assert length(agents) > 0,
+      assert not Enum.empty?(agents),
              "AgentRegistry should load agents from .aiad/agents/ directory"
 
       # .aiad/agents/ has 431 files, plus OSINT virtual agents
@@ -297,7 +297,7 @@ defmodule PrismaticWeb.Contexts.AgentRegistryTest do
           a.file_path && String.contains?(a.file_path, ".aiad/agents")
         end)
 
-      assert length(aiad_agents) > 0,
+      assert not Enum.empty?(aiad_agents),
              "Should have agents loaded from .aiad/agents/"
 
       for agent <- Enum.take(aiad_agents, 10) do
@@ -325,7 +325,7 @@ defmodule PrismaticWeb.Contexts.AgentRegistryTest do
       AgentRegistry.invalidate_cache()
       results = AgentRegistry.search_agents("coordinator")
 
-      assert length(results) > 0,
+      assert not Enum.empty?(results),
              "Should find agents matching 'coordinator'"
     end
 
@@ -381,7 +381,7 @@ defmodule PrismaticWeb.Contexts.AgentRegistryTest do
 
       # Second call should still work (repopulates)
       agents2 = AgentRegistry.list_agents()
-      assert length(agents2) > 0
+      refute Enum.empty?(agents2)
     end
   end
 end

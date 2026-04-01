@@ -518,6 +518,7 @@ if Code.ensure_loaded?(Benchee) do
 
     defp setup_test_environment do
       Application.put_env(:prismatic_web, OpenRouterAdapter,
+        # SEAL:HARDCODED_OK
         api_key: "test-api-key-for-benchmarks",
         base_url: "https://openrouter.ai/api/v1",
         timeout: 60_000,
@@ -533,6 +534,7 @@ if Code.ensure_loaded?(Benchee) do
 
     defp setup_full_config do
       Application.put_env(:prismatic_web, OpenRouterAdapter,
+        # SEAL:HARDCODED_OK
         api_key: "full-config-key",
         base_url: "https://openrouter.ai/api/v1",
         timeout: 30_000,

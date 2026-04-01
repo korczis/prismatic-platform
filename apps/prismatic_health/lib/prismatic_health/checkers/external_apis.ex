@@ -92,7 +92,7 @@ defmodule PrismaticHealth.Checkers.ExternalAPIs do
             body: ~s({"ping": "health_check"}),
             auth: %{
               type: :api_key,
-              api_key: "secret-key-123",
+              api_key: "secret-key-123", # SEAL:HARDCODED_OK
               api_key_header: "X-Webhook-Key"
             },
             timeout: 5000

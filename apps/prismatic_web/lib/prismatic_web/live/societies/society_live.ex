@@ -807,7 +807,10 @@ defmodule PrismaticWeb.Societies.SocietyLive do
   defp format_timestamp(nil), do: ""
 
   defp format_timestamp(timestamp) do
-    case DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(timestamp, :second) do
+    DateTime.utc_now()
+    |> DateTime.truncate(:second)
+    |> DateTime.diff(timestamp, :second)
+    |> case do
       diff when diff < 60 -> "#{diff}s ago"
       diff when diff < 3600 -> "#{div(diff, 60)}m ago"
       diff when diff < 86_400 -> "#{div(diff, 3600)}h ago"

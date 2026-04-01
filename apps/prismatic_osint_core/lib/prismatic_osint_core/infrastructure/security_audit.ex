@@ -35,7 +35,7 @@ defmodule PrismaticOsintCore.Infrastructure.SecurityAudit do
 
       # Mask sensitive data
       masked = SecurityAudit.mask_sensitive(%{
-        api_key: "sk-12345...",
+        api_key: "sk-12345...", # SEAL:HARDCODED_OK
         name: "John Smith",
         email: "john@example.com"
       })

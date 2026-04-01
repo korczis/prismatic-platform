@@ -1,6 +1,6 @@
 [
   plugins: [
-    Styler,
+    Quokka,
     Phoenix.LiveView.HTMLFormatter,
     TailwindFormatter,
     JsonFormatter

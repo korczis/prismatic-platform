@@ -355,9 +355,10 @@ defmodule PrismaticWeb.HealthMonitor do
   defp check_meilisearch(timeout) do
     if Code.ensure_loaded?(Meilisearch) do
       try do
-        case :get
-             |> Finch.build("http://localhost:7700/health")
-             |> Finch.request(Prismatic.Finch, receive_timeout: timeout) do
+        :get
+        |> Finch.build("http://localhost:7700/health")
+        |> Finch.request(Prismatic.Finch, receive_timeout: timeout)
+        |> case do
           {:ok, %{status: 200}} -> :ok
           {:ok, %{status: status}} -> {:error, "Meilisearch HTTP #{status}"}
           {:error, reason} -> {:error, "Meilisearch connection failed: #{inspect(reason)}"}

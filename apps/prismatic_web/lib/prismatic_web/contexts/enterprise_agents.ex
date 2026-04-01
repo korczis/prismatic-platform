@@ -432,9 +432,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
         end
       end)
 
-    if Enum.empty?(agent_ids) do
-      nil
-    else
+    if !Enum.empty?(agent_ids) do
       query =
         from(e in AgentExecution,
           where: e.agent_id in ^agent_ids,

@@ -219,7 +219,10 @@ defmodule PrismaticWeb.SitemapController do
 
     # Boost for tools with good descriptions
     description_boost =
-      case config |> Map.get(:description, "") |> String.length() do
+      config
+      |> Map.get(:description, "")
+      |> String.length()
+      |> case do
         len when len > 50 -> 0.05
         len when len > 20 -> 0.02
         _ -> 0.0

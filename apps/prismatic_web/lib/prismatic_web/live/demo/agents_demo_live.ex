@@ -33,7 +33,7 @@ defmodule PrismaticWeb.Demo.AgentsDemoLive do
 
   @impl true
   def handle_event("toggle_detail", %{"agent" => agent_name}, socket) do
-    new_detail = if socket.assigns.show_detail == agent_name, do: nil, else: agent_name
+    new_detail = if socket.assigns.show_detail != agent_name, do: agent_name
     {:noreply, assign(socket, :show_detail, new_detail)}
   end
 

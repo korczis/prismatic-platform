@@ -199,7 +199,7 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
     validate_change(changeset, :communication_log, fn :communication_log, log ->
       case log do
         log when is_list(log) ->
-          invalid_entries = Enum.reject(log, &is_map(&1))
+          invalid_entries = Enum.reject(log, &is_map/1)
           if Enum.empty?(invalid_entries), do: [], else: [communication_log: "must be a list of maps"]
 
         _ ->
@@ -212,7 +212,7 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
     validate_change(changeset, :decisions, fn :decisions, decisions ->
       case decisions do
         decisions when is_list(decisions) ->
-          invalid_decisions = Enum.reject(decisions, &is_map(&1))
+          invalid_decisions = Enum.reject(decisions, &is_map/1)
           if Enum.empty?(invalid_decisions), do: [], else: [decisions: "must be a list of maps"]
 
         _ ->

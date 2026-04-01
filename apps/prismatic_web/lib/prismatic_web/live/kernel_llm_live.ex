@@ -76,9 +76,7 @@ defmodule PrismaticWeb.KernelLlmLive do
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_status", %{"status" => status}, socket) do
     status_atom =
-      if status == "" do
-        nil
-      else
+      if status != "" do
         case KernelLlmValidator.validate_status(status) do
           {:ok, atom} -> atom
           {:error, :invalid_status} -> nil
@@ -97,9 +95,7 @@ defmodule PrismaticWeb.KernelLlmLive do
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_config", %{"config" => config}, socket) do
     config_atom =
-      if config == "" do
-        nil
-      else
+      if config != "" do
         case KernelLlmValidator.validate_config(config) do
           {:ok, atom} -> atom
           {:error, :invalid_config} -> nil

@@ -136,7 +136,10 @@ defmodule PrismaticWeb.Billing.AuditLog do
       # Remove old key after normalizing
       |> Map.delete(:timestamp)
 
-    case %AuditLogSchema{} |> AuditLogSchema.changeset(normalized_attrs) |> Repo.insert() do
+    %AuditLogSchema{}
+    |> AuditLogSchema.changeset(normalized_attrs)
+    |> Repo.insert()
+    |> case do
       {:ok, audit_log} ->
         Logger.info("[AuditLog] Entry created",
           event_id: audit_log.event_id,
@@ -226,7 +229,10 @@ defmodule PrismaticWeb.Billing.AuditLog do
           |> Map.put(:processed_at, DateTime.truncate(DateTime.utc_now(), :second))
           |> normalize_update_keys()
 
-        case audit_log |> AuditLogSchema.changeset(normalized_updates) |> Repo.update() do
+        audit_log
+        |> AuditLogSchema.changeset(normalized_updates)
+        |> Repo.update()
+        |> case do
           {:ok, updated_audit_log} ->
             Logger.debug("[AuditLog] Entry updated",
               event_id: updated_audit_log.event_id,

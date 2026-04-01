@@ -184,7 +184,7 @@ defmodule PrismaticWeb.GlossaryChartRegressionTest do
 
       assert is_map(config)
       assert is_list(config.allowed_domains)
-      assert length(config.allowed_domains) > 0
+      refute Enum.empty?(config.allowed_domains)
       assert is_list(config.script_sources)
       assert "'self'" in config.script_sources
       assert "'unsafe-eval'" in config.script_sources

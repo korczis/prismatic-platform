@@ -328,7 +328,7 @@ defmodule PrismaticWeb.McpLive do
     assigns =
       assigns
       |> assign(:active, assigns.tab == assigns.active_tab)
-      |> assign(:count, Map.get(assigns, :count, nil))
+      |> assign(:count, Map.get(assigns, :count))
 
     ~H"""
     <button

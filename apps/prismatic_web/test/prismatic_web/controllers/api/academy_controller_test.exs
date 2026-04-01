@@ -139,7 +139,7 @@ defmodule PrismaticWeb.API.AcademyControllerTest do
       # When demo mode, verify demo data structure
       if response["_demo"] do
         assert total_count > 0
-        assert length(recommendations) > 0
+        refute Enum.empty?(recommendations)
 
         recommendation = hd(recommendations)
         required_fields = ["slug", "title", "type", "strength"]

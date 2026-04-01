@@ -38,9 +38,9 @@ defmodule PrismaticWeb.AppsTest do
       is_beta: Map.get(attrs, :is_beta, false),
       is_deprecated: Map.get(attrs, :is_deprecated, false),
       usage_count: Map.get(attrs, :usage_count, 0),
-      user_rating: Map.get(attrs, :user_rating, nil),
+      user_rating: Map.get(attrs, :user_rating),
       total_ratings: Map.get(attrs, :total_ratings, 0),
-      created_by: Map.get(attrs, :created_by, nil)
+      created_by: Map.get(attrs, :created_by)
     }
 
     {:ok, app} =

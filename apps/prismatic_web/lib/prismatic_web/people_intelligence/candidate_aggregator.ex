@@ -212,14 +212,14 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
 
     # Ensure consistent structure
     %{
-      name: Map.get(company_data, :name, nil),
-      domain: Map.get(company_data, :domain, nil),
-      industry: Map.get(company_data, :industry, nil),
+      name: Map.get(company_data, :name),
+      domain: Map.get(company_data, :domain),
+      industry: Map.get(company_data, :industry),
       employee_count: Map.get(company_data, :employee_count, 0),
-      revenue: Map.get(company_data, :revenue, nil),
-      funding_stage: Map.get(company_data, :funding_stage, nil),
+      revenue: Map.get(company_data, :revenue),
+      funding_stage: Map.get(company_data, :funding_stage),
       technologies: Map.get(company_data, :technologies, []),
-      description: Map.get(company_data, :description, nil)
+      description: Map.get(company_data, :description)
     }
   end
 
@@ -244,7 +244,7 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
         _ -> []
       end
     end)
-    |> Enum.uniq_by(fn email_map -> Map.get(email_map, :email, nil) end)
+    |> Enum.uniq_by(fn email_map -> Map.get(email_map, :email) end)
   end
 
   defp merge_phones(results) do
@@ -322,8 +322,8 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
 
   defp find_pattern_based_emails(candidate) do
     domain = get_in(candidate, [:company, :domain])
-    first_name = extract_first_name(Map.get(candidate, :name, nil))
-    last_name = extract_last_name(Map.get(candidate, :name, nil))
+    first_name = extract_first_name(Map.get(candidate, :name))
+    last_name = extract_last_name(Map.get(candidate, :name))
 
     if domain && first_name && last_name do
       patterns = [

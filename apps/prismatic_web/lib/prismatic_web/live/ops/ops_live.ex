@@ -537,12 +537,11 @@ defmodule PrismaticWeb.Ops.OpsLive do
 
   defp build_filter_url(socket, new_params) do
     current_params = %{
-      taxonomy: if(socket.assigns.selected_taxonomy == :all, do: nil, else: socket.assigns.selected_taxonomy),
-      status: if(socket.assigns.selected_status == :all, do: nil, else: socket.assigns.selected_status),
-      priority: if(socket.assigns.selected_priority == :all, do: nil, else: socket.assigns.selected_priority),
-      classification:
-        if(socket.assigns.selected_classification == :all, do: nil, else: socket.assigns.selected_classification),
-      q: if(socket.assigns.search_query == "", do: nil, else: socket.assigns.search_query)
+      taxonomy: if(socket.assigns.selected_taxonomy != :all, do: socket.assigns.selected_taxonomy),
+      status: if(socket.assigns.selected_status != :all, do: socket.assigns.selected_status),
+      priority: if(socket.assigns.selected_priority != :all, do: socket.assigns.selected_priority),
+      classification: if(socket.assigns.selected_classification != :all, do: socket.assigns.selected_classification),
+      q: if(socket.assigns.search_query != "", do: socket.assigns.search_query)
     }
 
     params =

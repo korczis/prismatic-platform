@@ -22,7 +22,7 @@ defmodule PrismaticWeb.Demo.ArchitectureDemoLive do
 
   @impl true
   def handle_event("select_domain", %{"domain" => domain}, socket) do
-    new_domain = if socket.assigns.selected_domain == domain, do: nil, else: domain
+    new_domain = if socket.assigns.selected_domain != domain, do: domain
     {:noreply, assign(socket, :selected_domain, new_domain)}
   end
 

@@ -256,7 +256,7 @@ defmodule PrismaticWeb.AiSalesAcceleration.EngineTest do
 
       # Verify next actions are actionable
       assert is_list(actions)
-      assert length(actions) > 0
+      refute Enum.empty?(actions)
 
       action = List.first(actions)
       assert %{action: _action, timing: _timing, priority: priority} = action
@@ -320,7 +320,7 @@ defmodule PrismaticWeb.AiSalesAcceleration.EngineTest do
              } = plan
 
       assert is_list(immediate)
-      assert length(immediate) > 0
+      refute Enum.empty?(immediate)
       assert is_list(milestones)
       assert is_map(resources)
       assert is_map(metrics)
@@ -394,7 +394,7 @@ defmodule PrismaticWeb.AiSalesAcceleration.EngineTest do
 
       # Verify executive contacts are high-quality
       assert is_list(contacts)
-      assert length(contacts) > 0
+      refute Enum.empty?(contacts)
 
       contact = List.first(contacts)
 
@@ -448,7 +448,7 @@ defmodule PrismaticWeb.AiSalesAcceleration.EngineTest do
 
       # Should adapt to healthcare industry and European focus
       assert pipeline.fortune_500_pipeline.total_opportunities > 0
-      assert length(pipeline.executive_contacts) > 0
+      refute Enum.empty?(pipeline.executive_contacts)
     end
   end
 
@@ -525,7 +525,7 @@ defmodule PrismaticWeb.AiSalesAcceleration.EngineTest do
 
       # Verify optimization recommendations are actionable
       assert is_list(recommendations)
-      assert length(recommendations) > 0
+      refute Enum.empty?(recommendations)
 
       recommendation = List.first(recommendations)
 
@@ -623,7 +623,7 @@ defmodule PrismaticWeb.AiSalesAcceleration.EngineTest do
           %{target_quantity: 10}
         )
 
-      assert length(leads.prospects) > 0
+      refute Enum.empty?(leads.prospects)
 
       # Step 2: Execute intelligent engagement for first prospect
       first_prospect = List.first(leads.prospects)

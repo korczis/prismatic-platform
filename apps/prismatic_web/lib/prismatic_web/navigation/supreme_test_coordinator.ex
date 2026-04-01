@@ -185,7 +185,7 @@ defmodule PrismaticWeb.Navigation.SupremeTestCoordinator do
     Logger.info("Testing #{length(links)} Phoenix LiveView navigation links")
 
     # Create test context with authentication if needed
-    auth_context = Keyword.get(opts, :auth_context, nil)
+    auth_context = Keyword.get(opts, :auth_context)
 
     results =
       Enum.map(links, fn link ->

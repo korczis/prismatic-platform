@@ -68,7 +68,7 @@ defmodule PrismaticWeb.Admin.TraitsLive do
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_category", %{"category" => category}, socket) do
-    category = if category == "", do: nil, else: category
+    category = if category != "", do: category
 
     {:noreply,
      socket

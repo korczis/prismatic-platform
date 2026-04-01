@@ -354,7 +354,7 @@ defmodule Mix.Tasks.Llm.HealthTest do
       Bypass.expect_once(bypass, "GET", "/v1/models", fn conn ->
         # Verify auth header is present
         auth_header = Plug.Conn.get_req_header(conn, "authorization")
-        assert length(auth_header) > 0
+        refute Enum.empty?(auth_header)
         assert hd(auth_header) =~ "Bearer"
 
         Plug.Conn.resp(conn, 200, ~s({"data":[]}))

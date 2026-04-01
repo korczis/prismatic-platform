@@ -184,9 +184,10 @@ defmodule PrismaticWeb.Contexts.Prompts do
   def publish_prompt(%Prompt{} = prompt, published_by, change_summary) do
     Repo.transaction(fn ->
       # Update prompt to published status
-      case prompt
-           |> Prompt.publish_changeset(%{updated_by: published_by})
-           |> Repo.update() do
+      prompt
+      |> Prompt.publish_changeset(%{updated_by: published_by})
+      |> Repo.update()
+      |> case do
         {:ok, updated_prompt} ->
           # Create version snapshot
           version_number = "#{updated_prompt.version}.0.0"

@@ -54,9 +54,7 @@ defmodule PrismaticWeb.KernelAgentsLive do
   def handle_event("filter_status", %{"status" => status}, socket) do
     # ARCHER SUPREME SECURITY: Validate agent status before atom conversion
     status_atom =
-      if status == "" do
-        nil
-      else
+      if status != "" do
         case AgentStatusValidator.validate(status) do
           {:ok, valid_status} ->
             valid_status
@@ -84,9 +82,7 @@ defmodule PrismaticWeb.KernelAgentsLive do
   def handle_event("filter_health", %{"health" => health}, socket) do
     # ARCHER SUPREME SECURITY: Validate health status before atom conversion
     health_atom =
-      if health == "" do
-        nil
-      else
+      if health != "" do
         case HealthStatusValidator.validate(health) do
           {:ok, valid_health} ->
             valid_health

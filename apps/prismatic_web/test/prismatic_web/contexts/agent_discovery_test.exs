@@ -21,7 +21,7 @@ defmodule PrismaticWeb.AgentDiscoveryTest do
       results = AgentDiscovery.recommend_agents(@base_case_data)
 
       assert is_list(results)
-      assert length(results) > 0
+      refute Enum.empty?(results)
     end
 
     test "every returned agent has a relevance_score field" do
@@ -105,7 +105,7 @@ defmodule PrismaticWeb.AgentDiscoveryTest do
       results = AgentDiscovery.recommend_agents(minimal)
 
       assert is_list(results)
-      assert length(results) > 0
+      refute Enum.empty?(results)
     end
 
     test "works with person subject type" do
@@ -113,7 +113,7 @@ defmodule PrismaticWeb.AgentDiscoveryTest do
       results = AgentDiscovery.recommend_agents(person_case)
 
       assert is_list(results)
-      assert length(results) > 0
+      refute Enum.empty?(results)
     end
 
     test "works with domain subject type" do
@@ -121,7 +121,7 @@ defmodule PrismaticWeb.AgentDiscoveryTest do
       results = AgentDiscovery.recommend_agents(domain_case)
 
       assert is_list(results)
-      assert length(results) > 0
+      refute Enum.empty?(results)
     end
   end
 
@@ -148,7 +148,7 @@ defmodule PrismaticWeb.AgentDiscoveryTest do
     test "returns only financial agents for :financial category" do
       financial_agents = AgentDiscovery.get_agents_by_category(:financial)
 
-      assert length(financial_agents) > 0
+      refute Enum.empty?(financial_agents)
 
       for agent <- financial_agents do
         assert agent.category == :financial,
@@ -159,7 +159,7 @@ defmodule PrismaticWeb.AgentDiscoveryTest do
     test "returns only OSINT agents for :osint category" do
       osint_agents = AgentDiscovery.get_agents_by_category(:osint)
 
-      assert length(osint_agents) > 0
+      refute Enum.empty?(osint_agents)
 
       for agent <- osint_agents do
         assert agent.category == :osint
@@ -169,7 +169,7 @@ defmodule PrismaticWeb.AgentDiscoveryTest do
     test "returns only risk agents for :risk category" do
       risk_agents = AgentDiscovery.get_agents_by_category(:risk)
 
-      assert length(risk_agents) > 0
+      refute Enum.empty?(risk_agents)
 
       for agent <- risk_agents do
         assert agent.category == :risk
@@ -179,7 +179,7 @@ defmodule PrismaticWeb.AgentDiscoveryTest do
     test "returns only legal agents for :legal category" do
       legal_agents = AgentDiscovery.get_agents_by_category(:legal)
 
-      assert length(legal_agents) > 0
+      refute Enum.empty?(legal_agents)
 
       for agent <- legal_agents do
         assert agent.category == :legal
@@ -189,7 +189,7 @@ defmodule PrismaticWeb.AgentDiscoveryTest do
     test "returns only technical agents for :technical category" do
       technical_agents = AgentDiscovery.get_agents_by_category(:technical)
 
-      assert length(technical_agents) > 0
+      refute Enum.empty?(technical_agents)
 
       for agent <- technical_agents do
         assert agent.category == :technical
@@ -199,7 +199,7 @@ defmodule PrismaticWeb.AgentDiscoveryTest do
     test "returns only coordination agents for :coordination category" do
       coordination_agents = AgentDiscovery.get_agents_by_category(:coordination)
 
-      assert length(coordination_agents) > 0
+      refute Enum.empty?(coordination_agents)
 
       for agent <- coordination_agents do
         assert agent.category == :coordination
@@ -209,7 +209,7 @@ defmodule PrismaticWeb.AgentDiscoveryTest do
     test "returns only security agents for :security category" do
       security_agents = AgentDiscovery.get_agents_by_category(:security)
 
-      assert length(security_agents) > 0
+      refute Enum.empty?(security_agents)
 
       for agent <- security_agents do
         assert agent.category == :security
@@ -219,7 +219,7 @@ defmodule PrismaticWeb.AgentDiscoveryTest do
     test "returns only investigation agents for :investigation category" do
       investigation_agents = AgentDiscovery.get_agents_by_category(:investigation)
 
-      assert length(investigation_agents) > 0
+      refute Enum.empty?(investigation_agents)
 
       for agent <- investigation_agents do
         assert agent.category == :investigation
@@ -255,7 +255,7 @@ defmodule PrismaticWeb.AgentDiscoveryTest do
     test "finds agents by name substring" do
       results = AgentDiscovery.search_agents("Financial Intelligence")
 
-      assert length(results) > 0
+      refute Enum.empty?(results)
 
       assert Enum.any?(results, fn agent ->
                agent.agent_id == "business-financial-intelligence-commander"
@@ -265,7 +265,7 @@ defmodule PrismaticWeb.AgentDiscoveryTest do
     test "finds agents by keyword" do
       results = AgentDiscovery.search_agents("osint")
 
-      assert length(results) > 0
+      refute Enum.empty?(results)
 
       for agent <- results do
         name_match = String.contains?(String.downcase(agent.name), "osint")
@@ -284,7 +284,7 @@ defmodule PrismaticWeb.AgentDiscoveryTest do
     test "finds agents by capability string" do
       results = AgentDiscovery.search_agents("financial_analysis")
 
-      assert length(results) > 0
+      refute Enum.empty?(results)
 
       assert Enum.any?(results, fn agent ->
                "financial_analysis" in agent.capabilities
@@ -335,7 +335,7 @@ defmodule PrismaticWeb.AgentDiscoveryTest do
     test "finds agents by description content" do
       results = AgentDiscovery.search_agents("valuation modeling")
 
-      assert length(results) > 0
+      refute Enum.empty?(results)
 
       assert Enum.any?(results, fn agent ->
                agent.agent_id == "ma-financial-analyst"
@@ -351,7 +351,7 @@ defmodule PrismaticWeb.AgentDiscoveryTest do
     test "returns OSINT-capable agents for :osint category" do
       results = AgentDiscovery.filter_by_capabilities(:osint)
 
-      assert length(results) > 0
+      refute Enum.empty?(results)
 
       osint_capabilities = [
         "multi_engine_search",
@@ -382,7 +382,7 @@ defmodule PrismaticWeb.AgentDiscoveryTest do
     test "returns investigation-capable agents for :investigation category" do
       results = AgentDiscovery.filter_by_capabilities(:investigation)
 
-      assert length(results) > 0
+      refute Enum.empty?(results)
 
       investigation_capabilities = [
         "deep_investigation",
@@ -403,19 +403,19 @@ defmodule PrismaticWeb.AgentDiscoveryTest do
     test "returns analysis-capable agents for :analysis category" do
       results = AgentDiscovery.filter_by_capabilities(:analysis)
 
-      assert length(results) > 0
+      refute Enum.empty?(results)
     end
 
     test "returns intelligence-capable agents for :intelligence category" do
       results = AgentDiscovery.filter_by_capabilities(:intelligence)
 
-      assert length(results) > 0
+      refute Enum.empty?(results)
     end
 
     test "returns security-capable agents for :security category" do
       results = AgentDiscovery.filter_by_capabilities(:security)
 
-      assert length(results) > 0
+      refute Enum.empty?(results)
 
       security_capabilities = [
         "security_assessment",
@@ -591,7 +591,7 @@ defmodule PrismaticWeb.AgentDiscoveryTest do
       workflows = AgentDiscovery.get_agent_workflows(@base_case_data)
 
       assert is_list(workflows)
-      assert length(workflows) > 0
+      refute Enum.empty?(workflows)
     end
 
     test "each workflow has required structural keys" do
@@ -643,7 +643,7 @@ defmodule PrismaticWeb.AgentDiscoveryTest do
 
       for workflow <- workflows do
         assert is_list(workflow.agent_sequence)
-        assert length(workflow.agent_sequence) > 0
+        refute Enum.empty?(workflow.agent_sequence)
 
         for agent_id <- workflow.agent_sequence do
           assert is_binary(agent_id)
@@ -672,7 +672,7 @@ defmodule PrismaticWeb.AgentDiscoveryTest do
       workflows = AgentDiscovery.get_agent_workflows(minimal)
 
       assert is_list(workflows)
-      assert length(workflows) > 0
+      refute Enum.empty?(workflows)
     end
   end
 

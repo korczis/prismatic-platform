@@ -191,12 +191,13 @@ defmodule PrismaticWeb.Accounts.MFA do
   def regenerate_backup_codes(%User{mfa_enabled: true} = user) do
     backup_codes = generate_backup_codes()
 
-    case user
-         |> change(%{
-           mfa_backup_codes: backup_codes,
-           mfa_backup_codes_generated_at: DateTime.truncate(DateTime.utc_now(), :second)
-         })
-         |> Repo.update() do
+    user
+    |> change(%{
+      mfa_backup_codes: backup_codes,
+      mfa_backup_codes_generated_at: DateTime.truncate(DateTime.utc_now(), :second)
+    })
+    |> Repo.update()
+    |> case do
       {:ok, updated_user} ->
         {:ok, updated_user, backup_codes}
 

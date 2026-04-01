@@ -65,9 +65,7 @@ defmodule PrismaticWeb.KernelBlackboardLive do
   def handle_event("filter_namespace", %{"namespace" => namespace}, socket) do
     # ARCHER SUPREME SECURITY: Validate namespace before atom conversion
     namespace_atom =
-      if namespace == "" do
-        nil
-      else
+      if namespace != "" do
         case NamespaceValidator.validate(namespace) do
           {:ok, valid_namespace} ->
             valid_namespace

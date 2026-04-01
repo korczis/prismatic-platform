@@ -175,15 +175,16 @@ defmodule PrismaticWeb.SSEConsumer do
         end
 
     # Use Req library for streaming HTTP
-    case [url: url, headers: headers]
-         |> Req.new()
-         |> Req.Request.put_private(:async, true)
-         |> Req.get(
-           into: fn {:data, data}, {req, resp} ->
-             send(self(), {:http_response, data})
-             {:cont, {req, resp}}
-           end
-         ) do
+    [url: url, headers: headers]
+    |> Req.new()
+    |> Req.Request.put_private(:async, true)
+    |> Req.get(
+      into: fn {:data, data}, {req, resp} ->
+        send(self(), {:http_response, data})
+        {:cont, {req, resp}}
+      end
+    )
+    |> case do
       {:ok, _response} ->
         {:ok, :connected}
 

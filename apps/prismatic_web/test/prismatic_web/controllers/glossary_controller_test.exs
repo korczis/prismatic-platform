@@ -33,7 +33,7 @@ defmodule PrismaticWeb.GlossaryControllerTest do
 
       assert %{"terms" => terms} = json_response(conn, 200)
 
-      if length(terms) > 0 do
+      if not Enum.empty?(terms) do
         term = hd(terms)
 
         # Summary fields (from GlossaryJSON.term_summary)
@@ -126,7 +126,7 @@ defmodule PrismaticWeb.GlossaryControllerTest do
       list_conn = get(conn, "/api/glossary")
       %{"terms" => terms} = json_response(list_conn, 200)
 
-      if length(terms) > 0 do
+      if not Enum.empty?(terms) do
         slug = hd(terms)["slug"]
         show_conn = get(conn, "/api/glossary/#{slug}")
 
@@ -170,7 +170,7 @@ defmodule PrismaticWeb.GlossaryControllerTest do
       list_conn = get(conn, "/api/glossary")
       %{"terms" => terms} = json_response(list_conn, 200)
 
-      if length(terms) > 0 do
+      if not Enum.empty?(terms) do
         slug = hd(terms)["slug"]
         conn = get(conn, "/api/glossary/#{slug}/related")
 
@@ -191,7 +191,7 @@ defmodule PrismaticWeb.GlossaryControllerTest do
       list_conn = get(conn, "/api/glossary")
       %{"terms" => terms} = json_response(list_conn, 200)
 
-      if length(terms) > 0 do
+      if not Enum.empty?(terms) do
         slug = hd(terms)["slug"]
         conn = get(conn, "/api/glossary/#{slug}/related")
 
@@ -238,7 +238,7 @@ defmodule PrismaticWeb.GlossaryControllerTest do
         |> Enum.reject(&(&1 == ""))
         |> Enum.uniq()
 
-      if length(domains) > 0 do
+      if not Enum.empty?(domains) do
         test_domain = hd(domains)
         conn = get(conn, "/api/glossary/domain/#{test_domain}")
 
@@ -270,7 +270,7 @@ defmodule PrismaticWeb.GlossaryControllerTest do
       list_conn = get(conn, "/api/glossary")
       %{"terms" => terms} = json_response(list_conn, 200)
 
-      if length(terms) > 0 do
+      if not Enum.empty?(terms) do
         slug = hd(terms)["slug"]
         conn = get(conn, "/api/glossary/#{slug}")
 

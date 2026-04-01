@@ -82,15 +82,15 @@ defmodule PrismaticWeb.DD.CasesLiveNewTest do
 
       # Test total score calculation
       total_score =
-        if length(contributing_entities) > 0 do
+        if Enum.empty?(contributing_entities) do
+          0
+        else
           contributing_entities
           |> Enum.map(& &1.footprint_score)
           |> Enum.sum()
           |> div(length(contributing_entities))
           |> max(1)
           |> min(10)
-        else
-          0
         end
 
       # (8 + 6) / 2
@@ -117,14 +117,14 @@ defmodule PrismaticWeb.DD.CasesLiveNewTest do
       progress_factors = [
         # Basic case setup (20%)
         {case_data.description != "" and case_data.description != nil, 5},
-        {length(case_data.tags) > 0, 5},
+        {not Enum.empty?(case_data.tags), 5},
         {case_data.notes != "" and case_data.notes != nil, 5},
         {case_data.status != :draft, 5},
 
         # Entity and relationship data (40%)
-        {length(entities) > 0, 10},
+        {not Enum.empty?(entities), 10},
         {length(entities) >= 3, 10},
-        {length(graph) > 0, 10},
+        {not Enum.empty?(graph), 10},
         {length(graph) >= 3, 10},
 
         # Analysis completion (30%)

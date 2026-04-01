@@ -874,12 +874,11 @@ defmodule PrismaticWeb.Apps.AppsLive do
 
   defp build_filter_url(socket, new_params) do
     current_params = %{
-      capability: if(socket.assigns.selected_capability == :all, do: nil, else: socket.assigns.selected_capability),
-      status: if(socket.assigns.selected_status == :all, do: nil, else: socket.assigns.selected_status),
-      classification:
-        if(socket.assigns.selected_classification == :all, do: nil, else: socket.assigns.selected_classification),
-      health: if(socket.assigns.selected_health == :all, do: nil, else: socket.assigns.selected_health),
-      q: if(socket.assigns.search_query == "", do: nil, else: socket.assigns.search_query)
+      capability: if(socket.assigns.selected_capability != :all, do: socket.assigns.selected_capability),
+      status: if(socket.assigns.selected_status != :all, do: socket.assigns.selected_status),
+      classification: if(socket.assigns.selected_classification != :all, do: socket.assigns.selected_classification),
+      health: if(socket.assigns.selected_health != :all, do: socket.assigns.selected_health),
+      q: if(socket.assigns.search_query != "", do: socket.assigns.search_query)
     }
 
     params =

@@ -213,7 +213,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
 
   @impl true
   def handle_event("filter_status", %{"status" => status}, socket) do
-    filter = if status == "", do: nil, else: String.to_existing_atom(status)
+    filter = if status != "", do: String.to_existing_atom(status)
 
     socket =
       socket
@@ -302,7 +302,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
 
     # Push URL change for bookmarkable tabs
     case_id = socket.assigns.case_data.id
-    tab_param = if tab_atom == :overview, do: nil, else: to_string(tab_atom)
+    tab_param = if tab_atom != :overview, do: to_string(tab_atom)
 
     path =
       if tab_param,

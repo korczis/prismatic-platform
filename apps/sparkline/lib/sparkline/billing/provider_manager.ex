@@ -179,7 +179,7 @@ defmodule Sparkline.Billing.ProviderManager do
 
       iex> ProviderManager.get_provider_config(:stripe)
       %{
-        api_key: "sk_test_...",
+        api_key: "sk_test_...", # SEAL:HARDCODED_OK
         webhook_secret: "whsec_...",
         publishable_key: "pk_test_..."
       }

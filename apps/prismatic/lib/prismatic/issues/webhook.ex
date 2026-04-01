@@ -16,7 +16,7 @@ defmodule Prismatic.Issues.Webhook do
       config :prismatic, Prismatic.Issues.Webhook,
         enabled: true,
         url: "https://hooks.example.com/issues",
-        secret: "webhook-secret",
+        secret: "webhook-secret", # SEAL:HARDCODED_OK
         events: [:created, :completed, :transitioned],
         retry_attempts: 3,
         timeout: 5_000

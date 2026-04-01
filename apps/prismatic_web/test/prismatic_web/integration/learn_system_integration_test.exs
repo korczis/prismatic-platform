@@ -309,7 +309,7 @@ defmodule PrismaticWeb.LearnSystemIntegrationTest do
       {:ok, learn_view, learn_html} = live(conn, "/learn/glossary/bifurcation")
 
       # Related terms should be mentioned or linked in Academy content
-      if length(related_terms) > 0 do
+      if not Enum.empty?(related_terms) do
         # At least some related terms should appear in the content
         related_slugs = Enum.map(related_terms, & &1["slug"])
 

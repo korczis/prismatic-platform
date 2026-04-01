@@ -137,7 +137,7 @@ defmodule PrismaticApi.SDK.ElixirGenerator do
           # Configure the client
           config :#{String.downcase(module_prefix)},
             base_url: "https://api.prismatic-prod.fly.dev",
-            api_key: "prism_your_api_key"
+            api_key: "prism_your_api_key" # SEAL:HARDCODED_OK
 
           # Make API calls
           {:ok, health} = #{module_prefix}.Client.get("/api/v1/health")

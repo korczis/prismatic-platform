@@ -148,7 +148,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
 
   @impl true
   def handle_event("filter_type", %{"type" => type}, socket) do
-    filter = if type == "", do: nil, else: String.to_existing_atom(type)
+    filter = if type != "", do: String.to_existing_atom(type)
 
     socket =
       socket

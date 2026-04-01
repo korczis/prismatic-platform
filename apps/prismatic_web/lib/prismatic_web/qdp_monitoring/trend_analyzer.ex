@@ -94,10 +94,8 @@ defmodule PrismaticWeb.QdpMonitoring.TrendAnalyzer do
   def calculate_target_eta(history, rate, target) do
     current_qdp = List.last(history).qdp.total
 
-    if rate >= 0 do
+    if !(rate >= 0) do
       # QDP is increasing or stable - no ETA to target
-      nil
-    else
       # Calculate days to reach target
       days_to_target = (current_qdp - target) / -rate
 

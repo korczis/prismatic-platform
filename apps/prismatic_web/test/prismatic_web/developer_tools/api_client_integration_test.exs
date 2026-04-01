@@ -51,7 +51,7 @@ defmodule PrismaticWeb.DeveloperTools.ApiClientIntegrationTest do
       endpoints = ApiClient.discover_endpoints()
 
       assert is_list(endpoints)
-      assert length(endpoints) > 0
+      refute Enum.empty?(endpoints)
     end
 
     @tag :capture_log

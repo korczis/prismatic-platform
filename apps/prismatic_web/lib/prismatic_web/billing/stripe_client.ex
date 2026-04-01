@@ -229,7 +229,10 @@ defmodule PrismaticWeb.Billing.StripeClient do
   defp http_get(path, headers, retry_count \\ 0) do
     url = @stripe_api_base <> path
 
-    case :get |> Finch.build(url, headers) |> Finch.request(PrismaticWeb.Finch) do
+    :get
+    |> Finch.build(url, headers)
+    |> Finch.request(PrismaticWeb.Finch)
+    |> case do
       {:ok, %Finch.Response{status: 200, body: body}} ->
         {:ok, Jason.decode!(body)}
 
@@ -292,7 +295,10 @@ defmodule PrismaticWeb.Billing.StripeClient do
   defp http_post(path, body, headers, retry_count \\ 0) do
     url = @stripe_api_base <> path
 
-    case :post |> Finch.build(url, headers, body) |> Finch.request(PrismaticWeb.Finch) do
+    :post
+    |> Finch.build(url, headers, body)
+    |> Finch.request(PrismaticWeb.Finch)
+    |> case do
       {:ok, %Finch.Response{status: 200, body: response_body}} ->
         {:ok, Jason.decode!(response_body)}
 

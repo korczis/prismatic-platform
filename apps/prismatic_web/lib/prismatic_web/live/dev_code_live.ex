@@ -708,7 +708,7 @@ defmodule PrismaticWeb.DevCodeLive do
       status: Map.get(status_data, :status, :idle),
       node: Map.get(status_data, :node, node()),
       started_at: Map.get(status_data, :started_at, DateTime.truncate(DateTime.utc_now(), :second)),
-      current_task: Map.get(status_data, :current_task, nil),
+      current_task: Map.get(status_data, :current_task),
       capabilities: Map.get(status_data, :capabilities, @worker_capabilities)
     }
 

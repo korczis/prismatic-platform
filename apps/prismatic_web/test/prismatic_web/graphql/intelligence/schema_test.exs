@@ -18,7 +18,7 @@ defmodule PrismaticWeb.GraphQL.Intelligence.SchemaTest do
     test "includes types from Types module" do
       schema = Schema.schema()
       assert is_list(schema.types)
-      assert length(schema.types) > 0
+      refute Enum.empty?(schema.types)
     end
 
     test "includes all query definitions" do
@@ -57,7 +57,7 @@ defmodule PrismaticWeb.GraphQL.Intelligence.SchemaTest do
     test "includes subscription definitions" do
       schema = Schema.schema()
       assert is_list(schema.subscriptions)
-      assert length(schema.subscriptions) > 0
+      refute Enum.empty?(schema.subscriptions)
 
       sub_names = Enum.map(schema.subscriptions, & &1.name)
       assert "predictionUpdated" in sub_names

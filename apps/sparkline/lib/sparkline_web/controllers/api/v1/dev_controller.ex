@@ -120,6 +120,7 @@ defmodule SparklineWeb.Api.V1.DevController do
           # Create new test user
           user_params = %{
             email: email,
+            # SEAL:HARDCODED_OK
             password: "staging_test_password_123",
             password_confirmation: "staging_test_password_123",
             confirmed_at: DateTime.utc_now(),

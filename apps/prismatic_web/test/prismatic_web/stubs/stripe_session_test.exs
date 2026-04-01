@@ -98,8 +98,7 @@ defmodule Stripe.SessionTest do
       # Missing URLs
       invalid_params_3 =
         @valid_session_params
-        |> Map.delete(:success_url)
-        |> Map.delete(:cancel_url)
+        |> Map.drop([:success_url, :cancel_url])
 
       assert invalid_params_3.success_url == nil
       assert invalid_params_3.cancel_url == nil

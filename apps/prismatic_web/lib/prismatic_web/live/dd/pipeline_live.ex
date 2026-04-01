@@ -171,7 +171,7 @@ defmodule PrismaticWeb.DD.PipelineLive do
   @impl true
   def handle_event("select_group", %{"group" => group_key}, socket) do
     group = String.to_existing_atom(group_key)
-    selected = if socket.assigns.selected_group == group, do: nil, else: group
+    selected = if socket.assigns.selected_group != group, do: group
     {:noreply, assign(socket, :selected_group, selected)}
   end
 

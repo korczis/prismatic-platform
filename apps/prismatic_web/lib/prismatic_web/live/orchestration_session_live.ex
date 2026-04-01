@@ -791,7 +791,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
     current_tab = socket.assigns.selected_tab
     current_job = socket.assigns.selected_job
 
-    new_job_id = if current_job == job_id, do: nil, else: job_id
+    new_job_id = if current_job != job_id, do: job_id
 
     path =
       if new_job_id do
@@ -807,7 +807,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
     current_tab = socket.assigns.selected_tab
     current_artifact = socket.assigns.selected_artifact
 
-    new_artifact_id = if current_artifact == artifact_id, do: nil, else: artifact_id
+    new_artifact_id = if current_artifact != artifact_id, do: artifact_id
 
     path =
       if new_artifact_id do

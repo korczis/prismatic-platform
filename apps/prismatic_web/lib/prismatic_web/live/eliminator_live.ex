@@ -324,21 +324,22 @@ defmodule PrismaticWeb.EliminatorLive do
     }
 
     # Create execution record
-    case %AgentExecution{}
-         |> AgentExecution.changeset(%{
-           agent_id: agent.id,
-           execution_id: execution_id,
-           task_type: "execute_audit",
-           task_description: "Knowledge audit: #{params["scope"] || "*"}",
-           input_params: input,
-           started_at: started_at,
-           status: "running",
-           context: %{
-             started_from: "web_ui",
-             user_input: params
-           }
-         })
-         |> Repo.insert() do
+    %AgentExecution{}
+    |> AgentExecution.changeset(%{
+      agent_id: agent.id,
+      execution_id: execution_id,
+      task_type: "execute_audit",
+      task_description: "Knowledge audit: #{params["scope"] || "*"}",
+      input_params: input,
+      started_at: started_at,
+      status: "running",
+      context: %{
+        started_from: "web_ui",
+        user_input: params
+      }
+    })
+    |> Repo.insert()
+    |> case do
       {:ok, execution} ->
         # Start the actual Eliminator agent process
         Task.start(fn ->

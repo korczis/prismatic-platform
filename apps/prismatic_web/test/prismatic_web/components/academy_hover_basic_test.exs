@@ -36,7 +36,7 @@ defmodule PrismaticWeb.Components.AcademyHoverBasicTest do
       # Test bulk operations with empty list
       result = AcademyTopicHoverComponent.get_bulk_academy_topic_hover_data([])
       assert is_list(result)
-      assert length(result) == 0
+      assert Enum.empty?(result)
     end
 
     test "bulk operations handle invalid slugs" do

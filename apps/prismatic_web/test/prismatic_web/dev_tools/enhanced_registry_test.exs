@@ -271,7 +271,7 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
       assert hd(development_tools).category == :development
 
       nonexistent_tools = EnhancedRegistry.list_tools_by_category(:nonexistent)
-      assert length(nonexistent_tools) == 0
+      assert Enum.empty?(nonexistent_tools)
     end
 
     test "retrieves individual tools by slug" do
@@ -340,7 +340,7 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
       assert Enum.all?(chart_widgets, &(&1.type == :chart))
 
       nonexistent_widgets = EnhancedRegistry.get_widgets_by_type(:nonexistent)
-      assert length(nonexistent_widgets) == 0
+      assert Enum.empty?(nonexistent_widgets)
     end
 
     test "handles widget retrieval for nonexistent tools" do
@@ -535,7 +535,7 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
       results = EnhancedRegistry.search_tools("performance")
       search_time = System.monotonic_time(:millisecond) - start_time
 
-      assert length(results) > 0
+      refute Enum.empty?(results)
       # Should search in under 50ms
       assert search_time < 50
     end

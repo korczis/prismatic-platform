@@ -184,7 +184,7 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngineTest do
       {:ok, result} = NablaInfinityEngine.analyze_with_uncertainty(:belief_test, history)
 
       assert is_list(result.beliefs)
-      assert length(result.beliefs) > 0
+      refute Enum.empty?(result.beliefs)
 
       for belief <- result.beliefs do
         assert is_binary(belief.claim)
@@ -193,7 +193,7 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngineTest do
         assert is_integer(belief.evidence_count)
         assert %DateTime{} = belief.last_updated
         assert is_list(belief.provenance)
-        assert length(belief.provenance) > 0
+        refute Enum.empty?(belief.provenance)
       end
     end
 
@@ -347,7 +347,7 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngineTest do
       # All beliefs should have provenance
       for belief <- result.beliefs do
         assert is_list(belief.provenance)
-        assert length(belief.provenance) > 0
+        refute Enum.empty?(belief.provenance)
       end
     end
 

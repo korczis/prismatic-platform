@@ -365,9 +365,10 @@ defmodule PrismaticWeb.Webhooks.DodoController do
             })
         }
 
-        case subscription
-             |> WorkspaceSubscription.changeset(update_attrs)
-             |> Repo.update() do
+        subscription
+        |> WorkspaceSubscription.changeset(update_attrs)
+        |> Repo.update()
+        |> case do
           {:ok, updated_subscription} -> {:ok, updated_subscription}
           {:error, changeset} -> {:error, changeset.errors}
         end
@@ -399,9 +400,10 @@ defmodule PrismaticWeb.Webhooks.DodoController do
             })
         }
 
-        case subscription
-             |> WorkspaceSubscription.changeset(cancel_attrs)
-             |> Repo.update() do
+        subscription
+        |> WorkspaceSubscription.changeset(cancel_attrs)
+        |> Repo.update()
+        |> case do
           {:ok, canceled_subscription} -> {:ok, canceled_subscription}
           {:error, changeset} -> {:error, changeset.errors}
         end

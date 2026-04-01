@@ -95,7 +95,7 @@ defmodule PrismaticWeb.Contexts.AgentSearchIndexTest do
     test "search results have expected structure" do
       results = AgentSearchIndex.search("agent", limit: 3)
 
-      if length(results) > 0 do
+      if not Enum.empty?(results) do
         agent = List.first(results)
         assert is_map(agent)
         assert Map.has_key?(agent, :id)
@@ -141,7 +141,7 @@ defmodule PrismaticWeb.Contexts.AgentSearchIndexTest do
       assert is_list(search_results)
 
       # Search results should be a subset of cache agents
-      if length(search_results) > 0 and length(cache_agents) > 0 do
+      if not Enum.empty?(search_results) and not Enum.empty?(cache_agents) do
         search_agent = List.first(search_results)
         cache_agent_ids = Enum.map(cache_agents, & &1.id)
         assert search_agent.id in cache_agent_ids

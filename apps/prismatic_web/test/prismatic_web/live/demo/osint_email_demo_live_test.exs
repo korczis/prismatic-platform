@@ -21,6 +21,6 @@ defmodule PrismaticWeb.Demo.OsintEmailDemoLiveTest do
     assert socket.assigns.result == nil
     assert socket.assigns.running == false
     assert is_list(socket.assigns.sample_emails)
-    assert length(socket.assigns.sample_emails) > 0
+    refute Enum.empty?(socket.assigns.sample_emails)
   end
 end

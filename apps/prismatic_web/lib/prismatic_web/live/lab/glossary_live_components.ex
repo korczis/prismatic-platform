@@ -1596,7 +1596,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
     checks = Map.get(assigns.results, :checks, [])
     critical_issues = Map.get(assigns.results, :critical_issues, [])
     warnings = Map.get(assigns.results, :warnings, [])
-    timestamp = Map.get(assigns.results, :timestamp, nil)
+    timestamp = Map.get(assigns.results, :timestamp)
 
     status_config =
       case status do

@@ -1,6 +1,6 @@
 [
   import_deps: [:phoenix],
-  plugins: [Styler, Phoenix.LiveView.HTMLFormatter],
+  plugins: [Quokka, Phoenix.LiveView.HTMLFormatter],
   inputs: ["*.{heex,ex,exs}", "{config,lib,test}/**/*.{heex,ex,exs}"],
   line_length: 120
 ]

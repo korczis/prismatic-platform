@@ -116,9 +116,10 @@ defmodule PrismaticWeb.StripeWebhookController do
       stripe_api_version: event.api_version
     }
 
-    case %BillingEvent{}
-         |> BillingEvent.changeset(attrs)
-         |> Repo.insert() do
+    %BillingEvent{}
+    |> BillingEvent.changeset(attrs)
+    |> Repo.insert()
+    |> case do
       {:ok, _billing_event} ->
         :ok
 

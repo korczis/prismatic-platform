@@ -58,7 +58,7 @@ defmodule PrismaticWeb.SdkPlaygroundLive.ErrorAnalyzerTest do
       assert is_map(analysis)
       assert is_binary(analysis.category)
       assert is_list(analysis.recovery_suggestions)
-      assert length(analysis.recovery_suggestions) > 0
+      refute Enum.empty?(analysis.recovery_suggestions)
     end
 
     test "analyzes rate limiting error (429)" do

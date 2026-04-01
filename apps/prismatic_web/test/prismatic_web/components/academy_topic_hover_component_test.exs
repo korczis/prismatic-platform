@@ -133,7 +133,7 @@ defmodule PrismaticWeb.Components.AcademyTopicHoverComponentTest do
           # No topics for bulk testing
           :ok
 
-        slugs when length(slugs) > 0 ->
+        slugs when is_list(slugs) and slugs != [] ->
           # Test bulk processing
           results = AcademyTopicHoverComponent.get_bulk_academy_topic_hover_data(slugs)
 
@@ -188,7 +188,7 @@ defmodule PrismaticWeb.Components.AcademyTopicHoverComponentTest do
         [] ->
           :ok
 
-        slugs when length(slugs) > 0 ->
+        slugs when is_list(slugs) and slugs != [] ->
           # Measure bulk operation performance
           start_time = System.monotonic_time(:millisecond)
           results = AcademyTopicHoverComponent.get_bulk_academy_topic_hover_data(slugs)
@@ -272,7 +272,7 @@ defmodule PrismaticWeb.Components.AcademyTopicHoverComponentTest do
         [] ->
           :ok
 
-        slugs when length(slugs) > 0 ->
+        slugs when is_list(slugs) and slugs != [] ->
           # Render bulk component
           rendered = AcademyTopicHoverComponent.render_bulk_academy_topic_hovers(slugs)
 

@@ -57,7 +57,7 @@ defmodule PrismaticWeb.Live.Commits.GitLog do
   def list_commits(opts \\ []) do
     page = Keyword.get(opts, :page, 1)
     per_page = Keyword.get(opts, :per_page, 50)
-    search = Keyword.get(opts, :search, nil)
+    search = Keyword.get(opts, :search)
     offset = (page - 1) * per_page
 
     {total, _} = total_commit_count(search)

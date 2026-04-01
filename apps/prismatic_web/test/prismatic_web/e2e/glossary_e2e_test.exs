@@ -141,7 +141,7 @@ defmodule PrismaticWeb.E2E.GlossaryTest do
 
       session
       |> find(sort_button, fn elements ->
-        if length(elements) > 0 do
+        if not Enum.empty?(elements) do
           elements |> hd() |> Wallaby.Element.click()
         end
       end)
@@ -166,7 +166,7 @@ defmodule PrismaticWeb.E2E.GlossaryTest do
       if page =~ "toggle_expand" do
         session
         |> find(term_selector, fn elements ->
-          if length(elements) > 0 do
+          if not Enum.empty?(elements) do
             elements |> hd() |> Wallaby.Element.click()
           end
         end)

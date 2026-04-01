@@ -7,7 +7,7 @@ defmodule PrismaticWeb.GraphQL.Intelligence.TypesTest do
     test "returns a non-empty list of type definitions" do
       definitions = Types.schema_definitions()
       assert is_list(definitions)
-      assert length(definitions) > 0
+      refute Enum.empty?(definitions)
     end
 
     test "includes all expected enum types" do
@@ -61,7 +61,7 @@ defmodule PrismaticWeb.GraphQL.Intelligence.TypesTest do
       |> Enum.filter(&(&1.kind == :object))
       |> Enum.each(fn type_def ->
         assert is_list(type_def.fields), "#{type_def.name} fields should be a list"
-        assert length(type_def.fields) > 0, "#{type_def.name} should have at least one field"
+        assert not Enum.empty?(type_def.fields), "#{type_def.name} should have at least one field"
       end)
     end
 
@@ -72,7 +72,7 @@ defmodule PrismaticWeb.GraphQL.Intelligence.TypesTest do
       |> Enum.filter(&(&1.kind == :enum))
       |> Enum.each(fn enum_def ->
         assert is_list(enum_def.values), "#{enum_def.name} values should be a list"
-        assert length(enum_def.values) > 0, "#{enum_def.name} should have at least one value"
+        assert not Enum.empty?(enum_def.values), "#{enum_def.name} should have at least one value"
       end)
     end
 

@@ -169,20 +169,20 @@ IO.puts("🔧 Optimization Recommendations:")
 
 slow_operations = Enum.filter(results, fn {_, %{duration_us: time}} -> time > target_time_us end)
 
-if length(slow_operations) > 0 do
+if Enum.empty?(slow_operations) do
+  IO.puts("• Performance is already excellent!")
+  IO.puts("• Consider micro-optimizations for struct field access")
+  IO.puts("• Monitor performance under concurrent load")
+else
   IO.puts("• Optimize slow operations: #{inspect(Enum.map(slow_operations, fn {op, _} -> op end))}")
   IO.puts("• Consider struct optimization and field reduction")
   IO.puts("• Implement validation caching for repeated operations")
   IO.puts("• Profile regex compilation and AtomValidator usage")
-else
-  IO.puts("• Performance is already excellent!")
-  IO.puts("• Consider micro-optimizations for struct field access")
-  IO.puts("• Monitor performance under concurrent load")
 end
 
 high_memory = Enum.filter(results, fn {_, %{memory_used: mem}} -> mem > 1000 end)
 
-if length(high_memory) > 0 do
+if not Enum.empty?(high_memory) do
   IO.puts("• High memory operations: #{inspect(Enum.map(high_memory, fn {op, _} -> op end))}")
   IO.puts("• Consider memory pooling or struct optimization")
 end

@@ -314,7 +314,10 @@ defmodule PrismaticWeb.Billing.EventIdempotence do
           processed_at: DateTime.truncate(DateTime.utc_now(), :second)
         }
 
-        case %WebhookEvent{} |> WebhookEvent.changeset(webhook_attrs) |> Repo.insert() do
+        %WebhookEvent{}
+        |> WebhookEvent.changeset(webhook_attrs)
+        |> Repo.insert()
+        |> case do
           {:ok, _webhook_event} ->
             {:ok, :new}
 

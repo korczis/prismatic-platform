@@ -95,7 +95,10 @@ defmodule PrismaticWeb.LLM.CircuitBreaker do
   def should_check?(%__MODULE__{state: :half_open}), do: true
 
   def should_check?(%__MODULE__{state: :open, next_attempt_time: next_time}) do
-    case DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.compare(next_time) do
+    DateTime.utc_now()
+    |> DateTime.truncate(:second)
+    |> DateTime.compare(next_time)
+    |> case do
       comp when comp in [:gt, :eq] -> true
       _ -> false
     end

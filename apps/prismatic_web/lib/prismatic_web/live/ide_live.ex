@@ -657,9 +657,10 @@ defmodule PrismaticWeb.IdeLive do
       max_tokens: 4000
     }
 
-    case %LlmAgents{}
-         |> LlmAgents.changeset(attrs)
-         |> Repo.insert() do
+    %LlmAgents{}
+    |> LlmAgents.changeset(attrs)
+    |> Repo.insert()
+    |> case do
       {:ok, agent} ->
         # Broadcast creation event
         send_update(Transcript,
@@ -709,9 +710,10 @@ defmodule PrismaticWeb.IdeLive do
       created_by: "ide_user"
     }
 
-    case %LlmConversations{}
-         |> LlmConversations.changeset(attrs)
-         |> Repo.insert() do
+    %LlmConversations{}
+    |> LlmConversations.changeset(attrs)
+    |> Repo.insert()
+    |> case do
       {:ok, conversation} ->
         # Broadcast creation event
         send_update(Transcript,

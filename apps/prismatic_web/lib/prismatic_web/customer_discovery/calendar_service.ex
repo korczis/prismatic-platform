@@ -550,9 +550,7 @@ defmodule PrismaticWeb.CustomerDiscovery.CalendarService do
     |> Stream.unfold(fn current_time ->
       next_time = DateTime.add(current_time, duration_seconds, :second)
 
-      if DateTime.after?(next_time, end_time) do
-        nil
-      else
+      if !DateTime.after?(next_time, end_time) do
         {current_time, next_time}
       end
     end)

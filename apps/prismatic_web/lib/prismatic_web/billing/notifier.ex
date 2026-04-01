@@ -546,9 +546,10 @@ defmodule PrismaticWeb.Billing.Notifier do
       processed_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
-    case %BillingEvent{}
-         |> BillingEvent.changeset(attrs)
-         |> Repo.insert() do
+    %BillingEvent{}
+    |> BillingEvent.changeset(attrs)
+    |> Repo.insert()
+    |> case do
       {:ok, _event} ->
         :ok
 

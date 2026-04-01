@@ -568,7 +568,10 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
 
   @spec format_relative_time(term()) :: term()
   def format_relative_time(datetime) do
-    case DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(datetime, :second) do
+    DateTime.utc_now()
+    |> DateTime.truncate(:second)
+    |> DateTime.diff(datetime, :second)
+    |> case do
       diff when diff < 60 -> "#{diff}s ago"
       diff when diff < 3600 -> "#{div(diff, 60)}m ago"
       diff when diff < 86_400 -> "#{div(diff, 3600)}h ago"
@@ -927,7 +930,7 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
       %{}
       |> maybe_put_filter(:search, Map.get(filters, :search))
       |> maybe_put_filter(:language, Map.get(filters, :language))
-      |> maybe_put_filter(:page, if(pagination.page == 1, do: nil, else: pagination.page))
+      |> maybe_put_filter(:page, if(pagination.page != 1, do: pagination.page))
       |> maybe_put_filter(:view, if(view && view != "tiles", do: view))
       |> Enum.reject(fn {_k, v} -> is_nil(v) or v == "" end)
       |> Map.new()

@@ -376,7 +376,7 @@ defmodule PrismaticWeb.ApiBaseController do
         conn
         |> get_req_header("x-api-key")
         |> List.first()
-        |> Kernel.||(&remote_ip(&1))
+        |> Kernel.||(&remote_ip/1)
       end
 
       defp remote_ip(conn) do

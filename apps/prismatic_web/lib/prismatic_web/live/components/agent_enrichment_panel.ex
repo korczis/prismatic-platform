@@ -370,7 +370,7 @@ defmodule PrismaticWeb.Live.Components.AgentEnrichmentPanel do
   end
 
   def handle_event("toggle_agent_log", %{"agent" => agent_id}, socket) do
-    expanded = if socket.assigns.expanded_log == agent_id, do: nil, else: agent_id
+    expanded = if socket.assigns.expanded_log != agent_id, do: agent_id
     {:noreply, assign(socket, :expanded_log, expanded)}
   end
 

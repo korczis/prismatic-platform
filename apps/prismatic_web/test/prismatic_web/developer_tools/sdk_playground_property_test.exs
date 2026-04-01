@@ -318,7 +318,7 @@ defmodule PrismaticWeb.DeveloperTools.SdkPlaygroundPropertyTest do
       forall _ <- integer() do
         endpoints = ApiClient.discover_endpoints()
 
-        is_list(endpoints) and length(endpoints) > 0
+        is_list(endpoints) and not Enum.empty?(endpoints)
       end
     end
 

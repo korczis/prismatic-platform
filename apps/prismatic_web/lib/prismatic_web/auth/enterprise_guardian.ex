@@ -108,7 +108,10 @@ defmodule PrismaticWeb.Auth.EnterpriseGuardian do
 
       # NOTE: Accounts.create_api_token is a stub that returns {:error, :not_implemented}
       # When implemented, will store token hash for revocation support
-      case attrs |> Accounts.create_api_token() |> identity() do
+      attrs
+      |> Accounts.create_api_token()
+      |> identity()
+      |> case do
         {:ok, api_token} ->
           log_token_created(user, "api", Map.put(opts, :token_id, Map.get(api_token, :id)))
 

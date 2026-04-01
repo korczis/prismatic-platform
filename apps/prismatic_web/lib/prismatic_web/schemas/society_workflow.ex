@@ -154,7 +154,7 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflow do
     validate_change(changeset, :dependencies, fn :dependencies, dependencies ->
       case dependencies do
         deps when is_list(deps) ->
-          invalid_deps = Enum.reject(deps, &is_binary(&1))
+          invalid_deps = Enum.reject(deps, &is_binary/1)
           if Enum.empty?(invalid_deps), do: [], else: [dependencies: "must be a list of strings"]
 
         _ ->
@@ -398,11 +398,12 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflow do
   def validate_workflow_definition(_), do: {:error, "Definition must be a map"}
 
   defp validate_steps_structure(steps) when is_list(steps) do
-    case steps
-         |> Enum.with_index()
-         |> Enum.find(fn {step, _} ->
-           not (is_map(step) and Map.has_key?(step, "id") and Map.has_key?(step, "type"))
-         end) do
+    steps
+    |> Enum.with_index()
+    |> Enum.find(fn {step, _} ->
+      not (is_map(step) and Map.has_key?(step, "id") and Map.has_key?(step, "type"))
+    end)
+    |> case do
       nil -> :ok
       {_step, index} -> {:error, "Step at index #{index} missing required 'id' or 'type' field"}
     end

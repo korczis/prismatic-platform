@@ -83,7 +83,7 @@ defmodule PrismaticWeb.LLM.CLI.BackendIntegrationTest do
 
       assert info.status == :healthy
       assert is_list(info.models)
-      assert length(info.models) > 0
+      refute Enum.empty?(info.models)
       IO.puts("    Available Ollama models: #{inspect(info.models)}")
     end
 
@@ -107,7 +107,7 @@ defmodule PrismaticWeb.LLM.CLI.BackendIntegrationTest do
       {:ok, models} = BackendAdapter.list_models(:ollama)
 
       assert is_list(models)
-      assert length(models) > 0
+      refute Enum.empty?(models)
     end
 
     @tag :requires_llm_backend

@@ -123,7 +123,8 @@ config :prismatic, Prismatic.Transcendence.MetaEvolutionEngine,
 
   # Safety configuration - NEVER compromise in production
   safety_validation_enabled: true,
-  safety_threshold_percentage: (System.get_env("META_EVOLUTION_SAFETY_THRESHOLD") || "95.0") |> Float.parse() |> elem(0),
+  safety_threshold_percentage:
+    (System.get_env("META_EVOLUTION_SAFETY_THRESHOLD") || "95.0") |> Float.parse() |> elem(0),
   emergency_shutdown_enabled: true,
 
   # Performance monitoring
@@ -140,7 +141,8 @@ config :prismatic, Prismatic.Transcendence.MetaEvolutionSafetyBridge,
   safety_assessment_interval_ms: String.to_integer(System.get_env("SAFETY_BRIDGE_ASSESSMENT_INTERVAL_MS") || "5000"),
   critical_safety_threshold: (System.get_env("SAFETY_BRIDGE_CRITICAL_THRESHOLD") || "90.0") |> Float.parse() |> elem(0),
   # 10 seconds
-  emergency_containment_timeout_ms: String.to_integer(System.get_env("SAFETY_BRIDGE_CONTAINMENT_TIMEOUT_MS") || "10000"),
+  emergency_containment_timeout_ms:
+    String.to_integer(System.get_env("SAFETY_BRIDGE_CONTAINMENT_TIMEOUT_MS") || "10000"),
 
   # Safety validation strictness - Maximum in production
   validation_strictness: :maximum,
@@ -230,7 +232,8 @@ config :prismatic, Prismatic.Transcendence.Production.Benchmarking,
   performance_thresholds: %{
     meta_evolution_engine: %{
       max_execution_time_ms: String.to_integer(System.get_env("META_EVOLUTION_MAX_EXECUTION_TIME_MS") || "5000"),
-      max_memory_usage_mb: (System.get_env("META_EVOLUTION_MAX_MEMORY_USAGE_MB") || "100.0") |> Float.parse() |> elem(0),
+      max_memory_usage_mb:
+        (System.get_env("META_EVOLUTION_MAX_MEMORY_USAGE_MB") || "100.0") |> Float.parse() |> elem(0),
       min_throughput_ops_sec:
         (System.get_env("META_EVOLUTION_MIN_THROUGHPUT_OPS_SEC") || "10.0") |> Float.parse() |> elem(0)
     },
@@ -250,7 +253,8 @@ config :prismatic, Prismatic.Transcendence.Production.Benchmarking,
     orchestrator: %{
       max_execution_time_ms: String.to_integer(System.get_env("ORCHESTRATOR_MAX_EXECUTION_TIME_MS") || "10000"),
       max_memory_usage_mb: (System.get_env("ORCHESTRATOR_MAX_MEMORY_USAGE_MB") || "150.0") |> Float.parse() |> elem(0),
-      min_throughput_ops_sec: (System.get_env("ORCHESTRATOR_MIN_THROUGHPUT_OPS_SEC") || "5.0") |> Float.parse() |> elem(0)
+      min_throughput_ops_sec:
+        (System.get_env("ORCHESTRATOR_MIN_THROUGHPUT_OPS_SEC") || "5.0") |> Float.parse() |> elem(0)
     }
   },
 
