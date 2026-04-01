@@ -22,6 +22,7 @@ defmodule PrismaticWeb.SitemapController do
   use PrismaticWeb, :controller
 
   alias PrismaticOsintCore.ToolRegistry
+  alias PrismaticWeb.Contexts.GlossaryContext
 
   require Logger
 
@@ -83,6 +84,28 @@ defmodule PrismaticWeb.SitemapController do
       conn
       |> put_status(404)
       |> json(%{error: "Category not found"})
+  end
+
+  @doc """
+  Glossary terms sitemap for SEO discoverability.
+  """
+  @spec glossary(Plug.Conn.t(), map()) :: Plug.Conn.t()
+  def glossary(conn, _params) do
+    terms = GlossaryContext.list_glossary_terms([])
+
+    urls =
+      [url_entry("#{@base_url}/glossary", Date.to_string(Date.utc_today()), "weekly", "0.8")] ++
+        Enum.map(terms, fn term ->
+          lastmod = Map.get(term, :date_updated) || Date.to_string(Date.utc_today())
+          url_entry("#{@base_url}/glossary/#{term.id}", "#{lastmod}", "monthly", "0.7")
+        end)
+
+    content = build_xml_sitemap(urls)
+
+    conn
+    |> put_resp_content_type("application/xml")
+    |> put_resp_header("cache-control", "public, max-age=#{div(@cache_ttl, 1000)}")
+    |> send_resp(200, content)
   end
 
   ## Private Functions
