@@ -29,7 +29,6 @@ defmodule PrismaticDd.Decision.Pipeline do
 
   alias PrismaticDd.Decision.{
     Explanation,
-    HypothesisEngine,
     RecommendationEngine,
     ScoringEngine,
     UncertaintyEstimator
@@ -217,7 +216,7 @@ defmodule PrismaticDd.Decision.Pipeline do
 
   defp evaluate_hypotheses(hypotheses, evidence) do
     Enum.map(hypotheses, fn h ->
-      label = Map.get(h, :label, "")
+      _label = Map.get(h, :label, "")
       category = Map.get(h, :category, "neutral")
       prior = Map.get(h, :prior_confidence, 0.5)
 

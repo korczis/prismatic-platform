@@ -320,7 +320,7 @@ defmodule PrismaticDd.Decision.UncertaintyEstimator do
       # For each category present, compute how much removing it changes the score
       evidence_items
       |> Enum.group_by(&Map.get(&1, :category, "general"))
-      |> Map.new(fn {category, items} ->
+      |> Map.new(fn {category, _items} ->
         without = Enum.reject(evidence_items, &(Map.get(&1, :category) == category))
         reduced = ScoringEngine.compute(without)
         impact = abs(reduced.overall_score - baseline_score)
@@ -334,7 +334,7 @@ defmodule PrismaticDd.Decision.UncertaintyEstimator do
   # Limiting Factors
   # ---------------------------------------------------------------------------
 
-  defp identify_limiting_factors(evidence_items, scorecard, epistemic, aleatoric) do
+  defp identify_limiting_factors(evidence_items, scorecard, epistemic, _aleatoric) do
     factors = []
 
     coverage = Map.get(scorecard, :evidence_coverage, 0.0)
