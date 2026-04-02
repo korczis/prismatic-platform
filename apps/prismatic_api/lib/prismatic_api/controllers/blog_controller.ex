@@ -190,6 +190,9 @@ defmodule PrismaticApi.Controllers.BlogController do
   defp safe_to_existing_atom(str) when is_binary(str) do
     String.to_existing_atom(str)
   rescue
-    ArgumentError -> nil
+    e in [ArgumentError] ->
+      require Logger
+      Logger.debug("Unknown category atom: #{str} - #{Exception.message(e)}")
+      nil
   end
 end

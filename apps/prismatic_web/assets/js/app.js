@@ -89,9 +89,12 @@ window.addEventListener('phx:page-loading-stop', (_info) => topbar.hide());
 // so they can strip data-collapse-toggle / data-drawer-* attributes. Otherwise Flowbite
 // binds competing handlers causing double-toggle (dropdown opens then immediately closes).
 window.addEventListener('phx:page-loading-stop', () => {
-  // Strip sidebar collapse/drawer attributes FIRST to prevent Flowbite double-bind
+  // Strip sidebar collapse/drawer attributes FIRST to prevent Flowbite double-bind.
+  // These functions remove data-collapse-toggle and data-drawer-* attributes after
+  // binding our own handlers, so initFlowbite() below won't create competing listeners.
   initializeCollapses();
   initializeDrawers();
+  initializeCarousels();
   if (typeof window.initFlowbite === 'function') {
     window.initFlowbite();
   }
@@ -361,10 +364,8 @@ function initializeCarousels() {
 // Initialize on page load
 document.addEventListener('DOMContentLoaded', initializeCarousels);
 
-// Re-initialize after LiveView updates (e.g., navigation)
-window.addEventListener('phx:page-loading-stop', () => {
-  setTimeout(initializeCarousels, 50);
-});
+// NOTE: phx:page-loading-stop re-init for carousels is handled in the
+// consolidated handler above (before initFlowbite).
 
 // ============================================================================
 // Flowbite Drawer Initialization for Mobile Navigation
@@ -542,9 +543,7 @@ function initializeCollapses() {
 
 // Initialize collapses on DOMContentLoaded so we strip data-collapse-toggle
 // before Flowbite's own DOMContentLoaded handler can bind conflicting handlers.
-// Also re-initialize after LiveView DOM patches (new buttons from server HTML).
+// NOTE: phx:page-loading-stop re-init is handled in the single consolidated
+// handler above (before initFlowbite) to prevent double-bind race conditions.
 document.addEventListener('DOMContentLoaded', initializeCollapses);
-window.addEventListener('phx:page-loading-stop', () => {
-  setTimeout(initializeCollapses, 50);
-});
 
