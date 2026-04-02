@@ -277,7 +277,7 @@ defmodule PrismaticWeb.Osint.ToolDetailLive do
           socket
       end
     rescue
-      _e in [ArgumentError, RuntimeError, KeyError, UndefinedFunctionError] -> socket
+      _e in [ArgumentError, RuntimeError, KeyError, UndefinedFunctionError, FunctionClauseError] -> socket
     catch
       :exit, _reason -> socket
     end
@@ -302,7 +302,7 @@ defmodule PrismaticWeb.Osint.ToolDetailLive do
             default_rate_limit_status()
         end
       rescue
-        _e in [ArgumentError, RuntimeError, KeyError, UndefinedFunctionError] ->
+        _e in [ArgumentError, RuntimeError, KeyError, UndefinedFunctionError, FunctionClauseError] ->
           default_rate_limit_status()
       catch
         :exit, _reason -> default_rate_limit_status()

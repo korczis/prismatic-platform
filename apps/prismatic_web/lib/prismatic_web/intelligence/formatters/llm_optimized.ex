@@ -101,7 +101,7 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
     This package contains the complete intelligence infrastructure of the Prismatic Platform.
     You are analyzing a sophisticated multi-agent AI coordination system with:
 
-    1. **180+ Specialized Agents** - From tactical commandos to strategic coordinators
+    1. **550+ Specialized Agents** - From tactical commandos to strategic coordinators
     2. **Comprehensive OSINT Capabilities** - European intelligence, financial analysis, cybersecurity
     3. **Advanced Monetization Systems** - Revenue optimization across multiple verticals
     4. **Multi-Modal Intelligence** - Reports, workflows, knowledge bases, tactical plans
@@ -126,7 +126,7 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
     #{Enum.map_join(top_categories, "\n", fn {category, count, description} -> "- **#{humanize_category(category)}** (#{count} assets): #{description}" end)}
 
     ### Tactical Capabilities Analysis
-    - **Agent Coordination**: 180+ specialized agents with hierarchical command structure
+    - **Agent Coordination**: 550+ specialized agents with hierarchical command structure
     - **Intelligence Operations**: Advanced OSINT, financial forensics, cybersecurity monitoring
     - **Strategic Planning**: Multi-level planning from tactical operations to strategic objectives
     - **Monetization Systems**: Revenue optimization across cryptocurrency, insurance, financial services
@@ -498,7 +498,7 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
   defp build_intelligence_density_map(_intelligence) do
     """
     ```
-    ┌─ AGENTS ─────────────────── [180+ operatives]
+    ┌─ AGENTS ─────────────────── [550+ operatives]
     ├─ OSINT ─────────────────── [European coverage]
     ├─ MONETIZATION ──────────── [Multi-vertical]
     ├─ COORDINATION ─────────── [MCP protocol]

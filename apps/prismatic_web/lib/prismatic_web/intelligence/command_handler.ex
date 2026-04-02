@@ -91,7 +91,7 @@ defmodule PrismaticWeb.Intelligence.CommandHandler do
     ### Scopes
     - `full` - Complete intelligence export (1,262+ files)
     - `recent` - Recent intelligence (last 30 days)
-    - `agents` - Agent systems only (180+ agents)
+    - `agents` - Agent systems only (550+ agents)
     - `reports` - Reports & strategic intelligence
     - `osint` - OSINT & intelligence operations
     - `monetization` - Business intelligence
@@ -357,7 +357,7 @@ defmodule PrismaticWeb.Intelligence.CommandHandler do
     case scope do
       :full -> "Complete intelligence export (1,262+ files across all categories)"
       :recent -> "Recent intelligence assets (last 30 days modifications)"
-      :agents -> "Agent systems and coordination protocols (180+ agents)"
+      :agents -> "Agent systems and coordination protocols (550+ agents)"
       :reports -> "Tactical reports and strategic intelligence documents"
       :osint -> "Open source intelligence providers and operations"
       :monetization -> "Business intelligence and revenue optimization strategies"
