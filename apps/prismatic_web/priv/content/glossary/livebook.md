@@ -7,6 +7,7 @@ weight = 10
 category = "platform-tools"
 tags = ["interactive-computing", "notebooks", "elixir", "visualization", "collaboration"]
 related_terms = ["Kino Library", "Interactive Computing", "Jupyter Notebook", "Phoenix LiveView", "Real-time Dashboard"]
+see_also = ["elixir", "phoenix-liveview", "ets", "genserver", "otp"]
 external_links = [
     { text = "Official Livebook Documentation", url = "https://livebook.dev/" },
     { text = "Kino Library", url = "https://hexdocs.pm/kino/" },
