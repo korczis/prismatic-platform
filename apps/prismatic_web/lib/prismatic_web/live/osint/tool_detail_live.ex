@@ -42,7 +42,7 @@ defmodule PrismaticWeb.Osint.ToolDetailLive do
       Logger.warning("[ToolDetailLive] Registry error: #{Exception.message(e)}")
       {:error, :registry_unavailable}
   catch
-    _kind, reason ->
+    :exit, reason ->
       Logger.warning("[ToolDetailLive] Registry exit: #{inspect(reason)}")
       {:error, :registry_unavailable}
   end
@@ -279,7 +279,7 @@ defmodule PrismaticWeb.Osint.ToolDetailLive do
     rescue
       _e in [ArgumentError, RuntimeError, KeyError, UndefinedFunctionError] -> socket
     catch
-      _kind, _reason -> socket
+      :exit, _reason -> socket
     end
   end
 
@@ -305,7 +305,7 @@ defmodule PrismaticWeb.Osint.ToolDetailLive do
         _e in [ArgumentError, RuntimeError, KeyError, UndefinedFunctionError] ->
           default_rate_limit_status()
       catch
-        _kind, _reason -> default_rate_limit_status()
+        :exit, _reason -> default_rate_limit_status()
       end
 
     assign(socket, :rate_limit_status, status)
