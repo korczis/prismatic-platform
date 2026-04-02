@@ -163,8 +163,8 @@ defmodule Prismatic.SEADF.Level3SelfHealing do
   @spec get_status() :: {:ok, map()} | {:error, term()}
   def get_status do
     GenServer.call(__MODULE__, :get_status, 10_000)
-  rescue
-    _ -> {:error, :unavailable}
+  catch
+    :exit, _ -> {:error, :unavailable}
   end
 
   @doc """
@@ -220,8 +220,8 @@ defmodule Prismatic.SEADF.Level3SelfHealing do
   @spec get_predictions() :: {:ok, list(map())} | {:error, term()}
   def get_predictions do
     GenServer.call(__MODULE__, :get_predictions, 5_000)
-  rescue
-    _ -> {:error, :unavailable}
+  catch
+    :exit, _ -> {:error, :unavailable}
   end
 
   @doc """
@@ -230,8 +230,8 @@ defmodule Prismatic.SEADF.Level3SelfHealing do
   @spec get_healing_history(keyword()) :: {:ok, list(map())} | {:error, term()}
   def get_healing_history(opts \\ []) do
     GenServer.call(__MODULE__, {:get_history, opts}, 5_000)
-  rescue
-    _ -> {:error, :unavailable}
+  catch
+    :exit, _ -> {:error, :unavailable}
   end
 
   @doc """
@@ -445,7 +445,9 @@ defmodule Prismatic.SEADF.Level3SelfHealing do
         domains: fetch_domain_metrics()
       }
     rescue
-      _ ->
+      e in [ArgumentError, RuntimeError, ErlangError] ->
+        Logger.debug("[Level3SelfHealing] Quality snapshot failed: #{inspect(e)}")
+
         %{
           score: 0.0,
           timestamp: DateTime.utc_now(),
@@ -462,7 +464,9 @@ defmodule Prismatic.SEADF.Level3SelfHealing do
         [] -> %{}
       end
     rescue
-      _ -> %{}
+      e in [ArgumentError] ->
+        Logger.debug("[Level3SelfHealing] ETS metrics unavailable: #{inspect(e)}")
+        %{}
     end
   end
 
@@ -834,8 +838,8 @@ defmodule Prismatic.SEADF.Level3SelfHealing do
           {:ok, result} -> result
           {:error, _reason} -> %{status: :coordinator_unavailable}
         end
-      rescue
-        _ -> %{status: :coordinator_unavailable}
+      catch
+        :exit, _ -> %{status: :coordinator_unavailable}
       end
 
     {:ok,
@@ -1213,8 +1217,8 @@ defmodule Prismatic.SEADF.Level3SelfHealing do
       Blackboard.put("seadf", "level3:healing_level", state.current_level)
       Blackboard.put("seadf", "level3:autonomous_mode", state.autonomous_mode)
       Blackboard.put("seadf", "level3:started_at", DateTime.utc_now())
-    rescue
-      _ -> :ok
+    catch
+      :exit, _ -> :ok
     end
   end
 

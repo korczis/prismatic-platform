@@ -42,18 +42,24 @@ defmodule PrismaticWeb.Plugs.Auth do
   # Private function to get the guest user
   defp get_guest_user do
     case Accounts.get_user_by_email("guest@prismatic.local") do
-      nil ->
-        # Guest user not found - this should not happen if seeds were run
-        # Return a minimal guest user struct
-        %PrismaticWeb.Accounts.User{
-          id: "00000000-0000-0000-0000-000000000001",
-          email: "guest@prismatic.local",
-          hashed_password: nil,
-          confirmed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> NaiveDateTime.truncate(:second)
-        }
-
-      guest_user ->
-        guest_user
+      nil -> fallback_guest_user()
+      guest_user -> guest_user
     end
+  rescue
+    e in [Postgrex.Error, DBConnection.ConnectionError] ->
+      require Logger
+
+      Logger.warning("[Auth] Guest user lookup failed (#{Exception.message(e)}), using fallback")
+
+      fallback_guest_user()
+  end
+
+  defp fallback_guest_user do
+    %PrismaticWeb.Accounts.User{
+      id: "00000000-0000-0000-0000-000000000001",
+      email: "guest@prismatic.local",
+      hashed_password: nil,
+      confirmed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> NaiveDateTime.truncate(:second)
+    }
   end
 end

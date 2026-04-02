@@ -533,31 +533,34 @@ if is_prod do
   # ============================================================================
   # SPARKLINE REPO CONFIGURATION
   # ============================================================================
-  # Sparkline uses dedicated database for content analysis platform
+  # Sparkline uses dedicated database for content analysis platform.
+  # Only configure if SPARKLINE_DATABASE_URL is explicitly set or db_host
+  # is provided. Without its own database, Sparkline runs without Repo.
   sparkline_db_config =
-    if db_host do
-      [
-        hostname: db_host,
-        port: String.to_integer(db_port || "5432"),
-        username: db_user || "postgres",
-        password: db_pass,
-        database: System.get_env("SPARKLINE_DB_NAME", "sparkline_prod"),
-        pool_size: String.to_integer(System.get_env("SPARKLINE_DB_POOL_SIZE") || "10"),
-        socket_options: [:inet6]
-      ]
-    else
-      sparkline_url =
-        System.get_env("SPARKLINE_DATABASE_URL") ||
-          if database_url do
-            String.replace(database_url, ~r/\/[^\/]*$/, "/sparkline_prod")
-          else
-            "ecto://postgres:postgres@localhost/sparkline_prod"
-          end
+    cond do
+      db_host ->
+        [
+          hostname: db_host,
+          port: String.to_integer(db_port || "5432"),
+          username: db_user || "postgres",
+          password: db_pass,
+          database: System.get_env("SPARKLINE_DB_NAME", "sparkline_prod"),
+          pool_size: String.to_integer(System.get_env("SPARKLINE_DB_POOL_SIZE") || "10"),
+          socket_options: [:inet6]
+        ]
 
-      [
-        url: sparkline_url,
-        pool_size: String.to_integer(System.get_env("SPARKLINE_DB_POOL_SIZE") || "10")
-      ]
+      System.get_env("SPARKLINE_DATABASE_URL") ->
+        [
+          url: System.get_env("SPARKLINE_DATABASE_URL"),
+          pool_size: String.to_integer(System.get_env("SPARKLINE_DB_POOL_SIZE") || "10")
+        ]
+
+      true ->
+        # No Sparkline-specific DB configured - Repo won't be started
+        [
+          url: "ecto://localhost/sparkline_prod",
+          pool_size: 1
+        ]
     end
 
   # Sparkline Web Endpoint Configuration

@@ -269,6 +269,9 @@ defmodule PrismaticHealth.PlatformCoordinator do
       # Schedule initial health check
       Process.send_after(self(), :perform_health_check, 5_000)
 
+      # Auto-start Tier 1 monitoring after startup stabilizes
+      Process.send_after(self(), :auto_start_monitoring, 10_000)
+
       Logger.info("[PlatformCoordinator] Initialized with monitoring enabled")
     else
       Logger.info("[PlatformCoordinator] Initialized with monitoring disabled")
@@ -377,6 +380,27 @@ defmodule PrismaticHealth.PlatformCoordinator do
         Logger.error("[PlatformCoordinator] Health check failed: #{inspect(reason)}")
         schedule_next_health_check(state)
         {:noreply, state}
+    end
+  end
+
+  @doc false
+  @impl GenServer
+  def handle_info(:auto_start_monitoring, state) do
+    if map_size(state.registered_checks) == 0 do
+      case register_all_tier_1_health_checks(state) do
+        {:ok, updated_state} ->
+          Logger.info(
+            "[PlatformCoordinator] Auto-registered #{map_size(updated_state.registered_checks)} Tier 1 health checks"
+          )
+
+          {:noreply, updated_state}
+
+        {:error, reason} ->
+          Logger.warning("[PlatformCoordinator] Auto-start monitoring failed: #{inspect(reason)}")
+          {:noreply, state}
+      end
+    else
+      {:noreply, state}
     end
   end
 

@@ -470,7 +470,9 @@ defmodule PrismaticWeb.DD.GraphLive do
                 <h3 class="mt-4 text-lg font-medium text-white">No entities loaded yet</h3>
                 <p class="mt-2 text-gray-400">
                   The pipeline scheduler will populate data automatically.
-                  <a href="/hub/dd/pipeline" class="text-blue-400 hover:text-blue-300">Open Pipeline Dashboard</a>
+                  <.link navigate={~p"/hub/dd/pipeline"} class="text-blue-400 hover:text-blue-300">
+                    Open Pipeline Dashboard
+                  </.link>
                 </p>
               </div>
             <% end %>

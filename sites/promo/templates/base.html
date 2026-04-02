@@ -324,54 +324,21 @@
     <link rel="stylesheet" href="/css/flowbite-indigo-theme.css">
     <link rel="stylesheet" href="/css/flowbite-custom.css">
 
-    <!-- Chart.js Integration (L2-Learning Layer) -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" defer></script>
-    <script defer src="/js/chart-data-manager.js"></script>
-
-    <!-- Prismatic Chart Manager v2.0.0 - Real-time MCP Integration (SUPREME ENHANCEMENT) -->
-    <script defer src="/js/prismatic-chart-manager.js"></script>
-
-    <!-- p5.js Creative Coding Integration (L2-Learning Layer) -->
-    <script src="https://cdn.jsdelivr.net/npm/p5@1.9.4/lib/p5.min.js" defer></script>
-    <script defer src="/js/p5-creative-manager.js"></script>
-
-    <!-- Cross-Link Navigation System (L2-Learning Layer) -->
-    <script defer src="/js/cross-link-navigator.js"></script>
-
+    <!-- Alpine.js (required for navigation dropdowns) -->
     <script defer src="/js/vendor/alpine.min.js"></script>
 
-    <!-- Performance monitoring for optimization tracking -->
-    <script defer src="/js/performance-monitor.js"></script>
-
-    <!-- MCP Client Configuration -->
-    <script>
-    window.__MCP_CONFIG__ = {
-        endpoint: '{{ config.extra.mcp_endpoint | default(value="/api/v1/mcp") }}',
-        enabled: {% if config.extra.mcp_enabled %}true{% else %}false{% endif %},
-        pageUrl: '{{ current_url | default(value=config.base_url ~ "/") | safe }}'
-    };
-    </script>
-    <!-- MCP Client -->
-    <script defer src="/js/mcp-client.js"></script>
-
-    <!-- Fonts -->
+    <!-- Fonts (reduced weights for faster load) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap"
-        rel="stylesheet">
-
-    <!-- Custom Prose Styles for Markdown -->
-    <link rel="stylesheet" href="/css/prose.css">
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
 
     <!-- Zola/Giallo Server-Side Syntax Highlighting -->
     <link rel="stylesheet" href="/giallo.css">
 
-    <!-- Diagram Toggle (Mermaid Source/Interactive) -->
-    <link rel="stylesheet" href="/css/diagram-toggle.css">
-
-    <!-- Glossary Performance Optimizations -->
-    <link rel="stylesheet" href="/css/glossary-optimized.css">
+    {% block head_styles %}{% endblock %}
 
     <style>
         body {
@@ -816,24 +783,36 @@
         </svg>
     </button>
 
-    <!-- LiveView Glossary Hover System -->
-    <link rel="stylesheet" href="/css/glossary-hover-liveview.css">
+    <!-- Non-critical CSS loaded async -->
+    <link rel="stylesheet" href="/css/flowbite-indigo-theme.css" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="/css/flowbite-custom.css" media="print" onload="this.media='all'">
+
+    {% block body_styles %}{% endblock %}
 
     <!-- Glossary Hover Fallback Component for Static Pages -->
     <div id="glossary-hover-fallback" class="glossary-hover-container">
         <!-- Container for hover cards - populated by REST API -->
     </div>
 
-    <!-- Minimal JavaScript Hook for REST API Integration -->
+    <!-- Glossary Hover System - only activates when glossary links exist on page -->
     <script>
-        // Lightweight glossary hover for static pages using REST API
         (function() {
-            // Initialize glossary links on page load
-            document.addEventListener('DOMContentLoaded', initializeGlossaryLinks);
+            // Check if any glossary links exist before initializing the entire system
+            var glossaryLinks = document.querySelectorAll('a[href*="/glossary/"]');
+            if (glossaryLinks.length === 0) return;
+
+            // Load glossary CSS on-demand
+            var gcss = document.createElement('link');
+            gcss.rel = 'stylesheet';
+            gcss.href = '/css/glossary-hover-liveview.css';
+            document.head.appendChild(gcss);
+            var gopt = document.createElement('link');
+            gopt.rel = 'stylesheet';
+            gopt.href = '/css/glossary-optimized.css';
+            document.head.appendChild(gopt);
 
             function initializeGlossaryLinks() {
-                // Find all links to /glossary/ and add data-glossary-hover attribute
-                const glossaryLinks = document.querySelectorAll('a[href*="/glossary/"]');
+                var glossaryLinks = document.querySelectorAll('a[href*="/glossary/"]');
                 glossaryLinks.forEach(link => {
                     const href = link.getAttribute('href');
                     // Extract slug from href (handle both /glossary/term/ and /glossary/term.md)
@@ -1077,40 +1056,54 @@
     <!-- Flowbite JS -->
     <script src="/js/vendor/flowbite.min.js" defer></script>
 
-    <!-- Code Copy Buttons -->
-    <script src="/js/code-copy.js" defer></script>
-
-    <!-- Social Share Utility -->
-    <script src="/js/social-share.js" defer></script>
-
-    <!-- p5.js Creative Manager (on-demand) -->
+    <!-- On-demand: p5.js, Chart.js, Mermaid - only loaded when page needs them -->
     <script>
-        if (document.querySelector('[data-p5-sketch], [data-p5-data]')) {
-            // Load p5.js library first
-            var p5Script = document.createElement('script');
-            p5Script.src = 'https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js';
-            p5Script.onload = function() {
-                // Then load our creative manager
-                var managerScript = document.createElement('script');
-                managerScript.src = '/js/p5-creative-manager.js';
-                document.body.appendChild(managerScript);
-            };
-            document.body.appendChild(p5Script);
-        }
+        (function() {
+            // p5.js Creative Manager
+            if (document.querySelector('[data-p5-sketch], [data-p5-data]')) {
+                var p5Script = document.createElement('script');
+                p5Script.src = 'https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js';
+                p5Script.onload = function() {
+                    var m = document.createElement('script');
+                    m.src = '/js/p5-creative-manager.js';
+                    document.body.appendChild(m);
+                };
+                document.body.appendChild(p5Script);
+            }
+            // Chart.js
+            if (document.querySelector('[data-chart], .chart-container, canvas.chart')) {
+                var cs = document.createElement('script');
+                cs.src = '/js/vendor/chart.umd.min.js';
+                cs.onload = function() {
+                    var dm = document.createElement('script');
+                    dm.src = '/js/chart-data-manager.js';
+                    document.body.appendChild(dm);
+                    var cm = document.createElement('script');
+                    cm.src = '/js/prismatic-chart-manager.js';
+                    document.body.appendChild(cm);
+                };
+                document.body.appendChild(cs);
+            }
+            // Mermaid.js
+            if (document.querySelector('.mermaid, [data-mermaid], pre > code.language-mermaid')) {
+                var ms = document.createElement('script');
+                ms.src = '/js/mermaid-init.js';
+                document.body.appendChild(ms);
+            }
+            // Code copy buttons (only on pages with code blocks)
+            if (document.querySelector('pre > code')) {
+                var cc = document.createElement('script');
+                cc.src = '/js/code-copy.js';
+                document.body.appendChild(cc);
+            }
+            // Cross-link navigator (only if cross-links present)
+            if (document.querySelector('[data-cross-link], .cross-link-section')) {
+                var cl = document.createElement('script');
+                cl.src = '/js/cross-link-navigator.js';
+                document.body.appendChild(cl);
+            }
+        })();
     </script>
-
-    <!-- Chart.js (loaded on-demand only when charts are present) -->
-    <script>
-        if (document.querySelector('[data-chart], .chart-container, canvas.chart')) {
-            var s = document.createElement('script');
-            s.src = '/js/vendor/chart.umd.min.js';
-            s.defer = true;
-            document.body.appendChild(s);
-        }
-    </script>
-
-    <!-- Mermaid.js Initialization (on-demand) -->
-    <script src="/js/mermaid-init.js" defer></script>
 
     <!-- Mobile Menu Toggle + Back to Top -->
     <script>

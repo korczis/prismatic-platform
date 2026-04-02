@@ -11,6 +11,10 @@
 <meta property="og:type" content="blog">
 {% endblock meta %}
 
+{% block head_styles %}
+<!-- Blog list needs no extra CSS (no prose, no diagrams, no glossary) -->
+{% endblock head_styles %}
+
 {% block content %}
 <!-- Hero Section -->
 <section class="py-16 lg:py-20 border-b border-white/5">

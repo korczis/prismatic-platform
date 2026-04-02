@@ -76,6 +76,12 @@ defmodule PrismaticApi.Router do
     get "/health", PrismaticApiWeb.HealthController, :index
     get "/endpoints", PrismaticApi.Controllers.DispatchController, :list_endpoints
 
+    # Blog API (public, no auth required)
+    get "/blog/articles", PrismaticApi.Controllers.BlogController, :list
+    get "/blog/articles/search", PrismaticApi.Controllers.BlogController, :search
+    get "/blog/articles/meta", PrismaticApi.Controllers.BlogController, :meta
+    get "/blog/articles/:slug", PrismaticApi.Controllers.BlogController, :show
+
     # Comprehensive health monitoring endpoints
     get "/health/platform", PrismaticApiWeb.HealthController, :platform
     get "/health/deployment", PrismaticApiWeb.HealthController, :deployment

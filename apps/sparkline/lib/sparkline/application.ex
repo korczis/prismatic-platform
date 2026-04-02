@@ -74,7 +74,7 @@ defmodule Sparkline.Application do
   defp start_sparkline do
     require Logger
 
-    has_database? = System.get_env("DATABASE_URL") != nil
+    has_database? = System.get_env("SPARKLINE_DATABASE_URL") != nil
 
     # Core children that don't need a database
     base_children = [

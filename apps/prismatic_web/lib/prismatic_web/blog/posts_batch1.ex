@@ -36,8 +36,20 @@ defmodule PrismaticWeb.Blog.PostsBatch1 do
           "that cover architecture, security, performance, testing, and documentation. " <>
           "This article explains each pillar and how they work together to prevent defects.",
       content: eighteen_pillar_content(),
-      related_glossary: ["doctrine", "pillar", "enforcement", "pre-commit"],
-      related_academy: [],
+      related_glossary: [
+        "doctrine",
+        "pillar",
+        "enforcement",
+        "pre-commit",
+        "quality",
+        "architecture",
+        "elixir",
+        "compliance",
+        "quality-gate",
+        "pre-commit-hooks",
+        "ci-cd"
+      ],
+      related_academy: ["quality-standards", "development-workflow"],
       related_labs: []
     }
   end
@@ -57,8 +69,19 @@ defmodule PrismaticWeb.Blog.PostsBatch1 do
           "The Prismatic Platform uses ETS for agent registries, OSINT tool catalogs, " <>
           "blog articles, and glossary terms with patterns you can apply to your own projects.",
       content: ets_registry_content(),
-      related_glossary: ["ets", "registry", "agent", "osint"],
-      related_academy: [],
+      related_glossary: [
+        "ets",
+        "registry",
+        "agent",
+        "osint",
+        "genserver",
+        "otp",
+        "cache",
+        "performance",
+        "concurrency",
+        "ets-table"
+      ],
+      related_academy: ["otp-fundamentals", "storage-patterns"],
       related_labs: []
     }
   end
@@ -78,8 +101,19 @@ defmodule PrismaticWeb.Blog.PostsBatch1 do
           "This article covers domain boundary design, dependency management, " <>
           "cross-app communication, and the tooling required to keep it all working.",
       content: umbrella_at_scale_content(),
-      related_glossary: ["umbrella", "app", "dependency", "pubsub"],
-      related_academy: [],
+      related_glossary: [
+        "umbrella",
+        "app",
+        "dependency",
+        "pubsub",
+        "otp",
+        "elixir",
+        "umbrella-application",
+        "modularity",
+        "domain-driven-design",
+        "architecture"
+      ],
+      related_academy: ["getting-started", "otp-fundamentals", "development-workflow"],
       related_labs: []
     }
   end
@@ -99,8 +133,19 @@ defmodule PrismaticWeb.Blog.PostsBatch1 do
           "to mount optimization, ETS caching, and error handling. This article shares " <>
           "the patterns we use across 30+ LiveView pages in production.",
       content: liveview_performance_content(),
-      related_glossary: ["liveview", "mount", "ets", "performance"],
-      related_academy: [],
+      related_glossary: [
+        "liveview",
+        "mount",
+        "ets",
+        "performance",
+        "phoenix",
+        "phoenix-liveview",
+        "caching",
+        "websocket",
+        "page-load",
+        "server-render"
+      ],
+      related_academy: ["liveview-dashboards", "otp-fundamentals"],
       related_labs: []
     }
   end
@@ -120,8 +165,19 @@ defmodule PrismaticWeb.Blog.PostsBatch1 do
           "from DD pipeline events to error pattern tracking. This article covers " <>
           "topic design, subscriber patterns, and handling backpressure at scale.",
       content: pubsub_at_scale_content(),
-      related_glossary: ["pubsub", "event", "pipeline", "subscriber"],
-      related_academy: [],
+      related_glossary: [
+        "pubsub",
+        "event",
+        "pipeline",
+        "subscriber",
+        "phoenix-pubsub",
+        "phoenix",
+        "real-time",
+        "backpressure",
+        "message-passing",
+        "architecture"
+      ],
+      related_academy: ["otp-fundamentals", "liveview-dashboards"],
       related_labs: []
     }
   end
@@ -141,8 +197,19 @@ defmodule PrismaticWeb.Blog.PostsBatch1 do
           "invariants that must always hold. This article shows how the TACH doctrine " <>
           "mandates property tests for pure modules and how StreamData generators work.",
       content: property_testing_content(),
-      related_glossary: ["tach", "property-test", "streamdata", "generator"],
-      related_academy: [],
+      related_glossary: [
+        "tach",
+        "property-test",
+        "streamdata",
+        "generator",
+        "testing",
+        "exunit",
+        "property-based-testing",
+        "elixir",
+        "quality",
+        "invariant"
+      ],
+      related_academy: ["quality-standards", "formal-verification-guide"],
       related_labs: []
     }
   end
@@ -162,8 +229,19 @@ defmodule PrismaticWeb.Blog.PostsBatch1 do
           "type safety through comprehensive @type definitions, @spec annotations, " <>
           "and Dialyzer analysis. This article covers the platform's type architecture.",
       content: type_safe_apis_content(),
-      related_glossary: ["type", "spec", "dialyzer", "api-response"],
-      related_academy: [],
+      related_glossary: [
+        "type",
+        "spec",
+        "dialyzer",
+        "api-response",
+        "typespec",
+        "elixir-typespec",
+        "elixir",
+        "api",
+        "validation",
+        "compilation"
+      ],
+      related_academy: ["quality-standards", "api-integration"],
       related_labs: []
     }
   end

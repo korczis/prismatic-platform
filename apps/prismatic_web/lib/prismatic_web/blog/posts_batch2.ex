@@ -38,8 +38,19 @@ defmodule PrismaticWeb.Blog.PostsBatch2 do
           "adapters at compile time. Each adapter declares its capabilities, input fields, and category, " <>
           "then appears automatically in the UI and API without any manual wiring.",
       content: osint_at_scale_content(),
-      related_glossary: ["osint", "adapter", "ets", "metaprogramming"],
-      related_academy: ["osint-signal-synthesis"],
+      related_glossary: [
+        "osint",
+        "adapter",
+        "ets",
+        "metaprogramming",
+        "registry",
+        "elixir",
+        "intelligence",
+        "self-registration",
+        "elixir-macro",
+        "behaviour"
+      ],
+      related_academy: ["aiad-standard", "storage-patterns"],
       related_labs: []
     }
   end
@@ -61,8 +72,18 @@ defmodule PrismaticWeb.Blog.PostsBatch2 do
           "The Prismatic DD pipeline automates this with a two-phase Client/Loader architecture, " <>
           "entity schemas, scoring engines, and hypothesis testing for structured recommendations.",
       content: dd_automation_content(),
-      related_glossary: ["due-diligence", "scoring-engine", "hypothesis"],
-      related_academy: [],
+      related_glossary: [
+        "due-diligence",
+        "scoring-engine",
+        "hypothesis",
+        "pipeline",
+        "intelligence",
+        "entity-resolution",
+        "risk-assessment",
+        "nabla-infinity",
+        "risk-score"
+      ],
+      related_academy: ["dd-investigation", "nabla-infinity-guide"],
       related_labs: []
     }
   end
@@ -84,8 +105,19 @@ defmodule PrismaticWeb.Blog.PostsBatch2 do
           "refer to the same real-world entity. Prismatic uses fuzzy matching, the Nabla confidence " <>
           "framework, and KuzuDB graph relationships to resolve entities across OSINT sources.",
       content: entity_resolution_content(),
-      related_glossary: ["entity-resolution", "nabla", "kuzudb", "fuzzy-matching"],
-      related_academy: [],
+      related_glossary: [
+        "entity-resolution",
+        "nabla",
+        "kuzudb",
+        "fuzzy-matching",
+        "graph-database",
+        "confidence-scoring",
+        "cosine-similarity",
+        "intelligence",
+        "osint",
+        "entity-graph"
+      ],
+      related_academy: ["dd-investigation", "nabla-infinity-guide", "storage-patterns"],
       related_labs: []
     }
   end
@@ -107,8 +139,18 @@ defmodule PrismaticWeb.Blog.PostsBatch2 do
           "infrastructure operators. This article walks through the prismatic_compliance app's " <>
           "architecture for CER reports, supplier vetting, and employee screening.",
       content: nis2_compliance_content(),
-      related_glossary: ["nis2", "zkb", "cer", "compliance"],
-      related_academy: ["compliance-automation-framework"],
+      related_glossary: [
+        "nis2",
+        "zkb",
+        "cer",
+        "compliance",
+        "security",
+        "compliance-framework",
+        "risk-assessment",
+        "audit-trail",
+        "iso-27001"
+      ],
+      related_academy: ["easm-development", "color-team-security"],
       related_labs: []
     }
   end
@@ -130,8 +172,19 @@ defmodule PrismaticWeb.Blog.PostsBatch2 do
           "hardcoded secrets, Code.eval usage, and command injection are detected and blocked " <>
           "at both the pre-commit hook level and through AST-based static analysis.",
       content: seal_doctrine_content(),
-      related_glossary: ["seal", "zero-trust", "pre-commit"],
-      related_academy: [],
+      related_glossary: [
+        "seal",
+        "zero-trust",
+        "pre-commit",
+        "security",
+        "doctrine",
+        "enforcement",
+        "ast",
+        "injection-vulnerability",
+        "static-analysis",
+        "pre-commit-hooks"
+      ],
+      related_academy: ["quality-standards", "color-team-security"],
       related_labs: []
     }
   end
@@ -153,8 +206,18 @@ defmodule PrismaticWeb.Blog.PostsBatch2 do
           "and 17 CI doctrine checks. This article explains how ZERO, SEAL, PERF, HYGIENE, " <>
           "NMND, TACH, DOCS, DEPS, and RDME are enforced with grep scanning and mix tasks.",
       content: pre_commit_security_content(),
-      related_glossary: ["pre-commit", "doctrine", "enforcement"],
-      related_academy: [],
+      related_glossary: [
+        "pre-commit",
+        "doctrine",
+        "enforcement",
+        "quality-gate",
+        "ci-cd",
+        "security",
+        "pre-commit-hooks",
+        "compilation",
+        "credo"
+      ],
+      related_academy: ["quality-standards", "development-workflow"],
       related_labs: []
     }
   end
@@ -176,8 +239,18 @@ defmodule PrismaticWeb.Blog.PostsBatch2 do
           "intelligence data. This article covers API integration patterns, rate limiting, " <>
           "data normalization, and how these sources feed into the DD pipeline.",
       content: czech_registry_content(),
-      related_glossary: ["ares", "osint", "business-registry"],
-      related_academy: [],
+      related_glossary: [
+        "ares",
+        "osint",
+        "business-registry",
+        "adapter",
+        "intelligence",
+        "due-diligence",
+        "api-integration",
+        "rate-limiting",
+        "data-pipeline"
+      ],
+      related_academy: ["dd-investigation", "api-integration"],
       related_labs: []
     }
   end

@@ -205,14 +205,14 @@ if config_env() == :prod do
   # Security: Disable dev API bypass in production
   config :sparkline, :dev_api_bypass, false
 
-  # Make database optional for now - if DATABASE_URL not set, use a dummy SQLite database
-  database_url = System.get_env("DATABASE_URL") || "ecto://localhost/sparkline_prod"
+  # Sparkline uses its own dedicated database via SPARKLINE_DATABASE_URL
+  database_url = System.get_env("SPARKLINE_DATABASE_URL") || "ecto://localhost/sparkline_prod"
 
   # Force IPv6 for Fly.io networking
   maybe_ipv6 = [:inet6]
 
-  # Only configure Repo if DATABASE_URL is actually set
-  if System.get_env("DATABASE_URL") do
+  # Only configure Repo if SPARKLINE_DATABASE_URL is explicitly set
+  if System.get_env("SPARKLINE_DATABASE_URL") do
     # Check if this is a staging environment (Fly internal postgres)
     is_staging =
       System.get_env("ENVIRONMENT") == "staging" ||

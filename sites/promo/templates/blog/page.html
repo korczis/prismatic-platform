@@ -28,6 +28,16 @@
 <meta name="twitter:title" content="{{ page.title }} - Prismatic Blog">
 {% endblock meta %}
 
+{% block head_styles %}
+<!-- Blog post pages need prose styling and code themes -->
+<link rel="stylesheet" href="/css/prose.css">
+<link rel="stylesheet" href="/css/diagram-toggle.css">
+{% endblock head_styles %}
+
+{% block body_styles %}
+<link rel="stylesheet" href="/css/prismatic-code-themes.css">
+{% endblock body_styles %}
+
 {% block head_scripts %}
 {# Article structured data #}
 <script type="application/ld+json">

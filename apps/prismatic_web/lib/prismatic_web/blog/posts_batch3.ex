@@ -38,8 +38,18 @@ defmodule PrismaticWeb.Blog.PostsBatch3 do
           "Pattern propagation, domain-scoped broadcasting, cross-domain synthesis, and the " <>
           "mycelial-mendel fusion that drives autonomous platform improvement.",
       content: mycelial_networks_content(),
-      related_glossary: ["mycelial-network", "pattern-propagation", "domain-scope"],
-      related_academy: [],
+      related_glossary: [
+        "mycelial-network",
+        "pattern-propagation",
+        "domain-scope",
+        "evolution",
+        "architecture",
+        "pubsub",
+        "distributed-system",
+        "graph-theory",
+        "autonomous-evolution"
+      ],
+      related_academy: ["evolution-patterns", "agent-orchestration"],
       related_labs: []
     }
   end
@@ -61,8 +71,18 @@ defmodule PrismaticWeb.Blog.PostsBatch3 do
           "fitness functions, crossover operators, and Darwinian selection. This article explains " <>
           "how production systems can evolve autonomously while maintaining quality invariants.",
       content: mendel_system_content(),
-      related_glossary: ["genetic-algorithm", "fitness-function", "mendel"],
-      related_academy: [],
+      related_glossary: [
+        "genetic-algorithm",
+        "fitness-function",
+        "mendel",
+        "evolution",
+        "autonomous-evolution",
+        "mutation",
+        "fitness-score",
+        "quality",
+        "invariant"
+      ],
+      related_academy: ["evolution-patterns", "formal-verification-guide"],
       related_labs: []
     }
   end
@@ -84,8 +104,19 @@ defmodule PrismaticWeb.Blog.PostsBatch3 do
           "the SupervisionIntrospector, RemediationRegistry, restart strategies, cascade failure " <>
           "prevention, and the lessons learned system that makes the platform smarter after each fault.",
       content: self_healing_otp_content(),
-      related_glossary: ["otp", "supervision-tree", "genserver"],
-      related_academy: [],
+      related_glossary: [
+        "otp",
+        "supervision-tree",
+        "genserver",
+        "fault-tolerance",
+        "erlang",
+        "self-healing",
+        "process",
+        "supervision",
+        "let-it-crash",
+        "supervision-strategy"
+      ],
+      related_academy: ["otp-fundamentals", "evolution-patterns"],
       related_labs: []
     }
   end
@@ -107,8 +138,18 @@ defmodule PrismaticWeb.Blog.PostsBatch3 do
           ":telemetry integration for GenServers, controllers, and LiveViews, span creation, " <>
           "metric collection, and the ErrorFeed real-time dashboard.",
       content: telemetry_driven_content(),
-      related_glossary: ["telemetry", "observability", "otel"],
-      related_academy: [],
+      related_glossary: [
+        "telemetry",
+        "observability",
+        "otel",
+        "metrics",
+        "structured-logging",
+        "genserver",
+        "monitoring",
+        "distributed-tracing",
+        "doctrine"
+      ],
+      related_academy: ["otp-fundamentals", "liveview-dashboards"],
       related_labs: []
     }
   end
@@ -130,8 +171,18 @@ defmodule PrismaticWeb.Blog.PostsBatch3 do
           "ratings, asset discovery, NIS2 compliance scanning, and vulnerability assessment. " <>
           "This article details the architecture and the LiveView dashboard.",
       content: perimeter_easm_content(),
-      related_glossary: ["easm", "perimeter", "nis2"],
-      related_academy: [],
+      related_glossary: [
+        "easm",
+        "perimeter",
+        "nis2",
+        "security",
+        "attack-surface",
+        "vulnerability-assessment",
+        "security-rating",
+        "compliance",
+        "monitoring"
+      ],
+      related_academy: ["easm-development", "color-team-security"],
       related_labs: []
     }
   end
@@ -153,8 +204,18 @@ defmodule PrismaticWeb.Blog.PostsBatch3 do
           "prismatic_storage_kuzudb adapter, entity relationship modeling, Cypher query " <>
           "integration, and the DD relationship explorer.",
       content: kuzudb_integration_content(),
-      related_glossary: ["kuzudb", "graph-database", "cypher"],
-      related_academy: [],
+      related_glossary: [
+        "kuzudb",
+        "graph-database",
+        "cypher",
+        "entity-resolution",
+        "entity-graph",
+        "elixir",
+        "due-diligence",
+        "traversal",
+        "storage-adapter"
+      ],
+      related_academy: ["storage-patterns", "dd-investigation"],
       related_labs: []
     }
   end
@@ -176,8 +237,18 @@ defmodule PrismaticWeb.Blog.PostsBatch3 do
           "gates and doctrine checks, deployment via Fly.io, and post-deploy health verification " <>
           "with smoke tests and performance checks.",
       content: deploy_pipeline_content(),
-      related_glossary: ["deploy-pipeline", "health-score", "quality-gates"],
-      related_academy: [],
+      related_glossary: [
+        "deploy-pipeline",
+        "health-score",
+        "quality-gates",
+        "ci-cd",
+        "fly-io",
+        "deployment",
+        "doctrine",
+        "health-check",
+        "production-environment"
+      ],
+      related_academy: ["development-workflow", "quality-standards"],
       related_labs: []
     }
   end
@@ -260,7 +331,7 @@ defmodule PrismaticWeb.Blog.PostsBatch3 do
 
     ### Topology Metrics
 
-    ```
+    ```text
     Network density:     0.73 (of maximum 1.0)
     Average path length: 1.8 hops
     Clustering coefficient: 0.81
@@ -352,7 +423,7 @@ defmodule PrismaticWeb.Blog.PostsBatch3 do
 
     Fitness is not a single number. The MENDEL system uses a **composite fitness function** that combines multiple objectives:
 
-    ```
+    ```text
     F(trait) = w1 * correctness + w2 * performance + w3 * maintainability + w4 * compliance
     ```
 
@@ -449,7 +520,7 @@ defmodule PrismaticWeb.Blog.PostsBatch3 do
 
     The platform's supervision tree is organized into domain supervisors, each responsible for a bounded context:
 
-    ```
+    ```text
     PrismaticSupervisor (top-level, :one_for_one)
     +-- CoreSupervisor (:rest_for_one)
     |   +-- StorageCoordinator
@@ -573,7 +644,7 @@ defmodule PrismaticWeb.Blog.PostsBatch3 do
 
     Over time, the LessonsLearned database grows into a comprehensive failure knowledge base:
 
-    ```
+    ```text
     Total lessons recorded:     847
     Auto-remediated crashes:    73% (of known patterns)
     Mean time to recovery:      1.2 seconds (auto-remediated)
@@ -750,7 +821,7 @@ defmodule PrismaticWeb.Blog.PostsBatch3 do
 
     ### Architecture
 
-    ```
+    ```text
     Application Code
         |
         v
@@ -805,7 +876,7 @@ defmodule PrismaticWeb.Blog.PostsBatch3 do
 
     ### Core Components
 
-    ```
+    ```text
     PerimeterSupervisor
     +-- AssetDiscovery (discovers internet-facing assets)
     +-- VulnerabilityScanner (scans discovered assets)
@@ -848,7 +919,7 @@ defmodule PrismaticWeb.Blog.PostsBatch3 do
 
     ### Rating Interpretation
 
-    ```
+    ```text
     90-100: Excellent  - Minimal attack surface, all patches current
     70-89:  Good       - Some issues, none critical
     50-69:  Fair       - Multiple issues requiring attention
@@ -1063,7 +1134,7 @@ defmodule PrismaticWeb.Blog.PostsBatch3 do
 
     KuzuDB's columnar storage provides excellent query performance for graph traversals:
 
-    ```
+    ```text
     Single-hop neighbors:     < 5ms  (up to 1000 results)
     3-hop path finding:       < 50ms (typical case graphs)
     Circular ownership check: < 100ms (up to 10,000 nodes)
@@ -1278,7 +1349,7 @@ defmodule PrismaticWeb.Blog.PostsBatch3 do
 
     Every deployment is recorded with its validation results, timing, and outcome:
 
-    ```
+    ```text
     v546: 2026-03-25 14:32 UTC | staging  | PASS | 4m 12s
     v547: 2026-03-25 15:01 UTC | staging  | PASS | 3m 58s
     v548: 2026-03-25 15:45 UTC | prod     | PASS | 5m 03s
