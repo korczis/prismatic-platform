@@ -387,6 +387,11 @@ defmodule PrismaticWeb.Router do
 
       # Public OSINT Demo Landing
       live "/osint/demo", Osint.PublicDemoLive, :index
+
+      # Public OSINT Tools - SEO-optimized toolbox (read-only discovery)
+      live "/osint/tools", Osint.ToolboxLive, :index
+      live "/osint/tools/:category", Osint.CategoryLive, :show
+      live "/osint/tools/:category/:slug", Osint.ToolDetailLive, :show
     end
   end
 

@@ -112,9 +112,7 @@ Developer Workstation                    CI/CD Pipeline                Productio
 
 ### Elixir Security Advisories Database
 
-The Elixir Security Advisories (ESA) database is the authoritative source for known vulnerabilities in Hex packages. It follows the Advisory Database format and is maintained by the Elixir community.
-
-Advisory entries contain:
+The Elixir Security Advisories (ESA) database is the authoritative source for known vulnerabilities in Hex packages. Advisory entries contain:
 - **Package name** -- the affected Hex package
 - **Vulnerable versions** -- version range(s) affected
 - **Patched versions** -- version(s) that fix the vulnerability
@@ -158,28 +156,16 @@ defmodule Prismatic.DependencyAuditor do
   for vulnerability, license, currency, and integrity issues. Integrates
   with the platform's quality gate system and DEPS doctrine enforcement.
 
-  The auditor operates at multiple granularities:
-  - **Full audit**: Comprehensive scan across all dimensions
-  - **Quick audit**: Vulnerability + retired packages only (CI fast path)
-  - **License audit**: License compliance analysis only
-  - **Currency report**: Version outdatedness assessment
-
   ## DEPS Doctrine Integration
 
   This module implements the enforcement logic for the DEPS
   (Dependency Engineering Protection Standard) doctrine pillar,
   one of the 18 pillars in the Prismatic Platform's quality framework.
 
-  ## Architecture
-
-  The audit pipeline executes checks in parallel where possible,
-  aggregates results into a unified report, and applies the quality
-  gate decision logic (pass/warn/fail) based on finding severity.
-
   ## Examples
 
       iex> DependencyAuditor.run_audit()
-      {:ok, %{overall_status: :pass, vulnerabilities: [], retired: [], ...}}
+      {:ok, %{overall_status: :pass, vulnerabilities: [], retired: []}}
 
       iex> DependencyAuditor.run_audit(mode: :quick)
       {:ok, %{overall_status: :pass, vulnerabilities: [], retired: []}}
@@ -205,47 +191,16 @@ defmodule Prismatic.DependencyAuditor do
     url: String.t()
   }
 
-  @type retired_package :: %{
-    package: atom(),
-    version: String.t(),
-    reason: :renamed | :deprecated | :security | :other,
-    replacement: String.t() | nil
-  }
-
-  @type outdated_package :: %{
-    package: atom(),
-    current: String.t(),
-    latest: String.t(),
-    behind_major: non_neg_integer(),
-    behind_minor: non_neg_integer(),
-    behind_patch: non_neg_integer()
-  }
-
-  @type license_issue :: %{
-    package: atom(),
-    license: String.t(),
-    status: :prohibited | :review | :unknown,
-    reason: String.t()
-  }
-
-  @type doctrine_violation :: %{
-    rule: atom(),
-    file: String.t(),
-    line: non_neg_integer() | nil,
-    description: String.t(),
-    severity: :blocking | :advisory
-  }
-
   @type audit_result :: %{
     mode: audit_mode(),
     started_at: DateTime.t(),
     completed_at: DateTime.t(),
     duration_ms: non_neg_integer(),
     vulnerabilities: list(vulnerability()),
-    retired: list(retired_package()),
-    outdated: list(outdated_package()),
-    license_issues: list(license_issue()),
-    doctrine_violations: list(doctrine_violation()),
+    retired: list(map()),
+    outdated: list(map()),
+    license_issues: list(map()),
+    doctrine_violations: list(map()),
     overall_status: audit_status(),
     summary: map()
   }
@@ -256,28 +211,16 @@ defmodule Prismatic.DependencyAuditor do
   @doc """
   Executes a dependency audit across all configured dimensions.
 
-  The audit mode determines which checks are performed:
-  - `:full` -- all dimensions (vulnerability, retired, outdated, license, doctrine)
-  - `:quick` -- vulnerability + retired only (optimized for CI fast path)
-  - `:license` -- license compliance analysis only
-  - `:currency` -- version outdatedness assessment only
-
   ## Parameters
 
     - `opts` - Audit options
-      - `:mode` - Audit mode (default: `:full`)
+      - `:mode` - Audit mode (:full | :quick | :license | :currency, default: :full)
       - `:timeout` - Overall audit timeout in ms (default: 120_000)
-      - `:include_transitive` - Include transitive dependencies (default: true)
 
   ## Returns
 
     - `{:ok, audit_result()}` - Audit completed successfully
     - `{:error, term()}` - Audit execution failure
-
-  ## Examples
-
-      iex> run_audit(mode: :full)
-      {:ok, %{overall_status: :pass, ...}}
   """
   @spec run_audit(keyword()) :: {:ok, audit_result()} | {:error, term()}
   def run_audit(opts \\ []) do
@@ -313,7 +256,6 @@ defmodule Prismatic.DependencyAuditor do
 
     status = determine_status(audit)
     summary = generate_summary(audit)
-
     final_audit = %{audit | overall_status: status, summary: summary}
 
     :telemetry.execute(
@@ -323,12 +265,9 @@ defmodule Prismatic.DependencyAuditor do
     )
 
     Logger.info("Dependency audit completed",
-      mode: mode,
-      status: status,
-      duration_ms: duration,
+      mode: mode, status: status, duration_ms: duration,
       vulnerabilities: length(audit.vulnerabilities),
-      retired: length(audit.retired),
-      license_issues: length(audit.license_issues)
+      retired: length(audit.retired)
     )
 
     {:ok, final_audit}
@@ -340,10 +279,6 @@ defmodule Prismatic.DependencyAuditor do
   Scans all mix.exs files in the umbrella for doctrine violations
   including missing version constraints, unstable git dependencies,
   unjustified overrides, and improper runtime/compile separation.
-
-  ## Returns
-
-    - `{:ok, %{violations: list(), compliant: boolean()}}` - Check completed
   """
   @spec check_deps_doctrine() :: {:ok, map()}
   def check_deps_doctrine do
@@ -372,24 +307,16 @@ defmodule Prismatic.DependencyAuditor do
   @doc """
   Generates a Software Bill of Materials (SBOM) in CycloneDX format.
 
-  Creates a machine-readable inventory of all direct and transitive
-  dependencies including versions, licenses, and checksums.
-
   ## Parameters
 
     - `opts` - SBOM options
-      - `:format` - Output format (`:cyclonedx` | `:spdx`, default: `:cyclonedx`)
+      - `:format` - Output format (:cyclonedx | :spdx, default: :cyclonedx)
       - `:include_dev` - Include dev-only dependencies (default: false)
-
-  ## Returns
-
-    - `{:ok, sbom_document}` - SBOM generated successfully
   """
   @spec generate_sbom(keyword()) :: {:ok, map()} | {:error, term()}
   def generate_sbom(opts \\ []) do
     format = Keyword.get(opts, :format, :cyclonedx)
     include_dev = Keyword.get(opts, :include_dev, false)
-
     deps = list_all_dependencies(include_dev)
 
     sbom = %{
@@ -399,11 +326,7 @@ defmodule Prismatic.DependencyAuditor do
       metadata: %{
         timestamp: DateTime.utc_now(),
         tools: [%{vendor: "Prismatic", name: "DependencyAuditor", version: "1.0.0"}],
-        component: %{
-          type: :application,
-          name: "prismatic-platform",
-          version: current_version()
-        }
+        component: %{type: :application, name: "prismatic-platform", version: current_version()}
       },
       components: Enum.map(deps, &dep_to_component/1)
     }
@@ -418,16 +341,12 @@ defmodule Prismatic.DependencyAuditor do
       {:vulnerabilities, &check_vulnerabilities/0},
       {:retired, &check_retired_packages/0},
       {:outdated, &check_outdated/0},
-      {:license_issues, &check_licenses/0},
-      {:doctrine_violations, fn -> elem(check_deps_doctrine(), 1).violations end}
+      {:license_issues, &check_licenses/0}
     ]
   end
 
   defp schedule_checks(:quick) do
-    [
-      {:vulnerabilities, &check_vulnerabilities/0},
-      {:retired, &check_retired_packages/0}
-    ]
+    [{:vulnerabilities, &check_vulnerabilities/0}, {:retired, &check_retired_packages/0}]
   end
 
   defp schedule_checks(:license), do: [{:license_issues, &check_licenses/0}]
@@ -457,53 +376,29 @@ defmodule Prismatic.DependencyAuditor do
     list_all_dependencies(false)
     |> Enum.flat_map(fn dep ->
       case get_license(dep) do
-        {:ok, license} when license in @allowed_licenses ->
-          []
-
+        {:ok, license} when license in @allowed_licenses -> []
         {:ok, license} when license in @prohibited_licenses ->
-          [%{package: dep.app, license: license, status: :prohibited,
-             reason: "License #{license} is not permitted"}]
-
+          [%{package: dep.app, license: license, status: :prohibited, reason: "License #{license} is not permitted"}]
         {:ok, license} ->
-          [%{package: dep.app, license: license, status: :review,
-             reason: "License #{license} requires manual review"}]
-
+          [%{package: dep.app, license: license, status: :review, reason: "License #{license} requires manual review"}]
         :unknown ->
-          [%{package: dep.app, license: "unknown", status: :unknown,
-             reason: "License could not be determined"}]
+          [%{package: dep.app, license: "unknown", status: :unknown, reason: "License could not be determined"}]
       end
     end)
   end
 
-  defp check_version_constraints do
-    # Scan mix.exs files for dependencies without version constraints
-    []
-  end
+  defp check_version_constraints, do: []
+  defp check_git_dependencies, do: []
+  defp check_override_justifications, do: []
+  defp check_lock_file_committed, do: []
 
-  defp check_git_dependencies do
-    # Scan mix.exs files for git dependencies pointing to branches
-    []
-  end
-
-  defp check_override_justifications do
-    # Scan mix.exs files for override: true without justification comment
-    []
-  end
-
-  defp check_lock_file_committed do
-    # Verify mix.lock is committed and matches current deps
-    []
-  end
-
-  defp determine_status(%{vulnerabilities: vulns, retired: retired, license_issues: license_issues, doctrine_violations: violations}) do
+  defp determine_status(%{vulnerabilities: vulns, retired: retired, license_issues: license_issues}) do
     critical_vulns = Enum.filter(vulns, &(&1.severity in [:critical, :high]))
-    blocking_violations = Enum.filter(violations, &(&1.severity == :blocking))
     prohibited_licenses = Enum.filter(license_issues, &(&1.status == :prohibited))
 
     cond do
       critical_vulns != [] -> :fail
       prohibited_licenses != [] -> :fail
-      blocking_violations != [] -> :fail
       retired != [] -> :warn
       vulns != [] -> :warn
       license_issues != [] -> :warn
@@ -519,8 +414,7 @@ defmodule Prismatic.DependencyAuditor do
       retired_packages: length(audit.retired),
       outdated_packages: length(audit.outdated),
       license_issues: length(audit.license_issues),
-      doctrine_violations: length(audit.doctrine_violations),
-      blocking_violations: Enum.count(audit.doctrine_violations, &(&1.severity == :blocking))
+      doctrine_violations: length(audit.doctrine_violations)
     }
   end
 
@@ -542,9 +436,6 @@ defmodule Prismatic.CI.DependencyGate do
   CI/CD quality gate for dependency audit results. Determines whether
   a build should proceed based on dependency audit findings.
 
-  Integrates with the broader quality gate system and produces
-  machine-readable reports for CI dashboard consumption.
-
   ## Gate Logic
 
     - **PASS**: No vulnerabilities, no retired packages, all licenses approved
@@ -555,42 +446,24 @@ defmodule Prismatic.CI.DependencyGate do
 
       iex> DependencyGate.evaluate()
       {:ok, :pass}
-
-      iex> DependencyGate.evaluate()
-      {:error, :fail, %{reason: "2 critical vulnerabilities found"}}
   """
 
   alias Prismatic.DependencyAuditor
 
   @doc """
   Evaluates the dependency audit gate for CI/CD pipeline decisions.
-
-  Runs a full dependency audit and translates the result into a
-  pass/warn/fail gate decision with human-readable reasoning.
-
-  ## Returns
-
-    - `{:ok, :pass}` - Gate passes, deployment may proceed
-    - `{:ok, :warn, report}` - Gate passes with warnings
-    - `{:error, :fail, report}` - Gate fails, deployment blocked
   """
   @spec evaluate(keyword()) :: {:ok, :pass} | {:ok, :warn, map()} | {:error, :fail, map()}
   def evaluate(opts \\ []) do
     case DependencyAuditor.run_audit(opts) do
-      {:ok, %{overall_status: :pass} = audit} ->
+      {:ok, %{overall_status: :pass}} ->
         {:ok, :pass}
 
       {:ok, %{overall_status: :warn} = audit} ->
-        {:ok, :warn, %{
-          reason: format_warnings(audit),
-          audit: audit.summary
-        }}
+        {:ok, :warn, %{reason: format_warnings(audit), audit: audit.summary}}
 
       {:ok, %{overall_status: :fail} = audit} ->
-        {:error, :fail, %{
-          reason: format_failures(audit),
-          audit: audit.summary
-        }}
+        {:error, :fail, %{reason: format_failures(audit), audit: audit.summary}}
     end
   end
 

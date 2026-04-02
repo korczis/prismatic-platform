@@ -159,11 +159,6 @@ defmodule Prismatic.Compliance.DataController do
   data subject rights fulfillment workflows, retention enforcement,
   and breach notification procedures.
 
-  This module serves as the central compliance coordination point,
-  integrating with the storage layer for data operations, the
-  telemetry system for audit logging, and the notification engine
-  for breach communication.
-
   ## GDPR Articles Implemented
 
     - Art. 5(2) -- Accountability (processing records, audit trails)
@@ -173,133 +168,73 @@ defmodule Prismatic.Compliance.DataController do
     - Art. 33-34 -- Breach notification procedures
     - Art. 35 -- DPIA trigger assessment
 
-  ## Architecture
-
-  The module follows a pipeline pattern where each controller obligation
-  is implemented as a composable function that can be wired into
-  broader compliance workflows:
-
-      register_processing/1 --> validate_lawful_basis --> persist_record --> emit_telemetry
-      handle_subject_request/1 --> verify_identity --> collect_data --> respond --> audit
-
   ## Examples
 
       iex> DataController.register_processing(%{purpose: "OSINT investigation",
-      ...>   lawful_basis: :legitimate_interest, data_categories: ["name", "email"]})
+      ...>   lawful_basis: :legitimate_interest, data_categories: ["name", "email"],
+      ...>   retention_period: 365})
       {:ok, "proc-a1b2c3d4"}
 
-      iex> DataController.handle_subject_request(%{type: :access, subject_id: "sub-123"})
-      {:ok, %{data: %{...}, deadline: ~U[2026-05-02 00:00:00Z], format: :json}}
-
-      iex> DataController.handle_subject_request(%{type: :erasure, subject_id: "sub-456"})
-      {:ok, %{erased_records: 12, completed_at: ~U[2026-04-02 10:00:00Z]}}
+      iex> DataController.handle_subject_request(%{type: :access, subject_id: "sub-123",
+      ...>   received_at: DateTime.utc_now()})
+      {:ok, %{data: %{}, deadline: ~U[2026-05-02 00:00:00Z], format: :json}}
   """
 
   require Logger
 
   @type lawful_basis ::
-    :consent
-    | :contract
-    | :legal_obligation
-    | :vital_interest
-    | :public_task
-    | :legitimate_interest
+    :consent | :contract | :legal_obligation |
+    :vital_interest | :public_task | :legitimate_interest
 
   @type processing_record :: %{
-    id: String.t() | nil,
     purpose: String.t(),
     lawful_basis: lawful_basis(),
     data_categories: list(String.t()),
-    data_subjects: list(String.t()),
     recipients: list(String.t()),
     retention_period: pos_integer(),
-    retention_unit: :days | :months | :years,
-    safeguards: list(String.t()),
-    transfer_country: String.t() | nil,
-    transfer_mechanism: String.t() | nil,
-    dpia_required: boolean(),
-    registered_at: DateTime.t() | nil
+    safeguards: list(String.t())
   }
 
-  @type request_type ::
-    :access
-    | :rectification
-    | :erasure
-    | :restriction
-    | :portability
-    | :objection
-    | :automated_decision
-
   @type subject_request :: %{
-    type: request_type(),
+    type: :access | :rectification | :erasure | :restriction | :portability | :objection,
     subject_id: String.t(),
     received_at: DateTime.t(),
     deadline: DateTime.t(),
-    status: :pending | :identity_verification | :processing | :completed | :denied | :extended,
-    denial_reason: String.t() | nil,
-    extension_reason: String.t() | nil
-  }
-
-  @type breach_record :: %{
-    breach_id: String.t(),
-    detected_at: DateTime.t(),
-    nature: String.t(),
-    data_categories_affected: list(String.t()),
-    approximate_subjects_affected: non_neg_integer(),
-    consequences: String.t(),
-    measures_taken: list(String.t()),
-    dpa_notification_deadline: DateTime.t(),
-    dpa_notified_at: DateTime.t() | nil,
-    subjects_notified_at: DateTime.t() | nil,
-    high_risk: boolean()
+    status: :pending | :processing | :completed | :denied
   }
 
   @valid_lawful_bases [:consent, :contract, :legal_obligation, :vital_interest, :public_task, :legitimate_interest]
   @dsar_deadline_days 30
-  @dsar_extension_days 60
   @breach_notification_hours 72
 
   @doc """
   Registers a new processing activity in the Register of Processing Activities (ROPA).
 
-  Validates the processing record, ensures a valid lawful basis is documented,
-  checks retention period validity, and persists the record with a unique ID.
-
   ## Parameters
 
-    - `record` - Processing record map containing purpose, lawful basis,
-      data categories, and retention period
+    - `record` - Processing record containing purpose, lawful basis, data categories, retention
 
   ## Returns
 
     - `{:ok, processing_id}` - Record registered successfully
     - `{:error, :invalid_lawful_basis}` - Lawful basis not in valid set
     - `{:error, :invalid_retention_period}` - Retention period not positive
-    - `{:error, term()}` - Persistence failure
   """
   @spec register_processing(processing_record()) :: {:ok, String.t()} | {:error, term()}
   def register_processing(record) do
     with :ok <- validate_lawful_basis(record),
          :ok <- validate_retention_period(record),
-         :ok <- validate_purpose(record),
          {:ok, id} <- persist_processing_record(record) do
-      dpia_needed = assess_dpia_requirement(record)
-
       :telemetry.execute(
         [:prismatic, :compliance, :processing, :registered],
         %{count: 1},
-        %{
-          purpose: record.purpose,
-          lawful_basis: record.lawful_basis,
-          dpia_required: dpia_needed
-        }
+        %{purpose: record.purpose, lawful_basis: record.lawful_basis}
       )
 
       Logger.info("Processing activity registered",
         processing_id: id,
         purpose: record.purpose,
-        lawful_basis: record.lawful_basis,
-        dpia_required: dpia_needed
+        lawful_basis: record.lawful_basis
       )
 
       {:ok, id}
@@ -309,10 +244,6 @@ defmodule Prismatic.Compliance.DataController do
   @doc """
   Handles a data subject rights request according to GDPR Articles 15-22.
 
-  Dispatches to the appropriate handler based on request type, calculates
-  the response deadline (30 days, extendable to 90), and produces an
-  auditable record of the response.
-
   ## Parameters
 
     - `request` - Subject request map containing type, subject_id, and received_at
@@ -320,29 +251,14 @@ defmodule Prismatic.Compliance.DataController do
   ## Returns
 
     - `{:ok, response}` - Request fulfilled successfully
-    - `{:error, :subject_not_found}` - Subject identity cannot be verified
-    - `{:error, :request_denied}` - Request legitimately denied with reason
+    - `{:error, term()}` - Request processing failure
   """
   @spec handle_subject_request(subject_request()) :: {:ok, map()} | {:error, term()}
   def handle_subject_request(%{type: :access} = request) do
-    deadline = calculate_deadline(request.received_at, @dsar_deadline_days)
-
+    deadline = DateTime.add(request.received_at, @dsar_deadline_days, :day)
     with {:ok, _} <- verify_subject_identity(request.subject_id),
          {:ok, data} <- collect_subject_data(request.subject_id) do
-      response = %{
-        request_type: :access,
-        data: data,
-        deadline: deadline,
-        format: :json,
-        processing_purposes: list_processing_purposes(request.subject_id),
-        data_categories: list_data_categories(request.subject_id),
-        recipients: list_data_recipients(request.subject_id),
-        retention_info: get_retention_info(request.subject_id),
-        responded_at: DateTime.utc_now()
-      }
-
-      log_dsar_response(request, :completed)
-      {:ok, response}
+      {:ok, %{data: data, deadline: deadline, format: :json}}
     end
   end
 
@@ -350,48 +266,14 @@ defmodule Prismatic.Compliance.DataController do
     with {:ok, _} <- verify_subject_identity(request.subject_id),
          :ok <- verify_erasure_eligibility(request.subject_id),
          {:ok, count} <- erase_subject_data(request.subject_id) do
-      response = %{
-        request_type: :erasure,
-        erased_records: count,
-        completed_at: DateTime.utc_now(),
-        notification_sent: notify_processors_of_erasure(request.subject_id)
-      }
-
-      log_dsar_response(request, :completed)
-      {:ok, response}
+      {:ok, %{erased_records: count, completed_at: DateTime.utc_now()}}
     end
   end
 
   def handle_subject_request(%{type: :portability} = request) do
-    deadline = calculate_deadline(request.received_at, @dsar_deadline_days)
-
     with {:ok, _} <- verify_subject_identity(request.subject_id),
          {:ok, data} <- collect_portable_data(request.subject_id) do
-      response = %{
-        request_type: :portability,
-        data: data,
-        format: :json,
-        machine_readable: true,
-        deadline: deadline,
-        responded_at: DateTime.utc_now()
-      }
-
-      log_dsar_response(request, :completed)
-      {:ok, response}
-    end
-  end
-
-  def handle_subject_request(%{type: :rectification} = request) do
-    with {:ok, _} <- verify_subject_identity(request.subject_id) do
-      response = %{
-        request_type: :rectification,
-        status: :awaiting_correction_details,
-        deadline: calculate_deadline(request.received_at, @dsar_deadline_days),
-        responded_at: DateTime.utc_now()
-      }
-
-      log_dsar_response(request, :processing)
-      {:ok, response}
+      {:ok, %{data: data, format: :json, machine_readable: true}}
     end
   end
 
@@ -399,33 +281,16 @@ defmodule Prismatic.Compliance.DataController do
     with {:ok, _} <- verify_subject_identity(request.subject_id),
          {:ok, assessment} <- assess_objection(request) do
       if assessment.compelling_grounds do
-        {:ok, %{
-          request_type: :objection,
-          outcome: :denied,
-          reason: "Compelling legitimate grounds override",
-          responded_at: DateTime.utc_now()
-        }}
+        {:ok, %{outcome: :denied, reason: "Compelling legitimate grounds override"}}
       else
         cease_processing(request.subject_id)
-        {:ok, %{
-          request_type: :objection,
-          outcome: :accepted,
-          processing_ceased_at: DateTime.utc_now()
-        }}
+        {:ok, %{outcome: :accepted, processing_ceased_at: DateTime.utc_now()}}
       end
     end
   end
 
-  def handle_subject_request(%{type: type}) do
-    {:error, {:unsupported_request_type, type}}
-  end
-
   @doc """
   Initiates breach notification workflow per GDPR Articles 33-34.
-
-  Calculates the 72-hour DPA notification deadline from detection time,
-  assesses whether the breach poses a high risk to data subjects
-  (requiring individual notification), and creates an auditable breach record.
 
   ## Parameters
 
@@ -433,14 +298,14 @@ defmodule Prismatic.Compliance.DataController do
 
   ## Returns
 
-    - `{:ok, breach_record()}` - Breach recorded and notification workflow initiated
+    - `{:ok, breach_record}` - Breach recorded and notification workflow initiated
   """
-  @spec report_breach(map()) :: {:ok, breach_record()} | {:error, term()}
+  @spec report_breach(map()) :: {:ok, map()} | {:error, term()}
   def report_breach(breach_details) do
     now = DateTime.utc_now()
     breach_id = Ecto.UUID.generate()
     dpa_deadline = DateTime.add(now, @breach_notification_hours, :hour)
-    high_risk = assess_breach_risk(breach_details)
+    high_risk = breach_details.subject_count > 100
 
     record = %{
       breach_id: breach_id,
@@ -448,11 +313,7 @@ defmodule Prismatic.Compliance.DataController do
       nature: breach_details.nature,
       data_categories_affected: breach_details.data_categories,
       approximate_subjects_affected: breach_details.subject_count,
-      consequences: breach_details.consequences,
-      measures_taken: breach_details.measures,
       dpa_notification_deadline: dpa_deadline,
-      dpa_notified_at: nil,
-      subjects_notified_at: nil,
       high_risk: high_risk
     }
 
@@ -474,30 +335,16 @@ defmodule Prismatic.Compliance.DataController do
 
   @doc """
   Assesses whether a processing activity requires a DPIA under Art. 35.
-
-  Evaluates the processing against DPIA trigger criteria including
-  systematic evaluation, large-scale special category processing,
-  systematic monitoring, and new technology usage.
-
-  ## Parameters
-
-    - `record` - Processing record to assess
-
-  ## Returns
-
-    - `boolean()` - Whether DPIA is required
   """
   @spec assess_dpia_requirement(processing_record()) :: boolean()
   def assess_dpia_requirement(record) do
-    triggers = [
-      large_scale_special_category?(record),
-      systematic_monitoring?(record),
-      cross_referencing?(record),
-      new_technology?(record),
-      automated_decision_making?(record)
-    ]
+    special = ["health", "biometric", "genetic", "racial", "political", "religious", "sexual"]
+    has_special = Enum.any?(Map.get(record, :data_categories, []), &(&1 in special))
+    purpose = Map.get(record, :purpose, "")
+    has_monitoring = String.contains?(String.downcase(purpose), ["monitoring", "surveillance", "tracking"])
+    has_cross_ref = String.contains?(String.downcase(purpose), ["osint", "due diligence", "cross-reference"])
 
-    Enum.any?(triggers)
+    has_special or has_monitoring or has_cross_ref
   end
 
   # -- Private Functions --
@@ -508,67 +355,18 @@ defmodule Prismatic.Compliance.DataController do
   defp validate_retention_period(%{retention_period: period}) when is_integer(period) and period > 0, do: :ok
   defp validate_retention_period(_), do: {:error, :invalid_retention_period}
 
-  defp validate_purpose(%{purpose: purpose}) when is_binary(purpose) and byte_size(purpose) > 0, do: :ok
-  defp validate_purpose(_), do: {:error, :missing_purpose}
-
-  defp persist_processing_record(record) do
+  defp persist_processing_record(_record) do
     id = "proc-" <> (Ecto.UUID.generate() |> String.slice(0, 8))
-    # Persist to ROPA storage
     {:ok, id}
   end
-
-  defp calculate_deadline(from, days), do: DateTime.add(from, days, :day)
 
   defp verify_subject_identity(_subject_id), do: {:ok, :verified}
   defp collect_subject_data(_subject_id), do: {:ok, %{}}
   defp collect_portable_data(_subject_id), do: {:ok, %{}}
-  defp list_processing_purposes(_subject_id), do: []
-  defp list_data_categories(_subject_id), do: []
-  defp list_data_recipients(_subject_id), do: []
-  defp get_retention_info(_subject_id), do: %{}
   defp verify_erasure_eligibility(_subject_id), do: :ok
   defp erase_subject_data(_subject_id), do: {:ok, 0}
-  defp notify_processors_of_erasure(_subject_id), do: true
   defp assess_objection(_request), do: {:ok, %{compelling_grounds: false}}
   defp cease_processing(_subject_id), do: :ok
-
-  defp assess_breach_risk(details) do
-    details.subject_count > 100 or
-    "special_category" in Map.get(details, :data_categories, [])
-  end
-
-  defp large_scale_special_category?(%{data_categories: cats}) do
-    special = ["health", "biometric", "genetic", "racial", "political", "religious", "sexual"]
-    Enum.any?(cats, &(&1 in special))
-  end
-  defp large_scale_special_category?(_), do: false
-
-  defp systematic_monitoring?(%{purpose: purpose}) do
-    String.contains?(String.downcase(purpose), ["monitoring", "surveillance", "tracking"])
-  end
-  defp systematic_monitoring?(_), do: false
-
-  defp cross_referencing?(%{purpose: purpose}) do
-    String.contains?(String.downcase(purpose), ["osint", "due diligence", "cross-reference", "enrichment"])
-  end
-  defp cross_referencing?(_), do: false
-
-  defp new_technology?(_), do: false
-  defp automated_decision_making?(_), do: false
-
-  defp log_dsar_response(request, status) do
-    :telemetry.execute(
-      [:prismatic, :compliance, :dsar, :response],
-      %{count: 1},
-      %{request_type: request.type, status: status, subject_id: request.subject_id}
-    )
-
-    Logger.info("DSAR response",
-      request_type: request.type,
-      subject_id: request.subject_id,
-      status: status
-    )
-  end
 end
 ```
 
@@ -584,14 +382,6 @@ defmodule PrismaticOsintCore.Tools.ControllerComplianceChecker do
   ROPA disclosures, DPO contact information, and breach history to generate
   a compliance signal for the broader investigation.
 
-  ## Intelligence Signals
-
-    - Privacy notice quality and completeness
-    - Cookie consent mechanism compliance
-    - DPO appointment and contact visibility
-    - Public breach notification history
-    - Cross-border transfer disclosures
-
   ## Examples
 
       iex> ControllerComplianceChecker.assess("target-company.cz")
@@ -600,11 +390,6 @@ defmodule PrismaticOsintCore.Tools.ControllerComplianceChecker do
 
   @doc """
   Performs a public-facing controller compliance assessment.
-
-  ## Parameters
-
-    - `domain` - Target organization's domain
-    - `opts` - Assessment options
   """
   @spec assess(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def assess(domain, opts \\ []) do
@@ -619,13 +404,7 @@ defmodule PrismaticOsintCore.Tools.ControllerComplianceChecker do
     score = calculate_score(checks)
     gaps = identify_gaps(checks)
 
-    {:ok, %{
-      domain: domain,
-      compliance_score: score,
-      checks: checks,
-      gaps: gaps,
-      assessed_at: DateTime.utc_now()
-    }}
+    {:ok, %{domain: domain, compliance_score: score, checks: checks, gaps: gaps, assessed_at: DateTime.utc_now()}}
   end
 
   defp check_privacy_notice(_domain), do: %{found: false, quality: :unknown}
