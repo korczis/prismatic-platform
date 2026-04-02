@@ -85,8 +85,8 @@ defmodule Prismatic.SEADF.QualityGuardian do
   @spec get_guardian_status() :: map()
   def get_guardian_status do
     GenServer.call(__MODULE__, :get_guardian_status, 5_000)
-  rescue
-    _ -> %{status: :unavailable, message: "Quality Guardian not running"}
+  catch
+    :exit, _ -> %{status: :unavailable, message: "Quality Guardian not running"}
   end
 
   @doc """
@@ -109,8 +109,8 @@ defmodule Prismatic.SEADF.QualityGuardian do
   @spec get_current_quality_score() :: float()
   def get_current_quality_score do
     GenServer.call(__MODULE__, :get_current_quality_score, 5_000)
-  rescue
-    _ -> 0.0
+  catch
+    :exit, _ -> 0.0
   end
 
   @doc """

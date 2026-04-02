@@ -72,8 +72,8 @@ defmodule Prismatic.SEADF.Scanner do
   @spec get_scanner_status() :: map()
   def get_scanner_status do
     GenServer.call(__MODULE__, :get_status, 5_000)
-  rescue
-    _ -> %{status: :unavailable, message: "Scanner not running"}
+  catch
+    :exit, _ -> %{status: :unavailable, message: "Scanner not running"}
   end
 
   @doc """
@@ -327,7 +327,9 @@ defmodule Prismatic.SEADF.Scanner do
               []
           end
         rescue
-          _ -> []
+          e in [RuntimeError, ArgumentError, ErlangError, MatchError] ->
+            Logger.debug("[SEADF.Scanner] Credo scan failed: #{inspect(e)}")
+            []
         end
 
       {_output, _exit_code} ->
@@ -419,7 +421,9 @@ defmodule Prismatic.SEADF.Scanner do
         []
     end
   rescue
-    _ -> []
+    e in [RuntimeError, ArgumentError, ErlangError, MatchError, FunctionClauseError] ->
+      Logger.debug("[SEADF.Scanner] Scan step failed: #{inspect(e)}")
+      []
   end
 
   defp scan_memory_safety do
@@ -447,7 +451,9 @@ defmodule Prismatic.SEADF.Scanner do
         []
     end
   rescue
-    _ -> []
+    e in [RuntimeError, ArgumentError, ErlangError, MatchError, FunctionClauseError] ->
+      Logger.debug("[SEADF.Scanner] Scan step failed: #{inspect(e)}")
+      []
   end
 
   defp scan_timing_patterns do
@@ -474,7 +480,9 @@ defmodule Prismatic.SEADF.Scanner do
         []
     end
   rescue
-    _ -> []
+    e in [RuntimeError, ArgumentError, ErlangError, MatchError, FunctionClauseError] ->
+      Logger.debug("[SEADF.Scanner] Scan step failed: #{inspect(e)}")
+      []
   end
 
   defp scan_performance_telemetry do
@@ -634,7 +642,9 @@ defmodule Prismatic.SEADF.Scanner do
       )
     end)
   rescue
-    _ -> []
+    e in [RuntimeError, ArgumentError, ErlangError, MatchError, FunctionClauseError] ->
+      Logger.debug("[SEADF.Scanner] Scan step failed: #{inspect(e)}")
+      []
   end
 
   defp scan_missing_doc do
@@ -665,7 +675,9 @@ defmodule Prismatic.SEADF.Scanner do
         []
     end
   rescue
-    _ -> []
+    e in [RuntimeError, ArgumentError, ErlangError, MatchError, FunctionClauseError] ->
+      Logger.debug("[SEADF.Scanner] Scan step failed: #{inspect(e)}")
+      []
   end
 
   defp scan_missing_spec do
@@ -719,7 +731,9 @@ defmodule Prismatic.SEADF.Scanner do
         []
     end
   rescue
-    _ -> []
+    e in [RuntimeError, ArgumentError, ErlangError, MatchError, FunctionClauseError] ->
+      Logger.debug("[SEADF.Scanner] Scan step failed: #{inspect(e)}")
+      []
   end
 
   defp scan_test_gaps do
@@ -844,7 +858,9 @@ defmodule Prismatic.SEADF.Scanner do
     # Limit to avoid overwhelming
     |> Enum.take(5)
   rescue
-    _ -> []
+    e in [RuntimeError, ArgumentError, ErlangError, MatchError, FunctionClauseError] ->
+      Logger.debug("[SEADF.Scanner] Scan step failed: #{inspect(e)}")
+      []
   end
 
   defp scan_coordination_issues do
@@ -903,7 +919,9 @@ defmodule Prismatic.SEADF.Scanner do
 
     sequential_patterns ++ agent_call_issues
   rescue
-    _ -> []
+    e in [RuntimeError, ArgumentError, ErlangError, MatchError, FunctionClauseError] ->
+      Logger.debug("[SEADF.Scanner] Scan step failed: #{inspect(e)}")
+      []
   end
 
   defp scan_mycelial_health do
@@ -928,7 +946,9 @@ defmodule Prismatic.SEADF.Scanner do
           []
       end
     rescue
-      _ -> []
+      e in [RuntimeError, ArgumentError, ErlangError, MatchError] ->
+        Logger.debug("[SEADF.Scanner] Scan step failed: #{inspect(e)}")
+        []
     end
   end
 
@@ -986,7 +1006,9 @@ defmodule Prismatic.SEADF.Scanner do
       end
     end)
   rescue
-    _ -> []
+    e in [RuntimeError, ArgumentError, ErlangError, MatchError, FunctionClauseError] ->
+      Logger.debug("[SEADF.Scanner] Scan step failed: #{inspect(e)}")
+      []
   end
 
   defp scan_refactoring_opportunities do
@@ -1069,7 +1091,9 @@ defmodule Prismatic.SEADF.Scanner do
 
     complex_functions ++ duplicate_patterns
   rescue
-    _ -> []
+    e in [RuntimeError, ArgumentError, ErlangError, MatchError, FunctionClauseError] ->
+      Logger.debug("[SEADF.Scanner] Scan step failed: #{inspect(e)}")
+      []
   end
 
   # Helper function to extract function lines

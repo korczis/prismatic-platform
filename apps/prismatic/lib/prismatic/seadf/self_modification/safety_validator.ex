@@ -730,7 +730,8 @@ defmodule Prismatic.SEADF.SelfModification.SafetyValidator do
           {:ok, :skipped}
       end
     rescue
-      _ ->
+      e in [UndefinedFunctionError, RuntimeError] ->
+        Logger.debug("[SafetyValidator] Formal verification unavailable: #{inspect(e)}")
         {:ok, :skipped}
     catch
       :exit, _ ->

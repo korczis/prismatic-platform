@@ -141,8 +141,8 @@ defmodule Prismatic.SEADF.AutonomousReporter do
   @spec get_reporter_status() :: map()
   def get_reporter_status do
     GenServer.call(__MODULE__, :get_reporter_status, 5_000)
-  rescue
-    _ -> %{status: :unavailable, message: "Autonomous Reporter not running"}
+  catch
+    :exit, _ -> %{status: :unavailable, message: "Autonomous Reporter not running"}
   end
 
   @doc """
@@ -645,8 +645,8 @@ defmodule Prismatic.SEADF.AutonomousReporter do
       status when is_map(status) -> Map.put(status, :health, :healthy)
       {:error, reason} -> %{health: :error, error: reason}
     end
-  rescue
-    _ -> %{health: :unavailable}
+  catch
+    :exit, _ -> %{health: :unavailable}
   end
 
   defp get_pipeline_status do
@@ -654,8 +654,8 @@ defmodule Prismatic.SEADF.AutonomousReporter do
       status when is_map(status) -> Map.put(status, :health, :healthy)
       {:error, reason} -> %{health: :error, error: reason}
     end
-  rescue
-    _ -> %{health: :unavailable}
+  catch
+    :exit, _ -> %{health: :unavailable}
   end
 
   defp get_quality_guardian_status do
@@ -663,8 +663,8 @@ defmodule Prismatic.SEADF.AutonomousReporter do
       status when is_map(status) -> Map.put(status, :health, :healthy)
       {:error, reason} -> %{health: :error, error: reason}
     end
-  rescue
-    _ -> %{health: :unavailable}
+  catch
+    :exit, _ -> %{health: :unavailable}
   end
 
   defp get_knowledge_sync_status do
@@ -672,8 +672,8 @@ defmodule Prismatic.SEADF.AutonomousReporter do
       status when is_map(status) -> Map.put(status, :health, :healthy)
       {:error, reason} -> %{health: :error, error: reason}
     end
-  rescue
-    _ -> %{health: :unavailable}
+  catch
+    :exit, _ -> %{health: :unavailable}
   end
 
   defp get_cross_domain_innovator_status do
@@ -681,8 +681,8 @@ defmodule Prismatic.SEADF.AutonomousReporter do
       status when is_map(status) -> Map.put(status, :health, :healthy)
       {:error, reason} -> %{health: :error, error: reason}
     end
-  rescue
-    _ -> %{health: :unavailable}
+  catch
+    :exit, _ -> %{health: :unavailable}
   end
 
   defp get_autonomous_reporter_status do
@@ -1528,7 +1528,9 @@ defmodule Prismatic.SEADF.AutonomousReporter do
     # In a full implementation, this would write to .claude/session-context/
     {:ok, "Session context updated: #{Jason.encode!(context_data)}"}
   rescue
-    _ -> {:ok, "Session context updated (basic)"}
+    e in [Jason.EncodeError, Protocol.UndefinedError] ->
+      Logger.debug("[ARS] Session context encoding failed: #{inspect(e)}")
+      {:ok, "Session context updated (basic)"}
   end
 
   defp update_platform_overview(_state) do
@@ -1562,7 +1564,9 @@ defmodule Prismatic.SEADF.AutonomousReporter do
     {:ok, files} = PrismaticCore.GitTrees.find_files("apps/", ~r/mix\.exs$/)
     Enum.count(files)
   rescue
-    _ -> 44
+    e in [MatchError, RuntimeError, ErlangError] ->
+      Logger.debug("[ARS] Failed to count umbrella apps: #{inspect(e)}")
+      44
   end
 
   defp count_lines_of_code do
@@ -1586,21 +1590,27 @@ defmodule Prismatic.SEADF.AutonomousReporter do
     end)
     |> then(fn total -> if total > 0, do: total, else: 1_600_000 end)
   rescue
-    _ -> 1_600_000
+    e in [MatchError, RuntimeError, ErlangError] ->
+      Logger.debug("[ARS] Failed to count LOC: #{inspect(e)}")
+      1_600_000
   end
 
   defp count_aiad_agents do
     {:ok, files} = PrismaticCore.GitTrees.list_files(".aiad/agents/", extension: ".agent.md")
     Enum.count(files)
   rescue
-    _ -> 258
+    e in [MatchError, RuntimeError, ErlangError] ->
+      Logger.debug("[ARS] Failed to count agents: #{inspect(e)}")
+      258
   end
 
   defp count_slash_commands do
     {:ok, files} = PrismaticCore.GitTrees.list_files(".claude/commands/", extension: ".cmd.md")
     Enum.count(files)
   rescue
-    _ -> 105
+    e in [MatchError, RuntimeError, ErlangError] ->
+      Logger.debug("[ARS] Failed to count commands: #{inspect(e)}")
+      105
   end
 
   # Helper functions for quality analysis

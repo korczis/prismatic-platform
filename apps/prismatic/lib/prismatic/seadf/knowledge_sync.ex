@@ -78,8 +78,8 @@ defmodule Prismatic.SEADF.KnowledgeSync do
   @spec get_sync_status() :: map()
   def get_sync_status do
     GenServer.call(__MODULE__, :get_status, 5_000)
-  rescue
-    _ -> %{status: :unavailable, message: "Knowledge Sync not running"}
+  catch
+    :exit, _ -> %{status: :unavailable, message: "Knowledge Sync not running"}
   end
 
   def force_knowledge_compilation do
@@ -617,8 +617,8 @@ defmodule Prismatic.SEADF.KnowledgeSync do
         {:ok, %{health: health}} -> health
         _ -> 0.0
       end
-    rescue
-      _ -> 0.0
+    catch
+      :exit, _ -> 0.0
     end
   end
 
@@ -985,7 +985,9 @@ defmodule Prismatic.SEADF.KnowledgeSync do
         {output, _} -> {:error, output}
       end
     rescue
-      _ -> {:error, :compression_failed}
+      e in [ErlangError, RuntimeError] ->
+        Logger.debug("[SEADF.KnowledgeSync] Compression failed: #{inspect(e)}")
+        {:error, :compression_failed}
     end
   end
 

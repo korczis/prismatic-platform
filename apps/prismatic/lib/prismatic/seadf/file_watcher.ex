@@ -101,8 +101,8 @@ defmodule Prismatic.SEADF.FileWatcher do
   @spec get_status() :: {:ok, map()} | {:error, term()}
   def get_status do
     GenServer.call(__MODULE__, :get_status, 5_000)
-  rescue
-    _ -> {:error, :unavailable}
+  catch
+    :exit, _ -> {:error, :unavailable}
   end
 
   @doc """
@@ -365,8 +365,8 @@ defmodule Prismatic.SEADF.FileWatcher do
 
         try do
           Level3SelfHealing.trigger_healing_cycle()
-        rescue
-          _ -> :ok
+        catch
+          :exit, _ -> :ok
         end
 
       :quality_check ->
@@ -374,8 +374,8 @@ defmodule Prismatic.SEADF.FileWatcher do
 
         try do
           QualityGuardian.force_quality_check()
-        rescue
-          _ -> :ok
+        catch
+          :exit, _ -> :ok
         end
 
       :config_validation ->

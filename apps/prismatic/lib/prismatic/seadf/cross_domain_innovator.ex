@@ -141,8 +141,8 @@ defmodule Prismatic.SEADF.CrossDomainInnovator do
   @spec get_innovator_status() :: map()
   def get_innovator_status do
     GenServer.call(__MODULE__, :get_innovator_status, 5_000)
-  rescue
-    _ -> %{status: :unavailable, message: "Cross-Domain Innovator not running"}
+  catch
+    :exit, _ -> %{status: :unavailable, message: "Cross-Domain Innovator not running"}
   end
 
   @doc """

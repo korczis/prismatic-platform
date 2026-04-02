@@ -505,9 +505,9 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
       {:error, reason} ->
         {:error, reason}
     end
-  rescue
-    # If validator not available, proceed
-    _ -> {:ok, generated}
+  catch
+    # If validator not available, proceed without validation
+    :exit, _ -> {:ok, generated}
   end
 
   defp calculate_initial_fitness(generated, domain) do

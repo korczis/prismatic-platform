@@ -244,7 +244,10 @@ defmodule Prismatic.SEADF.Application do
         {:error, reason} -> {:error, "Mycelial network unavailable: #{inspect(reason)}"}
       end
     rescue
-      _ -> {:error, "Mycelial network module not available"}
+      e in [UndefinedFunctionError, ArgumentError] ->
+        {:error, "Mycelial network module not available: #{inspect(e)}"}
+    catch
+      :exit, _ -> {:error, "Mycelial network module not available"}
     end
   end
 
@@ -406,8 +409,8 @@ defmodule Prismatic.SEADF.Application do
           else
             %{status: :active, module: mod, health: :healthy}
           end
-        rescue
-          _ -> %{status: :degraded, module: mod, health: :unknown}
+        catch
+          :exit, _ -> %{status: :degraded, module: mod, health: :unknown}
         end
     end
   end
@@ -427,7 +430,7 @@ defmodule Prismatic.SEADF.Application do
   defp get_subsystem_module(subsystem) when is_binary(subsystem) do
     get_subsystem_module(String.to_existing_atom(subsystem))
   rescue
-    _ -> nil
+    ArgumentError -> nil
   end
 
   defp get_subsystem_module(subsystem) when is_atom(subsystem) do
