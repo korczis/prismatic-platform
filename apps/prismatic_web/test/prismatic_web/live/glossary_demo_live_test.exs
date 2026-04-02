@@ -3,9 +3,10 @@ defmodule PrismaticWeb.GlossaryDemoLiveTest do
 
   import Phoenix.LiveViewTest
 
+  setup :register_and_log_in_user
+
   describe "mount/3" do
     test "renders glossary demo page", %{conn: conn} do
-      conn = log_in_user(conn)
       {:ok, _view, html} = live(conn, "/hub/glossary/demo")
 
       assert html =~ "Glossary Hover System Demo"

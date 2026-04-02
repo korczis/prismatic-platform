@@ -344,7 +344,8 @@ defmodule PrismaticApi.Stress.ApiKeyConcurrencyStressTest do
 
       # Clean up generated keys
       for user_id <- 1..num_users do
-        Repo.delete_all(from(k in ApiKey, where: k.user_id == "stress_user_#{user_id}"))
+        uid = "stress_user_#{user_id}"
+        Repo.delete_all(from(k in ApiKey, where: k.user_id == ^uid))
       end
 
       Logger.info("Generated #{length(successful_keys)} unique keys successfully")
