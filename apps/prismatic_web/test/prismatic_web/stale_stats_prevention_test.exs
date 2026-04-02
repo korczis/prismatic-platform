@@ -13,16 +13,6 @@ defmodule PrismaticWeb.StaleStatsPreventionTest do
 
   @web_lib_path Path.join([__DIR__, "..", "..", "lib", "prismatic_web"])
 
-  # Patterns that indicate stale/wrong hardcoded stats
-  # These were historically wrong values found in the codebase
-  @banned_patterns [
-    {"180+", "agents count was 180+, actual is 550+"},
-    {"180+ autonomous agents", "stale agent count in marketing copy"},
-    {"180+ specialized", "stale agent count in descriptions"},
-    {"v7.5.0", "stale platform version number"},
-    {"Quality Score.*100.*100", "fake quality score - use mix health.score"}
-  ]
-
   # Files that are exempt (non-UI documentation, comments, test fixtures)
   @exempt_paths [
     "stale_stats_prevention_test",

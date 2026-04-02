@@ -854,7 +854,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
             <div class="text-xs text-gray-400 mt-1">Analysis Types</div>
           </div>
           <div class="bg-white/[0.03] border border-white/5 rounded-lg p-4 text-center">
-            <div class="text-2xl font-bold text-green-400">127+</div>
+            <div class="text-2xl font-bold text-green-400">157+</div>
             <div class="text-xs text-gray-400 mt-1">OSINT Sources</div>
           </div>
           <div class="bg-white/[0.03] border border-white/5 rounded-lg p-4 text-center">

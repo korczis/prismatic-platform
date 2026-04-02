@@ -1708,7 +1708,7 @@ defmodule PrismaticWeb.LandingLive do
         main_path: "/llm",
         links: [
           %{icon: "🤖", label: "LLM Hub", path: "/llm", description: "LLM management"},
-          %{icon: "👥", label: "Agent Registry", path: "/hub/agents", description: "180+ agents"},
+          %{icon: "👥", label: "Agent Registry", path: "/hub/agents", description: "550+ agents"},
           %{icon: "✨", label: "AI Assistant", path: "/flowbite-ai", description: "Flowbite AI"},
           %{icon: "📋", label: "Blackboard System", path: "/blackboard", description: "Knowledge"}
         ]
@@ -1945,7 +1945,7 @@ defmodule PrismaticWeb.LandingLive do
       %{
         id: "agents",
         quote: "Spolupráce před genialitou jednotlivce.",
-        sub: "180+ agentů v orchestraci, ne chaos.",
+        sub: "550+ agentů v orchestraci, ne chaos.",
         href: "/hub/agents",
         img: "/images/landing/agents.png",
         aria: "Přejít na Agent Registry - správu agentů"
