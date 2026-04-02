@@ -43,7 +43,7 @@ defmodule PrismaticApi.Controllers.BlogController do
 
             %{
               articles: paginated,
-              total: length(articles),
+              total: Enum.count(articles),
               page: page,
               per_page: per_page
             }
@@ -107,7 +107,7 @@ defmodule PrismaticApi.Controllers.BlogController do
       data: %{
         articles: Enum.map(results, &serialize_article_summary/1),
         query: query,
-        count: length(results)
+        count: Enum.count(results)
       }
     })
   end

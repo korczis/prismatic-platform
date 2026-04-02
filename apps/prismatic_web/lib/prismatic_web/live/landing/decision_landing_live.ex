@@ -461,6 +461,84 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
           </div>
         </section>
 
+        <%!-- Featured Content --%>
+        <section class="px-6 py-24 border-t border-white/[0.08]" aria-labelledby="content-heading">
+          <div class="max-w-6xl mx-auto">
+            <div class="flex items-end justify-between mb-16">
+              <div class="max-w-xl">
+                <span class="text-xs uppercase tracking-widest text-red-600">From the Blog</span>
+                <h2 id="content-heading" class="mt-4 text-3xl font-bold">Thinking in public.</h2>
+                <p class="mt-4 text-gray-400">
+                  101 articles on intelligence operations, decision theory, and platform engineering.
+                </p>
+              </div>
+              <.link
+                navigate={~p"/blog"}
+                class="hidden sm:inline-flex items-center text-sm text-gray-500 hover:text-white transition-colors"
+              >
+                All articles
+                <svg class="w-3 h-3 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                </svg>
+              </.link>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-px bg-white/[0.08]">
+              <.link
+                navigate={~p"/blog/understanding-epistemic-confidence"}
+                class="bg-black p-8 hover:bg-white/[0.03] transition-colors group"
+              >
+                <span class="text-xs uppercase tracking-widest text-gray-600">Decision Theory</span>
+                <h3 class="mt-3 text-lg font-medium group-hover:text-white transition-colors">
+                  Understanding Epistemic Confidence
+                </h3>
+                <p class="mt-2 text-sm text-gray-500 leading-relaxed">
+                  How Prismatic separates what we know from what we think we know,
+                  and why the distinction matters for due diligence.
+                </p>
+              </.link>
+              <.link
+                navigate={~p"/blog/osint-methodology-for-corporate-investigations"}
+                class="bg-black p-8 hover:bg-white/[0.03] transition-colors group"
+              >
+                <span class="text-xs uppercase tracking-widest text-gray-600">OSINT</span>
+                <h3 class="mt-3 text-lg font-medium group-hover:text-white transition-colors">
+                  OSINT Methodology for Corporate Investigations
+                </h3>
+                <p class="mt-2 text-sm text-gray-500 leading-relaxed">
+                  A structured approach to open-source intelligence gathering
+                  for M&A and corporate risk assessment.
+                </p>
+              </.link>
+              <.link
+                navigate={~p"/blog/building-decision-systems-with-elixir"}
+                class="bg-black p-8 hover:bg-white/[0.03] transition-colors group"
+              >
+                <span class="text-xs uppercase tracking-widest text-gray-600">Engineering</span>
+                <h3 class="mt-3 text-lg font-medium group-hover:text-white transition-colors">
+                  Building Decision Systems with Elixir
+                </h3>
+                <p class="mt-2 text-sm text-gray-500 leading-relaxed">
+                  Why the BEAM is the right runtime for systems where
+                  determinism, traceability, and fault tolerance matter.
+                </p>
+              </.link>
+            </div>
+
+            <div class="mt-6 text-center sm:hidden">
+              <.link
+                navigate={~p"/blog"}
+                class="inline-flex items-center text-sm text-gray-500 hover:text-white transition-colors"
+              >
+                All articles
+                <svg class="w-3 h-3 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                </svg>
+              </.link>
+            </div>
+          </div>
+        </section>
+
         <%!-- Architecture --%>
         <section id="architecture" class="px-6 py-24 border-t border-white/[0.08]" aria-labelledby="architecture-heading">
           <div class="max-w-6xl mx-auto">
@@ -553,6 +631,71 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
               <div class="bg-black p-8 text-center">
                 <span class="text-3xl font-bold">&lt;48h</span>
                 <p class="mt-2 text-xs text-gray-500 uppercase tracking-widest">To Recommendation</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <%!-- Technology --%>
+        <section class="px-6 py-24 border-t border-white/[0.08]" aria-labelledby="technology-heading">
+          <div class="max-w-6xl mx-auto">
+            <div class="max-w-xl mb-16">
+              <span class="text-xs uppercase tracking-widest text-red-600">Technology</span>
+              <h2 id="technology-heading" class="mt-4 text-3xl font-bold">Built on battle-tested foundations.</h2>
+              <p class="mt-4 text-gray-400">
+                Erlang/OTP for fault tolerance. Elixir for productivity. Phoenix for real-time.
+                No microservices churn. One system that works.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-px bg-white/[0.08]">
+              <div class="bg-black p-6 text-center">
+                <span class="text-lg font-bold text-white">Elixir</span>
+                <p class="mt-1 text-xs text-gray-500">Functional. Concurrent.</p>
+              </div>
+              <div class="bg-black p-6 text-center">
+                <span class="text-lg font-bold text-white">OTP</span>
+                <p class="mt-1 text-xs text-gray-500">Fault tolerance.</p>
+              </div>
+              <div class="bg-black p-6 text-center">
+                <span class="text-lg font-bold text-white">Phoenix</span>
+                <p class="mt-1 text-xs text-gray-500">Real-time LiveView.</p>
+              </div>
+              <div class="bg-black p-6 text-center">
+                <span class="text-lg font-bold text-white">PostgreSQL</span>
+                <p class="mt-1 text-xs text-gray-500">ACID. Proven.</p>
+              </div>
+              <div class="bg-black p-6 text-center">
+                <span class="text-lg font-bold text-white">Meilisearch</span>
+                <p class="mt-1 text-xs text-gray-500">Full-text search.</p>
+              </div>
+              <div class="bg-black p-6 text-center">
+                <span class="text-lg font-bold text-white">Tailwind</span>
+                <p class="mt-1 text-xs text-gray-500">Utility-first CSS.</p>
+              </div>
+            </div>
+
+            <div class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-px bg-white/[0.08]">
+              <div class="bg-black p-8">
+                <span class="font-mono text-xs text-red-600">RUNTIME</span>
+                <p class="mt-2 text-sm text-gray-500 leading-relaxed">
+                  110 umbrella apps on the BEAM. Supervision trees for self-healing.
+                  Hot code upgrades. Sub-millisecond GenServer latency.
+                </p>
+              </div>
+              <div class="bg-black p-8">
+                <span class="font-mono text-xs text-red-600">QUALITY</span>
+                <p class="mt-2 text-sm text-gray-500 leading-relaxed">
+                  18-pillar doctrine enforcement. 9 blocking pre-commit hooks.
+                  Zero bare rescues. Zero SQL injection. Automated testing.
+                </p>
+              </div>
+              <div class="bg-black p-8">
+                <span class="font-mono text-xs text-red-600">INTELLIGENCE</span>
+                <p class="mt-2 text-sm text-gray-500 leading-relaxed">
+                  550+ AIAD agents. Self-registering OSINT adapters.
+                  Epistemic confidence framework. Deterministic scoring.
+                </p>
               </div>
             </div>
           </div>

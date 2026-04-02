@@ -84,8 +84,14 @@ window.addEventListener('phx:page-loading-start', (_info) => topbar.show(300));
 window.addEventListener('phx:page-loading-stop', (_info) => topbar.hide());
 
 // Re-initialize Flowbite after LiveView navigation (fixes mobile hamburger, dropdowns, modals)
-// Flowbite scans for data-* attributes on DOMContentLoaded, but LiveView patches DOM without it
+// Flowbite scans for data-* attributes on DOMContentLoaded, but LiveView patches DOM without it.
+// IMPORTANT: initializeCollapses() and initializeDrawers() MUST run BEFORE initFlowbite()
+// so they can strip data-collapse-toggle / data-drawer-* attributes. Otherwise Flowbite
+// binds competing handlers causing double-toggle (dropdown opens then immediately closes).
 window.addEventListener('phx:page-loading-stop', () => {
+  // Strip sidebar collapse/drawer attributes FIRST to prevent Flowbite double-bind
+  initializeCollapses();
+  initializeDrawers();
   if (typeof window.initFlowbite === 'function') {
     window.initFlowbite();
   }
@@ -485,10 +491,9 @@ function initializeDrawers() {
 // DOMContentLoaded handler will NOT find the drawer and create a conflicting
 // second handler. The drawerInitialized guard prevents re-initialization on
 // subsequent phx:page-loading-stop events.
+// NOTE: phx:page-loading-stop re-init is handled in the single consolidated
+// handler above (before initFlowbite) to prevent double-bind race conditions.
 document.addEventListener('DOMContentLoaded', initializeDrawers);
-window.addEventListener('phx:page-loading-stop', () => {
-  setTimeout(initializeDrawers, 50);
-});
 
 // ============================================================================
 // Flowbite Collapse Re-initialization for Sidebar Submenus

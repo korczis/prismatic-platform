@@ -205,7 +205,7 @@ defmodule PrismaticWeb.LandingLive do
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-6 text-white/80 text-sm">
           <.quick_stat icon="database" label="100 UI Features" />
           <.quick_stat icon="search" label="27k+ OSINT Sources" />
-          <.quick_stat icon="users" label="180+ AI Agents" />
+          <.quick_stat icon="users" label="550+ AI Agents" />
           <.quick_stat icon="chart" label="Real-time Analytics" />
         </div>
       </div>
@@ -1557,7 +1557,7 @@ defmodule PrismaticWeb.LandingLive do
       uptime: "99.9%",
       sources: "27k+",
       features: "100",
-      agents: "180+"
+      agents: "550+"
     }
   end
 
@@ -1697,7 +1697,7 @@ defmodule PrismaticWeb.LandingLive do
       %{
         title: "AI Agent Hub",
         description:
-          "180+ specialized AI agents for LLM management, OSINT operations, tactical coordination, and intelligent automation workflows.",
+          "550+ specialized AI agents for LLM management, OSINT operations, tactical coordination, and intelligent automation workflows.",
         bg_class: "bg-gradient-to-br from-cyan-50 to-blue-50 from-gray-900 to-cyan-900",
         border_class: "border-white/5",
         icon_bg: "bg-gradient-to-br from-cyan-600 to-blue-600",

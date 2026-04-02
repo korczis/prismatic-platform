@@ -42,7 +42,15 @@ defmodule AiDrift.Application do
   @spec repo_configured?() :: boolean()
   defp repo_configured? do
     config = Application.get_env(:ai_drift, AiDrift.Repo, [])
-    Keyword.has_key?(config, :database) or Keyword.has_key?(config, :url)
+
+    cond do
+      Keyword.has_key?(config, :hostname) -> true
+      Keyword.has_key?(config, :url) ->
+        url = Keyword.get(config, :url, "")
+        # Reject localhost fallback URLs (no real DB configured)
+        not String.contains?(url, "localhost")
+      true -> false
+    end
   end
 
   @spec production_enabled?() :: boolean()

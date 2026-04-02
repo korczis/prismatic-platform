@@ -471,30 +471,35 @@ if is_prod do
   # AI DRIFT REPO CONFIGURATION
   # ============================================================================
   # AI Drift shares the main database with separate migration tracking table.
-  # Set AI_DRIFT_DB_NAME to use a dedicated database if needed.
+  # Only configure if AI_DRIFT_DATABASE_URL is set or db_host is available.
   ai_drift_db_config =
-    if db_host do
-      [
-        hostname: db_host,
-        port: String.to_integer(db_port || "5432"),
-        username: db_user || "postgres",
-        password: db_pass,
-        database: System.get_env("AI_DRIFT_DB_NAME", db_name || "prismatic_prod"),
-        pool_size: String.to_integer(System.get_env("AI_DRIFT_DB_POOL_SIZE") || "10"),
-        socket_options: [:inet6],
-        migration_source: "ai_drift_schema_migrations"
-      ]
-    else
-      ai_drift_url =
-        System.get_env("AI_DRIFT_DATABASE_URL") ||
-          database_url ||
-          "ecto://postgres:postgres@localhost/prismatic_prod"
+    cond do
+      db_host ->
+        [
+          hostname: db_host,
+          port: String.to_integer(db_port || "5432"),
+          username: db_user || "postgres",
+          password: db_pass,
+          database: System.get_env("AI_DRIFT_DB_NAME", db_name || "prismatic_prod"),
+          pool_size: String.to_integer(System.get_env("AI_DRIFT_DB_POOL_SIZE") || "10"),
+          socket_options: [:inet6],
+          migration_source: "ai_drift_schema_migrations"
+        ]
 
-      [
-        url: ai_drift_url,
-        pool_size: String.to_integer(System.get_env("AI_DRIFT_DB_POOL_SIZE") || "10"),
-        migration_source: "ai_drift_schema_migrations"
-      ]
+      System.get_env("AI_DRIFT_DATABASE_URL") ->
+        [
+          url: System.get_env("AI_DRIFT_DATABASE_URL"),
+          pool_size: String.to_integer(System.get_env("AI_DRIFT_DB_POOL_SIZE") || "10"),
+          migration_source: "ai_drift_schema_migrations"
+        ]
+
+      true ->
+        # No dedicated AI Drift DB - Repo won't be started
+        [
+          url: "ecto://localhost/prismatic_prod",
+          pool_size: 1,
+          migration_source: "ai_drift_schema_migrations"
+        ]
     end
 
   # ============================================================================
@@ -515,19 +520,18 @@ if is_prod do
         socket_options: [:inet6]
       ]
     else
-      # Fall back to URL-based config with Hawkeye database
-      hawkeye_url =
-        System.get_env("HAWKEYE_DATABASE_URL") ||
-          if database_url do
-            String.replace(database_url, ~r/\/[^\/]*$/, "/hawkeye_prod")
-          else
-            "ecto://postgres:postgres@localhost/hawkeye_prod"
-          end
-
-      [
-        url: hawkeye_url,
-        pool_size: String.to_integer(System.get_env("HAWKEYE_DB_POOL_SIZE") || "10")
-      ]
+      if System.get_env("HAWKEYE_DATABASE_URL") do
+        [
+          url: System.get_env("HAWKEYE_DATABASE_URL"),
+          pool_size: String.to_integer(System.get_env("HAWKEYE_DB_POOL_SIZE") || "10")
+        ]
+      else
+        # No dedicated Hawkeye DB - Repo won't be started
+        [
+          url: "ecto://localhost/hawkeye_prod",
+          pool_size: 1
+        ]
+      end
     end
 
   # ============================================================================

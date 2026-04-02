@@ -10,7 +10,7 @@
             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
             <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-white"></span>
           </span>
-          Platform v7.5.0 · Production Ready
+          Production Ready
         </div>
 
         <h1 class="max-w-2xl mb-6 text-5xl font-extrabold tracking-tight leading-[1.1] md:text-6xl xl:text-7xl">
@@ -28,25 +28,25 @@
           <.link navigate={~p"/hub/osint/reports"} class="text-white hover:text-gray-300 transition-colors">
             OSINT
           </.link>
-          with 180+ autonomous agents. Real-time analytics, unified storage, production-grade.
+          with 550+ autonomous agents. Real-time analytics, unified storage, production-grade.
         </p>
 
         <div class="flex flex-col space-y-3 sm:flex-row sm:space-y-0 sm:space-x-3">
-          <a
-            href="/hub/dd/cases"
+          <.link
+            navigate={~p"/hub/dd/cases"}
             class="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-gray-950 rounded-lg bg-white hover:bg-gray-100 transition-all duration-200"
           >
             Start Investigation
             <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
             </svg>
-          </a>
-          <a
-            href="/hub/dashboard"
+          </.link>
+          <.link
+            navigate={~p"/hub/dashboard"}
             class="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-gray-300 border border-white/10 rounded-lg hover:bg-white/5 hover:text-white transition-all duration-200"
           >
             Dashboard
-          </a>
+          </.link>
         </div>
       </div>
       
@@ -61,8 +61,8 @@
               <span class="ml-2 text-xs text-gray-600 font-mono">platform overview</span>
             </div>
             <div class="space-y-3">
-              <a
-                href="/hub/agents"
+              <.link
+                navigate={~p"/hub/agents"}
                 class="flex items-center justify-between p-3.5 bg-white/[0.03] rounded-xl hover:bg-white/[0.06] transition-colors border border-transparent hover:border-white/10"
               >
                 <div class="flex items-center gap-3">
@@ -73,10 +73,10 @@
                   </div>
                   <span class="text-sm text-gray-400">Agents</span>
                 </div>
-                <span class="text-xl font-bold text-white tabular-nums">180+</span>
-              </a>
-              <a
-                href="/hub/dashboard"
+                <span class="text-xl font-bold text-white tabular-nums">550+</span>
+              </.link>
+              <.link
+                navigate={~p"/hub/dashboard"}
                 class="flex items-center justify-between p-3.5 bg-white/[0.03] rounded-xl hover:bg-white/[0.06] transition-colors border border-transparent hover:border-white/10"
               >
                 <div class="flex items-center gap-3">
@@ -91,8 +91,8 @@
                   </div>
                   <span class="text-sm text-gray-400">Applications</span>
                 </div>
-                <span class="text-xl font-bold text-white tabular-nums">15+</span>
-              </a>
+                <span class="text-xl font-bold text-white tabular-nums">110+</span>
+              </.link>
               <div class="flex items-center justify-between p-3.5 bg-white/[0.03] rounded-xl border border-transparent">
                 <div class="flex items-center gap-3">
                   <div class="w-9 h-9 bg-white/5 rounded-lg flex items-center justify-center">
@@ -106,13 +106,12 @@
                   </div>
                   <span class="text-sm text-gray-400">Intelligence Modules</span>
                 </div>
-                <span class="text-xl font-bold text-white tabular-nums">15+</span>
+                <span class="text-xl font-bold text-white tabular-nums">94</span>
               </div>
               <div class="flex items-center justify-between p-3.5 bg-white/[0.03] rounded-xl border border-white/5">
-                <span class="text-sm text-gray-300">Quality Score</span>
+                <span class="text-sm text-gray-300">Health Score</span>
                 <div class="flex items-center gap-1.5">
-                  <span class="text-xl font-bold text-white">100</span>
-                  <span class="text-sm text-gray-500">/100</span>
+                  <span class="text-sm font-medium text-gray-400">Dynamic</span>
                 </div>
               </div>
             </div>
@@ -136,8 +135,8 @@
 
       <div class="grid gap-4 lg:grid-cols-2 lg:grid-cols-3">
         <!-- Due Diligence -->
-        <a
-          href="/hub/dd/cases"
+        <.link
+          navigate={~p"/hub/dd/cases"}
           class="group p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/[0.05] transition-all duration-200"
         >
           <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center mb-4">
@@ -162,11 +161,11 @@
             </svg>
             Launch →
           </div>
-        </a>
+        </.link>
         
 <!-- OSINT Reports -->
-        <a
-          href="/hub/osint/reports"
+        <.link
+          navigate={~p"/hub/osint/reports"}
           class="group p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/[0.05] transition-all duration-200"
         >
           <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center mb-4">
@@ -191,11 +190,11 @@
             </svg>
             Launch →
           </div>
-        </a>
+        </.link>
         
 <!-- Analytics -->
-        <a
-          href="/hub/analytics/dashboard"
+        <.link
+          navigate={~p"/hub/analytics/dashboard"}
           class="group p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/[0.05] transition-all duration-200"
         >
           <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center mb-4">
@@ -220,11 +219,11 @@
             </svg>
             Launch →
           </div>
-        </a>
+        </.link>
         
 <!-- Operations -->
-        <a
-          href="/hub/ops/center"
+        <.link
+          navigate={~p"/hub/ops/center"}
           class="group p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/[0.05] transition-all duration-200"
         >
           <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center mb-4">
@@ -255,11 +254,11 @@
             </svg>
             Launch →
           </div>
-        </a>
+        </.link>
         
 <!-- Health Monitor -->
-        <a
-          href="/hub/health-dashboard"
+        <.link
+          navigate={~p"/hub/health-dashboard"}
           class="group p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/[0.05] transition-all duration-200"
         >
           <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center mb-4">
@@ -284,11 +283,11 @@
             </svg>
             Launch →
           </div>
-        </a>
+        </.link>
         
 <!-- Kernel -->
-        <a
-          href="/hub/kernel"
+        <.link
+          navigate={~p"/hub/kernel"}
           class="group p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/[0.05] transition-all duration-200"
         >
           <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center mb-4">
@@ -311,19 +310,19 @@
             </svg>
             Launch →
           </div>
-        </a>
+        </.link>
       </div>
 
       <div class="text-center mt-12">
-        <a
-          href="/hub/dashboard"
+        <.link
+          navigate={~p"/hub/dashboard"}
           class="inline-flex items-center text-sm text-gray-400 hover:text-white font-medium transition-colors"
         >
           View all applications
           <svg class="w-4 h-4 ml-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
           </svg>
-        </a>
+        </.link>
       </div>
     </div>
   </section>
@@ -360,8 +359,8 @@
           </div>
 
           <div class="grid grid-cols-2 gap-2">
-            <a
-              href="/labs"
+            <.link
+              navigate={~p"/labs"}
               class="inline-flex items-center justify-center px-4 py-2 text-xs text-gray-400 bg-white/[0.03] hover:bg-white/[0.05] hover:text-white border border-white/5 rounded-lg transition-colors"
             >
               <svg class="w-3 h-3 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -373,9 +372,9 @@
                 />
               </svg>
               Labs
-            </a>
-            <a
-              href="/labs"
+            </.link>
+            <.link
+              navigate={~p"/labs"}
               class="inline-flex items-center justify-center px-4 py-2 text-xs text-gray-400 bg-white/[0.03] hover:bg-white/[0.05] hover:text-white border border-white/5 rounded-lg transition-colors"
             >
               <svg class="w-3 h-3 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -387,9 +386,9 @@
                 />
               </svg>
               Labs
-            </a>
-            <a
-              href="/hub/academy"
+            </.link>
+            <.link
+              navigate={~p"/hub/academy"}
               class="inline-flex items-center justify-center px-4 py-2 text-xs text-gray-400 bg-white/[0.03] hover:bg-white/[0.05] hover:text-white border border-white/5 rounded-lg transition-colors"
             >
               <svg class="w-3 h-3 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -401,9 +400,9 @@
                 />
               </svg>
               Academy
-            </a>
-            <a
-              href="/hub/api"
+            </.link>
+            <.link
+              navigate={~p"/hub/api"}
               class="inline-flex items-center justify-center px-4 py-2 text-xs text-gray-400 bg-white/[0.03] hover:bg-white/[0.05] hover:text-white border border-white/5 rounded-lg transition-colors"
             >
               <svg class="w-3 h-3 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -415,7 +414,7 @@
                 />
               </svg>
               API
-            </a>
+            </.link>
           </div>
         </div>
         
@@ -474,15 +473,15 @@
           </div>
 
           <div class="mt-6">
-            <a
-              href="/hub/osint"
+            <.link
+              navigate={~p"/hub/osint"}
               class="inline-flex items-center text-xs text-gray-500 hover:text-white font-medium transition-colors"
             >
               View all activity
               <svg class="w-3 h-3 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
               </svg>
-            </a>
+            </.link>
           </div>
         </div>
       </div>
@@ -503,8 +502,8 @@
 
       <div class="grid lg:grid-cols-3 gap-6">
         <!-- Lab -->
-        <a
-          href="/labs"
+        <.link
+          navigate={~p"/labs"}
           class="group relative p-8 bg-white/[0.02] rounded-2xl border border-white/5 hover:border-white/15 transition-all duration-300"
         >
           <div class="w-12 h-12 bg-white/5 rounded-xl flex items-center justify-center mb-6">
@@ -532,11 +531,11 @@
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
             </svg>
           </span>
-        </a>
+        </.link>
         
 <!-- Academy -->
-        <a
-          href="/hub/academy"
+        <.link
+          navigate={~p"/hub/academy"}
           class="group relative p-8 bg-white/[0.02] rounded-2xl border border-white/5 hover:border-white/15 transition-all duration-300"
         >
           <div class="w-12 h-12 bg-white/5 rounded-xl flex items-center justify-center mb-6">
@@ -564,11 +563,11 @@
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
             </svg>
           </span>
-        </a>
+        </.link>
         
 <!-- API -->
-        <a
-          href="/hub/api"
+        <.link
+          navigate={~p"/hub/api"}
           class="group relative p-8 bg-white/[0.02] rounded-2xl border border-white/5 hover:border-white/15 transition-all duration-300"
         >
           <div class="w-12 h-12 bg-white/5 rounded-xl flex items-center justify-center mb-6">
@@ -596,7 +595,7 @@
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
             </svg>
           </span>
-        </a>
+        </.link>
       </div>
     </div>
   </section>

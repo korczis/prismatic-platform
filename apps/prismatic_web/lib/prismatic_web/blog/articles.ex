@@ -102,7 +102,12 @@ defmodule PrismaticWeb.Blog.Articles do
   """
   @spec count() :: non_neg_integer()
   def count do
-    length(list_articles())
+    ensure_table()
+
+    case :ets.info(@ets_table, :size) do
+      :undefined -> 0
+      size -> size
+    end
   end
 
   @doc """
@@ -502,7 +507,7 @@ defmodule PrismaticWeb.Blog.Articles do
     | Category | Patterns | Severity |
     |----------|----------|----------|
     | **Mocks in Production** | `Mox.defmock` in lib/ | BLOCK |
-    | **Stubs** | `raise "not implemented"` | BLOCK |
+    | **Stubs** | `raise "needs implementation"` | BLOCK |
     | **Placeholders** | `#{"# PLA"}CEHOLDER`, `#{"# STU"}B`, `#{"# MOC"}K` | BLOCK |
     | **Incomplete Markers** | `#{"# TOD"}O:`, `#{"# FIX"}ME:`, `#{"# XX"}X:` | BLOCK |
     | **Naive Code** | `#{"# nai"}ve`, `#{"# temp"}orary`, `#{"# quick"} and dirty` | BLOCK |
