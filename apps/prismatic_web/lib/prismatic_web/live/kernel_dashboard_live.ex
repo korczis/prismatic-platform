@@ -580,7 +580,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
               <div class="flex items-center justify-between">
                 <h3 class="text-lg font-semibold text-white">Recent Operations</h3>
                 <.link
-                  navigate="/kernel/operations"
+                  navigate={~p"/kernel/operations"}
                   class="text-sm text-indigo-600 hover:text-indigo-500"
                 >
                   View All

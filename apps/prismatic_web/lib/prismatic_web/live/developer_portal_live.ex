@@ -36,7 +36,7 @@ defmodule PrismaticWeb.DeveloperPortalLive do
 
   @impl true
   def handle_event("select_tab", %{"tab" => tab}, socket) do
-    {:noreply, push_patch(socket, to: "/developers/#{tab}")}
+    {:noreply, push_patch(socket, to: ~p"/developers/#{tab}")}
   end
 
   @impl true
@@ -186,14 +186,14 @@ defmodule PrismaticWeb.DeveloperPortalLive do
         </p>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <.link
-            navigate="/api/openapi"
+            navigate={~p"/api/openapi"}
             class="block p-4 bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors"
           >
             <h3 class="font-semibold text-white mb-2">OpenAPI Specification</h3>
             <p class="text-blue-100">View the complete API specification</p>
           </.link>
           <.link
-            navigate="/api/swaggerui"
+            navigate={~p"/api/swaggerui"}
             class="block p-4 bg-green-600 rounded-lg hover:bg-green-700 transition-colors"
           >
             <h3 class="font-semibold text-white mb-2">Interactive Playground</h3>
@@ -216,7 +216,7 @@ defmodule PrismaticWeb.DeveloperPortalLive do
           <code class="block bg-gray-800 p-3 rounded text-sm text-gray-300 mb-4">
             npm install @prismatic/sdk
           </code>
-          <.link navigate="/sdk" class="text-blue-400 hover:text-blue-300">View Documentation →</.link>
+          <.link navigate={~p"/sdk"} class="text-blue-400 hover:text-blue-300">View Documentation →</.link>
         </div>
         <div class="bg-white/[0.03] rounded-lg p-6">
           <h3 class="text-lg font-semibold text-white mb-4">Python SDK</h3>
@@ -224,7 +224,7 @@ defmodule PrismaticWeb.DeveloperPortalLive do
           <code class="block bg-gray-800 p-3 rounded text-sm text-gray-300 mb-4">
             pip install prismatic-sdk
           </code>
-          <.link navigate="/sdk" class="text-blue-400 hover:text-blue-300">View Documentation →</.link>
+          <.link navigate={~p"/sdk"} class="text-blue-400 hover:text-blue-300">View Documentation →</.link>
         </div>
       </div>
     </div>

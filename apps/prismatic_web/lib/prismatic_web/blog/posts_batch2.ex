@@ -159,7 +159,7 @@ defmodule PrismaticWeb.Blog.PostsBatch2 do
   @spec seal_doctrine_article() :: map()
   def seal_doctrine_article do
     %{
-      slug: "zero-trust-elixir-seal-doctrine",
+      slug: "seal-doctrine-ast-level-security-enforcement",
       title: "Zero Trust in Elixir: The SEAL Doctrine",
       subtitle: "Security Enforcement Absolute Lock - catching vulnerabilities at the AST level",
       author: "Prismatic Engineering",

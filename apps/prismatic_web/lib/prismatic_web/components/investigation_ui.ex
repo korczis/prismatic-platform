@@ -417,7 +417,7 @@ defmodule PrismaticWeb.Components.InvestigationUI do
     ~H"""
     <li>
       <.link
-        navigate={"/investigations/#{@channel}"}
+        navigate={~p"/investigations/#{@channel}"}
         class={[
           "flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-lg transition-colors",
           if(@is_active,

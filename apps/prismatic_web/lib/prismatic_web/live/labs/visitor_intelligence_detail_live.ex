@@ -147,7 +147,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
     {:noreply,
      socket
      |> assign(:active_tab, tab)
-     |> push_patch(to: "/labs/visitor-intelligence/detail/#{visitor_id}?tab=#{tab}")}
+     |> push_patch(to: ~p"/labs/visitor-intelligence/detail/#{visitor_id}?tab=#{tab}")}
   end
 
   @impl true

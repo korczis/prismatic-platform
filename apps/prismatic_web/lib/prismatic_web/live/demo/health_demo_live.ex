@@ -30,7 +30,7 @@ defmodule PrismaticWeb.Demo.HealthDemoLive do
 
       <div class="container mx-auto px-4 py-8 max-w-5xl">
         <div class="mb-8">
-          <.link navigate="/demo" class="text-blue-400 hover:text-blue-300 text-sm">
+          <.link navigate={~p"/demo"} class="text-blue-400 hover:text-blue-300 text-sm">
             &larr; Back to Demo Hub
           </.link>
           <h1 class="text-3xl font-bold text-white mt-2">Platform Health</h1>

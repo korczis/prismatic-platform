@@ -128,7 +128,7 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
          |> assign(:show_submit_modal, false)
          |> assign(:validation_form, default_form())
          |> put_flash(:info, "Validation submitted: #{session_id}")
-         |> push_navigate(to: "/validation/sessions/#{session_id}")}
+         |> push_navigate(to: ~p"/validation/sessions/#{session_id}")}
 
       {:error, reason} ->
         Logger.error("Validation failed", reason: inspect(reason))
@@ -234,7 +234,7 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
             Active Sessions
           </h2>
           <.link
-            navigate="/validation/sessions"
+            navigate={~p"/validation/sessions"}
             class="text-sm font-medium text-blue-600 hover:text-blue-700 text-blue-400"
           >
             View All ->
@@ -286,7 +286,7 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                       <.link
-                        navigate={"/validation/sessions/#{session_id}"}
+                        navigate={~p"/validation/sessions/#{session_id}"}
                         class="text-blue-600 hover:text-blue-900 text-blue-400"
                       >
                         View Details ->

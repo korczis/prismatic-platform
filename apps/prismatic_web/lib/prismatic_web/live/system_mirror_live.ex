@@ -56,7 +56,7 @@ defmodule PrismaticWeb.SystemMirrorLive do
     {:noreply,
      socket
      |> assign(:active_tab, tab)
-     |> push_patch(to: "/hub/system/mirror?tab=#{tab}")}
+     |> push_patch(to: ~p"/hub/system/mirror?tab=#{tab}")}
   end
 
   def handle_event("toggle_auto_refresh", _params, socket) do

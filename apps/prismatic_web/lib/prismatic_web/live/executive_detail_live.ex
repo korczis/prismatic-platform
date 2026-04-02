@@ -28,7 +28,7 @@ defmodule PrismaticWeb.ExecutiveDetailLive do
         {:ok, socket}
 
       {:error, :not_found} ->
-        {:ok, push_navigate(socket, to: "/executive")}
+        {:ok, push_navigate(socket, to: ~p"/executive")}
     end
   end
 
@@ -39,17 +39,17 @@ defmodule PrismaticWeb.ExecutiveDetailLive do
 
   @impl true
   def handle_event("explore_glossary", %{"term" => term}, socket) do
-    {:noreply, push_navigate(socket, to: "/glossary/#{term}")}
+    {:noreply, push_navigate(socket, to: ~p"/glossary/#{term}")}
   end
 
   @impl true
   def handle_event("try_lab", %{"lab" => lab}, socket) do
-    {:noreply, push_navigate(socket, to: "/labs/#{lab}")}
+    {:noreply, push_navigate(socket, to: ~p"/labs/#{lab}")}
   end
 
   @impl true
   def handle_event("view_app", %{"app" => app}, socket) do
-    {:noreply, push_navigate(socket, to: "/#{app}")}
+    {:noreply, push_navigate(socket, to: ~p"/#{app}")}
   end
 
   # Executive Category Detail Data

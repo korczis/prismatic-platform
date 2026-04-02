@@ -92,7 +92,7 @@ defmodule PrismaticWeb.OperationsLive do
   defp operations_tab(assigns) do
     ~H"""
     <.link
-      patch={"/operations/#{@target_action}"}
+      patch={~p"/operations/#{@target_action}"}
       class={[
         "whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm transition-colors duration-200",
         if(@action == @target_action,

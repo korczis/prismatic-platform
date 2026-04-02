@@ -54,7 +54,7 @@ defmodule PrismaticWeb.EnterpriseDependenciesLive do
     {:noreply,
      socket
      |> assign(:active_tab, tab)
-     |> push_patch(to: "/hub/enterprise/dependencies?tab=#{tab}")}
+     |> push_patch(to: ~p"/hub/enterprise/dependencies?tab=#{tab}")}
   end
 
   @spec handle_event(term(), term(), term()) :: term()

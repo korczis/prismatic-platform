@@ -228,10 +228,14 @@ defmodule PrismaticWeb.GlossaryLive do
             <%!-- Quick Links --%>
             <.sidebar_card title="Quick Links" icon="hero-link">
               <div class="space-y-1">
-                <UnifiedTable.sidebar_link navigate="/hub/agents" icon="hero-user-group" label="Agent Registry" />
-                <UnifiedTable.sidebar_link navigate="/labs" icon="hero-beaker" label="Labs" />
-                <UnifiedTable.sidebar_link navigate="/academy" icon="hero-academic-cap" label="Academy" />
-                <UnifiedTable.sidebar_link navigate="/osint/toolbox" icon="hero-wrench-screwdriver" label="OSINT Toolbox" />
+                <UnifiedTable.sidebar_link navigate={~p"/hub/agents"} icon="hero-user-group" label="Agent Registry" />
+                <UnifiedTable.sidebar_link navigate={~p"/labs"} icon="hero-beaker" label="Labs" />
+                <UnifiedTable.sidebar_link navigate={~p"/academy"} icon="hero-academic-cap" label="Academy" />
+                <UnifiedTable.sidebar_link
+                  navigate={~p"/osint/toolbox"}
+                  icon="hero-wrench-screwdriver"
+                  label="OSINT Toolbox"
+                />
               </div>
             </.sidebar_card>
 
@@ -292,7 +296,7 @@ defmodule PrismaticWeb.GlossaryLive do
               <div class="flex flex-wrap gap-1.5">
                 <%= for {label, slug} <- [{"AIAD", "aiad"}, {"OSINT", "osint"}, {"NM/ND", "no-mercy-no-doubts"}, {"Trinity Gate", "trinity-gate"}, {"Elixir", "elixir"}] do %>
                   <.link
-                    navigate={"/glossary/#{slug}"}
+                    navigate={~p"/glossary/#{slug}"}
                     class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors"
                   >
                     {label}

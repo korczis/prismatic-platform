@@ -34,18 +34,42 @@ defmodule PrismaticWeb.Osint.ToolDetailLive do
 
   @compile {:no_warn_undefined, [PrismaticOSINT, ToolExecutor, ToolRegistry]}
 
+  # Safe wrapper for ToolRegistry calls - handles registry not running
+  defp safe_registry_get(slug) do
+    ToolRegistry.get_tool(slug)
+  rescue
+    e in [ArgumentError, RuntimeError, ErlangError, FunctionClauseError, UndefinedFunctionError] ->
+      Logger.warning("[ToolDetailLive] Registry error: #{Exception.message(e)}")
+      {:error, :registry_unavailable}
+  catch
+    _kind, reason ->
+      Logger.warning("[ToolDetailLive] Registry exit: #{inspect(reason)}")
+      {:error, :registry_unavailable}
+  end
+
+  # Safe PubSub subscribe - handles PubSub not running
+  defp safe_subscribe(topic, socket) do
+    if connected?(socket), do: Phoenix.PubSub.subscribe(PrismaticOsintCore.PubSub, topic)
+  rescue
+    _e in [ArgumentError] -> :ok
+  catch
+    :exit, _ -> :ok
+  end
+
   @impl true
   def mount(%{"category" => category_str, "slug" => slug}, _session, socket) do
-    case ToolRegistry.get_tool(slug) do
+    case safe_registry_get(slug) do
       {:ok, {module, config}} ->
-        # Validate category matches tool's actual category
-        category = String.to_existing_atom(category_str)
-
-        if config.category == category do
-          # Subscribe to execution progress
-          if connected?(socket) do
-            Phoenix.PubSub.subscribe(PrismaticOsintCore.PubSub, "osint:tool:#{slug}")
+        # Validate category - safe conversion from string to atom
+        category =
+          try do
+            String.to_existing_atom(category_str)
+          rescue
+            ArgumentError -> nil
           end
+
+        if category != nil and config.category == category do
+          safe_subscribe("osint:tool:#{slug}", socket)
 
           curl_example =
             "curl -X POST http://localhost:4004/api/v1/osint/execute_tool \\\n" <>
@@ -80,7 +104,7 @@ defmodule PrismaticWeb.Osint.ToolDetailLive do
            |> push_navigate(to: correct_url)}
         end
 
-      {:error, :not_found} ->
+      {:error, _reason} ->
         {:ok,
          socket
          |> put_flash(:error, "Tool not found: #{slug}")
@@ -90,7 +114,7 @@ defmodule PrismaticWeb.Osint.ToolDetailLive do
 
   # Legacy support for old URLs without category
   def mount(%{"slug" => slug}, _session, socket) do
-    case ToolRegistry.get_tool(slug) do
+    case safe_registry_get(slug) do
       {:ok, {_module, config}} ->
         # Redirect to new SEO-friendly URL with category
         new_url = ~p"/osint/tools/#{config.category}/#{slug}"
@@ -100,7 +124,7 @@ defmodule PrismaticWeb.Osint.ToolDetailLive do
          |> put_flash(:info, "Redirected to new URL structure")
          |> push_navigate(to: new_url)}
 
-      {:error, :not_found} ->
+      {:error, _reason} ->
         {:ok,
          socket
          |> put_flash(:error, "Tool not found: #{slug}")
@@ -243,13 +267,19 @@ defmodule PrismaticWeb.Osint.ToolDetailLive do
     offset = Keyword.get(opts, :offset, 0)
     limit = Keyword.get(opts, :limit, 10)
 
-    case PrismaticOSINT.list_runs(socket.assigns.slug, limit + offset) do
-      {:ok, runs} ->
-        history_runs = Enum.drop(runs, offset)
-        assign(socket, :run_history, socket.assigns.run_history ++ history_runs)
+    try do
+      case PrismaticOSINT.list_runs(tool_slug: socket.assigns.slug, limit: limit + offset) do
+        {:ok, runs} ->
+          history_runs = Enum.drop(runs, offset)
+          assign(socket, :run_history, socket.assigns.run_history ++ history_runs)
 
-      {:error, _reason} ->
-        socket
+        {:error, _reason} ->
+          socket
+      end
+    rescue
+      _e in [ArgumentError, RuntimeError, KeyError, UndefinedFunctionError] -> socket
+    catch
+      _kind, _reason -> socket
     end
   end
 
@@ -272,8 +302,10 @@ defmodule PrismaticWeb.Osint.ToolDetailLive do
             default_rate_limit_status()
         end
       rescue
-        _e in [ArgumentError, UndefinedFunctionError] ->
+        _e in [ArgumentError, RuntimeError, KeyError, UndefinedFunctionError] ->
           default_rate_limit_status()
+      catch
+        _kind, _reason -> default_rate_limit_status()
       end
 
     assign(socket, :rate_limit_status, status)
@@ -494,7 +526,7 @@ defmodule PrismaticWeb.Osint.ToolDetailLive do
         _ -> []
       end
 
-    tag_keywords = config |> Map.get(:tags, []) |> Enum.map(&Atom.to_string/1)
+    tag_keywords = config |> Map.get(:tags, []) |> Enum.map(&to_string/1)
 
     (base_keywords ++ category_keywords ++ tag_keywords)
     |> Enum.uniq()

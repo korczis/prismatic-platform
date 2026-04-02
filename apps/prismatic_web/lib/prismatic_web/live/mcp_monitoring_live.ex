@@ -221,13 +221,13 @@ defmodule PrismaticWeb.MCPMonitoringLive do
               <h3 class="text-sm font-semibold text-white">Quick Actions</h3>
               <div class="flex items-center space-x-2">
                 <.link
-                  navigate="/api/mcp/describe"
+                  navigate={~p"/api/mcp/describe"}
                   class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-blue-700 bg-blue-100 rounded-full hover:bg-blue-200 transition-colors"
                 >
                   <.icon name="hero-information-circle" class="w-3 h-3 mr-1" /> View Capabilities
                 </.link>
                 <.link
-                  navigate="/api/mcp/tools"
+                  navigate={~p"/api/mcp/tools"}
                   class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-purple-700 bg-purple-100 rounded-full hover:bg-purple-200 transition-colors"
                 >
                   <.icon name="hero-wrench-screwdriver" class="w-3 h-3 mr-1" /> Browse Tools
@@ -332,7 +332,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- Tool Executions Chart -->
           <.link
-            navigate="/mcp/tools"
+            navigate={~p"/mcp/tools"}
             class="bg-white/[0.03]-lg rounded-lg border border-white/5 hover:shadow-xl transition-all duration-300 cursor-pointer group"
           >
             <div class="px-6 py-4 border-b border-white/5">
@@ -404,7 +404,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
           </.link>
           <!-- Event Stream Chart -->
           <.link
-            navigate="/mcp/events"
+            navigate={~p"/mcp/events"}
             class="bg-white/[0.03]-lg rounded-lg border border-white/5 hover:shadow-xl transition-all duration-300 cursor-pointer group"
           >
             <div class="px-6 py-4 border-b border-white/5">
@@ -496,7 +496,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
             <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
               <h3 class="text-lg font-semibold text-white">Available Tools</h3>
               <.link
-                navigate="/api/mcp/tools"
+                navigate={~p"/api/mcp/tools"}
                 class="text-indigo-600 hover:text-indigo-800 text-sm font-medium"
               >
                 View All
@@ -544,7 +544,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
           <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
             <h3 class="text-lg font-semibold text-white">Recent Events</h3>
             <.link
-              navigate="/api/mcp/events"
+              navigate={~p"/api/mcp/events"}
               class="text-indigo-600 hover:text-indigo-800 text-sm font-medium"
             >
               View Stream

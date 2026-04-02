@@ -189,7 +189,7 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
     {:noreply,
      socket
      |> assign(:selected_tab, tab)
-     |> push_patch(to: "/hub/osint/investor-demo?tab=#{tab}")}
+     |> push_patch(to: ~p"/hub/osint/investor-demo?tab=#{tab}")}
   end
 
   @spec handle_event(term(), term(), term()) :: term()

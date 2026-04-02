@@ -106,7 +106,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLive do
           <div class="flex items-center justify-between">
             <div class="flex items-center">
               <.link
-                navigate="/labs"
+                navigate={~p"/labs"}
                 class="mr-4 p-2 text-gray-400 hover:text-gray-300 rounded-lg hover:bg-white/5 transition-colors"
               >
                 <.icon name="hero-arrow-left" class="w-5 h-5" />

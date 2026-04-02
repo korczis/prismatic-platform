@@ -48,7 +48,7 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
     {:noreply,
      socket
      |> assign(:selected_tab, Map.get(@known_tabs, tab, :snapshot))
-     |> push_patch(to: "/hub/kernel/routes?tab=#{tab}")}
+     |> push_patch(to: ~p"/hub/kernel/routes?tab=#{tab}")}
   end
 
   @spec handle_event(term(), term(), term()) :: term()

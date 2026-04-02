@@ -304,13 +304,13 @@ defmodule PrismaticWeb.CognitionModalitiesLive do
             <.icon name="hero-plus" class="w-4 h-4 mr-2" /> Create Modality
           </button>
           <.link
-            navigate="/cognition/modalities?tab=definitions"
+            navigate={~p"/cognition/modalities?tab=definitions"}
             class="inline-flex items-center justify-center px-4 py-3 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5"
           >
             <.icon name="hero-document-text" class="w-4 h-4 mr-2" /> Manage Definitions
           </.link>
           <.link
-            navigate="/cognition/modalities?tab=states"
+            navigate={~p"/cognition/modalities?tab=states"}
             class="inline-flex items-center justify-center px-4 py-3 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5"
           >
             <.icon name="hero-bolt" class="w-4 h-4 mr-2" /> Live States
@@ -514,7 +514,7 @@ defmodule PrismaticWeb.CognitionModalitiesLive do
                 </p>
               </div>
               <.link
-                navigate={"/cognition/entities/#{entity.type}/#{entity.id}"}
+                navigate={~p"/cognition/entities/#{entity.type}/#{entity.id}"}
                 class="text-indigo-600 hover:text-indigo-900 text-indigo-400 hover:text-indigo-300 text-sm"
               >
                 View Details

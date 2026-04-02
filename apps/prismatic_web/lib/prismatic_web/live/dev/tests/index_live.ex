@@ -276,7 +276,7 @@ defmodule PrismaticWeb.DevTools.Tests.IndexLive do
           <% end %>
 
           <%= if @selected_app do %>
-            <.link navigate="/dev/tests" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg">
+            <.link navigate={~p"/dev/tests"} class="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg">
               ← Back to Dashboard
             </.link>
           <% end %>
@@ -462,7 +462,7 @@ defmodule PrismaticWeb.DevTools.Tests.IndexLive do
 
           <div class="mt-4 flex space-x-2">
             <.link
-              navigate={"/dev/tests/#{app}"}
+              navigate={~p"/dev/tests/#{app}"}
               class="flex-1 px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-center rounded-lg text-sm"
             >
               View Results

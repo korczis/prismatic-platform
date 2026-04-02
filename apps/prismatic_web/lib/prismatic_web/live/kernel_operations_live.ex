@@ -61,7 +61,7 @@ defmodule PrismaticWeb.KernelOperationsLive do
         {:noreply,
          socket
          |> put_flash(:error, "Operation not found")
-         |> push_navigate(to: "/kernel/operations")}
+         |> push_navigate(to: ~p"/kernel/operations")}
     end
   rescue
     UndefinedFunctionError ->
@@ -70,7 +70,7 @@ defmodule PrismaticWeb.KernelOperationsLive do
       {:noreply,
        socket
        |> put_flash(:error, "Operations manager not available")
-       |> push_navigate(to: "/kernel/operations")}
+       |> push_navigate(to: ~p"/kernel/operations")}
   end
 
   @impl true
@@ -312,7 +312,7 @@ defmodule PrismaticWeb.KernelOperationsLive do
                   {String.capitalize(@selected_operation.status || "unknown")}
                 </span>
                 <.link
-                  navigate="/kernel/operations"
+                  navigate={~p"/kernel/operations"}
                   class="text-sm text-indigo-600 hover:text-indigo-500"
                 >
                   ← Back to Operations
@@ -568,7 +568,7 @@ defmodule PrismaticWeb.KernelOperationsLive do
                       </td>
                       <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                         <.link
-                          navigate={"/kernel/operations/#{operation.operation_id}"}
+                          navigate={~p"/kernel/operations/#{operation.operation_id}"}
                           class="text-indigo-600 hover:text-indigo-900"
                         >
                           View Details

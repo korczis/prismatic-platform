@@ -146,7 +146,7 @@ defmodule PrismaticWeb.Mcp.ServerLive do
           <ol class="inline-flex items-center space-x-1 md:space-x-3">
             <li class="inline-flex items-center">
               <.link
-                navigate="/mcp/servers"
+                navigate={~p"/mcp/servers"}
                 class="inline-flex items-center text-sm font-medium text-gray-300 hover:text-indigo-600 text-gray-400 hover:text-white"
               >
                 <.icon name="hero-server" class="w-4 h-4 mr-2" /> MCP Servers

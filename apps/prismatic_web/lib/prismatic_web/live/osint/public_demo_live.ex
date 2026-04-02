@@ -36,7 +36,7 @@ defmodule PrismaticWeb.Osint.PublicDemoLive do
         <div class="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
           <!-- Email Investigation -->
           <.link
-            navigate="/osint/public/email"
+            navigate={~p"/osint/public/email"}
             class="group bg-white/[0.03] rounded-xl shadow-lg hover:shadow-2xl transition-all duration-300 overflow-hidden"
           >
             <div class="p-8">
@@ -186,13 +186,13 @@ defmodule PrismaticWeb.Osint.PublicDemoLive do
             </p>
             <div class="flex gap-4 justify-center">
               <.link
-                navigate="/users/register"
+                navigate={~p"/users/register"}
                 class="px-8 py-3 bg-white text-blue-600 font-semibold rounded-lg hover:bg-blue-50 transition-colors shadow-lg"
               >
                 Sign Up for Free
               </.link>
               <.link
-                navigate="/users/log_in"
+                navigate={~p"/users/log_in"}
                 class="px-8 py-3 bg-blue-700 text-white font-semibold rounded-lg hover:bg-blue-800 transition-colors"
               >
                 Login

@@ -82,8 +82,8 @@
 {% endmacro tooltip %}
 
 {# Tag/pill component for categories #}
-{% macro tag(text, href="#") %}
-<a href="{{ href }}" class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors bg-gray-800 text-gray-400 border-gray-700 hover:bg-gray-700 hover:text-gray-300">{{ text }}</a>
+{% macro tag(text, href="") %}
+{% if href %}<a href="{{ href }}" class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors bg-gray-800 text-gray-400 border-gray-700 hover:bg-gray-700 hover:text-gray-300">{{ text }}</a>{% else %}<span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium border bg-gray-800 text-gray-400 border-gray-700">{{ text }}</span>{% endif %}
 {% endmacro tag %}
 
 {# Keyboard shortcut display #}

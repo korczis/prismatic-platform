@@ -112,11 +112,11 @@
                     {% endif %}
 
                     {% if page.extra.npm_package %}
-                    <a href="//www.npmjs.com/package/{{ page.extra.npm_package }}" class="text-lg font-semibold leading-6 text-gray-300 hover:text-white transition-colors">
+                    <a href="//www.npmjs.com/package/{{ page.extra.npm_package }}" target="_blank" rel="noopener noreferrer" class="text-lg font-semibold leading-6 text-gray-300 hover:text-white transition-colors">
                         npm install <span aria-hidden="true">→</span>
                     </a>
                     {% elif page.extra.pypi_package %}
-                    <a href="//pypi.org/project/{{ page.extra.pypi_package }}/" class="text-lg font-semibold leading-6 text-gray-300 hover:text-white transition-colors">
+                    <a href="//pypi.org/project/{{ page.extra.pypi_package }}/" target="_blank" rel="noopener noreferrer" class="text-lg font-semibold leading-6 text-gray-300 hover:text-white transition-colors">
                         pip install <span aria-hidden="true">→</span>
                     </a>
                     {% endif %}
@@ -185,13 +185,13 @@
                                 </a>
                                 {% endif %}
                                 {% if page.extra.npm_package %}
-                                <a href="//www.npmjs.com/package/{{ page.extra.npm_package }}" class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors">
+                                <a href="//www.npmjs.com/package/{{ page.extra.npm_package }}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors">
                                     <span class="w-1.5 h-1.5 rounded-full bg-red-400 flex-shrink-0"></span>
                                     npm Package
                                 </a>
                                 {% endif %}
                                 {% if page.extra.pypi_package %}
-                                <a href="//pypi.org/project/{{ page.extra.pypi_package }}/" class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors">
+                                <a href="//pypi.org/project/{{ page.extra.pypi_package }}/" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors">
                                     <span class="w-1.5 h-1.5 rounded-full bg-yellow-400 flex-shrink-0"></span>
                                     PyPI Package
                                 </a>

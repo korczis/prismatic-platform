@@ -632,7 +632,7 @@ defmodule PrismaticWeb.Admin.SafetyProofsLive do
     <!-- Quick Links -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <.link
-          navigate="/admin/quality-gates"
+          navigate={~p"/admin/quality-gates"}
           class="block p-6 bg-white/[0.03] rounded-lg shadow-sm hover:shadow-md transition-shadow"
         >
           <h3 class="text-lg font-semibold text-white mb-2">Quality Gates</h3>
@@ -642,7 +642,7 @@ defmodule PrismaticWeb.Admin.SafetyProofsLive do
         </.link>
 
         <.link
-          navigate="/admin/observability"
+          navigate={~p"/admin/observability"}
           class="block p-6 bg-white/[0.03] rounded-lg shadow-sm hover:shadow-md transition-shadow"
         >
           <h3 class="text-lg font-semibold text-white mb-2">Observability</h3>

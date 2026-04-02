@@ -343,7 +343,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
             <.icon name="hero-bars-3" class="h-5 w-5" />
           </button>
 
-          <.link navigate="/" class="flex items-center space-x-3">
+          <.link navigate={~p"/"} class="flex items-center space-x-3">
             <div class="h-8 w-8 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-lg">
               <div class="h-full w-full flex items-center justify-center">
                 <.icon name="hero-cube-transparent" class="h-5 w-5 text-white" />

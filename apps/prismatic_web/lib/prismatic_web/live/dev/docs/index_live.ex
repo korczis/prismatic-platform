@@ -201,7 +201,7 @@ defmodule PrismaticWeb.DevTools.Docs.IndexLive do
           </button>
 
           <%= if @selected_app do %>
-            <.link navigate="/dev/docs" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg">
+            <.link navigate={~p"/dev/docs"} class="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg">
               ← Back to Apps
             </.link>
           <% end %>
@@ -314,7 +314,7 @@ defmodule PrismaticWeb.DevTools.Docs.IndexLive do
         <div class="space-y-3">
           <%= for result <- @search_results do %>
             <.link
-              navigate={"/dev/docs/#{result.app}/#{module_to_param(result.module)}"}
+              navigate={~p"/dev/docs/#{result.app}/#{module_to_param(result.module)}"}
               class="block p-4 bg-gray-800 border border-gray-700 rounded-lg hover:border-gray-600 transition-colors"
             >
               <div class="flex items-start space-x-4">
@@ -341,7 +341,7 @@ defmodule PrismaticWeb.DevTools.Docs.IndexLive do
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
       <%= for app <- filtered_sorted_apps(@apps, @filter_status, @sort_by) do %>
         <.link
-          navigate={"/dev/docs/#{app.app}"}
+          navigate={~p"/dev/docs/#{app.app}"}
           class="block p-6 bg-gray-800 border border-gray-700 rounded-lg hover:border-gray-600 transition-colors group"
         >
           <div class="flex items-start space-x-4">
@@ -426,7 +426,7 @@ defmodule PrismaticWeb.DevTools.Docs.IndexLive do
     <div class="space-y-4">
       <%= for doc <- @docs do %>
         <.link
-          navigate={"/dev/docs/#{@app}/#{module_to_param(doc.module)}"}
+          navigate={~p"/dev/docs/#{@app}/#{module_to_param(doc.module)}"}
           class="block p-6 bg-gray-800 border border-gray-700 rounded-lg hover:border-indigo-500/50 transition-colors group"
         >
           <div class="flex items-start space-x-4">

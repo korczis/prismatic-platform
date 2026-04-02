@@ -357,7 +357,7 @@ defmodule PrismaticWeb.Ops.OperationExecutorLive do
           <div class="flex items-center justify-between">
             <div class="flex items-center space-x-4">
               <.link
-                navigate="/ops"
+                navigate={~p"/ops"}
                 class="text-gray-500 hover:text-gray-400 hover:text-gray-200"
               >
                 <.icon name="hero-arrow-left" class="h-5 w-5" />

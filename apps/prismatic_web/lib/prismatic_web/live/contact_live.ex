@@ -341,9 +341,9 @@ defmodule PrismaticWeb.ContactLive do
               
     <!-- Back to Home Link -->
               <div class="text-sm font-light text-gray-400 text-center">
-                <a href="/" class="font-medium text-blue-600 hover:underline text-blue-400">
+                <.link navigate={~p"/"} class="font-medium text-blue-600 hover:underline text-blue-400">
                   Zpět na hlavní stránku
-                </a>
+                </.link>
               </div>
             </div>
           </div>

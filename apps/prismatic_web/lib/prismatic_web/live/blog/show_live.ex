@@ -10,6 +10,8 @@ defmodule PrismaticWeb.Blog.ShowLive do
 
   alias PrismaticWeb.Blog.Articles
 
+  @doc false
+  @spec mount(map(), map(), Phoenix.LiveView.Socket.t()) :: {:ok, Phoenix.LiveView.Socket.t()}
   @impl true
   def mount(%{"slug" => slug}, _session, socket) do
     case Articles.get_article(slug) do
@@ -28,6 +30,8 @@ defmodule PrismaticWeb.Blog.ShowLive do
     end
   end
 
+  @doc false
+  @spec render(map()) :: Phoenix.LiveView.Rendered.t()
   @impl true
   def render(assigns) do
     ~H"""

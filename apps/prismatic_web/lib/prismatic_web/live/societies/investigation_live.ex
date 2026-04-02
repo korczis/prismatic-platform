@@ -126,7 +126,7 @@ defmodule PrismaticWeb.Societies.InvestigationLive do
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("view_investigation", %{"investigation_id" => investigation_id}, socket) do
-    {:noreply, push_patch(socket, to: "/societies/#{socket.assigns.society_id}/investigations/#{investigation_id}")}
+    {:noreply, push_patch(socket, to: ~p"/societies/#{socket.assigns.society_id}/investigations/#{investigation_id}")}
   end
 
   @impl true

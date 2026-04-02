@@ -303,7 +303,7 @@ defmodule PrismaticWeb.Components.PageChrome do
   ## Examples
 
       <.sidebar_card title="Quick Links">
-        <a href="/dev/docs">Documentation</a>
+        <.link navigate={~p"/dev/docs"}>Documentation</.link>
       </.sidebar_card>
   """
   attr :title, :string, required: true

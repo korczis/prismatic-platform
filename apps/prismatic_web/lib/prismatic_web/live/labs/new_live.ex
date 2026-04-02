@@ -96,7 +96,7 @@ defmodule PrismaticWeb.Labs.NewLive do
         socket =
           socket
           |> put_flash(:success, "Lab created successfully")
-          |> push_navigate(to: "/labs/#{session.id}")
+          |> push_navigate(to: ~p"/labs/#{session.id}")
 
         {:noreply, socket}
 
@@ -110,7 +110,7 @@ defmodule PrismaticWeb.Labs.NewLive do
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("cancel_creation", _params, socket) do
-    {:noreply, push_navigate(socket, to: "/labs")}
+    {:noreply, push_navigate(socket, to: ~p"/labs")}
   end
 
   defp map_model_to_lab_type("reinforcement"), do: "playbook"
@@ -128,7 +128,7 @@ defmodule PrismaticWeb.Labs.NewLive do
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div class="flex items-center">
             <.link
-              navigate="/labs"
+              navigate={~p"/labs"}
               class="mr-4 p-2 text-gray-400 hover:text-gray-600 hover:text-gray-300 rounded-lg hover:bg-white/5 transition-colors"
             >
               <.icon name="hero-arrow-left" class="w-5 h-5" />

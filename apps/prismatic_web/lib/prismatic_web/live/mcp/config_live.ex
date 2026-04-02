@@ -70,7 +70,7 @@ defmodule PrismaticWeb.Mcp.ConfigLive do
 
           <div class="mt-6">
             <.link
-              navigate="/mcp/servers"
+              navigate={~p"/mcp/servers"}
               class="text-indigo-600 hover:text-indigo-700 text-sm font-medium"
             >
               ← Back to Servers

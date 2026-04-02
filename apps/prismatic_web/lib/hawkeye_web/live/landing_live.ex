@@ -62,7 +62,7 @@ defmodule HawkeyeWeb.LandingLive do
     <!-- CTA Section -->
         <div class="text-center">
           <.link
-            navigate="/auth/login"
+            navigate={~p"/auth/login"}
             class="inline-flex items-center px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white text-lg font-semibold rounded-lg transition-colors shadow-lg hover:shadow-xl"
           >
             Access Dashboard →

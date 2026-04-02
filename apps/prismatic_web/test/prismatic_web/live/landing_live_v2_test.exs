@@ -1,7 +1,9 @@
 defmodule PrismaticWeb.LandingLiveV2Test do
-  use ExUnit.Case, async: true
+  use PrismaticWeb.ConnCase, async: true
 
-  test "module is defined" do
-    assert Code.ensure_loaded?(PrismaticWeb.LandingLiveV2)
+  describe "module exists" do
+    test "module is loaded" do
+      assert Code.ensure_loaded?(PrismaticWeb.LandingLiveV2)
+    end
   end
 end

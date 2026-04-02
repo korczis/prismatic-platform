@@ -491,7 +491,7 @@ defmodule PrismaticWeb.OsintGraphLive do
 
   defp start_investigation(socket, node_id) do
     # Redirect to detailed investigation page
-    {:noreply, push_navigate(socket, to: "/osint/analyze/#{node_id}")}
+    {:noreply, push_navigate(socket, to: ~p"/osint/analyze/#{node_id}")}
   end
 
   defp export_node_data(socket, node_id) do

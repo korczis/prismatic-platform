@@ -617,13 +617,13 @@ defmodule PrismaticWeb.CognitionDashboardLive do
             <.icon name="hero-camera" class="w-4 h-4 mr-2" /> Create Snapshot
           </button>
           <.link
-            navigate="/cognition/traits"
+            navigate={~p"/cognition/traits"}
             class="inline-flex items-center justify-center px-4 py-3 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5"
           >
             <.icon name="hero-tag" class="w-4 h-4 mr-2" /> Manage Traits
           </.link>
           <.link
-            navigate="/cognition/modalities"
+            navigate={~p"/cognition/modalities"}
             class="inline-flex items-center justify-center px-4 py-3 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5"
           >
             <.icon name="hero-chart-bar" class="w-4 h-4 mr-2" /> Manage Modalities
@@ -1048,7 +1048,7 @@ defmodule PrismaticWeb.CognitionDashboardLive do
                   </p>
                 </div>
                 <.link
-                  navigate={"/cognition/entities/#{entity.type}/#{entity.id}"}
+                  navigate={~p"/cognition/entities/#{entity.type}/#{entity.id}"}
                   class="text-indigo-600 hover:text-indigo-900 text-indigo-400 hover:text-indigo-300 text-sm"
                 >
                   View Details

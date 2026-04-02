@@ -24,8 +24,8 @@ defmodule PrismaticWeb.Components.HeroSection do
           <span class="text-emerald-400">Live</span> Intelligence Platform
         </:badge>
         <:cta>
-          <.hero_cta_primary navigate="/hub/dashboard">Open Dashboard</.hero_cta_primary>
-          <.hero_cta_secondary navigate="/investigate">New Case</.hero_cta_secondary>
+          <.hero_cta_primary navigate={~p"/hub/dashboard"}>Open Dashboard</.hero_cta_primary>
+          <.hero_cta_secondary navigate={~p"/investigate"}>New Case</.hero_cta_secondary>
         </:cta>
       </.hero_section>
 

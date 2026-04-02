@@ -139,28 +139,28 @@ defmodule PrismaticWeb.DevTools.DashboardLive do
     <!-- Quick Navigation -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
         <.link
-          navigate="/dev/docs"
+          navigate={~p"/dev/docs"}
           class="flex items-center gap-3 p-4 bg-gray-800 border border-gray-700 rounded-lg hover:border-indigo-500/50 transition-colors"
         >
           <.icon name="hero-book-open" class="w-5 h-5 text-indigo-400" />
           <span class="text-sm font-medium text-white">Documentation</span>
         </.link>
         <.link
-          navigate="/dev/coverage"
+          navigate={~p"/dev/coverage"}
           class="flex items-center gap-3 p-4 bg-gray-800 border border-gray-700 rounded-lg hover:border-green-500/50 transition-colors"
         >
           <.icon name="hero-shield-check" class="w-5 h-5 text-green-400" />
           <span class="text-sm font-medium text-white">Coverage</span>
         </.link>
         <.link
-          navigate="/dev/tests"
+          navigate={~p"/dev/tests"}
           class="flex items-center gap-3 p-4 bg-gray-800 border border-gray-700 rounded-lg hover:border-blue-500/50 transition-colors"
         >
           <.icon name="hero-beaker" class="w-5 h-5 text-blue-400" />
           <span class="text-sm font-medium text-white">Tests</span>
         </.link>
         <.link
-          navigate="/dev/benchmarks"
+          navigate={~p"/dev/benchmarks"}
           class="flex items-center gap-3 p-4 bg-gray-800 border border-gray-700 rounded-lg hover:border-amber-500/50 transition-colors"
         >
           <.icon name="hero-bolt" class="w-5 h-5 text-amber-400" />

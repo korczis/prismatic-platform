@@ -349,7 +349,7 @@ defmodule PrismaticWeb.KernelLlmLive do
                       <div class="flex items-center">
                         <div>
                           <.link
-                            navigate={"/kernel/llm/#{backend.name}"}
+                            navigate={~p"/kernel/llm/#{backend.name}"}
                             class="text-sm font-medium text-blue-600 hover:text-blue-900 text-blue-400 hover:text-blue-300"
                           >
                             {backend.display_name}

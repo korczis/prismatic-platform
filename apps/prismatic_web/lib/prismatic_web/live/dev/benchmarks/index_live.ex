@@ -128,7 +128,7 @@ defmodule PrismaticWeb.DevTools.Benchmarks.IndexLive do
           <% end %>
 
           <%= if @selected_app do %>
-            <.link navigate="/dev/benchmarks" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg">
+            <.link navigate={~p"/dev/benchmarks"} class="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg">
               ← Back to Dashboard
             </.link>
           <% end %>
@@ -277,7 +277,7 @@ defmodule PrismaticWeb.DevTools.Benchmarks.IndexLive do
 
           <div class="flex space-x-2">
             <.link
-              navigate={"/dev/benchmarks/#{app}"}
+              navigate={~p"/dev/benchmarks/#{app}"}
               class="flex-1 px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-center rounded-lg text-sm"
             >
               View Results

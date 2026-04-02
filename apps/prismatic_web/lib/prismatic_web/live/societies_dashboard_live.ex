@@ -274,7 +274,7 @@ defmodule PrismaticWeb.SocietiesDashboardLive do
     {:noreply,
      socket
      |> assign(:selected_tab, tab_atom)
-     |> push_patch(to: "/hub/societies?tab=#{tab}")}
+     |> push_patch(to: ~p"/hub/societies?tab=#{tab}")}
   end
 
   # PubSub Event Handlers

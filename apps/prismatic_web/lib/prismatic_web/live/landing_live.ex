@@ -161,7 +161,7 @@ defmodule PrismaticWeb.LandingLive do
     <!-- CTA Buttons -->
         <div class="flex flex-col sm:flex-row gap-6 justify-center items-center mb-16">
           <.link
-            navigate="/dashboard"
+            navigate={~p"/dashboard"}
             class="group inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 rounded-2xl shadow-2xl border border-white/20 backdrop-blur-md transform hover:scale-105 transition-all duration-300"
           >
             <svg
@@ -181,7 +181,7 @@ defmodule PrismaticWeb.LandingLive do
           </.link>
 
           <.link
-            navigate="/osint"
+            navigate={~p"/osint"}
             class="group inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-indigo-600 bg-white/90 hover:bg-white/[0.03] rounded-2xl shadow-2xl backdrop-blur-md transform hover:scale-105 transition-all duration-300"
           >
             <svg
@@ -708,7 +708,7 @@ defmodule PrismaticWeb.LandingLive do
             
     <!-- CTA Button -->
             <.link
-              navigate="/hub/dd?package=ember"
+              navigate={~p"/hub/dd?package=ember"}
               class="block w-full text-center px-4 py-2 text-sm font-semibold text-white bg-gradient-to-r from-slate-600 to-slate-700 hover:from-slate-700 hover:to-slate-800 rounded-xl shadow-lg transform hover:scale-105 transition-all duration-300"
             >
               Get Spark
@@ -807,7 +807,7 @@ defmodule PrismaticWeb.LandingLive do
             
     <!-- CTA Button -->
             <.link
-              navigate="/hub/dd?package=alloy"
+              navigate={~p"/hub/dd?package=alloy"}
               class="block w-full text-center px-4 py-2 text-sm font-semibold text-white bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800 rounded-xl shadow-lg transform hover:scale-105 transition-all duration-300"
             >
               Get Insight
@@ -929,7 +929,7 @@ defmodule PrismaticWeb.LandingLive do
             
     <!-- CTA Button -->
             <.link
-              navigate="/hub/dd?package=prism"
+              navigate={~p"/hub/dd?package=prism"}
               class="block w-full text-center px-4 py-3 text-sm font-semibold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 rounded-xl shadow-2xl transform hover:scale-105 transition-all duration-300"
             >
               Get Deep Scan
@@ -1046,7 +1046,7 @@ defmodule PrismaticWeb.LandingLive do
             
     <!-- CTA Button -->
             <.link
-              navigate="/hub/dd?package=dominion"
+              navigate={~p"/hub/dd?package=dominion"}
               class="block w-full text-center px-4 py-2 text-sm font-semibold text-white bg-gradient-to-r from-yellow-600 to-orange-600 hover:from-yellow-700 hover:to-orange-700 rounded-xl shadow-lg transform hover:scale-105 transition-all duration-300"
             >
               Get Suite
@@ -1168,7 +1168,7 @@ defmodule PrismaticWeb.LandingLive do
             
     <!-- CTA Button -->
             <.link
-              navigate="/hub/dd?package=singularity"
+              navigate={~p"/hub/dd?package=singularity"}
               class="block w-full text-center px-4 py-3 text-sm font-semibold text-white bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 rounded-xl shadow-2xl transform hover:scale-105 transition-all duration-300"
             >
               Contact Us
@@ -1391,7 +1391,7 @@ defmodule PrismaticWeb.LandingLive do
 
             <div class="flex flex-col sm:flex-row gap-6 justify-center">
               <.link
-                navigate="/dashboard"
+                navigate={~p"/dashboard"}
                 class="group inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-indigo-600 bg-white hover:bg-white/[0.03] rounded-2xl shadow-2xl transform hover:scale-105 transition-all duration-300"
               >
                 <svg
@@ -1411,7 +1411,7 @@ defmodule PrismaticWeb.LandingLive do
               </.link>
 
               <.link
-                navigate="/llm"
+                navigate={~p"/llm"}
                 class="group inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-white border-2 border-white/30 hover:border-white/50 rounded-2xl backdrop-blur-md transform hover:scale-105 transition-all duration-300"
               >
                 <svg

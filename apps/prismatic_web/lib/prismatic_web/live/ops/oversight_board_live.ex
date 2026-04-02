@@ -110,7 +110,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
     {:noreply,
      socket
      |> assign(:selected_tab, tab)
-     |> push_patch(to: "/hub/ops/black/oversight?tab=#{tab}")}
+     |> push_patch(to: ~p"/hub/ops/black/oversight?tab=#{tab}")}
   end
 
   def handle_event("approve_decision", %{"decision_id" => decision_id}, socket) do

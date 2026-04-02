@@ -369,7 +369,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
         <div class="px-6 border-b border-white/5">
           <nav class="flex space-x-6">
             <.link
-              patch="/hub/power-graph?view=graph"
+              patch={~p"/hub/power-graph?view=graph"}
               class={"py-3 text-sm font-medium border-b-2 transition-colors " <>
                 if @view == "graph",
                   do: "border-violet-500 text-violet-400",
@@ -378,7 +378,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
               Graph View
             </.link>
             <.link
-              patch="/hub/power-graph?view=analytics"
+              patch={~p"/hub/power-graph?view=analytics"}
               class={"py-3 text-sm font-medium border-b-2 transition-colors " <>
                 if @view == "analytics",
                   do: "border-violet-500 text-violet-400",
@@ -387,7 +387,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
               Analytics
             </.link>
             <.link
-              patch="/hub/power-graph?view=query"
+              patch={~p"/hub/power-graph?view=query"}
               class={"py-3 text-sm font-medium border-b-2 transition-colors " <>
                 if @view == "query",
                   do: "border-violet-500 text-violet-400",
@@ -523,7 +523,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
                 <p class="text-gray-400 text-sm mb-3">No graph data yet.</p>
                 <p class="text-gray-500 text-xs mb-4">
                   Run OSINT tools from the
-                  <.link href="/hub/osint/toolbox" class="text-violet-400 hover:underline">OSINT Toolbox</.link>
+                  <.link navigate={~p"/hub/osint/toolbox"} class="text-violet-400 hover:underline">OSINT Toolbox</.link>
                   to auto-ingest entities into the graph.
                 </p>
                 <button

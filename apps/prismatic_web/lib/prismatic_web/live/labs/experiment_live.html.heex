@@ -7,19 +7,13 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
         <!-- Breadcrumb -->
         <nav class="flex items-center space-x-2 text-sm mb-2">
-          <button
-            phx-click={JS.navigate("/")}
-            class="text-gray-400 hover:text-white transition-colors"
-          >
+          <.link navigate={~p"/"} class="text-gray-400 hover:text-white transition-colors">
             Home
-          </button>
+          </.link>
           <.icon name="hero-chevron-right" class="w-4 h-4 text-gray-600" />
-          <button
-            phx-click={JS.navigate("/labs")}
-            class="text-gray-400 hover:text-white transition-colors"
-          >
+          <.link navigate={~p"/labs"} class="text-gray-400 hover:text-white transition-colors">
             Labs
-          </button>
+          </.link>
           <.icon name="hero-chevron-right" class="w-4 h-4 text-gray-600" />
           <span class="text-white font-medium">{@experiment.title}</span>
         </nav>

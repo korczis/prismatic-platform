@@ -46,7 +46,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <nav class="flex space-x-8">
         <.link
-          patch="/meta-evolution/evolution"
+          patch={~p"/meta-evolution/evolution"}
           class={[
             "py-4 px-1 border-b-2 font-medium text-sm",
             if(@current_section == "evolution",
@@ -58,7 +58,7 @@
           🚀 Evolution Status
         </.link>
         <.link
-          patch="/meta-evolution/trinity"
+          patch={~p"/meta-evolution/trinity"}
           class={[
             "py-4 px-1 border-b-2 font-medium text-sm",
             if(@current_section == "trinity",
@@ -70,7 +70,7 @@
           🔺 Trinity Gates
         </.link>
         <.link
-          patch="/meta-evolution/safety"
+          patch={~p"/meta-evolution/safety"}
           class={[
             "py-4 px-1 border-b-2 font-medium text-sm",
             if(@current_section == "safety",
@@ -82,7 +82,7 @@
           🛡️ Safety Monitor
         </.link>
         <.link
-          patch="/meta-evolution/predictions"
+          patch={~p"/meta-evolution/predictions"}
           class={[
             "py-4 px-1 border-b-2 font-medium text-sm",
             if(@current_section == "predictions",
@@ -94,7 +94,7 @@
           🔮 Predictions
         </.link>
         <.link
-          patch="/meta-evolution/metrics"
+          patch={~p"/meta-evolution/metrics"}
           class={[
             "py-4 px-1 border-b-2 font-medium text-sm",
             if(@current_section == "metrics",

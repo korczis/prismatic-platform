@@ -128,7 +128,7 @@ defmodule PrismaticWeb.SdkPlaygroundLive do
     socket =
       socket
       |> assign(:active_tab, tab)
-      |> push_patch(to: "/sdk/playground?tab=#{tab}")
+      |> push_patch(to: ~p"/sdk/playground?tab=#{tab}")
 
     {:noreply, socket}
   end

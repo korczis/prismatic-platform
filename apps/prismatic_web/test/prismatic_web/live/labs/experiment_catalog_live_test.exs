@@ -1,7 +1,9 @@
 defmodule PrismaticWeb.Labs.ExperimentCatalogLiveTest do
-  use ExUnit.Case, async: true
+  use PrismaticWeb.ConnCase, async: true
 
-  test "module is defined" do
-    assert Code.ensure_loaded?(PrismaticWeb.Labs.ExperimentCatalogLive)
+  describe "module exists" do
+    test "module is loaded" do
+      assert Code.ensure_loaded?(PrismaticWeb.Labs.ExperimentCatalogLive)
+    end
   end
 end

@@ -121,9 +121,9 @@ defmodule PrismaticWeb.GlossaryTermLive do
             <ol class="flex items-center space-x-4 py-4">
               <li>
                 <div class="flex items-center">
-                  <a href="/glossary" class="text-gray-400 hover:text-white text-sm font-medium">
+                  <.link navigate={~p"/glossary"} class="text-gray-400 hover:text-white text-sm font-medium">
                     Glossary
-                  </a>
+                  </.link>
                 </div>
               </li>
               <li>

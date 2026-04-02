@@ -228,13 +228,13 @@ defmodule PrismaticWeb.CognitionTraitsLive do
             <.icon name="hero-plus" class="w-4 h-4 mr-2" /> Create Trait
           </button>
           <.link
-            navigate="/cognition/traits?tab=definitions"
+            navigate={~p"/cognition/traits?tab=definitions"}
             class="inline-flex items-center justify-center px-4 py-3 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5"
           >
             <.icon name="hero-document-text" class="w-4 h-4 mr-2" /> Manage Definitions
           </.link>
           <.link
-            navigate="/cognition/traits?tab=assignments"
+            navigate={~p"/cognition/traits?tab=assignments"}
             class="inline-flex items-center justify-center px-4 py-3 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5"
           >
             <.icon name="hero-link" class="w-4 h-4 mr-2" /> View Assignments

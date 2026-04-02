@@ -120,7 +120,7 @@ defmodule PrismaticWeb.Admin.SupervisionTreeLive do
           </div>
           <div class="flex items-center gap-3">
             <.link
-              navigate="/admin/error-feed"
+              navigate={~p"/admin/error-feed"}
               class="px-4 py-2 rounded-lg text-sm font-medium bg-gray-700 hover:bg-gray-600 text-white"
             >
               Error Feed

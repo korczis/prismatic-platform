@@ -586,14 +586,30 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
   end
 
   defp do_save_to_session_context(state) do
-    # Export all metrics data
+    # Export all metrics data from ETS.
+    # ETS tab2list returns [{key, value}] tuples which are NOT Jason-encodable.
+    # Convert to list of maps with serializable keys and values.
     all_data = :ets.tab2list(state.ets_table)
 
-    # Compress data for storage
+    serializable_metrics =
+      Enum.map(all_data, fn {{metric_name, timestamp}, entry} ->
+        %{
+          metric_name: to_string(metric_name),
+          key_timestamp: DateTime.to_iso8601(timestamp),
+          entry: %{
+            timestamp: DateTime.to_iso8601(entry.timestamp),
+            value: entry.value,
+            context: serialize_context(entry.context)
+          }
+        }
+      end)
+
+    serializable_config = serialize_context(state.config)
+
     compressed_data = %{
-      metrics: all_data,
-      config: state.config,
-      exported_at: DateTime.truncate(DateTime.utc_now(), :second),
+      metrics: serializable_metrics,
+      config: serializable_config,
+      exported_at: DateTime.to_iso8601(DateTime.truncate(DateTime.utc_now(), :second)),
       version: "1.0.0"
     }
 
@@ -635,14 +651,21 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
             json_data = File.read!(filepath)
             data = Jason.decode!(json_data)
 
-            # Restore metrics to ETS
+            # Restore metrics to ETS from serialized format
             metrics = Map.get(data, "metrics", [])
 
-            Enum.each(metrics, fn {key, entry} ->
-              :ets.insert(state.ets_table, {key, entry})
-            end)
+            restored_count =
+              Enum.reduce(metrics, 0, fn metric_map, acc ->
+                case deserialize_metric_entry(metric_map) do
+                  {:ok, key, entry} ->
+                    :ets.insert(state.ets_table, {key, entry})
+                    acc + 1
 
-            restored_count = length(metrics)
+                  :error ->
+                    acc
+                end
+              end)
+
             Logger.info("[HistoryManager] Restored #{restored_count} entries from #{latest_file}")
 
             {:ok, restored_count}
@@ -903,4 +926,67 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
     end)
     |> Map.new()
   end
+
+  # Session context serialization helpers
+
+  @spec serialize_context(map()) :: map()
+  defp serialize_context(map) when is_map(map) do
+    Map.new(map, fn
+      {key, value} when is_atom(key) ->
+        {Atom.to_string(key), serialize_value(value)}
+
+      {key, value} ->
+        {key, serialize_value(value)}
+    end)
+  end
+
+  defp serialize_context(other), do: other
+
+  @spec serialize_value(term()) :: term()
+  defp serialize_value(value) when is_map(value), do: serialize_context(value)
+
+  defp serialize_value(value) when is_atom(value) and not is_boolean(value) and not is_nil(value),
+    do: Atom.to_string(value)
+
+  defp serialize_value(value), do: value
+
+  @spec deserialize_metric_entry(map()) ::
+          {:ok, {atom(), DateTime.t()}, map()} | :error
+  defp deserialize_metric_entry(%{
+         "metric_name" => metric_name_str,
+         "key_timestamp" => key_ts_str,
+         "entry" => %{"timestamp" => entry_ts_str, "value" => value, "context" => context}
+       }) do
+    with {:ok, key_ts, _} <- DateTime.from_iso8601(key_ts_str),
+         {:ok, entry_ts, _} <- DateTime.from_iso8601(entry_ts_str) do
+      # Use to_existing_atom since metric names were already created as atoms
+      # during the original record_metric call. Fall back via allowlist for
+      # stale session files where the atom may not exist yet.
+      metric_name =
+        try do
+          String.to_existing_atom(metric_name_str)
+        rescue
+          ArgumentError ->
+            PrismaticSafety.AtomSafety.safe_to_atom!(
+              metric_name_str,
+              :metric_names,
+              :unknown_metric
+            )
+        end
+
+      entry = %{
+        timestamp: entry_ts,
+        value: value,
+        context: context
+      }
+
+      {:ok, {metric_name, key_ts}, entry}
+    else
+      _ -> :error
+    end
+  rescue
+    _error in [ArgumentError, RuntimeError, FunctionClauseError] -> :error
+  end
+
+  defp deserialize_metric_entry(_invalid), do: :error
 end

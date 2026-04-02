@@ -153,7 +153,7 @@ defmodule PrismaticWeb.Hub.ObservabilityLive do
     {:noreply,
      socket
      |> assign(:active_tab, tab_atom)
-     |> push_patch(to: "/hub/observability/platform?tab=#{tab}")}
+     |> push_patch(to: ~p"/hub/observability/platform?tab=#{tab}")}
   end
 
   def handle_event("select_domain", %{"domain" => domain}, socket) do

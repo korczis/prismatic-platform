@@ -57,7 +57,7 @@ defmodule PrismaticWeb.Labs.ExperimentLive do
     case Map.get(@seo_route_map, path) do
       nil ->
         if socket.assigns.experiment == nil do
-          {:noreply, push_navigate(socket, to: "/labs")}
+          {:noreply, push_navigate(socket, to: ~p"/labs")}
         else
           {:noreply, socket}
         end
@@ -83,7 +83,7 @@ defmodule PrismaticWeb.Labs.ExperimentLive do
               {:noreply, socket}
 
             {:error, :not_found} ->
-              {:noreply, push_navigate(socket, to: "/labs")}
+              {:noreply, push_navigate(socket, to: ~p"/labs")}
           end
         end
     end
@@ -112,7 +112,7 @@ defmodule PrismaticWeb.Labs.ExperimentLive do
         {:ok, socket}
 
       {:error, :not_found} ->
-        {:ok, push_navigate(socket, to: "/labs")}
+        {:ok, push_navigate(socket, to: ~p"/labs")}
     end
   end
 

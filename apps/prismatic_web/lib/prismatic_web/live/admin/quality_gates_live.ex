@@ -388,7 +388,7 @@ defmodule PrismaticWeb.Admin.QualityGatesLive do
                     </td>
                     <td class="px-6 py-4">
                       <.link
-                        navigate="/admin/hygiene"
+                        navigate={~p"/admin/hygiene"}
                         class="text-blue-400 hover:underline"
                       >
                         View Details
@@ -405,7 +405,7 @@ defmodule PrismaticWeb.Admin.QualityGatesLive do
     <!-- Quick Links -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <.link
-          navigate="/admin/hygiene"
+          navigate={~p"/admin/hygiene"}
           class="block p-6 bg-white/[0.03] rounded-lg shadow-sm hover:shadow-md transition-shadow"
         >
           <h3 class="text-lg font-semibold text-white mb-2">🔍 Hygiene Scanner</h3>
@@ -415,7 +415,7 @@ defmodule PrismaticWeb.Admin.QualityGatesLive do
         </.link>
 
         <.link
-          navigate="/admin/rollout"
+          navigate={~p"/admin/rollout"}
           class="block p-6 bg-white/[0.03] rounded-lg shadow-sm hover:shadow-md transition-shadow"
         >
           <h3 class="text-lg font-semibold text-white mb-2">📊 Rollout Campaign</h3>
@@ -425,7 +425,7 @@ defmodule PrismaticWeb.Admin.QualityGatesLive do
         </.link>
 
         <.link
-          navigate="/admin/chaos"
+          navigate={~p"/admin/chaos"}
           class="block p-6 bg-white/[0.03] rounded-lg shadow-sm hover:shadow-md transition-shadow"
         >
           <h3 class="text-lg font-semibold text-white mb-2">🔥 Chaos Testing</h3>

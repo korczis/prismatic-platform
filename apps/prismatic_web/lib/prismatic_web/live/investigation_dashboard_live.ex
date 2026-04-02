@@ -63,7 +63,7 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
     {:noreply,
      socket
      |> assign(:current_tab, tab)
-     |> push_patch(to: "/hub/app?tab=#{tab}")}
+     |> push_patch(to: ~p"/hub/app?tab=#{tab}")}
   end
 
   @impl true
@@ -250,7 +250,7 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
               </div>
               <!-- New Investigation Button -->
               <.link
-                navigate="/hub/investigations"
+                navigate={~p"/hub/investigations"}
                 class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-colors shadow-sm hover:shadow-md"
               >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -382,7 +382,7 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
                     </div>
                   </div>
                   <.link
-                    navigate="/hub/investigations"
+                    navigate={~p"/hub/investigations"}
                     class="inline-flex items-center gap-1 text-sm font-medium text-primary-600 hover:text-primary-700 text-primary-400 hover:text-primary-300 focus:outline-none focus:ring-4 focus:ring-primary-500 focus:ring-offset-2 rounded-md px-2 py-1 transition-all duration-200 hover:bg-primary-50 hover:bg-primary-900/20"
                     aria-label="View all activity items"
                   >

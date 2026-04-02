@@ -95,7 +95,7 @@ defmodule PrismaticWeb.Components.Navigation do
           <% end %>
 
           <%!-- Brand (matches promo: white box + layered-lines SVG) --%>
-          <.link navigate="/" class="flex items-center space-x-3 group">
+          <.link navigate={~p"/"} class="flex items-center space-x-3 group">
             <div class="w-8 h-8 bg-white rounded-lg flex items-center justify-center">
               <svg class="w-5 h-5 text-gray-950" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
@@ -126,7 +126,7 @@ defmodule PrismaticWeb.Components.Navigation do
 
           <%!-- Version Badge (links to changelog) --%>
           <.link
-            navigate="/hub/commits"
+            navigate={~p"/hub/commits"}
             class="hidden md:inline-flex items-center px-2.5 py-1 text-xs font-semibold text-emerald-400 bg-emerald-900/20 hover:bg-emerald-900/30 rounded-full border border-emerald-500/20 transition-colors"
             title="View changelog"
           >
@@ -154,7 +154,7 @@ defmodule PrismaticWeb.Components.Navigation do
             </div>
           <% else %>
             <.link
-              navigate="/login"
+              navigate={~p"/login"}
               class="inline-flex items-center px-3 py-1.5 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-colors"
             >
               Sign In
@@ -244,7 +244,7 @@ defmodule PrismaticWeb.Components.Navigation do
                 <div class="px-3 py-1.5 text-xs font-semibold text-indigo-400 uppercase tracking-wider">
                   Intelligence
                 </div>
-                <.link navigate="/hub/dd" class={@dropdown_item_classes}>
+                <.link navigate={~p"/hub/dd"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-indigo-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -255,7 +255,7 @@ defmodule PrismaticWeb.Components.Navigation do
                   </svg>
                   Due Diligence
                 </.link>
-                <.link navigate="/hub/osint" class={@dropdown_item_classes}>
+                <.link navigate={~p"/hub/osint"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-blue-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -272,7 +272,7 @@ defmodule PrismaticWeb.Components.Navigation do
                   </svg>
                   OSINT
                 </.link>
-                <.link href="/labs" class={@dropdown_item_classes}>
+                <.link navigate={~p"/labs"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-purple-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -287,7 +287,7 @@ defmodule PrismaticWeb.Components.Navigation do
                 <div class="px-3 py-1.5 text-xs font-semibold text-indigo-400 uppercase tracking-wider">
                   Ecosystem
                 </div>
-                <.link navigate="/hub/dashboard" class={@dropdown_item_classes}>
+                <.link navigate={~p"/hub/dashboard"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-sky-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -298,7 +298,7 @@ defmodule PrismaticWeb.Components.Navigation do
                   </svg>
                   Apps
                 </.link>
-                <.link navigate="/hub/perimeter" class={@dropdown_item_classes}>
+                <.link navigate={~p"/hub/perimeter"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -313,7 +313,7 @@ defmodule PrismaticWeb.Components.Navigation do
                 <div class="px-3 py-1.5 text-xs font-semibold text-indigo-400 uppercase tracking-wider">
                   Operations
                 </div>
-                <.link navigate="/hub/mcp" class={@dropdown_item_classes}>
+                <.link navigate={~p"/hub/mcp"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-cyan-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -324,7 +324,7 @@ defmodule PrismaticWeb.Components.Navigation do
                   </svg>
                   MCP Dashboard
                 </.link>
-                <.link navigate="/hub/ops/center" class={@dropdown_item_classes}>
+                <.link navigate={~p"/hub/ops/center"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-amber-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -341,7 +341,7 @@ defmodule PrismaticWeb.Components.Navigation do
                   </svg>
                   Ops Center
                 </.link>
-                <.link navigate="/hub/health-dashboard" class={@dropdown_item_classes}>
+                <.link navigate={~p"/hub/health-dashboard"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-rose-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -352,7 +352,7 @@ defmodule PrismaticWeb.Components.Navigation do
                   </svg>
                   Health
                 </.link>
-                <.link navigate="/hub/health/platform" class={@dropdown_item_classes}>
+                <.link navigate={~p"/hub/health/platform"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-blue-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -410,7 +410,7 @@ defmodule PrismaticWeb.Components.Navigation do
                 class="absolute left-0 mt-2 w-52 bg-gray-900 rounded-xl shadow-2xl border border-white/10 py-2 z-50"
                 x-cloak
               >
-                <.link navigate="/hub/dashboard" class={@dropdown_item_classes}>
+                <.link navigate={~p"/hub/dashboard"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-blue-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -421,7 +421,7 @@ defmodule PrismaticWeb.Components.Navigation do
                   </svg>
                   Developer Hub
                 </.link>
-                <.link navigate="/hub/agents" class={@dropdown_item_classes}>
+                <.link navigate={~p"/hub/agents"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-violet-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -432,7 +432,7 @@ defmodule PrismaticWeb.Components.Navigation do
                   </svg>
                   Agents
                 </.link>
-                <.link navigate="/hub/api" class={@dropdown_item_classes}>
+                <.link navigate={~p"/hub/api"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-teal-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -443,7 +443,7 @@ defmodule PrismaticWeb.Components.Navigation do
                   </svg>
                   API Reference
                 </.link>
-                <.link navigate="/hub/ide-revamped" class={@dropdown_item_classes}>
+                <.link navigate={~p"/hub/ide-revamped"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-purple-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -455,7 +455,7 @@ defmodule PrismaticWeb.Components.Navigation do
                   IDE
                 </.link>
                 <div class="my-1.5 border-t border-white/5"></div>
-                <.link navigate="/hub/prompts" class={@dropdown_item_classes}>
+                <.link navigate={~p"/hub/prompts"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-blue-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -466,7 +466,7 @@ defmodule PrismaticWeb.Components.Navigation do
                   </svg>
                   Prompts
                 </.link>
-                <.link navigate="/hub/llm" class={@dropdown_item_classes}>
+                <.link navigate={~p"/hub/llm"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-cyan-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -477,7 +477,7 @@ defmodule PrismaticWeb.Components.Navigation do
                   </svg>
                   LLM Tools
                 </.link>
-                <.link navigate="/hub/analytics/dashboard" class={@dropdown_item_classes}>
+                <.link navigate={~p"/hub/analytics/dashboard"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-orange-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -535,7 +535,7 @@ defmodule PrismaticWeb.Components.Navigation do
                 class="absolute left-0 mt-2 w-52 bg-gray-900 rounded-xl shadow-2xl border border-white/10 py-2 z-50"
                 x-cloak
               >
-                <.link navigate="/hub/academy" class={@dropdown_item_classes}>
+                <.link navigate={~p"/hub/academy"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z" />
                     <path
@@ -547,7 +547,7 @@ defmodule PrismaticWeb.Components.Navigation do
                   </svg>
                   Academy
                 </.link>
-                <.link navigate="/hub/glossary" class={@dropdown_item_classes}>
+                <.link navigate={~p"/hub/glossary"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-teal-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -558,7 +558,7 @@ defmodule PrismaticWeb.Components.Navigation do
                   </svg>
                   Glossary
                 </.link>
-                <.link href="/blog" class={@dropdown_item_classes}>
+                <.link navigate={~p"/blog"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-cyan-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -569,7 +569,7 @@ defmodule PrismaticWeb.Components.Navigation do
                   </svg>
                   Blog
                 </.link>
-                <.link navigate="/hub/investigations" class={@dropdown_item_classes}>
+                <.link navigate={~p"/hub/investigations"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-green-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -581,7 +581,7 @@ defmodule PrismaticWeb.Components.Navigation do
                   Investigations
                 </.link>
                 <div class="my-1.5 border-t border-white/5"></div>
-                <.link navigate="/hub/blackboard" class={@dropdown_item_classes}>
+                <.link navigate={~p"/hub/blackboard"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-emerald-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -639,13 +639,13 @@ defmodule PrismaticWeb.Components.Navigation do
                 class="absolute left-0 mt-2 w-52 bg-gray-900 rounded-xl shadow-2xl border border-white/10 py-2 z-50"
                 x-cloak
               >
-                <.link navigate="/hub/mycelial/living" class={@dropdown_item_classes}>
+                <.link navigate={~p"/hub/mycelial/living"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-violet-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
                   </svg>
                   Living Intelligence
                 </.link>
-                <.link navigate="/hub/system/cpu" class={@dropdown_item_classes}>
+                <.link navigate={~p"/hub/system/cpu"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-blue-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -656,7 +656,7 @@ defmodule PrismaticWeb.Components.Navigation do
                   </svg>
                   System CPU
                 </.link>
-                <.link navigate="/hub/system/memory" class={@dropdown_item_classes}>
+                <.link navigate={~p"/hub/system/memory"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-green-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -667,7 +667,7 @@ defmodule PrismaticWeb.Components.Navigation do
                   </svg>
                   System Memory
                 </.link>
-                <.link navigate="/hub/system/storage" class={@dropdown_item_classes}>
+                <.link navigate={~p"/hub/system/storage"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-amber-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -679,7 +679,7 @@ defmodule PrismaticWeb.Components.Navigation do
                   System Storage
                 </.link>
                 <div class="my-1.5 border-t border-white/5"></div>
-                <.link navigate="/hub/analytics/operations" class={@dropdown_item_classes}>
+                <.link navigate={~p"/hub/analytics/operations"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-pink-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -690,7 +690,7 @@ defmodule PrismaticWeb.Components.Navigation do
                   </svg>
                   Operations Analytics
                 </.link>
-                <.link navigate="/hub/analytics/latency" class={@dropdown_item_classes}>
+                <.link navigate={~p"/hub/analytics/latency"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-yellow-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -730,7 +730,7 @@ defmodule PrismaticWeb.Components.Navigation do
 
     ~H"""
     <.link
-      navigate="/hub/mcp"
+      navigate={~p"/hub/mcp"}
       class="relative p-2 text-gray-400 hover:text-white rounded-lg hover:bg-white/5 transition-colors"
       title="MCP Dashboard"
     >
@@ -1046,7 +1046,7 @@ defmodule PrismaticWeb.Components.Navigation do
 
       <.fixed_sidebar id="main-nav" drawer_target="main-nav">
         <ul class="space-y-2 font-medium">
-          <li><a href="/hub/dashboard">Dashboard</a></li>
+          <li><.link navigate={~p"/hub/dashboard"}>Dashboard</.link></li>
         </ul>
       </.fixed_sidebar>
 

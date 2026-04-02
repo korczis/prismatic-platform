@@ -764,10 +764,10 @@ defmodule PrismaticWeb.Landing.OsintDossierLive do
               2025 Prismatic. Vsechna prava vyhrazena.
             </div>
             <div class="flex space-x-6 text-sm">
-              <a href="/" class="text-slate-500 hover:text-white transition-colors">Domu</a>
-              <a href="/contact" class="text-slate-500 hover:text-white transition-colors">Kontakt</a>
-              <a href="/contact" class="text-slate-500 hover:text-white transition-colors">Privacy</a>
-              <a href="/contact" class="text-slate-500 hover:text-white transition-colors">Terms</a>
+              <.link navigate={~p"/"} class="text-slate-500 hover:text-white transition-colors">Domu</.link>
+              <.link navigate={~p"/contact"} class="text-slate-500 hover:text-white transition-colors">Kontakt</.link>
+              <.link navigate={~p"/contact"} class="text-slate-500 hover:text-white transition-colors">Privacy</.link>
+              <.link navigate={~p"/contact"} class="text-slate-500 hover:text-white transition-colors">Terms</.link>
             </div>
           </div>
         </div>

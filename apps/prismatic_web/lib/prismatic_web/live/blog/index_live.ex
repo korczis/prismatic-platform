@@ -97,7 +97,7 @@ defmodule PrismaticWeb.Blog.IndexLive do
             phx-value-category=""
             class={"px-4 py-2 rounded-lg text-sm font-medium transition-all #{if @active_category == nil, do: "bg-indigo-600 text-white", else: "bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-white"}"}
           >
-            All ({length(@articles)})
+            All ({Enum.count(@articles)})
           </button>
           <%= for {cat, count} <- @categories do %>
             <button
@@ -147,9 +147,9 @@ defmodule PrismaticWeb.Blog.IndexLive do
                     {tag}
                   </span>
                 <% end %>
-                <%= if length(article.tags) > 3 do %>
+                <%= if Enum.count(article.tags) > 3 do %>
                   <span class="px-2 py-0.5 bg-gray-800 text-gray-500 rounded text-xs">
-                    +{length(article.tags) - 3}
+                    +{Enum.count(article.tags) - 3}
                   </span>
                 <% end %>
               </div>

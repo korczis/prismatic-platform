@@ -110,7 +110,7 @@ defmodule PrismaticWeb.KernelLlmDetailLive do
         <!-- Back Navigation -->
         <div class="flex items-center justify-between">
           <.link
-            navigate="/kernel/llm"
+            navigate={~p"/kernel/llm"}
             class="inline-flex items-center text-sm text-gray-600 hover:text-white text-gray-400 hover:text-white"
           >
             <.icon name="arrow-left" class="w-4 h-4 mr-2" /> Back to LLM Backends

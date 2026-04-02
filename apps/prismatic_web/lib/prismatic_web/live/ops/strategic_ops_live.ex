@@ -432,7 +432,7 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div class="flex items-center space-x-4">
-              <.link navigate="/ops" class="text-white/80 hover:text-white">
+              <.link navigate={~p"/ops"} class="text-white/80 hover:text-white">
                 <.icon name="hero-arrow-left" class="h-5 w-5" />
               </.link>
 

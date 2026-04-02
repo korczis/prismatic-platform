@@ -84,7 +84,7 @@ defmodule PrismaticWeb.Hub.QualityReportsLive do
     {:noreply,
      socket
      |> assign(:active_tab, tab)
-     |> push_patch(to: "/hub/quality/reports?tab=#{tab}")}
+     |> push_patch(to: ~p"/hub/quality/reports?tab=#{tab}")}
   end
 
   def handle_event("switch_tab", _params, socket) do

@@ -87,7 +87,7 @@ defmodule PrismaticWeb.DD.DecisionsLive do
         {:noreply,
          socket
          |> put_flash(:info, "Decision case created")
-         |> push_navigate(to: "/hub/dd/decisions/#{dc.id}")}
+         |> push_navigate(to: ~p"/hub/dd/decisions/#{dc.id}")}
 
       {:error, _changeset} ->
         {:noreply, put_flash(socket, :error, "Failed to create case. Check required fields.")}
@@ -184,7 +184,7 @@ defmodule PrismaticWeb.DD.DecisionsLive do
         <div :if={@cases != []} class="space-y-3">
           <%= for dc <- @cases do %>
             <.link
-              navigate={"/hub/dd/decisions/#{dc.id}"}
+              navigate={~p"/hub/dd/decisions/#{dc.id}"}
               class="block bg-white/[0.03] rounded-lg border border-white/5 hover:border-white/10 p-4 transition-colors"
             >
               <div class="flex items-start justify-between">

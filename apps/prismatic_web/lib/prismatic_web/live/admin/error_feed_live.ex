@@ -543,7 +543,7 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
           <div class="text-xs text-gray-400 mb-1">Processes</div>
           <div class="text-xl font-bold text-cyan-400">{Map.get(@supervision_summary, :total_processes, 0)}</div>
           <div class="text-xs text-gray-500">
-            <.link navigate="/admin/supervision-tree" class="text-cyan-500 hover:text-cyan-400">
+            <.link navigate={~p"/admin/supervision-tree"} class="text-cyan-500 hover:text-cyan-400">
               {Map.get(@supervision_summary, :restarts_1h, 0)} restarts/h
             </.link>
           </div>

@@ -156,13 +156,13 @@ defmodule PrismaticWeb.Apps.ShowLive do
         </h3>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <.link
-            navigate={"/apps/#{@app_id}/settings"}
+            navigate={~p"/apps/#{@app_id}/settings"}
             class="inline-flex items-center justify-center px-4 py-3 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700"
           >
             <.icon name="hero-cog-6-tooth" class="w-4 h-4 mr-2" /> Settings
           </.link>
           <.link
-            navigate={"/apps/#{@app_id}/telemetry"}
+            navigate={~p"/apps/#{@app_id}/telemetry"}
             class="inline-flex items-center justify-center px-4 py-3 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5"
           >
             <.icon name="hero-chart-bar" class="w-4 h-4 mr-2" /> Telemetry

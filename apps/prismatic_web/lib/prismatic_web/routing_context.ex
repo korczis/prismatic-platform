@@ -171,7 +171,7 @@ defmodule PrismaticWeb.RoutingContext do
 
   ## Usage in HEEx
 
-      <.link navigate="/dashboard" aria-current={RoutingContext.aria_current(assigns, "/dashboard", [:dashboard])}>
+      <.link navigate={~p"/dashboard"} aria-current={RoutingContext.aria_current(assigns, "/dashboard", [:dashboard])}>
         Dashboard
       </.link>
 

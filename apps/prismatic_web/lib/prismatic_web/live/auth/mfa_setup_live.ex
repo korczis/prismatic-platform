@@ -364,7 +364,7 @@ defmodule PrismaticWeb.Auth.MfaSetupLive do
           <.icon name="hero-arrow-down-tray" class="h-5 w-5 mr-2" /> Download Codes
         </button>
         <.link
-          navigate="/dashboard"
+          navigate={~p"/dashboard"}
           class="flex-1 inline-flex justify-center items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
         >
           Continue to Dashboard

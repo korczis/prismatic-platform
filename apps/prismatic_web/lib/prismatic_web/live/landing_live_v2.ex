@@ -88,7 +88,7 @@ defmodule PrismaticWeb.LandingLiveV2 do
     <!-- CTA Buttons -->
           <div class="flex flex-col sm:flex-row gap-4 justify-center items-center mb-16 animate-fade-in-up animation-delay-400">
             <.link
-              navigate="/dashboard"
+              navigate={~p"/dashboard"}
               class="group inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-2xl transition-all duration-300 hover:scale-105"
             >
               <svg
@@ -108,7 +108,7 @@ defmodule PrismaticWeb.LandingLiveV2 do
             </.link>
 
             <.link
-              navigate="/osint"
+              navigate={~p"/osint"}
               class="group inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-white bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-2xl border border-white/20 transition-all duration-300 hover:scale-105"
             >
               <svg
@@ -272,7 +272,7 @@ defmodule PrismaticWeb.LandingLiveV2 do
             Join organizations using Prismatic Platform for next-generation intelligence.
           </p>
           <.link
-            navigate="/dashboard"
+            navigate={~p"/dashboard"}
             class="inline-flex items-center justify-center px-12 py-5 text-xl font-bold text-indigo-900 bg-white hover:bg-white/5 rounded-2xl shadow-2xl transition-all duration-300 hover:scale-105"
           >
             Get Started Now

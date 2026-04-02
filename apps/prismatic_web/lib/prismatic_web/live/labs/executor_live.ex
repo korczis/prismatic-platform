@@ -287,7 +287,7 @@ defmodule PrismaticWeb.Labs.ExecutorLive do
         <div class="flex items-center justify-between">
           <div>
             <div class="flex items-center gap-3 mb-2">
-              <.link navigate="/labs" class="text-gray-400 hover:text-white transition-colors">
+              <.link navigate={~p"/labs"} class="text-gray-400 hover:text-white transition-colors">
                 <.icon name="hero-arrow-left" class="w-5 h-5" />
               </.link>
               <h1 class="text-3xl font-bold text-white">Agent & Command Executor</h1>

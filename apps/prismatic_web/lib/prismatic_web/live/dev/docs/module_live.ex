@@ -89,7 +89,7 @@ defmodule PrismaticWeb.DevTools.Docs.ModuleLive do
             Documentation for "{@module_name}" could not be found.
           </p>
           <.link
-            navigate={"/dev/docs/#{@app_name}"}
+            navigate={~p"/dev/docs/#{@app_name}"}
             class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg"
           >
             Back to {@app_name}

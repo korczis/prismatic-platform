@@ -55,7 +55,7 @@ defmodule PrismaticWeb.DD.CalibrationLive do
             <p class="text-sm text-gray-400">How well do recommendations match reality?</p>
           </div>
           <.link
-            navigate="/hub/dd/decisions"
+            navigate={~p"/hub/dd/decisions"}
             class="px-3 py-1.5 bg-white/5 hover:bg-white/10 text-gray-300 text-sm rounded-lg"
           >
             Back to Cases
@@ -115,7 +115,7 @@ defmodule PrismaticWeb.DD.CalibrationLive do
           <div class="space-y-2">
             <%= for dc <- @recent_cases do %>
               <.link
-                navigate={"/hub/dd/decisions/#{dc.id}"}
+                navigate={~p"/hub/dd/decisions/#{dc.id}"}
                 class="flex items-center justify-between p-2 rounded hover:bg-white/5 transition-colors"
               >
                 <div>

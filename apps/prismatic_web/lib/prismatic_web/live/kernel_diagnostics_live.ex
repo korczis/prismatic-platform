@@ -61,7 +61,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
         {:noreply,
          socket
          |> put_flash(:error, "Diagnostic result not found")
-         |> push_navigate(to: "/kernel/diagnostics")}
+         |> push_navigate(to: ~p"/kernel/diagnostics")}
 
       diagnostic ->
         {:noreply,
@@ -653,7 +653,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
                   {String.capitalize(to_string(diagnostic.overall_status))}
                 </span>
                 <.link
-                  navigate={"/kernel/diagnostics/#{diagnostic.id}"}
+                  navigate={~p"/kernel/diagnostics/#{diagnostic.id}"}
                   class="text-sm text-indigo-600 hover:text-indigo-500"
                 >
                   View Details →
@@ -716,7 +716,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
       breadcrumbs={[%{label: "Kernel Diagnostics", href: "/kernel/diagnostics"}, %{label: "Details"}]}
     >
       <:actions>
-        <.link navigate="/kernel/diagnostics" class="text-sm text-indigo-600 hover:text-indigo-500">
+        <.link navigate={~p"/kernel/diagnostics"} class="text-sm text-indigo-600 hover:text-indigo-500">
           Back to Diagnostics
         </.link>
       </:actions>

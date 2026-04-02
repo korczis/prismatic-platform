@@ -822,13 +822,13 @@ defmodule PrismaticWeb.Labs.IndexLive do
           <.icon name="hero-beaker" class="w-3.5 h-3.5" /> Interactive Lab Environment
         </:badge>
         <:cta>
-          <.hero_cta_primary navigate="/labs/new">
+          <.hero_cta_primary navigate={~p"/labs/new"}>
             <.icon name="hero-plus-circle" class="w-5 h-5 mr-2" /> Create New Lab
           </.hero_cta_primary>
           <.hero_cta_secondary href="#concepts">
             <.icon name="hero-beaker" class="w-5 h-5 mr-2" /> Explore Concepts
           </.hero_cta_secondary>
-          <.hero_cta_secondary navigate="/ide">
+          <.hero_cta_secondary navigate={~p"/ide"}>
             <.icon name="hero-code-bracket" class="w-5 h-5 mr-2" /> Launch IDE
           </.hero_cta_secondary>
         </:cta>
@@ -948,7 +948,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
             </div>
             <div class="mt-6 lg:mt-0 flex flex-col sm:flex-row gap-4">
               <.link
-                navigate="/labs/new"
+                navigate={~p"/labs/new"}
                 class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-500/50 font-medium rounded-lg text-sm px-5 py-2.5 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30 inline-flex items-center justify-center"
               >
                 Get Started

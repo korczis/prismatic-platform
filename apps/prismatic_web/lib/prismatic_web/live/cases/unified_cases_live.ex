@@ -85,7 +85,7 @@ defmodule PrismaticWeb.Cases.UnifiedCasesLive do
             </p>
           </div>
           <.link
-            navigate="/hub/dd/investigate"
+            navigate={~p"/hub/dd/investigate"}
             class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium transition-colors"
           >
             New Investigation

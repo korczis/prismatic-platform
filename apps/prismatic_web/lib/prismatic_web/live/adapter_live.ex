@@ -295,14 +295,14 @@ defmodule PrismaticWeb.AdapterLive do
     >
       <:actions>
         <.link
-          navigate="/adapters/status"
+          navigate={~p"/adapters/status"}
           class="inline-flex items-center bg-green-500/50 text-green-400 text-xs font-medium px-3 py-1.5 rounded-full hover:bg-green-200 hover:bg-green-900/70 transition-colors duration-200"
         >
           <span class="w-2 h-2 mr-2 bg-green-500 rounded-full animate-pulse"></span>
           {length(@adapters)} Active
         </.link>
         <.link
-          navigate="/adapters/new"
+          navigate={~p"/adapters/new"}
           class="inline-flex items-center text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-200 focus:ring-indigo-800 font-medium rounded-lg text-sm px-5 py-2.5 transition-all duration-200"
         >
           <svg class="w-4 h-4 mr-2 -ml-1" fill="currentColor" viewBox="0 0 20 20">
@@ -336,7 +336,7 @@ defmodule PrismaticWeb.AdapterLive do
               Get started by creating your first storage adapter to manage your data infrastructure.
             </p>
             <.link
-              navigate="/adapters/new"
+              navigate={~p"/adapters/new"}
               class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
             >
               <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1803,7 +1803,7 @@ defmodule PrismaticWeb.AdapterLive do
             This functionality is coming soon. For now, you can view and manage existing adapters.
           </p>
           <.link
-            navigate="/adapters"
+            navigate={~p"/adapters"}
             class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
           >
             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -2307,7 +2307,7 @@ defmodule PrismaticWeb.AdapterLive do
           Detailed health monitoring interface coming soon.
         </p>
         <.link
-          navigate="/adapters"
+          navigate={~p"/adapters"}
           class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
         >
           Back to Adapters
@@ -2330,7 +2330,7 @@ defmodule PrismaticWeb.AdapterLive do
           Comprehensive adapter testing tools coming soon.
         </p>
         <.link
-          navigate="/adapters"
+          navigate={~p"/adapters"}
           class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
         >
           Back to Adapters
@@ -2353,7 +2353,7 @@ defmodule PrismaticWeb.AdapterLive do
           Adapter deployment and scaling tools coming soon.
         </p>
         <.link
-          navigate="/adapters"
+          navigate={~p"/adapters"}
           class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
         >
           Back to Adapters
@@ -2484,7 +2484,7 @@ defmodule PrismaticWeb.AdapterLive do
     <!-- Back to Adapters -->
       <div class="text-center">
         <.link
-          navigate="/adapters"
+          navigate={~p"/adapters"}
           class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
         >
           <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">

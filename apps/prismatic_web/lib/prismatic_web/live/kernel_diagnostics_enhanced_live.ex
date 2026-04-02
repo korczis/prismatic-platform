@@ -49,7 +49,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
         {:noreply,
          socket
          |> put_flash(:error, "Enhanced diagnostic result not found")
-         |> push_navigate(to: "/kernel/diagnostics")}
+         |> push_navigate(to: ~p"/kernel/diagnostics")}
 
       diagnostic ->
         {:noreply,
@@ -1095,7 +1095,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
                   {String.capitalize(to_string(diagnostic.overall_status))}
                 </span>
                 <.link
-                  navigate={"/kernel/diagnostics/#{diagnostic.id}"}
+                  navigate={~p"/kernel/diagnostics/#{diagnostic.id}"}
                   class="text-indigo-600 hover:text-indigo-900 text-indigo-400 hover:text-indigo-300 text-sm"
                 >
                   View Details

@@ -123,7 +123,7 @@ defmodule PrismaticWeb.LearnRouterLive do
     {:noreply,
      socket
      |> assign(:current_tab, tab)
-     |> push_patch(to: "/learn/#{type}/#{slug}?tab=#{tab}")}
+     |> push_patch(to: ~p"/learn/#{type}/#{slug}?tab=#{tab}")}
   end
 
   def handle_event("switch_mode", %{"mode" => mode}, socket) when mode in @supported_modes do

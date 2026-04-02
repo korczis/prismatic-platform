@@ -304,14 +304,14 @@ defmodule PrismaticWeb.Auth.MfaVerifyLive do
         <div class="text-center text-sm text-gray-600">
           <p>
             Lost your device?
-            <a href="/contact" class="font-medium text-blue-600 hover:text-blue-500">
+            <.link navigate={~p"/contact"} class="font-medium text-blue-600 hover:text-blue-500">
               Contact support
-            </a>
+            </.link>
           </p>
           <p class="mt-2">
-            <a href="/login" class="font-medium text-blue-600 hover:text-blue-500">
+            <.link navigate={~p"/login"} class="font-medium text-blue-600 hover:text-blue-500">
               ← Back to login
-            </a>
+            </.link>
           </p>
         </div>
       </div>

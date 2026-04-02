@@ -753,7 +753,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
           <ol class="inline-flex items-center space-x-1 md:space-x-3">
             <li class="inline-flex items-center">
               <.link
-                navigate="/"
+                navigate={~p"/"}
                 class="inline-flex items-center text-sm font-medium text-gray-300 hover:text-blue-600 text-gray-400 hover:text-white"
               >
                 <.icon name="hero-home" class="w-4 h-4 mr-2" /> Home
@@ -763,7 +763,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
               <div class="flex items-center">
                 <.icon name="hero-chevron-right" class="w-4 h-4 text-gray-400" />
                 <.link
-                  navigate="/archer-supreme"
+                  navigate={~p"/archer-supreme"}
                   class="ml-1 text-sm font-medium text-gray-300 hover:text-blue-600 md:ml-2 text-gray-400 hover:text-white"
                 >
                   ARCHER SUPREME

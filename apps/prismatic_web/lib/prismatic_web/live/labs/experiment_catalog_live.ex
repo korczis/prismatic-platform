@@ -52,7 +52,7 @@ defmodule PrismaticWeb.Labs.ExperimentCatalogLive do
 
   @impl true
   def handle_event("launch_experiment", %{"id" => experiment_id}, socket) do
-    {:noreply, push_navigate(socket, to: "/labs/experiment/#{experiment_id}")}
+    {:noreply, push_navigate(socket, to: ~p"/labs/experiment/#{experiment_id}")}
   end
 
   @impl true

@@ -21,8 +21,13 @@
 
         <p class="max-w-lg mb-10 text-lg text-gray-400 leading-relaxed">
           Enterprise intelligence operations.
-          <a href="/hub/dd/cases" class="text-white hover:text-gray-300 transition-colors">Due diligence</a>
-          and <a href="/hub/osint/reports" class="text-white hover:text-gray-300 transition-colors">OSINT</a>
+          <.link navigate={~p"/hub/dd/cases"} class="text-white hover:text-gray-300 transition-colors">
+            Due diligence
+          </.link>
+          and
+          <.link navigate={~p"/hub/osint/reports"} class="text-white hover:text-gray-300 transition-colors">
+            OSINT
+          </.link>
           with 180+ autonomous agents. Real-time analytics, unified storage, production-grade.
         </p>
 
@@ -603,37 +608,59 @@
         <div>
           <h4 class="text-sm font-semibold text-white mb-4">Platform</h4>
           <ul class="space-y-2 text-sm text-gray-500">
-            <li><a href="/hub/dd/cases" class="hover:text-gray-300 transition-colors">Due Diligence</a></li>
-            <li><a href="/hub/osint/reports" class="hover:text-gray-300 transition-colors">OSINT Reports</a></li>
-            <li><a href="/hub/ops/center" class="hover:text-gray-300 transition-colors">Operations</a></li>
-            <li><a href="/hub/analytics/dashboard" class="hover:text-gray-300 transition-colors">Analytics</a></li>
+            <li>
+              <.link navigate={~p"/hub/dd/cases"} class="hover:text-gray-300 transition-colors">Due Diligence</.link>
+            </li>
+            <li>
+              <.link navigate={~p"/hub/osint/reports"} class="hover:text-gray-300 transition-colors">
+                OSINT Reports
+              </.link>
+            </li>
+            <li>
+              <.link navigate={~p"/hub/ops/center"} class="hover:text-gray-300 transition-colors">Operations</.link>
+            </li>
+            <li>
+              <.link navigate={~p"/hub/analytics/dashboard"} class="hover:text-gray-300 transition-colors">
+                Analytics
+              </.link>
+            </li>
           </ul>
         </div>
         <div>
           <h4 class="text-sm font-semibold text-white mb-4">Ecosystem</h4>
           <ul class="space-y-2 text-sm text-gray-500">
-            <li><a href="/labs" class="hover:text-gray-300 transition-colors">Labs</a></li>
-            <li><a href="/hub/academy" class="hover:text-gray-300 transition-colors">Academy</a></li>
-            <li><a href="/hub/api" class="hover:text-gray-300 transition-colors">API</a></li>
-            <li><a href="/glossary" class="hover:text-gray-300 transition-colors">Glossary</a></li>
+            <li><.link navigate={~p"/labs"} class="hover:text-gray-300 transition-colors">Labs</.link></li>
+            <li><.link navigate={~p"/hub/academy"} class="hover:text-gray-300 transition-colors">Academy</.link></li>
+            <li><.link navigate={~p"/hub/api"} class="hover:text-gray-300 transition-colors">API</.link></li>
+            <li><.link navigate={~p"/glossary"} class="hover:text-gray-300 transition-colors">Glossary</.link></li>
           </ul>
         </div>
         <div>
           <h4 class="text-sm font-semibold text-white mb-4">System</h4>
           <ul class="space-y-2 text-sm text-gray-500">
-            <li><a href="/hub/kernel" class="hover:text-gray-300 transition-colors">Kernel</a></li>
-            <li><a href="/hub/agents" class="hover:text-gray-300 transition-colors">Agents</a></li>
-            <li><a href="/hub/health-dashboard" class="hover:text-gray-300 transition-colors">Health</a></li>
-            <li><a href="/hub/blackboard" class="hover:text-gray-300 transition-colors">Blackboard</a></li>
+            <li><.link navigate={~p"/hub/kernel"} class="hover:text-gray-300 transition-colors">Kernel</.link></li>
+            <li><.link navigate={~p"/hub/agents"} class="hover:text-gray-300 transition-colors">Agents</.link></li>
+            <li>
+              <.link navigate={~p"/hub/health-dashboard"} class="hover:text-gray-300 transition-colors">Health</.link>
+            </li>
+            <li>
+              <.link navigate={~p"/hub/blackboard"} class="hover:text-gray-300 transition-colors">Blackboard</.link>
+            </li>
           </ul>
         </div>
         <div>
           <h4 class="text-sm font-semibold text-white mb-4">Resources</h4>
           <ul class="space-y-2 text-sm text-gray-500">
-            <li><a href="/dev/docs" class="hover:text-gray-300 transition-colors">Documentation</a></li>
-            <li><a href="/hub/dashboard" class="hover:text-gray-300 transition-colors">Applications</a></li>
-            <li><a href="/hub/kernel/routes" class="hover:text-gray-300 transition-colors">Architecture</a></li>
-            <li><a href="/hub/mcp" class="hover:text-gray-300 transition-colors">MCP</a></li>
+            <li><.link navigate={~p"/dev/docs"} class="hover:text-gray-300 transition-colors">Documentation</.link></li>
+            <li>
+              <.link navigate={~p"/hub/dashboard"} class="hover:text-gray-300 transition-colors">Applications</.link>
+            </li>
+            <li>
+              <.link navigate={~p"/hub/kernel/routes"} class="hover:text-gray-300 transition-colors">
+                Architecture
+              </.link>
+            </li>
+            <li><.link navigate={~p"/hub/mcp"} class="hover:text-gray-300 transition-colors">MCP</.link></li>
           </ul>
         </div>
       </div>

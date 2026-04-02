@@ -374,7 +374,7 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
     <!-- Navigation -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <.link
-          navigate="/intelligence/quality"
+          navigate={~p"/intelligence/quality"}
           class="block p-6 bg-white/[0.03] rounded-lg shadow-sm hover:shadow-md transition-shadow"
         >
           <h3 class="text-lg font-semibold text-white mb-2">Quality Predictions</h3>
@@ -383,7 +383,7 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
           </p>
         </.link>
         <.link
-          navigate="/intelligence/debt"
+          navigate={~p"/intelligence/debt"}
           class="block p-6 bg-white/[0.03] rounded-lg shadow-sm hover:shadow-md transition-shadow"
         >
           <h3 class="text-lg font-semibold text-white mb-2">Architecture Debt</h3>
@@ -392,7 +392,7 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
           </p>
         </.link>
         <.link
-          navigate="/intelligence/healing"
+          navigate={~p"/intelligence/healing"}
           class="block p-6 bg-white/[0.03] rounded-lg shadow-sm hover:shadow-md transition-shadow"
         >
           <h3 class="text-lg font-semibold text-white mb-2">Self-Healing</h3>

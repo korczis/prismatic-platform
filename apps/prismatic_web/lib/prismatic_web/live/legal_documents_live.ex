@@ -48,7 +48,7 @@ defmodule PrismaticWeb.LegalDocumentsLive do
           <div class="bg-white/[0.03] rounded-lg shadow-lg p-6 mb-6">
             <div class="flex items-center justify-between mb-6">
               <.link
-                navigate="/legal/documents"
+                navigate={~p"/legal/documents"}
                 class="text-blue-600 hover:text-blue-400 hover:text-blue-300"
               >
                 ← Back to Documents
@@ -104,7 +104,7 @@ defmodule PrismaticWeb.LegalDocumentsLive do
           <div class="bg-red-50 bg-red-500/10 rounded-lg p-4">
             <p class="text-red-800 text-red-300">Document not found</p>
             <.link
-              navigate="/legal/documents"
+              navigate={~p"/legal/documents"}
               class="text-red-600 hover:text-red-400 underline mt-2 inline-block"
             >
               Return to documents

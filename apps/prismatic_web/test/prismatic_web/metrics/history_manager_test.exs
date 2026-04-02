@@ -415,8 +415,6 @@ defmodule PrismaticWeb.Metrics.HistoryManagerTest do
   end
 
   describe "session context integration" do
-    # Session save has serialization issues with tuple keys
-    @tag :skip_session_save
     test "saves and loads session context successfully" do
       # Record some test metrics with delays to ensure unique timestamps
       :ok = HistoryManager.record_metric(:session_test_1, 1.0)
@@ -426,25 +424,65 @@ defmodule PrismaticWeb.Metrics.HistoryManagerTest do
       Process.sleep(1100)
       :ok = HistoryManager.record_metric(:session_test_1, 1.5)
 
-      # Save to session context (may fail due to tuple key serialization)
-      case HistoryManager.save_to_session_context() do
-        :ok ->
-          # Verify file was created
-          session_files =
-            ".claude/session-context"
-            |> File.ls!()
-            |> Enum.filter(&String.contains?(&1, "metrics-history"))
+      # Save to session context - tuple serialization bug is now fixed
+      assert :ok = HistoryManager.save_to_session_context()
 
-          assert length(session_files) >= 1
+      # Verify file was created
+      session_files =
+        ".claude/session-context"
+        |> File.ls!()
+        |> Enum.filter(&String.contains?(&1, "metrics-history"))
 
-          # Test explicit load call
-          {:ok, restored_count} = HistoryManager.load_from_session_context()
-          assert is_integer(restored_count)
+      assert length(session_files) >= 1
 
-        {:error, _reason} ->
-          # Known issue: ETS tuple keys can't be JSON serialized
-          :ok
-      end
+      # Verify the saved file contains valid JSON with serialized metrics
+      latest_file =
+        session_files
+        |> Enum.sort(:desc)
+        |> List.first()
+
+      json_content =
+        ".claude/session-context"
+        |> Path.join(latest_file)
+        |> File.read!()
+        |> Jason.decode!()
+
+      assert is_list(json_content["metrics"])
+      assert length(json_content["metrics"]) >= 3
+
+      # Verify each metric entry has the correct serialized structure
+      Enum.each(json_content["metrics"], fn metric ->
+        assert is_binary(metric["metric_name"])
+        assert is_binary(metric["key_timestamp"])
+        assert is_map(metric["entry"])
+        assert is_binary(metric["entry"]["timestamp"])
+        assert is_number(metric["entry"]["value"])
+      end)
+
+      # Clear ETS and reload from session context
+      :ets.delete_all_objects(:metrics_history)
+      {:ok, restored_count} = HistoryManager.load_from_session_context()
+      assert restored_count >= 3
+
+      # Verify restored data is accessible
+      {:ok, history} = HistoryManager.get_recent_history(:session_test_1)
+      assert length(history) >= 2
+      values = Enum.map(history, & &1.value)
+      assert 1.0 in values
+      assert 1.5 in values
+    end
+
+    # Regression: Jason.Encoder not implemented for Tuple (production 2026-04-02)
+    # Root cause: :ets.tab2list returns [{key, value}] tuples which Jason cannot encode.
+    # Fix: Convert ETS tuples to serializable maps before Jason.encode!.
+    test "save_to_session_context does not raise Jason.EncodeError for tuples" do
+      # Record metrics that produce ETS entries with tuple keys
+      :ok = HistoryManager.record_metric(:tuple_regression, 42.0, %{source: "test"})
+      Process.sleep(1100)
+      :ok = HistoryManager.record_metric(:tuple_regression, 43.0, %{source: "test"})
+
+      # This must NOT raise Jason.EncodeError (Protocol.UndefinedError for Tuple)
+      assert :ok = HistoryManager.save_to_session_context()
     end
 
     test "handles corrupted session files gracefully" do

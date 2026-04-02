@@ -37,7 +37,7 @@ defmodule PrismaticWeb.SystemInfoLive do
     {:noreply,
      socket
      |> assign(:active_tab, tab)
-     |> push_patch(to: "/hub/system/info?tab=#{tab}")}
+     |> push_patch(to: ~p"/hub/system/info?tab=#{tab}")}
   end
 
   defp load_system_info(socket) do

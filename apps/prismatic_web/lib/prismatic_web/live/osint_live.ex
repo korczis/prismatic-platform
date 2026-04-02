@@ -92,21 +92,21 @@ defmodule PrismaticWeb.OsintLive do
             <%!-- Cross-System Status Indicators --%>
             <div class="flex items-center space-x-4 mt-3">
               <.link
-                navigate="/investigations"
+                navigate={~p"/investigations"}
                 class="inline-flex items-center text-xs text-amber-400 hover:text-amber-300"
               >
                 <.icon name="hero-document-magnifying-glass" class="w-3 h-3 mr-1" />
                 {@investigations_count} Active Cases
               </.link>
               <.link
-                navigate="/hub/agents"
+                navigate={~p"/hub/agents"}
                 class="inline-flex items-center text-xs text-purple-400 hover:text-purple-300"
               >
                 <.icon name="hero-user-group" class="w-3 h-3 mr-1" />
                 {@active_agents_count} Agents Ready
               </.link>
               <.link
-                navigate="/osint/eu/providers"
+                navigate={~p"/osint/eu/providers"}
                 class="inline-flex items-center text-xs text-emerald-400 hover:text-emerald-300"
               >
                 <.icon name="hero-globe-europe-africa" class="w-3 h-3 mr-1" /> 27k+ EU Sources

@@ -50,7 +50,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
-    {:noreply, push_patch(socket, to: "/blackboard/docs?tab=#{tab}")}
+    {:noreply, push_patch(socket, to: ~p"/blackboard/docs?tab=#{tab}")}
   end
 
   @impl true

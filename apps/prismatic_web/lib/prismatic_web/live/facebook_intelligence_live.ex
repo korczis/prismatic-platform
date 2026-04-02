@@ -127,7 +127,7 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
           <div class="flex items-center justify-between">
             <div class="flex items-center space-x-4">
               <.link
-                navigate="/osint/social"
+                navigate={~p"/osint/social"}
                 class="text-gray-400 hover:text-gray-600 hover:text-gray-300"
               >
                 <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">

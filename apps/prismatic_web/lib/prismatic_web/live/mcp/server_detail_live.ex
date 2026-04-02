@@ -88,7 +88,7 @@ defmodule PrismaticWeb.Mcp.ServerDetailLive do
       <div class="flex items-center justify-between">
         <div>
           <.link
-            navigate="/mcp/servers"
+            navigate={~p"/mcp/servers"}
             class="text-sm text-blue-600 hover:text-blue-800 mb-2 inline-block"
           >
             ← Back to Servers

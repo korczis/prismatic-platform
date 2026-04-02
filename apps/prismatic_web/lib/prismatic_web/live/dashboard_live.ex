@@ -694,19 +694,19 @@ defmodule PrismaticWeb.DashboardLive do
               <h3 class="text-sm font-semibold text-white">Quick Actions</h3>
               <div class="flex items-center space-x-2">
                 <.link
-                  navigate="/hub/osint/toolbox"
+                  navigate={~p"/hub/osint/toolbox"}
                   class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-emerald-300 bg-emerald-500/20 rounded-full hover:bg-emerald-500/30 border border-emerald-500/30 transition-colors"
                 >
                   <.icon name="hero-magnifying-glass" class="w-3 h-3 mr-1" /> Start OSINT Analysis
                 </.link>
                 <.link
-                  navigate="/hub/agents"
+                  navigate={~p"/hub/agents"}
                   class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-purple-300 bg-purple-500/20 rounded-full hover:bg-purple-500/30 border border-purple-500/30 transition-colors"
                 >
                   <.icon name="hero-user-group" class="w-3 h-3 mr-1" /> Deploy Agents
                 </.link>
                 <.link
-                  navigate="/hub/investigations"
+                  navigate={~p"/hub/investigations"}
                   class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-amber-300 bg-amber-500/20 rounded-full hover:bg-amber-500/30 border border-amber-500/30 transition-colors"
                 >
                   <.icon name="hero-document-magnifying-glass" class="w-3 h-3 mr-1" /> New Investigation
@@ -730,7 +730,7 @@ defmodule PrismaticWeb.DashboardLive do
             <div></div>
             <div class="flex items-center space-x-4">
               <.link
-                navigate="/system/cpu"
+                navigate={~p"/system/cpu"}
                 class="inline-flex items-center bg-green-500/20 text-green-300 text-xs font-medium px-3 py-1.5 rounded-full hover:bg-green-500/30 border border-green-500/30 transition-colors duration-200"
               >
                 <span class="w-2 h-2 mr-2 bg-green-500 rounded-full animate-pulse"></span> {get_system_status_text(
@@ -738,7 +738,7 @@ defmodule PrismaticWeb.DashboardLive do
                 )}
               </.link>
               <.link
-                navigate="/dashboard"
+                navigate={~p"/dashboard"}
                 class="inline-flex items-center text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-200 font-medium rounded-lg text-sm px-5 py-2.5 transition-all duration-200"
               >
                 <svg class="w-4 h-4 mr-2 -ml-1" fill="currentColor" viewBox="0 0 20 20">
@@ -1159,7 +1159,7 @@ defmodule PrismaticWeb.DashboardLive do
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
           <!-- Operations per Second - Enhanced BI Dashboard -->
           <.link
-            navigate="/analytics/operations"
+            navigate={~p"/analytics/operations"}
             class="bg-white/[0.03]-lg rounded-lg border border-white/5 hover:shadow-xl transition-all duration-300 cursor-pointer group"
           >
             <div class="px-6 py-4 border-b border-white/5">
@@ -1286,7 +1286,7 @@ defmodule PrismaticWeb.DashboardLive do
           
     <!-- Average Latency - Enhanced BI Dashboard -->
           <.link
-            navigate="/analytics/latency"
+            navigate={~p"/analytics/latency"}
             class="bg-white/[0.03]-lg rounded-lg border border-white/5 hover:shadow-xl transition-all duration-300 cursor-pointer group"
           >
             <div class="px-6 py-4 border-b border-white/5">
@@ -1409,7 +1409,7 @@ defmodule PrismaticWeb.DashboardLive do
             <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
               <h3 class="text-lg font-semibold text-white">System Health</h3>
               <.link
-                navigate="/system/health"
+                navigate={~p"/system/health"}
                 class="text-indigo-600 hover:text-indigo-800 text-sm font-medium transition-colors duration-200"
               >
                 View Details
@@ -1422,7 +1422,7 @@ defmodule PrismaticWeb.DashboardLive do
               
     <!-- CPU Usage Metric -->
               <.link
-                navigate="/system/cpu"
+                navigate={~p"/system/cpu"}
                 class="block p-3 rounded-lg hover:bg-white/5 transition-colors duration-200 cursor-pointer border border-transparent hover:border-white/5"
               >
                 <div class="flex items-center justify-between mb-2">
@@ -1467,7 +1467,7 @@ defmodule PrismaticWeb.DashboardLive do
               
     <!-- Memory Usage Metric -->
               <.link
-                navigate="/system/memory"
+                navigate={~p"/system/memory"}
                 class="block p-3 rounded-lg hover:bg-white/5 transition-colors duration-200 cursor-pointer border border-transparent hover:border-white/5"
               >
                 <div class="flex items-center justify-between mb-2">
@@ -1512,7 +1512,7 @@ defmodule PrismaticWeb.DashboardLive do
               
     <!-- Disk Usage Metric -->
               <.link
-                navigate="/system/storage"
+                navigate={~p"/system/storage"}
                 class="block p-3 rounded-lg hover:bg-white/5 transition-colors duration-200 cursor-pointer border border-transparent hover:border-white/5"
               >
                 <div class="flex items-center justify-between mb-2">
@@ -1562,7 +1562,7 @@ defmodule PrismaticWeb.DashboardLive do
             <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
               <h3 class="text-lg font-semibold text-white">Top Performers</h3>
               <.link
-                navigate="/adapters"
+                navigate={~p"/adapters"}
                 class="text-indigo-600 hover:text-indigo-800 text-sm font-medium transition-colors duration-200"
               >
                 View All
@@ -1614,7 +1614,7 @@ defmodule PrismaticWeb.DashboardLive do
                 <% else %>
                   <%= for {adapter, index} <- Enum.with_index(@adapters |> Enum.sort_by(& -&1.operations) |> Enum.take(4)) do %>
                     <.link
-                      navigate={"/adapters/#{adapter.name}"}
+                      navigate={~p"/adapters/#{adapter.name}"}
                       class="flex items-center justify-between p-3 rounded-lg hover:bg-white/5 transition-colors duration-200 border border-transparent hover:border-white/5"
                     >
                       <div class="flex items-center">
@@ -1689,7 +1689,7 @@ defmodule PrismaticWeb.DashboardLive do
             <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
               <h3 class="text-lg font-semibold text-white">Recent Activity</h3>
               <.link
-                navigate="/activity"
+                navigate={~p"/activity"}
                 class="text-indigo-600 hover:text-indigo-800 text-sm font-medium transition-colors duration-200"
               >
                 View All
@@ -1698,7 +1698,7 @@ defmodule PrismaticWeb.DashboardLive do
             <div class="p-4">
               <div class="space-y-1">
                 <.link
-                  navigate="/migrations/m_2024_001"
+                  navigate={~p"/migrations/m_2024_001"}
                   class="flex items-start p-3 rounded-lg hover:bg-white/5 transition-colors duration-200 border border-transparent hover:border-white/5"
                 >
                   <div class="flex items-center justify-center w-6 h-6 rounded-full bg-green-100 mt-1 mr-3">
@@ -1718,7 +1718,7 @@ defmodule PrismaticWeb.DashboardLive do
                 </.link>
 
                 <.link
-                  navigate="/adapters/redis-cache/connections"
+                  navigate={~p"/adapters/redis-cache/connections"}
                   class="flex items-start p-3 rounded-lg hover:bg-white/5 transition-colors duration-200 border border-transparent hover:border-white/5"
                 >
                   <div class="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 mt-1 mr-3">
@@ -1734,7 +1734,7 @@ defmodule PrismaticWeb.DashboardLive do
                 </.link>
 
                 <.link
-                  navigate="/alerts/alert_001"
+                  navigate={~p"/alerts/alert_001"}
                   class="flex items-start p-3 rounded-lg hover:bg-white/5 transition-colors duration-200 border border-transparent hover:border-white/5"
                 >
                   <div class="flex items-center justify-center w-6 h-6 rounded-full bg-yellow-100 mt-1 mr-3">
@@ -1754,7 +1754,7 @@ defmodule PrismaticWeb.DashboardLive do
                 </.link>
 
                 <.link
-                  navigate="/adapters/meilisearch/maintenance"
+                  navigate={~p"/adapters/meilisearch/maintenance"}
                   class="flex items-start p-3 rounded-lg hover:bg-white/5 transition-colors duration-200 border border-transparent hover:border-white/5"
                 >
                   <div class="flex items-center justify-center w-6 h-6 rounded-full bg-purple-100 mt-1 mr-3">

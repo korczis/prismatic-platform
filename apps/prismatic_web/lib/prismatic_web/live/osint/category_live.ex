@@ -46,8 +46,15 @@ defmodule PrismaticWeb.Osint.CategoryLive do
 
     if category in @valid_categories do
       if connected?(socket) do
-        # Subscribe to tool registry updates
-        Phoenix.PubSub.subscribe(PrismaticOsintCore.PubSub, "osint:tool_registry")
+        try do
+          Phoenix.PubSub.subscribe(PrismaticOsintCore.PubSub, "osint:tool_registry")
+        rescue
+          e in [ArgumentError] ->
+            Logger.warning("[CategoryLive] PubSub subscribe failed: #{Exception.message(e)}")
+        catch
+          :exit, reason ->
+            Logger.warning("[CategoryLive] PubSub subscribe exit: #{inspect(reason)}")
+        end
       end
 
       {:ok,
@@ -110,7 +117,19 @@ defmodule PrismaticWeb.Osint.CategoryLive do
   ## Private Functions - Data Loading
 
   defp load_category_tools(socket) do
-    case ToolRegistry.list_tools(category: socket.assigns.category) do
+    result =
+      try do
+        ToolRegistry.list_tools(category: socket.assigns.category)
+      rescue
+        e in [ArgumentError, UndefinedFunctionError, RuntimeError] ->
+          {:error, {:exception, Exception.message(e)}}
+      catch
+        :exit, {:noproc, _} -> {:error, :registry_not_running}
+        :exit, {:timeout, _} -> {:error, :registry_timeout}
+        :exit, reason -> {:error, {:exit, reason}}
+      end
+
+    case result do
       {:ok, tools} ->
         formatted_tools = format_tools(tools)
 
@@ -130,7 +149,17 @@ defmodule PrismaticWeb.Osint.CategoryLive do
   end
 
   defp load_category_stats(socket) do
-    case ToolRegistry.get_category_statistics(socket.assigns.category) do
+    result =
+      try do
+        ToolRegistry.get_category_statistics(socket.assigns.category)
+      rescue
+        e in [ArgumentError, UndefinedFunctionError, RuntimeError] ->
+          {:error, {:exception, Exception.message(e)}}
+      catch
+        :exit, _ -> {:error, :registry_unavailable}
+      end
+
+    case result do
       {:ok, stats} ->
         assign(socket, :category_stats, stats)
 

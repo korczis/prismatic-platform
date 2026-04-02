@@ -64,7 +64,7 @@ defmodule PrismaticWeb.KernelAdrLive do
         {:noreply,
          socket
          |> put_flash(:error, "ADR not found")
-         |> push_navigate(to: "/kernel/adr")}
+         |> push_navigate(to: ~p"/kernel/adr")}
 
       adr ->
         {:noreply,
@@ -589,7 +589,7 @@ defmodule PrismaticWeb.KernelAdrLive do
 
               <div class="ml-4">
                 <.link
-                  navigate={"/kernel/adr/#{adr.id}"}
+                  navigate={~p"/kernel/adr/#{adr.id}"}
                   class="inline-flex items-center px-3 py-2 border border-indigo-300 rounded-md text-sm font-medium text-indigo-700 bg-white hover:bg-indigo-50"
                 >
                   View Details →
@@ -631,7 +631,7 @@ defmodule PrismaticWeb.KernelAdrLive do
       ]}
     >
       <:actions>
-        <.link navigate="/kernel/adr" class="text-sm text-indigo-600 hover:text-indigo-500">
+        <.link navigate={~p"/kernel/adr"} class="text-sm text-indigo-600 hover:text-indigo-500">
           ← Back to ADRs
         </.link>
       </:actions>
