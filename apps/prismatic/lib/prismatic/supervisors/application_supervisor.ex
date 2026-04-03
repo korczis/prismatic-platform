@@ -173,67 +173,73 @@ defmodule Prismatic.Supervisors.ApplicationSupervisor do
 
   defp build_children(env, opts) do
     # Core application services
-    children = [
-      # Application Registry and Health
-      Prismatic.ApplicationRegistry,
-      Prismatic.HealthMonitor,
-      Prismatic.ErrorLedger.PatternTracker,
-      Prismatic.Singularity.SupervisionIntrospector,
-      Prismatic.Singularity.RemediationRegistry,
-      Prismatic.Singularity.LessonsLearned,
+    children =
+      [
+        # Application Registry and Health
+        Prismatic.ApplicationRegistry,
+        Prismatic.HealthMonitor,
+        Prismatic.ErrorLedger.PatternTracker,
+        Prismatic.Singularity.SupervisionIntrospector,
+        Prismatic.Singularity.RemediationRegistry,
+        Prismatic.Singularity.LessonsLearned,
 
-      # Search and Analytics
-      Prismatic.Search.EventHandler,
-      Prismatic.Analytics.TelemetryAggregator,
+        # Search and Analytics
+        Prismatic.Search.EventHandler,
+        Prismatic.Analytics.TelemetryAggregator,
 
-      # NMND Monitoring (Layer 4 - Real-time Monitoring)
-      {Prismatic.Telemetry.NmndMonitor, [enabled: env != :test]},
+        # NMND Monitoring (Layer 4 - Real-time Monitoring)
+        {Prismatic.Telemetry.NmndMonitor, [enabled: env != :test]},
 
-      # Prompt Engine
-      Prismatic.PromptEngine.Registry,
-      Prismatic.PromptEngine.ResultStore,
+        # Prompt Engine
+        Prismatic.PromptEngine.Registry,
+        Prismatic.PromptEngine.ResultStore,
 
-      # Social Loaders
-      Prismatic.Social.Loaders.LoadersSupervisor,
+        # Social Loaders
+        Prismatic.Social.Loaders.LoadersSupervisor,
 
-      # Real-time Intelligence
-      Prismatic.IntelligenceSupervisor,
+        # Real-time Intelligence
+        Prismatic.IntelligenceSupervisor,
 
-      # Issues and Tracking
-      Prismatic.Issues.Tracker,
-      Prismatic.Issues.CommitLinker,
-      Prismatic.Issues.AutoSync,
+        # Issues and Tracking
+        Prismatic.Issues.Tracker,
+        Prismatic.Issues.CommitLinker,
+        Prismatic.Issues.AutoSync,
 
-      # ADR Orchestrator
-      Prismatic.ADR.Orchestrator,
+        # ADR Orchestrator
+        Prismatic.ADR.Orchestrator,
 
-      # Self-Test Adapter
-      Prismatic.Core.SelfTestAdapter,
+        # Self-Test Adapter
+        Prismatic.Core.SelfTestAdapter,
 
-      # Audio Processing
-      Prismatic.Audio.Supervisor,
+        # Audio Processing
+        Prismatic.Audio.Supervisor,
 
-      # Chat Registry
-      {Registry, keys: :unique, name: PrismaticWeb.LLM.ChatRegistry},
+        # Chat Registry
+        {Registry, keys: :unique, name: PrismaticWeb.LLM.ChatRegistry},
 
-      # Production Pipeline (APM, Health Checks)
-      Prismatic.Production.Supervisor,
+        # Production Pipeline (APM, Health Checks)
+        Prismatic.Production.Supervisor,
 
-      # Storage Domain
-      Prismatic.Storage.Supervisor,
+        # Storage Domain
+        Prismatic.Storage.Supervisor,
 
-      # EvoStats
-      Prismatic.EvoStats.Supervisor,
+        # EvoStats
+        Prismatic.EvoStats.Supervisor,
 
-      # Database Infrastructure
-      {Prismatic.Database.ConnectionPoolOptimizer, []},
-      {Prismatic.Database.QueryCache, []},
-      {Prismatic.Cache.Intelligence, []},
-      {Prismatic.Database.PerformanceMonitor, []},
+        # Database Infrastructure
+        {Prismatic.Database.ConnectionPoolOptimizer, []},
+        {Prismatic.Database.QueryCache, []},
+        {Prismatic.Cache.Intelligence, []},
+        {Prismatic.Database.PerformanceMonitor, []},
 
-      # Glossary Indexer (Meilisearch-backed full-text search for 600+ glossary terms)
-      Prismatic.Glossary.GlossaryIndexer
-    ]
+        # Glossary Indexer (Meilisearch-backed full-text search for 600+ glossary terms)
+        # Only start if MEILISEARCH_HOST is explicitly configured
+        if(System.get_env("MEILISEARCH_HOST"),
+          do: Prismatic.Glossary.GlossaryIndexer,
+          else: nil
+        )
+      ]
+      |> Enum.reject(&is_nil/1)
 
     # Non-test components
     children =

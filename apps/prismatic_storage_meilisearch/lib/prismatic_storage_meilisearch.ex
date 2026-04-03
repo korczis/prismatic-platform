@@ -649,7 +649,7 @@ defmodule PrismaticStorageMeilisearch do
     case Req.request(request_opts) do
       {:error, %{reason: :econnrefused}} = error ->
         require Logger
-        Logger.warning("Meilisearch connection refused - service may be starting up", url: url)
+        Logger.debug("Meilisearch connection refused at #{url}")
         error
 
       {:error, %{reason: :timeout}} = error ->

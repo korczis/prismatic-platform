@@ -225,14 +225,26 @@ defmodule PrismaticDd.Scheduler do
   defp run_pipeline(group) do
     scheduler_pid = self()
 
+    # Skip groups with no registered sources (avoids repeated error spam)
     result =
-      with {:ok, _fetch_run} <- Client.fetch_group(group),
-           {:ok, load_run} <- Loader.load_group(group) do
-        {:ok, load_run.stats}
-      else
+      case PrismaticDd.SourceRegistry.sources_by_group(group) do
+        {:ok, []} ->
+          Logger.debug("[DD.Scheduler] No sources registered for #{group}, skipping")
+          {:ok, %{skipped: true, reason: :no_sources}}
+
+        {:ok, _sources} ->
+          with {:ok, _fetch_run} <- Client.fetch_group(group),
+               {:ok, load_run} <- Loader.load_group(group) do
+            {:ok, load_run.stats}
+          else
+            {:error, reason} ->
+              Logger.error("[DD.Scheduler] Pipeline failed for #{group}: #{inspect(reason)}")
+              {:error, reason}
+          end
+
         {:error, reason} ->
-          Logger.error("[DD.Scheduler] Pipeline failed for #{group}: #{inspect(reason)}")
-          {:error, reason}
+          Logger.debug("[DD.Scheduler] Source registry unavailable for #{group}: #{inspect(reason)}")
+          {:ok, %{skipped: true, reason: :registry_unavailable}}
       end
 
     send(scheduler_pid, {:pipeline_complete, group, result})
