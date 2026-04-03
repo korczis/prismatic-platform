@@ -395,6 +395,7 @@ defmodule PrismaticOsintCore.ToolRunStoreTest do
       assert history == []
     end
 
+    @tag :integration
     test "history includes all run details", %{runs: _runs} do
       {:ok, history} = ToolRunStore.get_history("history-tool", "history-user", limit: 1)
       assert length(history) == 1
@@ -409,6 +410,7 @@ defmodule PrismaticOsintCore.ToolRunStoreTest do
   end
 
   describe "concurrent operations" do
+    @tag :integration
     test "handles concurrent creates safely" do
       tasks =
         for i <- 1..20 do

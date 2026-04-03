@@ -72,6 +72,26 @@ if command -v mix &>/dev/null && [ -f "mix.exs" ]; then
     exit 1
   fi
   echo "Layer 2 passed (mix check.precommit)"
+
+  # Layer 3: OSINT tool pipeline validation (conditional)
+  # Runs when OSINT-related files are staged - prevents broken tool cards from shipping
+  if echo "$STAGED_FILES" | grep -qE "osint|tool_detail|tool_registry|toolbox|category_live"; then
+    echo "Layer 3: OSINT files detected - running OSINT tool pipeline tests..."
+    if ! MIX_ENV=test mix test \
+      apps/prismatic_osint_core/test/prismatic_osint_core/tool_chain_integration_test.exs \
+      apps/prismatic_osint_core/test/prismatic_osint_core/rate_limiter_test.exs \
+      apps/prismatic_osint_core/test/prismatic_osint_core/tool_registry_test.exs \
+      apps/prismatic_osint_core/test/prismatic_osint_core/tool_executor_test.exs \
+      apps/prismatic_osint_core/test/prismatic_osint_core/tool_test.exs 2>&1 | tail -5; then
+      # NOTE: tool_run_store_test.exs excluded - requires osint_tool_runs DB table (integration)
+      echo ""
+      echo "BLOCKED: OSINT tool pipeline tests failed"
+      echo "Fix OSINT tool issues, then re-commit."
+      echo "Run manually: just check-osint"
+      exit 1
+    fi
+    echo "Layer 3 passed (OSINT tool pipeline)"
+  fi
 else
   echo "Layer 2 skipped (mix unavailable)"
 fi
