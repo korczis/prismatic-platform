@@ -21,7 +21,14 @@ defmodule PrismaticWeb.DD.DecisionsLive do
       try do
         DecisionEngine.list_cases()
       rescue
-        e in [RuntimeError, ArgumentError, DBConnection.ConnectionError] ->
+        e in [
+          RuntimeError,
+          ArgumentError,
+          DBConnection.ConnectionError,
+          Postgrex.Error,
+          Ecto.QueryError,
+          UndefinedFunctionError
+        ] ->
           require Logger
 
           Logger.warning("#{__MODULE__} mount failed: #{inspect(e)}")

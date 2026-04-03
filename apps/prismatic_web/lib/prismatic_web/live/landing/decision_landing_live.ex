@@ -485,42 +485,42 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-px bg-white/[0.08]">
               <.link
-                navigate={~p"/blog/understanding-epistemic-confidence"}
-                class="bg-black p-8 hover:bg-white/[0.03] transition-colors group"
-              >
-                <span class="text-xs uppercase tracking-widest text-gray-600">Decision Theory</span>
-                <h3 class="mt-3 text-lg font-medium group-hover:text-white transition-colors">
-                  Understanding Epistemic Confidence
-                </h3>
-                <p class="mt-2 text-sm text-gray-500 leading-relaxed">
-                  How Prismatic separates what we know from what we think we know,
-                  and why the distinction matters for due diligence.
-                </p>
-              </.link>
-              <.link
-                navigate={~p"/blog/osint-methodology-for-corporate-investigations"}
+                navigate={~p"/blog/complete-guide-to-prismatic-osint-adapters"}
                 class="bg-black p-8 hover:bg-white/[0.03] transition-colors group"
               >
                 <span class="text-xs uppercase tracking-widest text-gray-600">OSINT</span>
                 <h3 class="mt-3 text-lg font-medium group-hover:text-white transition-colors">
-                  OSINT Methodology for Corporate Investigations
+                  Complete Guide to Prismatic OSINT Adapters
                 </h3>
                 <p class="mt-2 text-sm text-gray-500 leading-relaxed">
-                  A structured approach to open-source intelligence gathering
-                  for M&A and corporate risk assessment.
+                  128 self-registering intelligence adapters across Czech, Global,
+                  Sanctions, and EU registries.
                 </p>
               </.link>
               <.link
-                navigate={~p"/blog/building-decision-systems-with-elixir"}
+                navigate={~p"/blog/meta-evolution-when-ai-evolves-ai"}
+                class="bg-black p-8 hover:bg-white/[0.03] transition-colors group"
+              >
+                <span class="text-xs uppercase tracking-widest text-gray-600">AI Evolution</span>
+                <h3 class="mt-3 text-lg font-medium group-hover:text-white transition-colors">
+                  Meta-Evolution: When AI Evolves AI
+                </h3>
+                <p class="mt-2 text-sm text-gray-500 leading-relaxed">
+                  How self-evolving autonomous development frameworks
+                  accelerate platform intelligence.
+                </p>
+              </.link>
+              <.link
+                navigate={~p"/blog/from-monolith-to-94-apps"}
                 class="bg-black p-8 hover:bg-white/[0.03] transition-colors group"
               >
                 <span class="text-xs uppercase tracking-widest text-gray-600">Engineering</span>
                 <h3 class="mt-3 text-lg font-medium group-hover:text-white transition-colors">
-                  Building Decision Systems with Elixir
+                  From Monolith to 94 Apps
                 </h3>
                 <p class="mt-2 text-sm text-gray-500 leading-relaxed">
-                  Why the BEAM is the right runtime for systems where
-                  determinism, traceability, and fault tolerance matter.
+                  How Prismatic evolved from a single application
+                  to a 94-app umbrella architecture on the BEAM.
                 </p>
               </.link>
             </div>
