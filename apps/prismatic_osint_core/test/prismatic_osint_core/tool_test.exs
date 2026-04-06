@@ -184,14 +184,14 @@ defmodule PrismaticOsintCore.ToolTest do
       assert result == {:error, :missing_api_key}
     end
 
-    test "raises for unknown api_style" do
+    test "returns error for unknown api_style" do
       defmodule BadStyleConfig do
+        @moduledoc false
         def get_tool_config, do: %{api_style: :unknown}
       end
 
-      assert_raise RuntimeError, ~r/Unknown api_style: :unknown/, fn ->
-        Tool.default_execute(BadStyleConfig, "query", %{}, [])
-      end
+      assert {:error, {:unknown_api_style, :unknown, BadStyleConfig}} =
+               Tool.default_execute(BadStyleConfig, "query", %{}, [])
     end
   end
 

@@ -249,7 +249,7 @@ defmodule PrismaticOsintSources.Adapters.Global.ComprehensiveE2ETest do
 
         behaviours = adapter.__info__(:attributes)[:behaviour] || []
 
-        assert PrismaticOsintCore.Behaviours.Provider in behaviours,
+        assert PrismaticOsintCore.Tool in behaviours,
                "#{inspect(adapter)} must implement Provider behavior"
       end
 

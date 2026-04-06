@@ -218,7 +218,7 @@ defmodule PrismaticOsintSources.Adapters.Global.CensysTest do
   describe "behavior implementation" do
     test "implements Provider behavior" do
       behaviours = Censys.__info__(:attributes)[:behaviour] || []
-      assert PrismaticOsintCore.Behaviours.Provider in behaviours
+      assert PrismaticOsintCore.Tool in behaviours
     end
   end
 end

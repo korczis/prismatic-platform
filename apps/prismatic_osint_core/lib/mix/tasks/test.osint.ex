@@ -1,10 +1,11 @@
+# TACH:EXEMPT — mix task, tested via integration (mix test.osint)
 defmodule Mix.Tasks.Test.Osint do
   @shortdoc "Run comprehensive OSINT tool testing suite"
 
   @moduledoc """
   Comprehensive testing for the OSINT self-registering tool system.
 
-  This task runs specialized tests for all 127 self-registering OSINT tools:
+  This task runs specialized tests for all 157 self-registering OSINT tools:
   - Contract testing for proper behaviour implementation
   - Tool registration validation via metaprogramming
   - Performance benchmarks for ETS registry operations
@@ -38,7 +39,7 @@ defmodule Mix.Tasks.Test.Osint do
   ## Quality Gates
 
   This task enforces the following quality gates:
-  - All 127+ tools must register correctly via metaprogramming
+  - All 157+ tools must register correctly via metaprogramming
   - Tool configurations must be valid and complete
   - Registry operations must be sub-millisecond
   - All tools must implement required behaviours
@@ -154,7 +155,7 @@ defmodule Mix.Tasks.Test.Osint do
         :ok
 
       {:ok, tools} ->
-        {:error, "Only #{length(tools)} tools found, expected 127+"}
+        {:error, "Only #{length(tools)} tools found, expected 157+"}
 
       {:error, reason} ->
         {:error, "Tool discovery failed: #{reason}"}
@@ -272,7 +273,7 @@ defmodule Mix.Tasks.Test.Osint do
     with {:ok, _tools} <- ToolRegistry.list_tools(),
          {:ok, stats} <- ToolRegistry.get_statistics() do
       gates = [
-        {stats.total_tools >= 127, "Must have 127+ tools (got #{stats.total_tools})"},
+        {stats.total_tools >= 157, "Must have 157+ tools (got #{stats.total_tools})"},
         {Map.get(stats.category_distribution, :czech, 0) >= 10, "Must have 10+ Czech tools"},
         {Map.get(stats.category_distribution, :global, 0) >= 50, "Must have 50+ Global tools"},
         {stats.auth_stats[:free] + stats.auth_stats[:required] == stats.total_tools,

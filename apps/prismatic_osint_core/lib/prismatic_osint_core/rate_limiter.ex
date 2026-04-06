@@ -192,10 +192,21 @@ defmodule PrismaticOsintCore.RateLimiter do
 
   @doc """
   Get current rate limit status.
+
+  Accepts a GenServer reference (pid, atom, tuple) or a source name string.
+  When given a string, looks up the rate limiter via the Registry.
+  Returns `{:ok, status_map}` or `{:error, reason}`.
   """
-  @spec get_status(GenServer.server()) :: map()
-  def get_status(server) do
-    GenServer.call(server, :get_status)
+  @spec get_status(GenServer.server() | String.t()) :: {:ok, map()} | {:error, term()}
+  def get_status(source) when is_binary(source) do
+    case GenServer.whereis(via_tuple(source)) do
+      nil -> {:error, :rate_limiter_not_found}
+      pid -> {:ok, GenServer.call(pid, :get_status)}
+    end
+  end
+
+  def get_status(server) when is_pid(server) or is_atom(server) or is_tuple(server) do
+    {:ok, GenServer.call(server, :get_status)}
   end
 
   @doc """

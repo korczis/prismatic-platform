@@ -10,6 +10,16 @@ defmodule PrismaticOsintCore.ToolChainIntegrationTest do
   alias PrismaticOsintCore.Tool
   alias PrismaticOsintCore.ToolRegistry
 
+  # Ensure the OSINT core application is started for registry tests
+  setup_all do
+    case Application.ensure_all_started(:prismatic_osint_core) do
+      {:ok, _} -> :ok
+      {:error, _} -> :ok
+    end
+
+    :ok
+  end
+
   # Define an in-memory test tool that doesn't hit external APIs
   defmodule TestSearchTool do
     @moduledoc false
