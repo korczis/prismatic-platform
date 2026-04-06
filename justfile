@@ -553,6 +553,20 @@ precommit:
     mix check.precommit
     @echo -e "{{GREEN}}✅ All pre-commit checks passed!{{NC}}"
 
+# OSINT tool pipeline validation - tests full card->detail->execution chain
+# Mandatory when OSINT files are modified. Also runs in pre-commit conditionally.
+[group('canonical')]
+check-osint:
+    @echo -e "{{BLUE}}OSINT tool pipeline validation...{{NC}}"
+    MIX_ENV=test mix test \
+      apps/prismatic_osint_core/test/prismatic_osint_core/tool_chain_integration_test.exs \
+      apps/prismatic_osint_core/test/prismatic_osint_core/rate_limiter_test.exs \
+      apps/prismatic_osint_core/test/prismatic_osint_core/tool_registry_test.exs \
+      apps/prismatic_osint_core/test/prismatic_osint_core/tool_executor_test.exs \
+      apps/prismatic_osint_core/test/prismatic_osint_core/tool_test.exs \
+      apps/prismatic_osint_core/test/prismatic_osint_core/tool_run_store_test.exs
+    @echo -e "{{GREEN}}OSINT tool pipeline passed!{{NC}}"
+
 # Full CI-equivalent local check (~5-10min)
 # Run this before opening a merge request
 [group('canonical')]

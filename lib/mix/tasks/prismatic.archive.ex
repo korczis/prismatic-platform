@@ -224,7 +224,7 @@ defmodule Mix.Tasks.Prismatic.Archive do
     - `apps/prismatic_web/lib/prismatic_web/` - Web interface
 
     **Priority 3 (Documentation)**:
-    - `.claude/AGENT_REGISTRY.md` - 180+ agents
+    - `.claude/AGENT_REGISTRY.md` - 550+ agents
     - `.claude/KNOWLEDGE_INDEX.md` - 835+ documents
     - `.claude/commands/` - Slash commands
 
@@ -240,14 +240,14 @@ defmodule Mix.Tasks.Prismatic.Archive do
     4. Code quality and technical debt
     5. Performance optimization opportunities
 
-    The platform has 180+ agents, 26 umbrella apps, hot code swapping,
+    The platform has 550+ agents, 26 umbrella apps, hot code swapping,
     and MCP coordination. Provide strategic recommendations.
     ```
 
     ### 3. Specific Analysis Areas
 
     - **Storage Traits**: How well does the Rust-inspired trait system work?
-    - **Agent Coordination**: Is the 180+ agent hierarchy effective?
+    - **Agent Coordination**: Is the 550+ agent hierarchy effective?
     - **Hot Code Swapping**: Production readiness assessment
     - **Performance**: Current bottlenecks and optimization paths
     - **Documentation**: Comprehensiveness and maintainability
@@ -257,7 +257,7 @@ defmodule Mix.Tasks.Prismatic.Archive do
     - **Total LOC**: ~667,036 (from previous analysis)
     - **Elixir Files**: 2,052
     - **Documentation Files**: 1,092 markdown files
-    - **Agent Count**: 180+ specialized agents
+    - **Agent Count**: 550+ specialized agents
     - **Storage Adapters**: 6 (ETS, Ecto, Meilisearch, KuzuDB, Redis, S3)
 
     ## Expected Claude Response

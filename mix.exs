@@ -500,6 +500,11 @@ defmodule Prismatic.Umbrella.MixProject do
         "test --exclude integration --exclude e2e --exclude slow --exclude property --exclude performance --exclude external"
       ],
 
+      # OSINT tool pipeline validation - mandatory for OSINT changes
+      # Tests the full card->detail->execution chain
+      # Usage: just check-osint (or: MIX_ENV=test mix test apps/prismatic_osint_core/test/...)
+      # Note: Cannot use mix alias for test in umbrella - use justfile command instead
+
       # Stricter check including all environments and dialyzer
       # Usage: mix check.strict
       "check.strict": [
