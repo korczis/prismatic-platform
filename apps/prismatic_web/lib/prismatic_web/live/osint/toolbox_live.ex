@@ -500,7 +500,7 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
   @spec assign_seo_metadata(Socket.t(), non_neg_integer()) ::
           Socket.t()
   defp assign_seo_metadata(socket, tool_count) do
-    count_text = if tool_count > 0, do: "#{tool_count}", else: "127+"
+    count_text = if tool_count > 0, do: "#{tool_count}", else: "157+"
 
     seo_data = %{
       title: "OSINT Tools - #{count_text} Intelligence Sources | Prismatic Platform",
