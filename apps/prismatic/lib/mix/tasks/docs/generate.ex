@@ -1477,7 +1477,7 @@ defmodule Mix.Tasks.Docs.Generate do
 
     Now that you have the platform running:
 
-    1. **[Explore OSINT Tools](osint-investigations.md)** - Learn about 127+ intelligence tools
+    1. **[Explore OSINT Tools](osint-investigations.md)** - Learn about 157+ intelligence tools
     2. **[Manage AI Agents](agent-management.md)** - Work with 530+ specialized agents
     3. **[Configure Storage](storage-operations.md)** - Set up data persistence
     4. **[Use the API](../api/README.md)** - Integrate with external systems
@@ -2134,7 +2134,7 @@ defmodule Mix.Tasks.Docs.Generate do
     │                    Core Platform                                  │
     ├─────────────────┬─────────────────┬─────────────────┬─────────────┤
     │  Agent System   │ Storage Layer   │  OSINT Engine   │ Intelligence│
-    │   (530+ AI)     │ (Multi-adapter) │  (127+ tools)   │   Analysis  │
+    │   (530+ AI)     │ (Multi-adapter) │  (157+ tools)   │   Analysis  │
     └─────────────────┴─────────────────┴─────────────────┴─────────────┘
     ```
 
@@ -2741,7 +2741,7 @@ defmodule Mix.Tasks.Docs.Generate do
     - **[Troubleshooting](troubleshooting/)** - Common issues and solutions
 
     ### Platform Components
-    - **[OSINT Documentation](osint/)** - 127+ intelligence tools documentation
+    - **[OSINT Documentation](osint/)** - 157+ intelligence tools documentation
     - **[Agent Documentation](agents/)** - 530+ AI agents reference
     - **[Examples](examples/)** - Code examples and integration patterns
 

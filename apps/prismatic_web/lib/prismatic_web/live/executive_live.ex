@@ -258,7 +258,7 @@ defmodule PrismaticWeb.ExecutiveLive do
           title: "OSINT Intelligence Hub",
           subtitle: "Open Source Intelligence Center",
           description:
-            "Centralized intelligence hub with 127 self-registering OSINT tools across Czech, EU, and global registries for comprehensive threat and opportunity analysis.",
+            "Centralized intelligence hub with 157 self-registering OSINT tools across Czech, EU, and global registries for comprehensive threat and opportunity analysis.",
           icon: "magnifying-glass-circle",
           gradient: "from-amber-600 to-amber-800",
           hover_gradient: "from-amber-700 to-amber-900",

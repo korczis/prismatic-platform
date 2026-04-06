@@ -6,7 +6,7 @@ defmodule PrismaticWeb.Router do
   Defines comprehensive routing for the Prismatic Platform web interface, including:
   - Real-time LiveView dashboards for system monitoring and analytics
   - REST API endpoints for programmatic access to platform features
-  - OSINT toolbox interface with 127+ self-registering intelligence adapters
+  - OSINT toolbox interface with 157+ self-registering intelligence adapters
   - Administrative interfaces for system management and configuration
   - Authentication and authorization pipelines with RBAC
   - Integration endpoints for various platform services and external systems
@@ -1288,7 +1288,7 @@ defmodule PrismaticWeb.Router do
       live "/osint/google-dorks", GoogleDorksLive, :index
       live "/osint/google-dorks/:slug", GoogleDorkLive, :show
 
-      # OSINT Tools - SEO-Optimized Unified access to 127+ OSINT adapters
+      # OSINT Tools - SEO-Optimized Unified access to 157+ OSINT adapters
       live "/osint/tools", Osint.ToolboxLive, :index
       live "/osint/tools/:category", Osint.CategoryLive, :show
       live "/osint/tools/:category/:slug", Osint.ToolDetailLive, :show

@@ -2,7 +2,7 @@ defmodule Prismatic.MCP.Claude.Agents do
   @moduledoc """
   MCP tools for .claude/agents registry integration.
 
-  Provides programmatic access to 180+ specialized agents defined in
+  Provides programmatic access to 550+ specialized agents defined in
   `.claude/agents/**/*.md` files. Enables agent discovery, inspection,
   and AI-powered matching for specific tasks.
 

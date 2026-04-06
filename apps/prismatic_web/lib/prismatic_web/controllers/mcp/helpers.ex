@@ -333,7 +333,7 @@ defmodule PrismaticWeb.MCP.Helpers do
         "chat.post"
       ],
       adapters: ["ets", "ecto", "meilisearch", "kuzudb"],
-      agents: ["180+ specialized agents across 10 domains"],
+      agents: ["550+ specialized agents across 10 domains"],
       osint_sources: ["27,000+ EU data sources"]
     }
   end

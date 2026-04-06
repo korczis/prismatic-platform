@@ -12,8 +12,8 @@ defmodule PrismaticHealth.IntelligenceIntegration do
   ## Features
 
   - **Intelligence Pipeline Health** - Monitor data flow and processing health
-  - **OSINT Tool Registry Health** - Track availability of 127+ OSINT tools
-  - **Agent System Integration** - Monitor 530+ AIAD agents health
+  - **OSINT Tool Registry Health** - Track availability of 157+ OSINT tools
+  - **Agent System Integration** - Monitor 550+ AIAD agents health
   - **Workflow Health Tracking** - Monitor investigation workflows
   - **Predictive Analytics** - Predict health issues before they occur
 

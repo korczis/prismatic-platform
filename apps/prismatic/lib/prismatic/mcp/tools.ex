@@ -1612,7 +1612,7 @@ defmodule Prismatic.MCP.Tools do
     %{
       name: "agent.invoke",
       description:
-        "Invoke specialized agent for task execution - delegate work to 180+ domain experts with automatic agent selection",
+        "Invoke specialized agent for task execution - delegate work to 550+ domain experts with automatic agent selection",
       category: "mcp_communication",
       requires_auth: true,
       requires_exec_permission: true,

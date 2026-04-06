@@ -20,7 +20,7 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
   - Enhances existing PrismaticWeb.CustomerDiscovery.ProspectManager
   - Accelerates PrismaticPresales competitive intelligence
   - Optimizes PrismaticWeb.RevenueEngine.CustomerLifecycleManager
-  - Leverages 127 OSINT tools for prospect intelligence
+  - Leverages 157 OSINT tools for prospect intelligence
 
   ## Performance Targets
 

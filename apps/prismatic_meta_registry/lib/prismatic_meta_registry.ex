@@ -3,7 +3,7 @@ defmodule PrismaticMetaRegistry do
   Unified meta-registry facade for the Prismatic Platform.
 
   Provides a single query interface across all 700+ registered entities:
-  - 127+ OSINT tools (PrismaticOsintCore)
+  - 157+ OSINT tools (PrismaticOsintCore)
   - 20 Academy topics (PrismaticAcademy)
   - 4+ DD sources (PrismaticDd)
 

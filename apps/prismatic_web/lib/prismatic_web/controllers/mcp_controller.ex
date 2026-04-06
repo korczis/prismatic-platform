@@ -105,7 +105,7 @@ defmodule PrismaticWeb.McpController do
 
     Provides complete system overview including:
     - **System Information**: Version, environment, node details, uptime
-    - **Agent Capabilities**: 180+ agents, categories, active status
+    - **Agent Capabilities**: 550+ agents, categories, active status
     - **Storage Adapters**: Available backends and capacity information
     - **OSINT Sources**: 27,000+ EU data sources and provider types
     - **Communication Channels**: PubSub topics, blackboard frames
@@ -1472,7 +1472,7 @@ defmodule PrismaticWeb.McpController do
         "chat.post"
       ],
       adapters: ["ets", "ecto", "meilisearch", "kuzudb"],
-      agents: ["180+ specialized agents across 10 domains"],
+      agents: ["550+ specialized agents across 10 domains"],
       osint_sources: ["27,000+ EU data sources"]
     }
   end
@@ -1807,7 +1807,7 @@ defmodule PrismaticWeb.McpController do
   """
   operation(:agent_invoke,
     summary: "Invoke specialized agent",
-    description: "Delegate task to one of 180+ specialized agents",
+    description: "Delegate task to one of 550+ specialized agents",
     request_body:
       {"Agent invocation request", "application/json",
        %OpenApiSpex.Schema{
@@ -1875,7 +1875,7 @@ defmodule PrismaticWeb.McpController do
   """
   operation(:agent_list,
     summary: "List all available agents",
-    description: "Get list of all 180+ specialized agents with metadata",
+    description: "Get list of all 550+ specialized agents with metadata",
     responses: [
       ok: {"Agents list retrieved successfully", "application/json", %OpenApiSpex.Schema{type: :object}}
     ]

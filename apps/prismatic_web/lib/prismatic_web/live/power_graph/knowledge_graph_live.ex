@@ -340,7 +340,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
               <div>
                 <h1 class="text-xl font-bold text-white">Power Graph - Knowledge Intelligence</h1>
                 <p class="text-sm text-gray-400">
-                  Real-time entity relationship graph from 127 OSINT tools
+                  Real-time entity relationship graph from 157 OSINT tools
                 </p>
               </div>
             </div>

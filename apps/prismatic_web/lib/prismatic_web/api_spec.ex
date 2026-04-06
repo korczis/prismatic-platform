@@ -82,7 +82,7 @@ defmodule PrismaticWeb.ApiSpec do
         - **Elixir/Phoenix**: Fault-tolerant, concurrent processing
         - **Real-time Updates**: Phoenix LiveView and WebSocket integration
         - **Multi-adapter Storage**: ETS, PostgreSQL, Meilisearch, Graph DB
-        - **Agent Coordination**: 180+ specialized AI agents
+        - **Agent Coordination**: 550+ specialized AI agents
 
         ## 🔒 Security & Compliance
         - **GDPR Compliant**: Privacy-first intelligence gathering
@@ -333,7 +333,7 @@ defmodule PrismaticWeb.ApiSpec do
           description: """
           **Multi-Agent System Coordination**
 
-          Management and coordination of 180+ specialized AI agents for intelligence
+          Management and coordination of 550+ specialized AI agents for intelligence
           gathering, analysis, and automated workflows.
 
           **Agent Types**:

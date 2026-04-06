@@ -3,7 +3,7 @@ defmodule PrismaticMetaRegistry.MetaRegistry do
   Central GenServer providing unified access to all 700+ registered platform entities.
 
   Aggregates from:
-  - PrismaticOsintCore.ToolRegistry (127+ OSINT tools)
+  - PrismaticOsintCore.ToolRegistry (157+ OSINT tools)
   - PrismaticAcademy.TopicRegistry (20 topics)
   - PrismaticDd.SourceRegistry (4+ DD sources)
   - Direct MetaPattern registrations (future systems)

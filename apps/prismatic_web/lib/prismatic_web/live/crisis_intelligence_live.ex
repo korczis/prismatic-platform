@@ -4,7 +4,7 @@ defmodule PrismaticWeb.CrisisIntelligenceLive do
   scenario generation, and response coordination.
 
   Provides comprehensive oversight of the intelligence pipeline with:
-  - Real-time intelligence stream monitoring from 127 OSINT tools
+  - Real-time intelligence stream monitoring from 157 OSINT tools
   - Crisis prediction display with confidence levels and timelines
   - Automated scenario generation and evolution tracking
   - Response coordination status and performance metrics

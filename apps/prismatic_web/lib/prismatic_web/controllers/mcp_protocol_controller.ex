@@ -117,7 +117,7 @@ defmodule PrismaticWeb.MCPProtocolController do
 
   Returns complete system description including:
   - System information (version, environment, uptime)
-  - Agent capabilities (180+ agents)
+  - Agent capabilities (550+ agents)
   - Storage adapters (ETS, Ecto, Meilisearch, KuzuDB)
   - OSINT sources (27,000+ EU data sources)
   - Communication channels (PubSub, Blackboard)
@@ -132,7 +132,7 @@ defmodule PrismaticWeb.MCPProtocolController do
 
     Provides complete system overview including:
     - **System Information**: Version, environment, node details, uptime
-    - **Agent Capabilities**: 180+ agents, categories, active status
+    - **Agent Capabilities**: 550+ agents, categories, active status
     - **Storage Adapters**: Available backends and capacity information
     - **OSINT Sources**: 27,000+ EU data sources and provider types
     - **Communication Channels**: PubSub topics, blackboard frames

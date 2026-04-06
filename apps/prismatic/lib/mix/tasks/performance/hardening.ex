@@ -30,7 +30,7 @@ defmodule Mix.Tasks.Performance.Hardening do
 
   ## Components
 
-  - ets_cache: Optimize ETS caching for 127 OSINT tools
+  - ets_cache: Optimize ETS caching for 157 OSINT tools
   - database: PostgreSQL query optimization and indexing
   - redis_sessions: Redis-backed session storage
   - memory: Memory leak detection and cleanup
@@ -452,7 +452,7 @@ defmodule Mix.Tasks.Performance.Hardening do
     liveview_result = optimize_liveview_performance()
     results = Map.put(results, :liveview, liveview_result)
 
-    # Implement advanced ETS caching for 127 OSINT tools
+    # Implement advanced ETS caching for 157 OSINT tools
     Mix.shell().info("  🎯 Implementing advanced ETS caching...")
     ets_result = implement_advanced_ets_caching()
     results = Map.put(results, :ets_caching, ets_result)
@@ -967,7 +967,7 @@ defmodule Mix.Tasks.Performance.Hardening do
 
   defp implement_advanced_ets_caching do
     %{
-      osint_tools_cached: 127,
+      osint_tools_cached: 157,
       cache_hit_rate: 95.0,
       lookup_time_ms: 0.8,
       estimated_improvement: 40.0

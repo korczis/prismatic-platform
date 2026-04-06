@@ -3,7 +3,7 @@ defmodule PrismaticWeb.OsintApiController do
   REST API controller for OSINT (Open Source Intelligence) operations.
 
   Provides comprehensive HTTP endpoints for managing and executing OSINT investigations,
-  including integration with 127+ self-registering OSINT adapters and investigation
+  including integration with 157+ self-registering OSINT adapters and investigation
   orchestration across multiple intelligence sources.
 
   ## Key Functionality

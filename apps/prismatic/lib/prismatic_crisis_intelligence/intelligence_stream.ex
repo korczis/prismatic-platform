@@ -1,6 +1,6 @@
 defmodule PrismaticCrisisIntelligence.IntelligenceStream do
   @moduledoc """
-  Real-time intelligence stream coordinator managing 127 OSINT tools
+  Real-time intelligence stream coordinator managing 157 OSINT tools
   for continuous threat landscape monitoring and crisis prediction.
 
   Provides real-time intelligence correlation, pattern detection, and
@@ -8,7 +8,7 @@ defmodule PrismaticCrisisIntelligence.IntelligenceStream do
 
   ## Features
 
-  - Real-time coordination of 127 self-registering OSINT tools
+  - Real-time coordination of 157 self-registering OSINT tools
   - Continuous threat landscape monitoring
   - Pattern detection using sliding window analysis
   - Crisis threshold monitoring with automated alerts

@@ -32,7 +32,7 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
 
   @workflow_stages [
     %{key: :input, label: "Entity Input", description: "Define target entity and scope"},
-    %{key: :osint, label: "OSINT Execution", description: "Intelligence gathering across 127 tools"},
+    %{key: :osint, label: "OSINT Execution", description: "Intelligence gathering across 157 tools"},
     %{key: :enrichment, label: "DD Enrichment", description: "Entity loading and data normalization"},
     %{key: :analysis, label: "Academy Analysis", description: "Case generation and learning creation"},
     %{key: :synthesis, label: "Evidence Synthesis", description: "Cross-system findings integration"}

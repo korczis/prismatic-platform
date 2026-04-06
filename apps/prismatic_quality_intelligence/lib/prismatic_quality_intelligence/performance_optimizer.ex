@@ -3,7 +3,7 @@ defmodule PrismaticQualityIntelligence.PerformanceOptimizer do
   Advanced Performance Optimizer with automated optimization strategies.
 
   This module provides intelligent performance optimization capabilities:
-  - Automated ETS cache optimization for 127 OSINT tools
+  - Automated ETS cache optimization for 157 OSINT tools
   - PostgreSQL query optimization with smart indexing
   - Redis-backed session storage with <10ms access
   - Memory leak detection and prevention

@@ -4,10 +4,10 @@ defmodule PrismaticWeb.MCPAgentController do
 
   Provides endpoints for:
   - Invoking specialized agents with tasks
-  - Listing all available agents (180+ specialists)
+  - Listing all available agents (550+ specialists)
   - Retrieving agent metadata
 
-  The Prismatic Platform includes 180+ specialized agents organized into:
+  The Prismatic Platform includes 550+ specialized agents organized into:
   - Strategic Command (Supreme Commander, Tactical Command)
   - Domain Specialists (OSINT, Legal, Financial, Crypto, etc.)
   - Elite Commandos (Search & Destroy, Hit & Run, Rapid Response)
@@ -136,7 +136,7 @@ defmodule PrismaticWeb.MCPAgentController do
   @doc """
   List all available agents.
 
-  Returns metadata for all 180+ specialized agents in the Prismatic Platform,
+  Returns metadata for all 550+ specialized agents in the Prismatic Platform,
   organized by domain, authority level, and capabilities.
 
   ## Response
@@ -160,7 +160,7 @@ defmodule PrismaticWeb.MCPAgentController do
   """
   operation(:agent_list,
     summary: "List all available agents",
-    description: "Get list of all 180+ specialized agents with metadata",
+    description: "Get list of all 550+ specialized agents with metadata",
     responses: [
       ok: {"Agents list retrieved successfully", "application/json", %OpenApiSpex.Schema{type: :object}}
     ]

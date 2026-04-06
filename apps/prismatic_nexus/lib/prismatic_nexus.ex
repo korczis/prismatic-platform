@@ -4,7 +4,7 @@ defmodule PrismaticNexus do
 
   PrismaticNexus provides a canonical entity model with full provenance tracking,
   deterministic identity generation, and evidence chain management. It serves as
-  the single source of truth for all entities discovered across 127+ OSINT adapters.
+  the single source of truth for all entities discovered across 157+ OSINT adapters.
 
   ## Core Concepts
 

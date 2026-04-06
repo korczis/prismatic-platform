@@ -10,7 +10,7 @@ defmodule PrismaticWeb.SocialMeta do
     title: "Prismatic - CFO-Grade Cyber Risk Quantification",
     description:
       "Structured risk scoring from external signals with full audit trails. " <>
-        "127 OSINT sources, behavioral anomaly detection, and evidence-based compliance " <>
+        "157 OSINT sources, behavioral anomaly detection, and evidence-based compliance " <>
         "for NIS2, ZKB, and SOC 2. Trusted by CISOs and compliance teams.",
     image: "/images/og-image.png",
     type: "website",
@@ -24,7 +24,7 @@ defmodule PrismaticWeb.SocialMeta do
       title: "Prismatic - CFO-Grade Cyber Risk Quantification",
       description:
         "Turn external exposure into auditable risk scores your board can act on. " <>
-          "127 OSINT sources, behavioral anomaly detection via Kolmogorov-Smirnov tests, " <>
+          "157 OSINT sources, behavioral anomaly detection via Kolmogorov-Smirnov tests, " <>
           "and audit-ready evidence for NIS2, ZKB, and SOC 2 compliance.",
       type: "website"
     },
@@ -143,9 +143,9 @@ defmodule PrismaticWeb.SocialMeta do
       type: "website"
     },
     "/osint/toolbox" => %{
-      title: "OSINT Toolbox - 127 Intelligence Tools - Prismatic",
+      title: "OSINT Toolbox - 157+ Intelligence Tools - Prismatic",
       description:
-        "Self-registering OSINT toolkit with 127 intelligence adapters across Czech, Global, " <>
+        "Self-registering OSINT toolkit with 157+ intelligence adapters across Czech, Global, " <>
           "Sanctions, and EU registries. Real API execution with streaming results and audit trails.",
       type: "website"
     },

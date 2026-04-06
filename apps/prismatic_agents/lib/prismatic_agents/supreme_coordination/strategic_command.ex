@@ -14,7 +14,7 @@ defmodule PrismaticAgents.SupremeCoordination.StrategicCommand do
   ## Capabilities
 
   - **Strategic Planning**: Long-term mission planning and roadmap development
-  - **Multi-Agent Orchestration**: Coordinate 180+ specialized agents
+  - **Multi-Agent Orchestration**: Coordinate 550+ specialized agents
   - **Resource Allocation**: Unlimited resource distribution authority
   - **Mission Planning**: Impossible mission decomposition and execution plans
   - **Risk Assessment**: Strategic risk analysis and mitigation planning

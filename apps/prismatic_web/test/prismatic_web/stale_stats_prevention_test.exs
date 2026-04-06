@@ -48,6 +48,14 @@ defmodule PrismaticWeb.StaleStatsPreventionTest do
              "Found fake Quality Score in #{length(violations)} file(s):\n" <>
                format_violations(violations)
     end
+
+    test "no UI files contain stale OSINT adapter count '127+'" do
+      violations = scan_for_pattern(~r/127\+/, "127+ (stale OSINT adapter count, actual 157+)")
+
+      assert violations == [],
+             "Found stale '127+' OSINT count in #{length(violations)} file(s):\n" <>
+               format_violations(violations)
+    end
   end
 
   # Scan lib/ for a pattern, returning list of {file, line_number, line_content}

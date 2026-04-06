@@ -3,7 +3,7 @@ defmodule Prismatic.MCP.AgentInvoker do
   MCP Agent Invoker - Delegates tasks to specialized agents.
 
   Provides a bridge between MCP inter-instance communication and the
-  Prismatic Platform's 180+ specialized agents.
+  Prismatic Platform's 550+ specialized agents.
 
   ## Agent Categories
 
@@ -12,7 +12,7 @@ defmodule Prismatic.MCP.AgentInvoker do
   - **OSINT Specialists**: osint_intelligence_operative, osint_shodan_specialist, osint_censys_specialist
   - **Intelligence Commanders**: cyber_threat_intelligence_commander, financial_intelligence_commander
   - **Tactical Squads**: alpha_squad_critical_ops, bravo_squad_intelligence
-  - **Specialized Agents**: 180+ agents across all domains
+  - **Specialized Agents**: 550+ agents across all domains
 
   ## Examples
 

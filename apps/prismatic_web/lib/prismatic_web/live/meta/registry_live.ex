@@ -3,7 +3,7 @@ defmodule PrismaticWeb.Meta.RegistryLive do
   Unified Meta-Registry Dashboard LiveView at /meta/registry.
 
   Provides a real-time view of all 700+ registered platform entities across:
-  - OSINT Tools (127+)
+  - OSINT Tools (157+)
   - Academy Topics (20)
   - DD Sources (4+)
 

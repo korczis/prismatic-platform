@@ -59,7 +59,7 @@ defmodule PrismaticCrisisIntelligence.BriefingGenerator do
   - **Intelligence Stream** - Consumes data from PrismaticCrisisIntelligence.IntelligenceStream
   - **Response Orchestrator** - Provides briefings for PrismaticCrisisIntelligence.ResponseOrchestrator
   - **Crisis Predictor** - Incorporates predictions from PrismaticCrisisIntelligence.CrisisPredictor
-  - **OSINT System** - Integrates intelligence from 127 OSINT tools
+  - **OSINT System** - Integrates intelligence from 157 OSINT tools
   - **Power Graph** - Leverages network analysis for impact assessment
   """
 

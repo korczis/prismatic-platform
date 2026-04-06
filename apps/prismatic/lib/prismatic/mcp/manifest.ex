@@ -613,7 +613,7 @@ defmodule Prismatic.MCP.Manifest do
 
   Provides comprehensive metadata about .claude directory resources including:
   - Commands registry (slash commands)
-  - Agents registry (180+ specialized agents)
+  - Agents registry (550+ specialized agents)
   - Knowledge base (835+ documents)
   - OSINT sources (27K+ sources)
   """

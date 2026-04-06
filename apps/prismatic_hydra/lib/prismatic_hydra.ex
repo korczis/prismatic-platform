@@ -3,7 +3,7 @@ defmodule PrismaticHydra do
   Continuous Intelligence Pipeline for the Prismatic Platform.
 
   PrismaticHydra provides the infrastructure for continuous, scheduled
-  intelligence gathering across 127+ OSINT adapters. It bridges the gap
+  intelligence gathering across 157+ OSINT adapters. It bridges the gap
   between raw adapter capabilities and the unified entity model in PrismaticNexus.
 
   ## Core Concepts
@@ -19,7 +19,7 @@ defmodule PrismaticHydra do
 
   ### Bridge Layer
 
-  - `PrismaticHydra.Bridge.AdapterRegistry` - Discovers and catalogs all 127+ adapters
+  - `PrismaticHydra.Bridge.AdapterRegistry` - Discovers and catalogs all 157+ adapters
   - `PrismaticHydra.Bridge.AdapterSpec` - Adapter metadata and capability description
 
   ### Schedule Layer
