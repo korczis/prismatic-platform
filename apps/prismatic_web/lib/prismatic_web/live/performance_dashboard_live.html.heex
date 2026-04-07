@@ -1,10 +1,10 @@
 <div class="min-h-screen bg-gray-900 text-gray-100">
   <!-- Header -->
   <div class="bg-gray-800 border-b border-gray-700">
-    <div class="px-6 py-4">
+    <div class="px-4 sm:px-6 py-4">
       <div class="flex items-center justify-between">
         <div>
-          <h1 class="text-2xl font-bold text-white">Performance Dashboard</h1>
+          <h1 class="text-xl sm:text-2xl font-bold text-white">Performance Dashboard</h1>
           <p class="text-sm text-gray-400 mt-1">NO MERCY Performance Monitoring</p>
         </div>
         <div class="flex items-center space-x-4">
@@ -22,15 +22,15 @@
   </div>
   
 <!-- Main Content -->
-  <div class="px-6 py-6 space-y-6">
+  <div class="px-4 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-6">
     <!-- Quick Actions & Status -->
-    <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
       <!-- Performance Score Card -->
-      <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+      <div class="bg-gray-800 rounded-lg p-4 sm:p-6 border border-gray-700">
         <div class="flex items-center justify-between">
           <div>
             <h3 class="text-lg font-semibold text-white">Performance Score</h3>
-            <div class="text-3xl font-bold mt-2">{Float.round(@performance_score, 1)}%</div>
+            <div class="text-2xl sm:text-3xl font-bold mt-2">{Float.round(@performance_score, 1)}%</div>
             <div class={"text-sm mt-1 #{score_status_color(@performance_score)}"}>
               {score_status_text(@performance_score)}
             </div>
@@ -42,11 +42,11 @@
       </div>
       
 <!-- Memory Usage -->
-      <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+      <div class="bg-gray-800 rounded-lg p-4 sm:p-6 border border-gray-700">
         <div class="flex items-center justify-between">
           <div>
             <h3 class="text-lg font-semibold text-white">Memory Usage</h3>
-            <div class="text-3xl font-bold mt-2">{@current_metrics.memory_mb}MB</div>
+            <div class="text-2xl sm:text-3xl font-bold mt-2">{@current_metrics.memory_mb}MB</div>
             <div class={"text-sm mt-1 #{memory_trend_color(@memory_trend)}"}>
               {memory_trend_text(@memory_trend)}
             </div>
@@ -58,11 +58,11 @@
       </div>
       
 <!-- Active Violations -->
-      <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+      <div class="bg-gray-800 rounded-lg p-4 sm:p-6 border border-gray-700">
         <div class="flex items-center justify-between">
           <div>
             <h3 class="text-lg font-semibold text-white">Violations</h3>
-            <div class="text-3xl font-bold mt-2">{length(@violations)}</div>
+            <div class="text-2xl sm:text-3xl font-bold mt-2">{length(@violations)}</div>
             <div class="text-sm mt-1 text-gray-400">
               <%= if @violations != [] do %>
                 <span class="text-red-400">Active Issues</span>
@@ -78,11 +78,11 @@
       </div>
       
 <!-- Process Count -->
-      <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+      <div class="bg-gray-800 rounded-lg p-4 sm:p-6 border border-gray-700">
         <div class="flex items-center justify-between">
           <div>
             <h3 class="text-lg font-semibold text-white">Processes</h3>
-            <div class="text-3xl font-bold mt-2">{@current_metrics.process_count}</div>
+            <div class="text-2xl sm:text-3xl font-bold mt-2">{@current_metrics.process_count}</div>
             <div class="text-sm mt-1 text-gray-400">
               Scheduler: {Float.round(@current_metrics.scheduler_utilization, 1)}%
             </div>
@@ -95,9 +95,9 @@
     </div>
     
 <!-- Performance Metrics Grid -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
       <!-- Page Load Performance -->
-      <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+      <div class="bg-gray-800 rounded-lg p-4 sm:p-6 border border-gray-700">
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-lg font-semibold text-white">Page Loads</h3>
           <div class={"px-2 py-1 rounded text-xs font-medium #{metric_status_class(@current_metrics.page_load_ms, @performance_thresholds.page_load_ms)}"}>
@@ -119,7 +119,7 @@
       </div>
       
 <!-- LiveView Performance -->
-      <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+      <div class="bg-gray-800 rounded-lg p-4 sm:p-6 border border-gray-700">
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-lg font-semibold text-white">LiveView Mounts</h3>
           <div class={"px-2 py-1 rounded text-xs font-medium #{metric_status_class(@current_metrics.liveview_mount_ms, @performance_thresholds.liveview_mount_ms)}"}>
@@ -144,7 +144,7 @@
       </div>
       
 <!-- API Performance -->
-      <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+      <div class="bg-gray-800 rounded-lg p-4 sm:p-6 border border-gray-700">
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-lg font-semibold text-white">API Responses</h3>
           <div class={"px-2 py-1 rounded text-xs font-medium #{metric_status_class(@current_metrics.api_response_ms, @performance_thresholds.api_response_ms)}"}>
@@ -169,7 +169,7 @@
       </div>
       
 <!-- OSINT Performance -->
-      <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+      <div class="bg-gray-800 rounded-lg p-4 sm:p-6 border border-gray-700">
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-lg font-semibold text-white">OSINT Execution</h3>
           <div class={"px-2 py-1 rounded text-xs font-medium #{metric_status_class(@current_metrics.osint_execution_ms, @performance_thresholds.osint_execution_ms)}"}>
@@ -196,7 +196,7 @@
       </div>
       
 <!-- Database Performance -->
-      <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+      <div class="bg-gray-800 rounded-lg p-4 sm:p-6 border border-gray-700">
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-lg font-semibold text-white">Database Queries</h3>
           <div class={"px-2 py-1 rounded text-xs font-medium #{metric_status_class(@current_metrics.database_query_ms, @performance_thresholds.database_query_ms)}"}>
@@ -221,7 +221,7 @@
       </div>
       
 <!-- ETS Performance -->
-      <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+      <div class="bg-gray-800 rounded-lg p-4 sm:p-6 border border-gray-700">
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-lg font-semibold text-white">ETS Access</h3>
           <div class={"px-2 py-1 rounded text-xs font-medium #{metric_status_class(@current_metrics.ets_access_ms, @performance_thresholds.ets_access_ms)}"}>
@@ -250,7 +250,7 @@
       <div class="px-6 py-4 border-b border-gray-700">
         <h3 class="text-lg font-semibold text-white">Performance Optimization</h3>
       </div>
-      <div class="p-6">
+      <div class="p-4 sm:p-6">
         <%= if @optimization_status.running do %>
           <div class="bg-blue-900/50 border border-blue-700 rounded-lg p-4 mb-6">
             <div class="flex items-center space-x-3">
@@ -363,14 +363,14 @@
     
 <!-- Violations & Bottlenecks -->
     <%= if @violations != [] or @bottlenecks != [] do %>
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <!-- Active Violations -->
         <%= if @violations != [] do %>
           <div class="bg-red-900/20 border border-red-700 rounded-lg">
             <div class="px-6 py-4 border-b border-red-700">
               <h3 class="text-lg font-semibold text-white">Active Violations</h3>
             </div>
-            <div class="p-6">
+            <div class="p-4 sm:p-6">
               <div class="space-y-4">
                 <%= for violation <- Enum.take(@violations, 5) do %>
                   <div class="flex items-start space-x-3">
@@ -397,7 +397,7 @@
             <div class="px-6 py-4 border-b border-yellow-700">
               <h3 class="text-lg font-semibold text-white">Performance Bottlenecks</h3>
             </div>
-            <div class="p-6">
+            <div class="p-4 sm:p-6">
               <div class="space-y-4">
                 <%= for bottleneck <- @bottlenecks do %>
                   <div class="flex items-start space-x-3">
@@ -422,7 +422,7 @@
       <div class="px-6 py-4 border-b border-gray-700">
         <h3 class="text-lg font-semibold text-white">Real-time Performance Trends</h3>
       </div>
-      <div class="p-6">
+      <div class="p-4 sm:p-6">
         <div class="h-64 bg-gray-900 rounded-lg flex items-center justify-center">
           <canvas id="performance-chart" width="800" height="400" class="max-w-full max-h-full"></canvas>
         </div>

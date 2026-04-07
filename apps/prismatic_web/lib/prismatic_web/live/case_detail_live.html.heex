@@ -1,4 +1,4 @@
-<div class="space-y-6">
+<div class="space-y-4 sm:space-y-6">
   <!-- Breadcrumbs -->
   <nav class="flex" aria-label="Breadcrumb">
     <ol class="inline-flex items-center space-x-1 md:space-x-3">
@@ -68,11 +68,11 @@
   </nav>
   
 <!-- Case Header -->
-  <div class="bg-white/[0.03] shadow rounded-lg p-6">
+  <div class="bg-white/[0.03] shadow rounded-lg p-4 sm:p-6">
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
       <div class="flex-1">
         <div class="flex items-center gap-3 mb-2">
-          <h1 class="text-2xl font-bold text-white">{@case.identifier}</h1>
+          <h1 class="text-xl sm:text-2xl font-bold text-white">{@case.identifier}</h1>
           <span class={[
             "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
             status_badge_class(@case.status)
@@ -87,7 +87,7 @@
           </span>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 text-sm text-gray-400">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm text-gray-400">
           <div>
             <span class="font-medium">Type:</span>
             <span class="ml-2">{format_identifier_type(@case.identifier_type)}</span>
@@ -200,7 +200,7 @@
         </div>
       </div>
 
-      <div class="p-6">
+      <div class="p-4 sm:p-6">
         <%= if @ares_status.has_ares_data do %>
           <!-- ARES Data Available -->
           <div class="space-y-4">
@@ -336,7 +336,7 @@
       <p class="text-sm text-gray-400 mt-1">View all investigation runs for this case</p>
     </div>
 
-    <div class="p-6">
+    <div class="p-4 sm:p-6">
       <%= if @runs == [] do %>
         <!-- Empty State -->
         <div class="text-center py-12">
@@ -504,7 +504,7 @@
   
 <!-- Case Metadata (if any) -->
   <%= if @case.metadata && map_size(@case.metadata) > 0 do %>
-    <div class="bg-white/[0.03] shadow rounded-lg p-6">
+    <div class="bg-white/[0.03] shadow rounded-lg p-4 sm:p-6">
       <h3 class="text-lg font-semibold text-white mb-4">Additional Information</h3>
       <div class="bg-white/[0.03] rounded-lg p-4">
         <pre class="text-sm text-gray-300 whitespace-pre-wrap"><%= Jason.encode!(@case.metadata, pretty: true) %></pre>

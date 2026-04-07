@@ -161,52 +161,54 @@
       </div>
 
       <div class="bg-gray-800 rounded-xl overflow-hidden">
-        <table class="w-full">
-          <thead class="bg-gray-700">
-            <tr>
-              <th class="px-6 py-4 text-left text-sm font-medium text-gray-300">Feature</th>
-              <th class="px-6 py-4 text-center text-sm font-medium text-gray-300">TypeScript</th>
-              <th class="px-6 py-4 text-center text-sm font-medium text-gray-300">Python</th>
-              <th class="px-6 py-4 text-center text-sm font-medium text-gray-300">Elixir</th>
-              <th class="px-6 py-4 text-center text-sm font-medium text-gray-300">Go</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-gray-700">
-            <%= for feature <- @feature_matrix do %>
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead class="bg-gray-700">
               <tr>
-                <td class="px-6 py-4 text-sm font-medium text-white">{feature.feature}</td>
-                <td class="px-6 py-4 text-center">
-                  <%= if feature.typescript do %>
-                    <.icon name="hero-check-circle" class="w-5 h-5 text-green-500 mx-auto" />
-                  <% else %>
-                    <.icon name="hero-x-circle" class="w-5 h-5 text-gray-500 mx-auto" />
-                  <% end %>
-                </td>
-                <td class="px-6 py-4 text-center">
-                  <%= if feature.python do %>
-                    <.icon name="hero-check-circle" class="w-5 h-5 text-green-500 mx-auto" />
-                  <% else %>
-                    <.icon name="hero-x-circle" class="w-5 h-5 text-gray-500 mx-auto" />
-                  <% end %>
-                </td>
-                <td class="px-6 py-4 text-center">
-                  <%= if feature.elixir do %>
-                    <.icon name="hero-check-circle" class="w-5 h-5 text-green-500 mx-auto" />
-                  <% else %>
-                    <.icon name="hero-x-circle" class="w-5 h-5 text-gray-500 mx-auto" />
-                  <% end %>
-                </td>
-                <td class="px-6 py-4 text-center">
-                  <%= if feature.go do %>
-                    <.icon name="hero-check-circle" class="w-5 h-5 text-green-500 mx-auto" />
-                  <% else %>
-                    <.icon name="hero-x-circle" class="w-5 h-5 text-gray-500 mx-auto" />
-                  <% end %>
-                </td>
+                <th class="px-6 py-4 text-left text-sm font-medium text-gray-300">Feature</th>
+                <th class="px-6 py-4 text-center text-sm font-medium text-gray-300">TypeScript</th>
+                <th class="px-6 py-4 text-center text-sm font-medium text-gray-300">Python</th>
+                <th class="px-6 py-4 text-center text-sm font-medium text-gray-300">Elixir</th>
+                <th class="px-6 py-4 text-center text-sm font-medium text-gray-300">Go</th>
               </tr>
-            <% end %>
-          </tbody>
-        </table>
+            </thead>
+            <tbody class="divide-y divide-gray-700">
+              <%= for feature <- @feature_matrix do %>
+                <tr>
+                  <td class="px-6 py-4 text-sm font-medium text-white">{feature.feature}</td>
+                  <td class="px-6 py-4 text-center">
+                    <%= if feature.typescript do %>
+                      <.icon name="hero-check-circle" class="w-5 h-5 text-green-500 mx-auto" />
+                    <% else %>
+                      <.icon name="hero-x-circle" class="w-5 h-5 text-gray-500 mx-auto" />
+                    <% end %>
+                  </td>
+                  <td class="px-6 py-4 text-center">
+                    <%= if feature.python do %>
+                      <.icon name="hero-check-circle" class="w-5 h-5 text-green-500 mx-auto" />
+                    <% else %>
+                      <.icon name="hero-x-circle" class="w-5 h-5 text-gray-500 mx-auto" />
+                    <% end %>
+                  </td>
+                  <td class="px-6 py-4 text-center">
+                    <%= if feature.elixir do %>
+                      <.icon name="hero-check-circle" class="w-5 h-5 text-green-500 mx-auto" />
+                    <% else %>
+                      <.icon name="hero-x-circle" class="w-5 h-5 text-gray-500 mx-auto" />
+                    <% end %>
+                  </td>
+                  <td class="px-6 py-4 text-center">
+                    <%= if feature.go do %>
+                      <.icon name="hero-check-circle" class="w-5 h-5 text-green-500 mx-auto" />
+                    <% else %>
+                      <.icon name="hero-x-circle" class="w-5 h-5 text-gray-500 mx-auto" />
+                    <% end %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   </section>

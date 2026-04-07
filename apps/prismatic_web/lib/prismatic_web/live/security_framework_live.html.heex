@@ -278,44 +278,46 @@
       </div>
 
       <div class="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
-        <table class="w-full">
-          <thead class="bg-gray-700">
-            <tr>
-              <th class="px-6 py-4 text-left text-sm font-medium text-gray-300">Scan Type</th>
-              <th class="px-6 py-4 text-center text-sm font-medium text-gray-300">Status</th>
-              <th class="px-6 py-4 text-center text-sm font-medium text-gray-300">Items Checked</th>
-              <th class="px-6 py-4 text-center text-sm font-medium text-gray-300">Issues</th>
-              <th class="px-6 py-4 text-center text-sm font-medium text-gray-300">Last Scan</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-gray-700">
-            <%= for result <- @scan_results do %>
-              <tr class="hover:bg-gray-700/50">
-                <td class="px-6 py-4 text-sm font-medium text-white">{result.type}</td>
-                <td class="px-6 py-4 text-center">
-                  <span class={"inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium #{if result.status == "passed", do: "bg-green-500/10 text-green-400", else: "bg-amber-500/10 text-amber-400"}"}>
-                    {String.upcase(result.status)}
-                  </span>
-                </td>
-                <td class="px-6 py-4 text-center text-sm text-gray-300">
-                  {cond do
-                    Map.has_key?(result, :files_scanned) -> result.files_scanned
-                    Map.has_key?(result, :dependencies_checked) -> result.dependencies_checked
-                    Map.has_key?(result, :endpoints_tested) -> result.endpoints_tested
-                    Map.has_key?(result, :policies_checked) -> result.policies_checked
-                    true -> "N/A"
-                  end}
-                </td>
-                <td class="px-6 py-4 text-center text-sm">
-                  <span class={"font-medium #{if result.issues_found == 0, do: "text-green-400", else: "text-amber-400"}"}>
-                    {result.issues_found}
-                  </span>
-                </td>
-                <td class="px-6 py-4 text-center text-sm text-gray-400">{result.last_scan}</td>
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead class="bg-gray-700">
+              <tr>
+                <th class="px-6 py-4 text-left text-sm font-medium text-gray-300">Scan Type</th>
+                <th class="px-6 py-4 text-center text-sm font-medium text-gray-300">Status</th>
+                <th class="px-6 py-4 text-center text-sm font-medium text-gray-300">Items Checked</th>
+                <th class="px-6 py-4 text-center text-sm font-medium text-gray-300">Issues</th>
+                <th class="px-6 py-4 text-center text-sm font-medium text-gray-300">Last Scan</th>
               </tr>
-            <% end %>
-          </tbody>
-        </table>
+            </thead>
+            <tbody class="divide-y divide-gray-700">
+              <%= for result <- @scan_results do %>
+                <tr class="hover:bg-gray-700/50">
+                  <td class="px-6 py-4 text-sm font-medium text-white">{result.type}</td>
+                  <td class="px-6 py-4 text-center">
+                    <span class={"inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium #{if result.status == "passed", do: "bg-green-500/10 text-green-400", else: "bg-amber-500/10 text-amber-400"}"}>
+                      {String.upcase(result.status)}
+                    </span>
+                  </td>
+                  <td class="px-6 py-4 text-center text-sm text-gray-300">
+                    {cond do
+                      Map.has_key?(result, :files_scanned) -> result.files_scanned
+                      Map.has_key?(result, :dependencies_checked) -> result.dependencies_checked
+                      Map.has_key?(result, :endpoints_tested) -> result.endpoints_tested
+                      Map.has_key?(result, :policies_checked) -> result.policies_checked
+                      true -> "N/A"
+                    end}
+                  </td>
+                  <td class="px-6 py-4 text-center text-sm">
+                    <span class={"font-medium #{if result.issues_found == 0, do: "text-green-400", else: "text-amber-400"}"}>
+                      {result.issues_found}
+                    </span>
+                  </td>
+                  <td class="px-6 py-4 text-center text-sm text-gray-400">{result.last_scan}</td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
       </div>
 
       <div class="mt-6 flex justify-center gap-4">

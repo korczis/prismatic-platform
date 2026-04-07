@@ -7,7 +7,12 @@
     </div>
     
 <!-- Grid Pattern Overlay -->
-    <div class="absolute inset-0 bg-grid-pattern opacity-5"></div>
+    <!-- FLLM:CSS_OK — no Tailwind equivalent for background-image grid pattern -->
+    <div
+      class="absolute inset-0 opacity-5"
+      style="background-image: linear-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.1) 1px, transparent 1px); background-size: 20px 20px;"
+    >
+    </div>
 
     <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
       <!-- Executive Header -->
@@ -25,56 +30,56 @@
 <!-- Key Metrics Bar -->
         <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-4 max-w-6xl mx-auto mb-12">
           <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl p-4 hover:bg-white/10 transition-all duration-300">
-            <div class={"text-2xl font-bold text-blue-400 #{if @animated, do: "animate-count-up", else: "opacity-0"}"}>
+            <div class={"text-2xl font-bold text-blue-400 #{if @animated, do: "transition-opacity duration-500 ease-in-out", else: "opacity-0"}"}>
               {@executive_metrics.compliance_score}
             </div>
             <div class="text-xs text-gray-400 mt-1">Compliance Score</div>
           </div>
 
           <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl p-4 hover:bg-white/10 transition-all duration-300">
-            <div class={"text-2xl font-bold text-emerald-400 #{if @animated, do: "animate-count-up", else: "opacity-0"}"}>
+            <div class={"text-2xl font-bold text-emerald-400 #{if @animated, do: "transition-opacity duration-500 ease-in-out", else: "opacity-0"}"}>
               {@executive_metrics.risk_reduction}
             </div>
             <div class="text-xs text-gray-400 mt-1">Risk Reduction</div>
           </div>
 
           <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl p-4 hover:bg-white/10 transition-all duration-300">
-            <div class={"text-2xl font-bold text-purple-400 #{if @animated, do: "animate-count-up", else: "opacity-0"}"}>
+            <div class={"text-2xl font-bold text-purple-400 #{if @animated, do: "transition-opacity duration-500 ease-in-out", else: "opacity-0"}"}>
               {@executive_metrics.agent_efficiency}
             </div>
             <div class="text-xs text-gray-400 mt-1">AI Agents</div>
           </div>
 
           <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl p-4 hover:bg-white/10 transition-all duration-300">
-            <div class={"text-2xl font-bold text-orange-400 #{if @animated, do: "animate-count-up", else: "opacity-0"}"}>
+            <div class={"text-2xl font-bold text-orange-400 #{if @animated, do: "transition-opacity duration-500 ease-in-out", else: "opacity-0"}"}>
               {@executive_metrics.market_coverage}
             </div>
             <div class="text-xs text-gray-400 mt-1">OSINT Sources</div>
           </div>
 
           <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl p-4 hover:bg-white/10 transition-all duration-300">
-            <div class={"text-2xl font-bold text-cyan-400 #{if @animated, do: "animate-count-up", else: "opacity-0"}"}>
+            <div class={"text-2xl font-bold text-cyan-400 #{if @animated, do: "transition-opacity duration-500 ease-in-out", else: "opacity-0"}"}>
               {@executive_metrics.automation_rate}
             </div>
             <div class="text-xs text-gray-400 mt-1">Automation Rate</div>
           </div>
 
           <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl p-4 hover:bg-white/10 transition-all duration-300">
-            <div class={"text-2xl font-bold text-red-400 #{if @animated, do: "animate-count-up", else: "opacity-0"}"}>
+            <div class={"text-2xl font-bold text-red-400 #{if @animated, do: "transition-opacity duration-500 ease-in-out", else: "opacity-0"}"}>
               {@executive_metrics.decision_speed}
             </div>
             <div class="text-xs text-gray-400 mt-1">Decision Speed</div>
           </div>
 
           <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl p-4 hover:bg-white/10 transition-all duration-300">
-            <div class={"text-2xl font-bold text-indigo-400 #{if @animated, do: "animate-count-up", else: "opacity-0"}"}>
+            <div class={"text-2xl font-bold text-indigo-400 #{if @animated, do: "transition-opacity duration-500 ease-in-out", else: "opacity-0"}"}>
               {@executive_metrics.revenue_pipeline}
             </div>
             <div class="text-xs text-gray-400 mt-1">Revenue Pipeline</div>
           </div>
 
           <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl p-4 hover:bg-white/10 transition-all duration-300">
-            <div class={"text-2xl font-bold text-teal-400 #{if @animated, do: "animate-count-up", else: "opacity-0"}"}>
+            <div class={"text-2xl font-bold text-teal-400 #{if @animated, do: "transition-opacity duration-500 ease-in-out", else: "opacity-0"}"}>
               {@executive_metrics.audit_readiness}
             </div>
             <div class="text-xs text-gray-400 mt-1">Audit Readiness</div>
@@ -161,7 +166,7 @@
   document.addEventListener('DOMContentLoaded', function() {
     // Animate metrics counting up
     const animateCounters = () => {
-      const counters = document.querySelectorAll('.animate-count-up');
+      const counters = document.querySelectorAll('.transition-opacity.duration-500.ease-in-out');
       counters.forEach(counter => {
         const target = counter.textContent;
         const isPercentage = target.includes('%');
@@ -194,40 +199,3 @@
     setTimeout(animateCounters, 500);
   });
 </script>
-
-<style>
-  .bg-grid-pattern {
-    background-image:
-      linear-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
-    background-size: 20px 20px;
-  }
-
-  .animate-count-up {
-    transition: opacity 0.5s ease-in-out;
-  }
-
-  @keyframes slideInUp {
-    from {
-      opacity: 0;
-      transform: translateY(30px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  .animate-slide-in-up {
-    animation: slideInUp 0.6s ease-out forwards;
-  }
-
-  @keyframes float {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-10px); }
-  }
-
-  .animate-float {
-    animation: float 6s ease-in-out infinite;
-  }
-</style>

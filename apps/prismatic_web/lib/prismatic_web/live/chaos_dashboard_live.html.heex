@@ -1,7 +1,7 @@
-<div class="p-4 sm:p-6 space-y-6">
+<div class="p-4 sm:p-6 space-y-4 sm:space-y-6">
   <!-- Header -->
   <div class="mb-8">
-    <h1 class="text-3xl font-bold text-white mb-2">
+    <h1 class="text-2xl sm:text-3xl font-bold text-white mb-2">
       Chaos Engineering Dashboard
     </h1>
     <p class="text-gray-400">
@@ -14,7 +14,7 @@
     <h2 class="text-xl font-semibold text-white mb-4">
       System Health Gates
     </h2>
-    <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
       <%= for {gate, status} <- @health_gates do %>
         <div class="bg-white/[0.03] rounded-lg p-4 shadow-lg">
           <div class="flex items-center justify-between">
@@ -63,7 +63,7 @@
       <h2 class="text-xl font-semibold text-white mb-4">
         ResilienceScore Summary
       </h2>
-      <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white/[0.03] rounded-lg p-4 shadow-lg">
           <p class="text-sm font-medium text-gray-400">Mean Score</p>
           <p class="text-2xl font-bold text-white">
@@ -97,9 +97,9 @@
     <h2 class="text-xl font-semibold text-white mb-4">
       Manual Chaos Injection
     </h2>
-    <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg">
+    <div class="bg-white/[0.03] rounded-lg p-4 sm:p-6 shadow-lg">
       <form phx-submit="inject_chaos">
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
           <!-- Layer Selection -->
           <div>
             <label class="block text-sm font-medium text-gray-300 mb-2">
@@ -205,7 +205,7 @@
       <h2 class="text-xl font-semibold text-white mb-4">
         Grade Distribution
       </h2>
-      <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
         <%= for {grade, count} <- @aggregate_stats.grade_distribution do %>
           <div class={"rounded-lg shadow p-4 #{grade_color(grade)}"}>
             <p class="text-sm font-medium capitalize">{grade}</p>
@@ -223,57 +223,59 @@
         Active Chaos Injections
       </h2>
       <div class="bg-white/[0.03] rounded-lg shadow overflow-hidden">
-        <table class="w-full text-sm text-left text-gray-400">
-          <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
-            <tr>
-              <th scope="col" class="px-6 py-3">ID</th>
-              <th scope="col" class="px-6 py-3">Layer</th>
-              <th scope="col" class="px-6 py-3">Severity</th>
-              <th scope="col" class="px-6 py-3">Strategy</th>
-              <th scope="col" class="px-6 py-3">Status</th>
-              <th scope="col" class="px-6 py-3">Started</th>
-            </tr>
-          </thead>
-          <tbody>
-            <%= for injection <- Enum.take(@active_injections, 10) do %>
-              <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5">
-                <td class="px-6 py-4 font-mono text-xs">
-                  {String.slice(injection.id, 0..7)}
-                </td>
-                <td class="px-6 py-4 capitalize">
-                  {injection.data.layer}
-                </td>
-                <td class="px-6 py-4">
-                  <span class={
-                    case injection.data.severity do
-                      :low ->
-                        "bg-green-500/10 text-green-300 text-xs font-medium px-2.5 py-0.5 rounded "
-
-                      :medium ->
-                        "bg-yellow-500/10 text-yellow-300 text-xs font-medium px-2.5 py-0.5 rounded "
-
-                      :high ->
-                        "bg-red-500/10 text-red-300 text-xs font-medium px-2.5 py-0.5 rounded "
-                    end
-                  }>
-                    {injection.data.severity}
-                  </span>
-                </td>
-                <td class="px-6 py-4 capitalize">
-                  {injection.data.strategy}
-                </td>
-                <td class="px-6 py-4">
-                  <span class="bg-blue-500/10 text-blue-300 text-xs font-medium px-2.5 py-0.5 rounded ">
-                    Active
-                  </span>
-                </td>
-                <td class="px-6 py-4 text-xs">
-                  {Calendar.strftime(injection.timestamp, "%H:%M:%S")}
-                </td>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left text-gray-400">
+            <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
+              <tr>
+                <th scope="col" class="px-6 py-3">ID</th>
+                <th scope="col" class="px-6 py-3">Layer</th>
+                <th scope="col" class="px-6 py-3">Severity</th>
+                <th scope="col" class="px-6 py-3">Strategy</th>
+                <th scope="col" class="px-6 py-3">Status</th>
+                <th scope="col" class="px-6 py-3">Started</th>
               </tr>
-            <% end %>
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              <%= for injection <- Enum.take(@active_injections, 10) do %>
+                <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5">
+                  <td class="px-6 py-4 font-mono text-xs">
+                    {String.slice(injection.id, 0..7)}
+                  </td>
+                  <td class="px-6 py-4 capitalize">
+                    {injection.data.layer}
+                  </td>
+                  <td class="px-6 py-4">
+                    <span class={
+                      case injection.data.severity do
+                        :low ->
+                          "bg-green-500/10 text-green-300 text-xs font-medium px-2.5 py-0.5 rounded "
+
+                        :medium ->
+                          "bg-yellow-500/10 text-yellow-300 text-xs font-medium px-2.5 py-0.5 rounded "
+
+                        :high ->
+                          "bg-red-500/10 text-red-300 text-xs font-medium px-2.5 py-0.5 rounded "
+                      end
+                    }>
+                      {injection.data.severity}
+                    </span>
+                  </td>
+                  <td class="px-6 py-4 capitalize">
+                    {injection.data.strategy}
+                  </td>
+                  <td class="px-6 py-4">
+                    <span class="bg-blue-500/10 text-blue-300 text-xs font-medium px-2.5 py-0.5 rounded ">
+                      Active
+                    </span>
+                  </td>
+                  <td class="px-6 py-4 text-xs">
+                    {Calendar.strftime(injection.timestamp, "%H:%M:%S")}
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   <% end %>
