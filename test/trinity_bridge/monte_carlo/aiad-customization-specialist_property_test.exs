@@ -29,7 +29,12 @@ defmodule TrinityBridge.MonteCarlo.AiadCustomizationSpecialistPropertyTest do
     end
 
     property "entity ID matches expected format" do
-      check all segments <- list_of(string(:alphanumeric, min_length: 1, max_length: 20), min_length: 1, max_length: 5) do
+      check all segments <-
+                list_of(
+                  string(:alphanumeric, min_length: 1, max_length: 20),
+                  min_length: 1,
+                  max_length: 5
+                ) do
         id = Enum.join(segments, "-")
         assert String.match?(id, ~r/^[a-zA-Z0-9]+(-[a-zA-Z0-9]+)*$/)
       end
@@ -92,7 +97,6 @@ defmodule TrinityBridge.MonteCarlo.AiadCustomizationSpecialistPropertyTest do
         entity = %{id: @entity_id, verification_level: level}
         proofs = required_proofs(entity)
         assert is_list(proofs)
-        assert length(proofs) >= 0
       end
     end
   end

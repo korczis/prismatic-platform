@@ -103,8 +103,18 @@ defmodule PrismaticDd.Decision.Simulation do
     build_summary(samples, base_score, iterations, duration_us)
   end
 
-  # Try to use PrismaticMonteCarlo if available
+  # Try to use PrismaticMonteCarlo if available (optional dependency)
   defp run_with_monte_carlo(evidence_items, iterations, scale, opts) do
+    mc_module = PrismaticMonteCarlo
+
+    unless Code.ensure_loaded?(mc_module) do
+      raise UndefinedFunctionError,
+        message: "PrismaticMonteCarlo is not available",
+        module: mc_module,
+        function: :simulate,
+        arity: 3
+    end
+
     simulation_fn = fn _iter, _params ->
       perturbed = perturb_evidence(evidence_items, scale)
       scorecard = ScoringEngine.compute(perturbed)
@@ -115,7 +125,7 @@ defmodule PrismaticDd.Decision.Simulation do
     mc_opts = [iterations: iterations, collect_samples: true]
     mc_opts = if seed, do: Keyword.put(mc_opts, :seed, seed), else: mc_opts
 
-    case PrismaticMonteCarlo.simulate(simulation_fn, %{}, mc_opts) do
+    case apply(mc_module, :simulate, [simulation_fn, %{}, mc_opts]) do
       {:ok, result} ->
         result.samples
 
