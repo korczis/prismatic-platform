@@ -61,7 +61,7 @@ defmodule PrismaticWeb.DD.DecisionsLive do
 
   # PubSub handler - refresh list on changes
   @impl true
-  def handle_info({event, _data}, socket) when event in [:case_created, :recommended] do
+  def handle_info({event, _data}, socket) when event in [:case_created, :scored, :recommended, :reconciled] do
     cases =
       try do
         DecisionEngine.list_cases()

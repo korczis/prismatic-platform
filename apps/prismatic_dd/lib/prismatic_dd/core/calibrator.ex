@@ -165,6 +165,106 @@ defmodule PrismaticDd.Core.Calibrator do
     end
   end
 
+  @doc """
+  Checks calibration health and returns warnings if drift detected.
+
+  Returns `:healthy` if calibration is good, or `{:needs_attention, warnings}`
+  if systematic bias or sparse buckets detected.
+
+  ## Examples
+
+      iex> health_check([])
+      :healthy
+
+      iex> events = [%{bucket: "0.7-0.8", calibration_delta: 0.3, absolute_error: 0.3}]
+      iex> {:needs_attention, warnings} = health_check(events)
+      iex> Enum.any?(warnings, &String.contains?(&1, "High prediction error"))
+      true
+
+  """
+  @spec health_check([map()]) :: :healthy | {:needs_attention, [String.t()]}
+  def health_check(events) when is_list(events) do
+    if events == [] do
+      :healthy
+    else
+      s = summary(events)
+      warnings = []
+
+      warnings =
+        if s.mean_absolute_error > 0.25,
+          do: ["High prediction error: #{Float.round(s.mean_absolute_error, 3)}" | warnings],
+          else: warnings
+
+      warnings =
+        if abs(s.mean_delta) > 0.1,
+          do: ["Systematic bias detected: #{Float.round(s.mean_delta, 3)}" | warnings],
+          else: warnings
+
+      sparse =
+        s.buckets
+        |> Enum.filter(fn {_k, v} -> v.count < 3 end)
+        |> Enum.map(fn {k, _} -> k end)
+
+      warnings =
+        if sparse != [],
+          do: ["Sparse buckets (< 3 events): #{Enum.join(sparse, ", ")}" | warnings],
+          else: warnings
+
+      if warnings == [], do: :healthy, else: {:needs_attention, warnings}
+    end
+  end
+
+  @doc """
+  Recommends scoring weight adjustments based on calibration history.
+
+  Analyzes systematic bias direction and magnitude to suggest
+  concrete parameter changes. Requires at least 10 events for a
+  statistically meaningful recommendation.
+
+  ## Examples
+
+      iex> recommend_weight_adjustment([])
+      :no_change
+
+      iex> events = for _ <- 1..15, do: %{bucket: "0.5-0.6", calibration_delta: 0.2, absolute_error: 0.2}
+      iex> {:recommend, rec} = recommend_weight_adjustment(events)
+      iex> rec.direction
+      :under_confident
+
+  """
+  @spec recommend_weight_adjustment([map()]) :: :no_change | {:recommend, map()}
+  def recommend_weight_adjustment(events) when is_list(events) do
+    if length(events) < 10 do
+      :no_change
+    else
+      s = summary(events)
+      mean_delta = s.mean_delta
+
+      cond do
+        mean_delta > 0.1 ->
+          {:recommend,
+           %{
+             direction: :under_confident,
+             suggested_base_support_delta: Float.round(min(mean_delta * 0.5, 0.1), 3),
+             reason:
+               "System is systematically under-confident by #{Float.round(mean_delta, 3)}"
+           }}
+
+        mean_delta < -0.1 ->
+          {:recommend,
+           %{
+             direction: :over_confident,
+             suggested_base_support_delta: Float.round(max(mean_delta * 0.5, -0.1), 3),
+             reason:
+               "System is systematically over-confident by #{Float.round(abs(mean_delta), 3)}"
+           }}
+
+        true ->
+          :no_change
+      end
+    end
+  end
+
   defp mean([]), do: 0.0
   defp mean(list), do: Enum.sum(list) / length(list)
 

@@ -66,6 +66,12 @@ defmodule PrismaticDd.Decisions do
   - `:hypotheses` - List of generated Hypothesis records
   - `:evaluations` - List of Evaluation records (one per hypothesis)
   - `:decision` - The selected Decision record
+  - `:duration_us` - Pipeline duration in microseconds
+
+  ## Options
+
+  - `:profile` - Scoring profile name (default: `"default"`). Passed through
+    to `evaluate_hypotheses/3` and `select_decision/4`.
 
   ## Examples
 
@@ -74,29 +80,55 @@ defmodule PrismaticDd.Decisions do
         problem_statement: "Should we invest in X given current data?"
       })
 
-  """
-  @spec run_pipeline(map()) :: {:ok, map()} | {:error, term()}
-  def run_pipeline(attrs) do
-    with {:ok, input} <- create_decision_input(attrs),
-         {:ok, hypotheses} <- generate_hypotheses(input),
-         {:ok, evaluations} <- evaluate_hypotheses(input, hypotheses),
-         {:ok, decision} <- select_decision(input, hypotheses, evaluations) do
-      :telemetry.execute(
-        [:prismatic, :decision_core, :pipeline, :completed],
-        %{hypothesis_count: length(hypotheses)},
-        %{decision_input_id: input.id, engine_version: Scorer.engine_version()}
+      # With scoring profile
+      {:ok, trace} = Decisions.run_pipeline(
+        %{title: "Invest in X?", problem_statement: "..."},
+        profile: "finance"
       )
 
-      # Reload input to get updated status
+  """
+  @spec run_pipeline(map(), keyword()) :: {:ok, map()} | {:error, term()}
+  def run_pipeline(attrs, opts \\ []) do
+    with :ok <- validate_pipeline_input(attrs) do
+      run_pipeline_validated(attrs, opts)
+    end
+  end
+
+  defp run_pipeline_validated(attrs, opts) do
+    profile = Keyword.get(opts, :profile, "default")
+    pipeline_start = System.monotonic_time(:microsecond)
+
+    with {:ok, input} <- create_decision_input(attrs),
+         {:ok, hypotheses} <- generate_hypotheses(input),
+         {:ok, evaluations} <- evaluate_hypotheses(input, hypotheses, profile: profile),
+         {:ok, decision} <- select_decision(input, hypotheses, evaluations, profile: profile) do
+      duration_us = System.monotonic_time(:microsecond) - pipeline_start
       updated_input = repo().get(DecisionInput, input.id) || input
+
+      :telemetry.execute(
+        [:prismatic, :decision_core, :pipeline, :completed],
+        %{duration_us: duration_us, hypothesis_count: length(hypotheses)},
+        %{decision_input_id: input.id, engine_version: Scorer.engine_version()}
+      )
 
       {:ok,
        %{
          input: updated_input,
          hypotheses: hypotheses,
          evaluations: evaluations,
-         decision: decision
+         decision: decision,
+         duration_us: duration_us
        }}
+    end
+  end
+
+  @doc false
+  @spec validate_pipeline_input(term()) :: :ok | {:error, atom()}
+  defp validate_pipeline_input(attrs) do
+    cond do
+      not is_map(attrs) -> {:error, :invalid_input_type}
+      byte_size(:erlang.term_to_binary(attrs)) > 10_000_000 -> {:error, :input_too_large}
+      true -> :ok
     end
   end
 
@@ -201,10 +233,16 @@ defmodule PrismaticDd.Decisions do
 
   Computes confidence, uncertainty, and risk scores for each hypothesis.
   Uses historical calibration data to adjust confidence scores.
+
+  ## Options
+
+  - `:profile` - Scoring profile name (default: `"default"`). Passed to `Scorer.evaluate/3`.
   """
-  @spec evaluate_hypotheses(DecisionInput.t(), [Hypothesis.t()]) ::
+  @spec evaluate_hypotheses(DecisionInput.t(), [Hypothesis.t()], keyword()) ::
           {:ok, [Evaluation.t()]} | {:error, term()}
-  def evaluate_hypotheses(%DecisionInput{} = input, hypotheses) when is_list(hypotheses) do
+  def evaluate_hypotheses(%DecisionInput{} = input, hypotheses, opts \\ [])
+      when is_list(hypotheses) do
+    profile = Keyword.get(opts, :profile, "default")
     calibration_events = list_calibration_events()
     input_map = Map.from_struct(input)
 
@@ -214,7 +252,10 @@ defmodule PrismaticDd.Decisions do
         cal_adj = Calibrator.adjustment(0.5, calibration_events)
 
         eval_attrs =
-          Scorer.evaluate(hyp_map, input_map, calibration_adjustment: cal_adj)
+          Scorer.evaluate(hyp_map, input_map,
+            calibration_adjustment: cal_adj,
+            profile: profile
+          )
           |> Map.put(:hypothesis_id, hypothesis.id)
 
         %Evaluation{} |> Evaluation.changeset(eval_attrs) |> repo().insert()
@@ -245,10 +286,17 @@ defmodule PrismaticDd.Decisions do
   1. Lower risk_score
   2. Lower uncertainty_score
   3. Lower ordinal (via hypothesis)
+
+  ## Options
+
+  - `:profile` - Scoring profile name (default: `"default"`). Passed to
+    `Scorer.decision_score/4`.
   """
-  @spec select_decision(DecisionInput.t(), [Hypothesis.t()], [Evaluation.t()]) ::
+  @spec select_decision(DecisionInput.t(), [Hypothesis.t()], [Evaluation.t()], keyword()) ::
           {:ok, Decision.t()} | {:error, term()}
-  def select_decision(%DecisionInput{} = input, hypotheses, evaluations) do
+  def select_decision(%DecisionInput{} = input, hypotheses, evaluations, opts \\ []) do
+    profile = Keyword.get(opts, :profile, "default")
+
     # Build hypothesis lookup for ordinal tie-breaking
     hyp_map = Map.new(hypotheses, &{&1.id, &1})
 
@@ -256,7 +304,14 @@ defmodule PrismaticDd.Decisions do
     scored =
       evaluations
       |> Enum.map(fn eval ->
-        score = Scorer.decision_score(eval.confidence_score, eval.risk_score, eval.uncertainty_score)
+        score =
+          Scorer.decision_score(
+            eval.confidence_score,
+            eval.risk_score,
+            eval.uncertainty_score,
+            profile: profile
+          )
+
         hypothesis = Map.get(hyp_map, eval.hypothesis_id)
         ordinal = if hypothesis, do: hypothesis.ordinal, else: 999
 
@@ -274,11 +329,13 @@ defmodule PrismaticDd.Decisions do
 
       [{best_eval, best_score, _ordinal} | _] ->
         hypothesis = Map.get(hyp_map, best_eval.hypothesis_id)
+        stability = Scorer.analyze_decision_stability(best_score)
 
         rationale =
           "Selected hypothesis ##{hypothesis.ordinal} with decision_score=#{best_score}. " <>
             "Confidence=#{best_eval.confidence_score}, Risk=#{best_eval.risk_score}, " <>
             "Uncertainty=#{best_eval.uncertainty_score}. " <>
+            "Stability=#{stability.stability_level}. " <>
             "#{length(scored)} hypotheses evaluated."
 
         trace = %{
@@ -294,10 +351,16 @@ defmodule PrismaticDd.Decisions do
               }
             end),
           "selection_rule" => "max(confidence - risk*0.4 - uncertainty*0.3)",
-          "tie_breakers" => ["lower_risk", "lower_uncertainty", "lower_ordinal"]
+          "tie_breakers" => ["lower_risk", "lower_uncertainty", "lower_ordinal"],
+          "stability" => %{
+            "level" => to_string(stability.stability_level),
+            "margin" => stability.margin,
+            "flip_probability" => stability.flip_probability
+          },
+          "profile" => profile
         }
 
-        fingerprint = Scorer.fingerprint(Map.from_struct(input))
+        fingerprint = Scorer.fingerprint(Map.from_struct(input), profile: profile)
 
         decision_attrs = %{
           decision_input_id: input.id,

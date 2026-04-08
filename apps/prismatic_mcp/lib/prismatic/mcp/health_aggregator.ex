@@ -234,8 +234,12 @@ defmodule Prismatic.MCP.HealthAggregator do
               %{status: :running, level: :degraded, message: "Status unavailable"}
           end
         rescue
-          _ ->
-            %{status: :running, level: :degraded, message: "Health check failed"}
+          e in [RuntimeError, ArgumentError, ErlangError] ->
+            %{
+              status: :error,
+              level: :unknown,
+              message: "Health check failed: #{Exception.message(e)}"
+            }
         catch
           :exit, _ ->
             %{status: :running, level: :degraded, message: "Health check timed out"}
@@ -303,11 +307,19 @@ defmodule Prismatic.MCP.HealthAggregator do
   end
 
   defp check_system_health do
-    cpu_usage = get_cpu_usage()
+    cpu_result = get_cpu_usage()
     memory_usage = get_memory_usage()
+
+    # Handle {:error, :cpu_unavailable} from get_cpu_usage/0
+    cpu_usage =
+      case cpu_result do
+        {:error, _} -> 0.0
+        value when is_number(value) -> value
+      end
 
     level =
       cond do
+        cpu_result == {:error, :cpu_unavailable} -> :degraded
         cpu_usage > @cpu_threshold or memory_usage > @memory_threshold -> :critical
         cpu_usage > @cpu_threshold * 0.8 or memory_usage > @memory_threshold * 0.8 -> :degraded
         cpu_usage > @cpu_threshold * 0.6 or memory_usage > @memory_threshold * 0.6 -> :warning
@@ -336,9 +348,9 @@ defmodule Prismatic.MCP.HealthAggregator do
         0.0
       end
     rescue
-      _ ->
-        # Fallback for systems without cpu_sup
-        0.0
+      e in [RuntimeError, ArgumentError, ErlangError, UndefinedFunctionError] ->
+        Logger.debug("CPU usage unavailable: #{Exception.message(e)}")
+        {:error, :cpu_unavailable}
     end
   end
 
@@ -354,7 +366,8 @@ defmodule Prismatic.MCP.HealthAggregator do
         get_fallback_memory_usage()
       end
     rescue
-      _ ->
+      e in [RuntimeError, ArgumentError, ErlangError, UndefinedFunctionError] ->
+        Logger.debug("Memory usage via memsup unavailable: #{Exception.message(e)}")
         get_fallback_memory_usage()
     end
   end

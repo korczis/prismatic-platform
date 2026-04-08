@@ -128,6 +128,35 @@ defmodule PrismaticDd.Core.ScorerTest do
       assert Map.has_key?(trace, "base_support")
       assert Map.has_key?(trace, "contradiction_penalty")
       assert Map.has_key?(trace, "calibration_adjustment")
+      assert trace["profile"] == "default"
+    end
+
+    test "uses specified weight profile" do
+      hypothesis = %{
+        supporting_signals: ["a", "b", "c"],
+        contradictory_signals: [],
+        assumptions: []
+      }
+
+      input = %{structured_data: %{"k" => 1, "j" => 2, "l" => 3}, constraints: %{}}
+
+      default_result = Scorer.evaluate(hypothesis, input, profile: "default")
+      finance_result = Scorer.evaluate(hypothesis, input, profile: "finance")
+
+      assert default_result.evaluation_trace["profile"] == "default"
+      assert finance_result.evaluation_trace["profile"] == "finance"
+      # Finance profile has different base_support (0.35 vs 0.4)
+      assert default_result.confidence_score != finance_result.confidence_score
+    end
+
+    test "falls back to default profile for unknown profile name" do
+      hypothesis = %{supporting_signals: ["a"], contradictory_signals: [], assumptions: []}
+      input = %{structured_data: %{"k" => 1}, constraints: %{}}
+
+      default_result = Scorer.evaluate(hypothesis, input)
+      unknown_result = Scorer.evaluate(hypothesis, input, profile: "nonexistent")
+
+      assert default_result.confidence_score == unknown_result.confidence_score
     end
   end
 
@@ -153,7 +182,97 @@ defmodule PrismaticDd.Core.ScorerTest do
     end
   end
 
-  describe "fingerprint/1" do
+  describe "decision_score/4" do
+    test "finance profile penalizes risk more heavily" do
+      default_score = Scorer.decision_score(0.8, 0.5, 0.2, profile: "default")
+      finance_score = Scorer.decision_score(0.8, 0.5, 0.2, profile: "finance")
+
+      assert finance_score < default_score
+    end
+
+    test "unknown profile falls back to default" do
+      default_score = Scorer.decision_score(0.8, 0.3, 0.2)
+      unknown_score = Scorer.decision_score(0.8, 0.3, 0.2, profile: "nonexistent")
+
+      assert default_score == unknown_score
+    end
+  end
+
+  describe "list_profiles/0" do
+    test "returns all profile names" do
+      profiles = Scorer.list_profiles()
+
+      assert "default" in profiles
+      assert "finance" in profiles
+      assert "hiring" in profiles
+      assert "technical" in profiles
+      assert "investment" in profiles
+    end
+  end
+
+  describe "get_profile/1" do
+    test "returns profile for known name" do
+      assert {:ok, profile} = Scorer.get_profile("default")
+      assert profile.risk_penalty == 0.4
+      assert profile.uncertainty_penalty == 0.3
+      assert profile.base_support == 0.4
+      assert profile.support_increment == 0.1
+    end
+
+    test "returns error for unknown name" do
+      assert {:error, :unknown_profile} = Scorer.get_profile("nonexistent")
+    end
+  end
+
+  describe "analyze_decision_stability/2" do
+    test "high score is very stable" do
+      result = Scorer.analyze_decision_stability(0.9)
+
+      assert result.stability_level == :very_stable
+      assert result.margin > 0.3
+      assert result.flip_probability < 0.01
+    end
+
+    test "score near threshold is unstable" do
+      result = Scorer.analyze_decision_stability(0.52)
+
+      assert result.stability_level == :unstable
+      assert_in_delta result.margin, 0.02, 0.001
+    end
+
+    test "score below threshold has negative margin" do
+      result = Scorer.analyze_decision_stability(0.3)
+
+      assert result.margin < 0.0
+      assert result.flip_probability > 0.9
+    end
+
+    test "custom threshold changes stability" do
+      # 0.8 is very stable with threshold 0.5, but marginal with threshold 0.7
+      high_threshold = Scorer.analyze_decision_stability(0.72, threshold: 0.7)
+      assert high_threshold.stability_level == :unstable
+    end
+
+    test "zero noise_std returns binary flip probability" do
+      above = Scorer.analyze_decision_stability(0.6, noise_std: 0.0)
+      assert above.flip_probability == 0.0
+
+      below = Scorer.analyze_decision_stability(0.4, noise_std: 0.0)
+      assert below.flip_probability == 1.0
+    end
+
+    test "returns all expected keys" do
+      result = Scorer.analyze_decision_stability(0.7)
+
+      assert Map.has_key?(result, :margin)
+      assert Map.has_key?(result, :flip_probability)
+      assert Map.has_key?(result, :stability_level)
+      assert Map.has_key?(result, :threshold)
+      assert Map.has_key?(result, :noise_std)
+    end
+  end
+
+  describe "fingerprint/2" do
     test "same input produces same fingerprint" do
       input = %{
         title: "Test",
@@ -179,6 +298,15 @@ defmodule PrismaticDd.Core.ScorerTest do
 
       assert is_binary(fp)
       assert String.match?(fp, ~r/^[0-9a-f]{64}$/)
+    end
+
+    test "different profiles produce different fingerprints" do
+      input = %{title: "Test", problem_statement: "P", structured_data: %{}, constraints: %{}, source_type: "api"}
+
+      fp_default = Scorer.fingerprint(input, profile: "default")
+      fp_finance = Scorer.fingerprint(input, profile: "finance")
+
+      assert fp_default != fp_finance
     end
   end
 

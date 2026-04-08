@@ -73,7 +73,7 @@ defmodule PrismaticDd.DecisionsTest do
         assert eval.confidence_score >= 0.0 and eval.confidence_score <= 1.0
         assert eval.uncertainty_score >= 0.0 and eval.uncertainty_score <= 1.0
         assert eval.risk_score >= 0.0 and eval.risk_score <= 1.0
-        assert eval.evaluator_version == "1.0.0"
+        assert eval.evaluator_version == PrismaticDd.Core.Scorer.engine_version()
       end
 
       # Decision made
@@ -91,6 +91,51 @@ defmodule PrismaticDd.DecisionsTest do
 
     test "rejects invalid input" do
       assert {:error, _} = Decisions.run_pipeline(%{title: ""})
+    end
+
+    test "includes duration_us in trace" do
+      {:ok, trace} = Decisions.run_pipeline(%{
+        title: "Duration test",
+        problem_statement: "Pipeline timing"
+      })
+
+      assert is_integer(trace.duration_us)
+      assert trace.duration_us > 0
+    end
+
+    test "accepts profile option" do
+      {:ok, trace} = Decisions.run_pipeline(
+        %{title: "Profile test", problem_statement: "Testing finance profile"},
+        profile: "finance"
+      )
+
+      assert trace.decision.reasoning_trace["profile"] == "finance"
+    end
+
+    test "includes stability analysis in decision trace" do
+      {:ok, trace} = Decisions.run_pipeline(%{
+        title: "Stability test",
+        problem_statement: "Check stability metrics"
+      })
+
+      stability = trace.decision.reasoning_trace["stability"]
+      assert stability != nil
+      assert stability["level"] in ["very_stable", "stable", "marginal", "unstable"]
+      assert is_number(stability["margin"])
+      assert is_number(stability["flip_probability"])
+    end
+
+    test "rejects excessively large input" do
+      # Generate data guaranteed > 10MB when serialized
+      giant_data = Map.new(1..50_000, fn i -> {"key_#{i}", String.duplicate("abcdefghij_#{i}_", 50)} end)
+
+      result = Decisions.run_pipeline(%{
+        title: "Huge input",
+        problem_statement: "This is too big",
+        structured_data: giant_data
+      })
+
+      assert {:error, :input_too_large} = result
     end
 
     test "deterministic: same input produces same fingerprint" do
@@ -133,7 +178,7 @@ defmodule PrismaticDd.DecisionsTest do
       assert is_float(result.calibration.calibration_delta)
       assert is_float(result.calibration.absolute_error)
       assert is_binary(result.calibration.bucket)
-      assert result.calibration.model_version == "1.0.0"
+      assert result.calibration.model_version == PrismaticDd.Core.Scorer.engine_version()
     end
 
     test "rejects invalid outcome_label" do

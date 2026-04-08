@@ -42,6 +42,15 @@ defmodule PrismaticWeb.Billing.Analytics do
 
     {:ok, total_mrr}
   rescue
+    e in [Postgrex.Error] ->
+      if match?(%{postgres: %{code: :undefined_table}}, e) do
+        Logger.debug("MRR skipped: subscriptions table not created")
+        {:ok, 0}
+      else
+        Logger.error("Failed to calculate MRR: #{inspect(e)}")
+        {:error, e}
+      end
+
     error ->
       Logger.error("Failed to calculate MRR: #{inspect(error)}")
       {:error, error}

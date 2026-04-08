@@ -196,9 +196,12 @@ defmodule Prismatic.MCP.Discovery do
 
     Logger.debug("Health check triggered for #{length(instances)} instances")
 
+    # Capture GenServer PID before spawning tasks
+    server_pid = self()
+
     # Check each instance asynchronously
     for {instance_id, instance} <- instances do
-      Task.start(fn -> check_instance_health(instance_id, instance) end)
+      Task.start(fn -> check_instance_health(server_pid, instance_id, instance) end)
     end
 
     schedule_health_check()
@@ -292,7 +295,7 @@ defmodule Prismatic.MCP.Discovery do
     Process.send_after(self(), :health_check, @health_check_interval)
   end
 
-  defp check_instance_health(instance_id, instance) do
+  defp check_instance_health(server_pid, instance_id, instance) do
     # Perform HTTP health check with short timeout
     result =
       case :httpc.request(:get, {String.to_charlist(instance.url), []}, [{:timeout, 5000}], []) do
@@ -306,8 +309,8 @@ defmodule Prismatic.MCP.Discovery do
           {:error, reason}
       end
 
-    # Send result back to Discovery GenServer
-    send(self(), {:health_check_result, instance_id, result})
+    # Send result back to Discovery GenServer (not the Task's own PID)
+    send(server_pid, {:health_check_result, instance_id, result})
   end
 
   defp generate_id do

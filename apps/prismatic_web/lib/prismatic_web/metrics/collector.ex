@@ -322,17 +322,20 @@ defmodule PrismaticWeb.Metrics.Collector do
   @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info(:update_metrics, state) do
-    # Broadcast current metrics to subscribers
-    metrics = %{
-      latency: calculate_latency_summary(state.latency_metrics),
-      throughput: calculate_throughput_summary(state.throughput_metrics),
-      errors: calculate_error_summary(state.error_metrics),
-      circuit_breakers: calculate_circuit_breaker_summary(state.circuit_breaker_status),
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
-    }
-
-    # Safely broadcast - handle case where PubSub is shutting down or not started
+    # Guard against shutdown race: tzdata ETS table may be destroyed before
+    # this GenServer receives its periodic :update_metrics message.
+    # DateTime.add/4 routes through Timex.Timezone.Database which requires
+    # the :tzdata_current_release ETS table.
     try do
+      metrics = %{
+        latency: calculate_latency_summary(state.latency_metrics),
+        throughput: calculate_throughput_summary(state.throughput_metrics),
+        errors: calculate_error_summary(state.error_metrics),
+        circuit_breakers: calculate_circuit_breaker_summary(state.circuit_breaker_status),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      }
+
+      # Safely broadcast - handle case where PubSub is shutting down or not started
       case PubSub.broadcast(@pubsub_name, "observability_metrics", {:metrics_update, metrics}) do
         :ok -> :ok
         {:error, _reason} -> :ok
@@ -431,8 +434,8 @@ defmodule PrismaticWeb.Metrics.Collector do
 
   defp calculate_latency_summary(latency_metrics) do
     now = DateTime.truncate(DateTime.utc_now(), :second)
-    # Last minute
-    recent_cutoff = DateTime.add(now, -60, :second)
+    # Last minute - use UTCOnlyTimeZoneDatabase to avoid tzdata ETS dependency
+    recent_cutoff = DateTime.add(now, -60, :second, Calendar.UTCOnlyTimeZoneDatabase)
 
     all_recent_measurements =
       Enum.flat_map(latency_metrics, fn
@@ -467,8 +470,8 @@ defmodule PrismaticWeb.Metrics.Collector do
 
   defp calculate_throughput_summary(throughput_metrics) do
     now = DateTime.truncate(DateTime.utc_now(), :second)
-    # Last minute
-    recent_cutoff = DateTime.add(now, -60, :second)
+    # Last minute - use UTCOnlyTimeZoneDatabase to avoid tzdata ETS dependency
+    recent_cutoff = DateTime.add(now, -60, :second, Calendar.UTCOnlyTimeZoneDatabase)
 
     all_recent_measurements =
       Enum.flat_map(throughput_metrics, fn {_operation, measurements} ->
@@ -487,8 +490,8 @@ defmodule PrismaticWeb.Metrics.Collector do
 
   defp calculate_error_summary(error_metrics) do
     now = DateTime.truncate(DateTime.utc_now(), :second)
-    # Last minute
-    recent_cutoff = DateTime.add(now, -60, :second)
+    # Last minute - use UTCOnlyTimeZoneDatabase to avoid tzdata ETS dependency
+    recent_cutoff = DateTime.add(now, -60, :second, Calendar.UTCOnlyTimeZoneDatabase)
 
     all_recent_errors =
       Enum.flat_map(error_metrics, fn {_operation, measurements} ->

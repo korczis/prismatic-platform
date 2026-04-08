@@ -160,4 +160,96 @@ defmodule PrismaticDd.Core.CalibratorTest do
       end
     end
   end
+
+  describe "health_check/1" do
+    test "returns healthy for no events" do
+      assert Calibrator.health_check([]) == :healthy
+    end
+
+    test "returns healthy for well-calibrated events" do
+      events = [
+        %{bucket: "0.5-0.6", calibration_delta: 0.02, absolute_error: 0.02},
+        %{bucket: "0.5-0.6", calibration_delta: -0.03, absolute_error: 0.03},
+        %{bucket: "0.5-0.6", calibration_delta: 0.01, absolute_error: 0.01},
+        %{bucket: "0.6-0.7", calibration_delta: 0.01, absolute_error: 0.01},
+        %{bucket: "0.6-0.7", calibration_delta: -0.02, absolute_error: 0.02},
+        %{bucket: "0.6-0.7", calibration_delta: 0.03, absolute_error: 0.03},
+        %{bucket: "0.7-0.8", calibration_delta: -0.02, absolute_error: 0.02},
+        %{bucket: "0.7-0.8", calibration_delta: 0.01, absolute_error: 0.01},
+        %{bucket: "0.7-0.8", calibration_delta: -0.01, absolute_error: 0.01}
+      ]
+
+      assert Calibrator.health_check(events) == :healthy
+    end
+
+    test "detects high prediction error" do
+      events = [
+        %{bucket: "0.5-0.6", calibration_delta: 0.3, absolute_error: 0.3},
+        %{bucket: "0.5-0.6", calibration_delta: 0.25, absolute_error: 0.25},
+        %{bucket: "0.6-0.7", calibration_delta: 0.35, absolute_error: 0.35}
+      ]
+
+      assert {:needs_attention, warnings} = Calibrator.health_check(events)
+      assert Enum.any?(warnings, &String.contains?(&1, "High prediction error"))
+    end
+
+    test "detects systematic bias" do
+      events = [
+        %{bucket: "0.5-0.6", calibration_delta: 0.15, absolute_error: 0.15},
+        %{bucket: "0.6-0.7", calibration_delta: 0.12, absolute_error: 0.12},
+        %{bucket: "0.7-0.8", calibration_delta: 0.18, absolute_error: 0.18}
+      ]
+
+      assert {:needs_attention, warnings} = Calibrator.health_check(events)
+      assert Enum.any?(warnings, &String.contains?(&1, "bias"))
+    end
+
+    test "detects sparse buckets" do
+      events = [
+        %{bucket: "0.5-0.6", calibration_delta: 0.01, absolute_error: 0.01},
+        %{bucket: "0.6-0.7", calibration_delta: -0.01, absolute_error: 0.01}
+      ]
+
+      assert {:needs_attention, warnings} = Calibrator.health_check(events)
+      assert Enum.any?(warnings, &String.contains?(&1, "Sparse"))
+    end
+  end
+
+  describe "recommend_weight_adjustment/1" do
+    test "returns no_change with insufficient data" do
+      events = Enum.map(1..5, fn _ -> %{bucket: "0.5-0.6", calibration_delta: 0.2, absolute_error: 0.2} end)
+
+      assert Calibrator.recommend_weight_adjustment(events) == :no_change
+    end
+
+    test "returns no_change for well-calibrated system" do
+      events = Enum.map(1..20, fn _ -> %{bucket: "0.5-0.6", calibration_delta: 0.02, absolute_error: 0.02} end)
+
+      assert Calibrator.recommend_weight_adjustment(events) == :no_change
+    end
+
+    test "recommends increase when under-confident" do
+      events = Enum.map(1..15, fn _ -> %{bucket: "0.5-0.6", calibration_delta: 0.2, absolute_error: 0.2} end)
+
+      assert {:recommend, rec} = Calibrator.recommend_weight_adjustment(events)
+      assert rec.direction == :under_confident
+      assert rec.suggested_base_support_delta > 0
+      assert is_binary(rec.reason)
+    end
+
+    test "recommends decrease when over-confident" do
+      events = Enum.map(1..15, fn _ -> %{bucket: "0.5-0.6", calibration_delta: -0.2, absolute_error: 0.2} end)
+
+      assert {:recommend, rec} = Calibrator.recommend_weight_adjustment(events)
+      assert rec.direction == :over_confident
+      assert rec.suggested_base_support_delta < 0
+    end
+
+    test "bounds adjustment to [-0.1, 0.1]" do
+      events = Enum.map(1..15, fn _ -> %{bucket: "0.5-0.6", calibration_delta: 0.9, absolute_error: 0.9} end)
+
+      assert {:recommend, rec} = Calibrator.recommend_weight_adjustment(events)
+      assert rec.suggested_base_support_delta <= 0.1
+    end
+  end
 end
