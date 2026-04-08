@@ -2015,6 +2015,9 @@ serve port="4000":
         just _setup_database
     fi
 
+    # Verify DB pool sizes won't exceed PostgreSQL max_connections
+    just _check_pool_sizes
+
     echo -e "{{GREEN}}🚀 Starting Phoenix server on port {{port}}{{NC}}"
     echo -e "{{CYAN}}   → http://localhost:{{port}}{{NC}}"
 
@@ -3353,6 +3356,23 @@ _check_services:
         echo "Meilisearch: ✅ Running"
     else
         echo "Meilisearch: ❌ Not available"
+    fi
+
+# Verify total DB pool sizes won't exceed PostgreSQL max_connections
+_check_pool_sizes:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    TOTAL=$(grep -h 'pool_size:' config/dev.exs 2>/dev/null | grep -oE '[0-9]+' | paste -sd+ - | bc 2>/dev/null || echo 0)
+    PG_MAX=$(psql -U postgres -t -c "SHOW max_connections;" 2>/dev/null | tr -d ' ' || echo 100)
+    THRESHOLD=$((PG_MAX * 80 / 100))
+
+    if [ "$TOTAL" -gt "$THRESHOLD" ]; then
+        echo -e "{{RED}}❌ Dev pool_size total ($TOTAL) exceeds 80% of PostgreSQL max_connections ($PG_MAX).{{NC}}"
+        echo -e "{{YELLOW}}   Reduce pool_size values in config/dev.exs to prevent too_many_connections errors.{{NC}}"
+        exit 1
+    else
+        echo -e "{{GREEN}}✅ DB pool budget: $TOTAL / $PG_MAX connections (threshold: $THRESHOLD){{NC}}"
     fi
 
 # Check database connectivity

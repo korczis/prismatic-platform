@@ -203,14 +203,17 @@ defmodule PrismaticWeb.Metrics.Collector do
   def handle_cast({:record_latency, operation, duration_ms, metadata}, state) do
     timestamp = DateTime.truncate(DateTime.utc_now(), :second)
 
-    # Record in HistoryManager for persistent storage with 3NL + AIAD integration
+    # Record in HistoryManager - use cast to avoid blocking timeout
     metric_name = :"latency_#{operation}"
 
-    HistoryManager.record_metric(
-      metric_name,
-      duration_ms,
-      Map.merge(metadata, %{operation: operation, type: :latency})
-    )
+    try do
+      GenServer.cast(
+        PrismaticWeb.Metrics.HistoryManager,
+        {:record_metric, metric_name, duration_ms, Map.merge(metadata, %{operation: operation, type: :latency})}
+      )
+    catch
+      :exit, _ -> :ok
+    end
 
     updated_metrics =
       Map.update(state.latency_metrics, operation, [], fn measurements ->
@@ -234,14 +237,18 @@ defmodule PrismaticWeb.Metrics.Collector do
   def handle_cast({:record_throughput, operation, count, metadata}, state) do
     timestamp = DateTime.truncate(DateTime.utc_now(), :second)
 
-    # Record in HistoryManager for persistent storage with 3NL + AIAD integration
+    # Record in HistoryManager for persistent storage
+    # Use cast to avoid blocking - HistoryManager timeouts previously crashed Collector
     metric_name = :"throughput_#{operation}"
 
-    HistoryManager.record_metric(
-      metric_name,
-      count,
-      Map.merge(metadata, %{operation: operation, type: :throughput})
-    )
+    try do
+      GenServer.cast(
+        PrismaticWeb.Metrics.HistoryManager,
+        {:record_metric, metric_name, count, Map.merge(metadata, %{operation: operation, type: :throughput})}
+      )
+    catch
+      :exit, _ -> :ok
+    end
 
     updated_metrics =
       Map.update(state.throughput_metrics, operation, [], fn measurements ->
@@ -265,15 +272,18 @@ defmodule PrismaticWeb.Metrics.Collector do
   def handle_cast({:record_error, operation, error_type, metadata}, state) do
     timestamp = DateTime.truncate(DateTime.utc_now(), :second)
 
-    # Record in HistoryManager for persistent storage with 3NL + AIAD integration
+    # Record in HistoryManager - use cast to avoid blocking timeout
     metric_name = :"error_#{operation}_#{error_type}"
 
-    HistoryManager.record_metric(
-      metric_name,
-      # Error count
-      1,
-      Map.merge(metadata, %{operation: operation, error_type: error_type, type: :error})
-    )
+    try do
+      GenServer.cast(
+        PrismaticWeb.Metrics.HistoryManager,
+        {:record_metric, metric_name, 1,
+         Map.merge(metadata, %{operation: operation, error_type: error_type, type: :error})}
+      )
+    catch
+      :exit, _ -> :ok
+    end
 
     updated_metrics =
       Map.update(state.error_metrics, operation, [], fn measurements ->

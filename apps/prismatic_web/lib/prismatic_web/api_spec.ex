@@ -232,7 +232,14 @@ defmodule PrismaticWeb.ApiSpec do
           "CerLegalIssue" => PrismaticWeb.Schemas.CerSchemas.LegalIssue.schema(),
           "CerHealthResponse" => PrismaticWeb.Schemas.CerSchemas.HealthResponse.schema(),
           "CerError" => PrismaticWeb.Schemas.CerSchemas.CerError.schema(),
-          "CerRateLimitError" => PrismaticWeb.Schemas.CerSchemas.RateLimitError.schema()
+          "CerRateLimitError" => PrismaticWeb.Schemas.CerSchemas.RateLimitError.schema(),
+          # Decision Core schemas
+          "DecisionRequest" => PrismaticWeb.Schemas.DecisionCoreSchemas.DecisionRequest.schema(),
+          "DecisionTrace" => PrismaticWeb.Schemas.DecisionCoreSchemas.DecisionTrace.schema(),
+          "OutcomeRequest" => PrismaticWeb.Schemas.DecisionCoreSchemas.OutcomeRequest.schema(),
+          "OutcomeResponse" => PrismaticWeb.Schemas.DecisionCoreSchemas.OutcomeResponse.schema(),
+          "CalibrationSummary" => PrismaticWeb.Schemas.DecisionCoreSchemas.CalibrationSummary.schema(),
+          "DecisionListItem" => PrismaticWeb.Schemas.DecisionCoreSchemas.DecisionListItem.schema()
         },
         securitySchemes: %{
           "SessionCookie" => %{
@@ -360,6 +367,22 @@ defmodule PrismaticWeb.ApiSpec do
           """
         },
         %{
+          name: "Decisions",
+          description: """
+          **Decision Core Closed-Loop Pipeline**
+
+          Deterministic decision-making pipeline with hypothesis generation,
+          evaluation, outcome tracking, and calibration feedback loop.
+
+          **Capabilities**:
+          - Submit decisions and run full pipeline
+          - Retrieve decision traces with full audit trail
+          - Record real-world outcomes
+          - Calibration summary with per-bucket breakdown
+          - Deterministic reproducibility via SHA-256 fingerprints
+          """
+        },
+        %{
           name: "CER",
           description: """
           **Critical Entity Resilience (CER) Compliance API**
@@ -454,7 +477,10 @@ defmodule PrismaticWeb.ApiSpec do
       "/api/cer",
 
       # Mirror/diagnostics endpoints
-      "/api/mirror"
+      "/api/mirror",
+
+      # Decision Core endpoints
+      "/api/v1/decisions"
     ]
 
     paths

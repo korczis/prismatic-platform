@@ -122,6 +122,23 @@ defmodule PrismaticApi.Router do
     get "/dd/pipeline_status", PrismaticApi.Controllers.DdController, :pipeline_status
     get "/dd/search_entities", PrismaticApi.Controllers.DdController, :search_entities
 
+    # DD Decision Envelopes & Reconciliation
+    get "/dd/decisions/calibration",
+        PrismaticApi.Controllers.DecisionController,
+        :calibration
+
+    get "/dd/decisions/reconciliation-summary",
+        PrismaticApi.Controllers.DecisionController,
+        :reconciliation_summary
+
+    get "/dd/decisions/:case_id/envelope",
+        PrismaticApi.Controllers.DecisionController,
+        :envelope
+
+    get "/dd/decisions/:case_id/reconcile/:outcome_id",
+        PrismaticApi.Controllers.DecisionController,
+        :reconcile
+
     # DD Cases CRUD
     get "/dd/cases", PrismaticApi.Controllers.DdController, :list_cases
     post "/dd/cases", PrismaticApi.Controllers.DdController, :create_case

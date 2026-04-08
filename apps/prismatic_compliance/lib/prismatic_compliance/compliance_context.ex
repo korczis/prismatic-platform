@@ -628,21 +628,26 @@ defmodule PrismaticCompliance.ComplianceContext do
   @impl true
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
   def handle_info(:periodic_cleanup, state) do
-    # Perform cleanup without blocking caller
-    caller_pid = self()
-    spawn_link(fn ->
-      try do
-        GenServer.call(caller_pid, :cleanup_assessments, 20_000)
-      rescue
-        error in [RuntimeError, ArgumentError] ->
-          Logger.warning("Periodic cleanup failed: #{Exception.message(error)}")
-      end
-    end)
+    # Perform cleanup inline instead of spawning a process that calls back to self
+    cutoff_time = DateTime.add(DateTime.utc_now(), -state.auto_cleanup_days, :day)
 
-    # Schedule next cleanup
+    {kept_assessments, archived_count} =
+      Enum.reduce(state.assessments, {%{}, 0}, fn {_id, assessment}, {kept, archived} ->
+        if assessment.status in [:approved, :rejected] and
+           assessment.completed_at &&
+           DateTime.compare(assessment.completed_at, cutoff_time) == :lt do
+          {kept, archived + 1}
+        else
+          {Map.put(kept, assessment.id, assessment), archived}
+        end
+      end)
+
+    if archived_count > 0 do
+      Logger.info("Cleaned up #{archived_count} completed assessments, #{map_size(kept_assessments)} remaining")
+    end
+
     schedule_cleanup()
-
-    {:noreply, state}
+    {:noreply, %{state | assessments: kept_assessments}}
   end
 
   @impl true

@@ -142,6 +142,12 @@ defmodule PrismaticIntelligenceFusion.OsintAdapter do
   end
 
   @impl true
+  def handle_call(:health_check, _from, state) do
+    uptime = DateTime.diff(DateTime.utc_now(), state.started_at, :second)
+    {:reply, {:ok, %{status: :healthy, uptime_seconds: uptime}}, state}
+  end
+
+  @impl true
   def handle_call({:execute_for_entity, session_id, entity}, _from, state) do
     Logger.info("OSINT Adapter: Executing tools for session #{session_id}, entity: #{entity.type}")
 

@@ -9,7 +9,7 @@ config :ai_drift, AiDrift.Repo,
   stacktrace: true,
   show_sensitive_data_on_connection_error: true,
   log: false,
-  pool_size: 10,
+  pool_size: 2,
   queue_target: 500,
   queue_interval: 5000,
   timeout: 30_000,
@@ -124,8 +124,8 @@ config :prismatic, Prismatic.Repo,
   # Disabled Ecto SQL logging for cleaner CLI output (mix llm.chat)
   log: false,
   # Connection pool for development
-  # Reduced to 10 to avoid PostgreSQL connection limit
-  pool_size: 10,
+  # Reduced to 5 to stay within PostgreSQL 100 max_connections (6 repos total)
+  pool_size: 5,
   # 500ms queue target (10x increase from 50ms)
   queue_target: 500,
   # 5 second queue interval (5x increase from 1s)
@@ -261,7 +261,7 @@ config :prismatic_hawkeye, PrismaticHawkeye.Repo,
   stacktrace: true,
   show_sensitive_data_on_connection_error: true,
   log: false,
-  pool_size: 10,
+  pool_size: 3,
   queue_target: 500,
   queue_interval: 5000,
   timeout: 30_000,
@@ -298,7 +298,7 @@ config :prismatic_ir_pvm, PrismaticIrPvm.Repo,
   stacktrace: true,
   show_sensitive_data_on_connection_error: true,
   log: false,
-  pool_size: 10,
+  pool_size: 2,
   queue_target: 500,
   queue_interval: 5000,
   timeout: 30_000,
@@ -462,47 +462,7 @@ config :prismatic_web, PrismaticWeb.Endpoint,
     iframe_attrs: %{style: "display: none;"}
   ]
 
-# Sparkline database configuration
-config :sparkline, Sparkline.Repo,
-  username: "postgres",
-  password: "postgres",
-  hostname: "localhost",
-  database: "sparkline_dev",
-  stacktrace: true,
-  show_sensitive_data_on_connection_error: true,
-  log: false,
-  pool_size: 10,
-  queue_target: 500,
-  queue_interval: 5000,
-  timeout: 30_000,
-  # STANDALONE mode - disable endpoints to prevent port conflicts in perimeter-only mode
-  ownership_timeout: 60_000,
-  prepare: :named,
-  parameters: [
-    # Disable PrismaticWeb endpoint (port 4000) in STANDALONE mode
-    # Disable Hawkeye endpoint (port 4001) in STANDALONE mode to free up port for perimeter
-    application_name: "sparkline_dev",
-    tcp_keepalives_idle: "600",
-    # Disable Sparkline endpoint (port 4002) in STANDALONE mode
-    # ============================================================================
-    # LLM CONFIGURATION (DEVELOPMENT)
-    # ============================================================================
-    # Configure LLM RoomLive to use Gateway client (production mode with Ollama/LMStudio)
-    tcp_keepalives_interval: "30",
-    # AI Drift Web configuration - DISABLED until apps implemented
-    # config :app_ai_drift_web, AppAiDriftWeb.Endpoint,
-    #   http: [ip: {127, 0, 0, 1}, port: 4003],
-    #   server: true,
-    #   debug_errors: true,
-    #   code_reloader: false,
-    #   check_origin: false,
-    # Disable dev plugs for AI Drift standalone mode (performance optimization)
-    #   watchers: []
-    # config :app_ai_drift_web,
-    #   enable_dev_plugs: false
-
-    tcp_keepalives_count: "3"
-  ]
+# NOTE: Sparkline.Repo is configured below (single definition) to avoid duplicate pool connections
 
 if System.get_env("STANDALONE") == "true" do
   config :prismatic_hawkeye_web, PrismaticHawkeyeWeb.Endpoint, server: false
@@ -733,7 +693,7 @@ config :sparkline, Sparkline.Repo,
   stacktrace: true,
   show_sensitive_data_on_connection_error: true,
   log: false,
-  pool_size: 10,
+  pool_size: 3,
   queue_target: 500,
   queue_interval: 5000,
   timeout: 30_000,

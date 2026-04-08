@@ -281,6 +281,9 @@ defmodule PrismaticSupervisor.HealthMonitor do
     Application.started_applications()
     |> Enum.map(fn {name, _desc, _vsn} -> name end)
     |> Enum.sort()
+  catch
+    :exit, {:terminating, _} -> []
+    :exit, :terminating -> []
   end
 
   @spec new_app_health(atom()) :: app_health()

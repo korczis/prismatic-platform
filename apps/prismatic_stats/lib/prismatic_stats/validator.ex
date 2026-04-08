@@ -94,7 +94,12 @@ defmodule PrismaticStats.Validator do
   ## Private Validation Functions
 
   defp perform_validation do
-    stats = PrismaticStats.Registry.get_all_statistics()
+    stats =
+      try do
+        PrismaticStats.Registry.get_all_statistics()
+      catch
+        :exit, {:timeout, _} -> %{}
+      end
 
     %{
       agent_consistency: validate_agent_consistency(stats),

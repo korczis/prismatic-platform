@@ -673,13 +673,16 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
   end
 
   defp check_server_health(server_name) do
-    # Delegate to HealthAggregator for comprehensive health check
-    case HealthAggregator.check_server_health(server_name) do
+    # Delegate to HealthAggregator with short timeout to prevent cascade
+    case GenServer.call(HealthAggregator, {:check_server_health, server_name}, 2_000) do
       {:ok, health} -> {:ok, health}
       {:error, reason} -> {:error, reason}
     end
   rescue
     error -> {:error, error}
+  catch
+    :exit, {:timeout, _} -> {:error, :health_check_timeout}
+    :exit, reason -> {:error, {:exit, reason}}
   end
 
   defp get_essential_server_names(config) do

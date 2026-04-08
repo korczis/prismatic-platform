@@ -122,6 +122,12 @@ defmodule PrismaticIntelligenceFusion.AcademyContextInjector do
   end
 
   @impl true
+  def handle_call(:health_check, _from, state) do
+    uptime = DateTime.diff(DateTime.utc_now(), state.started_at, :second)
+    {:reply, {:ok, %{status: :healthy, uptime_seconds: uptime}}, state}
+  end
+
+  @impl true
   def handle_call({:generate_cases, session_id, entity, osint_results, dd_entity_id}, _from, state) do
     Logger.info("Academy Injector: Generating cases for session #{session_id}")
 

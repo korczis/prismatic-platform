@@ -33,30 +33,35 @@ defmodule PrismaticIntelligenceFusion.ProductionHealthMonitor do
   use GenServer
   use PrismaticCore.InvariantAnnotation
 
-  invariant :health_status_bounded,
-    level: :L1,
-    description: "Health status is bounded to :healthy, :degraded, :unhealthy",
-    verification: :test
-
-  invariant :check_interval_positive,
-    level: :L1,
-    description: "Health check interval is always positive",
-    verification: :test
-
   alias PrismaticIntelligenceFusion.{
-    SessionRegistry,
-    OsintAdapter,
-    DdIntegrator,
     AcademyContextInjector,
-    TrinityGateVerifier,
-    KnowledgeGraphUpdater
+    DdIntegrator,
+    KnowledgeGraphUpdater,
+    OsintAdapter,
+    SessionRegistry,
+    TrinityGateVerifier
   }
 
   require Logger
 
-  @health_check_interval 30_000 # 30 seconds
-  @performance_check_interval 60_000 # 1 minute
-  @metrics_retention_minutes 60 # 1 hour
+  invariant(:health_status_bounded,
+    level: :L1,
+    description: "Health status is bounded to :healthy, :degraded, :unhealthy",
+    verification: :test
+  )
+
+  invariant(:check_interval_positive,
+    level: :L1,
+    description: "Health check interval is always positive",
+    verification: :test
+  )
+
+  # 30 seconds
+  @health_check_interval 30_000
+  # 1 minute
+  @performance_check_interval 60_000
+  # 1 hour
+  @metrics_retention_minutes 60
 
   # Performance thresholds for production alerts
   @thresholds %{
@@ -160,6 +165,7 @@ defmodule PrismaticIntelligenceFusion.ProductionHealthMonitor do
       alert_count: length(state.current_alerts),
       last_check: state.last_health_check
     }
+
     {:reply, {:ok, alerts}, state}
   end
 
@@ -178,11 +184,7 @@ defmodule PrismaticIntelligenceFusion.ProductionHealthMonitor do
 
     schedule_health_check()
 
-    {:noreply, %{state |
-      last_health_check: DateTime.utc_now(),
-      health_status: health_status,
-      current_alerts: alerts
-    }}
+    {:noreply, %{state | last_health_check: DateTime.utc_now(), health_status: health_status, current_alerts: alerts}}
   end
 
   def handle_info(:performance_check, state) do
@@ -199,10 +201,7 @@ defmodule PrismaticIntelligenceFusion.ProductionHealthMonitor do
 
     schedule_performance_check()
 
-    {:noreply, %{state |
-      last_performance_check: DateTime.utc_now(),
-      performance_metrics: metrics
-    }}
+    {:noreply, %{state | last_performance_check: DateTime.utc_now(), performance_metrics: metrics}}
   end
 
   ## Private Functions
@@ -216,17 +215,39 @@ defmodule PrismaticIntelligenceFusion.ProductionHealthMonitor do
   end
 
   defp perform_full_health_check do
+    # Run all component health checks in parallel with 4s timeout per check
+    component_names = [
+      :session_registry,
+      :osint_adapter,
+      :dd_integrator,
+      :academy_injector,
+      :trinity_verifier,
+      :knowledge_graph
+    ]
+
+    components =
+      component_names
+      |> Task.async_stream(
+        fn name -> {name, check_component_health(name)} end,
+        timeout: 4_000,
+        on_timeout: :kill_task,
+        ordered: false
+      )
+      |> Enum.reduce(%{}, fn
+        {:ok, {name, result}}, acc -> Map.put(acc, name, result)
+        {:exit, _reason}, acc -> acc
+      end)
+      |> then(fn results ->
+        # Fill in defaults for any timed-out checks
+        Enum.reduce(component_names, results, fn name, acc ->
+          Map.put_new(acc, name, %{status: :timeout, error: "Health check timed out"})
+        end)
+      end)
+
     %{
-      overall_status: :healthy, # Will be updated based on component checks
+      overall_status: :healthy,
       timestamp: DateTime.utc_now(),
-      components: %{
-        session_registry: check_component_health(:session_registry),
-        osint_adapter: check_component_health(:osint_adapter),
-        dd_integrator: check_component_health(:dd_integrator),
-        academy_injector: check_component_health(:academy_injector),
-        trinity_verifier: check_component_health(:trinity_verifier),
-        knowledge_graph: check_component_health(:knowledge_graph)
-      },
+      components: components,
       system_metrics: collect_system_metrics(),
       pipeline_stats: collect_pipeline_stats()
     }
@@ -234,112 +255,126 @@ defmodule PrismaticIntelligenceFusion.ProductionHealthMonitor do
   end
 
   defp check_component_health(:session_registry) do
-    try do
-      case SessionRegistry.health_check() do
-        {:ok, stats} ->
-          %{
-            status: :healthy,
-            active_sessions: stats.active_sessions,
-            total_sessions: stats.total_sessions,
-            memory_usage: stats.memory_usage,
-            response_time_ms: measure_response_time(fn -> SessionRegistry.get_statistics() end)
-          }
-        {:error, reason} ->
-          %{status: :unhealthy, error: reason}
-      end
-    rescue
-      error -> %{status: :error, error: inspect(error)}
+    case SessionRegistry.health_check() do
+      {:ok, stats} ->
+        %{
+          status: :healthy,
+          active_sessions: stats.active_sessions,
+          total_sessions: stats.total_sessions,
+          memory_usage: stats.memory_usage,
+          response_time_ms: measure_response_time(fn -> SessionRegistry.get_statistics() end)
+        }
+
+      {:error, reason} ->
+        %{status: :unhealthy, error: reason}
     end
+  rescue
+    e in [RuntimeError, ArgumentError, FunctionClauseError] -> %{status: :error, error: inspect(e)}
+  catch
+    :exit, reason -> %{status: :error, error: inspect(reason)}
   end
 
   defp check_component_health(:osint_adapter) do
-    try do
-      response_time = measure_response_time(fn ->
+    response_time =
+      measure_response_time(fn ->
         GenServer.call(OsintAdapter, :health_check, 5_000)
       end)
 
-      %{
-        status: :healthy,
-        response_time_ms: response_time,
-        tool_registry_size: get_tool_registry_size(),
-        active_executions: get_active_osint_executions()
-      }
-    rescue
-      error -> %{status: :error, error: inspect(error)}
-    end
+    %{
+      status: :healthy,
+      response_time_ms: response_time,
+      tool_registry_size: get_tool_registry_size(),
+      active_executions: get_active_osint_executions()
+    }
+  rescue
+    e in [RuntimeError, ArgumentError, FunctionClauseError] -> %{status: :error, error: inspect(e)}
+  catch
+    :exit, reason -> %{status: :error, error: inspect(reason)}
   end
 
   defp check_component_health(:dd_integrator) do
-    try do
-      response_time = measure_response_time(fn ->
+    response_time =
+      measure_response_time(fn ->
         GenServer.call(DdIntegrator, :health_check, 5_000)
       end)
 
-      %{
-        status: :healthy,
-        response_time_ms: response_time,
-        pending_integrations: get_pending_dd_integrations(),
-        integration_success_rate: get_dd_integration_success_rate()
-      }
-    rescue
-      error -> %{status: :error, error: inspect(error)}
-    end
+    %{
+      status: :healthy,
+      response_time_ms: response_time,
+      pending_integrations: get_pending_dd_integrations(),
+      integration_success_rate: get_dd_integration_success_rate()
+    }
+  rescue
+    e in [RuntimeError, ArgumentError, FunctionClauseError] -> %{status: :error, error: inspect(e)}
+  catch
+    :exit, reason -> %{status: :error, error: inspect(reason)}
   end
 
   defp check_component_health(:academy_injector) do
-    try do
-      response_time = measure_response_time(fn ->
+    response_time =
+      measure_response_time(fn ->
         GenServer.call(AcademyContextInjector, :health_check, 5_000)
       end)
 
-      %{
-        status: :healthy,
-        response_time_ms: response_time,
-        pending_generations: get_pending_academy_generations(),
-        generation_success_rate: get_academy_generation_success_rate()
-      }
-    rescue
-      error -> %{status: :error, error: inspect(error)}
-    end
+    %{
+      status: :healthy,
+      response_time_ms: response_time,
+      pending_generations: get_pending_academy_generations(),
+      generation_success_rate: get_academy_generation_success_rate()
+    }
+  rescue
+    e in [RuntimeError, ArgumentError, FunctionClauseError] -> %{status: :error, error: inspect(e)}
+  catch
+    :exit, reason -> %{status: :error, error: inspect(reason)}
   end
 
   defp check_component_health(:trinity_verifier) do
-    try do
-      response_time = measure_response_time(fn ->
+    response_time =
+      measure_response_time(fn ->
         GenServer.call(TrinityGateVerifier, :health_check, 5_000)
       end)
 
-      %{
-        status: :healthy,
-        response_time_ms: response_time,
-        verification_queue_size: get_verification_queue_size(),
-        verification_success_rate: get_verification_success_rate()
-      }
-    rescue
-      error -> %{status: :error, error: inspect(error)}
-    end
+    %{
+      status: :healthy,
+      response_time_ms: response_time,
+      verification_queue_size: get_verification_queue_size(),
+      verification_success_rate: get_verification_success_rate()
+    }
+  rescue
+    e in [RuntimeError, ArgumentError, FunctionClauseError] -> %{status: :error, error: inspect(e)}
+  catch
+    :exit, reason -> %{status: :error, error: inspect(reason)}
   end
 
   defp check_component_health(:knowledge_graph) do
-    try do
-      response_time = measure_response_time(fn ->
+    response_time =
+      measure_response_time(fn ->
         GenServer.call(KnowledgeGraphUpdater, :health_check, 5_000)
       end)
 
-      %{
-        status: :healthy,
-        response_time_ms: response_time,
-        pending_updates: get_pending_graph_updates(),
-        update_success_rate: get_graph_update_success_rate()
-      }
-    rescue
-      error -> %{status: :error, error: inspect(error)}
-    end
+    %{
+      status: :healthy,
+      response_time_ms: response_time,
+      pending_updates: get_pending_graph_updates(),
+      update_success_rate: get_graph_update_success_rate()
+    }
+  rescue
+    e in [RuntimeError, ArgumentError, FunctionClauseError] -> %{status: :error, error: inspect(e)}
+  catch
+    :exit, reason -> %{status: :error, error: inspect(reason)}
   end
 
   defp collect_system_metrics do
-    {memory_usage, _} = :erlang.system_info(:allocated_areas)
-    total_memory = memory_usage |> Enum.map(&elem(&1, 1)) |> Enum.sum()
+    memory_areas = :erlang.system_info(:allocated_areas)
+
+    total_memory =
+      memory_areas
+      |> Enum.map(fn
+        {_name, size} when is_integer(size) -> size
+        {_name, size, _} when is_integer(size) -> size
+        _ -> 0
+      end)
+      |> Enum.sum()
 
     %{
       memory_usage_mb: total_memory / (1024 * 1024),
@@ -351,7 +386,11 @@ defmodule PrismaticIntelligenceFusion.ProductionHealthMonitor do
   end
 
   defp collect_pipeline_stats do
-    {:ok, sessions} = SessionRegistry.list_sessions()
+    sessions =
+      case SessionRegistry.list_sessions() do
+        {:ok, s} -> s
+        _ -> []
+      end
 
     %{
       active_sessions: length(sessions),
@@ -359,6 +398,10 @@ defmodule PrismaticIntelligenceFusion.ProductionHealthMonitor do
       average_session_age: calculate_average_session_age(sessions),
       pipeline_throughput: calculate_pipeline_throughput()
     }
+  rescue
+    e in [RuntimeError, ArgumentError, FunctionClauseError, UndefinedFunctionError] ->
+      Logger.debug("Pipeline stats collection failed: #{inspect(e)}")
+      %{active_sessions: 0, sessions_by_status: %{}, average_session_age: 0, pipeline_throughput: 0}
   end
 
   defp collect_performance_metrics do
@@ -372,17 +415,19 @@ defmodule PrismaticIntelligenceFusion.ProductionHealthMonitor do
   end
 
   defp calculate_overall_status(%{components: components} = health) do
-    unhealthy_components = components
-    |> Enum.filter(fn {_name, status} -> status.status != :healthy end)
-    |> Enum.map(fn {name, _status} -> name end)
+    unhealthy_components =
+      components
+      |> Enum.filter(fn {_name, status} -> status.status != :healthy end)
+      |> Enum.map(fn {name, _status} -> name end)
 
-    overall_status = cond do
-      unhealthy_components == [] -> :healthy
-      length(unhealthy_components) < 3 -> :degraded
-      true -> :unhealthy
-    end
+    overall_status =
+      cond do
+        unhealthy_components == [] -> :healthy
+        length(unhealthy_components) < 3 -> :degraded
+        true -> :unhealthy
+      end
 
-    %{health | overall_status: overall_status, unhealthy_components: unhealthy_components}
+    Map.merge(health, %{overall_status: overall_status, unhealthy_components: unhealthy_components})
   end
 
   defp generate_alerts(health_status) do
@@ -394,13 +439,16 @@ defmodule PrismaticIntelligenceFusion.ProductionHealthMonitor do
   end
 
   defp check_response_time_alerts(alerts, health_status) do
-    slow_components = health_status.components
-    |> Enum.filter(fn {_name, status} ->
-      Map.get(status, :response_time_ms, 0) > @thresholds.osint_execution_ms
-    end)
+    slow_components =
+      health_status.components
+      |> Enum.filter(fn {_name, status} ->
+        Map.get(status, :response_time_ms, 0) > @thresholds.osint_execution_ms
+      end)
 
     case slow_components do
-      [] -> alerts
+      [] ->
+        alerts
+
       components ->
         alert = %{
           type: :performance,
@@ -409,6 +457,7 @@ defmodule PrismaticIntelligenceFusion.ProductionHealthMonitor do
           details: %{slow_components: components},
           timestamp: DateTime.utc_now()
         }
+
         [alert | alerts]
     end
   end
@@ -424,6 +473,7 @@ defmodule PrismaticIntelligenceFusion.ProductionHealthMonitor do
         details: %{memory_usage_mb: memory_usage, threshold_mb: @thresholds.memory_usage_mb},
         timestamp: DateTime.utc_now()
       }
+
       [alert | alerts]
     else
       alerts
@@ -443,6 +493,7 @@ defmodule PrismaticIntelligenceFusion.ProductionHealthMonitor do
         details: %{error_rate_percent: error_rate, threshold_percent: @thresholds.error_rate_percent},
         timestamp: DateTime.utc_now()
       }
+
       [alert | alerts]
     else
       alerts
@@ -451,26 +502,28 @@ defmodule PrismaticIntelligenceFusion.ProductionHealthMonitor do
 
   @spec get_pipeline_error_rate(map()) :: float()
   defp get_pipeline_error_rate(pipeline_stats) do
-    try do
-      sessions_by_status = Map.get(pipeline_stats, :sessions_by_status, %{})
-      failed = Map.get(sessions_by_status, :failed, 0) + Map.get(sessions_by_status, :error, 0)
-      total = sessions_by_status |> Map.values() |> Enum.sum()
+    sessions_by_status = Map.get(pipeline_stats, :sessions_by_status, %{})
+    failed = Map.get(sessions_by_status, :failed, 0) + Map.get(sessions_by_status, :error, 0)
+    total = sessions_by_status |> Map.values() |> Enum.sum()
 
-      if total > 0 do
-        failed / total * 100.0
-      else
-        0.0
-      end
-    rescue
-      _ -> 0.0
+    if total > 0 do
+      failed / total * 100.0
+    else
+      0.0
     end
+  rescue
+    e in [RuntimeError, ArgumentError, ArithmeticError] ->
+      Logger.debug("Health monitor helper failed: #{inspect(e)}")
+      0.0
   end
 
   defp check_component_health_alerts(alerts, health_status) do
     unhealthy_components = Map.get(health_status, :unhealthy_components, [])
 
     case unhealthy_components do
-      [] -> alerts
+      [] ->
+        alerts
+
       components ->
         alert = %{
           type: :component_health,
@@ -479,6 +532,7 @@ defmodule PrismaticIntelligenceFusion.ProductionHealthMonitor do
           details: %{unhealthy_components: components},
           timestamp: DateTime.utc_now()
         }
+
         [alert | alerts]
     end
   end
@@ -488,8 +542,7 @@ defmodule PrismaticIntelligenceFusion.ProductionHealthMonitor do
     new_alerts
     |> Enum.reject(fn alert -> alert in previous_alerts end)
     |> Enum.each(fn alert ->
-      Logger.warning("Intelligence Fusion Alert: #{alert.message}",
-        alert: alert, component: :intelligence_fusion)
+      Logger.warning("Intelligence Fusion Alert: #{alert.message}", alert: alert, component: :intelligence_fusion)
     end)
 
     # Publish alert telemetry
@@ -522,9 +575,10 @@ defmodule PrismaticIntelligenceFusion.ProductionHealthMonitor do
   end
 
   defp cleanup_old_metrics do
-    cutoff = DateTime.utc_now()
-    |> DateTime.add(-@metrics_retention_minutes * 60, :second)
-    |> DateTime.to_unix()
+    cutoff =
+      DateTime.utc_now()
+      |> DateTime.add(-@metrics_retention_minutes * 60, :second)
+      |> DateTime.to_unix()
 
     :ets.select_delete(:intelligence_fusion_metrics, [
       {{"$1", "$2"}, [{:<, "$1", cutoff}], [true]}
@@ -538,237 +592,237 @@ defmodule PrismaticIntelligenceFusion.ProductionHealthMonitor do
   end
 
   defp get_tool_registry_size do
-    try do
-      case :ets.info(:osint_tool_registry) do
-        :undefined -> 0
-        info -> Keyword.get(info, :size, 0)
-      end
-    rescue
-      _ -> 0
+    case :ets.info(:osint_tool_registry) do
+      :undefined -> 0
+      info -> Keyword.get(info, :size, 0)
     end
+  rescue
+    e in [RuntimeError, ArgumentError, FunctionClauseError] ->
+      Logger.debug("Health monitor helper failed: #{inspect(e)}")
+      0
   end
 
   @spec get_active_osint_executions() :: non_neg_integer()
   defp get_active_osint_executions do
-    try do
-      # Query the OsintAdapter's ETS run map for active (in-flight) runs
-      case :ets.info(:fusion_osint_run_map) do
-        :undefined -> 0
-        info -> Keyword.get(info, :size, 0)
-      end
-    rescue
-      _ -> 0
+    # Query the OsintAdapter's ETS run map for active (in-flight) runs
+    case :ets.info(:fusion_osint_run_map) do
+      :undefined -> 0
+      info -> Keyword.get(info, :size, 0)
     end
+  rescue
+    e in [RuntimeError, ArgumentError, FunctionClauseError] ->
+      Logger.debug("Health monitor helper failed: #{inspect(e)}")
+      0
   end
 
   @spec get_pending_dd_integrations() :: non_neg_integer()
   defp get_pending_dd_integrations do
-    try do
-      # Check DD Scheduler status for pending/running groups
-      if Process.whereis(PrismaticDd.Scheduler) do
-        case PrismaticDd.Scheduler.status() do
-          {:ok, status} ->
-            schedules = Map.get(status, :schedules, %{})
+    # Check DD Scheduler status for pending/running groups
+    if Process.whereis(PrismaticDd.Scheduler) do
+      case PrismaticDd.Scheduler.status() do
+        {:ok, status} ->
+          schedules = Map.get(status, :schedules, %{})
 
-            schedules
-            |> Map.values()
-            |> Enum.count(fn schedule ->
-              Map.get(schedule, :status) == :running or Map.get(schedule, :status) == :pending
-            end)
+          schedules
+          |> Map.values()
+          |> Enum.count(fn schedule ->
+            Map.get(schedule, :status) == :running or Map.get(schedule, :status) == :pending
+          end)
 
-          _ ->
-            0
-        end
-      else
-        0
+        _ ->
+          0
       end
-    rescue
-      _ -> 0
+    else
+      0
     end
+  rescue
+    e in [RuntimeError, ArgumentError, FunctionClauseError] ->
+      Logger.debug("Health monitor helper failed: #{inspect(e)}")
+      0
   end
 
   @spec get_dd_integration_success_rate() :: float()
   defp get_dd_integration_success_rate do
-    try do
-      if Process.whereis(DdIntegrator) do
-        case DdIntegrator.get_statistics() do
-          {:ok, stats} ->
-            created = Map.get(stats, :entities_created, 0)
-            correlated = Map.get(stats, :entities_correlated, 0)
-            failed = Map.get(stats, :entities_failed, 0)
-            total = created + correlated + failed
+    if Process.whereis(DdIntegrator) do
+      case DdIntegrator.get_statistics() do
+        {:ok, stats} ->
+          created = Map.get(stats, :entities_created, 0)
+          correlated = Map.get(stats, :entities_correlated, 0)
+          failed = Map.get(stats, :entities_failed, 0)
+          total = created + correlated + failed
 
-            if total > 0 do
-              Float.round((created + correlated) / total * 100.0, 1)
-            else
-              100.0
-            end
-
-          _ ->
+          if total > 0 do
+            Float.round((created + correlated) / total * 100.0, 1)
+          else
             100.0
-        end
-      else
-        100.0
+          end
+
+        _ ->
+          100.0
       end
-    rescue
-      _ -> 100.0
+    else
+      100.0
     end
+  rescue
+    e in [RuntimeError, ArgumentError, ArithmeticError] ->
+      Logger.debug("Health monitor helper failed: #{inspect(e)}")
+      100.0
   end
 
   @spec get_pending_academy_generations() :: non_neg_integer()
   defp get_pending_academy_generations do
-    try do
-      # Check active sessions that are in the academy_generating phase
-      case :ets.info(:intelligence_sessions) do
-        :undefined ->
-          0
+    # Check active sessions that are in the academy_generating phase
+    case :ets.info(:intelligence_sessions) do
+      :undefined ->
+        0
 
-        _info ->
-          :intelligence_sessions
-          |> :ets.tab2list()
-          |> Enum.count(fn {_session_id, pid, _metadata} ->
-            try do
-              if Process.alive?(pid) do
-                state = GenServer.call(pid, :get_state, 1_000)
-                state.status == :academy_generating
-              else
-                false
-              end
-            catch
-              :exit, _ -> false
+      _info ->
+        :intelligence_sessions
+        |> :ets.tab2list()
+        |> Enum.count(fn {_session_id, pid, _metadata} ->
+          try do
+            if Process.alive?(pid) do
+              state = GenServer.call(pid, :get_state, 1_000)
+              state.status == :academy_generating
+            else
+              false
             end
-          end)
-      end
-    rescue
-      _ -> 0
+          catch
+            :exit, _ -> false
+          end
+        end)
     end
+  rescue
+    e in [RuntimeError, ArgumentError, FunctionClauseError] ->
+      Logger.debug("Health monitor helper failed: #{inspect(e)}")
+      0
   end
 
   @spec get_academy_generation_success_rate() :: float()
   defp get_academy_generation_success_rate do
-    try do
-      if Process.whereis(AcademyContextInjector) do
-        case AcademyContextInjector.get_statistics() do
-          {:ok, stats} ->
-            generated = Map.get(stats, :cases_generated, 0)
-            failed = Map.get(stats, :cases_failed, 0)
-            total = generated + failed
+    if Process.whereis(AcademyContextInjector) do
+      case AcademyContextInjector.get_statistics() do
+        {:ok, stats} ->
+          generated = Map.get(stats, :cases_generated, 0)
+          failed = Map.get(stats, :cases_failed, 0)
+          total = generated + failed
 
-            if total > 0 do
-              Float.round(generated / total * 100.0, 1)
-            else
-              100.0
-            end
-
-          _ ->
+          if total > 0 do
+            Float.round(generated / total * 100.0, 1)
+          else
             100.0
-        end
-      else
-        100.0
+          end
+
+        _ ->
+          100.0
       end
-    rescue
-      _ -> 100.0
+    else
+      100.0
     end
+  rescue
+    e in [RuntimeError, ArgumentError, ArithmeticError] ->
+      Logger.debug("Health monitor helper failed: #{inspect(e)}")
+      100.0
   end
 
   @spec get_verification_queue_size() :: non_neg_integer()
   defp get_verification_queue_size do
-    try do
-      if Process.whereis(TrinityGateVerifier) do
-        # Check the GenServer's message queue length as proxy for pending verifications
-        case Process.info(Process.whereis(TrinityGateVerifier), :message_queue_len) do
-          {:message_queue_len, len} -> len
-          nil -> 0
-        end
-      else
-        0
+    if Process.whereis(TrinityGateVerifier) do
+      # Check the GenServer's message queue length as proxy for pending verifications
+      case Process.info(Process.whereis(TrinityGateVerifier), :message_queue_len) do
+        {:message_queue_len, len} -> len
+        nil -> 0
       end
-    rescue
-      _ -> 0
+    else
+      0
     end
+  rescue
+    e in [RuntimeError, ArgumentError, FunctionClauseError] ->
+      Logger.debug("Health monitor helper failed: #{inspect(e)}")
+      0
   end
 
   @spec get_verification_success_rate() :: float()
   defp get_verification_success_rate do
-    try do
-      if Process.whereis(TrinityGateVerifier) do
-        case TrinityGateVerifier.get_statistics() do
-          {:ok, stats} ->
-            Map.get(stats, :pass_rate_pct, 100.0)
+    if Process.whereis(TrinityGateVerifier) do
+      case TrinityGateVerifier.get_statistics() do
+        {:ok, stats} ->
+          Map.get(stats, :pass_rate_pct, 100.0)
 
-          _ ->
-            100.0
-        end
-      else
-        100.0
+        _ ->
+          100.0
       end
-    rescue
-      _ -> 100.0
+    else
+      100.0
     end
+  rescue
+    e in [RuntimeError, ArgumentError, ArithmeticError] ->
+      Logger.debug("Health monitor helper failed: #{inspect(e)}")
+      100.0
   end
 
   @spec get_pending_graph_updates() :: non_neg_integer()
   defp get_pending_graph_updates do
-    try do
-      if Process.whereis(KnowledgeGraphUpdater) do
-        # Check the GenServer's message queue as proxy for pending graph operations
-        case Process.info(Process.whereis(KnowledgeGraphUpdater), :message_queue_len) do
-          {:message_queue_len, len} -> len
-          nil -> 0
-        end
-      else
-        0
+    if Process.whereis(KnowledgeGraphUpdater) do
+      # Check the GenServer's message queue as proxy for pending graph operations
+      case Process.info(Process.whereis(KnowledgeGraphUpdater), :message_queue_len) do
+        {:message_queue_len, len} -> len
+        nil -> 0
       end
-    rescue
-      _ -> 0
+    else
+      0
     end
+  rescue
+    e in [RuntimeError, ArgumentError, FunctionClauseError] ->
+      Logger.debug("Health monitor helper failed: #{inspect(e)}")
+      0
   end
 
   @spec get_graph_update_success_rate() :: float()
   defp get_graph_update_success_rate do
-    try do
-      if Process.whereis(KnowledgeGraphUpdater) do
-        case KnowledgeGraphUpdater.get_statistics() do
-          {:ok, stats} ->
-            persisted = Map.get(stats, :sessions_persisted, 0)
-            failed = Map.get(stats, :updates_failed, 0)
-            total = persisted + failed
+    if Process.whereis(KnowledgeGraphUpdater) do
+      case KnowledgeGraphUpdater.get_statistics() do
+        {:ok, stats} ->
+          persisted = Map.get(stats, :sessions_persisted, 0)
+          failed = Map.get(stats, :updates_failed, 0)
+          total = persisted + failed
 
-            if total > 0 do
-              Float.round(persisted / total * 100.0, 1)
-            else
-              100.0
-            end
-
-          _ ->
+          if total > 0 do
+            Float.round(persisted / total * 100.0, 1)
+          else
             100.0
-        end
-      else
-        100.0
+          end
+
+        _ ->
+          100.0
       end
-    rescue
-      _ -> 100.0
+    else
+      100.0
     end
+  rescue
+    e in [RuntimeError, ArgumentError, ArithmeticError] ->
+      Logger.debug("Health monitor helper failed: #{inspect(e)}")
+      100.0
   end
 
   @spec get_scheduler_utilization() :: float()
   defp get_scheduler_utilization do
-    try do
-      scheduler_count = :erlang.system_info(:schedulers_online)
+    scheduler_count = :erlang.system_info(:schedulers_online)
 
-      # Use :recon_alloc or scheduler wall time if available, otherwise
-      # approximate from run queue length as a non-blocking alternative
-      run_queue_len = :erlang.statistics(:total_run_queue_lengths_all)
+    # Use :recon_alloc or scheduler wall time if available, otherwise
+    # approximate from run queue length as a non-blocking alternative
+    run_queue_len = :erlang.statistics(:total_run_queue_lengths_all)
 
-      # Approximate utilization: run_queue_length / scheduler_count * 100
-      # This gives a snapshot without requiring Process.sleep between samples
-      utilization = run_queue_len / max(scheduler_count, 1) * 100.0
+    # Approximate utilization: run_queue_length / scheduler_count * 100
+    # This gives a snapshot without requiring Process.sleep between samples
+    utilization = run_queue_len / max(scheduler_count, 1) * 100.0
 
-      # Cap at 100%
-      min(utilization, 100.0) |> Float.round(2)
-    rescue
-      _ -> 0.0
-    end
+    # Cap at 100%
+    min(utilization, 100.0) |> Float.round(2)
+  rescue
+    e in [RuntimeError, ArgumentError, ArithmeticError] ->
+      Logger.debug("Health monitor helper failed: #{inspect(e)}")
+      0.0
   end
 
   defp get_message_queue_lengths do
@@ -785,18 +839,21 @@ defmodule PrismaticIntelligenceFusion.ProductionHealthMonitor do
   defp group_sessions_by_status(sessions) do
     sessions
     |> Enum.group_by(fn session -> session.status end)
-    |> Enum.map(fn {status, group} -> {status, length(group)} end)
-    |> Map.new()
+    |> Map.new(fn {status, group} -> {status, length(group)} end)
   end
 
   defp calculate_average_session_age(sessions) do
     case sessions do
-      [] -> 0
+      [] ->
+        0
+
       _ ->
         now = DateTime.utc_now()
-        total_age = sessions
-        |> Enum.map(fn session -> DateTime.diff(now, session.started_at, :second) end)
-        |> Enum.sum()
+
+        total_age =
+          sessions
+          |> Enum.map(fn session -> DateTime.diff(now, session.started_at, :second) end)
+          |> Enum.sum()
 
         round(total_age / length(sessions))
     end
@@ -804,57 +861,58 @@ defmodule PrismaticIntelligenceFusion.ProductionHealthMonitor do
 
   @spec calculate_pipeline_throughput() :: float()
   defp calculate_pipeline_throughput do
-    try do
-      if Process.whereis(SessionRegistry) do
-        case SessionRegistry.get_statistics() do
-          {:ok, stats} ->
-            total = Map.get(stats, :total_sessions, 0)
-            uptime_seconds = Map.get(stats, :uptime_seconds, 0)
+    if Process.whereis(SessionRegistry) do
+      case SessionRegistry.get_statistics() do
+        {:ok, stats} ->
+          total = Map.get(stats, :total_sessions, 0)
+          uptime_seconds = Map.get(stats, :uptime_seconds, 0)
 
-            if uptime_seconds > 0 do
-              # Sessions per minute
-              Float.round(total / uptime_seconds * 60.0, 2)
-            else
-              0.0
-            end
-
-          _ ->
+          if uptime_seconds > 0 do
+            # Sessions per minute
+            Float.round(total / uptime_seconds * 60.0, 2)
+          else
             0.0
-        end
-      else
-        0.0
+          end
+
+        _ ->
+          0.0
       end
-    rescue
-      _ -> 0.0
+    else
+      0.0
     end
+  rescue
+    e in [RuntimeError, ArgumentError, ArithmeticError] ->
+      Logger.debug("Health monitor helper failed: #{inspect(e)}")
+      0.0
   end
 
   @spec get_session_performance_metrics() :: map()
   defp get_session_performance_metrics do
-    try do
-      if Process.whereis(SessionRegistry) do
-        case SessionRegistry.get_statistics() do
-          {:ok, stats} ->
-            %{
-              average_startup_time: measure_response_time(fn ->
+    if Process.whereis(SessionRegistry) do
+      case SessionRegistry.get_statistics() do
+        {:ok, stats} ->
+          %{
+            average_startup_time:
+              measure_response_time(fn ->
                 SessionRegistry.get_statistics()
               end),
-              average_completion_time: Map.get(stats, :average_completion_time, 0),
-              success_rate: Map.get(stats, :success_rate, 0.0),
-              active_sessions: Map.get(stats, :active_sessions, 0),
-              total_sessions: Map.get(stats, :total_sessions, 0),
-              sessions_by_status: Map.get(stats, :sessions_by_status, %{})
-            }
+            average_completion_time: Map.get(stats, :average_completion_time, 0),
+            success_rate: Map.get(stats, :success_rate, 0.0),
+            active_sessions: Map.get(stats, :active_sessions, 0),
+            total_sessions: Map.get(stats, :total_sessions, 0),
+            sessions_by_status: Map.get(stats, :sessions_by_status, %{})
+          }
 
-          _ ->
-            default_session_metrics()
-        end
-      else
-        default_session_metrics()
+        _ ->
+          default_session_metrics()
       end
-    rescue
-      _ -> default_session_metrics()
+    else
+      default_session_metrics()
     end
+  rescue
+    e in [RuntimeError, ArgumentError, FunctionClauseError] ->
+      Logger.debug("Session performance metrics failed: #{inspect(e)}")
+      default_session_metrics()
   end
 
   @spec default_session_metrics() :: map()
@@ -887,89 +945,91 @@ defmodule PrismaticIntelligenceFusion.ProductionHealthMonitor do
 
   @spec measure_component_time(module()) :: non_neg_integer()
   defp measure_component_time(module) do
-    try do
-      if Process.whereis(module) do
-        measure_response_time(fn ->
-          GenServer.call(module, :get_statistics, 5_000)
-        end)
-      else
-        0
-      end
-    rescue
-      _ -> 0
+    if Process.whereis(module) do
+      measure_response_time(fn ->
+        GenServer.call(module, :get_statistics, 5_000)
+      end)
+    else
+      0
     end
+  rescue
+    e in [RuntimeError, ArgumentError, FunctionClauseError] ->
+      Logger.debug("Health monitor helper failed: #{inspect(e)}")
+      0
   end
 
   @spec get_error_metrics() :: map()
   defp get_error_metrics do
-    try do
-      # Collect error counts from each component's statistics
-      osint_errors = get_component_error_count(OsintAdapter, :executions_failed)
-      dd_errors = get_component_error_count(DdIntegrator, :entities_failed)
-      academy_errors = get_component_error_count(AcademyContextInjector, :cases_failed)
-      trinity_errors = get_component_error_count(TrinityGateVerifier, :verifications_failed)
-      graph_errors = get_component_error_count(KnowledgeGraphUpdater, :updates_failed)
+    # Collect error counts from each component's statistics
+    osint_errors = get_component_error_count(OsintAdapter, :executions_failed)
+    dd_errors = get_component_error_count(DdIntegrator, :entities_failed)
+    academy_errors = get_component_error_count(AcademyContextInjector, :cases_failed)
+    trinity_errors = get_component_error_count(TrinityGateVerifier, :verifications_failed)
+    graph_errors = get_component_error_count(KnowledgeGraphUpdater, :updates_failed)
 
-      total_errors = osint_errors + dd_errors + academy_errors + trinity_errors + graph_errors
+    total_errors = osint_errors + dd_errors + academy_errors + trinity_errors + graph_errors
 
-      # Calculate overall error rate from session statistics
-      error_rate =
-        try do
-          if Process.whereis(SessionRegistry) do
-            case SessionRegistry.get_statistics() do
-              {:ok, stats} ->
-                total_sessions = Map.get(stats, :total_sessions, 0)
+    # Calculate overall error rate from session statistics
+    error_rate =
+      try do
+        if Process.whereis(SessionRegistry) do
+          case SessionRegistry.get_statistics() do
+            {:ok, stats} ->
+              total_sessions = Map.get(stats, :total_sessions, 0)
 
-                if total_sessions > 0 do
-                  Float.round(total_errors / total_sessions * 100.0, 2)
-                else
-                  0.0
-                end
-
-              _ ->
+              if total_sessions > 0 do
+                Float.round(total_errors / total_sessions * 100.0, 2)
+              else
                 0.0
-            end
-          else
-            0.0
+              end
+
+            _ ->
+              0.0
           end
-        rescue
-          _ -> 0.0
+        else
+          0.0
         end
+      rescue
+        e in [RuntimeError, ArgumentError, ArithmeticError] ->
+          Logger.debug("Error rate calculation failed: #{inspect(e)}")
+          0.0
+      end
+
+    %{
+      total_errors: total_errors,
+      error_rate: error_rate,
+      errors_by_component: %{
+        osint_adapter: osint_errors,
+        dd_integrator: dd_errors,
+        academy_injector: academy_errors,
+        trinity_verifier: trinity_errors,
+        knowledge_graph: graph_errors
+      }
+    }
+  rescue
+    e in [RuntimeError, ArgumentError, FunctionClauseError] ->
+      Logger.debug("Error metrics collection failed: #{inspect(e)}")
 
       %{
-        total_errors: total_errors,
-        error_rate: error_rate,
-        errors_by_component: %{
-          osint_adapter: osint_errors,
-          dd_integrator: dd_errors,
-          academy_injector: academy_errors,
-          trinity_verifier: trinity_errors,
-          knowledge_graph: graph_errors
-        }
+        total_errors: 0,
+        error_rate: 0.0,
+        errors_by_component: %{}
       }
-    rescue
-      _ ->
-        %{
-          total_errors: 0,
-          error_rate: 0.0,
-          errors_by_component: %{}
-        }
-    end
   end
 
   @spec get_component_error_count(module(), atom()) :: non_neg_integer()
   defp get_component_error_count(module, error_key) do
-    try do
-      if Process.whereis(module) do
-        case GenServer.call(module, :get_statistics, 3_000) do
-          {:ok, stats} -> Map.get(stats, error_key, 0)
-          _ -> 0
-        end
-      else
-        0
+    if Process.whereis(module) do
+      case GenServer.call(module, :get_statistics, 3_000) do
+        {:ok, stats} -> Map.get(stats, error_key, 0)
+        _ -> 0
       end
-    rescue
-      _ -> 0
+    else
+      0
     end
+  rescue
+    e in [RuntimeError, ArgumentError, FunctionClauseError] ->
+      Logger.debug("Health monitor helper failed: #{inspect(e)}")
+      0
   end
 end

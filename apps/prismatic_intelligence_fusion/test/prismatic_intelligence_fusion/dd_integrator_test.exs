@@ -127,5 +127,17 @@ defmodule PrismaticIntelligenceFusion.DdIntegratorTest do
                match?({:ok, _}, result)
              end)
     end
+
+    test "health_check returns healthy status" do
+      pid =
+        case Process.whereis(DdIntegrator) do
+          nil -> {:ok, p} = DdIntegrator.start_link([]); p
+          p -> p
+        end
+
+      assert {:ok, health} = GenServer.call(pid, :health_check)
+      assert health.status == :healthy
+      assert is_integer(health.uptime_seconds)
+    end
   end
 end

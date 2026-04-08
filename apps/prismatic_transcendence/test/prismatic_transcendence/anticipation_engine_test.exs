@@ -38,5 +38,20 @@ defmodule PrismaticTranscendence.AnticipationEngineTest do
 
       GenServer.stop(pid)
     end
+
+    test "background_pattern_analysis cast does not deadlock" do
+      {:ok, pid} = AnticipationEngine.start_link([])
+
+      # Regression: background_pattern_analysis previously called
+      # GenServer.call(__MODULE__, :analyze_historical_patterns) which
+      # caused self-deadlock. The cast should complete without timeout.
+      GenServer.cast(pid, :background_pattern_analysis)
+
+      # If no deadlock, the process should still be alive after a brief wait
+      Process.sleep(100)
+      assert Process.alive?(pid)
+
+      GenServer.stop(pid)
+    end
   end
 end

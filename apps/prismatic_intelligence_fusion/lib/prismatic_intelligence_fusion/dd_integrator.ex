@@ -110,6 +110,12 @@ defmodule PrismaticIntelligenceFusion.DdIntegrator do
   end
 
   @impl true
+  def handle_call(:health_check, _from, state) do
+    uptime = DateTime.diff(DateTime.utc_now(), state.started_at, :second)
+    {:reply, {:ok, %{status: :healthy, uptime_seconds: uptime}}, state}
+  end
+
+  @impl true
   def handle_call({:create_or_correlate_entity, session_id, entity, osint_results}, _from, state) do
     Logger.info("DD Integrator: Processing entity #{entity.identifier} for session #{session_id}")
 

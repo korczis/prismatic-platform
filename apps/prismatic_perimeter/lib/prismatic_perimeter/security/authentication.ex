@@ -130,11 +130,11 @@ defmodule PrismaticPerimeter.Security.Authentication do
   @impl true
   def init(_opts) do
     # Initialize ETS tables for token/key storage - only if they don't exist
-    unless :ets.whereis(:api_keys) != :undefined do
+    if :ets.whereis(:api_keys) == :undefined do
       :ets.new(:api_keys, [:set, :named_table, :public])
     end
 
-    unless :ets.whereis(:revoked_tokens) != :undefined do
+    if :ets.whereis(:revoked_tokens) == :undefined do
       :ets.new(:revoked_tokens, [:set, :named_table, :public])
     end
 
@@ -155,7 +155,7 @@ defmodule PrismaticPerimeter.Security.Authentication do
   @impl true
   def handle_call({:revoke, token}, _from, state) do
     new_state = %{state | revoked_tokens: MapSet.put(state.revoked_tokens, token)}
-    :ets.insert(:prismatic_perimeter_revoked_tokens, {token, DateTime.utc_now()})
+    :ets.insert(:revoked_tokens, {token, DateTime.utc_now()})
     Logger.info("Token revoked: #{String.slice(token, 0..10)}...")
     {:reply, :ok, new_state}
   end

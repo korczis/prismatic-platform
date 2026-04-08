@@ -178,5 +178,17 @@ defmodule PrismaticIntelligenceFusion.AcademyContextInjectorTest do
                match?({:ok, _}, result)
              end)
     end
+
+    test "health_check returns healthy status" do
+      pid =
+        case Process.whereis(AcademyContextInjector) do
+          nil -> {:ok, p} = AcademyContextInjector.start_link([]); p
+          p -> p
+        end
+
+      assert {:ok, health} = GenServer.call(pid, :health_check)
+      assert health.status == :healthy
+      assert is_integer(health.uptime_seconds)
+    end
   end
 end

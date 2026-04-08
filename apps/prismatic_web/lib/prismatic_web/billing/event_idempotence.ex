@@ -394,32 +394,36 @@ defmodule PrismaticWeb.Billing.EventIdempotence do
   end
 
   defp perform_cache_cleanup do
-    Logger.info("[EventIdempotence] Starting periodic cache cleanup")
+    case :ets.whereis(@ets_table) do
+      :undefined ->
+        Logger.debug("[EventIdempotence] Cache cleanup skipped: ETS table not initialized")
+        :ok
 
-    # Calculate cutoff time (events older than @cache_ttl)
-    cutoff_time = System.system_time(:second) - div(@cache_ttl, 1000)
+      _ref ->
+        cutoff_time = System.system_time(:second) - div(@cache_ttl, 1000)
 
-    # Remove old entries from ETS cache
-    removed_count =
-      :ets.select_delete(@ets_table, [
-        {{:"$1", :"$2"}, [{:<, :"$2", cutoff_time}], [true]}
-      ])
+        removed_count =
+          :ets.select_delete(@ets_table, [
+            {{:"$1", :"$2"}, [{:<, :"$2", cutoff_time}], [true]}
+          ])
 
-    Logger.info("[EventIdempotence] Cache cleanup complete",
-      removed_count: removed_count,
-      ttl_hours: div(@cache_ttl, to_timeout(hour: 1))
-    )
+        if removed_count > 0 do
+          Logger.info("[EventIdempotence] Cache cleanup complete",
+            removed_count: removed_count
+          )
+        end
 
-    :telemetry.execute(
-      [:prismatic_web, :billing, :idempotence, :cache_cleanup],
-      %{removed_count: removed_count},
-      %{ttl_hours: div(@cache_ttl, to_timeout(hour: 1))}
-    )
+        :telemetry.execute(
+          [:prismatic_web, :billing, :idempotence, :cache_cleanup],
+          %{removed_count: removed_count},
+          %{}
+        )
 
-    :ok
+        :ok
+    end
   rescue
     error ->
-      Logger.error("[EventIdempotence] Cache cleanup failed", error: inspect(error))
+      Logger.warning("[EventIdempotence] Cache cleanup failed: #{inspect(error)}")
       :ok
   end
 end

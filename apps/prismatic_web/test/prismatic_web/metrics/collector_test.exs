@@ -228,4 +228,26 @@ defmodule PrismaticWeb.Metrics.CollectorTest do
       assert %DateTime{} = metrics.timestamp
     end
   end
+
+  describe "HistoryManager timeout regression" do
+    test "record_throughput does not crash when HistoryManager is unavailable", %{collector: collector} do
+      # Regression: Collector crashed with (exit) timeout when HistoryManager.record_metric
+      # used GenServer.call. Now uses GenServer.cast to avoid blocking.
+      GenServer.cast(collector, {:record_throughput, "http_requests", 1, %{status: 200, path: "/health/live"}})
+      Process.sleep(50)
+      assert Process.alive?(collector)
+    end
+
+    test "record_latency does not crash when HistoryManager is unavailable", %{collector: collector} do
+      GenServer.cast(collector, {:record_latency, "db_query", 150, %{table: "users"}})
+      Process.sleep(50)
+      assert Process.alive?(collector)
+    end
+
+    test "record_error does not crash when HistoryManager is unavailable", %{collector: collector} do
+      GenServer.cast(collector, {:record_error, "api_call", "timeout", %{endpoint: "/api/test"}})
+      Process.sleep(50)
+      assert Process.alive?(collector)
+    end
+  end
 end

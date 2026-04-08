@@ -232,16 +232,19 @@ defmodule Sparkline.Services.HealthCheck do
   end
 
   defp check_database do
-    try do
-      case Ecto.Adapters.SQL.query(Sparkline.Repo, "SELECT 1", []) do
-        {:ok, _} -> :ok
-        _ -> {:error, "Database query failed"}
-      end
-    rescue
-      e ->
-        Logger.error("Database health check failed: #{inspect(e)}")
-        {:error, "Database connection failed"}
+    case Ecto.Adapters.SQL.query(Sparkline.Repo, "SELECT 1", []) do
+      {:ok, _} -> :ok
+      {:error, reason} -> {:error, "Database query failed: #{inspect(reason)}"}
     end
+  rescue
+    e in [RuntimeError] ->
+      # "could not lookup Ecto repo Sparkline.Repo" when repo not started
+      Logger.debug("Sparkline database check skipped: #{Exception.message(e)}")
+      {:error, "Database not available"}
+
+    e ->
+      Logger.warning("Database health check error: #{Exception.message(e)}")
+      {:error, "Database connection failed"}
   end
 
   defp check_redis do

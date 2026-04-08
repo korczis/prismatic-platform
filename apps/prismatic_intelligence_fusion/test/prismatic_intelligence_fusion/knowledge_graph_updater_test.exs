@@ -187,5 +187,17 @@ defmodule PrismaticIntelligenceFusion.KnowledgeGraphUpdaterTest do
                match?({:ok, _}, result) or match?({:error, _}, result)
              end)
     end
+
+    test "health_check returns healthy status" do
+      pid =
+        case Process.whereis(KnowledgeGraphUpdater) do
+          nil -> {:ok, p} = KnowledgeGraphUpdater.start_link([]); p
+          p -> p
+        end
+
+      assert {:ok, health} = GenServer.call(pid, :health_check)
+      assert health.status == :healthy
+      assert is_integer(health.uptime_seconds)
+    end
   end
 end

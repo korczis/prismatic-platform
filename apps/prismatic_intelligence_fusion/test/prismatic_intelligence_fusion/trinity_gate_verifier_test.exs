@@ -250,5 +250,17 @@ defmodule PrismaticIntelligenceFusion.TrinityGateVerifierTest do
       assert stats.pass_rate_pct >= 0.0
       assert stats.pass_rate_pct <= 100.0
     end
+
+    test "health_check returns healthy status" do
+      pid =
+        case Process.whereis(TrinityGateVerifier) do
+          nil -> {:ok, p} = TrinityGateVerifier.start_link([]); p
+          p -> p
+        end
+
+      assert {:ok, health} = GenServer.call(pid, :health_check)
+      assert health.status == :healthy
+      assert is_integer(health.uptime_seconds)
+    end
   end
 end

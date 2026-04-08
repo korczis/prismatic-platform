@@ -301,21 +301,27 @@ defmodule PrismaticCompliance.IncidentContext do
   @impl true
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
   def handle_info(:periodic_cleanup, state) do
-    # Perform cleanup without blocking caller
-    caller_pid = self()
-    spawn_link(fn ->
-      try do
-        GenServer.call(caller_pid, :cleanup_incidents, 10_000)
-      rescue
-        error in [RuntimeError, ArgumentError] ->
-          Logger.warning("Periodic cleanup failed: #{Exception.message(error)}")
-      end
-    end)
+    # Perform cleanup inline instead of spawning a process that calls back to self
+    # (spawn_link + GenServer.call(self()) is a deadlock/crash anti-pattern)
+    cutoff_time = DateTime.add(DateTime.utc_now(), -state.auto_cleanup_hours, :hour)
 
-    # Schedule next cleanup
+    {kept_incidents, archived_count} =
+      Enum.reduce(state.incidents, {%{}, 0}, fn {_id, incident}, {kept, archived} ->
+        if incident.state == :resolved and
+           incident.resolved_at &&
+           DateTime.compare(incident.resolved_at, cutoff_time) == :lt do
+          {kept, archived + 1}
+        else
+          {Map.put(kept, incident.id, incident), archived}
+        end
+      end)
+
+    if archived_count > 0 do
+      Logger.info("Cleaned up #{archived_count} resolved incidents, #{map_size(kept_incidents)} remaining")
+    end
+
     schedule_cleanup()
-
-    {:noreply, state}
+    {:noreply, %{state | incidents: kept_incidents}}
   end
 
   # Private functions

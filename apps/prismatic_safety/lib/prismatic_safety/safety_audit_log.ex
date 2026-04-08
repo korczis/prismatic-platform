@@ -147,13 +147,29 @@ defmodule Prismatic.Safety.SafetyAuditLog do
     entry = build_entry(state, severity, category, source, message, metadata)
 
     :dets.insert(state.table, {entry.id, entry})
-    :dets.sync(state.table)
-
+    # Removed per-entry :dets.sync - batch sync via :flush_dets timer instead
+    # Only sync immediately for critical/emergency entries
     if severity in [:critical, :emergency] do
+      :dets.sync(state.table)
       Logger.warning("[SafetyAuditLog] #{severity} incident logged: #{message}")
     end
 
+    # Schedule periodic flush if not already scheduled
+    state =
+      if Map.get(state, :flush_timer) do
+        state
+      else
+        timer = Process.send_after(self(), :flush_dets, 5_000)
+        Map.put(state, :flush_timer, timer)
+      end
+
     {:noreply, %{state | next_id: state.next_id + 1}}
+  end
+
+  @impl GenServer
+  def handle_info(:flush_dets, state) do
+    :dets.sync(state.table)
+    {:noreply, Map.delete(state, :flush_timer)}
   end
 
   @impl GenServer

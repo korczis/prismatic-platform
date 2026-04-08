@@ -136,6 +136,12 @@ defmodule PrismaticIntelligenceFusion.KnowledgeGraphUpdater do
   end
 
   @impl true
+  def handle_call(:health_check, _from, state) do
+    uptime = DateTime.diff(DateTime.utc_now(), state.started_at, :second)
+    {:reply, {:ok, %{status: :healthy, uptime_seconds: uptime}}, state}
+  end
+
+  @impl true
   def handle_call({:update_from_session, session_id, fusion_state, verification_result}, _from, state) do
     Logger.info("KnowledgeGraphUpdater: Persisting session #{session_id} to power graph")
 

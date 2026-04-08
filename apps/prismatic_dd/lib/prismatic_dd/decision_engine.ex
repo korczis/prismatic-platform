@@ -27,18 +27,22 @@ defmodule PrismaticDd.DecisionEngine do
 
   import Ecto.Query
 
+  alias PrismaticDd.Decision.Envelope
   alias PrismaticDd.Decision.Explanation
   alias PrismaticDd.Decision.HypothesisEngine
+  alias PrismaticDd.Decision.OutcomeProcessor
   alias PrismaticDd.Decision.Pipeline
   alias PrismaticDd.Decision.Reconciliation
   alias PrismaticDd.Decision.RecommendationEngine
   alias PrismaticDd.Decision.ScoringEngine
   alias PrismaticDd.Decision.UncertaintyEstimator
   alias PrismaticDd.Schemas.DecisionCase
+  alias PrismaticDd.Schemas.DecisionEnvelopeRecord
   alias PrismaticDd.Schemas.EvidenceItem
   alias PrismaticDd.Schemas.HypothesisRecord
   alias PrismaticDd.Schemas.OutcomeRecord
   alias PrismaticDd.Schemas.Recommendation
+  alias PrismaticDd.Schemas.ReconciliationReportRecord
   alias PrismaticDd.Schemas.ScoreCard
 
   require Logger
@@ -475,7 +479,8 @@ defmodule PrismaticDd.DecisionEngine do
   @doc """
   Records the actual outcome after time has passed.
   """
-  @spec record_outcome(Ecto.UUID.t(), map()) :: {:ok, OutcomeRecord.t()} | {:error, term()}
+  @spec record_outcome(Ecto.UUID.t(), map()) ::
+          {:ok, OutcomeRecord.t(), map()} | {:ok, OutcomeRecord.t()} | {:error, term()}
   def record_outcome(outcome_id, attrs) do
     case repo().get(OutcomeRecord, outcome_id) do
       nil ->
@@ -499,7 +504,7 @@ defmodule PrismaticDd.DecisionEngine do
           end
 
         case outcome |> OutcomeRecord.outcome_changeset(attrs) |> repo().update() do
-          {:ok, updated} = result ->
+          {:ok, updated} ->
             :telemetry.execute(
               [:prismatic, :dd, :decision, :outcome_recorded],
               %{},
@@ -511,11 +516,77 @@ defmodule PrismaticDd.DecisionEngine do
               }
             )
 
-            result
+            # Auto-reconciliation: best-effort processing via OutcomeProcessor
+            auto_reconcile(updated)
 
           {:error, _} = error ->
             error
         end
+    end
+  end
+
+  # Best-effort reconciliation via OutcomeProcessor.
+  # Fetches the latest scorecard, recommendation, and evidence for the case,
+  # then runs OutcomeProcessor.process/4. If reconciliation fails for any
+  # reason, the outcome recording still succeeds.
+  defp auto_reconcile(%OutcomeRecord{} = updated) do
+    dc_id = updated.decision_case_id
+
+    try do
+      scorecard =
+        repo().one(
+          from(sc in ScoreCard,
+            where: sc.decision_case_id == ^dc_id,
+            order_by: [desc: sc.version],
+            limit: 1
+          )
+        )
+
+      recommendation =
+        repo().one(
+          from(r in Recommendation,
+            where: r.decision_case_id == ^dc_id,
+            order_by: [desc: r.inserted_at],
+            limit: 1
+          )
+        )
+
+      evidence =
+        repo().all(
+          from(e in EvidenceItem,
+            where: e.decision_case_id == ^dc_id,
+            limit: 10_000
+          )
+        )
+
+      case OutcomeProcessor.process(updated, scorecard, recommendation, evidence) do
+        {:ok, report} ->
+          # Best-effort persistence — never blocks the outcome flow
+          _ = persist_reconciliation(updated, report)
+
+          Logger.info(
+            "[DecisionEngine] Auto-reconciliation complete " <>
+              "case=#{dc_id} alignment=#{report.verdict_alignment}"
+          )
+
+          {:ok, updated, report}
+
+        {:error, reason} ->
+          Logger.warning(
+            "[DecisionEngine] Auto-reconciliation failed " <>
+              "case=#{dc_id} reason=#{inspect(reason)}"
+          )
+
+          {:ok, updated}
+      end
+    rescue
+      e in [RuntimeError, ArgumentError, FunctionClauseError, Ecto.QueryError, DBConnection.ConnectionError] ->
+        Logger.warning(
+          "[DecisionEngine] Auto-reconciliation error " <>
+            "case=#{dc_id} error=#{Exception.message(e)}"
+        )
+
+        {:ok, updated}
     end
   end
 
@@ -579,7 +650,12 @@ defmodule PrismaticDd.DecisionEngine do
             &Pipeline.run/4
           end
 
-        pipeline_fn.(dc, evidence, hypotheses, opts)
+        with {:ok, pipeline_result} <- pipeline_fn.(dc, evidence, hypotheses, opts),
+             {:ok, envelope} <- Envelope.from_pipeline_result(dc, evidence, pipeline_result) do
+          # Best-effort persistence — never blocks the pipeline
+          _ = persist_envelope(envelope)
+          {:ok, Map.put(pipeline_result, :envelope, envelope)}
+        end
     end
   end
 
@@ -1015,6 +1091,52 @@ defmodule PrismaticDd.DecisionEngine do
   end
 
   # ==========================================================================
+  # Envelope & Reconciliation Queries
+  # ==========================================================================
+
+  @doc """
+  Lists all decision envelopes for a case, most recent first.
+
+  ## Examples
+
+      iex> envelopes = DecisionEngine.list_envelopes(case_id)
+      iex> is_list(envelopes)
+      true
+
+  """
+  @spec list_envelopes(Ecto.UUID.t()) :: [DecisionEnvelopeRecord.t()]
+  def list_envelopes(case_id) do
+    repo().all(
+      from(e in DecisionEnvelopeRecord,
+        where: e.case_id == ^case_id,
+        order_by: [desc: e.inserted_at],
+        limit: 100
+      )
+    )
+  end
+
+  @doc """
+  Lists reconciliation reports for a case, most recent first.
+
+  ## Examples
+
+      iex> reports = DecisionEngine.list_reconciliations(case_id)
+      iex> is_list(reports)
+      true
+
+  """
+  @spec list_reconciliations(Ecto.UUID.t()) :: [ReconciliationReportRecord.t()]
+  def list_reconciliations(case_id) do
+    repo().all(
+      from(r in ReconciliationReportRecord,
+        where: r.case_id == ^case_id,
+        order_by: [desc: r.inserted_at],
+        limit: 100
+      )
+    )
+  end
+
+  # ==========================================================================
   # PubSub Broadcasting
   # ==========================================================================
 
@@ -1044,6 +1166,69 @@ defmodule PrismaticDd.DecisionEngine do
   # ==========================================================================
   # Private Helpers
   # ==========================================================================
+
+  defp persist_envelope(%Envelope{} = envelope) do
+    attrs = %{
+      case_id: envelope.case_id,
+      trace_id: envelope.trace_id,
+      subject_id: envelope.subject_id,
+      subject_type: envelope.subject_type,
+      verdict: to_string(envelope.verdict),
+      risk_score: envelope.risk_score,
+      confidence: envelope.confidence,
+      risk_level: to_string(envelope.risk_level),
+      reasons: envelope.reasons || [],
+      counter_evidence: envelope.counter_evidence || [],
+      evidence_refs: Enum.reject(envelope.evidence_refs || [], &is_nil/1),
+      uncertainty: serialize_map(envelope.uncertainty),
+      hypotheses: envelope.hypotheses || [],
+      explanation: envelope.explanation,
+      policy_version: envelope.policy_version,
+      pipeline_telemetry: envelope.pipeline_telemetry || %{}
+    }
+
+    %DecisionEnvelopeRecord{}
+    |> DecisionEnvelopeRecord.changeset(attrs)
+    |> repo().insert()
+  rescue
+    e in [Ecto.QueryError, DBConnection.ConnectionError, Postgrex.Error, RuntimeError] ->
+      Logger.warning("[DecisionEngine] Failed to persist envelope: #{inspect(e)}")
+      {:error, e}
+  end
+
+  defp persist_reconciliation(%OutcomeRecord{} = outcome, report) do
+    attrs = %{
+      case_id: report.case_id,
+      outcome_id: outcome.id,
+      verdict_alignment: to_string(report.verdict_alignment),
+      score_delta: report.score_delta,
+      confidence_calibration: to_string(report.confidence_calibration),
+      confidence_error: report.confidence_error,
+      evidence_analysis: report.evidence_analysis || %{},
+      diagnostics: report.diagnostics || [],
+      improvement_signals: report.improvement_signals || []
+    }
+
+    %ReconciliationReportRecord{}
+    |> ReconciliationReportRecord.changeset(attrs)
+    |> repo().insert()
+  rescue
+    e in [Ecto.QueryError, DBConnection.ConnectionError, Postgrex.Error, RuntimeError] ->
+      Logger.warning("[DecisionEngine] Failed to persist reconciliation: #{inspect(e)}")
+      {:error, e}
+  end
+
+  # Converts tuple values in maps to lists for JSONB serialization.
+  # Example: %{confidence_interval: {0.3, 0.8}} → %{confidence_interval: [0.3, 0.8]}
+  defp serialize_map(%{} = map) do
+    Map.new(map, fn
+      {k, v} when is_tuple(v) -> {k, Tuple.to_list(v)}
+      {k, %{} = v} -> {k, serialize_map(v)}
+      {k, v} -> {k, v}
+    end)
+  end
+
+  defp serialize_map(other), do: other
 
   defp import_findings_from_case(decision_case_id, case_id) do
     findings =

@@ -102,14 +102,21 @@ defmodule Prismatic.MCP.HealthAggregator do
 
   @impl true
   def handle_call({:check_server_health, server_name}, _from, state) do
-    case Prismatic.MCP.ServerManager.get_server_status(server_name) do
-      {:ok, server_config} ->
-        health_result = perform_server_health_check(server_name, server_config)
-        {:reply, health_result, state}
+    result =
+      try do
+        case GenServer.call(Prismatic.MCP.ServerManager, {:get_server_status, server_name}, 1_500) do
+          {:ok, server_config} ->
+            perform_server_health_check(server_name, server_config)
 
-      {:error, reason} ->
-        {:reply, {:error, reason}, state}
-    end
+          {:error, reason} ->
+            {:error, reason}
+        end
+      catch
+        :exit, {:timeout, _} -> {:error, :server_manager_timeout}
+        :exit, reason -> {:error, {:exit, reason}}
+      end
+
+    {:reply, result, state}
   end
 
   @impl true
@@ -145,14 +152,45 @@ defmodule Prismatic.MCP.HealthAggregator do
   defp perform_comprehensive_health_check(state) do
     now = DateTime.utc_now()
 
-    # Check orchestrator health
-    orchestrator_health = check_orchestrator_health()
+    # Run all 3 health checks in parallel instead of sequentially
+    tasks = [
+      Task.async(fn -> {:orchestrator, check_orchestrator_health()} end),
+      Task.async(fn -> {:servers, check_all_servers_health()} end),
+      Task.async(fn -> {:system, check_system_health()} end)
+    ]
 
-    # Check servers health
-    servers_health = check_all_servers_health()
+    results =
+      tasks
+      |> Task.yield_many(8_000)
+      |> Enum.map(fn
+        {_task, {:ok, result}} ->
+          result
 
-    # Check system health
-    system_health = check_system_health()
+        {task, nil} ->
+          Task.shutdown(task, :brutal_kill)
+          nil
+
+        {_task, {:exit, _}} ->
+          nil
+      end)
+      |> Enum.reject(&is_nil/1)
+      |> Map.new()
+
+    orchestrator_health =
+      Map.get(results, :orchestrator, %{
+        status: :unknown,
+        level: :degraded,
+        message: "Check timed out"
+      })
+
+    servers_health =
+      Map.get(results, :servers, %{
+        essential: %{healthy: 0, total: 0},
+        important: %{healthy: 0, total: 0},
+        optional: %{healthy: 0, total: 0}
+      })
+
+    system_health = Map.get(results, :system, %{cpu: %{usage: 0}, memory: %{usage: 0}})
 
     # Calculate overall health
     overall_health = calculate_overall_health(orchestrator_health, servers_health, system_health)
@@ -198,6 +236,9 @@ defmodule Prismatic.MCP.HealthAggregator do
         rescue
           _ ->
             %{status: :running, level: :degraded, message: "Health check failed"}
+        catch
+          :exit, _ ->
+            %{status: :running, level: :degraded, message: "Health check timed out"}
         end
     end
   end

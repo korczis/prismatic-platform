@@ -815,4 +815,19 @@ defmodule PrismaticWeb.Metrics.HistoryManagerTest do
       refute MapSet.member?(values, 0.0), "Oldest entry should have been evicted"
     end
   end
+
+  describe "handle_cast :record_metric regression" do
+    test "accepts cast for record_metric without crashing" do
+      # Regression: Collector was using GenServer.call for record_metric
+      # which caused timeouts killing the Collector. Now uses cast.
+      # HistoryManager needs handle_cast for :record_metric.
+      pid = Process.whereis(PrismaticWeb.Metrics.HistoryManager)
+
+      if pid do
+        GenServer.cast(pid, {:record_metric, :test_cast_metric, 42, %{test: true}})
+        Process.sleep(50)
+        assert Process.alive?(pid)
+      end
+    end
+  end
 end

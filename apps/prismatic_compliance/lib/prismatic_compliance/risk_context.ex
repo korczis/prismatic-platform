@@ -493,21 +493,26 @@ defmodule PrismaticCompliance.RiskContext do
   @impl true
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
   def handle_info(:periodic_cleanup, state) do
-    # Perform cleanup without blocking caller
-    caller_pid = self()
-    spawn_link(fn ->
-      try do
-        GenServer.call(caller_pid, :cleanup_risks, 15_000)
-      rescue
-        error in [RuntimeError, ArgumentError] ->
-          Logger.warning("Periodic cleanup failed: #{Exception.message(error)}")
-      end
-    end)
+    # Perform cleanup inline instead of spawning a process that calls back to self
+    cutoff_time = DateTime.add(DateTime.utc_now(), -state.auto_cleanup_days, :day)
 
-    # Schedule next cleanup
+    {kept_risks, archived_count} =
+      Enum.reduce(state.risks, {%{}, 0}, fn {_id, risk}, {kept, archived} ->
+        if risk.status == :closed and
+           risk.closed_at &&
+           DateTime.compare(risk.closed_at, cutoff_time) == :lt do
+          {kept, archived + 1}
+        else
+          {Map.put(kept, risk.id, risk), archived}
+        end
+      end)
+
+    if archived_count > 0 do
+      Logger.info("Cleaned up #{archived_count} closed risks, #{map_size(kept_risks)} remaining")
+    end
+
     schedule_cleanup()
-
-    {:noreply, state}
+    {:noreply, %{state | risks: kept_risks}}
   end
 
   # Private functions

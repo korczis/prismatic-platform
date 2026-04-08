@@ -129,6 +129,12 @@ defmodule PrismaticIntelligenceFusion.TrinityGateVerifier do
   end
 
   @impl true
+  def handle_call(:health_check, _from, state) do
+    uptime = DateTime.diff(DateTime.utc_now(), state.started_at, :second)
+    {:reply, {:ok, %{status: :healthy, uptime_seconds: uptime}}, state}
+  end
+
+  @impl true
   def handle_call({:verify, session_id, fusion_state, level}, _from, state) do
     Logger.info("Trinity Gate: Verifying fusion session #{session_id} at level #{level}")
 

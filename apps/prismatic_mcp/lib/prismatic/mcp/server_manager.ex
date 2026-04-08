@@ -424,8 +424,11 @@ defmodule Prismatic.MCP.ServerManager do
       fallback_url = Map.get(config.config, "baseUrl", "http://localhost:4000")
 
       case :inet.gethostbyname(extract_host_from_url(fallback_url)) do
-        {:ok, _} -> :ok
-        {:error, reason} -> {:error, {:dns_error, reason}}
+        {:ok, _} ->
+          {:ok, %{status: :reachable, type: :http, check: :dns_fallback}}
+
+        {:error, reason} ->
+          {:error, {:dns_error, reason}}
       end
   end
 

@@ -382,6 +382,12 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
   end
 
   @impl GenServer
+  def handle_cast({:record_metric, metric_name, value, context}, state) do
+    do_record_metric(metric_name, value, context, state)
+    {:noreply, state}
+  end
+
+  @impl GenServer
   def handle_info(:save_to_session, state) do
     do_save_to_session_context(state)
 

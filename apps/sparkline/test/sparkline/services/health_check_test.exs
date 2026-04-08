@@ -86,5 +86,16 @@ defmodule Sparkline.Services.HealthCheckTest do
       # Redis check should return :ok when config is empty
       assert status.checks[:redis] == :ok
     end
+
+    test "database check handles Repo not started without crashing" do
+      # Regression: Sparkline.Repo may not be started in production,
+      # causing RuntimeError "could not lookup Ecto repo". The health
+      # check should return gracefully, not crash the GenServer.
+      status = HealthCheck.status()
+
+      # The status call must succeed (no crash) regardless of DB state
+      assert is_map(status)
+      assert Map.has_key?(status, :status)
+    end
   end
 end
