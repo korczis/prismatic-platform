@@ -1198,6 +1198,13 @@ defmodule PrismaticWeb.Router do
       live "/dd/dataroom/:deal_id/qa", DD.Dataroom.QALive, :index
       live "/dd/dataroom/:deal_id/qa/:question_id", DD.Dataroom.QADetailLive, :show
 
+      # Decision Infrastructure - 7-layer pipeline overview dashboard
+      live "/decisions/infrastructure", DecisionInfrastructureLive, :index
+
+      # Decision Core - Generic closed-loop decision infrastructure
+      live "/decision-core", DecisionCore.DecisionCoreLive, :index
+      live "/decision-core/:id", DecisionCore.DecisionCoreLive, :show
+
       # DD Decision Engine - Evidence-based decision support
       live "/dd/decisions", DD.DecisionsLive, :index
       live "/dd/decisions/calibration", DD.CalibrationLive, :index
@@ -1618,6 +1625,17 @@ defmodule PrismaticWeb.Router do
     get "/visitors", VisitorsController, :index
     # Get visitor profile with PII protection
     get "/visitors/:session_id", VisitorsController, :show
+  end
+
+  # Decision Core REST API
+  scope "/api/v1/decisions", PrismaticWeb.API do
+    pipe_through :api
+
+    get "/calibration", DecisionCoreController, :calibration
+    get "/", DecisionCoreController, :index
+    post "/", DecisionCoreController, :create
+    get "/:id", DecisionCoreController, :show
+    post "/:id/outcomes", DecisionCoreController, :record_outcome
   end
 
   # DD Cases REST API (public, port 4000)

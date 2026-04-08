@@ -89,6 +89,14 @@ import LiveTranscriptionHook from './live_transcription_hook.js';
 let DDEntityGraph = null;
 const loadDDEntityGraph = () => import('./hooks/dd-entity-graph.js').then(m => { DDEntityGraph = m.DDEntityGraph; return m; });
 import { DDChart } from './hooks/dd-charts.js';
+// Decision Infrastructure Dashboard - D3.js knowledge graph + Chart.js metrics
+import { DecisionInfraGraph } from './hooks/decision-infrastructure-graph.js';
+import {
+  InfraPipelineChart,
+  InfraScoreRadar,
+  InfraConfidenceGauge,
+  InfraTimelineChart
+} from './hooks/decision-infrastructure-charts.js';
 import KernelHooks from './kernel-hooks.js';
 import MCPHooks from './mcp-hooks.js';
 import SocietyChatHooks from './hooks/society_chat.js';
@@ -160,6 +168,11 @@ const {
 
 const Hooks = {
   DDChart,
+  DecisionInfraGraph,
+  InfraPipelineChart,
+  InfraScoreRadar,
+  InfraConfidenceGauge,
+  InfraTimelineChart,
   MonacoEditor,
   IdeWorkspace,
   PlatformHealthChart,
