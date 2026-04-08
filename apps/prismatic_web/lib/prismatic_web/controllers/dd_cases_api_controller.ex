@@ -11,8 +11,40 @@ defmodule PrismaticWeb.DdCasesApiController do
   """
 
   use PrismaticWeb, :controller
+  use OpenApiSpex.ControllerSpecs
+
+  alias OpenApiSpex.Schema
 
   require Logger
+
+  tags(["Due Diligence"])
+
+  operation(:index,
+    summary: "List DD cases",
+    description: "Returns all due diligence cases with optional filtering by status and search query.",
+    tags: ["Due Diligence"],
+    parameters: [
+      status: [
+        in: :query,
+        type: :string,
+        description: "Filter by case status (draft, active, review, closed, archived)",
+        required: false
+      ],
+      q: [in: :query, type: :string, description: "Search query (minimum 2 characters)", required: false]
+    ],
+    responses: [
+      ok:
+        {"List of DD cases", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             ok: %Schema{type: :boolean},
+             data: %Schema{type: :array, items: %Schema{type: :object}},
+             count: %Schema{type: :integer}
+           }
+         }}
+    ]
+  )
 
   @doc "List DD cases with optional status and search filters."
   @spec index(Plug.Conn.t(), map()) :: Plug.Conn.t()
@@ -42,6 +74,35 @@ defmodule PrismaticWeb.DdCasesApiController do
     json(conn, %{ok: true, data: Enum.map(cases, &case_json/1), count: length(cases)})
   end
 
+  operation(:create,
+    summary: "Create DD case",
+    description: "Creates a new due diligence investigation case with the given name and optional attributes.",
+    tags: ["Due Diligence"],
+    request_body:
+      {"Case creation parameters", "application/json",
+       %Schema{
+         type: :object,
+         required: [:name],
+         properties: %{
+           name: %Schema{type: :string, description: "Case name (required)"},
+           description: %Schema{type: :string},
+           status: %Schema{type: :string, description: "Initial status (draft, active, review, closed, archived)"},
+           risk_level: %Schema{type: :string, description: "Risk level (unknown, low, medium, high, critical)"},
+           tags: %Schema{type: :array, items: %Schema{type: :string}},
+           notes: %Schema{type: :string},
+           metadata: %Schema{type: :object}
+         }
+       }},
+    responses: [
+      created:
+        {"Case created", "application/json",
+         %Schema{type: :object, properties: %{ok: %Schema{type: :boolean}, data: %Schema{type: :object}}}},
+      bad_request:
+        {"Validation error", "application/json",
+         %Schema{type: :object, properties: %{ok: %Schema{type: :boolean}, error: %Schema{type: :string}}}}
+    ]
+  )
+
   @doc "Create a new DD case."
   @spec create(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def create(conn, params) do
@@ -70,6 +131,23 @@ defmodule PrismaticWeb.DdCasesApiController do
     :exit, _ -> conn |> put_status(503) |> json(%{ok: false, error: "service unavailable"})
   end
 
+  operation(:show,
+    summary: "Get DD case",
+    description: "Returns a single due diligence case by its ID.",
+    tags: ["Due Diligence"],
+    parameters: [
+      id: [in: :path, type: :string, description: "Case ID", required: true]
+    ],
+    responses: [
+      ok:
+        {"Case details", "application/json",
+         %Schema{type: :object, properties: %{ok: %Schema{type: :boolean}, data: %Schema{type: :object}}}},
+      not_found:
+        {"Case not found", "application/json",
+         %Schema{type: :object, properties: %{ok: %Schema{type: :boolean}, error: %Schema{type: :string}}}}
+    ]
+  )
+
   @doc "Get a DD case by ID."
   @spec show(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def show(conn, %{"id" => id}) do
@@ -82,6 +160,36 @@ defmodule PrismaticWeb.DdCasesApiController do
   catch
     :exit, _ -> conn |> put_status(503) |> json(%{ok: false, error: "service unavailable"})
   end
+
+  operation(:update,
+    summary: "Update DD case",
+    description: "Updates an existing due diligence case. Only provided fields are updated.",
+    tags: ["Due Diligence"],
+    parameters: [
+      id: [in: :path, type: :string, description: "Case ID", required: true]
+    ],
+    request_body:
+      {"Case update fields", "application/json",
+       %Schema{
+         type: :object,
+         properties: %{
+           name: %Schema{type: :string},
+           description: %Schema{type: :string},
+           status: %Schema{type: :string, description: "Status (draft, active, review, closed, archived)"},
+           risk_level: %Schema{type: :string, description: "Risk level (unknown, low, medium, high, critical)"},
+           tags: %Schema{type: :array, items: %Schema{type: :string}},
+           notes: %Schema{type: :string}
+         }
+       }},
+    responses: [
+      ok:
+        {"Updated case", "application/json",
+         %Schema{type: :object, properties: %{ok: %Schema{type: :boolean}, data: %Schema{type: :object}}}},
+      not_found:
+        {"Case not found", "application/json",
+         %Schema{type: :object, properties: %{ok: %Schema{type: :boolean}, error: %Schema{type: :string}}}}
+    ]
+  )
 
   @doc "Update a DD case."
   @spec update(Plug.Conn.t(), map()) :: Plug.Conn.t()
@@ -111,6 +219,23 @@ defmodule PrismaticWeb.DdCasesApiController do
     :exit, _ -> conn |> put_status(503) |> json(%{ok: false, error: "service unavailable"})
   end
 
+  operation(:delete,
+    summary: "Delete DD case",
+    description: "Permanently deletes a due diligence case by ID.",
+    tags: ["Due Diligence"],
+    parameters: [
+      id: [in: :path, type: :string, description: "Case ID", required: true]
+    ],
+    responses: [
+      ok:
+        {"Deletion confirmation", "application/json",
+         %Schema{type: :object, properties: %{ok: %Schema{type: :boolean}, message: %Schema{type: :string}}}},
+      not_found:
+        {"Case not found", "application/json",
+         %Schema{type: :object, properties: %{ok: %Schema{type: :boolean}, error: %Schema{type: :string}}}}
+    ]
+  )
+
   @doc "Delete a DD case."
   @spec delete(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def delete(conn, %{"id" => id}) do
@@ -125,6 +250,34 @@ defmodule PrismaticWeb.DdCasesApiController do
   end
 
   # -- Entity & Investigation Endpoints --
+
+  operation(:create_entity,
+    summary: "Create DD entity",
+    description:
+      "Creates a new entity (person, company, domain, asset, document) and optionally attaches it to a case.",
+    tags: ["Due Diligence"],
+    request_body:
+      {"Entity creation parameters", "application/json",
+       %Schema{
+         type: :object,
+         required: [:name],
+         properties: %{
+           name: %Schema{type: :string, description: "Entity name (required)"},
+           type: %Schema{type: :string, description: "Entity type (person, company, domain, asset, document)"},
+           identifiers: %Schema{type: :object, description: "Entity identifiers (ICO, email, etc.)"},
+           metadata: %Schema{type: :object},
+           case_id: %Schema{type: :string, description: "Optional case ID to attach entity to"}
+         }
+       }},
+    responses: [
+      created:
+        {"Entity created", "application/json",
+         %Schema{type: :object, properties: %{ok: %Schema{type: :boolean}, data: %Schema{type: :object}}}},
+      bad_request:
+        {"Validation error", "application/json",
+         %Schema{type: :object, properties: %{ok: %Schema{type: :boolean}, error: %Schema{type: :string}}}}
+    ]
+  )
 
   @doc "Create entity and optionally attach to case."
   @spec create_entity(Plug.Conn.t(), map()) :: Plug.Conn.t()
@@ -157,6 +310,33 @@ defmodule PrismaticWeb.DdCasesApiController do
     :exit, _ -> conn |> put_status(503) |> json(%{ok: false, error: "service unavailable"})
   end
 
+  operation(:list_entities,
+    summary: "List DD entities",
+    description: "Returns all due diligence entities with optional filtering by type or search query.",
+    tags: ["Due Diligence"],
+    parameters: [
+      type: [
+        in: :query,
+        type: :string,
+        description: "Filter by entity type (person, company, domain, asset)",
+        required: false
+      ],
+      q: [in: :query, type: :string, description: "Search query", required: false]
+    ],
+    responses: [
+      ok:
+        {"List of entities", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             ok: %Schema{type: :boolean},
+             data: %Schema{type: :array, items: %Schema{type: :object}},
+             count: %Schema{type: :integer}
+           }
+         }}
+    ]
+  )
+
   @doc "List entities, optionally filtered by type."
   @spec list_entities(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def list_entities(conn, params) do
@@ -174,6 +354,24 @@ defmodule PrismaticWeb.DdCasesApiController do
     json(conn, %{ok: true, data: Enum.map(entities, &entity_json/1), count: length(entities)})
   end
 
+  operation(:add_entity_to_case,
+    summary: "Add entity to DD case",
+    description: "Associates an existing entity with an existing due diligence case.",
+    tags: ["Due Diligence"],
+    parameters: [
+      case_id: [in: :path, type: :string, description: "Case ID", required: true],
+      entity_id: [in: :path, type: :string, description: "Entity ID", required: true]
+    ],
+    responses: [
+      ok:
+        {"Entity added to case", "application/json",
+         %Schema{type: :object, properties: %{ok: %Schema{type: :boolean}, data: %Schema{type: :object}}}},
+      not_found:
+        {"Case or entity not found", "application/json",
+         %Schema{type: :object, properties: %{ok: %Schema{type: :boolean}, error: %Schema{type: :string}}}}
+    ]
+  )
+
   @doc "Add entity to case."
   @spec add_entity_to_case(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def add_entity_to_case(conn, %{"case_id" => case_id, "entity_id" => entity_id}) do
@@ -186,6 +384,47 @@ defmodule PrismaticWeb.DdCasesApiController do
   catch
     :exit, _ -> conn |> put_status(503) |> json(%{ok: false, error: "service unavailable"})
   end
+
+  operation(:create_relationship,
+    summary: "Create entity relationship",
+    description: "Creates a directed relationship between two DD entities (e.g. owns, director_of, shareholder_of).",
+    tags: ["Due Diligence"],
+    request_body:
+      {"Relationship parameters", "application/json",
+       %Schema{
+         type: :object,
+         required: [:from_id, :to_id],
+         properties: %{
+           from_id: %Schema{type: :string, description: "Source entity ID"},
+           to_id: %Schema{type: :string, description: "Target entity ID"},
+           type: %Schema{
+             type: :string,
+             description:
+               "Relationship type (owns, director_of, shareholder_of, employee_of, related_to, associated_with, partner_with, founded, family_of)"
+           },
+           attributes: %Schema{type: :object, description: "Additional relationship attributes"}
+         }
+       }},
+    responses: [
+      created:
+        {"Relationship created", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             ok: %Schema{type: :boolean},
+             data: %Schema{
+               type: :object,
+               properties: %{
+                 id: %Schema{type: :string},
+                 from_id: %Schema{type: :string},
+                 to_id: %Schema{type: :string},
+                 type: %Schema{type: :string}
+               }
+             }
+           }
+         }}
+    ]
+  )
 
   @doc "Create relationship between entities."
   @spec create_relationship(Plug.Conn.t(), map()) :: Plug.Conn.t()

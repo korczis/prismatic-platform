@@ -47,6 +47,7 @@ defmodule PrismaticWeb.DashboardLive do
      |> assign(:loading_adapters, false)
      |> assign(:loading_metrics, false)
      |> assign(:connection_status, :connected)
+     |> assign(:adapter_tick, 0)
      |> assign(:active_filters, %{})
      |> assign(:widget_states, %{})
      |> then(fn socket ->
@@ -129,15 +130,22 @@ defmodule PrismaticWeb.DashboardLive do
         }
       })
 
-      # Push data to JavaScript charts
-      push_event(socket, "update_operations", %{operations: current_ops})
-      push_event(socket, "update_latency", %{latency: current_latency})
+      # Only reload adapters every 6th tick (~30s) to reduce DOM churn
+      tick = Map.get(socket.assigns, :adapter_tick, 0)
+      socket = assign(socket, :adapter_tick, tick + 1)
+
+      socket =
+        if rem(tick, 6) == 0 do
+          load_adapter_data(socket)
+        else
+          socket
+        end
 
       {:noreply,
        socket
-       |> load_adapter_data()
-       |> load_system_metrics()
-       |> update_real_time_metrics(current_ops, current_latency)}
+       |> update_real_time_metrics(current_ops, current_latency)
+       |> push_event("update_operations", %{operations: current_ops})
+       |> push_event("update_latency", %{latency: current_latency})}
     rescue
       error ->
         Logger.error("Dashboard metrics update failed: #{inspect(error)}")
@@ -1255,7 +1263,7 @@ defmodule PrismaticWeb.DashboardLive do
                   </div>
                 </div>
               <% else %>
-                <div class="h-48" id="operations-chart" phx-hook="OperationsChart">
+                <div class="h-48" id="operations-chart" phx-hook="OperationsChart" phx-update="ignore">
                   <!-- Chart will be rendered here by JavaScript hook -->
                   <div class="flex items-center justify-center h-full text-gray-500">
                     <div class="text-center">
@@ -1394,7 +1402,7 @@ defmodule PrismaticWeb.DashboardLive do
                   </div>
                 </div>
               <% else %>
-                <div class="h-48" id="latency-chart" phx-hook="LatencyChart">
+                <div class="h-48" id="latency-chart" phx-hook="LatencyChart" phx-update="ignore">
                   <!-- Chart will be rendered here by JavaScript hook -->
                 </div>
               <% end %>
@@ -1447,20 +1455,18 @@ defmodule PrismaticWeb.DashboardLive do
                   </span>
                 </div>
                 <div class="w-full bg-white/10 rounded-full h-2.5">
-                  <div
-                    class={[
-                      "h-2.5 rounded-full transition-all duration-500",
-                      if(cpu_usage > 80,
-                        do: "bg-red-500",
-                        else:
-                          if(cpu_usage > 50,
-                            do: "bg-yellow-500",
-                            else: "bg-green-500"
-                          )
-                      )
-                    ]}
-                    style={"width: #{cpu_usage}%"}
-                  >
+                  <div class={[
+                    "h-2.5 rounded-full transition-all duration-500",
+                    percentage_width_class(cpu_usage),
+                    if(cpu_usage > 80,
+                      do: "bg-red-500",
+                      else:
+                        if(cpu_usage > 50,
+                          do: "bg-yellow-500",
+                          else: "bg-green-500"
+                        )
+                    )
+                  ]}>
                   </div>
                 </div>
               </.link>
@@ -1492,20 +1498,18 @@ defmodule PrismaticWeb.DashboardLive do
                   </span>
                 </div>
                 <div class="w-full bg-white/10 rounded-full h-2.5">
-                  <div
-                    class={[
-                      "h-2.5 rounded-full transition-all duration-500",
-                      if(memory_usage > 80,
-                        do: "bg-red-500",
-                        else:
-                          if(memory_usage > 60,
-                            do: "bg-yellow-500",
-                            else: "bg-blue-500"
-                          )
-                      )
-                    ]}
-                    style={"width: #{memory_usage}%"}
-                  >
+                  <div class={[
+                    "h-2.5 rounded-full transition-all duration-500",
+                    percentage_width_class(memory_usage),
+                    if(memory_usage > 80,
+                      do: "bg-red-500",
+                      else:
+                        if(memory_usage > 60,
+                          do: "bg-yellow-500",
+                          else: "bg-blue-500"
+                        )
+                    )
+                  ]}>
                   </div>
                 </div>
               </.link>
@@ -1537,20 +1541,18 @@ defmodule PrismaticWeb.DashboardLive do
                   </span>
                 </div>
                 <div class="w-full bg-white/10 rounded-full h-2.5">
-                  <div
-                    class={[
-                      "h-2.5 rounded-full transition-all duration-500",
-                      if(disk_usage > 85,
-                        do: "bg-red-500",
-                        else:
-                          if(disk_usage > 70,
-                            do: "bg-yellow-500",
-                            else: "bg-gray-500"
-                          )
-                      )
-                    ]}
-                    style={"width: #{disk_usage}%"}
-                  >
+                  <div class={[
+                    "h-2.5 rounded-full transition-all duration-500",
+                    percentage_width_class(disk_usage),
+                    if(disk_usage > 85,
+                      do: "bg-red-500",
+                      else:
+                        if(disk_usage > 70,
+                          do: "bg-yellow-500",
+                          else: "bg-gray-500"
+                        )
+                    )
+                  ]}>
                   </div>
                 </div>
               </.link>
@@ -1942,6 +1944,12 @@ defmodule PrismaticWeb.DashboardLive do
   defp update_real_time_metrics(socket, current_ops, current_latency) do
     metrics = socket.assigns.metrics
 
+    # Round system metrics to integers to prevent micro-float changes
+    # triggering unnecessary DOM patches every 5s tick
+    cpu = round(get_cpu_usage())
+    mem = round(get_memory_usage())
+    disk = round(get_disk_usage())
+
     updated_metrics =
       metrics
       |> Map.put(:ops_per_sec, current_ops)
@@ -1955,12 +1963,37 @@ defmodule PrismaticWeb.DashboardLive do
         :latency_trend,
         calculate_latency_trend(current_latency, Map.get(metrics, :avg_latency))
       )
-      |> Map.put(:cpu_usage, get_cpu_usage())
-      |> Map.put(:memory_usage, get_memory_usage())
-      |> Map.put(:disk_usage, get_disk_usage())
+      |> Map.put(:cpu_usage, cpu)
+      |> Map.put(:memory_usage, mem)
+      |> Map.put(:disk_usage, disk)
 
     assign(socket, :metrics, updated_metrics)
   end
+
+  # FLLM: Tailwind width class for progress bars (no inline style=)
+  defp percentage_width_class(pct) when is_number(pct) do
+    pct = round(pct)
+
+    cond do
+      pct >= 100 -> "w-full"
+      pct >= 90 -> "w-[90%]"
+      pct >= 80 -> "w-4/5"
+      pct >= 75 -> "w-3/4"
+      pct >= 70 -> "w-[70%]"
+      pct >= 60 -> "w-3/5"
+      pct >= 50 -> "w-1/2"
+      pct >= 40 -> "w-2/5"
+      pct >= 30 -> "w-[30%]"
+      pct >= 25 -> "w-1/4"
+      pct >= 20 -> "w-1/5"
+      pct >= 10 -> "w-[10%]"
+      pct >= 5 -> "w-[5%]"
+      pct > 0 -> "w-[2%]"
+      true -> "w-0"
+    end
+  end
+
+  defp percentage_width_class(_), do: "w-0"
 
   defp extract_latency_ms(nil), do: 0
 

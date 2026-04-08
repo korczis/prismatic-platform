@@ -34,7 +34,9 @@ defmodule PrismaticWeb.OsintApiController do
   """
 
   use PrismaticWeb, :controller
+  use OpenApiSpex.ControllerSpecs
 
+  alias OpenApiSpex.Schema
   alias Prismatic.OSINT.InvestigationOrchestrator
   alias Prismatic.OSINT.Investigations
   alias PrismaticWeb.Contexts.OsintPersistent
@@ -42,6 +44,51 @@ defmodule PrismaticWeb.OsintApiController do
   require Logger
 
   action_fallback PrismaticWeb.FallbackController
+
+  tags(["OSINT"])
+
+  operation(:list_reports,
+    summary: "List OSINT reports",
+    description:
+      "Returns a paginated list of OSINT investigation reports with optional filtering by search term, type, and status.",
+    tags: ["OSINT"],
+    parameters: [
+      search: [in: :query, type: :string, description: "Full-text search across reports", required: false],
+      type: [
+        in: :query,
+        type: :string,
+        description: "Filter by investigation type (legal, comprehensive, profile, email)",
+        required: false
+      ],
+      status: [
+        in: :query,
+        type: :string,
+        description: "Filter by status (pending, running, completed, failed)",
+        required: false
+      ],
+      page: [in: :query, type: :integer, description: "Page number (default: 1)", required: false],
+      per_page: [in: :query, type: :integer, description: "Results per page (default: 20)", required: false]
+    ],
+    responses: [
+      ok:
+        {"Paginated list of OSINT reports", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             reports: %Schema{type: :array, items: %Schema{type: :object}},
+             pagination: %Schema{
+               type: :object,
+               properties: %{
+                 page: %Schema{type: :integer},
+                 per_page: %Schema{type: :integer},
+                 total_count: %Schema{type: :integer},
+                 total_pages: %Schema{type: :integer}
+               }
+             }
+           }
+         }}
+    ]
+  )
 
   @doc """
   GET /api/osint/reports
@@ -80,6 +127,21 @@ defmodule PrismaticWeb.OsintApiController do
     })
   end
 
+  operation(:get_report,
+    summary: "Get OSINT report by ID",
+    description: "Returns detailed information for a specific OSINT investigation report.",
+    tags: ["OSINT"],
+    parameters: [
+      id: [in: :path, type: :string, description: "Report ID", required: true]
+    ],
+    responses: [
+      ok: {"Report details", "application/json", %Schema{type: :object, properties: %{report: %Schema{type: :object}}}},
+      not_found:
+        {"Report not found", "application/json",
+         %Schema{type: :object, properties: %{error: %Schema{type: :string}, id: %Schema{type: :string}}}}
+    ]
+  )
+
   @doc """
   GET /api/osint/reports/:id
   Get a specific OSINT report by ID
@@ -97,6 +159,38 @@ defmodule PrismaticWeb.OsintApiController do
         json(conn, %{report: format_report_detail(report)})
     end
   end
+
+  operation(:get_status,
+    summary: "Get investigation status",
+    description:
+      "Returns the current execution status and progress of an OSINT investigation, including estimated completion time.",
+    tags: ["OSINT"],
+    parameters: [
+      id: [in: :path, type: :string, description: "Investigation ID", required: true]
+    ],
+    responses: [
+      ok:
+        {"Investigation status", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             status: %Schema{
+               type: :object,
+               properties: %{
+                 id: %Schema{type: :string},
+                 status: %Schema{type: :string},
+                 progress: %Schema{type: :integer},
+                 started_at: %Schema{type: :string, format: "date-time"},
+                 estimated_completion: %Schema{type: :string, format: "date-time"}
+               }
+             }
+           }
+         }},
+      not_found:
+        {"Investigation not found", "application/json",
+         %Schema{type: :object, properties: %{error: %Schema{type: :string}, id: %Schema{type: :string}}}}
+    ]
+  )
 
   @doc """
   GET /api/osint/reports/:id/status
@@ -138,6 +232,33 @@ defmodule PrismaticWeb.OsintApiController do
     end
   end
 
+  operation(:update_report,
+    summary: "Update OSINT report metadata",
+    description: "Updates description, notes, and tags for an existing OSINT report.",
+    tags: ["OSINT"],
+    parameters: [
+      id: [in: :path, type: :string, description: "Report ID", required: true]
+    ],
+    request_body:
+      {"Report update fields", "application/json",
+       %Schema{
+         type: :object,
+         properties: %{
+           description: %Schema{type: :string},
+           notes: %Schema{type: :string},
+           tags: %Schema{type: :array, items: %Schema{type: :string}}
+         }
+       }},
+    responses: [
+      ok: {"Updated report", "application/json", %Schema{type: :object, properties: %{report: %Schema{type: :object}}}},
+      not_found:
+        {"Report not found", "application/json",
+         %Schema{type: :object, properties: %{error: %Schema{type: :string}, id: %Schema{type: :string}}}},
+      unprocessable_entity:
+        {"Validation errors", "application/json", %Schema{type: :object, properties: %{errors: %Schema{type: :object}}}}
+    ]
+  )
+
   @doc """
   PUT /api/osint/reports/:id
   Update a report's metadata
@@ -176,6 +297,28 @@ defmodule PrismaticWeb.OsintApiController do
     end
   end
 
+  operation(:delete_report,
+    summary: "Delete OSINT report",
+    description: "Permanently deletes an OSINT investigation report by ID.",
+    tags: ["OSINT"],
+    parameters: [
+      id: [in: :path, type: :string, description: "Report ID", required: true]
+    ],
+    responses: [
+      ok:
+        {"Deletion confirmation", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{message: %Schema{type: :string}, id: %Schema{type: :string}}
+         }},
+      not_found:
+        {"Report not found", "application/json",
+         %Schema{type: :object, properties: %{error: %Schema{type: :string}, id: %Schema{type: :string}}}},
+      unprocessable_entity:
+        {"Deletion failed", "application/json", %Schema{type: :object, properties: %{errors: %Schema{type: :object}}}}
+    ]
+  )
+
   @doc """
   DELETE /api/osint/reports/:id
   Delete a report
@@ -201,6 +344,23 @@ defmodule PrismaticWeb.OsintApiController do
         end
     end
   end
+
+  operation(:export_report,
+    summary: "Export OSINT report",
+    description: "Exports an OSINT report in the specified format (json, pdf, csv). Returns the file as a download.",
+    tags: ["OSINT"],
+    parameters: [
+      id: [in: :path, type: :string, description: "Report ID", required: true],
+      format: [in: :path, type: :string, description: "Export format (json, pdf, csv)", required: true]
+    ],
+    responses: [
+      ok: {"Exported file content", "application/octet-stream", %Schema{type: :string, format: :binary}},
+      not_found:
+        {"Report not found", "application/json", %Schema{type: :object, properties: %{error: %Schema{type: :string}}}},
+      bad_request:
+        {"Unsupported format", "application/json", %Schema{type: :object, properties: %{error: %Schema{type: :string}}}}
+    ]
+  )
 
   @doc """
   GET /api/osint/reports/:id/export/:format
@@ -229,6 +389,59 @@ defmodule PrismaticWeb.OsintApiController do
         end
     end
   end
+
+  operation(:start_analysis,
+    summary: "Start OSINT analysis",
+    description:
+      "Starts a new OSINT investigation of the specified type against a target. Supported types: email, domain, ip, text, phone, social, bulk.",
+    tags: ["OSINT"],
+    parameters: [
+      type: [
+        in: :path,
+        type: :string,
+        description: "Analysis type (email, domain, ip, text, phone, social, bulk)",
+        required: true
+      ]
+    ],
+    request_body:
+      {"Analysis parameters", "application/json",
+       %Schema{
+         type: :object,
+         required: [:target],
+         properties: %{
+           target: %Schema{type: :string, description: "Investigation target (email, domain, IP, etc.)"},
+           description: %Schema{type: :string, description: "Optional description of the analysis"},
+           options: %Schema{
+             type: :object,
+             description: "Additional options (e.g. profile: stealth|balanced|comprehensive|aggressive)"
+           }
+         }
+       }},
+    responses: [
+      created:
+        {"Analysis started", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             analysis: %Schema{
+               type: :object,
+               properties: %{
+                 id: %Schema{type: :string},
+                 type: %Schema{type: :string},
+                 target: %Schema{type: :string},
+                 status: %Schema{type: :string},
+                 progress: %Schema{type: :integer},
+                 created_at: %Schema{type: :string, format: "date-time"},
+                 estimated_completion: %Schema{type: :string, format: "date-time"}
+               }
+             },
+             message: %Schema{type: :string}
+           }
+         }},
+      bad_request:
+        {"Validation errors", "application/json", %Schema{type: :object, properties: %{errors: %Schema{type: :object}}}}
+    ]
+  )
 
   @doc """
   POST /api/osint/analyze/:type

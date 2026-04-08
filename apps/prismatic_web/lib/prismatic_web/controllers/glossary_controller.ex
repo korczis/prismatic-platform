@@ -7,10 +7,46 @@ defmodule PrismaticWeb.GlossaryController do
   """
 
   use PrismaticWeb, :controller
+  use OpenApiSpex.ControllerSpecs
 
+  alias OpenApiSpex.Schema
   alias PrismaticWeb.Contexts.GlossaryContext
 
   action_fallback(PrismaticWeb.FallbackController)
+
+  tags(["Knowledge"])
+
+  operation(:index,
+    summary: "List glossary terms",
+    description:
+      "Returns all glossary terms with optional filtering by domain, complexity, or full-text search via Meilisearch.",
+    tags: ["Knowledge"],
+    parameters: [
+      domain: [
+        in: :query,
+        type: :string,
+        description: "Filter by domain (e.g. security, architecture)",
+        required: false
+      ],
+      complexity: [
+        in: :query,
+        type: :string,
+        description: "Filter by complexity level (beginner, intermediate, advanced, expert)",
+        required: false
+      ],
+      search: [in: :query, type: :string, description: "Full-text search query via Meilisearch", required: false]
+    ],
+    responses: [
+      ok:
+        {"List of glossary terms", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             terms: %Schema{type: :array, items: %Schema{type: :object}}
+           }
+         }}
+    ]
+  )
 
   @doc """
   List all glossary terms with optional filtering.
@@ -47,6 +83,23 @@ defmodule PrismaticWeb.GlossaryController do
     render(conn, :index, terms: terms)
   end
 
+  operation(:show,
+    summary: "Get glossary term",
+    description: "Returns a single glossary term by its URL slug.",
+    tags: ["Knowledge"],
+    parameters: [
+      slug: [in: :path, type: :string, description: "Term slug (e.g. actor-model, genserver)", required: true]
+    ],
+    responses: [
+      ok:
+        {"Glossary term details", "application/json",
+         %Schema{type: :object, properties: %{term: %Schema{type: :object}}}},
+      not_found:
+        {"Term not found", "application/json",
+         %Schema{type: :object, properties: %{error: %Schema{type: :string}, slug: %Schema{type: :string}}}}
+    ]
+  )
+
   @doc """
   Get a single glossary term by slug.
 
@@ -67,6 +120,25 @@ defmodule PrismaticWeb.GlossaryController do
     end
   end
 
+  operation(:related,
+    summary: "Get related glossary terms",
+    description: "Returns glossary terms related to the given term by slug.",
+    tags: ["Knowledge"],
+    parameters: [
+      slug: [in: :path, type: :string, description: "Term slug to find related terms for", required: true]
+    ],
+    responses: [
+      ok:
+        {"Related terms", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             terms: %Schema{type: :array, items: %Schema{type: :object}}
+           }
+         }}
+    ]
+  )
+
   @doc """
   Get related terms for a given term.
 
@@ -78,6 +150,25 @@ defmodule PrismaticWeb.GlossaryController do
     related_terms = GlossaryContext.get_related_terms(slug)
     render(conn, :index, terms: related_terms)
   end
+
+  operation(:by_domain,
+    summary: "Get glossary terms by domain",
+    description: "Returns all glossary terms belonging to a specific domain.",
+    tags: ["Knowledge"],
+    parameters: [
+      domain: [in: :path, type: :string, description: "Domain name (e.g. security, architecture, otp)", required: true]
+    ],
+    responses: [
+      ok:
+        {"Terms in domain", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             terms: %Schema{type: :array, items: %Schema{type: :object}}
+           }
+         }}
+    ]
+  )
 
   @doc """
   Get terms by domain.

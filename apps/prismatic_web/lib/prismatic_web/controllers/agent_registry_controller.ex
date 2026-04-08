@@ -7,8 +7,49 @@ defmodule PrismaticWeb.AgentRegistryController do
   """
 
   use PrismaticWeb, :controller
+  use OpenApiSpex.ControllerSpecs
 
+  alias OpenApiSpex.Schema
   alias PrismaticWeb.Contexts.AgentRegistry
+
+  tags(["Agents"])
+
+  operation(:index,
+    summary: "List all registered agents",
+    description:
+      "Lists all registered agents with optional filtering by classification, tier, status, or search query.",
+    tags: ["Agents"],
+    parameters: [
+      classification: [in: :query, type: :string, description: "Filter by agent classification", required: false],
+      tier: [in: :query, type: :string, description: "Filter by tier (1, 2, 3)", required: false],
+      status: [in: :query, type: :string, description: "Filter by status (e.g. ACTIVE)", required: false],
+      search: [
+        in: :query,
+        type: :string,
+        description: "Search by name, specialization, or capabilities",
+        required: false
+      ]
+    ],
+    responses: [
+      ok:
+        {"Agent list", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             status: %Schema{type: :string},
+             data: %Schema{
+               type: :object,
+               properties: %{
+                 agents: %Schema{type: :array, items: %Schema{type: :object}},
+                 total: %Schema{type: :integer},
+                 filters_applied: %Schema{type: :object}
+               }
+             },
+             meta: %Schema{type: :object}
+           }
+         }}
+    ]
+  )
 
   @doc """
   Lists all registered agents.
@@ -62,6 +103,23 @@ defmodule PrismaticWeb.AgentRegistryController do
     })
   end
 
+  operation(:show,
+    summary: "Get agent by ID",
+    description: "Retrieve detailed information about a specific agent by its unique identifier.",
+    tags: ["Agents"],
+    parameters: [
+      id: [in: :path, type: :string, description: "Agent ID", required: true]
+    ],
+    responses: [
+      ok:
+        {"Agent details", "application/json",
+         %Schema{type: :object, properties: %{status: %Schema{type: :string}, data: %Schema{type: :object}}}},
+      not_found:
+        {"Agent not found", "application/json",
+         %Schema{type: :object, properties: %{status: %Schema{type: :string}, error: %Schema{type: :object}}}}
+    ]
+  )
+
   @doc """
   Gets a specific agent by ID.
 
@@ -98,6 +156,31 @@ defmodule PrismaticWeb.AgentRegistryController do
     end
   end
 
+  operation(:stats,
+    summary: "Get agent registry statistics",
+    description:
+      "Get aggregate statistics about the agent registry including breakdowns by classification, tier, and status.",
+    tags: ["Agents"],
+    responses: [
+      ok:
+        {"Registry statistics", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             status: %Schema{type: :string},
+             data: %Schema{
+               type: :object,
+               properties: %{
+                 statistics: %Schema{type: :object},
+                 breakdown: %Schema{type: :object}
+               }
+             },
+             meta: %Schema{type: :object}
+           }
+         }}
+    ]
+  )
+
   @doc """
   Gets agent registry statistics.
 
@@ -125,6 +208,29 @@ defmodule PrismaticWeb.AgentRegistryController do
     })
   end
 
+  operation(:classifications,
+    summary: "List agent classifications",
+    description: "List all unique agent classification types available in the registry.",
+    tags: ["Agents"],
+    responses: [
+      ok:
+        {"Classification list", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             status: %Schema{type: :string},
+             data: %Schema{
+               type: :object,
+               properties: %{
+                 classifications: %Schema{type: :array, items: %Schema{type: :string}}
+               }
+             },
+             meta: %Schema{type: :object}
+           }
+         }}
+    ]
+  )
+
   @doc """
   Lists available agent classifications.
 
@@ -149,6 +255,32 @@ defmodule PrismaticWeb.AgentRegistryController do
       }
     })
   end
+
+  operation(:health,
+    summary: "Agent registry health check",
+    description: "Check health status of the agent registry system including active/inactive agent counts.",
+    tags: ["Agents"],
+    responses: [
+      ok:
+        {"Health status", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             status: %Schema{type: :string},
+             data: %Schema{
+               type: :object,
+               properties: %{
+                 health: %Schema{type: :string},
+                 agents_total: %Schema{type: :integer},
+                 agents_active: %Schema{type: :integer},
+                 agents_inactive: %Schema{type: :integer},
+                 last_check: %Schema{type: :string, format: :"date-time"}
+               }
+             }
+           }
+         }}
+    ]
+  )
 
   @doc """
   Health check for agent registry system.

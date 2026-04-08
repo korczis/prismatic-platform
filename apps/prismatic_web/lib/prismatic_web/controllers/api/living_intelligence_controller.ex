@@ -20,10 +20,39 @@ defmodule PrismaticWeb.API.LivingIntelligenceController do
   """
 
   use PrismaticWeb, :controller
+  use OpenApiSpex.ControllerSpecs
 
+  alias OpenApiSpex.Schema
   alias Prismatic.Mycelium.Living.LivingIntelligence
 
   require Logger
+
+  tags(["Living Intelligence"])
+
+  operation(:status,
+    summary: "Get living intelligence status",
+    description:
+      "Get comprehensive living intelligence status including consciousness level, fitness score, evolution generation, and system stats.",
+    tags: ["Living Intelligence"],
+    responses: [
+      ok:
+        {"System status", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             ok: %Schema{type: :boolean},
+             data: %Schema{type: :object},
+             timestamp: %Schema{type: :string, format: :"date-time"}
+           }
+         }},
+      service_unavailable:
+        {"Service unavailable", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{ok: %Schema{type: :boolean}, error: %Schema{type: :string}, reason: %Schema{type: :string}}
+         }}
+    ]
+  )
 
   @doc """
   Get current living intelligence status.
@@ -59,6 +88,28 @@ defmodule PrismaticWeb.API.LivingIntelligenceController do
     end
   end
 
+  operation(:consciousness,
+    summary: "Get consciousness state",
+    description:
+      "Get detailed consciousness information including level, fitness score, evolution generation, and active capabilities.",
+    tags: ["Living Intelligence"],
+    responses: [
+      ok:
+        {"Consciousness state", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             ok: %Schema{type: :boolean},
+             data: %Schema{type: :object},
+             timestamp: %Schema{type: :string, format: :"date-time"}
+           }
+         }},
+      service_unavailable:
+        {"Service unavailable", "application/json",
+         %Schema{type: :object, properties: %{ok: %Schema{type: :boolean}, error: %Schema{type: :string}}}}
+    ]
+  )
+
   @doc """
   Get current consciousness state.
 
@@ -91,6 +142,28 @@ defmodule PrismaticWeb.API.LivingIntelligenceController do
         })
     end
   end
+
+  operation(:subsystems,
+    summary: "Check subsystem health",
+    description:
+      "Check health status of all living subsystems: Introspection, LiveAST, SelfEvolution, AgentSwarm, FormalLayer, MendelEvolution.",
+    tags: ["Living Intelligence"],
+    responses: [
+      ok:
+        {"Subsystem health", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             ok: %Schema{type: :boolean},
+             data: %Schema{type: :object},
+             timestamp: %Schema{type: :string, format: :"date-time"}
+           }
+         }},
+      service_unavailable:
+        {"Service unavailable", "application/json",
+         %Schema{type: :object, properties: %{ok: %Schema{type: :boolean}, error: %Schema{type: :string}}}}
+    ]
+  )
 
   @doc """
   Check subsystem health.
@@ -125,6 +198,50 @@ defmodule PrismaticWeb.API.LivingIntelligenceController do
         })
     end
   end
+
+  operation(:execute,
+    summary: "Execute living intelligence action",
+    description: "Execute a living intelligence action. Valid actions: analyze, evolve, coordinate, transform, verify.",
+    tags: ["Living Intelligence"],
+    request_body:
+      {"Action parameters", "application/json",
+       %Schema{
+         type: :object,
+         required: [:action],
+         properties: %{
+           action: %Schema{
+             type: :string,
+             enum: ["analyze", "evolve", "coordinate", "transform", "verify"],
+             description: "Action to execute"
+           },
+           options: %Schema{type: :object, description: "Optional action parameters"}
+         }
+       }},
+    responses: [
+      ok:
+        {"Action result", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{ok: %Schema{type: :boolean}, action: %Schema{type: :string}, data: %Schema{type: :object}}
+         }},
+      bad_request:
+        {"Invalid action", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             ok: %Schema{type: :boolean},
+             error: %Schema{type: :string},
+             valid_actions: %Schema{type: :array, items: %Schema{type: :string}}
+           }
+         }},
+      unprocessable_entity:
+        {"Action failed", "application/json",
+         %Schema{type: :object, properties: %{ok: %Schema{type: :boolean}, error: %Schema{type: :string}}}},
+      service_unavailable:
+        {"Service unavailable", "application/json",
+         %Schema{type: :object, properties: %{ok: %Schema{type: :boolean}, error: %Schema{type: :string}}}}
+    ]
+  )
 
   @doc """
   Execute a living intelligence action.
@@ -203,6 +320,39 @@ defmodule PrismaticWeb.API.LivingIntelligenceController do
     })
   end
 
+  operation(:cycle,
+    summary: "Run living intelligence cycle",
+    description:
+      "Execute all living intelligence phases in sequence: introspection, evolution evaluation, swarm coordination, formal verification, consciousness synthesis.",
+    tags: ["Living Intelligence"],
+    request_body:
+      {"Cycle options", "application/json",
+       %Schema{
+         type: :object,
+         properties: %{
+           options: %Schema{type: :object, description: "Optional cycle parameters"}
+         }
+       }},
+    responses: [
+      ok:
+        {"Cycle result", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             ok: %Schema{type: :boolean},
+             data: %Schema{type: :object},
+             timestamp: %Schema{type: :string, format: :"date-time"}
+           }
+         }},
+      unprocessable_entity:
+        {"Cycle failed", "application/json",
+         %Schema{type: :object, properties: %{ok: %Schema{type: :boolean}, error: %Schema{type: :string}}}},
+      service_unavailable:
+        {"Service unavailable", "application/json",
+         %Schema{type: :object, properties: %{ok: %Schema{type: :boolean}, error: %Schema{type: :string}}}}
+    ]
+  )
+
   @doc """
   Run a complete living cycle.
 
@@ -249,6 +399,41 @@ defmodule PrismaticWeb.API.LivingIntelligenceController do
         })
     end
   end
+
+  operation(:continuous,
+    summary: "Toggle continuous mode",
+    description: "Enable or disable continuous living intelligence mode with configurable interval.",
+    tags: ["Living Intelligence"],
+    request_body:
+      {"Continuous mode settings", "application/json",
+       %Schema{
+         type: :object,
+         required: [:enabled],
+         properties: %{
+           enabled: %Schema{type: :boolean, description: "Enable or disable continuous mode"},
+           interval: %Schema{type: :integer, description: "Interval in milliseconds (default: 900000 = 15 minutes)"}
+         }
+       }},
+    responses: [
+      ok:
+        {"Mode toggled", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             ok: %Schema{type: :boolean},
+             continuous_mode: %Schema{type: :boolean},
+             interval_ms: %Schema{type: :integer, nullable: true},
+             timestamp: %Schema{type: :string, format: :"date-time"}
+           }
+         }},
+      bad_request:
+        {"Missing parameter", "application/json",
+         %Schema{type: :object, properties: %{ok: %Schema{type: :boolean}, error: %Schema{type: :string}}}},
+      service_unavailable:
+        {"Service unavailable", "application/json",
+         %Schema{type: :object, properties: %{ok: %Schema{type: :boolean}, error: %Schema{type: :string}}}}
+    ]
+  )
 
   @doc """
   Toggle continuous mode.

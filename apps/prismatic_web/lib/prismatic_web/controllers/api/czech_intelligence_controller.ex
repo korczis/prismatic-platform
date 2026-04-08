@@ -74,7 +74,9 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
   """
 
   use PrismaticWeb, :controller
+  use OpenApiSpex.ControllerSpecs
 
+  alias OpenApiSpex.Schema
   alias Prismatic.ML.CzechEvolutionEngine
   alias Prismatic.OSINT.CzechProviders.AutocrawlerSupreme
   alias PrismaticOsintSources.Adapters.Czech.SmartRouter
@@ -107,7 +109,47 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
     "hlidac_statu" => :hlidac_statu
   }
 
+  tags(["Czech Intelligence"])
+
   ## Search Endpoints
+
+  operation(:search,
+    summary: "Intelligent registry search",
+    description:
+      "Intelligent search across all Czech registries with ML-powered smart routing, parallel processing, and result aggregation.",
+    tags: ["Czech Intelligence"],
+    parameters: [
+      q: [in: :query, type: :string, description: "Search query (ICO, company name, or person)", required: false],
+      query: [in: :query, type: :string, description: "Alias for q parameter", required: false],
+      strategy: [
+        in: :query,
+        type: :string,
+        description: "Search strategy: intelligent, comprehensive, fastest, most_reliable, parallel",
+        required: false
+      ],
+      parallel: [in: :query, type: :boolean, description: "Enable parallel source queries", required: false],
+      sources: [in: :query, type: :string, description: "Comma-separated source list", required: false]
+    ],
+    responses: [
+      ok:
+        {"Search results", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             status: %Schema{type: :string},
+             query: %Schema{type: :string},
+             strategy: %Schema{type: :string},
+             results_count: %Schema{type: :integer},
+             results: %Schema{type: :array, items: %Schema{type: :object}},
+             metadata: %Schema{type: :object},
+             api_version: %Schema{type: :string}
+           }
+         }},
+      bad_request:
+        {"Invalid query", "application/json",
+         %Schema{type: :object, properties: %{status: %Schema{type: :string}, error: %Schema{type: :string}}}}
+    ]
+  )
 
   @doc """
   Intelligent search across all Czech registries with smart routing.
@@ -156,12 +198,62 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
     end
   end
 
+  operation(:search_direct,
+    summary: "Direct search by query path",
+    description: "Direct search with query in URL path. Delegates to the main search endpoint.",
+    tags: ["Czech Intelligence"],
+    parameters: [
+      query: [in: :path, type: :string, description: "Search query", required: true]
+    ],
+    responses: [
+      ok:
+        {"Search results", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{status: %Schema{type: :string}, results: %Schema{type: :array, items: %Schema{type: :object}}}
+         }}
+    ]
+  )
+
   @doc """
   Direct search with query in path.
   """
   def search_direct(conn, %{"query" => query} = params) do
     search(conn, Map.put(params, "q", query))
   end
+
+  operation(:bulk_search,
+    summary: "Bulk search with optimization",
+    description:
+      "Bulk search across Czech registries with intelligent optimization. Maximum #{50} queries per request.",
+    tags: ["Czech Intelligence"],
+    request_body:
+      {"Bulk search parameters", "application/json",
+       %Schema{
+         type: :object,
+         required: [:queries],
+         properties: %{
+           queries: %Schema{type: :array, items: %Schema{type: :string}, description: "List of search queries"},
+           strategy: %Schema{type: :string, description: "Search strategy"}
+         }
+       }},
+    responses: [
+      ok:
+        {"Bulk search results", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             status: %Schema{type: :string},
+             queries_count: %Schema{type: :integer},
+             results: %Schema{type: :array, items: %Schema{type: :object}},
+             metadata: %Schema{type: :object}
+           }
+         }},
+      bad_request:
+        {"Invalid request", "application/json",
+         %Schema{type: :object, properties: %{status: %Schema{type: :string}, error: %Schema{type: :string}}}}
+    ]
+  )
 
   @doc """
   Bulk search with intelligent optimization.
@@ -220,6 +312,30 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
 
   ## Entity Endpoints
 
+  operation(:get_entity,
+    summary: "Get comprehensive entity data",
+    description:
+      "Get comprehensive entity information from all Czech registries with ML-powered insights and cross-validation.",
+    tags: ["Czech Intelligence"],
+    parameters: [
+      ico: [in: :path, type: :string, description: "Company ICO (8 digits)", required: true],
+      sources: [in: :query, type: :string, description: "Comma-separated sources to query", required: false],
+      include_ml: [in: :query, type: :boolean, description: "Include ML insights", required: false]
+    ],
+    responses: [
+      ok:
+        {"Entity data", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{status: %Schema{type: :string}, ico: %Schema{type: :string}, data: %Schema{type: :object}}
+         }},
+      bad_request:
+        {"Invalid ICO", "application/json", %Schema{type: :object, properties: %{error: %Schema{type: :string}}}},
+      not_found:
+        {"Entity not found", "application/json", %Schema{type: :object, properties: %{error: %Schema{type: :string}}}}
+    ]
+  )
+
   @doc """
   Get comprehensive entity information with ML insights.
   """
@@ -268,6 +384,25 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
     end
   end
 
+  operation(:get_entity_details,
+    summary: "Get detailed entity data",
+    description: "Get detailed entity data with cross-registry validation and enriched information.",
+    tags: ["Czech Intelligence"],
+    parameters: [
+      ico: [in: :path, type: :string, description: "Company ICO (8 digits)", required: true]
+    ],
+    responses: [
+      ok:
+        {"Detailed entity data", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{status: %Schema{type: :string}, ico: %Schema{type: :string}, details: %Schema{type: :object}}
+         }},
+      bad_request:
+        {"Invalid ICO", "application/json", %Schema{type: :object, properties: %{error: %Schema{type: :string}}}}
+    ]
+  )
+
   @doc """
   Get detailed entity data with cross-registry validation.
   """
@@ -288,6 +423,29 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
       error -> handle_entity_error(conn, error, ico)
     end
   end
+
+  operation(:validate_entity,
+    summary: "Cross-registry entity validation",
+    description: "Cross-validate entity data across multiple Czech registries to detect inconsistencies.",
+    tags: ["Czech Intelligence"],
+    parameters: [
+      ico: [in: :path, type: :string, description: "Company ICO (8 digits)", required: true]
+    ],
+    responses: [
+      ok:
+        {"Validation results", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             status: %Schema{type: :string},
+             ico: %Schema{type: :string},
+             validation: %Schema{type: :object}
+           }
+         }},
+      bad_request:
+        {"Invalid ICO", "application/json", %Schema{type: :object, properties: %{error: %Schema{type: :string}}}}
+    ]
+  )
 
   @doc """
   Cross-registry validation for entity data.
@@ -312,6 +470,26 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
 
   ## Intelligence Endpoints
 
+  operation(:get_insights,
+    summary: "Get ML-powered entity insights",
+    description:
+      "Get ML-powered insights and analysis for a Czech entity including anomaly detection and trend analysis.",
+    tags: ["Czech Intelligence"],
+    parameters: [
+      ico: [in: :path, type: :string, description: "Company ICO (8 digits)", required: true]
+    ],
+    responses: [
+      ok:
+        {"Entity insights", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{status: %Schema{type: :string}, ico: %Schema{type: :string}, insights: %Schema{type: :object}}
+         }},
+      bad_request:
+        {"Invalid ICO", "application/json", %Schema{type: :object, properties: %{error: %Schema{type: :string}}}}
+    ]
+  )
+
   @doc """
   Get ML-powered insights and analysis for entity.
   """
@@ -333,6 +511,29 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
     end
   end
 
+  operation(:get_related,
+    summary: "Discover related entities",
+    description: "Discover related entities using ML-powered relationship analysis across Czech registries.",
+    tags: ["Czech Intelligence"],
+    parameters: [
+      ico: [in: :path, type: :string, description: "Company ICO (8 digits)", required: true]
+    ],
+    responses: [
+      ok:
+        {"Related entities", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             status: %Schema{type: :string},
+             ico: %Schema{type: :string},
+             related_entities: %Schema{type: :array, items: %Schema{type: :object}}
+           }
+         }},
+      bad_request:
+        {"Invalid ICO", "application/json", %Schema{type: :object, properties: %{error: %Schema{type: :string}}}}
+    ]
+  )
+
   @doc """
   Discover related entities using ML.
   """
@@ -353,6 +554,29 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
       error -> handle_entity_error(conn, error, ico)
     end
   end
+
+  operation(:get_risk_assessment,
+    summary: "Get entity risk assessment",
+    description: "Perform ML-based risk assessment with indicators and reliability scores for a Czech entity.",
+    tags: ["Czech Intelligence"],
+    parameters: [
+      ico: [in: :path, type: :string, description: "Company ICO (8 digits)", required: true]
+    ],
+    responses: [
+      ok:
+        {"Risk assessment", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             status: %Schema{type: :string},
+             ico: %Schema{type: :string},
+             risk_assessment: %Schema{type: :object}
+           }
+         }},
+      bad_request:
+        {"Invalid ICO", "application/json", %Schema{type: :object, properties: %{error: %Schema{type: :string}}}}
+    ]
+  )
 
   @doc """
   Get risk assessment and indicators for entity.
@@ -376,6 +600,26 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
   end
 
   ## System Endpoints
+
+  operation(:get_status,
+    summary: "Get system status and health",
+    description: "Get system health status and performance metrics for the Czech Intelligence subsystem.",
+    tags: ["Czech Intelligence"],
+    responses: [
+      ok:
+        {"System status", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             status: %Schema{type: :string},
+             system: %Schema{type: :object},
+             performance: %Schema{type: :object},
+             api_version: %Schema{type: :string},
+             timestamp: %Schema{type: :string, format: :"date-time"}
+           }
+         }}
+    ]
+  )
 
   @doc """
   Get system health and performance metrics.
@@ -405,6 +649,29 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
         })
     end
   end
+
+  operation(:get_performance,
+    summary: "Get performance analytics",
+    description:
+      "Get detailed performance analytics for Czech Intelligence including query times, source reliability, and ML metrics.",
+    tags: ["Czech Intelligence"],
+    parameters: [
+      range: [in: :query, type: :string, description: "Time range (e.g. 24h, 7d, 30d)", required: false],
+      ml_metrics: [in: :query, type: :string, description: "Include ML metrics (true/false)", required: false]
+    ],
+    responses: [
+      ok:
+        {"Performance data", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             status: %Schema{type: :string},
+             time_range: %Schema{type: :string},
+             performance: %Schema{type: :object}
+           }
+         }}
+    ]
+  )
 
   @doc """
   Get detailed performance analytics.
@@ -436,6 +703,21 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
         })
     end
   end
+
+  operation(:trigger_optimization,
+    summary: "Trigger optimization cycle",
+    description:
+      "Trigger an optimization cycle for ML models and genetic algorithms used in Czech Intelligence routing.",
+    tags: ["Czech Intelligence"],
+    responses: [
+      ok:
+        {"Optimization results", "application/json",
+         %Schema{type: :object, properties: %{status: %Schema{type: :string}, optimization: %Schema{type: :object}}}},
+      internal_server_error:
+        {"Optimization failed", "application/json",
+         %Schema{type: :object, properties: %{error: %Schema{type: :string}}}}
+    ]
+  )
 
   @doc """
   Trigger optimization cycle for ML models and genetic algorithms.

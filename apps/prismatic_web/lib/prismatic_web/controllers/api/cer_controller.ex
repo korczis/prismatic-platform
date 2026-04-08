@@ -19,10 +19,56 @@ defmodule PrismaticWeb.API.CerController do
   - Batch operations: 10 requests/minute
   """
   use PrismaticWeb, :controller
+  use OpenApiSpex.ControllerSpecs
+
+  alias OpenApiSpex.Schema
 
   require Logger
 
   action_fallback PrismaticWeb.API.FallbackController
+
+  tags(["CER Compliance"])
+
+  operation(:screen,
+    summary: "Screen employee for CER compliance",
+    description:
+      "Screen an individual employee against CER (Law 266/2025 Sb.) compliance requirements. Checks sanctions lists, criminal records, and risk indicators.",
+    tags: ["CER Compliance"],
+    request_body:
+      {"Employee screening parameters", "application/json",
+       %Schema{
+         type: :object,
+         required: [:name],
+         properties: %{
+           name: %Schema{type: :string, description: "Employee full name"},
+           birth_date: %Schema{type: :string, format: :date, description: "Date of birth (ISO 8601)"},
+           position: %Schema{type: :string, description: "Job position"},
+           access_level: %Schema{type: :string, description: "Access level: critical, standard, limited"},
+           email: %Schema{type: :string, description: "Employee email"},
+           ico: %Schema{type: :string, description: "Company ICO (8 digits)"}
+         }
+       }},
+    responses: [
+      ok:
+        {"Screening result", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             id: %Schema{type: :string},
+             name: %Schema{type: :string},
+             risk_score: %Schema{type: :number},
+             risk_level: %Schema{type: :string},
+             compliant: %Schema{type: :boolean},
+             confidence_level: %Schema{type: :number},
+             findings: %Schema{type: :array, items: %Schema{type: :object}},
+             sources_checked: %Schema{type: :array, items: %Schema{type: :string}},
+             screened_at: %Schema{type: :string, format: :"date-time"}
+           }
+         }},
+      unprocessable_entity:
+        {"Validation error", "application/json", %Schema{type: :object, properties: %{error: %Schema{type: :string}}}}
+    ]
+  )
 
   @doc """
   Screen an employee for CER compliance.
@@ -64,6 +110,47 @@ defmodule PrismaticWeb.API.CerController do
       |> json(format_screening_result(result))
     end
   end
+
+  operation(:screen_batch,
+    summary: "Batch screen multiple employees",
+    description:
+      "Screen multiple employees for CER compliance in a single batch request with configurable concurrency.",
+    tags: ["CER Compliance"],
+    request_body:
+      {"Batch screening parameters", "application/json",
+       %Schema{
+         type: :object,
+         required: [:employees],
+         properties: %{
+           employees: %Schema{type: :array, items: %Schema{type: :object}, description: "List of employee objects"},
+           options: %Schema{
+             type: :object,
+             properties: %{
+               max_concurrency: %Schema{type: :integer, description: "Max parallel screenings (default 5)"}
+             }
+           }
+         }
+       }},
+    responses: [
+      ok:
+        {"Batch screening results", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             results: %Schema{type: :array, items: %Schema{type: :object}},
+             summary: %Schema{
+               type: :object,
+               properties: %{
+                 total: %Schema{type: :integer},
+                 compliant: %Schema{type: :integer},
+                 non_compliant: %Schema{type: :integer},
+                 errors: %Schema{type: :integer}
+               }
+             }
+           }
+         }}
+    ]
+  )
 
   @doc """
   Batch screen multiple employees.
@@ -125,6 +212,43 @@ defmodule PrismaticWeb.API.CerController do
     })
   end
 
+  operation(:vet,
+    summary: "Vet supplier for CER compliance",
+    description:
+      "Vet a supplier entity against CER compliance requirements using ICO lookup. Checks beneficial owners, legal issues, and financial health.",
+    tags: ["CER Compliance"],
+    request_body:
+      {"Supplier vetting parameters", "application/json",
+       %Schema{
+         type: :object,
+         required: [:ico],
+         properties: %{
+           ico: %Schema{type: :string, description: "Company ICO (8 digits)"},
+           include_subsidiaries: %Schema{type: :boolean, description: "Include subsidiary analysis"}
+         }
+       }},
+    responses: [
+      ok:
+        {"Vetting result", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             ico: %Schema{type: :string},
+             company_name: %Schema{type: :string},
+             risk_score: %Schema{type: :number},
+             risk_level: %Schema{type: :string},
+             compliant: %Schema{type: :boolean},
+             beneficial_owners: %Schema{type: :array, items: %Schema{type: :object}},
+             legal_issues: %Schema{type: :array, items: %Schema{type: :object}},
+             financial_health: %Schema{type: :object},
+             vetted_at: %Schema{type: :string, format: :"date-time"}
+           }
+         }},
+      unprocessable_entity:
+        {"Validation error", "application/json", %Schema{type: :object, properties: %{error: %Schema{type: :string}}}}
+    ]
+  )
+
   @doc """
   Vet a supplier for CER compliance.
 
@@ -162,6 +286,39 @@ defmodule PrismaticWeb.API.CerController do
     end
   end
 
+  operation(:assess_risk,
+    summary: "Assess entity risk",
+    description:
+      "Perform risk assessment for an employee or supplier entity. Returns risk score, factors, and compliance recommendations.",
+    tags: ["CER Compliance"],
+    request_body:
+      {"Risk assessment parameters", "application/json",
+       %Schema{
+         type: :object,
+         required: [:identifier, :entity_type],
+         properties: %{
+           identifier: %Schema{type: :string, description: "Entity identifier (ICO or employee ID)"},
+           entity_type: %Schema{type: :string, enum: ["employee", "supplier"], description: "Type of entity"}
+         }
+       }},
+    responses: [
+      ok:
+        {"Risk assessment", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             score: %Schema{type: :number},
+             level: %Schema{type: :string},
+             compliant: %Schema{type: :boolean},
+             factors: %Schema{type: :array, items: %Schema{type: :object}},
+             recommendations: %Schema{type: :array, items: %Schema{type: :string}}
+           }
+         }},
+      unprocessable_entity:
+        {"Validation error", "application/json", %Schema{type: :object, properties: %{error: %Schema{type: :string}}}}
+    ]
+  )
+
   @doc """
   Assess risk for an entity.
 
@@ -194,6 +351,57 @@ defmodule PrismaticWeb.API.CerController do
       |> json(format_risk_assessment(assessment))
     end
   end
+
+  operation(:generate_report,
+    summary: "Generate compliance report",
+    description:
+      "Generate a CER compliance report for an entity. Supports annual, NIS2 incident, due diligence, and other report types.",
+    tags: ["CER Compliance"],
+    request_body:
+      {"Report generation parameters", "application/json",
+       %Schema{
+         type: :object,
+         required: [:type],
+         properties: %{
+           ico: %Schema{type: :string, description: "Company ICO"},
+           type: %Schema{
+             type: :string,
+             enum: [
+               "cer_annual",
+               "nis2_incident",
+               "due_diligence",
+               "employee_screening",
+               "risk_assessment",
+               "monitoring_summary"
+             ],
+             description: "Report type"
+           },
+           format: %Schema{type: :string, enum: ["json", "pdf", "html"], description: "Output format"},
+           period: %Schema{
+             type: :object,
+             properties: %{
+               start: %Schema{type: :string, format: :date},
+               end: %Schema{type: :string, format: :date}
+             }
+           }
+         }
+       }},
+    responses: [
+      ok:
+        {"Generated report", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             id: %Schema{type: :string},
+             type: %Schema{type: :string},
+             generated_at: %Schema{type: :string, format: :"date-time"},
+             content: %Schema{type: :object}
+           }
+         }},
+      unprocessable_entity:
+        {"Validation error", "application/json", %Schema{type: :object, properties: %{error: %Schema{type: :string}}}}
+    ]
+  )
 
   @doc """
   Generate a compliance report.
@@ -236,6 +444,29 @@ defmodule PrismaticWeb.API.CerController do
     end
   end
 
+  operation(:get_screening,
+    summary: "Get screening result by ID",
+    description: "Retrieve a previously completed employee screening result by its ID.",
+    tags: ["CER Compliance"],
+    parameters: [
+      id: [in: :path, type: :string, description: "Screening result ID (e.g. SCR-abc123)", required: true]
+    ],
+    responses: [
+      ok:
+        {"Screening result", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             id: %Schema{type: :string},
+             name: %Schema{type: :string},
+             risk_score: %Schema{type: :number},
+             compliant: %Schema{type: :boolean}
+           }
+         }},
+      not_found: {"Not found", "application/json", %Schema{type: :object, properties: %{error: %Schema{type: :string}}}}
+    ]
+  )
+
   @doc """
   Get screening result by ID.
 
@@ -262,6 +493,33 @@ defmodule PrismaticWeb.API.CerController do
         {:error, :not_found}
     end
   end
+
+  operation(:get_vetting,
+    summary: "Get vetting result by ICO or ID",
+    description:
+      "Retrieve a supplier vetting result. Supports both ICO format (8 digits) and vetting ID format (VET-YYYYMMDD-NNNNNN).",
+    tags: ["CER Compliance"],
+    parameters: [
+      ico: [in: :path, type: :string, description: "ICO (8 digits) or vetting ID (VET-*)", required: true]
+    ],
+    responses: [
+      ok:
+        {"Vetting result", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             ico: %Schema{type: :string},
+             company_name: %Schema{type: :string},
+             risk_score: %Schema{type: :number},
+             compliant: %Schema{type: :boolean}
+           }
+         }},
+      not_found:
+        {"Not found", "application/json", %Schema{type: :object, properties: %{error: %Schema{type: :string}}}},
+      bad_request:
+        {"Invalid format", "application/json", %Schema{type: :object, properties: %{error: %Schema{type: :string}}}}
+    ]
+  )
 
   @doc """
   Get vetting result by ICO or vetting ID.
@@ -315,6 +573,27 @@ defmodule PrismaticWeb.API.CerController do
         {:error, :bad_request}
     end
   end
+
+  operation(:health,
+    summary: "Get CER system health",
+    description:
+      "Returns health status of all CER subsystems including screening, vetting, monitoring, and reporting services.",
+    tags: ["CER Compliance"],
+    responses: [
+      ok:
+        {"Health status", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             status: %Schema{type: :string},
+             version: %Schema{type: :string},
+             services: %Schema{type: :object},
+             uptime_seconds: %Schema{type: :integer},
+             timestamp: %Schema{type: :string, format: :"date-time"}
+           }
+         }}
+    ]
+  )
 
   @doc """
   Get health status of CER system.
@@ -583,6 +862,30 @@ defmodule PrismaticWeb.API.CerController do
   defp format_datetime(%DateTime{} = dt), do: DateTime.to_iso8601(dt)
   defp format_datetime(_), do: nil
 
+  operation(:list_reports,
+    summary: "List compliance reports",
+    description: "List all compliance reports with optional filtering by ICO, type, and pagination.",
+    tags: ["CER Compliance"],
+    parameters: [
+      ico: [in: :query, type: :string, description: "Filter by company ICO", required: false],
+      type: [in: :query, type: :string, description: "Filter by report type", required: false],
+      limit: [in: :query, type: :integer, description: "Max results (1-100)", required: false],
+      page: [in: :query, type: :integer, description: "Page number", required: false]
+    ],
+    responses: [
+      ok:
+        {"Report list", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             reports: %Schema{type: :array, items: %Schema{type: :object}},
+             total: %Schema{type: :integer},
+             page: %Schema{type: :integer}
+           }
+         }}
+    ]
+  )
+
   @doc """
   List all reports for an entity (ICO).
 
@@ -624,6 +927,19 @@ defmodule PrismaticWeb.API.CerController do
     end
   end
 
+  operation(:get_report,
+    summary: "Get report by ID",
+    description: "Retrieve a specific compliance report by its ID.",
+    tags: ["CER Compliance"],
+    parameters: [
+      id: [in: :path, type: :string, description: "Report ID (e.g. RPT-abc123)", required: true]
+    ],
+    responses: [
+      ok: {"Report details", "application/json", %Schema{type: :object}},
+      not_found: {"Not found", "application/json", %Schema{type: :object, properties: %{error: %Schema{type: :string}}}}
+    ]
+  )
+
   @doc """
   Get specific report by ID.
 
@@ -656,6 +972,28 @@ defmodule PrismaticWeb.API.CerController do
     end
   end
 
+  operation(:delete_report,
+    summary: "Delete a report",
+    description: "Delete a specific compliance report by its ID.",
+    tags: ["CER Compliance"],
+    parameters: [
+      id: [in: :path, type: :string, description: "Report ID (e.g. RPT-abc123)", required: true]
+    ],
+    responses: [
+      ok:
+        {"Deletion confirmation", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             id: %Schema{type: :string},
+             deleted: %Schema{type: :boolean},
+             deleted_at: %Schema{type: :string, format: :"date-time"}
+           }
+         }},
+      not_found: {"Not found", "application/json", %Schema{type: :object, properties: %{error: %Schema{type: :string}}}}
+    ]
+  )
+
   @doc """
   Delete a specific report.
 
@@ -687,6 +1025,30 @@ defmodule PrismaticWeb.API.CerController do
     end
   end
 
+  operation(:get_report_status,
+    summary: "Get report generation status",
+    description: "Check the generation status and progress of a compliance report.",
+    tags: ["CER Compliance"],
+    parameters: [
+      id: [in: :path, type: :string, description: "Report ID", required: true]
+    ],
+    responses: [
+      ok:
+        {"Report status", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             id: %Schema{type: :string},
+             status: %Schema{type: :string},
+             progress: %Schema{type: :integer},
+             estimated_completion: %Schema{type: :string, format: :"date-time"},
+             error: %Schema{type: :string, nullable: true}
+           }
+         }},
+      not_found: {"Not found", "application/json", %Schema{type: :object, properties: %{error: %Schema{type: :string}}}}
+    ]
+  )
+
   @doc """
   Get report generation status.
 
@@ -715,6 +1077,24 @@ defmodule PrismaticWeb.API.CerController do
         {:error, :not_found}
     end
   end
+
+  operation(:download_report,
+    summary: "Download report in specific format",
+    description: "Download a compliance report file in the specified format (pdf, html, json, xml, csv).",
+    tags: ["CER Compliance"],
+    parameters: [
+      id: [in: :path, type: :string, description: "Report ID", required: true],
+      format: [in: :path, type: :string, description: "Download format: pdf, html, json, xml, csv", required: true]
+    ],
+    responses: [
+      ok: {"Report file", "application/octet-stream", %Schema{type: :string, format: :binary}},
+      not_found:
+        {"Not found", "application/json", %Schema{type: :object, properties: %{error: %Schema{type: :string}}}},
+      bad_request:
+        {"Format not available", "application/json",
+         %Schema{type: :object, properties: %{error: %Schema{type: :string}}}}
+    ]
+  )
 
   @doc """
   Download report in specific format.
@@ -834,6 +1214,52 @@ defmodule PrismaticWeb.API.CerController do
     {uptime_ms, _} = :erlang.statistics(:wall_clock)
     div(uptime_ms, 1000)
   end
+
+  operation(:upload_report,
+    summary: "Upload CER audit report",
+    description:
+      "Upload a CER audit report from local execution. Requires Bearer token authentication via CER_UPLOAD_API_KEY.",
+    tags: ["CER Compliance"],
+    request_body:
+      {"Report upload payload", "application/json",
+       %Schema{
+         type: :object,
+         required: [:case_id, :audit_type, :html_report, :metadata],
+         properties: %{
+           case_id: %Schema{type: :string, description: "Case ID"},
+           ico: %Schema{type: :string, description: "Company ICO"},
+           audit_type: %Schema{
+             type: :string,
+             enum: ["supplier_vetting", "employee_screening"],
+             description: "Audit type"
+           },
+           depth: %Schema{type: :string, description: "Audit depth"},
+           metadata: %Schema{
+             type: :object,
+             description: "Report metadata including risk_level, risk_score, compliant, company_name"
+           },
+           html_report: %Schema{type: :string, description: "HTML report content"},
+           json_report: %Schema{type: :object, description: "JSON report data"}
+         }
+       }},
+    responses: [
+      created:
+        {"Upload confirmation", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             status: %Schema{type: :string},
+             report_id: %Schema{type: :string},
+             case_id: %Schema{type: :string},
+             uploaded_at: %Schema{type: :string, format: :"date-time"}
+           }
+         }},
+      unauthorized:
+        {"Invalid token", "application/json", %Schema{type: :object, properties: %{error: %Schema{type: :string}}}},
+      unprocessable_entity:
+        {"Validation error", "application/json", %Schema{type: :object, properties: %{error: %Schema{type: :string}}}}
+    ]
+  )
 
   @doc """
   Upload a CER audit report from local execution.

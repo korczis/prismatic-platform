@@ -18,6 +18,33 @@ defmodule PrismaticWeb.HealthController do
   """
 
   use PrismaticWeb, :controller
+  use OpenApiSpex.ControllerSpecs
+
+  alias OpenApiSpex.Schema
+
+  tags(["System"])
+
+  operation(:health,
+    summary: "Legacy health check",
+    description: "Legacy health check endpoint that redirects to the standardized index endpoint.",
+    tags: ["System"],
+    responses: [
+      ok:
+        {"System health status", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             overall_status: %Schema{type: :string, description: "healthy, degraded, or critical"},
+             version: %Schema{type: :object},
+             build: %Schema{type: :object},
+             deployment: %Schema{type: :object},
+             git: %Schema{type: :object},
+             platform: %Schema{type: :object}
+           }
+         }},
+      service_unavailable: {"System down", "application/json", %Schema{type: :object}}
+    ]
+  )
 
   @doc """
   Legacy health check endpoint (maintains backward compatibility).
@@ -28,6 +55,29 @@ defmodule PrismaticWeb.HealthController do
   def health(conn, params) do
     index(conn, params)
   end
+
+  operation(:index,
+    summary: "Comprehensive health check",
+    description:
+      "Returns comprehensive health check status including component health, version info, build details, deployment info, git info, and platform statistics. Returns 503 when critical components fail.",
+    tags: ["System"],
+    responses: [
+      ok:
+        {"System healthy or degraded", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             overall_status: %Schema{type: :string},
+             version: %Schema{type: :object},
+             build: %Schema{type: :object},
+             deployment: %Schema{type: :object},
+             git: %Schema{type: :object},
+             platform: %Schema{type: :object}
+           }
+         }},
+      service_unavailable: {"System down", "application/json", %Schema{type: :object}}
+    ]
+  )
 
   @doc """
   Returns comprehensive health check status as JSON.
@@ -84,6 +134,42 @@ defmodule PrismaticWeb.HealthController do
     |> json(enhanced_health)
   end
 
+  operation(:live,
+    summary: "Liveness probe",
+    description:
+      "Kubernetes-style liveness probe. Fast check that only verifies the application is running and responsive. Does not check external dependencies.",
+    tags: ["System"],
+    responses: [
+      ok:
+        {"Application alive", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             status: %Schema{type: :string},
+             timestamp: %Schema{type: :string, format: "date-time"},
+             uptime: %Schema{
+               type: :object,
+               properties: %{
+                 seconds: %Schema{type: :integer},
+                 human_readable: %Schema{type: :string}
+               }
+             },
+             healthy: %Schema{type: :boolean}
+           }
+         }},
+      service_unavailable:
+        {"Application not alive", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             status: %Schema{type: :string},
+             healthy: %Schema{type: :boolean},
+             error: %Schema{type: :string}
+           }
+         }}
+    ]
+  )
+
   @doc """
   Kubernetes-style liveness probe endpoint.
 
@@ -128,6 +214,42 @@ defmodule PrismaticWeb.HealthController do
         })
     end
   end
+
+  operation(:ready,
+    summary: "Readiness probe",
+    description:
+      "Kubernetes-style readiness probe. Comprehensive check that verifies the application and critical dependencies (database, memory) are ready to serve traffic.",
+    tags: ["System"],
+    responses: [
+      ok:
+        {"Application ready", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             status: %Schema{type: :string},
+             timestamp: %Schema{type: :string, format: "date-time"},
+             healthy: %Schema{type: :boolean},
+             checks: %Schema{
+               type: :object,
+               properties: %{
+                 database: %Schema{type: :boolean},
+                 memory: %Schema{type: :boolean}
+               }
+             }
+           }
+         }},
+      service_unavailable:
+        {"Application not ready", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             status: %Schema{type: :string},
+             healthy: %Schema{type: :boolean},
+             error: %Schema{type: :string}
+           }
+         }}
+    ]
+  )
 
   @doc """
   Kubernetes-style readiness probe endpoint.
@@ -181,6 +303,28 @@ defmodule PrismaticWeb.HealthController do
     end
   end
 
+  operation(:version,
+    summary: "Version information",
+    description:
+      "Returns comprehensive version information including current version, build info, deployment details, git metadata, and platform statistics.",
+    tags: ["System"],
+    responses: [
+      ok:
+        {"Version details", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             version: %Schema{type: :object},
+             build: %Schema{type: :object},
+             deployment: %Schema{type: :object},
+             git: %Schema{type: :object},
+             platform: %Schema{type: :object},
+             timestamp: %Schema{type: :string, format: "date-time"}
+           }
+         }}
+    ]
+  )
+
   @doc """
   Version information endpoint.
 
@@ -206,6 +350,18 @@ defmodule PrismaticWeb.HealthController do
     |> put_status(200)
     |> json(version_info)
   end
+
+  operation(:changelog,
+    summary: "Download changelog",
+    description: "Serves the complete CHANGELOG.md file as a downloadable markdown file.",
+    tags: ["System"],
+    responses: [
+      ok: {"Changelog markdown content", "text/markdown", %Schema{type: :string}},
+      not_found:
+        {"Changelog file not found", "application/json",
+         %Schema{type: :object, properties: %{error: %Schema{type: :string}}}}
+    ]
+  )
 
   @doc """
   Changelog download endpoint.

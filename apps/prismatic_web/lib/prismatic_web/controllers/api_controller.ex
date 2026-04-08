@@ -32,6 +32,39 @@ defmodule PrismaticWeb.ApiController do
   """
 
   use PrismaticWeb, :controller
+  use OpenApiSpex.ControllerSpecs
+
+  alias OpenApiSpex.Schema
+
+  tags(["System"])
+
+  operation(:health,
+    summary: "Storage system health",
+    description:
+      "Returns overall storage system health including adapter statuses, response times, and key performance metrics.",
+    tags: ["System"],
+    responses: [
+      ok:
+        {"System health status", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             status: %Schema{type: :string},
+             timestamp: %Schema{type: :string, format: "date-time"},
+             adapters: %Schema{type: :array, items: %Schema{type: :object}},
+             metrics: %Schema{
+               type: :object,
+               properties: %{
+                 total_operations: %Schema{type: :integer},
+                 operations_per_second: %Schema{type: :integer},
+                 average_latency: %Schema{type: :string},
+                 error_rate: %Schema{type: :number}
+               }
+             }
+           }
+         }}
+    ]
+  )
 
   @doc """
   Returns overall system health status.
@@ -82,6 +115,37 @@ defmodule PrismaticWeb.ApiController do
 
     json(conn, health_status)
   end
+
+  operation(:adapters,
+    summary: "List storage adapters",
+    description:
+      "Returns a list of all registered storage adapters with configuration, status, performance metrics, and operational statistics.",
+    tags: ["System"],
+    responses: [
+      ok:
+        {"Adapter list", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             adapters: %Schema{
+               type: :array,
+               items: %Schema{
+                 type: :object,
+                 properties: %{
+                   id: %Schema{type: :string},
+                   name: %Schema{type: :string},
+                   type: %Schema{type: :string},
+                   status: %Schema{type: :string},
+                   operations: %Schema{type: :integer},
+                   memory_usage: %Schema{type: :string},
+                   configuration: %Schema{type: :object}
+                 }
+               }
+             }
+           }
+         }}
+    ]
+  )
 
   @doc """
   Returns a list of all registered storage adapters.
@@ -165,6 +229,37 @@ defmodule PrismaticWeb.ApiController do
 
     json(conn, %{adapters: adapters})
   end
+
+  operation(:adapter_health,
+    summary: "Get adapter health",
+    description:
+      "Returns detailed health information for a specific storage adapter including response times, error rates, and adapter-specific metrics.",
+    tags: ["System"],
+    parameters: [
+      id: [
+        in: :path,
+        type: :string,
+        description: "Adapter ID (e.g. ets_cache, postgres_db, meilisearch)",
+        required: true
+      ]
+    ],
+    responses: [
+      ok:
+        {"Adapter health details", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             adapter_id: %Schema{type: :string},
+             status: %Schema{type: :string},
+             response_time: %Schema{type: :number},
+             last_check: %Schema{type: :string, format: "date-time"},
+             metrics: %Schema{type: :object}
+           }
+         }},
+      not_found:
+        {"Adapter not found", "application/json", %Schema{type: :object, properties: %{error: %Schema{type: :string}}}}
+    ]
+  )
 
   @doc """
   Returns health status for a specific adapter.
@@ -272,6 +367,42 @@ defmodule PrismaticWeb.ApiController do
     end
   end
 
+  operation(:metrics,
+    summary: "System performance metrics",
+    description:
+      "Returns comprehensive system-wide performance metrics including per-adapter breakdown and storage utilization data.",
+    tags: ["System"],
+    responses: [
+      ok:
+        {"System metrics", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             timestamp: %Schema{type: :string, format: "date-time"},
+             system: %Schema{
+               type: :object,
+               properties: %{
+                 total_operations: %Schema{type: :integer},
+                 operations_per_second: %Schema{type: :integer},
+                 average_latency: %Schema{type: :number},
+                 error_rate: %Schema{type: :number},
+                 uptime_seconds: %Schema{type: :integer}
+               }
+             },
+             adapters: %Schema{type: :object},
+             storage: %Schema{
+               type: :object,
+               properties: %{
+                 total_records: %Schema{type: :integer},
+                 total_size: %Schema{type: :string},
+                 growth_rate: %Schema{type: :string}
+               }
+             }
+           }
+         }}
+    ]
+  )
+
   @doc """
   Returns comprehensive system performance metrics.
 
@@ -346,6 +477,16 @@ defmodule PrismaticWeb.ApiController do
 
     json(conn, metrics)
   end
+
+  operation(:api_v1_health_redirect,
+    summary: "Redirect to API v1 health",
+    description:
+      "Redirects to the dedicated API application health endpoint on port 4004. Returns a 307 Temporary Redirect.",
+    tags: ["System"],
+    responses: [
+      temporary_redirect: {"Redirect to API health endpoint", "text/html", %Schema{type: :string}}
+    ]
+  )
 
   @doc """
   Redirects API v1 health requests to the dedicated API application.

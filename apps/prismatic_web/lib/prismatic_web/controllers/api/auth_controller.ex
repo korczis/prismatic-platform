@@ -5,11 +5,56 @@ defmodule PrismaticWeb.API.AuthController do
   """
 
   use PrismaticWeb, :controller
+  use OpenApiSpex.ControllerSpecs
 
+  alias OpenApiSpex.Schema
   alias Prismatic.Accounts
   alias PrismaticWeb.Auth.Guardian
 
   require Logger
+
+  tags(["Authentication"])
+
+  operation(:login,
+    summary: "Authenticate user with credentials",
+    description: "Authenticate user with email and password. Returns JWT token and refresh token.",
+    tags: ["Authentication"],
+    request_body:
+      {"Login credentials", "application/json",
+       %Schema{
+         type: :object,
+         required: [:email, :password],
+         properties: %{
+           email: %Schema{type: :string, description: "User email address"},
+           password: %Schema{type: :string, description: "User password"}
+         }
+       }},
+    responses: [
+      ok:
+        {"Successful authentication", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             token: %Schema{type: :string, description: "JWT access token"},
+             refresh_token: %Schema{type: :string, description: "JWT refresh token"},
+             user: %Schema{
+               type: :object,
+               properties: %{
+                 id: %Schema{type: :string},
+                 email: %Schema{type: :string},
+                 name: %Schema{type: :string},
+                 role: %Schema{type: :string}
+               }
+             }
+           }
+         }},
+      unauthorized:
+        {"Invalid credentials", "application/json",
+         %Schema{type: :object, properties: %{error: %Schema{type: :string}}}},
+      bad_request:
+        {"Missing parameters", "application/json", %Schema{type: :object, properties: %{error: %Schema{type: :string}}}}
+    ]
+  )
 
   @doc """
   Authenticate user with email and password.
@@ -93,6 +138,37 @@ defmodule PrismaticWeb.API.AuthController do
     |> json(%{error: "Email and password required"})
   end
 
+  operation(:refresh,
+    summary: "Refresh JWT access token",
+    description: "Exchange a valid refresh token for a new access token.",
+    tags: ["Authentication"],
+    request_body:
+      {"Refresh token", "application/json",
+       %Schema{
+         type: :object,
+         required: [:refresh_token],
+         properties: %{
+           refresh_token: %Schema{type: :string, description: "JWT refresh token"}
+         }
+       }},
+    responses: [
+      ok:
+        {"New access token", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             token: %Schema{type: :string, description: "New JWT access token"}
+           }
+         }},
+      unauthorized:
+        {"Invalid refresh token", "application/json",
+         %Schema{type: :object, properties: %{error: %Schema{type: :string}}}},
+      bad_request:
+        {"Missing refresh token", "application/json",
+         %Schema{type: :object, properties: %{error: %Schema{type: :string}}}}
+    ]
+  )
+
   @doc """
   Refresh JWT token using refresh token.
 
@@ -148,6 +224,32 @@ defmodule PrismaticWeb.API.AuthController do
     |> put_status(:bad_request)
     |> json(%{error: "Refresh token required"})
   end
+
+  operation(:logout,
+    summary: "Logout and revoke token",
+    description:
+      "Logout user by revoking the JWT token. Extracts token from Authorization header and adds it to blacklist.",
+    tags: ["Authentication"],
+    parameters: [
+      authorization: [
+        in: :header,
+        type: :string,
+        description: "Bearer token (Authorization: Bearer <token>)",
+        required: false
+      ]
+    ],
+    responses: [
+      ok:
+        {"Logout confirmation", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             message: %Schema{type: :string},
+             token_revoked: %Schema{type: :boolean}
+           }
+         }}
+    ]
+  )
 
   @doc """
   Logout user by invalidating token.
