@@ -335,13 +335,12 @@ defmodule PrismaticOsintCore.ToolRegistry do
     start_time = System.monotonic_time()
     tools = get_all_tools()
 
-    result =
-      case opts do
-        %{category: category} when category != :all ->
-          Enum.filter(tools, fn {_mod, config} -> config.category == category end)
+    category = opts_get(opts, :category, :all)
 
-        _ ->
-          tools
+    result =
+      case category do
+        :all -> tools
+        cat -> Enum.filter(tools, fn {_mod, config} -> config.category == cat end)
       end
 
     sorted = Enum.sort_by(result, fn {_mod, config} -> config.name end)
@@ -349,7 +348,7 @@ defmodule PrismaticOsintCore.ToolRegistry do
     :telemetry.execute(
       [:prismatic, :osint, :registry, :list],
       %{duration: System.monotonic_time() - start_time, count: length(sorted)},
-      %{category: Map.get(opts, :category, :all)}
+      %{category: category}
     )
 
     {:reply, {:ok, sorted}, state}
@@ -392,11 +391,11 @@ defmodule PrismaticOsintCore.ToolRegistry do
 
     filtered =
       tools
-      |> apply_category_filter(Map.get(filters, :category))
-      |> apply_search_filter(Map.get(filters, :search))
-      |> apply_auth_filter(Map.get(filters, :requires_auth))
-      |> apply_api_style_filter(Map.get(filters, :api_style))
-      |> apply_tag_filter(Map.get(filters, :tag))
+      |> apply_category_filter(opts_get(filters, :category, nil))
+      |> apply_search_filter(opts_get(filters, :search, nil))
+      |> apply_auth_filter(opts_get(filters, :requires_auth, nil))
+      |> apply_api_style_filter(opts_get(filters, :api_style, nil))
+      |> apply_tag_filter(opts_get(filters, :tag, nil))
 
     result = apply_pagination(filtered, pagination_opts)
     {:reply, {:ok, result}, state}
@@ -501,6 +500,12 @@ defmodule PrismaticOsintCore.ToolRegistry do
   def handle_info(_msg, state), do: {:noreply, state}
 
   ## Private Functions
+
+  # Safely get a value from opts that may be a keyword list or a map.
+  @spec opts_get(keyword() | map(), atom(), term()) :: term()
+  defp opts_get(opts, key, default) when is_list(opts), do: Keyword.get(opts, key, default)
+  defp opts_get(opts, key, default) when is_map(opts), do: Map.get(opts, key, default)
+  defp opts_get(_opts, _key, default), do: default
 
   @spec discover_tools() :: {non_neg_integer(), non_neg_integer()}
   defp discover_tools do

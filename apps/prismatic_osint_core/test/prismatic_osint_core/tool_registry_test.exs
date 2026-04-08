@@ -143,6 +143,35 @@ defmodule PrismaticOsintCore.ToolRegistryTest do
     end
   end
 
+  describe "list_tools/1 with keyword list opts (regression #1495)" do
+    setup do
+      config_eu = %{slug: "eu-tool", name: "EU Tool", category: :eu, api_style: :search}
+      config_cz = %{slug: "cz-tool", name: "CZ Tool", category: :czech, api_style: :search}
+
+      :ok = ToolRegistry.register_tool(TestCzechSource, config_cz)
+      :ok = ToolRegistry.register_tool(TestGlobalProvider, config_eu)
+
+      %{config_eu: config_eu, config_cz: config_cz}
+    end
+
+    test "filters by category with keyword list opts" do
+      {:ok, tools} = ToolRegistry.list_tools(category: :eu)
+      assert length(tools) == 1
+      assert {TestGlobalProvider, %{category: :eu}} = hd(tools)
+    end
+
+    test "filters by category with map opts" do
+      {:ok, tools} = ToolRegistry.list_tools(%{category: :czech})
+      assert length(tools) == 1
+      assert {TestCzechSource, %{category: :czech}} = hd(tools)
+    end
+
+    test "returns all tools with empty keyword list" do
+      {:ok, tools} = ToolRegistry.list_tools([])
+      assert length(tools) == 2
+    end
+  end
+
   describe "get_tool/1" do
     setup do
       config = %{
