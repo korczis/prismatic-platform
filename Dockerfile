@@ -35,7 +35,9 @@ RUN apt-get update -y && apt-get install -y \
   && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
-ENV MIX_ENV="prod"
+ENV MIX_ENV="prod" \
+  HEX_HTTP_CONCURRENCY=1 \
+  HEX_HTTP_TIMEOUT=120
 
 RUN mix local.hex --force && mix local.rebar --force
 

@@ -1,7 +1,19 @@
-version: '3.8'
+# =============================================================================
+# Prismatic Platform - Local Docker Compose Stack
+# =============================================================================
+# Runs the production release (Dockerfile) against real external services.
+#
+# Quick start:
+#   docker compose up -d postgres redis meilisearch   # external services only
+#   docker compose up --build prismatic               # full app (first build: ~8-10min)
+#
+# Optional profiles:
+#   docker compose --profile observability up -d      # grafana + prometheus + jaeger
+#   docker compose --profile livebook up -d livebook
+# =============================================================================
 
 services:
-  # TimescaleDB (PostgreSQL-based time-series database) for Ecto adapter
+  # TimescaleDB (PostgreSQL 17) - primary datastore
   postgres:
     image: timescale/timescaledb:latest-pg17
     environment:
@@ -12,28 +24,27 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U prismatic"]
-      interval: 30s
-      timeout: 10s
-      retries: 5
+      test: ["CMD-SHELL", "pg_isready -U prismatic -d prismatic_dev"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
 
-  # Redis for caching and pub/sub
+  # Redis - cache + pub/sub + circuit breaker state
   redis:
     image: redis:7-alpine
     ports:
       - "6379:6379"
-    command: redis-server --appendonly yes
+    command: ["redis-server", "--appendonly", "yes"]
     volumes:
       - redis_data:/data
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
-      interval: 30s
-      timeout: 10s
-      retries: 5
+      interval: 10s
+      timeout: 5s
+      retries: 10
 
-  # Meilisearch for full-text search
+  # Meilisearch - full-text search
   meilisearch:
     image: getmeili/meilisearch:v1.5
     environment:
@@ -44,37 +55,21 @@ services:
     volumes:
       - meilisearch_data:/meili_data
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:7700/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 5
+      test: ["CMD", "curl", "-sf", "http://localhost:7700/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
 
-  # KuzuDB for graph database
-  kuzudb:
-    image: kuzudb/kuzu:latest
-    ports:
-      - "8000:8000"
-    volumes:
-      - kuzu_data:/var/lib/kuzu
-      - ./docker/kuzu/init.cypher:/docker-entrypoint-initdb.d/init.cypher
-    environment:
-      KUZU_DATABASE_PATH: /var/lib/kuzu/prismatic_graph
-    command: >
-      bash -c "
-        mkdir -p /var/lib/kuzu &&
-        kuzu /var/lib/kuzu/prismatic_graph
-      "
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/"]
-      interval: 30s
-      timeout: 10s
-      retries: 5
+  # NOTE: KuzuDB removed - it is an embedded library, not an HTTP server.
+  # The prior kuzudb service never worked (healthcheck curl against a CLI).
+  # Prod Dockerfile already sets KUZU_ENABLED=false.
 
-  # Prismatic Storage Application
+  # Prismatic Platform (production release)
   prismatic:
     build:
       context: .
       dockerfile: Dockerfile
+    image: prismatic-platform:local
     depends_on:
       postgres:
         condition: service_healthy
@@ -82,80 +77,65 @@ services:
         condition: service_healthy
       meilisearch:
         condition: service_healthy
-      kuzudb:
-        condition: service_healthy
-    ports:
-      - "4000:4000"
-    environment:
-      # Database configuration
-      DATABASE_URL: postgres://prismatic:prismatic@postgres:5432/prismatic_dev
-
-      # Redis configuration
-      REDIS_URL: redis://redis:6379/0
-
-      # Meilisearch configuration
-      MEILISEARCH_URL: http://meilisearch:7700
-      MEILISEARCH_API_KEY: prismatic_search_key
-
-      # KuzuDB configuration
-      KUZU_URL: http://kuzudb:8000
-      KUZU_DATABASE_PATH: /var/lib/kuzu/prismatic_graph
-
-      # Application configuration
-      PHX_HOST: localhost
-      SECRET_KEY_BASE: your_secret_key_base_here_in_production
-
-      # Elixir/OTP configuration
-      MIX_ENV: dev
-      ERL_AFLAGS: "-proto_dist inet_tcp"
-    volumes:
-      - .:/app
-      - deps:/app/deps
-      - build:/app/_build
-    working_dir: /app
-    command: >
-      bash -c "
-        mix deps.get &&
-        mix ecto.create &&
-        mix ecto.migrate &&
-        mix phx.server
-      "
-
-  # Livebook for interactive development and examples
-  livebook:
-    image: livebook/livebook:0.12.1
     ports:
       - "8080:8080"
-      - "8081:8081"
     environment:
-      LIVEBOOK_DEFAULT_RUNTIME: standalone
-      LIVEBOOK_TOKEN_ENABLED: false
-      LIVEBOOK_PASSWORD: prismatic
+      # Phoenix
+      PHX_SERVER: "true"
+      PHX_HOST: localhost
+      PORT: "8080"
+      # 64+ char secrets required (dev-only values - DO NOT use in production)
+      SECRET_KEY_BASE: "LOCAL_DEV_SECRET_KEY_BASE_DO_NOT_USE_IN_PRODUCTION_0123456789abcdef"
+      JWT_SECRET: "LOCAL_DEV_JWT_SECRET_DO_NOT_USE_IN_PRODUCTION_0123456789abcdefghijklmn"
+      LIVE_VIEW_SIGNING_SALT: "LOCAL_DEV_LV_SALT_DO_NOT_USE_0123456789"
+      MCP_TOKEN: "LOCAL_DEV_MCP_TOKEN_DO_NOT_USE_IN_PRODUCTION_000000"
+      # Database - use DATABASE_URL only (not DB_HOST), because DB_HOST path in
+      # runtime.exs hardcodes socket_options: [:inet6] for Fly.io private networking,
+      # which fails on Docker bridge networks (no AAAA records). The URL path
+      # respects ECTO_IPV6 and defaults to IPv4.
+      DATABASE_URL: "postgres://prismatic:prismatic@postgres:5432/prismatic_dev"
+      ECTO_IPV6: "false"
+      # Redis
+      REDIS_URL: "redis://redis:6379/0"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      # Meilisearch
+      MEILISEARCH_URL: "http://meilisearch:7700"
+      MEILISEARCH_API_KEY: prismatic_search_key
+      # Feature flags - disable services not available locally
+      KUZU_ENABLED: "false"
+
+  # ---------------------------------------------------------------------------
+  # Optional services (opt-in via profiles)
+  # ---------------------------------------------------------------------------
+
+  livebook:
+    image: livebook/livebook:latest
+    profiles: ["livebook"]
+    ports:
+      - "8090:8080"
+    environment:
+      LIVEBOOK_TOKEN_ENABLED: "false"
+      LIVEBOOK_PASSWORD: prismaticlivebook
     volumes:
       - ./livebooks:/data
-      - ./:/workspace
-    depends_on:
-      - postgres
-      - redis
-      - meilisearch
-      - kuzudb
 
-  # Grafana for metrics and monitoring
   grafana:
     image: grafana/grafana:10.2.0
+    profiles: ["observability"]
     ports:
       - "3000:3000"
     environment:
       GF_SECURITY_ADMIN_PASSWORD: prismatic
-      GF_USERS_ALLOW_SIGN_UP: false
+      GF_USERS_ALLOW_SIGN_UP: "false"
     volumes:
       - grafana_data:/var/lib/grafana
       - ./docker/grafana/dashboards:/etc/grafana/provisioning/dashboards
       - ./docker/grafana/datasources:/etc/grafana/provisioning/datasources
 
-  # Prometheus for metrics collection
   prometheus:
     image: prom/prometheus:v2.47.0
+    profiles: ["observability"]
     ports:
       - "9090:9090"
     volumes:
@@ -164,26 +144,20 @@ services:
     command:
       - '--config.file=/etc/prometheus/prometheus.yml'
       - '--storage.tsdb.path=/prometheus'
-      - '--web.console.libraries=/etc/prometheus/console_libraries'
-      - '--web.console.templates=/etc/prometheus/consoles'
       - '--web.enable-lifecycle'
-      - '--web.enable-admin-api'
 
-  # Jaeger for distributed tracing
   jaeger:
     image: jaegertracing/all-in-one:1.50
+    profiles: ["observability"]
     ports:
       - "16686:16686"
       - "14268:14268"
     environment:
-      COLLECTOR_OTLP_ENABLED: true
+      COLLECTOR_OTLP_ENABLED: "true"
 
 volumes:
   postgres_data:
   redis_data:
   meilisearch_data:
-  kuzu_data:
   grafana_data:
   prometheus_data:
-  deps:
-  build:
