@@ -33,6 +33,29 @@ export OPENAI_API_URL="https://api.openai.com/v1"
 export ANTHROPIC_API_KEY="your_anthropic_api_key"
 export ANTHROPIC_API_URL="https://api.anthropic.com"
 
+# -----------------------------------------------------------------------------
+# Gemini / Google Generative Language API (Keychain-backed, recommended)
+# -----------------------------------------------------------------------------
+# Recommended pattern: store the secret in the macOS Keychain rather than
+# in plaintext on disk. The `load_keychain_secret` helper is defined in
+# `.envrc` and returns an empty string when the Keychain item is missing
+# or the OS is not macOS — so the line is safe to load on any host.
+#
+# 1. Stash the key in the Keychain (one time, or to rotate):
+#      security add-generic-password -a "$USER" \
+#        -s prismatic.gemini-api-key -w "<your-key>" -U
+#
+# 2. In your gitignored `.envrc.local`, add:
+#      export GEMINI_API_KEY="$(load_keychain_secret gemini-api-key)"
+#      export GOOGLE_API_KEY="$GEMINI_API_KEY"
+#
+# 3. Reload direnv and smoke-test the round-trip:
+#      direnv allow
+#      scripts/check-gemini.sh
+#
+# Plaintext fallback (NOT recommended) for non-macOS hosts:
+#      export GEMINI_API_KEY="your_gemini_api_key"
+
 # LLM Provider Registry
 export LLM_DEFAULT_PROVIDER="openai"
 
