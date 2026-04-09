@@ -15,7 +15,7 @@ word_count = 1900
 date_created = "2026-03-29"
 date_modified = "2026-03-29"
 quality_score = 88
-see_also = ["agents", "architecture", "capabilities"]
+see_also = ["aiad-agent", "agent-orchestration", "agent-registry", "multi-agent-system", "ai-orchestration"]
 image_alt = "552 Autonomous Agents: Building an AI Workforce - Prismatic Platform"
 +++
 

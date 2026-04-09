@@ -14,7 +14,7 @@ word_count = 1280
 date_created = "2026-03-24"
 date_modified = "2026-03-24"
 quality_score = 88
-see_also = ["architecture", "developers", "release-management-elixir"]
+see_also = ["configuration", "umbrella", "release", "otp-release", "mix"]
 image_alt = "Configuration Management in Elixir Umbrella - Prismatic Platform"
 +++
 

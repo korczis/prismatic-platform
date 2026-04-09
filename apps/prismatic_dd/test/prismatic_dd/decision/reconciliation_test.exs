@@ -263,13 +263,28 @@ defmodule PrismaticDd.Decision.ReconciliationTest do
       assert report.confidence_error == -0.7
     end
 
-    test "insufficient data when correctness is nil" do
+    test "insufficient data only when both correctness AND structural alignment are absent" do
+      # With no recommendation the structural path cannot grade calibration,
+      # and with no correctness label the operator path is also empty.
+      # Only then do we report :insufficient_data.
+      outcome = build_outcome(%{correctness: nil})
+      report = Reconciliation.reconcile(outcome, nil, nil, [])
+
+      assert report.confidence_calibration == :insufficient_data
+      assert report.confidence_error == nil
+    end
+
+    test "nil correctness falls back to structural alignment for calibration grading" do
+      # Convergence: when the operator label is missing, calibration is
+      # still graded from the structural verdict<->outcome comparison.
+      # Default outcome is "positive", verdict "proceed" → structural
+      # :aligned (accuracy 1.0). Confidence 0.8 → error -0.2 → underconfident.
       outcome = build_outcome(%{correctness: nil})
       rec = build_recommendation(%{confidence: 0.8})
       report = Reconciliation.reconcile(outcome, nil, rec, [])
 
-      assert report.confidence_calibration == :insufficient_data
-      assert report.confidence_error == nil
+      assert report.confidence_calibration == :underconfident
+      assert report.confidence_error == -0.2
     end
   end
 
@@ -422,73 +437,9 @@ defmodule PrismaticDd.Decision.ReconciliationTest do
     end
   end
 
-  # ---------------------------------------------------------------------------
-  # Aggregate Statistics Tests
-  # ---------------------------------------------------------------------------
-
-  describe "aggregate_stats/1" do
-    test "returns empty stats for no reports" do
-      stats = Reconciliation.aggregate_stats([])
-
-      assert stats.total == 0
-      assert stats.alignment_rate == nil
-    end
-
-    test "computes alignment rate correctly" do
-      outcome_aligned = build_outcome(%{correctness: "correct"})
-      outcome_misaligned = build_outcome(%{correctness: "incorrect", actual_outcome: "negative"})
-
-      rec = build_recommendation(%{verdict: "proceed", confidence: 0.7})
-
-      reports = [
-        Reconciliation.reconcile(outcome_aligned, nil, rec, []),
-        Reconciliation.reconcile(outcome_aligned, nil, rec, []),
-        Reconciliation.reconcile(outcome_misaligned, nil, rec, [])
-      ]
-
-      stats = Reconciliation.aggregate_stats(reports)
-
-      assert stats.total == 3
-      assert stats.aligned == 2
-      assert stats.misaligned == 1
-      assert stats.alignment_rate == Float.round(2 / 3, 4)
-    end
-
-    test "computes average confidence error" do
-      outcome1 = build_outcome(%{correctness: "correct"})
-      outcome2 = build_outcome(%{correctness: "incorrect"})
-
-      rec1 = build_recommendation(%{confidence: 0.9})
-      rec2 = build_recommendation(%{confidence: 0.8})
-
-      reports = [
-        Reconciliation.reconcile(outcome1, nil, rec1, []),
-        Reconciliation.reconcile(outcome2, nil, rec2, [])
-      ]
-
-      stats = Reconciliation.aggregate_stats(reports)
-
-      # (-0.1 + 0.8) / 2 = 0.35
-      assert stats.avg_confidence_error == 0.35
-    end
-
-    test "tracks calibration distribution" do
-      correct_outcome = build_outcome(%{correctness: "correct"})
-      incorrect_outcome = build_outcome(%{correctness: "incorrect"})
-
-      high_conf_rec = build_recommendation(%{confidence: 0.95})
-      low_conf_rec = build_recommendation(%{confidence: 0.3})
-
-      reports = [
-        Reconciliation.reconcile(correct_outcome, nil, high_conf_rec, []),
-        Reconciliation.reconcile(incorrect_outcome, nil, high_conf_rec, []),
-        Reconciliation.reconcile(correct_outcome, nil, low_conf_rec, [])
-      ]
-
-      stats = Reconciliation.aggregate_stats(reports)
-
-      assert is_map(stats.calibration_distribution)
-      assert stats.total == 3
-    end
-  end
+  # aggregate_stats/1 was removed in convergence pass 4 (2026-04-09).
+  # The DecisionEngine.reconciliation_summary/0 read path now reads
+  # persisted reconciliation rows directly, so the in-memory aggregator
+  # had zero production callers. See decision_engine.ex /
+  # summarize_reconciliation_rows/1 + reconciliation_summary_test.exs.
 end

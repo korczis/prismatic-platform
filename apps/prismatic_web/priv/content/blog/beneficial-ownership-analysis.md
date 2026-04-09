@@ -14,7 +14,7 @@ word_count = 1320
 date_created = "2026-03-06"
 date_modified = "2026-03-06"
 quality_score = 86
-see_also = ["architecture", "developers"]
+see_also = ["due-diligence", "entity-resolution", "knowledge-graph", "kyc", "compliance"]
 image_alt = "Beneficial Ownership Analysis - Prismatic Platform"
 +++
 

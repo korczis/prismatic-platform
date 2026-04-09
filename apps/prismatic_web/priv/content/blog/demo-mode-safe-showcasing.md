@@ -14,7 +14,7 @@ word_count = 1200
 date_created = "2026-03-28"
 date_modified = "2026-03-28"
 quality_score = 85
-see_also = ["architecture", "developers"]
+see_also = ["sandbox", "synthetic-data", "feature-flag", "liveview", "testing"]
 image_alt = "Demo Mode Safe Showcasing - Prismatic Platform"
 +++
 

@@ -15,7 +15,7 @@ word_count = 2200
 date_created = "2026-04-02"
 date_modified = "2026-04-02"
 quality_score = 90
-see_also = ["architecture", "developers", "capabilities"]
+see_also = ["elixir", "otp", "phoenix", "umbrella", "intelligence-platform"]
 image_alt = "Building an Intelligence Platform with Elixir: Why We Chose the BEAM - Prismatic Platform"
 +++
 

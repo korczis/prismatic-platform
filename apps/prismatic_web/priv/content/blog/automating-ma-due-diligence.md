@@ -14,7 +14,7 @@ word_count = 2100
 date_created = "2026-03-21"
 date_modified = "2026-03-21"
 quality_score = 88
-see_also = ["capabilities", "osint", "architecture"]
+see_also = ["due-diligence", "osint", "entity-resolution", "knowledge-graph", "kyc"]
 image_alt = "Automating M&A Due Diligence with Intelligence Technology - Prismatic Platform"
 +++
 

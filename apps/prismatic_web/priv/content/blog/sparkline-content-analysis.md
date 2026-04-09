@@ -14,7 +14,7 @@ word_count = 1350
 date_created = "2026-03-24"
 date_modified = "2026-03-24"
 quality_score = 85
-see_also = ["architecture", "capabilities"]
+see_also = ["sparkline", "full-text-search", "meilisearch", "llm", "rag"]
 image_alt = "Sparkline Content Analysis - Prismatic Platform"
 +++
 

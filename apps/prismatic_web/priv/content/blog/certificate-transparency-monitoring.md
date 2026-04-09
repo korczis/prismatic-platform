@@ -14,7 +14,7 @@ word_count = 1020
 date_created = "2026-02-27"
 date_modified = "2026-02-27"
 quality_score = 85
-see_also = ["architecture", "developers"]
+see_also = ["easm", "attack-surface", "dns", "threat-intelligence", "osint"]
 image_alt = "Certificate Transparency Monitoring - Prismatic Platform"
 +++
 

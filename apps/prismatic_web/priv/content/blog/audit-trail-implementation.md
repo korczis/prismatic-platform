@@ -14,7 +14,7 @@ word_count = 1300
 date_created = "2026-04-02"
 date_modified = "2026-04-02"
 quality_score = 86
-see_also = ["security", "architecture"]
+see_also = ["audit-trail", "ecto", "acid-transactions", "compliance", "evidence"]
 image_alt = "Audit Trail Implementation - Prismatic Platform"
 +++
 

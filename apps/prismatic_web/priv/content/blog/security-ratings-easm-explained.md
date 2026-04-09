@@ -14,7 +14,7 @@ word_count = 408
 date_created = "2026-02-23"
 date_modified = "2026-02-23"
 quality_score = 42
-see_also = ["capabilities", "architecture", "about"]
+see_also = ["easm", "attack-surface", "risk-score", "security-assessment", "nis2"]
 image_alt = "Security Ratings and EASM: How Prismatic Perimeter Scores Your Attack Surface - Prismatic Platform"
 +++
 

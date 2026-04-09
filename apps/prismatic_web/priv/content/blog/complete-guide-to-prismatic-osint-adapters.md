@@ -14,7 +14,7 @@ word_count = 3200
 date_created = "2026-04-01"
 date_modified = "2026-04-01"
 quality_score = 85
-see_also = ["building-osint-adapters-with-elixir", "capabilities", "architecture"]
+see_also = ["osint", "adapter-pattern", "self-registration", "confidence-score", "telemetry"]
 image_alt = "Complete Guide to Prismatic's 141 OSINT Adapters - Intelligence at Scale"
 +++
 

@@ -36,6 +36,7 @@ defmodule PrismaticDd.DecisionEngine do
   alias PrismaticDd.Decision.Reconciliation
   alias PrismaticDd.Decision.ScoringEngine
   alias PrismaticDd.Decision.UncertaintyEstimator
+  alias PrismaticDd.Decision.WeightUpdater
   alias PrismaticDd.Schemas.DecisionCase
   alias PrismaticDd.Schemas.DecisionEnvelopeRecord
   alias PrismaticDd.Schemas.EvidenceItem
@@ -44,6 +45,7 @@ defmodule PrismaticDd.DecisionEngine do
   alias PrismaticDd.Schemas.Recommendation
   alias PrismaticDd.Schemas.ReconciliationReportRecord
   alias PrismaticDd.Schemas.ScoreCard
+  alias PrismaticDd.Schemas.ScoringWeightProfile
 
   require Logger
 
@@ -583,26 +585,19 @@ defmodule PrismaticDd.DecisionEngine do
           _ = persist_reconciliation(updated, report)
 
           Logger.info(
-            "[DecisionEngine] Auto-reconciliation complete " <>
-              "case=#{dc_id} alignment=#{report.verdict_alignment}"
+            "[DecisionEngine] Auto-reconciliation complete case=#{dc_id} alignment=#{report.verdict_alignment}"
           )
 
           {:ok, updated, report}
 
         {:error, reason} ->
-          Logger.warning(
-            "[DecisionEngine] Auto-reconciliation failed " <>
-              "case=#{dc_id} reason=#{inspect(reason)}"
-          )
+          Logger.warning("[DecisionEngine] Auto-reconciliation failed case=#{dc_id} reason=#{inspect(reason)}")
 
           {:ok, updated}
       end
     rescue
       e in [RuntimeError, ArgumentError, FunctionClauseError, Ecto.QueryError, DBConnection.ConnectionError] ->
-        Logger.warning(
-          "[DecisionEngine] Auto-reconciliation error " <>
-            "case=#{dc_id} error=#{Exception.message(e)}"
-        )
+        Logger.warning("[DecisionEngine] Auto-reconciliation error case=#{dc_id} error=#{Exception.message(e)}")
 
         {:ok, updated}
     end
@@ -808,12 +803,19 @@ defmodule PrismaticDd.DecisionEngine do
             )
           )
 
-        # Look up the most recent envelope for this case so we can carry
-        # its trace_id into the reconciliation, restoring the audit chain.
+        # Look up the envelope that was *active when the outcome was
+        # recorded* — not blindly the most recent one. Under a re-decision
+        # sequence (case decided, outcome recorded, then a new envelope
+        # generated against fresh evidence), the original "most recent"
+        # query would have linked the outcome to a verdict that did not
+        # exist when the outcome was observed. We anchor on the outcome's
+        # inserted_at and walk backwards.
+        outcome_time = outcome.inserted_at
+
         latest_trace_id =
           repo().one(
             from(env in PrismaticDd.Schemas.DecisionEnvelopeRecord,
-              where: env.case_id == ^dc_id,
+              where: env.case_id == ^dc_id and env.inserted_at <= ^outcome_time,
               order_by: [desc: env.inserted_at],
               limit: 1,
               select: env.trace_id
@@ -883,7 +885,10 @@ defmodule PrismaticDd.DecisionEngine do
     summarize_reconciliation_rows(rows)
   end
 
-  defp summarize_reconciliation_rows([]) do
+  @doc false
+  # Public for testability only — pure aggregate over reconciliation rows.
+  # Not part of the supported API; subject to change.
+  def summarize_reconciliation_rows([]) do
     %{
       total: 0,
       aligned: 0,
@@ -899,7 +904,7 @@ defmodule PrismaticDd.DecisionEngine do
     }
   end
 
-  defp summarize_reconciliation_rows(rows) do
+  def summarize_reconciliation_rows(rows) do
     total = length(rows)
 
     aligned = Enum.count(rows, &(&1.verdict_alignment in ["aligned", "partial"]))
@@ -942,6 +947,51 @@ defmodule PrismaticDd.DecisionEngine do
 
   defp average(values, precision) do
     Float.round(Enum.sum(values) / length(values), precision)
+  end
+
+  @doc """
+  Lists reconciliation reports where structural alignment disagrees with
+  the operator-supplied label.
+
+  This is the canonical query for finding operator miscategorization or
+  verdict-mapping bugs. The convergence-era `alignment_disagreement`
+  column is indexed, so this query is O(disagreement count), not
+  O(total reports).
+
+  ## Options
+
+  - `:limit` — max rows to return (default: 50)
+
+  ## Examples
+
+      DecisionEngine.list_alignment_disagreements(limit: 20)
+      # => [%{case_id: ..., trace_id: ..., verdict_alignment: "aligned",
+      #       structural_alignment: "misaligned", ...}, ...]
+
+  """
+  @spec list_alignment_disagreements(keyword()) :: [map()]
+  def list_alignment_disagreements(opts \\ []) do
+    limit = Keyword.get(opts, :limit, 50)
+
+    repo().all(
+      from(r in PrismaticDd.Schemas.ReconciliationReportRecord,
+        where: r.alignment_disagreement == true,
+        order_by: [desc: r.inserted_at],
+        limit: ^limit,
+        select: %{
+          id: r.id,
+          case_id: r.case_id,
+          outcome_id: r.outcome_id,
+          trace_id: r.trace_id,
+          verdict_alignment: r.verdict_alignment,
+          structural_alignment: r.structural_alignment,
+          confidence_calibration: r.confidence_calibration,
+          confidence_error: r.confidence_error,
+          score_delta: r.score_delta,
+          inserted_at: r.inserted_at
+        }
+      )
+    )
   end
 
   # ==========================================================================
@@ -1299,14 +1349,174 @@ defmodule PrismaticDd.DecisionEngine do
       improvement_signals: report.improvement_signals || []
     }
 
-    %ReconciliationReportRecord{}
-    |> ReconciliationReportRecord.changeset(attrs)
-    |> repo().insert()
+    result =
+      %ReconciliationReportRecord{}
+      |> ReconciliationReportRecord.changeset(attrs)
+      |> repo().insert()
+
+    # Adaptive weight update: translate improvement_signals into a new
+    # ScoringWeightProfile row. Best-effort — if this fails the
+    # reconciliation itself still persists.
+    with {:ok, %ReconciliationReportRecord{id: reconciliation_id}} <- result do
+      _ = adaptive_weight_update(report, reconciliation_id)
+    end
+
+    result
   rescue
     e in [Ecto.QueryError, DBConnection.ConnectionError, Postgrex.Error, RuntimeError] ->
       Logger.warning("[DecisionEngine] Failed to persist reconciliation: #{inspect(e)}")
       {:error, e}
   end
+
+  @doc """
+  Returns the currently active scoring weights for a profile, as the
+  keyword list shape expected by `ScoringEngine.compute/2`.
+
+  Reads the most recent `ScoringWeightProfile` row for `profile_name`.
+  Falls back to `WeightUpdater.default_weights/0` if no row exists or
+  the lookup fails.
+
+  Intended as the primary entry point for the scoring pipeline to pick
+  up adaptive weights automatically:
+
+      scoring_opts = DecisionEngine.current_weights("default")
+      Pipeline.run(case, evidence, hypotheses, scoring_opts: scoring_opts)
+
+  ## Examples
+
+      iex> opts = PrismaticDd.DecisionEngine.current_weights("nonexistent_profile")
+      iex> is_list(opts) and Keyword.has_key?(opts, :legal_weight)
+      true
+
+  """
+  @spec current_weights(String.t()) :: keyword()
+  def current_weights(profile_name \\ "default") when is_binary(profile_name) do
+    WeightUpdater.to_scoring_opts(load_current_weights_map(profile_name))
+  rescue
+    e in [Ecto.QueryError, DBConnection.ConnectionError, Postgrex.Error, ArgumentError] ->
+      Logger.warning(
+        "[DecisionEngine] current_weights lookup failed for profile=#{profile_name} error=#{Exception.message(e)} — falling back to defaults"
+      )
+
+      WeightUpdater.to_scoring_opts(WeightUpdater.default_weights())
+  end
+
+  # Loads the raw weight map (atom-keyed) for a profile, falling back to
+  # the canonical defaults if no row exists.
+  defp load_current_weights_map(profile_name) do
+    row =
+      repo().one(
+        from(p in ScoringWeightProfile,
+          where: p.profile_name == ^profile_name,
+          order_by: [desc: p.inserted_at],
+          limit: 1
+        )
+      )
+
+    case row do
+      %ScoringWeightProfile{weights: weights} when is_map(weights) ->
+        normalize_weight_keys(weights)
+
+      _ ->
+        WeightUpdater.default_weights()
+    end
+  end
+
+  # JSONB round-trip gives us string keys; WeightUpdater wants atom keys.
+  defp normalize_weight_keys(weights) do
+    %{
+      legal: fetch_weight(weights, "legal", :legal),
+      financial: fetch_weight(weights, "financial", :financial),
+      integrity: fetch_weight(weights, "integrity", :integrity),
+      evidence: fetch_weight(weights, "evidence", :evidence)
+    }
+  end
+
+  defp fetch_weight(weights, string_key, atom_key) do
+    case Map.get(weights, string_key) do
+      nil -> Map.get(weights, atom_key, 0.25)
+      v when is_number(v) -> v * 1.0
+      _ -> 0.25
+    end
+  end
+
+  # Drives the adaptive weight update after a reconciliation is persisted.
+  # Reads the current default profile, applies improvement_signals via the
+  # pure WeightUpdater, and inserts a new profile row only if the signals
+  # actually changed anything. Zero signals → no row (noise reduction).
+  defp adaptive_weight_update(%{improvement_signals: signals} = report, reconciliation_id)
+       when is_list(signals) and signals != [] do
+    profile_name = "default"
+    current = load_current_weights_map(profile_name)
+
+    result = WeightUpdater.apply_signals(current, signals, 0.10)
+
+    if result.changes == [] do
+      # No dimension actually moved — skip the row to avoid history spam.
+      :noop
+    else
+      attrs = %{
+        profile_name: profile_name,
+        weights: stringify_weight_keys(result.weights),
+        source_reconciliation_id: reconciliation_id,
+        learning_rate: 0.10,
+        changes: Enum.map(result.changes, &stringify_change/1),
+        reason:
+          "Adaptive update from reconciliation #{inspect(reconciliation_id)} — alignment=#{inspect(Map.get(report, :verdict_alignment))}"
+      }
+
+      %ScoringWeightProfile{}
+      |> ScoringWeightProfile.changeset(attrs)
+      |> repo().insert()
+      |> case do
+        {:ok, _row} = ok ->
+          :telemetry.execute(
+            [:prismatic, :dd, :decision, :weights_updated],
+            %{change_count: length(result.changes)},
+            %{
+              profile_name: profile_name,
+              reconciliation_id: reconciliation_id,
+              unmapped_count: length(result.unmapped_signals)
+            }
+          )
+
+          Logger.info(
+            "[DecisionEngine] Adaptive weights updated profile=#{profile_name} changes=#{length(result.changes)} reconciliation=#{inspect(reconciliation_id)}"
+          )
+
+          ok
+
+        {:error, changeset} ->
+          Logger.warning("[DecisionEngine] Adaptive weight update rejected by changeset: #{inspect(changeset.errors)}")
+
+          {:error, changeset}
+      end
+    end
+  rescue
+    e in [Ecto.QueryError, DBConnection.ConnectionError, Postgrex.Error, ArgumentError] ->
+      Logger.warning("[DecisionEngine] Adaptive weight update failed: #{Exception.message(e)}")
+
+      {:error, e}
+  end
+
+  defp adaptive_weight_update(_report, _reconciliation_id), do: :noop
+
+  # JSONB wants string keys in the DB representation.
+  defp stringify_weight_keys(weights) when is_map(weights) do
+    Map.new(weights, fn {k, v} -> {to_string(k), v} end)
+  end
+
+  defp stringify_change(%{dimension: dim, before: b, after: a, delta: d, reason: r}) do
+    %{
+      "dimension" => to_string(dim),
+      "before" => b,
+      "after" => a,
+      "delta" => d,
+      "reason" => r
+    }
+  end
+
+  defp stringify_change(other) when is_map(other), do: other
 
   # Maps Reconciliation verdict_alignment atoms to the canonical strings
   # accepted by ReconciliationReportRecord. Schema allows: aligned | misaligned
@@ -1317,7 +1527,20 @@ defmodule PrismaticDd.DecisionEngine do
   defp persistable_alignment(:misaligned), do: "misaligned"
   defp persistable_alignment(:indeterminate), do: "unknown"
   defp persistable_alignment(other) when is_binary(other), do: other
-  defp persistable_alignment(_), do: "unknown"
+
+  defp persistable_alignment(other) do
+    # An unknown alignment value reaching the persistence layer means a
+    # new atom was added to Reconciliation.verdict_alignment without
+    # updating this mapping. Emit telemetry so monitors catch the drift
+    # before it accumulates as silent "unknown" rows.
+    :telemetry.execute(
+      [:prismatic, :dd, :decision, :alignment_taxonomy_drift],
+      %{count: 1},
+      %{value: inspect(other)}
+    )
+
+    "unknown"
+  end
 
   # Converts tuple values in maps to lists for JSONB serialization.
   # Example: %{confidence_interval: {0.3, 0.8}} → %{confidence_interval: [0.3, 0.8]}

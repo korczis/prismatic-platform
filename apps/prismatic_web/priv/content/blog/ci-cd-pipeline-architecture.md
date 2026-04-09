@@ -14,7 +14,7 @@ word_count = 1100
 date_created = "2026-03-16"
 date_modified = "2026-03-16"
 quality_score = 85
-see_also = ["architecture", "developers"]
+see_also = ["gitlab-ci", "deployment", "quality-gate", "testing", "release"]
 image_alt = "CI/CD Pipeline Architecture for a 94-App Umbrella - Prismatic Platform"
 +++
 

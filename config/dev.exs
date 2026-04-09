@@ -394,8 +394,11 @@ config :prismatic_web, PrismaticWeb.Endpoint,
     port: String.to_integer(System.get_env("PORT") || "4000")
   ],
   check_origin: false,
-  # HOTEL SQUAD: Enable code reloader for <2s hot reload performance
-  code_reloader: true,
+  # Code reloader was locking the dev request pipeline (router.ex
+  # recompile blocked indefinitely, 0-byte responses on every request).
+  # Opt in via PHX_CODE_RELOADER=1 when you need hot reload; otherwise
+  # use `recompile` inside `iex -S mix phx.server`.
+  code_reloader: System.get_env("PHX_CODE_RELOADER") == "1",
   debug_errors: true,
   secret_key_base: "***REMOVED***",
   # Optimized asset watchers with faster compilation

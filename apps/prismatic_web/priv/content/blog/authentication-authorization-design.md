@@ -14,7 +14,7 @@ word_count = 1100
 date_created = "2026-03-07"
 date_modified = "2026-03-07"
 quality_score = 85
-see_also = ["architecture", "developers"]
+see_also = ["authentication", "authorization", "jwt", "oauth2", "rbac"]
 image_alt = "Authentication and Authorization Design - Prismatic Platform"
 +++
 

@@ -14,7 +14,7 @@ word_count = 1900
 date_created = "2026-03-13"
 date_modified = "2026-03-13"
 quality_score = 86
-see_also = ["osint", "capabilities", "developers"]
+see_also = ["osint", "due-diligence", "entity-resolution", "kyc", "nis2"]
 image_alt = "Czech Business Registry Deep Dive: ARES, Justice.cz, and Beyond - Prismatic Platform"
 +++
 

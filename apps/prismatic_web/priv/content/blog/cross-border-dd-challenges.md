@@ -14,7 +14,7 @@ word_count = 1280
 date_created = "2026-03-12"
 date_modified = "2026-03-12"
 quality_score = 85
-see_also = ["architecture", "developers"]
+see_also = ["due-diligence", "kyc", "compliance", "nis2", "entity-resolution"]
 image_alt = "Cross-Border DD Challenges - Prismatic Platform"
 +++
 

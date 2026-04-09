@@ -14,7 +14,7 @@ word_count = 1900
 date_created = "2026-03-23"
 date_modified = "2026-03-23"
 quality_score = 87
-see_also = ["architecture", "capabilities", "osint"]
+see_also = ["decision-core", "intelligence", "evidence", "confidence", "nabla-infinity"]
 image_alt = "The Decision Engine: From Data to Actionable Intelligence - Prismatic Platform"
 +++
 

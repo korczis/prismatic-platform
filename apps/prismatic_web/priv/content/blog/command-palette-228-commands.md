@@ -14,7 +14,7 @@ word_count = 1300
 date_created = "2026-03-08"
 date_modified = "2026-03-08"
 quality_score = 82
-see_also = ["developers", "capabilities", "architecture"]
+see_also = ["command", "slash-command", "aiad", "ui-components", "liveview"]
 image_alt = "The Command Palette: 228 Commands at Your Fingertips - Prismatic Platform"
 +++
 

@@ -14,7 +14,7 @@ word_count = 1090
 date_created = "2026-03-08"
 date_modified = "2026-03-08"
 quality_score = 85
-see_also = ["architecture", "developers"]
+see_also = ["rate-limiting", "token-bucket", "api", "throttling", "security"]
 image_alt = "API Security and Rate Limiting - Prismatic Platform"
 +++
 

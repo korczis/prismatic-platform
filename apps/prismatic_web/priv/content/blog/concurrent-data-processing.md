@@ -14,7 +14,7 @@ word_count = 1350
 date_created = "2026-03-22"
 date_modified = "2026-03-22"
 quality_score = 90
-see_also = ["architecture", "developers", "broadway-pipeline-processing"]
+see_also = ["concurrency", "broadway", "genstage", "backpressure", "task-module"]
 image_alt = "Concurrent Data Processing in Elixir - Prismatic Platform"
 +++
 

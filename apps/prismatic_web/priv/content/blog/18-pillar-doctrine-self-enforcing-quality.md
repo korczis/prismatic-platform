@@ -14,7 +14,7 @@ word_count = 2100
 date_created = "2026-03-01"
 date_modified = "2026-03-01"
 quality_score = 88
-see_also = ["architecture", "capabilities", "developers"]
+see_also = ["quality-gate", "quality-gates", "zero-tolerance", "no-mercy-no-doubts", "aiad"]
 image_alt = "The 18-Pillar Doctrine: Building Self-Enforcing Software Quality - Prismatic Platform"
 +++
 

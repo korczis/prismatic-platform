@@ -14,7 +14,7 @@ word_count = 1060
 date_created = "2026-03-02"
 date_modified = "2026-03-02"
 quality_score = 85
-see_also = ["architecture", "developers"]
+see_also = ["dns", "osint", "attack-surface", "easm", "threat-intelligence"]
 image_alt = "DNS Intelligence and Enumeration - Prismatic Platform"
 +++
 

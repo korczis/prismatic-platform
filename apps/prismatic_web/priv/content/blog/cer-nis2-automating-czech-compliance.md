@@ -14,7 +14,7 @@ word_count = 1500
 date_created = "2026-03-19"
 date_modified = "2026-03-19"
 quality_score = 85
-see_also = ["capabilities", "architecture", "osint"]
+see_also = ["nis2", "compliance", "zkb", "risk-assessment", "evidence"]
 image_alt = "CER/NIS2 Compliance: Automating Czech Critical Entity Requirements - Prismatic Platform"
 +++
 

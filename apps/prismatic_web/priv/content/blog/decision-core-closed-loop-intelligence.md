@@ -15,7 +15,7 @@ quality_score = 90
 keywords = ["decision engine", "closed loop", "calibration", "hypothesis generation", "deterministic scoring"]
 image = "/images/blog/decision-core.png"
 image_alt = "Decision Core Architecture - Prismatic Platform"
-see_also = ["architecture", "developers"]
+see_also = ["decision-core", "evidence", "provenance", "confidence", "pipeline"]
 +++
 
 ## The Problem With AI Decision-Making

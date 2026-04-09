@@ -16,7 +16,7 @@ word_count = 45
 date_modified = "2026-02-23"
 tags = ["blog", "prismatic"]
 quality_score = 12
-see_also = ["capabilities", "architecture", "about"]
+see_also = ["intelligence-platform", "osint", "elixir", "otp", "due-diligence"]
 image_alt = "Blog - Prismatic Platform"
 +++
 

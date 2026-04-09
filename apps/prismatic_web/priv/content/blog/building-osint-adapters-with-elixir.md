@@ -14,7 +14,7 @@ word_count = 298
 date_created = "2026-02-23"
 date_modified = "2026-02-23"
 quality_score = 32
-see_also = ["capabilities", "architecture", "about"]
+see_also = ["osint", "confidence-score", "genserver", "otp", "telemetry"]
 image_alt = "Building OSINT Adapters with Elixir: A Practical Guide - Prismatic Platform"
 +++
 

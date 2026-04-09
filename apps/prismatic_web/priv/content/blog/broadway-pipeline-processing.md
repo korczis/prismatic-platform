@@ -14,7 +14,7 @@ word_count = 1400
 date_created = "2026-03-16"
 date_modified = "2026-03-16"
 quality_score = 90
-see_also = ["architecture", "developers", "concurrent-data-processing"]
+see_also = ["broadway", "genstage", "backpressure", "pipeline", "rate-limiting"]
 image_alt = "Broadway Pipeline Processing - Prismatic Platform"
 +++
 

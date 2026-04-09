@@ -15,7 +15,7 @@ word_count = 251
 date_created = "2026-02-23"
 date_modified = "2026-02-23"
 quality_score = 27
-see_also = ["capabilities", "architecture", "about"]
+see_also = ["sdk", "api", "rest-api", "openapi", "prismatic-api"]
 image_alt = "Introducing Prismatic SDK: Open Source Intelligence Development Kit - Prismatic Platform"
 +++
 
