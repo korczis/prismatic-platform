@@ -15,15 +15,10 @@ auto-version-bump:
   variables:
     MIX_ENV: dev
   rules:
-    # Only run on main branch pushes (merges)
+    # Only run on main branch pushes (merges).
+    # The script itself guards against version-bump loops by checking the
+    # previous commit message, so rules:changes is intentionally omitted.
     - if: $CI_COMMIT_BRANCH == "main"
-      changes:
-        # Exclude version bumps to prevent loops
-        - compare_to: HEAD~1
-          paths:
-            - "**/*"
-        - except:
-          - "mix.exs"
       when: always
     # Manual trigger
     - when: manual

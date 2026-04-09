@@ -16,7 +16,7 @@
 # Supply Chain Security Stage Configuration
 # =============================================================================
 
-.supply_chain_rules: &supply_chain_rules
+.supply_chain_rules:
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
     - if: '$CI_MERGE_REQUEST_TARGET_BRANCH == "main"'
@@ -24,7 +24,7 @@
     - if: '$CI_PIPELINE_SOURCE == "schedule"'
     - if: '$FORCE_SUPPLY_CHAIN_SCAN == "true"'
 
-.supply_chain_base: &supply_chain_base
+.supply_chain_base:
   stage: security
   image: registry.gitlab.com/prismatic-platform/ci:elixir-1.16-otp-26
   variables:
@@ -41,8 +41,10 @@
     when: always
     reports:
       cyclonedx: supply_chain_reports/*.sbom.json
-      spdx: supply_chain_reports/*.spdx.json
     paths:
+      # SPDX SBOMs are still generated, just attached as plain artifact paths
+      # because GitLab does not expose an `spdx:` report key.
+      - supply_chain_reports/*.spdx.json
       - supply_chain_reports/
       - priv/supply_chain_*
 
@@ -51,7 +53,7 @@
 # =============================================================================
 
 supply_chain:sbom:
-  <<: [*supply_chain_base, *supply_chain_rules]
+  extends: [.supply_chain_base, .supply_chain_rules]
   script:
     - echo "🔍 GENERATING SOFTWARE BILL OF MATERIALS"
     - echo "========================================="
@@ -90,7 +92,7 @@ supply_chain:sbom:
 # =============================================================================
 
 supply_chain:audit:
-  <<: [*supply_chain_base, *supply_chain_rules]
+  extends: [.supply_chain_base, .supply_chain_rules]
   script:
     - echo "🔒 COMPREHENSIVE SUPPLY CHAIN SECURITY AUDIT"
     - echo "============================================="
@@ -137,7 +139,7 @@ supply_chain:audit:
 # =============================================================================
 
 supply_chain:npm_audit:
-  <<: [*supply_chain_base, *supply_chain_rules]
+  extends: [.supply_chain_base, .supply_chain_rules]
   image: node:18-alpine
   before_script:
     - apk add --no-cache git
@@ -210,7 +212,7 @@ supply_chain:npm_audit:
 # =============================================================================
 
 supply_chain:drift:
-  <<: [*supply_chain_base, *supply_chain_rules]
+  extends: [.supply_chain_base, .supply_chain_rules]
   script:
     - echo "📊 SUPPLY CHAIN DRIFT MONITORING"
     - echo "================================="
@@ -269,7 +271,7 @@ supply_chain:drift:
 # =============================================================================
 
 supply_chain:gate:
-  <<: [*supply_chain_base, *supply_chain_rules]
+  extends: [.supply_chain_base, .supply_chain_rules]
   dependencies:
     - supply_chain:sbom
     - supply_chain:audit
