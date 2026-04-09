@@ -17,7 +17,6 @@
 # =============================================================================
 
 .supply_chain_base: &supply_chain_base
-  extends: .base_job
   stage: security
   image: registry.gitlab.com/prismatic-platform/ci:elixir-1.16-otp-26
   variables:
