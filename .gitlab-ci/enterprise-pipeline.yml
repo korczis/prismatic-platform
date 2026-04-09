@@ -60,7 +60,7 @@ enterprise:security:sast:
   stage: security
   extends: .enterprise_security
   script:
-    - echo "🔒 ENTERPRISE SECURITY: Static Application Security Testing"
+    - 'echo "🔒 ENTERPRISE SECURITY: Static Application Security Testing"'
     - |
       # Secret detection with custom patterns
       echo "--- SECRET DETECTION ---"
@@ -110,7 +110,7 @@ enterprise:security:container:
       artifacts: true
       optional: true
   script:
-    - echo "🔒 ENTERPRISE SECURITY: Container Security Scanning"
+    - 'echo "🔒 ENTERPRISE SECURITY: Container Security Scanning"'
     - |
       # Build container for security scanning
       echo "Building container image for security analysis..."
@@ -159,7 +159,7 @@ enterprise:quality:nmnd:
       artifacts: true
       optional: true
   script:
-    - echo "🎯 ENTERPRISE QUALITY: NO MERCY, NO DOUBTS Enforcement"
+    - 'echo "🎯 ENTERPRISE QUALITY: NO MERCY, NO DOUBTS Enforcement"'
     - |
       # NMND Doctrine Validation
       echo "--- NO MERCY, NO DOUBTS DOCTRINE ENFORCEMENT ---"
@@ -213,7 +213,7 @@ enterprise:quality:performance:
   needs:
     - job: enterprise:quality:nmnd
   script:
-    - echo "⚡ ENTERPRISE QUALITY: Performance Gate Validation"
+    - 'echo "⚡ ENTERPRISE QUALITY: Performance Gate Validation"'
     - |
       # Performance baseline validation
       echo "--- PERFORMANCE BASELINE VALIDATION ---"
@@ -277,7 +277,7 @@ enterprise:build:optimized:
   variables:
     DOCKER_BUILDKIT: 1
   script:
-    - echo "🏗️ ENTERPRISE BUILD: Optimized Multi-Stage Container Build"
+    - 'echo "🏗️ ENTERPRISE BUILD: Optimized Multi-Stage Container Build"'
     - |
       # Build with buildx for advanced features
       echo "--- ADVANCED CONTAINER BUILD ---"
@@ -349,7 +349,7 @@ enterprise:deploy:staging:
   needs:
     - job: enterprise:build:optimized
   script:
-    - echo "🚀 ENTERPRISE DEPLOY: Zero-Downtime Staging Deployment"
+    - 'echo "🚀 ENTERPRISE DEPLOY: Zero-Downtime Staging Deployment"'
     - |
       # Install flyctl
       curl -L https://fly.io/install.sh | sh
@@ -414,7 +414,7 @@ enterprise:deploy:production:
     - job: enterprise:deploy:staging
     - job: enterprise:build:optimized
   script:
-    - echo "🎯 ENTERPRISE DEPLOY: Blue-Green Production Deployment"
+    - 'echo "🎯 ENTERPRISE DEPLOY: Blue-Green Production Deployment"'
     - |
       # Install flyctl and setup
       curl -L https://fly.io/install.sh | sh
@@ -518,7 +518,7 @@ enterprise:monitor:deployment:
   needs:
     - job: enterprise:deploy:production
   script:
-    - echo "📊 ENTERPRISE MONITORING: Deployment Health & Telemetry"
+    - 'echo "📊 ENTERPRISE MONITORING: Deployment Health & Telemetry"'
     - |
       # Comprehensive health endpoint validation
       echo "--- COMPREHENSIVE HEALTH VALIDATION ---"
@@ -640,7 +640,7 @@ enterprise:rollback:automatic:
   needs:
     - job: enterprise:monitor:deployment
   script:
-    - echo "🚨 ENTERPRISE INCIDENT: Automatic Rollback Triggered"
+    - 'echo "🚨 ENTERPRISE INCIDENT: Automatic Rollback Triggered"'
     - |
       # Install flyctl
       curl -L https://fly.io/install.sh | sh
@@ -700,7 +700,7 @@ enterprise:infra:validation:
   stage: .pre
   image: hashicorp/terraform:1.5
   script:
-    - echo "🏗️ ENTERPRISE INFRA: Infrastructure as Code Validation"
+    - 'echo "🏗️ ENTERPRISE INFRA: Infrastructure as Code Validation"'
     - |
       # Terraform validation (if terraform configs exist)
       if [ -d "terraform/" ]; then

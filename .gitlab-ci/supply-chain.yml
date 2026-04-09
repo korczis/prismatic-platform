@@ -347,7 +347,7 @@ supply_chain:gate:
 
     - echo "✅ ALL SUPPLY CHAIN SECURITY CHECKS PASSED"
     - echo ""
-    - echo "🏆 SECURITY GATE: APPROVED"
+    - 'echo "🏆 SECURITY GATE: APPROVED"'
     - echo "🔒 Supply chain integrity validated"
     - echo "📦 SBOM artifacts generated"
     - echo "🛡️  Zero critical vulnerabilities"

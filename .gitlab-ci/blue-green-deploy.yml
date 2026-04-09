@@ -56,12 +56,12 @@ deploy:blue-green:preflight:
     BLUE_APP: "prismatic-staging"
   script:
     - echo "=== BLUE-GREEN PRE-FLIGHT VALIDATION ==="
-    - echo "Commit: ${CI_COMMIT_SHORT_SHA}"
-    - echo "Pipeline: ${CI_PIPELINE_ID}"
-    - echo "Timestamp: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-    - echo "Domain: $DOMAIN"
-    - echo "Green App: $GREEN_APP"
-    - echo "Blue App: $BLUE_APP"
+    - 'echo "Commit: ${CI_COMMIT_SHORT_SHA}"'
+    - 'echo "Pipeline: ${CI_PIPELINE_ID}"'
+    - 'echo "Timestamp: $(date -u +%Y-%m-%dT%H:%M:%SZ)"'
+    - 'echo "Domain: $DOMAIN"'
+    - 'echo "Green App: $GREEN_APP"'
+    - 'echo "Blue App: $BLUE_APP"'
     - |
       # Validate both apps exist
       echo "--- Validating App Infrastructure ---"
