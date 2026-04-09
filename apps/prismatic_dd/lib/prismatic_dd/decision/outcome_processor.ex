@@ -99,9 +99,27 @@ defmodule PrismaticDd.Decision.OutcomeProcessor do
 
     {:ok, report}
   rescue
-    e in [RuntimeError, ArgumentError, ArithmeticError] ->
-      Logger.error("[OutcomeProcessor] Failed for case=#{inspect(outcome.decision_case_id)}: #{inspect(e)}")
-      {:error, e}
+    e in [RuntimeError, ArgumentError, ArithmeticError, KeyError, FunctionClauseError] ->
+      # NB: duration intentionally omitted — start_time is bound in the
+      # function body and not visible inside rescue. The exception event
+      # exists for alerting/debugging, not perf measurement.
+      :telemetry.execute(
+        [:prismatic, :dd, :decision, :outcome_processed, :exception],
+        %{count: 1},
+        %{
+          case_id: outcome.decision_case_id,
+          outcome_id: Map.get(outcome, :id),
+          kind: e.__struct__,
+          reason: Exception.message(e)
+        }
+      )
+
+      Logger.error(
+        "[OutcomeProcessor] Failed for case=#{inspect(outcome.decision_case_id)} " <>
+          "kind=#{inspect(e.__struct__)}: #{Exception.message(e)}"
+      )
+
+      {:error, {:outcome_processing_failed, e.__struct__, Exception.message(e)}}
   end
 
   @doc """

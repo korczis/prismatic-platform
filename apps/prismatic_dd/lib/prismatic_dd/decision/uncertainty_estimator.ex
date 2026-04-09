@@ -92,8 +92,10 @@ defmodule PrismaticDd.Decision.UncertaintyEstimator do
   Resamples evidence with replacement N times, re-scores each sample,
   and returns the distribution statistics of the overall score.
 
-  This gives a concrete answer to: "How much would the score change
-  if we had slightly different evidence?"
+  Deterministic by default: the bootstrap is seeded from a hash of the
+  evidence so identical inputs always produce identical distributions.
+  Pass `:rng_seed` to override or `rng_seed: :random` for non-deterministic
+  sampling.
 
   ## Examples
 
@@ -117,11 +119,15 @@ defmodule PrismaticDd.Decision.UncertaintyEstimator do
     if n == 0 do
       %{mean: 50.0, std_dev: 0.0, percentile_5: 50.0, percentile_95: 50.0, scores: [50]}
     else
+      # Deterministic seeding: same evidence -> same bootstrap distribution.
+      # This makes the moduledoc's "deterministic" claim actually true.
+      seed_state = derive_rng_seed(opts, evidence_items)
+      :rand.seed(:exsplus, seed_state)
+
       scores =
         1..iterations
         |> Enum.map(fn _i ->
-          # Resample with replacement
-          sampled = Enum.map(1..n, fn _ -> Enum.random(evidence_items) end)
+          sampled = Enum.map(1..n, fn _ -> Enum.at(evidence_items, :rand.uniform(n) - 1) end)
           scorecard = ScoringEngine.compute(sampled)
           scorecard.overall_score
         end)
@@ -269,7 +275,7 @@ defmodule PrismaticDd.Decision.UncertaintyEstimator do
       rel_variance =
         reliabilities
         |> Enum.reduce(0.0, fn r, acc -> acc + (r - mean_rel) * (r - mean_rel) end)
-        |> then(&(&1 / max(length(reliabilities), 1)))
+        |> Kernel./(max(length(reliabilities), 1))
 
       # Base aleatoric = entropy of directions + reliability variance
       aleatoric = entropy * 0.6 + min(rel_variance * 4.0, 0.4) * 0.4
@@ -439,4 +445,29 @@ defmodule PrismaticDd.Decision.UncertaintyEstimator do
   end
 
   defp clamp(value, min_val, max_val), do: value |> max(min_val) |> min(max_val)
+
+  # Derives a deterministic RNG seed from evidence content. Same evidence
+  # set yields identical bootstrap distributions; different evidence yields
+  # independent ones. Pass `rng_seed: :random` to opt out.
+  defp derive_rng_seed(opts, evidence_items) do
+    case Keyword.get(opts, :rng_seed) do
+      :random ->
+        {:erlang.phash2(:erlang.monotonic_time()), :erlang.phash2(make_ref()), :erlang.unique_integer([:positive])}
+
+      {a, b, c} when is_integer(a) and is_integer(b) and is_integer(c) ->
+        {a, b, c}
+
+      _ ->
+        digest =
+          evidence_items
+          |> Enum.map(fn item ->
+            {Map.get(item, :id), Map.get(item, :category), Map.get(item, :direction), Map.get(item, :reliability)}
+          end)
+          |> :erlang.term_to_binary()
+          |> then(&:crypto.hash(:sha256, &1))
+
+        <<a::32, b::32, c::32, _rest::binary>> = digest
+        {a, b, c}
+    end
+  end
 end

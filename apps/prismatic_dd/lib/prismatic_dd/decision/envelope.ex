@@ -97,7 +97,11 @@ defmodule PrismaticDd.Decision.Envelope do
     :generated_at
   ]
 
-  @current_policy_version "1.0.0"
+  # Allowed verdicts and risk levels mirror the persistence schema
+  # (DecisionEnvelopeRecord). Keeping them here lets construction reject
+  # invalid values *before* hitting the database.
+  @allowed_verdicts ~w(proceed proceed_with_conditions caution halt unknown)
+  @allowed_risk_levels [:low, :medium, :high, :critical, :unknown]
 
   @doc """
   Builds a DecisionEnvelope from a pipeline result and decision case.
@@ -105,35 +109,79 @@ defmodule PrismaticDd.Decision.Envelope do
   This is the canonical way to produce a decision output. The pipeline
   result comes from `PrismaticDd.Decision.Pipeline.run/4`.
 
+  Returns `{:error, {:invalid_verdict, value}}` if the recommendation's
+  verdict is not in the allowed set. Construction fails fast rather than
+  letting the persistence layer reject it later.
+
+  ## Options
+
+  - `:policy_version` — explicit policy version string. Defaults to a
+    derived identifier of the form `"scorer-<engine_version>/<profile>"`
+    so the audit trail records *which* scoring rules produced the verdict.
+
   ## Examples
 
       {:ok, result} = Pipeline.run(case, evidence, hypotheses)
       {:ok, envelope} = Envelope.from_pipeline_result(case, evidence, result)
 
   """
-  @spec from_pipeline_result(map(), [map()], map()) :: {:ok, t()} | {:error, term()}
-  def from_pipeline_result(decision_case, evidence, pipeline_result) do
-    envelope = %__MODULE__{
-      case_id: decision_case.id,
-      subject_id: decision_case.subject_name,
-      subject_type: decision_case.subject_type,
-      verdict: get_in(pipeline_result, [:recommendation, :verdict]) || "unknown",
-      risk_score: get_in(pipeline_result, [:scorecard, :overall_score]) || 0.0,
-      confidence: get_in(pipeline_result, [:recommendation, :confidence]) || 0.0,
-      risk_level: derive_risk_level(pipeline_result),
-      reasons: get_in(pipeline_result, [:recommendation, :top_drivers]) || [],
-      counter_evidence: get_in(pipeline_result, [:recommendation, :counter_evidence]) || [],
-      evidence_refs: Enum.map(evidence, &extract_evidence_id/1),
-      uncertainty: Map.get(pipeline_result, :uncertainty, %{}),
-      hypotheses: Map.get(pipeline_result, :hypotheses, []),
-      explanation: Map.get(pipeline_result, :explanation),
-      policy_version: @current_policy_version,
-      pipeline_telemetry: Map.get(pipeline_result, :telemetry, %{}),
-      trace_id: generate_trace_id(),
-      generated_at: DateTime.utc_now()
-    }
+  @spec from_pipeline_result(map(), [map()], map(), keyword()) ::
+          {:ok, t()} | {:error, {:invalid_verdict, term()}}
+  def from_pipeline_result(decision_case, evidence, pipeline_result, opts \\ []) do
+    raw_verdict = get_in(pipeline_result, [:recommendation, :verdict]) || "unknown"
 
-    {:ok, envelope}
+    if raw_verdict in @allowed_verdicts do
+      envelope = %__MODULE__{
+        case_id: decision_case.id,
+        subject_id: subject_id_for(decision_case),
+        subject_type: decision_case.subject_type,
+        verdict: raw_verdict,
+        risk_score: get_in(pipeline_result, [:scorecard, :overall_score]) || 0.0,
+        confidence: get_in(pipeline_result, [:recommendation, :confidence]) || 0.0,
+        risk_level: derive_risk_level(pipeline_result),
+        reasons: get_in(pipeline_result, [:recommendation, :top_drivers]) || [],
+        counter_evidence: get_in(pipeline_result, [:recommendation, :counter_evidence]) || [],
+        evidence_refs: Enum.map(evidence, &extract_evidence_id/1),
+        uncertainty: Map.get(pipeline_result, :uncertainty, %{}),
+        hypotheses: Map.get(pipeline_result, :hypotheses, []),
+        explanation: Map.get(pipeline_result, :explanation),
+        policy_version: Keyword.get(opts, :policy_version) || derive_policy_version(pipeline_result),
+        pipeline_telemetry: Map.get(pipeline_result, :telemetry, %{}),
+        trace_id: generate_trace_id(),
+        generated_at: DateTime.utc_now()
+      }
+
+      {:ok, envelope}
+    else
+      {:error, {:invalid_verdict, raw_verdict}}
+    end
+  end
+
+  @doc """
+  Computes the *effective confidence* — raw recommendation confidence
+  attenuated by epistemic uncertainty.
+
+  This is the value most callers actually want when communicating
+  certainty to a human: it answers "how sure are we, given how much
+  we know" rather than "how sure does the recommender claim to be".
+
+  Aleatoric uncertainty is intentionally NOT subtracted — it represents
+  irreducible domain noise and the recommender already prices it in via
+  reliability variance.
+
+      effective = confidence × (1 - epistemic)
+
+  ## Examples
+
+      iex> envelope = %PrismaticDd.Decision.Envelope{confidence: 0.8, uncertainty: %{epistemic: 0.25}, case_id: "x", subject_id: "x", subject_type: "x", verdict: "proceed", risk_score: 10.0, risk_level: :low, reasons: [], evidence_refs: [], policy_version: "x", trace_id: "x", generated_at: DateTime.utc_now()}
+      iex> PrismaticDd.Decision.Envelope.effective_confidence(envelope)
+      0.6
+
+  """
+  @spec effective_confidence(t()) :: float()
+  def effective_confidence(%__MODULE__{confidence: c, uncertainty: u}) do
+    epistemic = (is_map(u) && Map.get(u, :epistemic, 0.0)) || 0.0
+    Float.round(c * (1.0 - epistemic), 4)
   end
 
   @doc """
@@ -154,6 +202,7 @@ defmodule PrismaticDd.Decision.Envelope do
       verdict: envelope.verdict,
       risk_score: envelope.risk_score,
       confidence: envelope.confidence,
+      effective_confidence: effective_confidence(envelope),
       risk_level: to_string(envelope.risk_level),
       reasons: envelope.reasons,
       counter_evidence: envelope.counter_evidence || [],
@@ -236,12 +285,46 @@ defmodule PrismaticDd.Decision.Envelope do
 
   defp derive_risk_level(pipeline_result) do
     case get_in(pipeline_result, [:recommendation, :risk_level]) do
-      level when is_atom(level) -> level
+      level when level in @allowed_risk_levels -> level
       "low" -> :low
       "medium" -> :medium
       "high" -> :high
       "critical" -> :critical
       _ -> :unknown
+    end
+  end
+
+  # Subject ID resolution: prefer a structural identifier (ICO, etc.) over
+  # the human-readable name. Falls back through plausible field names so
+  # the envelope still has *something* to point at.
+  defp subject_id_for(dc) do
+    Map.get(dc, :subject_identifier) ||
+      Map.get(dc, :subject_ico) ||
+      Map.get(dc, :external_id) ||
+      Map.get(dc, :subject_name) ||
+      "unknown"
+  end
+
+  # The "policy" that produced this decision is the combination of the
+  # scoring engine and the active weight profile. Hardcoding "1.0.0" hides
+  # the fact that policy v1.0 with profile=finance is materially different
+  # from policy v1.0 with profile=hiring. We surface both.
+  defp derive_policy_version(pipeline_result) do
+    profile =
+      get_in(pipeline_result, [:scorecard, :profile]) ||
+        get_in(pipeline_result, [:telemetry, :scoring_profile]) ||
+        "default"
+
+    engine_version = safe_engine_version()
+    "scorer-#{engine_version}/#{profile}"
+  end
+
+  defp safe_engine_version do
+    if Code.ensure_loaded?(PrismaticDd.Core.Scorer) and
+         function_exported?(PrismaticDd.Core.Scorer, :engine_version, 0) do
+      PrismaticDd.Core.Scorer.engine_version()
+    else
+      "unknown"
     end
   end
 
@@ -256,22 +339,20 @@ defmodule PrismaticDd.Decision.Envelope do
   defp serialize_uncertainty(uncertainty) when is_map(uncertainty) do
     uncertainty
     |> Map.take([:epistemic, :aleatoric, :total, :confidence_interval, :limiting_factors])
-    |> Enum.map(fn
+    |> Map.new(fn
       {k, v} when is_tuple(v) -> {k, Tuple.to_list(v)}
       {k, v} -> {k, v}
     end)
-    |> Map.new()
   end
 
   defp serialize_uncertainty(_), do: %{}
 
   defp serialize_uncertainty_for_db(%{} = map) do
     map
-    |> Enum.map(fn
+    |> Map.new(fn
       {k, v} when is_tuple(v) -> {k, Tuple.to_list(v)}
       {k, v} -> {k, v}
     end)
-    |> Map.new()
   end
 
   defp serialize_uncertainty_for_db(other), do: other || %{}

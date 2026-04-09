@@ -116,12 +116,18 @@ defmodule PrismaticDd.Decision.ReconciliationTest do
       assert report.verdict_alignment == :aligned
     end
 
-    test "partially aligned when correctness is partially_correct" do
+    test "structural :aligned wins over operator label 'partially_correct' (disagreement surfaced)" do
+      # Convergence 2026-04-09: structural truth (verdict↔outcome) is now
+      # canonical. The operator label 'partially_correct' becomes a
+      # secondary signal; the disagreement is surfaced explicitly.
       outcome = build_outcome(%{correctness: "partially_correct", actual_outcome: "mixed"})
       rec = build_recommendation(%{verdict: "proceed_with_conditions"})
       report = Reconciliation.reconcile(outcome, nil, rec, [])
 
-      assert report.verdict_alignment == :partially_aligned
+      assert report.verdict_alignment == :aligned
+      assert report.structural_alignment == :aligned
+      assert report.operator_label == "partially_correct"
+      assert report.alignment_disagreement? == true
     end
 
     test "misaligned when correctness is incorrect" do
@@ -130,21 +136,50 @@ defmodule PrismaticDd.Decision.ReconciliationTest do
       report = Reconciliation.reconcile(outcome, nil, rec, [])
 
       assert report.verdict_alignment == :misaligned
+      assert report.structural_alignment == :misaligned
+      assert report.alignment_disagreement? == false
     end
 
-    test "indeterminate when correctness is nil" do
+    test "structural alignment wins when correctness is nil" do
+      # Convergence 2026-04-09: with no operator label, the system can
+      # still grade itself from verdict↔outcome alone. This is exactly
+      # what makes the feedback loop non-tautological.
       outcome = build_outcome(%{correctness: nil, actual_outcome: "positive"})
       rec = build_recommendation(%{verdict: "proceed"})
       report = Reconciliation.reconcile(outcome, nil, rec, [])
 
-      assert report.verdict_alignment == :indeterminate
+      assert report.verdict_alignment == :aligned
+      assert report.structural_alignment == :aligned
+      assert report.operator_label == nil
+      assert report.alignment_disagreement? == false
     end
 
-    test "indeterminate when recommendation is nil" do
-      outcome = build_outcome(%{correctness: "correct"})
+    test "falls back to operator label when recommendation is nil" do
+      # No recommendation = no structural comparison possible. The
+      # operator label is the only signal available; the canonical
+      # alignment falls back to it without flagging disagreement.
+      outcome = build_outcome(%{correctness: "correct", actual_outcome: "positive"})
+      report = Reconciliation.reconcile(outcome, nil, nil, [])
+
+      assert report.verdict_alignment == :aligned
+      assert report.structural_alignment == :indeterminate
+      assert report.alignment_disagreement? == false
+    end
+
+    test "fully indeterminate when both structural and operator are indeterminate" do
+      outcome = build_outcome(%{correctness: nil, actual_outcome: nil})
       report = Reconciliation.reconcile(outcome, nil, nil, [])
 
       assert report.verdict_alignment == :indeterminate
+      assert report.structural_alignment == :indeterminate
+    end
+
+    test "carries trace_id through when provided" do
+      outcome = build_outcome(%{actual_outcome: "positive"})
+      rec = build_recommendation(%{verdict: "proceed"})
+      report = Reconciliation.reconcile(outcome, nil, rec, [], trace_id: "dec_abc123")
+
+      assert report.trace_id == "dec_abc123"
     end
   end
 
@@ -256,7 +291,7 @@ defmodule PrismaticDd.Decision.ReconciliationTest do
 
       assert "financial" in report.evidence_analysis.missed_signals
       assert "integrity" in report.evidence_analysis.missed_signals
-      assert "legal" not in report.evidence_analysis.missed_signals
+      refute "legal" in report.evidence_analysis.missed_signals
     end
 
     test "identifies false alarms when outcome is positive" do
@@ -270,7 +305,7 @@ defmodule PrismaticDd.Decision.ReconciliationTest do
       report = Reconciliation.reconcile(outcome, nil, nil, evidence)
 
       assert "financial" in report.evidence_analysis.false_alarms
-      assert "legal" not in report.evidence_analysis.false_alarms
+      refute "legal" in report.evidence_analysis.false_alarms
     end
 
     test "computes direction accuracy" do
@@ -362,7 +397,7 @@ defmodule PrismaticDd.Decision.ReconciliationTest do
       report = Reconciliation.reconcile(outcome, nil, rec, [])
 
       scoring_signals = Enum.filter(report.improvement_signals, &(&1.category == :scoring))
-      assert length(scoring_signals) > 0
+      refute Enum.empty?(scoring_signals)
       assert hd(scoring_signals).direction == :recalibrate
     end
 
@@ -372,7 +407,7 @@ defmodule PrismaticDd.Decision.ReconciliationTest do
       report = Reconciliation.reconcile(outcome, nil, rec, [])
 
       confidence_signals = Enum.filter(report.improvement_signals, &(&1.category == :confidence))
-      assert length(confidence_signals) > 0
+      refute Enum.empty?(confidence_signals)
       assert hd(confidence_signals).direction == :decrease_weight
     end
 
@@ -382,7 +417,7 @@ defmodule PrismaticDd.Decision.ReconciliationTest do
       report = Reconciliation.reconcile(outcome, nil, nil, evidence)
 
       evidence_signals = Enum.filter(report.improvement_signals, &(&1.category == :evidence))
-      assert length(evidence_signals) > 0
+      refute Enum.empty?(evidence_signals)
       assert Enum.all?(evidence_signals, &(&1.direction == :add_coverage))
     end
   end

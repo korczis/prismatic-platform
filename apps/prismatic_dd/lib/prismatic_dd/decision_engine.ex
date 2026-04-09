@@ -32,8 +32,8 @@ defmodule PrismaticDd.DecisionEngine do
   alias PrismaticDd.Decision.HypothesisEngine
   alias PrismaticDd.Decision.OutcomeProcessor
   alias PrismaticDd.Decision.Pipeline
-  alias PrismaticDd.Decision.Reconciliation
   alias PrismaticDd.Decision.RecommendationEngine
+  alias PrismaticDd.Decision.Reconciliation
   alias PrismaticDd.Decision.ScoringEngine
   alias PrismaticDd.Decision.UncertaintyEstimator
   alias PrismaticDd.Schemas.DecisionCase
@@ -76,7 +76,10 @@ defmodule PrismaticDd.DecisionEngine do
   """
   @spec create_case(map()) :: {:ok, DecisionCase.t()} | {:error, Ecto.Changeset.t()}
   def create_case(attrs) do
-    case %DecisionCase{} |> DecisionCase.changeset(attrs) |> repo().insert() do
+    %DecisionCase{}
+    |> DecisionCase.changeset(attrs)
+    |> repo().insert()
+    |> case do
       {:ok, dc} = result ->
         :telemetry.execute(
           [:prismatic, :dd, :decision, :case_created],
@@ -162,7 +165,10 @@ defmodule PrismaticDd.DecisionEngine do
   def add_evidence(decision_case_id, attrs) do
     attrs = Map.put(attrs, :decision_case_id, decision_case_id)
 
-    case %EvidenceItem{} |> EvidenceItem.changeset(attrs) |> repo().insert() do
+    %EvidenceItem{}
+    |> EvidenceItem.changeset(attrs)
+    |> repo().insert()
+    |> case do
       {:ok, evidence} = result ->
         :telemetry.execute(
           [:prismatic, :dd, :decision, :evidence_added],
@@ -304,7 +310,10 @@ defmodule PrismaticDd.DecisionEngine do
       |> Map.put(:version, current_version + 1)
 
     # Insert scorecard
-    case %ScoreCard{} |> ScoreCard.changeset(score_attrs) |> repo().insert() do
+    %ScoreCard{}
+    |> ScoreCard.changeset(score_attrs)
+    |> repo().insert()
+    |> case do
       {:ok, scorecard} ->
         # Evaluate hypotheses against evidence
         hypothesis_updates = HypothesisEngine.evaluate(hypotheses, evidence)
@@ -375,7 +384,10 @@ defmodule PrismaticDd.DecisionEngine do
 
         rec_attrs = RecommendationEngine.generate(sc, hypotheses, evidence)
 
-        case %Recommendation{} |> Recommendation.changeset(rec_attrs) |> repo().insert() do
+        %Recommendation{}
+        |> Recommendation.changeset(rec_attrs)
+        |> repo().insert()
+        |> case do
           {:ok, recommendation} ->
             # Update case status
             case_record = repo().get(DecisionCase, decision_case_id)
@@ -451,7 +463,10 @@ defmodule PrismaticDd.DecisionEngine do
         end
       end)
 
-    case %OutcomeRecord{} |> OutcomeRecord.changeset(outcome_attrs) |> repo().insert() do
+    %OutcomeRecord{}
+    |> OutcomeRecord.changeset(outcome_attrs)
+    |> repo().insert()
+    |> case do
       {:ok, outcome} ->
         case_record = repo().get(DecisionCase, decision_case_id)
 
@@ -503,7 +518,10 @@ defmodule PrismaticDd.DecisionEngine do
             attrs
           end
 
-        case outcome |> OutcomeRecord.outcome_changeset(attrs) |> repo().update() do
+        outcome
+        |> OutcomeRecord.outcome_changeset(attrs)
+        |> repo().update()
+        |> case do
           {:ok, updated} ->
             :telemetry.execute(
               [:prismatic, :dd, :decision, :outcome_recorded],
@@ -790,7 +808,20 @@ defmodule PrismaticDd.DecisionEngine do
             )
           )
 
-        report = Reconciliation.reconcile(outcome, scorecard, recommendation, evidence)
+        # Look up the most recent envelope for this case so we can carry
+        # its trace_id into the reconciliation, restoring the audit chain.
+        latest_trace_id =
+          repo().one(
+            from(env in PrismaticDd.Schemas.DecisionEnvelopeRecord,
+              where: env.case_id == ^dc_id,
+              order_by: [desc: env.inserted_at],
+              limit: 1,
+              select: env.trace_id
+            )
+          )
+
+        report =
+          Reconciliation.reconcile(outcome, scorecard, recommendation, evidence, trace_id: latest_trace_id)
 
         :telemetry.execute(
           [:prismatic, :dd, :decision, :reconciled],
@@ -798,7 +829,10 @@ defmodule PrismaticDd.DecisionEngine do
           %{
             decision_case_id: dc_id,
             outcome_id: outcome_id,
+            trace_id: latest_trace_id,
             verdict_alignment: report.verdict_alignment,
+            structural_alignment: report.structural_alignment,
+            alignment_disagreement: report.alignment_disagreement?,
             confidence_calibration: report.confidence_calibration
           }
         )
@@ -810,57 +844,104 @@ defmodule PrismaticDd.DecisionEngine do
   end
 
   @doc """
-  Computes aggregate reconciliation statistics across all completed outcomes.
+  Computes aggregate reconciliation statistics across all persisted
+  reconciliation reports.
 
-  Returns calibration metrics including alignment rate, confidence error,
-  and improvement frequency by category.
+  ## Convergence note (2026-04-09)
+
+  This function previously re-ran `Reconciliation.reconcile/4` per
+  outcome inside `Enum.map`, executing 3 additional queries each
+  (scorecard, recommendation, evidence). For N outcomes that's 3N+1
+  queries — a textbook N+1 that scaled quadratically with deal volume.
+
+  It also had a subtle correctness bug: re-running reconciliation at
+  read time means the reported alignment can drift away from what was
+  persisted at decision time if the scoring engine or policy changes.
+  An audit dashboard must show what was *actually graded*, not a fresh
+  re-grading.
+
+  The new implementation reads `dd_reconciliation_reports` directly via
+  a single aggregate query and surfaces the new `alignment_disagreement`
+  signal added in this convergence pass.
   """
   @spec reconciliation_summary() :: map()
   def reconciliation_summary do
-    outcomes =
+    rows =
       repo().all(
-        from(o in OutcomeRecord,
-          where: not is_nil(o.actual_outcome),
-          where: o.actual_outcome != "pending",
-          preload: [:decision_case, :recommendation],
-          limit: 1000
+        from(r in PrismaticDd.Schemas.ReconciliationReportRecord,
+          select: %{
+            verdict_alignment: r.verdict_alignment,
+            structural_alignment: r.structural_alignment,
+            alignment_disagreement: r.alignment_disagreement,
+            confidence_calibration: r.confidence_calibration,
+            confidence_error: r.confidence_error,
+            score_delta: r.score_delta
+          }
         )
       )
 
-    reports =
-      Enum.map(outcomes, fn outcome ->
-        dc_id = outcome.decision_case_id
+    summarize_reconciliation_rows(rows)
+  end
 
-        scorecard =
-          repo().one(
-            from(sc in ScoreCard,
-              where: sc.decision_case_id == ^dc_id,
-              order_by: [desc: sc.version],
-              limit: 1
-            )
-          )
+  defp summarize_reconciliation_rows([]) do
+    %{
+      total: 0,
+      aligned: 0,
+      misaligned: 0,
+      indeterminate: 0,
+      alignment_rate: nil,
+      disagreement_count: 0,
+      disagreement_rate: nil,
+      avg_confidence_error: nil,
+      avg_score_delta: nil,
+      structural_alignment_distribution: %{},
+      calibration_distribution: %{}
+    }
+  end
 
-        recommendation =
-          repo().one(
-            from(r in Recommendation,
-              where: r.decision_case_id == ^dc_id,
-              order_by: [desc: r.inserted_at],
-              limit: 1
-            )
-          )
+  defp summarize_reconciliation_rows(rows) do
+    total = length(rows)
 
-        evidence =
-          repo().all(
-            from(e in EvidenceItem,
-              where: e.decision_case_id == ^dc_id,
-              limit: 10_000
-            )
-          )
+    aligned = Enum.count(rows, &(&1.verdict_alignment in ["aligned", "partial"]))
+    misaligned = Enum.count(rows, &(&1.verdict_alignment == "misaligned"))
+    indeterminate = total - aligned - misaligned
 
-        Reconciliation.reconcile(outcome, scorecard, recommendation, evidence)
-      end)
+    disagreement_count = Enum.count(rows, &(&1.alignment_disagreement == true))
 
-    Reconciliation.aggregate_stats(reports)
+    confidence_errors = rows |> Enum.map(& &1.confidence_error) |> Enum.reject(&is_nil/1)
+    score_deltas = rows |> Enum.map(& &1.score_delta) |> Enum.reject(&is_nil/1)
+
+    structural_distribution =
+      rows
+      |> Enum.map(& &1.structural_alignment)
+      |> Enum.reject(&is_nil/1)
+      |> Enum.frequencies()
+
+    calibration_distribution =
+      rows
+      |> Enum.map(& &1.confidence_calibration)
+      |> Enum.reject(&is_nil/1)
+      |> Enum.frequencies()
+
+    %{
+      total: total,
+      aligned: aligned,
+      misaligned: misaligned,
+      indeterminate: indeterminate,
+      alignment_rate: Float.round(aligned / total, 4),
+      disagreement_count: disagreement_count,
+      disagreement_rate: Float.round(disagreement_count / total, 4),
+      avg_confidence_error: average(confidence_errors, 4),
+      avg_score_delta: average(score_deltas, 2),
+      structural_alignment_distribution: structural_distribution,
+      calibration_distribution: calibration_distribution
+    }
+  end
+
+  defp average([], _precision), do: nil
+
+  defp average(values, precision) do
+    Float.round(Enum.sum(values) / length(values), precision)
   end
 
   # ==========================================================================
@@ -1197,13 +1278,22 @@ defmodule PrismaticDd.DecisionEngine do
   end
 
   defp persist_reconciliation(%OutcomeRecord{} = outcome, report) do
+    # Reconciliation module produces atom alignments that do NOT match the
+    # schema's allowed string set. Normalize at the persistence boundary
+    # rather than weakening either side.
     attrs = %{
       case_id: report.case_id,
       outcome_id: outcome.id,
-      verdict_alignment: to_string(report.verdict_alignment),
-      score_delta: report.score_delta,
+      trace_id: Map.get(report, :trace_id),
+      verdict_alignment: persistable_alignment(report.verdict_alignment),
+      structural_alignment:
+        report
+        |> Map.get(:structural_alignment)
+        |> persistable_alignment(),
+      alignment_disagreement: Map.get(report, :alignment_disagreement?, false),
+      score_delta: report.score_delta || 0.0,
       confidence_calibration: to_string(report.confidence_calibration),
-      confidence_error: report.confidence_error,
+      confidence_error: report.confidence_error || 0.0,
       evidence_analysis: report.evidence_analysis || %{},
       diagnostics: report.diagnostics || [],
       improvement_signals: report.improvement_signals || []
@@ -1217,6 +1307,17 @@ defmodule PrismaticDd.DecisionEngine do
       Logger.warning("[DecisionEngine] Failed to persist reconciliation: #{inspect(e)}")
       {:error, e}
   end
+
+  # Maps Reconciliation verdict_alignment atoms to the canonical strings
+  # accepted by ReconciliationReportRecord. Schema allows: aligned | misaligned
+  # | partial | unknown. Module produces: :aligned | :partially_aligned |
+  # :misaligned | :indeterminate.
+  defp persistable_alignment(:aligned), do: "aligned"
+  defp persistable_alignment(:partially_aligned), do: "partial"
+  defp persistable_alignment(:misaligned), do: "misaligned"
+  defp persistable_alignment(:indeterminate), do: "unknown"
+  defp persistable_alignment(other) when is_binary(other), do: other
+  defp persistable_alignment(_), do: "unknown"
 
   # Converts tuple values in maps to lists for JSONB serialization.
   # Example: %{confidence_interval: {0.3, 0.8}} → %{confidence_interval: [0.3, 0.8]}

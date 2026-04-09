@@ -50,8 +50,9 @@ defmodule PrismaticDd.Decision.Pipeline do
           }
         }
 
-  @type pipeline_error :: {:error, {:validation_failed, [String.t()]}}
-                        | {:error, {:stage_failed, atom(), term()}}
+  @type pipeline_error ::
+          {:error, {:validation_failed, [String.t()]}}
+          | {:error, {:stage_failed, atom(), term()}}
 
   @doc """
   Runs the complete decision pipeline on a decision case.
@@ -80,39 +81,44 @@ defmodule PrismaticDd.Decision.Pipeline do
     pipeline_start = System.monotonic_time(:microsecond)
     stage_durations = %{}
 
-    with {:ok, validated, stage_durations} <- timed_stage(:validate, stage_durations, fn ->
-           validate_evidence(evidence)
-         end),
-         {:ok, scorecard, stage_durations} <- timed_stage(:score, stage_durations, fn ->
-           scoring_opts = Keyword.get(opts, :scoring_opts, [])
-           {:ok, ScoringEngine.compute(validated, scoring_opts)}
-         end),
-         {:ok, uncertainty, stage_durations} <- timed_stage(:estimate_uncertainty, stage_durations, fn ->
-           if Keyword.get(opts, :skip_uncertainty, false) do
-             {:ok, default_uncertainty()}
-           else
-             {:ok, UncertaintyEstimator.estimate(validated, scorecard)}
-           end
-         end),
-         {:ok, evaluated_hypotheses, stage_durations} <- timed_stage(:evaluate_hypotheses, stage_durations, fn ->
-           {:ok, evaluate_hypotheses(hypotheses, validated)}
-         end),
-         {:ok, recommendation, stage_durations} <- timed_stage(:recommend, stage_durations, fn ->
-           sc_struct = to_scorecard_struct(scorecard, dc.id)
-           hyp_structs = to_hypothesis_structs(evaluated_hypotheses)
-           {:ok, RecommendationEngine.generate(sc_struct, hyp_structs, validated)}
-         end),
-         {:ok, explanation, stage_durations} <- timed_stage(:explain, stage_durations, fn ->
-           if Keyword.get(opts, :skip_explanation, false) do
-             {:ok, nil}
-           else
+    with {:ok, validated, stage_durations} <-
+           timed_stage(:validate, stage_durations, fn ->
+             validate_evidence(evidence)
+           end),
+         {:ok, scorecard, stage_durations} <-
+           timed_stage(:score, stage_durations, fn ->
+             scoring_opts = Keyword.get(opts, :scoring_opts, [])
+             {:ok, ScoringEngine.compute(validated, scoring_opts)}
+           end),
+         {:ok, uncertainty, stage_durations} <-
+           timed_stage(:estimate_uncertainty, stage_durations, fn ->
+             if Keyword.get(opts, :skip_uncertainty, false) do
+               {:ok, default_uncertainty()}
+             else
+               {:ok, UncertaintyEstimator.estimate(validated, scorecard)}
+             end
+           end),
+         {:ok, evaluated_hypotheses, stage_durations} <-
+           timed_stage(:evaluate_hypotheses, stage_durations, fn ->
+             {:ok, evaluate_hypotheses(hypotheses, validated)}
+           end),
+         {:ok, recommendation, stage_durations} <-
+           timed_stage(:recommend, stage_durations, fn ->
              sc_struct = to_scorecard_struct(scorecard, dc.id)
-             rec_struct = to_recommendation_struct(recommendation, dc.id)
              hyp_structs = to_hypothesis_structs(evaluated_hypotheses)
-             {:ok, Explanation.explain(dc, sc_struct, rec_struct, validated, hyp_structs)}
-           end
-         end) do
-
+             {:ok, RecommendationEngine.generate(sc_struct, hyp_structs, validated)}
+           end),
+         {:ok, explanation, stage_durations} <-
+           timed_stage(:explain, stage_durations, fn ->
+             if Keyword.get(opts, :skip_explanation, false) do
+               {:ok, nil}
+             else
+               sc_struct = to_scorecard_struct(scorecard, dc.id)
+               rec_struct = to_recommendation_struct(recommendation, dc.id)
+               hyp_structs = to_hypothesis_structs(evaluated_hypotheses)
+               {:ok, Explanation.explain(dc, sc_struct, rec_struct, validated, hyp_structs)}
+             end
+           end) do
       total_duration = System.monotonic_time(:microsecond) - pipeline_start
 
       telemetry_data = %{
@@ -120,7 +126,7 @@ defmodule PrismaticDd.Decision.Pipeline do
         stage_durations: stage_durations
       }
 
-      emit_pipeline_telemetry(dc, scorecard, recommendation, uncertainty, telemetry_data)
+      emit_pipeline_telemetry(dc, scorecard, recommendation, uncertainty, telemetry_data, length(validated))
 
       {:ok,
        %{
@@ -220,7 +226,12 @@ defmodule PrismaticDd.Decision.Pipeline do
       category = Map.get(h, :category, "neutral")
       prior = Map.get(h, :prior_confidence, 0.5)
 
-      # Simple Bayesian-inspired update based on evidence alignment
+      # NOT a true Bayesian update — this is an evidence-weighted linear
+      # blend between the prior and the empirical support ratio. We call it
+      # what it is. A real Bayesian update would require a likelihood model
+      # for each evidence-hypothesis pair, which the current data layer
+      # does not yet provide. Tracked as deferred work in the convergence
+      # report.
       {supporting, contradicting} = classify_evidence_for_hypothesis(category, evidence)
       support_count = length(supporting)
       contradict_count = length(contradicting)
@@ -230,9 +241,9 @@ defmodule PrismaticDd.Decision.Pipeline do
         if total_relevant == 0 do
           prior
         else
-          # Bayesian-like update: shift prior toward evidence balance
           evidence_ratio = support_count / max(total_relevant, 1)
-          # Weighted combination: more evidence = more shift from prior
+          # weight grows linearly with relevant-evidence count, capped at 0.8
+          # so the prior never collapses entirely.
           weight = min(total_relevant / 10.0, 0.8)
           prior * (1.0 - weight) + evidence_ratio * weight
         end
@@ -327,7 +338,7 @@ defmodule PrismaticDd.Decision.Pipeline do
     end
   end
 
-  defp emit_pipeline_telemetry(dc, scorecard, recommendation, uncertainty, telemetry_data) do
+  defp emit_pipeline_telemetry(dc, scorecard, recommendation, uncertainty, telemetry_data, evidence_count) do
     :telemetry.execute(
       [:prismatic, :dd, :decision, :pipeline, :completed],
       %{
@@ -342,7 +353,7 @@ defmodule PrismaticDd.Decision.Pipeline do
         subject_type: dc.subject_type,
         verdict: Map.get(recommendation, :verdict, "pending"),
         risk_level: Map.get(recommendation, :risk_level, "unknown"),
-        evidence_count: 0,
+        evidence_count: evidence_count,
         stage_count: map_size(telemetry_data.stage_durations)
       }
     )

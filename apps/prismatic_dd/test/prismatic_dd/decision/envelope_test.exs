@@ -69,7 +69,9 @@ defmodule PrismaticDd.Decision.EnvelopeTest do
       assert envelope.confidence == 0.73
       assert envelope.risk_level == :medium
       assert length(envelope.evidence_refs) == 2
-      assert envelope.policy_version == "1.0.0"
+      # policy_version is now derived from scorer engine + profile rather
+      # than hardcoded — see convergence hardening 2026-04-09.
+      assert envelope.policy_version =~ "scorer-"
       assert String.starts_with?(envelope.trace_id, "dec_")
       assert %DateTime{} = envelope.generated_at
     end
@@ -174,5 +176,75 @@ defmodule PrismaticDd.Decision.EnvelopeTest do
 
     attrs = Keyword.merge(defaults, overrides)
     struct!(Envelope, attrs)
+  end
+
+  describe "convergence hardening (2026-04-09)" do
+    test "from_pipeline_result rejects verdicts outside the allowed set" do
+      decision_case = %{id: Ecto.UUID.generate(), subject_name: "X", subject_type: "company"}
+
+      pipeline_result = %{
+        recommendation: %{verdict: "definitely_proceed", confidence: 0.9, risk_level: :low},
+        scorecard: %{overall_score: 10.0}
+      }
+
+      assert {:error, {:invalid_verdict, "definitely_proceed"}} =
+               Envelope.from_pipeline_result(decision_case, [], pipeline_result)
+    end
+
+    test "from_pipeline_result derives policy_version from engine + profile" do
+      decision_case = %{id: Ecto.UUID.generate(), subject_name: "X", subject_type: "company"}
+
+      pipeline_result = %{
+        recommendation: %{verdict: "proceed", confidence: 0.9, risk_level: :low},
+        scorecard: %{overall_score: 10.0, profile: "finance"}
+      }
+
+      assert {:ok, env} = Envelope.from_pipeline_result(decision_case, [], pipeline_result)
+      assert env.policy_version =~ "scorer-"
+      assert env.policy_version =~ "/finance"
+    end
+
+    test "from_pipeline_result honors :policy_version override" do
+      decision_case = %{id: Ecto.UUID.generate(), subject_name: "X", subject_type: "company"}
+
+      pipeline_result = %{
+        recommendation: %{verdict: "proceed", confidence: 0.9, risk_level: :low},
+        scorecard: %{overall_score: 10.0}
+      }
+
+      assert {:ok, env} =
+               Envelope.from_pipeline_result(decision_case, [], pipeline_result, policy_version: "frozen-v42")
+
+      assert env.policy_version == "frozen-v42"
+    end
+
+    test "effective_confidence attenuates raw confidence by epistemic uncertainty" do
+      env = build_envelope(confidence: 0.8, uncertainty: %{epistemic: 0.25, aleatoric: 0.1})
+      assert Envelope.effective_confidence(env) == 0.6
+    end
+
+    test "to_map exposes effective_confidence" do
+      env = build_envelope(confidence: 1.0, uncertainty: %{epistemic: 0.5})
+      map = Envelope.to_map(env)
+      assert map.effective_confidence == 0.5
+      assert map.confidence == 1.0
+    end
+
+    test "subject_id prefers structural identifier over name" do
+      decision_case = %{
+        id: Ecto.UUID.generate(),
+        subject_name: "Acme s.r.o.",
+        subject_identifier: "ICO-12345678",
+        subject_type: "company"
+      }
+
+      pipeline_result = %{
+        recommendation: %{verdict: "proceed", confidence: 0.9, risk_level: :low},
+        scorecard: %{overall_score: 10.0}
+      }
+
+      assert {:ok, env} = Envelope.from_pipeline_result(decision_case, [], pipeline_result)
+      assert env.subject_id == "ICO-12345678"
+    end
   end
 end

@@ -22,7 +22,7 @@ defmodule PrismaticDd.Decision.Reconciliation do
   - Actionable: Identifies specific improvement opportunities
   """
 
-  alias PrismaticDd.Schemas.{OutcomeRecord, ScoreCard, Recommendation, EvidenceItem}
+  alias PrismaticDd.Schemas.{EvidenceItem, OutcomeRecord, Recommendation, ScoreCard}
 
   require Logger
 
@@ -32,7 +32,11 @@ defmodule PrismaticDd.Decision.Reconciliation do
   @type reconciliation_report :: %{
           decision_case_id: Ecto.UUID.t(),
           outcome_id: Ecto.UUID.t(),
+          trace_id: String.t() | nil,
           verdict_alignment: verdict_alignment(),
+          structural_alignment: verdict_alignment(),
+          operator_label: String.t() | nil,
+          alignment_disagreement?: boolean(),
           score_delta: float() | nil,
           confidence_calibration: calibration_grade(),
           confidence_error: float() | nil,
@@ -81,18 +85,51 @@ defmodule PrismaticDd.Decision.Reconciliation do
   @spec reconcile(OutcomeRecord.t(), ScoreCard.t() | nil, Recommendation.t() | nil, [
           EvidenceItem.t()
         ]) :: reconciliation_report()
-  def reconcile(%OutcomeRecord{} = outcome, scorecard, recommendation, evidence) do
-    verdict_alignment = compute_verdict_alignment(outcome, recommendation)
+  def reconcile(%OutcomeRecord{} = outcome, scorecard, recommendation, evidence, opts \\ []) do
+    # Two independent alignments:
+    #   - structural_alignment: derived from verdict ↔ actual_outcome
+    #   - operator_alignment: derived from the operator-supplied :correctness label
+    # When they disagree, the operator may have miscategorized OR the
+    # structural mapping is wrong — either way, the disagreement itself is
+    # a high-value signal we surface explicitly instead of hiding.
+    structural_alignment = compute_structural_alignment(outcome, recommendation)
+    operator_alignment = operator_label_to_alignment(outcome)
+
+    # Canonical alignment: prefer structural truth, fall back to operator
+    # label only when the structural comparison is indeterminate (e.g.
+    # verdict or outcome is nil).
+    verdict_alignment =
+      case {structural_alignment, operator_alignment} do
+        {:indeterminate, op} when op != :indeterminate -> op
+        {struct_a, _} -> struct_a
+      end
+
+    disagreement? =
+      structural_alignment != :indeterminate and
+        operator_alignment != :indeterminate and
+        structural_alignment != operator_alignment
+
     score_delta = compute_score_delta(outcome, scorecard)
     {calibration_grade, confidence_error} = compute_confidence_calibration(outcome, recommendation)
     evidence_analysis = analyze_evidence_quality(outcome, evidence)
     diagnostics = generate_diagnostics(outcome, scorecard, recommendation, verdict_alignment)
-    improvement_signals = derive_improvement_signals(verdict_alignment, calibration_grade, evidence_analysis, diagnostics)
+
+    diagnostics =
+      if disagreement?,
+        do: [operator_disagreement_diagnostic(structural_alignment, operator_alignment) | diagnostics],
+        else: diagnostics
+
+    improvement_signals =
+      derive_improvement_signals(verdict_alignment, calibration_grade, evidence_analysis, diagnostics)
 
     %{
       decision_case_id: outcome.decision_case_id,
       outcome_id: outcome.id,
+      trace_id: Keyword.get(opts, :trace_id),
       verdict_alignment: verdict_alignment,
+      structural_alignment: structural_alignment,
+      operator_label: outcome.correctness,
+      alignment_disagreement?: disagreement?,
       score_delta: score_delta,
       confidence_calibration: calibration_grade,
       confidence_error: confidence_error,
@@ -102,6 +139,40 @@ defmodule PrismaticDd.Decision.Reconciliation do
       reconciled_at: DateTime.utc_now()
     }
   end
+
+  defp operator_disagreement_diagnostic(structural, operator) do
+    %{
+      code: :operator_alignment_disagreement,
+      severity: :warning,
+      message:
+        "Structural alignment (#{structural}) disagrees with operator label (#{operator}). " <>
+          "Either the operator miscategorized the outcome or the verdict↔outcome mapping is wrong.",
+      data: %{structural: structural, operator: operator}
+    }
+  end
+
+  # Pure structural comparison: verdict vs actual_outcome. No trust in
+  # operator-supplied :correctness. This is what makes the feedback loop
+  # non-tautological.
+  defp compute_structural_alignment(_outcome, nil), do: :indeterminate
+  defp compute_structural_alignment(%{actual_outcome: nil}, _rec), do: :indeterminate
+  defp compute_structural_alignment(%{actual_outcome: "pending"}, _rec), do: :indeterminate
+
+  defp compute_structural_alignment(outcome, recommendation) do
+    case compare_verdict_to_outcome(recommendation.verdict, outcome.actual_outcome) do
+      :aligned -> :aligned
+      :misaligned -> :misaligned
+      :partially_aligned -> :partially_aligned
+      _ -> :indeterminate
+    end
+  end
+
+  defp operator_label_to_alignment(%{correctness: nil}), do: :indeterminate
+  defp operator_label_to_alignment(%{correctness: "correct"}), do: :aligned
+  defp operator_label_to_alignment(%{correctness: "partially_correct"}), do: :partially_aligned
+  defp operator_label_to_alignment(%{correctness: "incorrect"}), do: :misaligned
+  defp operator_label_to_alignment(%{correctness: "indeterminate"}), do: :indeterminate
+  defp operator_label_to_alignment(_), do: :indeterminate
 
   @doc """
   Computes aggregate reconciliation statistics across multiple outcomes.
@@ -134,10 +205,8 @@ defmodule PrismaticDd.Decision.Reconciliation do
       |> Enum.reject(&is_nil/1)
 
     avg_confidence_error =
-      if confidence_errors == [] do
-        nil
-      else
-        Enum.sum(confidence_errors) / length(confidence_errors)
+      if confidence_errors != [] do
+        (Enum.sum(confidence_errors) / length(confidence_errors))
         |> Float.round(4)
       end
 
@@ -147,10 +216,8 @@ defmodule PrismaticDd.Decision.Reconciliation do
       |> Enum.reject(&is_nil/1)
 
     avg_score_delta =
-      if score_deltas == [] do
-        nil
-      else
-        Enum.sum(score_deltas) / length(score_deltas)
+      if score_deltas != [] do
+        (Enum.sum(score_deltas) / length(score_deltas))
         |> Float.round(2)
       end
 
@@ -181,31 +248,6 @@ defmodule PrismaticDd.Decision.Reconciliation do
   # ---------------------------------------------------------------------------
   # Verdict Alignment
   # ---------------------------------------------------------------------------
-
-  @spec compute_verdict_alignment(OutcomeRecord.t(), Recommendation.t() | nil) ::
-          verdict_alignment()
-  defp compute_verdict_alignment(%{correctness: nil}, _recommendation), do: :indeterminate
-  defp compute_verdict_alignment(_outcome, nil), do: :indeterminate
-
-  defp compute_verdict_alignment(%{correctness: correctness} = outcome, recommendation) do
-    case correctness do
-      "correct" ->
-        :aligned
-
-      "partially_correct" ->
-        :partially_aligned
-
-      "incorrect" ->
-        :misaligned
-
-      "indeterminate" ->
-        :indeterminate
-
-      _ ->
-        # Fall back to structural comparison
-        compare_verdict_to_outcome(recommendation.verdict, outcome.actual_outcome)
-    end
-  end
 
   defp compare_verdict_to_outcome(nil, _outcome), do: :indeterminate
   defp compare_verdict_to_outcome(_verdict, nil), do: :indeterminate
@@ -246,8 +288,6 @@ defmodule PrismaticDd.Decision.Reconciliation do
 
     if ideal_score do
       Float.round(scorecard.overall_score - ideal_score, 2)
-    else
-      nil
     end
   end
 
@@ -356,13 +396,13 @@ defmodule PrismaticDd.Decision.Reconciliation do
 
     # False alarms: negative evidence in categories where outcome was positive
     false_alarms =
-      if not outcome_was_negative do
+      if outcome_was_negative do
+        []
+      else
         evidence
         |> Enum.filter(&(&1.direction == "negative"))
         |> Enum.map(& &1.category)
         |> Enum.uniq()
-      else
-        []
       end
 
     %{
@@ -562,7 +602,9 @@ defmodule PrismaticDd.Decision.Reconciliation do
     high_confidence_failures =
       Enum.filter(diagnostics, &(&1.code == :high_confidence_failure))
 
-    if high_confidence_failures != [] do
+    if high_confidence_failures == [] do
+      signals
+    else
       [
         %{
           category: :hypothesis,
@@ -573,8 +615,6 @@ defmodule PrismaticDd.Decision.Reconciliation do
         }
         | signals
       ]
-    else
-      signals
     end
   end
 end
