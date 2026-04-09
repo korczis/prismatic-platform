@@ -592,20 +592,23 @@ enterprise:monitor:deployment:
         echo "Failure rate: $FAILURES/$SAMPLES ($(( FAILURES * 100 / SAMPLES ))%)"
 
         # Create monitoring report
-        cat > monitoring_report.json <<EOF
-{
-  "deployment_id": "$CI_PIPELINE_ID",
-  "commit_sha": "$CI_COMMIT_SHA",
-  "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
-  "performance": {
-    "average_response_time_ms": $AVG_TIME,
-    "successful_samples": $SUCCESS_SAMPLES,
-    "failed_samples": $FAILURES,
-    "success_rate_percent": $(( (SUCCESS_SAMPLES * 100) / SAMPLES ))
-  },
-  "status": "$([ $AVG_TIME -lt 250 ] && [ $FAILURES -lt 2 ] && echo "healthy" || echo "degraded")"
-}
-EOF
+        SUCCESS_RATE=$(( (SUCCESS_SAMPLES * 100) / SAMPLES ))
+        REPORT_STATUS=$([ $AVG_TIME -lt 250 ] && [ $FAILURES -lt 2 ] && echo "healthy" || echo "degraded")
+        REPORT_TIMESTAMP=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+        {
+          echo '{'
+          echo "  \"deployment_id\": \"$CI_PIPELINE_ID\","
+          echo "  \"commit_sha\": \"$CI_COMMIT_SHA\","
+          echo "  \"timestamp\": \"$REPORT_TIMESTAMP\","
+          echo '  "performance": {'
+          echo "    \"average_response_time_ms\": $AVG_TIME,"
+          echo "    \"successful_samples\": $SUCCESS_SAMPLES,"
+          echo "    \"failed_samples\": $FAILURES,"
+          echo "    \"success_rate_percent\": $SUCCESS_RATE"
+          echo '  },'
+          echo "  \"status\": \"$REPORT_STATUS\""
+          echo '}'
+        } > monitoring_report.json
 
         if [ $AVG_TIME -lt 250 ] && [ $FAILURES -lt 2 ]; then
           echo "✅ Deployment monitoring: HEALTHY"
