@@ -82,7 +82,7 @@ auto-version-bump:
 
 # Manual Version Bump Jobs
 manual-patch-bump:
-  stage: version-management
+  stage: .post
   image: hexpm/elixir:1.19.4-erlang-27.3.1-debian-trixie-20251117-slim
   variables:
     MIX_ENV: dev
@@ -104,7 +104,7 @@ manual-patch-bump:
     - docker
 
 manual-minor-bump:
-  stage: version-management
+  stage: .post
   image: hexpm/elixir:1.19.4-erlang-27.3.1-debian-trixie-20251117-slim
   variables:
     MIX_ENV: dev
@@ -126,7 +126,7 @@ manual-minor-bump:
     - docker
 
 manual-major-bump:
-  stage: version-management
+  stage: .post
   image: hexpm/elixir:1.19.4-erlang-27.3.1-debian-trixie-20251117-slim
   variables:
     MIX_ENV: dev
