@@ -98,7 +98,7 @@ test:unit:
       optional: true
   script:
     - echo "=== UNIT TESTS (partition ${CI_NODE_INDEX}/8) ==="
-    - mix test --only unit --max-failures 10 --partitions 8 --partition ${CI_NODE_INDEX}
+    - mix test --only unit --max-failures 10 --partitions 8
 
 # -----------------------------------------------------------------------------
 # Integration Tests (2-way Parallel - ARCHER SUPREME Optimization)
@@ -112,6 +112,7 @@ test:integration:critical:
     - .test_base
   variables:
     LEAN4_REQUIRED: "false"
+    MIX_TEST_PARTITION: "${PARTITION}"
   parallel:
     matrix:
       - PARTITION: [1, 2]
@@ -124,7 +125,7 @@ test:integration:critical:
         - "config/*.exs"
   script:
     - echo "=== CRITICAL INTEGRATION TESTS (partition ${PARTITION}/2) ==="
-    - mix test --only integration --exclude lean4 --max-failures 5 --partitions 2 --partition ${PARTITION}
+    - mix test --only integration --exclude lean4 --max-failures 5 --partitions 2
 
 test:integration:lean4:
   extends:
@@ -193,7 +194,7 @@ test:all:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
   script:
     - echo "=== ALL TESTS (partition ${PARTITION}/4) ==="
-    - mix test --max-failures 20 --partitions 4 --partition ${PARTITION}
+    - mix test --max-failures 20 --partitions 4
 
 # -----------------------------------------------------------------------------
 # Hawkeye Isolation Verification
