@@ -137,7 +137,7 @@ defmodule PrismaticDd.OsintBridge do
         {:error, reason}
     end
   rescue
-    e in [UndefinedFunctionError, ArgumentError] ->
+    e in [ArgumentError, Ecto.ChangeError, Ecto.InvalidChangesetError] ->
       Logger.warning("[OsintBridge] Enrichment failed: #{Exception.message(e)}")
       {:error, :enrichment_failed}
   end

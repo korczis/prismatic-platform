@@ -29,7 +29,11 @@ defmodule PrismaticDd.Bulk.CheckpointStoreTest do
       :ets.delete(@ets_table)
     end
 
-    {:ok, pid} = CheckpointStore.start_link(name: CheckpointStore, checkpoint_dir: tmp_dir)
+    pid =
+      case CheckpointStore.start_link(name: CheckpointStore, checkpoint_dir: tmp_dir) do
+        {:ok, pid} -> pid
+        {:error, {:already_started, pid}} -> pid
+      end
 
     on_exit(fn ->
       if Process.alive?(pid) do

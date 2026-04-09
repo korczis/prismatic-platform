@@ -7,6 +7,11 @@ defmodule PrismaticDd.DecisionEngineTest do
 
   alias PrismaticDd.DecisionEngine
 
+  setup_all do
+    Code.ensure_loaded!(DecisionEngine)
+    :ok
+  end
+
   describe "module" do
     test "exports create_case/1" do
       assert function_exported?(DecisionEngine, :create_case, 1)

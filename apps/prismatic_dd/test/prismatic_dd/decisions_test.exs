@@ -3,6 +3,11 @@ defmodule PrismaticDd.DecisionsTest do
 
   alias PrismaticDd.Decisions
 
+  setup_all do
+    Code.ensure_loaded!(Decisions)
+    :ok
+  end
+
   describe "module structure" do
     test "module is loaded" do
       assert Code.ensure_loaded?(Decisions)
