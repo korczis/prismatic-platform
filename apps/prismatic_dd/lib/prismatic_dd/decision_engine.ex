@@ -299,8 +299,10 @@ defmodule PrismaticDd.DecisionEngine do
     evidence = list_evidence(decision_case_id)
     hypotheses = list_hypotheses(decision_case_id)
 
-    # Compute scorecard
-    score_attrs = ScoringEngine.compute(evidence)
+    # Compute scorecard using the current active weight profile — this is
+    # what makes the adaptive loop observable: every time a new outcome
+    # updates the weights, subsequent scoring picks them up automatically.
+    score_attrs = ScoringEngine.compute(evidence, current_weights("default"))
 
     # Determine version
     current_version =
@@ -655,6 +657,19 @@ defmodule PrismaticDd.DecisionEngine do
       dc ->
         evidence = dc.evidence_items || []
         hypotheses = dc.hypotheses || []
+
+        # Inject adaptive weights from the current active profile unless
+        # the caller passed explicit :scoring_opts. This is the bridge
+        # that actually makes the feedback loop observable on new runs:
+        # every outcome that updated the weights now affects the next
+        # pipeline invocation without the caller having to remember.
+        opts =
+          if Keyword.has_key?(opts, :scoring_opts) do
+            opts
+          else
+            profile = Keyword.get(opts, :weight_profile, "default")
+            Keyword.put(opts, :scoring_opts, current_weights(profile))
+          end
 
         pipeline_fn =
           if Keyword.get(opts, :bootstrap, false) do
