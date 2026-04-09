@@ -227,68 +227,62 @@ defmodule PrismaticWeb.Kernel.LLMProvider do
     }
   end
 
-  defp check_backend_config(backend_name) do
+  @doc false
+  # Exposed (@doc false) for regression tests in
+  # test/prismatic_web/kernel/llm_provider_test.exs that pin the
+  # placeholder-rejection contract. Not part of the public API.
+  def check_backend_config(backend_name) do
     case backend_name do
-      :openai ->
-        if Application.get_env(:prismatic_web, :openai)[:api_key] do
-          :configured
-        else
-          :missing
-        end
-
-      :anthropic ->
-        if Application.get_env(:prismatic_web, :anthropic)[:api_key] do
-          :configured
-        else
-          :missing
-        end
-
-      :ollama ->
-        if Application.get_env(:prismatic_web, :ollama)[:base_url] do
-          :configured
-        else
-          :missing
-        end
-
-      :gemini ->
-        if Application.get_env(:prismatic_web, :gemini)[:api_key] do
-          :configured
-        else
-          :missing
-        end
-
-      :together ->
-        if Application.get_env(:prismatic_web, :together)[:api_key] do
-          :configured
-        else
-          :missing
-        end
-
-      :groq ->
-        if Application.get_env(:prismatic_web, :groq)[:api_key] do
-          :configured
-        else
-          :missing
-        end
-
-      :mistral ->
-        if Application.get_env(:prismatic_web, :mistral)[:api_key] do
-          :configured
-        else
-          :missing
-        end
-
-      _ ->
-        # For unknown backends, check if config exists
-        if Application.get_env(:prismatic_web, backend_name) do
-          :configured
-        else
-          :missing
-        end
+      :openai -> api_key_status(:openai)
+      :anthropic -> api_key_status(:anthropic)
+      :gemini -> api_key_status(:gemini)
+      :together -> api_key_status(:together)
+      :groq -> api_key_status(:groq)
+      :mistral -> api_key_status(:mistral)
+      :ollama -> ollama_status()
+      _ -> unknown_backend_status(backend_name)
     end
   rescue
-    _ -> :invalid
+    e in [ArgumentError, KeyError, FunctionClauseError] ->
+      Logger.warning("check_backend_config(#{inspect(backend_name)}) failed: #{inspect(e)}")
+      :invalid
   end
+
+  defp api_key_status(provider) do
+    config = Application.get_env(:prismatic_web, provider) || []
+    if api_key_configured?(Keyword.get(config, :api_key)), do: :configured, else: :missing
+  end
+
+  defp ollama_status do
+    config = Application.get_env(:prismatic_web, :ollama) || []
+    if Keyword.get(config, :base_url), do: :configured, else: :missing
+  end
+
+  defp unknown_backend_status(backend_name) do
+    if Application.get_env(:prismatic_web, backend_name), do: :configured, else: :missing
+  end
+
+  # An api_key is considered configured only when it is a non-empty string
+  # AND not one of the dev placeholder values that several config files
+  # default to (e.g. "test-gemini-key-for-development"). Without this guard
+  # `check_*_config/0` lies about Gemini/Anthropic/Groq/etc. being configured
+  # whenever the corresponding env var is unset, because the dev fallback
+  # makes the value truthy.
+  @placeholder_patterns [
+    ~r/^test-.+-key/i,
+    ~r/-for-development$/i,
+    ~r/^sk-ant-test-/i,
+    ~r/^sk-test-/i,
+    ~r/^gsk_test-/,
+    ~r/^changeme$/i,
+    ~r/^your[-_]/i
+  ]
+
+  defp api_key_configured?(value) when is_binary(value) and value != "" do
+    not Enum.any?(@placeholder_patterns, &Regex.match?(&1, value))
+  end
+
+  defp api_key_configured?(_), do: false
 
   defp get_backend_status(backend_name) do
     # Check if there's a process/GenServer for this backend
@@ -415,27 +409,16 @@ defmodule PrismaticWeb.Kernel.LLMProvider do
   end
 
   # Configuration check functions
-  defp check_openai_config do
-    case Application.get_env(:prismatic_web, :openai) do
+  defp check_openai_config, do: check_provider_api_key(:openai)
+  defp check_anthropic_config, do: check_provider_api_key(:anthropic)
+
+  defp check_provider_api_key(provider) do
+    case Application.get_env(:prismatic_web, provider) do
       nil ->
         {:error, :not_configured}
 
       config ->
-        if Keyword.get(config, :api_key) do
-          :ok
-        else
-          {:error, :missing_api_key}
-        end
-    end
-  end
-
-  defp check_anthropic_config do
-    case Application.get_env(:prismatic_web, :anthropic) do
-      nil ->
-        {:error, :not_configured}
-
-      config ->
-        if Keyword.get(config, :api_key) do
+        if api_key_configured?(Keyword.get(config, :api_key)) do
           :ok
         else
           {:error, :missing_api_key}
@@ -470,59 +453,9 @@ defmodule PrismaticWeb.Kernel.LLMProvider do
     end
   end
 
-  defp check_gemini_config do
-    case Application.get_env(:prismatic_web, :gemini) do
-      nil ->
-        {:error, :not_configured}
+  defp check_gemini_config, do: check_provider_api_key(:gemini)
+  defp check_together_config, do: check_provider_api_key(:together)
+  defp check_groq_config, do: check_provider_api_key(:groq)
 
-      config ->
-        if Keyword.get(config, :api_key) do
-          :ok
-        else
-          {:error, :missing_api_key}
-        end
-    end
-  end
-
-  defp check_together_config do
-    case Application.get_env(:prismatic_web, :together) do
-      nil ->
-        {:error, :not_configured}
-
-      config ->
-        if Keyword.get(config, :api_key) do
-          :ok
-        else
-          {:error, :missing_api_key}
-        end
-    end
-  end
-
-  defp check_groq_config do
-    case Application.get_env(:prismatic_web, :groq) do
-      nil ->
-        {:error, :not_configured}
-
-      config ->
-        if Keyword.get(config, :api_key) do
-          :ok
-        else
-          {:error, :missing_api_key}
-        end
-    end
-  end
-
-  defp check_mistral_config do
-    case Application.get_env(:prismatic_web, :mistral) do
-      nil ->
-        {:error, :not_configured}
-
-      config ->
-        if Keyword.get(config, :api_key) do
-          :ok
-        else
-          {:error, :missing_api_key}
-        end
-    end
-  end
+  defp check_mistral_config, do: check_provider_api_key(:mistral)
 end
