@@ -46,10 +46,10 @@ defmodule Prismatic.Societies.Orchestrator do
 
   import Ecto.Query, only: [limit: 2]
 
-  alias Prismatic.Runtime.Adapter, as: RuntimeAdapter
   alias Prismatic.Repo
+  alias Prismatic.Runtime.Adapter, as: RuntimeAdapter
   alias Prismatic.Societies.Schema.{Society, SocietyTask}
-  alias Prismatic.Societies.{TechTeam, BlackboardBridge}
+  alias Prismatic.Societies.{BlackboardBridge, TechTeam}
 
   @type task_id :: binary()
   @type society_type :: atom()

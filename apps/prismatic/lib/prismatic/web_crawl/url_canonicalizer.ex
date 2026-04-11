@@ -294,7 +294,7 @@ defmodule Prismatic.WebCrawl.UrlCanonicalizer do
       iex>   domain_pattern: "^[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9]*(\\.[a-zA-Z]{2,})+$",
       iex>   ipv4_pattern: "^\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}$",
       iex>   ipv6_pattern: "^\\[([0-9a-fA-F:]+)\\]$",
-      iex>   port_range: %{min: 1, max: 65535},
+      iex>   port_range: %{min: 1, max: 65_535},
       iex>   max_url_length: %{
       iex>     recommended: 2083,
       iex>     reason: "IE limit, widely respected",
@@ -302,7 +302,7 @@ defmodule Prismatic.WebCrawl.UrlCanonicalizer do
       iex>   }
       iex> }
       iex> validation_patterns.port_range.max
-      65535
+      65_535
 
       iex> # Common URL normalization edge cases
       iex> edge_cases = %{

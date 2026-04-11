@@ -40,7 +40,7 @@ defmodule Prismatic.Orchestrator.StepRunner do
   use GenServer
   require Logger
 
-  alias Prismatic.Orchestrator.{Job, IRExecutor, PVMExecutor}
+  alias Prismatic.Orchestrator.{IRExecutor, Job, PVMExecutor}
 
   @task_supervisor Prismatic.Orchestrator.StepRunner.TaskSupervisor
   @default_timeout 30_000

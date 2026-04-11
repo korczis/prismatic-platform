@@ -65,11 +65,11 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator do
   require Logger
 
   alias Prismatic.Orchestration.UnifiedOrchestrator.{
+    DashboardManager,
+    ExecutionEngine,
     MissionAnalyzer,
     StrategicPlanner,
-    TacticalPlanner,
-    ExecutionEngine,
-    DashboardManager
+    TacticalPlanner
   }
 
   @typedoc "Mission scope classification"

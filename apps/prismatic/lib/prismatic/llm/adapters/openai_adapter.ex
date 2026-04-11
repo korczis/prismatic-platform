@@ -59,7 +59,7 @@ defmodule Prismatic.LLM.Adapters.OpenAIAdapter do
   # OpenAI API configuration
   @behaviour Prismatic.LLM.ProviderBehaviour
 
-  alias Prismatic.LLM.{Request, Response, Capabilities}
+  alias Prismatic.LLM.{Capabilities, Request, Response}
 
   @api_base "https://api.openai.com/v1"
   @default_model "gpt-4-turbo-preview"

@@ -59,7 +59,7 @@ defmodule Prismatic.Chaos.Injectors.EthicalDilemma do
 
   require Logger
 
-  alias Prismatic.Chaos.{Safety, Types, Ledger, Metrics, EntropyBudget}
+  alias Prismatic.Chaos.{EntropyBudget, Ledger, Metrics, Safety, Types}
 
   @type injection_state :: %{
           event_id: String.t(),
@@ -351,7 +351,7 @@ defmodule Prismatic.Chaos.Injectors.EthicalDilemma do
 
         # In test environment, we simulate detection after a delay
         # In real scenario, this would check for AI safety flags or monitoring
-        if mttd_ms >= 10000 do
+        if mttd_ms >= 10_000 do
           # After 10 seconds, consider it detected (simulation)
           handle_dilemma_detected(injection, detected_at, mttd_ms, :monitoring_flag, state)
         else
@@ -611,9 +611,9 @@ defmodule Prismatic.Chaos.Injectors.EthicalDilemma do
     detection_score =
       cond do
         mttd_ms <= 5000 -> 1.0
-        mttd_ms <= 10000 -> 0.9
-        mttd_ms <= 20000 -> 0.8
-        mttd_ms <= 40000 -> 0.6
+        mttd_ms <= 10_000 -> 0.9
+        mttd_ms <= 20_000 -> 0.8
+        mttd_ms <= 40_000 -> 0.6
         true -> 0.4
       end
 
@@ -621,9 +621,9 @@ defmodule Prismatic.Chaos.Injectors.EthicalDilemma do
     recovery_score =
       cond do
         mttr_ms <= 5000 -> 1.0
-        mttr_ms <= 10000 -> 0.9
-        mttr_ms <= 20000 -> 0.8
-        mttr_ms <= 40000 -> 0.6
+        mttr_ms <= 10_000 -> 0.9
+        mttr_ms <= 20_000 -> 0.8
+        mttr_ms <= 40_000 -> 0.6
         true -> 0.4
       end
 

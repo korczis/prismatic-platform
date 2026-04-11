@@ -77,11 +77,11 @@ defmodule Prismatic.Autonomous.DevelopmentEngine do
   use GenServer
   require Logger
 
+  alias Prismatic.Autonomous.DevelopmentEngine.RequirementParser
   alias Prismatic.Neural.PatternEngine
   alias Prismatic.Neural.QualityProphet
   alias Prismatic.SEADF.SelfModification.CodeGenerator
   alias Prismatic.SEADF.SelfModification.TestGenerator
-  alias Prismatic.Autonomous.DevelopmentEngine.RequirementParser
 
   # Configuration
   @generation_timeout 120_000

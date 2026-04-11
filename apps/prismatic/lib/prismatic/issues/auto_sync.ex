@@ -13,7 +13,7 @@ defmodule Prismatic.Issues.AutoSync do
   - `GITLAB_ENABLED` - Enable/disable GitLab integration (default: "true")
   - `GITLAB_AUTO_SYNC` - Enable auto-sync (default: "true")
   - `GITLAB_AUTO_SYNC_ON_COMPLETION` - Sync on issue completion (default: "true")
-  - `GITLAB_SYNC_INTERVAL` - Sync interval in ms (default: 300000 = 5 min)
+  - `GITLAB_SYNC_INTERVAL` - Sync interval in ms (default: 300_000 = 5 min)
 
   ## Usage
 

@@ -57,7 +57,7 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
   use GenServer
   require Logger
 
-  alias Prismatic.{Blackboard, Analytics.TelemetryAggregator, HealthMonitor, ApplicationRegistry}
+  alias Prismatic.{Analytics.TelemetryAggregator, ApplicationRegistry, Blackboard, HealthMonitor}
 
   # Generate intelligence frames every 3 seconds
   @interval 3_000

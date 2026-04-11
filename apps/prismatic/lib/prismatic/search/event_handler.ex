@@ -44,17 +44,11 @@ defmodule Prismatic.Search.EventHandler do
   use GenServer
   require Logger
 
-  alias Prismatic.Search.Events
   alias Prismatic.Embeddings.Batch
   alias Prismatic.Embeddings.Client, as: EmbeddingsClient
+  alias Prismatic.Search.Events
 
-  alias Prismatic.Search.Indexes.{
-    MCPBlackboard,
-    MCPTools,
-    MCPExecutions,
-    Societies,
-    LLMMemory
-  }
+  alias Prismatic.Search.Indexes.{LLMMemory, MCPBlackboard, MCPExecutions, MCPTools, Societies}
 
   @default_batch_size 100
   @default_flush_interval :timer.seconds(30)

@@ -56,8 +56,8 @@ defmodule Prismatic.Evidence.Events do
 
   require Logger
 
-  alias Prismatic.Evidence.{Node, Relation, Graph}
   alias Prismatic.Blackboard
+  alias Prismatic.Evidence.{Graph, Node, Relation}
 
   @pubsub Prismatic.PubSub
 

@@ -82,7 +82,7 @@ defmodule Prismatic.Evidence.Graph do
 
   require Logger
 
-  alias Prismatic.Evidence.{Node, Relation, Vault, Snapshot}
+  alias Prismatic.Evidence.{Node, Relation, Snapshot, Vault}
 
   @type graph_id :: binary()
   @type node_id :: binary()

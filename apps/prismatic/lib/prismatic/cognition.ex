@@ -67,8 +67,8 @@ defmodule Prismatic.Cognition do
   alias Prismatic.Repo
 
   # Integration seams - these will be implemented as we build the system
-  alias Prismatic.Societies
   alias Prismatic.Blackboard
+  alias Prismatic.Societies
 
   @type entity_type :: :agent | :society | :blackboard
   @type entity_id :: binary() | String.t()
@@ -517,7 +517,7 @@ defmodule Prismatic.Cognition do
   @spec replay(term(), term(), term(), term()) :: term()
   def replay(entity_type, entity_id, target_time, _opts \\ []) do
     # Get all events up to target time
-    {:ok, events} = history(entity_type, entity_id, to: target_time, limit: 10000)
+    {:ok, events} = history(entity_type, entity_id, to: target_time, limit: 10_000)
 
     # Reconstruct state by applying events chronologically
     initial_state = get_initial_state(entity_type, entity_id, target_time)
@@ -1224,7 +1224,7 @@ defmodule Prismatic.Cognition do
 
   defp duration_to_seconds(:minute), do: 60
   defp duration_to_seconds(:hour), do: 3600
-  defp duration_to_seconds(:day), do: 86400
+  defp duration_to_seconds(:day), do: 86_400
   defp duration_to_seconds(:week), do: 604_800
   defp duration_to_seconds(seconds) when is_integer(seconds), do: seconds
 

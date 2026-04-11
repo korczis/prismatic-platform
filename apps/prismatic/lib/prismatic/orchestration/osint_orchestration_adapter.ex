@@ -49,9 +49,9 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
   **No Mock Execution**: All OSINT operations use real agent coordination via canonical orchestration.
   """
 
-  alias Prismatic.Orchestration.Session
-  alias Prismatic.Orchestration.Job
   alias Prismatic.Orchestration.Artifact
+  alias Prismatic.Orchestration.Job
+  alias Prismatic.Orchestration.Session
 
   require Logger
 

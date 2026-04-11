@@ -41,7 +41,7 @@ defmodule Prismatic.Orchestration.Artifact do
   require Logger
 
   # Required for invariant validation
-  alias Prismatic.Orchestration.{Session, Job}
+  alias Prismatic.Orchestration.{Job, Session}
 
   @enforce_keys [:id, :session_id, :kind, :payload, :timestamp]
   defstruct [

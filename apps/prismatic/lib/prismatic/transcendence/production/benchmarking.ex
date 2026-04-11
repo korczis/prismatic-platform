@@ -1854,7 +1854,7 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
       execution_time < 1000 and error_rate < 1.0 -> :excellent
       execution_time < 3000 and error_rate < 2.0 -> :good
       execution_time < 5000 and error_rate < 5.0 -> :fair
-      execution_time < 10000 and error_rate < 10.0 -> :poor
+      execution_time < 10_000 and error_rate < 10.0 -> :poor
       true -> :critical
     end
   end

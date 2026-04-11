@@ -36,9 +36,9 @@ defmodule Prismatic.DecisionBridge do
 
   require Logger
 
-  alias PrismaticIntelligence.Types.Hypothesis
-  alias PrismaticIntelligence.Decision.Coordinator
   alias Prismatic.DecisionBridge.DILWrapper
+  alias PrismaticIntelligence.Decision.Coordinator
+  alias PrismaticIntelligence.Types.Hypothesis
 
   @spec from_osint(map(), map()) :: {:ok, map()} | {:error, term()}
   @doc """

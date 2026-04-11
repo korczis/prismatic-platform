@@ -57,7 +57,7 @@ defmodule Prismatic.Validation.Adapters.ReferenceNablaAdapter do
 
   require Logger
 
-  alias __MODULE__.{Parser, EpistemicChecker}
+  alias __MODULE__.{EpistemicChecker, Parser}
 
   @type claim :: {subject :: String.t(), modality :: atom(), proposition :: String.t()}
   @type state :: %{

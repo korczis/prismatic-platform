@@ -49,7 +49,7 @@ defmodule Prismatic.Chaos.Injectors.ProcessKill do
 
   require Logger
 
-  alias Prismatic.Chaos.{Safety, Types, Ledger, Metrics, EntropyBudget}
+  alias Prismatic.Chaos.{EntropyBudget, Ledger, Metrics, Safety, Types}
 
   @type injection_state :: %{
           event_id: String.t(),
@@ -504,7 +504,7 @@ defmodule Prismatic.Chaos.Injectors.ProcessKill do
         mttr_ms <= 1000 -> 1.0
         mttr_ms <= 3000 -> 0.9
         mttr_ms <= 5000 -> 0.8
-        mttr_ms <= 10000 -> 0.6
+        mttr_ms <= 10_000 -> 0.6
         true -> 0.4
       end
 

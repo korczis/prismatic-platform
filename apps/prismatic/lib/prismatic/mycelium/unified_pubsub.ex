@@ -125,7 +125,7 @@ defmodule Prismatic.Mycelium.UnifiedPubSub do
 
   require Logger
 
-  alias Prismatic.Mycelium.{Signals, MCPBridge}
+  alias Prismatic.Mycelium.{MCPBridge, Signals}
 
   # ============================================================================
   # TOPIC HIERARCHY DEFINITIONS

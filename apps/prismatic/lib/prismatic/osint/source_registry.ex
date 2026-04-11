@@ -320,7 +320,7 @@ defmodule Prismatic.OSINT.SourceRegistry do
   ## Examples
 
       stats = get_stats()
-      # => %{source_count: 20000, domain_count: 5000, avg_quality: 0.72}
+      # => %{source_count: 20_000, domain_count: 5000, avg_quality: 0.72}
   """
   @spec get_stats() :: map()
   def get_stats do

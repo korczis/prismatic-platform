@@ -382,7 +382,7 @@ defmodule Prismatic.MCP.Tools do
             description: "Ping timeout in milliseconds",
             default: 5000,
             minimum: 100,
-            maximum: 30000
+            maximum: 30_000
           }
         },
         required: ["agent_id"],
@@ -685,7 +685,7 @@ defmodule Prismatic.MCP.Tools do
           timeout_ms: %{
             type: "integer",
             description: "Execution timeout in milliseconds",
-            default: 30000,
+            default: 30_000,
             minimum: 1000,
             maximum: 300_000
           },

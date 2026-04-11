@@ -29,8 +29,8 @@ defmodule PrismaticCrisisIntelligence.IntelligenceStream do
 
   use GenServer
 
-  alias PrismaticOsintCore.ToolRegistry
   alias PrismaticCrisisIntelligence.CrisisPredictor
+  alias PrismaticOsintCore.ToolRegistry
 
   require Logger
 

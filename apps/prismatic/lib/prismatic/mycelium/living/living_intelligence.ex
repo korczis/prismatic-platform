@@ -91,12 +91,12 @@ defmodule Prismatic.Mycelium.Living.LivingIntelligence do
   require Logger
 
   alias Prismatic.Mycelium.Living.{
+    AgentSwarm,
+    FormalLayer,
     Introspection,
     LiveAST,
-    SelfEvolution,
-    AgentSwarm,
     MendelIREvolution,
-    FormalLayer
+    SelfEvolution
   }
 
   @vsn "1.0.0"

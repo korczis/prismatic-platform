@@ -28,10 +28,10 @@ defmodule Prismatic.OSINT.SyncValidator do
 
       %{
         status: :ok | :error | :warning,
-        postgresql: %{count: 27332, sample_ids: [...]},
-        meilisearch: %{count: 27332, sample_ids: [...]},
+        postgresql: %{count: 27_332, sample_ids: [...]},
+        meilisearch: %{count: 27_332, sample_ids: [...]},
         validation: %{
-          matches: 27332,
+          matches: 27_332,
           mismatches: 0,
           missing_in_meilisearch: [],
           missing_in_postgresql: [],
@@ -71,7 +71,7 @@ defmodule Prismatic.OSINT.SyncValidator do
   ## Examples
 
       iex> SyncValidator.validate_full_sync()
-      {:ok, %{status: :ok, validation: %{matches: 27332, mismatches: 0}}}
+      {:ok, %{status: :ok, validation: %{matches: 27_332, mismatches: 0}}}
 
       iex> SyncValidator.validate_full_sync(detailed: true, sample_size: 1000)
       {:ok, %{status: :ok, ...}}

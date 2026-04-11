@@ -46,9 +46,9 @@ defmodule Prismatic.SEADF.FileWatcher do
   use GenServer
   require Logger
 
+  alias Prismatic.MCP.Blackboard
   alias Prismatic.SEADF.Level3SelfHealing
   alias Prismatic.SEADF.QualityGuardian
-  alias Prismatic.MCP.Blackboard
 
   # Configuration
   # 2 seconds debounce

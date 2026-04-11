@@ -78,8 +78,8 @@ defmodule Prismatic.SessionContext.MycelialCoordinator do
   """
 
   require Logger
+  alias Prismatic.Mycelium.{AgentSociety, Signals}
   alias Prismatic.SessionContext
-  alias Prismatic.Mycelium.{Signals, AgentSociety}
   alias PrismaticBlackboard.MCP.Client, as: MCPClient
 
   ## Investigation Lifecycle

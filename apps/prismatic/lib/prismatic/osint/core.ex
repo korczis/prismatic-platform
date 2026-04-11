@@ -61,10 +61,10 @@ defmodule Prismatic.OSINT.Core do
 
   require Logger
 
+  alias Prismatic.Detection.Universal
+  alias Prismatic.OSINT.{Fulltext, Graph, InvestigationOrchestrator, SignalProcessor}
   alias Prismatic.SessionContext
   alias Prismatic.SessionContext.MycelialCoordinator
-  alias Prismatic.Detection.Universal
-  alias Prismatic.OSINT.{InvestigationOrchestrator, SignalProcessor, Fulltext, Graph}
 
   @type investigation_type ::
           :email | :url | :domain | :ip | :phone | :generic

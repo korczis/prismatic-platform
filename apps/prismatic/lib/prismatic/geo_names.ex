@@ -55,7 +55,7 @@ defmodule Prismatic.GeoNames do
   """
 
   require Logger
-  alias Prismatic.GeoNames.{Loader, Query, Enrichment, Schema}
+  alias Prismatic.GeoNames.{Enrichment, Loader, Query, Schema}
 
   @type coordinates :: {latitude :: float(), longitude :: float()}
   @type feature_class :: String.t()
@@ -271,7 +271,7 @@ defmodule Prismatic.GeoNames do
 
   ## Examples
 
-      {:ok, feature} = GeoNames.get_by_geoname_id(3067696)
+      {:ok, feature} = GeoNames.get_by_geoname_id(3_067_696)
       # => {:ok, %Schema{name: "Prague", ...}}
   """
   @spec get_by_geoname_id(integer()) :: {:ok, Schema.t()} | {:error, :not_found}

@@ -60,9 +60,9 @@ defmodule Prismatic.OSINT.SignalProcessor do
 
   require Logger
 
+  alias Prismatic.Detection.Signal
   alias Prismatic.SessionContext
   alias Prismatic.SessionContext.MycelialCoordinator
-  alias Prismatic.Detection.Signal
 
   @type signal_batch_options :: [
           batch_size: pos_integer(),

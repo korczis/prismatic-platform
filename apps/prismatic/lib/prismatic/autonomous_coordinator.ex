@@ -105,8 +105,8 @@ defmodule Prismatic.AutonomousCoordinator do
   use GenServer
   require Logger
 
-  alias Prismatic.Autonomous.GitLabIntegration
   alias Prismatic.Autonomous.AIADOrchestrator
+  alias Prismatic.Autonomous.GitLabIntegration
 
   # Version for hot-swap upgrades
   @vsn "1.0.0"

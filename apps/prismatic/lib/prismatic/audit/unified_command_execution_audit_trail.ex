@@ -24,10 +24,10 @@ defmodule Prismatic.Audit.UnifiedCommandExecutionAuditTrail do
   require Logger
   import Ecto.Query, warn: false
 
-  alias Prismatic.Repo
+  alias Phoenix.PubSub
   alias Prismatic.Audit.ExecutionContext
   alias Prismatic.Audit.Schemas.CommandExecutionRecord
-  alias Phoenix.PubSub
+  alias Prismatic.Repo
 
   @table_name :command_audit_trail
   @pubsub_topic "audit:command"

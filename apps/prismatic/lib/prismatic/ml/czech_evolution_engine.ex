@@ -82,7 +82,7 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
   @mutation_rate 0.1
   # Crossover rate for genetic algorithms
   @crossover_rate 0.7
-  # @performance_history_limit 10000 # Keep last 10k performance records
+  # @performance_history_limit 10_000 # Keep last 10k performance records
 
   # ETS tables
   @evolution_state_table :czech_evolution_state

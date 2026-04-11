@@ -38,8 +38,8 @@ defmodule Prismatic.Investigations.Events.EventStore do
 
   require Logger
   import Ecto.Query
-  alias Prismatic.Repo
   alias Prismatic.Investigations.Events.CaseEvent
+  alias Prismatic.Repo
 
   @type case_id :: String.t()
   @type event :: %{

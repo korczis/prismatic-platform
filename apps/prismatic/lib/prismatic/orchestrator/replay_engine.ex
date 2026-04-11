@@ -94,7 +94,7 @@ defmodule Prismatic.Orchestrator.ReplayEngine do
   require Logger
 
   alias Prismatic.ErrorLedger.Event
-  alias Prismatic.Orchestrator.{EventStreamingAdapter, SnapshotManager, Session, Job, Artifact}
+  alias Prismatic.Orchestrator.{Artifact, EventStreamingAdapter, Job, Session, SnapshotManager}
 
   @type replay_result :: %{
           session: Session.t(),

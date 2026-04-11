@@ -61,13 +61,13 @@ defmodule Prismatic.VisitorIntelligence.Telemetry do
   use GenServer
   require Logger
 
+  # PerformanceIntelligence - defined below as submodule
   alias Prismatic.VisitorIntelligence.Telemetry.{
+    BehaviorAnalyzer,
     AnalyticsEngine,
     AnomalyDetector,
-    StreamProcessor,
     MetricsStore,
-    # PerformanceIntelligence - defined below as submodule
-    BehaviorAnalyzer
+    StreamProcessor
   }
 
   # Note: Nx import commented out - ML features are stubs
@@ -995,7 +995,7 @@ defmodule Prismatic.VisitorIntelligence.Telemetry do
   defp get_dashboard_summary(_workspace_id, _time_range, _state),
     do: %{status: :healthy, score: 8.7}
 
-  defp get_key_metrics(_workspace_id, _time_range, _state), do: %{requests: 12500, errors: 23}
+  defp get_key_metrics(_workspace_id, _time_range, _state), do: %{requests: 12_500, errors: 23}
   defp get_recent_anomalies(_workspace_id, _time_range, _state), do: []
   defp get_ml_predictions(_workspace_id, _state), do: %{next_hour_load: 1350}
   defp get_behavioral_insights(_workspace_id, _state), do: %{engagement_trend: :increasing}

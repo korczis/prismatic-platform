@@ -70,7 +70,7 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrate do
   use GenServer
   require Logger
 
-  alias Prismatic.Mycelium.{EventRouter, CrossDomainAnalyzer, Signals}
+  alias Prismatic.Mycelium.{CrossDomainAnalyzer, EventRouter, Signals}
 
   @vsn "1.0.0"
 
@@ -674,7 +674,7 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrate do
   end
 
   defp calculate_cutoff_time(:last_day) do
-    DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -86400, :second)
+    DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -86_400, :second)
   end
 
   @spec filter_events_by_time(:queue.queue(), DateTime.t()) :: [event()]

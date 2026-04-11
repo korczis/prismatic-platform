@@ -326,7 +326,7 @@ defmodule Prismatic.Crypto.Signer do
   @spec generate_rsa_keypair(non_neg_integer()) :: {:ok, keypair()} | {:error, term()}
   defp generate_rsa_keypair(bits) when bits in [2048, 4096] do
     # Generate RSA keypair using :public_key
-    private_key = :public_key.generate_key({:rsa, bits, 65537})
+    private_key = :public_key.generate_key({:rsa, bits, 65_537})
     public_key = extract_rsa_public_key(private_key)
 
     keypair = %{

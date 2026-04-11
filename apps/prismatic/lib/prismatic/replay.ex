@@ -45,8 +45,8 @@ defmodule Prismatic.Replay do
   import Ecto.Query, warn: false
   require Logger
 
-  alias Prismatic.Repo
   alias Prismatic.Prompts.{QueueItem, QueueRun}
+  alias Prismatic.Repo
 
   @type step_state :: :started | :step | :result
   @type timeline_status :: :running | :completed | :failed

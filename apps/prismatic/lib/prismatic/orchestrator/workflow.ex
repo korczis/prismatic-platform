@@ -85,7 +85,7 @@ defmodule Prismatic.Orchestrator.Workflow do
           execution_context: map()
         }
 
-  alias Prismatic.Orchestrator.{WorkflowStep, DeterministicUUID}
+  alias Prismatic.Orchestrator.{DeterministicUUID, WorkflowStep}
 
   @doc """
   Create new workflow from definition map.

@@ -102,19 +102,19 @@ defmodule Prismatic.OSINT.Orchestrator do
       iex> investigation_options = %{
       iex>   minimal: %{
       iex>     detectors: [:basic],
-      iex>     timeout_ms: 10000,
+      iex>     timeout_ms: 10_000,
       iex>     parallel: false,
       iex>     cache_ttl: 300
       iex>   },
       iex>   standard: %{
       iex>     detectors: [:basic, :reputation],
-      iex>     timeout_ms: 30000,
+      iex>     timeout_ms: 30_000,
       iex>     parallel: true,
       iex>     cache_ttl: 600
       iex>   },
       iex>   comprehensive: %{
       iex>     detectors: [:basic, :reputation, :deep_scan, :historical],
-      iex>     timeout_ms: 120000,
+      iex>     timeout_ms: 120_000,
       iex>     parallel: true,
       iex>     cache_ttl: 1800
       iex>   }
@@ -127,17 +127,17 @@ defmodule Prismatic.OSINT.Orchestrator do
       iex>   real_time: %{
       iex>     poll_interval_ms: 1000,
       iex>     buffer_size: 100,
-      iex>     timeout_ms: 30000
+      iex>     timeout_ms: 30_000
       iex>   },
       iex>   batch: %{
       iex>     poll_interval_ms: 5000,
       iex>     buffer_size: 500,
-      iex>     timeout_ms: 300000
+      iex>     timeout_ms: 300_000
       iex>   },
       iex>   archive: %{
-      iex>     poll_interval_ms: 60000,
+      iex>     poll_interval_ms: 60_000,
       iex>     buffer_size: 1000,
-      iex>     timeout_ms: 3600000
+      iex>     timeout_ms: 3_600_000
       iex>   }
       iex> }
       iex> monitoring_config.real_time.poll_interval_ms
@@ -245,7 +245,7 @@ defmodule Prismatic.OSINT.Orchestrator do
       iex> error_recovery = %{
       iex>   circuit_breaker: %{
       iex>     failure_threshold: 5,
-      iex>     timeout_ms: 60000,
+      iex>     timeout_ms: 60_000,
       iex>     half_open_max_calls: 3,
       iex>     states: [:closed, :open, :half_open]
       iex>   },
@@ -284,7 +284,7 @@ defmodule Prismatic.OSINT.Orchestrator do
       iex>     processing_time_ms: 1250
       iex>   },
       iex>   completed_at: "2025-11-26T10:01:15Z",
-      iex>   duration_ms: 75000
+      iex>   duration_ms: 75_000
       iex> }
       iex> result_structure.detection_summary.total_signals
       2
@@ -298,7 +298,7 @@ defmodule Prismatic.OSINT.Orchestrator do
       iex>     correlation_enabled: true
       iex>   },
       iex>   intelligence_correlation: %{
-      iex>     temporal_window_ms: 300000,  # 5 minutes
+      iex>     temporal_window_ms: 300_000,  # 5 minutes
       iex>     similarity_threshold: 0.7,
       iex>     cross_reference_sources: ["internal_feeds", "external_apis"]
       iex>   },
@@ -319,9 +319,9 @@ defmodule Prismatic.OSINT.Orchestrator do
       iex>     concurrent_investigations: 25
       iex>   },
       iex>   latency: %{
-      iex>     p50_duration_ms: 12000,
-      iex>     p95_duration_ms: 45000,
-      iex>     p99_duration_ms: 85000
+      iex>     p50_duration_ms: 12_000,
+      iex>     p95_duration_ms: 45_000,
+      iex>     p99_duration_ms: 85_000
       iex>   },
       iex>   resource_utilization: %{
       iex>     cpu_percentage: 35,
@@ -359,7 +359,7 @@ defmodule Prismatic.OSINT.Orchestrator do
   """
 
   require Logger
-  alias Prismatic.{SessionContext, Detection.SignalProcessor}
+  alias Prismatic.{Detection.SignalProcessor, SessionContext}
 
   @type investigation_type :: :email | :domain | :ip | :phone | :ico
   @type investigation_options :: %{

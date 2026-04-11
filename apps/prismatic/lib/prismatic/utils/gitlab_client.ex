@@ -251,7 +251,7 @@ defmodule Prismatic.Utils.GitLabClient do
 
   ## Examples
 
-      {:ok, pipeline} = GitLabClient.get_pipeline(config, 12345)
+      {:ok, pipeline} = GitLabClient.get_pipeline(config, 12_345)
   """
   @spec get_pipeline(map(), pos_integer()) :: {:ok, map()} | {:error, term()}
   def get_pipeline(config, pipeline_id) when is_integer(pipeline_id) do
@@ -270,12 +270,12 @@ defmodule Prismatic.Utils.GitLabClient do
   - `pipeline_id` - Pipeline ID to monitor
   - `opts` - Options:
     - `:poll_interval` - Milliseconds between polls (default: 5000)
-    - `:timeout` - Maximum wait time in milliseconds (default: 1800000 = 30 minutes)
+    - `:timeout` - Maximum wait time in milliseconds (default: 1_800_000 = 30 minutes)
 
   ## Examples
 
-      {:ok, pipeline} = GitLabClient.wait_for_pipeline(config, 12345)
-      {:ok, pipeline} = GitLabClient.wait_for_pipeline(config, 12345, poll_interval: 10_000)
+      {:ok, pipeline} = GitLabClient.wait_for_pipeline(config, 12_345)
+      {:ok, pipeline} = GitLabClient.wait_for_pipeline(config, 12_345, poll_interval: 10_000)
   """
   @spec wait_for_pipeline(map(), pos_integer(), keyword()) :: {:ok, map()} | {:error, term()}
   def wait_for_pipeline(config, pipeline_id, opts \\ []) when is_integer(pipeline_id) do
@@ -320,7 +320,7 @@ defmodule Prismatic.Utils.GitLabClient do
 
   ## Examples
 
-      {:ok, pipeline} = GitLabClient.retry_pipeline(config, 12345)
+      {:ok, pipeline} = GitLabClient.retry_pipeline(config, 12_345)
   """
   @spec retry_pipeline(map(), pos_integer()) :: {:ok, map()} | {:error, term()}
   def retry_pipeline(config, pipeline_id) when is_integer(pipeline_id) do
@@ -340,7 +340,7 @@ defmodule Prismatic.Utils.GitLabClient do
 
   ## Examples
 
-      {:ok, pipeline} = GitLabClient.cancel_pipeline(config, 12345)
+      {:ok, pipeline} = GitLabClient.cancel_pipeline(config, 12_345)
   """
   @spec cancel_pipeline(map(), pos_integer()) :: {:ok, map()} | {:error, term()}
   def cancel_pipeline(config, pipeline_id) when is_integer(pipeline_id) do
@@ -360,7 +360,7 @@ defmodule Prismatic.Utils.GitLabClient do
 
   ## Examples
 
-      {:ok, jobs} = GitLabClient.get_pipeline_jobs(config, 12345)
+      {:ok, jobs} = GitLabClient.get_pipeline_jobs(config, 12_345)
   """
   @spec get_pipeline_jobs(map(), pos_integer()) :: {:ok, [map()]} | {:error, term()}
   def get_pipeline_jobs(config, pipeline_id) when is_integer(pipeline_id) do

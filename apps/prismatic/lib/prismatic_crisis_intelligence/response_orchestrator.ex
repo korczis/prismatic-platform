@@ -39,11 +39,7 @@ defmodule PrismaticCrisisIntelligence.ResponseOrchestrator do
 
   use GenServer
 
-  alias PrismaticCrisisIntelligence.{
-    BriefingGenerator,
-    AlertDispatcher,
-    PowerGraphIntegration
-  }
+  alias PrismaticCrisisIntelligence.{AlertDispatcher, BriefingGenerator, PowerGraphIntegration}
 
   # alias PrismaticCrisis.EmergencyEngine  # Module doesn't exist yet
 

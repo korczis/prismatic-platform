@@ -746,7 +746,7 @@ defmodule Prismatic.MCP.Exec do
             }
           }
         ],
-        estimated_total_duration_ms: 16000,
+        estimated_total_duration_ms: 16_000,
         execution_order: ["step_1", "step_2", "step_3"]
       }
 

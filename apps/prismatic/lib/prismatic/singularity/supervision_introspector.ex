@@ -352,7 +352,7 @@ defmodule Prismatic.Singularity.SupervisionIntrospector do
       {:ok, patterns} ->
         now = DateTime.utc_now()
         cutoff_1h = DateTime.add(now, -3600, :second)
-        cutoff_24h = DateTime.add(now, -86400, :second)
+        cutoff_24h = DateTime.add(now, -86_400, :second)
 
         patterns
         |> Enum.filter(fn p ->

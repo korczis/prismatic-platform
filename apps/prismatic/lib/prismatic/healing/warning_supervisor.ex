@@ -12,11 +12,11 @@ defmodule Prismatic.Healing.WarningSupervisor do
   require Logger
 
   alias Prismatic.Healing.{
+    HealthIntegration,
+    TelemetryErrorHandler,
     WarningAggregator,
     WarningLoggerBackend,
-    HealthIntegration,
-    WarningStore,
-    TelemetryErrorHandler
+    WarningStore
   }
 
   def start_link(opts) do

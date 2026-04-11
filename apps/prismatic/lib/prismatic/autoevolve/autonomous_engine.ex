@@ -40,13 +40,13 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
   use GenServer
   require Logger
 
-  alias Prismatic.Autoevolve.IssueScanner
-  alias Prismatic.Autoevolve.ScoringModel
-  alias Prismatic.Autoevolve.QualityGates
-  alias Prismatic.Autoevolve.GitLabWriteback
-  alias Prismatic.Autoevolve.RealityArtifacts
-  alias Prismatic.Autoevolve.InvariantEnforcer
   alias Prismatic.Autoevolve.FormalTypes
+  alias Prismatic.Autoevolve.GitLabWriteback
+  alias Prismatic.Autoevolve.InvariantEnforcer
+  alias Prismatic.Autoevolve.IssueScanner
+  alias Prismatic.Autoevolve.QualityGates
+  alias Prismatic.Autoevolve.RealityArtifacts
+  alias Prismatic.Autoevolve.ScoringModel
   # ObserverInterface is used for future observer pattern integration
   # alias Prismatic.Autoevolve.ObserverInterface
 

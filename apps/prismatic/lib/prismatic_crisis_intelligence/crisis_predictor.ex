@@ -1004,7 +1004,7 @@ defmodule PrismaticCrisisIntelligence.CrisisPredictor do
 
         # Convert variance to clustering score (inverse relationship)
         # Normalize
-        max(0.0, 1.0 - variance / 10000)
+        max(0.0, 1.0 - variance / 10_000)
       else
         0.0
       end

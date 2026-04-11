@@ -51,8 +51,8 @@ defmodule Prismatic.PVM.Replay do
 
   require Logger
 
-  alias Prismatic.PVM.{Compiler, Engine}
   alias Prismatic.IR
+  alias Prismatic.PVM.{Compiler, Engine}
 
   @type replay_result :: %{
           session_id: String.t(),

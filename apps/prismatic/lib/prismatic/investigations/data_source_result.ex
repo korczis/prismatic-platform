@@ -10,8 +10,8 @@ defmodule Prismatic.Investigations.DataSourceResult do
   import Ecto.Changeset
   import Ecto.Query
 
-  alias Prismatic.Repo
   alias Prismatic.Investigations.Investigation
+  alias Prismatic.Repo
 
   @type t :: %__MODULE__{}
 

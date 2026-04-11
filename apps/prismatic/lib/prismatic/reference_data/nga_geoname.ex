@@ -59,8 +59,8 @@ defmodule Prismatic.ReferenceData.NgaGeoname do
   import Ecto.Changeset
   import Ecto.Query
 
-  alias Prismatic.Repo
   alias Prismatic.ReferenceData.NgaGeoname
+  alias Prismatic.Repo
 
   @type t :: %__MODULE__{
           id: integer(),
@@ -772,7 +772,7 @@ defmodule Prismatic.ReferenceData.NgaGeoname do
 
       NgaGeoname.country_statistics()
       # => [
-      #   %{country_code: "CZ", feature_count: 50000, total_population: 10_000_000, ...},
+      #   %{country_code: "CZ", feature_count: 50_000, total_population: 10_000_000, ...},
       #   ...
       # ]
   """

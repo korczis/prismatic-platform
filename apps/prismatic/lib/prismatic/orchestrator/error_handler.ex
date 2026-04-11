@@ -48,7 +48,7 @@ defmodule Prismatic.Orchestrator.ErrorHandler do
       true
 
       iex> # Circuit breaker struct creation
-      iex> cb = %ErrorHandler{name: "test", failure_threshold: 5, recovery_time_ms: 60000, timeout_ms: 30000}
+      iex> cb = %ErrorHandler{name: "test", failure_threshold: 5, recovery_time_ms: 60_000, timeout_ms: 30_000}
       iex> cb.state
       :closed
 
@@ -150,8 +150,8 @@ defmodule Prismatic.Orchestrator.ErrorHandler do
   ## Options
 
     * `:failure_threshold` - Failures before opening circuit (default: 5)
-    * `:recovery_time_ms` - Time to wait before retry (default: 60000)
-    * `:timeout_ms` - Function execution timeout (default: 30000)
+    * `:recovery_time_ms` - Time to wait before retry (default: 60_000)
+    * `:timeout_ms` - Function execution timeout (default: 30_000)
 
   ## Returns
 

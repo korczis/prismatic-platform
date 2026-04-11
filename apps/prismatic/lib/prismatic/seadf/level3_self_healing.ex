@@ -83,8 +83,8 @@ defmodule Prismatic.SEADF.Level3SelfHealing do
   require Logger
 
   alias Prismatic.MCP.Blackboard
-  alias Prismatic.SEADF.QualityGuardian
   alias Prismatic.SEADF.EnhancedHealingCoordinator
+  alias Prismatic.SEADF.QualityGuardian
 
   # Configuration
   # 5 second monitoring interval (sub-10s response)

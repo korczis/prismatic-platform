@@ -41,7 +41,7 @@ defmodule Prismatic.Evidence.Ingestor do
   ## Phase 2.2 - 7 Architectural Pillars Integration
   """
 
-  alias Prismatic.Evidence.{Node, Relation, Graph}
+  alias Prismatic.Evidence.{Graph, Node, Relation}
 
   require Logger
 

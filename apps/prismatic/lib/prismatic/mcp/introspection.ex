@@ -173,7 +173,7 @@ defmodule Prismatic.MCP.Introspection do
           name: Prismatic.MCP.Introspection,
           pid: #PID<...>,
           state_summary: %{module_count: 450, cache_size: 1024},
-          memory: 12345
+          memory: 12_345
         },
         ...
       ]}
@@ -193,7 +193,7 @@ defmodule Prismatic.MCP.Introspection do
         pid: #PID<...>,
         registered_name: Prismatic.MCP.Introspection,
         current_function: {:gen_server, :loop, 7},
-        memory: 12345,
+        memory: 12_345,
         message_queue_len: 0,
         links: [#PID<...>],
         monitors: []

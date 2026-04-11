@@ -30,7 +30,7 @@ defmodule Prismatic.MCP.Exec.Server do
 
   @vsn "1.0.0"
 
-  alias Prismatic.MCP.{Tools, Exec}
+  alias Prismatic.MCP.{Exec, Tools}
 
   @type execution_request :: %{
           tool_name: String.t(),

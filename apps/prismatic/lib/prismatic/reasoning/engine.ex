@@ -44,12 +44,12 @@ defmodule Prismatic.Reasoning.Engine do
   alias Prismatic.Mycelium.EpistemicGraph.Node
 
   alias Prismatic.Reasoning.{
+    AbductiveReasoner,
+    CoherenceCalculator,
     ConfidencePropagator,
     ContradictionDetector,
     DeductiveReasoner,
-    InductiveReasoner,
-    AbductiveReasoner,
-    CoherenceCalculator
+    InductiveReasoner
   }
 
   require Logger

@@ -59,8 +59,8 @@ defmodule Prismatic.Chaos.Injectors.DataCorrupt do
 
   require Logger
 
-  alias Prismatic.Chaos.{Safety, Types, Ledger, Metrics, EntropyBudget}
   alias Prismatic.Blackboard
+  alias Prismatic.Chaos.{EntropyBudget, Ledger, Metrics, Safety, Types}
 
   @type injection_state :: %{
           event_id: String.t(),
@@ -710,8 +710,8 @@ defmodule Prismatic.Chaos.Injectors.DataCorrupt do
       cond do
         mttd_ms <= 1000 -> 1.0
         mttd_ms <= 5000 -> 0.9
-        mttd_ms <= 10000 -> 0.8
-        mttd_ms <= 30000 -> 0.6
+        mttd_ms <= 10_000 -> 0.8
+        mttd_ms <= 30_000 -> 0.6
         true -> 0.4
       end
 

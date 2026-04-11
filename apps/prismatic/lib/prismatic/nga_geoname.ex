@@ -138,7 +138,7 @@ defmodule Prismatic.NGAGeoname do
   ## Examples
 
       iex> changeset(%NGAGeoname{}, %{
-      ...>   feature_id: 3067696,
+      ...>   feature_id: 3_067_696,
       ...>   name: "Prague",
       ...>   latitude: 50.0755,
       ...>   longitude: 14.4378,

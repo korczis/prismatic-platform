@@ -57,13 +57,8 @@ defmodule Prismatic.AIAD.MycelialBridge do
   require Logger
 
   # Stub modules for future implementation
-  # alias Prismatic.AIAD.MycelialBridge.{
-  #   PatternPropagator,
-  #   FormatAdapter,
-  #   ConflictResolver,
-  #   HealthMonitor,
-  #   EmergenceDetector
-  # }
+  # alias Prismatic.AIAD.MycelialBridge.{#   ConflictResolver, #   EmergenceDetector
+  # , #   FormatAdapter, #   HealthMonitor, #   PatternPropagator}
 
   @type editor :: :zed | :windsurf | :claude_code | :aide
   @type pattern_type ::

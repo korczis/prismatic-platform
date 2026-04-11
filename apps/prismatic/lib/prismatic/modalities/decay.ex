@@ -228,7 +228,7 @@ defmodule Prismatic.Modalities.Decay do
       0.81  # 2 hours = 2 steps = 0.9^2
 
       # Medication dosing every 4 hours, 20% drop
-      iex> Decay.step(1.0, 14400, 14400, 0.8)
+      iex> Decay.step(1.0, 14_400, 14_400, 0.8)
       0.8  # 1 step at 4 hours
   """
   @spec step(float(), non_neg_integer(), pos_integer(), float()) :: float()

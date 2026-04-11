@@ -85,7 +85,7 @@ defmodule Prismatic.Mycelium.KuzuStore do
 
   @behaviour Prismatic.Mycelium.EpistemicGraph
 
-  alias Prismatic.Mycelium.EpistemicGraph.{Node, Edge}
+  alias Prismatic.Mycelium.EpistemicGraph.{Edge, Node}
   require Logger
 
   @type adapter :: struct()

@@ -419,7 +419,7 @@ defmodule Prismatic.Orchestration.Workflow.State do
 
       summary = State.get_summary(run)
       # => %{
-      #   duration_ms: 45000,
+      #   duration_ms: 45_000,
       #   jobs_completed: 7,
       #   jobs_failed: 0,
       #   jobs_skipped: 0,

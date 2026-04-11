@@ -43,7 +43,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.CoherenceLoop do
   use GenServer
   require Logger
 
-  alias Prismatic.Mycelium.EpistemicGraph.{Node, MemoryStore}
+  alias Prismatic.Mycelium.EpistemicGraph.{MemoryStore, Node}
 
   @type violation_type ::
           :contradiction | :inconsistency | :missing_evidence | :circular_reasoning

@@ -118,11 +118,11 @@ defmodule Prismatic.LLM.RuntimeAdapter do
   use GenServer
   require Logger
 
-  alias Prismatic.LLM
-  alias Prismatic.LLM.RuntimeMetadata
-  alias Prismatic.LLM.CostTracker
-  alias Prismatic.Blackboard
   alias Phoenix.PubSub
+  alias Prismatic.Blackboard
+  alias Prismatic.LLM
+  alias Prismatic.LLM.CostTracker
+  alias Prismatic.LLM.RuntimeMetadata
 
   # Default configuration
   @default_provider :ollama

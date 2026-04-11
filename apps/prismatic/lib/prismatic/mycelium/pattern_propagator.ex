@@ -40,8 +40,8 @@ defmodule Prismatic.Mycelium.PatternPropagator do
   use GenServer
   require Logger
 
-  alias Prismatic.Mycelium.{FrameSchemas, Signals, MycelialNetworkBridge}
   alias Prismatic.Mycelium.FrameSchemas.{AgentFrame, CommandFrame, PipelineFrame, SignalFrame}
+  alias Prismatic.Mycelium.{FrameSchemas, MycelialNetworkBridge, Signals}
 
   # Propagation configuration
   @propagation_config %{

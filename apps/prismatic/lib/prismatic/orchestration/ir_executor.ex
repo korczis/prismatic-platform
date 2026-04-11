@@ -61,7 +61,7 @@ defmodule Prismatic.Orchestration.IRExecutor do
 
   require Logger
 
-  alias Prismatic.Orchestration.{Job, Artifact, OrchestrationAdapter}
+  alias Prismatic.Orchestration.{Artifact, Job, OrchestrationAdapter}
   alias Prismatic.SessionContext
 
   @doc """

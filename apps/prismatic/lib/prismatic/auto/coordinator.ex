@@ -36,7 +36,7 @@ defmodule Prismatic.Auto.Coordinator do
 
   require Logger
 
-  alias Prismatic.Auto.{WorkItem, Picker, Executor, Committer, GitLabSync}
+  alias Prismatic.Auto.{Committer, Executor, GitLabSync, Picker, WorkItem}
 
   @pubsub Prismatic.PubSub
   @default_cycle_delay 5_000

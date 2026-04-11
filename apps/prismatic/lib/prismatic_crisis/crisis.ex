@@ -50,13 +50,13 @@ defmodule PrismaticCrisis.Crisis do
   alias Prismatic.Repo
 
   alias PrismaticCrisis.Schemas.{
-    ScenarioTemplate,
-    Exercise,
     Decision,
+    Exercise,
     Negotiation,
-    UserProgress,
+    Replay,
+    ScenarioTemplate,
     UserBadge,
-    Replay
+    UserProgress
   }
 
   require Logger

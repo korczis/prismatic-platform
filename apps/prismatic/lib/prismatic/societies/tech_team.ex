@@ -38,15 +38,15 @@ defmodule Prismatic.Societies.TechTeam do
 
   alias Prismatic.Societies.Schema.{
     Society,
+    SocietyArtifact,
     SocietyMember,
-    SocietyTask,
     SocietyRun,
-    SocietyArtifact
+    SocietyTask
   }
 
-  alias Prismatic.Societies.DecisionEngine
-  alias Prismatic.LLM.FallbackChain
   alias Prismatic.Blackboard
+  alias Prismatic.LLM.FallbackChain
+  alias Prismatic.Societies.DecisionEngine
 
   @society_type :tech_team
   @default_members [

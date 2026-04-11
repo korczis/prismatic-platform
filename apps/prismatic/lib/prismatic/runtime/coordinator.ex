@@ -55,7 +55,7 @@ defmodule Prismatic.Runtime.Coordinator do
   use GenServer
   require Logger
 
-  alias Prismatic.Runtime.{Event, Topics, Telemetry}
+  alias Prismatic.Runtime.{Event, Telemetry, Topics}
 
   # Configuration
   # 1 second as specified

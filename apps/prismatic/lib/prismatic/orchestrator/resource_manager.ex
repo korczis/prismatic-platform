@@ -27,7 +27,7 @@ defmodule Prismatic.Orchestrator.ResourceManager do
       # Start ResourceManager
       {:ok, _pid} = ResourceManager.start_link([
         cpu_cores: 8.0,
-        memory_mb: 16384,
+        memory_mb: 16_384,
         network_bandwidth_mbps: 1000,
         gpu_units: 2
       ])
@@ -52,7 +52,7 @@ defmodule Prismatic.Orchestrator.ResourceManager do
 
   @default_resources %{
     cpu_cores: 8.0,
-    memory_mb: 16384,
+    memory_mb: 16_384,
     network_bandwidth_mbps: 1000,
     gpu_units: 2
   }
@@ -87,7 +87,7 @@ defmodule Prismatic.Orchestrator.ResourceManager do
 
   - `:name` - Process name (default: __MODULE__)
   - `:cpu_cores` - Total CPU cores (default: 8.0)
-  - `:memory_mb` - Total memory in MB (default: 16384)
+  - `:memory_mb` - Total memory in MB (default: 16_384)
   - `:network_bandwidth_mbps` - Total network bandwidth (default: 1000)
   - `:gpu_units` - Total GPU units (default: 2)
   """

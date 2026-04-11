@@ -34,7 +34,7 @@ defmodule Prismatic.SEADF.AutonomousReporter do
   use GenServer
   require Logger
 
-  alias Prismatic.SEADF.{Scanner, QualityGuardian, KnowledgeSync, CrossDomainInnovator, Pipeline}
+  alias Prismatic.SEADF.{CrossDomainInnovator, KnowledgeSync, Pipeline, QualityGuardian, Scanner}
 
   # Regular reporting cycle
   @reporting_interval :timer.minutes(15)

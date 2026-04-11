@@ -49,9 +49,9 @@ defmodule Prismatic.Investigations.PhaseExecutor do
 
   # Note: AgentFailureHandler is available for error recovery but not used in current phase
   # alias Prismatic.Investigations.AgentFailureHandler
-  alias Prismatic.Investigations.ProgressTracker
   alias Prismatic.Agents.Executor
   alias Prismatic.DecisionBridge
+  alias Prismatic.Investigations.ProgressTracker
 
   @type run_id :: Ecto.UUID.t()
   @type phase_opts :: map()

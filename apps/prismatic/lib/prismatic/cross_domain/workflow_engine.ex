@@ -131,7 +131,7 @@ defmodule Prismatic.CrossDomain.WorkflowEngine do
   use GenServer
   require Logger
 
-  alias Prismatic.CrossDomain.{Workflow, StorageBridge, WebBridge}
+  alias Prismatic.CrossDomain.{StorageBridge, WebBridge, Workflow}
   alias Prismatic.Orchestration.Workflow.AgentBridge
 
   @registry_name Prismatic.CrossDomain.WorkflowRegistry

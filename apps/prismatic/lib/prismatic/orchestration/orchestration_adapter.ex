@@ -39,9 +39,9 @@ defmodule Prismatic.Orchestration.OrchestrationAdapter do
 
   require Logger
 
-  alias Prismatic.Orchestration.{Session, Job, Artifact}
   alias Prismatic.Investigations
-  alias Prismatic.Investigations.{Case, EpistemicRun, IRResult, EpistemicReport}
+  alias Prismatic.Investigations.{Case, EpistemicReport, EpistemicRun, IRResult}
+  alias Prismatic.Orchestration.{Artifact, Job, Session}
 
   @typedoc "Orchestration context containing session, jobs, and artifacts"
   @type orchestration_context :: %{

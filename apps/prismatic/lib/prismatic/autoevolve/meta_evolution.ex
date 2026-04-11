@@ -79,7 +79,7 @@ defmodule Prismatic.AutoEvolve.MetaEvolution do
   use GenServer
   require Logger
 
-  alias Prismatic.AutoEvolve.MetaEvolution.{Level1, Level2, Level3, Orchestrator, State, Metrics}
+  alias Prismatic.AutoEvolve.MetaEvolution.{Level1, Level2, Level3, Metrics, Orchestrator, State}
 
   @default_config %{
     max_iterations: %{l1: 100, l2: 50, l3: 20},

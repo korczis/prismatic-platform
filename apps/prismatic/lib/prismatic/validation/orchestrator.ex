@@ -79,9 +79,9 @@ defmodule Prismatic.Validation.Orchestrator do
   alias Prismatic.Validation.Policy
 
   alias Prismatic.Validation.Adapters.{
-    ReferencePrologAdapter,
     ReferenceLeanAdapter,
-    ReferenceNablaAdapter
+    ReferenceNablaAdapter,
+    ReferencePrologAdapter
   }
 
   alias Prismatic.Agents.Validation.ErrorRecovery

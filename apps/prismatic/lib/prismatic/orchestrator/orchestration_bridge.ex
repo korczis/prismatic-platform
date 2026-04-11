@@ -56,10 +56,10 @@ defmodule Prismatic.Orchestrator.OrchestrationBridge do
   require Logger
 
   alias Prismatic.Orchestrator.{
-    SessionCoordinator,
-    MainOrchestrator,
     DeterministicUUID,
-    EventStreamingAdapter
+    EventStreamingAdapter,
+    MainOrchestrator,
+    SessionCoordinator
   }
 
   alias Prismatic.Investigations.RunCoordinator

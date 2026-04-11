@@ -62,9 +62,9 @@ defmodule Prismatic.Mycelium.StreamlinedFlow do
 
   require Logger
 
-  alias Prismatic.Orchestrator.EventStreamingAdapter
-  alias Prismatic.Mycelium.PatternStreamingPropagator
   alias Prismatic.Mycelium.PatternEncoder
+  alias Prismatic.Mycelium.PatternStreamingPropagator
+  alias Prismatic.Orchestrator.EventStreamingAdapter
 
   @type flow_opts :: [
           stages: non_neg_integer(),

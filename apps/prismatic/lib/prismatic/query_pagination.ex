@@ -39,7 +39,7 @@ defmodule Prismatic.QueryPagination do
       #   data: [%Entity{}, ...],
       #   cursor: "eyJpZCI6Ijxsas...",
       #   has_more: true,
-      #   total_count: 100000,
+      #   total_count: 100_000,
       #   page_size: 100
       # }
 

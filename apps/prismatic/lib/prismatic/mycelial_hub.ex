@@ -102,7 +102,7 @@ defmodule Prismatic.MycelialHub do
   use GenServer
   require Logger
 
-  alias Prismatic.MycelialHub.{Events, CycleDetector, Propagator}
+  alias Prismatic.MycelialHub.{CycleDetector, Events, Propagator}
   alias Prismatic.Mycelium.Signals
   alias PrismaticBlackboard.MCP.Client, as: MCPClient
 

@@ -75,9 +75,9 @@ defmodule Prismatic.Mycelium.PatternStreamingPropagator do
 
   require Logger
 
+  alias Prismatic.Mycelium.Coordinator, as: MyceliumCoordinator
   alias Prismatic.Mycelium.PatternEncoder
   alias Prismatic.Orchestrator.EventStreamingAdapter
-  alias Prismatic.Mycelium.Coordinator, as: MyceliumCoordinator
 
   @domains [:osint, :nabla, :catch, :societies]
 

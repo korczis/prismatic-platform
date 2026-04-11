@@ -96,7 +96,7 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.Retry do
   - `opts` - Retry options:
     - `:max_attempts` - Maximum retry attempts (default: 3)
     - `:initial_delay_ms` - Initial delay between retries (default: 1000)
-    - `:max_delay_ms` - Maximum delay cap (default: 60000)
+    - `:max_delay_ms` - Maximum delay cap (default: 60_000)
     - `:multiplier` - Exponential backoff multiplier (default: 2.0)
     - `:jitter_factor` - Jitter as fraction of delay (default: 0.25)
     - `:classify_error` - Custom error classifier function
@@ -165,7 +165,7 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.Retry do
       # => :no_retry
 
       classify_error({:error, :rate_limit, %{retry_after: 60}})
-      # => {:retry, :rate_limit, 60000}
+      # => {:retry, :rate_limit, 60_000}
   """
   @spec classify_error(term()) ::
           :no_retry | {:retry, atom()} | {:retry, atom(), non_neg_integer()}
@@ -306,7 +306,7 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.Retry do
   ## Examples
 
       parse_retry_after("60")
-      # => {:ok, 60000}
+      # => {:ok, 60_000}
 
       parse_retry_after("Wed, 21 Oct 2025 07:28:00 GMT")
       # => {:ok, delay_until_that_time}

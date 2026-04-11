@@ -153,7 +153,7 @@ defmodule Prismatic.LLM.Supervisor do
       iex> # Telemetry event structure validation
       iex> telemetry_event = %{
       iex>   name: [:prismatic, :llm, :supervisor, :init],
-      iex>   measurements: %{timestamp: 1234567890},
+      iex>   measurements: %{timestamp: 1_234_567_890},
       iex>   metadata: %{supervisor: Prismatic.LLM.Supervisor}
       iex> }
       iex> is_list(telemetry_event.name)

@@ -965,7 +965,7 @@ defmodule Prismatic.Formal.Lean4Adapter do
     "#{theorem_name}:#{context_hash}"
   end
 
-  defp initialize_metrics() do
+  defp initialize_metrics do
     %{
       libraries_loaded: 0,
       theorems_cached: 0,

@@ -36,8 +36,8 @@ defmodule Prismatic.Catch do
 
   import Ecto.Query, warn: false
   require Logger
-  alias Prismatic.Repo
   alias Prismatic.Catch.{Case, Evidence, Manifest}
+  alias Prismatic.Repo
 
   # Type definitions
   @type case_attrs :: map()

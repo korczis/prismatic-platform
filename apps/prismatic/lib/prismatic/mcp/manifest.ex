@@ -236,7 +236,7 @@ defmodule Prismatic.MCP.Manifest do
           properties: %{
             command: %{type: "string", required: true, description: "Slash command to execute"},
             args: %{type: "object", description: "Command arguments"},
-            timeout_ms: %{type: "integer", default: 30000}
+            timeout_ms: %{type: "integer", default: 30_000}
           },
           required: ["command"]
         },

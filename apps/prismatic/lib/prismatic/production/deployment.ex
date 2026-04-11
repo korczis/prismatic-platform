@@ -193,7 +193,7 @@ defmodule Prismatic.Production.Deployment do
   ## Examples
 
       iex> Deployment.deploy(version: "1.2.0", strategy: :blue_green)
-      {:ok, %{status: :success, version: "1.2.0", duration_ms: 45000}}
+      {:ok, %{status: :success, version: "1.2.0", duration_ms: 45_000}}
   """
   @spec deploy(keyword()) :: {:ok, deployment_result()} | {:error, term()}
   def deploy(opts) do

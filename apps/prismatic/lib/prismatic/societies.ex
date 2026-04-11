@@ -54,17 +54,13 @@ defmodule Prismatic.Societies do
 
   alias Prismatic.Societies.Schema.{
     Society,
+    SocietyArtifact,
     SocietyMember,
-    SocietyTask,
     SocietyRun,
-    SocietyArtifact
+    SocietyTask
   }
 
-  alias Prismatic.Societies.Runtime.{
-    SocietyRegistry,
-    SocietySupervisor,
-    Coordinator
-  }
+  alias Prismatic.Societies.Runtime.{Coordinator, SocietyRegistry, SocietySupervisor}
 
   ## Society Management
 

@@ -26,7 +26,7 @@ defmodule Prismatic.CrossDomain.Workflow do
 
   ## Usage
 
-      alias Prismatic.CrossDomain.{Workflow, Step}
+      alias Prismatic.CrossDomain.{Step, Workflow}
 
       workflow = %Workflow{
         id: "workflow-123",

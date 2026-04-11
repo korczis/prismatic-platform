@@ -174,7 +174,7 @@ defmodule Prismatic.MCP.Health do
       iex> Prismatic.MCP.Health.calculate_backoff(3)
       4000
       iex> Prismatic.MCP.Health.calculate_backoff(10)
-      32000  # capped at max
+      32_000  # capped at max
   """
   @spec calculate_backoff(non_neg_integer()) :: non_neg_integer()
   def calculate_backoff(attempt) do

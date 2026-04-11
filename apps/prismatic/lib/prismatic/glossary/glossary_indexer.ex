@@ -1559,7 +1559,7 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
     },
     indexing_stats: %{
       total_indexed: 1234,
-      last_indexing_duration_ms: 15000,
+      last_indexing_duration_ms: 15_000,
       avg_batch_time_ms: 250.0,
       indexing_errors_today: 2
     },

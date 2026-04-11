@@ -622,7 +622,7 @@ defmodule PrismaticBlackboard.MCP.Client do
 
       {:ok, %{"error" => error}} ->
         # JSON-RPC error
-        code = Map.get(error, "code", -32603)
+        code = Map.get(error, "code", -32_603)
         message = Map.get(error, "message", "Internal error")
         {:error, {:jsonrpc, code, message}}
 

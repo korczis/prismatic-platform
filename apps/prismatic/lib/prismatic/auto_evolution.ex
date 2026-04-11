@@ -707,7 +707,7 @@ defmodule Prismatic.AutoEvolution do
       iex> Prismatic.AutoEvolution.get_trinity_status()
       {:ok, %{
         prolog: %{status: :connected, files: 29},
-        lean4: %{status: :connected, files: 70444},
+        lean4: %{status: :connected, files: 70_444},
         kuzudb: %{status: :connected, files: 18},
         overall: :verified,
         confidence_score: 0.95

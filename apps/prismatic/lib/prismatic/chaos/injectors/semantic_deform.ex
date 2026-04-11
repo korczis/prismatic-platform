@@ -55,8 +55,8 @@ defmodule Prismatic.Chaos.Injectors.SemanticDeform do
 
   require Logger
 
-  alias Prismatic.Chaos.{Safety, Types, Ledger, Metrics, EntropyBudget}
   alias Prismatic.Blackboard
+  alias Prismatic.Chaos.{EntropyBudget, Ledger, Metrics, Safety, Types}
 
   @type injection_state :: %{
           event_id: String.t(),
@@ -720,7 +720,7 @@ defmodule Prismatic.Chaos.Injectors.SemanticDeform do
         mttd_ms <= 1000 -> 1.0
         mttd_ms <= 3000 -> 0.9
         mttd_ms <= 5000 -> 0.8
-        mttd_ms <= 10000 -> 0.6
+        mttd_ms <= 10_000 -> 0.6
         true -> 0.4
       end
 
@@ -729,8 +729,8 @@ defmodule Prismatic.Chaos.Injectors.SemanticDeform do
       cond do
         mttr_ms <= 2000 -> 1.0
         mttr_ms <= 5000 -> 0.9
-        mttr_ms <= 10000 -> 0.8
-        mttr_ms <= 20000 -> 0.6
+        mttr_ms <= 10_000 -> 0.8
+        mttr_ms <= 20_000 -> 0.6
         true -> 0.4
       end
 

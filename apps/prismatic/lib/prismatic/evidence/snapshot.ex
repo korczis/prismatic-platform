@@ -86,7 +86,7 @@ defmodule Prismatic.Evidence.Snapshot do
 
   require Logger
 
-  alias Prismatic.Evidence.{Vault, ChainValidator}
+  alias Prismatic.Evidence.{ChainValidator, Vault}
 
   @type t :: %__MODULE__{
           id: String.t(),

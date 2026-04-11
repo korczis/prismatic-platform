@@ -56,7 +56,7 @@ defmodule Prismatic.LLM.RouterV2.GeneticOptimizer do
   use GenServer
   require Logger
 
-  alias Prismatic.LLM.RouterV2.{Genome, Fitness, Mutation, Crossover, ABTesting}
+  alias Prismatic.LLM.RouterV2.{ABTesting, Crossover, Fitness, Genome, Mutation}
   alias Prismatic.SessionContext.MycelialCoordinator
   alias PrismaticBlackboard.MCP.Client, as: MCPClient
 

@@ -130,7 +130,7 @@ defmodule Prismatic.MCP.ConnectionPool do
     - `:scale_up_threshold` - Utilization threshold to scale up (default: 0.8)
     - `:scale_down_threshold` - Utilization threshold to scale down (default: 0.3)
     - `:health_check_interval` - Health check interval in ms (default: 5000)
-    - `:request_timeout` - Default request timeout in ms (default: 30000)
+    - `:request_timeout` - Default request timeout in ms (default: 30_000)
     - `:batch_window_ms` - Batch coalescing window (default: 10)
 
   """
@@ -218,7 +218,7 @@ defmodule Prismatic.MCP.ConnectionPool do
         requests_per_second: 85.2,
         avg_latency_ms: 12.5,
         p99_latency_ms: 45.0,
-        completed_requests: 10542,
+        completed_requests: 10_542,
         failed_requests: 23,
         success_rate: 0.998
       }

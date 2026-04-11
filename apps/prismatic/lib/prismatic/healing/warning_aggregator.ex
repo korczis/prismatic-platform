@@ -391,7 +391,7 @@ defmodule Prismatic.Healing.WarningAggregator do
         :process_audit ->
           process_count = length(Process.list())
 
-          if process_count > 10000 do
+          if process_count > 10_000 do
             Logger.warning("[SelfHealing] High process count detected: #{process_count}")
           end
 

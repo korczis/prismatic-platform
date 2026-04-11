@@ -15,7 +15,7 @@ defmodule Prismatic.ErrorLedger.Event do
         node: :"prismatic@localhost",
         component: "Prismatic.LLM.Orchestrator",
         message: "Connection timeout to provider",
-        metadata: %{provider: "openai", timeout_ms: 30000},
+        metadata: %{provider: "openai", timeout_ms: 30_000},
         stacktrace: "...",
         session_id: "session_xyz789",
         job_id: "job_123",

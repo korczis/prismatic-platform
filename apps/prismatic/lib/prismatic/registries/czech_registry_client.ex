@@ -16,8 +16,8 @@ defmodule Prismatic.Registries.CzechRegistryClient do
   require Logger
 
   alias Prismatic.Registries.AresClient
-  alias Prismatic.Registries.JusticeClient
   alias Prismatic.Registries.CuzkClient
+  alias Prismatic.Registries.JusticeClient
 
   @doc """
   Perform comprehensive due diligence search across all Czech registries.

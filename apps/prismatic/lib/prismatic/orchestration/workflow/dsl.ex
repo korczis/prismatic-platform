@@ -22,14 +22,14 @@ defmodule Prismatic.Orchestration.Workflow.DSL do
   name: osint_investigation
   version: "1.0.0"
   description: "Complete OSINT investigation workflow"
-  timeout_ms: 300000
+  timeout_ms: 300_000
 
   jobs:
     - id: dns_lookup
       agent: osint-dns-specialist
       inputs:
         domain: "{{ workflow.params.target }}"
-      timeout_ms: 30000
+      timeout_ms: 30_000
       retry:
         max_attempts: 3
         backoff_ms: 1000

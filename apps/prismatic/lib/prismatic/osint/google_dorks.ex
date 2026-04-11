@@ -6,8 +6,8 @@ defmodule Prismatic.OSINT.GoogleDorks do
   """
 
   import Ecto.Query, warn: false
-  alias Prismatic.Repo
   alias Prismatic.OSINT.GoogleDork
+  alias Prismatic.Repo
 
   @doc """
   Returns the list of google_dorks with optional pagination.

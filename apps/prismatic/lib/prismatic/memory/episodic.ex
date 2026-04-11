@@ -91,9 +91,9 @@ defmodule Prismatic.Memory.Episodic do
   require Logger
   import Ecto.Query, warn: false
 
+  alias Prismatic.LLM.MemoryManager
   alias Prismatic.Repo
   alias PrismaticCore.Schema.LLM.Memory
-  alias Prismatic.LLM.MemoryManager
 
   @default_config %{
     embedding_model: "text-embedding-ada-002",

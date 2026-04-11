@@ -53,7 +53,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.TemporalDecay do
   use GenServer
   require Logger
 
-  alias Prismatic.Mycelium.EpistemicGraph.{Node, MemoryStore}
+  alias Prismatic.Mycelium.EpistemicGraph.{MemoryStore, Node}
 
   @type decay_config :: %{
           node_type: atom(),

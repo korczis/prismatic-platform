@@ -374,7 +374,11 @@ defmodule Prismatic.Search.RAG do
           DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -amount * 3600, :second)
 
         :days ->
-          DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -amount * 86400, :second)
+          DateTime.add(
+            DateTime.utc_now() |> DateTime.truncate(:second),
+            -amount * 86_400,
+            :second
+          )
 
         :months ->
           DateTime.add(
@@ -542,7 +546,7 @@ defmodule Prismatic.Search.RAG do
 
   # Helper: Calculate recency boost (exponential decay)
   defp calculate_recency_boost(timestamp, now) do
-    age_days = DateTime.diff(now, timestamp, :second) / 86400
+    age_days = DateTime.diff(now, timestamp, :second) / 86_400
 
     cond do
       age_days < 1 -> 1.3

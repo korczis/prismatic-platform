@@ -66,11 +66,11 @@ defmodule Prismatic.Orchestration.Canonical.Orchestrator do
 
   require Logger
 
-  alias Prismatic.Orchestration.Session
-  alias Prismatic.Orchestration.Canonical.{IRCase, PVMPlan, Storage}
-  alias Prismatic.Orchestration.Canonical.Artifact, as: CanonicalArtifact
   alias Prismatic.CrossDomain.WorkflowEngine
   alias Prismatic.Investigations.DAGExecutor
+  alias Prismatic.Orchestration.Canonical.Artifact, as: CanonicalArtifact
+  alias Prismatic.Orchestration.Canonical.{IRCase, PVMPlan, Storage}
+  alias Prismatic.Orchestration.Session
 
   @type raw_input :: term()
   @type result :: %{

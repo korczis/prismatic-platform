@@ -77,7 +77,7 @@ defmodule Prismatic.SessionContext.DetectionBridge do
 
   """
 
-  alias Prismatic.{SessionContext, Detection.Signal}
+  alias Prismatic.{Detection.Signal, SessionContext}
 
   @type filter :: %{
           optional(:category) => Signal.category(),

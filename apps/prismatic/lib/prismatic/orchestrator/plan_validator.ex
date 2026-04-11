@@ -30,7 +30,7 @@ defmodule Prismatic.Orchestrator.PlanValidator do
       report = PlanValidator.validation_report(jobs)
   """
 
-  alias Prismatic.Orchestrator.{Job, DAGRenderer}
+  alias Prismatic.Orchestrator.{DAGRenderer, Job}
 
   @type validation_result :: %{
           valid: boolean(),

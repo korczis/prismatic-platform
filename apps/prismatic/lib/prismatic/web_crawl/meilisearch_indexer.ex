@@ -36,7 +36,7 @@ defmodule Prismatic.WebCrawl.MeilisearchIndexer do
 
   ## Usage
 
-      alias Prismatic.WebCrawl.{WebDocument, MeilisearchIndexer}
+      alias Prismatic.WebCrawl.{MeilisearchIndexer, WebDocument}
 
       # Index single document
       {:ok, document} = WebDocument.create(%{url: "https://example.com", ...})

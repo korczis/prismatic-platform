@@ -36,8 +36,8 @@ defmodule Prismatic.Mycelium.Helpers do
 
   require Logger
 
-  alias Prismatic.Mycelium.MCPClient
   alias Prismatic.Mycelium.Commander
+  alias Prismatic.Mycelium.MCPClient
 
   @valid_scopes ~w(osint nabla catch societies storage web agents platform all)a
 

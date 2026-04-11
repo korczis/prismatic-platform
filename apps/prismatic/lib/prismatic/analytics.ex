@@ -304,7 +304,7 @@ defmodule Prismatic.Analytics do
       {_start_time, duration_ms} = get_timeframe_window(timeframe)
 
       # Query telemetry events related to this agent
-      case Prismatic.Analytics.TelemetryAggregator.get_recent_events(10000) do
+      case Prismatic.Analytics.TelemetryAggregator.get_recent_events(10_000) do
         {:ok, events} ->
           agent_events =
             Enum.filter(events, fn {_timestamp, data} ->

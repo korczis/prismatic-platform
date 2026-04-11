@@ -24,7 +24,7 @@ defmodule Prismatic.Orchestrator.ArtifactSearch do
         tags: ["security", "threat-analysis"],
         data_text: "extracted searchable text from data",
         metadata_text: "extracted searchable text from metadata",
-        created_at: 1732550400
+        created_at: 1_732_550_400
       }
 
   ## Usage Examples

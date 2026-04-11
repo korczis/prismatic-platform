@@ -92,7 +92,7 @@ defmodule Prismatic.Orchestrator.BlackboardFrames do
   require Logger
 
   alias Prismatic.Kernel.Blackboard
-  alias Prismatic.Orchestrator.{Session, Job, Artifact}
+  alias Prismatic.Orchestrator.{Artifact, Job, Session}
 
   @type frame_id :: String.t()
   @type event_type ::

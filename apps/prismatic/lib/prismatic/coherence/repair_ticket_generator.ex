@@ -42,8 +42,8 @@ defmodule Prismatic.Coherence.RepairTicketGenerator do
   - `[:prismatic, :coherence, :ticket, :enqueued]` - Ticket queued
   """
 
-  alias Prismatic.IR.Packet
   alias Prismatic.Coherence.Detector
+  alias Prismatic.IR.Packet
 
   require Logger
 
@@ -84,7 +84,7 @@ defmodule Prismatic.Coherence.RepairTicketGenerator do
 
       iex> {:ok, ticket} = RepairTicketGenerator.generate(violation, ttl_ms: 3600_000)
       iex> ticket.metadata.ttl
-      3600000
+      3_600_000
   """
   @spec generate(violation(), keyword()) :: {:ok, repair_ticket()} | {:error, term()}
   def generate(violation, opts \\ []) when is_map(violation) do

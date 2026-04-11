@@ -49,7 +49,7 @@ defmodule Prismatic.Autonomous.GitLabIntegration do
   # Close issue when healed
   :ok = GitLabIntegration.close_issue(issue.iid, %{
     resolution: :healed,
-    duration_ms: 15000,
+    duration_ms: 15_000,
     improvements: ["Fixed 5 warnings", "Added @impl annotations"]
   })
   ```

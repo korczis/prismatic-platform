@@ -48,8 +48,8 @@ defmodule Prismatic.Mycelium.StoreMigration do
   3. **Production** - Use KuzuStore with MemoryStore fallback
   """
 
-  alias Prismatic.Mycelium.{KuzuStore, EpistemicGraph}
   alias EpistemicGraph.MemoryStore
+  alias Prismatic.Mycelium.{EpistemicGraph, KuzuStore}
   require Logger
 
   @type store_type :: :memory | :kuzu

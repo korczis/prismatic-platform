@@ -74,9 +74,9 @@ defmodule Prismatic.Orchestrator.SessionCoordinator do
   require Logger
 
   alias Prismatic.Orchestrator.{
-    EventStreamingAdapter,
     BlackboardCoordinator,
     DeterministicUUID,
+    EventStreamingAdapter,
     IRExecutor,
     PVMExecutor
   }

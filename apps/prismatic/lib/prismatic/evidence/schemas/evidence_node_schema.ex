@@ -28,8 +28,8 @@ defmodule Prismatic.Evidence.Schemas.EvidenceNodeSchema do
   import Ecto.Changeset
   import Ecto.Query
 
-  alias Prismatic.Repo
   alias Prismatic.Evidence.Schemas.EvidenceRelationSchema
+  alias Prismatic.Repo
 
   @primary_key {:id, :binary_id, autogenerate: false}
   @foreign_key_type :binary_id

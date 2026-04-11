@@ -17,7 +17,7 @@ defmodule Prismatic.Reports.Builder do
   """
 
   require Logger
-  alias Prismatic.Investigations.{Investigation, Template, DataSourceResult}
+  alias Prismatic.Investigations.{DataSourceResult, Investigation, Template}
 
   @doc """
   Generate report for investigation.

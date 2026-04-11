@@ -45,8 +45,8 @@ defmodule Prismatic.Epistemic.VerdictSchema do
   - LLM: Reasoning chain verdict capture
   """
 
+  alias Prismatic.Epistemic.{ReasoningTrace, ReplayData, State, VerdictMetrics}
   alias Prismatic.Formal.EpistemicIR
-  alias Prismatic.Epistemic.{State, ReasoningTrace, VerdictMetrics, ReplayData}
 
   require Logger
 

@@ -422,7 +422,7 @@ defmodule Prismatic.Agents.Validation.PrologAgent do
           % Advanced financial validation
           suspicious_transaction(From, To, Amount) :-
               transaction(From, To, Amount, _),
-              Amount > 10000,
+              Amount > 10_000,
               not(reported_transaction(From, To, Amount)).
           """
 

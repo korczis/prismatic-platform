@@ -38,8 +38,8 @@ defmodule Prismatic.Investigations.PersonInvestigation do
 
   alias Prismatic.Investigations
   alias Prismatic.Investigations.MycelialIntegration
-  alias Prismatic.Registries.CzechRegistryClient
   alias Prismatic.Registries.AresClient
+  alias Prismatic.Registries.CzechRegistryClient
   alias Prismatic.Registries.JusticeClient
 
   require Logger

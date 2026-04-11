@@ -23,7 +23,7 @@ defmodule Prismatic.NCLB.IncidentLoop do
   that can be called from mix tasks or LiveView.
   """
 
-  alias Prismatic.NCLB.{PlatformTruth, HealthScore}
+  alias Prismatic.NCLB.{HealthScore, PlatformTruth}
 
   @type incident :: %{
           id: String.t(),

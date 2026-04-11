@@ -660,7 +660,7 @@ defmodule Prismatic.Catch.Processing.DocumentExtractor do
         {code, ""} when code < 0 ->
           # Negative codes represent characters in upper range
           try do
-            adjusted_code = 65536 + code
+            adjusted_code = 65_536 + code
             <<adjusted_code::utf8>>
           rescue
             _ -> ""

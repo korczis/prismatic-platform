@@ -51,15 +51,15 @@ defmodule Prismatic.Orchestration.Workflow.Executor do
 
   """
 
-  alias Prismatic.Orchestration.{Session, Job, Artifact}
+  alias Prismatic.Orchestration.{Artifact, Job, Session}
 
   alias Prismatic.Orchestration.Workflow.{
-    DSL,
-    Scheduler,
-    State,
     AgentBridge,
+    DSL,
     ErrorHandler,
-    PubSubEvents
+    PubSubEvents,
+    Scheduler,
+    State
   }
 
   require Logger

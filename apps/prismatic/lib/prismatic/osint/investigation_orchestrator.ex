@@ -62,8 +62,8 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
   use GenServer
   require Logger
 
-  alias Prismatic.Runtime.Adapter, as: RuntimeAdapter
   alias Prismatic.OSINT.Investigation
+  alias Prismatic.Runtime.Adapter, as: RuntimeAdapter
 
   alias Prismatic.DataSources.Registry, as: SourceRegistry
 

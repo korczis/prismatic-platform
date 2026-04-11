@@ -68,13 +68,7 @@ defmodule Prismatic.Search.Service do
   alias Prismatic.Embeddings.Client, as: EmbeddingsClient
   alias Prismatic.Search.VectorAdapter
 
-  alias Prismatic.Search.Indexes.{
-    MCPBlackboard,
-    MCPTools,
-    MCPExecutions,
-    Societies,
-    LLMMemory
-  }
+  alias Prismatic.Search.Indexes.{LLMMemory, MCPBlackboard, MCPExecutions, MCPTools, Societies}
 
   @type user_context :: %{
           user_id: String.t(),

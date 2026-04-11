@@ -59,7 +59,7 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter do
 
   require Logger
 
-  alias __MODULE__.{Parser, TypeChecker, ProofChecker, MyceliumIntegration}
+  alias __MODULE__.{MyceliumIntegration, Parser, ProofChecker, TypeChecker}
 
   @type theorem :: {name :: atom(), args :: [term()], type :: term()}
   @type proof :: {tactic :: atom(), args :: [term()]}

@@ -32,8 +32,8 @@ defmodule Prismatic.GeoNames.Query do
 
   import Ecto.Query
   require Logger
-  alias Prismatic.Repo
   alias Prismatic.GeoNames.Schema
+  alias Prismatic.Repo
 
   @doc """
   Find nearest geographic features to given coordinates.
@@ -311,7 +311,7 @@ defmodule Prismatic.GeoNames.Query do
 
   ## Examples
 
-      {:ok, feature} = Query.get_by_geoname_id(3067696)
+      {:ok, feature} = Query.get_by_geoname_id(3_067_696)
   """
   @spec get_by_geoname_id(integer()) :: {:ok, Schema.t()} | {:error, :not_found}
   def get_by_geoname_id(geoname_id) do

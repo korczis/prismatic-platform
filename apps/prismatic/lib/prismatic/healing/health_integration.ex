@@ -12,8 +12,8 @@ defmodule Prismatic.Healing.HealthIntegration do
   use GenServer
   require Logger
 
-  alias Prismatic.Health
   alias Prismatic.Healing.WarningAggregator
+  alias Prismatic.Health
 
   # 30 seconds
   @health_check_interval 30_000

@@ -750,7 +750,7 @@ defmodule Prismatic.VisitorIntelligence.FeatureControl do
   end
 
   defp get_evaluation_count_24h(analytics_buffer) do
-    cutoff_time = DateTime.add(DateTime.utc_now(), -86400, :second)
+    cutoff_time = DateTime.add(DateTime.utc_now(), -86_400, :second)
 
     :ets.select_count(analytics_buffer, [
       {{:"$1", :"$2"}, [{:>=, :"$1", cutoff_time}], [true]}

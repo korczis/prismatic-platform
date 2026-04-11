@@ -132,7 +132,7 @@ defmodule Prismatic.Orchestrator.NodeHealthMonitor do
   - `:name` - Process name (default: __MODULE__)
   - `:ets_table` - ETS table name (default: :node_health_state)
   - `:heartbeat_interval` - Heartbeat interval in ms (default: 5000)
-  - `:failure_threshold` - Failure detection threshold in ms (default: 15000)
+  - `:failure_threshold` - Failure detection threshold in ms (default: 15_000)
   """
   @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do

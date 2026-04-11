@@ -73,8 +73,8 @@ defmodule Prismatic.Devcode.MyceliumWorker do
 
   require Logger
 
-  alias Prismatic.LLM.RuntimeAdapter
   alias Phoenix.PubSub
+  alias Prismatic.LLM.RuntimeAdapter
 
   # Worker capabilities for Mycelium discovery (matches DevCodeLive expectations)
   @capabilities [:code_execution, :devcode, :llm_worker]

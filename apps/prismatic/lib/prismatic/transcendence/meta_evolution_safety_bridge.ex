@@ -108,11 +108,11 @@ defmodule Prismatic.Transcendence.MetaEvolutionSafetyBridge do
   alias Prismatic.Evolution.MetaEvolutionEngine
 
   alias Prismatic.Transcendence.{
-    SafetyCoordinator,
-    QualityFloor,
-    EmergencyRollback,
     EmergenceContainment,
-    IntegrityPreservation
+    EmergencyRollback,
+    IntegrityPreservation,
+    QualityFloor,
+    SafetyCoordinator
   }
 
   @behaviour Prismatic.Transcendence.SafetyModule

@@ -32,9 +32,9 @@ defmodule Prismatic.Societies.Runtime.Coordinator do
   require Logger
   import Ecto.Query
 
-  alias Prismatic.Repo
-  alias Prismatic.Societies.Schema.{Society, SocietyTask, SocietyRun}
   alias Prismatic.Blackboard
+  alias Prismatic.Repo
+  alias Prismatic.Societies.Schema.{Society, SocietyRun, SocietyTask}
 
   @type state :: %{
           society: Society.t(),

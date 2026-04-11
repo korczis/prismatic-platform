@@ -67,8 +67,8 @@ defmodule Prismatic.LLM.SemanticCache do
   use GenServer
   require Logger
 
-  alias Prismatic.LLM.Cache, as: L1Cache
   alias Prismatic.Embeddings.Client, as: EmbeddingClient
+  alias Prismatic.LLM.Cache, as: L1Cache
 
   @type prompt :: String.t()
   @type embedding :: [float()]

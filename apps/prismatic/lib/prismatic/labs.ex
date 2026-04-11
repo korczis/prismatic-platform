@@ -13,8 +13,8 @@ defmodule Prismatic.Labs do
 
   require Logger
   import Ecto.Query
-  alias Prismatic.{LLM, Repo, Accounts}
   alias Prismatic.Orchestrator.BlackboardFrames
+  alias Prismatic.{Accounts, LLM, Repo}
 
   @type epistemic_result :: %{
           confidence_score: float(),

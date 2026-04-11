@@ -1019,7 +1019,7 @@ defmodule Prismatic.Formal.TrinityBridge do
     }
   end
 
-  defp initialize_metrics() do
+  defp initialize_metrics do
     %{
       total_verifications: 0,
       successful_verifications: 0,

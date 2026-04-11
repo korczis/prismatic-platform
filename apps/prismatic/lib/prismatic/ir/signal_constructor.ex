@@ -85,8 +85,8 @@ defmodule Prismatic.IR.SignalConstructor do
 
   """
 
-  alias Prismatic.{SessionContext, Detection.Signal}
   alias Prismatic.SessionContext.DetectionBridge
+  alias Prismatic.{Detection.Signal, SessionContext}
 
   require Logger
 

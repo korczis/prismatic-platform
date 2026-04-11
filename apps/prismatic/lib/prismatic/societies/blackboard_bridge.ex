@@ -395,8 +395,8 @@ defmodule Prismatic.Societies.BlackboardBridge do
       case Map.get(coordination_data, :complexity, :medium) do
         :low -> 1000
         :medium -> 5000
-        :high -> 15000
-        :critical -> 30000
+        :high -> 15_000
+        :critical -> 30_000
       end
 
     # Adjust for known factors

@@ -475,12 +475,12 @@ defmodule Prismatic.DataSources.Connectors.CzechMedia do
         DateTime.utc_now() |> DateTime.truncate(:second)
 
       String.contains?(text, "včera") || String.contains?(text, "yesterday") ->
-        DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-86400, :second)
+        DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-86_400, :second)
 
       match = Regex.run(~r/před\s+(\d+)\s+(dn|den|dny|dní)/, text) ->
         [_, days_str, _] = match
         days = String.to_integer(days_str)
-        DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-days * 86400, :second)
+        DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-days * 86_400, :second)
 
       match = Regex.run(~r/před\s+(\d+)\s+(hodin|hodinou|hodinami)/, text) ->
         [_, hours_str, _] = match

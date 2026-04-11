@@ -346,7 +346,7 @@ defmodule Prismatic.LLM.RuntimeReplay do
     tenant_id: "acme_corp",
     total_events: 42,
     event_counts: %{request: 21, response: 20, error: 1},
-    duration_ms: 125000,
+    duration_ms: 125_000,
     first_event: ~U[2025-01-01 10:00:00Z],
     last_event: ~U[2025-01-01 10:02:05Z],
     providers: [:ollama, :anthropic],

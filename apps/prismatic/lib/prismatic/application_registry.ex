@@ -351,8 +351,8 @@ defmodule Prismatic.ApplicationRegistry do
   use GenServer
   require Logger
 
-  alias Prismatic.RegisteredApplication
   alias Prismatic.Kernel.Blackboard, as: KernelBlackboard
+  alias Prismatic.RegisteredApplication
 
   @ets_table :application_registry
   @pubsub_topic "application_registry"

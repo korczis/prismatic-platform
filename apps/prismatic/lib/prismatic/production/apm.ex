@@ -134,7 +134,7 @@ defmodule Prismatic.Production.APM do
 
       iex> APM.get_metrics()
       {:ok, %{
-        http: %{request_count: 15234, avg_duration_ms: 125.3},
+        http: %{request_count: 15_234, avg_duration_ms: 125.3},
         database: %{query_count: 8912, avg_duration_ms: 45.2},
         business: %{investigations: 42, reports: 38}
       }}

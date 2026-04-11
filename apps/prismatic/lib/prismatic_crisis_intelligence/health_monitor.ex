@@ -272,7 +272,7 @@ defmodule PrismaticCrisisIntelligence.HealthMonitor do
   ## Examples
 
       {:ok, status} = HealthMonitor.get_status()
-      # => {:ok, %{component_count: 16, check_interval_ms: 30000, uptime_seconds: 7200}}
+      # => {:ok, %{component_count: 16, check_interval_ms: 30_000, uptime_seconds: 7200}}
   """
   @spec get_status(GenServer.server()) :: {:ok, map()}
   def get_status(server \\ __MODULE__) do

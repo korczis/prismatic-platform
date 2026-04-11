@@ -38,7 +38,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.MemoryStore do
 
   @behaviour Prismatic.Mycelium.EpistemicGraph
 
-  alias Prismatic.Mycelium.EpistemicGraph.{Node, Edge}
+  alias Prismatic.Mycelium.EpistemicGraph.{Edge, Node}
 
   @nodes_table :epistemic_nodes
   @edges_table :epistemic_edges
