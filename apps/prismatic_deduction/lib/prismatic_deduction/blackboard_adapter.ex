@@ -135,10 +135,10 @@ defmodule PrismaticDeduction.BlackboardAdapter do
   @spec publish_findings(Findings.t(), keyword()) :: :ok | {:error, term()}
   def publish_findings(%Findings{} = findings, opts \\ []) do
     if blackboard_available?() do
-      GenServer.call(__MODULE__, {:publish_findings, findings, opts})
+      GenServer.call(__MODULE__, {:publish_findings, findings, opts}, 15_000)
     else
       Logger.debug("[BlackboardAdapter] Blackboard not available, buffering findings")
-      GenServer.call(__MODULE__, {:buffer_findings, findings, opts})
+      GenServer.call(__MODULE__, {:buffer_findings, findings, opts}, 15_000)
     end
   end
 
@@ -161,7 +161,7 @@ defmodule PrismaticDeduction.BlackboardAdapter do
   @spec publish_contradiction(map(), keyword()) :: :ok | {:error, term()}
   def publish_contradiction(contradiction, opts \\ []) do
     if blackboard_available?() do
-      GenServer.call(__MODULE__, {:publish_contradiction, contradiction, opts})
+      GenServer.call(__MODULE__, {:publish_contradiction, contradiction, opts}, 15_000)
     else
       {:error, :blackboard_not_available}
     end
@@ -186,7 +186,7 @@ defmodule PrismaticDeduction.BlackboardAdapter do
   @spec publish_graph_state(String.t(), Graph.t(), keyword()) :: :ok | {:error, term()}
   def publish_graph_state(graph_id, %Graph{} = graph, opts \\ []) do
     if blackboard_available?() do
-      GenServer.call(__MODULE__, {:publish_graph_state, graph_id, graph, opts})
+      GenServer.call(__MODULE__, {:publish_graph_state, graph_id, graph, opts}, 15_000)
     else
       {:error, :blackboard_not_available}
     end
@@ -206,7 +206,7 @@ defmodule PrismaticDeduction.BlackboardAdapter do
   @spec subscribe_to_contradictions() :: :ok | {:error, term()}
   def subscribe_to_contradictions do
     if blackboard_available?() do
-      GenServer.call(__MODULE__, :subscribe_to_contradictions)
+      GenServer.call(__MODULE__, :subscribe_to_contradictions, 15_000)
     else
       {:error, :blackboard_not_available}
     end
@@ -225,7 +225,7 @@ defmodule PrismaticDeduction.BlackboardAdapter do
   @spec subscribe_to_all() :: :ok | {:error, term()}
   def subscribe_to_all do
     if blackboard_available?() do
-      GenServer.call(__MODULE__, :subscribe_to_all)
+      GenServer.call(__MODULE__, :subscribe_to_all, 15_000)
     else
       {:error, :blackboard_not_available}
     end
@@ -248,7 +248,7 @@ defmodule PrismaticDeduction.BlackboardAdapter do
   """
   @spec get_history(keyword()) :: {:ok, [map()]} | {:error, term()}
   def get_history(opts \\ []) do
-    GenServer.call(__MODULE__, {:get_history, opts})
+    GenServer.call(__MODULE__, {:get_history, opts}, 15_000)
   end
 
   @doc """
@@ -270,7 +270,7 @@ defmodule PrismaticDeduction.BlackboardAdapter do
   @spec read_findings(keyword()) :: {:ok, [map()]} | {:error, term()}
   def read_findings(opts \\ []) do
     if blackboard_available?() do
-      GenServer.call(__MODULE__, {:read_findings, opts})
+      GenServer.call(__MODULE__, {:read_findings, opts}, 15_000)
     else
       {:error, :blackboard_not_available}
     end

@@ -114,7 +114,7 @@ defmodule PrismaticDeduction.Server do
   """
   @spec create_graph(GenServer.server(), graph_id(), keyword()) :: :ok | {:error, term()}
   def create_graph(server, graph_id, opts \\ []) do
-    GenServer.call(server, {:create_graph, graph_id, opts})
+    GenServer.call(server, {:create_graph, graph_id, opts}, 15_000)
   end
 
   @doc """
@@ -133,7 +133,7 @@ defmodule PrismaticDeduction.Server do
   """
   @spec delete_graph(GenServer.server(), graph_id()) :: :ok | {:error, term()}
   def delete_graph(server, graph_id) do
-    GenServer.call(server, {:delete_graph, graph_id})
+    GenServer.call(server, {:delete_graph, graph_id}, 15_000)
   end
 
   @doc """
@@ -150,7 +150,7 @@ defmodule PrismaticDeduction.Server do
   """
   @spec list_graphs(GenServer.server()) :: {:ok, [graph_id()]}
   def list_graphs(server) do
-    GenServer.call(server, :list_graphs)
+    GenServer.call(server, :list_graphs, 15_000)
   end
 
   @doc """
@@ -169,7 +169,7 @@ defmodule PrismaticDeduction.Server do
   """
   @spec get_graph(GenServer.server(), graph_id()) :: {:ok, Graph.t()} | {:error, term()}
   def get_graph(server, graph_id) do
-    GenServer.call(server, {:get_graph, graph_id})
+    GenServer.call(server, {:get_graph, graph_id}, 15_000)
   end
 
   @doc """
@@ -194,7 +194,7 @@ defmodule PrismaticDeduction.Server do
   """
   @spec add_claim(GenServer.server(), graph_id(), Claim.t()) :: :ok | {:error, term()}
   def add_claim(server, graph_id, %Claim{} = claim) do
-    GenServer.call(server, {:add_claim, graph_id, claim})
+    GenServer.call(server, {:add_claim, graph_id, claim}, 15_000)
   end
 
   @doc """
@@ -214,7 +214,7 @@ defmodule PrismaticDeduction.Server do
   """
   @spec add_relation(GenServer.server(), graph_id(), Relation.t()) :: :ok | {:error, term()}
   def add_relation(server, graph_id, %Relation{} = relation) do
-    GenServer.call(server, {:add_relation, graph_id, relation})
+    GenServer.call(server, {:add_relation, graph_id, relation}, 15_000)
   end
 
   @doc """
@@ -239,7 +239,7 @@ defmodule PrismaticDeduction.Server do
   @spec run(GenServer.server(), graph_id(), keyword()) ::
           {:ok, Findings.t()} | {:error, term()}
   def run(server, graph_id, opts \\ []) do
-    GenServer.call(server, {:run, graph_id, opts})
+    GenServer.call(server, {:run, graph_id, opts}, 15_000)
   end
 
   @doc """
@@ -258,7 +258,7 @@ defmodule PrismaticDeduction.Server do
   """
   @spec get_findings(GenServer.server(), graph_id()) :: {:ok, Findings.t()} | {:error, term()}
   def get_findings(server, graph_id) do
-    GenServer.call(server, {:get_findings, graph_id})
+    GenServer.call(server, {:get_findings, graph_id}, 15_000)
   end
 
   @doc """
@@ -280,7 +280,7 @@ defmodule PrismaticDeduction.Server do
   """
   @spec subscribe(GenServer.server(), graph_id()) :: :ok | {:error, term()}
   def subscribe(server, graph_id) do
-    GenServer.call(server, {:subscribe, graph_id, self()})
+    GenServer.call(server, {:subscribe, graph_id, self()}, 15_000)
   end
 
   @doc """
@@ -298,7 +298,7 @@ defmodule PrismaticDeduction.Server do
   """
   @spec unsubscribe(GenServer.server(), graph_id()) :: :ok
   def unsubscribe(server, graph_id) do
-    GenServer.call(server, {:unsubscribe, graph_id, self()})
+    GenServer.call(server, {:unsubscribe, graph_id, self()}, 15_000)
   end
 
   @doc """
@@ -315,7 +315,7 @@ defmodule PrismaticDeduction.Server do
   """
   @spec stats(GenServer.server()) :: map()
   def stats(server) do
-    GenServer.call(server, :stats)
+    GenServer.call(server, :stats, 15_000)
   end
 
   @doc """
@@ -334,7 +334,7 @@ defmodule PrismaticDeduction.Server do
   """
   @spec persist_graph(GenServer.server(), graph_id()) :: :ok | {:error, term()}
   def persist_graph(server, graph_id) do
-    GenServer.call(server, {:persist_graph, graph_id})
+    GenServer.call(server, {:persist_graph, graph_id}, 15_000)
   end
 
   @doc """
@@ -353,7 +353,7 @@ defmodule PrismaticDeduction.Server do
   """
   @spec load_graph(GenServer.server(), graph_id()) :: :ok | {:error, term()}
   def load_graph(server, graph_id) do
-    GenServer.call(server, {:load_graph, graph_id})
+    GenServer.call(server, {:load_graph, graph_id}, 15_000)
   end
 
   # ===========================================================================

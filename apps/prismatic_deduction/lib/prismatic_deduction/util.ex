@@ -141,7 +141,7 @@ defmodule PrismaticDeduction.Util do
         :second -> 1
         :minute -> 60
         :hour -> 3600
-        :day -> 86400
+        :day -> 86_400
         _ -> 1
       end
 
