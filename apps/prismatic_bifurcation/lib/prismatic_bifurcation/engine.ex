@@ -98,7 +98,7 @@ defmodule PrismaticBifurcation.Engine do
   """
   @spec start_monitor(struct(), term(), keyword()) :: {:ok, pid()} | {:error, term()}
   def start_monitor(detector, data_source, opts \\ []) do
-    GenServer.call(__MODULE__, {:start_monitor, detector, data_source, opts})
+    GenServer.call(__MODULE__, {:start_monitor, detector, data_source, opts}, 15_000)
   end
 
   @doc """
@@ -114,7 +114,7 @@ defmodule PrismaticBifurcation.Engine do
     result
   """
   def stop_monitor(monitor_pid) do
-    GenServer.call(__MODULE__, {:stop_monitor, monitor_pid})
+    GenServer.call(__MODULE__, {:stop_monitor, monitor_pid}, 15_000)
   end
 
   @doc """
@@ -129,7 +129,7 @@ defmodule PrismaticBifurcation.Engine do
   """
   @spec status() :: map()
   def status do
-    GenServer.call(__MODULE__, :status)
+    GenServer.call(__MODULE__, :status, 15_000)
   end
 
   @doc """
@@ -142,7 +142,7 @@ defmodule PrismaticBifurcation.Engine do
   """
   @spec list_monitors() :: [map()]
   def list_monitors do
-    GenServer.call(__MODULE__, :list_monitors)
+    GenServer.call(__MODULE__, :list_monitors, 15_000)
   end
 
   @doc """
@@ -158,7 +158,7 @@ defmodule PrismaticBifurcation.Engine do
     result
   """
   def configure(new_config) do
-    GenServer.call(__MODULE__, {:configure, new_config})
+    GenServer.call(__MODULE__, {:configure, new_config}, 15_000)
   end
 
   # GenServer implementation

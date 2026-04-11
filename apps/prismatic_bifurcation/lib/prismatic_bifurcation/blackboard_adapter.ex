@@ -104,7 +104,7 @@ defmodule PrismaticBifurcation.BlackboardAdapter do
   @spec publish_detection(Detection.result()) :: :ok | {:error, term()}
   def publish_detection(detection_result) do
     if blackboard_available?() do
-      GenServer.call(__MODULE__, {:publish_detection, detection_result})
+      GenServer.call(__MODULE__, {:publish_detection, detection_result}, 15_000)
     else
       {:error, :blackboard_not_available}
     end
@@ -127,7 +127,7 @@ defmodule PrismaticBifurcation.BlackboardAdapter do
   @spec publish_weak_signal(Detection.weak_signal()) :: :ok | {:error, term()}
   def publish_weak_signal(weak_signal) do
     if blackboard_available?() do
-      GenServer.call(__MODULE__, {:publish_weak_signal, weak_signal})
+      GenServer.call(__MODULE__, {:publish_weak_signal, weak_signal}, 15_000)
     else
       {:error, :blackboard_not_available}
     end
@@ -155,7 +155,7 @@ defmodule PrismaticBifurcation.BlackboardAdapter do
   @spec read_system_states(keyword()) :: {:ok, [map()]} | {:error, term()}
   def read_system_states(opts \\ []) do
     if blackboard_available?() do
-      GenServer.call(__MODULE__, {:read_system_states, opts})
+      GenServer.call(__MODULE__, {:read_system_states, opts}, 15_000)
     else
       {:error, :blackboard_not_available}
     end
@@ -175,7 +175,7 @@ defmodule PrismaticBifurcation.BlackboardAdapter do
   @spec subscribe_to_states() :: :ok | {:error, term()}
   def subscribe_to_states do
     if blackboard_available?() do
-      GenServer.call(__MODULE__, :subscribe_to_states)
+      GenServer.call(__MODULE__, :subscribe_to_states, 15_000)
     else
       {:error, :blackboard_not_available}
     end
@@ -200,7 +200,7 @@ defmodule PrismaticBifurcation.BlackboardAdapter do
   """
   @spec audit_trail(keyword()) :: {:ok, [map()]} | {:error, term()}
   def audit_trail(opts \\ []) do
-    GenServer.call(__MODULE__, {:audit_trail, opts})
+    GenServer.call(__MODULE__, {:audit_trail, opts}, 15_000)
   end
 
   @doc """
