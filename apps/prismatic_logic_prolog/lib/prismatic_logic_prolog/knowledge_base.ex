@@ -54,7 +54,7 @@ defmodule PrismaticLogicProlog.KnowledgeBase do
   """
   @spec assert_fact(pid(), fact()) :: :ok
   def assert_fact(kb, fact) do
-    GenServer.call(kb, {:assert_fact, fact})
+    GenServer.call(kb, {:assert_fact, fact}, 15_000)
   end
 
   @doc """
@@ -73,7 +73,7 @@ defmodule PrismaticLogicProlog.KnowledgeBase do
   """
   @spec assert_rule(pid(), Term.t(), [Term.t()]) :: :ok
   def assert_rule(kb, head, body) when is_list(body) do
-    GenServer.call(kb, {:assert_rule, head, body})
+    GenServer.call(kb, {:assert_rule, head, body}, 15_000)
   end
 
   @doc """
@@ -89,7 +89,7 @@ defmodule PrismaticLogicProlog.KnowledgeBase do
   """
   @spec get_clauses(pid(), atom(), non_neg_integer()) :: [clause()]
   def get_clauses(kb, functor, arity) do
-    GenServer.call(kb, {:get_clauses, functor, arity})
+    GenServer.call(kb, {:get_clauses, functor, arity}, 15_000)
   end
 
   @doc """
@@ -105,7 +105,7 @@ defmodule PrismaticLogicProlog.KnowledgeBase do
   """
   @spec retract(pid(), Term.t()) :: :ok
   def retract(kb, term) do
-    GenServer.call(kb, {:retract, term})
+    GenServer.call(kb, {:retract, term}, 15_000)
   end
 
   @doc """
@@ -120,7 +120,7 @@ defmodule PrismaticLogicProlog.KnowledgeBase do
   """
   @spec clear(pid()) :: :ok
   def clear(kb) do
-    GenServer.call(kb, :clear)
+    GenServer.call(kb, :clear, 15_000)
   end
 
   @doc """
@@ -135,7 +135,7 @@ defmodule PrismaticLogicProlog.KnowledgeBase do
   """
   @spec stats(pid()) :: map()
   def stats(kb) do
-    GenServer.call(kb, :stats)
+    GenServer.call(kb, :stats, 15_000)
   end
 
   # Server Callbacks
